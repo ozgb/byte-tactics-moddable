@@ -3592,6 +3592,39 @@ void After_map_IsPadSlotFree()
     CompareResult(g_result_map_IsPadSlotFree);
 }
 
+Vec3 g_out_map_PickRandomReclaimableResourcesInRadius_2;
+Vec3* g_out_map_PickRandomReclaimableResourcesInRadius_2_ptr;
+float g_out_map_PickRandomReclaimableResourcesInRadius_3;
+Vec3 g_out_map_PickRandomReclaimableResourcesInRadius_4;
+Vec3* g_out_map_PickRandomReclaimableResourcesInRadius_4_ptr;
+float g_out_map_PickRandomReclaimableResourcesInRadius_5;
+int g_result_map_PickRandomReclaimableResourcesInRadius;
+
+void Run_map_PickRandomReclaimableResourcesInRadius()
+{
+    Vec3 p0;
+    memset(&p0, 0, sizeof p0);
+    ParseStruct("pos", ROK_VEC3, &p0);
+    int p1 = ArgScalar<int>("range");
+    memset(&g_out_map_PickRandomReclaimableResourcesInRadius_2, 0, sizeof g_out_map_PickRandomReclaimableResourcesInRadius_2);
+    g_out_map_PickRandomReclaimableResourcesInRadius_2_ptr = &g_out_map_PickRandomReclaimableResourcesInRadius_2;
+    g_out_map_PickRandomReclaimableResourcesInRadius_3 = 0;
+    memset(&g_out_map_PickRandomReclaimableResourcesInRadius_4, 0, sizeof g_out_map_PickRandomReclaimableResourcesInRadius_4);
+    g_out_map_PickRandomReclaimableResourcesInRadius_4_ptr = &g_out_map_PickRandomReclaimableResourcesInRadius_4;
+    g_out_map_PickRandomReclaimableResourcesInRadius_5 = 0;
+    SetClosing("energy ", "energyAmount ", "metal ", "metalAmount ", "result");
+    g_result_map_PickRandomReclaimableResourcesInRadius = g_seams.map->PickRandomReclaimableResourcesInRadius(&p0, p1, &g_out_map_PickRandomReclaimableResourcesInRadius_2_ptr, &g_out_map_PickRandomReclaimableResourcesInRadius_3, &g_out_map_PickRandomReclaimableResourcesInRadius_4_ptr, &g_out_map_PickRandomReclaimableResourcesInRadius_5);
+}
+
+void After_map_PickRandomReclaimableResourcesInRadius()
+{
+    CompareOutPtr("energy", ROK_VEC3, g_out_map_PickRandomReclaimableResourcesInRadius_2_ptr, &g_out_map_PickRandomReclaimableResourcesInRadius_2);
+    CompareOutScalar("energyAmount", &g_out_map_PickRandomReclaimableResourcesInRadius_3);
+    CompareOutPtr("metal", ROK_VEC3, g_out_map_PickRandomReclaimableResourcesInRadius_4_ptr, &g_out_map_PickRandomReclaimableResourcesInRadius_4);
+    CompareOutScalar("metalAmount", &g_out_map_PickRandomReclaimableResourcesInRadius_5);
+    CompareResult(g_result_map_PickRandomReclaimableResourcesInRadius);
+}
+
 int g_result_map_GetGroundHeight;
 
 void Run_map_GetGroundHeight()
@@ -4748,6 +4781,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_map_IsPadSlotFree();
         return true;
     }
+    if (strcmp(subsystem, "map") == 0 && strcmp(slot, "PickRandomReclaimableResourcesInRadius") == 0) {
+        Run_map_PickRandomReclaimableResourcesInRadius();
+        return true;
+    }
     if (strcmp(subsystem, "map") == 0 && strcmp(slot, "GetGroundHeight") == 0) {
         Run_map_GetGroundHeight();
         return true;
@@ -5067,6 +5104,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_map_CanPlaceFootprintAt();
     if (strcmp(subsystem, "map") == 0 && strcmp(slot, "IsPadSlotFree") == 0)
         After_map_IsPadSlotFree();
+    if (strcmp(subsystem, "map") == 0 && strcmp(slot, "PickRandomReclaimableResourcesInRadius") == 0)
+        After_map_PickRandomReclaimableResourcesInRadius();
     if (strcmp(subsystem, "map") == 0 && strcmp(slot, "GetGroundHeight") == 0)
         After_map_GetGroundHeight();
     if (strcmp(subsystem, "map") == 0 && strcmp(slot, "PassMapGet") == 0)

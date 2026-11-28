@@ -91,6 +91,7 @@ unsigned GlueScratchMark();
 void GlueScratchRelease(unsigned mark);
 unsigned GlueIn(GlueModule* glue, unsigned slot, const void* native, unsigned size, int copyIn);
 void GlueOut(void* native, unsigned address, unsigned size);
+void GlueOutPointer(GlueModule* glue, unsigned slot, void** native, unsigned cell, unsigned pointee, unsigned size);
 unsigned GlueObject(GlueModule* glue, unsigned slot, const void* native);
 unsigned GlueText(GlueModule* glue, unsigned slot, const char* native);
 void* GlueResult(GlueModule* glue, unsigned slot, unsigned address, int inBlock);

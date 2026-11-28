@@ -2334,6 +2334,25 @@ int __stdcall RecMapIsPadSlotFree(Unit* a0, int a1)
     return result;
 }
 
+int __stdcall RecMapPickRandomReclaimableResourcesInRadius(Vec3* a0, int a1, Vec3** a2, float* a3, Vec3** a4, float* a5)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_MAP_PICKRANDOMRECLAIMABLERESOURCESINRADIUS, SUB_MAP, roots);
+    if (scope.Open()) {
+        ArgStruct(s_call, "a", "pos", ROK_VEC3, a0);
+        ArgValue(s_call, "range", a1);
+    }
+    int result = s_inner_map->PickRandomReclaimableResourcesInRadius(a0, a1, a2, a3, a4, a5);
+    if (scope.Open()) {
+        ArgOutPtr(s_tail, "energy", ROK_VEC3, (const void* const*)a2);
+        if (a3 != nullptr) ArgValue(s_tail, "energyAmount", *a3, "o");
+        ArgOutPtr(s_tail, "metal", ROK_VEC3, (const void* const*)a4);
+        if (a5 != nullptr) ArgValue(s_tail, "metalAmount", *a5, "o");
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
+}
+
 int __stdcall RecMapGetGroundHeight(Vec3* a0)
 {
     ReplayRoots roots;
@@ -6278,6 +6297,8 @@ void HookSeams(const bool* on)
         s_rec_map.CanPlaceFootprintAt = RecMapCanPlaceFootprintAt;
     if (on[SUB_MAP] || on[SUB_ORDERS])
         s_rec_map.IsPadSlotFree = RecMapIsPadSlotFree;
+    if (on[SUB_MAP])
+        s_rec_map.PickRandomReclaimableResourcesInRadius = RecMapPickRandomReclaimableResourcesInRadius;
     if (on[SUB_MAP] || on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_TARGETING] || on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_SCRIPTS] || on[SUB_MOVEMENT])
         s_rec_map.GetGroundHeight = RecMapGetGroundHeight;
     if (on[SUB_MAP])

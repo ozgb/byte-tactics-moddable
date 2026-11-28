@@ -5414,6 +5414,7 @@ enum ReplaySlotId {
     RSL_MAP_SNAPWORLDPOSTOFOOTPRINT,
     RSL_MAP_CANPLACEFOOTPRINTAT,
     RSL_MAP_ISPADSLOTFREE,
+    RSL_MAP_PICKRANDOMRECLAIMABLERESOURCESINRADIUS,
     RSL_MAP_GETGROUNDHEIGHT,
     RSL_MAP_PASSMAPGET,
     RSL_MAP_PASSMAPINBOUNDS,
@@ -5979,6 +5980,10 @@ static const unsigned short kReplayMapCanPlaceFootprintAtAllOf[] = { ROK_UNIT, R
 static const unsigned char kReplayMapCanPlaceFootprintAtReads[] = { 1, 2, 17, 19, 20, 26 };
 static const unsigned short kReplayMapCanPlaceFootprintAtObjReads[] = { 48, 49, 52, 105, 107, 140, 142, 143, 150, 264, 265, 267, 268, 269, 270, 271, 272, 488 };
 static const unsigned short kReplayMapIsPadSlotFreeObjReads[] = { 70, 72, 98, 99 };
+static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusAllOf[] = { ROK_FEATURE };
+static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusReads[] = { 87, 88, 89 };
+static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusWrites[] = { 87, 88, 89 };
+static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusObjReads[] = { 479, 480, 488 };
 static const unsigned short kReplayMapGetGroundHeightAllOf[] = { ROK_CELL };
 static const unsigned char kReplayMapGetGroundHeightReads[] = { 1, 2 };
 static const unsigned short kReplayMapGetGroundHeightObjReads[] = { 266 };
@@ -6207,6 +6212,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "SnapWorldPosToFootprint", SUB_MAP, kReplayMapSnapWorldPosToFootprintReads, 3, nullptr, 0, kReplayMapSnapWorldPosToFootprintObjReads, 9, nullptr, 0, kReplayMapSnapWorldPosToFootprintAllOf, 1 },
     { "CanPlaceFootprintAt", SUB_MAP, kReplayMapCanPlaceFootprintAtReads, 6, nullptr, 0, kReplayMapCanPlaceFootprintAtObjReads, 18, nullptr, 0, kReplayMapCanPlaceFootprintAtAllOf, 3 },
     { "IsPadSlotFree", SUB_MAP, nullptr, 0, nullptr, 0, kReplayMapIsPadSlotFreeObjReads, 4, nullptr, 0, nullptr, 0 },
+    { "PickRandomReclaimableResourcesInRadius", SUB_MAP, kReplayMapPickRandomReclaimableResourcesInRadiusReads, 3, kReplayMapPickRandomReclaimableResourcesInRadiusWrites, 3, kReplayMapPickRandomReclaimableResourcesInRadiusObjReads, 3, nullptr, 0, kReplayMapPickRandomReclaimableResourcesInRadiusAllOf, 1 },
     { "GetGroundHeight", SUB_MAP, kReplayMapGetGroundHeightReads, 2, nullptr, 0, kReplayMapGetGroundHeightObjReads, 1, nullptr, 0, kReplayMapGetGroundHeightAllOf, 1 },
     { "PassMapGet", SUB_MAP, nullptr, 0, nullptr, 0, kReplayMapPassMapGetObjReads, 2, nullptr, 0, kReplayMapPassMapGetAllOf, 1 },
     { "PassMapInBounds", SUB_MAP, nullptr, 0, nullptr, 0, kReplayMapPassMapInBoundsObjReads, 2, nullptr, 0, kReplayMapPassMapInBoundsAllOf, 1 },
@@ -6393,14 +6399,14 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "orders", 6, 2, 1, 86, 7, RET_ORDERS, 1, 1 },
     { "units", 7, 2, 1, 93, 22, RET_UNITS, 1, 0 },
     { "players", 5, 4, 1, 115, 9, RET_PLAYERS, 0, 0 },
-    { "map", 9, 2, 1, 124, 11, RET_MAP, 0, 0 },
-    { "scripts", 3, 0, 1, 135, 13, RET_SCRIPTS, 0, 0 },
-    { "movement", 5, 0, 1, 148, 13, RET_MOVEMENT, 1, 0 },
-    { "mission", 2, 0, 1, 161, 12, RET_COUNT, 0, 0 },
-    { "files", 3, 0, 0, 173, 58, RET_COUNT, 0, 0 },
-    { "network", 2, 0, 0, 231, 22, RET_COUNT, 0, 0 },
-    { "econworld", 5, 0, 1, 253, 0, RET_COUNT, 0, 0 },
-    { "pathworld", 4, 1, 1, 253, 0, RET_COUNT, 0, 0 },
+    { "map", 9, 2, 1, 124, 12, RET_MAP, 0, 0 },
+    { "scripts", 3, 0, 1, 136, 13, RET_SCRIPTS, 0, 0 },
+    { "movement", 5, 0, 1, 149, 13, RET_MOVEMENT, 1, 0 },
+    { "mission", 2, 0, 1, 162, 12, RET_COUNT, 0, 0 },
+    { "files", 3, 0, 0, 174, 58, RET_COUNT, 0, 0 },
+    { "network", 2, 0, 0, 232, 22, RET_COUNT, 0, 0 },
+    { "econworld", 5, 0, 1, 254, 0, RET_COUNT, 0, 0 },
+    { "pathworld", 4, 1, 1, 254, 0, RET_COUNT, 0, 0 },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

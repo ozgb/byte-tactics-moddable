@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T15:24:39+00:00",
+ "generated": "2026-11-28T16:05:06+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 65
   },
   "180": {
-   "done": 30,
+   "done": 31,
    "total": 52
   }
  },
@@ -466,7 +466,7 @@
    "recordings": 2,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1195,
@@ -476,6 +476,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 71,
+     "title": "Implementer: impl/ai",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/71",
+     "live": true
+    },
     {
      "number": 67,
      "title": "Add: The ai spec",
@@ -584,7 +591,7 @@
     "number": 1199,
     "title": "Spec: Write the orders spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1199",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [

@@ -26,6 +26,7 @@
     "orders": 6,
     "pathfinding": 4,
     "players": 5,
+    "presentation": 1,
     "quirks": 1,
     "rand_stream": 1,
     "ref": 3,

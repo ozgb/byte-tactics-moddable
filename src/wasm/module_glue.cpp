@@ -303,6 +303,12 @@ IMPORT(SimFreeImport)
     return nullptr;
 }
 
+IMPORT(SchedPassDeliverImport)
+{
+    SchedPassDeliver(a[0].i32);
+    return nullptr;
+}
+
 IMPORT(RecordSimEventImport)
 {
     unsigned count = (unsigned)a[3].i32;
@@ -470,6 +476,7 @@ const GlueImport kServiceImports[] = {
     {"services", "SimAlloc", "i>i", SimAllocImport},
     {"services", "SimAllocTagged", "ii>i", SimAllocTaggedImport},
     {"services", "SimFree", "i>", SimFreeImport},
+    {"services", "SchedPassDeliver", "i>", SchedPassDeliverImport},
     {"services", "RecordSimEvent", "iiii>", RecordSimEventImport},
     {"services", "SimCaptureAlloc", "ii>i", SimCaptureAllocImport},
     {"services", "GetSlotDpid", "i>i", GetSlotDpidImport},

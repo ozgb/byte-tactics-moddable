@@ -5984,6 +5984,7 @@ SchedFeaturesPhase,src/game/scheduler.cpp,game,phase:UpdateFeatures,game
 SchedInboxHolds,src/game/scheduler.cpp,game,default:src/game/,
 SchedMeteorsPhase,src/game/scheduler.cpp,game,name:Meteor,game
 SchedPassDeliver,src/game/scheduler.cpp,game,phase:UpdateAllUnits,game
+SchedPassDeliverImport,src/wasm/module_glue.cpp,platform,folder:src/wasm/,
 SchedPending,src/game/scheduler.cpp,game,default:src/game/,
 SchedPhaseBoundary,src/game/scheduler.cpp,game,default:src/game/,
 SchedPlayersPhase,src/game/scheduler.cpp,game,phase:UpdatePlayers,game

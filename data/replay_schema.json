@@ -21768,7 +21768,6 @@
    {
     "name": "SchedPassDeliver",
     "id": "RI_SCHED_PASS_DELIVER",
-    "header": "src/game/scheduler.h",
     "declaration": "void __stdcall SchedPassDeliver(int module);",
     "args": [
      {

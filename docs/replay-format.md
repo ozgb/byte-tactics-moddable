@@ -1501,10 +1501,23 @@ driver writes no line and the slots it calls are recorded on their own, as befor
 its own driver, and the native replayer through the native slots in the same order.
 
 A driver that delivers events to the subsystems' inboxes between its slots (the units pass) makes each delivery the import
-`services.SchedPassDeliver <module>`, which is re-entrant like the command service (`"nested": true`): the events that a delivery runs
-through the recorded subsystem's own `Apply` are `c` lines after its `i` line, `c units.Apply (<event value>) <size> = <result>`, with the
-event written as an effect, and the replayer calls `Apply` through the seam with them. A slot is nestable when its annotation says
-`"nested": true` (the `Cmd` slots of the command service are nestable by their name). The services a delivered event makes, such as
+`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.5) that a module imports to run the events queued for a scheduler
+module before it goes on. `<module>` is the scheduler module id, the `SchedModule` enum of `src/util/engine_services.h`: engine 0, economy 1,
+units 2, orders 3, players 4, features 5, weapons 6, map 7, wind_meteors 8, targeting 9, ai 10, los_radar 11, pathfinding 12, scripts 13, movement 14. The import is
+re-entrant like the command service (`"nested": true`): the events that a delivery runs through the recorded subsystem's own `Apply` are `c` lines
+straight after the delivery's `i` line, in the order they ran, each indented four spaces: `c units.Apply (<event value>) <size> = <result>`.
+The event is written as an effect (`(385,Unit#1)` is the kind and the fields of its payload), `<size>` is the byte size of the event as `Apply`
+received it, and `<result>` is what `Apply` returned. The replayer calls `Apply` through the seam table with each, in order, and compares each result
+with the recorded one as it does for a command (`CallbackDone`), reporting a difference at `<import>.c[<k>]`, `k` counting the `c` lines of the delivery from 0. A slot is
+nestable when its annotation says `"nested": true` (the `Cmd` slots of the command service are nestable by their name):
+
+```
+  i services.SchedPassDeliver 2
+    c units.Apply (385,Unit#1) 8 = 1
+  i services.SchedPassDeliver 6
+```
+
+The services a delivered event makes, such as
 `services.SchedPublish`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
 A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
 

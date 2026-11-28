@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T20:05:05+00:00",
+ "generated": "2026-11-28T21:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,8 +8,8 @@
    "total": 65
   },
   "180": {
-   "done": 32,
-   "total": 53
+   "done": 33,
+   "total": 54
   }
  },
  "rows": [
@@ -23,12 +23,12 @@
    "spec": "done",
    "spec_pin": 64,
    "impl": "built",
-   "active": true,
+   "active": false,
    "issue": {
     "number": 1207,
     "title": "Engine core: Run the clean-room implementer",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1207",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
@@ -737,7 +737,15 @@
     "claimed": true,
     "state": "OPEN"
    },
-   "prs": []
+   "prs": [
+    {
+     "number": 73,
+     "title": "Add: Host display, audio and input spec",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/73",
+     "live": true
+    }
+   ]
   }
  ]
 }

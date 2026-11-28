@@ -568,6 +568,19 @@ void ImportServiceObjects(ReplayText& t, const ReplayImport& c)
         CallFreed(c.args[0].v.p);
         return;
     }
+    if (c.id == RI_SIM_REALLOC) {
+        const void* old = c.args[0].v.p;
+        const void* p = c.result.kind == 1 ? c.result.v.p : nullptr;
+        if (old != nullptr && old != p) {
+            MarkFreed(old);
+            CallFreed(old);
+        }
+        if (p != nullptr) {
+            CallFreed(p);
+            MarkAllocated(p);
+            CallAllocated(p, (unsigned)c.args[1].v.i);
+        }
+    }
     if ((c.id == RI_SIM_ALLOC || c.id == RI_SIM_ALLOC_TAGGED || c.id == RI_SIM_CAPTURE_ALLOC) && c.result.kind == 1) {
         MarkAllocated(c.result.v.p);
         CallAllocated(c.result.v.p, (unsigned)c.args[c.id == RI_SIM_ALLOC_TAGGED ? 1 : 0].v.i);
@@ -1418,6 +1431,27 @@ void AddAlloc(ReplayText& t, const void* p, const char* tag)
             kind = kReplayAllocTags[i].kind;
     }
     ReplayAddObjectName(t, Table(), kind, p, true);
+}
+
+bool HasAllocName(const void* p)
+{
+    if (Table().Find(ROK_ALLOC, p) != 0)
+        return true;
+    for (unsigned i = 0; i < kReplayAllocTagCount; i++) {
+        if (Table().Find(kReplayAllocTags[i].kind, p) != 0)
+            return true;
+    }
+    return false;
+}
+
+void AddRealloc(ReplayText& t, const void* old, const void* p)
+{
+    if (p != nullptr && p == old && HasAllocName(p)) {
+        t.Add(" = ");
+        AddAllocName(t, p);
+        return;
+    }
+    AddAlloc(t, p, nullptr);
 }
 
 void AddResult(ReplayText& t, const ReplayArg& r)

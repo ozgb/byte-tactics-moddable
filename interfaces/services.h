@@ -61,7 +61,7 @@ void* __cdecl SimAlloc(unsigned int size);
 void* __cdecl SimAllocTagged(const char* tag, unsigned int size);
 // Returns an allocation of SimAlloc or SimAllocTagged to the block; null, or an address that is not a live allocation, changes nothing.
 void __cdecl SimFree(void* p);
-// Resizes an allocation of the block, keeping its bytes and zeroing those past the old size, and returns its address, which may move; null allocates as SimAlloc does, a size of 0 frees as SimFree does and returns null, and an address that is not a live allocation changes nothing and returns null.
+// Resizes an allocation of the block, 8-byte aligned as SimAlloc, keeping its bytes and zeroing those past the old size, and returns its address, which may move; null allocates as SimAlloc does, a size of 0 frees as SimFree does and returns null, and an address that is not a live allocation changes nothing and returns null.
 void* __cdecl SimRealloc(void* p, unsigned int size);
 
 // Appends a sim event of the kind to the sim event queue, its count arguments read from args, in records of six arguments each.

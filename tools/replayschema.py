@@ -4016,7 +4016,7 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
                     errors.append("%s: the reach names %s, which is no field of %s" % (where, f, s.get("kind")))
         if res in ("alloc", "realloc"):
             if params.get(s.get("size"), {}).get("mode") != "int":
-                errors.append("%s: an %s result needs `size` that names an int argument" % (where, res))
+                errors.append("%s: %s result needs `size` that names an int argument" % (where, "an alloc" if res == "alloc" else "a realloc"))
         if res == "realloc" and params.get(s.get("old"), {}).get("mode") != "allocated":
             errors.append("%s: a realloc result needs `old` that names an allocated argument" % where)
         if res == "alloc":

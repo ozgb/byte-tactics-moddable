@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T14:05:05+00:00",
+ "generated": "2026-11-28T15:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,8 +8,8 @@
    "total": 65
   },
   "180": {
-   "done": 28,
-   "total": 48
+   "done": 30,
+   "total": 49
   }
  },
  "rows": [
@@ -93,8 +93,8 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": null,
-   "impl": "draft",
-   "active": false,
+   "impl": "active",
+   "active": true,
    "issue": null,
    "prs": [
     {
@@ -109,7 +109,7 @@
      "title": "Add: Port data loading from Nanolathe",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/31",
-     "live": false
+     "live": true
     },
     {
      "number": 28,
@@ -190,31 +190,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 6,
-   "spec": "active",
-   "spec_pin": 7,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 72,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1201,
     "title": "Spec: Move the economy spec and implement it",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1201",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 64,
      "title": "Implementer: impl/economy",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/64",
-     "live": true
+     "live": false
     },
     {
      "number": 63,
      "title": "Update: Move economy to interfaces-v72",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/63",
-     "live": true
+     "live": false
     },
     {
      "number": 9,
@@ -451,7 +451,7 @@
    "recordings": 4,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1194,
@@ -461,6 +461,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 70,
+     "title": "Implementer: impl/features",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/70",
+     "live": true
+    },
     {
      "number": 53,
      "title": "Add: Specify the features subsystem",
@@ -488,7 +495,15 @@
     "claimed": true,
     "state": "OPEN"
    },
-   "prs": []
+   "prs": [
+    {
+     "number": 67,
+     "title": "Add: The ai spec",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/67",
+     "live": true
+    }
+   ]
   },
   {
    "id": "weapons",
@@ -508,7 +523,15 @@
     "claimed": true,
     "state": "OPEN"
    },
-   "prs": []
+   "prs": [
+    {
+     "number": 69,
+     "title": "Add: The weapons behavioural spec",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/69",
+     "live": true
+    }
+   ]
   },
   {
    "id": "scripts",
@@ -528,7 +551,15 @@
     "claimed": true,
     "state": "OPEN"
    },
-   "prs": []
+   "prs": [
+    {
+     "number": 68,
+     "title": "Docs: Add the scripts spec",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/68",
+     "live": true
+    }
+   ]
   },
   {
    "id": "movement",

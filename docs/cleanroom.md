@@ -9,6 +9,13 @@ repository. The tooling is in `tools/cleanroom/` and runs on the host, outside t
   needs a password, so nothing here may depend on it). Check with `smolvm --version`.
 - `/dev/kvm` readable and writable by your user.
 - `uv`, and `git` on the host. Nothing is installed on the host for the VM's toolchain.
+- A `wine` that can make a win64 prefix (a wow64 build), first on `PATH`: the broker's gate requests run it, and
+  `launch.py` forces `WINEARCH=win64` for the broker. On a host whose default `wine` is a 32-bit loader only, every gate
+  request fails with `reason: host-runtime`. To tell, run `WINEARCH=win64 WINEPREFIX=$(mktemp -d) wine wineboot`: a
+  32-bit loader fails it. Put a wow64 `wine` first (for example `PATH=/usr/bin:$PATH`) and give the broker a fresh
+  `WINEPREFIX` of its own. A prefix first made as 32-bit fails under `WINEARCH=win64` with "wine: WINEARCH set to win64
+  but '<prefix>' is a 32-bit installation", so on such a host do not `export WINEARCH=win64` for replays that use a prefix
+  made without it; use a fresh prefix.
 
 ## Build the image
 
@@ -91,7 +98,7 @@ command by `--secret-env` and never written to disk (see Credentials).
   plain files on the host, so this catches a mistaken edit, not a forgery.
 - **Proxy log check:** after every session `launch.py` runs `proxy.py --check-log` and writes its output to
   `SESSION/check-log.txt`, ending `check-log: pass` or `check-log: fail (exit N)`. A failure makes the exit status
-  5 when the agent's was 0.
+  5 when the agent's was 0. A failure that lists only refused requests (every request line `"status": 403`, or 400, and no `tunnels refused for a server name that is not the target` line) doesn't block a merge: the spec writer lists each refusal in the hand-over (the `spec-writer` and `maintainer` skills).
 - **Git:** the agent runs `git bundle create /srv/outbox/.btm.tmp BRANCH ...` and renames the
   file to `/srv/outbox/btm.bundle`. No repository is shared: the broker opens the bundle with
   `O_NOFOLLOW` through a descriptor of the outbox directory (a symlink is refused), checks that it

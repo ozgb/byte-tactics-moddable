@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <wasmtime.h>
 #include "../units/unit_def.h"
 #include "../../interfaces/host.h"
@@ -798,7 +799,7 @@ void FeaturesTimeNative()
     g_seams.features = &s_featuresTimed;
 }
 
-const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 11, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 1};
+const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 11, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
 GlueModule s_featuresGlue = {&kFeaturesDef};
 
 const char* const kAiSlots[] = {
@@ -3479,9 +3480,9 @@ int __stdcall GlueMapPickRandomReclaimableResourcesInRadius(Vec3* pos, int range
     unsigned metalAmountAt = GlueIn(glue, 9, metalAmount, sizeof(float), 0);
     slotArgs[5].i32 = (int)metalAmountAt;
     GlueCall(glue, 9, slotArgs, 6);
-    GlueOutPointer(glue, 9, (void**)energy, energyCellAt, energyAt, sizeof(Vec3));
+    GlueOutPtrCell(glue, 9, (void**)energy, energyCellAt, energyAt, sizeof(Vec3));
     GlueOut((void*)energyAmount, energyAmountAt, sizeof(float));
-    GlueOutPointer(glue, 9, (void**)metal, metalCellAt, metalAt, sizeof(Vec3));
+    GlueOutPtrCell(glue, 9, (void**)metal, metalCellAt, metalAt, sizeof(Vec3));
     GlueOut((void*)metalAmount, metalAmountAt, sizeof(float));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
@@ -4763,8 +4764,12 @@ int __stdcall GlueMissionGetMissionUnit(int index, MissionUnitInfo* out)
     slotArgs[0].i32 = (int)index;
     unsigned outAt = GlueIn(glue, 9, out, sizeof(MissionUnitInfo), 0);
     slotArgs[1].i32 = (int)outAt;
+    GlueZero(out, outAt, sizeof(MissionUnitInfo));
     GlueCall(glue, 9, slotArgs, 2);
     GlueOut((void*)out, outAt, sizeof(MissionUnitInfo));
+    GlueOutPointer(glue, 9, (void*)out, offsetof(MissionUnitInfo, name));
+    GlueOutPointer(glue, 9, (void*)out, offsetof(MissionUnitInfo, ident));
+    GlueOutPointer(glue, 9, (void*)out, offsetof(MissionUnitInfo, initialMission));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -4789,8 +4794,10 @@ int __stdcall GlueMissionGetMissionFeature(int index, MissionFeatureInfo* out)
     slotArgs[0].i32 = (int)index;
     unsigned outAt = GlueIn(glue, 11, out, sizeof(MissionFeatureInfo), 0);
     slotArgs[1].i32 = (int)outAt;
+    GlueZero(out, outAt, sizeof(MissionFeatureInfo));
     GlueCall(glue, 11, slotArgs, 2);
     GlueOut((void*)out, outAt, sizeof(MissionFeatureInfo));
+    GlueOutPointer(glue, 11, (void*)out, offsetof(MissionFeatureInfo, name));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }

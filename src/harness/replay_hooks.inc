@@ -303,6 +303,17 @@ void __stdcall RecEconomyUnitAccount(EconUnit a0, EconAccount* a1)
     }
 }
 
+void __stdcall RecFeaturesUpdateFeatures()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_UPDATEFEATURES, SUB_FEATURES, roots, RecordsPhase(SUB_FEATURES));
+    if (scope.Open()) {
+    }
+    s_inner_features->UpdateFeatures();
+    if (scope.Open()) {
+    }
+}
+
 unsigned short __stdcall RecFeaturesGetCellFeature(Cell* a0)
 {
     ReplayRoots roots;
@@ -2406,6 +2417,34 @@ int __stdcall RecMapPassMapInBounds(int a0, unsigned int a1, unsigned int a2)
         ArgValue(s_tail, "result", result, "o");
     }
     return result;
+}
+
+void __stdcall RecMapRefreshMovedUnits(int a0, Unit* a1)
+{
+    ReplayRoots roots;
+    roots.Add(ROK_UNIT, a1);
+    SlotScope scope(RSL_MAP_REFRESHMOVEDUNITS, SUB_MAP, roots);
+    if (scope.Open()) {
+        ArgValue(s_call, "moveClass", a0);
+        ArgObject(s_call, "unit", ROK_UNIT, a1);
+    }
+    s_inner_map->RefreshMovedUnits(a0, a1);
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecMapRefreshUnitIfStale(int a0, Unit* a1)
+{
+    ReplayRoots roots;
+    roots.Add(ROK_UNIT, a1);
+    SlotScope scope(RSL_MAP_REFRESHUNITIFSTALE, SUB_MAP, roots);
+    if (scope.Open()) {
+        ArgValue(s_call, "moveClass", a0);
+        ArgObject(s_call, "unit", ROK_UNIT, a1);
+    }
+    s_inner_map->RefreshUnitIfStale(a0, a1);
+    if (scope.Open()) {
+    }
 }
 
 int __stdcall RecScriptsApply(const ScriptsEventHeader* a0, unsigned int a1)
@@ -6071,6 +6110,8 @@ void HookSeams(const bool* on)
         s_rec_economy.GetEnergyUse = RecEconomyGetEnergyUse;
     if (on[SUB_ECONOMY])
         s_rec_economy.UnitAccount = RecEconomyUnitAccount;
+    if (on[SUB_FEATURES])
+        s_rec_features.UpdateFeatures = RecFeaturesUpdateFeatures;
     if (on[SUB_FEATURES] || on[SUB_ORDERS] || on[SUB_MAP])
         s_rec_features.GetCellFeature = RecFeaturesGetCellFeature;
     if (on[SUB_FEATURES] || on[SUB_WEAPONS])
@@ -6305,6 +6346,10 @@ void HookSeams(const bool* on)
         s_rec_map.PassMapGet = RecMapPassMapGet;
     if (on[SUB_MAP])
         s_rec_map.PassMapInBounds = RecMapPassMapInBounds;
+    if (on[SUB_MAP])
+        s_rec_map.RefreshMovedUnits = RecMapRefreshMovedUnits;
+    if (on[SUB_MAP])
+        s_rec_map.RefreshUnitIfStale = RecMapRefreshUnitIfStale;
     if (on[SUB_SCRIPTS])
         s_rec_scripts.Apply = RecScriptsApply;
     if (on[SUB_SCRIPTS] || on[SUB_WEAPONS] || on[SUB_ORDERS] || on[SUB_UNITS])
@@ -6639,4 +6684,9 @@ bool RecordsAlways(unsigned slot)
     if (slot == RSL_PLAYERS_REGIONSIZE || slot == RSL_PLAYERS_INIT)
         return true;
     return false;
+}
+
+bool HasPhaseSlot(unsigned sub)
+{
+    return sub == SUB_FEATURES;
 }

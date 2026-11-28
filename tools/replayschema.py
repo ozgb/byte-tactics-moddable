@@ -211,8 +211,13 @@ def with_events(ann: dict) -> dict:
     ann = copy.deepcopy(ann)
     ann["events"] = {}
     refs = event_refs(ann)
+    owners: dict[int, str] = {}
     for sub, spec in EVENTS.items():
         check_event_kinds(sub, spec["kinds"])
+        for kind in spec["kinds"]:
+            if kind in owners:
+                raise Error("the event kind %d is a kind of both %s and %s: an effect is written by the table that holds its kind" % (kind, owners[kind], sub))
+            owners[kind] = sub
         structs = interface_structs(sub)
         for name in dict.fromkeys([spec["header"]] + [x for x in spec["kinds"].values() if x]):
             if name not in structs:
@@ -975,6 +980,22 @@ def check_inside(ann: dict) -> tuple[dict, list[str]]:
     return sites, errors
 
 
+def check_outside(ann: dict) -> list[str]:
+    """Errors for `outside`: the kind without a table that names a pointer of a table kind outside its table."""
+    errors = []
+    for name, spec in ann["objects"].items():
+        if "outside" not in spec:
+            continue
+        other = ann["objects"].get(spec["outside"])
+        if not is_global_table(spec):
+            errors.append("%s: only a kind with a table has an `outside` kind" % name)
+        elif other is None:
+            errors.append("%s: the `outside` kind %s is not a kind" % (name, spec["outside"]))
+        elif other["type"] != spec["type"] or other.get("table") or other.get("inside") or other.get("kinds") or other["scope"] != "state":
+            errors.append("%s: the `outside` kind %s is a state kind of the type %s with no table" % (name, spec["outside"], spec["type"]))
+    return errors
+
+
 def check_vptr(ann: dict) -> list[str]:
     """Errors for `vptr`: the global that holds the vtable of a kind whose first word the code sets by hand."""
     errors = []
@@ -1346,6 +1367,21 @@ def resolve_conditions(ann: dict, object_fields: list, object_index: dict) -> li
         f["condField"] = object_index[(source, when["field"])] + 1
         f["condValue"] = equals if equals < 2**31 else equals - 2**32
         f["condKind"] = source
+    return errors
+
+
+def check_phase(where: str, phase, slot: dict, names: list[str], notes: dict) -> list[str]:
+    """Errors for `phase`: the phase driver takes no argument and returns nothing, and names the recorded slots of its subsystem it calls, in order."""
+    if not isinstance(phase, list) or not phase or not all(isinstance(n, str) for n in phase):
+        return ["%s: `phase` lists the slots the phase driver calls" % where]
+    errors = []
+    if slot["params"] or slot["ret"] != "void":
+        errors.append("%s: a phase driver takes no argument and returns nothing" % where)
+    for n in phase:
+        if n not in names or n == slot["name"]:
+            errors.append("%s: `phase` names %s, which is no other slot of the interface" % (where, n))
+        elif notes.get(n, {}).get("record") is False or "phase" in notes.get(n, {}):
+            errors.append("%s: `phase` names %s, which is no recorded slot" % (where, n))
     return errors
 
 
@@ -1944,7 +1980,7 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
     for kind in kind_names:
         spec = ann["objects"][kind]
         entry = {"name": kind, "type": spec["type"], "scope": spec["scope"], "table": spec.get("table"), "inside": spec.get("inside")}
-        for key in ("vtable", "vtable_declared", "vtable_symbol", "vtable_secondary", "vptr", "vptr_unset", "kinds", "delta"):
+        for key in ("vtable", "vtable_declared", "vtable_symbol", "vtable_secondary", "vptr", "vptr_unset", "kinds", "delta", "outside"):
             if spec.get(key):
                 entry[key] = spec[key]
         if spec.get("vtable_symbol"):
@@ -2021,7 +2057,7 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
     errors += resolve_field_reaches(ann, object_fields, object_index, reach_table)
     errors += resolve_conditions(ann, object_fields, object_index)
     sites, inside_errors = check_inside(ann)
-    errors += inside_errors + check_elements(ann) + check_vptr(ann)
+    errors += inside_errors + check_elements(ann) + check_vptr(ann) + check_outside(ann)
     errors += check_delta(ann) + check_ctype(ann) + check_blobs(ann)
     by_function: dict[str, list[dict]] = {}
     for r in rows:
@@ -2092,7 +2128,14 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                     if "%s.%s" % (sub, s["name"]) not in imported_any:
                         continue
             skipped = s["name"] in unrecorded
-            functions = [] if skipped else functions_of(s, sub, assignment, note)
+            phase = None if skipped else note.get("phase")
+            if phase is not None:
+                errors += check_phase("%s.%s" % (sub, s["name"]), phase, s, names, notes)
+                phase_notes = [notes.get(n, {}) for n in phase if isinstance(phase, list) and n in names]
+                functions = list(dict.fromkeys(fn for n, n_note in zip(phase, phase_notes) for fn in functions_of({"name": n}, sub, assignment, n_note)))
+                note = dict(note, reads=sorted({r for n_note in [note] + phase_notes for r in n_note.get("reads", [])}))
+            else:
+                functions = [] if skipped else functions_of(s, sub, assignment, note)
             if skipped:
                 called.update(seam_calls(functions_of(s, sub, assignment, note), by_function, members))
             if not functions and not skipped:
@@ -2257,6 +2300,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             }
             if "playsAs" in note:
                 entry["playsAs"] = note["playsAs"]
+            if phase is not None:
+                entry["phase"] = list(phase)
             for a in args:
                 if a.get("root") is not None and (a["mode"] != "scalar" or a["type"] not in INTEGER_ARGS or "table" not in ann["objects"].get(a["root"], {})):
                     errors.append("%s.%s(%s): root %s needs an integer argument and a kind with a table" % (sub, s["name"], a["name"], a["root"]))
@@ -2665,6 +2710,8 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         L.append('    { "%s", %s, %s, %s, %d, %d, %d, %d, %d, %d },' % (o["name"], size, scope[o["scope"]], table_id.get(o["name"], "RT_ORDER"), inside_first, inside_count, first, count, int(o.get("delta") is True), int(bool(o.get("vptr_unset")))))
     L += ["};", "static const unsigned kReplayObjectKindCount = %d;" % len(objects), "",
           "static const unsigned short kReplayPolyKinds[] = { %s };" % (", ".join(poly_kinds) or "0"), "",
+          "static const unsigned short kReplayOutsideKinds[][2] = { %s };" % (", ".join("{ %s, %s }" % (kind_id[o["name"]], kind_id[o["outside"]]) for o in objects if o.get("outside")) or "{ 0, 0 }"),
+          "static const unsigned kReplayOutsideKindCount = %d;" % sum(1 for o in objects if o.get("outside")), "",
           "enum ReplayCallbackId {"]
     L += ["    RCB_%s," % upper(c["name"]) for c in model["callbacks"]]
     L += ["    RCB_COUNT", "};", ""]
@@ -2948,6 +2995,11 @@ def render_hooks(ann: dict, model: dict) -> str:
         L.append("    if (slot == RSL_%s_%s || slot == RSL_%s_%s)" % (upper(sub), upper(region["size"]), upper(sub), upper(region["init"])))
         L.append("        return true;")
     L += ["    return false;", "}", ""]
+    phased = [sub for sub, spec in subsystems.items() if not spec.get("world") and any(s.get("phase") for s in spec["slots"].values())]
+    L.append("bool HasPhaseSlot(unsigned sub)")
+    L.append("{")
+    L.append("    return %s;" % (" || ".join("sub == SUB_%s" % upper(sub) for sub in phased) or "false"))
+    L += ["}", ""]
     return "\n".join(L)
 
 
@@ -3044,6 +3096,8 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
     if kinded is not None and not unrecorded:
         a = s["args"][kinded]
         L.append("    SlotScope scope(%s, SUB_%s, roots, true, a%d != nullptr && a%d >= sizeof(*a%d) ? (int)a%d->kind : -1);" % (rid, upper(sub), kinded, a["sizeIndex"], kinded, kinded))
+    elif s.get("phase") and not unrecorded:
+        L.append("    SlotScope scope(%s, SUB_%s, roots, RecordsPhase(SUB_%s));" % (rid, upper(sub), upper(sub)))
     else:
         L.append("    SlotScope scope(%s, SUB_%s, roots%s);" % (rid, upper(sub), ", false" if unrecorded else ""))
     for i, a in enumerate(s["args"]):

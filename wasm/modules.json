@@ -286,6 +286,7 @@
       "SimAlloc": [["int"], "linear"],
       "SimAllocTagged": [["linear", "int"], "linear"],
       "SimFree": [["linear"], "void"],
+      "SimRealloc": [["linear", "int"], "linear"],
       "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
       "SimCaptureAlloc": [["int", "linear"], "linear"],
       "GetGafFrame": [["linear", "int"], "linear"],
@@ -411,7 +412,8 @@
       "majors": {
         "economy": 5,
         "econworld": 5,
-        "network": 2
+        "network": 2,
+        "services": 4
       },
       "data_base": 229376,
       "table_base": 80,
@@ -453,6 +455,9 @@
         },
         "network": {
           "SendShareMapInfo": [["int", "int"], "void"]
+        },
+        "services": {
+          "RecordSimEvent": [["int", "int", "linear", "int"], "void"]
         }
       },
       "publishes": {"16": 16, "17": 16, "18": 28}
@@ -591,6 +596,7 @@
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },
@@ -1031,6 +1037,7 @@
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
+          "SimFree": [["linear"], "void"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetSlotDpid": [["int"], "int"],
           "FindSlotByDpid": [["int"], "int"],
@@ -1104,6 +1111,7 @@
         },
         "services": {
           "RandomInt": [["int"], "int"],
+          "SimAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
@@ -1215,6 +1223,8 @@
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "SimRealloc": [["linear", "int"], "linear"],
+          "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },

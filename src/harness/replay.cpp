@@ -32,7 +32,7 @@ enum HandleKind { OBJ_FILE, OBJ_RECORD, OBJ_BANK, OBJ_CALLBACK };
 static_assert(OBJ_CALLBACK == REPLAY_HANDLE_CALLBACK, "the callback handles are numbered as the object fields number them");
 
 struct Recording {
-    Recording() : on(true), windowed(false), phase(false), first(0), last(0) {}
+    Recording() : on(true), windowed(false), phase(false), first(0), last(0) { table.tracksClassChanges = true; }
     bool on;
     bool windowed;
     bool phase;
@@ -640,6 +640,8 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     ReplayCalls() = 1;
 }
 
+void FlushClassChanges(ReplayText& t);
+
 void SlotLeave()
 {
     s_open = false;
@@ -648,8 +650,13 @@ void SlotLeave()
     Recording& r = *s_rec[s_sub];
     ReplayCalls() = 0;
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
+    unsigned writesStart = s_call.Size();
     CaptureSet(sets.writes, sets.writeCount, 'w');
     CaptureObjectSet(sets, false);
+    ReplayText classChanges;
+    FlushClassChanges(classChanges);
+    s_call.Insert(writesStart, classChanges);
+    classChanges.Free();
     if (strcmp(kReplaySubsystems[s_sub].name, "weapons") == 0) {
         ReplayCacheStart after;
         ReplayCaptureDebrisCache(after);
@@ -1113,7 +1120,9 @@ template <class T> void ImportResult(ReplayText& t, T value)
 void ImportResultObject(ReplayText& t, unsigned kind, const void* p)
 {
     t.Add(" = ");
+    Table().newObject = true;
     ReplayAddObjectName(t, Table(), kind, p, true);
+    Table().newObject = false;
 }
 
 void ArgWeaponResult(ReplayText& t, const void* p, unsigned count, ...)
@@ -1349,8 +1358,28 @@ void FinishNested(ReplayText& line)
     line.Free();
 }
 
+void FlushClassChanges(ReplayText& t)
+{
+    std::vector<unsigned>& changes = Table().classChanges;
+    for (unsigned i = 0; i + 3 < changes.size(); i += 4) {
+        t.Add("  m ");
+        for (unsigned part = 0; part < 2; part++) {
+            unsigned kind = changes[i + part * 2];
+            unsigned ordinal = changes[i + part * 2 + 1];
+            t.Add(kReplayObjectKinds[kind].name);
+            t.AddChar('#');
+            t.AddUnsigned(kReplayObjectKinds[kind].table == RT_ORDER ? ordinal : ordinal - 1);
+            if (part == 0)
+                t.AddChar(' ');
+        }
+        t.AddChar('\n');
+    }
+    changes.clear();
+}
+
 void FinishImport(ReplayText& line, const ReplayRoots& roots)
 {
+    FlushClassChanges(s_call);
     s_call.AddText(line);
     s_call.AddChar('\n');
     line.Free();

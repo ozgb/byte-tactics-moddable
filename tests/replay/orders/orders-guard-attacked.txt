@@ -1576,6 +1576,7 @@ call 19 RunOrders
 call 19 RunSecondaryOrders
   a unit Unit#251
 call 20 ExpandGroupCommand
+  r Unit#2.flags 0x90240231
   a command.kind 297
   a command.unit Unit#1
   a command.mode 3
@@ -1613,6 +1614,7 @@ call 20 RunSecondaryOrders
   a unit Unit#1
 call 20 RunOrders
   r Unit#2.list Order#7
+  r Unit#2.flags 0x90240221
   r Order#7.state 0
   r Order#7.attached null
   r Order#7.next null
@@ -1694,6 +1696,7 @@ call 21 RunOrders
 call 21 RunSecondaryOrders
   a unit Unit#251
 call 22 ExpandGroupCommand
+  r Unit#3.flags 0x90240231
   a command.kind 297
   a command.unit Unit#1
   a command.mode 7
@@ -1735,6 +1738,7 @@ call 22 RunSecondaryOrders
   a unit Unit#2
 call 22 RunOrders
   r Unit#3.list Order#3
+  r Unit#3.flags 0x90240221
   r Order#3.state 0
   r Order#3.kind 18
   r Order#3.flags_42 12801
@@ -1809,6 +1813,7 @@ call 23 RunOrders
 call 23 RunSecondaryOrders
   a unit Unit#251
 call 24 ExpandGroupCommand
+  r Unit#4.flags 0x90240231
   a command.kind 297
   a command.unit Unit#1
   a command.mode 7
@@ -1859,6 +1864,7 @@ call 24 RunSecondaryOrders
   a unit Unit#3
 call 24 RunOrders
   r Unit#4.list Order#8
+  r Unit#4.flags 0x90240221
   r Order#8.state 0
   r Order#8.attached null
   r Order#8.next null

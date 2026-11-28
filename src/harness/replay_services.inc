@@ -6,6 +6,7 @@ void ReplayImportEnd(ReplayImport& c)
 {
     ReplayText& t = s_call;
     const ReplayArg* a = c.args;
+    unsigned lineStart = t.Size();
     t.Add("  i ");
     t.Add(kReplayImportNames[c.id]);
     switch (c.id) {
@@ -580,6 +581,10 @@ void ReplayImportEnd(ReplayImport& c)
         break;
     }
     }
+    ReplayText classChanges;
+    FlushClassChanges(classChanges);
+    t.Insert(lineStart, classChanges);
+    classChanges.Free();
     ImportRng(t, c.id);
     t.AddChar('\n');
     ImportServiceObjects(t, c);

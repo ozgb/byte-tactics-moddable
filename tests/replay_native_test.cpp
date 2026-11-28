@@ -825,6 +825,36 @@ const char* LastResult(const char* line)
     return found == nullptr ? "" : found;
 }
 
+bool ParseObjectName(const char* text, unsigned* kind, unsigned* ordinal)
+{
+    const char* hash = strchr(text, '#');
+    if (hash == nullptr)
+        return false;
+    for (unsigned k = 0; k < kReplayObjectKindCount; k++) {
+        size_t length = strlen(kReplayObjectKinds[k].name);
+        if (length == (size_t)(hash - text) && strncmp(text, kReplayObjectKinds[k].name, length) == 0) {
+            *kind = k;
+            *ordinal = (unsigned)strtoul(hash + 1, nullptr, 10) + (kReplayObjectKinds[k].table == RT_ORDER ? 0 : 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ApplyClassChange(const char* from, const char* to)
+{
+    if (strchr(from, '.') != nullptr)
+        return false;
+    unsigned oldKind;
+    unsigned oldOrdinal;
+    unsigned newKind;
+    unsigned newOrdinal;
+    if (!ParseObjectName(from, &oldKind, &oldOrdinal) || !ParseObjectName(to, &newKind, &newOrdinal))
+        Fatal(g_file, g_callIndex, "a class change of an address that names no objects", from);
+    g_objects.Rename(oldKind, oldOrdinal, newKind, newOrdinal);
+    return true;
+}
+
 bool IsOutOrWalkLine(const char* line)
 {
     return strncmp(line, "  o ", 4) == 0 || strncmp(line, "  m ", 4) == 0;
@@ -1047,11 +1077,12 @@ const char* Enter(const ReplayText& actual)
             g_cursor++;
             continue;
         }
-        if (g_outCount < MAX_OUTS) {
-            char* name = g_lines[g_cursor] + 4;
-            char* sp = strchr(name, ' ');
-            if (sp != nullptr) {
-                *sp = '\0';
+        char* name = g_lines[g_cursor] + 4;
+        char* sp = strchr(name, ' ');
+        if (sp != nullptr) {
+            *sp = '\0';
+            bool changed = g_lines[g_cursor][2] == 'm' && ApplyClassChange(name, sp + 1);
+            if (!changed && g_outCount < MAX_OUTS) {
                 g_outNames[g_outCount] = name;
                 g_outValues[g_outCount] = sp + 1;
                 g_outWalk[g_outCount] = g_lines[g_cursor][2] == 'm';
@@ -4007,6 +4038,14 @@ void ReplayCall(const char* file, Outcome& out)
                     Fatal(file, g_callIndex, "a value that cannot be restored", space + 1);
                 }
             }
+            *space = ' ';
+        }
+    }
+    for (int k = first; k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0; k++) {
+        char* space = strncmp(g_lines[k], "  m ", 4) == 0 ? strchr(g_lines[k] + 4, ' ') : nullptr;
+        if (space != nullptr) {
+            *space = '\0';
+            ApplyClassChange(g_lines[k] + 4, space + 1);
             *space = ' ';
         }
     }

@@ -56,3 +56,9 @@ while IFS=$'\t' read -r log name variant expect field file; do
 done < <(rows wasm-inject)
 cp tests/wasm/fixtures/mission_pointer_fields.wasm "$bindir/"
 run replay_wasm_pointer_fields replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/mission_pointer_fields.wasm" --no-budgets tests/wasm/fixtures/mission_pointer_fields.txt
+# a recording without its class change must not replay: the replayed module holds the old class
+sed '/^  m PathOrder#1 PlainOrderFx#1$/d' "$rec/orders/orders-air.txt" > "$logs/orders-air-without-class-change.txt"
+if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-without-class-change.txt" >/dev/null 2>&1; then
+  echo "ci_replays.sh: orders-air replays without its class change line" >&2
+  exit 1
+fi

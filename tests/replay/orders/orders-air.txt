@@ -2318,6 +2318,7 @@ call 4095 RunOrders
   i services.Emit (329,Unit#3,PathOrder#4,90) 16
   i services.Emit (330,Unit#3,PathOrder#4,48) 16
   i services.Emit (326,Unit#3,null) 12
+  m PathOrder#1 PlainOrderFx#1
   i services.Emit (327,Unit#3,PlainOrderFx#1) 12
   i services.Emit (326,Unit#3,PathOrder#4) 12
   w Order#8.state 2
@@ -2732,6 +2733,7 @@ call 4099 RunOrders
 call 4099 RunSecondaryOrders
   a unit Unit#256
 call 4100 ExpandGroupCommand
+  r Unit#5.flags 0x9024233a
   a command.kind 297
   a command.unit Unit#1
   a command.mode 9
@@ -2808,6 +2810,7 @@ call 4100 RunOrders
   r Unit#5.cell (60,23)
   r Unit#5.spatialBucket SpatialBucket#91
   r Unit#5.list Order#11
+  r Unit#5.flags 0x9024232a
   r Unit#5.posX 64257579
   r Unit#5.posZ 25607439
   r Order#11.state 0
@@ -2853,12 +2856,12 @@ call 4100 RunOrders
   m Unit#5.weapon0Flags 18
   i services.Emit (314,Unit#5,0) 12
   i services.Emit (314,Unit#5,0) 12
-  i movement.NewPathOrderAt Order#11 (24951339,65536,27035919) = PathOrder#1
-  i services.Emit (330,Unit#5,PathOrder#1,336) 16
-  i services.Emit (326,Unit#5,PathOrder#1) 12
+  i movement.NewPathOrderAt Order#11 (24951339,65536,27035919) = PathOrder#5
+  i services.Emit (330,Unit#5,PathOrder#5,336) 16
+  i services.Emit (326,Unit#5,PathOrder#5) 12
   i services.ScheduleTargetingFireAtWill Unit#5 = null
   w Order#11.state 2
-  w Order#11.attached PathOrder#1
+  w Order#11.attached PathOrder#5
   w Order#11.next Order#12
   w Order#11.flags_42 37907
   w Order#11.flags 225

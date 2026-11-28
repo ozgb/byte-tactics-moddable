@@ -199,6 +199,12 @@ class Marks(unittest.TestCase):
         self.assertEqual(self.after(lines, "  i los_radar.GetMapCell 33 8 = Cell#1825")[:1], ["o"])
         self.assertIn("  o Cell#1825.metal 3", lines)
 
+    def test_a_class_change_comes_before_the_line_that_names_the_new_class(self):
+        lines = self.lines("orders", "orders-air")
+        at = lines.index("  m PathOrder#1 PlainOrderFx#1")
+        self.assertEqual(lines[at + 1], "  i services.Emit (327,Unit#3,PlainOrderFx#1) 12")
+        self.assertNotIn("PathOrder#1", "\n".join(lines[at + 1:at + 2]))
+
     def test_only_the_subsystems_that_walk_after_imports_have_walk_lines(self):
         for path in sorted(replay.RECORDINGS.glob("*/**/*.txt")):
             if path.relative_to(replay.RECORDINGS).parts[0] in ("units", "movement", "orders", "weapons"):

@@ -15,6 +15,7 @@ public:
     void AddF64(unsigned low, unsigned high);
     void AddString(const char* text);
     void AddText(const ReplayText& other);
+    void Insert(unsigned at, const ReplayText& other);
     const char* Data() const;
     unsigned Size() const;
 

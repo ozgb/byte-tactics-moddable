@@ -75,6 +75,12 @@ public:
     void* Pointer(unsigned kind, unsigned ordinal) const;
     void Bind(unsigned kind, unsigned ordinal, void* p);
     void Forget(const void* p);
+    void Unbind(unsigned kind, const void* p);
+    void Rename(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal);
+    void NoteClassChange(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal);
+    bool tracksClassChanges = false;
+    bool newObject = false;
+    std::vector<unsigned> classChanges;
     unsigned Count(unsigned kind) const { return count[kind]; }
 
 private:

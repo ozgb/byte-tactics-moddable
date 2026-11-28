@@ -478,6 +478,38 @@ void ReplayObjectTable::Forget(const void* p)
     }
 }
 
+void ReplayObjectTable::Unbind(unsigned kind, const void* p)
+{
+    if (kind >= KINDS)
+        return;
+    bool found = false;
+    for (unsigned at = 0; at < count[kind]; at++) {
+        if (objects[kind][at] == p) {
+            objects[kind][at] = nullptr;
+            found = true;
+        }
+    }
+    if (found)
+        Rebuild(kind);
+}
+
+void ReplayObjectTable::Rename(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal)
+{
+    void* p = Pointer(oldKind, oldOrdinal);
+    if (p == nullptr)
+        return;
+    Unbind(oldKind, p);
+    Bind(newKind, newOrdinal, p);
+}
+
+void ReplayObjectTable::NoteClassChange(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal)
+{
+    classChanges.push_back(oldKind);
+    classChanges.push_back(oldOrdinal);
+    classChanges.push_back(newKind);
+    classChanges.push_back(newOrdinal);
+}
+
 void ReplayObjectTable::Rebuild(unsigned kind)
 {
     memset(slots[kind], 0xff, sizeof slots[kind]);
@@ -883,6 +915,26 @@ unsigned ReplayLengthOf(const ReplayLength& length, const void* object)
     return n > MAX_ARRAY_ELEMENTS ? MAX_ARRAY_ELEMENTS : (unsigned)n;
 }
 
+namespace {
+
+unsigned PolyFamilyOf(unsigned kind)
+{
+    static unsigned family[REPLAY_OBJECT_KINDS];
+    static bool made = false;
+    if (!made) {
+        for (unsigned k = 0; k < REPLAY_OBJECT_KINDS; k++)
+            family[k] = kReplayObjectKindCount;
+        for (unsigned b = 0; b < kReplayObjectKindCount; b++) {
+            for (unsigned i = 0; i < kReplayObjectKinds[b].polyCount; i++)
+                family[kReplayPolyKinds[kReplayObjectKinds[b].polyFirst + i]] = b;
+        }
+        made = true;
+    }
+    return kind < REPLAY_OBJECT_KINDS ? family[kind] : kReplayObjectKindCount;
+}
+
+}
+
 void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind, const void* p, bool assign)
 {
     p = LoadSideNative(kind, p);
@@ -900,6 +952,15 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         t.Add("#?");
         return;
     }
+    unsigned declared = kind;
+    if (!table.tracksClassChanges && kReplayObjectKinds[declared].polyCount != 0) {
+        const ReplayObjectKind& base = kReplayObjectKinds[declared];
+        for (unsigned i = 0; i < base.polyCount; i++) {
+            unsigned held = kReplayPolyKinds[base.polyFirst + i];
+            if (held != actual && table.Find(held, p) != 0)
+                actual = held;
+        }
+    }
     kind = actual;
     unsigned site;
     unsigned ordinal;
@@ -913,7 +974,27 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         AddSiteMember(t, s, index);
         return;
     }
+    unsigned heldKind = kReplayObjectKindCount;
+    unsigned heldOrdinal = 0;
+    if (table.tracksClassChanges) {
+        unsigned family = PolyFamilyOf(kind);
+        if (family != kReplayObjectKindCount) {
+            const ReplayObjectKind& base = kReplayObjectKinds[family];
+            for (unsigned i = 0; i < base.polyCount && heldOrdinal == 0; i++) {
+                unsigned other = kReplayPolyKinds[base.polyFirst + i];
+                if (other != kind && table.Find(other, p) != 0) {
+                    heldKind = other;
+                    heldOrdinal = table.Find(other, p);
+                }
+            }
+        }
+    }
     ordinal = assign ? table.Name(kind, p) : table.Find(kind, p);
+    if (heldOrdinal != 0 && ordinal != 0) {
+        if (!table.newObject)
+            table.NoteClassChange(heldKind, heldOrdinal, kind, ordinal);
+        table.Unbind(heldKind, p);
+    }
     t.Add(kReplayObjectKinds[kind].name);
     if (ordinal == 0) {
         t.Add("#?");

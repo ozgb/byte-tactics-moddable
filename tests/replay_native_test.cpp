@@ -365,10 +365,31 @@ struct LoadObject {
 };
 
 std::vector<LoadObject> g_loadObjects;
+std::vector<const void*> g_countedTables;
+
+void NoteLoadField(const ReplayObjectField& f, const void* object)
+{
+    if (f.object != ROK_FRAMETABLE || strcmp(f.name, "count") != 0 || object == nullptr)
+        return;
+    for (size_t i = 0; i < g_countedTables.size(); i++) {
+        if (g_countedTables[i] == object)
+            return;
+    }
+    g_countedTables.push_back(object);
+}
+
+bool CountNamed(const void* table)
+{
+    for (size_t i = 0; i < g_countedTables.size(); i++) {
+        if (g_countedTables[i] == table)
+            return true;
+    }
+    return false;
+}
 
 void MapLoadObject(void* object, unsigned kind)
 {
-    if (!ReplayWasmActive() || object == nullptr || (kind != ROK_FRAMETABLE && kind != ROK_GAFFRAME))
+    if (!ReplayWasmActive() || object == nullptr || !ReplayLoadSideKind(kind))
         return;
     for (size_t i = 0; i < g_loadObjects.size(); i++) {
         if (g_loadObjects[i].native == object)
@@ -381,7 +402,7 @@ void MapLoadObject(void* object, unsigned kind)
 
 void MapLoadTarget(const ReplayObjectField& f, const char* value)
 {
-    if (ReplayWasmActive() && f.kind == RK_PTR && (f.target == ROK_FRAMETABLE || f.target == ROK_GAFFRAME) && strcmp(value, "null") != 0)
+    if (ReplayWasmActive() && f.kind == RK_PTR && ReplayLoadSideKind(f.target) && strcmp(value, "null") != 0)
         MapLoadObject(ReplayResolveObject(value, nullptr, g_objects, AllocObject), f.target);
 }
 
@@ -391,8 +412,11 @@ void SyncLoadObjects()
         LoadObject& o = g_loadObjects[i];
         unsigned char* copy = ReplayWasmLinear(LoadAddress(o.native));
         memcpy(copy, o.native, o.size);
-        if (o.kind == ROK_FRAMETABLE)
+        if (o.kind == ROK_FRAMETABLE) {
             ((FrameTable*)copy)->entries = nullptr;
+            if (!CountNamed(o.native))
+                ((FrameTable*)copy)->count = 0xffff;
+        }
         if (o.kind != ROK_GAFFRAME)
             continue;
         const GafFrame* frame = (const GafFrame*)o.native;
@@ -426,6 +450,7 @@ void ForgetLoadObjects()
         }
     }
     g_loadObjects.clear();
+    g_countedTables.clear();
 }
 
 char* g_text;
@@ -1179,6 +1204,7 @@ bool ApplyReachField(void* object, unsigned kind, const char* suffix)
     if (object == nullptr || value == nullptr || f == nullptr)
         return true;
     MapLoadTarget(*f, value);
+    NoteLoadField(*f, object);
     return ReplayRestoreObjectField(*f, object, value, g_objects, AllocObject);
 }
 
@@ -3557,6 +3583,7 @@ bool RestoreObjectLine(const char* name, const char* value, const char* file, co
     if (f->object == ROK_EXPLODEDSLOT && f->kind == RK_REF)
         AdoptCachedPiece(*f, p, value);
     MapLoadTarget(*f, value);
+    NoteLoadField(*f, p);
     if (!ReplayRestoreObjectField(*f, p, value, g_objects, AllocObject))
         Fatal(file, g_callIndex, "a value that cannot be restored", value);
     g_known.Set(name, value);

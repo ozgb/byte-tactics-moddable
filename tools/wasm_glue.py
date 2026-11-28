@@ -72,6 +72,8 @@ ENGINE_SLOTS = {
     ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
 }
 
+LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model")}
+
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
 SCHEDULED = {
@@ -570,6 +572,9 @@ def import_thunk(w, group, slot, function):
             w(f"    if ({name}Error != nullptr)")
             w(f"        return {name}Error;")
             w(f"    {ctype} {name} = ({ctype}){name}Native;")
+        elif (group, slot.name, name) in LOAD_DATA_ARGS:
+            w(f"    GLUE_NEED(\"{label}\", {i});")
+            w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
         else:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
@@ -641,6 +646,7 @@ def tables(manifest, all_seams):
                    "units", "players", "map", "scripts", "movement", "mission", "network", "ref", "rand_stream", "services", "seams"):
         w(f"#include \"../../interfaces/{header}.h\"")
     w("#include \"../util/engine_services.h\"")
+    w("#include \"../state/load_data.h\"")
     w("#include \"module_glue.h\"")
     w()
     w("namespace {")

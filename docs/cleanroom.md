@@ -98,7 +98,7 @@ command by `--secret-env` and never written to disk (see Credentials).
   plain files on the host, so this catches a mistaken edit, not a forgery.
 - **Proxy log check:** after every session `launch.py` runs `proxy.py --check-log` and writes its output to
   `SESSION/check-log.txt`, ending `check-log: pass` or `check-log: fail (exit N)`. A failure makes the exit status
-  5 when the agent's was 0.
+  5 when the agent's was 0. A failure that lists only refused requests (every request line `"status": 403`, or 400, and no `tunnels refused for a server name that is not the target` line) doesn't block a merge: the spec writer lists each refusal in the hand-over (the `spec-writer` and `maintainer` skills).
 - **Git:** the agent runs `git bundle create /srv/outbox/.btm.tmp BRANCH ...` and renames the
   file to `/srv/outbox/btm.bundle`. No repository is shared: the broker opens the bundle with
   `O_NOFOLLOW` through a descriptor of the outbox directory (a symlink is refused), checks that it

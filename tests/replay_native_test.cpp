@@ -433,7 +433,6 @@ char* g_lines[MAX_LINES];
 int g_lineCount;
 char g_subsystem[48];
 bool g_importChanges;
-bool g_forgetAllocations;
 const char* g_file = "";
 
 int g_callIndex;
@@ -1762,8 +1761,7 @@ void* AllocAnswer(const char* result, unsigned size)
     if (strcmp(result, "null") == 0)
         return nullptr;
     void* p = SimAlloc(size);
-    if (g_forgetAllocations)
-        g_objects.Forget(p);
+    g_objects.Forget(p, size);
     const char* hash = strchr(result, '#');
     int kind = hash == nullptr ? -1 : ReplayFindObjectKind(result, (unsigned)(hash - result));
     if (kind >= 0 && hash[1] != '?')
@@ -4158,7 +4156,6 @@ void ReplayFile(const char* file, Outcome& out, int mutation = MUT_NONE)
     if (known == nullptr)
         Fatal(file, 0, "not a simulation subsystem", g_subsystem);
     g_importChanges = known->recordsImportChanges != 0;
-    g_forgetAllocations = known->forgetsAllocations != 0;
     if (tail[0] != '\0' || !known->complete)
         Fatal(file, 0, "the annotations of this subsystem are not complete, so its recordings cannot be replayed", g_subsystem);
     char want[32];
@@ -6012,6 +6009,32 @@ void SimPlumbingSelfTest()
     args[1] = 5;
     RecordSimEvent(SIM_EVENT_SOUND, 1, args, 2);
     Check(g_diffs == 1 && strstr(g_detail.Data(), "[3,5]") != nullptr, "and so are the arguments of an event");
+}
+
+void FreedThenAllocatedAgainSelfTest()
+{
+    printf("services: a block freed and allocated again\n");
+    ResetBlock();
+    const char* body =
+        "  i services.SimAlloc 32 = alloc#1\n"
+        "  i services.SimFree alloc#1\n"
+        "  i services.SimAlloc 32 = alloc#2\n"
+        "  i services.SimAlloc 64 = alloc#3\n"
+        "  i services.SimFree alloc#2\n"
+        "  i services.SimFree alloc#3\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    void* first = SimAlloc(32);
+    SimFree(first);
+    void* second = SimAlloc(32);
+    void* third = SimAlloc(64);
+    Check(second == first, "the block heap hands the freed block out again");
+    Check(g_objects.Pointer(ROK_ALLOC, 2) == second && g_objects.Pointer(ROK_ALLOC, 3) == third, "the new names are the recording's");
+    Check(g_objects.Find(ROK_ALLOC, second) == 2, "the block has its new name only");
+    SimFree(second);
+    SimFree(third);
+    ReplayAnswerHook() = nullptr;
+    Check(g_diffs == 0 && g_importIndex == 6, "a free followed by an allocation of the same size replays as equal");
 }
 
 void LoadReadsSelfTest()
@@ -9693,6 +9716,7 @@ int SelfTest(const char* file)
     FilesSelfTest();
     CommandsSelfTest();
     SimPlumbingSelfTest();
+    FreedThenAllocatedAgainSelfTest();
     LoadReadsSelfTest();
     GafCursorSelfTest();
     RawPointerSelfTest();

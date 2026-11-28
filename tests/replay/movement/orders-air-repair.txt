@@ -689,24 +689,32 @@ call 685 NewPathOrderToUnitAtAngle
   a unit Unit#2
   a angle 1
   i services.SimAlloc 54 = alloc#2
-  i units.UnitRefInit PathOrder#1.ref Unit#2 null
-  o PathOrder#1.ref.owner Unit#2
-  o PathOrder#1.ref.next PathOrder#2.ref
+  i units.UnitRefInit PathOrderAttach#2 Unit#2 null
+  o PathOrderAttach#2.owner Unit#2
+  o PathOrderAttach#2.next PathOrder#2.ref
+  o PathOrderAttach#2.value null
   o PathOrder#2.ref.next Order#2.link
   o PathOrder#2.ref.value null
-  w PathOrder#1.approachRadius 0
-  w PathOrder#1.flags 5
-  w PathOrder#1.posX 31034852
-  w PathOrder#1.posY 6094848
-  w PathOrder#1.posZ 23409152
-  o result PathOrder#1
+  w PathOrder#3.source Order#2
+  w PathOrder#3.approachRadius 0
+  w PathOrder#3.altitude 0
+  w PathOrder#3.heading 0
+  w PathOrder#3.followOffset 0
+  w PathOrder#3.flags 5
+  w PathOrder#3.piece 1
+  w PathOrder#3.unit Unit#4
+  w PathOrder#3.posX 31034852
+  w PathOrder#3.posY 6094848
+  w PathOrder#3.posZ 23409152
+  o result PathOrder#3
 call 685 Apply
+  r PathOrder#3.ref.owner Unit#2
   a event.kind 329
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#3
   a event.value 0
   a size 16
-  w PathOrder#1.flags 13
+  w PathOrder#3.flags 13
   o result 1
 call 685 Apply
   a event.kind 326
@@ -728,9 +736,9 @@ call 685 Apply
 call 685 Apply
   a event.kind 326
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#3
   a size 12
-  w LiteGoal#1.target PathOrder#1
+  w LiteGoal#1.target PathOrder#3
   o result 1
 call 685 UpdateMotion
   r Unit#4.flags 0x10e40026
@@ -750,9 +758,9 @@ call 685 UpdateMotion
   w UnitMotion#2.lastMoveTick 685
   w UnitMotion#2.p2X 21436
   w UnitMotion#2.p2Z -18608
-  w PathOrder#1.posX 30408704
-  w PathOrder#1.posY 1376256
-  w PathOrder#1.posZ 22020096
+  w PathOrder#3.posX 30408704
+  w PathOrder#3.posY 1376256
+  w PathOrder#3.posZ 22020096
 call 685 UpdateMotion
   a unit Unit#251
   i services.SchedPublish 14 8
@@ -1109,23 +1117,33 @@ call 700 NewPathOrderToUnitAtAngle
   a order Order#2
   a unit Unit#2
   a angle 1
-  i services.SimAlloc 54 = alloc#1
-  i units.UnitRefInit PathOrder#2.ref Unit#2 null
-  o PathOrder#2.ref.owner Unit#2
-  o PathOrder#2.ref.next PathOrder#1.ref
-  o PathOrder#1.ref.next Order#2.link
-  w PathOrder#2.flags 5
-  w PathOrder#2.posX 30534220
-  w PathOrder#2.posY 5111808
-  w PathOrder#2.posZ 22309556
-  o result PathOrder#2
+  i services.SimAlloc 54 = alloc#3
+  i units.UnitRefInit PathOrderAttach#3 Unit#2 null
+  o PathOrderAttach#3.owner Unit#2
+  o PathOrderAttach#3.next PathOrder#3.ref
+  o PathOrderAttach#3.value null
+  o PathOrder#3.ref.next Order#2.link
+  o PathOrder#3.ref.value null
+  w PathOrder#4.source Order#2
+  w PathOrder#4.approachRadius 0
+  w PathOrder#4.altitude 0
+  w PathOrder#4.heading 0
+  w PathOrder#4.followOffset 0
+  w PathOrder#4.flags 5
+  w PathOrder#4.piece 1
+  w PathOrder#4.unit Unit#4
+  w PathOrder#4.posX 30534220
+  w PathOrder#4.posY 5111808
+  w PathOrder#4.posZ 22309556
+  o result PathOrder#4
 call 700 Apply
+  r PathOrder#4.ref.owner Unit#2
   a event.kind 329
   a event.unit Unit#4
-  a event.target PathOrder#2
+  a event.target PathOrder#4
   a event.value 0
   a size 16
-  w PathOrder#2.flags 13
+  w PathOrder#4.flags 13
   o result 1
 call 700 Apply
   a event.kind 326
@@ -1138,18 +1156,18 @@ call 700 Apply
 call 700 Apply
   a event.kind 327
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#3
   a size 12
-  i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
+  i units.UnitRefUnlink PathOrder#3.ref
+  o PathOrder#3.ref.owner null
   i services.SimFree alloc#2
   o result 1
 call 700 Apply
   a event.kind 326
   a event.unit Unit#4
-  a event.target PathOrder#2
+  a event.target PathOrder#4
   a size 12
-  w LiteGoal#1.target PathOrder#2
+  w LiteGoal#1.target PathOrder#4
   o result 1
 call 700 UpdateMotion
   r Unit#4.flags 0x10e40026
@@ -1169,9 +1187,9 @@ call 700 UpdateMotion
   w UnitMotion#2.lastMoveTick 700
   w UnitMotion#2.p2X 30323
   w UnitMotion#2.p2Z 25448
-  w PathOrder#2.posX 30408704
-  w PathOrder#2.posY 1376256
-  w PathOrder#2.posZ 22020096
+  w PathOrder#4.posX 30408704
+  w PathOrder#4.posY 1376256
+  w PathOrder#4.posZ 22020096
 call 700 UpdateMotion
   a unit Unit#251
   i services.SchedPublish 14 8
@@ -1518,23 +1536,33 @@ call 715 NewPathOrderToUnitAtAngle
   a order Order#2
   a unit Unit#2
   a angle 1
-  i services.SimAlloc 54 = alloc#2
-  i units.UnitRefInit PathOrder#1.ref Unit#2 null
-  o PathOrder#1.ref.owner Unit#2
-  o PathOrder#1.ref.next PathOrder#2.ref
-  o PathOrder#2.ref.next Order#2.link
-  w PathOrder#1.flags 5
-  w PathOrder#1.posX 30413232
-  w PathOrder#1.posY 4128768
-  w PathOrder#1.posZ 22030558
-  o result PathOrder#1
+  i services.SimAlloc 54 = alloc#4
+  i units.UnitRefInit PathOrderAttach#4 Unit#2 null
+  o PathOrderAttach#4.owner Unit#2
+  o PathOrderAttach#4.next PathOrder#4.ref
+  o PathOrderAttach#4.value null
+  o PathOrder#4.ref.next Order#2.link
+  o PathOrder#4.ref.value null
+  w PathOrder#5.source Order#2
+  w PathOrder#5.approachRadius 0
+  w PathOrder#5.altitude 0
+  w PathOrder#5.heading 0
+  w PathOrder#5.followOffset 0
+  w PathOrder#5.flags 5
+  w PathOrder#5.piece 1
+  w PathOrder#5.unit Unit#4
+  w PathOrder#5.posX 30413232
+  w PathOrder#5.posY 4128768
+  w PathOrder#5.posZ 22030558
+  o result PathOrder#5
 call 715 Apply
+  r PathOrder#5.ref.owner Unit#2
   a event.kind 329
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#5
   a event.value 0
   a size 16
-  w PathOrder#1.flags 13
+  w PathOrder#5.flags 13
   o result 1
 call 715 Apply
   a event.kind 326
@@ -1547,18 +1575,18 @@ call 715 Apply
 call 715 Apply
   a event.kind 327
   a event.unit Unit#4
-  a event.target PathOrder#2
+  a event.target PathOrder#4
   a size 12
-  i units.UnitRefUnlink PathOrder#2.ref
-  o PathOrder#2.ref.owner null
-  i services.SimFree alloc#1
+  i units.UnitRefUnlink PathOrder#4.ref
+  o PathOrder#4.ref.owner null
+  i services.SimFree alloc#3
   o result 1
 call 715 Apply
   a event.kind 326
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#5
   a size 12
-  w LiteGoal#1.target PathOrder#1
+  w LiteGoal#1.target PathOrder#5
   o result 1
 call 715 UpdateMotion
   r Unit#4.flags 0x10e40026
@@ -1578,9 +1606,9 @@ call 715 UpdateMotion
   w UnitMotion#2.lastMoveTick 715
   w UnitMotion#2.p2X 25967
   w UnitMotion#2.p2Z 39278
-  w PathOrder#1.posX 30408704
-  w PathOrder#1.posY 1376256
-  w PathOrder#1.posZ 22020096
+  w PathOrder#5.posX 30408704
+  w PathOrder#5.posY 1376256
+  w PathOrder#5.posZ 22020096
 call 715 UpdateMotion
   a unit Unit#251
   i services.SchedPublish 14 8
@@ -1922,23 +1950,33 @@ call 730 NewPathOrderToUnitAtAngle
   a order Order#2
   a unit Unit#2
   a angle 1
-  i services.SimAlloc 54 = alloc#1
-  i units.UnitRefInit PathOrder#2.ref Unit#2 null
-  o PathOrder#2.ref.owner Unit#2
-  o PathOrder#2.ref.next PathOrder#1.ref
-  o PathOrder#1.ref.next Order#2.link
-  w PathOrder#2.flags 5
-  w PathOrder#2.posX 30409339
-  w PathOrder#2.posY 3145728
-  w PathOrder#2.posZ 22021566
-  o result PathOrder#2
+  i services.SimAlloc 54 = alloc#5
+  i units.UnitRefInit PathOrderAttach#5 Unit#2 null
+  o PathOrderAttach#5.owner Unit#2
+  o PathOrderAttach#5.next PathOrder#5.ref
+  o PathOrderAttach#5.value null
+  o PathOrder#5.ref.next Order#2.link
+  o PathOrder#5.ref.value null
+  w PathOrder#6.source Order#2
+  w PathOrder#6.approachRadius 0
+  w PathOrder#6.altitude 0
+  w PathOrder#6.heading 0
+  w PathOrder#6.followOffset 0
+  w PathOrder#6.flags 5
+  w PathOrder#6.piece 1
+  w PathOrder#6.unit Unit#4
+  w PathOrder#6.posX 30409339
+  w PathOrder#6.posY 3145728
+  w PathOrder#6.posZ 22021566
+  o result PathOrder#6
 call 730 Apply
+  r PathOrder#6.ref.owner Unit#2
   a event.kind 329
   a event.unit Unit#4
-  a event.target PathOrder#2
+  a event.target PathOrder#6
   a event.value 0
   a size 16
-  w PathOrder#2.flags 13
+  w PathOrder#6.flags 13
   o result 1
 call 730 Apply
   a event.kind 326
@@ -1951,18 +1989,18 @@ call 730 Apply
 call 730 Apply
   a event.kind 327
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#5
   a size 12
-  i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
-  i services.SimFree alloc#2
+  i units.UnitRefUnlink PathOrder#5.ref
+  o PathOrder#5.ref.owner null
+  i services.SimFree alloc#4
   o result 1
 call 730 Apply
   a event.kind 326
   a event.unit Unit#4
-  a event.target PathOrder#2
+  a event.target PathOrder#6
   a size 12
-  w LiteGoal#1.target PathOrder#2
+  w LiteGoal#1.target PathOrder#6
   o result 1
 call 730 UpdateMotion
   r Unit#4.flags 0x10e40026
@@ -1981,9 +2019,9 @@ call 730 UpdateMotion
   w UnitMotion#2.lastMoveTick 730
   w UnitMotion#2.p2X 12328
   w UnitMotion#2.p2Z 18890
-  w PathOrder#2.posX 30408704
-  w PathOrder#2.posY 1376256
-  w PathOrder#2.posZ 22020096
+  w PathOrder#6.posX 30408704
+  w PathOrder#6.posY 1376256
+  w PathOrder#6.posZ 22020096
 call 730 UpdateMotion
   a unit Unit#251
   i services.SchedPublish 14 8
@@ -2316,23 +2354,33 @@ call 745 NewPathOrderToUnitAtAngle
   a order Order#2
   a unit Unit#2
   a angle 1
-  i services.SimAlloc 54 = alloc#2
-  i units.UnitRefInit PathOrder#1.ref Unit#2 null
-  o PathOrder#1.ref.owner Unit#2
-  o PathOrder#1.ref.next PathOrder#2.ref
-  o PathOrder#2.ref.next Order#2.link
-  w PathOrder#1.flags 5
-  w PathOrder#1.posX 30408790
-  w PathOrder#1.posY 2162688
-  w PathOrder#1.posZ 22020299
-  o result PathOrder#1
+  i services.SimAlloc 54 = alloc#6
+  i units.UnitRefInit PathOrderAttach#6 Unit#2 null
+  o PathOrderAttach#6.owner Unit#2
+  o PathOrderAttach#6.next PathOrder#6.ref
+  o PathOrderAttach#6.value null
+  o PathOrder#6.ref.next Order#2.link
+  o PathOrder#6.ref.value null
+  w PathOrder#7.source Order#2
+  w PathOrder#7.approachRadius 0
+  w PathOrder#7.altitude 0
+  w PathOrder#7.heading 0
+  w PathOrder#7.followOffset 0
+  w PathOrder#7.flags 5
+  w PathOrder#7.piece 1
+  w PathOrder#7.unit Unit#4
+  w PathOrder#7.posX 30408790
+  w PathOrder#7.posY 2162688
+  w PathOrder#7.posZ 22020299
+  o result PathOrder#7
 call 745 Apply
+  r PathOrder#7.ref.owner Unit#2
   a event.kind 329
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#7
   a event.value 0
   a size 16
-  w PathOrder#1.flags 13
+  w PathOrder#7.flags 13
   o result 1
 call 745 Apply
   a event.kind 326
@@ -2345,18 +2393,18 @@ call 745 Apply
 call 745 Apply
   a event.kind 327
   a event.unit Unit#4
-  a event.target PathOrder#2
+  a event.target PathOrder#6
   a size 12
-  i units.UnitRefUnlink PathOrder#2.ref
-  o PathOrder#2.ref.owner null
-  i services.SimFree alloc#1
+  i units.UnitRefUnlink PathOrder#6.ref
+  o PathOrder#6.ref.owner null
+  i services.SimFree alloc#5
   o result 1
 call 745 Apply
   a event.kind 326
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#7
   a size 12
-  w LiteGoal#1.target PathOrder#1
+  w LiteGoal#1.target PathOrder#7
   o result 1
 call 745 UpdateMotion
   r Unit#4.flags 0x10e40026
@@ -2375,9 +2423,9 @@ call 745 UpdateMotion
   w UnitMotion#2.lastMoveTick 745
   w UnitMotion#2.p2X 5747
   w UnitMotion#2.p2Z 8844
-  w PathOrder#1.posX 30408704
-  w PathOrder#1.posY 1376256
-  w PathOrder#1.posZ 22020096
+  w PathOrder#7.posX 30408704
+  w PathOrder#7.posY 1376256
+  w PathOrder#7.posZ 22020096
 call 745 UpdateMotion
   a unit Unit#251
   i services.SchedPublish 14 8
@@ -2652,11 +2700,11 @@ call 757 Apply
 call 757 Apply
   a event.kind 327
   a event.unit Unit#4
-  a event.target PathOrder#1
+  a event.target PathOrder#7
   a size 12
-  i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
-  i services.SimFree alloc#2
+  i units.UnitRefUnlink PathOrder#7.ref
+  o PathOrder#7.ref.owner null
+  i services.SimFree alloc#6
   o result 1
 call 757 UnitTarget
   a unit Unit#4

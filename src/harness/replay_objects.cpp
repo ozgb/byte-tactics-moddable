@@ -354,6 +354,7 @@ void ReplayObjectTable::Reset()
         count[k] = 0;
         empty[k] = HASH;
         memset(slots[k], 0xff, sizeof slots[k]);
+        memset(printed[k], 0, sizeof printed[k]);
     }
 }
 
@@ -391,7 +392,34 @@ unsigned ReplayObjectTable::Name(unsigned kind, const void* p)
         return 0;
     }
     Bind(kind, count[kind] + 1, (void*)p);
+    printed[kind][count[kind] - 1] = 0;
+    ReleaseInside(kind, p);
     return count[kind];
+}
+
+void ReplayObjectTable::MarkPrinted(unsigned kind, unsigned ordinal)
+{
+    if (kind < KINDS && ordinal >= 1 && ordinal <= REPLAY_MAX_OBJECTS)
+        printed[kind][ordinal - 1] = 1;
+}
+
+void ReplayObjectTable::ReleaseInside(unsigned container, const void* p)
+{
+    const unsigned char* base = (const unsigned char*)p;
+    for (unsigned i = 0; i < kReplayInsideSiteCount; i++) {
+        const ReplayInsideSite& s = kReplayInsideSites[i];
+        if (s.container != container || s.ref || s.kind >= KINDS || kReplayObjectKinds[s.kind].table != RT_ORDER)
+            continue;
+        for (unsigned e = 0; e < s.count; e++) {
+            unsigned found = Find(s.kind, base + s.offset + e * s.stride);
+            if (found == 0 || printed[s.kind][found - 1])
+                continue;
+            objects[s.kind][found - 1] = nullptr;
+            Rebuild(s.kind);
+            while (count[s.kind] > 0 && objects[s.kind][count[s.kind] - 1] == nullptr && !printed[s.kind][count[s.kind] - 1])
+                count[s.kind]--;
+        }
+    }
 }
 
 void* ReplayObjectTable::Pointer(unsigned kind, unsigned ordinal) const
@@ -425,6 +453,7 @@ void ReplayObjectTable::Bind(unsigned kind, unsigned ordinal, void* p)
         }
     }
     objects[kind][ordinal - 1] = p;
+    printed[kind][ordinal - 1] = 1;
     unsigned i = PointerHash(p);
     while (slots[kind][i] >= 0)
         i = (i + 1) % HASH;
@@ -435,12 +464,14 @@ void ReplayObjectTable::Bind(unsigned kind, unsigned ordinal, void* p)
         Rebuild(kind);
 }
 
-void ReplayObjectTable::Forget(const void* p)
+void ReplayObjectTable::Forget(const void* p, unsigned bytes)
 {
+    const unsigned char* first = (const unsigned char*)p;
     for (unsigned k = 0; k < KINDS; k++) {
         bool forgot = false;
         for (unsigned at = 0; at < count[k]; at++) {
-            if (objects[k][at] == p) {
+            const unsigned char* held = (const unsigned char*)objects[k][at];
+            if (held != nullptr && held >= first && (unsigned)(held - first) < bytes) {
                 objects[k][at] = nullptr;
                 forgot = true;
             }
@@ -891,6 +922,7 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         t.Add("#?");
         return;
     }
+    table.MarkPrinted(kind, ordinal);
     t.AddChar('#');
     t.AddUnsigned(kReplayObjectKinds[kind].table == RT_ORDER ? ordinal : ordinal - 1);
 }

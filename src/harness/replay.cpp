@@ -1374,7 +1374,7 @@ void AddAllocName(ReplayText& t, const void* p)
     t.Add("alloc#?");
 }
 
-void AddAlloc(ReplayText& t, const void* p, const char* tag)
+void AddAlloc(ReplayText& t, const void* p, const char* tag, unsigned size)
 {
     t.Add(" = ");
     if (p == nullptr) {
@@ -1382,7 +1382,7 @@ void AddAlloc(ReplayText& t, const void* p, const char* tag)
         return;
     }
     if (s_recording && kReplaySubsystems[s_sub].forgetsAllocations)
-        Table().Forget(p);
+        Table().Forget(p, size);
     unsigned kind = ROK_ALLOC;
     for (unsigned i = 0; tag != nullptr && i < kReplayAllocTagCount; i++) {
         if (strcmp(kReplayAllocTags[i].tag, tag) == 0)

@@ -1744,7 +1744,7 @@ class Services(unittest.TestCase):
     def test_an_alloc_is_named_by_its_tag_when_the_annotation_has_one(self):
         files, _, _ = self.generated()
         self.assertIn('{ "Player Info", ROK_PLAYERINFO, 185 },', files[rs.SCHEMA_H])
-        self.assertIn("AddAlloc(t, (c.result.kind == 1 ? c.result.v.p : nullptr), (const char*)a[0].v.p);", files[rs.SERVICES_INC])
+        self.assertIn("AddAlloc(t, (c.result.kind == 1 ? c.result.v.p : nullptr), (const char*)a[0].v.p, (unsigned)a[1].v.i);", files[rs.SERVICES_INC])
 
     def test_an_unknown_mode_or_result_is_an_error(self):
         ann = annotations()
@@ -2857,7 +2857,7 @@ class ElementForms(unittest.TestCase):
     def test_import_objects_is_a_reason_and_reaches_the_subsystem_row(self):
         files, errors, _ = self.generated()
         self.assertEqual(errors, [])
-        self.assertRegex(files[rs.SCHEMA_H], r'\{ "movement", \d+, \d+, \d+, \d+, \d+, RET_MOVEMENT, 1, 0 \},')
+        self.assertRegex(files[rs.SCHEMA_H], r'\{ "movement", \d+, \d+, \d+, \d+, \d+, RET_MOVEMENT, 1, 1 \},')
         self.assertRegex(files[rs.SCHEMA_H], r'\{ "orders", \d+, \d+, \d+, \d+, \d+, RET_ORDERS, 1, 1 \},')
         self.assertRegex(files[rs.SCHEMA_H], r'\{ "weapons", \d+, \d+, \d+, \d+, \d+, RET_WEAPONS, 0, 0 \},')
         for value in ("", True):

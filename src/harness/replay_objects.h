@@ -74,7 +74,8 @@ public:
     unsigned Name(unsigned kind, const void* p);
     void* Pointer(unsigned kind, unsigned ordinal) const;
     void Bind(unsigned kind, unsigned ordinal, void* p);
-    void Forget(const void* p);
+    void Forget(const void* p, unsigned bytes = 1);
+    void MarkPrinted(unsigned kind, unsigned ordinal);
     unsigned Count(unsigned kind) const { return count[kind]; }
 
 private:
@@ -82,11 +83,13 @@ private:
     ReplayObjectTable& operator=(const ReplayObjectTable&);
     enum { KINDS = REPLAY_OBJECT_KINDS, HASH = 16384 };
     void Rebuild(unsigned kind);
+    void ReleaseInside(unsigned container, const void* p);
     std::vector<ReplayLoadUse*> loadUses;
     unsigned count[KINDS];
     unsigned empty[KINDS];
     void* objects[KINDS][REPLAY_MAX_OBJECTS];
     short slots[KINDS][HASH];
+    unsigned char printed[KINDS][REPLAY_MAX_OBJECTS];
 };
 
 struct ReplayReach {

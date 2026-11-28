@@ -1363,34 +1363,40 @@ call 4100 NewPathOrderAt
   a order Order#9
   a pos (24951339,65536,27035919)
   i services.SimAlloc 54 = alloc#2
-  i units.UnitRefInit PathOrder#1.ref null null
-  o PathOrder#1.ref.next null
-  o PathOrder#1.ref.value null
-  w PathOrder#1.source Order#9
-  w PathOrder#1.altitude 0
-  w PathOrder#1.flags 32
-  w PathOrder#1.unit Unit#5
-  w PathOrder#1.posX 24951339
-  w PathOrder#1.posY 65536
-  w PathOrder#1.posZ 27035919
-  o result PathOrder#1
+  i units.UnitRefInit PathOrderAttach#2 null null
+  o PathOrderAttach#2.owner null
+  o PathOrderAttach#2.next null
+  o PathOrderAttach#2.value null
+  w PathOrder#5.source Order#9
+  w PathOrder#5.approachRadius 0
+  w PathOrder#5.altitude 0
+  w PathOrder#5.heading 0
+  w PathOrder#5.followOffset 0
+  w PathOrder#5.flags 32
+  w PathOrder#5.piece -1
+  w PathOrder#5.unit Unit#5
+  w PathOrder#5.posX 24951339
+  w PathOrder#5.posY 65536
+  w PathOrder#5.posZ 27035919
+  o result PathOrder#5
 call 4100 Apply
   r Unit#5.list Order#9
   r Order#9.flags_42 37907
+  r PathOrder#5.ref.owner null
   a event.kind 330
   a event.unit Unit#5
-  a event.target PathOrder#1
+  a event.target PathOrder#5
   a event.value 336
   a size 16
-  w PathOrder#1.approachRadius 336
-  w PathOrder#1.flags 48
+  w PathOrder#5.approachRadius 336
+  w PathOrder#5.flags 48
   o result 1
 call 4100 Apply
   a event.kind 326
   a event.unit Unit#5
-  a event.target PathOrder#1
+  a event.target PathOrder#5
   a size 12
-  w LiteGoal#3.target PathOrder#1
+  w LiteGoal#3.target PathOrder#5
   o result 1
 call 4100 UpdateMotion
   a unit Unit#5
@@ -1422,7 +1428,7 @@ call 4100 UpdateMotion
   w LiteGoal#3.velX -18579321
   w LiteGoal#3.velZ -38057230
   w LiteGoal#3.heading 16763
-  w PathOrder#1.posY 22347776
+  w PathOrder#5.posY 22347776
 call 4100 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6

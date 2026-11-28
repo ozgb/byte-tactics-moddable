@@ -4158,7 +4158,7 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        ImportResultObject(t, ROK_%s, %s);" % (upper(s["kind"]), pointer))
         elif res == "alloc":
             tag = "(const char*)a[%d].v.p" % index[s["tag"]] if s.get("tag") else "nullptr"
-            L.append("        AddAlloc(t, %s, %s);" % (pointer, tag))
+            L.append("        AddAlloc(t, %s, %s, (unsigned)a[%d].v.i);" % (pointer, tag, index[s["size"]]))
         for i, a in outs_after:
             L.append("        ImportObjectOuts(t, ROK_%s, a[%d].v.p, %d, %s);" % (upper(a["kind"]), i, len(a["reach"]), ", ".join('"%s"' % f for f in a["reach"])))
         if s.get("nested"):

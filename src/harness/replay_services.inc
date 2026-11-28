@@ -301,7 +301,7 @@ void ReplayImportEnd(ReplayImport& c)
     {
         AddSpace(t);
         t.AddInt(a[0].v.i);
-        AddAlloc(t, (c.result.kind == 1 ? c.result.v.p : nullptr), nullptr);
+        AddAlloc(t, (c.result.kind == 1 ? c.result.v.p : nullptr), nullptr, (unsigned)a[0].v.i);
         break;
     }
     case RI_SIM_ALLOC_TAGGED:
@@ -310,7 +310,7 @@ void ReplayImportEnd(ReplayImport& c)
         t.AddString((const char*)a[0].v.p);
         AddSpace(t);
         t.AddInt(a[1].v.i);
-        AddAlloc(t, (c.result.kind == 1 ? c.result.v.p : nullptr), (const char*)a[0].v.p);
+        AddAlloc(t, (c.result.kind == 1 ? c.result.v.p : nullptr), (const char*)a[0].v.p, (unsigned)a[1].v.i);
         break;
     }
     case RI_SIM_FREE:

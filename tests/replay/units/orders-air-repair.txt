@@ -113260,7 +113260,7 @@ call 848 AddRepairProgress
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
   i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
   i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
-  o Unit#4.health 277
+  m Unit#4.health 277
   o result 1
 call 848 Apply
   r Unit#4.workTime 998
@@ -113415,7 +113415,7 @@ call 849 AddRepairProgress
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
   i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
   i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
-  o Unit#4.health 278
+  m Unit#4.health 278
   o result 1
 call 849 Apply
   r Unit#4.workTime 999
@@ -113518,7 +113518,7 @@ call 850 AddRepairProgress
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
   i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
   i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
-  o Unit#4.health 279
+  m Unit#4.health 279
   o result 1
 call 850 Apply
   r Unit#4.workTime 1000
@@ -113621,7 +113621,7 @@ call 851 AddRepairProgress
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
   i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
   i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
-  o Unit#4.health 280
+  m Unit#4.health 280
   o result 1
 call 851 Apply
   r Unit#4.workTime 1001
@@ -113779,7 +113779,7 @@ call 852 Apply
   a size 20
   i network.SendAttach Unit#4 null -1 2
   i services.Emit (166,Unit#4) 8
-  o Unit#4.cargoNext Unit#2
+  m Unit#4.cargoNext Unit#2
   i services.Emit (323,Unit#4,2) 12
   i services.RecordSimEvent 17 0 [4] 1
   w Unit#4.transportPiece 255

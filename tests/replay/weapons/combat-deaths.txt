@@ -17605,7 +17605,7 @@ call 857 Apply
   i services.Emit (275,Unit#2,3,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
   i services.Emit (276,Unit#2,-29930,1) 16
-  o Unit#2.health -29930
+  m Unit#2.health -29930
   o result 1
 call 857 Apply
   r Unit#2.flags 0x30286321
@@ -40526,7 +40526,7 @@ call 964 Apply
   i services.Emit (275,Unit#3,3,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
   i services.Emit (276,Unit#3,-29250,1) 16
-  o Unit#3.health -29250
+  m Unit#3.health -29250
   o result 1
 call 964 Apply
   r Unit#3.flags 0xb0286321
@@ -42143,7 +42143,7 @@ call 964 Apply
   i services.Emit (272,Unit#1,null,972) 16
   i services.Emit (275,Unit#1,1,null) 16
   i services.Emit (276,Unit#1,2028,0) 16
-  o Unit#1.health 2028
+  m Unit#1.health 2028
   i services.Emit (278,Unit#1,9,null,0,1,2,-309,-254,0,0) 44
   i services.Emit (278,Unit#1,10,null,0,1,1,67,0,0,0) 44
   i los_radar.GetMapCell 33 21 = Cell#4737
@@ -43915,7 +43915,7 @@ call 968 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#1,2029,0) 16
-  o Unit#1.health 2029
+  m Unit#1.health 2029
   o result 1
 call 968 UpdateUnitWeapons
   a unit Unit#251
@@ -47633,7 +47633,7 @@ call 976 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#1,2030,0) 16
-  o Unit#1.health 2030
+  m Unit#1.health 2030
   o result 1
 call 976 UpdateUnitWeapons
   a unit Unit#251
@@ -51292,7 +51292,7 @@ call 984 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#1,2031,0) 16
-  o Unit#1.health 2031
+  m Unit#1.health 2031
   o result 1
 call 984 UpdateUnitWeapons
   a unit Unit#251
@@ -54589,7 +54589,7 @@ call 992 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#1,2032,0) 16
-  o Unit#1.health 2032
+  m Unit#1.health 2032
   o result 1
 call 992 UpdateUnitWeapons
   a unit Unit#251
@@ -57167,7 +57167,7 @@ call 1000 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#1,2033,0) 16
-  o Unit#1.health 2033
+  m Unit#1.health 2033
   o result 1
 call 1000 UpdateUnitWeapons
   a unit Unit#251

@@ -503,7 +503,7 @@ void KnowObjectLines(ReplayKnown& known, const ReplayText& lines)
         size_t length = end == nullptr ? strlen(at) : (size_t)(end - at);
         line.assign(at, at + length);
         line.push_back('\0');
-        char* space = length > 4 && line[2] == 'o' ? strchr(&line[0] + 4, ' ') : nullptr;
+        char* space = length > 4 && (line[2] == 'o' || line[2] == 'm') ? strchr(&line[0] + 4, ' ') : nullptr;
         if (space != nullptr) {
             char* name = &line[0] + 4;
             *space = '\0';
@@ -536,7 +536,7 @@ void ImportWrittenObjects(ReplayText& t, Recording& r, const ReplaySlotSets& set
                 if (stated || InCallBlock(object))
                     continue;
             }
-            ReplayEmitField(lines, s_beforeKnown, r.table, 'o', key.Data(), f, object, value);
+            ReplayEmitField(lines, s_beforeKnown, r.table, 'm', key.Data(), f, object, value);
         }
     }
     KnowObjectLines(r.known, lines);
@@ -569,7 +569,7 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
         AddLiveRoots(roots, *extra);
     ReplayWalk(s_importReach, r.table, true, sets, roots.kind, roots.object, roots.count);
     if (n != 0)
-        ReplayCaptureObjects(t, r.known, r.table, s_importReach, s_importChanged, n, 'o');
+        ReplayCaptureObjects(t, r.known, r.table, s_importReach, s_importChanged, n, 'm');
     if (s_beforeTaken)
         ImportWrittenObjects(t, r, sets);
 }

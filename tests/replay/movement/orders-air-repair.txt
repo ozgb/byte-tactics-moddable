@@ -151,10 +151,10 @@ call 668 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1136,0) 16
   i services.Emit (340,Unit#4,32023654,7143424,24670042) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 32023654
-  o Unit#4.posY 7143424
-  o Unit#4.posZ 24670042
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 32023654
+  m Unit#4.posY 7143424
+  m Unit#4.posZ 24670042
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -71451
   w UnitMotion#2.velocityZ -70755
@@ -221,18 +221,18 @@ call 669 UpdateMotion
   a unit Unit#4
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
-  i services.Emit (336,Unit#4,5416336,32) 16
+  i services.Emit (336,Unit#4,Order#2,32) 16
   i services.Emit (338,Unit#4,1168,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#29 4 (29,22) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 0
   i services.Emit (161,Unit#4) 8
   i services.Emit (342,Unit#4,31953128,7077888,24598377,29,22,2) 32
-  o Unit#4.cell (29,22)
-  o Unit#4.posX 31953128
-  o Unit#4.posY 7077888
-  o Unit#4.posZ 24598377
+  m Unit#4.cell (29,22)
+  m Unit#4.posX 31953128
+  m Unit#4.posY 7077888
+  m Unit#4.posZ 24598377
   i services.Emit (160,Unit#4) 8
-  o Unit#4.spatialBucket SpatialBucket#59
+  m Unit#4.spatialBucket SpatialBucket#59
   i services.Emit (341,Unit#4,1) 12
   i services.Emit (128,Unit#4) 8
   i services.Emit (346,Unit#4) 8
@@ -261,14 +261,14 @@ call 670 NewPathOrderToUnitAtAngle
   a angle 1
   i services.SimAlloc 54 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 Unit#2 null
-  o PathOrderAttach#1.owner Unit#2
-  o PathOrderAttach#1.next PathOrder#1.ref
-  o PathOrderAttach#1.value null
-  o PathOrder#1.ref.next Order#2.link
-  o PathOrder#1.ref.value null
-  o Order#2.link.owner Unit#2
-  o Order#2.link.next null
-  o Order#2.link.value Order#2
+  m PathOrderAttach#1.owner Unit#2
+  m PathOrderAttach#1.next PathOrder#1.ref
+  m PathOrderAttach#1.value null
+  m PathOrder#1.ref.next Order#2.link
+  m PathOrder#1.ref.value null
+  m Order#2.link.owner Unit#2
+  m Order#2.link.next null
+  m Order#2.link.value Order#2
   w PathOrder#2.source Order#2
   w PathOrder#2.approachRadius 0
   w PathOrder#2.altitude 0
@@ -298,7 +298,7 @@ call 670 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 670 Apply
@@ -307,7 +307,7 @@ call 670 Apply
   a event.target PathOrder#1
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
+  m PathOrder#1.ref.owner null
   i services.SimFree alloc#?
   o result 1
 call 670 Apply
@@ -323,10 +323,10 @@ call 670 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1201,0) 16
   i services.Emit (340,Unit#4,31883559,7012352,24525798) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31883559
-  o Unit#4.posY 7012352
-  o Unit#4.posZ 24525798
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31883559
+  m Unit#4.posY 7012352
+  m Unit#4.posZ 24525798
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -69569
   w UnitMotion#2.velocityZ -72579
@@ -350,10 +350,10 @@ call 671 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1236,0) 16
   i services.Emit (340,Unit#4,31814979,6946816,24452298) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31814979
-  o Unit#4.posY 6946816
-  o Unit#4.posZ 24452298
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31814979
+  m Unit#4.posY 6946816
+  m Unit#4.posZ 24452298
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -68580
   w UnitMotion#2.velocityZ -73500
@@ -374,10 +374,10 @@ call 672 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1272,0) 16
   i services.Emit (340,Unit#4,31747423,6881280,24377871) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31747423
-  o Unit#4.posY 6881280
-  o Unit#4.posZ 24377871
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31747423
+  m Unit#4.posY 6881280
+  m Unit#4.posZ 24377871
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -67556
   w UnitMotion#2.velocityZ -74427
@@ -398,10 +398,10 @@ call 673 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1310,0) 16
   i services.Emit (340,Unit#4,31680929,6815744,24302510) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31680929
-  o Unit#4.posY 6815744
-  o Unit#4.posZ 24302510
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31680929
+  m Unit#4.posY 6815744
+  m Unit#4.posZ 24302510
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -66494
   w UnitMotion#2.velocityZ -75361
@@ -422,10 +422,10 @@ call 674 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1349,0) 16
   i services.Emit (340,Unit#4,31615538,6750208,24226208) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31615538
-  o Unit#4.posY 6750208
-  o Unit#4.posZ 24226208
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31615538
+  m Unit#4.posY 6750208
+  m Unit#4.posZ 24226208
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -65391
   w UnitMotion#2.velocityZ -76302
@@ -446,10 +446,10 @@ call 675 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1391,0) 16
   i services.Emit (340,Unit#4,31551293,6684672,24148956) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31551293
-  o Unit#4.posY 6684672
-  o Unit#4.posZ 24148956
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31551293
+  m Unit#4.posY 6684672
+  m Unit#4.posZ 24148956
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -64245
   w UnitMotion#2.velocityZ -77252
@@ -470,10 +470,10 @@ call 676 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1436,0) 16
   i services.Emit (340,Unit#4,31488243,6619136,24070747) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31488243
-  o Unit#4.posY 6619136
-  o Unit#4.posZ 24070747
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31488243
+  m Unit#4.posY 6619136
+  m Unit#4.posZ 24070747
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -63050
   w UnitMotion#2.velocityZ -78209
@@ -494,10 +494,10 @@ call 677 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1483,0) 16
   i services.Emit (340,Unit#4,31426440,6553600,23991568) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31426440
-  o Unit#4.posY 6553600
-  o Unit#4.posZ 23991568
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31426440
+  m Unit#4.posY 6553600
+  m Unit#4.posZ 23991568
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -61803
   w UnitMotion#2.velocityZ -79179
@@ -518,10 +518,10 @@ call 678 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1533,0) 16
   i services.Emit (340,Unit#4,31365944,6488064,23911413) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31365944
-  o Unit#4.posY 6488064
-  o Unit#4.posZ 23911413
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31365944
+  m Unit#4.posY 6488064
+  m Unit#4.posZ 23911413
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -60496
   w UnitMotion#2.velocityZ -80155
@@ -542,10 +542,10 @@ call 679 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1586,0) 16
   i services.Emit (340,Unit#4,31306818,6422528,23830265) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31306818
-  o Unit#4.posY 6422528
-  o Unit#4.posZ 23830265
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31306818
+  m Unit#4.posY 6422528
+  m Unit#4.posZ 23830265
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -59126
   w UnitMotion#2.velocityZ -81148
@@ -566,10 +566,10 @@ call 680 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1644,0) 16
   i services.Emit (340,Unit#4,31249138,6356992,23748116) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31249138
-  o Unit#4.posY 6356992
-  o Unit#4.posZ 23748116
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31249138
+  m Unit#4.posY 6356992
+  m Unit#4.posZ 23748116
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -57680
   w UnitMotion#2.velocityZ -82149
@@ -590,10 +590,10 @@ call 681 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1707,0) 16
   i services.Emit (340,Unit#4,31192989,6291456,23664948) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31192989
-  o Unit#4.posY 6291456
-  o Unit#4.posZ 23664948
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31192989
+  m Unit#4.posY 6291456
+  m Unit#4.posZ 23664948
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -56149
   w UnitMotion#2.velocityZ -83168
@@ -617,10 +617,10 @@ call 682 UpdateMotion
   o SimGlobals.g_lastPlaceMetalSum 0
   i services.Emit (161,Unit#4) 8
   i services.Emit (342,Unit#4,31138472,6225920,23580745,29,21,2) 32
-  o Unit#4.cell (29,21)
-  o Unit#4.posX 31138472
-  o Unit#4.posY 6225920
-  o Unit#4.posZ 23580745
+  m Unit#4.cell (29,21)
+  m Unit#4.posX 31138472
+  m Unit#4.posY 6225920
+  m Unit#4.posZ 23580745
   i services.Emit (160,Unit#4) 8
   i services.Emit (341,Unit#4,1) 12
   i services.Emit (128,Unit#4) 8
@@ -643,10 +643,10 @@ call 683 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1853,0) 16
   i services.Emit (340,Unit#4,31085709,6160384,23495487) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31085709
-  o Unit#4.posY 6160384
-  o Unit#4.posZ 23495487
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31085709
+  m Unit#4.posY 6160384
+  m Unit#4.posZ 23495487
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -52763
   w UnitMotion#2.velocityZ -85258
@@ -667,10 +667,10 @@ call 684 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1940,0) 16
   i services.Emit (340,Unit#4,31034852,6094848,23409152) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 31034852
-  o Unit#4.posY 6094848
-  o Unit#4.posZ 23409152
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 31034852
+  m Unit#4.posY 6094848
+  m Unit#4.posZ 23409152
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -50857
   w UnitMotion#2.velocityZ -86335
@@ -690,10 +690,10 @@ call 685 NewPathOrderToUnitAtAngle
   a angle 1
   i services.SimAlloc 54 = alloc#2
   i units.UnitRefInit PathOrder#1.ref Unit#2 null
-  o PathOrder#1.ref.owner Unit#2
-  o PathOrder#1.ref.next PathOrder#2.ref
-  o PathOrder#2.ref.next Order#2.link
-  o PathOrder#2.ref.value null
+  m PathOrder#1.ref.owner Unit#2
+  m PathOrder#1.ref.next PathOrder#2.ref
+  m PathOrder#2.ref.next Order#2.link
+  m PathOrder#2.ref.value null
   w PathOrder#1.approachRadius 0
   w PathOrder#1.flags 5
   w PathOrder#1.posX 31034852
@@ -713,7 +713,7 @@ call 685 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 685 Apply
@@ -722,7 +722,7 @@ call 685 Apply
   a event.target PathOrder#2
   a size 12
   i units.UnitRefUnlink PathOrder#2.ref
-  o PathOrder#2.ref.owner null
+  m PathOrder#2.ref.owner null
   i services.SimFree alloc#1
   o result 1
 call 685 Apply
@@ -739,10 +739,10 @@ call 685 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2041,0) 16
   i services.Emit (340,Unit#4,30986103,6029312,23321717) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30986103
-  o Unit#4.posY 6029312
-  o Unit#4.posZ 23321717
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30986103
+  m Unit#4.posY 6029312
+  m Unit#4.posZ 23321717
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -48749
   w UnitMotion#2.velocityZ -87435
@@ -766,10 +766,10 @@ call 686 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2163,0) 16
   i services.Emit (340,Unit#4,30939755,5963776,23233166) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30939755
-  o Unit#4.posY 5963776
-  o Unit#4.posZ 23233166
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30939755
+  m Unit#4.posY 5963776
+  m Unit#4.posZ 23233166
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -46348
   w UnitMotion#2.velocityZ -88551
@@ -793,10 +793,10 @@ call 687 UpdateMotion
   o SimGlobals.g_lastPlaceMetalSum 0
   i services.Emit (161,Unit#4) 8
   i services.Emit (342,Unit#4,30896313,5898240,23143552,28,21,2) 32
-  o Unit#4.cell (28,21)
-  o Unit#4.posX 30896313
-  o Unit#4.posY 5898240
-  o Unit#4.posZ 23143552
+  m Unit#4.cell (28,21)
+  m Unit#4.posX 30896313
+  m Unit#4.posY 5898240
+  m Unit#4.posZ 23143552
   i services.Emit (160,Unit#4) 8
   i services.Emit (341,Unit#4,1) 12
   i services.Emit (128,Unit#4) 8
@@ -819,10 +819,10 @@ call 688 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2580,0) 16
   i services.Emit (340,Unit#4,30856917,5832704,23053696) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30856917
-  o Unit#4.posY 5832704
-  o Unit#4.posZ 23053696
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30856917
+  m Unit#4.posY 5832704
+  m Unit#4.posZ 23053696
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -39396
   w UnitMotion#2.velocityZ -89856
@@ -843,10 +843,10 @@ call 689 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2630,0) 16
   i services.Emit (340,Unit#4,30819469,5767168,22967340) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30819469
-  o Unit#4.posY 5767168
-  o Unit#4.posZ 22967340
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30819469
+  m Unit#4.posY 5767168
+  m Unit#4.posZ 22967340
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -37448
   w UnitMotion#2.velocityZ -86356
@@ -867,10 +867,10 @@ call 690 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2646,0) 16
   i services.Emit (340,Unit#4,30783620,5701632,22884670) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30783620
-  o Unit#4.posY 5701632
-  o Unit#4.posZ 22884670
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30783620
+  m Unit#4.posY 5701632
+  m Unit#4.posZ 22884670
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -35849
   w UnitMotion#2.velocityZ -82670
@@ -891,10 +891,10 @@ call 691 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2661,0) 16
   i services.Emit (340,Unit#4,30749371,5636096,22805690) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30749371
-  o Unit#4.posY 5636096
-  o Unit#4.posZ 22805690
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30749371
+  m Unit#4.posY 5636096
+  m Unit#4.posZ 22805690
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -34249
   w UnitMotion#2.velocityZ -78980
@@ -915,10 +915,10 @@ call 692 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2675,0) 16
   i services.Emit (340,Unit#4,30716723,5570560,22730404) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30716723
-  o Unit#4.posY 5570560
-  o Unit#4.posZ 22730404
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30716723
+  m Unit#4.posY 5570560
+  m Unit#4.posZ 22730404
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -32648
   w UnitMotion#2.velocityZ -75286
@@ -939,10 +939,10 @@ call 693 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2689,0) 16
   i services.Emit (340,Unit#4,30685679,5505024,22658816) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30685679
-  o Unit#4.posY 5505024
-  o Unit#4.posZ 22658816
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30685679
+  m Unit#4.posY 5505024
+  m Unit#4.posZ 22658816
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -31044
   w UnitMotion#2.velocityZ -71588
@@ -963,10 +963,10 @@ call 694 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2703,0) 16
   i services.Emit (340,Unit#4,30656241,5439488,22590931) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30656241
-  o Unit#4.posY 5439488
-  o Unit#4.posZ 22590931
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30656241
+  m Unit#4.posY 5439488
+  m Unit#4.posZ 22590931
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -29438
   w UnitMotion#2.velocityZ -67885
@@ -990,10 +990,10 @@ call 695 UpdateMotion
   o SimGlobals.g_lastPlaceMetalSum 0
   i services.Emit (161,Unit#4) 8
   i services.Emit (342,Unit#4,30628411,5373952,22526755,28,20,2) 32
-  o Unit#4.cell (28,20)
-  o Unit#4.posX 30628411
-  o Unit#4.posY 5373952
-  o Unit#4.posZ 22526755
+  m Unit#4.cell (28,20)
+  m Unit#4.posX 30628411
+  m Unit#4.posY 5373952
+  m Unit#4.posZ 22526755
   i services.Emit (160,Unit#4) 8
   i services.Emit (341,Unit#4,1) 12
   i services.Emit (128,Unit#4) 8
@@ -1016,10 +1016,10 @@ call 696 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2728,0) 16
   i services.Emit (340,Unit#4,30602192,5308416,22466294) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30602192
-  o Unit#4.posY 5308416
-  o Unit#4.posZ 22466294
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30602192
+  m Unit#4.posY 5308416
+  m Unit#4.posZ 22466294
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -26219
   w UnitMotion#2.velocityZ -60461
@@ -1040,10 +1040,10 @@ call 697 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2756,0) 16
   i services.Emit (340,Unit#4,30577764,5242880,22409964) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30577764
-  o Unit#4.posY 5242880
-  o Unit#4.posZ 22409964
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30577764
+  m Unit#4.posY 5242880
+  m Unit#4.posZ 22409964
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -24428
   w UnitMotion#2.velocityZ -56330
@@ -1064,10 +1064,10 @@ call 698 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2781,0) 16
   i services.Emit (340,Unit#4,30555112,5177344,22357730) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30555112
-  o Unit#4.posY 5177344
-  o Unit#4.posZ 22357730
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30555112
+  m Unit#4.posY 5177344
+  m Unit#4.posZ 22357730
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -22652
   w UnitMotion#2.velocityZ -52234
@@ -1088,10 +1088,10 @@ call 699 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2803,0) 16
   i services.Emit (340,Unit#4,30534220,5111808,22309556) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30534220
-  o Unit#4.posY 5111808
-  o Unit#4.posZ 22309556
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30534220
+  m Unit#4.posY 5111808
+  m Unit#4.posZ 22309556
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -20892
   w UnitMotion#2.velocityZ -48174
@@ -1111,9 +1111,9 @@ call 700 NewPathOrderToUnitAtAngle
   a angle 1
   i services.SimAlloc 54 = alloc#1
   i units.UnitRefInit PathOrder#2.ref Unit#2 null
-  o PathOrder#2.ref.owner Unit#2
-  o PathOrder#2.ref.next PathOrder#1.ref
-  o PathOrder#1.ref.next Order#2.link
+  m PathOrder#2.ref.owner Unit#2
+  m PathOrder#2.ref.next PathOrder#1.ref
+  m PathOrder#1.ref.next Order#2.link
   w PathOrder#2.flags 5
   w PathOrder#2.posX 30534220
   w PathOrder#2.posY 5111808
@@ -1132,7 +1132,7 @@ call 700 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 700 Apply
@@ -1141,7 +1141,7 @@ call 700 Apply
   a event.target PathOrder#1
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
+  m PathOrder#1.ref.owner null
   i services.SimFree alloc#2
   o result 1
 call 700 Apply
@@ -1158,10 +1158,10 @@ call 700 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2823,0) 16
   i services.Emit (340,Unit#4,30515074,5046272,22265407) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30515074
-  o Unit#4.posY 5046272
-  o Unit#4.posZ 22265407
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30515074
+  m Unit#4.posY 5046272
+  m Unit#4.posZ 22265407
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -19146
   w UnitMotion#2.velocityZ -44149
@@ -1185,10 +1185,10 @@ call 701 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2841,0) 16
   i services.Emit (340,Unit#4,30497658,4980736,22225248) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30497658
-  o Unit#4.posY 4980736
-  o Unit#4.posZ 22225248
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30497658
+  m Unit#4.posY 4980736
+  m Unit#4.posZ 22225248
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -17416
   w UnitMotion#2.velocityZ -40159
@@ -1209,10 +1209,10 @@ call 702 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2856,0) 16
   i services.Emit (340,Unit#4,30481957,4915200,22189044) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30481957
-  o Unit#4.posY 4915200
-  o Unit#4.posZ 22189044
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30481957
+  m Unit#4.posY 4915200
+  m Unit#4.posZ 22189044
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -15701
   w UnitMotion#2.velocityZ -36204
@@ -1233,10 +1233,10 @@ call 703 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2869,0) 16
   i services.Emit (340,Unit#4,30467956,4849664,22156761) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30467956
-  o Unit#4.posY 4849664
-  o Unit#4.posZ 22156761
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30467956
+  m Unit#4.posY 4849664
+  m Unit#4.posZ 22156761
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -14001
   w UnitMotion#2.velocityZ -32283
@@ -1257,10 +1257,10 @@ call 704 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2881,0) 16
   i services.Emit (340,Unit#4,30455641,4784128,22128365) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30455641
-  o Unit#4.posY 4784128
-  o Unit#4.posZ 22128365
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30455641
+  m Unit#4.posY 4784128
+  m Unit#4.posZ 22128365
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -12315
   w UnitMotion#2.velocityZ -28396
@@ -1281,10 +1281,10 @@ call 705 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2890,0) 16
   i services.Emit (340,Unit#4,30444997,4718592,22103822) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30444997
-  o Unit#4.posY 4718592
-  o Unit#4.posZ 22103822
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30444997
+  m Unit#4.posY 4718592
+  m Unit#4.posZ 22103822
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -10644
   w UnitMotion#2.velocityZ -24543
@@ -1305,10 +1305,10 @@ call 706 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2898,0) 16
   i services.Emit (340,Unit#4,30436010,4653056,22083099) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30436010
-  o Unit#4.posY 4653056
-  o Unit#4.posZ 22083099
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30436010
+  m Unit#4.posY 4653056
+  m Unit#4.posZ 22083099
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -8987
   w UnitMotion#2.velocityZ -20723
@@ -1329,10 +1329,10 @@ call 707 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2904,0) 16
   i services.Emit (340,Unit#4,30428665,4587520,22066162) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30428665
-  o Unit#4.posY 4587520
-  o Unit#4.posZ 22066162
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30428665
+  m Unit#4.posY 4587520
+  m Unit#4.posZ 22066162
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -7345
   w UnitMotion#2.velocityZ -16937
@@ -1353,10 +1353,10 @@ call 708 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2908,0) 16
   i services.Emit (340,Unit#4,30422948,4521984,22052979) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30422948
-  o Unit#4.posY 4521984
-  o Unit#4.posZ 22052979
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30422948
+  m Unit#4.posY 4521984
+  m Unit#4.posZ 22052979
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -5717
   w UnitMotion#2.velocityZ -13183
@@ -1377,10 +1377,10 @@ call 709 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2911,0) 16
   i services.Emit (340,Unit#4,30418845,4456448,22043517) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30418845
-  o Unit#4.posY 4456448
-  o Unit#4.posZ 22043517
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30418845
+  m Unit#4.posY 4456448
+  m Unit#4.posZ 22043517
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -4103
   w UnitMotion#2.velocityZ -9462
@@ -1401,10 +1401,10 @@ call 710 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2913,0) 16
   i services.Emit (340,Unit#4,30416342,4390912,22037743) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30416342
-  o Unit#4.posY 4390912
-  o Unit#4.posZ 22037743
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30416342
+  m Unit#4.posY 4390912
+  m Unit#4.posZ 22037743
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -2503
   w UnitMotion#2.velocityZ -5774
@@ -1425,10 +1425,10 @@ call 711 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2912,0) 16
   i services.Emit (340,Unit#4,30415406,4325376,22035581) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30415406
-  o Unit#4.posY 4325376
-  o Unit#4.posZ 22035581
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30415406
+  m Unit#4.posY 4325376
+  m Unit#4.posZ 22035581
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -936
   w UnitMotion#2.velocityZ -2162
@@ -1449,10 +1449,10 @@ call 712 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2783,0) 16
   i services.Emit (340,Unit#4,30414585,4259840,22033684) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30414585
-  o Unit#4.posY 4259840
-  o Unit#4.posZ 22033684
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30414585
+  m Unit#4.posY 4259840
+  m Unit#4.posZ 22033684
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -821
   w UnitMotion#2.velocityZ -1897
@@ -1473,10 +1473,10 @@ call 713 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2659,0) 16
   i services.Emit (340,Unit#4,30413864,4194304,22032019) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30413864
-  o Unit#4.posY 4194304
-  o Unit#4.posZ 22032019
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30413864
+  m Unit#4.posY 4194304
+  m Unit#4.posZ 22032019
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -721
   w UnitMotion#2.velocityZ -1665
@@ -1497,10 +1497,10 @@ call 714 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2539,0) 16
   i services.Emit (340,Unit#4,30413232,4128768,22030558) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30413232
-  o Unit#4.posY 4128768
-  o Unit#4.posZ 22030558
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30413232
+  m Unit#4.posY 4128768
+  m Unit#4.posZ 22030558
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -632
   w UnitMotion#2.velocityZ -1461
@@ -1520,9 +1520,9 @@ call 715 NewPathOrderToUnitAtAngle
   a angle 1
   i services.SimAlloc 54 = alloc#2
   i units.UnitRefInit PathOrder#1.ref Unit#2 null
-  o PathOrder#1.ref.owner Unit#2
-  o PathOrder#1.ref.next PathOrder#2.ref
-  o PathOrder#2.ref.next Order#2.link
+  m PathOrder#1.ref.owner Unit#2
+  m PathOrder#1.ref.next PathOrder#2.ref
+  m PathOrder#2.ref.next Order#2.link
   w PathOrder#1.flags 5
   w PathOrder#1.posX 30413232
   w PathOrder#1.posY 4128768
@@ -1541,7 +1541,7 @@ call 715 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 715 Apply
@@ -1550,7 +1550,7 @@ call 715 Apply
   a event.target PathOrder#2
   a size 12
   i units.UnitRefUnlink PathOrder#2.ref
-  o PathOrder#2.ref.owner null
+  m PathOrder#2.ref.owner null
   i services.SimFree alloc#1
   o result 1
 call 715 Apply
@@ -1567,10 +1567,10 @@ call 715 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2424,0) 16
   i services.Emit (340,Unit#4,30412677,4063232,22029276) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30412677
-  o Unit#4.posY 4063232
-  o Unit#4.posZ 22029276
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30412677
+  m Unit#4.posY 4063232
+  m Unit#4.posZ 22029276
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -555
   w UnitMotion#2.velocityZ -1282
@@ -1594,10 +1594,10 @@ call 716 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2313,0) 16
   i services.Emit (340,Unit#4,30412190,3997696,22028151) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30412190
-  o Unit#4.posY 3997696
-  o Unit#4.posZ 22028151
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30412190
+  m Unit#4.posY 3997696
+  m Unit#4.posZ 22028151
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -487
   w UnitMotion#2.velocityZ -1125
@@ -1618,10 +1618,10 @@ call 717 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2206,0) 16
   i services.Emit (340,Unit#4,30411763,3932160,22027164) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30411763
-  o Unit#4.posY 3932160
-  o Unit#4.posZ 22027164
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30411763
+  m Unit#4.posY 3932160
+  m Unit#4.posZ 22027164
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -427
   w UnitMotion#2.velocityZ -987
@@ -1642,10 +1642,10 @@ call 718 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2103,0) 16
   i services.Emit (340,Unit#4,30411388,3866624,22026298) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30411388
-  o Unit#4.posY 3866624
-  o Unit#4.posZ 22026298
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30411388
+  m Unit#4.posY 3866624
+  m Unit#4.posZ 22026298
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -375
   w UnitMotion#2.velocityZ -866
@@ -1666,10 +1666,10 @@ call 719 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,2005,0) 16
   i services.Emit (340,Unit#4,30411059,3801088,22025538) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30411059
-  o Unit#4.posY 3801088
-  o Unit#4.posZ 22025538
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30411059
+  m Unit#4.posY 3801088
+  m Unit#4.posZ 22025538
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -329
   w UnitMotion#2.velocityZ -760
@@ -1690,10 +1690,10 @@ call 720 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1910,0) 16
   i services.Emit (340,Unit#4,30410770,3735552,22024871) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30410770
-  o Unit#4.posY 3735552
-  o Unit#4.posZ 22024871
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30410770
+  m Unit#4.posY 3735552
+  m Unit#4.posZ 22024871
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -289
   w UnitMotion#2.velocityZ -667
@@ -1714,10 +1714,10 @@ call 721 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1820,0) 16
   i services.Emit (340,Unit#4,30410516,3670016,22024286) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30410516
-  o Unit#4.posY 3670016
-  o Unit#4.posZ 22024286
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30410516
+  m Unit#4.posY 3670016
+  m Unit#4.posZ 22024286
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -254
   w UnitMotion#2.velocityZ -585
@@ -1738,10 +1738,10 @@ call 722 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1734,0) 16
   i services.Emit (340,Unit#4,30410294,3604480,22023772) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30410294
-  o Unit#4.posY 3604480
-  o Unit#4.posZ 22023772
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30410294
+  m Unit#4.posY 3604480
+  m Unit#4.posZ 22023772
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -222
   w UnitMotion#2.velocityZ -514
@@ -1762,10 +1762,10 @@ call 723 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1651,0) 16
   i services.Emit (340,Unit#4,30410099,3538944,22023321) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30410099
-  o Unit#4.posY 3538944
-  o Unit#4.posZ 22023321
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30410099
+  m Unit#4.posY 3538944
+  m Unit#4.posZ 22023321
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -195
   w UnitMotion#2.velocityZ -451
@@ -1786,10 +1786,10 @@ call 724 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1572,0) 16
   i services.Emit (340,Unit#4,30409928,3473408,22022926) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409928
-  o Unit#4.posY 3473408
-  o Unit#4.posZ 22022926
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409928
+  m Unit#4.posY 3473408
+  m Unit#4.posZ 22022926
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -171
   w UnitMotion#2.velocityZ -395
@@ -1809,10 +1809,10 @@ call 725 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1496,0) 16
   i services.Emit (340,Unit#4,30409778,3407872,22022579) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409778
-  o Unit#4.posY 3407872
-  o Unit#4.posZ 22022579
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409778
+  m Unit#4.posY 3407872
+  m Unit#4.posZ 22022579
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -150
   w UnitMotion#2.velocityZ -347
@@ -1832,10 +1832,10 @@ call 726 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1424,0) 16
   i services.Emit (340,Unit#4,30409646,3342336,22022274) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409646
-  o Unit#4.posY 3342336
-  o Unit#4.posZ 22022274
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409646
+  m Unit#4.posY 3342336
+  m Unit#4.posZ 22022274
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -132
   w UnitMotion#2.velocityZ -305
@@ -1856,10 +1856,10 @@ call 727 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1355,0) 16
   i services.Emit (340,Unit#4,30409530,3276800,22022007) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409530
-  o Unit#4.posY 3276800
-  o Unit#4.posZ 22022007
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409530
+  m Unit#4.posY 3276800
+  m Unit#4.posZ 22022007
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -116
   w UnitMotion#2.velocityZ -267
@@ -1879,10 +1879,10 @@ call 728 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1289,0) 16
   i services.Emit (340,Unit#4,30409428,3211264,22021772) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409428
-  o Unit#4.posY 3211264
-  o Unit#4.posZ 22021772
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409428
+  m Unit#4.posY 3211264
+  m Unit#4.posZ 22021772
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -102
   w UnitMotion#2.velocityZ -235
@@ -1902,10 +1902,10 @@ call 729 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1227,0) 16
   i services.Emit (340,Unit#4,30409339,3145728,22021566) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409339
-  o Unit#4.posY 3145728
-  o Unit#4.posZ 22021566
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409339
+  m Unit#4.posY 3145728
+  m Unit#4.posZ 22021566
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -89
   w UnitMotion#2.velocityZ -206
@@ -1924,9 +1924,9 @@ call 730 NewPathOrderToUnitAtAngle
   a angle 1
   i services.SimAlloc 54 = alloc#1
   i units.UnitRefInit PathOrder#2.ref Unit#2 null
-  o PathOrder#2.ref.owner Unit#2
-  o PathOrder#2.ref.next PathOrder#1.ref
-  o PathOrder#1.ref.next Order#2.link
+  m PathOrder#2.ref.owner Unit#2
+  m PathOrder#2.ref.next PathOrder#1.ref
+  m PathOrder#1.ref.next Order#2.link
   w PathOrder#2.flags 5
   w PathOrder#2.posX 30409339
   w PathOrder#2.posY 3145728
@@ -1945,7 +1945,7 @@ call 730 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 730 Apply
@@ -1954,7 +1954,7 @@ call 730 Apply
   a event.target PathOrder#1
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
+  m PathOrder#1.ref.owner null
   i services.SimFree alloc#2
   o result 1
 call 730 Apply
@@ -1971,10 +1971,10 @@ call 730 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1167,0) 16
   i services.Emit (340,Unit#4,30409261,3080192,22021385) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409261
-  o Unit#4.posY 3080192
-  o Unit#4.posZ 22021385
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409261
+  m Unit#4.posY 3080192
+  m Unit#4.posZ 22021385
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -78
   w UnitMotion#2.velocityZ -181
@@ -1997,10 +1997,10 @@ call 731 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1110,0) 16
   i services.Emit (340,Unit#4,30409192,3014656,22021227) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409192
-  o Unit#4.posY 3014656
-  o Unit#4.posZ 22021227
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409192
+  m Unit#4.posY 3014656
+  m Unit#4.posZ 22021227
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -69
   w UnitMotion#2.velocityZ -158
@@ -2020,10 +2020,10 @@ call 732 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1055,0) 16
   i services.Emit (340,Unit#4,30409132,2949120,22021088) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409132
-  o Unit#4.posY 2949120
-  o Unit#4.posZ 22021088
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409132
+  m Unit#4.posY 2949120
+  m Unit#4.posZ 22021088
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -60
   w UnitMotion#2.velocityZ -139
@@ -2043,10 +2043,10 @@ call 733 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,1003,0) 16
   i services.Emit (340,Unit#4,30409079,2883584,22020966) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409079
-  o Unit#4.posY 2883584
-  o Unit#4.posZ 22020966
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409079
+  m Unit#4.posY 2883584
+  m Unit#4.posZ 22020966
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -53
   w UnitMotion#2.velocityZ -122
@@ -2066,10 +2066,10 @@ call 734 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,954,0) 16
   i services.Emit (340,Unit#4,30409033,2818048,22020859) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30409033
-  o Unit#4.posY 2818048
-  o Unit#4.posZ 22020859
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30409033
+  m Unit#4.posY 2818048
+  m Unit#4.posZ 22020859
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -46
   w UnitMotion#2.velocityZ -107
@@ -2089,10 +2089,10 @@ call 735 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,907,0) 16
   i services.Emit (340,Unit#4,30408992,2752512,22020765) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408992
-  o Unit#4.posY 2752512
-  o Unit#4.posZ 22020765
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408992
+  m Unit#4.posY 2752512
+  m Unit#4.posZ 22020765
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -41
   w UnitMotion#2.velocityZ -94
@@ -2112,10 +2112,10 @@ call 736 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,862,0) 16
   i services.Emit (340,Unit#4,30408956,2686976,22020683) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408956
-  o Unit#4.posY 2686976
-  o Unit#4.posZ 22020683
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408956
+  m Unit#4.posY 2686976
+  m Unit#4.posZ 22020683
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -36
   w UnitMotion#2.velocityZ -82
@@ -2135,10 +2135,10 @@ call 737 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,820,0) 16
   i services.Emit (340,Unit#4,30408925,2621440,22020611) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408925
-  o Unit#4.posY 2621440
-  o Unit#4.posZ 22020611
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408925
+  m Unit#4.posY 2621440
+  m Unit#4.posZ 22020611
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -31
   w UnitMotion#2.velocityZ -72
@@ -2158,10 +2158,10 @@ call 738 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,779,0) 16
   i services.Emit (340,Unit#4,30408897,2555904,22020547) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408897
-  o Unit#4.posY 2555904
-  o Unit#4.posZ 22020547
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408897
+  m Unit#4.posY 2555904
+  m Unit#4.posZ 22020547
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -28
   w UnitMotion#2.velocityZ -64
@@ -2181,10 +2181,10 @@ call 739 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,741,0) 16
   i services.Emit (340,Unit#4,30408873,2490368,22020491) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408873
-  o Unit#4.posY 2490368
-  o Unit#4.posZ 22020491
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408873
+  m Unit#4.posY 2490368
+  m Unit#4.posZ 22020491
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -24
   w UnitMotion#2.velocityZ -56
@@ -2204,10 +2204,10 @@ call 740 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,704,0) 16
   i services.Emit (340,Unit#4,30408852,2424832,22020442) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408852
-  o Unit#4.posY 2424832
-  o Unit#4.posZ 22020442
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408852
+  m Unit#4.posY 2424832
+  m Unit#4.posZ 22020442
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -21
   w UnitMotion#2.velocityZ -49
@@ -2227,10 +2227,10 @@ call 741 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,669,0) 16
   i services.Emit (340,Unit#4,30408833,2359296,22020399) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408833
-  o Unit#4.posY 2359296
-  o Unit#4.posZ 22020399
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408833
+  m Unit#4.posY 2359296
+  m Unit#4.posZ 22020399
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -19
   w UnitMotion#2.velocityZ -43
@@ -2250,10 +2250,10 @@ call 742 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,636,0) 16
   i services.Emit (340,Unit#4,30408817,2293760,22020361) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408817
-  o Unit#4.posY 2293760
-  o Unit#4.posZ 22020361
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408817
+  m Unit#4.posY 2293760
+  m Unit#4.posZ 22020361
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -16
   w UnitMotion#2.velocityZ -38
@@ -2273,10 +2273,10 @@ call 743 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,604,0) 16
   i services.Emit (340,Unit#4,30408803,2228224,22020328) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408803
-  o Unit#4.posY 2228224
-  o Unit#4.posZ 22020328
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408803
+  m Unit#4.posY 2228224
+  m Unit#4.posZ 22020328
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -14
   w UnitMotion#2.velocityZ -33
@@ -2296,10 +2296,10 @@ call 744 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,574,0) 16
   i services.Emit (340,Unit#4,30408790,2162688,22020299) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408790
-  o Unit#4.posY 2162688
-  o Unit#4.posZ 22020299
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408790
+  m Unit#4.posY 2162688
+  m Unit#4.posZ 22020299
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -13
   w UnitMotion#2.velocityZ -29
@@ -2318,9 +2318,9 @@ call 745 NewPathOrderToUnitAtAngle
   a angle 1
   i services.SimAlloc 54 = alloc#2
   i units.UnitRefInit PathOrder#1.ref Unit#2 null
-  o PathOrder#1.ref.owner Unit#2
-  o PathOrder#1.ref.next PathOrder#2.ref
-  o PathOrder#2.ref.next Order#2.link
+  m PathOrder#1.ref.owner Unit#2
+  m PathOrder#1.ref.next PathOrder#2.ref
+  m PathOrder#2.ref.next Order#2.link
   w PathOrder#1.flags 5
   w PathOrder#1.posX 30408790
   w PathOrder#1.posY 2162688
@@ -2339,7 +2339,7 @@ call 745 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 745 Apply
@@ -2348,7 +2348,7 @@ call 745 Apply
   a event.target PathOrder#2
   a size 12
   i units.UnitRefUnlink PathOrder#2.ref
-  o PathOrder#2.ref.owner null
+  m PathOrder#2.ref.owner null
   i services.SimFree alloc#1
   o result 1
 call 745 Apply
@@ -2365,10 +2365,10 @@ call 745 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,546,0) 16
   i services.Emit (340,Unit#4,30408779,2097152,22020274) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408779
-  o Unit#4.posY 2097152
-  o Unit#4.posZ 22020274
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408779
+  m Unit#4.posY 2097152
+  m Unit#4.posZ 22020274
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -11
   w UnitMotion#2.velocityZ -25
@@ -2391,10 +2391,10 @@ call 746 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,518,0) 16
   i services.Emit (340,Unit#4,30408769,2031616,22020252) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408769
-  o Unit#4.posY 2031616
-  o Unit#4.posZ 22020252
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408769
+  m Unit#4.posY 2031616
+  m Unit#4.posZ 22020252
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -10
   w UnitMotion#2.velocityZ -22
@@ -2414,10 +2414,10 @@ call 747 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,493,0) 16
   i services.Emit (340,Unit#4,30408761,1966080,22020232) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408761
-  o Unit#4.posY 1966080
-  o Unit#4.posZ 22020232
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408761
+  m Unit#4.posY 1966080
+  m Unit#4.posZ 22020232
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -8
   w UnitMotion#2.velocityZ -20
@@ -2437,10 +2437,10 @@ call 748 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,468,0) 16
   i services.Emit (340,Unit#4,30408754,1900544,22020215) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408754
-  o Unit#4.posY 1900544
-  o Unit#4.posZ 22020215
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408754
+  m Unit#4.posY 1900544
+  m Unit#4.posZ 22020215
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -7
   w UnitMotion#2.velocityZ -17
@@ -2460,10 +2460,10 @@ call 749 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,445,0) 16
   i services.Emit (340,Unit#4,30408747,1835008,22020200) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408747
-  o Unit#4.posY 1835008
-  o Unit#4.posZ 22020200
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408747
+  m Unit#4.posY 1835008
+  m Unit#4.posZ 22020200
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityZ -15
   w UnitMotion#2.lastMoveTick 749
@@ -2482,10 +2482,10 @@ call 750 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,423,0) 16
   i services.Emit (340,Unit#4,30408741,1769472,22020187) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408741
-  o Unit#4.posY 1769472
-  o Unit#4.posZ 22020187
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408741
+  m Unit#4.posY 1769472
+  m Unit#4.posZ 22020187
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -6
   w UnitMotion#2.velocityZ -13
@@ -2505,10 +2505,10 @@ call 751 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,401,0) 16
   i services.Emit (340,Unit#4,30408736,1703936,22020175) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408736
-  o Unit#4.posY 1703936
-  o Unit#4.posZ 22020175
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408736
+  m Unit#4.posY 1703936
+  m Unit#4.posZ 22020175
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -5
   w UnitMotion#2.velocityZ -12
@@ -2528,10 +2528,10 @@ call 752 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,381,0) 16
   i services.Emit (340,Unit#4,30408732,1638400,22020165) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408732
-  o Unit#4.posY 1638400
-  o Unit#4.posZ 22020165
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408732
+  m Unit#4.posY 1638400
+  m Unit#4.posZ 22020165
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -4
   w UnitMotion#2.velocityZ -10
@@ -2551,10 +2551,10 @@ call 753 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,362,0) 16
   i services.Emit (340,Unit#4,30408728,1572864,22020156) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408728
-  o Unit#4.posY 1572864
-  o Unit#4.posZ 22020156
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408728
+  m Unit#4.posY 1572864
+  m Unit#4.posZ 22020156
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityZ -9
   w UnitMotion#2.lastMoveTick 753
@@ -2573,10 +2573,10 @@ call 754 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,344,0) 16
   i services.Emit (340,Unit#4,30408725,1507328,22020148) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408725
-  o Unit#4.posY 1507328
-  o Unit#4.posZ 22020148
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408725
+  m Unit#4.posY 1507328
+  m Unit#4.posZ 22020148
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityX -3
   w UnitMotion#2.velocityZ -8
@@ -2596,10 +2596,10 @@ call 755 UpdateMotion
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (338,Unit#4,327,0) 16
   i services.Emit (340,Unit#4,30408722,1441792,22020141) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408722
-  o Unit#4.posY 1441792
-  o Unit#4.posZ 22020141
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408722
+  m Unit#4.posY 1441792
+  m Unit#4.posZ 22020141
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityZ -7
   w UnitMotion#2.lastMoveTick 755
@@ -2616,13 +2616,13 @@ call 756 UpdateMotion
   a unit Unit#4
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
-  i services.Emit (336,Unit#4,5416336,32) 16
+  i services.Emit (336,Unit#4,Order#2,32) 16
   i services.Emit (338,Unit#4,311,0) 16
   i services.Emit (340,Unit#4,30408719,1376256,22020135) 20
-  o Unit#4.flags 0x10e50026
-  o Unit#4.posX 30408719
-  o Unit#4.posY 1376256
-  o Unit#4.posZ 22020135
+  m Unit#4.flags 0x10e50026
+  m Unit#4.posX 30408719
+  m Unit#4.posY 1376256
+  m Unit#4.posZ 22020135
   i services.Emit (346,Unit#4) 8
   w UnitMotion#2.velocityZ -6
   w UnitMotion#2.lastMoveTick 756
@@ -2646,7 +2646,7 @@ call 757 Apply
   a event.unit Unit#4
   a event.target null
   a size 12
-  i services.Emit (336,Unit#4,5416336,128) 16
+  i services.Emit (336,Unit#4,Order#2,128) 16
   w LiteGoal#1.target null
   o result 1
 call 757 Apply
@@ -2655,7 +2655,7 @@ call 757 Apply
   a event.target PathOrder#1
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
-  o PathOrder#1.ref.owner null
+  m PathOrder#1.ref.owner null
   i services.SimFree alloc#2
   o result 1
 call 757 UnitTarget
@@ -2671,9 +2671,9 @@ call 757 UpdateMotion
   a unit Unit#4
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (344,Unit#4,30408704,1376256,22020096,0) 24
-  o Unit#4.flags 0x10e50024
-  o Unit#4.posX 30408704
-  o Unit#4.posZ 22020096
+  m Unit#4.flags 0x10e50024
+  m Unit#4.posX 30408704
+  m Unit#4.posZ 22020096
   i scripts.GetPieceAngles Unit#2 1 = (0,32831,0)
   i services.Emit (339,Unit#4,0,32831,0) 20
   i services.Emit (341,Unit#4,0) 12
@@ -2695,7 +2695,7 @@ call 758 UpdateMotion
   a unit Unit#4
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (344,Unit#4,30408704,1376256,22020096,0) 24
-  o Unit#4.flags 0x10e50020
+  m Unit#4.flags 0x10e50020
   i scripts.GetPieceAngles Unit#2 1 = (0,32831,0)
   i services.Emit (339,Unit#4,0,32831,0) 20
   i services.Emit (341,Unit#4,0) 12
@@ -2711,7 +2711,7 @@ call 759 UpdateMotion
   a unit Unit#4
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (344,Unit#4,30408704,1376256,22020096,0) 24
-  o Unit#4.flags 0x10e50020
+  m Unit#4.flags 0x10e50020
   i scripts.GetPieceAngles Unit#2 1 = (0,32831,0)
   i services.Emit (339,Unit#4,0,32831,0) 20
   i services.Emit (341,Unit#4,0) 12
@@ -2727,7 +2727,7 @@ call 760 UpdateMotion
   a unit Unit#4
   i scripts.GetPiecePosition Unit#2 1 = (30408704,1376256,22020096)
   i services.Emit (344,Unit#4,30408704,1376256,22020096,0) 24
-  o Unit#4.flags 0x10e50020
+  m Unit#4.flags 0x10e50020
   i scripts.GetPieceAngles Unit#2 1 = (0,32831,0)
   i services.Emit (339,Unit#4,0,32831,0) 20
   i services.Emit (341,Unit#4,0) 12

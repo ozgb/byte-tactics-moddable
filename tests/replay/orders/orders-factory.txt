@@ -987,76 +987,76 @@ call 19 RunOrders
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#68 0 (37,13) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 108
   i services.Emit (260,Unit#1,3) 12
-  o Unit#1.weapon0Flags 2
-  o Unit#1.weapon2Flags 10
+  m Unit#1.weapon0Flags 2
+  m Unit#1.weapon2Flags 10
   i map.SnapWorldPosToFootprint UnitDef#68 (41943040,65536,16777216)
   o pos (41943040,65536,16777216)
-  o UnitDef#68.categories UnitTypeSet#2
-  o UnitDef#68.weaponCategories0 UnitTypeSet#2
-  o UnitDef#68.weaponCategories1 UnitTypeSet#2
-  o UnitDef#68.weaponCategories2 UnitTypeSet#2
-  o UnitDef#68.weapons0 weapondef#0
+  m UnitDef#68.categories UnitTypeSet#2
+  m UnitDef#68.weaponCategories0 UnitTypeSet#2
+  m UnitDef#68.weaponCategories1 UnitTypeSet#2
+  m UnitDef#68.weaponCategories2 UnitTypeSet#2
+  m UnitDef#68.weapons0 weapondef#0
   i units.CreateUnit 0 68 (41943040,65536,16777216) 0 1 0 = Unit#2
-  o Player#0.explored 130:0302020202 240:030203020302020201 351:0203040303040402020201 463:0404040504040203020202 574:030408070a0505040503020201 686:04040702070808060302030201 798:030408080a0803070504020201 910:02040504050806060302030201 1022:04020305050306040403020101 1135:0203020402050203020101 1247:0203020303020302020101 1360:020202020202020101 1474:0202020101
+  m Player#0.explored 130:0302020202 240:030203020302020201 351:0203040303040402020201 463:0404040504040203020202 574:030408070a0505040503020201 686:04040702070808060302030201 798:030408080a0803070504020201 910:02040504050806060302030201 1022:04020305050306040403020101 1135:0203020402050203020101 1247:0203020303020302020101 1360:020202020202020101 1474:0202020101
   i units.UnitRefSetUnit Order#1.link Unit#2
-  o Order#1.link.owner Unit#2
-  o Unit#2.activateFlags 0
-  o Unit#2.cell (37,13)
-  o Unit#2.footprint (6,6)
-  o Unit#2.script CobScript#3
-  o Unit#2.id 2
-  o Unit#2.unitDefIndex 68
-  o Unit#2.killCount 0
-  o Unit#2.netDirtyFlags 0
-  o Unit#2.weapon0TargetX 0
-  o Unit#2.weapon0TargetZ 0
-  o Unit#2.weapon0Flags 16
-  o Unit#2.weapon1TargetX 0
-  o Unit#2.weapon1TargetZ 0
-  o Unit#2.weapon2TargetX 0
-  o Unit#2.weapon2TargetZ 0
-  o Unit#2.weapon2Def weapondef#0
-  o Unit#2.weapon2Flags 24
-  o Unit#2.cobStateFlags 0
-  o Unit#2.cargo null
-  o Unit#2.spatialBucket SpatialBucket#61
-  o Unit#2.heading -30859
-  o Unit#2.attacker null
-  o Unit#2.lastAttackerSlot 10
-  o Unit#2.lastDamageType 0
-  o Unit#2.weapon0Stockpile 0
-  o Unit#2.weapon1Stockpile 0
-  o Unit#2.weapon2Stockpile 0
-  o Unit#2.postTransferHoldoff 0
-  o Unit#2.carrier null
-  o Unit#2.health 0
-  o Unit#2.buildLeft f32:0x3f800000
-  o Unit#2.def UnitDef#68
-  o Unit#2.player Player#0
-  o Unit#2.playerIndex 0
-  o Unit#2.motion null
-  o Unit#2.posX 41943040
-  o Unit#2.posY 65536
-  o Unit#2.posZ 16777216
-  o Unit#2.weapon0Def weapondef#0
-  o Unit#2.weapon1Def weapondef#0
-  o Unit#2.weapon1Flags 20
-  o Unit#2.group 0
-  o Unit#2.list null
-  o Unit#2.flags 0x30e40221
-  o Unit#2.list2 null
+  m Order#1.link.owner Unit#2
+  m Unit#2.activateFlags 0
+  m Unit#2.cell (37,13)
+  m Unit#2.footprint (6,6)
+  m Unit#2.script CobScript#3
+  m Unit#2.id 2
+  m Unit#2.unitDefIndex 68
+  m Unit#2.killCount 0
+  m Unit#2.netDirtyFlags 0
+  m Unit#2.weapon0TargetX 0
+  m Unit#2.weapon0TargetZ 0
+  m Unit#2.weapon0Flags 16
+  m Unit#2.weapon1TargetX 0
+  m Unit#2.weapon1TargetZ 0
+  m Unit#2.weapon2TargetX 0
+  m Unit#2.weapon2TargetZ 0
+  m Unit#2.weapon2Def weapondef#0
+  m Unit#2.weapon2Flags 24
+  m Unit#2.cobStateFlags 0
+  m Unit#2.cargo null
+  m Unit#2.spatialBucket SpatialBucket#61
+  m Unit#2.heading -30859
+  m Unit#2.attacker null
+  m Unit#2.lastAttackerSlot 10
+  m Unit#2.lastDamageType 0
+  m Unit#2.weapon0Stockpile 0
+  m Unit#2.weapon1Stockpile 0
+  m Unit#2.weapon2Stockpile 0
+  m Unit#2.postTransferHoldoff 0
+  m Unit#2.carrier null
+  m Unit#2.health 0
+  m Unit#2.buildLeft f32:0x3f800000
+  m Unit#2.def UnitDef#68
+  m Unit#2.player Player#0
+  m Unit#2.playerIndex 0
+  m Unit#2.motion null
+  m Unit#2.posX 41943040
+  m Unit#2.posY 65536
+  m Unit#2.posZ 16777216
+  m Unit#2.weapon0Def weapondef#0
+  m Unit#2.weapon1Def weapondef#0
+  m Unit#2.weapon1Flags 20
+  m Unit#2.group 0
+  m Unit#2.list null
+  m Unit#2.flags 0x30e40221
+  m Unit#2.list2 null
   i services.RecordSimEvent 1 0 [1,9,30] 3
   o rng.seed 0x5c959937
   i services.RecordSimEvent 15 0 [1] 1
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 Unit#1 null
-  o PathOrderAttach#1.owner Unit#1
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner Unit#1
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#3
-  o Order#3.link.owner Unit#1
-  o Order#3.link.next null
-  o Order#3.link.value Order#3
+  m Order#3.link.owner Unit#1
+  m Order#3.link.next null
+  m Order#3.link.value Order#3
   i scripts.FindScript CobScript#1 "StartBuilding" = 17
   i services.Emit (311,Unit#1,2,17,"",0,0,1,59405,0,0,0) 76
   i network.SendScriptCall Unit#1 17 1 59405 0 0 0 = 0

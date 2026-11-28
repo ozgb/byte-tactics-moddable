@@ -1039,7 +1039,7 @@ call 848 RunOrders
   i services.Emit (314,Unit#4,1) 12
   i services.Emit (312,Unit#4,998) 12
   i units.AddRepairProgress Unit#2 Unit#4 f32:0x40c00000 = 1
-  o Unit#4.health 277
+  m Unit#4.health 277
   i scripts.GetNanoPiecePosition Unit#2
   o out (32070011,1585971,22010062)
   i services.RecordSimEvent 3 0 [32070011,1585971,22010062,29360128,1376256,20971520,31457280,2397846,23068672,6] 10
@@ -1180,7 +1180,7 @@ call 849 RunOrders
   i services.Emit (314,Unit#4,1) 12
   i services.Emit (312,Unit#4,999) 12
   i units.AddRepairProgress Unit#2 Unit#4 f32:0x40c00000 = 1
-  o Unit#4.health 278
+  m Unit#4.health 278
   i scripts.GetNanoPiecePosition Unit#2
   o out (28747397,1585971,22030130)
   i services.RecordSimEvent 3 0 [28747397,1585971,22030130,29360128,1376256,20971520,31457280,2397846,23068672,6] 10
@@ -1204,7 +1204,7 @@ call 850 RunOrders
   i services.Emit (314,Unit#4,1) 12
   i services.Emit (312,Unit#4,1000) 12
   i units.AddRepairProgress Unit#2 Unit#4 f32:0x40c00000 = 1
-  o Unit#4.health 279
+  m Unit#4.health 279
   i scripts.GetNanoPiecePosition Unit#2
   o out (32070011,1585971,22010062)
   i services.RecordSimEvent 3 0 [32070011,1585971,22010062,29360128,1376256,20971520,31457280,2397846,23068672,6] 10
@@ -1228,7 +1228,7 @@ call 851 RunOrders
   i services.Emit (314,Unit#4,1) 12
   i services.Emit (312,Unit#4,1001) 12
   i units.AddRepairProgress Unit#2 Unit#4 f32:0x40c00000 = 1
-  o Unit#4.health 280
+  m Unit#4.health 280
   i scripts.GetNanoPiecePosition Unit#2
   o out (28747397,1585971,22030130)
   i services.RecordSimEvent 3 0 [28747397,1585971,22030130,29360128,1376256,20971520,31457280,2397846,23068672,6] 10
@@ -1254,7 +1254,7 @@ call 852 RunOrders
   i services.RecordSimEvent 1 0 [4,10,40] 3
   i movement.UnitTarget Unit#4 = null
   i services.Emit (259,Unit#4,3) 12
-  i services.Emit (310,Unit#2,5416450) 12
+  i services.Emit (310,Unit#2,Order#2.link) 12
   i services.SimFree alloc#?
   i services.Emit (314,Unit#4,0) 12
   i services.RandomInt 65536 = 9431
@@ -1263,19 +1263,19 @@ call 852 RunOrders
   o ids x:01000200
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 Unit#1 null
-  o PathOrderAttach#1.owner Unit#1
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner Unit#1
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#5
-  o Order#5.link.owner Unit#1
-  o Order#5.link.next null
-  o Order#5.link.value Order#5
+  m Order#5.link.owner Unit#1
+  m Order#5.link.next null
+  m Order#5.link.value Order#5
   i services.RandomInt 15 = 9
   i services.Emit (314,Unit#4,0) 12
   i services.Emit (260,Unit#4,3) 12
   i services.Emit (306,Unit#4,null,-1,2) 20
-  o Unit#4.carrier null
-  o UnitMotion#2.flags 2
+  m Unit#4.carrier null
+  m UnitMotion#2.flags 2
   i services.Emit (304,Unit#4,1,1) 16
   i services.RandomInt 65536 = 10037
   i services.Emit (314,Unit#4,0) 12

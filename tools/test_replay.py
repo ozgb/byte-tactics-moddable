@@ -168,6 +168,44 @@ class Publishes(unittest.TestCase):
         self.assertEqual(got["line"], at + 1)
 
 
+class Marks(unittest.TestCase):
+    """An import's own outs keep the `o` tag, and the lines of the walk after an import (`An object field that an import changes`) have the `m` tag."""
+
+    def lines(self, subsystem, scenario):
+        return (replay.RECORDINGS / subsystem / (scenario + ".txt")).read_text().split("\n")
+
+    def after(self, lines, start):
+        """The tags of the lines that follow the import line `start`, up to the next import, write or call."""
+        tags = []
+        for line in lines[lines.index(start) + 1:]:
+            if not line.startswith("  ") or line[2] in "iwa" or line.startswith("    "):
+                break
+            tags.append(line[2])
+        return tags
+
+    def test_the_lines_after_set_cob_are_walk_lines(self):
+        lines = self.lines("units", "console-units")
+        self.assertIn("  m Unit#1.script CobScript#1", lines)
+        self.assertEqual(self.after(lines, "  i scripts.NewUnitScript Unit#1")[:1], ["m"])
+        self.assertEqual(self.after(lines, "  i scripts.SetObjectState CobScript#1 ModelState#1")[:2], ["m", "m"])
+
+    def test_the_outs_of_a_gaf_sequence_import_keep_the_out_tag(self):
+        lines = self.lines("weapons", "combat-deaths")
+        self.assertEqual(self.after(lines, "  i services.InitGafSequence Debris#0.ref1 FrameTable#6 0")[:4], ["o", "o", "o", "o"])
+        self.assertIn("  o Debris#0.ref1.src FrameTable#6", lines)
+
+    def test_the_answer_of_a_cell_query_keeps_the_out_tag(self):
+        lines = self.lines("weapons", "combat-deaths")
+        self.assertEqual(self.after(lines, "  i los_radar.GetMapCell 33 8 = Cell#1825")[:1], ["o"])
+        self.assertIn("  o Cell#1825.metal 3", lines)
+
+    def test_only_the_subsystems_that_walk_after_imports_have_walk_lines(self):
+        for path in sorted(replay.RECORDINGS.glob("*/**/*.txt")):
+            if path.relative_to(replay.RECORDINGS).parts[0] in ("units", "movement", "orders", "weapons"):
+                continue
+            self.assertNotIn("\n  m ", path.read_text(), str(path))
+
+
 class Subsystems(unittest.TestCase):
     def test_every_simulation_subsystem_is_known(self):
         versions = replay.schema_versions()

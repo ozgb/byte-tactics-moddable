@@ -113222,7 +113222,7 @@ call 19 CreateUnit
   a mode 1
   a id 0
   i services.RandomInt 4096 = 3957
-  o UnitModel#68.model UnitDef#68
+  m UnitModel#68.model UnitDef#68
   i services.Emit (137,Unit#2) 8
   i services.Emit (99,Unit#2,0) 12
   i services.Emit (259,Unit#2,0) 12
@@ -113234,12 +113234,12 @@ call 19 CreateUnit
   i services.RandomInt 65536 = 39223
   i services.Emit (226,Unit#2,0) 12
   i scripts.NewUnitScript Unit#2
-  o Unit#2.script CobScript#3
+  m Unit#2.script CobScript#3
   i scripts.SetCob CobScript#3 UnitDef#68
   i scripts.CreatePlayerObjectState UnitDef#68 UnitDef#68 Unit#2 = ModelState#3
   i scripts.SetObjectState CobScript#3 ModelState#3
-  o ModelState#3.owner Unit#2
-  o ModelState#3.bitmap null
+  m ModelState#3.owner Unit#2
+  m ModelState#3.bitmap null
   i services.Emit (416,Unit#2,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#2) 8
   i services.ScheduleMetalExtraction Unit#2

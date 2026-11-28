@@ -79,7 +79,8 @@ call and has no line of its own. The lines of a call, indented by two spaces, in
 | `i <import> <arguments> = <result>` | one import call, in call order; its index is its position among the `i` lines of the call |
 | `c <handle>#<n>.<Method> <arguments> [= <result>]` | indented by four spaces, right after an `i` line and before its `o` lines: one call the import made on a callback object it was given, in call order (see Callbacks) |
 | `c <handle>#<n>.<Method> <arguments> [= <result>]` | indented by two spaces, after the `i` lines and before the closing `o` lines: one call the module made during the slot on a callback object it holds or was given, in call order (see Callbacks, "A callback held in state") |
-| `o <name> <value>` | right after an `i` line: a value the import wrote through a pointer argument (`o dst "text"`, `o dst x:0102`) or reached through its result (`o weapondef#17.flags 0x00000001`, `o Cell#1.metal 12`) |
+| `o <name> <value>` | right after an `i` line: a value the import wrote through a pointer argument (`o dst "text"`, `o dst x:0102`) or reached through its result (`o weapondef#17.flags 0x00000001`, `o Cell#1.metal 12`): the import's own outs, in every subsystem, whatever the object, so the outs of `services.InitGafSequence` (`o Debris#0.ref1.src FrameTable#6`) and the answer of `los_radar.GetMapCell` (`o Cell#1825.metal 3`) keep the tag even in a subsystem whose walk records `m` lines |
+| `m <name> <value>` | right after an `i` line (and after its `b` lines): a field of an object that the import changed behind the slot, found by the walk after the import (see An object field that an import changes). Only the subsystems with `import_objects` have them (movement, orders, units and weapons). An `m` line is never an out of the import: the replayer stores its value in the field, checking the field against the slot's read and write sets, and an `o` line is never stored that way |
 | `b <name> <value>` | right after an `i` line, before that import's `o` line of the same name: the value a field of the slot's write set had before the import, when the slot wrote it earlier in the call and the import then changed it (see An object field that an import changes) |
 | `w <field> <value>` | a field of the slot's write set that differs from the last known value after the call |
 | `d cache <size> <cursor>`, then `d block <offset> <size> <owner>` | a call of `weapons` that changed the debris cache: its cursor after the call, and each block whose header the call wrote (see The start state of the debris cache) |
@@ -1290,27 +1291,27 @@ players' `console-units` and `mission-capture` have one such line each.
 An import can change a field of an object that the slot reads but does not write: movement's `Emit` of a TURN or a MOVE runs units' handler on a synchronous
 route, which sets the unit's heading and position before the import returns, and units' `UnitRefInit` and `UnitRefUnlink` link and unlink the reference that a `PathOrder`
 embeds (`PathOrder.ref`, `PathOrderAttach.owner`). After each import of a subsystem that asks for it (below), the recorder walks the slot's roots, the live objects of the call and, for an import of a seam, the
-objects the import's arguments name (an argument that the slot takes as a number and the import names as an object among them), and writes an `o` line for each field of the slot's read set and not of its write set whose value differs from what the recording
-last gave:
+objects the import's arguments name (an argument that the slot takes as a number and the import names as an object among them), and writes an `m` line for each field of the slot's read set and not of its write set whose value differs from what the recording
+last gave (the `m` tag is what tells the replayer a line is the walk's: an import's own outs have the `o` tag):
 
 ```
   i services.Emit (337,Unit#251,-1) 12
-  o Unit#251.heading 8310
+  m Unit#251.heading 8310
   i units.UnitRefInit PathOrderAttach#1 Unit#2 null
-  o PathOrderAttach#1.owner Unit#2
-  o PathOrderAttach#1.next PathOrder#1.ref
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner Unit#2
+  m PathOrderAttach#1.next PathOrder#1.ref
+  m PathOrderAttach#1.value null
 ```
 
 The replayer's answer to the import stores the value in the field before the module goes on, as for the fields of a service (`A service that leaves a block field behind`).
 An import can change a field of the write set too: orders' `RunOrders` calls `movement.NewApproachRadius`, whose MOVEMENT_EFFECT_ORDER_FLAGS runs orders' own `Apply` on a
 synchronous route and sets the order's `subFlags` inside the import, and the unit that `units.CreateUnit` makes has its `flags` before orders writes them. Before each import the
 recorder saves the bytes of every field of the write set of every object reached from the same roots as the walk after it (the slot's roots and the objects the import's
-arguments name), and after the import it writes an `o` line for each such field whose bytes changed:
+arguments name), and after the import it writes an `m` line for each such field whose bytes changed:
 
 ```
   i movement.NewApproachRadius Order#4 45878325 19689825 16 = ApproachRadius#1
-  o Order#4.subFlags 128
+  m Order#4.subFlags 128
 ```
 
 A field of the write set that the import left alone has no `o` line, so what the slot wrote stays for its `w` lines to compare. The one exception is a field the recording has
@@ -1326,7 +1327,7 @@ value. For a field with no `b` line the replayer compares the module's value wit
 ```
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   b PathOrder#4.posY 5963776
-  o PathOrder#4.posY 65536
+  m PathOrder#4.posY 65536
 ```
 
 The line is also what the recording knows of the field, so the slot's `w` lines compare what it writes after the import, and a field the slot computes is never set from the

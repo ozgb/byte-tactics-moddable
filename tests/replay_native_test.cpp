@@ -433,7 +433,6 @@ char* g_lines[MAX_LINES];
 int g_lineCount;
 char g_subsystem[48];
 bool g_importChanges;
-const char* g_importArgs;
 bool g_forgetAllocations;
 const char* g_file = "";
 
@@ -447,6 +446,7 @@ char g_firstKey[96];
 ReplayText g_detail;
 const char* g_outNames[MAX_OUTS];
 const char* g_outValues[MAX_OUTS];
+bool g_outWalk[MAX_OUTS];
 const char* g_beforeNames[MAX_OUTS];
 const char* g_beforeValues[MAX_OUTS];
 int g_beforeCount;
@@ -825,6 +825,11 @@ const char* LastResult(const char* line)
     return found == nullptr ? "" : found;
 }
 
+bool IsOutOrWalkLine(const char* line)
+{
+    return strncmp(line, "  o ", 4) == 0 || strncmp(line, "  m ", 4) == 0;
+}
+
 bool ClosingLine(const char* line)
 {
     if (strncmp(line + 4, "snapshot#", 9) == 0)
@@ -881,7 +886,7 @@ int SkipQueryLines(int k)
 {
     while (k < g_callEnd && IsQueryLine(g_lines[k])) {
         k++;
-        while (k < g_callEnd && (strncmp(g_lines[k], "    c ", 6) == 0 || strncmp(g_lines[k], "  b ", 4) == 0 || (strncmp(g_lines[k], "  o ", 4) == 0 && !ClosingLine(g_lines[k]))))
+        while (k < g_callEnd && (strncmp(g_lines[k], "    c ", 6) == 0 || strncmp(g_lines[k], "  b ", 4) == 0 || (IsOutOrWalkLine(g_lines[k]) && !ClosingLine(g_lines[k]))))
             k++;
     }
     return k;
@@ -890,7 +895,7 @@ int SkipQueryLines(int k)
 int NextImportLine(int k)
 {
     for (;;) {
-        while (k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0 && strncmp(g_lines[k], "  o ", 4) != 0 && strncmp(g_lines[k], "  w ", 4) != 0)
+        while (k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0 && !IsOutOrWalkLine(g_lines[k]) && strncmp(g_lines[k], "  w ", 4) != 0)
             k++;
         if (k == g_callEnd || !IsQueryLine(g_lines[k]))
             return k;
@@ -981,14 +986,14 @@ const char* EnterQuery(const ReplayText& actual)
         g_queryNames[g_outCount][length] = '\0';
         g_outNames[g_outCount] = g_queryNames[g_outCount];
         g_outValues[g_outCount] = space + 1;
+        g_outWalk[g_outCount] = false;
         g_outCount++;
     }
-    g_importArgs = recorded;
     for (int i = 0; i < g_outCount; i++) {
         const ReplayField* f = RngField(g_outNames[i]);
         if (f != nullptr)
             RestoreField(*f, g_outValues[i]);
-        else
+        else if (g_outWalk[i])
             RestoreImportObject(g_outNames[i], g_outValues[i]);
     }
     g_queryAnswers++;
@@ -1029,7 +1034,7 @@ const char* Enter(const ReplayText& actual)
         g_cbLines[g_cbCount++] = g_lines[g_cursor] + 6;
         g_cursor++;
     }
-    while (g_cursor < g_callEnd && ((strncmp(g_lines[g_cursor], "  o ", 4) == 0 && !ClosingLine(g_lines[g_cursor])) || strncmp(g_lines[g_cursor], "  b ", 4) == 0)) {
+    while (g_cursor < g_callEnd && ((IsOutOrWalkLine(g_lines[g_cursor]) && !ClosingLine(g_lines[g_cursor])) || strncmp(g_lines[g_cursor], "  b ", 4) == 0)) {
         if (g_lines[g_cursor][2] == 'b') {
             char* name = g_lines[g_cursor] + 4;
             char* sp = strchr(name, ' ');
@@ -1049,17 +1054,17 @@ const char* Enter(const ReplayText& actual)
                 *sp = '\0';
                 g_outNames[g_outCount] = name;
                 g_outValues[g_outCount] = sp + 1;
+                g_outWalk[g_outCount] = g_lines[g_cursor][2] == 'm';
                 g_outCount++;
             }
         }
         g_cursor++;
     }
-    g_importArgs = recorded;
     for (int i = 0; i < g_outCount; i++) {
         const ReplayField* f = RngField(g_outNames[i]);
         if (f != nullptr)
             RestoreField(*f, g_outValues[i]);
-        else
+        else if (g_outWalk[i])
             RestoreImportObject(g_outNames[i], g_outValues[i]);
     }
     unsigned n = (unsigned)strlen(actual.Data());
@@ -3540,24 +3545,9 @@ void CompareBeforeImport(const char* name)
     value.Free();
 }
 
-bool NamesOutOfImport(const char* name)
-{
-    if (g_importArgs == nullptr || strncmp(g_importArgs, "services.", 9) != 0)
-        return false;
-    for (const char* a = strchr(g_importArgs, ' '); a != nullptr; a = strchr(a + 1, ' ')) {
-        const char* token = a + 1;
-        size_t length = strcspn(token, " ");
-        if (length != 0 && strncmp(token, name, length) == 0 && name[length] == '.')
-            return true;
-    }
-    return false;
-}
-
 void RestoreImportObject(const char* name, const char* value)
 {
     if (!g_importChanges || g_sets == nullptr || strchr(name, '#') == nullptr)
-        return;
-    if (NamesOutOfImport(name))
         return;
     const char* problem = ImportObjectProblem(name, *g_sets);
     if (problem != nullptr)

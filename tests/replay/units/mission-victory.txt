@@ -85566,7 +85566,7 @@ call 0 CreateUnit
   a mode 1
   a id 0
   i services.RandomInt 8192 = 2016
-  o UnitModel#75.model UnitDef#75
+  m UnitModel#75.model UnitDef#75
   i services.Emit (137,Unit#1) 8
   i services.Emit (99,Unit#1,0) 12
   i services.Emit (259,Unit#1,0) 12
@@ -85578,12 +85578,12 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 9812
   i services.Emit (226,Unit#1,0) 12
   i scripts.NewUnitScript Unit#1
-  o Unit#1.script CobScript#1
+  m Unit#1.script CobScript#1
   i scripts.SetCob CobScript#1 UnitDef#75
   i scripts.CreatePlayerObjectState UnitDef#75 UnitDef#75 Unit#1 = ModelState#1
   i scripts.SetObjectState CobScript#1 ModelState#1
-  o ModelState#1.owner Unit#1
-  o ModelState#1.bitmap null
+  m ModelState#1.owner Unit#1
+  m ModelState#1.bitmap null
   i services.Emit (416,Unit#1,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#1) 8
   i services.ScheduleMetalExtraction Unit#1
@@ -85637,7 +85637,7 @@ call 0 CreateUnit
   a mode 1
   a id 0
   i services.RandomInt 0 = 0
-  o UnitModel#79.model UnitDef#79
+  m UnitModel#79.model UnitDef#79
   i services.Emit (137,Unit#2) 8
   i services.Emit (99,Unit#2,0) 12
   i services.Emit (259,Unit#2,0) 12
@@ -85649,19 +85649,19 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 31892
   i services.Emit (226,Unit#2,0) 12
   i scripts.NewUnitScript Unit#2
-  o Unit#2.script CobScript#2
+  m Unit#2.script CobScript#2
   i scripts.SetCob CobScript#2 UnitDef#79
   i scripts.CreatePlayerObjectState UnitDef#79 UnitDef#79 Unit#2 = ModelState#2
   i scripts.SetObjectState CobScript#2 ModelState#2
-  o ModelState#2.owner Unit#2
-  o ModelState#2.bitmap null
+  m ModelState#2.owner Unit#2
+  m ModelState#2.bitmap null
   i services.Emit (416,Unit#2,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#2) 8
   i services.ScheduleMetalExtraction Unit#2
   i services.Emit (320,Unit#2) 8
-  o Unit#2.motion UnitMotion#1
-  o UnitMotion#1.speed 0
-  o UnitMotion#1.lastMoveTick 0
+  m Unit#2.motion UnitMotion#1
+  m UnitMotion#1.speed 0
+  m UnitMotion#1.lastMoveTick 0
   i map.GetGroundHeight pos=(87031808,92274688) = 0
   i services.Emit (160,Unit#2) 8
   i network.SendNewUnit Unit#2
@@ -85711,7 +85711,7 @@ call 0 CreateUnit
   a mode 1
   a id 0
   i services.RandomInt 0 = 0
-  o UnitModel#160.model UnitDef#160
+  m UnitModel#160.model UnitDef#160
   i services.Emit (137,Unit#251) 8
   i services.Emit (99,Unit#251,0) 12
   i services.Emit (259,Unit#251,0) 12
@@ -85723,19 +85723,19 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 62102
   i services.Emit (226,Unit#251,0) 12
   i scripts.NewUnitScript Unit#251
-  o Unit#251.script CobScript#3
+  m Unit#251.script CobScript#3
   i scripts.SetCob CobScript#3 UnitDef#160
   i scripts.CreatePlayerObjectState UnitDef#160 UnitDef#160 Unit#251 = ModelState#3
   i scripts.SetObjectState CobScript#3 ModelState#3
-  o ModelState#3.owner Unit#251
-  o ModelState#3.bitmap null
+  m ModelState#3.owner Unit#251
+  m ModelState#3.bitmap null
   i services.Emit (416,Unit#251,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#251) 8
   i services.ScheduleMetalExtraction Unit#251
   i services.Emit (320,Unit#251) 8
-  o Unit#251.motion UnitMotion#2
-  o UnitMotion#2.speed 0
-  o UnitMotion#2.lastMoveTick 0
+  m Unit#251.motion UnitMotion#2
+  m UnitMotion#2.speed 0
+  m UnitMotion#2.lastMoveTick 0
   i map.GetGroundHeight pos=(91226112,4194304) = 0
   i services.Emit (160,Unit#251) 8
   i network.SendNewUnit Unit#251
@@ -85786,19 +85786,19 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 22215
   i services.Emit (226,Unit#252,0) 12
   i scripts.NewUnitScript Unit#252
-  o Unit#252.script CobScript#4
+  m Unit#252.script CobScript#4
   i scripts.SetCob CobScript#4 UnitDef#160
   i scripts.CreatePlayerObjectState UnitDef#160 UnitDef#160 Unit#252 = ModelState#4
   i scripts.SetObjectState CobScript#4 ModelState#4
-  o ModelState#4.owner Unit#252
-  o ModelState#4.bitmap null
+  m ModelState#4.owner Unit#252
+  m ModelState#4.bitmap null
   i services.Emit (416,Unit#252,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#252) 8
   i services.ScheduleMetalExtraction Unit#252
   i services.Emit (320,Unit#252) 8
-  o Unit#252.motion UnitMotion#3
-  o UnitMotion#3.speed 0
-  o UnitMotion#3.lastMoveTick 0
+  m Unit#252.motion UnitMotion#3
+  m UnitMotion#3.speed 0
+  m UnitMotion#3.lastMoveTick 0
   i map.GetGroundHeight pos=(104857600,163577856) = 0
   i services.Emit (160,Unit#252) 8
   i network.SendNewUnit Unit#252
@@ -85850,19 +85850,19 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 16475
   i services.Emit (226,Unit#253,0) 12
   i scripts.NewUnitScript Unit#253
-  o Unit#253.script CobScript#5
+  m Unit#253.script CobScript#5
   i scripts.SetCob CobScript#5 UnitDef#160
   i scripts.CreatePlayerObjectState UnitDef#160 UnitDef#160 Unit#253 = ModelState#5
   i scripts.SetObjectState CobScript#5 ModelState#5
-  o ModelState#5.owner Unit#253
-  o ModelState#5.bitmap null
+  m ModelState#5.owner Unit#253
+  m ModelState#5.bitmap null
   i services.Emit (416,Unit#253,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#253) 8
   i services.ScheduleMetalExtraction Unit#253
   i services.Emit (320,Unit#253) 8
-  o Unit#253.motion UnitMotion#4
-  o UnitMotion#4.speed 0
-  o UnitMotion#4.lastMoveTick 0
+  m Unit#253.motion UnitMotion#4
+  m UnitMotion#4.speed 0
+  m UnitMotion#4.lastMoveTick 0
   i map.GetGroundHeight pos=(99614720,163577856) = 0
   i services.Emit (160,Unit#253) 8
   i network.SendNewUnit Unit#253
@@ -85914,19 +85914,19 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 14182
   i services.Emit (226,Unit#3,0) 12
   i scripts.NewUnitScript Unit#3
-  o Unit#3.script CobScript#6
+  m Unit#3.script CobScript#6
   i scripts.SetCob CobScript#6 UnitDef#79
   i scripts.CreatePlayerObjectState UnitDef#79 UnitDef#79 Unit#3 = ModelState#6
   i scripts.SetObjectState CobScript#6 ModelState#6
-  o ModelState#6.owner Unit#3
-  o ModelState#6.bitmap null
+  m ModelState#6.owner Unit#3
+  m ModelState#6.bitmap null
   i services.Emit (416,Unit#3,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#3) 8
   i services.ScheduleMetalExtraction Unit#3
   i services.Emit (320,Unit#3) 8
-  o Unit#3.motion UnitMotion#5
-  o UnitMotion#5.speed 0
-  o UnitMotion#5.lastMoveTick 0
+  m Unit#3.motion UnitMotion#5
+  m UnitMotion#5.speed 0
+  m UnitMotion#5.lastMoveTick 0
   i map.GetGroundHeight pos=(98566144,88080384) = 0
   i services.Emit (160,Unit#3) 8
   i network.SendNewUnit Unit#3
@@ -85977,19 +85977,19 @@ call 0 CreateUnit
   i services.RandomInt 65536 = 10583
   i services.Emit (226,Unit#254,0) 12
   i scripts.NewUnitScript Unit#254
-  o Unit#254.script CobScript#7
+  m Unit#254.script CobScript#7
   i scripts.SetCob CobScript#7 UnitDef#160
   i scripts.CreatePlayerObjectState UnitDef#160 UnitDef#160 Unit#254 = ModelState#7
   i scripts.SetObjectState CobScript#7 ModelState#7
-  o ModelState#7.owner Unit#254
-  o ModelState#7.bitmap null
+  m ModelState#7.owner Unit#254
+  m ModelState#7.bitmap null
   i services.Emit (416,Unit#254,0,0,"Create",null,1,0,0,0,0,0) 76
   i services.Emit (261,Unit#254) 8
   i services.ScheduleMetalExtraction Unit#254
   i services.Emit (320,Unit#254) 8
-  o Unit#254.motion UnitMotion#6
-  o UnitMotion#6.speed 0
-  o UnitMotion#6.lastMoveTick 0
+  m Unit#254.motion UnitMotion#6
+  m UnitMotion#6.speed 0
+  m UnitMotion#6.lastMoveTick 0
   i map.GetGroundHeight pos=(143654912,10485760) = 0
   i services.Emit (160,Unit#254) 8
   i network.SendNewUnit Unit#254
@@ -133783,7 +133783,7 @@ call 181 UpdateUnitTail
   i scripts.DeleteScript CobScript#4
   i scripts.FreeObjectState ModelState#4
   i services.Emit (321,Unit#252) 8
-  o Unit#252.motion null
+  m Unit#252.motion null
   w Unit#252.script null
   w Unit#252.state null
   w Unit#252.unitDefIndex 0
@@ -134494,7 +134494,7 @@ call 188 UpdateUnitTail
   i scripts.DeleteScript CobScript#3
   i scripts.FreeObjectState ModelState#3
   i services.Emit (321,Unit#251) 8
-  o Unit#251.motion null
+  m Unit#251.motion null
   w Unit#251.script null
   w Unit#251.state null
   w Unit#251.unitDefIndex 0
@@ -134584,7 +134584,7 @@ call 188 UpdateUnitTail
   i scripts.DeleteScript CobScript#5
   i scripts.FreeObjectState ModelState#5
   i services.Emit (321,Unit#253) 8
-  o Unit#253.motion null
+  m Unit#253.motion null
   w Unit#253.script null
   w Unit#253.state null
   w Unit#253.unitDefIndex 0
@@ -134862,7 +134862,7 @@ call 191 UpdateUnitTail
   i scripts.DeleteScript CobScript#7
   i scripts.FreeObjectState ModelState#7
   i services.Emit (321,Unit#254) 8
-  o Unit#254.motion null
+  m Unit#254.motion null
   i mission.GetGameType = 1
   i mission.GetGameType = 1
   w Unit#254.script null

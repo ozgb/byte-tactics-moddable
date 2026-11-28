@@ -2905,7 +2905,7 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "amount", offsetof(OrdersRepair, amount), sizeof(((OrdersRepair*)nullptr)->amount), ROK_ORDERSREPAIR, RK_F32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(OrdersUnlink, h.kind), sizeof(((OrdersUnlink*)nullptr)->h.kind), ROK_ORDERSUNLINK, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(OrdersUnlink, h.unit), sizeof(((OrdersUnlink*)nullptr)->h.unit), ROK_ORDERSUNLINK, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
-    { "ref", offsetof(OrdersUnlink, ref), sizeof(((OrdersUnlink*)nullptr)->ref), ROK_ORDERSUNLINK, RK_U32, 0, 0, 0, {}, 0, 0 },
+    { "ref", offsetof(OrdersUnlink, ref), sizeof(((OrdersUnlink*)nullptr)->ref), ROK_ORDERSUNLINK, RK_REF, ROK_PATHORDERATTACH, 0, 0, {}, 0, 0 },
     { "kind", offsetof(OrdersStartScript, h.kind), sizeof(((OrdersStartScript*)nullptr)->h.kind), ROK_ORDERSSTARTSCRIPT, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(OrdersStartScript, h.unit), sizeof(((OrdersStartScript*)nullptr)->h.unit), ROK_ORDERSSTARTSCRIPT, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
     { "form", offsetof(OrdersStartScript, form), sizeof(((OrdersStartScript*)nullptr)->form), ROK_ORDERSSTARTSCRIPT, RK_I32, 0, 0, 0, {}, 0, 0 },
@@ -3050,7 +3050,7 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "value", offsetof(MovementTargetValue, value), sizeof(((MovementTargetValue*)nullptr)->value), ROK_MOVEMENTTARGETVALUE, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(MovementOrderFlags, h.kind), sizeof(((MovementOrderFlags*)nullptr)->h.kind), ROK_MOVEMENTORDERFLAGS, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(MovementOrderFlags, h.unit), sizeof(((MovementOrderFlags*)nullptr)->h.unit), ROK_MOVEMENTORDERFLAGS, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
-    { "order", offsetof(MovementOrderFlags, order), sizeof(((MovementOrderFlags*)nullptr)->order), ROK_MOVEMENTORDERFLAGS, RK_U32, 0, 0, 0, {}, 0, 0 },
+    { "order", offsetof(MovementOrderFlags, order), sizeof(((MovementOrderFlags*)nullptr)->order), ROK_MOVEMENTORDERFLAGS, RK_REF, ROK_ORDER, 0, 0, {}, 0, 0 },
     { "flags", offsetof(MovementOrderFlags, flags), sizeof(((MovementOrderFlags*)nullptr)->flags), ROK_MOVEMENTORDERFLAGS, RK_U32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(MovementTurn, h.kind), sizeof(((MovementTurn*)nullptr)->h.kind), ROK_MOVEMENTTURN, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(MovementTurn, h.unit), sizeof(((MovementTurn*)nullptr)->h.unit), ROK_MOVEMENTTURN, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
@@ -3393,7 +3393,7 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "pos2", offsetof(FeaturesAreaDamage, pos[2]), sizeof(((FeaturesAreaDamage*)nullptr)->pos[2]), ROK_FEATURESAREADAMAGE, RK_I32, 0, 0, 0, {}, 0, 0 },
 };
 static const unsigned kReplayObjectFieldCount = 1778;
-static const unsigned kReplayWalkableFieldCount = 297;
+static const unsigned kReplayWalkableFieldCount = 299;
 
 static const unsigned short kReplayReachFields[] = { 53, 108, 287, 288, 289, 1021, 481, 489, 1022, 97, 106, 0, 22, 108, 290, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 45, 48, 49, 50, 52, 54, 74, 97, 103, 105, 106, 107, 109, 110, 111, 112, 113, 66, 145, 150, 160, 164, 174, 188, 175, 176, 159, 177, 0, 22, 97, 105, 45, 53, 109, 111, 150 };
 

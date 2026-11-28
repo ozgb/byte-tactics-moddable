@@ -28673,7 +28673,7 @@ call 1649 UpdateProjectiles
   i services.Emit (275,Unit#9,1,Unit#4) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
   i services.Emit (276,Unit#9,2474,0) 16
-  o Unit#9.health 2474
+  m Unit#9.health 2474
   i services.Emit (278,Unit#9,9,null,0,1,2,-290,-276,0,0) 44
   i services.Emit (278,Unit#9,10,null,0,1,1,86,0,0,0) 44
   i los_radar.GetMapCell 88 55 = Cell#10758
@@ -28713,7 +28713,7 @@ call 1649 UpdateProjectiles
   i services.Emit (275,Unit#1,1,Unit#274) 16
   i services.RecordSimEvent 12 0 [1,1,0] 3
   i services.Emit (276,Unit#1,3358,0) 16
-  o Unit#1.health 3358
+  m Unit#1.health 3358
   i services.Emit (278,Unit#1,9,null,0,1,2,-269,296,0,0) 44
   i services.Emit (278,Unit#1,10,null,0,1,1,99,0,0,0) 44
   i los_radar.GetMapCell 86 48 = Cell#9398

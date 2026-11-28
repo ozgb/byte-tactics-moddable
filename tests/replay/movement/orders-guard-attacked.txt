@@ -593,11 +593,11 @@ call 22 UpdateMotion
   r AiSearchGoal#4.points x:300ce204000d3005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -1120
-  o Unit#3.flags 0x90250221
+  m Unit#3.heading -1120
+  m Unit#3.flags 0x90250221
   i services.Emit (340,Unit#3,204473042,65536,81913487) 20
-  o Unit#3.posX 204473042
-  o Unit#3.posZ 81913487
+  m Unit#3.posX 204473042
+  m Unit#3.posZ 81913487
   i services.Emit (347,Unit#3,0) 12
   i services.Emit (347,Unit#3,2) 12
   i services.Emit (343,Unit#3,1) 12
@@ -626,11 +626,11 @@ call 23 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -2240
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -2240
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204475914,65536,81900699) 20
-  o Unit#3.posX 204475914
-  o Unit#3.posZ 81900699
+  m Unit#3.posX 204475914
+  m Unit#3.posZ 81900699
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 2872
   w UnitMotion#4.velocityZ -12788
@@ -658,11 +658,11 @@ call 24 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -3360
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -3360
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204482081,65536,81882031) 20
-  o Unit#3.posX 204482081
-  o Unit#3.posZ 81882031
+  m Unit#3.posX 204482081
+  m Unit#3.posZ 81882031
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 6167
   w UnitMotion#4.velocityZ -18668
@@ -700,11 +700,11 @@ call 24 UpdateMotion
   r AiSearchGoal#5.points x:080ce204d00ce004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -1120
-  o Unit#4.flags 0x90250221
+  m Unit#4.heading -1120
+  m Unit#4.flags 0x90250221
   i services.Emit (340,Unit#4,201851602,65536,81913487) 20
-  o Unit#4.posX 201851602
-  o Unit#4.posZ 81913487
+  m Unit#4.posX 201851602
+  m Unit#4.posZ 81913487
   i services.Emit (347,Unit#4,0) 12
   i services.Emit (347,Unit#4,2) 12
   i services.Emit (343,Unit#4,1) 12
@@ -730,11 +730,11 @@ call 25 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -4480
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -4480
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204492995,65536,81858200) 20
-  o Unit#3.posX 204492995
-  o Unit#3.posZ 81858200
+  m Unit#3.posX 204492995
+  m Unit#3.posZ 81858200
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 10914
   w UnitMotion#4.velocityZ -23831
@@ -744,11 +744,11 @@ call 25 UpdateMotion
   r Unit#4.flags 0x90240225
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -2240
-  o Unit#4.flags 0x90250225
+  m Unit#4.heading -2240
+  m Unit#4.flags 0x90250225
   i services.Emit (340,Unit#4,201854474,65536,81900699) 20
-  o Unit#4.posX 201854474
-  o Unit#4.posZ 81900699
+  m Unit#4.posX 201854474
+  m Unit#4.posZ 81900699
   i services.Emit (346,Unit#4) 8
   w UnitMotion#5.velocityX 2872
   w UnitMotion#5.velocityZ -12788
@@ -770,11 +770,11 @@ call 26 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -5600
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -5600
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204509841,65536,81830095) 20
-  o Unit#3.posX 204509841
-  o Unit#3.posZ 81830095
+  m Unit#3.posX 204509841
+  m Unit#3.posZ 81830095
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 16846
   w UnitMotion#4.velocityZ -28105
@@ -784,11 +784,11 @@ call 26 UpdateMotion
   r Unit#4.flags 0x90240225
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -3360
-  o Unit#4.flags 0x90250225
+  m Unit#4.heading -3360
+  m Unit#4.flags 0x90250225
   i services.Emit (340,Unit#4,201860641,65536,81882031) 20
-  o Unit#4.posX 201860641
-  o Unit#4.posZ 81882031
+  m Unit#4.posX 201860641
+  m Unit#4.posZ 81882031
   i services.Emit (346,Unit#4) 8
   w UnitMotion#5.velocityX 6167
   w UnitMotion#5.velocityZ -18668
@@ -810,11 +810,11 @@ call 27 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -6720
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -6720
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204533647,65536,81798807) 20
-  o Unit#3.posX 204533647
-  o Unit#3.posZ 81798807
+  m Unit#3.posX 204533647
+  m Unit#3.posZ 81798807
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 23806
   w UnitMotion#4.velocityZ -31288
@@ -824,11 +824,11 @@ call 27 UpdateMotion
   r Unit#4.flags 0x90240225
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -4480
-  o Unit#4.flags 0x90250225
+  m Unit#4.heading -4480
+  m Unit#4.flags 0x90250225
   i services.Emit (340,Unit#4,201871555,65536,81858200) 20
-  o Unit#4.posX 201871555
-  o Unit#4.posZ 81858200
+  m Unit#4.posX 201871555
+  m Unit#4.posZ 81858200
   i services.Emit (346,Unit#4) 8
   w UnitMotion#5.velocityX 10914
   w UnitMotion#5.velocityZ -23831
@@ -850,11 +850,11 @@ call 28 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -7840
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -7840
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204564864,65536,81765199) 20
-  o Unit#3.posX 204564864
-  o Unit#3.posZ 81765199
+  m Unit#3.posX 204564864
+  m Unit#3.posZ 81765199
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 31217
   w UnitMotion#4.velocityZ -33608
@@ -864,11 +864,11 @@ call 28 UpdateMotion
   r Unit#4.flags 0x90240225
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -5600
-  o Unit#4.flags 0x90250225
+  m Unit#4.heading -5600
+  m Unit#4.flags 0x90250225
   i services.Emit (340,Unit#4,201888401,65536,81830095) 20
-  o Unit#4.posX 201888401
-  o Unit#4.posZ 81830095
+  m Unit#4.posX 201888401
+  m Unit#4.posZ 81830095
   i services.Emit (346,Unit#4) 8
   w UnitMotion#5.velocityX 16846
   w UnitMotion#5.velocityZ -28105
@@ -890,11 +890,11 @@ call 29 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -8960
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -8960
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204604560,65536,81730956) 20
-  o Unit#3.posX 204604560
-  o Unit#3.posZ 81730956
+  m Unit#3.posX 204604560
+  m Unit#3.posZ 81730956
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 39696
   w UnitMotion#4.velocityZ -34243
@@ -904,11 +904,11 @@ call 29 UpdateMotion
   r Unit#4.flags 0x90240225
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -6720
-  o Unit#4.flags 0x90250225
+  m Unit#4.heading -6720
+  m Unit#4.flags 0x90250225
   i services.Emit (340,Unit#4,201912207,65536,81798807) 20
-  o Unit#4.posX 201912207
-  o Unit#4.posZ 81798807
+  m Unit#4.posX 201912207
+  m Unit#4.posZ 81798807
   i services.Emit (346,Unit#4) 8
   w UnitMotion#5.velocityX 23806
   w UnitMotion#5.velocityZ -31288
@@ -930,11 +930,11 @@ call 30 UpdateMotion
   r Unit#3.flags 0x90240225
   a unit Unit#3
   i services.Emit (337,Unit#3,-1120) 12
-  o Unit#3.heading -10080
-  o Unit#3.flags 0x90250225
+  m Unit#3.heading -10080
+  m Unit#3.flags 0x90250225
   i services.Emit (340,Unit#3,204653192,65536,81697594) 20
-  o Unit#3.posX 204653192
-  o Unit#3.posZ 81697594
+  m Unit#3.posX 204653192
+  m Unit#3.posZ 81697594
   i services.Emit (346,Unit#3) 8
   w UnitMotion#4.velocityX 48632
   w UnitMotion#4.velocityZ -33362
@@ -944,11 +944,11 @@ call 30 UpdateMotion
   r Unit#4.flags 0x90240225
   a unit Unit#4
   i services.Emit (337,Unit#4,-1120) 12
-  o Unit#4.heading -7840
-  o Unit#4.flags 0x90250225
+  m Unit#4.heading -7840
+  m Unit#4.flags 0x90250225
   i services.Emit (340,Unit#4,201943424,65536,81765199) 20
-  o Unit#4.posX 201943424
-  o Unit#4.posZ 81765199
+  m Unit#4.posX 201943424
+  m Unit#4.posZ 81765199
   i services.Emit (346,Unit#4) 8
   w UnitMotion#5.velocityX 31217
   w UnitMotion#5.velocityZ -33608

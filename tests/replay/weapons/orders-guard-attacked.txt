@@ -22600,7 +22600,7 @@ call 66 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2992,0) 16
-  o Unit#251.health 2992
+  m Unit#251.health 2992
   i services.Emit (278,Unit#251,9,null,0,1,2,-254,-309,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,99,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -23043,7 +23043,7 @@ call 69 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2984,0) 16
-  o Unit#251.health 2984
+  m Unit#251.health 2984
   i services.Emit (278,Unit#251,9,null,0,1,2,-180,-357,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,99,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -23473,7 +23473,7 @@ call 72 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2985,0) 16
-  o Unit#251.health 2985
+  m Unit#251.health 2985
   o result 1
 call 72 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220409631,1283176,91985186) = Cell#19698
@@ -23499,7 +23499,7 @@ call 72 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2977,0) 16
-  o Unit#251.health 2977
+  m Unit#251.health 2977
   i services.Emit (278,Unit#251,9,null,0,1,2,-135,-377,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,99,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -24382,7 +24382,7 @@ call 78 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2969,0) 16
-  o Unit#251.health 2969
+  m Unit#251.health 2969
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,98,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -24766,7 +24766,7 @@ call 80 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2970,0) 16
-  o Unit#251.health 2970
+  m Unit#251.health 2970
   o result 1
 call 80 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(219791805,1291256,91658680) = Cell#19697
@@ -24922,7 +24922,7 @@ call 81 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2962,0) 16
-  o Unit#251.health 2962
+  m Unit#251.health 2962
   i services.Emit (278,Unit#251,9,null,0,1,2,-107,-385,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,98,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -25523,7 +25523,7 @@ call 84 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2954,0) 16
-  o Unit#251.health 2954
+  m Unit#251.health 2954
   i services.Emit (278,Unit#251,9,null,0,1,2,-107,-385,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,98,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -25954,7 +25954,7 @@ call 86 UpdateProjectiles
   i services.Emit (275,Unit#2,1,Unit#251) 16
   i services.RecordSimEvent 12 0 [1,1,0] 3
   i services.Emit (276,Unit#2,180,0) 16
-  o Unit#2.health 180
+  m Unit#2.health 180
   i services.Emit (278,Unit#2,9,null,0,1,2,303,261,0,0) 44
   i services.Emit (278,Unit#2,10,null,0,1,1,72,0,0,0) 44
   i services.Emit (273,Unit#251,70,0) 16
@@ -26405,7 +26405,7 @@ call 88 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2955,0) 16
-  o Unit#251.health 2955
+  m Unit#251.health 2955
   o result 1
 call 88 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(219361212,1299336,91145187) = Cell#19473
@@ -26725,7 +26725,7 @@ call 90 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2947,0) 16
-  o Unit#251.health 2947
+  m Unit#251.health 2947
   i services.Emit (278,Unit#251,9,null,0,1,2,-254,-309,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,98,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -27315,7 +27315,7 @@ call 93 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2939,0) 16
-  o Unit#251.health 2939
+  m Unit#251.health 2939
   i services.Emit (278,Unit#251,9,null,0,1,2,-333,-222,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,97,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -27927,7 +27927,7 @@ call 96 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2940,0) 16
-  o Unit#251.health 2940
+  m Unit#251.health 2940
   o result 1
 call 96 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220633215,1283176,91515305) = Cell#19698
@@ -27953,7 +27953,7 @@ call 96 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2932,0) 16
-  o Unit#251.health 2932
+  m Unit#251.health 2932
   i services.Emit (278,Unit#251,9,null,0,1,2,-315,-246,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,97,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -29054,7 +29054,7 @@ call 102 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2924,0) 16
-  o Unit#251.health 2924
+  m Unit#251.health 2924
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,97,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -29472,7 +29472,7 @@ call 104 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2925,0) 16
-  o Unit#251.health 2925
+  m Unit#251.health 2925
   o result 1
 call 104 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(219954037,1291256,91419196) = Cell#19697
@@ -29659,7 +29659,7 @@ call 105 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2917,0) 16
-  o Unit#251.health 2917
+  m Unit#251.health 2917
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,97,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -30280,7 +30280,7 @@ call 108 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2909,0) 16
-  o Unit#251.health 2909
+  m Unit#251.health 2909
   i services.Emit (278,Unit#251,9,null,0,1,2,-321,-238,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,96,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -31043,7 +31043,7 @@ call 112 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2910,0) 16
-  o Unit#251.health 2910
+  m Unit#251.health 2910
   o result 1
 call 112 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(219361212,1299336,91145187) = Cell#19473
@@ -31450,7 +31450,7 @@ call 114 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2902,0) 16
-  o Unit#251.health 2902
+  m Unit#251.health 2902
   i services.Emit (278,Unit#251,9,null,0,1,2,-254,-309,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,96,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -32179,7 +32179,7 @@ call 117 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2894,0) 16
-  o Unit#251.health 2894
+  m Unit#251.health 2894
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,96,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -32897,7 +32897,7 @@ call 120 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2895,0) 16
-  o Unit#251.health 2895
+  m Unit#251.health 2895
   o result 1
 call 120 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220674802,1283176,91419625) = Cell#19698
@@ -32923,7 +32923,7 @@ call 120 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2887,0) 16
-  o Unit#251.health 2887
+  m Unit#251.health 2887
   i services.Emit (278,Unit#251,9,null,0,1,2,-333,-222,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,96,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -33378,7 +33378,7 @@ call 122 UpdateProjectiles
   i services.Emit (275,Unit#2,1,Unit#251) 16
   i services.RecordSimEvent 12 0 [1,1,0] 3
   i services.Emit (276,Unit#2,110,0) 16
-  o Unit#2.health 110
+  m Unit#2.health 110
   i services.Emit (278,Unit#2,9,null,0,1,2,303,261,0,0) 44
   i services.Emit (278,Unit#2,10,null,0,1,1,44,0,0,0) 44
   i services.Emit (273,Unit#251,70,0) 16
@@ -34145,7 +34145,7 @@ call 126 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2879,0) 16
-  o Unit#251.health 2879
+  m Unit#251.health 2879
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,95,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -34553,7 +34553,7 @@ call 128 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2880,0) 16
-  o Unit#251.health 2880
+  m Unit#251.health 2880
   o result 1
 call 128 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220005865,1291256,91338568) = Cell#19697
@@ -34745,7 +34745,7 @@ call 129 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2872,0) 16
-  o Unit#251.health 2872
+  m Unit#251.health 2872
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,95,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -35377,7 +35377,7 @@ call 132 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2864,0) 16
-  o Unit#251.health 2864
+  m Unit#251.health 2864
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,95,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -36196,7 +36196,7 @@ call 136 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2865,0) 16
-  o Unit#251.health 2865
+  m Unit#251.health 2865
   o result 1
 call 136 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(219361212,1299336,91145187) = Cell#19473
@@ -36613,7 +36613,7 @@ call 138 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2857,0) 16
-  o Unit#251.health 2857
+  m Unit#251.health 2857
   i services.Emit (278,Unit#251,9,null,0,1,2,-254,-309,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,95,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -37508,7 +37508,7 @@ call 141 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2849,0) 16
-  o Unit#251.health 2849
+  m Unit#251.health 2849
   i services.Emit (278,Unit#251,9,null,0,1,2,-333,-222,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,94,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -38542,7 +38542,7 @@ call 144 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2850,0) 16
-  o Unit#251.health 2850
+  m Unit#251.health 2850
   o result 1
 call 144 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220501148,1283176,91799186) = Cell#19698
@@ -38568,7 +38568,7 @@ call 144 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2842,0) 16
-  o Unit#251.health 2842
+  m Unit#251.health 2842
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,94,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -39849,7 +39849,7 @@ call 149 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2834,0) 16
-  o Unit#251.health 2834
+  m Unit#251.health 2834
   i services.Emit (278,Unit#251,9,null,0,1,2,-283,-283,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,94,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -40279,7 +40279,7 @@ call 150 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2826,0) 16
-  o Unit#251.health 2826
+  m Unit#251.health 2826
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,94,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -40991,7 +40991,7 @@ call 152 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2827,0) 16
-  o Unit#251.health 2827
+  m Unit#251.health 2827
   o result 1
 call 152 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(213747079,2072059,88929417) = Cell#19019
@@ -41226,7 +41226,7 @@ call 153 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2819,0) 16
-  o Unit#251.health 2819
+  m Unit#251.health 2819
   i services.Emit (278,Unit#251,9,null,0,1,2,-116,-383,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,93,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -41253,7 +41253,7 @@ call 153 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2811,0) 16
-  o Unit#251.health 2811
+  m Unit#251.health 2811
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,93,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -42191,7 +42191,7 @@ call 156 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2803,0) 16
-  o Unit#251.health 2803
+  m Unit#251.health 2803
   i services.Emit (278,Unit#251,9,null,0,1,2,-399,-29,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,93,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -42218,7 +42218,7 @@ call 156 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2795,0) 16
-  o Unit#251.health 2795
+  m Unit#251.health 2795
   i services.Emit (278,Unit#251,9,null,0,1,2,-144,-373,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,93,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -42851,7 +42851,7 @@ call 158 UpdateProjectiles
   i services.Emit (275,Unit#2,1,Unit#251) 16
   i services.RecordSimEvent 12 0 [1,1,0] 3
   i services.Emit (276,Unit#2,40,0) 16
-  o Unit#2.health 40
+  m Unit#2.health 40
   i services.Emit (278,Unit#2,9,null,0,1,2,303,261,0,0) 44
   i services.Emit (278,Unit#2,10,null,0,1,1,16,0,0,0) 44
   i services.Emit (273,Unit#251,70,0) 16
@@ -43217,7 +43217,7 @@ call 159 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#5) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2751,0) 16
-  o Unit#251.health 2751
+  m Unit#251.health 2751
   i services.Emit (278,Unit#251,9,null,0,1,2,-171,-362,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,91,0,0,0) 44
   i los_radar.GetMapCell 208 88 = Cell#19920
@@ -43590,7 +43590,7 @@ call 160 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2752,0) 16
-  o Unit#251.health 2752
+  m Unit#251.health 2752
   o result 1
 call 160 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220036381,1382751,90838436) = Cell#19473
@@ -43866,7 +43866,7 @@ call 161 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2744,0) 16
-  o Unit#251.health 2744
+  m Unit#251.health 2744
   i services.Emit (278,Unit#251,9,null,0,1,2,-315,-246,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,91,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -44547,7 +44547,7 @@ call 163 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2736,0) 16
-  o Unit#251.health 2736
+  m Unit#251.health 2736
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,91,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -45254,7 +45254,7 @@ call 165 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2728,0) 16
-  o Unit#251.health 2728
+  m Unit#251.health 2728
   i services.Emit (278,Unit#251,9,null,0,1,2,-400,0,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,90,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -45684,7 +45684,7 @@ call 166 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2720,0) 16
-  o Unit#251.health 2720
+  m Unit#251.health 2720
   i services.Emit (278,Unit#251,9,null,0,1,2,-180,-357,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,90,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -46169,7 +46169,7 @@ call 167 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2712,0) 16
-  o Unit#251.health 2712
+  m Unit#251.health 2712
   i services.Emit (278,Unit#251,9,null,0,1,2,-269,-296,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,90,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -46585,7 +46585,7 @@ call 168 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2713,0) 16
-  o Unit#251.health 2713
+  m Unit#251.health 2713
   o result 1
 call 168 WeaponCanReachUnit
   a shooter Unit#251
@@ -46907,7 +46907,7 @@ call 169 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2705,0) 16
-  o Unit#251.health 2705
+  m Unit#251.health 2705
   i services.Emit (278,Unit#251,9,null,0,1,2,-135,-377,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,90,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -48067,7 +48067,7 @@ call 173 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2697,0) 16
-  o Unit#251.health 2697
+  m Unit#251.health 2697
   i services.Emit (278,Unit#251,9,null,0,1,2,-309,-254,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,89,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -49108,7 +49108,7 @@ call 176 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2698,0) 16
-  o Unit#251.health 2698
+  m Unit#251.health 2698
   o result 1
 call 176 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220182024,1283176,91650750) = Cell#19697
@@ -49135,7 +49135,7 @@ call 176 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2690,0) 16
-  o Unit#251.health 2690
+  m Unit#251.health 2690
   i services.Emit (278,Unit#251,9,null,0,1,2,-261,-303,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,89,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -49625,7 +49625,7 @@ call 177 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2682,0) 16
-  o Unit#251.health 2682
+  m Unit#251.health 2682
   i services.Emit (278,Unit#251,9,null,0,1,2,-116,-383,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,89,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -50461,7 +50461,7 @@ call 179 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2674,0) 16
-  o Unit#251.health 2674
+  m Unit#251.health 2674
   i services.Emit (278,Unit#251,9,null,0,1,2,-309,-254,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,89,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -50488,7 +50488,7 @@ call 179 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2666,0) 16
-  o Unit#251.health 2666
+  m Unit#251.health 2666
   i services.Emit (278,Unit#251,9,null,0,1,2,-144,-373,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,88,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -51479,7 +51479,7 @@ call 182 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2658,0) 16
-  o Unit#251.health 2658
+  m Unit#251.health 2658
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,88,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16
@@ -52313,7 +52313,7 @@ call 184 Apply
   a event.direction 0
   a size 24
   i services.Emit (276,Unit#251,2659,0) 16
-  o Unit#251.health 2659
+  m Unit#251.health 2659
   o result 1
 call 184 UpdateProjectiles
   i los_radar.GetMapCellAtPosition pos=(220035756,1291256,90837632) = Cell#19473
@@ -52590,7 +52590,7 @@ call 185 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2651,0) 16
-  o Unit#251.health 2651
+  m Unit#251.health 2651
   i services.Emit (278,Unit#251,9,null,0,1,2,-315,-246,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,88,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -53822,7 +53822,7 @@ call 189 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2643,0) 16
-  o Unit#251.health 2643
+  m Unit#251.health 2643
   i services.Emit (278,Unit#251,9,null,0,1,2,-107,-385,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,88,0,0,0) 44
   i services.Emit (273,Unit#3,8,0) 16
@@ -54254,7 +54254,7 @@ call 190 UpdateProjectiles
   i services.Emit (275,Unit#251,1,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,1] 3
   i services.Emit (276,Unit#251,2635,0) 16
-  o Unit#251.health 2635
+  m Unit#251.health 2635
   i services.Emit (278,Unit#251,9,null,0,1,2,-222,-333,0,0) 44
   i services.Emit (278,Unit#251,10,null,0,1,1,87,0,0,0) 44
   i services.Emit (273,Unit#2,8,0) 16

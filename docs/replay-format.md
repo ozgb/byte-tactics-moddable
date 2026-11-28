@@ -233,6 +233,12 @@ for `Handle.src`. It is written exactly as a `ref` is, `FrameTable#N` or `null`,
 of the object, where a `ref` stores an offset from the block base. The walk does not follow a `ptr`, so the object it points at is
 written only where something else reaches it (an argument, a result).
 
+Against a WASM module, a `ptr` to a frame table, a frame or a model (`FrameTable`, `GafFrame`, `Object3do`) holds the address
+of the replayer's copy in the `load_data` region (`docs/module-abi.md`, section 7.1), and an import that takes one names
+the object the copy is of. A frame table's copy has the count its recording gives (`r FrameTable#1.count 10`); a table whose
+count no line gives has 65535 frames, so the host's bound on a cursor's index (`GetGafSequenceFrame`) never drops a call
+that the recording holds.
+
 | Kind | Stored as | Written as |
 |---|---|---|
 | `ref` | an offset from the block base | `Unit#1`, `null` |
@@ -1502,7 +1508,7 @@ driver writes no line and the slots it calls are recorded on their own, as befor
 its own driver, and the native replayer through the native slots in the same order.
 
 A driver that delivers events to the subsystems' inboxes between its slots (the units pass) makes each delivery the import
-`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.4) that a module imports to run the events queued for a scheduler
+`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.5) that a module imports to run the events queued for a scheduler
 module before it goes on. `<module>` is the scheduler module id: engine 0, economy 1,
 units 2, orders 3, players 4, features 5, weapons 6, map 7, wind_meteors 8, targeting 9, ai 10, los_radar 11, pathfinding 12, scripts 13, movement 14. The import is
 re-entrant like the command service (`"nested": true`): the events that a delivery runs through the recorded subsystem's own `Apply` are `c` lines
@@ -1633,6 +1639,8 @@ One line per group, the engine's own services written by what they do:
   i services.SimAlloc 64 = alloc#1
   i services.<tagged allocation> "Player Info" 185 = PlayerInfo#1
   i services.SimFree alloc#1
+  i services.SimRealloc null 16 = alloc#2
+  i services.SimRealloc alloc#2 1216 = alloc#3
   i services.RecordSimEvent 2 1 [3,4] 2
   i services.GameRand main = 4620
   i services.<slot lookup> 77 = 2
@@ -1643,7 +1651,8 @@ One line per group, the engine's own services written by what they do:
 The services of the files and data group are `BuildDataPath`, the TDF calls that the subsystems make on records and files
 (`TdfFile_LoadFile`, `TdfFile_SelectRecord`, `TdfRecord_GetFieldInt` and the others of `interfaces/services.h`) and a formatted write to a
 file (the format and the formatted text); the commands group is a translation of a text, the reset of a command argument list and a
-checksum of a buffer; sim plumbing is `SimAlloc`, the tagged allocation (the size and the tag are compared), `SimFree`, `RecordSimEvent`
+checksum of a buffer; sim plumbing is `SimAlloc`, the tagged allocation (the size and the tag are compared), `SimFree`, `SimRealloc` (the old
+allocation's name, the size and the new allocation's name), `RecordSimEvent`
 (kind, flags, args and count), `GameRand` and `RandomInt`, the capture allocation of Snapshots and the lookups between a player slot and
 its network id; the load reads are the loads of an animation file, of an animation of it, of an entry and of a frame of an entry or of a
 cursor, and the loads of a 3D model and of its height, with results that are objects of the load kinds `Gaf`, `FrameTable`, `GafFrame` and
@@ -1653,10 +1662,13 @@ saved game that a module calls are the imports `services.HapiBank_OpenAccount`, 
 the box reads and seeks, are recorded as `files.<Slot>` imports, as any import is. A hook records only for the thread that opened the slot, so
 the calls of the loading thread or the drawing code that overlap a slot are not its calls.
 
-A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation and `SimFree`, which the block source defines) is not
+A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation, `SimFree` and `SimRealloc`, which the block source defines) is not
 defined by the replayer. The hook in the real function asks `call.Answered()`, which is true only while the replayer runs a slot, and the
 generated answer takes the place of the function: it checks the `i` line the module would have written, makes the real allocation and names the
-block as the recording does (`alloc#1`, or the object of the tag's kind) or, for `SimFree`, lets the real free go on. The replayer's own
+block as the recording does (`alloc#1`, or the object of the tag's kind) or, for `SimFree`, lets the real free go on. `SimRealloc` makes the real
+reallocation of the block the module passes, so its bytes after the call are the old block's, kept, and zeros past the old size, as in the game; the
+result keeps the old block's name when the block did not move, and a block that moved takes a new name, as a `SimAlloc` result does. The
+block must be one the replayer allocated in the sim block (the result of an earlier import line, or null): a reallocation of any other address stops the replay. The replayer's own
 allocations are never answered. The services of a 3D model (its load and its height) are linked the same way, since the replayer links the source of the model loader to run the load lines (see Load inputs):
 inside a slot they answer from the recording's `i` lines, and the replayer's own call of the model loader for a load line is no import. A service in a source nothing links keeps the definition the tool writes.
 
@@ -1821,7 +1833,7 @@ scripts:
 - `WriteState`: `record: false`, a query for the trace's dump, outside the tick.
 - `PoseUnitModel`: `record: false`, no caller outside scripts (it runs inside `GetSweetSpot` and the DETACH_PIECE event).
 - `UpdateObjectState`: `record: false`, called by the renderer and by a script's sound-and-smoke effect; no scenario draws a unit.
-- `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form.
+- `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form. In a WASM replay the replayer copies the `Object3do` into the `load_data` region, as it does a frame table, and `Feature.object` holds the copy's address: a module passes the 32 bits of the field, and the import names the object the recording names (`i scripts.ObjectStateSize Object3do#22 = 88`).
 - `GetAimFromPosition`, `GetNanoPiecePosition` and `GetSweetSpot`: `record: false`. Their out `Vec3` is written in the import form (`o out (x,y,z)`) by the recordings of weapons, targeting and orders, which a slot form would change; weapons' and targeting's recordings hold the first and the third as imports, and their results are checked there.
 - `Apply` of FREE_STATE and INIT_STATE: unrecorded (`unrecorded` of the slot). They free and build the model state of a feature spot from `Feature.object`, the model of a feature type, which no holder of the load kinds names, so the pointer could not be written. DETACH_PIECE: weapons publishes it when a piece of a unit explodes (EXPLODE_PIECE, recorded in weapons' `combat-deaths`), and no scripts window holds an exploding piece.
 - `CreateObjectState` is a recorded slot that no committed recording calls: it builds the model state of a unit type that has no script, and every unit type that the scenarios checked (`orders-factory`, `orders-air`, `mission-victory`, `console-units`) create has one.

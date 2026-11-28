@@ -796,6 +796,18 @@ class GlueManifestTests(unittest.TestCase):
         self.assertIn("ScheduleEconomyRequestGranted(unit, resources)", self.tables)
         self.assertIn("ScheduleMapCanBuildAt(unit, *cell, type, player)", self.tables)
 
+    def test_a_module_whose_code_records_sim_events_imports_record_sim_event(self):
+        callers = self.glue.sim_event_callers()
+        self.assertTrue({"ai", "scripts", "economy", "features", "weapons"} <= callers, callers)
+        for entry in self.game["modules"]:
+            services = entry.get("imports", {}).get("services", {})
+            self.assertEqual("RecordSimEvent" in services, entry["name"] in callers, entry["name"])
+
+    def test_a_sim_effects_helper_alone_brings_the_import(self):
+        args = (self.schema, self.seams, self.glue.service_names())
+        self.assertIn("RecordSimEvent", self.glue.module_imports("ai", *args, sim_events={"ai"}).get("services", []))
+        self.assertNotIn("RecordSimEvent", self.glue.module_imports("ai", *args, sim_events=set()).get("services", []))
+
     def test_the_tables_and_manifest_are_current(self):
         manifest_text, tables_text = self.glue.build()
         self.assertEqual(manifest_text, open(wm.GAME_MODULES).read())

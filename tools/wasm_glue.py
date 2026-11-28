@@ -11,6 +11,7 @@ thunks of the interfaces it imports; src/wasm/module_glue.cpp is the hand-writte
 """
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -70,6 +71,8 @@ ENGINE_SLOTS = {
     ("map", "AllocateBuckets"): "load class: allocates the spatial buckets when the map is loaded",
     ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
 }
+
+LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model")}
 
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
@@ -278,7 +281,25 @@ def recorded_services(subsystem):
     return names
 
 
-def module_imports(subsystem, schema, all_seams, services):
+def sim_event_callers():
+    """The subsystems whose code calls RecordSimEvent, directly or through an inline helper of a game header that calls it
+    (src/state/sim_effects.h and the like), by data/coupling.csv and data/subsystems.csv."""
+    helpers = {"RecordSimEvent"}
+    with open(os.path.join(ROOT, "data", "subsystems.csv"), newline="") as f:
+        for row in csv.DictReader(f):
+            path = os.path.join(ROOT, row["file"])
+            if row["subsystem"] == "game" and row["file"].endswith(".h") and os.path.isfile(path) \
+                    and "RecordSimEvent(" in read(path):
+                helpers.add(row["function"])
+    callers = set()
+    with open(os.path.join(ROOT, "data", "coupling.csv"), newline="") as f:
+        for row in csv.DictReader(f):
+            if row["to"] == "game" and row["kind"] == "call" and row["target"] in helpers:
+                callers.add(row["from"])
+    return callers
+
+
+def module_imports(subsystem, schema, all_seams, services, sim_events=None):
     """{group: [name]} of a module's imports: the header's interface imports, the scheduled services as the interface
     slots they route, and the services its recordings and annotations name, in services.h order."""
     groups = {}
@@ -308,6 +329,8 @@ def module_imports(subsystem, schema, all_seams, services):
             wanted.add("Emit")
         else:
             wanted.add(name)
+    if subsystem in (sim_event_callers() if sim_events is None else sim_events):
+        wanted.add("RecordSimEvent")
     for name in list(wanted):
         if name in SCHEDULED:
             group, slot, _ = SCHEDULED[name]
@@ -333,13 +356,14 @@ def module_imports(subsystem, schema, all_seams, services):
 def entries(schema, all_seams, game):
     old = {m["name"]: m for m in game["modules"]}
     services = service_names()
+    sim_events = sim_event_callers()
     service_sigs = game["signatures"]["services"]
     out = []
     for index, subsystem in enumerate(MODULES):
         slots = all_seams[subsystem]
         engine = {s.name: r for s in slots if (r := schema.engine_reason(subsystem, s.name)) is not None}
         exports = [s.name for s in slots if s.name not in engine]
-        imports = module_imports(subsystem, schema, all_seams, services)
+        imports = module_imports(subsystem, schema, all_seams, services, sim_events)
         region = any(spec.get("mode") == "region" for s in slots for spec in s.specs)
         entry = {"name": subsystem, "interface": subsystem}
         keep = old.get(subsystem, {})
@@ -541,6 +565,9 @@ def import_thunk(w, group, slot, function):
             w(f"    if ({name}Error != nullptr)")
             w(f"        return {name}Error;")
             w(f"    {ctype} {name} = ({ctype}){name}Native;")
+        elif (group, slot.name, name) in LOAD_DATA_ARGS:
+            w(f"    GLUE_NEED(\"{label}\", {i});")
+            w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
         else:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
@@ -612,6 +639,7 @@ def tables(manifest, all_seams):
                    "units", "players", "map", "scripts", "movement", "mission", "network", "ref", "rand_stream", "services", "seams"):
         w(f"#include \"../../interfaces/{header}.h\"")
     w("#include \"../util/engine_services.h\"")
+    w("#include \"../state/load_data.h\"")
     w("#include \"module_glue.h\"")
     w()
     w("namespace {")

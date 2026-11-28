@@ -9,7 +9,9 @@
 #include <vector>
 #include <algorithm>
 
+#include <wasmtime.h>
 #include "../src/harness/replay_schema.h"
+#include "../src/wasm/module_glue.h"
 #include "../src/state/load_data.h"
 #include "../src/files/files_bank.h"
 #include "../src/util/commands.h"
@@ -365,10 +367,31 @@ struct LoadObject {
 };
 
 std::vector<LoadObject> g_loadObjects;
+std::vector<const void*> g_countedTables;
+
+void NoteLoadField(const ReplayObjectField& f, const void* object)
+{
+    if (f.object != ROK_FRAMETABLE || strcmp(f.name, "count") != 0 || object == nullptr)
+        return;
+    for (size_t i = 0; i < g_countedTables.size(); i++) {
+        if (g_countedTables[i] == object)
+            return;
+    }
+    g_countedTables.push_back(object);
+}
+
+bool CountNamed(const void* table)
+{
+    for (size_t i = 0; i < g_countedTables.size(); i++) {
+        if (g_countedTables[i] == table)
+            return true;
+    }
+    return false;
+}
 
 void MapLoadObject(void* object, unsigned kind)
 {
-    if (!ReplayWasmActive() || object == nullptr || (kind != ROK_FRAMETABLE && kind != ROK_GAFFRAME))
+    if (!ReplayWasmActive() || object == nullptr || !ReplayLoadSideKind(kind))
         return;
     for (size_t i = 0; i < g_loadObjects.size(); i++) {
         if (g_loadObjects[i].native == object)
@@ -381,7 +404,7 @@ void MapLoadObject(void* object, unsigned kind)
 
 void MapLoadTarget(const ReplayObjectField& f, const char* value)
 {
-    if (ReplayWasmActive() && f.kind == RK_PTR && (f.target == ROK_FRAMETABLE || f.target == ROK_GAFFRAME) && strcmp(value, "null") != 0)
+    if (ReplayWasmActive() && f.kind == RK_PTR && ReplayLoadSideKind(f.target) && strcmp(value, "null") != 0)
         MapLoadObject(ReplayResolveObject(value, nullptr, g_objects, AllocObject), f.target);
 }
 
@@ -391,8 +414,11 @@ void SyncLoadObjects()
         LoadObject& o = g_loadObjects[i];
         unsigned char* copy = ReplayWasmLinear(LoadAddress(o.native));
         memcpy(copy, o.native, o.size);
-        if (o.kind == ROK_FRAMETABLE)
+        if (o.kind == ROK_FRAMETABLE) {
             ((FrameTable*)copy)->entries = nullptr;
+            if (!CountNamed(o.native))
+                ((FrameTable*)copy)->count = 0xffff;
+        }
         if (o.kind != ROK_GAFFRAME)
             continue;
         const GafFrame* frame = (const GafFrame*)o.native;
@@ -426,6 +452,7 @@ void ForgetLoadObjects()
         }
     }
     g_loadObjects.clear();
+    g_countedTables.clear();
 }
 
 char* g_text;
@@ -1193,6 +1220,7 @@ bool ApplyReachField(void* object, unsigned kind, const char* suffix)
     if (object == nullptr || value == nullptr || f == nullptr)
         return true;
     MapLoadTarget(*f, value);
+    NoteLoadField(*f, object);
     return ReplayRestoreObjectField(*f, object, value, g_objects, AllocObject);
 }
 
@@ -1777,6 +1805,22 @@ void* AllocAnswer(const char* result, unsigned size)
         return nullptr;
     void* p = SimAlloc(size);
     if (g_forgetAllocations)
+        g_objects.Forget(p);
+    const char* hash = strchr(result, '#');
+    int kind = hash == nullptr ? -1 : ReplayFindObjectKind(result, (unsigned)(hash - result));
+    if (kind >= 0 && hash[1] != '?')
+        g_objects.Bind((unsigned)kind, (unsigned)atoi(hash + 1), p);
+    return p;
+}
+
+void* ReallocAnswer(const char* result, const void* old, unsigned size)
+{
+    if (old != nullptr && !SimOwns(old))
+        Fatal(g_file, g_callIndex, "a reallocation of a block outside the sim block", result);
+    void* p = SimRealloc(const_cast<void*>(old), size);
+    if (p == nullptr || strcmp(result, "null") == 0)
+        return p;
+    if (p != old && g_forgetAllocations)
         g_objects.Forget(p);
     const char* hash = strchr(result, '#');
     int kind = hash == nullptr ? -1 : ReplayFindObjectKind(result, (unsigned)(hash - result));
@@ -3622,6 +3666,7 @@ bool RestoreObjectLine(const char* name, const char* value, const char* file, co
     if (f->object == ROK_EXPLODEDSLOT && f->kind == RK_REF)
         AdoptCachedPiece(*f, p, value);
     MapLoadTarget(*f, value);
+    NoteLoadField(*f, p);
     if (!ReplayRestoreObjectField(*f, p, value, g_objects, AllocObject))
         Fatal(file, g_callIndex, "a value that cannot be restored", value);
     g_known.Set(name, value);
@@ -6124,6 +6169,19 @@ void SimPlumbingSelfTest()
         snapshot[i] = (unsigned char)(i + 1);
     CompareSnapshots();
     Check(g_diffs == 0 && g_importIndex == 8, "nothing differs, the free and the event included");
+    {
+        const GlueImport* deliver = GlueServiceImport("SchedPassDeliver");
+        Check(deliver != nullptr, "the glue gives modules the delivery service");
+        int before = g_importsTotal;
+        const int outside[] = { -1, SCHED_MODULE_COUNT, 1000, 0x7fffffff, (int)0x80000000 };
+        for (unsigned i = 0; deliver != nullptr && i < sizeof outside / sizeof outside[0]; i++) {
+            wasmtime_val_raw_t a[1];
+            a[0].i64 = 0;
+            a[0].i32 = outside[i];
+            Check(deliver->function(a) == nullptr, "a delivery to a module id outside the table is no import error");
+        }
+        Check(g_importsTotal == before, "and it delivers nothing");
+    }
 
     BeginServices(body);
     ReplayAnswerHook() = ReplayAnswerImport;

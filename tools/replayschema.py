@@ -4072,7 +4072,7 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
 
 
 SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "textn", "commandargs", "value", "effect"}
-SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "arg"}
+SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "realloc", "arg"}
 HANDLE_KINDS = ("file", "rec", "bank")
 
 
@@ -4158,9 +4158,12 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
             for f in s.get("reach", []):
                 if not any(x["name"] == f or (x["name"] + "[]" == f and "blob" in x) for x in kinds.get(s.get("kind"), {"fields": []})["fields"]):
                     errors.append("%s: the reach names %s, which is no field of %s" % (where, f, s.get("kind")))
-        if res == "alloc":
+        if res in ("alloc", "realloc"):
             if params.get(s.get("size"), {}).get("mode") != "int":
-                errors.append("%s: an alloc result needs `size` that names an int argument" % where)
+                errors.append("%s: %s result needs `size` that names an int argument" % (where, "an alloc" if res == "alloc" else "a realloc"))
+        if res == "realloc" and params.get(s.get("old"), {}).get("mode") != "allocated":
+            errors.append("%s: a realloc result needs `old` that names an allocated argument" % where)
+        if res == "alloc":
             if s.get("tag") is not None and params.get(s["tag"], {}).get("mode") != "text":
                 errors.append("%s: an alloc result names its `tag` argument, a text one" % where)
         if res == "arg" and s.get("param") not in params:
@@ -4321,6 +4324,8 @@ def render_service_end(services: list[dict]) -> str:
         elif res == "alloc":
             tag = "(const char*)a[%d].v.p" % index[s["tag"]] if s.get("tag") else "nullptr"
             L.append("        AddAlloc(t, %s, %s);" % (pointer, tag))
+        elif res == "realloc":
+            L.append("        AddRealloc(t, a[%d].v.p, %s);" % (index[s["old"]], pointer))
         for i, a in outs_after:
             L.append("        ImportObjectOuts(t, ROK_%s, a[%d].v.p, %d, %s);" % (upper(a["kind"]), i, len(a["reach"]), ", ".join('"%s"' % f for f in a["reach"])))
         if s.get("nested"):
@@ -4425,6 +4430,8 @@ def service_result_lines(s: dict, ctx: str) -> list[str]:
         L += finish("o", "ptr")
     elif res == "alloc":
         L += finish("AllocAnswer(result, (unsigned)%s)" % service_param_expr(s, s["size"], ctx), "ptr")
+    elif res == "realloc":
+        L += finish("ReallocAnswer(result, %s, (unsigned)%s)" % (service_param_expr(s, s["old"], ctx), service_param_expr(s, s["size"], ctx)), "ptr")
     elif res == "arg":
         L.append("(void)result;")
         L += finish(service_param_expr(s, s["param"], ctx), "ptr")

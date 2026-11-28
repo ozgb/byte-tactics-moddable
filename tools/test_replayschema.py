@@ -1766,6 +1766,24 @@ class Services(unittest.TestCase):
         self.spec("RecordSimEvent", ann)["args"][2]["count"] = "nowhere"
         self.assertTrue(any("service RecordSimEvent: the argument args needs a `count`" in e for e in self.errors(ann)))
 
+    def test_a_realloc_is_answered_by_a_real_reallocation_of_its_old_block(self):
+        ann = annotations()
+        self.assertFalse([e for e in self.errors(ann) if "service SimRealloc" in e])
+        answers = rs.render_service_answers(ann["services"], rs.linked_services(ann["services"]))
+        body = answers[answers.index("case RI_SIM_REALLOC: {"):]
+        body = body[:body.index("    }\n")]
+        self.assertIn("AddAllocName(t, c.args[0].v.p);", body)
+        self.assertIn("c.Return(ReallocAnswer(result, c.args[0].v.p, (unsigned)c.args[1].v.i));", body)
+        self.assertIn("AddRealloc(t, a[0].v.p, (c.result.kind == 1 ? c.result.v.p : nullptr));", rs.render_service_end(ann["services"]))
+
+    def test_a_realloc_needs_an_allocated_old_and_an_int_size(self):
+        ann = annotations()
+        self.spec("SimRealloc", ann)["old"] = "size"
+        self.assertTrue(any("service SimRealloc: a realloc result needs `old` that names an allocated argument" in e for e in self.errors(ann)))
+        ann = annotations()
+        del self.spec("SimRealloc", ann)["size"]
+        self.assertTrue(any("service SimRealloc: a realloc result needs `size`" in e for e in self.errors(ann)))
+
     def test_an_alloc_needs_its_size_and_its_tags_a_kind_without_a_table(self):
         ann = annotations()
         del self.spec("SimAlloc", ann)["size"]

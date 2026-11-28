@@ -926,7 +926,7 @@ class Phase(unittest.TestCase):
         self.assertNotIn("UpdateFeatures", model["subsystems"]["features"]["unrecorded"])
         hooks = files[rs.HOOKS_H]
         self.assertIn("SlotScope scope(RSL_FEATURES_UPDATEFEATURES, SUB_FEATURES, roots, RecordsPhase(SUB_FEATURES));", hooks)
-        self.assertIn("bool HasPhaseSlot(unsigned sub)\n{\n    return sub == SUB_FEATURES;\n}", hooks)
+        self.assertIn("bool HasPhaseSlot(unsigned sub)\n{\n    return sub == SUB_FEATURES || sub == SUB_UNITS;\n}", hooks)
 
     def test_a_phase_names_other_recorded_slots(self):
         ann = annotations()
@@ -1854,6 +1854,12 @@ class ReentrantServices(unittest.TestCase):
             ai.write_text(text[:end] + "\n    void (__stdcall* CmdPlan)(CommandArgs* args);" + text[end:])
             with mock.patch.object(rs, "INTERFACES", Path(d)):
                 return self.generated(ann)
+
+    def test_a_slot_annotated_nested_is_nestable_with_an_event_argument(self):
+        slot = {"nested": True, "args": [{"mode": "event"}, {"mode": "scalar"}], "result": {"mode": "scalar"}}
+        self.assertTrue(rs.nestable("Apply", slot))
+        self.assertFalse(rs.nestable("Apply", dict(slot, nested=False)))
+        self.assertFalse(rs.nestable("Apply", dict(slot, args=[{"mode": "struct"}])))
 
     def test_a_command_slot_is_nested_and_a_slot_that_is_not_a_command_is_not(self):
         files, errors, model = self.nested_generated()

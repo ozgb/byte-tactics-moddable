@@ -52,6 +52,14 @@ void __stdcall SchedDeliver(int module)
     }
 }
 
+void __stdcall SchedPassDeliver(int module)
+{
+    ReplayImport call(RI_SCHED_PASS_DELIVER);
+    call.Int(module);
+    call.Nested();
+    SchedDeliver(module);
+}
+
 int __stdcall SchedInboxHolds(int module, int kind, unsigned int word, unsigned int value)
 {
     Inbox* inbox = &s_inboxes[module];
@@ -142,7 +150,7 @@ void SchedPhaseBoundary()
 {
     while (SchedPending())
         for (int module = 0; module < SCHED_MODULE_COUNT; module++)
-            SchedDeliver(module);
+            SchedPassDeliver(module);
 }
 
 void SchedEndTick()
@@ -183,34 +191,34 @@ void SchedUnitsPhase()
 #if BT_ACCESS_LOG
                         AccessLogEntity();
 #endif
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         g_seams.units->UpdateUnitHead(u);
                         if (u->player->active != 0) {
                             unsigned char weaponsKind = u->player->type;
                             if (weaponsKind == 1 || weaponsKind == 2) {
-                                SchedDeliver(SCHED_WEAPONS);
+                                SchedPassDeliver(SCHED_WEAPONS);
                                 g_seams.weapons->UpdateUnitWeapons(u);
                             }
                         }
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         if (u->script != 0) {
-                            SchedDeliver(SCHED_SCRIPTS);
+                            SchedPassDeliver(SCHED_SCRIPTS);
                             g_seams.scripts->RunScripts((CobScript*)u->script.get(), 1);
                         }
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         int moved = 0;
                         if (g_seams.units->UpdateUnitBody(u)) {
-                            SchedDeliver(SCHED_ORDERS);
+                            SchedPassDeliver(SCHED_ORDERS);
                             g_seams.orders->RunOrders(u);
-                            SchedDeliver(SCHED_ORDERS);
+                            SchedPassDeliver(SCHED_ORDERS);
                             g_seams.orders->RunSecondaryOrders(u);
                             if (u->motion != 0) {
-                                SchedDeliver(SCHED_MOVEMENT);
+                                SchedPassDeliver(SCHED_MOVEMENT);
                                 g_seams.movement->UpdateMotion(u);
                                 moved = 1;
                             }
                         }
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         g_seams.units->UpdateUnitTail(u, moved);
                     }
                     u = (Unit*)((char*)u + 0x118);

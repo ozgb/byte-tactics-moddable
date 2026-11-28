@@ -436,6 +436,17 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     (void)r;
 }
 
+void __stdcall SchedPassDeliver(int module)
+{
+    ReplayText t;
+    StartImport(t, RI_SCHED_PASS_DELIVER);
+    Space(t);
+    t.AddInt((int)module);
+    const char* r = EnterNested(t);
+    PlayNestedCalls("services.SchedPassDeliver");
+    (void)r;
+}
+
 int __stdcall ScheduleEconomySpend(const struct EconomySpend* spend)
 {
     ReplayText t;

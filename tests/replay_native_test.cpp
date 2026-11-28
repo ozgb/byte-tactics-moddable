@@ -1989,6 +1989,14 @@ void CallbackText(const char** args, char* out, unsigned size)
     *args = ParseQuoted(*args, out, size);
 }
 
+void CallbackEffect(const char** args, unsigned table, void* out)
+{
+    char token[2048];
+    CallbackToken(args, token, sizeof token);
+    int kind = token[0] == '(' ? atoi(token + 1) : 0;
+    ReplayParseValue(ReplayEffectObject(table, kind), token, out, g_objects, nullptr);
+}
+
 void* CallbackObject(const char** args, unsigned kind)
 {
     char token[96];
@@ -2813,6 +2821,51 @@ int __stdcall UnitsNative_Apply(const UnitsEventHeader* event, unsigned int size
 
 void __stdcall UnitsNative_UpdateAllUnits()
 {
+    g_game->f14353 = 0;
+    for (int i = 0; i < 10; i++) {
+        Player* p = &g_game->players[i];
+        if (p->active == 0)
+            continue;
+        unsigned char k = p->type;
+        if (k != 1 && k != 2 && k != 3)
+            continue;
+        if (p->index == 0xa)
+            continue;
+        Unit* last = p->unitsEnd;
+        for (Unit* u = p->unitsBegin; u <= last; u = (Unit*)((char*)u + 0x118)) {
+            if (u->unitDefIndex == 0)
+                continue;
+            SchedPassDeliver(SCHED_UNITS);
+            UpdateUnitHead(u);
+            if (u->player->active != 0) {
+                unsigned char weaponsKind = u->player->type;
+                if (weaponsKind == 1 || weaponsKind == 2) {
+                    SchedPassDeliver(SCHED_WEAPONS);
+                    g_seams.weapons->UpdateUnitWeapons(u);
+                }
+            }
+            SchedPassDeliver(SCHED_UNITS);
+            if (u->script != 0) {
+                SchedPassDeliver(SCHED_SCRIPTS);
+                g_seams.scripts->RunScripts((CobScript*)u->script.get(), 1);
+            }
+            SchedPassDeliver(SCHED_UNITS);
+            int moved = 0;
+            if (UpdateUnitBody(u)) {
+                SchedPassDeliver(SCHED_ORDERS);
+                g_seams.orders->RunOrders(u);
+                SchedPassDeliver(SCHED_ORDERS);
+                g_seams.orders->RunSecondaryOrders(u);
+                if (u->motion != 0) {
+                    SchedPassDeliver(SCHED_MOVEMENT);
+                    g_seams.movement->UpdateMotion(u);
+                    moved = 1;
+                }
+            }
+            SchedPassDeliver(SCHED_UNITS);
+            UpdateUnitTail(u, moved);
+        }
+    }
 }
 
 void __stdcall UnitsNative_UnitTypeSetAddTypeOrCategory(UnitTypeSet* self, const char* text, int* out)

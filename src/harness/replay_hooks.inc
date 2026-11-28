@@ -802,7 +802,15 @@ void __stdcall RecWeaponsUpdateUnitWeapons(Unit* a0)
     if (scope.Open()) {
         ArgObject(s_call, "unit", ROK_UNIT, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i weapons.UpdateUnitWeapons");
+        ImportObject(line, ROK_UNIT, a0);
+    }
     s_inner_weapons->UpdateUnitWeapons(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1484,7 +1492,15 @@ void __stdcall RecOrdersRunOrders(Unit* a0)
     if (scope.Open()) {
         ArgObject(s_call, "unit", ROK_UNIT, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i orders.RunOrders");
+        ImportObject(line, ROK_UNIT, a0);
+    }
     s_inner_orders->RunOrders(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1497,7 +1513,15 @@ void __stdcall RecOrdersRunSecondaryOrders(Unit* a0)
     if (scope.Open()) {
         ArgObject(s_call, "unit", ROK_UNIT, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i orders.RunSecondaryOrders");
+        ImportObject(line, ROK_UNIT, a0);
+    }
     s_inner_orders->RunSecondaryOrders(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1598,11 +1622,32 @@ int __stdcall RecUnitsApply(const UnitsEventHeader* a0, unsigned int a1)
         ArgEvent(s_call, "event", RET_UNITS, a0, a1);
         ArgValue(s_call, "size", a1);
     }
+    ReplayText line;
+    if (scope.Nested()) {
+        line.Add("\n    c units.Apply");
+        ImportEffect(line, RET_UNITS, a0, a1);
+        ImportValue(line, a1);
+    }
     int result = s_inner_units->Apply(a0, a1);
+    if (scope.Nested()) {
+        ImportResult(line, result);
+        FinishNested(line);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
     return result;
+}
+
+void __stdcall RecUnitsUpdateAllUnits()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_UNITS_UPDATEALLUNITS, SUB_UNITS, roots, RecordsPhase(SUB_UNITS));
+    if (scope.Open()) {
+    }
+    s_inner_units->UpdateAllUnits();
+    if (scope.Open()) {
+    }
 }
 
 void __stdcall RecUnitsKillUnit(Unit* a0, int a1)
@@ -2711,7 +2756,16 @@ void __stdcall RecScriptsRunScripts(CobScript* a0, int a1)
         ArgObject(s_call, "script", ROK_COBSCRIPT, a0);
         ArgValue(s_call, "elapsed", a1);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i scripts.RunScripts");
+        ImportObject(line, ROK_COBSCRIPT, a0);
+        ImportValue(line, a1);
+    }
     s_inner_scripts->RunScripts(a0, a1);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -2740,7 +2794,15 @@ void __stdcall RecMovementUpdateMotion(Unit* a0)
     if (scope.Open()) {
         ArgObject(s_call, "unit", ROK_UNIT, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i movement.UpdateMotion");
+        ImportObject(line, ROK_UNIT, a0);
+    }
     s_inner_movement->UpdateMotion(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -4621,7 +4683,15 @@ void __stdcall RecNetworkSendUnitStates(Player* a0)
     if (scope.Open()) {
         ArgObject(s_call, "owner", ROK_PLAYER, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i network.SendUnitStates");
+        ImportObject(line, ROK_PLAYER, a0);
+    }
     s_inner_network->SendUnitStates(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -5909,6 +5979,18 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_SCRIPTS_SETOBJECTSTATE)
             return true;
+        if (slot == RSL_SCRIPTS_RUNSCRIPTS)
+            return true;
+        if (slot == RSL_ORDERS_RUNORDERS)
+            return true;
+        if (slot == RSL_ORDERS_RUNSECONDARYORDERS)
+            return true;
+        if (slot == RSL_MOVEMENT_UPDATEMOTION)
+            return true;
+        if (slot == RSL_WEAPONS_UPDATEUNITWEAPONS)
+            return true;
+        if (slot == RSL_NETWORK_SENDUNITSTATES)
+            return true;
         return false;
     case SUB_PLAYERS:
         if (slot == RSL_MISSION_GETGAMETYPE)
@@ -5978,6 +6060,7 @@ bool IsImportOf(unsigned owner, unsigned slot)
 bool IsNestedSlot(unsigned slot)
 {
     switch (slot) {
+    case RSL_UNITS_APPLY:
         return true;
     default:
         return false;
@@ -6129,7 +6212,7 @@ void HookSeams(const bool* on)
         s_rec_weapons.UpdateProjectiles = RecWeaponsUpdateProjectiles;
     if (on[SUB_WEAPONS])
         s_rec_weapons.UpdateExplosions = RecWeaponsUpdateExplosions;
-    if (on[SUB_WEAPONS])
+    if (on[SUB_WEAPONS] || on[SUB_UNITS])
         s_rec_weapons.UpdateUnitWeapons = RecWeaponsUpdateUnitWeapons;
     if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS])
         s_rec_weapons.FindWeaponByName = RecWeaponsFindWeaponByName;
@@ -6201,9 +6284,9 @@ void HookSeams(const bool* on)
         s_rec_los_radar.Shutdown = RecLosRadarShutdown;
     if (on[SUB_ORDERS])
         s_rec_orders.Apply = RecOrdersApply;
-    if (on[SUB_ORDERS])
+    if (on[SUB_ORDERS] || on[SUB_UNITS])
         s_rec_orders.RunOrders = RecOrdersRunOrders;
-    if (on[SUB_ORDERS])
+    if (on[SUB_ORDERS] || on[SUB_UNITS])
         s_rec_orders.RunSecondaryOrders = RecOrdersRunSecondaryOrders;
     if (on[SUB_ORDERS] || on[SUB_UNITS])
         s_rec_orders.GetOrderFlags = RecOrdersGetOrderFlags;
@@ -6213,8 +6296,10 @@ void HookSeams(const bool* on)
         s_rec_orders.MissionTypeFromName = RecOrdersMissionTypeFromName;
     if (on[SUB_ORDERS])
         s_rec_orders.ExpandGroupCommand = RecOrdersExpandGroupCommand;
-    if (on[SUB_UNITS])
+    if (on[SUB_UNITS] || any)
         s_rec_units.Apply = RecUnitsApply;
+    if (on[SUB_UNITS])
+        s_rec_units.UpdateAllUnits = RecUnitsUpdateAllUnits;
     if (on[SUB_UNITS])
         s_rec_units.KillUnit = RecUnitsKillUnit;
     if (on[SUB_UNITS] || on[SUB_ORDERS] || on[SUB_PLAYERS])
@@ -6321,11 +6406,11 @@ void HookSeams(const bool* on)
         s_rec_scripts.CreatePlayerObjectState = RecScriptsCreatePlayerObjectState;
     if (on[SUB_SCRIPTS] || on[SUB_UNITS])
         s_rec_scripts.SetObjectState = RecScriptsSetObjectState;
-    if (on[SUB_SCRIPTS])
+    if (on[SUB_SCRIPTS] || on[SUB_UNITS])
         s_rec_scripts.RunScripts = RecScriptsRunScripts;
     if (on[SUB_MOVEMENT])
         s_rec_movement.Apply = RecMovementApply;
-    if (on[SUB_MOVEMENT])
+    if (on[SUB_MOVEMENT] || on[SUB_UNITS])
         s_rec_movement.UpdateMotion = RecMovementUpdateMotion;
     if (on[SUB_MOVEMENT])
         s_rec_movement.HasNetState = RecMovementHasNetState;
@@ -6531,7 +6616,7 @@ void HookSeams(const bool* on)
         s_rec_network.SendShareMapInfo = RecNetworkSendShareMapInfo;
     if (on[SUB_NETWORK] || on[SUB_PLAYERS])
         s_rec_network.BroadcastPlayerEconomy = RecNetworkBroadcastPlayerEconomy;
-    if (on[SUB_NETWORK])
+    if (on[SUB_NETWORK] || on[SUB_UNITS])
         s_rec_network.SendUnitStates = RecNetworkSendUnitStates;
     if (on[SUB_ORDERS] || on[SUB_MOVEMENT])
         s_rec_units.LoadUnit = RecUnitsLoadUnit;
@@ -6635,5 +6720,5 @@ bool RecordsAlways(unsigned slot)
 
 bool HasPhaseSlot(unsigned sub)
 {
-    return sub == SUB_FEATURES;
+    return sub == SUB_FEATURES || sub == SUB_UNITS;
 }

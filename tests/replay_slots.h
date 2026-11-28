@@ -675,6 +675,50 @@ void __stdcall Imp_los_radar_ClampWorldPosToTerrain(int a0, int a1, Vec3* a2)
     (void)r;
 }
 
+void __stdcall Imp_los_radar_RefreshUnitIndex(int a0)
+{
+    ReplayText t;
+    StartImport(t, "los_radar.RefreshUnitIndex");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_los_radar_UpdateUnitLineOfSight(Unit* a0)
+{
+    ReplayText t;
+    StartImport(t, "los_radar.UpdateUnitLineOfSight");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_los_radar_RecordRadarUnits()
+{
+    ReplayText t;
+    StartImport(t, "los_radar.RecordRadarUnits");
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_los_radar_UpdateSensorRadarAndCloak()
+{
+    ReplayText t;
+    StartImport(t, "los_radar.UpdateSensorRadarAndCloak");
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_los_radar_RecordRadarMapped()
+{
+    ReplayText t;
+    StartImport(t, "los_radar.RecordRadarMapped");
+    const char* r = Enter(t);
+    (void)r;
+}
+
 int __stdcall Imp_los_radar_IsUnitVisibleToPlayer(Player* a0, Unit* a1)
 {
     ReplayText t;
@@ -1061,6 +1105,16 @@ double __stdcall Imp_economy_GetEnergyUse(EconType a0)
     return ParseResult<double>(r);
 }
 
+void __stdcall Imp_economy_UpdatePlayerEconomy(int a0)
+{
+    ReplayText t;
+    StartImport(t, "economy.UpdatePlayerEconomy");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 unsigned int __stdcall Imp_pathworld_Tick()
 {
     ReplayText t;
@@ -1443,6 +1497,20 @@ void __stdcall Imp_movement_UpdateMotion(Unit* a0)
     (void)r;
 }
 
+void __stdcall Imp_movement_ApplyPathEvent(const PathfindingEventHeader* a0, unsigned int a1, const PathPoint* a2)
+{
+    ReplayText t;
+    StartImport(t, "movement.ApplyPathEvent");
+    Space(t);
+    AddBytes(t, a0, a1);
+    Space(t);
+    ReplayValue(t, a1);
+    Space(t);
+    { static const ReplayCountRule rules[] = { { 1, 20 }, { 2, 24 } }; AddBytes(t, a2, ReplayArrayCount(a0, (unsigned)a1, rules, 2, 64) * 4); }
+    const char* r = Enter(t);
+    (void)r;
+}
+
 int __stdcall Imp_units_CanRepair(Unit* a0, Unit* a1)
 {
     ReplayText t;
@@ -1614,6 +1682,16 @@ Unit* __stdcall Imp_units_LoadUnit(unsigned short a0, HapiBank* a1)
     return o;
 }
 
+void __stdcall Imp_units_RefreshFactoryIndex(int a0)
+{
+    ReplayText t;
+    StartImport(t, "units.RefreshFactoryIndex");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 void __stdcall Imp_units_UnitRefUnlink(UnitRef* a0)
 {
     ReplayText t;
@@ -1632,6 +1710,32 @@ unsigned char __stdcall Imp_targeting_ChooseWeapon(Unit* a0)
     ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
     const char* r = Enter(t);
     return ParseResult<unsigned char>(r);
+}
+
+void __stdcall Imp_pathfinding_Step()
+{
+    ReplayText t;
+    StartImport(t, "pathfinding.Step");
+    const char* r = Enter(t);
+    (void)r;
+}
+
+int __stdcall Imp_pathfinding_Poll(PathfindingEventHeader* a0, unsigned int a1, PathPoint* a2, int a3)
+{
+    ReplayText t;
+    StartImport(t, "pathfinding.Poll");
+    Space(t);
+    t.Add("?");
+    Space(t);
+    ReplayValue(t, a1);
+    Space(t);
+    t.Add("?");
+    Space(t);
+    ReplayValue(t, a3);
+    const char* r = Enter(t);
+    ApplyBytes(a0, a1, "out");
+    { static const ReplayCountRule rules[] = { { 1, 20 }, { 2, 24 } }; ApplyBytes(a2, ReplayArrayCount(a0, (unsigned)ParseResult<int>(r), rules, 2, (int)a3) * 4, "points"); }
+    return ParseResult<int>(r);
 }
 
 void __stdcall Imp_pathfinding_Submit(const PathRequest* a0)
@@ -1654,6 +1758,26 @@ void __stdcall Imp_pathfinding_Cancel(PathHandle a0)
     (void)r;
 }
 
+void __stdcall Imp_ai_UpdateSquads(int a0)
+{
+    ReplayText t;
+    StartImport(t, "ai.UpdateSquads");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_ai_UpdatePlayerAI(int a0)
+{
+    ReplayText t;
+    StartImport(t, "ai.UpdatePlayerAI");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 WeaponsSeam g_import_weapons;
 FilesSeam g_import_files;
 EconomyWorldView g_import_econworld;
@@ -1670,6 +1794,7 @@ MovementSeam g_import_movement;
 UnitsSeam g_import_units;
 TargetingSeam g_import_targeting;
 PathfindingSeam g_import_pathfinding;
+AiSeam g_import_ai;
 WindMeteorsSeam g_native_wind_meteors = {
     UpdateWindSlot,
     UpdateMeteors,
@@ -3452,11 +3577,24 @@ void After_players_Apply()
     CompareResult(g_result_players_Apply);
 }
 
+void Run_players_UpdatePlayers()
+{
+    SetClosing(nullptr);
+    g_seams.players->UpdatePlayers();
+}
+
 void Run_players_DeactivateConditions()
 {
     MissionConditions* p0 = (MissionConditions*)ArgObject("conditions", ROK_MISSIONCONDITIONS);
     SetClosing(nullptr);
     g_seams.players->DeactivateConditions(p0);
+}
+
+void Run_players_UpdatePlayersOnStream()
+{
+    RandStream p0 = ArgStream("stream");
+    SetClosing(nullptr);
+    g_seams.players->UpdatePlayersOnStream(p0);
 }
 
 int g_result_players_UpdatePlayerHead;
@@ -4317,6 +4455,19 @@ void PlayNestedCalls(const char* import)
             have.Free();
             continue;
         }
+        if (CallbackIs(name, "players.Apply")) {
+            unsigned char p0[REPLAY_EVENT_MAX];
+            memset(p0, 0, sizeof p0);
+            CallbackEffect(&args, RET_PLAYERS, p0);
+            unsigned int p1 = CallbackScalar<unsigned int>(&args);
+            int result = g_seams.players->Apply((PlayersEventHeader*)p0, p1);
+            ReplayText have;
+            ReplayValue(have, result);
+            scope.Restore();
+            CallbackDone(import, k, args, have.Data());
+            have.Free();
+            continue;
+        }
         CallbackUnknown(import, k, name);
     }
 }
@@ -4795,8 +4946,16 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_players_Apply();
         return true;
     }
+    if (strcmp(subsystem, "players") == 0 && strcmp(slot, "UpdatePlayers") == 0) {
+        Run_players_UpdatePlayers();
+        return true;
+    }
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "DeactivateConditions") == 0) {
         Run_players_DeactivateConditions();
+        return true;
+    }
+    if (strcmp(subsystem, "players") == 0 && strcmp(slot, "UpdatePlayersOnStream") == 0) {
+        Run_players_UpdatePlayersOnStream();
         return true;
     }
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "UpdatePlayerHead") == 0) {
@@ -5356,6 +5515,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
@@ -5406,6 +5570,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5416,6 +5585,7 @@ void BindSeams()
         g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
         g_seams.economy = &g_import_economy;
         g_import_economy.GetEnergyUse = Imp_economy_GetEnergyUse;
+        g_import_economy.UpdatePlayerEconomy = Imp_economy_UpdatePlayerEconomy;
     }
     if (strcmp(g_subsystem, "weapons") == 0) {
         g_seams.features = &g_import_features;
@@ -5431,6 +5601,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
@@ -5472,6 +5647,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5528,6 +5708,7 @@ void BindSeams()
         g_import_movement.UnitTarget = Imp_movement_UnitTarget;
         g_import_movement.LoadTarget = Imp_movement_LoadTarget;
         g_import_movement.UpdateMotion = Imp_movement_UpdateMotion;
+        g_import_movement.ApplyPathEvent = Imp_movement_ApplyPathEvent;
         g_seams.units = &g_import_units;
         g_import_units.CanRepair = Imp_units_CanRepair;
         g_import_units.CanReclaim = Imp_units_CanReclaim;
@@ -5542,6 +5723,7 @@ void BindSeams()
         g_import_units.UnitRefInit = Imp_units_UnitRefInit;
         g_import_units.GetFactoriesInRadius = Imp_units_GetFactoriesInRadius;
         g_import_units.LoadUnit = Imp_units_LoadUnit;
+        g_import_units.RefreshFactoryIndex = Imp_units_RefreshFactoryIndex;
         g_import_units.UnitRefUnlink = Imp_units_UnitRefUnlink;
         g_seams.scripts = &g_import_scripts;
         g_import_scripts.ObjectStateSize = Imp_scripts_ObjectStateSize;
@@ -5584,6 +5766,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
@@ -5606,6 +5793,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
@@ -5653,6 +5845,7 @@ void BindSeams()
         g_import_movement.UnitTarget = Imp_movement_UnitTarget;
         g_import_movement.LoadTarget = Imp_movement_LoadTarget;
         g_import_movement.UpdateMotion = Imp_movement_UpdateMotion;
+        g_import_movement.ApplyPathEvent = Imp_movement_ApplyPathEvent;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
         g_import_weapons.WeaponCanReachPos = Imp_weapons_WeaponCanReachPos;
@@ -5680,6 +5873,7 @@ void BindSeams()
         g_import_units.UnitRefInit = Imp_units_UnitRefInit;
         g_import_units.GetFactoriesInRadius = Imp_units_GetFactoriesInRadius;
         g_import_units.LoadUnit = Imp_units_LoadUnit;
+        g_import_units.RefreshFactoryIndex = Imp_units_RefreshFactoryIndex;
         g_import_units.UnitRefUnlink = Imp_units_UnitRefUnlink;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
@@ -5701,7 +5895,36 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
+        g_seams.pathfinding = &g_import_pathfinding;
+        g_import_pathfinding.Step = Imp_pathfinding_Step;
+        g_import_pathfinding.Poll = Imp_pathfinding_Poll;
+        g_import_pathfinding.Submit = Imp_pathfinding_Submit;
+        g_import_pathfinding.Cancel = Imp_pathfinding_Cancel;
+        g_seams.movement = &g_import_movement;
+        g_import_movement.NewPathOrderAt = Imp_movement_NewPathOrderAt;
+        g_import_movement.NewPathOrderToUnitAtAngle = Imp_movement_NewPathOrderToUnitAtAngle;
+        g_import_movement.NewPathOrderToUnit = Imp_movement_NewPathOrderToUnit;
+        g_import_movement.NewPathOrderToUnitAt = Imp_movement_NewPathOrderToUnitAt;
+        g_import_movement.NewAirManeuverOrder = Imp_movement_NewAirManeuverOrder;
+        g_import_movement.NewApproachRadius = Imp_movement_NewApproachRadius;
+        g_import_movement.NewRingApproach = Imp_movement_NewRingApproach;
+        g_import_movement.NewPointMarker = Imp_movement_NewPointMarker;
+        g_import_movement.UnitTarget = Imp_movement_UnitTarget;
+        g_import_movement.LoadTarget = Imp_movement_LoadTarget;
+        g_import_movement.UpdateMotion = Imp_movement_UpdateMotion;
+        g_import_movement.ApplyPathEvent = Imp_movement_ApplyPathEvent;
+        g_seams.ai = &g_import_ai;
+        g_import_ai.UpdateSquads = Imp_ai_UpdateSquads;
+        g_import_ai.UpdatePlayerAI = Imp_ai_UpdatePlayerAI;
+        g_seams.economy = &g_import_economy;
+        g_import_economy.GetEnergyUse = Imp_economy_GetEnergyUse;
+        g_import_economy.UpdatePlayerEconomy = Imp_economy_UpdatePlayerEconomy;
     }
     if (strcmp(g_subsystem, "map") == 0) {
         g_seams.los_radar = &g_import_los_radar;
@@ -5713,6 +5936,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
@@ -5736,6 +5964,11 @@ void BindSeams()
         g_import_los_radar.GetVisibleEnemiesInRadius = Imp_los_radar_GetVisibleEnemiesInRadius;
         g_import_los_radar.GetOriginCellAtPosition = Imp_los_radar_GetOriginCellAtPosition;
         g_import_los_radar.ClampWorldPosToTerrain = Imp_los_radar_ClampWorldPosToTerrain;
+        g_import_los_radar.RefreshUnitIndex = Imp_los_radar_RefreshUnitIndex;
+        g_import_los_radar.UpdateUnitLineOfSight = Imp_los_radar_UpdateUnitLineOfSight;
+        g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
+        g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
+        g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
     }
     if (strcmp(g_subsystem, "movement") == 0) {
@@ -5753,6 +5986,7 @@ void BindSeams()
         g_import_units.UnitRefInit = Imp_units_UnitRefInit;
         g_import_units.GetFactoriesInRadius = Imp_units_GetFactoriesInRadius;
         g_import_units.LoadUnit = Imp_units_LoadUnit;
+        g_import_units.RefreshFactoryIndex = Imp_units_RefreshFactoryIndex;
         g_import_units.UnitRefUnlink = Imp_units_UnitRefUnlink;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
@@ -5780,6 +6014,8 @@ void BindSeams()
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.pathfinding = &g_import_pathfinding;
+        g_import_pathfinding.Step = Imp_pathfinding_Step;
+        g_import_pathfinding.Poll = Imp_pathfinding_Poll;
         g_import_pathfinding.Submit = Imp_pathfinding_Submit;
         g_import_pathfinding.Cancel = Imp_pathfinding_Cancel;
     }

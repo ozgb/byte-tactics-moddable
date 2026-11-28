@@ -48722,6 +48722,7 @@ address,function,file,kind,target
 ,FindWeapon,src/units/unit_types.cpp,global_read,s_weaponTdfParsers@src/units/unit_types.cpp
 ,FindWeaponByNameNative,src/seams/native.cpp,call,FindWeaponByName
 ,FindWeaponByNameNative,src/seams/native.cpp,function,
+,FinishImport,src/harness/replay.cpp,call,ImportBlockChanges
 ,FinishImport,src/harness/replay.cpp,call,ImportObjects
 ,FinishImport,src/harness/replay.cpp,call,ReplayText::AddChar
 ,FinishImport,src/harness/replay.cpp,call,ReplayText::AddText
@@ -55667,6 +55668,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MissionSeam::GetStartPosition
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MissionSeam::HasMissionName
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MovementSeam::Apply
+,HookSeams,src/harness/replay_hooks.inc,field_write,MovementSeam::ApplyPathEvent
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MovementSeam::HasNetState
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MovementSeam::LoadTarget
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MovementSeam::NewAirManeuverOrder
@@ -55725,7 +55727,9 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayerBody
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayerHead
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayerTail
+,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayers
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayersFinish
+,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayersOnStream
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::Apply
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::CreateObjectState
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::CreatePlayerObjectState
@@ -55950,6 +55954,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMissionGetStartPosition
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMissionHasMissionName
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMovementApply
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMovementApplyPathEvent
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMovementHasNetState
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMovementLoadTarget
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMovementNewAirManeuverOrder
@@ -56008,7 +56013,9 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayerBody
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayerHead
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayerTail
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayers
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayersFinish
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayersOnStream
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsApply
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsCreateObjectState
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsCreatePlayerObjectState
@@ -56426,6 +56433,51 @@ address,function,file,kind,target
 ,ImportBefore,src/harness/replay.cpp,global_write,s_beforeSlots
 ,ImportBefore,src/harness/replay.cpp,global_write,s_beforeTaken
 ,ImportBefore,src/harness/replay.cpp,global_write,s_beforeUsed
+,ImportBlockBefore,src/harness/replay.cpp,call,BlockBase
+,ImportBlockBefore,src/harness/replay.cpp,call,ReplayFail
+,ImportBlockBefore,src/harness/replay.cpp,call,SetsOfKind
+,ImportBlockBefore,src/harness/replay.cpp,call,memcpy
+,ImportBlockBefore,src/harness/replay.cpp,deref_read,*unsigned char
+,ImportBlockBefore,src/harness/replay.cpp,field_read,Recording::phase
+,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplayField::base
+,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplayField::offset
+,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplayField::size
+,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplaySlotSets::writeCount
+,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplaySlotSets::writes
+,ImportBlockBefore,src/harness/replay.cpp,field_write,BlockBeforeEntry::at
+,ImportBlockBefore,src/harness/replay.cpp,field_write,BlockBeforeEntry::field
+,ImportBlockBefore,src/harness/replay.cpp,function,
+,ImportBlockBefore,src/harness/replay.cpp,global_escape,s_blockBeforeBytes
+,ImportBlockBefore,src/harness/replay.cpp,global_read,kReplayFields@src/harness/replay_schema.h
+,ImportBlockBefore,src/harness/replay.cpp,global_read,s_blockBeforeCount
+,ImportBlockBefore,src/harness/replay.cpp,global_read,s_kind
+,ImportBlockBefore,src/harness/replay.cpp,global_read,s_rec
+,ImportBlockBefore,src/harness/replay.cpp,global_read,s_recording
+,ImportBlockBefore,src/harness/replay.cpp,global_read,s_slot
+,ImportBlockBefore,src/harness/replay.cpp,global_read,s_sub
+,ImportBlockBefore,src/harness/replay.cpp,global_write,s_blockBefore
+,ImportBlockBefore,src/harness/replay.cpp,global_write,s_blockBeforeCount
+,ImportBlockChanges,src/harness/replay.cpp,call,BlockBase
+,ImportBlockChanges,src/harness/replay.cpp,call,ReplayEmitField
+,ImportBlockChanges,src/harness/replay.cpp,call,ReplayFieldView
+,ImportBlockChanges,src/harness/replay.cpp,call,memcmp
+,ImportBlockChanges,src/harness/replay.cpp,deref_read,*Recording
+,ImportBlockChanges,src/harness/replay.cpp,field_read,BlockBeforeEntry::at
+,ImportBlockChanges,src/harness/replay.cpp,field_read,BlockBeforeEntry::field
+,ImportBlockChanges,src/harness/replay.cpp,field_read,Recording::known
+,ImportBlockChanges,src/harness/replay.cpp,field_read,Recording::table
+,ImportBlockChanges,src/harness/replay.cpp,field_read,ReplayField::name
+,ImportBlockChanges,src/harness/replay.cpp,field_read,ReplayField::offset
+,ImportBlockChanges,src/harness/replay.cpp,field_read,ReplayField::size
+,ImportBlockChanges,src/harness/replay.cpp,function,
+,ImportBlockChanges,src/harness/replay.cpp,global_escape,s_blockBeforeBytes
+,ImportBlockChanges,src/harness/replay.cpp,global_read,kReplayFields@src/harness/replay_schema.h
+,ImportBlockChanges,src/harness/replay.cpp,global_read,s_blockBefore
+,ImportBlockChanges,src/harness/replay.cpp,global_read,s_blockBeforeCount
+,ImportBlockChanges,src/harness/replay.cpp,global_read,s_field
+,ImportBlockChanges,src/harness/replay.cpp,global_read,s_rec
+,ImportBlockChanges,src/harness/replay.cpp,global_read,s_sub
+,ImportBlockChanges,src/harness/replay.cpp,global_write,s_blockBeforeCount
 ,ImportBytes,src/harness/replay.cpp,call,ReplayBytes
 ,ImportBytes,src/harness/replay.cpp,call,ReplayText::AddChar
 ,ImportBytes,src/harness/replay.cpp,function,
@@ -63531,6 +63583,10 @@ address,function,file,kind,target
 ,RecAiRebuildFeatureCells,src/harness/replay_hooks.inc,global_read,s_inner_ai
 ,RecAiRebuildFeatureCells,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::RebuildFeatureCells]
 ,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,ArgValue
+,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,FinishImport
+,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,ImportValue
+,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,field_read,AiSeam::UpdatePlayerAI
@@ -63539,6 +63595,10 @@ address,function,file,kind,target
 ,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,global_read,s_inner_ai
 ,RecAiUpdatePlayerAI,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::UpdatePlayerAI]
 ,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,ArgValue
+,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,FinishImport
+,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,ImportValue
+,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiUpdateSquads,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiUpdateSquads,src/harness/replay_hooks.inc,field_read,AiSeam::UpdateSquads
@@ -63646,6 +63706,10 @@ address,function,file,kind,target
 ,RecEconomyUpdateMetalExtraction,src/harness/replay_hooks.inc,global_read,s_inner_economy
 ,RecEconomyUpdateMetalExtraction,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(EconUnit) __attribute__((stdcall)) [EconomySeam::UpdateMetalExtraction]
 ,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,ArgValue
+,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,FinishImport
+,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,ImportValue
+,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecEconomyUpdatePlayerEconomy,src/harness/replay_hooks.inc,field_read,EconomySeam::UpdatePlayerEconomy
@@ -64726,12 +64790,18 @@ address,function,file,kind,target
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Player *, Unit *) __attribute__((stdcall)) [LosRadarSeam::IsUnitVisibleToPlayer]"
+,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,field_read,LosRadarSeam::RecordRadarMapped
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,function,
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarMapped]
+,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,field_read,LosRadarSeam::RecordRadarUnits
@@ -64739,6 +64809,10 @@ address,function,file,kind,target
 ,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarRecordRadarUnits,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarUnits]
 ,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,ArgValue
+,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,ImportValue
+,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarRefreshUnitIndex,src/harness/replay_hooks.inc,field_read,LosRadarSeam::RefreshUnitIndex
@@ -64779,6 +64853,9 @@ address,function,file,kind,target
 ,RecLosRadarSoundHeardMask,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarSoundHeardMask,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecLosRadarSoundHeardMask,src/harness/replay_hooks.inc,indirect_call,indirect via unsigned int (*const)(const Vec3 *) __attribute__((stdcall)) [LosRadarSeam::SoundHeardMask]
+,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,field_read,LosRadarSeam::UpdateSensorRadarAndCloak
@@ -64787,6 +64864,10 @@ address,function,file,kind,target
 ,RecLosRadarUpdateSensorRadarAndCloak,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::UpdateSensorRadarAndCloak]
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,Add
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,ArgObject
+,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,ImportObject
+,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,field_read,LosRadarSeam::UpdateUnitLineOfSight
@@ -65105,6 +65186,22 @@ address,function,file,kind,target
 ,RecMovementApply,src/harness/replay_hooks.inc,global_read,s_inner_movement
 ,RecMovementApply,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecMovementApply,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(const MovementEventHeader *, unsigned int) __attribute__((stdcall)) [MovementSeam::Apply]"
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,ArgPending
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,ArgValue
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,FinishImport
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,ImportBytes
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,ImportValue
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,ReplayArrayCount
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,field_read,MovementSeam::ApplyPathEvent
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,function,
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,global_read,rules@RecMovementApplyPathEvent
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,global_read,s_call
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,global_read,s_inner_movement
+,RecMovementApplyPathEvent,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const PathfindingEventHeader *, unsigned int, const PathPoint *) __attribute__((stdcall)) [MovementSeam::ApplyPathEvent]"
 ,RecMovementHasNetState,src/harness/replay_hooks.inc,call,Add
 ,RecMovementHasNetState,src/harness/replay_hooks.inc,call,ArgObject
 ,RecMovementHasNetState,src/harness/replay_hooks.inc,call,ArgValue
@@ -65754,10 +65851,19 @@ address,function,file,kind,target
 ,RecPathfindingInit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const PathMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PathfindingSeam::Init]"
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ArgOutBytes
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ArgValue
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,FinishImport
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ImportOutBytes
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ImportPending
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ImportResult
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ImportValue
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ReplayArrayCount
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecPathfindingPoll,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,field_read,PathfindingSeam::Poll
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,function,
+,RecPathfindingPoll,src/harness/replay_hooks.inc,global_read,rules@RecPathfindingPoll
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,global_read,s_call
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,global_read,s_inner_pathfinding
 ,RecPathfindingPoll,src/harness/replay_hooks.inc,global_read,s_tail
@@ -65780,6 +65886,9 @@ address,function,file,kind,target
 ,RecPathfindingShutdown,src/harness/replay_hooks.inc,global_read,s_inner_pathfinding
 ,RecPathfindingShutdown,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecPathfindingShutdown,src/harness/replay_hooks.inc,indirect_call,indirect via void *(*const)() __attribute__((stdcall)) [PathfindingSeam::Shutdown]
+,RecPathfindingStep,src/harness/replay_hooks.inc,call,FinishImport
+,RecPathfindingStep,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecPathfindingStep,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecPathfindingStep,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecPathfindingStep,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecPathfindingStep,src/harness/replay_hooks.inc,field_read,PathfindingSeam::Step
@@ -66039,6 +66148,12 @@ address,function,file,kind,target
 ,RecPlayersApply,src/harness/replay_hooks.inc,call,ArgEvent
 ,RecPlayersApply,src/harness/replay_hooks.inc,call,ArgValue
 ,RecPlayersApply,src/harness/replay_hooks.inc,call,EventRoots
+,RecPlayersApply,src/harness/replay_hooks.inc,call,FinishNested
+,RecPlayersApply,src/harness/replay_hooks.inc,call,ImportEffect
+,RecPlayersApply,src/harness/replay_hooks.inc,call,ImportResult
+,RecPlayersApply,src/harness/replay_hooks.inc,call,ImportValue
+,RecPlayersApply,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecPlayersApply,src/harness/replay_hooks.inc,call,SlotScope::Nested
 ,RecPlayersApply,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecPlayersApply,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecPlayersApply,src/harness/replay_hooks.inc,field_read,PlayersEventHeader::kind
@@ -66112,12 +66227,28 @@ address,function,file,kind,target
 ,RecPlayersUpdatePlayerTail,src/harness/replay_hooks.inc,global_read,s_call
 ,RecPlayersUpdatePlayerTail,src/harness/replay_hooks.inc,global_read,s_inner_players
 ,RecPlayersUpdatePlayerTail,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [PlayersSeam::UpdatePlayerTail]
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,call,RecordsPhase
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,field_read,PlayersSeam::UpdatePlayers
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,function,
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,global_read,s_inner_players
+,RecPlayersUpdatePlayers,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::UpdatePlayers]
 ,RecPlayersUpdatePlayersFinish,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecPlayersUpdatePlayersFinish,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecPlayersUpdatePlayersFinish,src/harness/replay_hooks.inc,field_read,PlayersSeam::UpdatePlayersFinish
 ,RecPlayersUpdatePlayersFinish,src/harness/replay_hooks.inc,function,
 ,RecPlayersUpdatePlayersFinish,src/harness/replay_hooks.inc,global_read,s_inner_players
 ,RecPlayersUpdatePlayersFinish,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::UpdatePlayersFinish]
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,call,ArgValue
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,call,RecordsPhase
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,field_read,PlayersSeam::UpdatePlayersOnStream
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,function,
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,global_read,s_call
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,global_read,s_inner_players
+,RecPlayersUpdatePlayersOnStream,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(RandStream) __attribute__((stdcall)) [PlayersSeam::UpdatePlayersOnStream]
 ,RecScriptsApply,src/harness/replay_hooks.inc,call,ArgEvent
 ,RecScriptsApply,src/harness/replay_hooks.inc,call,ArgValue
 ,RecScriptsApply,src/harness/replay_hooks.inc,call,EventRoots
@@ -66685,6 +66816,10 @@ address,function,file,kind,target
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,indirect_call,"indirect via Unit *(*const)(unsigned short, HapiBank *) __attribute__((stdcall)) [UnitsSeam::LoadUnit]"
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,ArgValue
+,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,FinishImport
+,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,ImportValue
+,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,field_read,UnitsSeam::RefreshFactoryIndex
@@ -67893,6 +68028,10 @@ address,function,file,kind,target
 ,ReplayApplyVectorString,src/harness/replay_objects.cpp,field_read,VectorView::size
 ,ReplayApplyVectorString,src/harness/replay_objects.cpp,function,
 ,ReplayApplyVectorString,src/harness/replay_objects.cpp,global_read,kReplayVectors@src/harness/replay_schema.h
+,ReplayArrayCount,src/harness/replay_values.h,deref_read,*int
+,ReplayArrayCount,src/harness/replay_values.h,field_read,ReplayCountRule::kind
+,ReplayArrayCount,src/harness/replay_values.h,field_read,ReplayCountRule::offset
+,ReplayArrayCount,src/harness/replay_values.h,function,
 ,ReplayArrayDiff,src/harness/replay_objects.cpp,call,ArrayCount
 ,ReplayArrayDiff,src/harness/replay_objects.cpp,call,ArrayHex
 ,ReplayArrayDiff,src/harness/replay_objects.cpp,call,ReplayText::Add
@@ -69822,7 +69961,7 @@ address,function,file,kind,target
 ,SchedPhaseBoundary,src/game/scheduler.cpp,call,SchedPending
 ,SchedPhaseBoundary,src/game/scheduler.cpp,function,
 ,SchedPlayersPhase,src/game/scheduler.cpp,call,HarnessPathEvent
-,SchedPlayersPhase,src/game/scheduler.cpp,call,SchedDeliver
+,SchedPlayersPhase,src/game/scheduler.cpp,call,SchedPassDeliver
 ,SchedPlayersPhase,src/game/scheduler.cpp,call,memset
 ,SchedPlayersPhase,src/game/scheduler.cpp,call,operator Unit *
 ,SchedPlayersPhase,src/game/scheduler.cpp,field_escape,Game::players
@@ -71301,6 +71440,7 @@ address,function,file,kind,target
 ,SlotScope::Open,src/harness/replay.cpp,function,
 ,SlotScope::Open,src/harness/replay.cpp,global_read,s_recording
 ,SlotScope::SlotScope,src/harness/replay.cpp,call,ImportBefore
+,SlotScope::SlotScope,src/harness/replay.cpp,call,ImportBlockBefore
 ,SlotScope::SlotScope,src/harness/replay.cpp,call,IsImportOf
 ,SlotScope::SlotScope,src/harness/replay.cpp,call,IsNestedSlot
 ,SlotScope::SlotScope,src/harness/replay.cpp,call,ReplayCallbackDepth

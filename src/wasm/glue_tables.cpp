@@ -4295,9 +4295,11 @@ void __stdcall GlueMovementApplyPathEvent(const PathfindingEventHeader* event, u
     unsigned mark = GlueScratchMark();
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 2, event);
+    unsigned eventAt = GlueIn(glue, 2, event, (unsigned)(size) * 1, 1);
+    slotArgs[0].i32 = (int)eventAt;
     slotArgs[1].i32 = (int)size;
-    slotArgs[2].i32 = (int)GlueObject(glue, 2, waypoints);
+    unsigned waypointsAt = GlueIn(glue, 2, waypoints, sizeof(PathPoint), 1);
+    slotArgs[2].i32 = (int)waypointsAt;
     GlueCall(glue, 2, slotArgs, 3);
     GlueScratchRelease(mark);
 }
@@ -4928,6 +4930,20 @@ void MissionTimeNative()
 const GlueModuleDef kMissionDef = {"mission", -1, kMissionSlots, 12, s_missionFuncs, s_missionTiming, MissionUseSeam, MissionTimeNative, 1, 1};
 GlueModule s_missionGlue = {&kMissionDef};
 
+const char* __cdecl GlueImportAiUpdatePlayerAI(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.ai->UpdatePlayerAI(player);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportAiUpdateSquads(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.ai->UpdateSquads(player);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportEconomyGetEnergyUse(wasmtime_val_raw_t* a)
 {
     EconType type = (EconType)a[0].i32;
@@ -4958,6 +4974,13 @@ const char* __cdecl GlueImportEconomyUpdateMetalExtraction(wasmtime_val_raw_t* a
 {
     EconUnit unit = (EconUnit)a[0].i32;
     ScheduleMetalExtraction(unit);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportEconomyUpdatePlayerEconomy(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.economy->UpdatePlayerEconomy(player);
     return nullptr;
 }
 
@@ -5250,12 +5273,45 @@ const char* __cdecl GlueImportLosRadarIsUnitVisibleToPlayer(wasmtime_val_raw_t* 
     return nullptr;
 }
 
+const char* __cdecl GlueImportLosRadarRecordRadarMapped(wasmtime_val_raw_t* a)
+{
+    g_seams.los_radar->RecordRadarMapped();
+    return nullptr;
+}
+
+const char* __cdecl GlueImportLosRadarRecordRadarUnits(wasmtime_val_raw_t* a)
+{
+    g_seams.los_radar->RecordRadarUnits();
+    return nullptr;
+}
+
+const char* __cdecl GlueImportLosRadarRefreshUnitIndex(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.los_radar->RefreshUnitIndex(player);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportLosRadarSoundHeardMask(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("los_radar.SoundHeardMask", 0);
     const Vec3* at = (const Vec3*)GlueLinear((unsigned)a[0].i32);
     unsigned int result = g_seams.los_radar->SoundHeardMask(at);
     a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportLosRadarUpdateSensorRadarAndCloak(wasmtime_val_raw_t* a)
+{
+    g_seams.los_radar->UpdateSensorRadarAndCloak();
+    return nullptr;
+}
+
+const char* __cdecl GlueImportLosRadarUpdateUnitLineOfSight(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("los_radar.UpdateUnitLineOfSight", 0);
+    Unit* unit = (Unit*)GlueLinear((unsigned)a[0].i32);
+    g_seams.los_radar->UpdateUnitLineOfSight(unit);
     return nullptr;
 }
 
@@ -5372,6 +5428,17 @@ const char* __cdecl GlueImportMissionGetNameSlot(wasmtime_val_raw_t* a)
     const char* error = GlueAddressOf("mission.GetNameSlot", (const void*)result, 0, &address, "pointer");
     a[0].i32 = (int)address;
     return error;
+}
+
+const char* __cdecl GlueImportMovementApplyPathEvent(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("movement.ApplyPathEvent", 0);
+    const PathfindingEventHeader* event = (const PathfindingEventHeader*)GlueLinear((unsigned)a[0].i32);
+    unsigned int size = (unsigned int)a[1].i32;
+    GLUE_NEED("movement.ApplyPathEvent", 2);
+    const PathPoint* waypoints = (const PathPoint*)GlueLinear((unsigned)a[2].i32);
+    g_seams.movement->ApplyPathEvent(event, size, waypoints);
+    return nullptr;
 }
 
 const char* __cdecl GlueImportMovementNewAirManeuverOrder(wasmtime_val_raw_t* a)
@@ -5748,6 +5815,25 @@ const char* __cdecl GlueImportPathfindingCancel(wasmtime_val_raw_t* a)
 {
     PathHandle requester = (PathHandle)a[0].i32;
     g_seams.pathfinding->Cancel(requester);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportPathfindingPoll(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("pathfinding.Poll", 0);
+    PathfindingEventHeader* out = (PathfindingEventHeader*)GlueLinear((unsigned)a[0].i32);
+    unsigned int size = (unsigned int)a[1].i32;
+    GLUE_NEED("pathfinding.Poll", 2);
+    PathPoint* points = (PathPoint*)GlueLinear((unsigned)a[2].i32);
+    int capacity = (int)a[3].i32;
+    int result = g_seams.pathfinding->Poll(out, size, points, capacity);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportPathfindingStep(wasmtime_val_raw_t* a)
+{
+    g_seams.pathfinding->Step();
     return nullptr;
 }
 
@@ -6248,6 +6334,13 @@ const char* __cdecl GlueImportUnitsGetFactoriesInRadius(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportUnitsRefreshFactoryIndex(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.units->RefreshFactoryIndex(player);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportUnitsUnitRefGet(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("units.UnitRefGet", 0);
@@ -6385,10 +6478,13 @@ GlueModule* const kGlueModules[] = {
 };
 
 const GlueImport kGlueInterfaceImports[] = {
+    {"ai", "UpdatePlayerAI", "i>", GlueImportAiUpdatePlayerAI},
+    {"ai", "UpdateSquads", "i>", GlueImportAiUpdateSquads},
     {"economy", "GetEnergyUse", "i>d", GlueImportEconomyGetEnergyUse},
     {"economy", "RequestGranted", "ii>i", GlueImportEconomyRequestGranted},
     {"economy", "Spend", "i>i", GlueImportEconomySpend},
     {"economy", "UpdateMetalExtraction", "i>", GlueImportEconomyUpdateMetalExtraction},
+    {"economy", "UpdatePlayerEconomy", "i>", GlueImportEconomyUpdatePlayerEconomy},
     {"econworld", "Allied", "ii>i", GlueImportEconworldAllied},
     {"econworld", "CellMetal", "ii>i", GlueImportEconworldCellMetal},
     {"econworld", "Difficulty", ">i", GlueImportEconworldDifficulty},
@@ -6416,7 +6512,12 @@ const GlueImport kGlueInterfaceImports[] = {
     {"los_radar", "GetVisibleEnemiesInRadius", "iiiiii>i", GlueImportLosRadarGetVisibleEnemiesInRadius},
     {"los_radar", "IsPointVisible", "ii>i", GlueImportLosRadarIsPointVisible},
     {"los_radar", "IsUnitVisibleToPlayer", "ii>i", GlueImportLosRadarIsUnitVisibleToPlayer},
+    {"los_radar", "RecordRadarMapped", ">", GlueImportLosRadarRecordRadarMapped},
+    {"los_radar", "RecordRadarUnits", ">", GlueImportLosRadarRecordRadarUnits},
+    {"los_radar", "RefreshUnitIndex", "i>", GlueImportLosRadarRefreshUnitIndex},
     {"los_radar", "SoundHeardMask", "i>i", GlueImportLosRadarSoundHeardMask},
+    {"los_radar", "UpdateSensorRadarAndCloak", ">", GlueImportLosRadarUpdateSensorRadarAndCloak},
+    {"los_radar", "UpdateUnitLineOfSight", "i>", GlueImportLosRadarUpdateUnitLineOfSight},
     {"map", "CanBuildAt", "iiii>i", GlueImportMapCanBuildAt},
     {"map", "CanPlaceFootprintAt", "ii>i", GlueImportMapCanPlaceFootprintAt},
     {"map", "CanPlaceUnitFootprint", "iiii>i", GlueImportMapCanPlaceUnitFootprint},
@@ -6428,6 +6529,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"mission", "GetGameType", ">i", GlueImportMissionGetGameType},
     {"mission", "GetMissionParams", "i>", GlueImportMissionGetMissionParams},
     {"mission", "GetNameSlot", "i>i", GlueImportMissionGetNameSlot},
+    {"movement", "ApplyPathEvent", "iii>", GlueImportMovementApplyPathEvent},
     {"movement", "NewAirManeuverOrder", "iii>i", GlueImportMovementNewAirManeuverOrder},
     {"movement", "NewApproachRadius", "iiii>i", GlueImportMovementNewApproachRadius},
     {"movement", "NewPathOrderAt", "ii>i", GlueImportMovementNewPathOrderAt},
@@ -6465,6 +6567,8 @@ const GlueImport kGlueInterfaceImports[] = {
     {"orders", "RunOrders", "i>", GlueImportOrdersRunOrders},
     {"orders", "RunSecondaryOrders", "i>", GlueImportOrdersRunSecondaryOrders},
     {"pathfinding", "Cancel", "i>", GlueImportPathfindingCancel},
+    {"pathfinding", "Poll", "iiii>i", GlueImportPathfindingPoll},
+    {"pathfinding", "Step", ">", GlueImportPathfindingStep},
     {"pathfinding", "Submit", "i>", GlueImportPathfindingSubmit},
     {"pathworld", "BeginSearch", "i>", GlueImportPathworldBeginSearch},
     {"pathworld", "EndSearch", "i>", GlueImportPathworldEndSearch},
@@ -6514,6 +6618,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"units", "CreateUnit", "iiiiii>i", GlueImportUnitsCreateUnit},
     {"units", "FindUnitTypeId", "i>i", GlueImportUnitsFindUnitTypeId},
     {"units", "GetFactoriesInRadius", "iiiii>i", GlueImportUnitsGetFactoriesInRadius},
+    {"units", "RefreshFactoryIndex", "i>", GlueImportUnitsRefreshFactoryIndex},
     {"units", "UnitRefGet", "i>i", GlueImportUnitsUnitRefGet},
     {"units", "UnitRefInit", "iii>", GlueImportUnitsUnitRefInit},
     {"units", "UnitRefSetUnit", "ii>", GlueImportUnitsUnitRefSetUnit},

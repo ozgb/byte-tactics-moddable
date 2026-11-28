@@ -1781,6 +1781,7 @@ harness,game,shared_write,MissionSeam::GetGameType,12
 harness,game,shared_write,MissionSeam::GetMissionName,4
 harness,game,shared_write,MissionSeam::GetMissionParams,1
 harness,game,shared_write,MissionSeam::GetNameSlot,1
+harness,game,shared_write,MovementSeam::ApplyPathEvent,1
 harness,game,shared_write,MovementSeam::UpdateMotion,1
 harness,game,shared_write,NetworkSeam::SendUnitStates,1
 harness,game,shared_write,OrdersSeam::RunOrders,1
@@ -1794,6 +1795,7 @@ harness,game,shared_write,PlayerInfo::metal,2
 harness,game,shared_write,PlayersSeam::UpdatePlayerBody,1
 harness,game,shared_write,PlayersSeam::UpdatePlayerHead,1
 harness,game,shared_write,PlayersSeam::UpdatePlayerTail,1
+harness,game,shared_write,PlayersSeam::UpdatePlayers,1
 harness,game,shared_write,PlayersSeam::UpdatePlayersFinish,1
 harness,game,shared_write,ScriptsSeam::RunScripts,1
 harness,game,shared_write,Seams::ai,2
@@ -2097,6 +2099,7 @@ harness,platform,shared_write,MissionSeam::GetMissionName,3
 harness,platform,shared_write,MissionSeam::GetMissionParams,4
 harness,platform,shared_write,MissionSeam::GetNameSlot,4
 harness,platform,shared_write,MovementSeam::Apply,3
+harness,platform,shared_write,MovementSeam::ApplyPathEvent,3
 harness,platform,shared_write,MovementSeam::HasNetState,3
 harness,platform,shared_write,MovementSeam::NewAirManeuverOrder,4
 harness,platform,shared_write,MovementSeam::NewApproachRadius,4
@@ -2161,6 +2164,7 @@ harness,platform,shared_write,PlayersSeam::Apply,3
 harness,platform,shared_write,PlayersSeam::UpdatePlayerBody,3
 harness,platform,shared_write,PlayersSeam::UpdatePlayerHead,3
 harness,platform,shared_write,PlayersSeam::UpdatePlayerTail,3
+harness,platform,shared_write,PlayersSeam::UpdatePlayers,3
 harness,platform,shared_write,PlayersSeam::UpdatePlayersFinish,3
 harness,platform,shared_write,ScriptsSeam::Apply,3
 harness,platform,shared_write,ScriptsSeam::CreateObjectState,4
@@ -2449,6 +2453,7 @@ harness,seams,shared_write,MissionSeam::GetMissionName,1
 harness,seams,shared_write,MissionSeam::GetMissionParams,1
 harness,seams,shared_write,MissionSeam::GetNameSlot,1
 harness,seams,shared_write,MovementSeam::Apply,2
+harness,seams,shared_write,MovementSeam::ApplyPathEvent,1
 harness,seams,shared_write,MovementSeam::HasNetState,1
 harness,seams,shared_write,MovementSeam::NewAirManeuverOrder,1
 harness,seams,shared_write,MovementSeam::NewApproachRadius,1
@@ -2499,6 +2504,7 @@ harness,seams,shared_write,PlayersSeam::Apply,2
 harness,seams,shared_write,PlayersSeam::UpdatePlayerBody,1
 harness,seams,shared_write,PlayersSeam::UpdatePlayerHead,1
 harness,seams,shared_write,PlayersSeam::UpdatePlayerTail,1
+harness,seams,shared_write,PlayersSeam::UpdatePlayers,1
 harness,seams,shared_write,PlayersSeam::UpdatePlayersFinish,1
 harness,seams,shared_write,ScriptsSeam::Apply,2
 harness,seams,shared_write,ScriptsSeam::CreateObjectState,1
@@ -4391,6 +4397,7 @@ platform,harness,shared_write,MissionSeam::GetMissionName,2
 platform,harness,shared_write,MissionSeam::GetMissionParams,2
 platform,harness,shared_write,MissionSeam::GetNameSlot,2
 platform,harness,shared_write,MovementSeam::Apply,2
+platform,harness,shared_write,MovementSeam::ApplyPathEvent,2
 platform,harness,shared_write,MovementSeam::HasNetState,2
 platform,harness,shared_write,MovementSeam::NewAirManeuverOrder,2
 platform,harness,shared_write,MovementSeam::NewApproachRadius,2
@@ -4415,6 +4422,7 @@ platform,harness,shared_write,PlayersSeam::Apply,2
 platform,harness,shared_write,PlayersSeam::UpdatePlayerBody,2
 platform,harness,shared_write,PlayersSeam::UpdatePlayerHead,2
 platform,harness,shared_write,PlayersSeam::UpdatePlayerTail,2
+platform,harness,shared_write,PlayersSeam::UpdatePlayers,2
 platform,harness,shared_write,PlayersSeam::UpdatePlayersFinish,2
 platform,harness,shared_write,Point16::x,1
 platform,harness,shared_write,Point16::y,1
@@ -6549,6 +6557,7 @@ seams,harness,shared_write,MissionSeam::GetMissionName,2
 seams,harness,shared_write,MissionSeam::GetMissionParams,2
 seams,harness,shared_write,MissionSeam::GetNameSlot,2
 seams,harness,shared_write,MovementSeam::Apply,2
+seams,harness,shared_write,MovementSeam::ApplyPathEvent,2
 seams,harness,shared_write,MovementSeam::HasNetState,2
 seams,harness,shared_write,MovementSeam::NewAirManeuverOrder,2
 seams,harness,shared_write,MovementSeam::NewApproachRadius,2
@@ -6596,6 +6605,7 @@ seams,harness,shared_write,PlayersSeam::Apply,2
 seams,harness,shared_write,PlayersSeam::UpdatePlayerBody,2
 seams,harness,shared_write,PlayersSeam::UpdatePlayerHead,2
 seams,harness,shared_write,PlayersSeam::UpdatePlayerTail,2
+seams,harness,shared_write,PlayersSeam::UpdatePlayers,2
 seams,harness,shared_write,PlayersSeam::UpdatePlayersFinish,2
 seams,harness,shared_write,Point16::x,1
 seams,harness,shared_write,Point16::y,1

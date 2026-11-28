@@ -304,16 +304,16 @@ void SchedPlayersPhase(RandStream stream)
         g_seams.movement->ApplyPathEvent(&event.h, got, waypoints);
     }
     for (int player = 0; player < 10; player++) {
-        SchedDeliver(SCHED_PLAYERS);
+        SchedPassDeliver(SCHED_PLAYERS);
         if (g_seams.players->UpdatePlayerHead(player) == 0)
             continue;
-        SchedDeliver(SCHED_AI);
+        SchedPassDeliver(SCHED_AI);
         g_seams.ai->UpdateSquads(player);
-        SchedDeliver(SCHED_LOS_RADAR);
+        SchedPassDeliver(SCHED_LOS_RADAR);
         g_seams.los_radar->RefreshUnitIndex(player);
-        SchedDeliver(SCHED_UNITS);
+        SchedPassDeliver(SCHED_UNITS);
         g_seams.units->RefreshFactoryIndex(player);
-        SchedDeliver(SCHED_AI);
+        SchedPassDeliver(SCHED_AI);
         g_seams.ai->UpdatePlayerAI((unsigned char)player);
         {
             Player* owner = &g_game->players[player];
@@ -327,34 +327,34 @@ void SchedPlayersPhase(RandStream stream)
                     AccessLogEntity();
 #endif
                     if (u->flags & 0x10000000) {
-                        SchedDeliver(SCHED_LOS_RADAR);
+                        SchedPassDeliver(SCHED_LOS_RADAR);
                         g_seams.los_radar->UpdateUnitLineOfSight(u);
                     }
                 }
             }
         }
         if ((unsigned char)player == g_game->playerIndex) {
-            SchedDeliver(SCHED_LOS_RADAR);
+            SchedPassDeliver(SCHED_LOS_RADAR);
             g_seams.los_radar->RecordRadarUnits();
         }
-        SchedDeliver(SCHED_PLAYERS);
+        SchedPassDeliver(SCHED_PLAYERS);
         int step = g_seams.players->UpdatePlayerBody(player, stream);
         if (step == 0)
             continue;
         if (step == 2) {
-            SchedDeliver(SCHED_ECONOMY);
+            SchedPassDeliver(SCHED_ECONOMY);
             g_seams.economy->UpdatePlayerEconomy(player);
         }
         if ((unsigned char)player == g_game->playerIndex) {
-            SchedDeliver(SCHED_LOS_RADAR);
+            SchedPassDeliver(SCHED_LOS_RADAR);
             g_seams.los_radar->UpdateSensorRadarAndCloak();
-            SchedDeliver(SCHED_LOS_RADAR);
+            SchedPassDeliver(SCHED_LOS_RADAR);
             g_seams.los_radar->RecordRadarMapped();
         }
-        SchedDeliver(SCHED_PLAYERS);
+        SchedPassDeliver(SCHED_PLAYERS);
         g_seams.players->UpdatePlayerTail(player);
     }
-    SchedDeliver(SCHED_PLAYERS);
+    SchedPassDeliver(SCHED_PLAYERS);
     g_seams.players->UpdatePlayersFinish();
 }
 

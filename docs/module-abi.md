@@ -784,6 +784,19 @@ such as an import of the table above whose callee is another WASM module, does n
 the same way. A synchronous call between two modules waits on a nesting rule for the fuel and handle boundaries of
 both, which comes with the first two modules that call each other and both build.
 
+**A module's publish to its own subsystem.** An `Emit` of a kind that a route takes to the publisher's own subsystem
+(orders' COMMAND, `data/routes.csv`, published by `ExpandGroupCommand`) is delivered as any publish is
+(`docs/schedule.md`, "Routes"): when the route is synchronous, or the publish is outside the tick, the engine calls
+the handler of the subscriber before `Emit` returns, and otherwise it queues the event in the module's own inbox for a
+later delivery. When the delivery is at once, the host calls the module's own `Apply` export inside the `Emit` import,
+after the event is copied and before `Emit` returns, so the module is re-entered: its earlier slot call (here
+`ExpandGroupCommand`) is suspended at the `Emit`, its linear memory and its globals are those it had at the call, and
+`Apply` runs to its end on top of them, and may itself `Emit`. When `Apply` returns, `Emit` returns and the first call
+goes on, so what `Apply` wrote is there for its next statement, as for the native module. This is the one slot call
+made while an import runs that is an exception to the refusal above; any slot of another subsystem's module, and any other slot of the
+module, is still refused. The nesting rule of this call (what the fuel, the handles and the depth of nested calls do) is not
+yet specified.
+
 **What stays in the engine.** A slot of an entry's `engine` (section 6) is not a module's, and nothing a module imports
 reaches its state. `WriteState`, the dump's writer of a subsystem's state, is one: it is called by the test harness
 only, outside the tick, and writes through the engine's `StateWriter`, which is not in the shared memory; the engine
@@ -956,6 +969,10 @@ the synchronisation hash, by saved games, by rejoining a game and by snapshots.
   (section 13).
 - The reference's `statics` check does the same on a stubbed run of 2000 ticks, with the imports
   replaced by stubs, and fails on the first tick whose hash differs.
+- A buffer that one call needs and that is larger than the stack (`stack_size`, 4096 bytes), such as a list of 5000 unit
+  references, lives in the module's statics. The block is not the place for it, because the block's bytes are game state.
+  The module restores the buffer's bytes to what they were before the call returns, so the hash taken after the tick
+  does not change. The buffer counts against the module's `window` (section 2.2), with the rest of its statics.
 - A module may keep constants in its data, and values that are rebuilt every tick from the block
   (for instance, a pointer it computes each call). It must not keep anything the next tick reads.
 

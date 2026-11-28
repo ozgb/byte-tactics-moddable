@@ -211,6 +211,7 @@ struct ReplaySubsystem {
     unsigned events;
     unsigned char recordsImportChanges;
     unsigned char forgetsAllocations;
+    const char* importFields;
 };
 
 #endif

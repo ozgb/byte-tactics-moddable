@@ -433,6 +433,7 @@ char* g_lines[MAX_LINES];
 int g_lineCount;
 char g_subsystem[48];
 bool g_importChanges;
+const char* g_importArgs;
 bool g_forgetAllocations;
 const char* g_file = "";
 
@@ -982,6 +983,7 @@ const char* EnterQuery(const ReplayText& actual)
         g_outValues[g_outCount] = space + 1;
         g_outCount++;
     }
+    g_importArgs = recorded;
     for (int i = 0; i < g_outCount; i++) {
         const ReplayField* f = RngField(g_outNames[i]);
         if (f != nullptr)
@@ -1052,6 +1054,7 @@ const char* Enter(const ReplayText& actual)
         }
         g_cursor++;
     }
+    g_importArgs = recorded;
     for (int i = 0; i < g_outCount; i++) {
         const ReplayField* f = RngField(g_outNames[i]);
         if (f != nullptr)
@@ -3537,9 +3540,24 @@ void CompareBeforeImport(const char* name)
     value.Free();
 }
 
+bool NamesOutOfImport(const char* name)
+{
+    if (g_importArgs == nullptr || strncmp(g_importArgs, "services.", 9) != 0)
+        return false;
+    for (const char* a = strchr(g_importArgs, ' '); a != nullptr; a = strchr(a + 1, ' ')) {
+        const char* token = a + 1;
+        size_t length = strcspn(token, " ");
+        if (length != 0 && strncmp(token, name, length) == 0 && name[length] == '.')
+            return true;
+    }
+    return false;
+}
+
 void RestoreImportObject(const char* name, const char* value)
 {
     if (!g_importChanges || g_sets == nullptr || strchr(name, '#') == nullptr)
+        return;
+    if (NamesOutOfImport(name))
         return;
     const char* problem = ImportObjectProblem(name, *g_sets);
     if (problem != nullptr)

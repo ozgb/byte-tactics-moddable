@@ -39131,8 +39131,8 @@ call 114 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,50,16,54,20,1,2) 32
+  i services.Emit (176,null,50,16,54,20,4,2) 32
   w Unit#503.spatialBucket null
   w Unit#503.flags 0x10e44121
   w Unit#504.cargoNext null
@@ -39204,7 +39204,7 @@ call 114 RefreshMovedUnits
   r Unit#516.flags 0x14e44121
   a moveClass 0
   a unit Unit#27
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,206,83,210,87,1,2) 32
   w PassMap#0.lastTick 84
 call 114 PassMapInBounds
   a moveClass 0
@@ -39219,7 +39219,7 @@ call 114 PassMapGet
 call 114 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#27
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,206,83,210,87,1,2) 32
 call 114 GetGroundHeight
   a pos (20054016,9437184)
   o result 1
@@ -39317,8 +39317,8 @@ call 115 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,50,16,54,20,1,2) 32
+  i services.Emit (176,null,50,16,54,20,4,2) 32
   w Unit#516.spatialBucket null
   w Unit#516.flags 0x10e44121
   w Unit#516.cargoNext null
@@ -39555,8 +39555,8 @@ call 116 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,50,16,54,20,1,2) 32
+  i services.Emit (176,null,50,16,54,20,4,2) 32
   w Unit#515.spatialBucket null
   w Unit#515.flags 0x10e44121
   w Unit#515.cargoNext null
@@ -39730,7 +39730,7 @@ call 116 RefreshMovedUnits
   r Unit#515.motion null
   a moveClass 0
   a unit Unit#26
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,206,82,210,86,1,2) 32
   w PassMap#0.lastTick 86
 call 116 PassMapInBounds
   a moveClass 0
@@ -39745,11 +39745,11 @@ call 116 PassMapGet
 call 116 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#26
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,206,82,210,86,1,2) 32
 call 116 RefreshMovedUnits
   a moveClass 0
   a unit Unit#31
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,207,81,211,85,1,2) 32
 call 116 PassMapInBounds
   a moveClass 0
   a x 209
@@ -39763,11 +39763,11 @@ call 116 PassMapGet
 call 116 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#31
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,207,81,211,85,1,2) 32
 call 116 RefreshMovedUnits
   a moveClass 0
   a unit Unit#33
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,207,83,211,87,1,2) 32
 call 116 PassMapInBounds
   a moveClass 0
   a x 209
@@ -39781,7 +39781,7 @@ call 116 PassMapGet
 call 116 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#33
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,207,83,211,87,1,2) 32
 call 116 GetGroundHeight
   a pos (19988480,9437184)
   o result 1
@@ -39899,8 +39899,8 @@ call 117 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,51,16,55,20,1,2) 32
+  i services.Emit (176,null,51,16,55,20,4,2) 32
   w Unit#506.spatialBucket null
   w Unit#506.flags 0x10e44121
   w Unit#506.cargoNext null
@@ -39937,8 +39937,8 @@ call 117 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,50,16,54,20,1,2) 32
+  i services.Emit (176,null,50,16,54,20,4,2) 32
   w Unit#513.spatialBucket null
   w Unit#513.flags 0x10e44121
   w Unit#513.cargoNext null
@@ -39977,8 +39977,8 @@ call 117 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,51,16,55,20,1,2) 32
+  i services.Emit (176,null,51,16,55,20,4,2) 32
   w Unit#514.spatialBucket null
   w Unit#514.flags 0x10e44121
   w Unit#514.cargoNext null
@@ -40311,7 +40311,7 @@ call 117 RefreshMovedUnits
   r Unit#514.motion null
   a moveClass 0
   a unit Unit#44
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,209,82,213,86,1,2) 32
   w PassMap#0.lastTick 87
 call 117 PassMapInBounds
   a moveClass 0
@@ -40326,11 +40326,11 @@ call 117 PassMapGet
 call 117 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#44
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,209,82,213,86,1,2) 32
 call 117 RefreshMovedUnits
   a moveClass 0
   a unit Unit#50
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,210,82,214,86,1,2) 32
 call 117 PassMapInBounds
   a moveClass 0
   a x 212
@@ -40344,11 +40344,11 @@ call 117 PassMapGet
 call 117 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#50
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,210,82,214,86,1,2) 32
 call 117 RefreshMovedUnits
   a moveClass 0
   a unit Unit#51
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,210,83,214,87,1,2) 32
   w PassMap#0.cells 1333:0050ff0155d0ff01
 call 117 PassMapInBounds
   a moveClass 0
@@ -40363,7 +40363,7 @@ call 117 PassMapGet
 call 117 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#51
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,210,83,214,87,1,2) 32
   w PassMap#0.cells 1333:0040ff015550ff01
 call 117 GetGroundHeight
   a pos (19988480,9437184)
@@ -40462,8 +40462,8 @@ call 118 Apply
   a event.kind 162
   a event.unit Unit#510
   a size 8
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,51,16,55,20,1,2) 32
+  i services.Emit (176,null,51,16,55,20,4,2) 32
   w Unit#510.spatialBucket null
   w Unit#510.flags 0x10e44121
   w Unit#510.cargoNext null
@@ -40496,8 +40496,8 @@ call 118 Apply
   o Cell#4084.metal 3
   i los_radar.GetMapCell 52 18 = Cell#4084
   o Cell#4084.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,50,16,54,20,1,2) 32
+  i services.Emit (176,null,50,16,54,20,4,2) 32
   w Unit#512.spatialBucket null
   w Unit#512.flags 0x10e44121
   w Unit#512.cargoNext null
@@ -40925,7 +40925,7 @@ call 118 RefreshMovedUnits
   r Unit#512.motion null
   a moveClass 0
   a unit Unit#7
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,203,81,207,85,1,2) 32
   w PassMap#0.lastTick 88
 call 118 PassMapInBounds
   a moveClass 0
@@ -40940,11 +40940,11 @@ call 118 PassMapGet
 call 118 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#7
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,203,81,207,85,1,2) 32
 call 118 RefreshMovedUnits
   a moveClass 0
   a unit Unit#16
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,205,78,209,82,1,2) 32
 call 118 PassMapInBounds
   a moveClass 0
   a x 207
@@ -40958,11 +40958,11 @@ call 118 PassMapGet
 call 118 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#16
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,205,78,209,82,1,2) 32
 call 118 RefreshMovedUnits
   a moveClass 0
   a unit Unit#32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,207,82,211,86,1,2) 32
 call 118 PassMapInBounds
   a moveClass 0
   a x 209
@@ -40976,7 +40976,7 @@ call 118 PassMapGet
 call 118 RefreshUnitIfStale
   a moveClass 0
   a unit Unit#32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,207,82,211,86,1,2) 32
 call 118 GetGroundHeight
   a pos (19464192,9437184)
   o result 1

@@ -2325,6 +2325,18 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             if not isinstance(spec["import_objects"], str) or not spec["import_objects"]:
                 errors.append("%s: import_objects needs a reason" % sub)
             subsystems[sub]["importObjects"] = spec["import_objects"]
+            if "import_fields" in spec:
+                names = spec["import_fields"]
+                if not isinstance(names, list) or not names or not all(isinstance(n, str) and "." in n for n in names):
+                    errors.append("%s: import_fields lists the fields (`Kind.field`) that the walks after imports record" % sub)
+                else:
+                    for n in names:
+                        kind, _, field = n.partition(".")
+                        if field not in [f["name"] for f in ann["objects"].get(kind, {}).get("fields", [])]:
+                            errors.append("%s: import_fields names %s, which is no field of an object kind" % (sub, n))
+                    subsystems[sub]["importFields"] = list(names)
+        elif "import_fields" in spec:
+            errors.append("%s: import_fields names the fields of the import lines, and the subsystem has no import_objects" % sub)
         if "fresh_allocations" in spec:
             if not isinstance(spec["fresh_allocations"], str) or not spec["fresh_allocations"]:
                 errors.append("%s: fresh_allocations needs a reason" % sub)
@@ -2866,8 +2878,9 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
     first = 0
     for sub, spec in subsystems.items():
         n = len(spec["slots"])
-        L.append('    { "%s", %d, %d, %d, %d, %d, %s, %d, %d },' % (sub, spec["version"][0], spec["version"][1], int(spec["status"] == "complete"), first, n, "RET_" + upper(sub) if sub in events else "RET_COUNT", int("importObjects" in spec),
-                                                         int("freshAllocations" in spec)))
+        fields = '"%s "' % " ".join(spec["importFields"]) if spec.get("importFields") else "nullptr"
+        L.append('    { "%s", %d, %d, %d, %d, %d, %s, %d, %d, %s },' % (sub, spec["version"][0], spec["version"][1], int(spec["status"] == "complete"), first, n, "RET_" + upper(sub) if sub in events else "RET_COUNT", int("importObjects" in spec),
+                                                         int("freshAllocations" in spec), fields))
         first += n
     L += ["};", "static const unsigned kReplaySubsystemCount = SUB_COUNT;", "", "#endif", ""]
     return "\n".join(L)

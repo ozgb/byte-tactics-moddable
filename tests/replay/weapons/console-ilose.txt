@@ -24477,10 +24477,10 @@ call 30 Apply
   i services.Emit (275,Unit#1,3,Unit#1) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
   i services.Emit (276,Unit#1,-27000,1) 16
+  o Unit#1.health -27000
   o result 1
 call 30 UpdateUnitWeapons
   r Unit#1.flags 0x90e04321
-  r Unit#1.health -27000
   a unit Unit#1
   i services.ScheduleTargetingTargetPos Unit#1 0 = 0
   o x 0

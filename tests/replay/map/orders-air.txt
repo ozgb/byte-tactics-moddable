@@ -40051,7 +40051,7 @@ call 1030 PassMapGet
 call 1030 RefreshUnitIfStale
   a moveClass 2
   a unit Unit#1
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,34,17,38,21,4,2) 32
   w PassMap#2.cells 258:57f5ffff07f4ffff07f4ffff07f4ffff
 call 1030 GetGroundHeight
   a pos (19922944,10485760)
@@ -61503,9 +61503,9 @@ call 1351 RefreshMovedUnits
   r Unit#1.flags 0x90e00321
   a moveClass 2
   a unit Unit#251
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,186,85,190,89,4,2) 32
+  i services.Emit (176,null,36,17,40,21,4,2) 32
+  i services.Emit (176,null,40,17,45,22,4,2) 32
   w PassMap#2.cells 260:57f5ffff07f4ffff05d4ffff 265:00d0ffff00d0ffff00d0ffff00d0ffff 1306:f4ffff01f4ffff01f57f5501ff7f0000ff7f0000
   w PassMap#2.lastTick 1321
 call 1351 PassMapInBounds
@@ -64766,7 +64766,7 @@ call 1351 PassMapInBounds
 call 1351 RefreshUnitIfStale
   a moveClass 2
   a unit Unit#251
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,186,85,190,89,4,2) 32
   w PassMap#2.cells 1306:f457f501f407f401f5075401ff070000ff570000
 call 1351 GetGroundHeight
   a pos (19922944,10485760)
@@ -75689,7 +75689,7 @@ call 1502 RefreshMovedUnits
   r Unit#3.flags 0x10242326
   a moveClass 2
   a unit Unit#1
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,36,17,40,21,4,2) 32
   w PassMap#2.cells 260:ffffffffffffffff55d5ffff
   w PassMap#2.lastTick 1472
 call 1502 PassMapInBounds
@@ -75865,7 +75865,7 @@ call 1502 PassMapGet
 call 1502 RefreshUnitIfStale
   a moveClass 2
   a unit Unit#1
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,36,17,40,21,4,2) 32
   w PassMap#2.cells 260:57f5ffff07f4ffff05d4ffff
 call 1502 GetGroundHeight
   a pos (19922944,10485760)
@@ -78217,7 +78217,7 @@ call 1532 RefreshMovedUnits
   r Unit#251.flags 0x90e40025
   a moveClass 2
   a unit Unit#1
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,40,17,45,22,4,2) 32
   w PassMap#2.lastTick 1502
 call 1532 PassMapInBounds
   a moveClass 2

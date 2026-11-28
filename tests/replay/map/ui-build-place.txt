@@ -49295,7 +49295,7 @@ call 60 RefreshMovedUnits
   r Unit#1.flags 0x90e00375
   a moveClass 2
   a unit Unit#1
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,208,85,212,89,4,2) 32
   w PassMap#2.cells 1328:ff17f401ff07f401ff07f401ff07f401ff57f501
   w PassMap#2.lastTick 30
 call 60 PassMapInBounds

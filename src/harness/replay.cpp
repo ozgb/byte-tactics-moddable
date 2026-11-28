@@ -368,10 +368,25 @@ bool WrittenFieldSaved(const ReplayObjectField& f)
     return f.kind != RK_EMBED && f.kind != RK_EMBEDS && f.kind != RK_UNITID && f.kind != RK_SELF;
 }
 
+bool ImportFieldWanted(const ReplayObjectField& f)
+{
+    const char* list = kReplaySubsystems[s_sub].importFields;
+    if (list == nullptr)
+        return true;
+    char key[96];
+    _snprintf(key, sizeof key, "%s.%s ", kReplayObjectKinds[f.object].name, f.name);
+    key[sizeof key - 1] = '\0';
+    for (const char* at = strstr(list, key); at != nullptr; at = strstr(at + 1, key)) {
+        if (at == list || at[-1] == ' ')
+            return true;
+    }
+    return false;
+}
+
 void ImportBefore(const ReplayRoots* extra)
 {
     s_beforeTaken = false;
-    if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges)
+    if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges || kReplaySubsystems[s_sub].importFields != nullptr)
         return;
     Recording& r = *s_rec[s_sub];
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
@@ -543,7 +558,7 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
         bool written = false;
         for (unsigned j = 0; j < sets.objWriteCount && !written; j++)
             written = sets.objWrites[j] == sets.objReads[i];
-        if (!written)
+        if (!written && ImportFieldWanted(kReplayObjectFields[sets.objReads[i]]))
             s_importChanged[n++] = sets.objReads[i];
     }
     if (n == 0 && !s_beforeTaken)

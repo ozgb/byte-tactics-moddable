@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T21:05:05+00:00",
+ "generated": "2026-11-28T22:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,8 +8,8 @@
    "total": 65
   },
   "180": {
-   "done": 33,
-   "total": 54
+   "done": 34,
+   "total": 56
   }
  },
  "rows": [
@@ -583,31 +583,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 8,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 78,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1199,
     "title": "Spec: Write the orders spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1199",
-    "claimed": true,
-    "state": "OPEN"
+    "claimed": false,
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 72,
      "title": "Implementer: impl/orders",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/72",
-     "live": true
+     "live": false
     },
     {
      "number": 61,
      "title": "Add: Specify the orders subsystem",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/61",
-     "live": true
+     "live": false
     }
    ]
   },

@@ -21,8 +21,15 @@ FOUNDATIONS = [
     dict(id="runtime", label="Runtime", spec="runtime.md", btm_dir="runtime", issue=None,
          heads=["runtime-spec"], kit="runtime vectors"),
     dict(id="files", label="Data loading", spec=None, btm_dir="files", issue=None,
-         heads=["import-nanolathe", "files-port", "files-formats"], kit="files gate", spec_by_import="import-nanolathe"),    dict(id="presentation", label="Presentation", spec="presentation.md", btm_dir="presentation", issue=1047,
-         heads=["spec-presentation", "impl/presentation"], kit=None, kit_note="prerequisites in #1047"),
+         heads=["import-nanolathe", "files-port", "files-formats"], kit="files gate", spec_by_import="import-nanolathe"),]
+# Parts of #1284. The four presentation parts fill one `presentation` module by section; the gate
+# is #1286. The host's rasteriser is judged by its own raster group, written in #1291.
+PRESENTATION = [
+    ("battle", "Battle view", 1287, "presentation-battle", "presentation", 1286),
+    ("interface", "In-game interface", 1288, "presentation-interface", "presentation", 1286),
+    ("frontend", "Frontend & dialogs", 1289, "presentation-frontend", "presentation", 1286),
+    ("sound", "Sound & music", 1290, "presentation-sound", "presentation", 1286),
+    ("host_display", "Host display & input", 1291, "host-display", None, 1291),
 ]
 SUBSYSTEMS = [
     ("wind_meteors", "Wind & meteors", None),
@@ -113,7 +120,7 @@ def main(out):
                     spec = "active"
 
         merged_impl = any(p["state"] == "MERGED" for p in impl_prs)
-        if merged_impl and r["btm_dir"] in dirs:
+        if merged_impl and (r["btm_dir"] is None or r["btm_dir"] in dirs):
             impl = "built"
         else:
             impl = "none"
@@ -124,7 +131,7 @@ def main(out):
 
         kit = r["kit"]
         recs = r.get("recordings")
-        kit_state = "ready" if kit else ("partial" if recs else "none")
+        kit_state = "ready" if kit else ("partial" if recs or r.get("kit_partial") else "none")
         return {
             "id": r["id"], "label": r["label"], "group": r["group"],
             "kit": kit_state, "kit_note": kit or r.get("kit_note") or ("%d recordings, gate route waits on #1209" % recs if recs else "no recordings"),
@@ -145,6 +152,16 @@ def main(out):
                              heads=[f"spec-{name.replace('_', '-')}", f"spec-{name}", f"impl/{name.replace('_', '-')}",
                                     f"impl/{name}"],
                              kit=kit, recordings=recs, group="subsystem")))
+
+    gates = {}
+    for pid, label, issue, slug, btm_dir, gate in PRESENTATION:
+        if gate not in gates:
+            gates[gate] = (gh("issue", "view", str(gate), "-R", HERE, "--json", "state") or {}).get("state") == "CLOSED"
+        rows.append(row(dict(id=pid, label=label, spec=f"{slug}.md", btm_dir=btm_dir, issue=issue,
+                             heads=[f"spec-{slug}", f"impl/{slug}"],
+                             kit="presentation gate" if gates[gate] else None, kit_partial=True,
+                             kit_note=f"contract in the kit, gate waits on #{gate}",
+                             group="presentation")))
 
     data = {"generated": now.isoformat(timespec="seconds"), "interfaces": latest, "core_pin": core_pin,
             "milestones": milestones, "rows": rows}

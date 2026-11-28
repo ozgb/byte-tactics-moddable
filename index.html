@@ -102,15 +102,18 @@ function el(tag, attrs, parent, text) {
 
 const SPEC_WORD = { done: "written", stale: "stale", active: "being written", draft: "drafted", none: "not started" };
 const IMPL_WORD = { built: "equal on the gate", building: "built, being extended", active: "being implemented", draft: "port drafted", none: "empty" };
-const KIT_WORD = { ready: "ready", partial: "recordings only", none: "none" };
+const KIT_WORD = { ready: "ready", partial: "partial", none: "none" };
 
 const ISSUES = "https://github.com/ozgb/byte-tactics-moddable/issues/";
 const ghLink = (parent, repo) => el("a", { href: `https://github.com/${repo}`, target: "_blank", rel: "noopener", class: "xlink" }, parent);
 const issueLink = (n) => `<a class="xlink" href="${ISSUES}${n}" target="_blank" rel="noopener">#${n}</a>`;
 
+const GROUPS = { foundation: "ENGINE", subsystem: "SIMULATION SUBSYSTEMS", presentation: "PRESENTATION" };
+
 function rowY(i, rows) {
-  const firstSub = rows.findIndex(r => r.group === "subsystem");
-  return TOP + i * ROW + (i >= firstSub ? GAP : 0);
+  let gaps = 0;
+  for (let j = 1; j <= i; j++) if (rows[j].group !== rows[j - 1].group) gaps++;
+  return TOP + i * ROW + gaps * GAP;
 }
 
 function draw(data) {
@@ -141,9 +144,10 @@ function draw(data) {
     el("text", { x, y: 58, fill: muted, "font-size": 10.5, "letter-spacing": ".14em", "text-anchor": "middle" }, svg, label);
     el("line", { x1: x, y1: 66, x2: x, y2: yEnd, stroke: rule, "stroke-dasharray": "1 5" }, svg);
   }
-  const firstSub = rows.findIndex(r => r.group === "subsystem");
-  el("text", { x: 500, y: TOP - 14, fill: dim, "font-size": 10, "letter-spacing": ".2em", "text-anchor": "middle" }, svg, "ENGINE");
-  el("text", { x: 500, y: rowY(firstSub, rows) - 14, fill: dim, "font-size": 10, "letter-spacing": ".2em", "text-anchor": "middle" }, svg, "SIMULATION SUBSYSTEMS");
+  rows.forEach((r, i) => {
+    if (i && rows[i - 1].group === r.group) return;
+    el("text", { x: 500, y: rowY(i, rows) - 14, fill: dim, "font-size": 10, "letter-spacing": ".2em", "text-anchor": "middle" }, svg, GROUPS[r.group] || r.group.toUpperCase());
+  });
 
   rows.forEach((r, i) => {
     const y = rowY(i, rows), cy = y + ROW / 2 - 2;
@@ -254,7 +258,7 @@ function legend() {
   document.getElementById("legend").innerHTML = [
     [sw(`<line x1="0" y1="8" x2="22" y2="8" stroke="${e}" stroke-width="2" stroke-dasharray="3 4"/>`), "lit: work in the last 48 h"],
     [sw(`<rect x="4" y="1" width="14" height="14" fill="${m}"/>`), "kit ready"],
-    [sw(`<rect x="4" y="1" width="14" height="14" fill="${p}" stroke="${m}"/><rect x="4" y="8" width="14" height="7" fill="${m}" opacity=".55"/>`), "recordings only"],
+    [sw(`<rect x="4" y="1" width="14" height="14" fill="${p}" stroke="${m}"/><rect x="4" y="8" width="14" height="7" fill="${m}" opacity=".55"/>`), "kit partial"],
     [sw(`<path d="M11 1 L18 8 L11 15 L4 8Z" fill="${m}"/>`), "spec written"],
     [sw(`<path d="M11 1 L18 8 L11 15 L4 8Z" fill="${p}" stroke="var(--stale)"/>`), "spec on old interfaces"],
     [sw(`<rect x="1" y="3" width="20" height="10" fill="${m}"/>`), "module equal"],

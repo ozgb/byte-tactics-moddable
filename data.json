@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T15:05:05+00:00",
+ "generated": "2026-11-28T15:24:39+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -9,7 +9,7 @@
   },
   "180": {
    "done": 30,
-   "total": 49
+   "total": 52
   }
  },
  "rows": [
@@ -119,26 +119,6 @@
      "live": false
     }
    ]
-  },
-  {
-   "id": "presentation",
-   "label": "Presentation",
-   "group": "foundation",
-   "kit": "none",
-   "kit_note": "prerequisites in #1047",
-   "recordings": null,
-   "spec": "none",
-   "spec_pin": null,
-   "impl": "none",
-   "active": false,
-   "issue": {
-    "number": 1047,
-    "title": "Presentation layer: Prerequisites for a clean-room rewrite",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1047",
-    "claimed": false,
-    "state": "CLOSED"
-   },
-   "prs": []
   },
   {
    "id": "wind_meteors",
@@ -457,7 +437,7 @@
     "number": 1194,
     "title": "Spec: Write the features spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1194",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
@@ -644,6 +624,106 @@
      "live": true
     }
    ]
+  },
+  {
+   "id": "battle",
+   "label": "Battle view",
+   "group": "presentation",
+   "kit": "partial",
+   "kit_note": "contract in the kit, gate waits on #1286",
+   "recordings": null,
+   "spec": "none",
+   "spec_pin": null,
+   "impl": "none",
+   "active": false,
+   "issue": {
+    "number": 1287,
+    "title": "Spec: Write the battle view spec for btm",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
+    "claimed": false,
+    "state": "OPEN"
+   },
+   "prs": []
+  },
+  {
+   "id": "interface",
+   "label": "In-game interface",
+   "group": "presentation",
+   "kit": "partial",
+   "kit_note": "contract in the kit, gate waits on #1286",
+   "recordings": null,
+   "spec": "none",
+   "spec_pin": null,
+   "impl": "none",
+   "active": false,
+   "issue": {
+    "number": 1288,
+    "title": "Spec: Write the in-game interface spec for btm",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
+    "claimed": false,
+    "state": "OPEN"
+   },
+   "prs": []
+  },
+  {
+   "id": "frontend",
+   "label": "Frontend & dialogs",
+   "group": "presentation",
+   "kit": "partial",
+   "kit_note": "contract in the kit, gate waits on #1286",
+   "recordings": null,
+   "spec": "none",
+   "spec_pin": null,
+   "impl": "none",
+   "active": false,
+   "issue": {
+    "number": 1289,
+    "title": "Spec: Write the frontend and dialogs spec for btm",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
+    "claimed": false,
+    "state": "OPEN"
+   },
+   "prs": []
+  },
+  {
+   "id": "sound",
+   "label": "Sound & music",
+   "group": "presentation",
+   "kit": "partial",
+   "kit_note": "contract in the kit, gate waits on #1286",
+   "recordings": null,
+   "spec": "none",
+   "spec_pin": null,
+   "impl": "none",
+   "active": false,
+   "issue": {
+    "number": 1290,
+    "title": "Spec: Write the sound and music spec for btm",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1290",
+    "claimed": false,
+    "state": "OPEN"
+   },
+   "prs": []
+  },
+  {
+   "id": "host_display",
+   "label": "Host display & input",
+   "group": "presentation",
+   "kit": "partial",
+   "kit_note": "contract in the kit, gate waits on #1291",
+   "recordings": null,
+   "spec": "none",
+   "spec_pin": null,
+   "impl": "none",
+   "active": false,
+   "issue": {
+    "number": 1291,
+    "title": "Spec: Write the host display, audio and input spec for btm",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1291",
+    "claimed": false,
+    "state": "OPEN"
+   },
+   "prs": []
   }
  ]
 }

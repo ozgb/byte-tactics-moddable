@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T22:05:05+00:00",
+ "generated": "2026-11-28T23:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 65
   },
   "180": {
-   "done": 34,
+   "done": 35,
    "total": 56
   }
  },
@@ -437,7 +437,7 @@
     "number": 1194,
     "title": "Spec: Write the features spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1194",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [

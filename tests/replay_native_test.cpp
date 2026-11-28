@@ -395,8 +395,6 @@ void MapLoadObject(void* object, unsigned kind)
         if (g_loadObjects[i].native == object)
             return;
     }
-    if (kind == ROK_FRAMETABLE && !CountNamed(object))
-        ((FrameTable*)object)->count = 0xffff;
     LoadObject o = { (unsigned char*)object, kReplayObjectKinds[kind].size, kind, nullptr, 0 };
     LoadDataRegisterFrame(object, o.size);
     g_loadObjects.push_back(o);
@@ -414,8 +412,11 @@ void SyncLoadObjects()
         LoadObject& o = g_loadObjects[i];
         unsigned char* copy = ReplayWasmLinear(LoadAddress(o.native));
         memcpy(copy, o.native, o.size);
-        if (o.kind == ROK_FRAMETABLE)
+        if (o.kind == ROK_FRAMETABLE) {
             ((FrameTable*)copy)->entries = nullptr;
+            if (!CountNamed(o.native))
+                ((FrameTable*)copy)->count = 0xffff;
+        }
         if (o.kind != ROK_GAFFRAME)
             continue;
         const GafFrame* frame = (const GafFrame*)o.native;

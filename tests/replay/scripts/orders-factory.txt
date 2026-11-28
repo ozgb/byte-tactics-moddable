@@ -560,6 +560,8 @@ call 19 SetCob
   r CobScript#2.checksum 0
   a script CobScript#2
   a data UnitDef#68
+  i services.SimRealloc null 1216 = alloc#2
+  i services.SimRealloc null 16 = alloc#3
   w CobScript#2.table UnitDef#68
   w CobScript#2.checksum -938591297
   w CobScript#2.statics [16] 0:00000000000000000000000000000000
@@ -571,22 +573,22 @@ call 19 CreatePlayerObjectState
   a data UnitDef#68
   a owner Unit#2
   i services.SimAllocTagged "Object State" 898 = ModelState#2
-  i services.SimAllocTagged "Point List" 432 = alloc#2
-  i services.SimAllocTagged "Point List" 204 = alloc#3
-  i services.SimAllocTagged "Point List" 348 = alloc#4
-  i services.SimAllocTagged "Point List" 12 = alloc#5
-  i services.SimAllocTagged "Point List" 204 = alloc#6
-  i services.SimAllocTagged "Point List" 348 = alloc#7
-  i services.SimAllocTagged "Point List" 12 = alloc#8
-  i services.SimAllocTagged "Point List" 96 = alloc#9
-  i services.SimAllocTagged "Point List" 108 = alloc#10
+  i services.SimAllocTagged "Point List" 432 = alloc#4
+  i services.SimAllocTagged "Point List" 204 = alloc#5
+  i services.SimAllocTagged "Point List" 348 = alloc#6
+  i services.SimAllocTagged "Point List" 12 = alloc#7
+  i services.SimAllocTagged "Point List" 204 = alloc#8
+  i services.SimAllocTagged "Point List" 348 = alloc#9
+  i services.SimAllocTagged "Point List" 12 = alloc#10
   i services.SimAllocTagged "Point List" 96 = alloc#11
   i services.SimAllocTagged "Point List" 108 = alloc#12
   i services.SimAllocTagged "Point List" 96 = alloc#13
   i services.SimAllocTagged "Point List" 108 = alloc#14
   i services.SimAllocTagged "Point List" 96 = alloc#15
   i services.SimAllocTagged "Point List" 108 = alloc#16
-  i services.SimAllocTagged "Point List" 84 = alloc#17
+  i services.SimAllocTagged "Point List" 96 = alloc#17
+  i services.SimAllocTagged "Point List" 108 = alloc#18
+  i services.SimAllocTagged "Point List" 84 = alloc#19
   o result ModelState#2
 call 19 SetObjectState
   r CobScript#2.state null

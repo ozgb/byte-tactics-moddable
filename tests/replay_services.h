@@ -803,6 +803,17 @@ bool ReplayAnswerImport(ReplayImport& c)
         (void)r;
         return false;
     }
+    case RI_SIM_REALLOC: {
+        ReplayText t;
+        StartImport(t, RI_SIM_REALLOC);
+        Space(t);
+        AddAllocName(t, c.args[0].v.p);
+        Space(t);
+        t.AddInt((int)c.args[1].v.i);
+        const char* result = Enter(t);
+        c.Return(ReallocAnswer(result, c.args[0].v.p, (unsigned)c.args[1].v.i));
+        return true;
+    }
     case RI_LOAD_3DO: {
         ReplayText t;
         StartImport(t, RI_LOAD_3DO);

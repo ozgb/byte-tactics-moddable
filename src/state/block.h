@@ -36,9 +36,6 @@ const unsigned int kMinChunk = 16;
 // Allocates size zeroed bytes whose first byte is offset bytes from the block base, or returns null when those bytes, or the chunk header before them, are not free or not 8-byte aligned, or when the free range they lie in would leave a leading remainder under kMinChunk.
 void* __cdecl SimAllocAt(unsigned int offset, unsigned int size);
 
-// Resizes a sim block like realloc, zeroing the bytes beyond the old size.
-void* __cdecl SimRealloc(void* p, unsigned int size);
-
 // True when p lies inside the sim block.
 int __cdecl SimOwns(const void* p);
 

@@ -285,6 +285,7 @@
       "SimAlloc": [["int"], "linear"],
       "SimAllocTagged": [["linear", "int"], "linear"],
       "SimFree": [["linear"], "void"],
+      "SimRealloc": [["linear", "int"], "linear"],
       "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
       "SimCaptureAlloc": [["int", "linear"], "linear"],
       "GetGafFrame": [["linear", "int"], "linear"],
@@ -1214,6 +1215,8 @@
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "SimRealloc": [["linear", "int"], "linear"],
+          "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },

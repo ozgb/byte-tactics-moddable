@@ -19433,6 +19433,7 @@
     ],
     "services": [
      "RandomInt",
+     "RecordSimEvent",
      "ScheduleMapCanPlaceUnitFootprint"
     ]
    },
@@ -21657,6 +21658,25 @@
       "param": "p"
      }
     ]
+   },
+   {
+    "name": "SimRealloc",
+    "id": "RI_SIM_REALLOC",
+    "declaration": "void* __cdecl SimRealloc(void* p, unsigned int size);",
+    "linked": true,
+    "args": [
+     {
+      "mode": "allocated",
+      "param": "p"
+     },
+     {
+      "mode": "int",
+      "param": "size"
+     }
+    ],
+    "result": "realloc",
+    "old": "p",
+    "size": "size"
    },
    {
     "name": "RecordSimEvent",

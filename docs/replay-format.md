@@ -233,6 +233,12 @@ for `Handle.src`. It is written exactly as a `ref` is, `FrameTable#N` or `null`,
 of the object, where a `ref` stores an offset from the block base. The walk does not follow a `ptr`, so the object it points at is
 written only where something else reaches it (an argument, a result).
 
+Against a WASM module, a `ptr` to a frame table, a frame or a model (`FrameTable`, `GafFrame`, `Object3do`) holds the address
+of the replayer's copy in the `load_data` region (`docs/module-abi.md`, section 7.1), and an import that takes one names
+the object the copy is of. A frame table's copy has the count its recording gives (`r FrameTable#1.count 10`); a table whose
+count no line gives has 65535 frames, so the host's bound on a cursor's index (`GetGafSequenceFrame`) never drops a call
+that the recording holds.
+
 | Kind | Stored as | Written as |
 |---|---|---|
 | `ref` | an offset from the block base | `Unit#1`, `null` |
@@ -1794,7 +1800,7 @@ scripts:
 - `WriteState`: `record: false`, a query for the trace's dump, outside the tick.
 - `PoseUnitModel`: `record: false`, no caller outside scripts (it runs inside `GetSweetSpot` and the DETACH_PIECE event).
 - `UpdateObjectState`: `record: false`, called by the renderer and by a script's sound-and-smoke effect; no scenario draws a unit.
-- `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form.
+- `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form. In a WASM replay the replayer copies the `Object3do` into the `load_data` region, as it does a frame table, and `Feature.object` holds the copy's address: a module passes the 32 bits of the field, and the import names the object the recording names (`i scripts.ObjectStateSize Object3do#22 = 88`).
 - `GetAimFromPosition`, `GetNanoPiecePosition` and `GetSweetSpot`: `record: false`. Their out `Vec3` is written in the import form (`o out (x,y,z)`) by the recordings of weapons, targeting and orders, which a slot form would change; weapons' and targeting's recordings hold the first and the third as imports, and their results are checked there.
 - `Apply` of FREE_STATE and INIT_STATE: unrecorded (`unrecorded` of the slot). They free and build the model state of a feature spot from `Feature.object`, the model of a feature type, which no holder of the load kinds names, so the pointer could not be written. DETACH_PIECE: weapons publishes it when a piece of a unit explodes (EXPLODE_PIECE, recorded in weapons' `combat-deaths`), and no scripts window holds an exploding piece.
 - `CreateObjectState` is a recorded slot that no committed recording calls: it builds the model state of a unit type that has no script, and every unit type that the scenarios checked (`orders-factory`, `orders-air`, `mission-victory`, `console-units`) create has one.

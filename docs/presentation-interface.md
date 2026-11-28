@@ -23,7 +23,8 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
   nothing else, and the module reads no clock (the frame time is `steps`).
 - **A frame is a function** of the view at the end of the frame's last tick, the sim events and the raw input since the last
   frame, and the frame time in steps (`docs/display-log.md`, "Frames"). Its result is the display list, the sounds it asks
-  for and the commands it sends, and nothing else.
+  for, the commands it sends and the interface calls it makes (the UI log's records, a pause request, a console line), and
+  nothing else.
 
 ## 2. What the core calls
 
@@ -90,17 +91,28 @@ function, as `docs/module-abi.md`, section 9.1).
 | `Cursor` | the cursor line that closes the frame |
 | one for each kind of the table of kinds of `docs/display-log.md`, `pixels` and `cargo` included | the item |
 
-The item calls carry the fields of the kind's row in that table, in its order; an area follows from them and the clip, so
-the module does not state one. A draw whose area would be empty may be made or left out. A model is a `DisplayModelItem`
-with its pieces. Every kind of the table has a call, and every call of the group has a kind.
+The item calls carry the fields of the kind's row in that table, in its order. Section 3 says which kinds carry their
+area and which have it from their fields. A draw whose area would be empty may be made or left out. A model is a
+`DisplayModelItem` with its pieces.
+
+The calls pass plain data, never a line of a log: the host writes the log text from the values. A model's `cache` is a
+`DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`), and its `key` is a `DisplayModelKey` and a
+number. A `Shard`'s face is a picture name, or a colour when the picture is null. A float (`build`, `light`) is the IEEE 754
+single whose 8 hexadecimal digits the log holds, so a module gives the same bits as 3.1c and the digests do not change. What
+stays a string is a name the log itself spells as a name (`docs/display-log.md`, "Names"): a picture, a target, a font, a
+model and its pieces, a unit type, a map, and the text of a `Text` item; a sound's name; and the line of `Console`. Every kind of the table has a call, and every call of the group has a kind.
 
 **`sound`** (`SoundCalls`): one call for each kind of `docs/sound-log.md`: `Play`, `Loop`, `PlayFile`, `Wav`, `WavLoop`,
 `WavFile`, `StopAll` and `StopStream`. A call is a request, as the log records it: what the host's mixer makes of it is not
 judged.
 
 **`interface`** (`InterfaceCalls`): what the interface records of its own state, and two requests that are not commands. The UI
-log's records (`docs/ui-log.md`, "Format") each have a call that the host stamps with the tick: `Scroll`, `View` (the draws
-from the view stream), `Select`, `Group` and `Groupsel`. The `input` record is the host's, from the input it delivered.
+log's records (`docs/ui-log.md`, "Format") each have a call: `Scroll`, `View` (the draws from the view stream), `Select`, `Group` and `Groupsel`. The values are
+plain: `Select`, `Group` and `Groupsel` take the units as an array of indices and a count, and the host writes the list in
+ascending order, so a module may pass them in any order. A frame can span several ticks (`steps`), and the module steps
+its camera and its view stream once for each: `Scroll` and `View` take the tick, and the module makes them for tick 1 and
+for each tick of the frame where the value differs from its last call; the other records are stamped by the host with the
+tick of the frame. The `input` record is the host's, from the input it delivered.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
 starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
@@ -121,6 +133,8 @@ loaded definitions of units, weapons and features by the indices the view gives 
 - **The match setup.** The commands of section 8 of `docs/commands.md` are the ones the interface sends during a battle.
   How the frontend starts a match (the setup of its players, its map and its options) is not a command of that table, and
   `reference/setup` holds only its result. The frontend's spec has to say how a match starts; this page leaves it open.
+- **Music.** `SoundCalls` has `StopStream` and nothing that starts the stream, as the sound log has it: music is out of scope
+  since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
 

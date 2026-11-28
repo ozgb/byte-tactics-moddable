@@ -1215,7 +1215,9 @@ state block and outside every window, and the module reads it and never writes i
 arrays. Like every record it is valid for the call alone. What the module keeps between frames is in memory of its own that the entry's window and size budget give it,
 and its fuel (section 11) is a budget for a frame, not for a tick.
 
-**What the host does with a call.** A display, sound or command call is judged and recorded as the display log, the sound log
-and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/commands.md`, section 8). The host refuses a
+**What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
+sound log, the UI log and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`,
+`docs/commands.md`, section 8); the host writes each log's text from the call's plain values, and stamps a UI log record
+with the tick of the frame unless the call carries its own. `Pause` and `Console` are requests to the driver and the core. The host refuses a
 command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
 traps as section 7.2 says.

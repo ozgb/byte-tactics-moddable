@@ -73,6 +73,39 @@ class PresentationCheck(unittest.TestCase):
         self.edit("interfaces/presentation.h", "void (__stdcall* Console)(", "void (__stdcall* Chat)(")
         self.assertIn("interface calls: Console is not in the header", presentationcheck.check(self.tmp))
 
+    def test_draw_letter_without_constant(self):
+        self.edit("docs/display-log.md", "`v` no outline shadow", "`v` no outline shadow, `w` wet")
+        self.assertIn("model draw: w is in the docs and not in the header", presentationcheck.check(self.tmp))
+
+    def test_draw_constant_without_letter(self):
+        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_DRAW_NO_OUTLINE = 128\n", "DISPLAY_MODEL_DRAW_NO_OUTLINE = 128,\n    DISPLAY_MODEL_DRAW_WET = 256\n")
+        self.assertIn("model draw constants: WET is in the header and not in the docs", presentationcheck.check(self.tmp))
+
+    def test_draw_bit_moved(self):
+        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_DRAW_MOVING = 2", "DISPLAY_MODEL_DRAW_MOVING = 4")
+        self.assertIn("model draw: MOVING is not bit 1", presentationcheck.check(self.tmp))
+
+    def test_cache_letter_and_constant(self):
+        self.edit("docs/display-log.md", "`n` the picture is drawn", "`n` the picture is drawn")
+        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_CACHE_KEPT = 2", "DISPLAY_MODEL_CACHE_OLD = 2")
+        found = presentationcheck.check(self.tmp)
+        self.assertIn("model cache constants: KEPT is in the docs and not in the header", found)
+        self.assertIn("model cache constants: OLD is in the header and not in the docs", found)
+
+    def test_cache_letter_in_docs(self):
+        self.edit("docs/display-log.md", "`-` there is no kept picture", "`-` there is no kept picture, `x` more")
+        self.assertIn("model cache: x is in the docs and not in the header", presentationcheck.check(self.tmp))
+
+    def test_formats_of_the_log(self):
+        f = presentationcheck
+        self.assertEqual([f.format_cache(v) for v in (0, 1, 2)], ["-", "n", "k"])
+        self.assertEqual(f.format_draw(0), "-")
+        self.assertEqual(f.format_draw(4 | 2 | 8), "mtz")
+        self.assertEqual(f.format_draw(1 | 32), "sn")
+        self.assertEqual(f.format_draw(255), "smtzunhv")
+        self.assertEqual((f.format_key(0, 12), f.format_key(1, 345)), ("12", "f345"))
+        self.assertEqual((f.format_units([5, 2, 9]), f.format_units([])), ("2,5,9", "-"))
+
     def test_sound_kind(self):
         self.edit("docs/sound-log.md", "| `stop_all` |", "| `stop_some` |")
         self.assertEqual(len(presentationcheck.check(self.tmp)), 2)

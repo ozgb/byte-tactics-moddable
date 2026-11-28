@@ -109,9 +109,47 @@ struct PresentationFrameInput {
     const PlayerView* view;
 };
 
+// How a model is drawn from its kept picture (the cache field of the display log's model item).
+enum DisplayModelCache {
+    // There is no kept picture.
+    DISPLAY_MODEL_CACHE_NONE = 0,
+    // The picture is drawn anew this frame.
+    DISPLAY_MODEL_CACHE_FRESH = 1,
+    // The kept picture is drawn.
+    DISPLAY_MODEL_CACHE_KEPT = 2
+};
+
+// Bits of DisplayModelItem.draw, how a model is drawn; no bit is the display log's "-".
+enum DisplayModelDraw {
+    // A structure: drawn from its kept picture, with its own shadow.
+    DISPLAY_MODEL_DRAW_STRUCTURE = 1,
+    // Moving, or a structure that is active.
+    DISPLAY_MODEL_DRAW_MOVING = 2,
+    // Drawn as the viewing player's own.
+    DISPLAY_MODEL_DRAW_OWN = 4,
+    // Drawn against the ground's depth.
+    DISPLAY_MODEL_DRAW_DEPTH = 8,
+    // Its shadow is drawn below the sea's level too.
+    DISPLAY_MODEL_DRAW_SEA_SHADOW = 16,
+    // No shadow.
+    DISPLAY_MODEL_DRAW_NO_SHADOW = 32,
+    // Its shadow is cut at the water's level.
+    DISPLAY_MODEL_DRAW_WATER_SHADOW = 64,
+    // No outline shadow.
+    DISPLAY_MODEL_DRAW_NO_OUTLINE = 128
+};
+
+// What a model is drawn for (the kind of DisplayModelItem.key).
+enum DisplayModelKey {
+    // A unit; the key number is the unit's number.
+    DISPLAY_MODEL_KEY_UNIT = 0,
+    // A feature; the key number is the feature's spot on the map.
+    DISPLAY_MODEL_KEY_FEATURE = 1
+};
+
 // One piece of a model drawn by the Model and Cargo calls, in the order of the model's script.
 struct DisplayModelPiece {
-    // The piece's name, ended by a 0.
+    // The piece's name, a string of at most 31 characters ended by a 0, in the 32 bytes.
     char name[32];
     // The piece's state: 1 shown, 2 drawn in the player's colour, 4 lit.
     int flags;
@@ -135,9 +173,9 @@ struct DisplayModelItem {
     const char* type;
     // The model's 3DO file name without directory or extension, lower case.
     const char* model;
-    // Where the model's origin is on the target.
+    // Where the model's origin is on the target: x.
     int x;
-    // Where the model's origin is on the target.
+    // Where the model's origin is on the target: y.
     int y;
     // The position in the world, 16.16 fixed point: x.
     int wx;
@@ -159,12 +197,14 @@ struct DisplayModelItem {
     int cloak;
     // The direction of the light: x, y and z.
     float light[3];
-    // What the model is drawn for, which keeps its picture from frame to frame: the unit's number, or f and the feature's spot.
-    const char* key;
-    // How the model is drawn from its kept picture: 'n' anew, 'k' the kept picture, '-' none.
+    // What the model is drawn for, which keeps its picture from frame to frame: a DisplayModelKey.
+    int keyKind;
+    // The unit's number, or the feature's spot, by keyKind.
+    int keyNumber;
+    // How the model is drawn from its kept picture: a DisplayModelCache.
     int cache;
-    // The letters of how the model is drawn, or "-": s, m, t, z, u, n, h, v (docs/display-log.md).
-    const char* draw;
+    // How the model is drawn: DisplayModelDraw bits, 0 for none.
+    int draw;
     // The number of pieces.
     int pieceCount;
     // The pieces, the last first; read-only.
@@ -251,8 +291,8 @@ struct DisplayCalls {
     void (__stdcall* Projectile)(const char* piece, int ox, int oy, int oz, int hasTurn, int ax, int ay, int az);
     // The debris item: a piece of a unit's model thrown whole, in the colour of the unit's player.
     void (__stdcall* Debris)(const char* piece, int colour, int ox, int oy, int oz, int ax, int ay, int az);
-    // The shard item: a box made from one face of a piece, its eight corners (24 integers, x y z of each, 16.16 fixed point) about its centre; face names a picture, or is # and a colour.
-    void (__stdcall* Shard)(const char* face, int ox, int oy, int oz, int ax, int ay, int az, const int* corners);
+    // The shard item: a box made from one face of a piece, its eight corners (24 integers, x y z of each, 16.16 fixed point) about its centre; the faces are drawn with the picture, or, when picture is null, in the palette colour.
+    void (__stdcall* Shard)(const char* picture, int colour, int ox, int oy, int oz, int ax, int ay, int az, const int* corners);
 };
 
 // What the host plays for a frame: the sound requests of the sound log (docs/sound-log.md), in the order the module makes them. A name is the logical name of a sound or a file name. Hooks: none.
@@ -275,18 +315,18 @@ struct SoundCalls {
     void (__stdcall* StopStream)(void);
 };
 
-// What the host records of the interface's own state for a frame: the UI log's records (docs/ui-log.md) and the requests that are not commands. The host stamps each with the tick. Hooks: none.
+// What the host records of the interface's own state: the UI log's records (docs/ui-log.md) as plain values, which the host formats, and the requests that are not commands. Hooks: none.
 struct InterfaceCalls {
-    // The scroll record: the camera scroll in pixels of the map, made at tick 1 and at the end of any tick where it differs from the last one made.
-    void (__stdcall* Scroll)(int x, int z);
-    // The view record: the number of draws made so far from the view random stream, counted from the start of the run.
-    void (__stdcall* View)(int draws);
-    // The select record: the local player's selected units as a list of indices in ascending order joined by commas, or "-" when empty.
-    void (__stdcall* Select)(const char* units);
-    // The group record: control group n was made, with the units now in it, listed as Select lists them.
-    void (__stdcall* Group)(int n, const char* units);
-    // The groupsel record: control group n was recalled, with the units that were in it before the selection changed.
-    void (__stdcall* Groupsel)(int n, const char* units);
+    // The scroll record of a tick: the camera scroll in pixels of the map at the end of that tick; a frame that spans several steps steps its camera once for each, and makes the call for tick 1 and for each tick where the scroll differs from the last call.
+    void (__stdcall* Scroll)(int tick, int x, int z);
+    // The view record of a tick: the number of draws made so far from the view random stream, counted from the start of the run, at the end of that tick; made for each tick of the frame where it differs from the last call.
+    void (__stdcall* View)(int tick, int draws);
+    // The select record: the local player's selected units, count indices; the host writes them in ascending order, so the module may pass them in any order. The host stamps it with the tick of the frame.
+    void (__stdcall* Select)(int count, const int* units);
+    // The group record: control group n was made, with the count units now in it, passed as Select passes them.
+    void (__stdcall* Group)(int n, int count, const int* units);
+    // The groupsel record: control group n was recalled, with the count units that were in it before the selection changed, passed as Select passes them.
+    void (__stdcall* Groupsel)(int n, int count, const int* units);
     // Asks the driver to pause the game (paused 1) or to run it again (paused 0); the driver, not the module, decides whether ticks run (docs/commands.md, section 8).
     void (__stdcall* Pause)(int paused);
     // Runs a chat line that starts with + as a console line: the core parses it and publishes the events it makes as the interface's (docs/commands.md, section 3); any other chat line is not sent.
@@ -303,7 +343,7 @@ struct CommandCalls {
 struct PresentationEntries {
     // Starts the module for a session with its load record, and returns 0 when it is ready; outside the tick. Hooks: none.
     int (__stdcall* Load)(const PresentationLoad* load);
-    // Draws one frame: reads the input record, calls DisplayCalls, SoundCalls and CommandCalls, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds and the commands it made are the frame's whole result. Hooks: none.
+    // Draws one frame: reads the input record, calls DisplayCalls, SoundCalls and CommandCalls, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds, the commands and the interface calls it made are the frame's whole result. Hooks: none.
     int (__stdcall* Frame)(const PresentationFrameInput* input);
     // Ends the session and frees what the module holds, outside the tick. Hooks: none.
     void (__stdcall* Shutdown)(void);

@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "Cursor"}
 INTERFACE_EXTRA = {"Pause", "Console"}
 NOT_IN_CSV = {"pixels", "cargo"}
+CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}
+DRAW = {"s": "STRUCTURE", "m": "MOVING", "t": "OWN", "z": "DEPTH", "u": "SEA_SHADOW", "n": "NO_SHADOW", "h": "WATER_SHADOW", "v": "NO_OUTLINE"}
+KEY = {"UNIT": 0, "FEATURE": 1}
 
 
 def camel(snake: str) -> str:
@@ -41,6 +44,39 @@ def struct_members(header: str, struct: str) -> set[str]:
 def enum_names(header: str, prefix: str) -> set[str]:
     """The enumerators of the header that start with a prefix, without it."""
     return {m.group(1)[len(prefix):] for m in re.finditer(r"^\s*(%s\w+)\s*=" % prefix, header, re.M)}
+
+
+def format_cache(value: int) -> str:
+    """The display log's cache character of a DisplayModelCache: the character of the constant that has the value."""
+    names = {"NONE": 0, "FRESH": 1, "KEPT": 2}
+    return next(c for c, name in CACHE.items() if names[name] == value)
+
+
+def format_draw(flags: int) -> str:
+    """The display log's draw letters of DisplayModelDraw bits: the letters in the log's order, or - for no bit."""
+    letters = "".join(c for i, c in enumerate(DRAW) if flags >> i & 1)
+    return letters or "-"
+
+
+def format_key(kind: int, number: int) -> str:
+    """The display log's key of a model: the unit's number, or f and the feature's spot."""
+    return str(number) if kind == KEY["UNIT"] else "f%d" % number
+
+
+def format_units(units: list[int]) -> str:
+    """The display log's unit list: the indices in ascending order joined by commas, or - when there are none."""
+    return ",".join(str(u) for u in sorted(units)) or "-"
+
+
+def bullet(block: str, name: str) -> str:
+    """The text of a `- `name`:` bullet of a block, up to the next bullet."""
+    match = re.search(r"^- `%s`:(.*?)(?=^- `|\n\n|\Z)" % name, block, re.M | re.S)
+    return match.group(1) if match else ""
+
+
+def enum_values(header: str, prefix: str) -> dict[str, int]:
+    """The enumerators of the header that start with a prefix, without it, with their values."""
+    return {m.group(1)[len(prefix):]: int(m.group(2)) for m in re.finditer(r"^\s*(%s\w+)\s*=\s*(\d+)" % prefix, header, re.M)}
 
 
 def check(root: Path = ROOT) -> list[str]:
@@ -81,6 +117,16 @@ def check(root: Path = ROOT) -> list[str]:
     same("ui log records", {camel(k) for k in ui_kinds}, struct_members(header, "InterfaceCalls") - INTERFACE_EXTRA)
     for name in sorted(INTERFACE_EXTRA - struct_members(header, "InterfaceCalls")):
         problems.append("interface calls: %s is not in the header" % name)
+    model = section(display, "### Kinds")
+    same("model cache", set(re.findall(r"`([a-z]|-)`", bullet(model, "cache"))), set(CACHE))
+    same("model cache constants", set(CACHE.values()), set(enum_values(header, "DISPLAY_MODEL_CACHE_")))
+    same("model draw", set(re.findall(r"`([a-z])`\s", bullet(model, "draw"))), set(DRAW))
+    constants = enum_values(header, "DISPLAY_MODEL_DRAW_")
+    same("model draw constants", set(DRAW.values()), set(constants))
+    for i, (letter, name) in enumerate(DRAW.items()):
+        if constants.get(name) != 1 << i:
+            problems.append("model draw: %s is not bit %d" % (name, i))
+    same("model key", set(KEY), set(enum_values(header, "DISPLAY_MODEL_KEY_")))
     same("input kinds", events, enum_names(header, "PRESENTATION_INPUT_"))
     same("commands", set(first_column(section(commands, "## 8. The interface's commands"))), enum_names(header, "PRESENTATION_COMMAND_"))
     return problems

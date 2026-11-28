@@ -221,8 +221,10 @@ whatever the memory holds) has `- - -` for its turn.
 The area of an item is the clip rectangle for `model`, `cargo`, `projectile`, `debris` and `shard`
 (their pixels are the rasteriser's to find), the view of the map for `terrain`, and the
 target's whole surface for `clear`. For the others it follows from the fields: the picture's
-rectangle for the sprites and the `lens`, the bounding box of the corners for `quad` and
-`polygon`, of the ends for `line`, of the circle for the circles, the rectangle for the
+rectangle for the sprites and the `lens`, for `quad` and `polygon` the box of the corner
+pixels (from the least `x` and `y` of the corners to one more than the greatest, so corners
+`132,5` to `152,25` give `132 5 153 26`) and the same box of the ends for `line`, of the circle
+for the circles, the rectangle for the
 rectangle kinds, the copied rectangle for `blit` and `copy`, and the string's box for
 `text`, all cut to the clip rectangle.
 
@@ -237,7 +239,7 @@ every kind, the ones that read what is under them (`sprite_blend`, `sprite_gray`
 | Kinds | The area is empty when |
 | --- | --- |
 | the sprites, `lens` | the picture's rectangle, all its layers together, lies outside the clip rectangle: the smoke, the trees and the rocks outside the view, which the game still draws |
-| `quad`, `polygon` | the bounding box of the corners lies outside the clip rectangle, or a `polygon` has no corners |
+| `quad`, `polygon` | the box of the corners (above) lies outside the clip rectangle, or a `polygon` has no corners |
 | `blit`, `copy` | the copied rectangle lies outside the clip rectangle |
 | `fill`, `fade`, `gray`, `dither`, `outline`, `outline_lit` | the rectangle lies outside the clip rectangle, or its right edge is left of its left edge or its bottom edge above its top |
 | `line`, `pixel`, `circle`, `circle_dashed` | the bounding box of the ends, the pixel, or the circle's box lies outside the clip rectangle |

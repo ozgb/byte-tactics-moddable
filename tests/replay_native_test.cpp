@@ -1797,6 +1797,22 @@ void* AllocAnswer(const char* result, unsigned size)
     return p;
 }
 
+void* ReallocAnswer(const char* result, const void* old, unsigned size)
+{
+    if (old != nullptr && !SimOwns(old))
+        Fatal(g_file, g_callIndex, "a reallocation of a block outside the sim block", result);
+    void* p = SimRealloc(const_cast<void*>(old), size);
+    if (p == nullptr || strcmp(result, "null") == 0)
+        return p;
+    if (p != old && g_forgetAllocations)
+        g_objects.Forget(p);
+    const char* hash = strchr(result, '#');
+    int kind = hash == nullptr ? -1 : ReplayFindObjectKind(result, (unsigned)(hash - result));
+    if (kind >= 0 && hash[1] != '?')
+        g_objects.Bind((unsigned)kind, (unsigned)atoi(hash + 1), p);
+    return p;
+}
+
 void* ParseHandle(unsigned kind, const char* text)
 {
     if (kind == OBJ_RECORD)

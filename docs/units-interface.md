@@ -203,6 +203,15 @@ tracker's state. Each query's reads, against those writes:
 - `UnitRefGet` reads a reference's unit, written by units' own code and by UNLINK (synchronous). `GetFactoriesInRadius`
   reads the factory index, which only `RefreshFactoryIndex` writes.
 
+**The bound of a unit list query.** A query that writes `Ref<Unit>` entries to `out` up to a `capacity` and returns how many
+there are in all (`GetFactoriesInRadius`, `GetVisibleEnemiesInRadius`, `GetSeenUnitsInRadius`) returns a total of at most
+5000, `VIEW_MAX_UNITS` less one (`interfaces/view.h`): the unit limit of a match is at most 500 for each player (the
+setting is clamped to 20 to 500), and a game has ten players, so no more than 5000 units are live at once (`docs/view.md`
+states the same bound for the view's tables). It writes the first `capacity` of them and
+returns the total, which may exceed `capacity`. A caller that gets back more than its capacity asks again with room for the
+whole total, because 3.1c picks from the whole list (a random pick draws over the total, so a list cut at the caller's
+capacity changes the range of the draw and the game it plays). A caller does not cap its list below that bound.
+
 **Scripts' reads of the record.** A script reads the unit record through `UnitScript::GetUnitValue`
 (`src/scripts/unit_script.cpp`), which reads:
 - `health` (4) and `buildLeft` (17);

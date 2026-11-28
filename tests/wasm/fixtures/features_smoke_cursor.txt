@@ -1,0 +1,22 @@
+bt-replay 2
+subsystem features 5.1
+call 0 UpdateFeatures
+  r Game.scanIndex 0
+  r rng.main 0x00000001
+  r rng.load 0x00000001
+  r rng.seed 0x00000000
+  r Pool#0.entries Spot#0
+  r Pool#0.usedHead 0
+  r Pool#0.restHead 0
+  r Pool#0.freeHead 0
+  r Spot#0+2048.prev 0*2048
+  r Spot#0+2048.next 0*2048
+  r Spot#0+2048.damage 0*2048
+  r Spot#0+2048.feature 0*2048
+  r Spot#0+2048.timer 0*2048
+  r Spot#0+2048.flags 0*2048
+  r Spot#0+2048.rot x:000000000000*2048
+  r Spot#0+2048.cell (0,0)*2048
+  r Spot#0.anim.src FrameTable#1
+  i services.GetGafSequenceFrame Spot#0.anim = GafFrame#1
+  o GafFrame#1.width 37

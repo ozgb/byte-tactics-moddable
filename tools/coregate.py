@@ -260,14 +260,14 @@ def read_list(path: Path) -> str:
 
 
 def frame_items(text: str, tick: int) -> list[str] | None:
-    """The item lines (no `picture` line, no cursor line) of the last frame of a display list with this tick, or None."""
+    """The item lines (no `picture` line, no cursor line) of the first frame of a display list with this tick, or None."""
     found: list[str] | None = None
     items: list[str] | None = None
     for line in text.split("\n"):
         word = line.partition(" ")[0]
         if word == "frame":
             fields = line.split(" ")
-            items = [] if len(fields) > 2 and fields[2] == str(tick) else None
+            items = [] if found is None and len(fields) > 2 and fields[2] == str(tick) else None
             if items is not None:
                 found = items
         elif items is not None and word not in ("picture", "cursor", ""):

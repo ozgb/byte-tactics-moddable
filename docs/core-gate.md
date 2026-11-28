@@ -477,7 +477,7 @@ order of the items are there).
 | `frame-dump` | `LIST TICK` | the frame as one lowercase hex string |
 
 `LIST` is a path relative to the current directory, `TICK` the tick of a frame of that list (decimal). A frame is the
-last frame of the list with that tick (a tick from 1 has one). The core draws, on blank targets and with the game's data,
+first frame of the list with that tick (a frame dump is taken at the first frame of its tick; later frames of the same tick are redraws). The core draws, on blank targets and with the game's data,
 the default software rasteriser at 640x480 in 256 colours: from the first call of the run, every frame of the list up to
 and including that frame; on a later call of the run, the frames after the one the previous call stopped at (ticks ascend
 within a run, and a run starts from blank targets). It then answers the frame of the `screen` target as the frame dump

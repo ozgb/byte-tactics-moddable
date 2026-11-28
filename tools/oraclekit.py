@@ -185,6 +185,7 @@ CONTENTS = [
     ("dir", "reference/setup", "the stored setup logs of the scenarios that start at the main menu"),
     ("file", "docs/sound-log.md", "the sound log format"),
     ("file", "docs/frame-dump.md", "the frame dump format"),
+    ("file", "data/raster_heldout.csv", "the scenarios whose frames the kit leaves out, which the core gate's raster group judges"),
     ("file", "docs/ui-log.md", "the UI log format"),
     ("file", "docs/events-log.md", "the sim event log format and its digest"),
     ("file", "docs/display-log.md", "the display log format, its orders and its digest"),

@@ -17,6 +17,7 @@ highest one reachable from it, and no file under `reference/` other than a `.md`
 | `reference/saves/` | the saved games some scenarios load | `docs/reference-traces.md` |
 | `reference/sounds/` | the stored sound logs | `docs/sound-log.md` |
 | `reference/frames/` | the stored frames, except those of the scenarios in `data/raster_heldout.csv`, which the core gate's `raster` group judges and the kit leaves out | `docs/frame-dump.md` |
+| `data/raster_heldout.csv` | the scenarios whose frames the kit leaves out (one name a line, after a header line) | `docs/core-gate.md`, "raster" |
 | `reference/views/` | the stored views of those frames: for each scenario with a `frames` line, `<scenario>/<tick>.bin`, the player view of each frame's tick | `docs/view.md`, "The recorded view" |
 | `reference/ui/` | the stored UI logs | `docs/ui-log.md` |
 | `reference/commands/` | the stored interface commands | `docs/commands.md` |

@@ -1501,7 +1501,7 @@ driver writes no line and the slots it calls are recorded on their own, as befor
 its own driver, and the native replayer through the native slots in the same order.
 
 A driver that delivers events to the subsystems' inboxes between its slots (the units pass) makes each delivery the import
-`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.4) that a module imports to run the events queued for a scheduler
+`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.5) that a module imports to run the events queued for a scheduler
 module before it goes on. `<module>` is the scheduler module id: engine 0, economy 1,
 units 2, orders 3, players 4, features 5, weapons 6, map 7, wind_meteors 8, targeting 9, ai 10, los_radar 11, pathfinding 12, scripts 13, movement 14. The import is
 re-entrant like the command service (`"nested": true`): the events that a delivery runs through the recorded subsystem's own `Apply` are `c` lines
@@ -1621,6 +1621,8 @@ One line per group, the engine's own services written by what they do:
   i services.SimAlloc 64 = alloc#1
   i services.<tagged allocation> "Player Info" 185 = PlayerInfo#1
   i services.SimFree alloc#1
+  i services.SimRealloc null 16 = alloc#2
+  i services.SimRealloc alloc#2 1216 = alloc#3
   i services.RecordSimEvent 2 1 [3,4] 2
   i services.GameRand main = 4620
   i services.<slot lookup> 77 = 2
@@ -1631,7 +1633,8 @@ One line per group, the engine's own services written by what they do:
 The services of the files and data group are `BuildDataPath`, the TDF calls that the subsystems make on records and files
 (`TdfFile_LoadFile`, `TdfFile_SelectRecord`, `TdfRecord_GetFieldInt` and the others of `interfaces/services.h`) and a formatted write to a
 file (the format and the formatted text); the commands group is a translation of a text, the reset of a command argument list and a
-checksum of a buffer; sim plumbing is `SimAlloc`, the tagged allocation (the size and the tag are compared), `SimFree`, `RecordSimEvent`
+checksum of a buffer; sim plumbing is `SimAlloc`, the tagged allocation (the size and the tag are compared), `SimFree`, `SimRealloc` (the old
+allocation's name, the size and the new allocation's name), `RecordSimEvent`
 (kind, flags, args and count), `GameRand` and `RandomInt`, the capture allocation of Snapshots and the lookups between a player slot and
 its network id; the load reads are the loads of an animation file, of an animation of it, of an entry and of a frame of an entry or of a
 cursor, and the loads of a 3D model and of its height, with results that are objects of the load kinds `Gaf`, `FrameTable`, `GafFrame` and
@@ -1641,10 +1644,13 @@ saved game that a module calls are the imports `services.HapiBank_OpenAccount`, 
 the box reads and seeks, are recorded as `files.<Slot>` imports, as any import is. A hook records only for the thread that opened the slot, so
 the calls of the loading thread or the drawing code that overlap a slot are not its calls.
 
-A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation and `SimFree`, which the block source defines) is not
+A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation, `SimFree` and `SimRealloc`, which the block source defines) is not
 defined by the replayer. The hook in the real function asks `call.Answered()`, which is true only while the replayer runs a slot, and the
 generated answer takes the place of the function: it checks the `i` line the module would have written, makes the real allocation and names the
-block as the recording does (`alloc#1`, or the object of the tag's kind) or, for `SimFree`, lets the real free go on. The replayer's own
+block as the recording does (`alloc#1`, or the object of the tag's kind) or, for `SimFree`, lets the real free go on. `SimRealloc` makes the real
+reallocation of the block the module passes, so its bytes after the call are the old block's, kept, and zeros past the old size, as in the game; the
+result keeps the old block's name when the block did not move, and a block that moved takes a new name, as a `SimAlloc` result does. The
+block must be one the replayer allocated in the sim block (the result of an earlier import line, or null): a reallocation of any other address stops the replay. The replayer's own
 allocations are never answered. The services of a 3D model (its load and its height) are linked the same way, since the replayer links the source of the model loader to run the load lines (see Load inputs):
 inside a slot they answer from the recording's `i` lines, and the replayer's own call of the model loader for a load line is no import. A service in a source nothing links keeps the definition the tool writes.
 

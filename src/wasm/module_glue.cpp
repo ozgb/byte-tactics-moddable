@@ -305,8 +305,28 @@ IMPORT(SimFreeImport)
 
 IMPORT(SchedPassDeliverImport)
 {
-    SchedPassDeliver(a[0].i32);
+    if ((unsigned)a[0].i32 < (unsigned)SCHED_MODULE_COUNT)
+        SchedPassDeliver(a[0].i32);
     return nullptr;
+}
+
+IMPORT(SimReallocImport)
+{
+    void* p = GlueLinear((unsigned)a[0].i32);
+    if (p != nullptr) {
+        if (!SimOwns(p))
+            return GlueImportError("SimRealloc", "the pointer is outside the sim block");
+        LiveProbe probe = {p, 0};
+        SimBlockForEach(ProbeLive, &probe);
+        if (!probe.found) {
+            a[0].i32 = 0;
+            return nullptr;
+        }
+    }
+    unsigned address;
+    const char* error = GlueAddressOf("SimRealloc", SimRealloc(p, (unsigned)a[1].i32), 1, &address, "pointer");
+    a[0].i32 = (int)address;
+    return error;
 }
 
 IMPORT(RecordSimEventImport)
@@ -476,6 +496,7 @@ const GlueImport kServiceImports[] = {
     {"services", "SimAlloc", "i>i", SimAllocImport},
     {"services", "SimAllocTagged", "ii>i", SimAllocTaggedImport},
     {"services", "SimFree", "i>", SimFreeImport},
+    {"services", "SimRealloc", "ii>i", SimReallocImport},
     {"services", "SchedPassDeliver", "i>", SchedPassDeliverImport},
     {"services", "RecordSimEvent", "iiii>", RecordSimEventImport},
     {"services", "SimCaptureAlloc", "ii>i", SimCaptureAllocImport},
@@ -844,6 +865,15 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
             s_warmCalls++;
         }
     }
+}
+
+const GlueImport* GlueServiceImport(const char* name)
+{
+    for (unsigned i = 0; i < kServiceImportCount; i++) {
+        if (strcmp(kServiceImports[i].name, name) == 0)
+            return &kServiceImports[i];
+    }
+    return nullptr;
 }
 
 GlueModule* __stdcall GlueFind(const char* name)

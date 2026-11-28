@@ -55,6 +55,8 @@ void __stdcall SchedDeliver(int module)
 
 void __stdcall SchedPassDeliver(int module)
 {
+    if ((unsigned)module >= (unsigned)SCHED_MODULE_COUNT)
+        return;
     ReplayImport call(RI_SCHED_PASS_DELIVER);
     call.Int(module);
     call.Nested();

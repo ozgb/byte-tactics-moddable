@@ -43271,6 +43271,11 @@ address,function,file,kind,target
 ,AddPoints,src/map/meteors.cpp,field_write,Point16::x
 ,AddPoints,src/map/meteors.cpp,field_write,Point16::y
 ,AddPoints,src/map/meteors.cpp,function,
+,AddRealloc,src/harness/replay.cpp,call,AddAlloc
+,AddRealloc,src/harness/replay.cpp,call,AddAllocName
+,AddRealloc,src/harness/replay.cpp,call,HasAllocName
+,AddRealloc,src/harness/replay.cpp,call,ReplayText::Add
+,AddRealloc,src/harness/replay.cpp,function,
 ,AddRegion,src/harness/display_log.cpp,call,Fail
 ,AddRegion,src/harness/display_log.cpp,call,FindByBlock
 ,AddRegion,src/harness/display_log.cpp,call,FindByPixels
@@ -53481,6 +53486,12 @@ address,function,file,kind,target
 ,GlueScriptsUpdateObjectState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueScriptsUpdateObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsUpdateObjectState,src/wasm/glue_tables.cpp,global_escape,s_scriptsGlue
+,GlueServiceImport,src/wasm/module_glue.cpp,call,strcmp
+,GlueServiceImport,src/wasm/module_glue.cpp,field_read,GlueImport::name
+,GlueServiceImport,src/wasm/module_glue.cpp,function,
+,GlueServiceImport,src/wasm/module_glue.cpp,global_escape,kServiceImports
+,GlueServiceImport,src/wasm/module_glue.cpp,global_read,kServiceImportCount
+,GlueServiceImport,src/wasm/module_glue.cpp,global_read,kServiceImports
 ,GlueStop,src/wasm/module_glue.cpp,call,ModulesFatal
 ,GlueStop,src/wasm/module_glue.cpp,call,sprintf
 ,GlueStop,src/wasm/module_glue.cpp,deref_read,*char
@@ -55065,6 +55076,12 @@ address,function,file,kind,target
 ,HarnessWindMeteorsEvent,src/harness/harness.cpp,function,
 ,HasAbility,src/ingame/control_panel.cpp,field_read,UnitDef::flags2
 ,HasAbility,src/ingame/control_panel.cpp,function,
+,HasAllocName,src/harness/replay.cpp,call,ReplayObjectTable::Find
+,HasAllocName,src/harness/replay.cpp,call,Table
+,HasAllocName,src/harness/replay.cpp,field_read,ReplayAllocTag::kind
+,HasAllocName,src/harness/replay.cpp,function,
+,HasAllocName,src/harness/replay.cpp,global_read,kReplayAllocTagCount@src/harness/replay_schema.h
+,HasAllocName,src/harness/replay.cpp,global_read,kReplayAllocTags@src/harness/replay_schema.h
 ,HasAttr,src/harness/display_replay.cpp,call,strchr
 ,HasAttr,src/harness/display_replay.cpp,function,
 ,HasBit,src/units/unit.cpp,function,
@@ -68402,6 +68419,7 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddAllocName
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddDoubleBits
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddHandle
+,ReplayImportEnd,src/harness/replay_services.inc,call,AddRealloc
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddResult
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddSnapshot
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddSpace
@@ -71093,6 +71111,12 @@ address,function,file,kind,target
 ,SimRealloc,src/state/block.cpp,call,AllocSite::~AllocSite
 ,SimRealloc,src/state/block.cpp,call,Guard::~Guard
 ,SimRealloc,src/state/block.cpp,call,ReallocLocked
+,SimRealloc,src/state/block.cpp,call,ReplayImport::Answered
+,SimRealloc,src/state/block.cpp,call,ReplayImport::AnsweredPointer
+,SimRealloc,src/state/block.cpp,call,ReplayImport::Int
+,SimRealloc,src/state/block.cpp,call,ReplayImport::Ptr
+,SimRealloc,src/state/block.cpp,call,ReplayImport::~ReplayImport
+,SimRealloc,src/state/block.cpp,call,Result
 ,SimRealloc,src/state/block.cpp,call,_ReturnAddress
 ,SimRealloc,src/state/block.cpp,field_read,AllocHooks::added
 ,SimRealloc,src/state/block.cpp,field_read,AllocHooks::removed
@@ -71100,6 +71124,17 @@ address,function,file,kind,target
 ,SimRealloc,src/state/block.cpp,global_read,g_allocHooks
 ,SimRealloc,src/state/block.cpp,indirect_call,indirect via void (*const)(void *) __attribute__((cdecl)) [AllocHooks::removed]
 ,SimRealloc,src/state/block.cpp,indirect_call,"indirect via void (*const)(void *, unsigned int) __attribute__((cdecl)) [AllocHooks::added]"
+,SimReallocImport,src/wasm/module_glue.cpp,call,GlueAddressOf
+,SimReallocImport,src/wasm/module_glue.cpp,call,GlueImportError
+,SimReallocImport,src/wasm/module_glue.cpp,call,GlueLinear
+,SimReallocImport,src/wasm/module_glue.cpp,call,SimBlockForEach
+,SimReallocImport,src/wasm/module_glue.cpp,call,SimOwns
+,SimReallocImport,src/wasm/module_glue.cpp,call,SimRealloc
+,SimReallocImport,src/wasm/module_glue.cpp,field_read,LiveProbe::found
+,SimReallocImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
+,SimReallocImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
+,SimReallocImport,src/wasm/module_glue.cpp,fn_ref,ProbeLive
+,SimReallocImport,src/wasm/module_glue.cpp,function,
 ,SimSearchSteps,src/state/block.cpp,call,Guard::~Guard
 ,SimSearchSteps,src/state/block.cpp,call,Head
 ,SimSearchSteps,src/state/block.cpp,field_read,BlockHeader::searchSteps

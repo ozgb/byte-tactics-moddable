@@ -312,7 +312,7 @@ The stored lists hold every pixel the frames draw: the reference's replay has th
 data files, the `picture` lines and its own drawing items (the default software rasteriser
 at 640x480 and 256 colours), and checks that every frame it draws at a `frames` tick equals
 the stored frame dump (`reference/frames/<scenario>/<tick>.bin`) byte for byte, and that it
-drew every item. A frame that differs is a hole in the log, something the game drew that
+drew every item. (The data kit holds the frames of the scenarios that the repository's `data/raster_heldout.csv` does not list, and the lists of all of them: `docs/frame-dump.md`, "In the data kit".) A frame that differs is a hole in the log, something the game drew that
 the list does not say, and is fixed in the log. The reference's check runs the replay
 after the scenarios, and fails when a frame differs.
 

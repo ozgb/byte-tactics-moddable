@@ -40,11 +40,38 @@ class PresentationCheck(unittest.TestCase):
 
     def test_call_without_kind(self):
         self.edit("interfaces/presentation.h", "void (__stdcall* Gray)", "void (__stdcall* Grey)")
-        self.assertEqual(len(presentationcheck.check(self.tmp)), 2)
+        found = presentationcheck.check(self.tmp)
+        self.assertIn("display kinds: Grey is in the header and not in the docs", found)
+        self.assertIn("display_items.csv: gray has no call in the header", found)
 
     def test_csv_item_not_in_docs(self):
         self.edit("data/display_items.csv", ",lens,", ",lens2,")
         self.assertIn("display_items.csv: lens2 is not a kind of docs/display-log.md", presentationcheck.check(self.tmp))
+
+    def test_csv_item_without_call(self):
+        self.edit("interfaces/presentation.h", "void (__stdcall* Pixel)(", "void (__stdcall* Dot)(")
+        found = presentationcheck.check(self.tmp)
+        self.assertIn("display_items.csv: pixel has no call in the header", found)
+
+    def test_kind_no_csv_row_draws(self):
+        text = (self.tmp / "data/display_items.csv").read_text()
+        rows = [r for r in text.splitlines() if ",pixel," not in r]
+        (self.tmp / "data/display_items.csv").write_text("\n".join(rows) + "\n")
+        self.assertIn("display kinds: pixel is in the docs and no row of display_items.csv draws it", presentationcheck.check(self.tmp))
+
+    def test_frame_call_missing(self):
+        self.edit("interfaces/presentation.h", "void (__stdcall* Palette)(", "void (__stdcall* Colours)(")
+        found = presentationcheck.check(self.tmp)
+        self.assertIn("frame calls: Palette is not in the header", found)
+        self.assertIn("display kinds: Colours is in the header and not in the docs", found)
+
+    def test_ui_record_without_call(self):
+        self.edit("interfaces/presentation.h", "void (__stdcall* Groupsel)(", "void (__stdcall* Recall)(")
+        self.assertEqual(len(presentationcheck.check(self.tmp)), 2)
+
+    def test_pause_and_console_are_required(self):
+        self.edit("interfaces/presentation.h", "void (__stdcall* Console)(", "void (__stdcall* Chat)(")
+        self.assertIn("interface calls: Console is not in the header", presentationcheck.check(self.tmp))
 
     def test_sound_kind(self):
         self.edit("docs/sound-log.md", "| `stop_all` |", "| `stop_some` |")

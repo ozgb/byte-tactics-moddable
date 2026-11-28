@@ -275,6 +275,24 @@ struct SoundCalls {
     void (__stdcall* StopStream)(void);
 };
 
+// What the host records of the interface's own state for a frame: the UI log's records (docs/ui-log.md) and the requests that are not commands. The host stamps each with the tick. Hooks: none.
+struct InterfaceCalls {
+    // The scroll record: the camera scroll in pixels of the map, made at tick 1 and at the end of any tick where it differs from the last one made.
+    void (__stdcall* Scroll)(int x, int z);
+    // The view record: the number of draws made so far from the view random stream, counted from the start of the run.
+    void (__stdcall* View)(int draws);
+    // The select record: the local player's selected units as a list of indices in ascending order joined by commas, or "-" when empty.
+    void (__stdcall* Select)(const char* units);
+    // The group record: control group n was made, with the units now in it, listed as Select lists them.
+    void (__stdcall* Group)(int n, const char* units);
+    // The groupsel record: control group n was recalled, with the units that were in it before the selection changed.
+    void (__stdcall* Groupsel)(int n, const char* units);
+    // Asks the driver to pause the game (paused 1) or to run it again (paused 0); the driver, not the module, decides whether ticks run (docs/commands.md, section 8).
+    void (__stdcall* Pause)(int paused);
+    // Runs a chat line that starts with + as a console line: the core parses it and publishes the events it makes as the interface's (docs/commands.md, section 3); any other chat line is not sent.
+    void (__stdcall* Console)(const char* line);
+};
+
 // What the host delivers to the simulation for the module. Hooks: none.
 struct CommandCalls {
     // Publishes an event of a PresentationCommandKind, a payload of size bytes that starts with its interface's event header, as the interface's event; the host refuses any other kind, and delivers the event at once, since the module runs while no tick does.

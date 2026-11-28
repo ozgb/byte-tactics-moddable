@@ -1195,12 +1195,13 @@ entry may hold.
 `PresentationEntries` in the header's order, with these kinds (all are `linear` for a pointer to a record of the module's memory,
 `int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, `view` and `files`.
 
-**What it may import.** Four groups, and nothing else:
+**What it may import.** Five groups, and nothing else:
 
 | Group | Interface struct | Imports |
 | --- | --- | --- |
 | `display` | `DisplayCalls` | all 40 calls, named as the header names them |
 | `sound` | `SoundCalls` | all 8 calls |
+| `interface` | `InterfaceCalls` | all 7 calls |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
 | `files` | `FilesSeam` | the calls the module's spec names |
 

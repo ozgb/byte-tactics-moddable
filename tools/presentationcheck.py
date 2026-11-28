@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "Cursor"}
+INTERFACE_EXTRA = {"Pause", "Console"}
+NOT_IN_CSV = {"pixels", "cargo"}
 
 
 def camel(snake: str) -> str:
@@ -57,16 +59,28 @@ def check(root: Path = ROOT) -> list[str]:
             problems.append("%s: %s is in the header and not in the docs" % (what, name))
 
     kinds = first_column(section(display, "### Kinds"))
-    same("display kinds", {camel(k) for k in kinds}, struct_members(header, "DisplayCalls") - FRAME_CALLS)
+    calls = struct_members(header, "DisplayCalls")
+    same("display kinds", {camel(k) for k in kinds}, calls - FRAME_CALLS)
+    for name in sorted(FRAME_CALLS - calls):
+        problems.append("frame calls: %s is not in the header" % name)
     with open(root / "data/display_items.csv", newline="") as f:
         items = {r["item"] for r in csv.DictReader(f) if not r["item"].startswith(("none", "internal"))}
     for item in sorted(items - set(kinds)):
         problems.append("display_items.csv: %s is not a kind of docs/display-log.md" % item)
+    for item in sorted(items):
+        if camel(item) not in calls:
+            problems.append("display_items.csv: %s has no call in the header" % item)
+    for kind in sorted(set(kinds) - items - NOT_IN_CSV):
+        problems.append("display kinds: %s is in the docs and no row of display_items.csv draws it" % kind)
     same("sound kinds", {camel(k) for k in first_column(section(sound, "## Kinds"))}, struct_members(header, "SoundCalls"))
     events = set()
     for row in re.findall(r"^\| (.*?) \|", section(ui, "## Scripted input"), re.M):
         for event in re.findall(r"`(key down|key up|char|mouse move|mouse (?:left|right) (?:down|up))\b", row):
             events.add(event.upper().replace(" ", "_"))
+    ui_kinds = set(first_column(section(ui, "## Format"))) - {"input"}
+    same("ui log records", {camel(k) for k in ui_kinds}, struct_members(header, "InterfaceCalls") - INTERFACE_EXTRA)
+    for name in sorted(INTERFACE_EXTRA - struct_members(header, "InterfaceCalls")):
+        problems.append("interface calls: %s is not in the header" % name)
     same("input kinds", events, enum_names(header, "PRESENTATION_INPUT_"))
     same("commands", set(first_column(section(commands, "## 8. The interface's commands"))), enum_names(header, "PRESENTATION_COMMAND_"))
     return problems

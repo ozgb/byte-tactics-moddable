@@ -51,7 +51,29 @@ window. The host's own pointer and key events never reach the module: the host t
 The module saves nothing in a saved game and takes nothing back from one: the interface has no save or load slot. If a spec
 finds a fact of presentation that a saved game holds and the view does not, that adds slots at a minor version.
 
-## 3. What the module may call
+## 3. Areas
+
+Every item of the display list has an **area** (`docs/display-log.md`, "The area"): the rectangle it can change, cut to the
+clip rectangle of its target. The module never states an area as a field. The host computes it from the call, and drops a draw
+whose area is empty, so a module may make such a draw or leave it out.
+
+- **A rectangle in the call.** `Fill`, `Fade`, `Gray` and `Dither` take `x0 y0 x1 y1`, the rectangle itself: `x0` and `y0`
+  are included, `x1` and `y1` are not, and the area is that rectangle cut to the clip. `Outline` and `OutlineLit` take the
+  rectangle `rx0 ry0 rx1 ry1` whose edges they draw, both ends included, so their area is the edges' box.
+- **From the fields.** The sprite calls, `Lens`, `Quad`, `Polygon`, `Line`, `Pixel`, the circles, `Blit`, `Copy` and `Text`
+  have the area the display log gives from their fields (the picture's rectangle, the bounding box of the corners, the
+  string's box, the copied rectangle), cut to the clip. A `Text` whose box is not inside the clip is not drawn: the host
+  leaves it out.
+- **The clip.** `Model`, `Cargo`, `Projectile`, `Debris` and `Shard` have the clip rectangle of the target as their area, so
+  the module sets it with `Clip` before them. `Terrain` takes its rectangle (the view of the map) in the call, and `Clear`
+  has the whole target. `Pixels` has the rectangle of its picture at `x0 y0`.
+- **The clip itself.** `Clip` sets the rectangle for the calls after it on the current target. It stays until the next `Clip`
+  or `Target`, and a new target starts with its whole surface.
+
+The area orders the items (`docs/display-log.md`, "Which orders count"), so a module that gets a rectangle wrong changes the
+layers and not only the pixels.
+
+## 4. What the module may call
 
 The module imports, by group and name, the calls below and nothing else (no clock, no random source, no file or network
 function, as `docs/module-abi.md`, section 9.1).
@@ -76,6 +98,15 @@ with its pieces. Every kind of the table has a call, and every call of the group
 `WavFile`, `StopAll` and `StopStream`. A call is a request, as the log records it: what the host's mixer makes of it is not
 judged.
 
+**`interface`** (`InterfaceCalls`): what the interface records of its own state, and two requests that are not commands. The UI
+log's records (`docs/ui-log.md`, "Format") each have a call that the host stamps with the tick: `Scroll`, `View` (the draws
+from the view stream), `Select`, `Group` and `Groupsel`. The `input` record is the host's, from the input it delivered.
+`Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
+network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
+starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
+publishes as the interface's events, so the module never parses it. A chat line that does not start with `+` publishes nothing,
+and the module does not send it.
+
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind. A click on the ground with a selection sends
 one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
@@ -85,7 +116,7 @@ the event is delivered at once, as that section's rule of delivery says.
 pictures, the models, the fonts, the sounds, the menu layouts) through the files service (`interfaces/files.h`), and the
 loaded definitions of units, weapons and features by the indices the view gives (`docs/view.md`, "Loaded data").
 
-## 4. What the interface does not say
+## 5. What the interface does not say
 
 - **The match setup.** The commands of section 8 of `docs/commands.md` are the ones the interface sends during a battle.
   How the frontend starts a match (the setup of its players, its map and its options) is not a command of that table, and
@@ -93,7 +124,7 @@ loaded definitions of units, weapons and features by the indices the view gives 
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
 
-## 5. What the gate decides
+## 6. What the gate decides
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,

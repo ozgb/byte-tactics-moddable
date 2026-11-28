@@ -143,6 +143,8 @@ item. An item whose area is empty changes no pixel and is not in the log ("Draws
 no pixel" below). The area is what orders the
 items (below), and it is also the clip of the item: a rasteriser that draws the item clipped
 to its area draws what the game drew.
+The one exception is `dither`: depending on where the area's right edge falls, it can also change up to two
+pixels just past that edge. No stored list holds such an item.
 
 ### Kinds
 
@@ -207,7 +209,7 @@ The fields of a `model`:
   `v` no outline shadow.
 - `pieces`: one field for each piece, in the order of the model's script (the order the
   game draws pieces in, the last first): `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:
-  the piece's name, its state (1 shown, 2 drawn in the player's colour, 4 lit), its turn
+  the piece's name, its state (1 shown, 2 part of the model's kept picture and not drawn with the live pieces, 4 lit), its turn
   about the three axes in units of 65536 to the full turn, and its move from its place in
   the model (fixed point, as `wx`), both as the script set them.
 

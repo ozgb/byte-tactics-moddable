@@ -586,10 +586,7 @@ behaviour is the contract the existing module was built against.
   and a pointer to a record a scratch copy of the record, copied back unless it is only read. Each pointer field of a copied record (a member of pointer type in the interface header's struct) is turned from a native pointer into a linear address on the way in and back into a native pointer on the way out, with 0 staying 0, and an address outside the memory is refused. An interface import's
   pointer argument is checked to lie in the memory, a `handle` one to be live, and an argument the callee writes a pointer
   through has that pointer turned back into an address.
-- **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native default publishes the same kind:
-  wind_meteors, targeting and features as an effect (their recordings' `services.Emit` lines), every other module as a publish of
-  its outbox (their recordings' `services.SchedPublish` lines, with the outbox and the size), so a replay compares a
-  module's `Emit` with the line its recording has.
+- **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native code publishes the same kind, as an effect: every module's recording has `services.Emit` lines that carry the payload, so a replay compares a module's `Emit` with the line its recording has, byte for byte.
 
 ### 7.3 A buffer the caller supplies
 
@@ -756,7 +753,6 @@ the dump as section "Who records the dump's events" states.
 
 | Recorded call | Import | What the module does |
 | --- | --- | --- |
-| `services.SchedPublish` | `services.Emit` | publishes through `Emit` any kind its outbox's routes carry (its own effect kinds and other modules' inbox kinds, `data/routes.csv`) to its own outbox; the recorded outbox (the first argument) is always the module's own, the interface of its entry, and the recorded size is `Emit`'s second argument |
 | `services.ScheduleTargetingTargetUnit` | `targeting.GetWeaponTargetUnit` | asks for the unit a weapon aims at |
 | `services.ScheduleTargetingTargetPos` | `targeting.GetWeaponTargetPos` | asks for the position a weapon aims at, into a `Vec3` of its own; the recording's `x`, `y` and `z` outputs are the three words the callee wrote |
 | `services.ScheduleTargetingFind` | `targeting.FindWeaponTarget` | picks the best enemy for a weapon |

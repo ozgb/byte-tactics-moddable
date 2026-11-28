@@ -313,7 +313,7 @@ class RecordedImports(unittest.TestCase):
         spec = schema["annotations"]["subsystems"]["map"]
         self.assertEqual(spec["imports"], ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"])
         self.assertEqual(set(spec["unrecorded_imports"]), {"los_radar.GetMapCellAtPosition", "features.GetCellFeature"})
-        self.assertEqual(rs.recorded_imports("map") - {"services.SchedPublish", "services.SimAlloc", "services.SimFree"},
+        self.assertEqual(rs.recorded_imports("map") - {"services.Emit", "services.SimAlloc", "services.SimFree"},
                          {"los_radar.GetMapCell"})
 
 

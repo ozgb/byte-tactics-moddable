@@ -79,6 +79,11 @@ int TdfRecord::GetFieldInt(const char*, int fallback)
     return fallback;
 }
 void __stdcall SchedPublish(int, const void*, unsigned int) {}
+
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
 void __stdcall RecordSimEvent(SimEventKind, unsigned int, const unsigned int*, unsigned int) {}
 void __stdcall HarnessMapEvent(const MapEventHeader*, unsigned int, int) {}
 void __stdcall HarnessPlayersEvent(const PlayersEventHeader*, unsigned int, int) {}

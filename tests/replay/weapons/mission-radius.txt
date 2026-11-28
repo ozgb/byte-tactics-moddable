@@ -19963,12 +19963,12 @@ call 1640 UpdateUnitWeapons
   i scripts.GetPieceOffset Unit#6 3 = (0,0,0)
   i scripts.QueryScript CobScript#5 "QuerySecondary" (0) null null null = 1
   o arg0 (3)
-  i services.SchedPublish 6 12
+  i services.Emit (281,Unit#6,2240) 12
   i los_radar.SoundHeardMask at=(131060434,3080192,61159377) = 1
   i services.RecordSimEvent 30 0 [48,131060434,3080192,61159377,1] 5
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 8
+  i services.Emit (278,Unit#6,2,null,0,0,0,0,0,0,0) 44
+  i services.Emit (278,Unit#6,7,null,0,1,2,88,795,0,0) 44
+  i services.Emit (280,Unit#6) 8
   i services.ScheduleEconomySpend = 1
   w Game.projectileCount 4
   w Unit#6.weapon0ReloadTimer 55
@@ -21921,7 +21921,7 @@ call 1641 UpdateUnitWeapons
   o z 57699187
   i scripts.GetAimFromPosition Unit#3 1
   o out (122641366,4825333,50173726)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#3,5,Unit#3.weapons[1].aimCob,0,1,2,53474,282,0,0) 44
   i network.SendScriptCallByName Unit#3 "AimSecondary" 2 53474 282 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#3 1 = Unit#275
   w Unit#3.weapon0Flags 18
@@ -22044,7 +22044,7 @@ call 1641 UpdateUnitWeapons
   o z 57699187
   i scripts.GetAimFromPosition Unit#14 0
   o out (113262592,3915775,47693825)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#14,4,Unit#14.weapons[0].aimCob,0,1,2,60760,64923,0,0) 44
   i network.SendScriptCallByName Unit#14 "AimPrimary" 2 60760 64923 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#14 0 = Unit#275
   i services.ScheduleTargetingTargetPos Unit#14 1 = 1
@@ -22151,7 +22151,7 @@ call 1641 Apply
   a event.unit Unit#14
   a event.weapon 0
   a size 12
-  i services.SchedPublish 6 12
+  i services.Emit (98,Unit#14,0) 12
   w Unit#14.weapon0Flags 3
   o result 1
 call 1641 Apply
@@ -22703,7 +22703,7 @@ call 1642 UpdateUnitWeapons
   o z 57783711
   i scripts.GetAimFromPosition Unit#3 0
   o out (122503554,5472256,46240783)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#3,4,Unit#3.weapons[0].aimCob,0,1,2,55606,450,0,0) 44
   i network.SendScriptCallByName Unit#3 "AimPrimary" 2 55606 450 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#3 0 = Unit#275
   i services.ScheduleTargetingTargetPos Unit#3 1 = 1
@@ -23707,7 +23707,7 @@ call 1643 UpdateUnitWeapons
   o z 50250488
   i scripts.GetAimFromPosition Unit#275 0
   o out (107656468,3424255,57247264)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#275,4,Unit#275.weapons[0].aimCob,0,1,2,15370,230,0,0) 44
   i network.SendScriptCallByName Unit#275 "AimPrimary" 2 15370 230 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#275 0 = Unit#14
   i services.ScheduleTargetingTargetPos Unit#275 1 = 1
@@ -24008,7 +24008,7 @@ call 1644 UpdateUnitWeapons
   o z 54001665
   i scripts.GetAimFromPosition Unit#9 0
   o out (94354876,4451562,57260103)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#9,4,Unit#9.weapons[0].aimCob,0,1,2,40683,2217,0,0) 44
   i network.SendScriptCallByName Unit#9 "AimPrimary" 2 40683 2217 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#9 0 = Unit#274
   i services.ScheduleTargetingTargetPos Unit#9 1 = 1
@@ -24371,13 +24371,13 @@ call 1644 UpdateUnitWeapons
   i scripts.GetPieceOffset Unit#269 0 = (328244,1998847,840607)
   i scripts.QueryScript CobScript#30 "QueryPrimary" (0) null null null = 1
   o arg0 (0)
-  i services.SchedPublish 6 12
+  i services.Emit (281,Unit#269,2244) 12
   i los_radar.SoundHeardMask at=(143986496,5079039,143969003) = 2
   i services.RecordSimEvent 30 0 [69,143986496,5079039,143969003,2] 5
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#269,1,null,0,0,0,0,0,0,0) 44
+  i services.Emit (278,Unit#269,7,null,0,1,2,-771,-213,0,0) 44
   i services.RecordSimEvent 9 0 [143986496,5079039,143969003,9] 4
-  i services.SchedPublish 6 8
+  i services.Emit (280,Unit#269) 8
   i services.ScheduleEconomySpend = 1
   i services.ScheduleTargetingTargetPos Unit#269 1 = 0
   o x 0
@@ -24807,7 +24807,7 @@ call 1645 UpdateUnitWeapons
   o z 58075326
   i scripts.GetAimFromPosition Unit#3 1
   o out (122641366,4825333,50173726)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#3,5,Unit#3.weapons[1].aimCob,0,1,2,53860,315,0,0) 44
   i network.SendScriptCallByName Unit#3 "AimSecondary" 2 53860 315 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#3 1 = Unit#275
   w Unit#3.weapon1FireHeading -11676
@@ -25237,7 +25237,7 @@ call 1645 Apply
   a event.unit Unit#3
   a event.weapon 0
   a size 12
-  i services.SchedPublish 6 12
+  i services.Emit (98,Unit#3,0) 12
   w Unit#3.weapon0Flags 3
   o result 1
 call 1645 Apply
@@ -25488,7 +25488,7 @@ call 1645 UpdateUnitWeapons
   o x 123748351
   o y 3571711
   o z 70148095
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#269,4,Unit#269.weapons[0].aimCob,0,1,2,0,0,0,0) 44
   i network.SendScriptCallByName Unit#269 "AimPrimary" 2 0 0 0 0 = 0
   i services.ScheduleTargetingTargetPos Unit#269 1 = 0
   o x 0
@@ -25614,7 +25614,7 @@ call 1645 UpdateProjectiles
   o Cell#10375.metal 2
   i los_radar.GetMapCell 93 54 = Cell#10569
   o Cell#10569.metal 2
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#5,0,0) 16
   i los_radar.GetMapCellAtPosition pos=(122522778,5034625,58256748) = Cell#10786
   i los_radar.GetMapCellAtPosition pos=(129747390,3075095,60967467) = Cell#11375
   i los_radar.GetMapCellAtPosition pos=(143986496,5087775,143969003) = Cell#26715
@@ -26267,13 +26267,13 @@ call 1646 UpdateUnitWeapons
   i services.RandomInt 1369 = 1366
   i scripts.QueryScript CobScript#8 "QuerySecondary" (0) null null null = 1
   o arg0 (4)
-  i services.SchedPublish 6 12
+  i services.Emit (281,Unit#274,2246) 12
   i los_radar.SoundHeardMask at=(89768043,3932159,54724910) = 3
   i services.RecordSimEvent 30 0 [78,89768043,3932159,54724910,3] 5
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#274,2,null,0,0,0,0,0,0,0) 44
+  i services.Emit (278,Unit#274,7,null,0,1,2,-774,204,0,0) 44
   i services.RecordSimEvent 9 0 [89768043,3932159,54724910,9] 4
-  i services.SchedPublish 6 8
+  i services.Emit (280,Unit#274) 8
   i services.ScheduleEconomySpend = 1
   w Game.projectileCount 5
   w rng.seed 0x31edc697
@@ -26585,7 +26585,7 @@ call 1647 UpdateUnitWeapons
   o z 58298598
   i scripts.GetAimFromPosition Unit#3 0
   o out (122503554,5472256,46240783)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#3,4,Unit#3.weapons[0].aimCob,0,1,2,56070,467,0,0) 44
   i network.SendScriptCallByName Unit#3 "AimPrimary" 2 56070 467 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#3 0 = Unit#275
   i services.ScheduleTargetingTargetPos Unit#3 1 = 1
@@ -27057,7 +27057,7 @@ call 1647 UpdateUnitWeapons
   o z 49087806
   i scripts.GetAimFromPosition Unit#274 1
   o out (89769800,3932159,54722482)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#274,5,Unit#274.weapons[1].aimCob,0,1,2,65416,1182,0,0) 44
   i network.SendScriptCallByName Unit#274 "AimSecondary" 2 65416 1182 0 0 = 0
   w Unit#274.weapon1ReloadTimer 84
   w Unit#274.weapon1FireHeading -120
@@ -28668,13 +28668,13 @@ call 1649 UpdateProjectiles
   o Debris#10.ref2.src FrameTable#1
   i los_radar.GetMapCell 88 54 = Cell#10564
   o Cell#10564.metal 2
-  i services.SchedPublish 6 8
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 16
+  i services.Emit (274,Unit#9) 8
+  i services.Emit (272,Unit#9,Unit#4,195) 16
+  i services.Emit (275,Unit#9,1,Unit#4) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 44
+  i services.Emit (276,Unit#9,2474,0) 16
+  i services.Emit (278,Unit#9,9,null,0,1,2,-290,-276,0,0) 44
+  i services.Emit (278,Unit#9,10,null,0,1,1,86,0,0,0) 44
   i los_radar.GetMapCell 88 55 = Cell#10758
   o Cell#10758.metal 2
   i los_radar.GetMapCell 88 56 = Cell#10952
@@ -28685,7 +28685,7 @@ call 1649 UpdateProjectiles
   o Cell#11340.metal 2
   i los_radar.GetMapCell 88 59 = Cell#11534
   o Cell#11534.metal 2
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#4,0,195) 16
   i los_radar.GetMapCellAtPosition pos=(119932454,4995959,57971660) = Cell#10784
   i los_radar.GetMapCellAtPosition pos=(128847701,3075095,60856537) = Cell#11374
   i los_radar.GetMapCellAtPosition pos=(143986496,5140191,143969003) = Cell#26715
@@ -28707,20 +28707,20 @@ call 1649 UpdateProjectiles
   o Debris#11.ref2.src FrameTable#1
   i los_radar.GetMapCell 86 47 = Cell#9204
   o Cell#9204.metal 2
-  i services.SchedPublish 6 8
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 16
+  i services.Emit (274,Unit#1) 8
+  i services.Emit (272,Unit#1,Unit#274,32) 16
+  i services.Emit (275,Unit#1,1,Unit#274) 16
   i services.RecordSimEvent 12 0 [1,1,0] 3
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 44
+  i services.Emit (276,Unit#1,3358,0) 16
+  i services.Emit (278,Unit#1,9,null,0,1,2,-269,296,0,0) 44
+  i services.Emit (278,Unit#1,10,null,0,1,1,99,0,0,0) 44
   i los_radar.GetMapCell 86 48 = Cell#9398
   o Cell#9398.metal 2
   i los_radar.GetMapCell 86 49 = Cell#9592
   o Cell#9592.metal 2
   i los_radar.GetMapCell 86 50 = Cell#9786
   o Cell#9786.metal 2
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#274,32,0) 16
   w Game.projectileCount 3
   w Game.count_1491b 12
   w Projectile#0.speed 1019810
@@ -29022,7 +29022,7 @@ call 1650 UpdateUnitWeapons
   o z 58666243
   i scripts.GetAimFromPosition Unit#3 1
   o out (122641366,4825333,50173726)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#3,5,Unit#3.weapons[1].aimCob,0,1,2,54377,332,0,0) 44
   i network.SendScriptCallByName Unit#3 "AimSecondary" 2 54377 332 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#3 1 = Unit#275
   w Unit#3.weapon1FireHeading -11159
@@ -29177,7 +29177,7 @@ call 1650 Apply
   a event.unit Unit#9
   a event.weapon 0
   a size 12
-  i services.SchedPublish 6 12
+  i services.Emit (98,Unit#9,0) 12
   w Unit#9.weapon0Flags 3
   o result 1
 call 1650 Apply
@@ -29236,7 +29236,7 @@ call 1650 UpdateUnitWeapons
   o z 58666243
   i scripts.GetAimFromPosition Unit#14 0
   o out (113262592,3915775,47693825)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#14,4,Unit#14.weapons[0].aimCob,0,1,2,62017,64947,0,0) 44
   i network.SendScriptCallByName Unit#14 "AimPrimary" 2 62017 64947 0 0 = 0
   i services.ScheduleTargetingTargetUnit Unit#14 0 = Unit#275
   i services.ScheduleTargetingTargetPos Unit#14 1 = 1

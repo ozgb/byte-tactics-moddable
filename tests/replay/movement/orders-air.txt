@@ -55,7 +55,7 @@ call 4090 UpdateMotion
   r AiSearchGoal#1.repathClaimTick 0
   r AiSearchGoal#1.flags 8
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4090 UpdateMotion
   r Unit#3.cell (48,23)
   r Unit#3.footprint (3,3)
@@ -120,11 +120,11 @@ call 4090 UpdateMotion
   r PathOrder#1.posZ 25678911
   r PathOrder#1.ref.owner null
   a unit Unit#3
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,0,0) 16
+  i services.Emit (340,Unit#3,51887393,2752512,25678911) 20
   o Unit#3.flags 0x10252326
   o Unit#3.posY 2752512
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.lastMoveTick 4090
   w UnitMotion#2.p2Y 8407
 call 4090 UpdateMotion
@@ -191,15 +191,15 @@ call 4090 UpdateMotion
   r PathOrder#2.posZ 17301504
   r PathOrder#2.ref.owner null
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -3054
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,518,0) 16
+  i services.Emit (340,Unit#4,46739591,6029312,20675685) 20
   o Unit#4.posX 46739591
   o Unit#4.posY 6029312
   o Unit#4.posZ 20675685
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -67443
   w UnitMotion#3.velocityZ -78152
   w UnitMotion#3.speed 122275
@@ -272,12 +272,12 @@ call 4090 UpdateMotion
   r PathOrder#3.posZ 65093149
   r PathOrder#3.ref.owner null
   a unit Unit#5
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#5,-2593,0) 16
+  i services.Emit (340,Unit#5,66662745,22347776,21084818) 20
   o Unit#5.flags 0x9025232a
   o Unit#5.posX 66662745
   o Unit#5.posZ 21084818
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -258360
   w UnitMotion#4.velocityZ 488660
   w UnitMotion#4.speed 552755
@@ -365,13 +365,13 @@ call 4090 UpdateMotion
   r LiteGoal#4.netDirtyFlags 1
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,58120,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,58120,0) 20
   o Unit#6.heading -7416
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4090 UpdateMotion
   r Unit#251.cell (184,65)
   r Unit#251.footprint (2,2)
@@ -427,37 +427,37 @@ call 4090 UpdateMotion
   r PointMarker#1.y1 66
   r PointMarker#1.y2 73
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,193951640,65536,69171221) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 193951640
   o Unit#251.posZ 69171221
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4090
 call 4091 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4091 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,0,0) 16
+  i services.Emit (340,Unit#3,51887393,2818048,25678911) 20
   o Unit#3.flags 0x10252326
   o Unit#3.posY 2818048
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.lastMoveTick 4091
   w UnitMotion#2.p2Y 7986
 call 4091 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2964
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,444,0) 16
+  i services.Emit (340,Unit#4,46672617,6094848,20597100) 20
   o Unit#4.posX 46672617
   o Unit#4.posY 6094848
   o Unit#4.posZ 20597100
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -66974
   w UnitMotion#3.velocityZ -78585
   w UnitMotion#3.speed 122295
@@ -469,18 +469,18 @@ call 4091 UpdateMotion
 call 4091 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-2501,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (62,20) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,66402231,22347776,21576404,62,20,2) 32
   o Unit#5.cell (62,20)
   o Unit#5.posX 66402231
   o Unit#5.posZ 21576404
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -260514
   w UnitMotion#4.velocityZ 491586
   w UnitMotion#4.speed 556349
@@ -492,54 +492,54 @@ call 4091 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,58302,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,58302,0) 20
   o Unit#6.heading -7234
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4091 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194001228,65536,69220809) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194001228
   o Unit#251.posZ 69220809
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4091
 call 4092 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4092 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,0,0) 16
+  i services.Emit (340,Unit#3,51887393,2883584,25678911) 20
   o Unit#3.flags 0x10252326
   o Unit#3.posY 2883584
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.lastMoveTick 4092
   w UnitMotion#2.p2Y 7586
 call 4092 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2874
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#4,377,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#29 4 (43,19) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#4) 8
+  i services.Emit (342,Unit#4,46606058,6160384,20518124,43,19,2) 32
   o Unit#4.cell (43,19)
   o Unit#4.posX 46606058
   o Unit#4.posY 6160384
   o Unit#4.posZ 20518124
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#4) 8
+  i services.Emit (341,Unit#4,1) 12
+  i services.Emit (128,Unit#4) 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -66559
   w UnitMotion#3.velocityZ -78976
   w UnitMotion#3.speed 122320
@@ -550,14 +550,14 @@ call 4092 UpdateMotion
   w LiteGoal#2.heading 12883
 call 4092 UpdateMotion
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,1) 12
   o Unit#5.heading 27721
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#5,-2405,0) 16
+  i services.Emit (340,Unit#5,66139756,22347776,22070877) 20
   o Unit#5.posX 66139756
   o Unit#5.posZ 22070877
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -262475
   w UnitMotion#4.velocityZ 494473
   w UnitMotion#4.speed 559818
@@ -571,54 +571,54 @@ call 4092 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,58484,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,58484,0) 20
   o Unit#6.heading -7052
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4092 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194050816,65536,69270397) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194050816
   o Unit#251.posZ 69270397
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4092
 call 4093 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4093 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,0,0) 16
+  i services.Emit (340,Unit#3,51887393,2949120,25678911) 20
   o Unit#3.flags 0x10252326
   o Unit#3.posY 2949120
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.lastMoveTick 4093
   w UnitMotion#2.p2Y 7206
 call 4093 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2784
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#4,311,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#29 4 (43,18) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#4) 8
+  i services.Emit (342,Unit#4,46539919,6225920,20438810,43,18,2) 32
   o Unit#4.cell (43,18)
   o Unit#4.posX 46539919
   o Unit#4.posY 6225920
   o Unit#4.posZ 20438810
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#4) 8
+  i services.Emit (341,Unit#4,1) 12
+  i services.Emit (128,Unit#4) 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -66139
   w UnitMotion#3.velocityZ -79314
   w UnitMotion#3.speed 122311
@@ -630,18 +630,18 @@ call 4093 UpdateMotion
 call 4093 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-2306,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (62,21) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,65875474,22347776,22568185,62,21,2) 32
   o Unit#5.cell (62,21)
   o Unit#5.posX 65875474
   o Unit#5.posZ 22568185
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -264282
   w UnitMotion#4.velocityZ 497308
   w UnitMotion#4.speed 563169
@@ -654,50 +654,50 @@ call 4093 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,58666,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,58666,0) 20
   o Unit#6.heading -6870
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4093 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194100404,65536,69319985) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194100404
   o Unit#251.posZ 69319985
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4093
 call 4094 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4094 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (336,Unit#3,5458368,32) 16
+  i services.Emit (336,Unit#3,5458368,128) 16
+  i services.Emit (338,Unit#3,0,0) 16
+  i services.Emit (340,Unit#3,51887393,3014656,25678911) 20
   o Unit#3.flags 0x10252326
   o Unit#3.posY 3014656
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.lastMoveTick 4094
   w UnitMotion#2.p2Y 6845
   w LiteGoal#1.target null
 call 4094 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2694
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,255,0) 16
+  i services.Emit (340,Unit#4,46474121,6291456,20359207) 20
   o Unit#4.posX 46474121
   o Unit#4.posY 6291456
   o Unit#4.posZ 20359207
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -65798
   w UnitMotion#3.velocityZ -79603
   w UnitMotion#3.speed 122315
@@ -708,14 +708,14 @@ call 4094 UpdateMotion
   w LiteGoal#2.heading 12996
 call 4094 UpdateMotion
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,1) 12
   o Unit#5.heading 27722
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#5,-2207,0) 16
+  i services.Emit (340,Unit#5,65609510,22347776,23068259) 20
   o Unit#5.posX 65609510
   o Unit#5.posZ 23068259
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -265964
   w UnitMotion#4.velocityZ 500074
   w UnitMotion#4.speed 566401
@@ -729,25 +729,25 @@ call 4094 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,58848,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,58848,0) 20
   o Unit#6.heading -6688
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4094 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194149992,65536,69369573) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194149992
   o Unit#251.posZ 69369573
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4094
 call 4095 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4095 NewPathOrderToUnit
   r Unit#1.weapon2Def weapondef#22
   r Unit#1.weapon0Def weapondef#20
@@ -847,15 +847,15 @@ call 4095 UpdateMotion
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -22556
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-44,0) 16
+  i services.Emit (340,Unit#3,51884911,3080192,25678071) 20
   o Unit#3.posX 51884911
   o Unit#3.posY 3080192
   o Unit#3.posZ 25678071
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -2482
   w UnitMotion#2.velocityZ -840
   w UnitMotion#2.speed 65588
@@ -877,15 +877,15 @@ call 4095 UpdateMotion
 call 4095 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2604
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,207,0) 16
+  i services.Emit (340,Unit#4,46408601,6356992,20279357) 20
   o Unit#4.posX 46408601
   o Unit#4.posY 6356992
   o Unit#4.posZ 20279357
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -65520
   w UnitMotion#3.velocityZ -79850
   w UnitMotion#3.speed 122326
@@ -897,18 +897,18 @@ call 4095 UpdateMotion
 call 4095 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-2109,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (61,21) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,65341968,22347776,23571024,61,21,2) 32
   o Unit#5.cell (61,21)
   o Unit#5.posX 65341968
   o Unit#5.posZ 23571024
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -267542
   w UnitMotion#4.velocityZ 502765
   w UnitMotion#4.speed 569518
@@ -921,39 +921,39 @@ call 4095 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,59030,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,59030,0) 20
   o Unit#6.heading -6506
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4095 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194199580,65536,69419161) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194199580
   o Unit#251.posZ 69419161
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4095
 call 4096 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4096 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -22684
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-89,0) 16
+  i services.Emit (340,Unit#3,51879961,3145728,25676395) 20
   o Unit#3.posX 51879961
   o Unit#3.posY 3145728
   o Unit#3.posZ 25676395
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -4950
   w UnitMotion#2.velocityZ -1676
   w UnitMotion#2.speed 65744
@@ -967,15 +967,15 @@ call 4096 UpdateMotion
 call 4096 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2514
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,160,0) 16
+  i services.Emit (340,Unit#4,46343355,6422528,20199309) 20
   o Unit#4.posX 46343355
   o Unit#4.posY 6422528
   o Unit#4.posZ 20199309
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -65246
   w UnitMotion#3.velocityZ -80048
   w UnitMotion#3.speed 122309
@@ -986,21 +986,21 @@ call 4096 UpdateMotion
   w LiteGoal#2.heading 13114
 call 4096 UpdateMotion
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,1) 12
   o Unit#5.heading 27723
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-2013,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (61,22) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,65072935,22347776,24076403,61,22,2) 32
   o Unit#5.cell (61,22)
   o Unit#5.posX 65072935
   o Unit#5.posZ 24076403
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -269033
   w UnitMotion#4.velocityZ 505379
   w UnitMotion#4.speed 572526
@@ -1014,39 +1014,39 @@ call 4096 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,59212,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,59212,0) 20
   o Unit#6.heading -6324
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4096 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194249168,65536,69468749) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194249168
   o Unit#251.posZ 69468749
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4096
 call 4097 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4097 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -22812
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-135,0) 16
+  i services.Emit (340,Unit#3,51872557,3211264,25673888) 20
   o Unit#3.posX 51872557
   o Unit#3.posY 3211264
   o Unit#3.posZ 25673888
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -7404
   w UnitMotion#2.velocityZ -2507
   w UnitMotion#2.speed 66000
@@ -1057,15 +1057,15 @@ call 4097 UpdateMotion
 call 4097 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2424
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,123,0) 16
+  i services.Emit (340,Unit#4,46278304,6488064,20119105) 20
   o Unit#4.posX 46278304
   o Unit#4.posY 6488064
   o Unit#4.posZ 20119105
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -65051
   w UnitMotion#3.velocityZ -80204
   w UnitMotion#3.speed 122308
@@ -1077,14 +1077,14 @@ call 4097 UpdateMotion
 call 4097 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,1) 12
   o Unit#5.heading 27724
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#5,-1920,0) 16
+  i services.Emit (340,Unit#5,64802485,22347776,24584318) 20
   o Unit#5.posX 64802485
   o Unit#5.posZ 24584318
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -270450
   w UnitMotion#4.velocityZ 507915
   w UnitMotion#4.speed 575431
@@ -1097,39 +1097,39 @@ call 4097 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,59394,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,59394,0) 20
   o Unit#6.heading -6142
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4097 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194298756,65536,69518337) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194298756
   o Unit#251.posZ 69518337
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4097
 call 4098 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4098 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -22940
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-183,0) 16
+  i services.Emit (340,Unit#3,51862713,3276800,25670555) 20
   o Unit#3.posX 51862713
   o Unit#3.posY 3276800
   o Unit#3.posZ 25670555
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -9844
   w UnitMotion#2.velocityZ -3333
   w UnitMotion#2.speed 66354
@@ -1140,15 +1140,15 @@ call 4098 UpdateMotion
 call 4098 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2334
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,93,0) 16
+  i services.Emit (340,Unit#4,46213389,6553600,20038783) 20
   o Unit#4.posX 46213389
   o Unit#4.posY 6553600
   o Unit#4.posZ 20038783
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -64915
   w UnitMotion#3.velocityZ -80322
   w UnitMotion#3.speed 122313
@@ -1160,21 +1160,21 @@ call 4098 UpdateMotion
 call 4098 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,1) 12
   o Unit#5.heading 27725
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-1830,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (61,23) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,64530679,22347776,25094692,61,23,2) 32
   o Unit#5.cell (61,23)
   o Unit#5.posX 64530679
   o Unit#5.posZ 25094692
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -271806
   w UnitMotion#4.velocityZ 510374
   w UnitMotion#4.speed 578238
@@ -1187,39 +1187,39 @@ call 4098 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,59576,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,59576,0) 20
   o Unit#6.heading -5960
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4098 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194348344,65536,69567925) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194348344
   o Unit#251.posZ 69567925
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4098
 call 4099 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4099 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -23068
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-231,0) 16
+  i services.Emit (340,Unit#3,51850443,3342336,25666401) 20
   o Unit#3.posX 51850443
   o Unit#3.posY 3342336
   o Unit#3.posZ 25666401
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -12270
   w UnitMotion#2.velocityZ -4154
   w UnitMotion#2.speed 66804
@@ -1230,15 +1230,15 @@ call 4099 UpdateMotion
 call 4099 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2244
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,69,0) 16
+  i services.Emit (340,Unit#4,46148560,6619136,19958376) 20
   o Unit#4.posX 46148560
   o Unit#4.posY 6619136
   o Unit#4.posZ 19958376
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -64829
   w UnitMotion#3.velocityZ -80407
   w UnitMotion#3.speed 122323
@@ -1250,20 +1250,20 @@ call 4099 UpdateMotion
 call 4099 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-1743,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (60,23) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,64257579,22347776,25607439,60,23,2) 32
   o Unit#5.cell (60,23)
   o Unit#5.posX 64257579
   o Unit#5.posZ 25607439
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
   o Unit#5.spatialBucket SpatialBucket#91
   o SpatialBucket#91.bytes x:e7e700000000
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -273100
   w UnitMotion#4.velocityZ 512747
   w UnitMotion#4.speed 580941
@@ -1276,21 +1276,21 @@ call 4099 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,59758,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,59758,0) 20
   o Unit#6.heading -5778
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4099 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194397932,65536,69617513) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194397932
   o Unit#251.posZ 69617513
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4099
 call 4100 UnitTarget
   a unit Unit#5
@@ -1303,7 +1303,7 @@ call 4100 Apply
   a event.unit Unit#5
   a event.target null
   a size 12
-  i services.SchedPublish 14 16
+  i services.Emit (336,Unit#5,5458272,128) 16
   w LiteGoal#3.target null
   o result 1
 call 4100 Apply
@@ -1316,21 +1316,21 @@ call 4100 Apply
   o result 1
 call 4100 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4100 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -23196
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-280,0) 16
+  i services.Emit (340,Unit#3,51835761,3407872,25661430) 20
   o Unit#3.posX 51835761
   o Unit#3.posY 3407872
   o Unit#3.posZ 25661430
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -14682
   w UnitMotion#2.velocityZ -4971
   w UnitMotion#2.speed 67344
@@ -1341,15 +1341,15 @@ call 4100 UpdateMotion
 call 4100 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2154
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,45,0) 16
+  i services.Emit (340,Unit#4,46083822,6684672,19877926) 20
   o Unit#4.posX 46083822
   o Unit#4.posY 6684672
   o Unit#4.posZ 19877926
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -64738
   w UnitMotion#3.velocityZ -80450
   w UnitMotion#3.speed 122303
@@ -1394,21 +1394,21 @@ call 4100 Apply
   o result 1
 call 4100 UpdateMotion
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,-512) 12
   o Unit#5.heading 27213
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-2606,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (60,24) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,63983382,22347776,26081706,60,24,2) 32
   o Unit#5.cell (60,24)
   o Unit#5.posX 63983382
   o Unit#5.posZ 26081706
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -274197
   w UnitMotion#4.velocityZ 474267
   w UnitMotion#4.speed 547825
@@ -1427,39 +1427,39 @@ call 4100 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,59940,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,59940,0) 20
   o Unit#6.heading -5596
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4100 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194447520,65536,69667101) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194447520
   o Unit#251.posZ 69667101
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4100
 call 4101 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4101 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -23324
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-330,0) 16
+  i services.Emit (340,Unit#3,51818680,3473408,25655647) 20
   o Unit#3.posX 51818680
   o Unit#3.posY 3473408
   o Unit#3.posZ 25655647
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -17081
   w UnitMotion#2.velocityZ -5783
   w UnitMotion#2.speed 67971
@@ -1470,15 +1470,15 @@ call 4101 UpdateMotion
 call 4101 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -2064
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,29,0) 16
+  i services.Emit (340,Unit#4,46019104,6750208,19797471) 20
   o Unit#4.posX 46019104
   o Unit#4.posY 6750208
   o Unit#4.posZ 19797471
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -64718
   w UnitMotion#3.velocityZ -80455
   w UnitMotion#3.speed 122296
@@ -1490,14 +1490,14 @@ call 4101 UpdateMotion
 call 4101 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,-512) 12
   o Unit#5.heading 26701
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#5,-3784,0) 16
+  i services.Emit (340,Unit#5,63695605,22347776,26529862) 20
   o Unit#5.posX 63695605
   o Unit#5.posZ 26529862
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -287777
   w UnitMotion#4.velocityZ 448156
   w UnitMotion#4.speed 532596
@@ -1512,39 +1512,39 @@ call 4101 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,60122,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,60122,0) 20
   o Unit#6.heading -5414
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4101 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 20
+  i services.Emit (340,Unit#251,194497108,65536,69716689) 20
   o Unit#251.flags 0x90e50025
   o Unit#251.posX 194497108
   o Unit#251.posZ 69716689
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4101
 call 4102 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 4102 UpdateMotion
   r Unit#3.flags 0x10242326
   a unit Unit#3
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#3,-128) 12
   o Unit#3.heading -23452
   o Unit#3.flags 0x10252326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#3,-380,0) 16
+  i services.Emit (340,Unit#3,51799214,3538944,25649057) 20
   o Unit#3.posX 51799214
   o Unit#3.posY 3538944
   o Unit#3.posZ 25649057
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#3) 8
   w UnitMotion#2.velocityX -19466
   w UnitMotion#2.velocityZ -6590
   w UnitMotion#2.speed 68682
@@ -1555,15 +1555,15 @@ call 4102 UpdateMotion
 call 4102 UpdateMotion
   r Unit#4.flags 0x10e42326
   a unit Unit#4
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#4,90) 12
   o Unit#4.heading -1974
   o Unit#4.flags 0x10e52326
-  i services.SchedPublish 14 16
-  i services.SchedPublish 14 20
+  i services.Emit (338,Unit#4,18,0) 16
+  i services.Emit (340,Unit#4,45954351,6815744,19717044) 20
   o Unit#4.posX 45954351
   o Unit#4.posY 6815744
   o Unit#4.posZ 19717044
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#4) 8
   w UnitMotion#3.velocityX -64753
   w UnitMotion#3.velocityZ -80427
   w UnitMotion#3.lastMoveTick 4102
@@ -1574,23 +1574,23 @@ call 4102 UpdateMotion
 call 4102 UpdateMotion
   r Unit#5.flags 0x9024232a
   a unit Unit#5
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#5,-512) 12
   o Unit#5.heading 26189
   o Unit#5.flags 0x9025232a
-  i services.SchedPublish 14 16
+  i services.Emit (338,Unit#5,-4846,0) 16
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#51 5 (59,25) 2 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#5) 8
+  i services.Emit (342,Unit#5,63394712,22347776,26952736,59,25,2) 32
   o Unit#5.cell (59,25)
   o Unit#5.posX 63394712
   o Unit#5.posZ 26952736
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#5) 8
+  i services.Emit (341,Unit#5,1) 12
+  i services.Emit (128,Unit#5) 8
+  i services.Emit (347,Unit#5,2) 12
+  i services.Emit (343,Unit#5,1) 12
+  i services.Emit (346,Unit#5) 8
   w UnitMotion#4.velocityX -300893
   w UnitMotion#4.velocityZ 422874
   w UnitMotion#4.speed 518998
@@ -1603,25 +1603,25 @@ call 4102 UpdateMotion
   r Unit#6.flags 0x90242321
   a unit Unit#6
   i scripts.GetPiecePosition Unit#2 1 = (45681211,80821,21015042)
-  i services.SchedPublish 14 24
+  i services.Emit (344,Unit#6,45681211,80821,21015042,1) 24
   o Unit#6.flags 0x90252321
   i scripts.GetPieceAngles Unit#2 1 = (0,60304,0)
-  i services.SchedPublish 14 20
+  i services.Emit (339,Unit#6,0,60304,0) 20
   o Unit#6.heading -5232
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
+  i services.Emit (341,Unit#6,0) 12
+  i services.Emit (346,Unit#6) 8
 call 4102 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#167 251 (185,66) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 32
+  i services.Emit (161,Unit#251) 8
+  i services.Emit (342,Unit#251,194546696,65536,69766277,185,66,1) 32
   o Unit#251.cell (185,66)
   o Unit#251.posX 194546696
   o Unit#251.posZ 69766277
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 12
-  i services.SchedPublish 14 8
-  i services.SchedPublish 14 8
+  i services.Emit (160,Unit#251) 8
+  i services.Emit (341,Unit#251,1) 12
+  i services.Emit (128,Unit#251) 8
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#6.lastMoveTick 4102

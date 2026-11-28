@@ -1061,7 +1061,7 @@ call 21 ExpandGroupCommand
   a command.units15 0
   a size 112
   i los_radar.GetMapCellAtPosition pos=(41943040,65536,19660800) = Cell#4072
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#1,26,0,null,1,41943040,65536,19660800,0,0) 44
   o result 1
 call 22 RunOrders
   r Unit#1.list Order#4
@@ -1087,10 +1087,10 @@ call 22 RunOrders
   r Order#4.link.next null
   r Order#4.link.value Order#4
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i services.RecordSimEvent 1 0 [1,5,0] 3
   i movement.NewApproachRadius Order#4 41943040 19660800 4 = ApproachRadius#1
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#1,ApproachRadius#1) 12
   w Order#4.state 1
   w Order#4.attached ApproachRadius#1
   w Order#4.flags_42 5123

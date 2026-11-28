@@ -1264,13 +1264,13 @@ Their line also carries the unit type, the cell and, for `ScheduleMapCanBuildAt`
 
 ### A random draw inside an import
 
-An import can draw from the random streams although the module made no draw: `SchedPublish` runs the handlers of a synchronous route
+An import can draw from the random streams although the module made no draw: an `Emit` runs the handlers of a synchronous route
 before it returns, and the attacked effect of a shot that hits a computer player's unit draws its next action (`RandomInt`) in ai's
 handler. The imports made inside an import are not recorded, so the recorder writes an `o` line after the import for each stream word
 (`rng.main`, `rng.load`, `rng.seed`) that changed during it, and the replayer sets the word from it before the module goes on:
 
 ```
-  i services.SchedPublish 6 16
+  i services.Emit (272,Unit#251,Unit#2,8) 16
   o rng.seed 0x53116dcd
 ```
 
@@ -1279,14 +1279,14 @@ players' `console-units` and `mission-capture` have one such line each.
 
 ### An object field that an import changes
 
-An import can change a field of an object that the slot reads but does not write: movement's `SchedPublish` of a TURN or a MOVE runs units' handler on a synchronous
+An import can change a field of an object that the slot reads but does not write: movement's `Emit` of a TURN or a MOVE runs units' handler on a synchronous
 route, which sets the unit's heading and position before the import returns, and units' `UnitRefInit` and `UnitRefUnlink` link and unlink the reference that a `PathOrder`
 embeds (`PathOrder.ref`, `PathOrderAttach.owner`). After each import of a subsystem that asks for it (below), the recorder walks the slot's roots, the live objects of the call and, for an import of a seam, the
 objects the import's arguments name (an argument that the slot takes as a number and the import names as an object among them), and writes an `o` line for each field of the slot's read set and not of its write set whose value differs from what the recording
 last gave:
 
 ```
-  i services.SchedPublish 14 12
+  i services.Emit (337,Unit#251,-1) 12
   o Unit#251.heading 8310
   i units.UnitRefInit PathOrderAttach#1 Unit#2 null
   o PathOrderAttach#1.owner Unit#2
@@ -1863,7 +1863,7 @@ The recordings of players, every one with `RegionSize` and `Init` first and then
 | Recording | Window | Calls | Reaches |
 |---|---|---|---|
 | `skirmish2` | 29 to 32 | Head 40, Body 8, Finish 4, Tail 2 | a skirmish (game type 2): the first period of each player's `UpdatePlayerBody` at tick 30, the victory and defeat checks of the skirmish |
-| `console-units` | 145 to 175 | Head 310, Body 62, Finish 31, `Apply` 9 (KILL_UNITS 3, UNIT_DIED 5, UNIT_CREATED 1), `DeactivateConditions` 2 | `+kill 1` and `+kill`: the kill of a player's units and its `SchedPublish` of the kill effects, the conditions told of the deaths |
+| `console-units` | 145 to 175 | Head 310, Body 62, Finish 31, `Apply` 9 (KILL_UNITS 3, UNIT_DIED 5, UNIT_CREATED 1), `DeactivateConditions` 2 | `+kill 1` and `+kill`: the kill of a player's units and its `Emit` of the kill effects, the conditions told of the deaths |
 | `mission-capture` | 495 to 502 | Head 80, Body 16, Finish 8, `Apply` 3 (GIVE_UNIT, UNIT_CREATED, UNIT_DIED) | a capture (game type 1): the gift of a unit, the capture condition told of the capture, the all-units-of-a-type defeat told of the death with `units.FindUnitTypeId` and the scan of the units |
 | `mission-kill-of-type` | 180 to 190 | Head 110, Body 22, Finish 11, `Apply` 55 (UNIT_DIED) | `VictoryKillAllOfType` and `VictoryKillUnitType` counting the deaths, `units.FindUnitTypeId` 2 |
 | `mission-defeat-all-units` | 335 to 362 | Head 260, Body 52, Finish 26, Tail 2 | the end of a lost mission: the all-units-killed defeat scans the units, the countdown ends at tick 360 and sets `Game.endGameFlags` |
@@ -1964,12 +1964,12 @@ wine build/modern/replay_inject_test.exe --expect 8 Projectile#0.spawnTick tests
 
 The recordings of weapons, which the modern build runs as native code in every mode (it has no WASM module yet), in a window of ticks (a window cannot start at tick 0) but `console-ilose`, a whole run. They hold every slot of weapons, and the `Apply` of every kind ("Not recorded" says what of EXPLODE_PIECE is left out): the damage, claims, releases, slot set-ups, aim answers, detonations, area damage, spawns and removals that reach weapons as events. `UpdateProjectiles` and the detonation and area damage reach every cell of the map (`all-of` over `Game.cells`, a table recorded as changed elements), so each file starts with a first record of every cell, written as runs: 102,400 cells in about 86 KB for `mission-timer`, and 262,144 cells in about 1 MB of the 2 MB of `long-greenhaven-8p`. The nine files are about 10 MB, and none is over 2.3 MB. An aim answer names the callback by its site, `a event.callback Unit#2.weapons[0].aimCob`, and writes its `nAimCobDone`:
 
-- `orders-guard-attacked`, ticks 1 to 250 (`Apply`: 23 DAMAGE, 33 RELEASE, 140 CLAIM, 4 INIT_SLOTS and 39 AIM_DONE): two walkers (turret weapons) and a fighter (a line-of-sight weapon) guard and are attacked; `UpdateUnitWeapons` aims through the script (weapons' START_SCRIPT effect `AimPrimary` through `services.SchedPublish`, `scripts.GetAimFromPosition`, `network.SendScriptCallByName`), fires (`services.RandomInt` for the spread, the reload timer set and counted down), and `WeaponCanReachUnit` (167 calls) and `GetWeaponRange` (32) are called.
+- `orders-guard-attacked`, ticks 1 to 250 (`Apply`: 23 DAMAGE, 33 RELEASE, 140 CLAIM, 4 INIT_SLOTS and 39 AIM_DONE): two walkers (turret weapons) and a fighter (a line-of-sight weapon) guard and are attacked; `UpdateUnitWeapons` aims through the script (weapons' START_SCRIPT effect `AimPrimary` through `services.Emit`, `scripts.GetAimFromPosition`, `network.SendScriptCallByName`), fires (`services.RandomInt` for the spread, the reload timer set and counted down), and `WeaponCanReachUnit` (167 calls) and `GetWeaponRange` (32) are called.
 - `console-ilose`, the whole run of 100 ticks (1,930 calls; `Apply`: 1 DAMAGE, 9 RELEASE, 2 INIT_SLOTS, 1 DETONATE and 1 REMOVE_PROJECTILES): the load-time `FindWeaponByName` (1,790 calls: the first call names every weapon of the array, `r WeaponName#N.name "..."`, and each returns its weapon, `o result weapondef#N` with `o weapondef#N.flags`, or null), a few `UpdateUnitWeapons` and `GetWeaponRange`.
 - `orders-air-fights`, ticks 100 to 260 (`Apply`: 5 RELEASE, 9 CLAIM, 1 INIT_SLOTS and 22 AIM_DONE): fighters shoot at each other (the line-of-sight handler, `WeaponCanReachUnit`).
 - `orders-weapon-build`, ticks 700 to 780 (`Apply`: 3 RELEASE, 2 CLAIM and 1 INIT_SLOTS): an anti-nuke silo with an interceptor weapon, `FindTargetableProjectile` (3 calls, null) and the walk of the projectile table, and `UpdateUnitWeapons` of the units that have no target.
 - `combat-deaths`, ticks 850 to 1000 (`Apply`: 7 DAMAGE, 7 RELEASE, 1 DETONATE and 2 REMOVE_PROJECTILES): a solar plant and a laser tower self-destruct (the DETONATE of the self-destruct weapon, and the REMOVE_PROJECTILES of a dead unit's shots); the window holds the `UpdateUnitWeapons` of the units around them. It also holds the 151 `UpdateExplosions` calls of the window, which are the ones that show the explosions: the explosion array `Game.debris` (`r Debris#4.velY 237482`, every one of the 300 elements named by its index, not only those up to `Game.count_1491b`: the slot moves the elements after one it removes down by one, so an effect it added past the count in the same call, which keeps the velocity and spin its element held before, ends below the count, with `Debris#N.ref1` and `ref2` the animation cursors that `services.InitGafSequence` starts and `services.StepGafSequence` steps), the pieces the units threw (`r ExplodedSlot#0.piece ExplodedPiece#1`, a ref of `g_explodedPieces`, and `PieceRec#1` behind it), the animation sources the module passes to the service (`r GafSrc1#0.ptr FrameTable#7`, a pointer that the replayer stores as the address of its own empty copy), and the height under each piece and each debris (`i map.GetCellMeanHeight pos=(x,z)`, 2,542 calls).
-- `mission-radius`, ticks 1640 to 1650 (`Apply`: 4 RELEASE, 10 CLAIM and 11 AIM_DONE): a missile ship fires its vertical-launch weapon at tick 1644 (`Unit#269`, `weapondef#130`, whose `WeaponFire#130.fire` is `weaponFire[1]`). The shot reads its target (`targeting.GetWeaponTargetPos`, `targeting.GetWeaponTargetUnit`), queries the fire script (`scripts.QueryScript` `QueryPrimary`, `scripts.GetPieceOffset`) and starts it and the unit's rock script as START_SCRIPT effects (`services.SchedPublish`), records the sound and smoke events, pays (`economy.SpendEnergyAndMetal`) and writes the new `Projectile#4`. The window also holds a turret shot and a line-of-sight shot.
+- `mission-radius`, ticks 1640 to 1650 (`Apply`: 4 RELEASE, 10 CLAIM and 11 AIM_DONE): a missile ship fires its vertical-launch weapon at tick 1644 (`Unit#269`, `weapondef#130`, whose `WeaponFire#130.fire` is `weaponFire[1]`). The shot reads its target (`targeting.GetWeaponTargetPos`, `targeting.GetWeaponTargetUnit`), queries the fire script (`scripts.QueryScript` `QueryPrimary`, `scripts.GetPieceOffset`) and starts it and the unit's rock script as START_SCRIPT effects (`services.Emit`), records the sound and smoke events, pays (`economy.SpendEnergyAndMetal`) and writes the new `Projectile#4`. The window also holds a turret shot and a line-of-sight shot.
 - `long-greenhaven-8p`, tick 30518 only: a bomber drops a bomb (`Unit#1783`, `weapondef#5`, whose `WeaponFire#5.fire` is `weaponFire[3]`), the first dropped shot of the suite: it reads its target and the weapon piece, records the sound event, pays and writes `Projectile#2` with the bomber's heading. One tick of the eight-player match is 287 calls.
 - `mission-timer`, ticks 261 and 262 (`Apply`: 2 AREA_DAMAGE): a burning feature spreads its fire (features' area-damage effect, `a event.weapon 245`), and the area damage reads `weapondef#245` (a root of the call, "Event arguments"), the cells around the point and the units on them by id.
 - `console-features`, ticks 69 to 86 (`Apply`: 2 SPAWN): two meteors (wind_meteors' spawn), each a projectile started at the point with the velocity of the event and the weapon its number names (`a event.weapon 225`, `weapondef#225` a root).
@@ -1985,7 +1985,7 @@ The recordings of units (7.0), which the modern build runs as native code in eve
 - `mission-victory` (the whole run): 1828 calls of each update slot, 1563 `Apply`, `CreateUnit` 7 calls, and the load-time `FindUnitType` (7 calls) and `FindUnitTypeId` (6 calls) with the names of all 178 unit types (`r UnitDef#N.unitname`), the only run with `FindUnitType` that is short; a window cannot start at tick 0.
 - `orders-factory`, ticks 19 to 22 only: a factory finishes a unit, `CreateUnit` (its `typeId` a root, `UnitDef#N`) and the new unit's script and model state.
 - `orders-build-patrol`, ticks 148 to 162 only: `AddBuildProgress` 11 calls, and `Apply` of MOVE.
-- `orders-air-repair`, ticks 848 to 853 only: `AddRepairProgress` 4 calls (a unit repairing itself, with `services.ScheduleEconomyRequestGranted` and `services.SchedPublish`) and `CanRepair` 2 calls.
+- `orders-air-repair`, ticks 848 to 853 only: `AddRepairProgress` 4 calls (a unit repairing itself, with `services.ScheduleEconomyRequestGranted` and `services.Emit`) and `CanRepair` 2 calls.
 - `orders-guard-reclaim`, ticks 250 to 262 only: `CanReclaim` 6 calls and `UnitRefGet` 18.
 - `units-transport`, ticks 4098 to 4101 only: `CanLoad` 1 call, and `Apply` of SCRIPT_VALUE.
 - `orders-guard-attacked`, ticks 28 to 32 only: the health percentage at tick 30.
@@ -2025,7 +2025,7 @@ The injected change of scripts is the turn step of a piece animation scaled by 2
 wine build/modern/replay_inject_test.exe --expect 22 "ModelState#5.pieces[1].short_12" tests/replay/scripts/orders-air.txt
 ```
 
-The recordings of movement 5.0, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of a few ticks to a hundred, each of 10 to 80 KB: `orders-guard-attacked` (ticks 8 to 30: `UpdateMotion` 130, `Apply` 6, `UnitTarget` 3, `NewApproachRadius` 2), `orders-air-fights` (ticks 8 to 40: `UpdateMotion` 221, `Apply` 9, `UnitTarget` 4, `NewPathOrderAt` and `NewPointMarker`), `orders-air-repair` (ticks 668 to 760: `UpdateMotion` 279, `Apply` 27, `NewPathOrderToUnitAtAngle` 6, with 182 `scripts.GetPiecePosition` and the links and unlinks of the reference a `PathOrder` embeds), `orders-air` (ticks 4090 to 4102: `UpdateMotion` 78, `NewPathOrderAt` and `NewPathOrderToUnit`, with `scripts.GetPieceAngles`), `units-transport` (ticks 4408 to 4416: `UpdateMotion` 27 and a `NewPointMarker`) and `orders-build-patrol` (ticks 148 to 162: `UpdateMotion` 30, `NewApproachRadius` and `NewRingApproach`, with `pathfinding.Submit` and `Cancel`). The new orders are the object result form (`o result ApproachRadius#1`), a target in an event is its offset (`a event.target ApproachRadius#1`), and most imports are the `services.SchedPublish` of an effect, after which the fields that units' handlers change are `o` lines (`An object field that an import changes`). `replay_inject_test.exe` is also built with the speed-divisor injection of 0x6c0000 (the 0x640000 that divides the speed range of a unit when its velocity is set from its heading), and the divergence is reported at call 1 of `orders-build-patrol` and at `UnitMotion#2.velocityX` (recorded -50187, replayed -46469):
+The recordings of movement 5.0, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of a few ticks to a hundred, each of 10 to 80 KB: `orders-guard-attacked` (ticks 8 to 30: `UpdateMotion` 130, `Apply` 6, `UnitTarget` 3, `NewApproachRadius` 2), `orders-air-fights` (ticks 8 to 40: `UpdateMotion` 221, `Apply` 9, `UnitTarget` 4, `NewPathOrderAt` and `NewPointMarker`), `orders-air-repair` (ticks 668 to 760: `UpdateMotion` 279, `Apply` 27, `NewPathOrderToUnitAtAngle` 6, with 182 `scripts.GetPiecePosition` and the links and unlinks of the reference a `PathOrder` embeds), `orders-air` (ticks 4090 to 4102: `UpdateMotion` 78, `NewPathOrderAt` and `NewPathOrderToUnit`, with `scripts.GetPieceAngles`), `units-transport` (ticks 4408 to 4416: `UpdateMotion` 27 and a `NewPointMarker`) and `orders-build-patrol` (ticks 148 to 162: `UpdateMotion` 30, `NewApproachRadius` and `NewRingApproach`, with `pathfinding.Submit` and `Cancel`). The new orders are the object result form (`o result ApproachRadius#1`), a target in an event is its offset (`a event.target ApproachRadius#1`), and most imports are the `services.Emit` of an effect, after which the fields that units' handlers change are `o` lines (`An object field that an import changes`). `replay_inject_test.exe` is also built with the speed-divisor injection of 0x6c0000 (the 0x640000 that divides the speed range of a unit when its velocity is set from its heading), and the divergence is reported at call 1 of `orders-build-patrol` and at `UnitMotion#2.velocityX` (recorded -50187, replayed -46469):
 
 ```sh
 wine build/modern/replay_inject_test.exe --expect 1 UnitMotion#2.velocityX tests/replay/movement/orders-build-patrol.txt
@@ -2074,8 +2074,7 @@ as the replayer's block, and the slots are called through the seam the subsystem
 for every entry of the manifest (`tools/wasm_glue.py`, `docs/module-abi.md`, section 7.2); the module file's name selects
 the entry (`economy.wasm`, or `wind_meteors_inject.wasm` for wind_meteors), the file is loaded as that entry's module, and
 the recording's subsystem must be the same one. The engine slots of the entry (`engine`) are the native ones. A module's `Emit` is compared with the
-recording's `services.Emit` or `services.SchedPublish` line, whichever the subsystem's native default makes: an `Emit`
-line by the effect's fields and its size, a `SchedPublish` line by the outbox and the size, since it carries no payload. Each replay of a file loads the module afresh, so the two
+recording's `services.Emit` line, by the effect's fields and its size: every publish of every subsystem carries its payload, and a payload that differs in one byte is a difference. The size-only `services.SchedPublish` line is gone: no recording has one. Each replay of a file loads the module afresh, so the two
 runs of a file start from the same state. A trap or a fuel overrun stops the run with `FAIL: <module file>: ` and
 `<module> trapped: <engine text>` or `<module> ran out of fuel: it burned more than its fuel_budget of <budget> in one tick`.
 `wind_meteors_inject.wasm` is the module built with the gap-scale injection of 31.0 (`wasm_modules.py build-variant`),

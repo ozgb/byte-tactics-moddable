@@ -138,6 +138,11 @@ void __stdcall SchedPublish(int outbox, const void* data, unsigned int size)
             routes[i].handler(data, size);
 }
 
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
+
 static void __stdcall FakeUnitRefInit(UnitRef*, Unit*, OrderBase*) {}
 static void __stdcall FakeUnitRefSetUnit(UnitRef*, Unit*) {}
 static void __stdcall FakeUnitRefSetValue(UnitRef*, OrderBase*) {}

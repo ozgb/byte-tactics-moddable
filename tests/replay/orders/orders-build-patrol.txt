@@ -876,7 +876,7 @@ call 148 RunOrders
   r Order#2.link.next null
   r Order#2.link.value Order#2
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 104
@@ -884,13 +884,13 @@ call 148 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39315342,1546981,15504423)
   i services.RecordSimEvent 3 0 [39315342,1546981,15504423,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,448) 12
   w Order#1.wakeFrame 149
 call 148 RunSecondaryOrders
   a unit Unit#1
 call 148 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 178
 call 148 RunSecondaryOrders
@@ -1041,7 +1041,7 @@ call 148 RunSecondaryOrders
   a unit Unit#251
 call 149 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 105
@@ -1049,13 +1049,13 @@ call 149 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39315342,1546981,15504423)
   i services.RecordSimEvent 3 0 [39315342,1546981,15504423,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,449) 12
   w Order#1.wakeFrame 150
 call 149 RunSecondaryOrders
   a unit Unit#1
 call 149 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 179
 call 149 RunSecondaryOrders
@@ -1097,7 +1097,7 @@ call 150 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#1,34,0,null,1,45878325,65536,19689825,0,0) 44
   o result 1
 call 150 RunOrders
   r Unit#1.netDirtyFlags 4
@@ -1128,7 +1128,7 @@ call 150 RunOrders
   r Order#4.link.next null
   r Order#4.link.value Order#4
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
   o PathOrderAttach#1.owner null
@@ -1139,9 +1139,9 @@ call 150 RunOrders
   o Order#5.link.next null
   o Order#5.link.value Order#5
   i units.UnitRefSetUnit Order#5.link null
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i movement.NewApproachRadius Order#4 45878325 19689825 16 = ApproachRadius#1
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#1,ApproachRadius#1) 12
   i map.UnitsInRange (38341685,65536,16019809) 19005440 0 ? 256 = 2
   o ids x:01000200
   i services.RandomInt 1 = 0
@@ -1166,9 +1166,9 @@ call 150 RunOrders
   o Order#7.link.owner Unit#2
   o Order#7.link.next null
   o Order#7.link.value Order#7
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i movement.NewRingApproach Order#7 42467328 17301504 107 47 = RingApproach#1
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#1,RingApproach#1) 12
   o Order#4.subFlags 128
   w Unit#1.list Order#7
   w Order#7.state 1
@@ -1263,16 +1263,16 @@ call 151 RunOrders
   r Player#0.energy f32:0x444fd418
   r Player#0.metal f32:0x446f2077
   a unit Unit#1
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,160) 12
+  i services.Emit (260,Unit#1,3) 12
   o Unit#1.weapon0Flags 2
   o Unit#1.weapon2Flags 10
   i scripts.FindScript CobScript#1 "StartBuilding" = 17
-  i services.SchedPublish 3 76
+  i services.Emit (311,Unit#1,2,17,"",0,0,1,7032,0,0,0) 76
   i network.SendScriptCall Unit#1 17 1 7032 0 0 0 = 0
   i services.RecordSimEvent 15 0 [1] 1
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
+  i services.Emit (314,Unit#1,4) 12
   o Unit#1.netDirtyFlags 0
   w Order#7.state 2
   w Order#7.flags_42 5243400
@@ -1325,9 +1325,9 @@ call 154 RunOrders
   r Unit#1.cobStateFlags 1
   r Player#1.explored 3798:0101010101 3909:01 3915:01 4019:0101 4028:0101 4130:01 4135:02 4137:02 4142:01 4245:02 4251:02 4353:01 4356:0203 4360:03 4363:0302 4367:01 4464:01 4468:01010303 4473:03030101 4579:020202 4583:070507 4587:020202 4691:010103 4695:050105 4699:030101 4803:020202 4807:070507 4811:020202 4915:010101 4919:030303 4923:010101 5024:00 5028:02030102 5033:02010302 5137:00 5140:0102 5144:01 5147:0201 5151:00 5253:01 5259:01 5362:00 5367:01 5369:01 5374:00 5475:0000 5484:0000 5589:00 5595:00 5702:0000000000
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,4) 12
   o Unit#1.netDirtyFlags 0
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 106
@@ -1335,7 +1335,7 @@ call 154 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,454) 12
   w Order#7.state 3
   w Order#7.flags 11
   w Order#7.wakeFrame 155
@@ -1343,7 +1343,7 @@ call 154 RunSecondaryOrders
   a unit Unit#1
 call 154 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 184
 call 154 RunSecondaryOrders
@@ -1356,7 +1356,7 @@ call 154 RunSecondaryOrders
   a unit Unit#251
 call 155 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 108
@@ -1364,13 +1364,13 @@ call 155 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,455) 12
   w Order#7.wakeFrame 156
 call 155 RunSecondaryOrders
   a unit Unit#1
 call 155 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 185
 call 155 RunSecondaryOrders
@@ -1383,7 +1383,7 @@ call 155 RunSecondaryOrders
   a unit Unit#251
 call 156 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 109
@@ -1391,13 +1391,13 @@ call 156 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,456) 12
   w Order#7.wakeFrame 157
 call 156 RunSecondaryOrders
   a unit Unit#1
 call 156 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 186
 call 156 RunSecondaryOrders
@@ -1411,7 +1411,7 @@ call 156 RunSecondaryOrders
   a unit Unit#251
 call 157 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 110
@@ -1419,13 +1419,13 @@ call 157 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,457) 12
   w Order#7.wakeFrame 158
 call 157 RunSecondaryOrders
   a unit Unit#1
 call 157 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 187
 call 157 RunSecondaryOrders
@@ -1438,7 +1438,7 @@ call 157 RunSecondaryOrders
   a unit Unit#251
 call 158 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 112
@@ -1446,13 +1446,13 @@ call 158 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,458) 12
   w Order#7.wakeFrame 159
 call 158 RunSecondaryOrders
   a unit Unit#1
 call 158 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 188
 call 158 RunSecondaryOrders
@@ -1467,7 +1467,7 @@ call 159 RunOrders
   r Game.visibilityMask 3797:0200 3908:0200 4018:0200 4129:0200 4241:0200 4352:0200 4463:0200 4575:0200 4687:0200 4799:0200 4911:0200 5249:0200
   r Player#1.explored 3797:01 3802:00 3908:01 3915:00 4018:01 4029:00 4129:01 4134:02010201 4142:00 4241:01 4244:0201020102010201 4254:00 4352:01 4355:02030102030201030201 4367:00 4463:01 4469:03 4474:01 4575:01 4578:02 4581:030705070302 4589:01 4687:01 4692:03 4694:05010503 4699:01 4799:01 4802:02 4805:030705070302 4813:01 4911:01 4917:03 4922:01 5024:01 5027:02030102030201030201 5039:00 5137:01 5140:0201020102010201 5150:00 5249:01 5254:02010201 5262:00 5362:01 5373:00 5476:01 5483:00 5589:01 5594:00
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 113
@@ -1475,13 +1475,13 @@ call 159 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,459) 12
   w Order#7.wakeFrame 160
 call 159 RunSecondaryOrders
   a unit Unit#1
 call 159 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 189
 call 159 RunSecondaryOrders
@@ -1494,7 +1494,7 @@ call 159 RunSecondaryOrders
   a unit Unit#251
 call 160 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 114
@@ -1502,13 +1502,13 @@ call 160 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,460) 12
   w Order#7.wakeFrame 161
 call 160 RunSecondaryOrders
   a unit Unit#1
 call 160 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 190
 call 160 RunSecondaryOrders
@@ -1522,7 +1522,7 @@ call 160 RunSecondaryOrders
   a unit Unit#251
 call 161 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 115
@@ -1530,13 +1530,13 @@ call 161 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,461) 12
   w Order#7.wakeFrame 162
 call 161 RunSecondaryOrders
   a unit Unit#1
 call 161 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 191
 call 161 RunSecondaryOrders
@@ -1549,7 +1549,7 @@ call 161 RunSecondaryOrders
   a unit Unit#251
 call 162 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#2 f32:0x41200000 = 1
   o Unit#2.netDirtyFlags -32768
   o Unit#2.health 117
@@ -1557,13 +1557,13 @@ call 162 RunOrders
   i scripts.GetNanoPiecePosition Unit#1
   o out (39310994,1547831,15496250)
   i services.RecordSimEvent 3 0 [39310994,1547831,15496250,39845888,65536,14680064,45088768,2590525,19922944,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#1,462) 12
   w Order#7.wakeFrame 163
 call 162 RunSecondaryOrders
   a unit Unit#1
 call 162 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,32768) 12
   o Unit#2.netDirtyFlags 0
   w Order#2.wakeFrame 192
 call 162 RunSecondaryOrders

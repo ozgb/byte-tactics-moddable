@@ -144,6 +144,30 @@ class Freed(unittest.TestCase):
         self.assertTrue(replay.first_difference(stored, stored + "call 3 Scan\n").startswith("line 13:"))
 
 
+class Publishes(unittest.TestCase):
+    """Every publish of a stored recording carries its payload, and a payload that differs in one byte is a difference."""
+
+    def stored(self):
+        return sorted(replay.RECORDINGS.glob("*/**/*.txt"))
+
+    def test_no_stored_recording_has_a_size_only_publish(self):
+        for path in self.stored():
+            self.assertNotIn("i services.SchedPublish", path.read_text(), str(path))
+
+    def test_a_payload_that_differs_in_one_byte_differs(self):
+        path = replay.RECORDINGS / "movement" / "orders-air-repair.txt"
+        stored = path.read_text()
+        lines = stored.split("\n")
+        at = next(i for i, line in enumerate(lines) if line.startswith("  i services.Emit (") and line.rpartition(") ")[0].rpartition(",")[2].isdigit())
+        payload, _, size = lines[at].rpartition(") ")
+        head, _, last = payload.rpartition(",")
+        changed = str(int(last) ^ 1)
+        lines[at] = f"{head},{changed}) {size}"
+        got = replay.divergence(stored, "\n".join(lines))
+        self.assertEqual((got["status"], got["kind"], got["field"]), ("differs", "i", "services.Emit"))
+        self.assertEqual(got["line"], at + 1)
+
+
 class Subsystems(unittest.TestCase):
     def test_every_simulation_subsystem_is_known(self):
         versions = replay.schema_versions()

@@ -27847,7 +27847,7 @@ call 30 Apply
   a event.unit null
   a event.player 1
   a size 12
-  i services.SchedPublish 4 12
+  i services.Emit (208,Unit#251,0) 12
   o rng.seed 0x35d84e00
   w Game.playerIndex 0
   o result 1

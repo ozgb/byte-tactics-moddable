@@ -855,7 +855,7 @@ call 1025 RunScripts
   r UnitDef#14.maxHealth 1850
   a script CobScript#2
   a elapsed 1
-  i services.SchedPublish 13 16
+  i services.Emit (386,Unit#2,5,1) 16
   w CobScript#2.statics 12:00
   w CobScript#2.activeCount 1
   w CobScript#2.channels[0].state 0

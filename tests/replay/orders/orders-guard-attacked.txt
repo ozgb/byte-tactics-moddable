@@ -1321,8 +1321,8 @@ call 11 RunSecondaryOrders
   a unit Unit#1
 call 11 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,0) 12
+  i services.Emit (259,Unit#2,3) 12
   w Order#3.state 1
   w Order#3.flags 65537
   w Order#3.wakeFrame 12
@@ -1330,8 +1330,8 @@ call 11 RunSecondaryOrders
   a unit Unit#2
 call 11 RunOrders
   a unit Unit#3
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
+  i services.Emit (259,Unit#3,3) 12
   w Order#4.state 1
   w Order#4.flags 65537
   w Order#4.wakeFrame 12
@@ -1339,8 +1339,8 @@ call 11 RunSecondaryOrders
   a unit Unit#3
 call 11 RunOrders
   a unit Unit#4
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,0) 12
+  i services.Emit (259,Unit#4,3) 12
   w Order#5.state 1
   w Order#5.flags 65537
   w Order#5.wakeFrame 12
@@ -1348,8 +1348,8 @@ call 11 RunSecondaryOrders
   a unit Unit#4
 call 11 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#5,0) 12
+  i services.Emit (260,Unit#5,3) 12
   o Unit#5.weapon0Flags 2
   w Order#6.state 1
   w Order#6.flags 65537
@@ -1367,7 +1367,7 @@ call 12 RunSecondaryOrders
   a unit Unit#1
 call 12 RunOrders
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i services.ScheduleTargetingFireAtWill Unit#2 = null
   i services.RandomInt 30 = 0
   w rng.seed 0x0ac80b40
@@ -1376,7 +1376,7 @@ call 12 RunSecondaryOrders
   a unit Unit#2
 call 12 RunOrders
   a unit Unit#3
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,1) 12
   i services.ScheduleTargetingFireAtWill Unit#3 = null
   i services.RandomInt 30 = 25
   w rng.seed 0x535a9c47
@@ -1385,7 +1385,7 @@ call 12 RunSecondaryOrders
   a unit Unit#3
 call 12 RunOrders
   a unit Unit#4
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,1) 12
   i services.ScheduleTargetingFireAtWill Unit#4 = null
   i services.RandomInt 30 = 7
   w rng.seed 0x61ca2411
@@ -1394,9 +1394,9 @@ call 12 RunSecondaryOrders
   a unit Unit#4
 call 12 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#5,1) 12
   i services.ScheduleTargetingFireAtWill Unit#5 = null
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#5,0) 12
   i services.RandomInt 30 = 19
   w rng.seed 0x1e060a3f
   w Order#6.wakeFrame 61
@@ -1605,7 +1605,7 @@ call 20 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#2,6,0,Unit#251,1,221249536,65536,92274688,0,0) 44
   o result 1
 call 20 RunOrders
   a unit Unit#1
@@ -1635,15 +1635,15 @@ call 20 RunOrders
   r Order#7.link.next null
   r Order#7.link.value Order#7
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,0) 12
   i services.RecordSimEvent 1 0 [2,5,0] 3
   i targeting.ChooseWeapon Unit#2 = 0
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,0) 12
   i weapons.WeaponCanReachUnit Unit#2 Unit#251 0 = 1
-  i services.SchedPublish 3 12
+  i services.Emit (260,Unit#2,0) 12
   o Unit#2.weapon0Flags 2
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
+  i services.Emit (260,Unit#2,2) 12
+  i services.Emit (96,Unit#2,0,Unit#251) 16
   o Unit#2.weapon0TargetX 251
   w Order#7.state 1
   w Order#7.flags_42 4737
@@ -1723,7 +1723,7 @@ call 22 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#3,18,0,Unit#2,1,212336640,65536,87162880,0,0) 44
   o result 1
 call 22 RunOrders
   a unit Unit#1
@@ -1747,13 +1747,13 @@ call 22 RunOrders
   r Order#3.created 22
   r Order#3.link.owner Unit#2
   a unit Unit#3
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
   i services.RecordSimEvent 1 0 [3,5,9] 3
-  i services.SchedPublish 3 12
+  i services.Emit (259,Unit#3,3) 12
   i services.RandomInt 65536 = 48511
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
   i movement.NewApproachRadius Order#3 218616576 87548416 48 = ApproachRadius#1
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#3,ApproachRadius#1) 12
   w rng.seed 0x1e8abd7f
   w Order#3.state 1
   w Order#3.attached ApproachRadius#1
@@ -1838,7 +1838,7 @@ call 24 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#4,18,0,Unit#2,1,212336640,65536,87162880,0,0) 44
   o result 1
 call 24 RunOrders
   a unit Unit#1
@@ -1886,13 +1886,13 @@ call 24 RunOrders
   r UnitMotion#4.velocityX 6167
   r UnitMotion#4.speed 19659
   a unit Unit#4
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,0) 12
   i services.RecordSimEvent 1 0 [4,5,9] 3
-  i services.SchedPublish 3 12
+  i services.Emit (259,Unit#4,3) 12
   i services.RandomInt 65536 = 60547
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,0) 12
   i movement.NewApproachRadius Order#8 215234304 81577984 48 = ApproachRadius#2
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#4,ApproachRadius#2) 12
   w rng.seed 0x269eec83
   w Order#8.state 1
   w Order#8.attached ApproachRadius#2

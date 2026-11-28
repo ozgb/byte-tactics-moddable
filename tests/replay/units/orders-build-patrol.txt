@@ -113152,7 +113152,7 @@ call 148 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 104
   w Unit#2.buildLeft f32:0x3f2ef13b
@@ -113289,7 +113289,7 @@ call 149 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 105
   w Unit#2.buildLeft f32:0x3f2dea90
@@ -113803,7 +113803,7 @@ call 154 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 106
   w Unit#2.buildLeft f32:0x3f2ce3e5
@@ -113894,7 +113894,7 @@ call 155 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 108
   w Unit#2.buildLeft f32:0x3f2bdd3a
@@ -113992,7 +113992,7 @@ call 156 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 109
   w Unit#2.buildLeft f32:0x3f2ad68f
@@ -114083,7 +114083,7 @@ call 157 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 110
   w Unit#2.buildLeft f32:0x3f29cfe4
@@ -114174,7 +114174,7 @@ call 158 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 112
   w Unit#2.buildLeft f32:0x3f28c939
@@ -114265,7 +114265,7 @@ call 159 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 113
   w Unit#2.buildLeft f32:0x3f27c28e
@@ -114363,7 +114363,7 @@ call 160 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 114
   w Unit#2.buildLeft f32:0x3f26bbe3
@@ -114454,7 +114454,7 @@ call 161 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 115
   w Unit#2.buildLeft f32:0x3f25b538
@@ -114545,7 +114545,7 @@ call 162 AddBuildProgress
   a unit Unit#2
   a amount f32:0x41200000
   i services.ScheduleEconomyRequestGranted Unit#1 3 = 1
-  i services.SchedPublish 2 24
+  i services.Emit (2,0,Unit#1,3,f32:0x4042f2ea,f32:0x3f14c6db) 24
   w Unit#2.netDirtyFlags -32768
   w Unit#2.health 117
   w Unit#2.buildLeft f32:0x3f24ae8d

@@ -39296,21 +39296,21 @@ call 1024 Apply
   a size 12
   i los_radar.GetMapCell 40 16 = Cell#3624
   o Cell#3624.metal 3
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,38,14,47,22,1,2) 32
+  i services.Emit (176,null,38,14,47,22,2,2) 32
+  i services.Emit (176,null,38,14,47,22,4,2) 32
+  i services.Emit (176,null,37,13,47,22,8,2) 32
+  i services.Emit (176,null,37,13,47,22,16,2) 32
+  i services.Emit (176,null,38,14,47,22,32,2) 32
+  i services.Emit (176,null,37,13,47,22,64,2) 32
+  i services.Emit (176,null,35,11,47,22,128,2) 32
+  i services.Emit (176,null,34,10,47,22,256,2) 32
+  i services.Emit (176,null,36,12,47,22,512,2) 32
+  i services.Emit (176,null,34,10,47,22,1024,2) 32
+  i services.Emit (176,null,37,13,47,22,2048,2) 32
+  i services.Emit (176,null,37,13,47,22,4096,2) 32
+  i services.Emit (176,null,36,12,47,22,8192,2) 32
+  i services.Emit (176,null,37,13,47,22,16384,2) 32
   w Unit#2.cobStateFlags 4
   w Unit#2.flags 0x3ce42321
   w PassMap#0.cells 265:50d5ffffd0ffffffd0ffffff50d5ffff
@@ -41100,7 +41100,7 @@ call 1045 Apply
   a event.kind 161
   a event.unit Unit#1
   a size 8
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,34,17,38,21,4,2) 32
   w PassMap#2.cells 258:ffffffffffffffffffffffffffffffff
   w UnitMotion#1.pathLockStamp 1045
   w Cell#4292.unit 0
@@ -65805,7 +65805,7 @@ call 1366 Apply
   a event.kind 161
   a event.unit Unit#251
   a size 8
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,186,85,190,89,4,2) 32
   w PassMap#2.cells 1306:f4ffff01f4ffff01f57f5501ff7f0000ff7f0000
   w UnitMotion#2.pathLockStamp 1366
   w Cell#19676.unit 0
@@ -75560,7 +75560,7 @@ call 1501 Apply
   a event.kind 161
   a event.unit Unit#3
   a size 8
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,40,17,45,22,4,2) 32
   w PassMap#2.cells 265:50d5ffffd0ffffffd0ffffff50d5ffff
   w UnitMotion#3.pathLockStamp 1501
   w Cell#4298.unit 0
@@ -76817,7 +76817,7 @@ call 1515 Apply
   a event.kind 161
   a event.unit Unit#1
   a size 8
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,36,17,40,21,4,2) 32
   w PassMap#2.cells 260:ffffffffffffffff55d5ffff
   w UnitMotion#1.pathLockStamp 1515
   w Cell#4294.unit 0

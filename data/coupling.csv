@@ -4181,6 +4181,7 @@ platform,game,call,LoadInitGafSequence,1
 platform,game,call,LoadNative,1
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
+platform,game,call,SchedPassDeliver,1
 platform,game,call,SchedPublish,1
 platform,game,call,SimAlloc,3
 platform,game,call,SimAllocTagged,1

@@ -930,6 +930,8 @@ call 1025 SetCob
   r CobScript#3.checksum 0
   a script CobScript#3
   a data UnitDef#21
+  i services.SimRealloc null 608 = alloc#2
+  i services.SimRealloc null 16 = alloc#3
   w CobScript#3.table UnitDef#21
   w CobScript#3.checksum -2122848590
   w CobScript#3.statics [16] 0:00000000000000000000000000000000
@@ -940,14 +942,14 @@ call 1025 CreatePlayerObjectState
   a data UnitDef#21
   a owner Unit#3
   i services.SimAllocTagged "Object State" 466 = ModelState#3
-  i services.SimAllocTagged "Point List" 600 = alloc#2
-  i services.SimAllocTagged "Point List" 12 = alloc#3
-  i services.SimAllocTagged "Point List" 252 = alloc#4
-  i services.SimAllocTagged "Point List" 24 = alloc#5
+  i services.SimAllocTagged "Point List" 600 = alloc#4
+  i services.SimAllocTagged "Point List" 12 = alloc#5
   i services.SimAllocTagged "Point List" 252 = alloc#6
   i services.SimAllocTagged "Point List" 24 = alloc#7
   i services.SimAllocTagged "Point List" 252 = alloc#8
   i services.SimAllocTagged "Point List" 24 = alloc#9
+  i services.SimAllocTagged "Point List" 252 = alloc#10
+  i services.SimAllocTagged "Point List" 24 = alloc#11
   o result ModelState#3
 call 1025 SetObjectState
   r CobScript#3.state null

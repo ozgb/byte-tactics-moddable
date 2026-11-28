@@ -365,6 +365,11 @@ void* __cdecl SimAllocAt(unsigned int offset, unsigned int size)
 
 __declspec(noinline) void* __cdecl SimRealloc(void* p, unsigned int size)
 {
+    ReplayImport call(RI_SIM_REALLOC);
+    call.Ptr(p);
+    call.Int((int)size);
+    if (call.Answered())
+        return call.AnsweredPointer();
     AllocSite site(_ReturnAddress(), 0);
     Guard guard;
     void* q = ReallocLocked(p, size);
@@ -374,7 +379,7 @@ __declspec(noinline) void* __cdecl SimRealloc(void* p, unsigned int size)
         if (q != 0)
             g_allocHooks->added(q, size);
     }
-    return q;
+    return call.Result(q);
 }
 
 void __cdecl SimFree(void* p)

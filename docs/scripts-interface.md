@@ -42,7 +42,7 @@ are scripts' imports, all through seams or services (`uv run tools/coupling.py -
 - **map**, through the service `ScheduleMapCanPlaceUnitFootprint` (a script's `DropUnit`);
 - **game and presentation:** the effect records (`RecordWakeParticles`, `RecordThrustParticles`, `RecordWhiteSmoke`,
   `RecordBlackSmoke`, `RecordBubbles`), `ReleaseUnitPictures` (freeing a model's cached pictures) and the allocator
-  (`SimAllocTagged`, `SimRealloc`).
+  (`SimAllocTagged`, and `SimRealloc`, with which `SetCob` sizes a script's statics and pieces, a `services` import since services 4.4).
 
 Scripts draw from the game logic random stream: the RANDOM operation of the interpreter (`cob.cpp`) calls `RandomInt`.
 The draw is made inside a script's thread, so its place in the order of draws is the order in which `RunScripts` runs

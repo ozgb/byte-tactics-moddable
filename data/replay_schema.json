@@ -19433,7 +19433,6 @@
     ],
     "services": [
      "RandomInt",
-     "RecordSimEvent",
      "ScheduleMapCanPlaceUnitFootprint"
     ]
    },

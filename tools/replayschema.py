@@ -980,6 +980,22 @@ def check_inside(ann: dict) -> tuple[dict, list[str]]:
     return sites, errors
 
 
+def check_outside(ann: dict) -> list[str]:
+    """Errors for `outside`: the kind without a table that names a pointer of a table kind outside its table."""
+    errors = []
+    for name, spec in ann["objects"].items():
+        if "outside" not in spec:
+            continue
+        other = ann["objects"].get(spec["outside"])
+        if not is_global_table(spec):
+            errors.append("%s: only a kind with a table has an `outside` kind" % name)
+        elif other is None:
+            errors.append("%s: the `outside` kind %s is not a kind" % (name, spec["outside"]))
+        elif other["type"] != spec["type"] or other.get("table") or other.get("inside") or other.get("kinds") or other["scope"] != "state":
+            errors.append("%s: the `outside` kind %s is a state kind of the type %s with no table" % (name, spec["outside"], spec["type"]))
+    return errors
+
+
 def check_vptr(ann: dict) -> list[str]:
     """Errors for `vptr`: the global that holds the vtable of a kind whose first word the code sets by hand."""
     errors = []
@@ -1950,7 +1966,7 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
     for kind in kind_names:
         spec = ann["objects"][kind]
         entry = {"name": kind, "type": spec["type"], "scope": spec["scope"], "table": spec.get("table"), "inside": spec.get("inside")}
-        for key in ("vtable", "vtable_declared", "vtable_symbol", "vtable_secondary", "vptr", "vptr_unset", "kinds", "delta"):
+        for key in ("vtable", "vtable_declared", "vtable_symbol", "vtable_secondary", "vptr", "vptr_unset", "kinds", "delta", "outside"):
             if spec.get(key):
                 entry[key] = spec[key]
         if spec.get("vtable_symbol"):
@@ -2027,7 +2043,7 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
     errors += resolve_field_reaches(ann, object_fields, object_index, reach_table)
     errors += resolve_conditions(ann, object_fields, object_index)
     sites, inside_errors = check_inside(ann)
-    errors += inside_errors + check_elements(ann) + check_vptr(ann)
+    errors += inside_errors + check_elements(ann) + check_vptr(ann) + check_outside(ann)
     errors += check_delta(ann) + check_ctype(ann) + check_blobs(ann)
     by_function: dict[str, list[dict]] = {}
     for r in rows:
@@ -2680,6 +2696,8 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         L.append('    { "%s", %s, %s, %s, %d, %d, %d, %d, %d, %d },' % (o["name"], size, scope[o["scope"]], table_id.get(o["name"], "RT_ORDER"), inside_first, inside_count, first, count, int(o.get("delta") is True), int(bool(o.get("vptr_unset")))))
     L += ["};", "static const unsigned kReplayObjectKindCount = %d;" % len(objects), "",
           "static const unsigned short kReplayPolyKinds[] = { %s };" % (", ".join(poly_kinds) or "0"), "",
+          "static const unsigned short kReplayOutsideKinds[][2] = { %s };" % (", ".join("{ %s, %s }" % (kind_id[o["name"]], kind_id[o["outside"]]) for o in objects if o.get("outside")) or "{ 0, 0 }"),
+          "static const unsigned kReplayOutsideKindCount = %d;" % sum(1 for o in objects if o.get("outside")), "",
           "enum ReplayCallbackId {"]
     L += ["    RCB_%s," % upper(c["name"]) for c in model["callbacks"]]
     L += ["    RCB_COUNT", "};", ""]
@@ -3910,7 +3928,7 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
 
 
 SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "textn", "commandargs", "value", "effect"}
-SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "arg"}
+SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "realloc", "arg"}
 HANDLE_KINDS = ("file", "rec", "bank")
 
 
@@ -3996,9 +4014,12 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
             for f in s.get("reach", []):
                 if not any(x["name"] == f or (x["name"] + "[]" == f and "blob" in x) for x in kinds.get(s.get("kind"), {"fields": []})["fields"]):
                     errors.append("%s: the reach names %s, which is no field of %s" % (where, f, s.get("kind")))
-        if res == "alloc":
+        if res in ("alloc", "realloc"):
             if params.get(s.get("size"), {}).get("mode") != "int":
-                errors.append("%s: an alloc result needs `size` that names an int argument" % where)
+                errors.append("%s: %s result needs `size` that names an int argument" % (where, "an alloc" if res == "alloc" else "a realloc"))
+        if res == "realloc" and params.get(s.get("old"), {}).get("mode") != "allocated":
+            errors.append("%s: a realloc result needs `old` that names an allocated argument" % where)
+        if res == "alloc":
             if s.get("tag") is not None and params.get(s["tag"], {}).get("mode") != "text":
                 errors.append("%s: an alloc result names its `tag` argument, a text one" % where)
         if res == "arg" and s.get("param") not in params:
@@ -4159,6 +4180,8 @@ def render_service_end(services: list[dict]) -> str:
         elif res == "alloc":
             tag = "(const char*)a[%d].v.p" % index[s["tag"]] if s.get("tag") else "nullptr"
             L.append("        AddAlloc(t, %s, %s);" % (pointer, tag))
+        elif res == "realloc":
+            L.append("        AddRealloc(t, a[%d].v.p, %s);" % (index[s["old"]], pointer))
         for i, a in outs_after:
             L.append("        ImportObjectOuts(t, ROK_%s, a[%d].v.p, %d, %s);" % (upper(a["kind"]), i, len(a["reach"]), ", ".join('"%s"' % f for f in a["reach"])))
         if s.get("nested"):
@@ -4263,6 +4286,8 @@ def service_result_lines(s: dict, ctx: str) -> list[str]:
         L += finish("o", "ptr")
     elif res == "alloc":
         L += finish("AllocAnswer(result, (unsigned)%s)" % service_param_expr(s, s["size"], ctx), "ptr")
+    elif res == "realloc":
+        L += finish("ReallocAnswer(result, %s, (unsigned)%s)" % (service_param_expr(s, s["old"], ctx), service_param_expr(s, s["size"], ctx)), "ptr")
     elif res == "arg":
         L.append("(void)result;")
         L += finish(service_param_expr(s, s["param"], ctx), "ptr")

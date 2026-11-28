@@ -681,6 +681,20 @@ def csv_dicts(data: bytes) -> list[dict[str, str]]:
     return oraclekit.csv_rows(data)[1]
 
 
+class BlockVectorLayoutTest(unittest.TestCase):
+    def test_the_vector_has_its_padding_and_three_words(self):
+        record = real_layout()["records"]["BlockVector"]
+        self.assertEqual(record["size"], 16)
+        self.assertEqual([(f["name"], f["offset"], f["size"]) for f in record["fields"]],
+                         [("padding", 0, 1), ("firstWord", 4, 4), ("lastWord", 8, 4), ("endWord", 12, 4)])
+
+    def test_a_field_of_a_vector_type_is_as_big_as_the_record(self):
+        records = real_layout()["records"]
+        field = next(f for f in records["FactoryIndexEntry"]["fields"] if f["name"] == "factories")
+        self.assertTrue(field["type"].startswith("BlockVector<"))
+        self.assertEqual(field["size"], records["BlockVector"]["size"])
+
+
 class SimEventKitTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1392,6 +1406,39 @@ class RuntimeKitTest(unittest.TestCase):
             hits = oraclekit.leak_check(files, Path(tmp), imported=imported)
             self.assertEqual(len(hits), 1, hits)
             self.assertIn("other.c", hits[0])
+
+
+class CiTriggerTest(unittest.TestCase):
+    TRIGGER = re.compile(r"grep -qE '(\^\(.*?\))'", re.S)
+
+    @staticmethod
+    def triggers(text: str) -> list[str]:
+        return CiTriggerTest.TRIGGER.findall(text)
+
+    @staticmethod
+    def stale(trigger: str, paths: list[str]) -> list[str]:
+        pattern = re.compile(trigger)
+        return [p for p in paths if not pattern.search(p)]
+
+    def test_both_triggers_match_every_file_the_export_reads(self):
+        text = (ROOT / ".github/workflows/ci.yml").read_text()
+        triggers = [t for t in self.triggers(text) if "tools/oraclekit" in t]
+        self.assertEqual(len(triggers), 2)
+        paths = oraclekit.source_paths(ROOT)
+        self.assertTrue(len(paths) > 20)
+        for trigger in triggers:
+            self.assertEqual(self.stale(trigger, paths), [])
+
+    def test_an_unlisted_read_is_refused_and_the_listed_ones_are_in_source_paths(self):
+        with self.assertRaises(ValueError):
+            oraclekit.explicit(ROOT, "docs/other.md")
+        self.assertLessEqual(oraclekit.EXPLICIT_SOURCES, set(oraclekit.source_paths(ROOT)))
+
+    def test_a_trigger_without_the_docs_paths_is_stale(self):
+        text = (ROOT / ".github/workflows/ci.yml").read_text()
+        trigger = next(t for t in self.triggers(text) if "tools/oraclekit" in t)
+        without = re.sub(r"\|docs/[^|)]*", "", trigger)
+        self.assertIn("docs/replay-format.md", self.stale(without, oraclekit.source_paths(ROOT)))
 
 
 if __name__ == "__main__":

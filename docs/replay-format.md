@@ -429,6 +429,14 @@ The replayer's table is outside the block, so a ref to it is the difference of t
 frees such a table frees the replayer's memory, which is why the module's allocator makes it. The replayer calls the exe's `operator new`, so such a table is for native replays; a WASM
 module has an allocator of its own that the host does not call.
 
+### A pointer of a table kind outside its table
+
+A table kind can name a kind of the same type with no table as its `outside` kind: `"SpatialBucket": {..., "outside": "OverflowBucket"}`. A pointer of the
+table kind that is not inside the table (a ref field, an argument or a walked object) is then the outside kind, by the name that kind's own first sight gave it:
+`w Unit#5.spatialBucket OverflowBucket#1`, the overflow bucket that `Game.overflowBucket` names, where it would otherwise be `SpatialBucket#?`. The walk reaches
+it as the outside kind, with that kind's fields, and the replayer accepts the outside kind wherever the table kind is expected. `replayschema.py --check`
+fails for an `outside` on a kind with no table, or naming a kind that is not a state kind of the same type with no table.
+
 ### A pointer into the object itself
 
 A field of kind `self` points into the object that holds it. `{"name": "screen", "kind": "self", "member": "screenPos"}` is `Eye.screen`, a `Ref` to the same
@@ -1592,6 +1600,8 @@ One line per group, the engine's own services written by what they do:
   i services.SimAlloc 64 = alloc#1
   i services.<tagged allocation> "Player Info" 185 = PlayerInfo#1
   i services.SimFree alloc#1
+  i services.SimRealloc null 16 = alloc#2
+  i services.SimRealloc alloc#2 1216 = alloc#3
   i services.RecordSimEvent 2 1 [3,4] 2
   i services.GameRand main = 4620
   i services.<slot lookup> 77 = 2
@@ -1602,7 +1612,8 @@ One line per group, the engine's own services written by what they do:
 The services of the files and data group are `BuildDataPath`, the TDF calls that the subsystems make on records and files
 (`TdfFile_LoadFile`, `TdfFile_SelectRecord`, `TdfRecord_GetFieldInt` and the others of `interfaces/services.h`) and a formatted write to a
 file (the format and the formatted text); the commands group is a translation of a text, the reset of a command argument list and a
-checksum of a buffer; sim plumbing is `SimAlloc`, the tagged allocation (the size and the tag are compared), `SimFree`, `RecordSimEvent`
+checksum of a buffer; sim plumbing is `SimAlloc`, the tagged allocation (the size and the tag are compared), `SimFree`, `SimRealloc` (the old
+allocation's name, the size and the new allocation's name), `RecordSimEvent`
 (kind, flags, args and count), `GameRand` and `RandomInt`, the capture allocation of Snapshots and the lookups between a player slot and
 its network id; the load reads are the loads of an animation file, of an animation of it, of an entry and of a frame of an entry or of a
 cursor, and the loads of a 3D model and of its height, with results that are objects of the load kinds `Gaf`, `FrameTable`, `GafFrame` and
@@ -1612,10 +1623,13 @@ saved game that a module calls are the imports `services.HapiBank_OpenAccount`, 
 the box reads and seeks, are recorded as `files.<Slot>` imports, as any import is. A hook records only for the thread that opened the slot, so
 the calls of the loading thread or the drawing code that overlap a slot are not its calls.
 
-A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation and `SimFree`, which the block source defines) is not
+A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation, `SimFree` and `SimRealloc`, which the block source defines) is not
 defined by the replayer. The hook in the real function asks `call.Answered()`, which is true only while the replayer runs a slot, and the
 generated answer takes the place of the function: it checks the `i` line the module would have written, makes the real allocation and names the
-block as the recording does (`alloc#1`, or the object of the tag's kind) or, for `SimFree`, lets the real free go on. The replayer's own
+block as the recording does (`alloc#1`, or the object of the tag's kind) or, for `SimFree`, lets the real free go on. `SimRealloc` makes the real
+reallocation of the block the module passes, so its bytes after the call are the old block's, kept, and zeros past the old size, as in the game; the
+result keeps the old block's name when the block did not move, and a block that moved takes a new name, as a `SimAlloc` result does. The
+block must be one the replayer allocated in the sim block (the result of an earlier import line, or null): a reallocation of any other address stops the replay. The replayer's own
 allocations are never answered. The services of a 3D model (its load and its height) are linked the same way, since the replayer links the source of the model loader to run the load lines (see Load inputs):
 inside a slot they answer from the recording's `i` lines, and the replayer's own call of the model loader for a load line is no import. A service in a source nothing links keeps the definition the tool writes.
 
@@ -1721,6 +1735,7 @@ players:
 - `VictoryMoveUnitToRadius` met (`satisfied` and `celebrated` set by the unit scan): `mission-defeat-passes-x` records the condition (its centre put on the ground by `los_radar.ClampWorldPosToTerrain` at tick 0, and 14 units in range from `map.UnitsInRange`), but none of them is a finished `CORFAV` of player 0, and the `ARMCARRY` of `mission-radius` never reaches its radius before the run ends at tick 2700.
 - The victory and defeat conditions of the scenarios `mission-kill-mobile`, `mission-build-unit`, `mission-passes-x`, `mission-passes-z`, `mission-timer`, `mission-victory`, `mission-defeat-of-type`, `mission-defeat` and `commander-death` are kinds of the schema, and each scenario records and replays equal over a window of its checks, but no committed recording holds them: each file costs about 0.75 MB for the units of the players' ranges, which every window walks. `VictoryKillAllOfType`, `DefeatAllUnitsKilled` and `DefeatAllUnitsKilledOfType` are the three classes with a second base that the committed recordings scan with.
 - `SaveConditions`, `LoadConditions`, `RegisterConditions`, `FreeConditions`, `DeleteConditions`, `NewConditions`, `LoadPlayers`, `SavePlayers`, `LoadPlayerControllers`, `InitPlayers`, `FreePlayers`, `SetupPlayerSlot`, `RebuildAIFeatureCells`, `LoadDefaultAIScript` and `InitPlayerResources` are not recorded (`load class`): the match is set up and torn down, saved and loaded with them, and the traces of every scenario already cover that.
+- A victory or defeat check of an empty condition list (the all-victory and any-defeat checks, which add `VictoryDestroyAllUnits` or `DefeatAllUnitsKilled` with `services.SimAlloc`): no scenario reaches it, and none can. `RegisterConditions` adds the same default condition to an empty list when the mission loads (`MissionConditions::RegisterConditions`, run by every mission and every skirmish map), so a list is never empty when a tick checks it. `services.SimAlloc` is an import of players for the allocation all the same.
 - `UpdateBlink` is not recorded: only the in-game dialogs call it, and it steps the blink of the player markers, which the display reads.
 - `UpdatePlayers` and `UpdatePlayersOnStream` are not recorded: they are the scheduler's phase driver, which calls `UpdatePlayerHead`, `UpdatePlayerBody`, `UpdatePlayerTail` and `UpdatePlayersFinish` through the seam table (each recorded on its own) and the other subsystems' slots.
 
@@ -1764,7 +1779,12 @@ los_radar:
 
 map:
 
-- `Apply` of RECLAIM_FOOTPRINT and LOAD_PATH_LOCK_STAMP: `LoadUnit` publishes them for the units of a loaded game (RECLAIM_FOOTPRINT only for a unit with bit 4 of `cobStateFlags`), and no map recording loads one.
+- `Apply` of RECLAIM_FOOTPRINT: `LoadUnit` publishes it for a unit of a loaded game with bit 4 of `cobStateFlags`, and no saved game of a scenario has one (`tools/coverage.py` shows no scenario reaching the reclaim).
+- The outcomes 0 of `Apply` but the refusal of SET_YARD: the size checks, the null unit, a negative PASS_MAPS size, the refusals of BUCKET_UNLINK and BUCKET_PREPEND, LOAD_PATH_LOCK_STAMP without motion and the unknown kinds. No publisher sends such an event in any scenario.
+- `PickRandomReclaimableResourcesInRadius` (`record: false`, #1267): scenarios reach it (`orders-air`, `mission-kill-of-type`), but the recorder has no slot form for its `Vec3**` and `float*` results, and its WASM glue passes the caller's stack pointers as objects.
+- `CanBuildAt` with a player (the visibility test): only the control panel passes a player, and it calls map's `CanBuildAt` directly (`presentation,map,call,CanBuildAt` in `data/coupling.csv`), not through the seam the recorder hooks.
+- `GetGroundHeight`'s -1: the only call off the map through the seam is the feature placement at tick 0 of `mission-radius`, whose whole run of 12,000 ticks cannot be recorded (the recording run times out after 1080 s), and a window cannot start at tick 0. The call off the map at tick 1000 of `orders-air-fights` comes from a caller that does not go through the seam.
+- The truncation of the draft level to a byte (`Game.seaLevel` - `UnitDef.draft` outside 0 to 255): no unit of a scenario has a draft above the sea level. A level from the draft that returns 1 is in `six-hundred-isles`.
 
 scripts:
 
@@ -1787,6 +1807,16 @@ orders:
 - The constructor that loads an order from a saved game, and the helpers that resolve its kind and unit type by name: it runs only when a saved game loads, which is load class. Its rows go under the same name as the other constructors of `Order`, so the schema's rules on the saved record say it, and the slots' function lists leave its helpers out.
 - A build order of the unit type with index 0: the `unitid` fields that lead the walk from an order's `type` to its `UnitDef` follow no id of 0, as for a unit id, so `UnitDef#0` would have no `r` lines, and the walk also skips an id at or past the
 count of the definition table. No recorded window builds either.
+
+movement:
+
+- `Apply` of SET_SPEED: only a remote machine's unit state publishes it (`ReadNetState`, on a network game), and no scenario is one. `HasNetState` is a recorded slot that no scenario calls, for the same reason: the units pass asks it only of a unit of a network game.
+- A refused event of `Apply` (a size below the header's or the kind's, a target the kind cannot take, an unknown kind): no scenario publishes one, so every `return 0` of the slot is unreached by a run of the suite (`tools/coverage.py`).
+- `Apply` of SET_HEADING and the follow offset of a path order that follows a unit (`flags & 2` of an order that tracks its unit): only `orders-air-fights` reaches them (SET_HEADING at tick 300, the offset from tick 1171), and the one window of that scenario's file is `[8, 40]`, which holds SET_FLIGHT_MODE. A recording replays against the native module only while its window has no free of a block followed by an allocation of the same size: the replayer's block heap hands out another address than the recorded run's did, and the first `services.SimFree` of the wrong name is a difference (`orders-air-fights` diverges at tick 213, `orders-guard-attacked` at tick 82 and `units-transport` at tick 4411 when their windows are widened). Movement's `fresh_allocations` (as orders has it) lets the window 296 to 304 of `orders-air-fights`, which holds SET_HEADING, replay, but a window that starts at tick 29 or earlier and reaches tick 304 still fails at a `units.UnitRefInit` name, and a window that holds SET_HEADING cannot also hold SET_FLIGHT_MODE (tick 30), which no other recording has, so the stored window stays at 8 to 40.
+- `NewPathOrderToUnitAt`, `NewAirManeuverOrder` and every method of an air maneuver order, `LiteGoal` and the goals of a type-3 player (`PackedPosGoal`, `PatrolGoal`): no scenario reaches them. A unit of a remote player is created only by a network message, and nothing else asks for a maneuver order or a path order at a unit's position.
+- The carried water line of the position update (a carried unit whose type floats keeps the line of the water): no scenario carries one.
+- The halving of the speed of a unit that a blocked cell holds (`speed` above half its top speed): the recordings of the blocked-cell branch (`mission-build-unit`) have the speed at its half already, and a coverage-build run's count of it is not reproduced by the modern build's own runs.
+- `ApplyPathEvent` is `record: false`: the event is pathfinding's, which has no event table, and the waypoints are an array in the block.
 
 ## Replaying
 
@@ -1922,12 +1952,17 @@ wine build/modern/replay_inject_test.exe --expect 63 result tests/replay/map/ord
 ```
 
 The recordings of map 5.0 (map 7.0 recordings call the pass map slots `PassMapGet` and `PassMapInBounds`; map 7.1 recordings, of #1019, write the path lock stamp in ADD_UNIT where 7.0 published PLACED to movement), which the modern build runs as native code in every mode (it has no WASM module yet), where `Apply` is called with each event map is given: `ui-build-place` (the whole run: `BuildAllPassMaps` at load, `Apply` with PASS_MAPS, ADD_UNIT and REMOVE_UNIT, `CanBuildAt`, `CanPlaceUnitFootprint`, `SnapWorldPosToFootprint`, `GetGroundHeight`, `PassMapGet`, `PassMapInBounds`), `orders-air`, ticks 1020 to 1585 only
-(`Apply` with ADD_UNIT, REMOVE_UNIT, SET_YARD, BUCKET_UNLINK and BUCKET_PREPEND, `CanPlaceFootprintAt`, `CanBuildAt`, `CanPlaceUnitFootprint`, `GetGroundHeight`, `PassMapGet`, `PassMapInBounds`) and `orders-air-repair`, ticks 380 to 385 only (`Apply` with ADD_UNIT, REMOVE_UNIT and CLEAR_UNIT, `IsPadSlotFree`, `CanPlaceUnitFootprint`, `GetCellMeanHeight`, `GetGroundHeight`), `console-features`, ticks 159 to 162 only (`Apply` with SET_SEA_LEVEL, the `+sealevel 20` of tick 160), and `console-units`, ticks 109 to 112 only (`Apply` with SET_EDGE, the `+edge 10 10` of tick 110). `RefreshMovedUnits` and `RefreshUnitIfStale`, map's pass-map refreshes since 5.0, are not recorded yet (`record: false`, #660 part 3): they write units' stamps and publish CELLS_CHANGED, which the recorder has no form for.
+(`Apply` with ADD_UNIT, REMOVE_UNIT, SET_YARD, BUCKET_UNLINK and BUCKET_PREPEND, `CanPlaceFootprintAt`, `CanBuildAt`, `CanPlaceUnitFootprint`, `GetGroundHeight`, `PassMapGet`, `PassMapInBounds`) and `orders-air-repair`, ticks 380 to 385 only (`Apply` with ADD_UNIT, REMOVE_UNIT and CLEAR_UNIT, `IsPadSlotFree`, `CanPlaceUnitFootprint`, `GetCellMeanHeight`, `GetGroundHeight`), `console-features`, ticks 159 to 162 only (`Apply` with SET_SEA_LEVEL, the `+sealevel 20` of tick 160), and `console-units`, ticks 109 to 112 only (`Apply` with SET_EDGE, the `+edge 10 10` of tick 110). The recordings of #1262 hold the paths those do not:
+`load-midgame`, ticks 900 to 902 of the game `save-midgame` saves at tick 900, loaded (`Apply` of LOAD_PATH_LOCK_STAMP twice at tick 900, with stamps 874 and 888, ADD_UNIT 4 times and PASS_MAPS 544 times),
+`sensors-los-off`, ticks 1520 to 1522 (the refusal of SET_YARD at tick 1521, `Apply` outcome 0), `orders-guard-attacked`, ticks 200 to 202 (ADD_UNIT of a unit off the map at tick 201,
+which map puts in the overflow bucket: `w Unit#5.spatialBucket OverflowBucket#1`), `edges-economy-targeting`, ticks 114 to 118 (a CLEAR_UNIT each tick whose unit overlapped another, so the re-claim
+writes the other unit's flags and cells: `w Unit#516.flags` and `w Cell#4084.unit 516` at tick 114, and `GetGroundHeight` on uneven ground with a fraction, first at tick 115) and `six-hundred-isles`, ticks 90 and 91 (`CanPlaceUnitFootprint` of a structure on water at tick 90,
+whose level is the draft's, `w SimGlobals.g_lastPlaceHeight 76`, sea level 80 less a draft of 4, and 237 `CanBuildAt` of the computer players). `RefreshMovedUnits` and `RefreshUnitIfStale`, map's pass-map refreshes, are recorded since #1262, in `orders-air`, `ui-build-place`, `load-midgame`, `sensors-los-off`, `edges-economy-targeting` and `six-hundred-isles`.
 A window cannot start at tick 0, so only a whole run holds the load-time `BuildAllPassMaps`. The first call that names a field of `Cell` writes it for every cell of the table (a map of 224 by 102 cells is 22,848 elements of each field, a few lines a field as runs, "A table recorded as changed elements"),
-which is most of each file, and after that only the cells a call changed. RECLAIM_FOOTPRINT and LOAD_PATH_LOCK_STAMP are in no recording ("Not recorded").
+which is most of each file, and after that only the cells a call changed. RECLAIM_FOOTPRINT is in no recording ("Not recorded").
 The spatial grid `Game.cells_1429f` is the table of `SpatialBucket` (`width_142a3` times `height_142a7` buckets, included under `pack1:` because the game lays a bucket out in 10 bytes, and listed before `Cell` so that the units
 of a chain are recorded whole before a cell's `occupant` reaches them with a limit), `Game.overflowBucket` is a `ref` to `OverflowBucket`, a kind of the same type with no table, and the unit a cell holds is reached through its
-`occupant` field (a `unitid` over `unit`). A unit whose bucket is the overflow bucket is written `SpatialBucket#?` and cannot be replayed: no committed recording has one. The replayer defines `operator delete` over `SimFree`, as the game does.
+`occupant` field (a `unitid` over `unit`). A unit whose bucket is the overflow bucket is written `OverflowBucket#1`, the `outside` kind of `SpatialBucket` ("A pointer of a table kind outside its table"). The replayer defines `operator delete` over `SimFree`, as the game does.
 
 `replay_inject_test.exe` is also built with the feature-HP injection of 20000 (the damage test of the feature damage, a feature killed by the damage it has taken, compared with 20000 more), and the divergence is reported at call 404 of `commander-death` and at the first import that differs, `import 1 los_radar.GetMapCell` (a feature that is not killed makes no kill call):
 
@@ -2025,7 +2060,7 @@ The injected change of scripts is the turn step of a piece animation scaled by 2
 wine build/modern/replay_inject_test.exe --expect 22 "ModelState#5.pieces[1].short_12" tests/replay/scripts/orders-air.txt
 ```
 
-The recordings of movement 5.0, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of a few ticks to a hundred, each of 10 to 80 KB: `orders-guard-attacked` (ticks 8 to 30: `UpdateMotion` 130, `Apply` 6, `UnitTarget` 3, `NewApproachRadius` 2), `orders-air-fights` (ticks 8 to 40: `UpdateMotion` 221, `Apply` 9, `UnitTarget` 4, `NewPathOrderAt` and `NewPointMarker`), `orders-air-repair` (ticks 668 to 760: `UpdateMotion` 279, `Apply` 27, `NewPathOrderToUnitAtAngle` 6, with 182 `scripts.GetPiecePosition` and the links and unlinks of the reference a `PathOrder` embeds), `orders-air` (ticks 4090 to 4102: `UpdateMotion` 78, `NewPathOrderAt` and `NewPathOrderToUnit`, with `scripts.GetPieceAngles`), `units-transport` (ticks 4408 to 4416: `UpdateMotion` 27 and a `NewPointMarker`) and `orders-build-patrol` (ticks 148 to 162: `UpdateMotion` 30, `NewApproachRadius` and `NewRingApproach`, with `pathfinding.Submit` and `Cancel`). The new orders are the object result form (`o result ApproachRadius#1`), a target in an event is its offset (`a event.target ApproachRadius#1`), and most imports are the `services.SchedPublish` of an effect, after which the fields that units' handlers change are `o` lines (`An object field that an import changes`). `replay_inject_test.exe` is also built with the speed-divisor injection of 0x6c0000 (the 0x640000 that divides the speed range of a unit when its velocity is set from its heading), and the divergence is reported at call 1 of `orders-build-patrol` and at `UnitMotion#2.velocityX` (recorded -50187, replayed -46469):
+The recordings of movement 5.0, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of a few ticks to a hundred, each of 10 to 80 KB: `orders-guard-attacked` (ticks 8 to 30: `UpdateMotion` 130, `Apply` 6, `UnitTarget` 3, `NewApproachRadius` 2), `orders-air-fights` (ticks 8 to 40: `UpdateMotion` 221, `Apply` 9, `UnitTarget` 4, `NewPathOrderAt` and `NewPointMarker`), `orders-air-repair` (ticks 668 to 760: `UpdateMotion` 279, `Apply` 27, `NewPathOrderToUnitAtAngle` 6, with 182 `scripts.GetPiecePosition` and the links and unlinks of the reference a `PathOrder` embeds), `orders-air` (ticks 4090 to 4102: `UpdateMotion` 78, `NewPathOrderAt` and `NewPathOrderToUnit`, with `scripts.GetPieceAngles`), `units-transport` (ticks 4408 to 4416: `UpdateMotion` 27 and a `NewPointMarker`) and `orders-build-patrol` (ticks 148 to 162: `UpdateMotion` 30, `NewApproachRadius` and `NewRingApproach`, with `pathfinding.Submit` and `Cancel`). Seven more recordings cover what the first six did not (#1248): `mission-capture` (ticks 122 to 124, a campaign mission: 216 `UpdateMotion`; the units' `pitch` is -217, 217, 2960 and 3356, so the slope table of the speed of a ground unit is read at its indexes -1, 0 and 1, and the steering of an aircraft rounds its steps through a float, where the same steps in double end one unit of 16.16 lower: the recorded z step of the velocity is 4971 and the double's 4970, so only an implementation that rounds the steps as the reference does replays equal), `console-ilose` (ticks 29 to 31: `Apply` of DESTROY, which frees the unit's motion and its goal), `load-targets` (ticks 150 and 151: `Apply` of LOAD for two units of the loaded game), `save-midgame` (ticks 899 to 902: `TargetType`, called while the game is saved), `units-transport-ship` (ticks 91 to 98: `UpdateMotion` of a ship, whose speed is capped to half its range under the sea), `mission-build-unit` (ticks 71 to 83: 1,214 `UpdateMotion`, with a unit held by a blocked cell: the cell is clamped and the move is published, not a change of cell). The `Apply` of SET_TARGET of an AI search goal writes the two points of its route, `w AiSearchGoal#3.points x:...` in `orders-guard-attacked` and `mission-build-unit`. The new orders are the object result form (`o result ApproachRadius#1`), a target in an event is its offset (`a event.target ApproachRadius#1`), and most imports are the `services.SchedPublish` of an effect, after which the fields that units' handlers change are `o` lines (`An object field that an import changes`). `replay_inject_test.exe` is also built with the speed-divisor injection of 0x6c0000 (the 0x640000 that divides the speed range of a unit when its velocity is set from its heading), and the divergence is reported at call 1 of `orders-build-patrol` and at `UnitMotion#2.velocityX` (recorded -50187, replayed -46469):
 
 ```sh
 wine build/modern/replay_inject_test.exe --expect 1 UnitMotion#2.velocityX tests/replay/movement/orders-build-patrol.txt

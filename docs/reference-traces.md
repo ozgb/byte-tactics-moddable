@@ -221,8 +221,7 @@ the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `re
 `reference-traces-v54`, and the kit at `interfaces-v66`, on the commit of `reference-traces-v55`, pairs with it, as do the kits at `interfaces-v67` and
 `interfaces-v68`, the kit at `interfaces-v69`, on the commit of `reference-traces-v56`, pairs with it, as does the kit at `interfaces-v70`,
 and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs with it, as do the kits at `interfaces-v72` and
-`interfaces-v73`, and the kits at `interfaces-v74` and `interfaces-v75`, on the commit of `reference-traces-v58`, pair with it, as do
-the kits at `interfaces-v76` and `interfaces-v77`, and the kit at `interfaces-v80`, on the commit of `reference-traces-v59`, pairs with it.
+`interfaces-v73`, and the kits at `interfaces-v74` to `interfaces-v80`, on the commit of `reference-traces-v58`, pair with it, as does the kit at `interfaces-v82`, on the commit of `reference-traces-v59`.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -530,7 +529,7 @@ the kits at `interfaces-v76` and `interfaces-v77`, and the kit at `interfaces-v8
   (`class_word_condition`, `class_word_condition_base` and `class_word_goal`: a module finds the entry of the class
   word table, `docs/module-abi.md` section 7.1, that equals an object's word) and `find_slot_none` (`FindSlotByDpid(-1)`
   answers 10 and leaves an import line). Its kit is `interfaces-v74`.
-- `reference-traces-v59` (#1275): the 103 scenarios, the 102 of v58 and `los-radar-cloak` (a cloaked commander with an enemy inside its decloak distance, and the computer player's spatial timer on a control group), with its digests, UI log, interface commands and events; the other scenarios' files are those of v58. Its kit is `interfaces-v80`.
+- `reference-traces-v59` (#1275): the 103 scenarios, the 102 of v58 and `los-radar-cloak` (a cloaked commander with an enemy inside its decloak distance, and the computer player's spatial timer on a control group), with its digests, UI log, interface commands and events; the other scenarios' files are those of v58. Its kit is `interfaces-v82`.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

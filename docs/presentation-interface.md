@@ -27,7 +27,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 
 ## 2. What the core calls
 
-`PresentationSeam` has three entries.
+`PresentationEntries` has three entries.
 
 | Slot | Called | What it takes and gives |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ finds a fact of presentation that a saved game holds and the view does not, that
 The module imports, by group and name, the calls below and nothing else (no clock, no random source, no file or network
 function, as `docs/module-abi.md`, section 9.1).
 
-**`display`** (`DisplaySeam`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
+**`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
 `SpriteBlend`), in the order the module makes them, and the calls that frame them.
 
 | Calls | What they give |
@@ -72,11 +72,11 @@ The item calls carry the fields of the kind's row in that table, in its order; a
 the module does not state one. A draw whose area would be empty may be made or left out. A model is a `DisplayModelItem`
 with its pieces. Every kind of the table has a call, and every call of the group has a kind.
 
-**`sound`** (`SoundSeam`): one call for each kind of `docs/sound-log.md`: `Play`, `Loop`, `PlayFile`, `Wav`, `WavLoop`,
+**`sound`** (`SoundCalls`): one call for each kind of `docs/sound-log.md`: `Play`, `Loop`, `PlayFile`, `Wav`, `WavLoop`,
 `WavFile`, `StopAll` and `StopStream`. A call is a request, as the log records it: what the host's mixer makes of it is not
 judged.
 
-**`commands`** (`PresentationCommandSeam`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
+**`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind. A click on the ground with a selection sends
 one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
 the event is delivered at once, as that section's rule of delivery says.

@@ -57,12 +57,12 @@ def check(root: Path = ROOT) -> list[str]:
             problems.append("%s: %s is in the header and not in the docs" % (what, name))
 
     kinds = first_column(section(display, "### Kinds"))
-    same("display kinds", {camel(k) for k in kinds}, struct_members(header, "DisplaySeam") - FRAME_CALLS)
+    same("display kinds", {camel(k) for k in kinds}, struct_members(header, "DisplayCalls") - FRAME_CALLS)
     with open(root / "data/display_items.csv", newline="") as f:
         items = {r["item"] for r in csv.DictReader(f) if not r["item"].startswith(("none", "internal"))}
     for item in sorted(items - set(kinds)):
         problems.append("display_items.csv: %s is not a kind of docs/display-log.md" % item)
-    same("sound kinds", {camel(k) for k in first_column(section(sound, "## Kinds"))}, struct_members(header, "SoundSeam"))
+    same("sound kinds", {camel(k) for k in first_column(section(sound, "## Kinds"))}, struct_members(header, "SoundCalls"))
     events = set()
     for row in re.findall(r"^\| (.*?) \|", section(ui, "## Scripted input"), re.M):
         for event in re.findall(r"`(key down|key up|char|mouse move|mouse (?:left|right) (?:down|up))\b", row):

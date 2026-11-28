@@ -172,7 +172,7 @@ struct DisplayModelItem {
 };
 
 // What the host draws and plays for a frame: the display calls, one for each kind of item of the display list (docs/display-log.md), in the order the module makes them. A name is a NUL-terminated string spelled as the display log spells it. Hooks: none.
-struct DisplaySeam {
+struct DisplayCalls {
     // Starts a frame with its number, tick and steps; the module makes it before its first item.
     void (__stdcall* FrameBegin)(int frame, int tick, int steps);
     // Ends the frame; no call after it belongs to the frame.
@@ -256,7 +256,7 @@ struct DisplaySeam {
 };
 
 // What the host plays for a frame: the sound requests of the sound log (docs/sound-log.md), in the order the module makes them. A name is the logical name of a sound or a file name. Hooks: none.
-struct SoundSeam {
+struct SoundCalls {
     // The play request: a one-shot sound of the table, at volume (hundredths of a decibel of attenuation) and, when hasPos is 1, at the position x y z.
     void (__stdcall* Play)(const char* name, int volume, int hasPos, int x, int y, int z);
     // The loop request: a looping sound of the table, with the fields of Play.
@@ -276,16 +276,16 @@ struct SoundSeam {
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.
-struct PresentationCommandSeam {
+struct CommandCalls {
     // Publishes an event of a PresentationCommandKind, a payload of size bytes that starts with its interface's event header, as the interface's event; the host refuses any other kind, and delivers the event at once, since the module runs while no tick does.
     void (__stdcall* Send)(const void* event, unsigned int size);
 };
 
 // The entries of a presentation module: the one module of the battle view, the in-game interface, the frontend and the sound, which the core loads and calls once for each frame it draws. It reads the simulation only through the view and keeps its state in its own memory, outside the state block.
-struct PresentationSeam {
+struct PresentationEntries {
     // Starts the module for a session with its load record, and returns 0 when it is ready; outside the tick. Hooks: none.
     int (__stdcall* Load)(const PresentationLoad* load);
-    // Draws one frame: reads the input record, calls DisplaySeam, SoundSeam and PresentationCommandSeam, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds and the commands it made are the frame's whole result. Hooks: none.
+    // Draws one frame: reads the input record, calls DisplayCalls, SoundCalls and CommandCalls, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds and the commands it made are the frame's whole result. Hooks: none.
     int (__stdcall* Frame)(const PresentationFrameInput* input);
     // Ends the session and frees what the module holds, outside the tick. Hooks: none.
     void (__stdcall* Shutdown)(void);

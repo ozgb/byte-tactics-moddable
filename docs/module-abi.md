@@ -1192,16 +1192,16 @@ The presentation module is the one module of the manifest that has no part in th
 entry may hold.
 
 **The entry.** It is named `presentation` and its `interface` is `presentation`. Its `exports` are the slots of
-`PresentationSeam` in the header's order, with these kinds (all are `linear` for a pointer to a record of the module's memory,
+`PresentationEntries` in the header's order, with these kinds (all are `linear` for a pointer to a record of the module's memory,
 `int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, `view` and `files`.
 
 **What it may import.** Four groups, and nothing else:
 
 | Group | Interface struct | Imports |
 | --- | --- | --- |
-| `display` | `DisplaySeam` | all 40 calls, named as the header names them |
-| `sound` | `SoundSeam` | all 8 calls |
-| `commands` | `PresentationCommandSeam` | `Send`, `[linear, int] -> void` |
+| `display` | `DisplayCalls` | all 40 calls, named as the header names them |
+| `sound` | `SoundCalls` | all 8 calls |
+| `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
 | `files` | `FilesSeam` | the calls the module's spec names |
 
 It has no `services` import of the sim (no `Emit`, no allocation in the block, no random draw of the game's streams, no sim

@@ -136,8 +136,8 @@
       "PickRandomReclaimableResourcesInRadius": [["linear", "int", "linear", "linear", "linear", "linear"], "int"],
       "PassMapGet": [["int", "int", "int"], "int"],
       "PassMapInBounds": [["int", "int", "int"], "int"],
-      "RefreshMovedUnits": [["int", "linear"], "void"],
-      "RefreshUnitIfStale": [["int", "linear"], "void"]
+      "RefreshMovedUnits": [["int", "block"], "void"],
+      "RefreshUnitIfStale": [["int", "block"], "void"]
     },
     "mission": {
       "GetGameType": [[], "int"],
@@ -1030,6 +1030,7 @@
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
+          "SimFree": [["linear"], "void"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetSlotDpid": [["int"], "int"],
           "FindSlotByDpid": [["int"], "int"],
@@ -1103,6 +1104,7 @@
         },
         "services": {
           "RandomInt": [["int"], "int"],
+          "SimAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
@@ -1140,8 +1142,8 @@
         "GetGroundHeight": [["linear"], "int"],
         "PassMapGet": [["int", "int", "int"], "int"],
         "PassMapInBounds": [["int", "int", "int"], "int"],
-        "RefreshMovedUnits": [["int", "linear"], "void"],
-        "RefreshUnitIfStale": [["int", "linear"], "void"]
+        "RefreshMovedUnits": [["int", "block"], "void"],
+        "RefreshUnitIfStale": [["int", "block"], "void"]
       },
       "imports": {
         "los_radar": {

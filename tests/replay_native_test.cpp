@@ -1527,6 +1527,23 @@ void CompareOutPtr(const char* name, unsigned kind, const void* pointer, const v
     value.Free();
 }
 
+void CompareOutPtrXz(const char* name, const Vec3* pointer)
+{
+    ReplayText value;
+    if (pointer == nullptr)
+        value.Add("null");
+    else
+        AddVec3Xz(value, pointer);
+    HashText(value.Data());
+    CoreClosing(name, value.Data());
+    const char* recorded = OutLine(name);
+    if (recorded == nullptr)
+        recorded = "no such line";
+    if (strcmp(recorded, value.Data()) != 0)
+        Diff(name, recorded, value.Data());
+    value.Free();
+}
+
 template <class T> void CompareOutScalar(const char* name, const T* object)
 {
     ReplayText value;

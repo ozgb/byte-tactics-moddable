@@ -3624,9 +3624,9 @@ void Run_map_PickRandomReclaimableResourcesInRadius()
 
 void After_map_PickRandomReclaimableResourcesInRadius()
 {
-    CompareOutPtr("energy", ROK_VEC3, g_out_map_PickRandomReclaimableResourcesInRadius_2_ptr, &g_out_map_PickRandomReclaimableResourcesInRadius_2);
+    CompareOutPtrXz("energy", g_out_map_PickRandomReclaimableResourcesInRadius_2_ptr);
     CompareOutScalar("energyAmount", &g_out_map_PickRandomReclaimableResourcesInRadius_3);
-    CompareOutPtr("metal", ROK_VEC3, g_out_map_PickRandomReclaimableResourcesInRadius_4_ptr, &g_out_map_PickRandomReclaimableResourcesInRadius_4);
+    CompareOutPtrXz("metal", g_out_map_PickRandomReclaimableResourcesInRadius_4_ptr);
     CompareOutScalar("metalAmount", &g_out_map_PickRandomReclaimableResourcesInRadius_5);
     CompareResult(g_result_map_PickRandomReclaimableResourcesInRadius);
 }

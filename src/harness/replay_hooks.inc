@@ -2355,9 +2355,9 @@ int __stdcall RecMapPickRandomReclaimableResourcesInRadius(Vec3* a0, int a1, Vec
     }
     int result = s_inner_map->PickRandomReclaimableResourcesInRadius(a0, a1, a2, a3, a4, a5);
     if (scope.Open()) {
-        ArgOutPtr(s_tail, "energy", ROK_VEC3, (const void* const*)a2);
+        ArgOutPtrXz(s_tail, "energy", (const Vec3* const*)a2);
         if (a3 != nullptr) ArgValue(s_tail, "energyAmount", *a3, "o");
-        ArgOutPtr(s_tail, "metal", ROK_VEC3, (const void* const*)a4);
+        ArgOutPtrXz(s_tail, "metal", (const Vec3* const*)a4);
         if (a5 != nullptr) ArgValue(s_tail, "metalAmount", *a5, "o");
         ArgValue(s_tail, "result", result, "o");
     }

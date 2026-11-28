@@ -1737,6 +1737,8 @@ def check_forms(where: str, args: list[dict], result: dict | None, ann: dict) ->
                 errors.append("%s: %s needs a `kind` that is a value kind of the schema" % (where, label))
             elif arg_type(a) != spec["type"] + "**":
                 errors.append("%s: %s is %s, and an outptr of the kind %s is %s**" % (where, label, a["type"], a["kind"], spec["type"]))
+            if "axes" in a and (a["axes"] != "xz" or a.get("kind") != "Vec3"):
+                errors.append("%s: the `axes` of an outptr is xz, and for a Vec3" % where)
             if a.get("dir") not in (None, "out") or "nullable" in a or "when" in a:
                 errors.append("%s: %s is an outptr, which takes no `dir`, `nullable` or `when`" % (where, label))
         elif a["mode"] == "structs":
@@ -3232,6 +3234,8 @@ def arg_out(a: dict, i: int, phase: str, objects: dict, slot: bool = False) -> l
         return []
     if is_outptr(a):
         if slot and phase == "o":
+            if a.get("axes") == "xz":
+                return ['ArgOutPtrXz(s_tail, "%s", (const Vec3* const*)%s);' % (line, var)]
             return ['ArgOutPtr(s_tail, "%s", ROK_%s, (const void* const*)%s);' % (line, upper(a["kind"]), var)]
         return []
     if mode == "scalar" or mode == "stream":
@@ -3668,7 +3672,10 @@ def runner(sub: str, slot: str, s: dict, target: str | None = None) -> list[str]
             L.append("    memset(&%s, 0, sizeof %s);" % (g, g))
             L.append("    %s_ptr = &%s;" % (g, g))
             closing.append(line + " ")
-            after.append('    CompareOutPtr("%s", ROK_%s, %s_ptr, &%s);' % (line, upper(a["kind"]), g, g))
+            if a.get("axes") == "xz":
+                after.append('    CompareOutPtrXz("%s", %s_ptr);' % (line, g))
+            else:
+                after.append('    CompareOutPtr("%s", ROK_%s, %s_ptr, &%s);' % (line, upper(a["kind"]), g, g))
             call.append("&%s_ptr" % g)
         elif m == "scalar":
             L.append("    %s %s = ArgScalar<%s>(\"%s\");" % (t, v, t, line))

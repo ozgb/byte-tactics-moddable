@@ -2511,6 +2511,15 @@ class ArgumentShapes(unittest.TestCase):
         self.assertIn('CompareOutPtr("energy", ROK_VEC3, g_out_map_Pick_0_ptr, &g_out_map_Pick_0);', runner)
         self.assertIn("g_seams.map->Pick(&g_out_map_Pick_0_ptr)", runner)
 
+    def test_an_outptr_with_axes_xz_records_and_compares_x_and_z_only(self):
+        args = {"energy": {"mode": "outptr", "kind": "Vec3", "axes": "xz"}}
+        self.assertEqual(self.errors([("Vec3**", "energy")], args), [])
+        s, _ = self.slot([("Vec3**", "energy")], args, "int", {"mode": "scalar"})
+        self.assertEqual(rs.arg_out(s["args"][0], 0, "o", {}, True), ['ArgOutPtrXz(s_tail, "energy", (const Vec3* const*)a0);'])
+        self.assertIn('CompareOutPtrXz("energy", g_out_map_Pick_0_ptr);', "\n".join(rs.runner("map", "Pick", s)))
+        errors = self.errors([("Vec3**", "energy")], {"energy": {"mode": "outptr", "kind": "Vec3", "axes": "xy"}})
+        self.assertTrue(any("`axes` of an outptr is xz" in e for e in errors), errors)
+
     def test_an_outptr_is_a_pointer_to_a_pointer_to_a_value_kind(self):
         for ctype, kind in (("Vec3*", "Vec3"), ("Vec3**", "Point16"), ("Vec3**", "Unit")):
             errors = self.errors([(ctype, "energy")], {"energy": {"mode": "outptr", "kind": kind}})

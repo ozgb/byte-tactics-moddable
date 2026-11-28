@@ -1501,8 +1501,8 @@ driver writes no line and the slots it calls are recorded on their own, as befor
 its own driver, and the native replayer through the native slots in the same order.
 
 A driver that delivers events to the subsystems' inboxes between its slots (the units pass) makes each delivery the import
-`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.5) that a module imports to run the events queued for a scheduler
-module before it goes on. `<module>` is the scheduler module id, the `SchedModule` enum of `src/util/engine_services.h`: engine 0, economy 1,
+`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.4) that a module imports to run the events queued for a scheduler
+module before it goes on. `<module>` is the scheduler module id: engine 0, economy 1,
 units 2, orders 3, players 4, features 5, weapons 6, map 7, wind_meteors 8, targeting 9, ai 10, los_radar 11, pathfinding 12, scripts 13, movement 14. The import is
 re-entrant like the command service (`"nested": true`): the events that a delivery runs through the recorded subsystem's own `Apply` are `c` lines
 straight after the delivery's `i` line, in the order they ran, each indented four spaces: `c units.Apply (<event value>) <size> = <result>`.

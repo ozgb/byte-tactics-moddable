@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T18:05:05+00:00",
+ "generated": "2026-11-28T19:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -585,7 +585,7 @@
    "recordings": 8,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1199,
@@ -595,6 +595,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 72,
+     "title": "Implementer: impl/orders",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/72",
+     "live": true
+    },
     {
      "number": 61,
      "title": "Add: Specify the orders subsystem",
@@ -719,15 +726,15 @@
    "kit": "partial",
    "kit_note": "contract in the kit, gate waits on #1291",
    "recordings": null,
-   "spec": "none",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1291,
     "title": "Spec: Write the host display, audio and input spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1291",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": []

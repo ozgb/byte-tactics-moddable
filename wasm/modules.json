@@ -1142,6 +1142,7 @@
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
+          "SchedPassDeliver": [["int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },

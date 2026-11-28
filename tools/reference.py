@@ -146,6 +146,7 @@ GATE_TIER = (
     "hailstorm-los-off",
     "load-midgame",
     "load-targets",
+    "los-radar-cloak",
     "mission-build-unit",
     "mission-capture",
     "mission-defeat-passes-x",

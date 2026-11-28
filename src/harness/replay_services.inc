@@ -319,6 +319,15 @@ void ReplayImportEnd(ReplayImport& c)
         AddAllocName(t, a[0].v.p);
         break;
     }
+    case RI_SIM_REALLOC:
+    {
+        AddSpace(t);
+        AddAllocName(t, a[0].v.p);
+        AddSpace(t);
+        t.AddInt(a[1].v.i);
+        AddRealloc(t, a[0].v.p, (c.result.kind == 1 ? c.result.v.p : nullptr));
+        break;
+    }
     case RI_RECORD_SIM_EVENT:
     {
         AddSpace(t);

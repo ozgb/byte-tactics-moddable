@@ -940,10 +940,14 @@ class Phase(unittest.TestCase):
         _, errors = build(read_rows(), ann)
         self.assertIn("features.UpdateFeatures: `phase` lists the slots the phase driver calls", errors)
 
-    def test_a_phase_driver_takes_no_argument(self):
+    def test_a_phase_driver_returns_nothing(self):
         slot = {"name": "Apply", "params": [{"name": "event"}], "ret": "int"}
         self.assertEqual(rs.check_phase("x.Apply", ["Update"], slot, ["Apply", "Update"], {}),
-                         ["x.Apply: a phase driver takes no argument and returns nothing"])
+                         ["x.Apply: a phase driver returns nothing"])
+
+    def test_a_phase_driver_may_take_an_argument(self):
+        slot = {"name": "UpdateOnStream", "params": [{"name": "stream"}], "ret": "void"}
+        self.assertEqual(rs.check_phase("x.UpdateOnStream", ["Update"], slot, ["UpdateOnStream", "Update"], {}), [])
 
 
 class ProductCounts(unittest.TestCase):

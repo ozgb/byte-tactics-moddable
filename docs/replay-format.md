@@ -1493,8 +1493,8 @@ replayer's native table keeps its `native` symbol in place. The tool rejects `"r
 A slot the scheduler calls once a tick and that only calls other slots of its subsystem in order is a phase driver. It is annotated
 `"phase"` with the slots it calls, in order: features' `UpdateFeatures` is
 `"phase": ["FeatureTypeCount", "AnimateFeatureType", "ScanFeatureCell", "FirstFeatureSpot", "UpdateFeatureSpot"]`. The tool makes it a
-recorded slot with no argument and no result, whose functions and read and write sets are the union of the slots it names, and
-rejects a `phase` on a slot with arguments or a result, and one that names a slot of another subsystem, an unrecorded slot or
+recorded slot with no result, whose functions and read and write sets are the union of the slots it names, and
+rejects a `phase` on a slot with a result, and one that names a slot of another subsystem, an unrecorded slot or
 another phase driver. A run records it only when its `record` line ends in `phase`: then each tick is one `call <tick>
 UpdateFeatures` line, and the slots it calls are inside it, so their imports and writes are the driver's. In any other run the
 driver writes no line and the slots it calls are recorded on their own, as before. A module replays the phase recording through

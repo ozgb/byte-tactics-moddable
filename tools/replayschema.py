@@ -1371,12 +1371,12 @@ def resolve_conditions(ann: dict, object_fields: list, object_index: dict) -> li
 
 
 def check_phase(where: str, phase, slot: dict, names: list[str], notes: dict) -> list[str]:
-    """Errors for `phase`: the phase driver takes no argument and returns nothing, and names the recorded slots of its subsystem it calls, in order."""
+    """Errors for `phase`: the phase driver returns nothing, and names the recorded slots of its subsystem it calls, in order."""
     if not isinstance(phase, list) or not phase or not all(isinstance(n, str) for n in phase):
         return ["%s: `phase` lists the slots the phase driver calls" % where]
     errors = []
-    if slot["params"] or slot["ret"] != "void":
-        errors.append("%s: a phase driver takes no argument and returns nothing" % where)
+    if slot["ret"] != "void":
+        errors.append("%s: a phase driver returns nothing" % where)
     for n in phase:
         if n not in names or n == slot["name"]:
             errors.append("%s: `phase` names %s, which is no other slot of the interface" % (where, n))

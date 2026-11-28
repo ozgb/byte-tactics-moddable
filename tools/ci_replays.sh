@@ -56,3 +56,5 @@ while IFS=$'\t' read -r log name variant expect field file; do
 done < <(rows wasm-inject)
 cp tests/wasm/fixtures/mission_pointer_fields.wasm "$bindir/"
 run replay_wasm_pointer_fields replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/mission_pointer_fields.wasm" --no-budgets tests/wasm/fixtures/mission_pointer_fields.txt
+cp tests/wasm/fixtures/features_load_pointers.wasm "$bindir/"
+run replay_wasm_load_pointers replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/features_load_pointers.wasm" --no-budgets tests/wasm/fixtures/features_model_pointer.txt tests/wasm/fixtures/features_smoke_cursor.txt

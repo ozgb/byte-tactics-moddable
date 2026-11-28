@@ -308,6 +308,13 @@ class Budgets(unittest.TestCase):
         self.assertEqual(self.publishes_problems({"132": size}, interface="map"), [])
         self.assertTrue(any("size 4" in p for p in self.publishes_problems({"132": 4}, interface="map")))
 
+    def test_publishes_accepts_an_event_for_the_modules_own_inbox(self):
+        game = wm.game_manifest()
+        orders = next(m for m in game["modules"] if m["name"] == "orders")
+        self.assertEqual(orders["publishes"]["295"], wm.routed_kinds("orders")[295])
+        self.assertEqual(wm.check_publishes(dict(game, modules=[orders])), [])
+        self.assertTrue(any("size 4" in p for p in wm.check_publishes(dict(game, modules=[dict(orders, publishes={"295": 4})]))))
+
     def test_routed_kinds_are_the_routes_of_an_outbox(self):
         self.assertEqual(wm.routed_kinds("wind_meteors"), {80: 36})
         self.assertEqual(wm.routed_kinds("no_such_outbox"), {})

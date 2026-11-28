@@ -261,6 +261,16 @@ what it reads. Every route into orders that is published inside the tick is sync
 order's `flags_42` and `GetOrderType` a unit's order table and flags, both written only by orders' own handlers at
 their publisher's statement, and `MissionTypeFromName` reads a table that no event writes.
 
+**The order type table's text words.** An entry of the order type table, whose index `GetOrderType` returns and
+`MissionTypeFromName` finds by name, holds two words of text: `name`, the order type's name (what `MissionTypeFromName`
+matches, without regard to case), and `value`, the status text a unit's order shows. Both are addresses of NUL-terminated
+strings that the core owns. The core fills the table in `RegisterAllOrderTypes`, outside the tick, from the order types
+of every module, and empties it in `ClearOrderTypeTable`; no slot of orders writes an entry, and `GetOrderType` returns
+an index and takes no entry as an argument. The words are not block offsets (the pointer rule of `docs/module-abi.md`,
+section 7.1, is for what a module stores in the block), they are not addresses of the module's own memory, and a module
+never follows them or keeps them: the kit does not record them (the `OrderTableEntry` of `data/replay_schema.json`
+holds `notify`, `markerAnim` and `flags` only), and a module names an order type by its index.
+
 **The routes.** Every route, with its reason. The routes below that orders published before this change are final and
 cite the document that decided them; the routes new in this change cite the gate (section 8) or #952's rule.
 

@@ -303,6 +303,25 @@ IMPORT(SimFreeImport)
     return nullptr;
 }
 
+IMPORT(SimReallocImport)
+{
+    void* p = GlueLinear((unsigned)a[0].i32);
+    if (p != nullptr) {
+        if (!SimOwns(p))
+            return GlueImportError("SimRealloc", "the pointer is outside the sim block");
+        LiveProbe probe = {p, 0};
+        SimBlockForEach(ProbeLive, &probe);
+        if (!probe.found) {
+            a[0].i32 = 0;
+            return nullptr;
+        }
+    }
+    unsigned address;
+    const char* error = GlueAddressOf("SimRealloc", SimRealloc(p, (unsigned)a[1].i32), 1, &address, "pointer");
+    a[0].i32 = (int)address;
+    return error;
+}
+
 IMPORT(RecordSimEventImport)
 {
     unsigned count = (unsigned)a[3].i32;
@@ -470,6 +489,7 @@ const GlueImport kServiceImports[] = {
     {"services", "SimAlloc", "i>i", SimAllocImport},
     {"services", "SimAllocTagged", "ii>i", SimAllocTaggedImport},
     {"services", "SimFree", "i>", SimFreeImport},
+    {"services", "SimRealloc", "ii>i", SimReallocImport},
     {"services", "RecordSimEvent", "iiii>", RecordSimEventImport},
     {"services", "SimCaptureAlloc", "ii>i", SimCaptureAllocImport},
     {"services", "GetSlotDpid", "i>i", GetSlotDpidImport},

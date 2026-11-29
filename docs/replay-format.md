@@ -1533,6 +1533,13 @@ The services a delivered event makes, such as
 `services.SchedPublish`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
 A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
 
+A publish that the engine delivers at once to the publisher's own inbox (orders' COMMAND, outside the tick: `data/routes.csv`) is the
+same form: the `i services.SchedPublish <outbox> <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
+lines of the events it ran through the recorded subsystem's own `Apply` (the queue the inbox held, then the event itself), and the
+replayer calls `Apply` through the seam with each and compares the result at `<import>.c[<k>]`, as above. A WASM module's `Apply`
+runs inside its `Emit` import for this (`docs/module-abi.md`, section 9.3, "The nesting rule"). A publish with no such delivery has no `c` line,
+so every stored recording is unchanged.
+
 Only the recorded subsystem's own `Apply` is nested (a slot is nested only in a recording of its own subsystem): the deliveries of the players pass to units, ai, los_radar
 and economy run their handlers with no `c` line, as the deliveries to weapons do in the units pass, and the players pass's `c players.Apply` lines are the events
 published to players inside the pass. The players pass is `UpdatePlayers` and `UpdatePlayersOnStream` (`"phase": ["UpdatePlayerHead", "UpdatePlayerBody", "UpdatePlayerTail", "UpdatePlayersFinish", "Apply"]`): the path search (`pathfinding.Step` and `Poll`, then `movement.ApplyPathEvent` for each event, the waypoints as the `array` form), the

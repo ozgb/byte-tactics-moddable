@@ -1,0 +1,69 @@
+"""Tests for tools/presentationrec.py on recordings made here.
+
+    uv run tools/test_presentationrec.py
+"""
+
+import struct
+import unittest
+
+import presentationrec as rec
+
+HEADER = b"BTPR" + struct.pack("<HHIHH", 1, 0, 7, 640, 480)
+
+
+def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0) -> bytes:
+    out = b"F" + bytes([match, mode, 0]) + struct.pack("<IIIII", number, tick, 1, len(inputs), len(events))
+    for item in inputs:
+        out += struct.pack("<iii", *item)
+    for tick_of, message in events:
+        out += struct.pack("<i", tick_of) + message
+    return out + view
+
+
+def whole(data: bytes) -> bytes:
+    return struct.pack("<I", len(data)) + data
+
+
+def delta(size: int, runs) -> bytes:
+    out = struct.pack("<II", size, len(runs))
+    for offset, data in runs:
+        out += struct.pack("<II", offset, len(data)) + data
+    return out
+
+
+class Recording(unittest.TestCase):
+    def test_header(self) -> None:
+        head = rec.header(HEADER)
+        self.assertEqual((head.view_seed, head.width, head.height), (7, 640, 480))
+        with self.assertRaises(rec.Error):
+            rec.header(b"BTPX" + HEADER[4:])
+
+    def test_views_are_rebuilt(self) -> None:
+        data = (HEADER
+                + frame(1, 0, 0)
+                + frame(2, 1, 1, whole(b"abcdef"), inputs=[(5, 3, 4)], events=[(1, bytes(28))], match=1)
+                + frame(3, 2, 2, delta(8, [(1, b"XY"), (6, b"zz")]))
+                + frame(4, 2, 3)
+                + frame(5, 3, 2, delta(4, [])))
+        frames = list(rec.frames(data))
+        self.assertEqual([f.view for f in frames], [None, b"abcdef", b"aXYdefzz", b"aXYdefzz", b"aXYd"])
+        self.assertEqual(frames[1].inputs, [(5, 3, 4)])
+        self.assertEqual(len(frames[1].events), 1)
+        self.assertEqual(frames[1].match_event, 1)
+        self.assertEqual(frames[-1].end, len(data))
+
+    def test_extension_is_zero_filled(self) -> None:
+        data = HEADER + frame(1, 1, 1, whole(b"ab")) + frame(2, 2, 2, delta(5, [(4, b"z")]))
+        self.assertEqual(list(rec.frames(data))[1].view, b"ab\0\0z")
+
+    def test_damage_is_named(self) -> None:
+        for bad in (HEADER + frame(2, 0, 0),
+                    HEADER + frame(1, 1, 1, whole(b"ab")) + frame(2, 2, 2, delta(2, [(1, b"xyz")])),
+                    HEADER + frame(1, 1, 3),
+                    HEADER + frame(1, 1, 1, whole(b"ab"))[:-1]):
+            with self.assertRaises(rec.Error):
+                list(rec.frames(bad))
+
+
+if __name__ == "__main__":
+    unittest.main()

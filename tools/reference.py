@@ -73,11 +73,13 @@ install.
 
 import argparse
 import ast
+import concurrent.futures
 import contextlib
 import fcntl
 import functools
 import hashlib
 import json
+import lzma
 import os
 import re
 import shutil
@@ -98,6 +100,7 @@ import displayreplay
 import eventdigest
 import interfacelog
 import playtest
+import presentationrec
 import savefile
 import tracediff
 import tracedigest
@@ -130,6 +133,10 @@ FRAME_HEADER_SIZE = 16
 FRAME_PALETTE_SIZE = 1024
 VIEWS = ROOT / "reference/views"
 VIEWS_DIR = tracediff.VIEWS_DIR
+PRESENTATIONS = ROOT / "reference/presentation"
+PRESENTATION_FILE = "presentation.bin"
+SCOPES_FILE = "scopes.txt"
+PACKED_SUFFIX = ".xz"
 SAVES = ROOT / "reference/saves"
 SAVE_FILE = tracediff.SAVE_FILES[0]
 MAX_PARALLEL = 6
@@ -202,6 +209,7 @@ DISPLAY_LOGS: dict[str, str | None] = {}
 DISPLAY_LISTS: dict[str, str | None] = {}
 FRAME_DUMPS: dict[str, dict[int, bytes]] = {}
 VIEW_DUMPS: dict[str, dict[int, bytes]] = {}
+PRESENTATION_DIFFS: dict[str, str | None] = {}
 SAVE_BYTES: dict[str, bytes | None] = {}
 MODES = ("wasm", "native")
 SLOT_FILE = "bt-gate-slot-{}"
@@ -209,11 +217,11 @@ KEY_LOCK_FILE = "bt-gate-key-{}.lock"
 SLOTS_ENV = "BT_GATE_SLOTS"
 SLOT_POLL_SECONDS = 0.25
 CACHE_ENV = "BT_GATE_CACHE"
-KEY_TREES = ("reference/scenarios", "reference/traces", "reference/sounds", "reference/ui", "reference/commands", "reference/events", "reference/display", "reference/displaylists", "reference/frames", "reference/views", "reference/saves", "reference/setup",
+KEY_TREES = ("reference/scenarios", "reference/traces", "reference/sounds", "reference/ui", "reference/commands", "reference/events", "reference/display", "reference/displaylists", "reference/frames", "reference/views", "reference/presentation", "reference/saves", "reference/setup",
             "tools/playtest")
 KEY_TOOLS = ("tools/reference.py", "tools/playtest.py", "tools/tracediff.py", "tools/tracedigest.py", "tools/savefile.py",
              "tools/blockpointers.py", "tools/eventdigest.py", "tools/displaylog.py", "tools/displayreplay.py", "tools/tracerehash.py",
-             "tools/interfacelog.py")
+             "tools/interfacelog.py", "tools/presentationrec.py")
 KEY_DATA = ("data/block_pointers.csv", "docs/sim-events.md")
 KEY_RUNTIME_FILES = ("wasmtime_host.dll", "modules.json")
 RETRY_DIALOG = "dialog-directx"
@@ -1020,8 +1028,11 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
         try:
             frame_files = tuple(f"frames/{tick}.bin" for tick in scenario_frames(scenario))
             view_files = tuple(f"{VIEWS_DIR}/{tick}.bin" for tick in scenario_frames(scenario))
+            record = testcommands is None and (PRESENTATIONS / stem).is_dir()
             extra: dict = {"collect": (FUEL_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, EVENTS_FILE, DISPLAY_FILE, DISPLAYLIST_FILE, SETUP_FILE, *frame_files, *view_files, *dict.fromkeys(
                 (*(tracediff.SAVE_FILES if save_to is not None else ()), *((SAVE_FILE,) if scenario_saves(scenario) else ()))))}
+            if record:
+                extra["testrecord"] = True
             if watch is not None:
                 extra["started"] = watch.started(key)
             if mode is not None:
@@ -1072,6 +1083,8 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
                             for tick in scenario_frames(scenario) if (run / "frames" / f"{tick}.bin").is_file()}
         VIEW_DUMPS[key] = {tick: (run / VIEWS_DIR / f"{tick}.bin").read_bytes()
                            for tick in scenario_frames(scenario) if (run / VIEWS_DIR / f"{tick}.bin").is_file()}
+        if testcommands is None:
+            PRESENTATION_DIFFS[key] = presentation_difference(run, PRESENTATIONS / stem) if (PRESENTATIONS / stem).is_dir() else None
         if scenario_saves(scenario):
             saved = run / SAVE_FILE
             SAVE_BYTES[key] = saved.read_bytes() if saved.is_file() else None
@@ -1753,6 +1766,90 @@ def view_report(scenarios: dict[str, Path], dumps: dict[str, dict[int, bytes]], 
     return differing, lines
 
 
+def first_byte_difference(stored: Path, got: Path) -> int | None:
+    """The offset of the first byte at which the unpacked `stored` (xz) and the file `got` differ, or None when they are equal."""
+    offset = 0
+    with lzma.open(stored, "rb") as want, got.open("rb") as have:
+        while True:
+            a = want.read(1 << 22)
+            b = have.read(1 << 22)
+            if a != b:
+                n = min(len(a), len(b))
+                return offset + next((i for i in range(n) if a[i] != b[i]), n)
+            if not a:
+                return None
+            offset += len(a)
+
+
+def recording_frame(path: Path, offset: int) -> str:
+    """The frame of the presentation recording `path` that holds byte `offset`, as a phrase."""
+    data = path.read_bytes()
+    at = presentationrec.HEADER.size
+    frame = 0
+    try:
+        for frame_record in presentationrec.frames(data):
+            if frame_record.end > offset:
+                return f"in frame {frame_record.number}, tick {frame_record.tick}"
+            frame = frame_record.number
+    except presentationrec.Error as e:
+        return f"after frame {frame}, where the run's recording is damaged: {e}"
+    return f"after frame {frame}" if offset >= at else "in the header"
+
+
+def presentation_difference(run: Path, directory: Path) -> str | None:
+    """Why the run's presentation.bin and scopes.txt differ from `directory` (the scenario's stored recording), or None when they equal it."""
+    for name in (PRESENTATION_FILE, SCOPES_FILE):
+        stored = directory / f"{name}{PACKED_SUFFIX}"
+        got = run / name
+        if not stored.is_file():
+            return f"no stored {name}{PACKED_SUFFIX} in {directory.relative_to(ROOT)}"
+        if not got.is_file():
+            return f"the run wrote no {name}"
+        offset = first_byte_difference(stored, got)
+        if offset is None:
+            continue
+        if name == PRESENTATION_FILE:
+            return f"{name} differs at byte {offset}, {recording_frame(got, offset)}"
+        with lzma.open(stored, "rt", encoding="latin-1") as want:
+            lines = want.read().splitlines()
+        have = got.read_text(encoding="latin-1").splitlines()
+        for number, (a, b) in enumerate(zip(lines, have), 1):
+            if a != b:
+                return f"{name} line {number}: stored `{a}`, got `{b}`"
+        return f"{name} has {len(have)} lines, the stored one {len(lines)}"
+    return None
+
+
+def presentation_report(scenarios: dict[str, Path], diffs: dict[str, str | None], directory: Path,
+                        known: set[str] | None = None) -> tuple[list[str], list[str]]:
+    """(the scenarios whose recording differs from reference/presentation/, the report lines): a scenario with none stored is only counted.
+
+    `diffs` hold play_scenario's verdict for each scenario it played with -testrecord. A stored recording with no scenario fails."""
+    known = set(scenario_files()) if known is None else known
+    differing: list[str] = []
+    lines: list[str] = []
+    unstored = 0
+    equal = 0
+    for name in scenarios:
+        if not (directory / name).is_dir():
+            unstored += 1
+        elif diffs.get(name):
+            differing.append(name)
+            lines.append(f"DIFF {name} {diffs[name]}")
+        elif name in diffs:
+            equal += 1
+        else:
+            differing.append(name)
+            lines.append(f"DIFF {name} the run was not recorded")
+    stored = sorted(p.name for p in directory.iterdir() if p.is_dir()) if directory.is_dir() else []
+    for name in stored:
+        if name not in known:
+            differing.append(name)
+            lines.append(f"DIFF {name} stored presentation recording has no scenario of that name")
+    lines.append(f"presentation recordings: {equal} of {len(scenarios)} equal, {len(differing)} differ, {unstored} with none stored in {directory.relative_to(ROOT)}")
+    return differing, lines
+
+
 def save_difference(stored: bytes, got: bytes) -> str | None:
     """The first difference between two saves (tools/savefile.py compares their decoded contents), or None when they are equal."""
     found = savefile.differences(stored, got)
@@ -1955,7 +2052,7 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
         print(replay_lines[-1])
     if end_of_tick:
         print(every_row_line(every_row, total))
-    sound_bad = ui_bad = events_bad = display_bad = frame_bad = view_bad = save_bad = setup_bad = 0
+    sound_bad = ui_bad = events_bad = display_bad = frame_bad = view_bad = presentation_bad = save_bad = setup_bad = 0
     pointers = 0
     first_events: tuple[str, str] | None = None
     first_display: tuple[str, str, int] | None = None
@@ -1984,6 +2081,8 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
         print("\n".join(label + line for line in frame_lines))
         view_names, view_lines = view_report(scenarios, mode_view(VIEW_DUMPS, scenarios, mode), VIEWS)
         print("\n".join(label + line for line in view_lines))
+        presentation_names, presentation_lines = presentation_report(scenarios, mode_view(PRESENTATION_DIFFS, scenarios, mode), PRESENTATIONS)
+        print("\n".join(label + line for line in presentation_lines))
         save_names, save_lines = save_report(scenarios, mode_view(SAVE_BYTES, scenarios, mode), SAVES)
         print("\n".join(label + line for line in save_lines))
         setup_names, setup_lines = setup_report(scenarios, mode_view(SETUP_LOGS, scenarios, mode), SETUPS)
@@ -2004,6 +2103,7 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
                     break
         frame_bad += len(frame_names)
         view_bad += 0 if end_of_tick else len(view_names)
+        presentation_bad += 0 if end_of_tick else len(presentation_names)
         save_bad += len(save_names)
         if scans is not None:
             pointers += report_block_pointers(exe, mode_view(scans, scenarios, mode), save_blockptrs / mode if save_blockptrs and both_modes else save_blockptrs, label)
@@ -2027,7 +2127,7 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
             report_event_records(first_events[0], first_events[1], expected, exe, scenarios, poison, game_dir, end_of_tick)
         if first_display is not None:
             report_display_items(*first_display, expected, exe, scenarios, poison, game_dir, end_of_tick)
-        if pointers or sound_bad or ui_bad or events_bad or display_bad or frame_bad or view_bad or save_bad or setup_bad or display_replay_bad:
+        if pointers or sound_bad or ui_bad or events_bad or display_bad or frame_bad or view_bad or presentation_bad or save_bad or setup_bad or display_replay_bad:
             sys.exit(1)
         if tier:
             print(tier_message(len(scenarios), head_commit()))
@@ -2366,6 +2466,30 @@ def copy_display(directory: Path) -> None:
         print(f"{copied} display files copied to {dest.relative_to(ROOT)}")
 
 
+def pack_recording(source: Path, dest: Path) -> int:
+    """Write `source` to `dest` xz compressed (preset 9 extreme); the size written."""
+    packed = lzma.compress(source.read_bytes(), format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=9 | lzma.PRESET_EXTREME)
+    dest.write_bytes(packed)
+    return len(packed)
+
+
+def copy_presentation(directory: Path) -> None:
+    """Replace reference/presentation/ by the recordings the reference branch checkout `directory` wrote, each file xz compressed (none written leaves it as it is)."""
+    source = directory / "reference/presentation"
+    names = sorted(p.name for p in source.iterdir() if (p / PRESENTATION_FILE).is_file()) if source.is_dir() else []
+    if not names:
+        print("the reference branch wrote no presentation recordings; reference/presentation/ is untouched")
+        return
+    shutil.rmtree(PRESENTATIONS, ignore_errors=True)
+    jobs = []
+    for name in names:
+        (PRESENTATIONS / name).mkdir(parents=True)
+        jobs += [(source / name / file, PRESENTATIONS / name / f"{file}{PACKED_SUFFIX}") for file in (PRESENTATION_FILE, SCOPES_FILE)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
+        sizes = list(pool.map(lambda job: pack_recording(*job), jobs))
+    print(f"{len(names)} presentation recordings written to {PRESENTATIONS.relative_to(ROOT)}, {sum(sizes)} bytes packed")
+
+
 def copy_setup(directory: Path) -> None:
     """Replace reference/setup/ by the setup logs the reference branch checkout `directory` wrote (none written leaves it as it is)."""
     logs = sorted((directory / "reference/setup").glob("*.txt"))
@@ -2410,6 +2534,7 @@ def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | 
     copy_commands(directory)
     copy_events(directory)
     copy_display(directory)
+    copy_presentation(directory)
     copy_setup(directory)
     sounds = sorted((directory / "reference/sounds").glob("*.txt"))
     if not sounds:

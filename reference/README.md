@@ -179,6 +179,16 @@ build of the stored traces and the exe with `-testdisplay <tick>` and names the 
 counted. `--traces` copies the files the reference branch wrote into `reference/display/` and, compressed with xz,
 `reference/displaylists/`.
 
+## Presentation recordings
+
+`--check` plays each scenario that has a stored recording with `-testrecord` and compares the run's `presentation.bin` and
+`scopes.txt` byte for byte with the unpacked `reference/presentation/<scenario>/presentation.bin.xz` and `scopes.txt.xz`,
+naming the frame (or the line) that differs; the report line is `presentation recordings: K of M equal, ...`. A stored
+recording with no scenario fails, and a scenario with none stored is only counted. `--traces` plays every scenario with
+`-testrecord` on the reference branch, and copies the two files into `reference/presentation/`, xz compressed
+(preset 9 extreme). Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
+`tools/presentationrec.py` reads a recording.
+
 ## Traces
 
 In test mode the exe writes `trace.txt` in its working directory: a hash of the
@@ -580,7 +590,7 @@ works with `--tier`, `--steps-per-frame` and `--parallel`, and not with `--poiso
 The gate of a pull request is the tier (`--tier`), for every change the gate applies to, the state block
 layout, the host interface and platform code included. The full `--check` stays the gate only of a pull
 request that regenerates the stored reference data: `reference/` traces, sounds, UI logs, frames, views,
-saves, display logs or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
+saves, display logs, presentation recordings or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
 produced for every scenario anyway. The body says which tier it ran.
 
 The play-tests (`tools/playtest.py` smoke, full, mp and music) are not part of a pull request's gate.

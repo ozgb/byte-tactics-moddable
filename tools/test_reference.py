@@ -849,11 +849,28 @@ class CheckRoundtripTest(unittest.TestCase):
                     mock.patch.object(reference, "events_report", lambda *a: ([], [])), \
                     mock.patch.object(reference, "display_report", lambda *a: ([], [])), \
                     mock.patch.object(reference, "display_list_report", lambda *a: ([], [])), \
+                    mock.patch.object(reference, "presentation_report", lambda *a: ([], [])), \
                     mock.patch.object(reference, "report_fuel", lambda *a: 0), \
                     contextlib.redirect_stdout(out):
                 reference.check_traces(Path("x.exe"), None, 1, roundtrip="auto")
         self.assertEqual(seen["text"], "ticks 100\nmap X\nroundtrip 10\nroundtrip 50\nroundtrip 99\n")
         self.assertEqual(seen["scans"], {})
+
+
+class PresentationReportTest(unittest.TestCase):
+    def test_equal_unstored_and_extra_recordings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "stored" / "a").mkdir(parents=True)
+            (root / "stored" / "ghost").mkdir()
+            with mock.patch.object(reference, "ROOT", root):
+                scenarios = {"a": root / "a.txt", "b": root / "b.txt"}
+                names, lines = reference.presentation_report(scenarios, {"a": None}, root / "stored", known={"a", "b"})
+                self.assertEqual(names, ["ghost"])
+                self.assertIn("1 of 2 equal, 1 differ, 1 with none stored", lines[-1])
+                names, lines = reference.presentation_report(scenarios, {"a": "scopes.txt line 3: stored x, got y"}, root / "stored", known={"a", "b", "ghost"})
+                self.assertEqual(names, ["a"])
+                self.assertEqual(lines[0], "DIFF a scopes.txt line 3: stored x, got y")
 
 
 class CheckQuirksTest(unittest.TestCase):

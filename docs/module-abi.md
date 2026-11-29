@@ -751,7 +751,7 @@ memory is the pointer trap of section 7.2.
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
 subsystem. No module imports these names. A module makes the call through the import of the table below, and a spec
 names that import, never the recorded name. The import takes the arguments of the slot it names, in the slot's order. The
-recorded line shows the ones the recording keeps: an argument it leaves out (the event of `SchedPublish`, the position
+recorded line shows the ones the recording keeps: an argument it leaves out (the event of `Emit`, the position
 buffer of `GetWeaponTargetPos`, the record of `Spend`) is not in the line, and a cell the line gives by value (`(x,y)`)
 is passed as the address of a `Point16` holding it. The engine delivers the
 callee's pending inbox before the call when the slot's header says so, and records a synchronous call into a module in

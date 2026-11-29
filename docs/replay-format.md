@@ -1534,7 +1534,7 @@ nestable when its annotation says `"nested": true` (the `Cmd` slots of the comma
 ```
 
 The services a delivered event makes, such as
-`services.SchedPublish`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
+`services.Emit`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
 A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
 
 `uv run tools/replayschema.py` also writes the recorder's tables, the recording copy of every seam table with its argument
@@ -2158,7 +2158,7 @@ as the replayer's block, and the slots are called through the seam the subsystem
 for every entry of the manifest (`tools/wasm_glue.py`, `docs/module-abi.md`, section 7.2); the module file's name selects
 the entry (`economy.wasm`, or `wind_meteors_inject.wasm` for wind_meteors), the file is loaded as that entry's module, and
 the recording's subsystem must be the same one. The engine slots of the entry (`engine`) are the native ones. A module's `Emit` is compared with the
-recording's `services.Emit` line, by the effect's fields and its size: every publish of every subsystem carries its payload, and a payload that differs in one byte is a difference. The size-only `services.SchedPublish` line is gone: no recording has one. Each replay of a file loads the module afresh, so the two
+recording's `services.Emit` line, by the effect's fields and its size: every publish of every subsystem carries its payload, and a payload that differs in one byte is a difference. The size-only publish line of earlier recordings is gone: no recording has one. Each replay of a file loads the module afresh, so the two
 runs of a file start from the same state. A trap or a fuel overrun stops the run with `FAIL: <module file>: ` and
 `<module> trapped: <engine text>` or `<module> ran out of fuel: it burned more than its fuel_budget of <budget> in one tick`.
 `wind_meteors_inject.wasm` is the module built with the gap-scale injection of 31.0 (`wasm_modules.py build-variant`),

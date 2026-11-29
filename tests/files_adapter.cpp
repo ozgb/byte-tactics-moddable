@@ -96,6 +96,7 @@ int __stdcall ComputeChecksum(unsigned char* data, int len)
 void __cdecl AllocNotifyNop(int) {}
 
 void __cdecl LoadDataRegister(const void*, unsigned) {}
+void __cdecl LoadDataRegisterModel(const void*, unsigned) {}
 
 void __stdcall ChdirToExeDirectory()
 {

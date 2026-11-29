@@ -367,6 +367,7 @@ struct LoadObject {
 };
 
 std::vector<LoadObject> g_loadObjects;
+std::vector<const void*> g_loadedModels;
 std::vector<const void*> g_countedTables;
 
 void NoteLoadField(const ReplayObjectField& f, const void* object)
@@ -444,6 +445,9 @@ void SyncLoadObjects()
 
 void ForgetLoadObjects()
 {
+    for (size_t i = 0; i < g_loadedModels.size(); i++)
+        LoadDataUnregister(g_loadedModels[i]);
+    g_loadedModels.clear();
     for (size_t i = 0; i < g_loadObjects.size(); i++) {
         LoadDataUnregister(g_loadObjects[i].native);
         if (g_loadObjects[i].pixels != nullptr) {
@@ -3255,6 +3259,7 @@ void BindModelFaces(const char* file, void* base, unsigned size, const std::vect
             if (target == nullptr)
                 Fatal(file, 0, "a bind line names an object it cannot make", binds[i].src);
             face->color = (unsigned short*)target;
+            MapLoadObject(target, ROK_FRAMETABLE);
         }
         if (binds[i].tex[0] == '=') {
             unsigned word = 0;
@@ -3272,6 +3277,7 @@ void BindModelFaces(const char* file, void* base, unsigned size, const std::vect
             if (target == nullptr || kind != ROK_GAFFRAME)
                 Fatal(file, 0, "a bind line names a picture it cannot make", binds[i].tex);
             face->ptr_10 = (int)(size_t)target;
+            MapLoadObject(target, ROK_GAFFRAME);
         }
     }
 }
@@ -3357,7 +3363,7 @@ void StoreGameHolder(const char* file, const char* line, unsigned load, unsigned
             memset(array, 0, room * sizeof(void*));
             *ref = (unsigned)((unsigned char*)array - (unsigned char*)SimBlockBase());
         }
-        ((void**)((unsigned char*)SimBlockBase() + *ref))[index] = base;
+        ((void**)((unsigned char*)SimBlockBase() + *ref))[index] = load == RL_MODEL ? (void*)LoadAddressIfLoadData(base) : base;
     }
 }
 
@@ -3438,8 +3444,10 @@ void LoadInputs(const char* file, int end)
         g_loading = false;
         if (base == nullptr)
             Fatal(file, 0, "the loader refused the file of a load line", line);
-        if (load == RL_MODEL)
+        if (load == RL_MODEL) {
             BindModelFaces(file, base, size, binds);
+            g_loadedModels.push_back(base);
+        }
         ReplayLoadAdopt(load, (unsigned)kind, index, base, size);
         StoreGameHolder(file, line, load, (unsigned)kind, index, base);
     }
@@ -9727,6 +9735,56 @@ void TeamColourSourceSelfTest(const char* file)
     free(text);
 }
 
+void LoadDataModelSelfTest()
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("a loaded model in the module memory\n");
+    const char* file = "tests/replay/weapons/combat-deaths.txt";
+    unsigned size = 0;
+    char* text = ReadWholeFile(file, &size);
+    char* firstCall = strstr(text, "\ncall ");
+    if (firstCall == nullptr)
+        Fatal(file, 0, "a recording with a call", "call");
+    firstCall[1] = '\0';
+    free(g_text);
+    g_text = text;
+    SplitLines();
+    g_callIndex = 0;
+    LoadInputs(file, g_lineCount);
+    Check(RestoreObjectLine("ModelState#1.count", "5", file, nullptr, "  r ModelState#1.count 5"), "a model state restores");
+    Check(RestoreObjectLine("ModelState#1.pieces[1].object", "UnitDef#112+1073", file, nullptr, "  r ModelState#1.pieces[1].object UnitDef#112+1073"), "and so does a piece's node of a loaded model");
+    const unsigned char* state = (const unsigned char*)g_objects.Pointer(ROK_MODELSTATE, 1);
+    Check(state != nullptr, "the state is an object of the replay");
+    unsigned field = *(const unsigned*)(state + 88);
+    const unsigned regionBase = ReplayWasmLoadDataBase();
+    Check(field >= regionBase && field < regionBase + 64u * 1024 * 1024 && (const unsigned char*)LoadNative(field) == (const unsigned char*)LoadNative(field - 1073) + 1073, "the field holds an address of the load data region, not the replayer's");
+    const unsigned char* node = ReplayWasmLinear(field);
+    Check(node[0] == 1 && *(const int*)(node + 4) == 9 && *(const int*)(node + 8) == 6 && *(const int*)(node + 12) == -1, "where the module finds the node: state 1, 9 vertices, 6 faces, no first face");
+    unsigned file0 = field - 1073;
+    const Object3do* native = (const Object3do*)LoadNative(field);
+    Check(*(const unsigned*)(node + 28) == file0 + 1473 && memcmp(ReplayWasmLinear(file0 + 1473), "dish1", 6) == 0, "its name is a string of the copy");
+    Check(*(const unsigned*)(node + 36) == file0 + 1173 && *(const int*)ReplayWasmLinear(file0 + 1173) == native->vertices[0].x, "its vertices are the copy's, as the engine holds them (mirrored)");
+    Check(*(const unsigned*)(node + 40) == file0 + 1281 && *(const unsigned*)(node + 44) == file0 + 1479 && *(const unsigned*)(node + 48) == 0, "and its faces, its sibling and its child");
+    const unsigned char* faces = ReplayWasmLinear(*(const unsigned*)(node + 40));
+    bool ok = true;
+    for (int i = 0; i < 6; i++) {
+        const unsigned char* face = faces + 32 * i;
+        unsigned indices = *(const unsigned*)(face + 12);
+        unsigned picture = *(const unsigned*)(face + 16);
+        bool frame = false;
+        for (unsigned n = 2; n <= 7; n++)
+            frame = frame || (picture >= regionBase && LoadNative(picture) == g_objects.Pointer(ROK_GAFFRAME, n));
+        ok = ok && indices >= file0 && indices < file0 + 2697 && *(const int*)(face + 4) == 4 && frame;
+    }
+    Check(ok, "each face has its indices in the copy and its texture, a frame in the load data region");
+    const unsigned* types = (const unsigned*)g_game->types.get();
+    Check(types[112] == file0, "Game.types holds the model's address, the start of the copy");
+    LoadDataCheck(1);
+    ForgetLoadObjects();
+    ForgetLoads();
+}
+
 void UnreadArgumentSelfTest()
 {
     printf("an argument the callee does not read\n");
@@ -9888,6 +9946,7 @@ int SelfTest(const char* file)
     GameWriteSelfTest();
     RegionSelfTest();
     LoadDataMapSelfTest();
+    LoadDataModelSelfTest();
     LoadDataReclaimSelfTest();
     LoadDataClassWordsSelfTest();
     UnreadArgumentSelfTest();

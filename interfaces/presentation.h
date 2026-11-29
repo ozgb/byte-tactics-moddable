@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added.
-#define PRESENTATION_VERSION_MINOR 0
+#define PRESENTATION_VERSION_MINOR 1
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -61,6 +61,91 @@ enum PresentationCommandKind {
     PRESENTATION_COMMAND_UNITS_FORGET_ATTACKER = UNITS_FORGET_ATTACKER
 };
 
+// The most player slots a match has, the skirmish menu's ten.
+#define PRESENTATION_MAX_PLAYERS 10
+
+// The game type of a match (the game_type key of docs/scenario-format.md, section 3.1).
+enum PresentationGameType {
+    // One mission of a campaign.
+    PRESENTATION_GAME_TYPE_CAMPAIGN = 1,
+    // A skirmish.
+    PRESENTATION_GAME_TYPE_SKIRMISH = 2,
+    // The multiplayer rules.
+    PRESENTATION_GAME_TYPE_MULTIPLAYER = 3
+};
+
+// Who plays a slot of a match (the player<N>.controller key of docs/scenario-format.md, section 3.2).
+enum PresentationController {
+    // The slot is open: no player is set up in it, and its other fields are not read.
+    PRESENTATION_CONTROLLER_OPEN = 0,
+    // A computer player.
+    PRESENTATION_CONTROLLER_AI = 1,
+    // A human player.
+    PRESENTATION_CONTROLLER_HUMAN = 2
+};
+
+// How the players are placed on the map (the start_positions key of docs/scenario-format.md, section 3.1).
+enum PresentationStartPositions {
+    // Player N starts at start position N.
+    PRESENTATION_START_POSITIONS_FIXED = 0,
+    // The start positions are shuffled.
+    PRESENTATION_START_POSITIONS_RANDOM = 1
+};
+
+// What the frame says of the match the module started (the matchEvent field of the frame input).
+enum PresentationMatchEvent {
+    // Nothing changed: the menus go on, or the match goes on.
+    PRESENTATION_MATCH_NONE = 0,
+    // The match the module started has loaded: this is its first frame, with tick 0, and the view is the new match's.
+    PRESENTATION_MATCH_LOADED = 1,
+    // The match ended during the ticks of this frame: the session returns to the menus, with the same module loaded.
+    PRESENTATION_MATCH_ENDED = 2
+};
+
+// One slot of a match: the player<N>.* keys of the setup log (docs/scenario-format.md, sections 3.2 and 3.6).
+struct PresentationPlayer {
+    // A PresentationController; the fields below are read only when the slot is not open.
+    int controller;
+    // The side's name in the game's side data, any case.
+    const char* side;
+    // The ally group, 0 to 4 for a team and 5 for none.
+    int team;
+    // The colour index, 0 to 9.
+    int color;
+    // The starting metal.
+    int metal;
+    // The starting energy.
+    int energy;
+};
+
+// A match the frontend starts: every key of the setup log (docs/scenario-format.md, section 3.6) as a field, with the value the key takes and never left out; the host writes the log from it.
+struct PresentationMatch {
+    // A PresentationGameType.
+    int gameType;
+    // The campaign file's name without its extension; read under the campaign game type only.
+    const char* campaign;
+    // The map's name, or under the campaign game type the mission's name in the campaign.
+    const char* map;
+    // The computer players' difficulty, 0 to 2.
+    int difficulty;
+    // 1 when the match ends with a commander's death.
+    int commanderDeath;
+    // 1 when the terrain is blacked out until explored.
+    int mapping;
+    // 1 when line of sight is on.
+    int lineOfSight;
+    // The line of sight type, 0 or 1.
+    int losType;
+    // A PresentationStartPositions.
+    int startPositions;
+    // The number of slots, 2 to 10; not read under the campaign game type, where the mission decides.
+    int playerSlots;
+    // The slot whose view the game shows.
+    int localPlayer;
+    // The slots, from slot 0; only the first playerSlots are read.
+    PresentationPlayer players[PRESENTATION_MAX_PLAYERS];
+};
+
 // What the module is loaded with, for a session of the menus and the matches it starts.
 struct PresentationLoad {
     // The seed of the presentation random stream, the scenario's view_seed; the module draws the view stream from it, and nothing else in its state is random.
@@ -105,8 +190,10 @@ struct PresentationFrameInput {
     int eventCount;
     // The sim events of the ticks since the last frame, in order; the last tick's are the view's messages; read-only.
     const PresentationEvent* events;
-    // The view at the end of the frame's last tick; read-only, and valid only while Frame runs.
+    // The view at the end of the frame's last tick, or null while no match is loaded; read-only, and valid only while Frame runs.
     const PlayerView* view;
+    // A PresentationMatchEvent: what happened to the match the module started with StartMatch.
+    int matchEvent;
 };
 
 // How a model is drawn from its kept picture (the cache field of the display log's model item).
@@ -331,6 +418,8 @@ struct InterfaceCalls {
     void (__stdcall* Pause)(int paused);
     // Runs a chat line that starts with + as a console line: the core parses it and publishes the events it makes as the interface's (docs/commands.md, section 3); any other chat line is not sent.
     void (__stdcall* Console)(const char* line);
+    // Asks the core to start a match from the setup; returns 0 when it is accepted, and 1 when the host refuses it (a map or side it has no data for, fewer start positions than slots) and changes nothing; the match loads before a later frame, which says so in its matchEvent.
+    int (__stdcall* StartMatch)(const PresentationMatch* match);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

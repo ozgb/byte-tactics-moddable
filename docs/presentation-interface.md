@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.0). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.1). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -41,9 +41,10 @@ The input of a frame:
 | Field | Meaning | Stated in |
 | --- | --- | --- |
 | `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
-| `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs | `docs/view.md` |
+| `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
 | `events` | the sim events of the ticks since the last frame, each with its tick; the last tick's are the view's messages | `docs/sim-events.md` |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
+| `matchEvent` | what became of the match the module started: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
 
 The raw input is the eight events of the UI log: `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
@@ -112,7 +113,7 @@ plain: `Select`, `Group` and `Groupsel` take the units as an array of indices an
 ascending order, so a module may pass them in any order. A frame can span several ticks (`steps`), and the module steps
 its camera and its view stream once for each: `Scroll` and `View` take the tick, and the module makes them for tick 1 and
 for each tick of the frame where the value differs from its last call; the other records are stamped by the host with the
-tick of the frame. The `input` record is the host's, from the input it delivered.
+tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start, below.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
 starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
@@ -124,15 +125,27 @@ events of `docs/commands.md`, section 8, and the host refuses any other kind. A 
 one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
 the event is delivered at once, as that section's rule of delivery says.
 
+**The match** (`StartMatch`, in the `interface` group): the frontend starts a match with one call that takes a `PresentationMatch`,
+the match the module set up in its menus. The record has a field for each key of the setup log (`docs/scenario-format.md`,
+section 3.6): `gameType`, `campaign`, `map`, `difficulty`, `commanderDeath`, `mapping`, `lineOfSight`, `losType`,
+`startPositions`, `playerSlots` and `localPlayer`, and for each of the ten slots a `PresentationPlayer` with `controller`,
+`side`, `team`, `color`, `metal` and `energy`. The fields are plain values: the game type, the controller (an open slot is a
+controller) and the start positions are enums, and the map, the campaign and the side are names. The record gives every value,
+and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
+type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
+the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it (a map or
+side the data does not hold, fewer start positions than slots); a refused call changes nothing and the session stays in the
+menus. The module is told what follows by `matchEvent` of the next frames: `PRESENTATION_MATCH_LOADED` on the first frame of
+the loaded match (tick 0, with its view), and `PRESENTATION_MATCH_ENDED` on the frame whose ticks ended it, after which the
+module is in its menus again with `view` null, in the same session (no `Shutdown`, no `Load`). The module's state outlives the match.
+
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
 pictures, the models, the fonts, the sounds, the menu layouts) through the files service (`interfaces/files.h`), and the
 loaded definitions of units, weapons and features by the indices the view gives (`docs/view.md`, "Loaded data").
 
 ## 5. What the interface does not say
 
-- **The match setup.** The commands of section 8 of `docs/commands.md` are the ones the interface sends during a battle.
-  How the frontend starts a match (the setup of its players, its map and its options) is not a command of that table, and
-  `reference/setup` holds only its result. The frontend's spec has to say how a match starts; this page leaves it open.
+- **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that (the in-game exit), and to load a saved game from the menus, are not calls of the interface; either adds a call at a minor version.
 - **Music.** `SoundCalls` has `StopStream` and nothing that starts the stream, as the sound log has it: music is out of scope
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.

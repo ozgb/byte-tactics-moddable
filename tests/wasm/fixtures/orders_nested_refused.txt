@@ -1,0 +1,35 @@
+bt-replay 2
+subsystem orders 6.2
+call - ExpandGroupCommand
+  a command.kind 297
+  a command.unit null
+  a command.mode 3
+  a command.type 0
+  a command.queue 0
+  a command.target null
+  a command.hasPos 1
+  a command.pos0 221249536
+  a command.pos1 65536
+  a command.pos2 92274688
+  a command.params0 0
+  a command.params1 0
+  a command.units0 2
+  a command.units1 0
+  a command.units2 0
+  a command.units3 0
+  a command.units4 0
+  a command.units5 0
+  a command.units6 0
+  a command.units7 0
+  a command.units8 0
+  a command.units9 0
+  a command.units10 0
+  a command.units11 0
+  a command.units12 0
+  a command.units13 0
+  a command.units14 0
+  a command.units15 0
+  a size 112
+  i services.SchedPublish 3 44
+    c orders.Apply (295,null,0,0,null,0,0,0,0,0,0) 44 = 1
+  o result 1

@@ -1559,7 +1559,17 @@ int __stdcall RecOrdersApply(const OrdersEventHeader* a0, unsigned int a1)
         ArgEvent(s_call, "event", RET_ORDERS, a0, a1);
         ArgValue(s_call, "size", a1);
     }
+    ReplayText line;
+    if (scope.Nested()) {
+        line.Add("\n    c orders.Apply");
+        ImportEffect(line, RET_ORDERS, a0, a1);
+        ImportValue(line, a1);
+    }
     int result = s_inner_orders->Apply(a0, a1);
+    if (scope.Nested()) {
+        ImportResult(line, result);
+        FinishNested(line);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
@@ -6277,6 +6287,8 @@ bool IsImportOf(unsigned owner, unsigned slot)
 bool IsNestedSlot(unsigned owner, unsigned slot)
 {
     switch (slot) {
+    case RSL_ORDERS_APPLY:
+        return owner == SUB_ORDERS;
     case RSL_UNITS_APPLY:
         return owner == SUB_UNITS;
     case RSL_PLAYERS_APPLY:
@@ -6501,7 +6513,7 @@ void HookSeams(const bool* on)
         s_rec_los_radar.Init = RecLosRadarInit;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.Shutdown = RecLosRadarShutdown;
-    if (on[SUB_ORDERS])
+    if (on[SUB_ORDERS] || any)
         s_rec_orders.Apply = RecOrdersApply;
     if (on[SUB_ORDERS] || on[SUB_UNITS])
         s_rec_orders.RunOrders = RecOrdersRunOrders;

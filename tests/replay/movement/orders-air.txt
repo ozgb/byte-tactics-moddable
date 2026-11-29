@@ -1370,10 +1370,10 @@ call 4100 NewPathOrderAt
   a order Order#9
   a pos (24951339,65536,27035919)
   i services.SimAlloc 54 = alloc#2
-  i units.UnitRefInit PathOrderAttach#3 null null
-  m PathOrderAttach#3.owner null
-  m PathOrderAttach#3.next null
-  m PathOrderAttach#3.value null
+  i units.UnitRefInit PathOrderAttach#2 null null
+  m PathOrderAttach#2.owner null
+  m PathOrderAttach#2.next null
+  m PathOrderAttach#2.value null
   w PathOrder#5.source Order#9
   w PathOrder#5.approachRadius 0
   w PathOrder#5.altitude 0

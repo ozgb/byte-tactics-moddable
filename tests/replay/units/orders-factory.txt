@@ -113428,7 +113428,7 @@ call 20 Apply
   r Game.mapFlags 15
   r UnitMotion#1.speed 19663
   r UnitMotion#1.lastMoveTick 20
-  r ModelState#3.bitmap GafFrame#55
+  r ModelState#3.bitmap GafFrame#40
   a event.kind 366
   a event.unit Unit#1
   a event.pos0 37348780

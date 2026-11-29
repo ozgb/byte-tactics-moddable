@@ -73,6 +73,8 @@ public:
     unsigned Find(unsigned kind, const void* p) const;
     bool NameOf(const void* p, unsigned* kind, unsigned* ordinal) const;
     void ForgetRange(const void* p, unsigned size);
+    void DropUnprinted(const unsigned* before, const char* text);
+    void Counts(unsigned* out) const;
     unsigned Name(unsigned kind, const void* p);
     void* Pointer(unsigned kind, unsigned ordinal) const;
     void Bind(unsigned kind, unsigned ordinal, void* p);

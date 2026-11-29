@@ -1754,7 +1754,7 @@ class Services(unittest.TestCase):
         answers = rs.render_service_answers(annotations()["services"], rs.linked_services(annotations()["services"]))
         body = answers[answers.index("case RI_SIM_FREE: {"):]
         body = body[:body.index("    }\n")]
-        self.assertIn("AddAllocName(t, c.args[0].v.p);", body)
+        self.assertIn("AddFreeName(t, c.args[0].v.p, c.args[1].v.i);", body)
         self.assertIn("return false;", body)
 
     def test_an_alloc_is_named_by_its_tag_when_the_annotation_has_one(self):
@@ -1784,7 +1784,7 @@ class Services(unittest.TestCase):
         answers = rs.render_service_answers(ann["services"], rs.linked_services(ann["services"]))
         body = answers[answers.index("case RI_SIM_REALLOC: {"):]
         body = body[:body.index("    }\n")]
-        self.assertIn("AddAllocName(t, c.args[0].v.p);", body)
+        self.assertIn("AddFreeName(t, c.args[0].v.p, c.args[1].v.i);", body)
         self.assertIn("c.Return(ReallocAnswer(result, c.args[0].v.p, (unsigned)c.args[1].v.i));", body)
         self.assertIn("AddRealloc(t, a[0].v.p, (c.result.kind == 1 ? c.result.v.p : nullptr));", rs.render_service_end(ann["services"]))
 
@@ -2939,7 +2939,7 @@ class ElementForms(unittest.TestCase):
     def test_import_objects_is_a_reason_and_reaches_the_subsystem_row(self):
         files, errors, _ = self.generated()
         self.assertEqual(errors, [])
-        self.assertRegex(files[rs.SCHEMA_H], r'\{ "movement", \d+, \d+, \d+, \d+, \d+, RET_MOVEMENT, 1, 0, nullptr \},')
+        self.assertRegex(files[rs.SCHEMA_H], r'\{ "movement", \d+, \d+, \d+, \d+, \d+, RET_MOVEMENT, 1, 1, nullptr \},')
         self.assertRegex(files[rs.SCHEMA_H], r'\{ "orders", \d+, \d+, \d+, \d+, \d+, RET_ORDERS, 1, 1, nullptr \},')
         self.assertRegex(files[rs.SCHEMA_H], r'\{ "weapons", \d+, \d+, \d+, \d+, \d+, RET_WEAPONS, 1, 0, "Unit.health " \},')
         self.assertRegex(files[rs.SCHEMA_H], r'\{ "ai", \d+, \d+, \d+, \d+, \d+, RET_AI, 0, 0, nullptr \},')

@@ -567,11 +567,15 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
     AddLiveRoots(roots, s_roots);
     if (extra != nullptr)
         AddLiveRoots(roots, *extra);
+    unsigned named[REPLAY_OBJECT_KINDS];
+    r.table.Counts(named);
+    unsigned from = t.Size();
     ReplayWalk(s_importReach, r.table, true, sets, roots.kind, roots.object, roots.count);
     if (n != 0)
         ReplayCaptureObjects(t, r.known, r.table, s_importReach, s_importChanged, n, 'm');
     if (s_beforeTaken)
         ImportWrittenObjects(t, r, sets);
+    r.table.DropUnprinted(named, t.Data() + from);
 }
 
 void ImportServiceObjects(ReplayText& t, const ReplayImport& c)

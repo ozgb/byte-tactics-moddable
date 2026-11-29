@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-29T03:05:04+00:00",
+ "generated": "2026-11-29T04:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 64,
-   "total": 66
+   "total": 67
   },
   "180": {
    "done": 37,
@@ -22,7 +22,7 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": 64,
-   "impl": "built",
+   "impl": "building",
    "active": true,
    "issue": {
     "number": 1207,
@@ -32,6 +32,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 77,
+     "title": "Implementer: impl/engine-core",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/77",
+     "live": true
+    },
     {
      "number": 76,
      "title": "Update: Move the core specs to interfaces-v82",
@@ -51,13 +58,6 @@
      "title": "Update: Move the core specs to interfaces-v64",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/51",
-     "live": false
-    },
-    {
-     "number": 48,
-     "title": "Implementer: impl/engine-core",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/48",
      "live": false
     }
    ]
@@ -472,7 +472,7 @@
     "number": 1195,
     "title": "Spec: Write the AI spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1195",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
@@ -542,7 +542,7 @@
     "number": 1197,
     "title": "Spec: Write the scripts spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1197",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [

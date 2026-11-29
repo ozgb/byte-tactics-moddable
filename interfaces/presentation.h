@@ -92,13 +92,13 @@ enum PresentationStartPositions {
     PRESENTATION_START_POSITIONS_RANDOM = 1
 };
 
-// What the frame says of the match the module started (the matchEvent field of the frame input).
+// What the frame says of the match, whoever started it (the matchEvent field of the frame input).
 enum PresentationMatchEvent {
     // Nothing changed: the menus go on, or the match goes on.
     PRESENTATION_MATCH_NONE = 0,
-    // The match the module started has loaded: this is its first frame, with tick 0, and the view is the new match's.
+    // A match has loaded: this is its first frame and the view is its own; the module started it with StartMatch, or the run began in it (a test-mode scenario that does not start at the menus), and the event is the same.
     PRESENTATION_MATCH_LOADED = 1,
-    // The match ended during the ticks of this frame: the session returns to the menus, with the same module loaded.
+    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on, and in a test-mode run the run ends after this frame.
     PRESENTATION_MATCH_ENDED = 2
 };
 
@@ -192,7 +192,7 @@ struct PresentationFrameInput {
     const PresentationEvent* events;
     // The view at the end of the frame's last tick, or null while no match is loaded; read-only, and valid only while Frame runs.
     const PlayerView* view;
-    // A PresentationMatchEvent: what happened to the match the module started with StartMatch.
+    // A PresentationMatchEvent: LOADED on the first frame of any match, ENDED on the frame whose ticks end it, otherwise NONE.
     int matchEvent;
 };
 
@@ -418,7 +418,7 @@ struct InterfaceCalls {
     void (__stdcall* Pause)(int paused);
     // Runs a chat line that starts with + as a console line: the core parses it and publishes the events it makes as the interface's (docs/commands.md, section 3); any other chat line is not sent.
     void (__stdcall* Console)(const char* line);
-    // Asks the core to start a match from the setup; returns 0 when it is accepted, and 1 when the host refuses it (a map or side it has no data for, fewer start positions than slots) and changes nothing; the match loads before a later frame, which says so in its matchEvent.
+    // Asks the core to start a match from the setup; returns 0 when it is accepted, and 1 when the host refuses it and changes nothing: while a match is loaded (the menus are the only place a match starts), or for a map or side it has no data for, or fewer start positions than slots; the match loads before a later frame, which says so in its matchEvent.
     int (__stdcall* StartMatch)(const PresentationMatch* match);
 };
 

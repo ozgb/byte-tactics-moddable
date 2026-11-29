@@ -44,7 +44,7 @@ The input of a frame:
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
 | `events` | the sim events of the ticks since the last frame, each with its tick; the last tick's are the view's messages | `docs/sim-events.md` |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
-| `matchEvent` | what became of the match the module started: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
+| `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
 
 The raw input is the eight events of the UI log: `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
@@ -133,11 +133,15 @@ section 3.6): `gameType`, `campaign`, `map`, `difficulty`, `commanderDeath`, `ma
 controller) and the start positions are enums, and the map, the campaign and the side are names. The record gives every value,
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
-the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it (a map or
-side the data does not hold, fewer start positions than slots); a refused call changes nothing and the session stays in the
-menus. The module is told what follows by `matchEvent` of the next frames: `PRESENTATION_MATCH_LOADED` on the first frame of
-the loaded match (tick 0, with its view), and `PRESENTATION_MATCH_ENDED` on the frame whose ticks ended it, after which the
-module is in its menus again with `view` null, in the same session (no `Shutdown`, no `Load`). The module's state outlives the match.
+the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
+stays as it was. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+`PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
+the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
+frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
+test-mode scenario that does not start at the menus begins in, where the module's first frame is that match's first frame.
+`PRESENTATION_MATCH_ENDED` is on the frame whose ticks ended the match, for either kind. After it the module is in its menus
+again with `view` null, in the same session (no `Shutdown`, no `Load`); in a test-mode run the run ends after that frame. Every
+other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
 
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
 pictures, the models, the fonts, the sounds, the menu layouts) through the files service (`interfaces/files.h`), and the

@@ -2,12 +2,14 @@
 
 The core gate judges an engine core by what it does itself, before any module of the game exists: the hash of the
 state, the random streams, the sim event queue, the delivery of commands, the module loader, fuel, hosting a module
-against its recordings, the files service, the console lines a core reads alone, and the results of the runtime. It does not play a scenario. The same gate judges a core on scenarios
+against its recordings, the files service, the console lines a core reads alone, the results of the runtime, and the frames a core draws from the stored display lists. It does not play a scenario. The same gate judges a core on scenarios
 later (the scenario mode, below), with the same command line and the same result.
 
-The vectors are in `reference/core/` and `reference/files/`, and the runtime's in `tests/runtime/vectors/` (the kit's
+The vectors are in `reference/core/` and `reference/files/` (the kit's copy of `reference/core/raster.json` lacks the held-out scenarios, "raster" below), and the runtime's in `tests/runtime/vectors/` (the kit's
 `runtime/vectors/`). Each was made by the in-repo engine, and a vector the
 in-repo engine can't pass is wrong.
+
+The programs this page names (`tools/coregate.py`, `tools/displayreplay.py`, `tools/filesgate.py`, `tools/abidiff.py`, `tools/test_coregate.py`) belong to the repository and are not in the kit (the kit holds only the tools its README lists): the gate runs on the host, and a core is judged by the verdict it returns.
 
 ## Running a core
 
@@ -25,6 +27,8 @@ starts from nothing: no stream seeded, an empty queue, no manifest loaded, no mo
 
 The files group is the one exception: the gate runs it as the files gate runs a loader, `CORE files --game DIR CALLS OUT`
 (`docs/files-gate.md`, "Running a loader").
+
+The raster group is the other: `CORE raster --game DIR CALLS OUT`, with the retail game directory as `DIR` ("raster", below).
 
 A call is its name and its arguments, separated by tab characters. A line of `OUT` is the call's name, a tab, and its
 value as JSON. The gate compares parsed values, so spacing within the JSON is free, but the types must match: an integer
@@ -50,6 +54,7 @@ the wrong call, or a missing one, is `differs`.
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
+| `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
 
 A vector file is `reference/core/<group>.json`: `{"format", "group", "vectors"}`, where each vector is `{"name",
 "calls", "results"}`: the calls, each a list of strings, and the `[call, value]` the in-repo engine wrote for each.
@@ -457,6 +462,67 @@ the files gate's calls as a loader does, and reports the files gate's groups (`f
 verdicts. When the files gate can't run (its exit status 2: its vectors can't be read or its fixtures don't rebuild),
 the group is `failed`, with the files gate's message as its `reason`.
 
+### raster
+
+The group is run as `CORE raster --game DIR CALLS OUT`, where `DIR` is the retail game directory of the gate's `--game-dir`
+(its archives, as the game reads them). The directory is read-only for the core, and the gate gives it to the core for this
+run alone ("The sandbox", below). It is the only retail data the gate gives a core: it is never in the inputs directory,
+the kit, a vector or the core's own tree. One vector for each scenario that has a stored display list and a `frames` line
+(`docs/frame-dump.md`) is judged, and the vector is named after the scenario; its calls are one `draw` for each tick of the
+`frames` line, in ascending order. The gate puts the stored list of each scenario in the inputs directory, unpacked, as
+`raster/<scenario>.txt` (`docs/display-log.md`, "The display list": the format, the `picture` lines, the areas and the
+order of the items are there).
+
+| Call | Arguments | Value |
+| --- | --- | --- |
+| `draw` | `LIST TICK` | `[palette_sha256, pixels_sha256]` |
+| `frame-dump` | `LIST TICK` | the frame as one lowercase hex string |
+
+`LIST` is a path relative to the current directory, `TICK` the tick of a frame of that list (decimal). A frame is the
+first frame of the list with that tick (a frame dump is taken at the first frame of its tick; later frames of the same tick are redraws). The core draws, on blank targets and with the game's data,
+the default software rasteriser at 640x480 in 256 colours: from the first call of the run, every frame of the list up to
+and including that frame; on a later call of the run, the frames after the one the previous call stopped at (ticks ascend
+within a run, and a run starts from blank targets). It then answers the frame of the `screen` target as the frame dump
+writes it (`docs/frame-dump.md`, "Files"), the mouse cursor left out. `draw` answers the lowercase hex SHA-256 of the 1024
+palette bytes and the lowercase hex SHA-256 of the width x height pixel bytes (the 307200 bytes, top row first, no
+padding). `frame-dump` starts from blank targets again and answers the whole file image (header `BTFR`, version 1, the
+tick, 1024 palette bytes, the pixels) as one lowercase hex string of 616480 digits, with no separator.
+
+The gate compares each `draw` answer with the stored hashes (`reference/core/raster.json`, made from
+`reference/frames/` by `tools/coregate.py record`, which runs no engine; `tools/displayreplay.py` is what shows that the
+stored lists draw the stored frames). The calls of a `frame-dump` run are written with the others before the core first
+runs, and the core runs them only for the first tick of a vector whose hashes differ or are missing, and only when the
+vector's `draw` run did not fail. The gate then compares the frame the core dumped with the stored frame on the host, and
+adds to that vector's entry in `vectors` (beside `status`, `line`, `call` and `value`) a `where`:
+
+| `where` | When |
+| --- | --- |
+| `{"part": "header"}` | the first 16 bytes differ (size, tick or version) |
+| `{"part": "palette", "entry": N}` | the palette differs; `N` (from 0) is the first entry whose four bytes differ |
+| `{"part": "pixels", "item": K, "kind": KIND, "x": X, "y": Y}` | the pixels differ (below) |
+
+For the pixels the gate takes the set of differing pixels of the frame. `item` is the number `K`, from 1, of the first item of
+the frame in list order whose area on the target `screen` holds a differing pixel, counting the frame's items as
+`docs/display-log.md` does (the `picture` lines and the frame and cursor lines are not items), `kind` is that item's kind, and
+`x`, `y` the first differing pixel in reading order inside that area. When no item's area holds one, `item` and `kind` are
+`null` and `x`, `y` are the first differing pixel of the frame. The first item of a frame that holds a pixel is often an early,
+large one (the `clear` of the screen, a `terrain`), so `item` says where to start looking, not what drew the wrong pixel.
+
+The gate never reports a palette index, a colour or any other value of a stored frame, in `result.json`, in a message or in a
+log: only the part, the entry number, the item and the position. A `frame-dump` that is not one lowercase hex string holding a
+frame file of the size its header states makes the vector `failed`, with a `reason` that gives no data. A `frame-dump` run
+that fails, or writes no line, leaves the vector `differs` without a `where`.
+
+**Held-out frames.** The gate judges every scenario of the group. The kit holds the stored frames and the raster vectors
+only of the scenarios not listed in `data/raster_heldout.csv`, so a core that stores the kit's frames has no answer for the
+others: it must draw them. The lists of all scenarios are in the kit.
+
+**The game directory without `--game-dir`.** `tools/coregate.py` takes `--game-dir DIR` (the broker forwards its own). A
+default run without it reports `raster` as `not_judged`, as it does `play`, and the group does not count in the verdict. A
+run that asks for the group (`--group raster`) without one reports it `failed`, with that reason. `--trusted` answers the
+group from the stored frames (the adapter is the oracle), so the group of a trusted run is trivially equal and says nothing
+about the lists; `tools/displayreplay.py` checks them.
+
 ## The scenario mode
 
 ```sh
@@ -480,7 +546,11 @@ and comes with the wind_meteors module the `host` group runs it against.
 
 - one machine for the gate run, with no network device, made from the clean-room image;
 - one directory of the host shared with it, at the same path inside the machine: the inputs directory, the core and its
-  module, and the files the core writes. Nothing else of the host is visible in the machine;
+  module, and the files the core writes;
+- with `--game-dir`, the retail game directory, mounted read-only at its own path in that machine, for the gate run alone
+  (the raster group). It is checked apart from the share: it exists, is a directory, has no colon in its path, and neither
+  holds, lies inside nor overlaps this repository, the share or a forbidden home path (`~/.ssh`, `~/.config/gh`, ...), except
+  that it may be `~/.ta` or inside it. Nothing else of the host is visible in the machine;
 - each run of the core is one command executed in the machine, with a time limit of 120 seconds;
 - the gate writes every input, the calls of every vector included, into the shared directory before the core first
   runs, and nothing after. It reads each `OUT` without following a link the core made, through descriptors of the
@@ -510,8 +580,8 @@ which is trusted, and `tools/coregate.py` does it only when told so with `--trus
 ## The verdict
 
 ```sh
-uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--group G] [--out DIR]   # a submitted core
-uv run tools/coregate.py [--group G] [--out DIR] --trusted                                   # the in-repo engine
+uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--game-dir DIR] [--group G] [--out DIR]   # a submitted core
+uv run tools/coregate.py [--game-dir DIR] [--group G] [--out DIR] --trusted                                   # the in-repo engine
 ```
 
 writes `DIR/result.json` (default `build/core-gate/result.json`) in the fields of `docs/module-abi.md`, section 15:
@@ -519,17 +589,17 @@ writes `DIR/result.json` (default `build/core-gate/result.json`) in the fields o
 | Field | Meaning |
 | --- | --- |
 | `format` | 1 |
-| `verdict` | `equal`, `differs`, `failed` or `refused` |
+| `verdict` | `equal`, `differs`, `failed`, `not_judged` or `refused` |
 | `suite` | `core` |
 | `core` | `sha256` and `bytes` of the core (absent for the in-repo engine) |
 | `kit` | `interfaces` and `reference_traces`: the newest `interfaces-v*` and `reference-traces-v*` tags |
 | `seconds` | wall time of the run |
 | `message` | with `refused`: why the core was not run |
-| `groups` | by group: `status` and the number of `vectors`; `files` also has `groups`, the files gate's own groups, or a `reason` when the files gate could not run; `play` is `not_judged` |
-| `vectors` | by `<group>/<vector>` (the files group's as `files/<group>/<vector>`): `status` and, for `differs`, `line` (the first call that differs, from 1), `call` and `value` (what the core wrote, or `missing`); for `failed`, `reason` |
+| `groups` | by group: `status` and the number of `vectors`; `files` also has `groups`, the files gate's own groups, or a `reason` when the files gate could not run; `play` is `not_judged`, and so is `raster` in a default run without `--game-dir`; `raster` is `failed`, with a `reason`, when asked for without one |
+| `vectors` | by `<group>/<vector>` (the files group's as `files/<group>/<vector>`): `status` and, for `differs`, `line` (the first call that differs, from 1), `call` and `value` (what the core wrote, or `missing`), and for a `raster` vector whose frame the gate compared, `where` ("raster" above); for `failed`, `reason` |
 
 A group is `failed` when one of its vectors is, else `differs` when one differs. The verdict is `failed` when a group
-is, else `differs` when one differs, and `play` does not count. The verdict is `refused` when the core is not an
+is, else `differs` when one differs, and a `not_judged` group does not count, so the verdict is `not_judged` when no group was judged. The verdict is `refused` when the core is not an
 x86_64 Linux executable or the sandbox could not start, and then `message` says which and there are no groups. A
 `value` is what the core produced; the stored value is never in the file.
 
@@ -619,5 +689,9 @@ Lifting the freeze removes the header rows.
 - **Console commands outside the group:** `edge`, `nowisee` and `reloadaiprofiles` need only the line and the match
   (`docs/commands.md`, section 4.2), but the `console` group holds the twelve commands of its first-word list and no
   others, so the scenario mode judges them, not the core gate.
+- **What a frame verdict does not judge:** the mouse cursor (the cursor lines of a list are judged by the display log's
+  digests, not here), sizes other than 640x480, palettes other than the 256 colours of the stored frames, and any
+  frame of a scenario that has no `frames` line. A core is judged on the frames of the `frames` ticks only, so a frame
+  between them that a core draws wrongly shows only if a later frame inherits it.
 - **Runtime results at large sizes:** a `sprintf` width or precision above 4096 and a `shuffle` of more than 2^24
   elements are in no record (`tests/runtime/vectors/README.md`, "Left out"), and a core may refuse them.

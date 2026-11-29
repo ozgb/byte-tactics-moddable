@@ -24,7 +24,7 @@ crosses, as `inbox/ID.json` by rename; its `logs/` and `runtime/` stay in `SESSI
 
 Core requests: `outbox/ID/core` (an executable of at most 256 MiB with the ELF magic), `outbox/ID/module.wasm` (its
 wind_meteors module) and `outbox/ID/ready` make a core request, opened and checked the same way; a request with both
-`core` and `subsystem` is refused. The broker runs `tools/coregate.py CORE --module MODULE --sandbox IMAGE --out DIR` in
+`core` and `subsystem` is refused. The broker runs `tools/coregate.py CORE --module MODULE --sandbox IMAGE --out DIR [--game-dir DIR]` in
 `SESSION/gate/ID/` on the host (the core only ever runs inside a microVM that script starts) and lets only
 `out/result.json` cross, with `"gate": "coregate"`. Without `--core-image` a core request is answered with an error.
 
@@ -595,13 +595,15 @@ def make_gate(session, command=None, timeout=GATE_TIMEOUT, game_dir=None):
     return gate
 
 
-def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT):
+def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=None):
     """Return a gate that runs coregate on a core and its module and lets only its result.json cross.
 
     `command` is the argv prefix of the judge (default: this interpreter and tools/coregate.py). It runs as
-    `command CORE --module MODULE --sandbox IMAGE --out DIR` in SESSION/gate/ID/ on the host.
+    `command CORE --module MODULE --sandbox IMAGE --out DIR` in SESSION/gate/ID/ on the host. With `game_dir` it also
+    gets `--game-dir GAME_DIR` (the raster group; the core gate mounts it read-only in its own machine for the run).
     """
     prefix = list(command) if command else [sys.executable, str(COREGATE)]
+    extra = ["--game-dir", str(game_dir)] if game_dir else []
 
     def gate(core, wasm, request_id):
         work = Path(session) / "gate" / request_id
@@ -616,7 +618,7 @@ def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT):
         out.mkdir()
         try:
             run = subprocess.run(
-                [*prefix, str(core_path), "--module", str(module), "--sandbox", str(image), "--out", str(out)],
+                [*prefix, str(core_path), "--module", str(module), "--sandbox", str(image), "--out", str(out), *extra],
                 cwd=work, capture_output=True, text=True, timeout=timeout,
             )
         except subprocess.TimeoutExpired:
@@ -743,7 +745,7 @@ def main(argv=None):
         gate = core_gate = no_gate
     else:
         gate = make_gate(args.session, timeout=args.gate_timeout, game_dir=args.game_dir)
-        core_gate = make_core_gate(args.session, args.core_image, timeout=args.gate_timeout) if args.core_image else None
+        core_gate = make_core_gate(args.session, args.core_image, timeout=args.gate_timeout, game_dir=args.game_dir) if args.core_image else None
     if args.cmd == "once":
         print(json.dumps(one_pass(args.session, push, gate, core_gate, args.review)))
         return 0

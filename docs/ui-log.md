@@ -36,6 +36,10 @@ digit `0` to `9`. A window position is in the 640 by 480 window, `x` from 0 to 6
   simulation has finished, before the next tick starts. The interface handles one mouse
   event and one key or character event per frame, so a scenario has at most one of each
   on a tick and runs one tick per frame.
+- **Time.** An event's time in milliseconds is `(tick * 1000 + 29) / 30`, in integer
+  arithmetic (the division rounds down, so the tick's time rounds up to a whole
+  millisecond), where `tick` is the `<tick>` of its line (a `<tick>.<frame>` line has the
+  time of its `<tick>`).
 - **While no tick runs.** The game runs no tick while it is paused (the Pause key) or while
   a dialog that stops the game is open (the options menu of F2, the exit menu), but it
   keeps drawing frames and handling input. `<tick>.<frame>` addresses those frames: the

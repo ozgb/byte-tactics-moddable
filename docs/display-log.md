@@ -86,7 +86,8 @@ lowercase hexadecimal digits each. It comes before the first item of the list th
 picture, once for each name and offsets; a picture whose name a frame not in the list named
 first is given again where the list first names it. A `picture` line is not an item: it has
 no area and no layer, and the digest leaves it out. With the game's data files and the
-`picture` lines, a list holds every pixel it draws.
+`picture` lines, a list holds every pixel it draws, except a `lens` item, whose displacement
+map is not in the list.
 
 The cursor line closes the frame. It names the picture the display shows as the mouse
 cursor and the position of the mouse when the frame ends, which is where the picture's
@@ -210,8 +211,9 @@ The fields of a `model`:
   drawn as the viewing player's own, `z` drawn against the ground's depth, `u` its shadow
   drawn below the sea's level too, `n` no shadow, `h` its shadow cut at the water's level,
   `v` no outline shadow.
-- `pieces`: one field for each piece, in the order of the model's script (the order the
-  game draws pieces in, the last first): `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:
+- `pieces`: one field for each piece, in the order of the model's script, then the pieces
+  the script does not name; the game draws them last first:
+  `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:
   the piece's name, its state (1 shown, 2 part of the model's kept picture and not drawn with the live pieces, 4 lit), its turn
   about the three axes in units of 65536 to the full turn, and its move from its place in
   the model (fixed point, as `wx`), both as the script set them.

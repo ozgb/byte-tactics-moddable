@@ -527,7 +527,46 @@ class Raster(unittest.TestCase):
         with mock.patch.object(coregate, "VECTORS", self.vectors):
             result = coregate.judge(lambda inputs: ["false"], self.module, ("play",), skip=("raster",))
         self.assertEqual(result["groups"]["raster"], {"status": "not_judged"})
-        self.assertEqual(result["verdict"], "equal")
+        self.assertEqual(result["verdict"], "not_judged")
+
+    def test_a_group_judged_equal_beside_a_group_not_judged_is_equal(self) -> None:
+        self.assertEqual(coregate.verdict_of({"a": {"status": "equal"}, "raster": {"status": "not_judged"}}), "equal")
+        self.assertEqual(coregate.verdict_of({"raster": {"status": "not_judged"}, "play": {"status": "not_judged"}}),
+                         "not_judged")
+        self.assertEqual(coregate.verdict_of({}), "not_judged")
+        self.assertEqual(coregate.verdict_of({"a": {"status": "differs"}, "b": {"status": "not_judged"}}), "differs")
+
+    def test_the_game_directory_is_mounted_only_when_raster_is_judged(self) -> None:
+        mounts = []
+
+        class Box:
+            def __init__(self, image, share, game_dir=None):
+                mounts.append(game_dir)
+                self.game_dir = game_dir
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def prefix(self):
+                return []
+
+        sys.path.insert(0, str(coregate.ROOT / "tools" / "cleanroom"))
+        import coresandbox
+
+        core = self.where / "sh"
+        shutil.copyfile("/bin/sh", core)
+        game = self.where / "game"
+        game.mkdir()
+        with mock.patch.object(coresandbox, "Sandbox", Box), mock.patch.object(coregate, "VECTORS", self.vectors), \
+                mock.patch.object(coregate, "judge", return_value={"verdict": "equal"}) as judged:
+            coregate.judge_submitted(core, self.module, self.where / "image", ("hash",), game)
+            coregate.judge_submitted(core, self.module, self.where / "image", ("hash", "raster"), game)
+        self.assertEqual(mounts, [None, game])
+        self.assertIsNone(judged.call_args_list[0].kwargs["game_dir"])
+        self.assertEqual(judged.call_args_list[1].kwargs["game_dir"], game)
 
     def test_the_trusted_adapter_answers_from_the_stored_frames(self) -> None:
         import coreadapter
@@ -555,6 +594,17 @@ class Raster(unittest.TestCase):
 
 class HeldOut(unittest.TestCase):
     """The kit leaves out the held-out frames and their hashes, and nothing else."""
+
+    def test_the_stored_file_is_what_dump_writes(self) -> None:
+        """The kit's copy of raster.json is written with dump(), so it differs from the repository's only by its vectors."""
+        text = (coregate.VECTORS / "raster.json").read_text()
+        self.assertEqual(coregate.dump(json.loads(text)), text)
+
+    def test_the_kit_copy_is_in_the_form_the_repository_has(self) -> None:
+        """With no scenario left out, the kit's raster.json is the repository's file, byte for byte."""
+        text = (coregate.VECTORS / "raster.json").read_text()
+        kept = oraclekit.without_held_out({oraclekit.RASTER_VECTORS: text.encode()}, [])
+        self.assertEqual(kept[oraclekit.RASTER_VECTORS].decode(), text)
 
     FILES = {"reference/frames/a/1.bin": "A1", "reference/frames/b/1.bin": "B1", "reference/frames/b/2.bin": "B2",
              "reference/views/b/1.bin": "V", "docs/a.md": "alpha\n"}

@@ -589,7 +589,7 @@ writes `DIR/result.json` (default `build/core-gate/result.json`) in the fields o
 | Field | Meaning |
 | --- | --- |
 | `format` | 1 |
-| `verdict` | `equal`, `differs`, `failed` or `refused` |
+| `verdict` | `equal`, `differs`, `failed`, `not_judged` or `refused` |
 | `suite` | `core` |
 | `core` | `sha256` and `bytes` of the core (absent for the in-repo engine) |
 | `kit` | `interfaces` and `reference_traces`: the newest `interfaces-v*` and `reference-traces-v*` tags |
@@ -599,7 +599,7 @@ writes `DIR/result.json` (default `build/core-gate/result.json`) in the fields o
 | `vectors` | by `<group>/<vector>` (the files group's as `files/<group>/<vector>`): `status` and, for `differs`, `line` (the first call that differs, from 1), `call` and `value` (what the core wrote, or `missing`), and for a `raster` vector whose frame the gate compared, `where` ("raster" above); for `failed`, `reason` |
 
 A group is `failed` when one of its vectors is, else `differs` when one differs. The verdict is `failed` when a group
-is, else `differs` when one differs, and a `not_judged` group does not count. The verdict is `refused` when the core is not an
+is, else `differs` when one differs, and a `not_judged` group does not count, so the verdict is `not_judged` when no group was judged. The verdict is `refused` when the core is not an
 x86_64 Linux executable or the sandbox could not start, and then `message` says which and there are no groups. A
 `value` is what the core produced; the stored value is never in the file.
 

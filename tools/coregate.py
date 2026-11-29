@@ -381,6 +381,12 @@ def status_of(states: list[str]) -> str:
     return "equal" if all(s == "equal" for s in states) else "failed" if "failed" in states else "differs"
 
 
+def verdict_of(group_status: dict[str, dict]) -> str:
+    """The verdict of a run: the worst status of the groups judged, and `not_judged` when none was."""
+    states = [s["status"] for s in group_status.values() if s["status"] != "not_judged"]
+    return status_of(states) if states else "not_judged"
+
+
 def verdict(calls: list[list[str]], want: list, run: dict) -> dict:
     return {"status": "failed", "reason": run["failed"]} if "failed" in run else compare(calls, want, run["lines"])
 
@@ -495,7 +501,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
         group_status[g] = {"status": "not_judged"}
     return {
         "format": FORMAT,
-        "verdict": status_of([s["status"] for s in group_status.values() if s["status"] != "not_judged"]),
+        "verdict": verdict_of(group_status),
         "suite": "core",
         "kit": {"interfaces": kit_tag("interfaces"), "reference_traces": kit_tag("reference-traces")},
         "seconds": round(time.time() - start, 1),
@@ -535,7 +541,8 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_d
         exe.write_bytes(data)
         exe.chmod(0o755)
         try:
-            with coresandbox.Sandbox(image, share, game_dir=game_dir) as box:
+            mounted = game_dir if "raster" in groups else None
+            with coresandbox.Sandbox(image, share, game_dir=mounted) as box:
                 result = judge(lambda inputs: [*box.prefix(), "/bin/sh", "-c", 'cd "$0" && exec "$@"', str(inputs),
                                                str(exe)], module, groups, scratch=share, game_dir=box.game_dir, skip=skip)
         except coresandbox.SandboxRefused as e:

@@ -1253,7 +1253,9 @@ def without_held_out(files: dict[str, bytes], names: list[str]) -> dict[str, byt
     if RASTER_VECTORS in kept:
         body = json.loads(kept[RASTER_VECTORS])
         body["vectors"] = [v for v in body["vectors"] if v["name"] not in names]
-        kept[RASTER_VECTORS] = (json.dumps(body, indent=1) + "\n").encode()
+        import coregate
+
+        kept[RASTER_VECTORS] = coregate.dump(body).encode()
     return kept
 
 

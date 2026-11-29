@@ -3,6 +3,9 @@
     uv run tools/test_replay.py
 """
 
+import contextlib
+import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,7 @@ from unittest import mock
 
 import coupling
 import replay
+import tracediff
 
 GOOD = "bt-replay 2\nsubsystem wind_meteors 3.1\ncall 1 UpdateWind\ncall 2 UpdateMeteors\n  r Game.width 1024\n  i services.GameRand main = 5\n  w rng.main 0x00000001\n"
 
@@ -276,6 +280,42 @@ class Long(unittest.TestCase):
                 mock.patch.object(replay, "scenario_path", lambda name: Path(name + ".txt")):
             replay.record(Path("x.exe"), {"mission-build-unit": ["mission"], "console-ilose": ["mission"]}, None, False, None, out, 1)
         self.assertEqual(sorted(p.relative_to(out).as_posix() for p in out.rglob("*.txt")), ["mission/console-ilose.txt", "mission/long/mission-build-unit.txt"])
+
+    def check(self, hung):
+        def play(exe, scenario, game_dir, native, window, directory, subsystems, phase=frozenset()):
+            if scenario.stem in hung:
+                raise replay.Hung(f"hung at tick {hung[scenario.stem]}")
+            return {s: GOOD for s in subsystems}
+
+        out = io.StringIO()
+        argv = ["replay.py", "--check", "--exe", "x.exe", "--subsystem", "mission"]
+        with mock.patch.object(replay, "play_recording", play), mock.patch.object(replay, "check_form", lambda *a: []), \
+                mock.patch.object(replay, "ROOT", Path(self.tmp.name)), \
+                mock.patch.object(replay, "scenario_path", lambda name: Path(name + ".txt")), mock.patch.object(sys, "argv", argv), \
+                contextlib.redirect_stdout(out):
+            code = replay.main()
+        return code, out.getvalue()
+
+    def test_a_hung_recording_differs_and_the_others_still_play(self):
+        code, text = self.check({"console-ilose": 318})
+        self.assertEqual(code, 1)
+        self.assertIn("mission/console-ilose.txt: differs, hung at tick 318\n", text)
+        self.assertIn("mission/long/mission-build-unit.txt: equal\n", text)
+
+    def test_without_a_hang_the_check_is_equal(self):
+        code, text = self.check({})
+        self.assertEqual(code, 0)
+        self.assertNotIn("hung", text)
+
+    def test_a_timeout_names_the_last_whole_tick_of_the_trace(self):
+        session = Path(self.tmp.name) / "build/playtest/s"
+        (session / "run1").mkdir(parents=True)
+        phase = sorted(tracediff.PHASES)[0]
+        (session / "run1/trace.txt").write_text(f"bt-trace 1\n317 {phase} 00ab\n318 {phase} 00cd\n318 {phase} 00")
+        error = tracediff.Error(f"playtest.py failed for x.exe (exit 1):\nthe game still runs after 696s\nlogs and screenshots: build/playtest/s/\n")
+        with mock.patch.object(replay, "ROOT", Path(self.tmp.name)):
+            self.assertEqual(str(replay.hang_of(error)), "hung at tick 317")
+            self.assertIsNone(replay.hang_of(tracediff.Error("the game exited with code 1")))
 
     def test_compare_sees_long(self):
         other = Path(self.tmp.name) / "other"

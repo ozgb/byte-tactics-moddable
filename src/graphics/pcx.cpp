@@ -15,6 +15,7 @@ struct PcxImage {
 #include "../harness/display_game.h"
 #include "piece_frame.h"
 #include "../debug/debug_lib.h"
+#include "../state/load_data.h"
 
 static inline void FUN_row(void* file, unsigned char* p, int x)
 {
@@ -462,12 +463,14 @@ void* __stdcall Load3do(char* param)
     call.Ptr(param);
     if (call.Answered())
         return call.AnsweredPointer();
-    void* result = HAPI_LoadFile(param, 0);
+    int size = 0;
+    void* result = HAPI_LoadFile(param, &size);
     if (result == 0) {
         return call.Result((void*)nullptr);
     }
     ReplayLoaded(RL_MODEL, param, result);
     RelocateObject((int)result, (Object3do*)result);
+    LoadDataRegisterModel(result, (unsigned)size);
     DisplayLog3do(param, (Object3do*)result);
     return call.Result(result);
 }

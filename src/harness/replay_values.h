@@ -134,6 +134,25 @@ inline void ReplayBytes(ReplayText& t, const void* p, int length)
     }
 }
 
+struct ReplayCountRule {
+    int kind;
+    unsigned offset;
+};
+
+inline int ReplayArrayCount(const void* event, unsigned size, const ReplayCountRule* rules, int ruleCount, int most)
+{
+    if (event == nullptr || size < sizeof(int))
+        return 0;
+    int kind = *(const int*)event;
+    for (int i = 0; i < ruleCount; i++) {
+        if (rules[i].kind != kind || size < rules[i].offset + sizeof(int))
+            continue;
+        int count = *(const int*)((const unsigned char*)event + rules[i].offset);
+        return count < 0 ? 0 : count > most ? most : count;
+    }
+    return 0;
+}
+
 inline void ReplayAddTextN(ReplayText& t, const char* p, int n)
 {
     if (p == nullptr) {

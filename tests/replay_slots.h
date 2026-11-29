@@ -69,6 +69,16 @@ int __stdcall Imp_weapons_WeaponCanReachUnit(Unit* a0, Unit* a1, unsigned char a
     return ParseResult<int>(r);
 }
 
+void __stdcall Imp_weapons_UpdateUnitWeapons(Unit* a0)
+{
+    ReplayText t;
+    StartImport(t, "weapons.UpdateUnitWeapons");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 int __stdcall Imp_files_BankOpenAccount(HapiBank* a0, const char* a1)
 {
     ReplayText t;
@@ -508,6 +518,16 @@ void __stdcall Imp_network_SendUnitKilled(Unit* a0, int a1, int a2, int a3)
     ReplayValue(t, a2);
     Space(t);
     ReplayValue(t, a3);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_network_SendUnitStates(Player* a0)
+{
+    ReplayText t;
+    StartImport(t, "network.SendUnitStates");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_PLAYER, a0, true);
     const char* r = Enter(t);
     (void)r;
 }
@@ -960,6 +980,18 @@ void __stdcall Imp_scripts_SetObjectState(UnitScript* a0, ModelState* a1)
     (void)r;
 }
 
+void __stdcall Imp_scripts_RunScripts(CobScript* a0, int a1)
+{
+    ReplayText t;
+    StartImport(t, "scripts.RunScripts");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_COBSCRIPT, a0, true);
+    Space(t);
+    ReplayValue(t, a1);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 void __stdcall Imp_scripts_GetPieceAngles(Unit* a0, int a1, Angles16* a2)
 {
     ReplayText t;
@@ -997,6 +1029,26 @@ int __stdcall Imp_orders_GetOrderFlags(Unit* a0)
     ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
     const char* r = Enter(t);
     return ParseResult<int>(r);
+}
+
+void __stdcall Imp_orders_RunOrders(Unit* a0)
+{
+    ReplayText t;
+    StartImport(t, "orders.RunOrders");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_orders_RunSecondaryOrders(Unit* a0)
+{
+    ReplayText t;
+    StartImport(t, "orders.RunSecondaryOrders");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
+    const char* r = Enter(t);
+    (void)r;
 }
 
 double __stdcall Imp_economy_GetEnergyUse(EconType a0)
@@ -1379,6 +1431,16 @@ unsigned int __stdcall Imp_movement_LoadTarget(int a0, unsigned int a1, HapiBank
     t.AddString((const char*)a3);
     const char* r = Enter(t);
     return ReplayRefOffset(ReplayResolveObject(r, nullptr, g_objects, AllocObject));
+}
+
+void __stdcall Imp_movement_UpdateMotion(Unit* a0)
+{
+    ReplayText t;
+    StartImport(t, "movement.UpdateMotion");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNIT, a0, true);
+    const char* r = Enter(t);
+    (void)r;
 }
 
 int __stdcall Imp_units_CanRepair(Unit* a0, Unit* a1)
@@ -3113,6 +3175,12 @@ void After_units_Apply()
     CompareResult(g_result_units_Apply);
 }
 
+void Run_units_UpdateAllUnits()
+{
+    SetClosing(nullptr);
+    g_seams.units->UpdateAllUnits();
+}
+
 void Run_units_KillUnit()
 {
     Unit* p0 = (Unit*)ArgObject("unit", ROK_UNIT);
@@ -4269,6 +4337,19 @@ void PlayNestedCalls(const char* import)
         scope.Restore();
         const char* args = nullptr;
         const char* name = NestedName(scope.line[k], &args);
+        if (CallbackIs(name, "units.Apply")) {
+            unsigned char p0[REPLAY_EVENT_MAX];
+            memset(p0, 0, sizeof p0);
+            CallbackEffect(&args, RET_UNITS, p0);
+            unsigned int p1 = CallbackScalar<unsigned int>(&args);
+            int result = g_seams.units->Apply((UnitsEventHeader*)p0, p1);
+            ReplayText have;
+            ReplayValue(have, result);
+            scope.Restore();
+            CallbackDone(import, k, args, have.Data());
+            have.Free();
+            continue;
+        }
         CallbackUnknown(import, k, name);
     }
 }
@@ -4653,6 +4734,10 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "Apply") == 0) {
         Run_units_Apply();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "UpdateAllUnits") == 0) {
+        Run_units_UpdateAllUnits();
         return true;
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "KillUnit") == 0) {
@@ -5268,6 +5353,7 @@ void BindSeams()
     g_import_network.SendNewUnit = Imp_network_SendNewUnit;
     g_import_network.SendOwnershipTransfer = Imp_network_SendOwnershipTransfer;
     g_import_network.SendUnitKilled = Imp_network_SendUnitKilled;
+    g_import_network.SendUnitStates = Imp_network_SendUnitStates;
     g_import_network.BroadcastPlayerEconomy = Imp_network_BroadcastPlayerEconomy;
     g_import_network.SendShareEnergy = Imp_network_SendShareEnergy;
     g_import_network.SendShareMetal = Imp_network_SendShareMetal;
@@ -5297,6 +5383,7 @@ void BindSeams()
         g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
         g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
         g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
     }
     if (strcmp(g_subsystem, "features") == 0) {
         g_seams.los_radar = &g_import_los_radar;
@@ -5336,12 +5423,15 @@ void BindSeams()
         g_import_scripts.NewUnitScript = Imp_scripts_NewUnitScript;
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
+        g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "ai") == 0) {
         g_seams.orders = &g_import_orders;
         g_import_orders.GetOrderType = Imp_orders_GetOrderType;
         g_import_orders.GetOrderFlags = Imp_orders_GetOrderFlags;
+        g_import_orders.RunOrders = Imp_orders_RunOrders;
+        g_import_orders.RunSecondaryOrders = Imp_orders_RunSecondaryOrders;
         g_seams.mission = &g_import_mission;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
@@ -5362,6 +5452,7 @@ void BindSeams()
         g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
         g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
         g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
         g_seams.economy = &g_import_economy;
         g_import_economy.GetEnergyUse = Imp_economy_GetEnergyUse;
     }
@@ -5407,6 +5498,7 @@ void BindSeams()
         g_import_scripts.NewUnitScript = Imp_scripts_NewUnitScript;
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
+        g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "targeting") == 0) {
@@ -5426,6 +5518,7 @@ void BindSeams()
         g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
         g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
         g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
@@ -5449,6 +5542,7 @@ void BindSeams()
         g_import_scripts.NewUnitScript = Imp_scripts_NewUnitScript;
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
+        g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "los_radar") == 0) {
@@ -5472,6 +5566,7 @@ void BindSeams()
         g_import_movement.NewPointMarker = Imp_movement_NewPointMarker;
         g_import_movement.UnitTarget = Imp_movement_UnitTarget;
         g_import_movement.LoadTarget = Imp_movement_LoadTarget;
+        g_import_movement.UpdateMotion = Imp_movement_UpdateMotion;
         g_seams.units = &g_import_units;
         g_import_units.CanRepair = Imp_units_CanRepair;
         g_import_units.CanReclaim = Imp_units_CanReclaim;
@@ -5503,6 +5598,7 @@ void BindSeams()
         g_import_scripts.NewUnitScript = Imp_scripts_NewUnitScript;
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
+        g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5510,6 +5606,7 @@ void BindSeams()
         g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
         g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
         g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
@@ -5563,6 +5660,8 @@ void BindSeams()
         g_seams.orders = &g_import_orders;
         g_import_orders.GetOrderType = Imp_orders_GetOrderType;
         g_import_orders.GetOrderFlags = Imp_orders_GetOrderFlags;
+        g_import_orders.RunOrders = Imp_orders_RunOrders;
+        g_import_orders.RunSecondaryOrders = Imp_orders_RunSecondaryOrders;
         g_seams.scripts = &g_import_scripts;
         g_import_scripts.ObjectStateSize = Imp_scripts_ObjectStateSize;
         g_import_scripts.GetAimFromPosition = Imp_scripts_GetAimFromPosition;
@@ -5579,7 +5678,27 @@ void BindSeams()
         g_import_scripts.NewUnitScript = Imp_scripts_NewUnitScript;
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
+        g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
+        g_seams.movement = &g_import_movement;
+        g_import_movement.NewPathOrderAt = Imp_movement_NewPathOrderAt;
+        g_import_movement.NewPathOrderToUnitAtAngle = Imp_movement_NewPathOrderToUnitAtAngle;
+        g_import_movement.NewPathOrderToUnit = Imp_movement_NewPathOrderToUnit;
+        g_import_movement.NewPathOrderToUnitAt = Imp_movement_NewPathOrderToUnitAt;
+        g_import_movement.NewAirManeuverOrder = Imp_movement_NewAirManeuverOrder;
+        g_import_movement.NewApproachRadius = Imp_movement_NewApproachRadius;
+        g_import_movement.NewRingApproach = Imp_movement_NewRingApproach;
+        g_import_movement.NewPointMarker = Imp_movement_NewPointMarker;
+        g_import_movement.UnitTarget = Imp_movement_UnitTarget;
+        g_import_movement.LoadTarget = Imp_movement_LoadTarget;
+        g_import_movement.UpdateMotion = Imp_movement_UpdateMotion;
+        g_seams.weapons = &g_import_weapons;
+        g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
+        g_import_weapons.WeaponCanReachPos = Imp_weapons_WeaponCanReachPos;
+        g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
+        g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
+        g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
     }
     if (strcmp(g_subsystem, "players") == 0) {
         g_seams.mission = &g_import_mission;
@@ -5697,6 +5816,7 @@ void BindSeams()
         g_import_scripts.NewUnitScript = Imp_scripts_NewUnitScript;
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
+        g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.pathfinding = &g_import_pathfinding;
         g_import_pathfinding.Submit = Imp_pathfinding_Submit;

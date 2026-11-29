@@ -12,6 +12,7 @@ void PrOpen(unsigned viewSeed);
 void PrClose();
 void PrInput(unsigned hostEventType, int a, int b);
 void PrTick(unsigned tick, const unsigned char* view, unsigned size, const ViewMessage* messages, unsigned messageCount);
+void PrLoadBegins();
 int PrHasView();
 void PrSound(const char* line);
 int PrFrame(unsigned number, unsigned tick, unsigned steps);

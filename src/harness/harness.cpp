@@ -1810,6 +1810,8 @@ void HarnessLoadBegins()
     if (!s_testMode)
         return;
     s_loadEnded = CreateEventA(NULL, TRUE, FALSE, NULL);
+    PrLoadBegins();
+    DlSetMatch(0);
     if (s_loadLine != 0)
         return;
     if (s_frontend)

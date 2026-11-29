@@ -166,6 +166,13 @@ void PrTick(unsigned tick, const unsigned char* view, unsigned size, const ViewM
     }
 }
 
+void PrLoadBegins()
+{
+    s_hasView = 0;
+    s_cur = NULL;
+    s_curSize = 0;
+}
+
 int PrHasView()
 {
     return s_hasView;

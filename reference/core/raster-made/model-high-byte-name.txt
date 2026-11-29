@@ -1,0 +1,5 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+model screen 128 32 640 448 made caf%E9 300 240 11272192 0 13631488 0 0 0 1 00000000 0 bf4ccccd,3f800000,3e800000 16 n - base,3,0,0,0,0,0,0 turret,1,0,0,0,0,0,0
+cursor - - -

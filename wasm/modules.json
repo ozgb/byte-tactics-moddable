@@ -177,8 +177,8 @@
       "SendFeatureBurning": [["int", "int"], "void"],
       "SendFeatureReclaimed": [["block", "int", "int"], "void"],
       "SendUnitDamage": [["block", "block", "int", "int", "int"], "void"],
-      "SendWeaponFire": [["block", "block", "block", "block", "block"], "void"],
-      "SendWeaponFireAt": [["int", "block", "block"], "void"],
+      "SendWeaponFire": [["block", "block", "block", "linear", "linear"], "void"],
+      "SendWeaponFireAt": [["int", "linear", "linear"], "void"],
       "SendProjectileDetonated": [["block", "block"], "void"],
       "SendScriptCallByName": [["block", "linear", "int", "int", "int", "int", "int"], "int"],
       "BroadcastPlayerInfo": [[], "void"],
@@ -701,8 +701,8 @@
         },
         "network": {
           "SendUnitDamage": [["block", "block", "int", "int", "int"], "void"],
-          "SendWeaponFire": [["block", "block", "block", "block", "block"], "void"],
-          "SendWeaponFireAt": [["int", "block", "block"], "void"],
+          "SendWeaponFire": [["block", "block", "block", "linear", "linear"], "void"],
+          "SendWeaponFireAt": [["int", "linear", "linear"], "void"],
           "SendProjectileDetonated": [["block", "block"], "void"],
           "SendScriptCallByName": [["block", "linear", "int", "int", "int", "int", "int"], "int"]
         },
@@ -1076,6 +1076,9 @@
         "features": 5,
         "network": 2,
         "los_radar": 5,
+        "pathfinding": 4,
+        "movement": 5,
+        "ai": 6,
         "economy": 5,
         "services": 4
       },
@@ -1106,7 +1109,8 @@
         },
         "units": {
           "CreateUnit": [["int", "int", "linear", "int", "int", "int"], "block"],
-          "FindUnitTypeId": [["linear"], "int"]
+          "FindUnitTypeId": [["linear"], "int"],
+          "RefreshFactoryIndex": [["int"], "void"]
         },
         "map": {
           "UnitsInRange": [["linear", "int", "int", "linear", "int"], "int"],
@@ -1123,15 +1127,33 @@
           "BroadcastPlayerEconomy": [["block"], "void"]
         },
         "los_radar": {
-          "ClampWorldPosToTerrain": [["int", "int", "linear"], "void"]
+          "ClampWorldPosToTerrain": [["int", "int", "linear"], "void"],
+          "UpdateUnitLineOfSight": [["block"], "void"],
+          "RecordRadarUnits": [[], "void"],
+          "UpdateSensorRadarAndCloak": [[], "void"],
+          "RecordRadarMapped": [[], "void"],
+          "RefreshUnitIndex": [["int"], "void"]
+        },
+        "pathfinding": {
+          "Step": [[], "void"],
+          "Poll": [["linear", "int", "linear", "int"], "int"]
+        },
+        "movement": {
+          "ApplyPathEvent": [["linear", "int", "linear"], "void"]
+        },
+        "ai": {
+          "UpdatePlayerAI": [["int"], "void"],
+          "UpdateSquads": [["int"], "void"]
         },
         "economy": {
-          "Spend": [["linear"], "int"]
+          "Spend": [["linear"], "int"],
+          "UpdatePlayerEconomy": [["int"], "void"]
         },
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
+          "SchedPassDeliver": [["int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },

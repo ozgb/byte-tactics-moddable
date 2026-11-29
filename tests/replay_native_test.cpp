@@ -878,6 +878,20 @@ const ReplayField* RngField(const char* name)
 
 void RestoreImportObject(const char* name, const char* value);
 
+const ReplayField* ImportOutField(const char* name)
+{
+    if (strchr(name, '#') != nullptr)
+        return nullptr;
+    if (const ReplayField* rng = RngField(name))
+        return rng;
+    for (unsigned i = 0; i < kReplayFieldCount; i++) {
+        const ReplayField& f = kReplayFields[i];
+        if ((f.base == RB_GAME || f.base == RB_SIM) && f.kind != RK_ARRAY && f.kind != RK_VECTOR && strcmp(f.name, name) == 0)
+            return &f;
+    }
+    return nullptr;
+}
+
 const char* const kQueryImports[] = { "services.GetGafFrame" };
 
 struct UnreadArgument {
@@ -1085,7 +1099,7 @@ const char* Enter(const ReplayText& actual)
         g_cursor++;
     }
     for (int i = 0; i < g_outCount; i++) {
-        const ReplayField* f = RngField(g_outNames[i]);
+        const ReplayField* f = ImportOutField(g_outNames[i]);
         if (f != nullptr)
             RestoreField(*f, g_outValues[i]);
         else
@@ -2789,12 +2803,74 @@ void __stdcall RefreshUnitIfStaleSlot(int moveClass, Unit* unit)
     PassMapEntries()[moveClass].RefreshUnitIfStale((UnitPassMapView*)unit);
 }
 
-void __stdcall UpdatePlayersSlot()
+void PlayPlayersPhase(RandStream stream)
 {
+    g_seams.pathfinding->Step();
+    PathfindingFinished event;
+    PathPoint waypoints[64];
+    for (;;) {
+        memset(&event, 0, sizeof event);
+        int size = g_seams.pathfinding->Poll(&event.h, sizeof event, waypoints, 64);
+        if (size < (int)sizeof(PathfindingEventHeader))
+            break;
+        unsigned int got = (unsigned int)size < sizeof event ? (unsigned int)size : sizeof event;
+        g_seams.movement->ApplyPathEvent(&event.h, got, waypoints);
+    }
+    for (int player = 0; player < 10; player++) {
+        SchedPassDeliver(SCHED_PLAYERS);
+        if (UpdatePlayerHead(player) == 0)
+            continue;
+        SchedPassDeliver(SCHED_AI);
+        g_seams.ai->UpdateSquads(player);
+        SchedPassDeliver(SCHED_LOS_RADAR);
+        g_seams.los_radar->RefreshUnitIndex(player);
+        SchedPassDeliver(SCHED_UNITS);
+        g_seams.units->RefreshFactoryIndex(player);
+        SchedPassDeliver(SCHED_AI);
+        g_seams.ai->UpdatePlayerAI((unsigned char)player);
+        Player* owner = &g_game->players[player];
+        Unit* first = owner->unitsBegin;
+        if (first != nullptr) {
+            for (Unit* u = first; u <= owner->unitsEnd; u++) {
+                if (u->flags & 0x10000000) {
+                    SchedPassDeliver(SCHED_LOS_RADAR);
+                    g_seams.los_radar->UpdateUnitLineOfSight(u);
+                }
+            }
+        }
+        if ((unsigned char)player == g_game->playerIndex) {
+            SchedPassDeliver(SCHED_LOS_RADAR);
+            g_seams.los_radar->RecordRadarUnits();
+        }
+        SchedPassDeliver(SCHED_PLAYERS);
+        int step = UpdatePlayerBody(player, stream);
+        if (step == 0)
+            continue;
+        if (step == 2) {
+            SchedPassDeliver(SCHED_ECONOMY);
+            g_seams.economy->UpdatePlayerEconomy(player);
+        }
+        if ((unsigned char)player == g_game->playerIndex) {
+            SchedPassDeliver(SCHED_LOS_RADAR);
+            g_seams.los_radar->UpdateSensorRadarAndCloak();
+            SchedPassDeliver(SCHED_LOS_RADAR);
+            g_seams.los_radar->RecordRadarMapped();
+        }
+        SchedPassDeliver(SCHED_PLAYERS);
+        UpdatePlayerTail(player);
+    }
+    SchedPassDeliver(SCHED_PLAYERS);
+    UpdatePlayersFinish();
 }
 
-void __stdcall UpdatePlayersOnStreamSlot(RandStream)
+void __stdcall UpdatePlayersSlot()
 {
+    PlayPlayersPhase(RAND_STREAM_MAIN);
+}
+
+void __stdcall UpdatePlayersOnStreamSlot(RandStream stream)
+{
+    PlayPlayersPhase(stream);
 }
 
 

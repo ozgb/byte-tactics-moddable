@@ -209,8 +209,11 @@ The fields of a `model`:
 - `draw`: letters for how the model is drawn, `-` for none: `s` a structure (drawn from
   its kept picture, with its own shadow), `m` moving (or a structure that is active), `t`
   drawn as the viewing player's own, `z` drawn against the ground's depth, `u` its shadow
-  drawn below the sea's level too, `n` no shadow, `h` its shadow cut at the water's level,
-  `v` no outline shadow.
+  drawn below the sea's level too, `n` no shadow, `h` its shadow is the model's
+  silhouette: on a model with `z` every pixel of depth byte 125 or less is made the key (a
+  cut by the depth byte, not by the sea's level), and on a model without `z` and with
+  `build` `00000000` it is the whole silhouette, uncut; `v` no outline shadow, which stops
+  the `h` shadow.
 - `pieces`: one field for each piece, in the order of the model's script, then the pieces
   the script does not name; the game draws them last first:
   `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:

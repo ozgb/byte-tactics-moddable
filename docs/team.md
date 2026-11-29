@@ -103,6 +103,8 @@ A pull request **needs review** when it is open, not a draft, and its head SHA d
 
 A pull request body names the gate tier it ran: `--tier` (the scenarios of `GATE_TIER`, the gate of every change the gate applies to) or the full `--check` (the gate only of a change that regenerates the stored reference data, as `reference/README.md`, "When the full suite is the gate", says). A body that names only `--tier` for such a change is sent back. The play-tests are not part of a pull request's gate: they run with the full `--check` on `moddable` nightly, run by the maintainer when a merge since the last run needed the gate (`uv run tools/fullgate.py due` exits 1).
 
+The CI replay on Windows ARM (`replay-hosts (windows-11-arm)`) runs on pushes to `moddable` and in `workflow_dispatch` only, not on pull requests, which replay on `windows-latest`. A failure on a `moddable` push is handled like a nightly one: the maintainer files an issue at once, never `parked`, first in #2's "Priority now", and merges carry on.
+
 ## Human review
 
 Most pull requests are merged on the maintainer's review alone. One **needs human review** when it:

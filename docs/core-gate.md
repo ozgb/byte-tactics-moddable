@@ -557,8 +557,8 @@ height is then -1 and the sea level 0.
 | `model-noz-cache` | `cache` `-` (no kept picture), then `n` and `k` for one key |
 | `model-noz-cloak` | `cloak` 1 on this path, a unit and a structure |
 | `model-noz-animated` | an animated texture on a live piece, with `m` (the frame of the clock) and without (frame 0) |
-| `model-noz-lit-textured` | a lit textured fill into a picture with no depth plane (a structure's kept piece and live piece), where the shade row is ignored |
-| `model-noz-wide` | a texture 128 wide into a picture with no depth plane, in the plain mode (a unit, kept and live) and in the lit mode (a structure) |
+| `model-noz-lit-textured` | Q5.7 of the display spec: a lit textured fill into a picture with no depth plane (a structure's kept piece and live piece), where the shade row is ignored |
+| `model-noz-wide` | Q5.6 of the display spec: a texture 128 wide into a picture with no depth plane, whose spans are drawn twice, in the plain mode (a unit, kept and live) and in the lit mode (a structure) |
 | `model-noz-cargo` | a `cargo` item after a model on this path |
 | `model-disk-order` | a texture named in two archives of the `textures` directory, `armx.gaf` and `arm_x.gaf`, which the build writes in the order opposite to their names (a listing of the disk sorts by name with the letters folded to upper case, so `armx` comes first and its picture is the one drawn: `docs/files-gate.md`, "The order of a disk listing") |
 | `model-high-byte-name` | a model whose name holds the byte 0xE9, `caf%E9`, which only an archive can hold on every host |

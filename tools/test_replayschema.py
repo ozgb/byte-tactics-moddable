@@ -1895,7 +1895,8 @@ class ReentrantServices(unittest.TestCase):
         self.assertIn('line.Add("\\n    c orders.CmdPlan");', body)
         self.assertIn("ImportArgv(line, a0);", body)
         self.assertIn("FinishNested(line);", body)
-        self.assertIn("bool IsNestedSlot(unsigned owner, unsigned slot)\n{\n    switch (slot) {\n    case RSL_ORDERS_CMDPLAN:\n        return true;", hooks)
+        nested = hooks[hooks.index("bool IsNestedSlot(unsigned owner, unsigned slot)"):]
+        self.assertIn("    case RSL_ORDERS_CMDPLAN:\n        return true;", nested[:nested.index("\n}\n")])
         self.assertIn("if (on[SUB_ORDERS] || any)\n        s_rec_orders.CmdPlan = RecOrdersCmdPlan;", hooks)
 
     def test_the_replayer_makes_the_nested_calls_through_the_seam_table(self):

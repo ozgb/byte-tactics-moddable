@@ -795,6 +795,20 @@ class GlueManifestTests(unittest.TestCase):
         self.assertNotIn("{SCHED_WIND_METEORS, 132},", self.tables)
         self.assertIn("{SCHED_MAP, 132},", self.tables)
 
+    def test_the_one_route_to_the_publishers_own_inbox_is_orders_command(self):
+        import csv
+        with open(os.path.join(wm.ROOT, "data", "routes.csv")) as f:
+            own = [(r["publisher"], r["kind"]) for r in csv.DictReader(f) if r["publisher"] == r["subscriber"]]
+        self.assertEqual(own, [("orders", "ORDERS_COMMAND")])
+
+    def test_the_self_publish_fixtures_call_apply_inside_emit(self):
+        for name, nested in (("orders_self_publish", False), ("orders_nested_refused", True)):
+            wat = open(os.path.join(wm.ROOT, "tests", "wasm", "fixtures", name + ".wat")).read()
+            recording = open(os.path.join(wm.ROOT, "tests", "wasm", "fixtures", name + ".txt")).read()
+            self.assertIn('(import "services" "Emit"', wat)
+            self.assertIn("i services.SchedPublish 3 44\n    c orders.Apply (295,", recording)
+            self.assertEqual(wat.count("(call $publish)"), 2 if nested else 1, name)
+
     def test_only_the_modules_whose_recordings_emit_publish_through_emit_from(self):
         emit_from = [m for m in self.glue.MODULES if f'{{"{m}", ' in self.tables
                      and re.search(r'k\w+Def = \{"%s",[^;]*, 0\};' % m, self.tables)]

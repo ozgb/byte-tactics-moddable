@@ -541,6 +541,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | long-great-divide-2p | judged | - |
 | long-greenhaven-8p | judged | - |
 | los-off-mapped-ai | judged | - |
+| los-radar-cloak | left out | has `input` lines: it needs the presentation |
 | meteors-earthquake | judged | - |
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |

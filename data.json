@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T01:05:03+00:00",
+ "generated": "2026-11-29T02:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -501,16 +501,23 @@
    "recordings": 9,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1196",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 74,
+     "title": "Implementer: impl/weapons",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/74",
+     "live": true
+    },
     {
      "number": 69,
      "title": "Add: The weapons behavioural spec",
@@ -529,7 +536,7 @@
    "recordings": 4,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1197,
@@ -539,6 +546,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 75,
+     "title": "Implementer: impl/scripts",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/75",
+     "live": true
+    },
     {
      "number": 68,
      "title": "Docs: Add the scripts spec",

@@ -12208,7 +12208,7 @@ call 12961 RefreshMovedUnits
   r Cell#37286+3674.offsetX 0*778 1 2 0*158 1 2 0*31 1 2 0*125 1 2 0*31 1 2 0*86 1 2 0*70 1 2 0*86 1 2 0*158 1 2 0*108 1 2 0*95 1 2 0*61 1 2 0*95 1 2 0*61 1 2 0*95 1 2 0*1606
   a moveClass 5
   a unit Unit#258
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,117,166,121,170,32,2) 32
   w PassMap#5.cells 1717:ff07fd557f55fd417f00fd417f00fd557500fd55
   w PassMap#5.lastTick 12931
 call 12961 PassMapInBounds
@@ -41183,7 +41183,7 @@ call 12962 PassMapGet
 call 12962 RefreshUnitIfStale
   a moveClass 5
   a unit Unit#258
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,117,166,121,170,32,2) 32
   w PassMap#5.cells 1717:ff07d5557f15d0417f00d0417f00d0557500d555
 call 12962 GetGroundHeight
   a pos (7077888,16777216)

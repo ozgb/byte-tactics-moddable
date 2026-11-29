@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v61` is the fixed target for anyone writing a new
+The git tag `reference-traces-v62` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v61`**.
+code as a base. This page names the current tag: **`reference-traces-v62`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v61`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v61
+git checkout reference-traces-v62
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -139,7 +139,7 @@ dumps with `tools/tracediff.py`:
 
 ```sh
 export WINEARCH=win64
-git checkout reference-traces-v61
+git checkout reference-traces-v62
 uv run tools/reference.py HEAD                                # build build/reference/HEAD/TotalA.exe
 uv run tools/tracediff.py --traces ref/trace.txt mine/trace.txt   # first tick and phase that differ
 uv run tools/tracediff.py --dumps ref/dump.txt mine/dump.txt --at <tick> <phase>
@@ -213,7 +213,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v61`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v62`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -221,7 +221,7 @@ the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `re
 `reference-traces-v54`, and the kit at `interfaces-v66`, on the commit of `reference-traces-v55`, pairs with it, as do the kits at `interfaces-v67` and
 `interfaces-v68`, the kit at `interfaces-v69`, on the commit of `reference-traces-v56`, pairs with it, as does the kit at `interfaces-v70`,
 and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs with it, as do the kits at `interfaces-v72` and
-`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kit at `interfaces-v90`, on the commit of `reference-traces-v60`, pairs with it, and the kits from `interfaces-v91` on, on the commit of `reference-traces-v61`, pair with it, until the next `reference-traces` tag.
+`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kits from `interfaces-v90` to `interfaces-v92`, on the commit of `reference-traces-v60`, pair with it, the kit at `interfaces-v93`, on the commit of `reference-traces-v61`, pairs with it, and the kits from `interfaces-v94` on, on the commit of `reference-traces-v62`, pair with it, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -534,13 +534,13 @@ and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs 
   `reference/core/raster.json`, #1291 (the frames the host draws from the stored display lists, judged by hash). Its kit
   is `interfaces-v88`, the next free tag in merge order when this was written.
 - `reference-traces-v60` (#1275): the 103 scenarios, the 102 of v59 and `los-radar-cloak` (a cloaked commander with an enemy inside its decloak distance, and the computer player's spatial timer on a control group), with its digests, display digest, UI log, interface commands and events, and a place in the gate tier; it has no stored sound log (the reference build writes an empty one under Wine on the machine that made it, so the sounds stay the 102 of v59); the other scenarios' files are those of v59. Its kit is `interfaces-v90`.
-- `reference-traces-v61` (#1325): the 105 scenarios, the 103 of v60 and two for the computer player, `ai-squads` (control groups of a human slot become a computer player's squads, so the assault, escort, squad scout and spatial timers and the rebalance run, and the spatial timer's probe sees 80 units) and `ai-react` (an attacked computer commander, a factory that queues a build, a dump of the weights and the `plan`, `weight` and `limit` commands), each with its digests, display digest, UI log, interface commands and events, and no place in the gate tier; neither has a stored sound log, so the sounds stay the 102 of v59; the other scenarios' files are those of v60. Its kit is `interfaces-v91`.
+- `reference-traces-v62` (#1325): the 105 scenarios, the 103 of v61 and two for the computer player, `ai-squads` (control groups of a human slot become a computer player's squads, so the assault, escort, squad scout and spatial timers and the rebalance run, and the spatial timer's probe sees 80 units) and `ai-react` (an attacked computer commander, a factory that queues a build, a dump of the weights and the `plan`, `weight` and `limit` commands), each with its digests, display digest, UI log, interface commands and events, and no place in the gate tier; neither has a stored sound log, so the sounds stay the 102 of v59; the other scenarios' files are those of v61. Its kit is `interfaces-v94`.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it
 by decoded contents: `tools/savefile.py` lists the masked bytes, each with its offset and reason.
 
 `bt-trace N` does not name which fields are hashed. v1 to v25 are
-all `bt-trace 3`, v26 is `bt-trace 4` and v27, v28 and v29 are `bt-trace 5` and v30 is `bt-trace 6` and v31 is `bt-trace 7` and v32 and v33 are `bt-trace 8` and v34 to v46 are `bt-trace 9` and v47 to v61 are `bt-trace 10`, but v1, v2 and v3 hash different fields, so their digests are not
+all `bt-trace 3`, v26 is `bt-trace 4` and v27, v28 and v29 are `bt-trace 5` and v30 is `bt-trace 6` and v31 is `bt-trace 7` and v32 and v33 are `bt-trace 8` and v34 to v46 are `bt-trace 9` and v47 to v62 are `bt-trace 10`, but v1, v2 and v3 hash different fields, so their digests are not
 comparable. The hashed fields are those of `data/trace_schema.json` at the tag. What makes a new format number is in
 `docs/trace-format.md`, "Format numbers".

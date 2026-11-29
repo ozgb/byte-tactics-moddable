@@ -13,6 +13,10 @@ The first line is `bt-sound 1`, the format version. Every other line is one even
     <tick> <kind> <name> <volume> <x> <y> <z>
 
 Fields are separated by one space. A field that does not apply to the event is `-`.
+A `name` can itself contain a space (`Victory Condition`), so a line is read from the
+right: the last four fields are `volume`, `x`, `y` and `z` (each a number or `-`), the
+first two are `tick` and `kind`, and everything between `kind` and `volume` is the
+`name`, spaces included.
 There are no blank lines, and the file ends with a newline.
 
 | Field | Meaning |

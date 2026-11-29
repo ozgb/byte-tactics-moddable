@@ -1,8 +1,8 @@
 """Judge a clean-room engine core by its behaviour on the stored vectors of reference/core/ (#1041).
 
-    uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--group G] [--out DIR]   # a submitted core
-    uv run tools/coregate.py --trusted [--group G] [--out DIR]                                     # the in-repo engine
-    uv run tools/coregate.py record                                                                # remake reference/core/
+    uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--game-dir DIR] [--group G] [--out DIR]   # a submitted core
+    uv run tools/coregate.py --trusted [--game-dir DIR] [--group G] [--out DIR]                                   # the in-repo engine
+    uv run tools/coregate.py record [GROUP ...]                                                                   # remake reference/core/
     uv run tools/coregate.py --check-frozen [--base REF]                                           # refuse a change to a stored vector
 
 A core answers `CORE GROUP CALLS OUT` as docs/core-gate.md states. Each vector of reference/core/<group>.json is one run:
@@ -13,6 +13,13 @@ descriptors taken before, following no link: a core shares the directory read-wr
 lead the host to a file of its own. Each line of OUT is compared with the stored result on the host. The `files` group
 is the files gate's vectors (tools/filesgate.py), run the same way. The `runtime` group's vectors are the entries of
 tests/runtime/vectors/, one call per record: the core gets the record's inputs, and the gate compares its outputs.
+The `raster` group runs as `CORE raster --game DIR CALLS OUT` on the retail game directory of `--game-dir`: the core
+draws the stored display lists (unpacked into the inputs directory under raster/) and the gate compares the hashes of
+the frames it draws with the stored frames' (reference/core/raster.json, made from reference/frames/ by `record`).
+Without `--game-dir` a default run reports the group `not_judged` and one that asks for it with `--group raster` is
+`failed`. When a tick's hashes differ, the gate runs `frame-dump` for the first such tick of the vector, compares the
+frame with the stored one on the host, and reports where they part (the part, the palette entry or the item and the
+pixel), never a value of either frame. The sandbox mounts the game directory read-only for the run alone.
 
 A submitted core runs only inside a machine of the clean-room image with no network (tools/cleanroom/coresandbox.py);
 nothing of the stored values enters it. `--trusted` runs the in-repo engine, tools/coreadapter.py, directly, and takes
@@ -29,6 +36,7 @@ earlier change unfreezes nothing.
 from __future__ import annotations
 
 import argparse
+import bisect
 import concurrent.futures
 import hashlib
 import json
@@ -59,8 +67,17 @@ TRUSTED_MODULE = ROOT / "build" / "modern" / "wind_meteors.wasm"
 FORMAT = 1
 TIMEOUT = 120
 OUT_LIMIT = 256 << 20
-JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "runtime")
-RECORDED = tuple(g for g in JUDGED if g != "runtime")
+JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "runtime", "raster")
+RECORDED = tuple(g for g in JUDGED if g not in ("runtime", "raster"))
+SCENARIOS = ROOT / "reference" / "scenarios"
+LISTS = ROOT / "reference" / "displaylists"
+FRAMES = ROOT / "reference" / "frames"
+LIST_DIR = "raster"
+FRAME_MAGIC = b"BTFR"
+HEADER_SIZE = 16
+PALETTE_SIZE = 1024
+SCREEN = (640, 480)
+HEX = re.compile(r"[0-9a-f]*")
 FIXED = {"i32": "<i", "u32": "<I", "f64": "<Q"}
 BYTES = re.compile(r"bytes([1-9][0-9]*)")
 GROUPS = (*JUDGED, "files", "play")
@@ -72,8 +89,9 @@ def calls_text(calls: list[list[str]]) -> str:
     return "".join("\t".join(c) + "\n" for c in calls)
 
 
-def make_inputs(where: Path, module: Path) -> None:
-    """The inputs directory: reference/core/ with each .xz unpacked, the trace schema and the module."""
+def make_inputs(where: Path, module: Path, raster: bool = False) -> None:
+    """The inputs directory: reference/core/ with each .xz unpacked, the trace schema and the module, and with `raster`
+    the stored display lists unpacked as raster/<scenario>.txt (the frames and their hashes stay on the host)."""
     for src in VECTORS.rglob("*"):
         if src.is_dir() or src.parent == VECTORS:
             continue
@@ -85,6 +103,10 @@ def make_inputs(where: Path, module: Path) -> None:
             shutil.copyfile(src, dest)
     shutil.copyfile(SCHEMA, where / "trace_schema.json")
     shutil.copyfile(module, where / "module.wasm")
+    if raster:
+        (where / LIST_DIR).mkdir(exist_ok=True)
+        for src in sorted(LISTS.glob("*.txt.xz")):
+            (where / LIST_DIR / src.name[:-len(".xz")]).write_bytes(lzma.decompress(src.read_bytes()))
 
 
 def write_calls(inputs: Path, jobs: list[tuple[str, list[str], list[list[str]]]]) -> None:
@@ -146,14 +168,30 @@ def run_one(argv: list[str], inputs: Path, inputs_fd: int, n: int, env=None) -> 
         return {"failed": "malformed output: %s" % e}
 
 
-def run_all(core, inputs: Path, jobs: list[tuple[str, list[str], list[list[str]]]], env=None, workers: int = 8) -> list[dict]:
-    """Run each (key, arguments before CALLS and OUT, calls) job; every host input is written before the first run."""
+def run_all(core, inputs: Path, jobs: list[tuple[str, list[str], list[list[str]]]], env=None, workers: int = 8,
+            hold: frozenset[int] = frozenset(), choose=None) -> list[dict | None]:
+    """Run each (key, arguments before CALLS and OUT, calls) job; every host input is written before the first run.
+
+    The jobs of `hold` are written with the others and not run at first. `choose(runs)` then names which of them to run,
+    from the runs so far (the gate writes nothing into the inputs directory after the core first runs). A job not run
+    is None.
+    """
     write_calls(inputs, jobs)
     inputs_fd = os.open(inputs, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         argv = core(inputs)
         with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-            return list(pool.map(lambda nj: run_one(argv + nj[1][1], inputs, inputs_fd, nj[0], env), enumerate(jobs)))
+            def run(numbers: list[int]) -> list[dict]:
+                return list(pool.map(lambda n: run_one(argv + jobs[n][1], inputs, inputs_fd, n, env), numbers))
+
+            first = [n for n in range(len(jobs)) if n not in hold]
+            runs: list[dict | None] = [None] * len(jobs)
+            for n, r in zip(first, run(first)):
+                runs[n] = r
+            later = sorted(set(choose(runs)) & hold) if choose else []
+            for n, r in zip(later, run(later)):
+                runs[n] = r
+            return runs
     finally:
         os.close(inputs_fd)
 
@@ -208,6 +246,129 @@ def runtime_vectors() -> dict:
     return {"format": FORMAT, "group": "runtime", "vectors": vectors}
 
 
+def scenario_ticks(path: Path) -> list[int]:
+    """The ticks of a scenario's `frames` line (none when it has no such line)."""
+    for line in path.read_text().splitlines():
+        words = line.split()
+        if words and words[0] == "frames":
+            return [int(w) for w in words[1:]]
+    return []
+
+
+def read_list(path: Path) -> str:
+    return lzma.decompress(path.read_bytes()).decode("latin-1")
+
+
+def frame_items(text: str, tick: int) -> list[str] | None:
+    """The item lines (no `picture` line, no cursor line) of the first frame of a display list with this tick, or None."""
+    found: list[str] | None = None
+    items: list[str] | None = None
+    for line in text.split("\n"):
+        word = line.partition(" ")[0]
+        if word == "frame":
+            fields = line.split(" ")
+            items = [] if found is None and len(fields) > 2 and fields[2] == str(tick) else None
+            if items is not None:
+                found = items
+        elif items is not None and word not in ("picture", "cursor", ""):
+            items.append(line)
+    return found
+
+
+def check_frame(data: bytes) -> str | None:
+    """Why `data` is not a frame file (docs/frame-dump.md), or None."""
+    if len(data) < HEADER_SIZE + PALETTE_SIZE or data[:4] != FRAME_MAGIC:
+        return "not a frame file"
+    version, width, height = struct.unpack_from("<HHH", data, 4)
+    if version != 1:
+        return "not version 1"
+    if len(data) != HEADER_SIZE + PALETTE_SIZE + width * height:
+        return "the size does not match the header"
+    return None
+
+
+def frame_hashes(data: bytes) -> list[str]:
+    """[sha256 of the 1024 palette bytes, sha256 of the pixel bytes], lowercase hex."""
+    body = HEADER_SIZE + PALETTE_SIZE
+    return [hashlib.sha256(data[HEADER_SIZE:body]).hexdigest(), hashlib.sha256(data[body:]).hexdigest()]
+
+
+def raster_vectors(lists: Path = LISTS, frames: Path = FRAMES, scenarios: Path = SCENARIOS) -> dict:
+    """The raster group from the stored frames: one vector for each stored list whose scenario has a `frames` line, a
+    `draw` for each tick of the line in ascending order, the result the hashes of the stored frame. No engine runs."""
+    vectors = []
+    for listing in sorted(lists.glob("*.txt.xz")):
+        name = listing.name[:-len(".txt.xz")]
+        scenario = scenarios / (name + ".txt")
+        ticks = scenario_ticks(scenario) if scenario.is_file() else []
+        if not ticks:
+            continue
+        text = read_list(listing)
+        calls, results = [], []
+        for tick in sorted(ticks):
+            path = frames / name / ("%d.bin" % tick)
+            if not path.is_file():
+                raise ValueError("%s has no stored frame for tick %d" % (name, tick))
+            data = path.read_bytes()
+            problem = check_frame(data)
+            if problem is None and struct.unpack_from("<HH", data, 6) != SCREEN:
+                problem = "not 640x480"
+            if problem is None and struct.unpack_from("<I", data, 12)[0] != tick:
+                problem = "its tick is not %d" % tick
+            if problem is None and frame_items(text, tick) is None:
+                problem = "the list has no frame of tick %d" % tick
+            if problem:
+                raise ValueError("%s/%d.bin: %s" % (name, tick, problem))
+            calls.append(["draw", "%s/%s.txt" % (LIST_DIR, name), str(tick)])
+            results.append(["draw", frame_hashes(data)])
+        vectors.append({"name": name, "calls": calls, "results": results})
+    return {"format": FORMAT, "group": "raster", "vectors": vectors}
+
+
+def hex_frame(value) -> bytes | None:
+    """The bytes of a `frame-dump` value: one lowercase hex string that is a whole frame file, else None."""
+    if not isinstance(value, str) or len(value) % 2 or HEX.fullmatch(value) is None:
+        return None
+    data = bytes.fromhex(value)
+    return data if check_frame(data) is None else None
+
+
+def first_difference(want: bytes, got: bytes, items: list[str] | None) -> dict:
+    """Where two frame files part: the header, the first palette entry, or the first pixel (docs/core-gate.md, "raster").
+
+    For the pixels, `item` is the 1-based number of the first item of the frame, in list order, whose area on the target
+    `screen` holds a differing pixel, and `x`, `y` the first differing pixel in reading order inside that area. With no
+    such item `item` and `kind` are null and the pixel is the first of the frame. No value of either file is returned.
+    """
+    if want[:HEADER_SIZE] != got[:HEADER_SIZE]:
+        return {"part": "header"}
+    palette = slice(HEADER_SIZE, HEADER_SIZE + PALETTE_SIZE)
+    if want[palette] != got[palette]:
+        a, b = want[palette], got[palette]
+        return {"part": "palette", "entry": next(i for i in range(PALETTE_SIZE // 4) if a[4 * i:4 * i + 4] != b[4 * i:4 * i + 4])}
+    width, height = struct.unpack_from("<HH", want, 6)
+    base = HEADER_SIZE + PALETTE_SIZE
+    rows: list[list[int]] = []
+    for y in range(height):
+        a, b = want[base + y * width:base + (y + 1) * width], got[base + y * width:base + (y + 1) * width]
+        rows.append([x for x in range(width) if a[x] != b[x]] if a != b else [])
+    for number, line in enumerate(items or [], 1):
+        fields = line.split(" ", 6)
+        if len(fields) < 6 or fields[1] != "screen":
+            continue
+        try:
+            x0, y0, x1, y1 = (int(f) for f in fields[2:6])
+        except ValueError:
+            continue
+        for y in range(max(y0, 0), min(y1, height)):
+            row = rows[y]
+            at = bisect.bisect_left(row, x0)
+            if at < len(row) and row[at] < x1:
+                return {"part": "pixels", "item": number, "kind": fields[0], "x": row[at], "y": y}
+    first = next(((row[0], y) for y, row in enumerate(rows) if row), (None, None))
+    return {"part": "pixels", "item": None, "kind": None, "x": first[0], "y": first[1]}
+
+
 def stored(groups) -> dict[str, dict]:
     try:
         return {g: runtime_vectors() if g == "runtime" else json.loads((VECTORS / (g + ".json")).read_text())
@@ -220,15 +381,49 @@ def status_of(states: list[str]) -> str:
     return "equal" if all(s == "equal" for s in states) else "failed" if "failed" in states else "differs"
 
 
+def verdict_of(group_status: dict[str, dict]) -> str:
+    """The verdict of a run: the worst status of the groups judged, and `not_judged` when none was."""
+    states = [s["status"] for s in group_status.values() if s["status"] != "not_judged"]
+    return status_of(states) if states else "not_judged"
+
+
 def verdict(calls: list[list[str]], want: list, run: dict) -> dict:
     return {"status": "failed", "reason": run["failed"]} if "failed" in run else compare(calls, want, run["lines"])
 
 
-def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=None, jobs: int = 8) -> dict:
+NO_GAME_DIR = "the raster group needs the retail game directory: give --game-dir"
+
+
+def plan_groups(requested, game_dir) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(the groups to judge, the groups reported not_judged): a default run leaves raster out without a game directory."""
+    if requested:
+        return tuple(requested), ()
+    if game_dir is None:
+        return tuple(g for g in GROUPS if g != "raster"), ("raster",)
+    return GROUPS, ()
+
+
+def dump_where(name: str, call: list[str], run: dict | None, want: bytes | None) -> dict:
+    """What the first differing tick's `frame-dump` run adds to the vector: {"where": ...}, {"failed": reason} or {}."""
+    if run is None or "failed" in run or want is None or not run["lines"]:
+        return {}
+    line = run["lines"][0]
+    got = hex_frame(line[1]) if len(run["lines"]) == 1 and line[0] == "frame-dump" else None
+    if got is None:
+        return {"failed": "frame-dump is not one lowercase hex string holding a frame file"}
+    items = None
+    listing = LISTS / (name + ".txt.xz")
+    if listing.is_file():
+        items = frame_items(read_list(listing), int(call[2]))
+    return {"where": first_difference(want, got, items)}
+
+
+def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=None, jobs: int = 8,
+          game_dir: Path | None = None, skip: tuple[str, ...] = ()) -> dict:
     """result.json (without `core`) on the stored vectors; `core(inputs)` is the command that runs the core there."""
     start = time.time()
-    judged = [g for g in JUDGED if g in groups]
-    data = stored(judged)
+    judged = [g for g in JUDGED if g in groups and (g != "raster" or game_dir is not None)]
+    data = stored([g for g in JUDGED if g in groups])
     vectors: dict[str, dict] = {}
     group_status: dict[str, dict] = {}
     if scratch is not None:
@@ -236,8 +431,9 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     with tempfile.TemporaryDirectory(prefix="coregate-", dir=scratch) as tmp:
         inputs = Path(tmp) / "inputs"
         (inputs / "runs").mkdir(parents=True)
-        make_inputs(inputs, module)
-        work = [("%s/%s" % (g, v["name"]), [g], v) for g in judged for v in data[g]["vectors"]]
+        make_inputs(inputs, module, "raster" in judged)
+        work = [("%s/%s" % (g, v["name"]), [g, "--game", str(game_dir)] if g == "raster" else [g], v)
+                for g in judged for v in data[g]["vectors"]]
         files_data, files_problem = {}, None
         if "files" in groups:
             fixtures = inputs / "fixtures"
@@ -251,12 +447,45 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
                 files_data, files_problem = {}, str(e)
             work += [("files/%s/%s" % (fg, v["name"]), ["files", "--game", str(fixtures / v["fixture"])], v)
                      for fg in filesgate.GROUPS if fg in files_data for v in files_data[fg]["vectors"]]
-        runs = run_all(core, inputs, [(key, args, v["calls"]) for key, args, v in work], env, jobs)
-        for (key, _, v), run in zip(work, runs):
-            vectors[key] = verdict(v["calls"], v["results"], run)
+        main_jobs = len(work)
+        dump_job: dict[tuple[str, int], int] = {}
+        for key, args, v in work[:main_jobs]:
+            if key.startswith("raster/"):
+                for i, call in enumerate(v["calls"]):
+                    dump_job[(key, i)] = len(work)
+                    work.append(("%s#%d" % (key, i + 1), args, {"calls": [["frame-dump", call[1], call[2]]]}))
+
+        def first_difference_of(n: int, runs: list) -> tuple[int, dict] | None:
+            key, _, v = work[n]
+            run = runs[n]
+            if key.startswith("raster/") and run is not None and "failed" not in run:
+                found = compare(v["calls"], v["results"], run["lines"])
+                if found["status"] == "differs" and (key, found["line"] - 1) in dump_job:
+                    return dump_job[(key, found["line"] - 1)], found
+            return None
+
+        def choose(runs: list) -> list[int]:
+            return [d[0] for n in range(main_jobs) if (d := first_difference_of(n, runs))]
+
+        runs = run_all(core, inputs, [(key, args, v["calls"]) for key, args, v in work], env, jobs,
+                       frozenset(range(main_jobs, len(work))), choose)
+        for n in range(main_jobs):
+            key, _, v = work[n]
+            vectors[key] = verdict(v["calls"], v["results"], runs[n])
+            hit = first_difference_of(n, runs)
+            if hit is not None:
+                name, call = v["name"], v["calls"][vectors[key]["line"] - 1]
+                stored_frame = FRAMES / name / ("%s.bin" % call[2])
+                extra = dump_where(name, call, runs[hit[0]], stored_frame.read_bytes() if stored_frame.is_file() else None)
+                if "failed" in extra:
+                    vectors[key] = {"status": "failed", "reason": extra["failed"]}
+                else:
+                    vectors[key].update(extra)
         for g in judged:
             states = [vectors["%s/%s" % (g, v["name"])]["status"] for v in data[g]["vectors"]]
             group_status[g] = {"status": status_of(states), "vectors": len(states)}
+        if "raster" in groups and game_dir is None:
+            group_status["raster"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR}
         if files_problem is not None:
             group_status["files"] = {"status": "failed", "vectors": 0, "reason": files_problem}
         elif "files" in groups:
@@ -266,11 +495,13 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
                 inner[fg] = {"status": status_of(states), "vectors": len(states)}
             group_status["files"] = {"status": status_of([s["status"] for s in inner.values()]),
                                      "vectors": sum(s["vectors"] for s in inner.values()), "groups": inner}
-    if "play" in groups:
-        group_status["play"] = {"status": "not_judged"}
+    for g in ("play", *skip):
+        if g == "play" and "play" not in groups:
+            continue
+        group_status[g] = {"status": "not_judged"}
     return {
         "format": FORMAT,
-        "verdict": status_of([s["status"] for g, s in group_status.items() if g != "play"]),
+        "verdict": verdict_of(group_status),
         "suite": "core",
         "kit": {"interfaces": kit_tag("interfaces"), "reference_traces": kit_tag("reference-traces")},
         "seconds": round(time.time() - start, 1),
@@ -289,8 +520,9 @@ def refused(message: str) -> dict:
             "seconds": 0, "message": message}
 
 
-def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS) -> dict:
-    """result.json for a submitted core, run in a sandbox of the clean-room image."""
+def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_dir: Path | None = None,
+                    skip: tuple[str, ...] = ()) -> dict:
+    """result.json for a submitted core, run in a sandbox of the clean-room image, with `game_dir` mounted read-only."""
     sys.path.insert(0, str(ROOT / "tools" / "cleanroom"))
     import coresandbox
 
@@ -309,9 +541,10 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS) -> dic
         exe.write_bytes(data)
         exe.chmod(0o755)
         try:
-            with coresandbox.Sandbox(image, share) as box:
+            mounted = game_dir if "raster" in groups else None
+            with coresandbox.Sandbox(image, share, game_dir=mounted) as box:
                 result = judge(lambda inputs: [*box.prefix(), "/bin/sh", "-c", 'cd "$0" && exec "$@"', str(inputs),
-                                               str(exe)], module, groups, scratch=share)
+                                               str(exe)], module, groups, scratch=share, game_dir=box.game_dir, skip=skip)
         except coresandbox.SandboxRefused as e:
             return {**refused("the sandbox could not start: %s" % e), "core": about}
     finally:
@@ -319,16 +552,32 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS) -> dic
     return {**result, "core": about}
 
 
-def record() -> None:
+def record_raster() -> None:
+    """Write reference/core/raster.json from the stored frames. No engine runs: tools/displayreplay.py is what shows
+    that the stored lists draw the stored frames."""
+    try:
+        body = raster_vectors()
+    except (OSError, ValueError) as e:
+        raise SystemExit("coregate: raster: %s" % e)
+    (VECTORS / "raster.json").write_text(dump(body))
+    print("coregate: wrote raster (%d vectors)" % len(body["vectors"]))
+
+
+def record(only: tuple[str, ...] = ()) -> None:
     """Write reference/core/<group>.json from the in-repo engine; refuse when two runs disagree."""
+    if "raster" in only or not only:
+        record_raster()
+    recorded = tuple(g for g in RECORDED if not only or g in only)
+    if not recorded:
+        return
     with tempfile.TemporaryDirectory(prefix="coregate-rec-") as tmp:
         inputs = Path(tmp)
         (inputs / "runs").mkdir()
         make_inputs(inputs, TRUSTED_MODULE)
-        cases = {g: json.loads((CASES / (g + ".json")).read_text()) for g in RECORDED}
-        work = [(g, c) for g in RECORDED for c in cases[g] for _ in range(2)]
+        cases = {g: json.loads((CASES / (g + ".json")).read_text()) for g in recorded}
+        work = [(g, c) for g in recorded for c in cases[g] for _ in range(2)]
         runs = run_all(trusted_core, inputs, [(g, [g], c["calls"]) for g, c in work])
-        vectors: dict[str, list] = {g: [] for g in RECORDED}
+        vectors: dict[str, list] = {g: [] for g in recorded}
         for k in range(0, len(work), 2):
             g, case = work[k]
             pair = runs[k:k + 2]
@@ -338,7 +587,7 @@ def record() -> None:
             if not same(pair[0]["lines"], pair[1]["lines"]):
                 raise SystemExit("coregate: %s/%s differs between two runs" % (g, case["name"]))
             vectors[g].append({"name": case["name"], "calls": case["calls"], "results": pair[0]["lines"]})
-        for g in RECORDED:
+        for g in recorded:
             (VECTORS / (g + ".json")).write_text(dump({"format": FORMAT, "group": g, "vectors": vectors[g]}))
             print("coregate: wrote %s (%d vectors)" % (g, len(vectors[g])))
 
@@ -457,7 +706,10 @@ def check_frozen(ref: str | None) -> int:
 def main() -> None:
     if sys.argv[1:2] == ["record"]:
         os.environ.setdefault("WINEDEBUG", "-all")
-        record()
+        unknown = [g for g in sys.argv[2:] if g not in (*RECORDED, "raster")]
+        if unknown:
+            raise SystemExit("coregate: record takes %s, not %s" % (", ".join((*RECORDED, "raster")), ", ".join(unknown)))
+        record(tuple(sys.argv[2:]))
         return
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("core", type=Path, nargs="?")
@@ -465,27 +717,29 @@ def main() -> None:
     parser.add_argument("--sandbox", type=Path, metavar="IMAGE")
     parser.add_argument("--trusted", action="store_true")
     parser.add_argument("--group", action="append", choices=GROUPS)
+    parser.add_argument("--game-dir", type=Path, help="the retail game directory the raster group draws with")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "core-gate")
     parser.add_argument("--check-frozen", action="store_true")
     parser.add_argument("--base", metavar="REF")
     args = parser.parse_args()
     if args.check_frozen:
-        if args.core or args.sandbox or args.module or args.trusted:
-            parser.error("--check-frozen takes no CORE, --sandbox, --module or --trusted")
+        if args.core or args.sandbox or args.module or args.trusted or args.game_dir:
+            parser.error("--check-frozen takes no CORE, --sandbox, --module, --game-dir or --trusted")
         sys.exit(check_frozen(args.base))
     if args.base:
         parser.error("--base goes with --check-frozen")
-    groups = tuple(args.group or GROUPS)
+    game_dir = args.game_dir.resolve() if args.game_dir else None
+    groups, skip = plan_groups(args.group, game_dir)
     os.environ.setdefault("WINEDEBUG", "-all")
     try:
         if args.trusted:
             if args.core or args.sandbox or args.module:
                 parser.error("--trusted runs the in-repo engine and takes no CORE, --sandbox or --module")
-            result = judge(trusted_core, TRUSTED_MODULE, groups)
+            result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip)
         else:
             if not (args.core and args.sandbox and args.module):
                 parser.error("a core runs only in the sandbox: give CORE, --sandbox IMAGE and --module MODULE.wasm")
-            result = judge_submitted(args.core.resolve(), args.module.resolve(), args.sandbox.resolve(), groups)
+            result = judge_submitted(args.core.resolve(), args.module.resolve(), args.sandbox.resolve(), groups, game_dir, skip)
     except CouldNotRun as e:
         print(e, file=sys.stderr)
         sys.exit(2)

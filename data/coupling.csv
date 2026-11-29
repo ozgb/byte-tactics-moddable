@@ -1722,7 +1722,7 @@ harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
 harness,game,call,LoadAddressIfLoadData,1
 harness,game,call,LoadNative,3
-harness,game,call,LoadNativeIfLoadData,1
+harness,game,call,LoadNativeIfLoadData,2
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -4166,7 +4166,7 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,2
+platform,game,call,LoadAddress,4
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataUnregister,1
@@ -4174,7 +4174,7 @@ platform,game,call,LoadDataWriteClassWords,1
 platform,game,call,LoadGetGafFrame,1
 platform,game,call,LoadGetGafSequenceFrame,1
 platform,game,call,LoadInitGafSequence,1
-platform,game,call,LoadNative,2
+platform,game,call,LoadNative,4
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1
@@ -5460,6 +5460,7 @@ presentation,game,call,GetPreferenceInt,1
 presentation,game,call,GetPreferredLanguage,2
 presentation,game,call,InstallOutOfMemoryHandler,1
 presentation,game,call,LoadDataRegister,1
+presentation,game,call,LoadDataRegisterModel,1
 presentation,game,call,LoadGetGafFrameNative,1
 presentation,game,call,LoadGetGafSequenceFrame,2
 presentation,game,call,LoadSettings,2
@@ -5514,6 +5515,9 @@ presentation,game,shared_write,Game::numPlayers,6
 presentation,game,shared_write,Game::textLines,1
 presentation,game,shared_write,Game::uiOptionFlags,7
 presentation,game,shared_write,MissionType::index,2
+presentation,game,shared_write,Object3do::child,1
+presentation,game,shared_write,Object3do::faces,1
+presentation,game,shared_write,Object3do::sibling,1
 presentation,game,shared_write,OnlineReportPlayer::allies,1
 presentation,game,shared_write,OnlineReportScoreBoard::scores,1
 presentation,game,shared_write,OrdersEventHeader::kind,1
@@ -5602,6 +5606,7 @@ presentation,harness,shared_write,Game::uiOptionFlags,1
 presentation,harness,shared_write,MissionType::index,1
 presentation,harness,shared_write,ModelState::cacheDrawCount,2
 presentation,harness,shared_write,Object3do::child,3
+presentation,harness,shared_write,Object3do::faces,1
 presentation,harness,shared_write,Object3do::sibling,3
 presentation,harness,shared_write,Player::allied,1
 presentation,harness,shared_write,Player::alliedBy,1

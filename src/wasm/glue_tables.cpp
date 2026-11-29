@@ -3927,7 +3927,7 @@ ModelState* __stdcall GlueScriptsCreateObjectState(Object3do* model)
     unsigned mark = GlueScratchMark();
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 11, model);
+    slotArgs[0].i32 = (int)LoadAddress(model);
     GlueCall(glue, 11, slotArgs, 1);
     GlueScratchRelease(mark);
     return (ModelState*)GlueResult(glue, 11, (unsigned)slotArgs[0].i32, 1);
@@ -3996,7 +3996,7 @@ ModelState* __stdcall GlueScriptsCreatePlayerObjectState(Object3do* model, Scrip
     unsigned mark = GlueScratchMark();
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 17, model);
+    slotArgs[0].i32 = (int)LoadAddress(model);
     slotArgs[1].i32 = (int)GlueObject(glue, 17, data);
     slotArgs[2].i32 = (int)GlueObject(glue, 17, owner);
     GlueCall(glue, 17, slotArgs, 3);
@@ -5974,7 +5974,7 @@ const char* __cdecl GlueImportPathworldUnitsPerPlayer(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsCreateObjectState(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.CreateObjectState", 0);
-    Object3do* model = (Object3do*)GlueLinear((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNative((unsigned)a[0].i32);
     ModelState* result = g_seams.scripts->CreateObjectState(model);
     unsigned address;
     const char* error = GlueAddressOf("scripts.CreateObjectState", (const void*)result, 1, &address, "object");
@@ -5985,7 +5985,7 @@ const char* __cdecl GlueImportScriptsCreateObjectState(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsCreatePlayerObjectState(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.CreatePlayerObjectState", 0);
-    Object3do* model = (Object3do*)GlueLinear((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNative((unsigned)a[0].i32);
     GLUE_NEED("scripts.CreatePlayerObjectState", 1);
     ScriptTable* data = (ScriptTable*)GlueLinear((unsigned)a[1].i32);
     GLUE_NEED("scripts.CreatePlayerObjectState", 2);

@@ -1,14 +1,17 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "load_data.h"
 #include "../graphics/gaf_frame.h"
+#include "../graphics/object3do.h"
+#include "../graphics/piece_frame.h"
 #include "../../interfaces/host.h"
 
 namespace {
 
-enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME };
+enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME, KIND_MODEL };
 
 struct Registered {
     const unsigned char* native;
@@ -176,6 +179,50 @@ void RelocateGaf(unsigned char* copy, const Registered& r, unsigned linear)
     }
 }
 
+unsigned MapPointer(unsigned value)
+{
+    unsigned at = FindRegistered((const void*)value);
+    if (at == (unsigned)-1)
+        FatalAddress("is not load data", value);
+    return MapRegistered(at) + (value - (unsigned)s_registered[at].native);
+}
+
+void RelocateModelNode(unsigned char* copy, const Registered& r, unsigned linear, const Object3do* node)
+{
+    for (; node != nullptr; node = node->sibling) {
+        unsigned at = (unsigned)((const unsigned char*)node - r.native);
+        if (at > r.size || r.size - at < sizeof(Object3do))
+            FatalAddress("is a model node outside its buffer", at);
+        const unsigned offsets[6] = { offsetof(Object3do, name), offsetof(Object3do, active), offsetof(Object3do, vertices),
+                                      offsetof(Object3do, faces), offsetof(Object3do, sibling), offsetof(Object3do, child) };
+        for (int k = 0; k < 6; k++) {
+            unsigned value = *(const unsigned*)(r.native + at + offsets[k]);
+            if (value != 0)
+                *(unsigned*)(copy + at + offsets[k]) = Rebase(r, linear, value);
+        }
+        unsigned faces = (unsigned)((const unsigned char*)node->faces - r.native);
+        if (node->faceCount < 0 || faces > r.size || (unsigned)node->faceCount > (r.size - faces) / sizeof(PieceFrame))
+            FatalAddress("is a model whose faces overrun its buffer", at);
+        for (int i = 0; i < node->faceCount; i++) {
+            const unsigned char* face = r.native + faces + i * sizeof(PieceFrame);
+            unsigned char* moved = copy + faces + i * sizeof(PieceFrame);
+            unsigned flags = *(const unsigned*)(face + offsetof(PieceFrame, flags));
+            unsigned always0 = *(const unsigned*)(face + offsetof(PieceFrame, always0));
+            unsigned picture = *(const unsigned*)(face + offsetof(PieceFrame, ptr_10));
+            unsigned sequence = *(const unsigned*)(face + offsetof(PieceFrame, color));
+            if (always0 != 0)
+                *(unsigned*)(moved + offsetof(PieceFrame, always0)) = Rebase(r, linear, always0);
+            *(unsigned*)(moved + offsetof(PieceFrame, indices)) = Rebase(r, linear, *(const unsigned*)(face + offsetof(PieceFrame, indices)));
+            if ((flags & 2) == 0 && picture != 0)
+                *(unsigned*)(moved + offsetof(PieceFrame, ptr_10)) = MapPointer(picture);
+            else if ((flags & 2) != 0 && sequence != 0)
+                *(unsigned*)(moved + offsetof(PieceFrame, color)) = MapPointer(sequence);
+        }
+        if (node->child != nullptr)
+            RelocateModelNode(copy, r, linear, node->child);
+    }
+}
+
 void RelocateTable(unsigned char* copy, const Registered& r)
 {
     unsigned count = *(const unsigned short*)r.native;
@@ -216,6 +263,8 @@ unsigned MapRegistered(unsigned at)
         RelocateGaf(copy, copyOfRegistered, linear);
     else if (r.kind == KIND_TABLE)
         RelocateTable(copy, copyOfRegistered);
+    else if (r.kind == KIND_MODEL)
+        RelocateModelNode(copy, copyOfRegistered, linear, (const Object3do*)r.native);
     else if (r.size >= sizeof(GafFrame)) {
         unsigned pixels = *(const unsigned*)(r.native + 16);
         if (pixels >= (unsigned)r.native && pixels - (unsigned)r.native < r.size)
@@ -265,6 +314,11 @@ void __cdecl LoadDataRegisterTable(const void* table, unsigned size)
 void __cdecl LoadDataRegisterFrame(const void* frame, unsigned size)
 {
     Register(frame, size, KIND_FRAME);
+}
+
+void __cdecl LoadDataRegisterModel(const void* model, unsigned size)
+{
+    Register(model, size, KIND_MODEL);
 }
 
 void __cdecl LoadDataUnregister(const void* buffer)

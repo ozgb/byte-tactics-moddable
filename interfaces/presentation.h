@@ -1,0 +1,352 @@
+#ifndef INTERFACES_PRESENTATION_H
+#define INTERFACES_PRESENTATION_H
+
+#include "ai.h"
+#include "los_radar.h"
+#include "orders.h"
+#include "players.h"
+#include "units.h"
+#include "view.h"
+
+// Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
+#define PRESENTATION_VERSION_MAJOR 1
+// Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added.
+#define PRESENTATION_VERSION_MINOR 0
+
+// The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
+enum PresentationInputKind {
+    // A key goes down; a is the virtual-key code.
+    PRESENTATION_INPUT_KEY_DOWN = 1,
+    // A key goes up; a is the virtual-key code.
+    PRESENTATION_INPUT_KEY_UP = 2,
+    // A typed character; a is its code, 1 to 255.
+    PRESENTATION_INPUT_CHAR = 3,
+    // The mouse moves to the window position a, b.
+    PRESENTATION_INPUT_MOUSE_MOVE = 4,
+    // The left button goes down at the window position a, b.
+    PRESENTATION_INPUT_MOUSE_LEFT_DOWN = 5,
+    // The left button goes up at the window position a, b.
+    PRESENTATION_INPUT_MOUSE_LEFT_UP = 6,
+    // The right button goes down at the window position a, b.
+    PRESENTATION_INPUT_MOUSE_RIGHT_DOWN = 7,
+    // The right button goes up at the window position a, b.
+    PRESENTATION_INPUT_MOUSE_RIGHT_UP = 8
+};
+
+// The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.
+enum PresentationCommandKind {
+    // A control group key (Ctrl and a digit) puts the selected units in a squad (AiSetSquad).
+    PRESENTATION_COMMAND_AI_SET_SQUAD = AI_SET_SQUAD,
+    // The share dialog shares the map with a player.
+    PRESENTATION_COMMAND_LOS_RADAR_SHARE_MAP = LOS_RADAR_SHARE_MAP,
+    // The self-destruct key cancels the count of a unit that is counting down.
+    PRESENTATION_COMMAND_ORDERS_CANCEL = ORDERS_CANCEL,
+    // A build site placed from the build menu (OrdersGroupCommand).
+    PRESENTATION_COMMAND_ORDERS_GROUP_BUILD = ORDERS_GROUP_BUILD,
+    // A click order, a command key, a minimap order or the self-destruct key: one group command for the whole selection (OrdersGroupCommand).
+    PRESENTATION_COMMAND_ORDERS_GROUP_COMMAND = ORDERS_GROUP_COMMAND,
+    // A click on a unit type of the build menu of a factory.
+    PRESENTATION_COMMAND_ORDERS_QUEUE_BUILD = ORDERS_QUEUE_BUILD,
+    // The score panel closes a gap in the players' ranks.
+    PRESENTATION_COMMAND_PLAYERS_COMPACT_RANKS = PLAYERS_COMPACT_RANKS,
+    // The share dialog gives a unit to a player.
+    PRESENTATION_COMMAND_PLAYERS_GIVE_UNIT = PLAYERS_GIVE_UNIT,
+    // The quit dialog, or the dialog a defeated player gets, leaves the game.
+    PRESENTATION_COMMAND_PLAYERS_LEAVE_GAME = PLAYERS_LEAVE_GAME,
+    // The debug hotkey that fills every player's stores.
+    PRESENTATION_COMMAND_PLAYERS_SET_STORE = PLAYERS_SET_STORE,
+    // The share dialog transfers metal or energy to a player.
+    PRESENTATION_COMMAND_PLAYERS_TRANSFER = PLAYERS_TRANSFER,
+    // The debug hotkey that makes the unit under the cursor forget its attacker.
+    PRESENTATION_COMMAND_UNITS_FORGET_ATTACKER = UNITS_FORGET_ATTACKER
+};
+
+// What the module is loaded with, for a session of the menus and the matches it starts.
+struct PresentationLoad {
+    // The seed of the presentation random stream, the scenario's view_seed; the module draws the view stream from it, and nothing else in its state is random.
+    int viewSeed;
+    // The width of the display in pixels.
+    int width;
+    // The height of the display in pixels.
+    int height;
+};
+
+// One raw input event, delivered to the frame that follows the tick it is queued at.
+struct PresentationInputEvent {
+    // A PresentationInputKind.
+    int kind;
+    // The first detail of the kind: a virtual-key code, a character or a window x.
+    int a;
+    // The second detail of the kind: a window y, otherwise 0.
+    int b;
+};
+
+// One sim event of a tick since the last frame, in the order the ticks ran.
+struct PresentationEvent {
+    // The tick that raised the event.
+    int tick;
+    // The event, as the view's messages hold it.
+    ViewMessage message;
+};
+
+// Everything a frame is a function of: the view at the end of the frame's last tick, the sim events and the raw input since the last frame, and the frame time.
+struct PresentationFrameInput {
+    // The frame's number, from 1 for the first frame the run draws.
+    int frame;
+    // The tick counter when the frame is drawn, 0 before the first tick.
+    int tick;
+    // The game ticks run since the frame before, the frame time; the stepped animations, the particles and the camera advance by this many steps.
+    int steps;
+    // The number of input events.
+    int inputCount;
+    // The input events, in the order they were queued; read-only.
+    const PresentationInputEvent* inputs;
+    // The number of sim events.
+    int eventCount;
+    // The sim events of the ticks since the last frame, in order; the last tick's are the view's messages; read-only.
+    const PresentationEvent* events;
+    // The view at the end of the frame's last tick; read-only, and valid only while Frame runs.
+    const PlayerView* view;
+};
+
+// How a model is drawn from its kept picture (the cache field of the display log's model item).
+enum DisplayModelCache {
+    // There is no kept picture.
+    DISPLAY_MODEL_CACHE_NONE = 0,
+    // The picture is drawn anew this frame.
+    DISPLAY_MODEL_CACHE_FRESH = 1,
+    // The kept picture is drawn.
+    DISPLAY_MODEL_CACHE_KEPT = 2
+};
+
+// Bits of DisplayModelItem.draw, how a model is drawn; no bit is the display log's "-".
+enum DisplayModelDraw {
+    // A structure: drawn from its kept picture, with its own shadow.
+    DISPLAY_MODEL_DRAW_STRUCTURE = 1,
+    // Moving, or a structure that is active.
+    DISPLAY_MODEL_DRAW_MOVING = 2,
+    // Drawn as the viewing player's own.
+    DISPLAY_MODEL_DRAW_OWN = 4,
+    // Drawn against the ground's depth.
+    DISPLAY_MODEL_DRAW_DEPTH = 8,
+    // Its shadow is drawn below the sea's level too.
+    DISPLAY_MODEL_DRAW_SEA_SHADOW = 16,
+    // No shadow.
+    DISPLAY_MODEL_DRAW_NO_SHADOW = 32,
+    // Its shadow is cut at the water's level.
+    DISPLAY_MODEL_DRAW_WATER_SHADOW = 64,
+    // No outline shadow.
+    DISPLAY_MODEL_DRAW_NO_OUTLINE = 128
+};
+
+// What a model is drawn for (the kind of DisplayModelItem.key).
+enum DisplayModelKey {
+    // A unit; the key number is the unit's number.
+    DISPLAY_MODEL_KEY_UNIT = 0,
+    // A feature; the key number is the feature's spot on the map.
+    DISPLAY_MODEL_KEY_FEATURE = 1
+};
+
+// One piece of a model drawn by the Model and Cargo calls, in the order of the model's script.
+struct DisplayModelPiece {
+    // The piece's name, a string of at most 31 characters ended by a 0, in the 32 bytes.
+    char name[32];
+    // The piece's state: 1 shown, 2 drawn in the player's colour, 4 lit.
+    int flags;
+    // The turn about x in units of 65536 to the full turn.
+    int turnX;
+    // The turn about y.
+    int turnY;
+    // The turn about z.
+    int turnZ;
+    // The move along x from the piece's place in the model, 16.16 fixed point.
+    int moveX;
+    // The move along y.
+    int moveY;
+    // The move along z.
+    int moveZ;
+};
+
+// A unit or a feature drawn from its 3D model, the fields of the display log's model item.
+struct DisplayModelItem {
+    // The unit or feature type, lower case, ended by a 0.
+    const char* type;
+    // The model's 3DO file name without directory or extension, lower case.
+    const char* model;
+    // Where the model's origin is on the target: x.
+    int x;
+    // Where the model's origin is on the target: y.
+    int y;
+    // The position in the world, 16.16 fixed point: x.
+    int wx;
+    // The position in the world: y, the height.
+    int wy;
+    // The position in the world: z.
+    int wz;
+    // The turn about x in units of 65536 to the full turn.
+    int ax;
+    // The turn about y.
+    int ay;
+    // The turn about z.
+    int az;
+    // The colour index of the owning player.
+    int colour;
+    // How much of the unit is still to build, 0 for a finished one.
+    float build;
+    // 1 when the model is drawn see-through.
+    int cloak;
+    // The direction of the light: x, y and z.
+    float light[3];
+    // What the model is drawn for, which keeps its picture from frame to frame: a DisplayModelKey.
+    int keyKind;
+    // The unit's number, or the feature's spot, by keyKind.
+    int keyNumber;
+    // How the model is drawn from its kept picture: a DisplayModelCache.
+    int cache;
+    // How the model is drawn: DisplayModelDraw bits, 0 for none.
+    int draw;
+    // The number of pieces.
+    int pieceCount;
+    // The pieces, the last first; read-only.
+    const DisplayModelPiece* pieces;
+};
+
+// What the host draws and plays for a frame: the display calls, one for each kind of item of the display list (docs/display-log.md), in the order the module makes them. A name is a NUL-terminated string spelled as the display log spells it. Hooks: none.
+struct DisplayCalls {
+    // Starts a frame with its number, tick and steps; the module makes it before its first item.
+    void (__stdcall* FrameBegin)(int frame, int tick, int steps);
+    // Ends the frame; no call after it belongs to the frame.
+    void (__stdcall* FrameEnd)(void);
+    // Sets the palette the frame's items name colours of: 256 entries of four bytes (red, green, blue, 0), 1024 bytes.
+    void (__stdcall* Palette)(const unsigned char* entries);
+    // Makes the surface called name, of width by height pixels; the target of items until TargetFree.
+    void (__stdcall* TargetCreate)(const char* name, int width, int height);
+    // Frees the surface called name.
+    void (__stdcall* TargetFree)(const char* name);
+    // Makes the target the following items draw on; "screen" is the surface of the frame.
+    void (__stdcall* Target)(const char* name);
+    // Sets the clip rectangle of the target, x0 y0 included and x1 y1 not.
+    void (__stdcall* Clip)(int x0, int y0, int x1, int y1);
+    // Gives a picture the module made: its name, size, origin offsets, transparent index and pixels row by row, one byte each.
+    void (__stdcall* Picture)(const char* name, int width, int height, int xoffset, int yoffset, int transparent, const unsigned char* pixels);
+    // Names the picture shown as the mouse cursor and where its origin is; a null picture shows none.
+    void (__stdcall* Cursor)(const char* picture, int x, int y);
+    // The sprite item: the picture with its transparent index left out, its origin at x y.
+    void (__stdcall* Sprite)(const char* picture, int x, int y);
+    // The sprite_opaque item: the picture with every pixel copied.
+    void (__stdcall* SpriteOpaque)(const char* picture, int x, int y);
+    // The sprite_blend item: the picture mixed with what is under it through the palette's blend table.
+    void (__stdcall* SpriteBlend)(const char* picture, int x, int y);
+    // The sprite_gray item: what is under the picture's opaque pixels turned gray.
+    void (__stdcall* SpriteGray)(const char* picture, int x, int y);
+    // The sprite_shadow item: what is under the picture darkened by the light table row each of its pixels selects.
+    void (__stdcall* SpriteShadow)(const char* picture, int x, int y);
+    // The sprite_lit item: the picture through a row of the palette's light table.
+    void (__stdcall* SpriteLit)(const char* picture, int x, int y, int row);
+    // The sprite_erase item: colour 0 on every other opaque pixel of the picture, those whose x plus y has the parity.
+    void (__stdcall* SpriteErase)(const char* picture, int x, int y, int parity);
+    // The lens item: what is under the picture, moved by the displacement map the picture holds.
+    void (__stdcall* Lens)(const char* picture, int x, int y);
+    // The quad item: the picture mapped onto the quadrilateral of four corners (eight integers, x then y of each); source is the quadrilateral of the picture mapped (eight integers) or null for the whole picture.
+    void (__stdcall* Quad)(const char* picture, const int* corners, const int* source);
+    // The blit item: all of the target source copied with its top left corner at x y.
+    void (__stdcall* Blit)(const char* source, int x, int y);
+    // The copy item: the rectangle sx0 sy0 to sx1 sy1 (both included) of the target source copied to x y.
+    void (__stdcall* Copy)(const char* source, int sx0, int sy0, int sx1, int sy1, int x, int y);
+    // The clear item: every pixel of the target set to the colour.
+    void (__stdcall* Clear)(int colour);
+    // The fill item: every pixel of the rectangle x0 y0 to x1 y1 (x1 and y1 not included) set to the colour.
+    void (__stdcall* Fill)(int x0, int y0, int x1, int y1, int colour);
+    // The fade item: every pixel of the rectangle through the shade table (level below 0) or the light table (level 0 or more).
+    void (__stdcall* Fade)(int x0, int y0, int x1, int y1, int level);
+    // The gray item: every pixel of the rectangle through the palette's gray table.
+    void (__stdcall* Gray)(int x0, int y0, int x1, int y1);
+    // The dither item: colour 0 on every other pixel of the rectangle, those whose x plus y has the phase's parity.
+    void (__stdcall* Dither)(int x0, int y0, int x1, int y1, int phase);
+    // The outline item: the edges of the rectangle rx0 ry0 to rx1 ry1 (both included) in the colour.
+    void (__stdcall* Outline)(int rx0, int ry0, int rx1, int ry1, int colour);
+    // The outline_lit item: the same edges through a row of the light table.
+    void (__stdcall* OutlineLit)(int rx0, int ry0, int rx1, int ry1, int row);
+    // The line item: a line from a to b, both ends included.
+    void (__stdcall* Line)(int ax, int ay, int bx, int by, int colour);
+    // The pixel item: one pixel.
+    void (__stdcall* Pixel)(int x, int y, int colour);
+    // The circle item: a circle about x y.
+    void (__stdcall* Circle)(int x, int y, int radius, int colour);
+    // The circle_dashed item: a circle of dashes dashes, the first at step start.
+    void (__stdcall* CircleDashed)(int x, int y, int radius, int colour, int dashes, int start);
+    // The polygon item: a filled polygon of count corners, each two integers x then y.
+    void (__stdcall* Polygon)(int colour, const int* corners, int count);
+    // The text item: a string in the font with its top left corner at x y, glyph pixels in fore, their outline in back, and the colour key left out.
+    void (__stdcall* Text)(const char* font, int fore, int back, int key, int x, int y, const char* text);
+    // The pixels item: the pixels of the rectangle with its top left corner at x0 y0 set to those of the picture, written without a drawing item.
+    void (__stdcall* Pixels)(int x0, int y0, const char* picture);
+    // The terrain item: the map's tiles in the rectangle x0 y0 to x1 y1, with the map position sx sy at its top left corner; map is the map's name.
+    void (__stdcall* Terrain)(const char* map, int sx, int sy, int x0, int y0, int x1, int y1);
+    // The model item: a unit or a feature drawn from its 3D model.
+    void (__stdcall* Model)(const DisplayModelItem* item);
+    // The cargo item: a unit a transport carries, drawn right after the transport's model.
+    void (__stdcall* Cargo)(const DisplayModelItem* item);
+    // The projectile item: a piece of a 3D model, its offset from the camera's view of the world (16.16 fixed point) and its turn; hasTurn 0 for a turn left unset.
+    void (__stdcall* Projectile)(const char* piece, int ox, int oy, int oz, int hasTurn, int ax, int ay, int az);
+    // The debris item: a piece of a unit's model thrown whole, in the colour of the unit's player.
+    void (__stdcall* Debris)(const char* piece, int colour, int ox, int oy, int oz, int ax, int ay, int az);
+    // The shard item: a box made from one face of a piece, its eight corners (24 integers, x y z of each, 16.16 fixed point) about its centre; the faces are drawn with the picture, or, when picture is null, in the palette colour.
+    void (__stdcall* Shard)(const char* picture, int colour, int ox, int oy, int oz, int ax, int ay, int az, const int* corners);
+};
+
+// What the host plays for a frame: the sound requests of the sound log (docs/sound-log.md), in the order the module makes them. A name is the logical name of a sound or a file name. Hooks: none.
+struct SoundCalls {
+    // The play request: a one-shot sound of the table, at volume (hundredths of a decibel of attenuation) and, when hasPos is 1, at the position x y z.
+    void (__stdcall* Play)(const char* name, int volume, int hasPos, int x, int y, int z);
+    // The loop request: a looping sound of the table, with the fields of Play.
+    void (__stdcall* Loop)(const char* name, int volume, int hasPos, int x, int y, int z);
+    // The play_file request: a sound file played from disk at volume.
+    void (__stdcall* PlayFile)(const char* name, int volume);
+    // The wav request: a one-shot sound on the plain system sound path.
+    void (__stdcall* Wav)(const char* name);
+    // The wav_loop request: a looping sound on the plain system sound path.
+    void (__stdcall* WavLoop)(const char* name);
+    // The wav_file request: a sound file played from disk on the plain system sound path.
+    void (__stdcall* WavFile)(const char* name);
+    // The stop_all request: stops every sound that is playing.
+    void (__stdcall* StopAll)(void);
+    // The stop_stream request: stops the music stream.
+    void (__stdcall* StopStream)(void);
+};
+
+// What the host records of the interface's own state: the UI log's records (docs/ui-log.md) as plain values, which the host formats, and the requests that are not commands. Hooks: none.
+struct InterfaceCalls {
+    // The scroll record of a tick: the camera scroll in pixels of the map at the end of that tick; a frame that spans several steps steps its camera once for each, and makes the call for tick 1 and for each tick where the scroll differs from the last call.
+    void (__stdcall* Scroll)(int tick, int x, int z);
+    // The view record of a tick: the number of draws made so far from the view random stream, counted from the start of the run, at the end of that tick; made for each tick of the frame where it differs from the last call.
+    void (__stdcall* View)(int tick, int draws);
+    // The select record: the local player's selected units, count indices; the host writes them in ascending order, so the module may pass them in any order. The host stamps it with the tick of the frame.
+    void (__stdcall* Select)(int count, const int* units);
+    // The group record: control group n was made, with the count units now in it, passed as Select passes them.
+    void (__stdcall* Group)(int n, int count, const int* units);
+    // The groupsel record: control group n was recalled, with the count units that were in it before the selection changed, passed as Select passes them.
+    void (__stdcall* Groupsel)(int n, int count, const int* units);
+    // Asks the driver to pause the game (paused 1) or to run it again (paused 0); the driver, not the module, decides whether ticks run (docs/commands.md, section 8).
+    void (__stdcall* Pause)(int paused);
+    // Runs a chat line that starts with + as a console line: the core parses it and publishes the events it makes as the interface's (docs/commands.md, section 3); any other chat line is not sent.
+    void (__stdcall* Console)(const char* line);
+};
+
+// What the host delivers to the simulation for the module. Hooks: none.
+struct CommandCalls {
+    // Publishes an event of a PresentationCommandKind, a payload of size bytes that starts with its interface's event header, as the interface's event; the host refuses any other kind, and delivers the event at once, since the module runs while no tick does.
+    void (__stdcall* Send)(const void* event, unsigned int size);
+};
+
+// The entries of a presentation module: the one module of the battle view, the in-game interface, the frontend and the sound, which the core loads and calls once for each frame it draws. It reads the simulation only through the view and keeps its state in its own memory, outside the state block.
+struct PresentationEntries {
+    // Starts the module for a session with its load record, and returns 0 when it is ready; outside the tick. Hooks: none.
+    int (__stdcall* Load)(const PresentationLoad* load);
+    // Draws one frame: reads the input record, calls DisplayCalls, SoundCalls and CommandCalls, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds, the commands and the interface calls it made are the frame's whole result. Hooks: none.
+    int (__stdcall* Frame)(const PresentationFrameInput* input);
+    // Ends the session and frees what the module holds, outside the tick. Hooks: none.
+    void (__stdcall* Shutdown)(void);
+};
+
+#endif

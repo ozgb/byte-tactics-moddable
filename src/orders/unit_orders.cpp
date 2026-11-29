@@ -1977,6 +1977,10 @@ void __stdcall CopyDwordIfNonNull(int* dest, int* src)
     }
 }
 
+#ifndef BT_REPLAY_INJECT_FEATURE_SHIFT
+#define BT_REPLAY_INJECT_FEATURE_SHIFT 0
+#endif
+
 // FUNCTION: 0x404db0
 int __stdcall ResurrectOrder(Unit* unit, Order* order, int flags)
 {
@@ -1989,7 +1993,7 @@ int __stdcall ResurrectOrder(Unit* unit, Order* order, int flags)
             RecordUnitSpeech(unit, 7, SIM_SPEECH_RESURRECTION_FAILED);
             return 8;
         }
-        f = &g_game->features[index];
+        f = &g_game->features[index + BT_REPLAY_INJECT_FEATURE_SHIFT];
         if (!(f->flags & 0x80))
             return 8;
     }

@@ -785,7 +785,7 @@ the dump as section "Who records the dump's events" states.
 | `services.ScheduleTargetingFireAtWill` | `targeting.FindBestTargetIfFireAtWill` | picks the best enemy for a unit that fires at will |
 | `services.ScheduleMapCanBuildAt` | `map.CanBuildAt` | asks whether a unit type can be built at a cell; the recording's `SimGlobals.g_lastPlaceMetalSum` output is the placement record the callee filled |
 | `services.ScheduleMapCanPlaceUnitFootprint` | `map.CanPlaceUnitFootprint` | asks whether a unit type's footprint fits at a cell, with the same output |
-| `services.ScheduleMapPickReclaimable` | `map.PickRandomReclaimableResourcesInRadius` | picks the best reclaimable energy feature and metal feature within a radius of a position (`docs/map-interface.md`); the `energy` and `metal` arguments are the addresses of 4-byte cells of the module, each holding the address of a `Vec3` of the module's own, and `energyAmount` and `metalAmount` are the addresses of floats, as the paragraph below says |
+| `services.ScheduleMapPickReclaimable` | `map.PickRandomReclaimableResourcesInRadius` | picks the best reclaimable energy feature and metal feature within a radius of a position (the callee scans the cells of the radius for reclaimable features and draws three times from the game logic stream for each kind it found); the `energy` and `metal` arguments are the addresses of 4-byte cells of the module, each holding the address of a `Vec3` of the module's own, and `energyAmount` and `metalAmount` are the addresses of floats, as the paragraph below says |
 | `services.ScheduleEconomySpend` | `economy.Spend` | spends a player's energy and metal (an `EconomySpend`) |
 | `services.ScheduleEconomyRequestGranted` | `economy.RequestGranted` | asks whether a unit's request for resources would be granted |
 | `services.ScheduleMetalExtraction` | `economy.UpdateMetalExtraction` | sets a metal extractor's rate |
@@ -793,7 +793,7 @@ the dump as section "Who records the dump's events" states.
 The kinds each module's outbox carries are the rows of `data/routes.csv` with that publisher; a spec names a publish by its kind and cites that file.
 
 `map.PickRandomReclaimableResourcesInRadius` is synchronous and draws from the game logic stream, so a module that calls it
-gets the draws in the order of the call (`docs/map-interface.md`, section 6). The call takes the position (the address of a
+gets the draws in the order of the call. The call takes the position (the address of a
 `Vec3`), the radius as an integer, and the four out arguments. For each kind the scan found (energy first, then metal), the
 callee writes the chosen position's `x` and `z` into the `Vec3` the cell points at (its `y` is written too, with an indeterminate value that no caller reads, so a module must not rely on its own `y` surviving), leaves the cell
 as it was, and writes the amount into the float. For a kind it found nothing of, it writes 0 into the cell and 0.0 into the

@@ -546,7 +546,8 @@ the fixture's palette), requires the two frames to agree, and stores them under 
 hashes of `reference/core/raster-made.json`. `--trusted` answers the group from those frames, so a trusted run is trivial and
 says nothing about the lists. Every `model` item of these lists has its world position at `(x - 128, 0, y - 32)` pixels
 (in 16.16), so that the scroll of the frame is 0 and no `terrain` item is needed (the fixture holds no map); the ground
-height is then -1 and the sea level 0.
+height under a model with no `terrain` item is then 0 and the sea level 0. The replay reads the scenario's real map for those
+cells, which the made game directory does not hold, so the frames depend on that map and are not hermetic in that respect.
 
 | Vector | What it reaches |
 | --- | --- |
@@ -557,7 +558,7 @@ height is then -1 and the sea level 0.
 | `model-noz-cache` | `cache` `-` (no kept picture), then `n` and `k` for one key |
 | `model-noz-cloak` | `cloak` 1 on this path, a unit and a structure |
 | `model-noz-animated` | an animated texture on a live piece, with `m` (the frame of the clock) and without (frame 0) |
-| `model-noz-lit-textured` | Q5.7 of the display spec: a lit textured fill into a picture with no depth plane (a structure's kept piece and live piece), where the shade row is ignored |
+| `model-noz-lit-textured` | the lit textured fills of a structure's kept piece and live piece, where the shade row is ignored; they run on the doubled picture, which has a depth plane, so this is not Q5.7 of the display spec (a lit textured fill into a picture with no depth plane), which no made list reaches with the options on |
 | `model-noz-wide` | Q5.6 of the display spec: a texture 128 wide into a picture with no depth plane, whose spans are drawn twice, in the plain mode (a unit, kept and live) and in the lit mode (a structure) |
 | `model-noz-cargo` | a `cargo` item after a model on this path |
 | `model-disk-order` | a texture named in two archives of the `textures` directory, `armx.gaf` and `arm_x.gaf`, which the build writes in the order opposite to their names (a listing of the disk sorts by name with the letters folded to upper case, so `armx` comes first and its picture is the one drawn: `docs/files-gate.md`, "The order of a disk listing") |

@@ -65841,9 +65841,11 @@ address,function,file,kind,target
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,Add
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ArgObject
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ArgPending
+,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ArgVec3
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,FinishImport
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ImportObject
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ImportPending
+,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ImportVec3
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,ReplayText::Add
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,call,SlotScope::Open
@@ -65853,11 +65855,11 @@ address,function,file,kind,target
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,global_read,s_call
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,global_read,s_inner_network
 ,RecNetworkSendWeaponFire,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(Unit *, UnitWeaponSlot *, Unit *, Vec3 *, Vec3 *) __attribute__((stdcall)) [NetworkSeam::SendWeaponFire]"
-,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ArgPending
 ,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ArgValue
+,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ArgVec3
 ,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,FinishImport
-,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ImportPending
 ,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ImportValue
+,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ImportVec3
 ,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,ReplayText::Add
 ,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecNetworkSendWeaponFireAt,src/harness/replay_hooks.inc,call,SlotScope::Open

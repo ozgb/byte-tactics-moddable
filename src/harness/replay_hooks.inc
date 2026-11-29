@@ -4520,8 +4520,8 @@ void __stdcall RecNetworkSendWeaponFire(Unit* a0, UnitWeaponSlot* a1, Unit* a2, 
         ArgObject(s_call, "shooter", ROK_UNIT, a0);
         ArgPending(s_call, "slot");
         ArgObject(s_call, "target", ROK_UNIT, a2);
-        ArgPending(s_call, "origin");
-        ArgPending(s_call, "aimOrVel");
+        ArgVec3(s_call, "origin", a3);
+        ArgVec3(s_call, "aimOrVel", a4);
     }
     ReplayText line;
     if (scope.Import()) {
@@ -4529,8 +4529,8 @@ void __stdcall RecNetworkSendWeaponFire(Unit* a0, UnitWeaponSlot* a1, Unit* a2, 
         ImportObject(line, ROK_UNIT, a0);
         ImportPending(line);
         ImportObject(line, ROK_UNIT, a2);
-        ImportPending(line);
-        ImportPending(line);
+        ImportVec3(line, "origin", a3);
+        ImportVec3(line, "aimOrVel", a4);
     }
     s_inner_network->SendWeaponFire(a0, a1, a2, a3, a4);
     if (scope.Import()) {
@@ -4546,15 +4546,15 @@ void __stdcall RecNetworkSendWeaponFireAt(unsigned char a0, Vec3* a1, Vec3* a2)
     SlotScope scope(RSL_NETWORK_SENDWEAPONFIREAT, SUB_NETWORK, roots);
     if (scope.Open()) {
         ArgValue(s_call, "weaponIndex", a0);
-        ArgPending(s_call, "origin");
-        ArgPending(s_call, "aimOrVel");
+        ArgVec3(s_call, "origin", a1);
+        ArgVec3(s_call, "aimOrVel", a2);
     }
     ReplayText line;
     if (scope.Import()) {
         line.Add("  i network.SendWeaponFireAt");
         ImportValue(line, a0);
-        ImportPending(line);
-        ImportPending(line);
+        ImportVec3(line, "origin", a1);
+        ImportVec3(line, "aimOrVel", a2);
     }
     s_inner_network->SendWeaponFireAt(a0, a1, a2);
     if (scope.Import()) {

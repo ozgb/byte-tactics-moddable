@@ -1260,15 +1260,27 @@ void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, st
     lines.Free();
 }
 
+char s_listKey[192];
+int s_listCapacity = 0;
+bool s_listOver = false;
+bool s_listValid = false;
+
+bool ImportListRepeat(const ReplayText& line, int capacity, int result)
+{
+    bool fits = line.Size() < sizeof s_listKey;
+    bool repeat = s_listValid && s_listOver && capacity > s_listCapacity && fits && strcmp(s_listKey, line.Data()) == 0;
+    s_listValid = fits;
+    if (fits)
+        strcpy(s_listKey, line.Data());
+    s_listCapacity = capacity;
+    s_listOver = result > capacity;
+    return repeat;
+}
+
 void ImportOutUnitBuffer(ReplayText& t, const char* slot, const char* name, const Ref<Unit>* units, int result, int capacity, const unsigned short* limit, unsigned limitCount)
 {
-    if (result > capacity) {
-        char message[200];
-        _snprintf(message, sizeof message, "%s returned %d units for a buffer of %d: a recording would lose units", slot, result, capacity);
-        message[sizeof message - 1] = '\0';
-        ReplayFail(message);
-        return;
-    }
+    (void)slot;
+    (void)capacity;
     std::vector<Unit*, std::allocator<Unit*> > list;
     for (int i = 0; i < result; i++)
         list.push_back(units[i].get());

@@ -1146,6 +1146,15 @@ template <class T> T ParseResult(const char* text)
     return (T)atoi(text);
 }
 
+const char* ParseTextResult(const char* text)
+{
+    static char ring[4][512];
+    static unsigned next;
+    char* out = ring[next++ % 4];
+    ParseQuoted(text, out, sizeof ring[0]);
+    return out;
+}
+
 template <> float ParseResult<float>(const char* text)
 {
     unsigned bits = ParseF32(text);

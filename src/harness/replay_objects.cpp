@@ -453,6 +453,15 @@ void ReplayObjectTable::Bind(unsigned kind, unsigned ordinal, void* p)
             }
         }
     }
+    if (p != nullptr) {
+        for (unsigned j = PointerHash(p); slots[kind][j] != -1; j = (j + 1) % HASH) {
+            int other = slots[kind][j];
+            if (other >= 0 && other != (int)(ordinal - 1) && objects[kind][other] == p) {
+                slots[kind][j] = -2;
+                objects[kind][other] = nullptr;
+            }
+        }
+    }
     objects[kind][ordinal - 1] = p;
     unsigned i = PointerHash(p);
     while (slots[kind][i] >= 0)

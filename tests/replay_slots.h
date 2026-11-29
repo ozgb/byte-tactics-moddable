@@ -780,8 +780,7 @@ const char* __stdcall Imp_mission_GetNameSlot(int a0)
     Space(t);
     ReplayValue(t, a0);
     const char* r = Enter(t);
-    (void)r;
-    return (const char*)0;
+    return (const char*)ParseTextResult(r);
 }
 
 void __stdcall Imp_mission_GetMissionParams(MissionParams* a0)

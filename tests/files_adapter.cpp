@@ -97,6 +97,7 @@ void __cdecl AllocNotifyNop(int) {}
 
 void __cdecl LoadDataRegister(const void*, unsigned) {}
 void __cdecl LoadDataRegisterModel(const void*, unsigned) {}
+void __cdecl LoadDataRegisterCob(const void*, unsigned) {}
 
 void __stdcall ChdirToExeDirectory()
 {

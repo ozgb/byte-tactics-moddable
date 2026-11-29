@@ -24,6 +24,7 @@ struct CobScriptOffsetEntry {
 #include "../graphics/object_pool.h"
 #include "../harness/replay.h"
 #include "../harness/replay_services.h"
+#include "../state/load_data.h"
 
 // FUNCTION: 0x4b2290 _$E6
 // FUNCTION: 0x4b2340 _$E4
@@ -47,13 +48,15 @@ static void Relocate(CobScriptHeader* data)
 // FUNCTION: 0x4b2450
 CobScriptHeader* __stdcall LoadCobScript(char* name)
 {
-    CobScriptHeader* data = (CobScriptHeader*)HAPI_LoadFile(name, 0);
+    int size = 0;
+    CobScriptHeader* data = (CobScriptHeader*)HAPI_LoadFile(name, &size);
     if (data == 0)
         return 0;
     ReplayLoaded(RL_COB, name, data);
     int sum = ComputeChecksum((unsigned char*)data, HAPI_FileLengthByName(name));
     s_cobScriptCache[(int)data] = sum;
     Relocate(data);
+    LoadDataRegisterCob(data, (unsigned)size);
     return data;
 }
 
@@ -70,7 +73,12 @@ void __stdcall FreeCobScript(int key)
 // FUNCTION: 0x4b26f0
 int __stdcall GetCobChecksum(int key)
 {
-    return s_cobScriptCache[key];
+    ReplayImport call(RI_GET_COB_CHECKSUM);
+    call.Ptr((const void*)key);
+    if (call.Answered())
+        return call.AnsweredInt();
+    std::map<int, int>::const_iterator found = s_cobScriptCache.find(key);
+    return call.Result(found == s_cobScriptCache.end() ? 0 : found->second);
 }
 
 // FUNCTION: 0x4b2840 ?begin@?$_Tree@HU?$pair@HH@std@@U_Kfn@?$map@HHU?$less@H@std@@V?$allocator@H@2@@2@U?$less@H@2@V?$allocator@H@2@@std@@QAE?AViterator@12@XZ

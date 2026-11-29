@@ -11,7 +11,7 @@
 
 namespace {
 
-enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME, KIND_MODEL };
+enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME, KIND_MODEL, KIND_COB };
 
 struct Registered {
     const unsigned char* native;
@@ -223,6 +223,26 @@ void RelocateModelNode(unsigned char* copy, const Registered& r, unsigned linear
     }
 }
 
+void RelocateCobPointers(unsigned char* copy, const Registered& r, unsigned linear, unsigned array, unsigned count, unsigned stride, unsigned at)
+{
+    for (unsigned i = 0; i < count; i++) {
+        unsigned slot = array + i * stride + at;
+        *Slot(copy, r, slot) = (int)Rebase(r, linear, *(const unsigned*)(r.native + (slot - (unsigned)r.native)));
+    }
+}
+
+void RelocateCob(unsigned char* copy, const Registered& r, unsigned linear)
+{
+    if (r.size < 0x2c)
+        FatalAddress("is a script smaller than its header", (unsigned)r.native);
+    const unsigned* header = (const unsigned*)r.native;
+    for (int word = 6; word <= 10; word++)
+        *(unsigned*)(copy + word * 4) = Rebase(r, linear, header[word]);
+    RelocateCobPointers(copy, r, linear, header[7], header[1], 4, 0);
+    RelocateCobPointers(copy, r, linear, header[8], header[2], 4, 0);
+    RelocateCobPointers(copy, r, linear, header[10], header[5], 8, 4);
+}
+
 void RelocateTable(unsigned char* copy, const Registered& r)
 {
     unsigned count = *(const unsigned short*)r.native;
@@ -265,6 +285,8 @@ unsigned MapRegistered(unsigned at)
         RelocateTable(copy, copyOfRegistered);
     else if (r.kind == KIND_MODEL)
         RelocateModelNode(copy, copyOfRegistered, linear, (const Object3do*)r.native);
+    else if (r.kind == KIND_COB)
+        RelocateCob(copy, copyOfRegistered, linear);
     else if (r.size >= sizeof(GafFrame)) {
         unsigned pixels = *(const unsigned*)(r.native + 16);
         if (pixels >= (unsigned)r.native && pixels - (unsigned)r.native < r.size)
@@ -319,6 +341,11 @@ void __cdecl LoadDataRegisterFrame(const void* frame, unsigned size)
 void __cdecl LoadDataRegisterModel(const void* model, unsigned size)
 {
     Register(model, size, KIND_MODEL);
+}
+
+void __cdecl LoadDataRegisterCob(const void* script, unsigned size)
+{
+    Register(script, size, KIND_COB);
 }
 
 void __cdecl LoadDataUnregister(const void* buffer)

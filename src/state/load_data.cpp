@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -192,28 +193,30 @@ void RelocateModelNode(unsigned char* copy, const Registered& r, unsigned linear
         unsigned at = (unsigned)((const unsigned char*)node - r.native);
         if (at > r.size || r.size - at < sizeof(Object3do))
             FatalAddress("is a model node outside its buffer", at);
-        Object3do* out = (Object3do*)(copy + at);
-        const unsigned* pointers[6] = { (const unsigned*)&node->name, (const unsigned*)&node->active, (const unsigned*)&node->vertices,
-                                        (const unsigned*)&node->faces, (const unsigned*)&node->sibling, (const unsigned*)&node->child };
-        unsigned* moved[6] = { (unsigned*)&out->name, (unsigned*)&out->active, (unsigned*)&out->vertices,
-                               (unsigned*)&out->faces, (unsigned*)&out->sibling, (unsigned*)&out->child };
+        const unsigned offsets[6] = { offsetof(Object3do, name), offsetof(Object3do, active), offsetof(Object3do, vertices),
+                                      offsetof(Object3do, faces), offsetof(Object3do, sibling), offsetof(Object3do, child) };
         for (int k = 0; k < 6; k++) {
-            if (*pointers[k] != 0)
-                *moved[k] = Rebase(r, linear, *pointers[k]);
+            unsigned value = *(const unsigned*)(r.native + at + offsets[k]);
+            if (value != 0)
+                *(unsigned*)(copy + at + offsets[k]) = Rebase(r, linear, value);
         }
         unsigned faces = (unsigned)((const unsigned char*)node->faces - r.native);
         if (node->faceCount < 0 || faces > r.size || (unsigned)node->faceCount > (r.size - faces) / sizeof(PieceFrame))
             FatalAddress("is a model whose faces overrun its buffer", at);
-        const PieceFrame* face = node->faces;
-        PieceFrame* faceOut = (PieceFrame*)(copy + faces);
-        for (int i = 0; i < node->faceCount; i++, face++, faceOut++) {
-            if (face->always0 != 0)
-                faceOut->always0 = (int)Rebase(r, linear, (unsigned)face->always0);
-            *(unsigned*)&faceOut->indices = Rebase(r, linear, *(const unsigned*)&face->indices);
-            if ((*(const unsigned*)&face->flags & 2) == 0 && face->ptr_10 != 0)
-                faceOut->ptr_10 = (int)MapPointer((unsigned)face->ptr_10);
-            else if ((*(const unsigned*)&face->flags & 2) != 0 && *(const unsigned*)&face->color != 0)
-                *(unsigned*)&faceOut->color = MapPointer(*(const unsigned*)&face->color);
+        for (int i = 0; i < node->faceCount; i++) {
+            const unsigned char* face = r.native + faces + i * sizeof(PieceFrame);
+            unsigned char* moved = copy + faces + i * sizeof(PieceFrame);
+            unsigned flags = *(const unsigned*)(face + offsetof(PieceFrame, flags));
+            unsigned always0 = *(const unsigned*)(face + offsetof(PieceFrame, always0));
+            unsigned picture = *(const unsigned*)(face + offsetof(PieceFrame, ptr_10));
+            unsigned sequence = *(const unsigned*)(face + offsetof(PieceFrame, color));
+            if (always0 != 0)
+                *(unsigned*)(moved + offsetof(PieceFrame, always0)) = Rebase(r, linear, always0);
+            *(unsigned*)(moved + offsetof(PieceFrame, indices)) = Rebase(r, linear, *(const unsigned*)(face + offsetof(PieceFrame, indices)));
+            if ((flags & 2) == 0 && picture != 0)
+                *(unsigned*)(moved + offsetof(PieceFrame, ptr_10)) = MapPointer(picture);
+            else if ((flags & 2) != 0 && sequence != 0)
+                *(unsigned*)(moved + offsetof(PieceFrame, color)) = MapPointer(sequence);
         }
         if (node->child != nullptr)
             RelocateModelNode(copy, r, linear, node->child);

@@ -67429,25 +67429,12 @@ address,function,file,kind,target
 ,RelocateModelNode,src/state/load_data.cpp,call,RelocateModelNode
 ,RelocateModelNode,src/state/load_data.cpp,deref_read,*unsigned int
 ,RelocateModelNode,src/state/load_data.cpp,deref_write,*unsigned int
-,RelocateModelNode,src/state/load_data.cpp,field_escape,Object3do::active
-,RelocateModelNode,src/state/load_data.cpp,field_escape,Object3do::child
-,RelocateModelNode,src/state/load_data.cpp,field_escape,Object3do::faces
-,RelocateModelNode,src/state/load_data.cpp,field_escape,Object3do::name
-,RelocateModelNode,src/state/load_data.cpp,field_escape,Object3do::sibling
-,RelocateModelNode,src/state/load_data.cpp,field_escape,Object3do::vertices
-,RelocateModelNode,src/state/load_data.cpp,field_escape,PieceFrame::color
-,RelocateModelNode,src/state/load_data.cpp,field_escape,PieceFrame::flags
-,RelocateModelNode,src/state/load_data.cpp,field_escape,PieceFrame::indices
 ,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::child
 ,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::faceCount
 ,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::faces
 ,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::sibling
-,RelocateModelNode,src/state/load_data.cpp,field_read,PieceFrame::always0
-,RelocateModelNode,src/state/load_data.cpp,field_read,PieceFrame::ptr_10
 ,RelocateModelNode,src/state/load_data.cpp,field_read,Registered::native
 ,RelocateModelNode,src/state/load_data.cpp,field_read,Registered::size
-,RelocateModelNode,src/state/load_data.cpp,field_write,PieceFrame::always0
-,RelocateModelNode,src/state/load_data.cpp,field_write,PieceFrame::ptr_10
 ,RelocateModelNode,src/state/load_data.cpp,function,
 ,RelocateTable,src/state/load_data.cpp,call,FatalAddress
 ,RelocateTable,src/state/load_data.cpp,call,FindRegistered

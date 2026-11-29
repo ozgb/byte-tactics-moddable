@@ -83659,14 +83659,14 @@ call 30 UpdateSensorRadarAndCloak
 call 30 RecordRadarMapped
 call 30 RefreshUnitIndex
   a player 1
-  i services.SimAlloc 4 = alloc#2
   i services.SimAlloc 4 = alloc#5
-  i services.SimAlloc 8 = alloc#6
-  i services.SimFree alloc#2
-  i services.SimAlloc 8 = alloc#2
+  i services.SimAlloc 4 = alloc#6
+  i services.SimAlloc 8 = alloc#7
   i services.SimFree alloc#5
-  i services.SimAlloc 16 = alloc#7
+  i services.SimAlloc 8 = alloc#8
   i services.SimFree alloc#6
+  i services.SimAlloc 16 = alloc#9
+  i services.SimFree alloc#7
   w LosUnitIndex#1.players[1].lastTick 30
   w LosUnitIndex#1.players[1].visible [2/2] Unit#2,Unit#3
   w LosUnitIndex#1.players[1].known [3/4] Unit#1,Unit#2,Unit#3
@@ -85426,7 +85426,7 @@ call 60 GetVisibleEnemiesInRadius
   o result 1
 call 60 RefreshUnitIndex
   a player 0
-  i services.SimAlloc 8 = alloc#8
+  i services.SimAlloc 8 = alloc#10
   i services.SimFree alloc#3
   w LosUnitIndex#1.players[0].lastTick 60
   w LosUnitIndex#1.players[0].known [2/2] Unit#251,Unit#252
@@ -85453,8 +85453,8 @@ call 60 UpdateSensorRadarAndCloak
 call 60 RecordRadarMapped
 call 60 RefreshUnitIndex
   a player 1
-  i services.SimAlloc 16 = alloc#9
-  i services.SimFree alloc#2
+  i services.SimAlloc 16 = alloc#11
+  i services.SimFree alloc#8
   w LosUnitIndex#1.players[1].lastTick 60
   w LosUnitIndex#1.players[1].visible [3/4] Unit#1,Unit#2,Unit#3
 call 60 UpdateUnitLineOfSight

@@ -13310,8 +13310,8 @@ call 72 RunOrders
   r Order#34.link.next null
   r Order#34.link.value Order#34
   a unit Unit#38
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#38,8) 12
+  i services.Emit (314,Unit#38,0) 12
   i los_radar.GetVisibleEnemiesInRadius 0 pos=(206045184,16056320,26738688) 640 0
   o out [Unit#251,Unit#252,Unit#254,Unit#255,Unit#266,Unit#298,Unit#343]
   o Unit#251.flags 0xb0280121
@@ -13358,56 +13358,56 @@ call 72 RunOrders
   o Unit#343.posZ 49283072
   i services.RandomInt 7 = 4
   i units.UnitRefSetUnit Order#34.link Unit#266
-  o Order#34.link.owner Unit#266
-  o Unit#266.cell (173,45)
-  o Unit#266.footprint (2,2)
-  o Unit#266.script CobScript#39
-  o Unit#266.id 266
-  o Unit#266.killCount 0
-  o Unit#266.netDirtyFlags 0
-  o Unit#266.weapon0TargetX 0
-  o Unit#266.weapon0TargetZ -32768
-  o Unit#266.weapon0Flags 16
-  o Unit#266.weapon1TargetX 0
-  o Unit#266.weapon1TargetZ -32768
-  o Unit#266.weapon2TargetX 0
-  o Unit#266.weapon2TargetZ -32768
-  o Unit#266.weapon2Def weapondef#0
-  o Unit#266.weapon2Flags 24
-  o Unit#266.cobStateFlags 0
-  o Unit#266.cargo null
-  o Unit#266.spatialBucket SpatialBucket#196
-  o Unit#266.heading 0
-  o Unit#266.attacker null
-  o Unit#266.lastAttackerSlot 10
-  o Unit#266.lastDamageType 0
-  o Unit#266.weapon0Stockpile 0
-  o Unit#266.weapon1Stockpile 0
-  o Unit#266.weapon2Stockpile 0
-  o Unit#266.postTransferHoldoff 0
-  o Unit#266.carrier null
-  o Unit#266.health 51
-  o Unit#266.buildLeft f32:0x00000000
-  o Unit#266.player Player#1
-  o Unit#266.playerIndex 1
-  o Unit#266.motion null
-  o Unit#266.posY 16056320
-  o Unit#266.weapon0Def weapondef#0
-  o Unit#266.weapon1Def weapondef#0
-  o Unit#266.weapon1Flags 20
-  o Unit#266.group 1
-  o Unit#266.list null
-  o Unit#266.list2 null
-  i services.SchedPublish 3 16
-  o Unit#38.netDirtyFlags 0
-  o Unit#38.weapon0TargetX 266
-  i services.SchedPublish 3 12
+  m Order#34.link.owner Unit#266
+  m Unit#266.cell (173,45)
+  m Unit#266.footprint (2,2)
+  m Unit#266.script CobScript#39
+  m Unit#266.id 266
+  m Unit#266.killCount 0
+  m Unit#266.netDirtyFlags 0
+  m Unit#266.weapon0TargetX 0
+  m Unit#266.weapon0TargetZ -32768
+  m Unit#266.weapon0Flags 16
+  m Unit#266.weapon1TargetX 0
+  m Unit#266.weapon1TargetZ -32768
+  m Unit#266.weapon2TargetX 0
+  m Unit#266.weapon2TargetZ -32768
+  m Unit#266.weapon2Def weapondef#0
+  m Unit#266.weapon2Flags 24
+  m Unit#266.cobStateFlags 0
+  m Unit#266.cargo null
+  m Unit#266.spatialBucket SpatialBucket#196
+  m Unit#266.heading 0
+  m Unit#266.attacker null
+  m Unit#266.lastAttackerSlot 10
+  m Unit#266.lastDamageType 0
+  m Unit#266.weapon0Stockpile 0
+  m Unit#266.weapon1Stockpile 0
+  m Unit#266.weapon2Stockpile 0
+  m Unit#266.postTransferHoldoff 0
+  m Unit#266.carrier null
+  m Unit#266.health 51
+  m Unit#266.buildLeft f32:0x00000000
+  m Unit#266.player Player#1
+  m Unit#266.playerIndex 1
+  m Unit#266.motion null
+  m Unit#266.posY 16056320
+  m Unit#266.weapon0Def weapondef#0
+  m Unit#266.weapon1Def weapondef#0
+  m Unit#266.weapon1Flags 20
+  m Unit#266.group 1
+  m Unit#266.list null
+  m Unit#266.list2 null
+  i services.Emit (96,Unit#38,0,Unit#266) 16
+  m Unit#38.netDirtyFlags 0
+  m Unit#38.weapon0TargetX 266
+  i services.Emit (314,Unit#38,0) 12
   i services.ScheduleTargetingTargetUnit Unit#38 0 = Unit#266
   i units.UnitRefSetUnit Order#34.link Unit#266
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
+  i services.Emit (260,Unit#38,0) 12
+  i services.Emit (96,Unit#38,0,Unit#266) 16
   i services.RandomInt 3 = 0
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#38,0) 12
   i weapons.WeaponCanReachUnit Unit#38 Unit#266 0 = 1
   w rng.seed 0x06721893
   w Order#34.ticks 1
@@ -14188,15 +14188,15 @@ call 72 RunOrders
   r Unit#51.weapon0TargetX 0
   r Unit#51.weapon0Flags 2
   a unit Unit#51
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#51,8) 12
   i movement.UnitTarget Unit#51 = null
-  i services.SchedPublish 3 12
-  o Unit#51.weapon0Flags 18
-  i services.SchedPublish 3 12
-  i services.SimFree alloc#?
-  i services.SchedPublish 3 12
+  i services.Emit (259,Unit#51,3) 12
+  m Unit#51.weapon0Flags 18
+  i services.Emit (310,null,Order#42.link) 12
+  i services.SimFree Order#42 size 86
+  i services.Emit (314,Unit#51,0) 12
   i movement.NewApproachRadius Order#43 222298112 18874368 4 = ApproachRadius#11
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#51,ApproachRadius#11) 12
   w Unit#51.list Order#43
   w Order#43.state 1
   w Order#43.attached ApproachRadius#11
@@ -23679,7 +23679,7 @@ call 73 RunSecondaryOrders
   a unit Unit#31
 call 73 RunOrders
   a unit Unit#32
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#32,1) 12
   i services.ScheduleTargetingFireAtWill Unit#32 = null
   i services.RandomInt 30 = 15
   w rng.seed 0x2cab5e33
@@ -23758,22 +23758,23 @@ call 73 RunSecondaryOrders
   a unit Unit#50
 call 73 RunOrders
   a unit Unit#51
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#51,160) 12
   i services.RecordSimEvent 1 0 [51,6,0] 3
   i movement.UnitTarget Unit#51 = null
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SimFree alloc#?
+  m ApproachRadius#11 PlainOrderFx#1
+  i services.Emit (327,Unit#51,PlainOrderFx#1) 12
+  i services.Emit (259,Unit#51,3) 12
+  i services.Emit (310,null,Order#43.link) 12
+  i services.SimFree Order#43 size 86
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#267
-  o Order#267.link.owner null
-  o Order#267.link.next null
-  o Order#267.link.value Order#267
+  m Order#267.link.owner null
+  m Order#267.link.next null
+  m Order#267.link.value Order#267
   i units.UnitRefSetUnit Order#267.link null
   w Unit#51.list Order#267
   w Order#267.state 0
@@ -24432,8 +24433,8 @@ call 74 RunSecondaryOrders
   a unit Unit#50
 call 74 RunOrders
   a unit Unit#51
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#51,0) 12
+  i services.Emit (259,Unit#51,3) 12
   w Order#267.state 1
   w Order#267.flags 65537
   w Order#267.wakeFrame 75
@@ -24488,8 +24489,8 @@ call 74 RunOrders
   r Unit#22.posX 217263235
   r Unit#22.posZ 10756524
   a unit Unit#252
-  i services.SchedPublish 3 12
-  o Unit#252.netDirtyFlags 1024
+  i services.Emit (314,Unit#252,16384) 12
+  m Unit#252.netDirtyFlags 1024
   i weapons.WeaponCanReachUnit Unit#252 Unit#22 0 = 1
   w Order#56.ticks 0
 call 74 RunSecondaryOrders

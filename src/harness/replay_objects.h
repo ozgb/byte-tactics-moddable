@@ -247,6 +247,7 @@ void ReplayWalk(ReplayReach& reach, ReplayObjectTable& table, bool assign, const
                 const unsigned short* rootLimit = nullptr, unsigned rootLimitCount = 0);
 void ReplaySetWalkSkip(ReplayWalkSkipFn skip);
 void* ReplayTableElement(unsigned kind, unsigned index);
+void* ReplayTableSlot(unsigned kind, unsigned index);
 bool ReplayInReach(const ReplayReach& reach, unsigned at, unsigned fieldIndex);
 unsigned ReplayDeltaCount(const ReplayReach& reach);
 bool ReplayDeltaTable(const ReplayReach& reach, unsigned index, unsigned* kind, unsigned char** base, unsigned* count, unsigned* stride);

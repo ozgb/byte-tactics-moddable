@@ -281,6 +281,8 @@ void MarkFreed(const void* p)
 
 const void** s_importFreed;
 unsigned s_importFreedCount;
+bool s_listValid = false;
+unsigned s_importCount = 0;
 unsigned s_importFreedCapacity;
 
 bool ImportFreedHas(const void* p)
@@ -641,6 +643,10 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     s_sub = sub;
     s_tick = g_game == nullptr ? -1 : g_game->ticks;
     s_recording = !r.windowed || RecordsAlways(slot) || (s_tick >= 0 && (unsigned)s_tick >= r.first && (unsigned)s_tick <= r.last);
+    for (unsigned i = 0; s_recording && i < roots.count; i++) {
+        if (roots.kind[i] < kReplayObjectKindCount && kReplayObjectKinds[roots.kind[i]].table != RT_ORDER && Table().Find(roots.kind[i], roots.object[i]) == 0)
+            s_recording = false;
+    }
     if (!s_recording)
         return;
     if (strcmp(kReplaySubsystems[sub].name, "weapons") == 0) {
@@ -656,6 +662,7 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     s_roots = roots;
     s_freedCount = 0;
     s_importFreedCount = 0;
+    s_listValid = false;
     s_callBlockCount = 0;
     if (s_tick >= 0) {
         s_field.Clear();
@@ -1306,16 +1313,18 @@ void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, st
     lines.Free();
 }
 
+unsigned s_listAt = 0;
 char s_listKey[192];
 int s_listCapacity = 0;
 bool s_listOver = false;
-bool s_listValid = false;
 
 bool ImportListRepeat(const ReplayText& line, int capacity, int result)
 {
     bool fits = line.Size() < sizeof s_listKey;
-    bool repeat = s_listValid && s_listOver && capacity > s_listCapacity && fits && strcmp(s_listKey, line.Data()) == 0;
+    bool repeat = s_listValid && s_listAt + 1 == s_importCount && s_listOver && capacity > s_listCapacity && fits && strcmp(s_listKey, line.Data()) == 0;
     s_listValid = fits;
+    if (!repeat)
+        s_listAt = s_importCount;
     if (fits)
         strcpy(s_listKey, line.Data());
     s_listCapacity = capacity;
@@ -1423,6 +1432,7 @@ void FinishNested(ReplayText& line)
 
 void FinishImport(ReplayText& line, const ReplayRoots& roots)
 {
+    s_importCount++;
     s_call.AddText(line);
     s_call.AddChar('\n');
     line.Free();

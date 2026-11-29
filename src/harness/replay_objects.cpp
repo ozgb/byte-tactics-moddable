@@ -1722,6 +1722,16 @@ void* ReplayTableElement(unsigned kind, unsigned index)
     return base + index * stride;
 }
 
+void* ReplayTableSlot(unsigned kind, unsigned index)
+{
+    unsigned char* base;
+    unsigned count;
+    unsigned stride;
+    if (!TableSpan(kind, &base, &count, &stride) || index >= count)
+        return nullptr;
+    return base + index * stride;
+}
+
 void ReplaySetWalkSkip(ReplayWalkSkipFn skip)
 {
     s_walkSkip = skip;

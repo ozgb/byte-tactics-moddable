@@ -69287,6 +69287,576 @@ call 43 UpdateSquads
   w SquadManager#2.cursor Unit#396
 call 43 UpdatePlayerAI
   a player 1
+call 44 DumpPlayerAI
+  r Player#0.name "Player"
+  a player 0
+  a file file#1
+  i services.FilePrintf "gametime: '%s'\r\n" "gametime: '00:00:01'\r\n" = 22
+  i services.FilePrintf "player:   '%s' num: %d\r\n" "player:   'Player' num: 0\r\n" = 27
+  i services.FilePrintf "controller: %s\r\n" "controller: HUMAN\r\n" = 19
+  i mission.GetNameSlot 1 = "Maps\\The Pass.TNT"
+  i services.FilePrintf "terrain:    '%s'\r\n" "terrain:    'Maps\\The Pass.TNT'\r\n" = 33
+  i mission.GetNameSlot 7 = "ai\\default.txt"
+  i services.FilePrintf "profile:    '%s'\r\n" "profile:    'ai\\default.txt'\r\n" = 30
+  i services.FilePrintf "difficulty: '%s'\r\n" "difficulty: 'MEDIUM'\r\n" = 22
+  i services.FilePrintf "================================================\r\n" "================================================\r\n" = 50
+  i services.FilePrintf "<limit> - <base:baseML:baseEL> : <end result - before economy-based tweaks> - <unit name>\r\n" "<limit> - <base:baseML:baseEL> : <end result - before economy-based tweaks> - <unit name>\r\n" = 91
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMAAP\t\t:Adv. Aircraft Plant'\r\n" " - 100 :   0 :   0 =  60 - 'ARMAAP\t\t:Adv. Aircraft Plant'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMAAS\t\t:Archer'\r\n" " - 100 :   0 :   0 =  20 - 'ARMAAS\t\t:Archer'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'ARMACA\t\t:Adv. Construction Aircraft'\r\n" " - 100 :   0 :   0 = 100 - 'ARMACA\t\t:Adv. Construction Aircraft'\r\n" = 66
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'ARMACK\t\t:Adv. Construction Kbot'\r\n" " - 100 :   0 :   0 = 100 - 'ARMACK\t\t:Adv. Construction Kbot'\r\n" = 62
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMACSUB\t\t:Advanced Construction Sub'\r\n" " - 100 :   0 :   0 =  80 - 'ARMACSUB\t\t:Advanced Construction Sub'\r\n" = 67
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'ARMACV\t\t:Adv. Construction Vehicle'\r\n" " - 100 :   0 :   0 = 100 - 'ARMACV\t\t:Adv. Construction Vehicle'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'ARMAH\t\t:Swatter'\r\n" " -  92 :   0 :   0 =  20 - 'ARMAH\t\t:Swatter'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMALAB\t\t:Adv. Kbot Lab'\r\n" " - 100 :   0 :   0 =  60 - 'ARMALAB\t\t:Adv. Kbot Lab'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMAMB\t\t:Ambusher'\r\n" " -  84 :   0 :   0 =  20 - 'ARMAMB\t\t:Ambusher'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 = 100 - 'ARMAMD\t\t:Protector'\r\n" " -   4 :   0 :   0 = 100 - 'ARMAMD\t\t:Protector'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  10 - 'ARMAMPH\t\t:Pelican'\r\n" " -  84 :   0 :   0 =  10 - 'ARMAMPH\t\t:Pelican'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'ARMANAC\t\t:Anaconda'\r\n" " -  92 :   0 :   0 =  20 - 'ARMANAC\t\t:Anaconda'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'ARMANNI\t\t:Annihilator'\r\n" " - 100 :   0 :   0 = 100 - 'ARMANNI\t\t:Annihilator'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMAP\t\t:Aircraft Plant'\r\n" " - 100 :   0 :   0 =  60 - 'ARMAP\t\t:Aircraft Plant'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  96 :   0 :   0 = 100 - 'ARMARAD\t\t:Advanced Radar Tower'\r\n" " -  96 :   0 :   0 = 100 - 'ARMARAD\t\t:Advanced Radar Tower'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  44 :   0 :   0 =  20 - 'ARMASER\t\t:Eraser'\r\n" " -  44 :   0 :   0 =  20 - 'ARMASER\t\t:Eraser'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'ARMASON\t\t:Advanced Sonar Station'\r\n" " - 100 :   0 :   0 =  40 - 'ARMASON\t\t:Advanced Sonar Station'\r\n" = 63
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMASP\t\t:Air Repair Pad'\r\n" " - 100 :   0 :   0 =  60 - 'ARMASP\t\t:Air Repair Pad'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMASY\t\t:Adv. Shipyard'\r\n" " - 100 :   0 :   0 =  60 - 'ARMASY\t\t:Adv. Shipyard'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'ARMATL\t\t:Advanced Torpedo Launcher'\r\n" " - 100 :   0 :   0 =  40 - 'ARMATL\t\t:Advanced Torpedo Launcher'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'ARMATLAS\t\t:Atlas'\r\n" " -   0 :   0 :   0 =  20 - 'ARMATLAS\t\t:Atlas'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMAVP\t\t:Adv. Vehicle Plant'\r\n" " - 100 :   0 :   0 =  60 - 'ARMAVP\t\t:Adv. Vehicle Plant'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMAWAC\t\t:Eagle'\r\n" " - 100 :   0 :   0 =  20 - 'ARMAWAC\t\t:Eagle'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMBATS\t\t:Millenium'\r\n" " - 100 :   0 :   0 =  20 - 'ARMBATS\t\t:Millenium'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMBEAC\t\t:Alien Beacon'\r\n" " -   4 :   0 :   0 =  20 - 'ARMBEAC\t\t:Alien Beacon'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMBRAWL\t\t:Brawler'\r\n" " - 100 :   0 :   0 =  60 - 'ARMBRAWL\t\t:Brawler'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'ARMBRTHA\t\t:Big Bertha'\r\n" " -  84 :   0 :   0 = 100 - 'ARMBRTHA\t\t:Big Bertha'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMBULL\t\t:Bulldog'\r\n" " -  84 :   0 :   0 =  20 - 'ARMBULL\t\t:Bulldog'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMCA\t\t:Construction Aircraft'\r\n" " - 100 :   0 :   0 =  80 - 'ARMCA\t\t:Construction Aircraft'\r\n" = 60
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMCARRY\t\t:Colossus'\r\n" " - 100 :   0 :   0 =  20 - 'ARMCARRY\t\t:Colossus'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMCH\t\t:Construction Hovercraft'\r\n" " - 100 :   0 :   0 =  80 - 'ARMCH\t\t:Construction Hovercraft'\r\n" = 62
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMCK\t\t:Construction KBot'\r\n" " - 100 :   0 :   0 =  80 - 'ARMCK\t\t:Construction KBot'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMCKFUS\t\t:Cloakable Fusion Reactor'\r\n" " - 100 :   0 :   0 =  60 - 'ARMCKFUS\t\t:Cloakable Fusion Reactor'\r\n" = 66
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMCOM\t\t:Commander'\r\n" " - 100 :   0 :   0 =  20 - 'ARMCOM\t\t:Commander'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMCROC\t\t:Triton'\r\n" " -  84 :   0 :   0 =  20 - 'ARMCROC\t\t:Triton'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMCRUS\t\t:Conqueror'\r\n" " - 100 :   0 :   0 =  20 - 'ARMCRUS\t\t:Conqueror'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMCS\t\t:Construction Ship'\r\n" " - 100 :   0 :   0 =  80 - 'ARMCS\t\t:Construction Ship'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMCSA\t\t:Construction Seaplane'\r\n" " - 100 :   0 :   0 =  80 - 'ARMCSA\t\t:Construction Seaplane'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMCV\t\t:Construction Vehicle'\r\n" " - 100 :   0 :   0 =  80 - 'ARMCV\t\t:Construction Vehicle'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMDECOM\t\t:Decoy Commander'\r\n" " - 100 :   0 :   0 =  60 - 'ARMDECOM\t\t:Decoy Commander'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMDEV1\t\t:Implosion Device'\r\n" " -   4 :   0 :   0 =  20 - 'ARMDEV1\t\t:Implosion Device'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'ARMDRAG\t\t:Dragon's Teeth'\r\n" " -   0 :   0 :   0 =  20 - 'ARMDRAG\t\t:Dragon's Teeth'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'ARMEMP\t\t:Stunner'\r\n" " -  84 :   0 :   0 = 100 - 'ARMEMP\t\t:Stunner'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMESTOR\t\t:Energy Storage'\r\n" " -   4 :   0 :   0 =  20 - 'ARMESTOR\t\t:Energy Storage'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'ARMFARK\t\t:FARK'\r\n" " - 100 :   0 :   0 =  80 - 'ARMFARK\t\t:FARK'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMFAST\t\t:Zipper'\r\n" " -  84 :   0 :   0 =  20 - 'ARMFAST\t\t:Zipper'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMFAV\t\t:Jeffy'\r\n" " -  84 :   0 :   0 =  20 - 'ARMFAV\t\t:Jeffy'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'ARMFDRAG\t\t:Floating Dragon's Teeth'\r\n" " -   0 :   0 :   0 =  20 - 'ARMFDRAG\t\t:Floating Dragon's Teeth'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'ARMFHLT\t\t:Stingray'\r\n" " - 100 :   0 :   0 =  40 - 'ARMFHLT\t\t:Stingray'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  60 - 'ARMFIDO\t\t:Fido'\r\n" " -  84 :   0 :   0 =  60 - 'ARMFIDO\t\t:Fido'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMFIG\t\t:Freedom Fighter'\r\n" " - 100 :   0 :   0 =  20 - 'ARMFIG\t\t:Freedom Fighter'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'ARMFLAK\t\t:Flakker'\r\n" " -  84 :   0 :   0 = 100 - 'ARMFLAK\t\t:Flakker'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMFLASH\t\t:Flash'\r\n" " -  84 :   0 :   0 =  20 - 'ARMFLASH\t\t:Flash'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMFLEA\t\t:Flea'\r\n" " -  84 :   0 :   0 =  20 - 'ARMFLEA\t\t:Flea'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  25 :   0 =  20 - 'ARMFMKR\t\t:Floating Metal Maker'\r\n" " - 100 :  25 :   0 =  20 - 'ARMFMKR\t\t:Floating Metal Maker'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'ARMFORT\t\t:Fortification Wall'\r\n" " -   0 :   0 :   0 =  20 - 'ARMFORT\t\t:Fortification Wall'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'ARMFRT\t\t:Defender - NS'\r\n" " - 100 :   0 :   0 =  40 - 'ARMFRT\t\t:Defender - NS'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMFUS\t\t:Fusion Reactor'\r\n" " - 100 :   0 :   0 =  60 - 'ARMFUS\t\t:Fusion Reactor'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  40 - 'ARMGATE\t\t:Galactic Gate'\r\n" " -   4 :   0 :   0 =  40 - 'ARMGATE\t\t:Galactic Gate'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMGEO\t\t:Geothermal Powerplant'\r\n" " - 100 :   0 :   0 =  20 - 'ARMGEO\t\t:Geothermal Powerplant'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMGUARD\t\t:Guardian'\r\n" " -  84 :   0 :   0 =  20 - 'ARMGUARD\t\t:Guardian'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMHAM\t\t:Hammer'\r\n" " -  84 :   0 :   0 =  20 - 'ARMHAM\t\t:Hammer'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMHAWK\t\t:Hawk'\r\n" " - 100 :   0 :   0 =  20 - 'ARMHAWK\t\t:Hawk'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMHLT\t\t:Sentinel'\r\n" " -  84 :   0 :   0 =  20 - 'ARMHLT\t\t:Sentinel'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMHP\t\t:Hovercraft Platform'\r\n" " - 100 :   0 :   0 =  60 - 'ARMHP\t\t:Hovercraft Platform'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  68 :   0 :   0 =  20 - 'ARMJAM\t\t:Jammer'\r\n" " -  68 :   0 :   0 =  20 - 'ARMJAM\t\t:Jammer'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMJETH\t\t:Jethro'\r\n" " -  84 :   0 :   0 =  20 - 'ARMJETH\t\t:Jethro'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMLAB\t\t:Kbot Lab'\r\n" " - 100 :   0 :   0 =  60 - 'ARMLAB\t\t:Kbot Lab'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMLANCE\t\t:Lancet'\r\n" " - 100 :   0 :   0 =  20 - 'ARMLANCE\t\t:Lancet'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  88 :   0 :   0 =  20 - 'ARMLATNK\t\t:Panther'\r\n" " -  88 :   0 :   0 =  20 - 'ARMLATNK\t\t:Panther'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMLLT\t\t:L.L.T.'\r\n" " -  84 :   0 :   0 =  20 - 'ARMLLT\t\t:L.L.T.'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  25 :   0 =   2 - 'ARMMAKR\t\t:Metal Maker'\r\n" " - 100 :  25 :   0 =   2 - 'ARMMAKR\t\t:Metal Maker'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMMANNI\t\t:Penetrator'\r\n" " - 100 :   0 :   0 =  20 - 'ARMMANNI\t\t:Penetrator'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMMARK\t\t:Marky'\r\n" " -  84 :   0 :   0 =  20 - 'ARMMARK\t\t:Marky'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMMART\t\t:Luger'\r\n" " -  84 :   0 :   0 =  20 - 'ARMMART\t\t:Luger'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  60 - 'ARMMAV\t\t:Maverick'\r\n" " -  84 :   0 :   0 =  60 - 'ARMMAV\t\t:Maverick'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMMERL\t\t:Merl'\r\n" " -  84 :   0 :   0 =  20 - 'ARMMERL\t\t:Merl'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  99 :   0 =  20 - 'ARMMEX\t\t:Metal Extractor'\r\n" " - 100 :  99 :   0 =  20 - 'ARMMEX\t\t:Metal Extractor'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'ARMMH\t\t:Wombat'\r\n" " -  92 :   0 :   0 =  20 - 'ARMMH\t\t:Wombat'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMINE1\t\t:Tiny'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMINE1\t\t:Tiny'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMINE2\t\t:Area Mine'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMINE2\t\t:Area Mine'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMINE3\t\t:Focused Mine'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMINE3\t\t:Focused Mine'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMINE4\t\t:HE Area Mine'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMINE4\t\t:HE Area Mine'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMINE5\t\t:Precision Mine'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMINE5\t\t:Precision Mine'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMINE6\t\t:Nuclear Mine'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMINE6\t\t:Nuclear Mine'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMMLV\t\t:Podger'\r\n" " - 100 :   0 :   0 =  20 - 'ARMMLV\t\t:Podger'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  23 :   0 =  20 - 'ARMMMKR\t\t:Moho Metal Maker'\r\n" " - 100 :  23 :   0 =  20 - 'ARMMMKR\t\t:Moho Metal Maker'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  69 :   0 =  60 - 'ARMMOHO\t\t:Moho Mine'\r\n" " - 100 :  69 :   0 =  60 - 'ARMMOHO\t\t:Moho Mine'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMMSHIP\t\t:Ranger'\r\n" " - 100 :   0 :   0 =  20 - 'ARMMSHIP\t\t:Ranger'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMMSTOR\t\t:Metal Storage'\r\n" " -   4 :   0 :   0 =  20 - 'ARMMSTOR\t\t:Metal Storage'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMPEEP\t\t:Peeper'\r\n" " - 100 :   0 :   0 =  20 - 'ARMPEEP\t\t:Peeper'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMPLAT\t\t:Seaplane Platform'\r\n" " - 100 :   0 :   0 =  60 - 'ARMPLAT\t\t:Seaplane Platform'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMPNIX\t\t:Phoenix'\r\n" " - 100 :   0 :   0 =  20 - 'ARMPNIX\t\t:Phoenix'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMPT\t\t:Skeeter'\r\n" " - 100 :   0 :   0 =  20 - 'ARMPT\t\t:Skeeter'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMPW\t\t:Peewee'\r\n" " -  84 :   0 :   0 =  20 - 'ARMPW\t\t:Peewee'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  44 :   0 :   0 =   5 - 'ARMRAD\t\t:Radar Tower'\r\n" " -  44 :   0 :   0 =   5 - 'ARMRAD\t\t:Radar Tower'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'ARMRL\t\t:Defender'\r\n" " -  84 :   0 :   0 = 100 - 'ARMRL\t\t:Defender'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMROCK\t\t:Rocko'\r\n" " -  84 :   0 :   0 =  20 - 'ARMROCK\t\t:Rocko'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMROY\t\t:Crusader'\r\n" " - 100 :   0 :   0 =  20 - 'ARMROY\t\t:Crusader'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMSAM\t\t:Samson'\r\n" " -  84 :   0 :   0 =  20 - 'ARMSAM\t\t:Samson'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 = 100 - 'ARMSCAB\t\t:Scarab'\r\n" " -   4 :   0 :   0 = 100 - 'ARMSCAB\t\t:Scarab'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMSCORP\t\t:Scorpion'\r\n" " -  84 :   0 :   0 =  20 - 'ARMSCORP\t\t:Scorpion'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'ARMSCRAM\t\t:Fibber'\r\n" " -  12 :   0 :   0 =  20 - 'ARMSCRAM\t\t:Fibber'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSEAP\t\t:Albatross'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSEAP\t\t:Albatross'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  56 :   0 :   0 =  20 - 'ARMSEER\t\t:Seer'\r\n" " -  56 :   0 :   0 =  20 - 'ARMSEER\t\t:Seer'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSEHAK\t\t:Seahawk'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSEHAK\t\t:Seahawk'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSFIG\t\t:Tornado'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSFIG\t\t:Tornado'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'ARMSH\t\t:Skimmer'\r\n" " -  92 :   0 :   0 =  20 - 'ARMSH\t\t:Skimmer'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'ARMSILO\t\t:Retaliator'\r\n" " -  84 :   0 :   0 = 100 - 'ARMSILO\t\t:Retaliator'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSJAM\t\t:Escort'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSJAM\t\t:Escort'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMSNIPE\t\t:Shooter'\r\n" " -  84 :   0 :   0 =  20 - 'ARMSNIPE\t\t:Shooter'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :  98 =  20 - 'ARMSOLAR\t\t:Solar Collector'\r\n" " - 100 :   0 :  98 =  20 - 'ARMSOLAR\t\t:Solar Collector'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'ARMSONAR\t\t:Sonar Station'\r\n" " - 100 :   0 :   0 =  40 - 'ARMSONAR\t\t:Sonar Station'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMSPID\t\t:Spider'\r\n" " -  84 :   0 :   0 =  20 - 'ARMSPID\t\t:Spider'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMSPY\t\t:Infiltrator'\r\n" " -   4 :   0 :   0 =  20 - 'ARMSPY\t\t:Infiltrator'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSS\t\t:Sea Serpent'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSS\t\t:Sea Serpent'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMSTUMP\t\t:Stumpy'\r\n" " -  84 :   0 :   0 =  20 - 'ARMSTUMP\t\t:Stumpy'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSUB\t\t:Lurker'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSUB\t\t:Lurker'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMSUBK\t\t:Piranha'\r\n" " - 100 :   0 :   0 =  20 - 'ARMSUBK\t\t:Piranha'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMSY\t\t:Shipyard'\r\n" " - 100 :   0 :   0 =  60 - 'ARMSY\t\t:Shipyard'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 = 100 - 'ARMTARG\t\t:Targeting Facility'\r\n" " -   4 :   0 :   0 = 100 - 'ARMTARG\t\t:Targeting Facility'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'ARMTHOVR\t\t:Bear'\r\n" " -   0 :   0 :   0 =  20 - 'ARMTHOVR\t\t:Bear'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'ARMTHUND\t\t:Thunder'\r\n" " - 100 :   0 :   0 =  20 - 'ARMTHUND\t\t:Thunder'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'ARMTIDE\t\t:Tidal Generator'\r\n" " -  12 :   0 :   0 =  20 - 'ARMTIDE\t\t:Tidal Generator'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'ARMTL\t\t:Torpedo Launcher'\r\n" " - 100 :   0 :   0 =  40 - 'ARMTL\t\t:Torpedo Launcher'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'ARMTSHIP\t\t:Hulk'\r\n" " -   0 :   0 :   0 =  20 - 'ARMTSHIP\t\t:Hulk'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'ARMUWES\t\t:Underwater Energy Storage'\r\n" " -  12 :   0 :   0 =  20 - 'ARMUWES\t\t:Underwater Energy Storage'\r\n" = 66
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMUWFUS\t\t:Underwater Fusion Plant'\r\n" " - 100 :   0 :   0 =  60 - 'ARMUWFUS\t\t:Underwater Fusion Plant'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  97 :   0 =  20 - 'ARMUWMEX\t\t:Underwater Metal Extractor'\r\n" " - 100 :  97 :   0 =  20 - 'ARMUWMEX\t\t:Underwater Metal Extractor'\r\n" = 68
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'ARMUWMS\t\t:Underwater Metal Storage'\r\n" " -  12 :   0 :   0 =  20 - 'ARMUWMS\t\t:Underwater Metal Storage'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMVADER\t\t:Invader'\r\n" " -  84 :   0 :   0 =  20 - 'ARMVADER\t\t:Invader'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'ARMVP\t\t:Vehicle Plant'\r\n" " - 100 :   0 :   0 =  60 - 'ARMVP\t\t:Vehicle Plant'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  60 - 'ARMVULC\t\t:Vulcan'\r\n" " -  84 :   0 :   0 =  60 - 'ARMVULC\t\t:Vulcan'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMWAR\t\t:Warrior'\r\n" " -  84 :   0 :   0 =  20 - 'ARMWAR\t\t:Warrior'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'ARMWIN\t\t:Wind Generator'\r\n" " -   4 :   0 :   0 =  20 - 'ARMWIN\t\t:Wind Generator'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'ARMYORK\t\t:Phalanx'\r\n" " -  84 :   0 :   0 =  20 - 'ARMYORK\t\t:Phalanx'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  88 :   0 :   0 =  20 - 'ARMZEUS\t\t:Zeus'\r\n" " -  88 :   0 :   0 =  20 - 'ARMZEUS\t\t:Zeus'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORAAP\t\t:Adv. Aircraft Plant'\r\n" " - 100 :   0 :   0 =  60 - 'CORAAP\t\t:Adv. Aircraft Plant'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'CORACA\t\t:Adv. Construction Aircraft'\r\n" " - 100 :   0 :   0 = 100 - 'CORACA\t\t:Adv. Construction Aircraft'\r\n" = 66
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'CORACK\t\t:Adv. Construction Kbot'\r\n" " - 100 :   0 :   0 = 100 - 'CORACK\t\t:Adv. Construction Kbot'\r\n" = 62
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORACSUB\t\t:Advanced Construction Sub'\r\n" " - 100 :   0 :   0 =  80 - 'CORACSUB\t\t:Advanced Construction Sub'\r\n" = 67
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'CORACV\t\t:Adv. Construction Vehicle'\r\n" " - 100 :   0 :   0 = 100 - 'CORACV\t\t:Adv. Construction Vehicle'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'CORAH\t\t:Slinger'\r\n" " -  92 :   0 :   0 =  20 - 'CORAH\t\t:Slinger'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORAK\t\t:A.K.'\r\n" " -  84 :   0 :   0 =  20 - 'CORAK\t\t:A.K.'\r\n" = 43
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORALAB\t\t:Adv. Kbot Lab'\r\n" " - 100 :   0 :   0 =  60 - 'CORALAB\t\t:Adv. Kbot Lab'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  10 - 'CORAMPH\t\t:Gimp'\r\n" " -  84 :   0 :   0 =  10 - 'CORAMPH\t\t:Gimp'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORAP\t\t:Aircraft Plant'\r\n" " - 100 :   0 :   0 =  60 - 'CORAP\t\t:Aircraft Plant'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORAPE\t\t:Rapier'\r\n" " - 100 :   0 :   0 =  60 - 'CORAPE\t\t:Rapier'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 = 100 - 'CORARAD\t\t:Advanced Radar Tower'\r\n" " -  92 :   0 :   0 = 100 - 'CORARAD\t\t:Advanced Radar Tower'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORARCH\t\t:Shredder'\r\n" " - 100 :   0 :   0 =  20 - 'CORARCH\t\t:Shredder'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'CORASON\t\t:Advanced Sonar Station'\r\n" " - 100 :   0 :   0 =  40 - 'CORASON\t\t:Advanced Sonar Station'\r\n" = 63
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORASP\t\t:Air Repair Pad'\r\n" " - 100 :   0 :   0 =  60 - 'CORASP\t\t:Air Repair Pad'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORASY\t\t:Adv. Shipyard'\r\n" " - 100 :   0 :   0 =  60 - 'CORASY\t\t:Adv. Shipyard'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'CORATL\t\t:Advanced Torpedo Launcher'\r\n" " - 100 :   0 :   0 = 100 - 'CORATL\t\t:Advanced Torpedo Launcher'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORAVP\t\t:Adv. Vehicle Plant'\r\n" " - 100 :   0 :   0 =  60 - 'CORAVP\t\t:Adv. Vehicle Plant'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORAWAC\t\t:Vulture'\r\n" " - 100 :   0 :   0 =  20 - 'CORAWAC\t\t:Vulture'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORBATS\t\t:Warlord'\r\n" " - 100 :   0 :   0 =  20 - 'CORBATS\t\t:Warlord'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORBEAC\t\t:Alien Beacon'\r\n" " -   4 :   0 :   0 =  20 - 'CORBEAC\t\t:Alien Beacon'\r\n" = 53
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORBUILD\t\t:Hydration Plant'\r\n" " -   4 :   0 :   0 =  20 - 'CORBUILD\t\t:Hydration Plant'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  60 - 'CORBUZZ\t\t:Buzzsaw'\r\n" " -  84 :   0 :   0 =  60 - 'CORBUZZ\t\t:Buzzsaw'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORCA\t\t:Construction Aircraft'\r\n" " - 100 :   0 :   0 =  80 - 'CORCA\t\t:Construction Aircraft'\r\n" = 60
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  60 - 'CORCAN\t\t:The Can'\r\n" " -  84 :   0 :   0 =  60 - 'CORCAN\t\t:The Can'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORCARRY\t\t:Hive'\r\n" " - 100 :   0 :   0 =  20 - 'CORCARRY\t\t:Hive'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORCH\t\t:Construction Hovercraft'\r\n" " - 100 :   0 :   0 =  80 - 'CORCH\t\t:Construction Hovercraft'\r\n" = 62
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORCK\t\t:Construction Kbot'\r\n" " - 100 :   0 :   0 =  80 - 'CORCK\t\t:Construction Kbot'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORCKFUS\t\t:Cloakable Fusion Reactor'\r\n" " - 100 :   0 :   0 =  60 - 'CORCKFUS\t\t:Cloakable Fusion Reactor'\r\n" = 66
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORCOM\t\t:Commander'\r\n" " - 100 :   0 :   0 =  20 - 'CORCOM\t\t:Commander'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORCRASH\t\t:Crasher'\r\n" " -  84 :   0 :   0 =  20 - 'CORCRASH\t\t:Crasher'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORCRUS\t\t:Executioner'\r\n" " - 100 :   0 :   0 =  20 - 'CORCRUS\t\t:Executioner'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORCS\t\t:Construction Ship'\r\n" " - 100 :   0 :   0 =  80 - 'CORCS\t\t:Construction Ship'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORCSA\t\t:Construction Seaplane'\r\n" " - 100 :   0 :   0 =  80 - 'CORCSA\t\t:Construction Seaplane'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  80 - 'CORCV\t\t:Construction Vehicle'\r\n" " - 100 :   0 :   0 =  80 - 'CORCV\t\t:Construction Vehicle'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORDECOM\t\t:Decoy Commander'\r\n" " - 100 :   0 :   0 =  60 - 'CORDECOM\t\t:Decoy Commander'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORDEV1\t\t:Implosion Device'\r\n" " -   4 :   0 :   0 =  20 - 'CORDEV1\t\t:Implosion Device'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'CORDOOM\t\t:Doomsday Machine'\r\n" " -  84 :   0 :   0 = 100 - 'CORDOOM\t\t:Doomsday Machine'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'CORDRAG\t\t:Dragon's Teeth'\r\n" " -   0 :   0 :   0 =  20 - 'CORDRAG\t\t:Dragon's Teeth'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORESTOR\t\t:Energy Storage'\r\n" " -   4 :   0 :   0 =  20 - 'CORESTOR\t\t:Energy Storage'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  60 :   0 :   0 =  20 - 'CORETER\t\t:Deleter'\r\n" " -  60 :   0 :   0 =  20 - 'CORETER\t\t:Deleter'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORFAST\t\t:Freaker'\r\n" " -  84 :   0 :   0 =  20 - 'CORFAST\t\t:Freaker'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORFAV\t\t:Weasel'\r\n" " -  84 :   0 :   0 =  20 - 'CORFAV\t\t:Weasel'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'CORFDRAG\t\t:Floating Dragon's Teeth'\r\n" " -   0 :   0 :   0 =  20 - 'CORFDRAG\t\t:Floating Dragon's Teeth'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'CORFHLT\t\t:Thunderbolt'\r\n" " - 100 :   0 :   0 =  40 - 'CORFHLT\t\t:Thunderbolt'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORFINK\t\t:Fink'\r\n" " - 100 :   0 :   0 =  20 - 'CORFINK\t\t:Fink'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'CORFLAK\t\t:Cobra'\r\n" " -  84 :   0 :   0 = 100 - 'CORFLAK\t\t:Cobra'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 = 100 - 'CORFMD\t\t:Fortitude Missile Defense'\r\n" " -   4 :   0 :   0 = 100 - 'CORFMD\t\t:Fortitude Missile Defense'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  25 :   0 =  20 - 'CORFMKR\t\t:Floating Metal Maker'\r\n" " - 100 :  25 :   0 =  20 - 'CORFMKR\t\t:Floating Metal Maker'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'CORFORT\t\t:Fortification Wall'\r\n" " -   0 :   0 :   0 =  20 - 'CORFORT\t\t:Fortification Wall'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'CORFRT\t\t:Stinger'\r\n" " - 100 :   0 :   0 =  40 - 'CORFRT\t\t:Stinger'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORFUS\t\t:Fusion Power Plant'\r\n" " - 100 :   0 :   0 =  60 - 'CORFUS\t\t:Fusion Power Plant'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 = 100 - 'CORGANT\t\t:Krogoth Gantry'\r\n" " - 100 :   0 :   0 = 100 - 'CORGANT\t\t:Krogoth Gantry'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  40 - 'CORGATE\t\t:Galactic Gate'\r\n" " -   4 :   0 :   0 =  40 - 'CORGATE\t\t:Galactic Gate'\r\n" = 54
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORGATOR\t\t:Instigator'\r\n" " -  84 :   0 :   0 =  20 - 'CORGATOR\t\t:Instigator'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORGEO\t\t:Geothermal Powerplant'\r\n" " - 100 :   0 :   0 =  20 - 'CORGEO\t\t:Geothermal Powerplant'\r\n" = 61
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORGOL\t\t:Goliath'\r\n" " -  84 :   0 :   0 =  20 - 'CORGOL\t\t:Goliath'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORHLT\t\t:Gaat Gun'\r\n" " -  84 :   0 :   0 =  20 - 'CORHLT\t\t:Gaat Gun'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORHP\t\t:Hovercraft Platform'\r\n" " - 100 :   0 :   0 =  60 - 'CORHP\t\t:Hovercraft Platform'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORHRK\t\t:Dominator'\r\n" " -  84 :   0 :   0 =  20 - 'CORHRK\t\t:Dominator'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORHUNT\t\t:Hunter'\r\n" " - 100 :   0 :   0 =  20 - 'CORHUNT\t\t:Hunter'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORHURC\t\t:Hurricane'\r\n" " - 100 :   0 :   0 =  20 - 'CORHURC\t\t:Hurricane'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'CORINT\t\t:Intimidator'\r\n" " -  84 :   0 :   0 = 100 - 'CORINT\t\t:Intimidator'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  88 :   0 :   0 =  20 - 'CORKROG\t\t:Krogoth'\r\n" " -  88 :   0 :   0 =  20 - 'CORKROG\t\t:Krogoth'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORLAB\t\t:Kbot Lab'\r\n" " - 100 :   0 :   0 =  60 - 'CORLAB\t\t:Kbot Lab'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORLEVLR\t\t:Leveler'\r\n" " -  84 :   0 :   0 =  20 - 'CORLEVLR\t\t:Leveler'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORLLT\t\t:Light Laser Tower'\r\n" " -  84 :   0 :   0 =  20 - 'CORLLT\t\t:Light Laser Tower'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 = 100 - 'CORMABM\t\t:Hedgehog'\r\n" " -   4 :   0 :   0 = 100 - 'CORMABM\t\t:Hedgehog'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  25 :   0 =   2 - 'CORMAKR\t\t:Metal Maker'\r\n" " - 100 :  25 :   0 =   2 - 'CORMAKR\t\t:Metal Maker'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORMART\t\t:Mobile Artillery'\r\n" " -  84 :   0 :   0 =  20 - 'CORMART\t\t:Mobile Artillery'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  98 :   0 =  20 - 'CORMEX\t\t:Metal Extractor'\r\n" " - 100 :  98 :   0 =  20 - 'CORMEX\t\t:Metal Extractor'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'CORMH\t\t:Nixer'\r\n" " -  92 :   0 :   0 =  20 - 'CORMH\t\t:Nixer'\r\n" = 44
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMINE1\t\t:M-104'\r\n" " -   4 :   0 :   0 =  20 - 'CORMINE1\t\t:M-104'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMINE2\t\t:M-209'\r\n" " -   4 :   0 :   0 =  20 - 'CORMINE2\t\t:M-209'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMINE3\t\t:M-303'\r\n" " -   4 :   0 :   0 =  20 - 'CORMINE3\t\t:M-303'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMINE4\t\t:M-420'\r\n" " -   4 :   0 :   0 =  20 - 'CORMINE4\t\t:M-420'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMINE5\t\t:M-515'\r\n" " -   4 :   0 :   0 =  20 - 'CORMINE5\t\t:M-515'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMINE6\t\t:M-610'\r\n" " -   4 :   0 :   0 =  20 - 'CORMINE6\t\t:M-610'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORMIST\t\t:Slasher'\r\n" " -  84 :   0 :   0 =  20 - 'CORMIST\t\t:Slasher'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORMLV\t\t:Spoiler'\r\n" " - 100 :   0 :   0 =  20 - 'CORMLV\t\t:Spoiler'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  23 :   0 =  20 - 'CORMMKR\t\t:Moho Metal Maker'\r\n" " - 100 :  23 :   0 =  20 - 'CORMMKR\t\t:Moho Metal Maker'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  71 :   0 =  60 - 'CORMOHO\t\t:Moho Mine'\r\n" " - 100 :  71 :   0 =  60 - 'CORMOHO\t\t:Moho Mine'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  88 :   0 :   0 =  20 - 'CORMORT\t\t:Morty'\r\n" " -  88 :   0 :   0 =  20 - 'CORMORT\t\t:Morty'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORMSHIP\t\t:Missile Frigate'\r\n" " - 100 :   0 :   0 =  20 - 'CORMSHIP\t\t:Missile Frigate'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORMSTOR\t\t:Metal Storage'\r\n" " -   4 :   0 :   0 =  20 - 'CORMSTOR\t\t:Metal Storage'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =   0 - 'CORNECRO\t\t:Resurrection Kbot'\r\n" " - 100 :   0 :   0 =   0 - 'CORNECRO\t\t:Resurrection Kbot'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORPLAS\t\t:Immolator'\r\n" " -  84 :   0 :   0 =  20 - 'CORPLAS\t\t:Immolator'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORPLAT\t\t:Seaplane Platform'\r\n" " - 100 :   0 :   0 =  60 - 'CORPLAT\t\t:Seaplane Platform'\r\n" = 58
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORPT\t\t:Searcher'\r\n" " - 100 :   0 :   0 =  20 - 'CORPT\t\t:Searcher'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORPUN\t\t:Punisher'\r\n" " -  84 :   0 :   0 =  20 - 'CORPUN\t\t:Punisher'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  88 :   0 :   0 =  20 - 'CORPYRO\t\t:Pyro'\r\n" " -  88 :   0 :   0 =  20 - 'CORPYRO\t\t:Pyro'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  48 :   0 :   0 =   5 - 'CORRAD\t\t:Radar Tower'\r\n" " -  48 :   0 :   0 =   5 - 'CORRAD\t\t:Radar Tower'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORRAID\t\t:Raider'\r\n" " -  84 :   0 :   0 =  20 - 'CORRAID\t\t:Raider'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORREAP\t\t:Reaper'\r\n" " -  84 :   0 :   0 =  20 - 'CORREAP\t\t:Reaper'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'CORRL\t\t:Pulverizer'\r\n" " -  84 :   0 :   0 = 100 - 'CORRL\t\t:Pulverizer'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORROACH\t\t:Roach'\r\n" " -  84 :   0 :   0 =  20 - 'CORROACH\t\t:Roach'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORROY\t\t:Enforcer'\r\n" " - 100 :   0 :   0 =  20 - 'CORROY\t\t:Enforcer'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORSCORP\t\t:Scorpion'\r\n" " -  84 :   0 :   0 =  20 - 'CORSCORP\t\t:Scorpion'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORSEAL\t\t:Crock'\r\n" " -  84 :   0 :   0 =  20 - 'CORSEAL\t\t:Crock'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSEAP\t\t:Typhoon'\r\n" " - 100 :   0 :   0 =  20 - 'CORSEAP\t\t:Typhoon'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORSENT\t\t:Copperhead'\r\n" " -  84 :   0 :   0 =  20 - 'CORSENT\t\t:Copperhead'\r\n" = 51
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSFIG\t\t:Voodoo'\r\n" " - 100 :   0 :   0 =  20 - 'CORSFIG\t\t:Voodoo'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'CORSH\t\t:Scrubber'\r\n" " -  92 :   0 :   0 =  20 - 'CORSH\t\t:Scrubber'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSHAD\t\t:Shadow'\r\n" " - 100 :   0 :   0 =  20 - 'CORSHAD\t\t:Shadow'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSHARK\t\t:Shark'\r\n" " - 100 :   0 :   0 =  20 - 'CORSHARK\t\t:Shark'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'CORSILO\t\t:Silencer'\r\n" " -  84 :   0 :   0 = 100 - 'CORSILO\t\t:Silencer'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSJAM\t\t:Phantom'\r\n" " - 100 :   0 :   0 =  20 - 'CORSJAM\t\t:Phantom'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  20 - 'CORSNAP\t\t:Snapper'\r\n" " -  92 :   0 :   0 =  20 - 'CORSNAP\t\t:Snapper'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :  98 =  20 - 'CORSOLAR\t\t:Solar Collector'\r\n" " - 100 :   0 :  98 =  20 - 'CORSOLAR\t\t:Solar Collector'\r\n" = 57
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'CORSONAR\t\t:Sonar Station'\r\n" " - 100 :   0 :   0 =  40 - 'CORSONAR\t\t:Sonar Station'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  44 :   0 :   0 =  20 - 'CORSPEC\t\t:Spectre'\r\n" " -  44 :   0 :   0 =  20 - 'CORSPEC\t\t:Spectre'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORSPY\t\t:Parasite'\r\n" " -   4 :   0 :   0 =  20 - 'CORSPY\t\t:Parasite'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSS\t\t:Sea Serpent'\r\n" " - 100 :   0 :   0 =  20 - 'CORSS\t\t:Sea Serpent'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSSUB\t\t:Leviathan'\r\n" " - 100 :   0 :   0 =  20 - 'CORSSUB\t\t:Leviathan'\r\n" = 50
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORSTORM\t\t:Storm'\r\n" " -  84 :   0 :   0 =  20 - 'CORSTORM\t\t:Storm'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORSUB\t\t:Snake'\r\n" " - 100 :   0 :   0 =  20 - 'CORSUB\t\t:Snake'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  92 :   0 :   0 =  60 - 'CORSUMO\t\t:Sumo'\r\n" " -  92 :   0 :   0 =  60 - 'CORSUMO\t\t:Sumo'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORSY\t\t:Shipyard'\r\n" " - 100 :   0 :   0 =  60 - 'CORSY\t\t:Shipyard'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 = 100 - 'CORTARG\t\t:Targeting Facility'\r\n" " -   4 :   0 :   0 = 100 - 'CORTARG\t\t:Targeting Facility'\r\n" = 59
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'CORTHOVR\t\t:Turtle'\r\n" " -   0 :   0 :   0 =  20 - 'CORTHOVR\t\t:Turtle'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORTHUD\t\t:Thud'\r\n" " -  84 :   0 :   0 =  20 - 'CORTHUD\t\t:Thud'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'CORTIDE\t\t:Tidal Generator'\r\n" " -  12 :   0 :   0 =  20 - 'CORTIDE\t\t:Tidal Generator'\r\n" = 56
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORTITAN\t\t:Titan'\r\n" " - 100 :   0 :   0 =  20 - 'CORTITAN\t\t:Titan'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  40 - 'CORTL\t\t:Torpedo Launcher'\r\n" " - 100 :   0 :   0 =  40 - 'CORTL\t\t:Torpedo Launcher'\r\n" = 55
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORTOAST\t\t:Toaster'\r\n" " -  84 :   0 :   0 =  20 - 'CORTOAST\t\t:Toaster'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 = 100 - 'CORTRON\t\t:Neutron'\r\n" " -  84 :   0 :   0 = 100 - 'CORTRON\t\t:Neutron'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORTRUCK\t\t:Truck'\r\n" " -  84 :   0 :   0 =  20 - 'CORTRUCK\t\t:Truck'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'CORTSHIP\t\t:Envoy'\r\n" " -   0 :   0 :   0 =  20 - 'CORTSHIP\t\t:Envoy'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'CORUWES\t\t:Underwater Energy Storage'\r\n" " -  12 :   0 :   0 =  20 - 'CORUWES\t\t:Underwater Energy Storage'\r\n" = 66
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORUWFUS\t\t:Underwater Fusion Plant'\r\n" " - 100 :   0 :   0 =  60 - 'CORUWFUS\t\t:Underwater Fusion Plant'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :  97 :   0 =  20 - 'CORUWMEX\t\t:Underwater Metal Extractor'\r\n" " - 100 :  97 :   0 =  20 - 'CORUWMEX\t\t:Underwater Metal Extractor'\r\n" = 68
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  12 :   0 :   0 =  20 - 'CORUWMS\t\t:Underwater Metal Storage'\r\n" " -  12 :   0 :   0 =  20 - 'CORUWMS\t\t:Underwater Metal Storage'\r\n" = 65
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   0 :   0 :   0 =  20 - 'CORVALK\t\t:Valkyrie'\r\n" " -   0 :   0 :   0 =  20 - 'CORVALK\t\t:Valkyrie'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORVAMP\t\t:Vamp'\r\n" " - 100 :   0 :   0 =  20 - 'CORVAMP\t\t:Vamp'\r\n" = 45
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  20 - 'CORVENG\t\t:Avenger'\r\n" " - 100 :   0 :   0 =  20 - 'CORVENG\t\t:Avenger'\r\n" = 48
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORVIPE\t\t:Viper'\r\n" " -  84 :   0 :   0 =  20 - 'CORVIPE\t\t:Viper'\r\n" = 46
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  88 :   0 :   0 =  20 - 'CORVOYR\t\t:Voyeur'\r\n" " -  88 :   0 :   0 =  20 - 'CORVOYR\t\t:Voyeur'\r\n" = 47
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " - 100 :   0 :   0 =  60 - 'CORVP\t\t:Vehicle Plant'\r\n" " - 100 :   0 :   0 =  60 - 'CORVP\t\t:Vehicle Plant'\r\n" = 52
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  68 :   0 :   0 =  20 - 'CORVRAD\t\t:Informer'\r\n" " -  68 :   0 :   0 =  20 - 'CORVRAD\t\t:Informer'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -  84 :   0 :   0 =  20 - 'CORVROC\t\t:Diplomat'\r\n" " -  84 :   0 :   0 =  20 - 'CORVROC\t\t:Diplomat'\r\n" = 49
+  i services.FilePrintf "n/a " "n/a " = 4
+  i services.FilePrintf " -   4 :   0 :   0 =  20 - 'CORWIN\t\t:Wind Generator'\r\n" " -   4 :   0 :   0 =  20 - 'CORWIN\t\t:Wind Generator'\r\n" = 54
 call 44 UpdateSquads
   r Unit#3.cell (176,63)
   r Unit#3.flags 0x90240325

@@ -68096,6 +68096,3 @@ call 61 FreeSquads
   a player Player#8
 call 61 FreeSquads
   a player Player#9
-call 61 FreeSquads
-  r Player#?.groups null
-  a player Player#?

@@ -3209,7 +3209,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         elif a["mode"] == "weapon":
             L.append("    roots.Add(ROK_WEAPONDEF, a%d);" % i)
         elif a["mode"] == "scalar" and a.get("root"):
-            L.append("    roots.Add(ROK_%s, ReplayTableElement(ROK_%s, (unsigned)a%d));" % (upper(a["root"]), upper(a["root"]), i))
+            L.append("    roots.Add(ROK_%s, %s(ROK_%s, (unsigned)a%d));" % (upper(a["root"]), "ReplayTableSlot" if a.get("rootFromZero") else "ReplayTableElement", upper(a["root"]), i))
         elif a["mode"] == "struct" and a.get("dir") != "out":
             L += struct_roots(a, i, objects, object_fields)
         elif a["mode"] == "event":
@@ -4318,7 +4318,7 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
 def render_service_end(services: list[dict]) -> str:
     L = [GENERATED, "", "// included by replay.cpp after the helpers of the import lines", "",
          "void ReplayImportEnd(ReplayImport& c)", "{",
-         "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;",
+         "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;", "    s_importCount++;",
          '    t.Add("  i ");', "    t.Add(kReplayImportNames[c.id]);", "    switch (c.id) {"]
     for s in services:
         L.append("    case %s:" % s["id"])

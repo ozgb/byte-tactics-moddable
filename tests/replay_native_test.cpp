@@ -472,6 +472,7 @@ int g_callFirst;
 int g_callEnd;
 int g_cursor;
 int g_importIndex;
+unsigned g_enterSerial;
 int g_diffs;
 char g_firstKey[96];
 ReplayText g_detail;
@@ -1042,6 +1043,7 @@ const char* Enter(const ReplayText& actual)
 {
     if (g_loading)
         return "";
+    g_enterSerial++;
     if (IsQueryName(actual.Data()))
         return EnterQuery(actual);
     int index = g_importIndex++;
@@ -2353,19 +2355,21 @@ struct ListAnswer {
     bool valid;
     bool over;
     int capacity;
+    unsigned at;
     char key[192];
     std::vector<Unit*, std::allocator<Unit*> > units;
 } g_list;
 
 int EnterList(ReplayText& t, Ref<Unit>* out, int capacity)
 {
-    bool repeat = g_list.valid && g_list.over && capacity > g_list.capacity && strcmp(g_list.key, t.Data()) == 0;
+    bool repeat = g_list.valid && g_list.at == g_enterSerial && g_list.over && capacity > g_list.capacity && strcmp(g_list.key, t.Data()) == 0;
     if (!repeat) {
         int before = g_diffs;
         g_list.valid = false;
         g_list.units.clear();
         Enter(t);
         ApplyUnits(&g_list.units, "out");
+        g_list.at = g_enterSerial;
         g_list.valid = g_diffs == before && strlen(t.Data()) < sizeof g_list.key;
         if (g_list.valid)
             strcpy(g_list.key, t.Data());

@@ -514,7 +514,7 @@ int __stdcall RecAiApply(const AiEventHeader* a0, unsigned int a1)
 void __stdcall RecAiDumpPlayerAI(int a0, void* a1)
 {
     ReplayRoots roots;
-    roots.Add(ROK_PLAYER, ReplayTableElement(ROK_PLAYER, (unsigned)a0));
+    roots.Add(ROK_PLAYER, ReplayTableSlot(ROK_PLAYER, (unsigned)a0));
     SlotScope scope(RSL_AI_DUMPPLAYERAI, SUB_AI, roots);
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);

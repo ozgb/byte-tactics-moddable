@@ -6,6 +6,7 @@ void ReplayImportEnd(ReplayImport& c)
 {
     ReplayText& t = s_call;
     const ReplayArg* a = c.args;
+    s_importCount++;
     t.Add("  i ");
     t.Add(kReplayImportNames[c.id]);
     switch (c.id) {

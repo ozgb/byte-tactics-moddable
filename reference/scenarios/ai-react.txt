@@ -1,4 +1,4 @@
-# Spawned light infantry attack the Core commander next to a Core factory, a fusion plant and metal makers, so its computer player reacts to the attack and queues builds; the console dumps the weights of a player and runs the plan, weight and limit commands; 600 ticks.
+# Spawned light infantry attack the Core commander next to a Core factory, a fusion plant and metal makers, so its computer player reacts to the attack and queues builds; the console dumps the weights of both players and runs the plan, weight and limit commands; 600 ticks.
 game_seed 1326
 crt_seed 2326
 view_seed 3326
@@ -28,6 +28,7 @@ order 10 0:ARMPW:1 attack 1:CORCOM:1
 order 10 0:ARMPW:2 attack 1:CORCOM:1
 order 10 0:ARMPW:3 attack 1:CORCOM:1
 console 40 +printweights 1 weights.txt
+console 44 +printweights 0 weights0.txt
 console 80 +plan any
 console 120 +weight CORAK 80
 console 160 +limit CORAK 3

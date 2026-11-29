@@ -100,13 +100,30 @@ unsigned DecodeQuoted(const char* value, unsigned char* out, unsigned size)
     return n;
 }
 
-void AddCString(ReplayText& out, bool ref, const unsigned char* slot)
-{
-    out.AddString(ref ? (const char*)BlockAt(*(const unsigned*)slot) : *(const char* const*)slot);
+unsigned char** g_loadTexts;
+unsigned g_loadTextCount;
+unsigned g_loadTextCapacity;
 
+void NoteLoadText(unsigned char* text, unsigned size)
+{
+    if (g_loadTextCount == g_loadTextCapacity) {
+        unsigned grown = g_loadTextCapacity == 0 ? 256 : g_loadTextCapacity * 2;
+        g_loadTexts = (unsigned char**)realloc(g_loadTexts, grown * sizeof(unsigned char*));
+        g_loadTextCapacity = grown;
+    }
+    LoadDataRegisterBytes(text, size);
+    g_loadTexts[g_loadTextCount++] = text;
 }
 
-bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocFn alloc)
+void AddCString(ReplayText& out, bool ref, const unsigned char* slot, bool load = false)
+{
+    if (load)
+        out.AddString((const char*)LoadNativeIfLoadData(*(const unsigned*)slot));
+    else
+        out.AddString(ref ? (const char*)BlockAt(*(const unsigned*)slot) : *(const char* const*)slot);
+}
+
+bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocFn alloc, bool load = false)
 {
     unsigned char* text = nullptr;
     if (strcmp(value, "null") != 0) {
@@ -118,10 +135,14 @@ bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocF
             return false;
         text[DecodeQuoted(value, text, size)] = '\0';
     }
-    if (ref)
+    if (ref) {
         *(unsigned*)slot = text == nullptr ? 0u : (unsigned)(text - (unsigned char*)SimBlockBase());
-    else
+    } else if (load && text != nullptr) {
+        NoteLoadText(text, (unsigned)strlen(value) + 1);
+        *(unsigned*)slot = LoadAddressIfLoadData(text);
+    } else {
         *(unsigned char**)slot = text;
+    }
     return true;
 }
 
@@ -882,6 +903,18 @@ bool ReplayLoadSideKind(unsigned kind)
     return kind == ROK_FRAMETABLE || kind == ROK_GAFFRAME || kind == ROK_OBJECT3DO;
 }
 
+bool ReplayLoadSideText(unsigned kind)
+{
+    return kind == ROK_ORDERENTRY;
+}
+
+void ReplayForgetLoadTexts()
+{
+    for (unsigned i = 0; i < g_loadTextCount; i++)
+        LoadDataUnregister(g_loadTexts[i]);
+    g_loadTextCount = 0;
+}
+
 unsigned ReplayLengthOf(const ReplayLength& length, const void* object)
 {
     unsigned long long n = (unsigned long long)FactorValue(length.first, object) * FactorValue(length.second, object);
@@ -1115,7 +1148,7 @@ bool ReplayFormatObjectField(const ReplayObjectField& f, const void* object, Rep
         break;
     case RK_CSTRING:
     case RK_CSTRINGREF:
-        AddCString(out, f.kind == RK_CSTRINGREF, at);
+        AddCString(out, f.kind == RK_CSTRINGREF, at, f.kind == RK_CSTRING && ReplayLoadSideText(f.object));
         break;
     case RK_CSTRINGS:
         FormatCStrings(f, object, out);
@@ -1332,7 +1365,7 @@ bool ReplayRestoreObjectField(const ReplayObjectField& f, void* object, const ch
         return false;
     case RK_CSTRING:
     case RK_CSTRINGREF:
-        return StoreCString(f.kind == RK_CSTRINGREF, at, value, alloc);
+        return StoreCString(f.kind == RK_CSTRINGREF, at, value, alloc, f.kind == RK_CSTRING && ReplayLoadSideText(f.object));
     case RK_SELFINDEX:
         return RestoreSelfIndex(f, object, value);
     case RK_CODE:

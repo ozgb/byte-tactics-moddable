@@ -224,6 +224,8 @@ void ReplayAddWeapon(ReplayText& t, const void* p);
 void* ReplayParseWeapon(const char* value);
 void* ReplayWeaponAt(int index);
 bool ReplayLoadSideKind(unsigned kind);
+bool ReplayLoadSideText(unsigned kind);
+void ReplayForgetLoadTexts();
 void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind, const void* p, bool assign);
 void ReplayLoadNote(unsigned load, const char* name, const void* data, unsigned size);
 void ReplayLoadAdopt(unsigned load, unsigned kind, unsigned index, const void* base, unsigned size);

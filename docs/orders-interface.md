@@ -277,7 +277,13 @@ returns an index and takes no entry as an argument.
   it as a unit's status. A module may leave it unread.
 - **What the kit records.** The state-scope `OrderTableEntry` of `data/replay_schema.json` holds `notify`, `markerAnim` and
   `flags` only. The value-scope `OrderEntry` records both words as text (`cstring`), so a recording that carries an entry
-  gives `name` and `value` as strings, and a replay's table holds them at addresses of its own.
+  gives `name` and `value` as strings, and a replay's table holds them at addresses of its own: in a WASM replay, as in
+  a WASM game, an address of the load data region, where the module reads the recorded text.
+- **The indices are not fixed.** The table is in the order of its names, without regard to case, and that order is all
+  the core keeps: another set of order types (a mod's) gives the same kind another index. A module finds the kinds it
+  starts by name, never by the numbers a recording shows. `tests/replay/orders/mission-passes-z-renumbered.txt` is
+  `mission-passes-z` with two entries added to its table, `Aa_Extra` at 1 and `Bu_Extra` at 13, and every kind after
+  each one up by one (`BuildingBuild` is 14 there, 12 in the source), so a module that uses the recorded numbers differs on it.
 
 **The routes.** Every route, with its reason. The routes below that orders published before this change are final and
 cite the document that decided them; the routes new in this change cite the gate (section 8) or #952's rule.

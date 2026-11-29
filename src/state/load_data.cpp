@@ -8,7 +8,7 @@
 
 namespace {
 
-enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME };
+enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME, KIND_BYTES };
 
 struct Registered {
     const unsigned char* native;
@@ -216,7 +216,7 @@ unsigned MapRegistered(unsigned at)
         RelocateGaf(copy, copyOfRegistered, linear);
     else if (r.kind == KIND_TABLE)
         RelocateTable(copy, copyOfRegistered);
-    else if (r.size >= sizeof(GafFrame)) {
+    else if (r.kind == KIND_FRAME && r.size >= sizeof(GafFrame)) {
         unsigned pixels = *(const unsigned*)(r.native + 16);
         if (pixels >= (unsigned)r.native && pixels - (unsigned)r.native < r.size)
             *(unsigned*)(copy + 16) = linear + (pixels - (unsigned)r.native);
@@ -265,6 +265,11 @@ void __cdecl LoadDataRegisterTable(const void* table, unsigned size)
 void __cdecl LoadDataRegisterFrame(const void* frame, unsigned size)
 {
     Register(frame, size, KIND_FRAME);
+}
+
+void __cdecl LoadDataRegisterBytes(const void* bytes, unsigned size)
+{
+    Register(bytes, size, KIND_BYTES);
 }
 
 void __cdecl LoadDataUnregister(const void* buffer)

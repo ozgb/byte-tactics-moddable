@@ -108,6 +108,8 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
         if (route->outbox != outbox || route->kind != kind)
             continue;
         if (route->synchronous || !s_inTick) {
+            if (route->subscriber == outbox && !call.nested)
+                call.Nested();
             SchedDeliver(route->subscriber);
             route->handler(event, size);
             continue;

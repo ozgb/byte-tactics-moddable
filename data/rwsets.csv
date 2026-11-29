@@ -47364,6 +47364,7 @@ address,function,file,kind,target
 ,EmitImport,src/wasm/module_glue.cpp,call,ModulesMemory
 ,EmitImport,src/wasm/module_glue.cpp,call,Routed
 ,EmitImport,src/wasm/module_glue.cpp,call,SchedPublish
+,EmitImport,src/wasm/module_glue.cpp,call,SelfRouted
 ,EmitImport,src/wasm/module_glue.cpp,call,memcpy
 ,EmitImport,src/wasm/module_glue.cpp,call,wl_module_publishes
 ,EmitImport,src/wasm/module_glue.cpp,field_read,GlueEffectHook::check
@@ -47378,6 +47379,8 @@ address,function,file,kind,target
 ,EmitImport,src/wasm/module_glue.cpp,function,
 ,EmitImport,src/wasm/module_glue.cpp,global_read,kEffectCapacity
 ,EmitImport,src/wasm/module_glue.cpp,global_read,s_active
+,EmitImport,src/wasm/module_glue.cpp,global_read,s_selfEmit
+,EmitImport,src/wasm/module_glue.cpp,global_write,s_selfEmit
 ,EmitImport,src/wasm/module_glue.cpp,indirect_call,indirect via const char *(*const)(const void *) __attribute__((stdcall)) [GlueEffectHook::check]
 ,EmitLine,src/harness/replay_objects.cpp,call,ReplayText::Add
 ,EmitLine,src/harness/replay_objects.cpp,call,ReplayText::AddChar
@@ -50054,6 +50057,7 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,call,host_thread_id
 ,GlueCall,src/wasm/module_glue.cpp,call,host_time_counter
 ,GlueCall,src/wasm/module_glue.cpp,call,sprintf
+,GlueCall,src/wasm/module_glue.cpp,call,strcmp
 ,GlueCall,src/wasm/module_glue.cpp,call,wl_call
 ,GlueCall,src/wasm/module_glue.cpp,deref_read,*GlueTiming
 ,GlueCall,src/wasm/module_glue.cpp,deref_read,*char
@@ -50078,6 +50082,8 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_active
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_fatalPending
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_importDepth
+,GlueCall,src/wasm/module_glue.cpp,global_read,s_selfApplyDepth
+,GlueCall,src/wasm/module_glue.cpp,global_read,s_selfEmit
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_slotDepth
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_slotOwner
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_timing
@@ -50085,6 +50091,7 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_warmTime
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_active
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_handleCount
+,GlueCall,src/wasm/module_glue.cpp,global_write,s_selfApplyDepth
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_slotDepth
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_slotOwner
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_warmCalls
@@ -65886,6 +65893,12 @@ address,function,file,kind,target
 ,RecOrdersApply,src/harness/replay_hooks.inc,call,ArgEvent
 ,RecOrdersApply,src/harness/replay_hooks.inc,call,ArgValue
 ,RecOrdersApply,src/harness/replay_hooks.inc,call,EventRoots
+,RecOrdersApply,src/harness/replay_hooks.inc,call,FinishNested
+,RecOrdersApply,src/harness/replay_hooks.inc,call,ImportEffect
+,RecOrdersApply,src/harness/replay_hooks.inc,call,ImportResult
+,RecOrdersApply,src/harness/replay_hooks.inc,call,ImportValue
+,RecOrdersApply,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecOrdersApply,src/harness/replay_hooks.inc,call,SlotScope::Nested
 ,RecOrdersApply,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecOrdersApply,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecOrdersApply,src/harness/replay_hooks.inc,field_read,OrdersSeam::Apply
@@ -70213,6 +70226,7 @@ address,function,file,kind,target
 ,SchedPublish,src/game/scheduler.cpp,call,HarnessCommandEvent
 ,SchedPublish,src/game/scheduler.cpp,call,PublishDepth::~PublishDepth
 ,SchedPublish,src/game/scheduler.cpp,call,ReplayImport::Int
+,SchedPublish,src/game/scheduler.cpp,call,ReplayImport::Nested
 ,SchedPublish,src/game/scheduler.cpp,call,ReplayImport::Ptr
 ,SchedPublish,src/game/scheduler.cpp,call,ReplayImport::~ReplayImport
 ,SchedPublish,src/game/scheduler.cpp,call,SchedDeliver
@@ -70225,6 +70239,7 @@ address,function,file,kind,target
 ,SchedPublish,src/game/scheduler.cpp,field_escape,InboxEntry::words
 ,SchedPublish,src/game/scheduler.cpp,field_read,Inbox::head
 ,SchedPublish,src/game/scheduler.cpp,field_read,Inbox::tail
+,SchedPublish,src/game/scheduler.cpp,field_read,ReplayImport::nested
 ,SchedPublish,src/game/scheduler.cpp,field_read,SchedRoute::handler
 ,SchedPublish,src/game/scheduler.cpp,field_read,SchedRoute::kind
 ,SchedPublish,src/game/scheduler.cpp,field_read,SchedRoute::outbox
@@ -70802,6 +70817,11 @@ address,function,file,kind,target
 ,SelectorMatches,src/harness/harness.cpp,field_read,UnitSelector::all
 ,SelectorMatches,src/harness/harness.cpp,field_read,UnitSelector::slot
 ,SelectorMatches,src/harness/harness.cpp,function,
+,SelfRouted,src/wasm/module_glue.cpp,call,SchedRoutes
+,SelfRouted,src/wasm/module_glue.cpp,field_read,SchedRoute::kind
+,SelfRouted,src/wasm/module_glue.cpp,field_read,SchedRoute::outbox
+,SelfRouted,src/wasm/module_glue.cpp,field_read,SchedRoute::subscriber
+,SelfRouted,src/wasm/module_glue.cpp,function,
 ,SelfWord,src/harness/replay_objects.cpp,call,SimBlockBase
 ,SelfWord,src/harness/replay_objects.cpp,function,
 ,SendGroupCommand,src/ingame/selection.cpp,call,FatalError

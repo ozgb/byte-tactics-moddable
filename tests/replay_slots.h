@@ -4479,6 +4479,19 @@ void PlayNestedCalls(const char* import)
         scope.Restore();
         const char* args = nullptr;
         const char* name = NestedName(scope.line[k], &args);
+        if (CallbackIs(name, "orders.Apply")) {
+            unsigned char p0[REPLAY_EVENT_MAX];
+            memset(p0, 0, sizeof p0);
+            CallbackEffect(&args, RET_ORDERS, p0);
+            unsigned int p1 = CallbackScalar<unsigned int>(&args);
+            int result = g_seams.orders->Apply((OrdersEventHeader*)p0, p1);
+            ReplayText have;
+            ReplayValue(have, result);
+            scope.Restore();
+            CallbackDone(import, k, args, have.Data());
+            have.Free();
+            continue;
+        }
         if (CallbackIs(name, "units.Apply")) {
             unsigned char p0[REPLAY_EVENT_MAX];
             memset(p0, 0, sizeof p0);

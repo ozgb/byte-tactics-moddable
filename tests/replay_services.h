@@ -432,7 +432,8 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     t.AddInt((int)outbox);
     Space(t);
     t.AddInt((int)(unsigned int)size);
-    const char* r = Enter(t);
+    const char* r = EnterNested(t);
+    PlayNestedCalls("services.SchedPublish");
     (void)r;
 }
 

@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-29T14:05:04+00:00",
+ "generated": "2026-11-29T15:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 67,
-   "total": 76
+   "done": 69,
+   "total": 77
   },
   "180": {
    "done": 43,
@@ -500,9 +500,9 @@
    "kit_note": "recordings gate",
    "recordings": 9,
    "spec": "done",
-   "spec_pin": 89,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 92,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -514,16 +514,16 @@
     {
      "number": 82,
      "title": "Implementer: impl/weapons-1328",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/82",
-     "live": true
+     "live": false
     },
     {
      "number": 81,
      "title": "Update: Pin weapons to v92 and pass the points",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/81",
-     "live": true
+     "live": false
     },
     {
      "number": 74,
@@ -771,7 +771,7 @@
    "spec": "done",
    "spec_pin": 78,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1291,
     "title": "Spec: Write the host display, audio and input spec for btm",
@@ -780,6 +780,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 83,
+     "title": "Update: State the 32-bit wrap and raster-made",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/83",
+     "live": true
+    },
     {
      "number": 78,
      "title": "Implementer: impl/host-display",

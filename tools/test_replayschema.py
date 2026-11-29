@@ -542,7 +542,9 @@ class TargetingForms(unittest.TestCase):
         body = hooks[hooks.index("RecLosRadarGetVisibleEnemiesInRadius"):]
         body = body[:body.index("\n}\n")]
         self.assertIn('line.Add("  i los_radar.GetVisibleEnemiesInRadius");', body)
-        self.assertIn('ImportOutUnitBuffer(line, "los_radar.GetVisibleEnemiesInRadius", "out", a4, result, a5, kReplayReachFields + %d, 7);' % out["reachFirst"], body)
+        self.assertIn('ImportOutUnitBuffer(line, "los_radar.GetVisibleEnemiesInRadius", "out", listed, result, a5, kReplayReachFields + %d, 7);' % out["reachFirst"], body)
+        self.assertIn("bool repeatList = scope.Import() && ImportListRepeat(line, a5, (int)result);", body)
+        self.assertIn("s_inner_los_radar->GetVisibleEnemiesInRadius(a0, a1, a2, a3, &all[0], (int)result);", body)
         self.assertNotIn("ImportValue(line, a5);", body)
         self.assertNotIn("ImportResult", body)
         stub = files[rs.SLOTS_H]
@@ -565,6 +567,13 @@ class TargetingForms(unittest.TestCase):
         self.assertIn("calloc(g_units_los_radar_GetVisibleEnemiesInRadius_4_capacity > 0", body)
         self.assertIn('SetClosing("out ", "result");', body)
         self.assertIn('CompareUnitBuffer("out", g_units_los_radar_GetVisibleEnemiesInRadius_4', runner)
+
+    def test_an_import_with_a_text_result_returns_the_recorded_text(self):
+        files, _, _ = self.generated()
+        stub = files[rs.SLOTS_H]
+        body = stub[stub.index("Imp_mission_GetNameSlot("):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("return (const char*)ParseTextResult(r);", body)
 
     def test_a_self_recording_unit_buffer_needs_a_reach_and_a_capacity(self):
         ann = annotations()

@@ -246,7 +246,10 @@ def check_form(text: str, subsystem: str = "wind_meteors") -> list[str]:
     inside = False
     loading = False
     caching = False
+    previous = ""
     for n, line in enumerate(lines[2:-1], 3):
+        nested = line.startswith("    c ") and (previous.startswith("  i services.") or previous.startswith("    c "))
+        previous = line
         if line.startswith("call "):
             inside = True
         elif not inside and line.startswith("load "):
@@ -259,7 +262,7 @@ def check_form(text: str, subsystem: str = "wind_meteors") -> list[str]:
             caching = True
         elif not inside and caching and line.startswith("  block "):
             pass
-        elif not (inside and len(line) > 4 and line.startswith("  ") and line[2] in "rabciowdm" and line[3] == " "):
+        elif not (inside and len(line) > 4 and (nested or (line.startswith("  ") and line[2] in "rabciowdm" and line[3] == " "))):
             problems.append(f"line {n} is neither a call nor a line of one: {line!r}")
     return problems
 

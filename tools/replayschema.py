@@ -2170,8 +2170,11 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             if phase is not None:
                 errors += check_phase("%s.%s" % (sub, s["name"]), phase, s, names, notes)
                 phase_notes = [notes.get(n, {}) for n in phase if isinstance(phase, list) and n in names]
-                functions = list(dict.fromkeys(fn for n, n_note in zip(phase, phase_notes) for fn in functions_of({"name": n}, sub, assignment, n_note)))
+                functions = list(dict.fromkeys(list(note.get("functions", [])) + [fn for n, n_note in zip(phase, phase_notes) for fn in functions_of({"name": n}, sub, assignment, n_note)]))
+                through = {k: v for n_note in [note] + phase_notes for k, v in n_note.get("through", {}).items()}
                 note = dict(note, reads=sorted({r for n_note in [note] + phase_notes for r in n_note.get("reads", [])}))
+                if through:
+                    note["through"] = through
             else:
                 functions = [] if skipped else functions_of(s, sub, assignment, note)
             if skipped:
@@ -2338,6 +2341,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             }
             if "playsAs" in note:
                 entry["playsAs"] = note["playsAs"]
+            if note.get("nested") is True:
+                entry["nested"] = True
             if phase is not None:
                 entry["phase"] = list(phase)
             for a in args:
@@ -3190,6 +3195,8 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         L.append("    if (%s) {" % condition)
         L.append("        " + head)
         for i, a in enumerate(import_view(s)["args"]):
+            if a.get("size") in names:
+                a["sizeIndex"] = names.index(a["size"])
             if own is None or i != own[1]:
                 L += ["        " + x for x in arg_out(a, i, "i", objects)]
         L.append("    }")
@@ -3264,7 +3271,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
 def nestable(slot: str, s: dict) -> bool:
     """A command slot can be made inside ExecuteCommandText: its call is a c line under the import, its arguments and result plain values."""
     res = s["result"]
-    return slot.startswith("Cmd") and all(a["mode"] in ("scalar", "argv", "text", "stream") for a in s["args"]) and (res is None or res["mode"] in ("scalar", "text"))
+    return (slot.startswith("Cmd") or s.get("nested") is True) and all(a["mode"] in ("scalar", "argv", "text", "stream", "event") for a in s["args"]) and (res is None or res["mode"] in ("scalar", "text"))
 
 
 def raw_type(s: dict, i: int) -> str:
@@ -3335,6 +3342,8 @@ def arg_out(a: dict, i: int, phase: str, objects: dict, slot: bool = False) -> l
     elif mode == "event":
         if phase == "a":
             return ['ArgEvent(s_call, "%s", RET_%s, a%d, a%d);' % (line, upper(a["events"]), i, a["sizeIndex"])]
+        if phase == "i":
+            return ["ImportEffect(line, RET_%s, %s, a%d);" % (upper(a["events"]), var, a["sizeIndex"])]
     elif mode == "structs":
         if phase == "a":
             return ['ArgStructs(s_call, "%s", ROK_%s, %s, (int)a%d);' % (line, upper(a["kind"]), var, a.get("countIndex", 0))]
@@ -3554,6 +3563,9 @@ def nested_player(ready: dict) -> list[str]:
                 elif a["mode"] == "stream":
                     L.append("            RandStream %s = (RandStream)CallbackScalar<int>(&args);" % v)
                     call.append(v)
+                elif a["mode"] == "event":
+                    L.append("            unsigned char %s[REPLAY_EVENT_MAX];\n            memset(%s, 0, sizeof %s);\n            CallbackEffect(&args, RET_%s, %s);" % (v, v, v, upper(a["events"]), v))
+                    call.append("(%s)%s" % (a["type"], v))
                 else:
                     L.append("            %s %s = CallbackScalar<%s>(&args);" % (a["type"], v, a["type"]))
                     call.append(v)

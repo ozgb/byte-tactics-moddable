@@ -64,6 +64,9 @@ class Form(unittest.TestCase):
         self.assertTrue(replay.check_form(GOOD, "targeting"))
         self.assertTrue(replay.check_form(GOOD.replace("call 1 UpdateWind\n", "  r Game.width 1\n")))
         self.assertTrue(replay.check_form(GOOD[:-1]))
+        nested = GOOD.replace("  i services.GameRand main = 5\n", "  i services.SchedPassDeliver 2\n    c units.Apply (385,Unit#1) 8 = 1\n")
+        self.assertEqual(replay.check_form(nested, "wind_meteors"), [])
+        self.assertTrue(replay.check_form(nested.replace("  i services.SchedPassDeliver 2\n", "  r Game.width 1\n")))
         self.assertTrue(replay.check_form(GOOD.replace("  r Game", "  x Game")))
         loaded = GOOD.replace("call 1 UpdateWind\n", 'load cob UnitDef#2 "scripts\\\\A.COB" [4]\n  x 0:01020304\ncall 1 UpdateWind\n')
         self.assertEqual(replay.check_form(loaded), [])
@@ -293,6 +296,16 @@ class Compare(unittest.TestCase):
             self.assertEqual(len(replay.compare(Path(a), Path(b))), 1)
             (Path(b) / "wind_meteors" / "y.txt").write_text(GOOD)
             self.assertEqual(len(replay.compare(Path(a), Path(b))), 2)
+
+    def test_a_changed_result_of_a_delivered_event_is_a_difference(self):
+        nested = GOOD.replace("  i services.GameRand main = 5\n", "  i services.SchedPassDeliver 2\n    c units.Apply (385,Unit#1) 8 = 1\n")
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            for d, text in ((a, nested), (b, nested.replace("8 = 1", "8 = 0"))):
+                (Path(d) / "wind_meteors").mkdir()
+                (Path(d) / "wind_meteors" / "x.txt").write_text(text)
+            found = replay.compare(Path(a), Path(b))
+            self.assertEqual(len(found), 1)
+            self.assertIn("c units.Apply (385,Unit#1) 8 = ", found[0])
 
 
 if __name__ == "__main__":

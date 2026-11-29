@@ -303,6 +303,13 @@ IMPORT(SimFreeImport)
     return nullptr;
 }
 
+IMPORT(SchedPassDeliverImport)
+{
+    if ((unsigned)a[0].i32 < (unsigned)SCHED_MODULE_COUNT)
+        SchedPassDeliver(a[0].i32);
+    return nullptr;
+}
+
 IMPORT(SimReallocImport)
 {
     void* p = GlueLinear((unsigned)a[0].i32);
@@ -490,6 +497,7 @@ const GlueImport kServiceImports[] = {
     {"services", "SimAllocTagged", "ii>i", SimAllocTaggedImport},
     {"services", "SimFree", "i>", SimFreeImport},
     {"services", "SimRealloc", "ii>i", SimReallocImport},
+    {"services", "SchedPassDeliver", "i>", SchedPassDeliverImport},
     {"services", "RecordSimEvent", "iiii>", RecordSimEventImport},
     {"services", "SimCaptureAlloc", "ii>i", SimCaptureAllocImport},
     {"services", "GetSlotDpid", "i>i", GetSlotDpidImport},
@@ -873,6 +881,15 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
             s_warmCalls++;
         }
     }
+}
+
+const GlueImport* GlueServiceImport(const char* name)
+{
+    for (unsigned i = 0; i < kServiceImportCount; i++) {
+        if (strcmp(kServiceImports[i].name, name) == 0)
+            return &kServiceImports[i];
+    }
+    return nullptr;
 }
 
 GlueModule* __stdcall GlueFind(const char* name)

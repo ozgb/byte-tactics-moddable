@@ -324,13 +324,13 @@ class RecordedImports(unittest.TestCase):
         errors = self.check([], recorded=["los_radar.GetMapCell", "services.SchedPublish"])
         self.assertEqual(errors, ["map's recordings carry los_radar.GetMapCell, which it does not import"])
 
-    def test_map_imports_what_its_recordings_carry_and_gives_the_rest_a_reason(self):
+    def test_map_imports_what_its_recordings_carry(self):
         schema = json.loads((Path(__file__).resolve().parent.parent / "data/replay_schema.json").read_text())
         spec = schema["annotations"]["subsystems"]["map"]
         self.assertEqual(spec["imports"], ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"])
-        self.assertEqual(set(spec["unrecorded_imports"]), {"los_radar.GetMapCellAtPosition", "features.GetCellFeature"})
-        self.assertEqual(rs.recorded_imports("map") - {"services.Emit", "services.SimAlloc", "services.SimFree"},
-                         {"los_radar.GetMapCell"})
+        self.assertNotIn("unrecorded_imports", spec)
+        self.assertEqual(rs.recorded_imports("map") - {"services.Emit", "services.SimAlloc", "services.SimFree", "services.RandomInt"},
+                         {"los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"})
 
 
 class Rules(unittest.TestCase):
@@ -2509,15 +2509,57 @@ class ArgumentShapes(unittest.TestCase):
         errors = self.errors([("int*", "width")], {"width": {"mode": "scalar", "dir": "inout"}})
         self.assertTrue(any("only out is allowed on a scalar" in e for e in errors), errors)
 
-    def test_a_scalar_out_is_refused_on_a_recorded_slot_and_a_scratch_buffer_on_an_imported_one(self):
-        ann = annotations()
-        ann["subsystems"]["pathworld"]["slots"]["SeenSize"] = {"args": {"width": {"mode": "scalar", "dir": "out"}, "height": {"mode": "scalar", "dir": "out"}}, "functions": ["WorldTick"]}
-        _, errors, _ = self.generated(ann)
-        self.assertTrue(any("a scalar out value is recorded for an import, and this slot is recorded" in e for e in errors), errors)
+    def test_a_scratch_buffer_is_refused_on_an_imported_slot(self):
         ann = annotations()
         ann["subsystems"]["pathworld"]["slots"]["SeenSize"] = {"record": False, "reason": "x", "args": {"width": {"mode": "scratch", "capacity": "height"}, "height": {"mode": "scalar", "dir": "out"}}}
         _, errors, _ = self.generated(ann)
         self.assertTrue(any("a scratch buffer is for a recorded slot, and this slot is imported" in e for e in errors), errors)
+
+    def test_a_float_scalar_out_of_a_slot_is_an_o_line_the_replayer_compares(self):
+        params = [("float*", "amount")]
+        args = {"amount": {"mode": "scalar", "dir": "out"}}
+        self.assertEqual(self.errors(params, args), [])
+        self.assertTrue(any("is a pointer to one of" in e for e in self.errors([("double*", "amount")], args)))
+        s, _ = self.slot(params, args, "int", {"mode": "scalar"})
+        a = s["args"][0]
+        self.assertEqual(rs.arg_out(a, 0, "a", {}, True), [])
+        self.assertEqual(rs.arg_out(a, 0, "o", {}, True), ['if (a0 != nullptr) ArgValue(s_tail, "amount", *a0, "o");'])
+        self.assertEqual(rs.arg_out(a, 0, "o", {}), [])
+        runner = "\n".join(rs.runner("map", "Pick", s))
+        self.assertIn('SetClosing("amount ", "result");', runner)
+        self.assertIn('CompareOutScalar("amount", &g_out_map_Pick_0);', runner)
+        self.assertIn("g_seams.map->Pick(&g_out_map_Pick_0)", runner)
+
+    def test_a_pointer_to_a_pointer_out_is_null_or_the_value_the_caller_gave(self):
+        params = [("Vec3**", "energy")]
+        args = {"energy": {"mode": "outptr", "kind": "Vec3"}}
+        self.assertEqual(self.errors(params, args), [])
+        s, _ = self.slot(params, args, "int", {"mode": "scalar"})
+        a = s["args"][0]
+        self.assertEqual(rs.arg_out(a, 0, "a", {}, True), [])
+        self.assertEqual(rs.arg_out(a, 0, "i", {}, True), [])
+        self.assertEqual(rs.arg_out(a, 0, "o", {}, True), ['ArgOutPtr(s_tail, "energy", ROK_VEC3, (const void* const*)a0);'])
+        runner = "\n".join(rs.runner("map", "Pick", s))
+        self.assertIn("g_out_map_Pick_0_ptr = &g_out_map_Pick_0;", runner)
+        self.assertIn('SetClosing("energy ", "result");', runner)
+        self.assertIn('CompareOutPtr("energy", ROK_VEC3, g_out_map_Pick_0_ptr, &g_out_map_Pick_0);', runner)
+        self.assertIn("g_seams.map->Pick(&g_out_map_Pick_0_ptr)", runner)
+
+    def test_an_outptr_with_axes_xz_records_and_compares_x_and_z_only(self):
+        args = {"energy": {"mode": "outptr", "kind": "Vec3", "axes": "xz"}}
+        self.assertEqual(self.errors([("Vec3**", "energy")], args), [])
+        s, _ = self.slot([("Vec3**", "energy")], args, "int", {"mode": "scalar"})
+        self.assertEqual(rs.arg_out(s["args"][0], 0, "o", {}, True), ['ArgOutPtrXz(s_tail, "energy", (const Vec3* const*)a0);'])
+        self.assertIn('CompareOutPtrXz("energy", g_out_map_Pick_0_ptr);', "\n".join(rs.runner("map", "Pick", s)))
+        errors = self.errors([("Vec3**", "energy")], {"energy": {"mode": "outptr", "kind": "Vec3", "axes": "xy"}})
+        self.assertTrue(any("`axes` of an outptr is xz" in e for e in errors), errors)
+
+    def test_an_outptr_is_a_pointer_to_a_pointer_to_a_value_kind(self):
+        for ctype, kind in (("Vec3*", "Vec3"), ("Vec3**", "Point16"), ("Vec3**", "Unit")):
+            errors = self.errors([(ctype, "energy")], {"energy": {"mode": "outptr", "kind": kind}})
+            self.assertTrue(errors, (ctype, kind))
+        errors = self.errors([("Vec3**", "energy")], {"energy": {"mode": "outptr", "kind": "Vec3", "dir": "in"}})
+        self.assertTrue(any("takes no `dir`, `nullable` or `when`" in e for e in errors), errors)
 
     def test_a_length_that_is_an_argument_is_what_it_was(self):
         s, _ = self.slot([("void*", "src"), ("int", "len")], {"src": {"mode": "bytes-in", "length": "len"}}, "int", {"mode": "scalar"})

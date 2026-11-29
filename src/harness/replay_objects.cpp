@@ -18,6 +18,7 @@
 #include "replay_text.h"
 #include "replay_types.h"
 #include "replay_objects.h"
+#include "replay_services.h"
 #include "../graphics/object3do.h"
 #include "../graphics/piece_frame.h"
 #include "../graphics/memory_cache.h"
@@ -1159,7 +1160,7 @@ bool ReplayFormatObjectField(const ReplayObjectField& f, const void* object, Rep
         FormatArray(f, object, out);
         break;
     case RK_LOAD:
-        ReplayAddLoadName(out, table, f.target, *(void* const*)at, assign);
+        ReplayAddLoadName(out, table, f.target, f.target == RL_MODEL ? LoadNativeIfLoadData(*(const unsigned*)at) : *(void* const*)at, assign);
         break;
     default:
         return false;
@@ -1425,7 +1426,7 @@ bool ReplayRestoreObjectField(const ReplayObjectField& f, void* object, const ch
         const void* target = ReplayParseLoad(f.target, value, &found);
         if (!found)
             return false;
-        *(const void**)at = target;
+        *(const void**)at = f.target == RL_MODEL ? (const void*)LoadAddressIfLoadData(target) : target;
         break;
     }
     case RK_CBREF:

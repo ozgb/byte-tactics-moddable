@@ -11,6 +11,8 @@ void __cdecl LoadDataRegisterTable(const void* table, unsigned size);
 
 void __cdecl LoadDataRegisterFrame(const void* frame, unsigned size);
 
+void __cdecl LoadDataRegisterModel(const void* model, unsigned size);
+
 void __cdecl LoadDataRegisterBytes(const void* bytes, unsigned size);
 
 void __cdecl LoadDataUnregister(const void* buffer);

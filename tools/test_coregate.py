@@ -9,7 +9,9 @@ The engine tests are the gate's CI checks: the in-repo engine is equal on every 
 from __future__ import annotations
 
 import json
+import lzma
 import os
+import struct
 import shutil
 import subprocess
 import sys
@@ -20,6 +22,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coregate
+import oraclekit
+import test_oraclekit
 
 BUILD = coregate.ROOT / "build" / "modern"
 ENGINE = all((BUILD / n).exists() for n in ("core_state_adapter.exe", "core_wasm_adapter.exe", "core_console_adapter.exe",
@@ -30,7 +34,7 @@ import json, os, sys
 sys.path.insert(0, %(tools)r)
 import coregate
 mode = os.environ.get("FAKE_MODE", "")
-group, calls_path, out_path = sys.argv[1:4]
+group, calls_path, out_path = sys.argv[1], sys.argv[-2], sys.argv[-1]
 if mode == "crash":
     os.abort()
 if mode == "exit":
@@ -91,7 +95,7 @@ class Fake(unittest.TestCase):
     def run_fake(self, mode: str, group: str = "commands", target: Path | None = None, jobs: int = 8) -> dict:
         env = {**os.environ, "FAKE_MODE": mode, "FAKE_TARGET": str(target)}
         return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, (group, "play"), env=env,
-                              jobs=jobs)
+                              jobs=jobs, game_dir=Path("/game"))
 
     def host_file(self) -> Path:
         """A file outside the inputs directory, written as an OUT line a gate that followed links would report."""
@@ -203,8 +207,9 @@ class Fake(unittest.TestCase):
         seen = []
 
         class Box:
-            def __init__(self, image, share):
+            def __init__(self, image, share, game_dir=None):
                 seen.append(Path(share))
+                self.game_dir = game_dir
 
             def __enter__(self):
                 return self
@@ -316,6 +321,329 @@ class Engine(unittest.TestCase):
                 self.assertEqual(result["groups"]["runtime"]["status"], "differs")
                 self.assertEqual(result["vectors"]["runtime/" + entry]["line"], 1)
                 self.assertEqual(result["vectors"]["runtime/" + other]["status"], "equal")
+
+
+RASTER_FAKE = """
+import json, os, sys
+sys.path.insert(0, %(tools)r)
+import coregate
+mode = os.environ.get("FAKE_MODE", "")
+frames = os.environ["FAKE_FRAMES"]
+calls_path, out_path = sys.argv[-2], sys.argv[-1]
+with open(os.environ["FAKE_LOG"], "a") as log, open(out_path, "w") as out:
+    for call in [l.rstrip("\\n").split("\\t") for l in open(calls_path, newline="")]:
+        log.write(call[0] + " " + call[1] + " " + call[2] + "\\n")
+        path = os.path.join(frames, os.path.basename(call[1])[:-4], call[2] + ".bin")
+        if not os.path.exists(path):
+            break
+        data = open(path, "rb").read()
+        if call[0] == "draw":
+            out.write("draw\\t" + json.dumps(coregate.frame_hashes(data)) + "\\n")
+        elif mode == "badhex":
+            out.write("frame-dump\\t" + json.dumps(data.hex().upper()) + "\\n")
+        elif mode == "short":
+            out.write("frame-dump\\t" + json.dumps(data.hex()[:-2]) + "\\n")
+        else:
+            out.write("frame-dump\\t" + json.dumps(data.hex()) + "\\n")
+"""
+LIST_TEXT = (
+    "bt-display 1.2\nframe 1 0 0 aa\nclear screen 0 0 640 480 0\ncursor - - -\n"
+    "frame 2 2 2 aa\npicture p 0 0 0 00\nfill screen 10 10 20 20 5\nsprite screen 100 100 120 120 f.gaf:e:0 100 100\n"
+    "fill other 0 0 640 480 1\ncursor - - -\nframe 3 5 3 aa\nfill screen 10 10 20 20 5\n"
+    "sprite screen 100 100 120 120 f.gaf:e:0 100 100\ncursor - - -\n")
+
+
+def frame_file(tick: int, pixels: dict[tuple[int, int], int] | None = None, palette: dict[int, int] | None = None) -> bytes:
+    """A 640x480 frame file of a tick, black but for the given pixels and palette entries."""
+    body = bytearray(640 * 480)
+    for (x, y), value in (pixels or {}).items():
+        body[y * 640 + x] = value
+    table = bytearray(1024)
+    for entry, value in (palette or {}).items():
+        table[4 * entry] = value
+    return b"BTFR" + struct.pack("<HHHHI", 1, 640, 480, 0, tick) + bytes(table) + bytes(body)
+
+
+class Raster(unittest.TestCase):
+    """The raster group on small stored data (a scenario `alpha` with frames at ticks 2 and 5) and a fake core."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = Path(tempfile.mkdtemp(prefix="test-raster-"))
+        cls.script = cls.tmp / "fake.py"
+        cls.script.write_text(RASTER_FAKE % {"tools": str(coregate.ROOT / "tools")})
+        cls.module = cls.tmp / "m.wasm"
+        cls.module.write_bytes(b"\0asm\1\0\0\0")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        shutil.rmtree(cls.tmp)
+
+    def setUp(self) -> None:
+        self.where = Path(tempfile.mkdtemp(dir=self.tmp))
+        self.lists, self.frames, self.scenarios, self.vectors = (self.where / n for n in ("lists", "frames", "scenarios", "core"))
+        for d in (self.lists, self.frames, self.scenarios, self.vectors):
+            d.mkdir()
+        for name in ("alpha", "beta"):
+            (self.lists / (name + ".txt.xz")).write_bytes(lzma.compress(LIST_TEXT.encode()))
+            (self.scenarios / (name + ".txt")).write_text("map x\nframes 2 5\n")
+            for tick in (2, 5):
+                self.put(self.frames, name, tick, frame_file(tick, {(15, 12): 7}))
+        (self.scenarios / "gamma.txt").write_text("map x\n")
+        (self.lists / "gamma.txt.xz").write_bytes(lzma.compress(LIST_TEXT.encode()))
+        self.body = coregate.raster_vectors(self.lists, self.frames, self.scenarios)
+        (self.vectors / "raster.json").write_text(coregate.dump(self.body))
+        self.log = self.where / "log"
+        self.log.write_text("")
+
+    def put(self, root: Path, name: str, tick: int, data: bytes) -> None:
+        (root / name).mkdir(exist_ok=True)
+        (root / name / ("%d.bin" % tick)).write_bytes(data)
+
+    def judge(self, core_frames: Path, mode: str = "") -> dict:
+        env = {**os.environ, "FAKE_MODE": mode, "FAKE_FRAMES": str(core_frames), "FAKE_LOG": str(self.log)}
+        patches = (mock.patch.object(coregate, "VECTORS", self.vectors), mock.patch.object(coregate, "LISTS", self.lists),
+                   mock.patch.object(coregate, "FRAMES", self.frames))
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, ("raster",), env=env,
+                              game_dir=Path("/game"))
+
+    def altered(self, name: str, tick: int, **kw) -> Path:
+        """A copy of the stored frames of the core, with one frame changed."""
+        copy = self.where / "core-frames"
+        shutil.copytree(self.frames, copy, dirs_exist_ok=True)
+        self.put(copy, name, tick, frame_file(tick, **kw))
+        return copy
+
+    def calls(self) -> list[str]:
+        return self.log.read_text().splitlines()
+
+    def test_vectors_come_from_the_stored_frames(self) -> None:
+        self.assertEqual([v["name"] for v in self.body["vectors"]], ["alpha", "beta"])
+        first = self.body["vectors"][0]
+        self.assertEqual(first["calls"], [["draw", "raster/alpha.txt", "2"], ["draw", "raster/alpha.txt", "5"]])
+        data = frame_file(2, {(15, 12): 7})
+        self.assertEqual(first["results"][0], ["draw", [coregate.hashlib.sha256(data[16:1040]).hexdigest(),
+                                                       coregate.hashlib.sha256(data[1040:]).hexdigest()]])
+        self.assertEqual(coregate.dump(self.body).count('"draw", ["'), 4)
+
+    def test_a_missing_or_wrong_frame_stops_the_record(self) -> None:
+        (self.frames / "alpha" / "5.bin").unlink()
+        with self.assertRaises(ValueError):
+            coregate.raster_vectors(self.lists, self.frames, self.scenarios)
+        self.put(self.frames, "alpha", 5, frame_file(6))
+        with self.assertRaisesRegex(ValueError, "tick"):
+            coregate.raster_vectors(self.lists, self.frames, self.scenarios)
+
+    def test_the_stored_vectors_are_the_stored_frames(self) -> None:
+        stored = json.loads((coregate.VECTORS / "raster.json").read_text())
+        self.assertEqual(stored, coregate.raster_vectors())
+
+    def test_equal_runs_no_frame_dump(self) -> None:
+        result = self.judge(self.frames)
+        self.assertEqual(result["groups"]["raster"], {"status": "equal", "vectors": 2})
+        self.assertEqual(result["verdict"], "equal")
+        self.assertFalse([c for c in self.calls() if c.startswith("frame-dump")])
+
+    def test_a_pixel_names_the_item_and_the_position_only(self) -> None:
+        core = self.altered("alpha", 5, pixels={(15, 12): 9, (105, 101): 3})
+        result = self.judge(core)
+        got = result["vectors"]["raster/alpha"]
+        self.assertEqual((got["status"], got["line"]), ("differs", 2))
+        self.assertEqual(got["where"], {"part": "pixels", "item": 1, "kind": "fill", "x": 15, "y": 12})
+        self.assertEqual(result["vectors"]["raster/beta"], {"status": "equal"})
+        self.assertEqual([c for c in self.calls() if c.startswith("frame-dump")], ["frame-dump raster/alpha.txt 5"])
+        text = json.dumps(result)
+        for forbidden in (frame_file(5, {(15, 12): 7}).hex()[:40], "stored"):
+            self.assertNotIn(forbidden, text)
+        self.assertEqual(set(got), {"status", "line", "call", "value", "where"})
+
+    def test_only_the_first_differing_tick_of_a_vector_is_dumped(self) -> None:
+        core = self.altered("alpha", 2, pixels={(15, 12): 7, (105, 101): 3})
+        self.put(core, "alpha", 5, frame_file(5, {(15, 12): 8}))
+        result = self.judge(core)
+        self.assertEqual(result["vectors"]["raster/alpha"]["line"], 1)
+        self.assertEqual(result["vectors"]["raster/alpha"]["where"]["item"], 2)
+        self.assertEqual(result["vectors"]["raster/alpha"]["where"]["kind"], "sprite")
+        self.assertEqual([c for c in self.calls() if c.startswith("frame-dump")], ["frame-dump raster/alpha.txt 2"])
+
+    def test_a_pixel_outside_every_screen_item_has_no_item(self) -> None:
+        core = self.altered("alpha", 5, pixels={(15, 12): 7, (300, 300): 1})
+        where = self.judge(core)["vectors"]["raster/alpha"]["where"]
+        self.assertEqual(where, {"part": "pixels", "item": None, "kind": None, "x": 300, "y": 300})
+
+    def test_a_palette_or_header_difference(self) -> None:
+        core = self.altered("alpha", 5, pixels={(15, 12): 9}, palette={3: 1, 9: 1})
+        self.assertEqual(self.judge(core)["vectors"]["raster/alpha"]["where"], {"part": "palette", "entry": 3})
+        self.put(core, "alpha", 5, frame_file(4, {(15, 12): 9}))
+        self.assertEqual(self.judge(core)["vectors"]["raster/alpha"]["where"], {"part": "header"})
+
+    def test_a_malformed_frame_dump_fails_the_vector_without_data(self) -> None:
+        core = self.altered("alpha", 5, pixels={(1, 1): 1})
+        for mode in ("badhex", "short"):
+            result = self.judge(core, mode)
+            got = result["vectors"]["raster/alpha"]
+            self.assertEqual(set(got), {"status", "reason"}, mode)
+            self.assertEqual(got["status"], "failed")
+            self.assertEqual(result["verdict"], "failed")
+            self.assertNotIn(frame_file(5, {(1, 1): 1}).hex()[:64], json.dumps(result))
+
+    def test_a_core_with_only_the_kit_frames_fails_the_held_out_scenario(self) -> None:
+        """A core that answers from the kit's frames has none of the held-out scenario's: it can't answer, only miss."""
+        kit = self.where / "kit-frames"
+        shutil.copytree(self.frames, kit)
+        shutil.rmtree(kit / "beta")
+        result = self.judge(kit)
+        self.assertEqual(result["vectors"]["raster/alpha"], {"status": "equal"})
+        beta = result["vectors"]["raster/beta"]
+        self.assertEqual((beta["status"], beta["line"], beta["value"]), ("differs", 1, "missing"))
+        self.assertNotIn("where", beta)
+        self.assertEqual(result["verdict"], "differs")
+
+    def test_the_lists_are_in_the_inputs_and_the_frames_are_not(self) -> None:
+        with mock.patch.object(coregate, "LISTS", self.lists), mock.patch.object(coregate, "VECTORS", self.vectors):
+            where = self.where / "inputs"
+            where.mkdir()
+            coregate.make_inputs(where, self.module, True)
+        self.assertEqual((where / "raster" / "alpha.txt").read_text(), LIST_TEXT)
+        self.assertEqual(sorted(p.name for p in where.rglob("*.bin")), [])
+        self.assertFalse((where / "raster.json").exists())
+
+    def test_without_a_game_directory(self) -> None:
+        with mock.patch.object(coregate, "VECTORS", self.vectors):
+            asked = coregate.judge(lambda inputs: ["false"], self.module, ("raster",))
+        self.assertEqual(asked["groups"]["raster"]["status"], "failed")
+        self.assertIn("--game-dir", asked["groups"]["raster"]["reason"])
+        self.assertEqual(asked["verdict"], "failed")
+        groups, skip = coregate.plan_groups(None, None)
+        self.assertNotIn("raster", groups)
+        self.assertEqual(skip, ("raster",))
+        self.assertEqual(coregate.plan_groups(None, Path("/g")), (coregate.GROUPS, ()))
+        self.assertEqual(coregate.plan_groups(["raster"], None), (("raster",), ()))
+
+    def test_not_judged_does_not_count(self) -> None:
+        with mock.patch.object(coregate, "VECTORS", self.vectors):
+            result = coregate.judge(lambda inputs: ["false"], self.module, ("play",), skip=("raster",))
+        self.assertEqual(result["groups"]["raster"], {"status": "not_judged"})
+        self.assertEqual(result["verdict"], "not_judged")
+
+    def test_a_group_judged_equal_beside_a_group_not_judged_is_equal(self) -> None:
+        self.assertEqual(coregate.verdict_of({"a": {"status": "equal"}, "raster": {"status": "not_judged"}}), "equal")
+        self.assertEqual(coregate.verdict_of({"raster": {"status": "not_judged"}, "play": {"status": "not_judged"}}),
+                         "not_judged")
+        self.assertEqual(coregate.verdict_of({}), "not_judged")
+        self.assertEqual(coregate.verdict_of({"a": {"status": "differs"}, "b": {"status": "not_judged"}}), "differs")
+
+    def test_the_game_directory_is_mounted_only_when_raster_is_judged(self) -> None:
+        mounts = []
+
+        class Box:
+            def __init__(self, image, share, game_dir=None):
+                mounts.append(game_dir)
+                self.game_dir = game_dir
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def prefix(self):
+                return []
+
+        sys.path.insert(0, str(coregate.ROOT / "tools" / "cleanroom"))
+        import coresandbox
+
+        core = self.where / "sh"
+        shutil.copyfile("/bin/sh", core)
+        game = self.where / "game"
+        game.mkdir()
+        with mock.patch.object(coresandbox, "Sandbox", Box), mock.patch.object(coregate, "VECTORS", self.vectors), \
+                mock.patch.object(coregate, "judge", return_value={"verdict": "equal"}) as judged:
+            coregate.judge_submitted(core, self.module, self.where / "image", ("hash",), game)
+            coregate.judge_submitted(core, self.module, self.where / "image", ("hash", "raster"), game)
+        self.assertEqual(mounts, [None, game])
+        self.assertIsNone(judged.call_args_list[0].kwargs["game_dir"])
+        self.assertEqual(judged.call_args_list[1].kwargs["game_dir"], game)
+
+    def test_the_trusted_adapter_answers_from_the_stored_frames(self) -> None:
+        import coreadapter
+        calls, out = self.where / "calls", self.where / "out"
+        calls.write_text(coregate.calls_text([["draw", "raster/alpha.txt", "2"], ["frame-dump", "raster/alpha.txt", "5"]]))
+        with mock.patch.object(coregate, "FRAMES", self.frames):
+            self.assertEqual(coreadapter.answer_raster(str(calls), str(out)), 0)
+        draw, dump = out.read_text().splitlines()
+        self.assertEqual(json.loads(draw.split("\t")[1]), self.body["vectors"][0]["results"][0][1])
+        self.assertEqual(bytes.fromhex(json.loads(dump.split("\t")[1])), frame_file(5, {(15, 12): 7}))
+
+    def test_first_difference_on_a_small_frame(self) -> None:
+        def small(pixels: bytes) -> bytes:
+            return b"BTFR" + struct.pack("<HHHHI", 1, 4, 2, 0, 1) + bytes(1024) + pixels
+
+        items = ["fill other 0 0 4 2 1", "fill screen 2 0 4 1 1", "fill screen 0 1 4 2 1"]
+        want = small(bytes(8))
+        found = coregate.first_difference(want, small(bytes([0, 0, 0, 0, 0, 5, 0, 5])), items)
+        self.assertEqual(found, {"part": "pixels", "item": 3, "kind": "fill", "x": 1, "y": 1})
+        found = coregate.first_difference(want, small(bytes([0, 0, 0, 5, 0, 5, 0, 0])), items)
+        self.assertEqual((found["item"], found["x"], found["y"]), (2, 3, 0))
+        found = coregate.first_difference(want, small(bytes([5, 0, 0, 0, 0, 0, 0, 0])), items)
+        self.assertEqual(found, {"part": "pixels", "item": None, "kind": None, "x": 0, "y": 0})
+
+
+class HeldOut(unittest.TestCase):
+    """The kit leaves out the held-out frames and their hashes, and nothing else."""
+
+    def test_the_stored_file_is_what_dump_writes(self) -> None:
+        """The kit's copy of raster.json is written with dump(), so it differs from the repository's only by its vectors."""
+        text = (coregate.VECTORS / "raster.json").read_text()
+        self.assertEqual(coregate.dump(json.loads(text)), text)
+
+    def test_the_kit_copy_is_in_the_form_the_repository_has(self) -> None:
+        """With no scenario left out, the kit's raster.json is the repository's file, byte for byte."""
+        text = (coregate.VECTORS / "raster.json").read_text()
+        kept = oraclekit.without_held_out({oraclekit.RASTER_VECTORS: text.encode()}, [])
+        self.assertEqual(kept[oraclekit.RASTER_VECTORS].decode(), text)
+
+    FILES = {"reference/frames/a/1.bin": "A1", "reference/frames/b/1.bin": "B1", "reference/frames/b/2.bin": "B2",
+             "reference/views/b/1.bin": "V", "docs/a.md": "alpha\n"}
+    VECTORS = json.dumps({"format": 1, "group": "raster", "vectors": [
+        {"name": "a", "calls": [["draw", "raster/a.txt", "1"]], "results": [["draw", ["h", "p"]]]},
+        {"name": "b", "calls": [["draw", "raster/b.txt", "1"]], "results": [["draw", ["h", "q"]]]}]})
+    CONTENTS = test_oraclekit.CONTENTS + [("dir", "reference/frames", ""), ("dir", "reference/views", ""),
+                                          ("file", oraclekit.RASTER_VECTORS, "")]
+
+    def kit(self, held: str) -> dict[str, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            extra = {**self.FILES, oraclekit.RASTER_VECTORS: self.VECTORS, oraclekit.HELD_OUT: held}
+            root = test_oraclekit.repo(str(Path(tmp) / "r"), extra)
+            out = Path(tmp) / "kit"
+            oraclekit.export(root, out, True, {"records": {}}, self.CONTENTS, leaks=lambda files, root: [])
+            return {p.relative_to(out).as_posix(): p.read_text() for p in out.rglob("*") if p.is_file()}
+
+    def test_only_the_held_out_frames_and_vectors_are_missing(self) -> None:
+        everything = self.kit("scenario\n")
+        kit = self.kit("scenario\nb\n")
+        self.assertEqual(sorted(set(everything) - set(kit)), ["reference/frames/b/1.bin", "reference/frames/b/2.bin"])
+        self.assertEqual(set(kit) - set(everything), set())
+        changed = sorted(p for p in kit if kit[p] != everything[p] and p != "MANIFEST.json")
+        self.assertEqual(changed, [oraclekit.RASTER_VECTORS])
+        self.assertEqual([v["name"] for v in json.loads(kit[oraclekit.RASTER_VECTORS])["vectors"]], ["a"])
+        self.assertIn("reference/views/b/1.bin", kit)
+
+    def test_a_name_with_no_frame_or_a_bad_list_is_refused(self) -> None:
+        with self.assertRaises(oraclekit.Refusal):
+            self.kit("scenario\nzzz\n")
+        with self.assertRaises(oraclekit.Refusal):
+            self.kit("b\n")
+
+    def test_the_real_list_names_stored_scenarios(self) -> None:
+        names = oraclekit.held_out((coregate.ROOT / oraclekit.HELD_OUT).read_text())
+        stored = {p.name for p in coregate.FRAMES.iterdir()}
+        self.assertTrue(names)
+        self.assertLessEqual(set(names), stored)
+        self.assertEqual(names, sorted(sorted(stored)[1::2]))
 
 
 def group_file(*vectors: tuple[str, list]) -> bytes:

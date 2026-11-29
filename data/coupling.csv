@@ -671,7 +671,7 @@ game,harness,call,HarnessWindMeteorsEvent,1
 game,harness,call,ReplayImport::Answered,6
 game,harness,call,ReplayImport::AnsweredPointer,4
 game,harness,call,ReplayImport::Int,9
-game,harness,call,ReplayImport::Nested,1
+game,harness,call,ReplayImport::Nested,2
 game,harness,call,ReplayImport::Ptr,8
 game,harness,call,ReplayImport::Result,2
 game,harness,call,ReplayImport::~ReplayImport,12
@@ -1795,6 +1795,7 @@ harness,game,shared_write,PlayersSeam::UpdatePlayerBody,1
 harness,game,shared_write,PlayersSeam::UpdatePlayerHead,1
 harness,game,shared_write,PlayersSeam::UpdatePlayerTail,1
 harness,game,shared_write,PlayersSeam::UpdatePlayersFinish,1
+harness,game,shared_write,ReplayImport::nested,1
 harness,game,shared_write,ScriptsSeam::RunScripts,1
 harness,game,shared_write,Seams::ai,2
 harness,game,shared_write,Seams::economy,4
@@ -4179,6 +4180,7 @@ platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1
 platform,game,call,SchedPublish,1
+platform,game,call,SchedRoutes,1
 platform,game,call,SimAlloc,3
 platform,game,call,SimAllocTagged,1
 platform,game,call,SimBlockAttach,1

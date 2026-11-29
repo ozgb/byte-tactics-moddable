@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T23:05:05+00:00",
+ "generated": "2026-11-29T00:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 65
   },
   "180": {
-   "done": 35,
+   "done": 37,
    "total": 56
   }
  },
@@ -429,31 +429,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 4,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 81,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1194,
     "title": "Spec: Write the features spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1194",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 70,
      "title": "Implementer: impl/features",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/70",
-     "live": true
+     "live": false
     },
     {
      "number": 53,
      "title": "Add: Specify the features subsystem",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/53",
-     "live": true
+     "live": false
     }
    ]
   },

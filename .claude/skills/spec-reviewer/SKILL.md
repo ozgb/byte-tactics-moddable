@@ -40,7 +40,7 @@ Run it in the sandbox, so that the reviewer can't reach this repository.
    uv run tools/cleanroom/launch.py --tree T --datakit K --session S --image I --game-dir ~/.ta -- claude -p "$(cat PROMPT)" --dangerously-skip-permissions
    ```
 
-   PROMPT is [`phase1-prompt.md`](phase1-prompt.md), with the subsystem filled in.
+   PROMPT is [`phase1-prompt.md`](phase1-prompt.md), with the subsystem filled in. For the engine core (#1207) it is [`phase1-core-prompt.md`](phase1-core-prompt.md): a core is too large to reimplement from scratch in a session, so the reviewer checks each changed passage against the kit.
 3. Read `T/.review/phase1.md`, and check the session's proxy log (`uv run tools/cleanroom/proxy.py --check-log S/proxy.log --allow tools/cleanroom/allowlist.txt`).
 
 The reviewer replays every recording against a scratch implementation of its own that is never kept. That replay is what finds the gaps a reading misses: failure paths, what a copy leaves behind, how a pointer is stored.

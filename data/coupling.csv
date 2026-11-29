@@ -1720,9 +1720,11 @@ harness,game,call,ApplySlotsToGamePlayers,1
 harness,game,call,ExecuteCommandLine,1
 harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
-harness,game,call,LoadAddressIfLoadData,1
+harness,game,call,LoadAddressIfLoadData,2
+harness,game,call,LoadDataRegisterBytes,1
+harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,3
-harness,game,call,LoadNativeIfLoadData,1
+harness,game,call,LoadNativeIfLoadData,2
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1

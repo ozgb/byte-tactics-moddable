@@ -71,6 +71,7 @@ public:
     std::vector<ReplayLoadUse*>& LoadUses() { return loadUses; }
     const std::vector<ReplayLoadUse*>& LoadUses() const { return loadUses; }
     unsigned Find(unsigned kind, const void* p) const;
+    bool NameOf(const void* p, unsigned* kind, unsigned* ordinal) const;
     unsigned Name(unsigned kind, const void* p);
     void* Pointer(unsigned kind, unsigned ordinal) const;
     void Bind(unsigned kind, unsigned ordinal, void* p);

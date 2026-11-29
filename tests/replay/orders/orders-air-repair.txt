@@ -1255,7 +1255,7 @@ call 852 RunOrders
   i movement.UnitTarget Unit#4 = null
   i services.Emit (259,Unit#4,3) 12
   i services.Emit (310,Unit#2,Order#2.link) 12
-  i services.SimFree alloc#?
+  i services.SimFree Order#2
   i services.Emit (314,Unit#4,0) 12
   i services.RandomInt 65536 = 9431
   i services.Emit (314,Unit#4,0) 12

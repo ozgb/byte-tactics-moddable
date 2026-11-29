@@ -1640,6 +1640,10 @@ saved game that a module calls are the imports `services.HapiBank_OpenAccount`, 
 the box reads and seeks, are recorded as `files.<Slot>` imports, as any import is. A hook records only for the thread that opened the slot, so
 the calls of the loading thread or the drawing code that overlap a slot are not its calls.
 
+The block that `SimFree` (and the old block of `SimRealloc`) frees is written by the name the recording holds for its address: `alloc#N` or the object of the tag's kind for a block of the window's `SimAlloc`, and otherwise the name of the
+object the address holds (`services.SimFree PointMarker#2`, an order freed by `Apply`), whatever its kind. `alloc#?` is written only for a block that is neither: not an allocation of the window and no named object. The replayer names the block it frees
+the same way, so the free of a named object, and an allocation that gets the same address afterwards, reach the class-change line (`m <old> <new>`) with the object freed and the object allocated named alike in both runs.
+
 A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation, `SimFree` and `SimRealloc`, which the block source defines) is not
 defined by the replayer. The hook in the real function asks `call.Answered()`, which is true only while the replayer runs a slot, and the
 generated answer takes the place of the function: it checks the `i` line the module would have written, makes the real allocation and names the

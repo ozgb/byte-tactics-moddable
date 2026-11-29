@@ -205,6 +205,13 @@ class Marks(unittest.TestCase):
         self.assertEqual(lines[at + 1], "  i services.Emit (327,Unit#3,PlainOrderFx#1) 12")
         self.assertNotIn("PathOrder#1", "\n".join(lines[at + 1:at + 2]))
 
+    def test_a_free_of_a_named_object_is_written_by_its_name(self):
+        lines = self.lines("movement", "orders-build-patrol")
+        at = lines.index("  i services.SimFree PointMarker#2")
+        self.assertNotIn("  i services.SimFree alloc#?", lines)
+        self.assertEqual(lines[at + 1], "  o result 1")
+        self.assertEqual(sum(1 for line in lines if line.startswith("  m PointMarker#2 ")), 1)
+
     def test_only_the_subsystems_that_walk_after_imports_have_walk_lines(self):
         for path in sorted(replay.RECORDINGS.glob("*/**/*.txt")):
             if path.relative_to(replay.RECORDINGS).parts[0] in ("units", "movement", "orders", "weapons"):

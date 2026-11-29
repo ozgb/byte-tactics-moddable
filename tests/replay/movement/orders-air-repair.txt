@@ -312,7 +312,7 @@ call 670 Apply
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
   m PathOrder#1.ref.owner null
-  i services.SimFree alloc#?
+  i services.SimFree PathOrder#1
   o result 1
 call 670 Apply
   a event.kind 326

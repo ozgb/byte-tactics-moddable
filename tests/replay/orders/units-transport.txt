@@ -1614,7 +1614,7 @@ call 4410 Apply
   i movement.UnitTarget Unit#251 = null
   i services.Emit (259,Unit#251,3) 12
   i services.Emit (310,null,Order#4.link) 12
-  i services.SimFree alloc#?
+  i services.SimFree Order#4
   w Unit#251.list Order#5
   w Order#5.state 0
   w Order#5.attached null

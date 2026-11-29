@@ -1462,6 +1462,14 @@ void AddAllocName(ReplayText& t, const void* p)
             return;
         }
     }
+    unsigned kind;
+    unsigned ordinal;
+    if (Table().NameOf(p, &kind, &ordinal)) {
+        t.Add(kReplayObjectKinds[kind].name);
+        t.AddChar('#');
+        t.AddUnsigned(ordinal);
+        return;
+    }
     t.Add("alloc#?");
 }
 

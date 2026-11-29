@@ -148,7 +148,7 @@ call 150 Apply
   a event.unit Unit#1
   a event.target PointMarker#2
   a size 12
-  i services.SimFree alloc#?
+  i services.SimFree PointMarker#2
   o result 1
 call 150 NewApproachRadius
   r Order#3.unit Unit#1

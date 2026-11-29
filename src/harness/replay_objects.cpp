@@ -463,6 +463,21 @@ void ReplayObjectTable::Bind(unsigned kind, unsigned ordinal, void* p)
         Rebuild(kind);
 }
 
+bool ReplayObjectTable::NameOf(const void* p, unsigned* kind, unsigned* ordinal) const
+{
+    for (unsigned k = 0; k < KINDS; k++) {
+        if (count[k] == 0 || k >= kReplayObjectKindCount || kReplayObjectKinds[k].table != RT_ORDER)
+            continue;
+        unsigned found = Find(k, p);
+        if (found != 0) {
+            *kind = k;
+            *ordinal = found;
+            return true;
+        }
+    }
+    return false;
+}
+
 void ReplayObjectTable::Forget(const void* p)
 {
     for (unsigned k = 0; k < KINDS; k++) {

@@ -4789,7 +4789,7 @@ call 72 RunOrders
   i services.Emit (259,Unit#51,3) 12
   m Unit#51.weapon0Flags 18
   i services.Emit (310,null,Order#42.link) 12
-  i services.SimFree alloc#?
+  i services.SimFree Order#42
   i services.Emit (314,Unit#51,0) 12
   i movement.NewApproachRadius Order#43 222298112 18874368 4 = ApproachRadius#11
   i services.Emit (326,Unit#51,ApproachRadius#11) 12
@@ -15144,7 +15144,7 @@ call 73 RunOrders
   i services.Emit (327,Unit#51,PlainOrderFx#1) 12
   i services.Emit (259,Unit#51,3) 12
   i services.Emit (310,null,Order#43.link) 12
-  i services.SimFree alloc#?
+  i services.SimFree Order#43
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
   m PathOrderAttach#1.owner null

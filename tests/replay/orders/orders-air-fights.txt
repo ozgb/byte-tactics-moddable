@@ -976,7 +976,7 @@ call 927 RunOrders
   i units.UnitRefSetUnit Order#4.link null
   i movement.UnitTarget Unit#3 = null
   i services.Emit (310,null,Order#3.link) 12
-  i services.SimFree alloc#?
+  i services.SimFree Order#3
   i services.Emit (314,Unit#3,0) 12
   i services.RandomInt 65536 = 3383
   i services.Emit (260,Unit#3,3) 12
@@ -14364,7 +14364,7 @@ call 1201 RunOrders
   i services.Emit (327,Unit#5,PlainOrderFx#9) 12
   i services.Emit (259,Unit#5,3) 12
   i services.Emit (310,Unit#1,Order#6.link) 12
-  i services.SimFree alloc#?
+  i services.SimFree Order#6
   i services.Emit (314,Unit#5,1) 12
   i units.CanRepair Unit#5 Unit#1 = 0
   i units.CanRepair Unit#5 null = 0

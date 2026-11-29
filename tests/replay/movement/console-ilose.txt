@@ -125,8 +125,8 @@ call 30 Apply
   a event.unit Unit#1
   a size 8
   i pathfinding.Cancel AiSearchGoal#1
-  i services.SimFree alloc#?
-  i services.SimFree alloc#?
+  i services.SimFree AiSearchGoal#1
+  i services.SimFree UnitMotion#1
   w Unit#1.motion null
   o result 1
 call 30 UpdateMotion

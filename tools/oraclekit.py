@@ -214,6 +214,8 @@ CONTENTS = [
     ("file", "docs/view.md", "the view: what a presentation reads of the simulation for one player, and the rule of visibility of each fact"),
     ("file", "tools/corefixtures.py", "builds the WebAssembly fixtures of the core gate's loader and fuel groups, standard library and wasm-tools only"),
     ("dir", "reference/core", "the core gate's vectors and their inputs"),
+    ("file", "tools/rastermade.py", "builds the game directory and the display lists of the core gate's raster-made group, standard library and tools/filesfixtures.py only"),
+    ("dir", "reference/rastermade", "the raster-made group's stored frames and the digests of its game directory"),
 ]
 
 ROLES = {

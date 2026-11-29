@@ -107,6 +107,11 @@ can.
   orders' two callers (`RepairPatrolOrder`, `VtolRepairPatrolOrder`): map's choice of what to reclaim would move into
   orders, out of the default a re-implementation of map replaces. Called at the caller's statement, the draws land
   in 3.1c's order (section 6). It writes no state of map's: only the caller's out parameters and the stream.
+  From the module's side, `energy` and `metal` each arrive as the address of a pointer that holds the address of a
+  position of the caller's, and `energyAmount` and `metalAmount` as the addresses of floats. For a kind the scan found,
+  the module writes the chosen position into the caller's position (`x` and `z`; its `y` is never set, so it is not
+  compared) and the amount into the float, and leaves the pointer as it is. For a kind it found nothing of, it writes
+  null into the pointer and 0 into the float. The result is 1 when either kind was found.
 
 **Every slot of 3.0.** The 40 slots of map 3.0, and what each became in 4.0:
 

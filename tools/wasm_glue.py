@@ -494,6 +494,13 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int){name}At;")
             if mode != "bytes-in" and not ctype.startswith("const "):
                 after.append(f"    GlueOut((void*){name}, {name}At, {size});")
+        elif mode == "outptr":
+            kind_base = ctype.replace("const ", "").rstrip("*").strip()
+            w(f"    unsigned {name}At = GlueIn(glue, {index}, *{name}, sizeof({kind_base}), 0);")
+            w(f"    unsigned {name}Cell = {name}At;")
+            w(f"    unsigned {name}CellAt = GlueIn(glue, {index}, &{name}Cell, sizeof({name}Cell), 1);")
+            w(f"    slotArgs[{i}].i32 = (int){name}CellAt;")
+            after.append(f"    GlueOutPtrCell(glue, {index}, (void**){name}, {name}CellAt, {name}At, sizeof({kind_base}));")
         elif not mode:
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
         else:

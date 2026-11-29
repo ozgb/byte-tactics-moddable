@@ -128,7 +128,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,451,358,6734,4367,2554,1155,,26,
+game,*,,452,358,6734,4367,2554,1155,,26,
 game,??$AiFillHeader@UAiLimit@@@@YGXPAUAiLimit@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiLimit@@@@YGXPAUAiLimit@@H@Z,0,console
 game,??$AiFillHeader@UAiPlan@@@@YGXPAUAiPlan@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiPlan@@@@YGXPAUAiPlan@@H@Z,0,console
 game,??$AiFillHeader@UAiWeight@@@@YGXPAUAiWeight@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiWeight@@@@YGXPAUAiWeight@@H@Z,0,console
@@ -244,6 +244,7 @@ game,SimBlockNew,src/state/block.cpp,1,0,0,0,0,0,?SimBlockNew@@YAPAXI@Z,0,wasm
 game,SimBlockReset,src/state/block.cpp,0,0,0,0,0,0,?SimBlockReset@@YAXXZ,1,
 game,SimBlockSize,src/state/block.cpp,1,0,0,0,0,0,?SimBlockSize@@YAIXZ,0,test-only
 game,SimHighWater,src/state/block.cpp,0,0,0,0,0,0,?SimHighWater@@YAIXZ,1,
+game,SimPayloadSize,src/state/block.cpp,1,0,0,0,0,0,?SimPayloadSize@@YAIPBX@Z,0,test-only
 game,SwitchValue,src/game/match_setup.cpp,1,0,0,0,0,0,?SwitchValue@?A0x@@YG_NPBD0PAI@Z,0,command-line
 game,UpdateBattleHoverMode,src/game/game_state.cpp,0,0,0,0,0,0,?UpdateBattleHoverMode@@YGXH@Z,1,
 game,UpdateBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateBattleRoom@@YGXXZ,0,network

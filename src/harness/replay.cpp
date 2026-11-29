@@ -859,6 +859,8 @@ void EventRoots(ReplayRoots& roots, unsigned table, const void* p, unsigned size
     void* group[REPLAY_GROUP_MAX];
     unsigned past;
     unsigned members = ReplayEventGroup(object, copy, group, REPLAY_GROUP_MAX, &past);
+    if (past != 0)
+        ReplayFail("a bit of the unit bitmask of an event names a unit past the unit pool");
     for (unsigned i = 0; i < members; i++)
         roots.Add(ROK_UNIT, group[i]);
     for (unsigned i = 0; i < kReplayObjectFieldCount; i++) {

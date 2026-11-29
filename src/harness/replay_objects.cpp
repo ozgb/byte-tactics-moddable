@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <string.h>
+#include <ctype.h>
 #include <vector>
 #include <map>
 
@@ -496,7 +497,7 @@ void ReplayObjectTable::DropUnprinted(const unsigned* before, const char* text)
             size_t length = strlen(name);
             bool printed = false;
             for (const char* at = strstr(text, name); at != nullptr && !printed; at = strstr(at + 1, name))
-                printed = at[length] < '0' || at[length] > '9';
+                printed = (at[length] < '0' || at[length] > '9') && (at == text || !(isalnum((unsigned char)at[-1]) || at[-1] == '_'));
             if (printed)
                 break;
             void* p = objects[k][count[k] - 1];

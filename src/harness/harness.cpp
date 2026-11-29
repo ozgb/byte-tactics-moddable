@@ -20,6 +20,7 @@
 #include "harness_events.h"
 #include "share_packets.h"
 #include "display_log.h"
+#include "presentation_record.h"
 #include "view_fill.h"
 
 extern Game* g_game;
@@ -145,12 +146,19 @@ typedef Table_0047ae60 OptionsTable;
 static const char s_optionsPath[] = "savegame\\harness.opt";
 static OptionsTable s_savedOptions;
 
+static int s_record = 0;
+
 static void Fail(const char* text)
 {
     DWORD written;
     OutputDebugStringA(text);
     WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, (DWORD)strlen(text), &written, NULL);
     ExitProcess(2);
+}
+
+void PrFailed(const char* text)
+{
+    Fail(text);
 }
 
 static void FailLine(int lineNo, const char* what, const char* key, const char* detail)
@@ -776,6 +784,7 @@ static void UiLogInput(const ScriptedInput* in);
 
 static void DeliverScriptedInput(const ScriptedInput* in)
 {
+    PrInput(in->type, in->type >= 0x200 ? in->x : (int)in->a, in->type >= 0x200 ? in->y : 0);
     unsigned ms = in->tick * 1000 / 30;
     unsigned type = in->type;
     unsigned buttons = 0;
@@ -1651,6 +1660,7 @@ void HarnessInit(char* cmdLine)
     }
     ParseTestDump(cmdLine);
     ParseTestDisplay(cmdLine);
+    s_record = PrParseSwitch(cmdLine);
 
     char* q = flag + 9;
     while (*q == ' ' || *q == '\t')
@@ -1919,6 +1929,7 @@ void HarnessEndOfTick()
         fclose(s_iface);
     s_iface = NULL;
     DlClose();
+    PrClose();
     if (!gameOver && s_displayTickLine != 0 && !s_displayTickDone) {
         sprintf(msg, "testmode: no frame was drawn at tick %u\n", s_displayTick);
         Fail(msg);
@@ -5122,15 +5133,18 @@ void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, 
     }
     if (name == NULL || name[0] == '\0')
         name = "-";
-    fprintf(s_sound, "%u %s %s ", GameU32(GAME_TICK), kind, name);
+    char line[512];
+    int n = sprintf(line, "%u %s %s ", GameU32(GAME_TICK), kind, name);
     if (volume != NULL)
-        fprintf(s_sound, "%d ", *volume);
+        n += sprintf(line + n, "%d ", *volume);
     else
-        fprintf(s_sound, "- ");
+        n += sprintf(line + n, "- ");
     if (position != NULL)
-        fprintf(s_sound, "%d %d %d\n", position[0], position[1], position[2]);
+        sprintf(line + n, "%d %d %d\n", position[0], position[1], position[2]);
     else
-        fprintf(s_sound, "- - -\n");
+        sprintf(line + n, "- - -\n");
+    fputs(line, s_sound);
+    PrSound(line);
 }
 
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const PALETTEENTRY* entries)
@@ -5214,6 +5228,8 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         return;
     s_frameClockMs += kFrameClockStepMs;
     unsigned tick = GameU32(GAME_TICK);
+    if (DlIsOn() != 0)
+        PrFrame(s_displayFrames + 1, tick, s_displaySteps);
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;
@@ -5235,6 +5251,7 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
     }
     s_displayFrames++;
     DlFrameEnd(s_displayFrames, tick, s_displaySteps, palette, list, cursor, cursorX, cursorY);
+    PrScopes(s_displayFrames, tick);
     s_displaySteps = 0;
 }
 
@@ -5488,6 +5505,8 @@ static void WriteViewRow()
     ViewFill(&s_view);
     *displayTimer = heldDisplayTimer;
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
+    PrTick(s_view.tick, s_viewBytes, size, s_view.messages, s_view.messageCount);
+    DlSetMatch(1);
     unsigned tick = s_view.tick;
     s_hashLo = 0x84222325;
     s_hashHi = 0xcbf29ce4;
@@ -5556,6 +5575,8 @@ static void OpenTrace(unsigned controlWord)
         Fail("testmode: cannot write interface.txt\n");
     fprintf(s_iface, "bt-interface 1\n");
     DlOpen(s_displayAll);
+    if (s_record != 0)
+        PrOpen(s_viewSeed);
     s_events = fopen("events.txt", "wb");
     if (s_events == NULL)
         Fail("testmode: cannot write events.txt\n");

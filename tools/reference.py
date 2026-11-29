@@ -71,6 +71,11 @@ DISPLAY_LISTS = ROOT / "reference/displaylists"
 DISPLAY_LIST_FILE = "displaylist.txt"
 DISPLAY_LOGS: dict[str, str | None] = {}
 DISPLAY_LIST_LOGS: dict[str, str | None] = {}
+PRESENTATIONS = ROOT / "reference/presentation"
+PRESENTATION_FILE = "presentation.bin"
+SCOPES_FILE = "scopes.txt"
+PRESENTATION_STAGING = ROOT / "build/scratch/presentation"
+PRESENTATION_LOGS: dict[str, bool] = {}
 SAVES = ROOT / "reference/saves"
 SAVE_FILE = tracediff.SAVE_FILES[0]
 SAVE_BYTES: dict[str, bytes | None] = {}
@@ -304,7 +309,7 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
     t0 = time.time()
     for attempt in range(RUN_ATTEMPTS):
         try:
-            extra: dict = {"collect": (SOUND_FILE, UI_FILE, INTERFACE_FILE, EVENTS_FILE, DISPLAY_FILE, DISPLAY_LIST_FILE, SETUP_FILE, *(frame_path(t) for t in scenario_frames(scenario)),
+            extra: dict = {"testrecord": True, "collect": (PRESENTATION_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, INTERFACE_FILE, EVENTS_FILE, DISPLAY_FILE, DISPLAY_LIST_FILE, SETUP_FILE, *(frame_path(t) for t in scenario_frames(scenario)),
                                 *(view_path(t) for t in scenario_frames(scenario)),
                                 *dict.fromkeys((*(tracediff.SAVE_FILES if save_to is not None else ()),
                                                 *((SAVE_FILE,) if scenario_saves(scenario) else ()))))}
@@ -324,6 +329,12 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
             for path in tracediff.SAVE_FILES:
                 if (run / path).is_file():
                     shutil.copyfile(run / path, save_to / Path(path).name)
+        recorded = (run / PRESENTATION_FILE, run / SCOPES_FILE)
+        PRESENTATION_LOGS[scenario.stem] = all(p.is_file() for p in recorded)
+        if PRESENTATION_LOGS[scenario.stem]:
+            (PRESENTATION_STAGING / scenario.stem).mkdir(parents=True, exist_ok=True)
+            for path in recorded:
+                shutil.copyfile(path, PRESENTATION_STAGING / scenario.stem / path.name)
         sound_log = run / SOUND_FILE
         SOUND_LOGS[scenario.stem] = sound_log.read_text() if sound_log.is_file() else None
         ui_log = run / UI_FILE
@@ -437,6 +448,7 @@ def write_traces(sha: str, exe: Path, game_dir: str | None, parallel: int) -> No
     if not scenarios:
         fail(f"no scenarios in {SCENARIOS.relative_to(ROOT)}")
     t0 = time.time()
+    shutil.rmtree(PRESENTATION_STAGING, ignore_errors=True)
     results = play_all(exe, scenarios, game_dir, parallel)
     rendered = {}
     for name, (header, digests, elapsed, _) in results.items():
@@ -475,6 +487,9 @@ def write_traces(sha: str, exe: Path, game_dir: str | None, parallel: int) -> No
         for tick, dump in VIEW_DUMPS.get(name, {}).items():
             if dump is None:
                 fail(f"{name}: the run wrote no {view_path(tick)}; the stored views are untouched")
+    for name in results:
+        if not PRESENTATION_LOGS.get(name):
+            fail(f"{name}: the run wrote no {PRESENTATION_FILE} or {SCOPES_FILE}; the stored recordings are untouched")
     for name in results:
         if scenario_frontend(scenarios[name]) and SETUP_LOGS.get(name) is None:
             fail(f"{name}: the run wrote no {SETUP_FILE}; the stored setup logs are untouched")
@@ -542,6 +557,11 @@ def write_traces(sha: str, exe: Path, game_dir: str | None, parallel: int) -> No
             (FRAMES / name / f"{tick}.bin").write_bytes(dump)
             frames += 1
     print(f"{frames} frames written to {FRAMES.relative_to(ROOT)}")
+    shutil.rmtree(PRESENTATIONS, ignore_errors=True)
+    PRESENTATIONS.mkdir(parents=True, exist_ok=True)
+    for name in results:
+        shutil.move(str(PRESENTATION_STAGING / name), str(PRESENTATIONS / name))
+    print(f"{len(results)} presentation recordings written to {PRESENTATIONS.relative_to(ROOT)}")
     shutil.rmtree(VIEWS, ignore_errors=True)
     views = 0
     for name in results:

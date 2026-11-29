@@ -516,6 +516,8 @@ one byte of the record's layout; it is not an argument kind.
   | scripts, weapons | `ModelPiece.object` | a node of the loaded 3D model of the unit's type, the start of a piece of its model state |
   | units | `UnitModel.model` (`Game.types[N]`) | the first node of the loaded 3D model of unit type N, which units passes to `scripts.CreatePlayerObjectState` |
   | scripts | the `model` argument of `scripts.CreateObjectState` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | the first node of a loaded 3D model |
+  | scripts | `CobScript.table` | the compiled script of the unit's type, as `scripts.SetCob` stored it |
+  | scripts | the `data` argument of `scripts.SetCob` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | a loaded compiled script, which `CobScript.table` holds once `SetCob` has run |
   | weapons | `weapondef.explosionSeq`, `weapondef.splash` | the explosion sequences of the weapon type's GAFs (the splash one on a lava world) |
   | weapons | `Debris.ref1.src`, `Debris.ref2.src` | the animation of a sequence cursor, a frame table |
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
@@ -544,7 +546,25 @@ one byte of the record's layout; it is not an argument kind.
 
   The faces of a node are in the order the game holds them once loaded, which is not the order of the file (the loader
   sorts them): a module reads that order from the copy and never computes it. A pointer field of a model that is not in
-  the list above is not one a module may follow. Of the modules, only los_radar reads frame data as simulation input (the
+  the list above is not one a module may follow.
+
+  A loaded compiled script (a unit type's `.cob` file) is load data in the same way: the host copies the whole file, as
+  the game holds it once loaded, into the `load_data` region when a field or an argument first points at it, and the
+  pointers inside the copy are addresses of the copy. The address a field or an argument holds is the start of the copy,
+  the table's first byte, never an address inside it. A module reads these parts and never writes any of them:
+
+  | Part | Layout (byte offsets) |
+  | --- | --- |
+  | the table, 44 bytes | 32-bit words: the format version (0), the number of scripts (4), of pieces (8), a word the game does not read (12), the number of statics (16) and of pairs (20); then five pointers: the entries (24), the names (28), the piece names (32), the code (36) and the pairs (40) |
+  | the entries | one 32-bit word per script: the index in the code of the script's first word |
+  | the names | one pointer per script to its zero-terminated name |
+  | the piece names | one pointer per piece to its zero-terminated name |
+  | the code | 32-bit words, read by index; none of them is a pointer |
+  | the pairs | 8 bytes each: a word, then a pointer into the copy that the game never reads |
+
+  A pointer of a script that is not in the list above is not one a module may follow. The checksum of the file a script
+  was loaded from is not in the copy and a module cannot compute it: `GetCobChecksum` of the services (section 9.3) gives
+  it, for the address `CobScript.table` holds. Of the modules, only los_radar reads frame data as simulation input (the
   sight masks of `Game.losTable`). features uses a sequence only as a timer, and weapons' cursors and
   debris pictures are presentation state kept in the block. units reads one more such field,
   `ModelState.bitmap`, a unit's cached picture: that frame is not load data but the presentation's,
@@ -740,6 +760,7 @@ signatures are below.
 | `InitGafSequence` | `[linear, linear, int] -> void` | starts a sequence cursor (a 12-byte record of the block: the frame index and the ticks left on it, two 16-bit words, the loop flag, a byte, and at offset 8 the animation's address) on an animation (a frame table, load data of section 7.1, its loop flag the byte at offset 2) at a frame index, the first frame when the index is not below the count, with that frame's duration as its ticks left |
 | `StepGafSequence` | `[linear] -> int` | advances a sequence cursor by a tick: a cursor with no animation stays and returns 0; one with two or more ticks left loses one and returns 0; otherwise it moves to the next frame and its duration and returns 1, and past the last frame it goes back to the first when the animation loops, and when it does not, it drops the animation (address 0) and returns 1 |
 | `GetGafSequenceFrame` | `[linear] -> linear` | returns the frame a sequence cursor shows: the frame of the cursor's animation (its address at offset 8, a frame table of load data, section 7.1) at the cursor's frame index, or 0 when the cursor has no animation or its index is not below the animation's frame count (a replay's copy of a frame table whose count its recording does not give has 65535 frames, so the bound never refuses a cursor the recording shows, section 15); the result is an address outside the block that the module reads and never writes; it reads the cursor, which `InitGafSequence` and `StepGafSequence` change, so it is not a pure query of its arguments and a replay compares it in the recorded order |
+| `GetCobChecksum` | `[linear] -> int` | returns the checksum of the file a compiled script was loaded from, which `scripts.SetCob` stores in the unit's script; the argument is the address `CobScript.table` would hold, a loaded compiled script of load data (section 7.1), and a null table answers 0; it is a pure query (its result depends on its argument alone and it changes nothing), so a module may call it as often as it likes and in any order: a replay answers each call by its argument, and does not compare how many calls there are or where they fall among the other imports (section 15), and an import line names the script as the recording does (`i services.GetCobChecksum UnitDef#68 = -938591297`) |
 | `GetSlotDpid` | `[int] -> int` | returns the network id of the player in a slot of the game record, or -1 when the slot is 10 (none) or its player's type is 0 (empty) |
 | `FindSlotByDpid` | `[int] -> int` | returns the lowest slot, 0 to 9, whose network id (as `GetSlotDpid` gives it) is the argument, or 10 when none is or the argument is -1 |
 | `SchedPassDeliver` | `[int] -> void` | runs the events queued for the scheduler module the argument names (its id: units 2, orders 3, players 4, weapons 6, ai 10, los_radar 11, scripts 13, movement 14), each through that module's `Apply` in the order they were published, and returns when the queue is empty; a driver (units' `UpdateAllUnits`) makes it before each slot that reads what the events change; an id outside the table, or of a module with no events, does nothing |
@@ -753,7 +774,7 @@ what the argument must be, or a number outside its range, makes the call return 
 returned); `SimRealloc` of such an address, which returns null; `RecordSimEvent` with a kind that is not
 a kind of `interfaces/sim_events.h`, or with a null array and a count above 0; `SimCaptureAlloc` with a null offset
 address; `GetGafFrame` with a null table; `InitGafSequence` with a null cursor or animation, or a negative index;
-`StepGafSequence` with a null cursor; `GetGafSequenceFrame` with a null cursor; `GetSlotDpid` with a slot above 10. `SimAllocTagged` takes any tag, null
+`StepGafSequence` with a null cursor; `GetGafSequenceFrame` with a null cursor; `GetSlotDpid` with a slot above 10. `GetCobChecksum` of a null table is not malformed: it answers 0 and leaves no import line. `SimAllocTagged` takes any tag, null
 included, since the tag changes nothing. `FindSlotByDpid` of `-1` is not malformed: it answers 10 without reading a
 slot, as the engine's lookup does, and leaves an import line (`i services.FindSlotByDpid -1 = 10`) like any other
 argument; `GetSlotDpid` above 10 leaves none.
@@ -761,7 +782,7 @@ argument; `GetSlotDpid` above 10 leaves none.
 **The GAF services take load data.** The table of `GetGafFrame`, the animation of `InitGafSequence` and the animation a cursor holds for `GetGafSequenceFrame` and `StepGafSequence` are addresses
 of the `load_data` region (sections 2.1 and 7.1), and a cursor's animation is one too. An address of the memory that is
 not a copy the host made ends the game as a load data error (section 13), not as an import trap; one outside the
-memory is the pointer trap of section 7.2.
+memory is the pointer trap of section 7.2. The table of `GetCobChecksum` is such an address too: a loaded compiled script (section 7.1).
 
 **Routes in the recordings.** A recording carries some calls a module makes to the engine under the engine's own
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
@@ -873,12 +894,12 @@ value and its size), and the gate judges an effect through what its subscribers 
 `data/replay_schema.json`) is not the module's import list, which is `imports.services` of its manifest entry:
 targeting's names `RandomInt` and `Emit`, and its recordings carry `i services.Emit` lines.
 
-The services interface is at major 4 and minor 5 in the header (`SERVICES_VERSION_MAJOR`, `SERVICES_VERSION_MINOR` of
+The services interface is at major 4 and minor 6 in the header (`SERVICES_VERSION_MAJOR`, `SERVICES_VERSION_MINOR` of
 `interfaces/services.h`). The 1.x line added the scheduler's services one minor at a time; major 2 gave every recorder
 of the dump's events and wind_meteors' publishing import the payload's size, and 2.1 and 2.2 added the recorders of orders, movement,
 units and scripts. Major 3 splits the header: `interfaces/services.h` keeps the imports above, the TDF and bank
 members become free functions under their import names, the strings they only read become const, the size
-of `TdfRecord_GetFieldString` becomes an `int`, and the rest moves to the engine header. Since the import names and kinds stay, a module built against major 2 imports the same functions. Major 4 replaces that wind_meteors-only import with the general `Emit` (same kinds, `[linear, int] -> void`; the host takes the outbox from the calling module's entry). A module built against major 3 imports the old service, which no longer exists, so it must be rebuilt against major 4; no adapter covers a renamed import. Minor 1 adds the allocation services (`SimAlloc`, `SimAllocTagged`, `SimFree`), the sim event services (`RecordSimEvent`, `SimCaptureAlloc`) and the player slot services (`GetSlotDpid`, `FindSlotByDpid`), services the recordings of the subsystems other than wind_meteors import, so that each module's manifest entry can list them. Minor 2 adds the GAF services (`GetGafFrame`, `InitGafSequence`, `StepGafSequence`), which the recordings of features, los_radar and weapons import, with `linear` kinds: the frame tables they take are load data in the shared memory (section 7.1). Minor 3 adds `GetGafSequenceFrame`, which features imports to read the frame a smoke spot's cursor shows, with a `linear` cursor and result. Minor 4 adds `SimRealloc`, with which scripts' `SetCob` sizes a script's statics and pieces, so that the recordings carry the reallocation as an import line. Minor 5 adds `SchedPassDeliver`, with which a phase driver of a module delivers the events queued for a scheduler module between its slots.
+of `TdfRecord_GetFieldString` becomes an `int`, and the rest moves to the engine header. Since the import names and kinds stay, a module built against major 2 imports the same functions. Major 4 replaces that wind_meteors-only import with the general `Emit` (same kinds, `[linear, int] -> void`; the host takes the outbox from the calling module's entry). A module built against major 3 imports the old service, which no longer exists, so it must be rebuilt against major 4; no adapter covers a renamed import. Minor 1 adds the allocation services (`SimAlloc`, `SimAllocTagged`, `SimFree`), the sim event services (`RecordSimEvent`, `SimCaptureAlloc`) and the player slot services (`GetSlotDpid`, `FindSlotByDpid`), services the recordings of the subsystems other than wind_meteors import, so that each module's manifest entry can list them. Minor 2 adds the GAF services (`GetGafFrame`, `InitGafSequence`, `StepGafSequence`), which the recordings of features, los_radar and weapons import, with `linear` kinds: the frame tables they take are load data in the shared memory (section 7.1). Minor 3 adds `GetGafSequenceFrame`, which features imports to read the frame a smoke spot's cursor shows, with a `linear` cursor and result. Minor 4 adds `SimRealloc`, with which scripts' `SetCob` sizes a script's statics and pieces, so that the recordings carry the reallocation as an import line. Minor 5 adds `SchedPassDeliver`, with which a phase driver of a module delivers the events queued for a scheduler module between its slots. Minor 6 adds `GetCobChecksum`, with which scripts reads the checksum of a unit type's compiled script, which it cannot compute from the loaded copy (section 7.1).
 
 `tools/abidiff.py` judges `services.h` entry by entry: every free function and non-virtual member function, keyed
 `Class::Method` (the name a module imports is `Class_Method`) or by its plain name, with its return type, parameter
@@ -1140,9 +1161,9 @@ The recordings route names the replay rules it judged under in `rules`:
 
 - `queries`: the imports answered as pure queries, by their arguments, whenever the module calls them. They are not counted
   and their order among the other imports is not compared, so a module that asks more often, less often or at another point
-  of the call is equal. `services.GetGafFrame` is the one (section 9.3); `InitGafSequence` and `StepGafSequence` change the
+  of the call is equal. `services.GetGafFrame` and `services.GetCobChecksum` are the two (section 9.3); `InitGafSequence` and `StepGafSequence` change the
   cursor they take, and `GetGafSequenceFrame` reads it, so they stay in the recorded order. A query whose arguments no recorded call has is reported at the
-  query (`query services.GetGafFrame`), with the arguments the module passed.
+  query (`query services.GetGafFrame`, `query services.GetCobChecksum`), with the arguments the module passed.
 - `unread_arguments`: arguments the callee never reads, which are left out of the comparison of the import's arguments.
   `los_radar.GetMapCellAtPosition pos.y` is the one: the cell lookup reads only `x` and `z`, and the reclaim scan (the
   pick of a random reclaimable feature in a radius) passes a position whose `y` it never sets, so the recorded `y` is whatever was on

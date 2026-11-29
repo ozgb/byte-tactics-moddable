@@ -1782,6 +1782,20 @@ class Services(unittest.TestCase):
         self.spec("RecordSimEvent", ann)["args"][2]["count"] = "nowhere"
         self.assertTrue(any("service RecordSimEvent: the argument args needs a `count`" in e for e in self.errors(ann)))
 
+    def test_a_loaded_script_is_named_as_its_holder_in_an_import_line(self):
+        spec = self.spec("GetCobChecksum")
+        self.assertIn("ReplayAddLoadName(t, Table(), RL_COB, a[0].v.p);", rs.render_service_end([spec]))
+        answers = rs.render_service_answers(annotations()["services"], rs.linked_services(annotations()["services"]))
+        body = answers[answers.index("case RI_GET_COB_CHECKSUM: {"):]
+        body = body[:body.index("    }\n")]
+        self.assertIn("ReplayAddLoadName(t, g_objects, RL_COB, c.args[0].v.p, false);", body)
+        self.assertIn("c.Return(atoi(result));", body)
+
+    def test_a_load_argument_names_a_load_of_the_schema(self):
+        ann = annotations()
+        self.spec("GetCobChecksum", ann)["args"][0]["load"] = "nowhere"
+        self.assertTrue(any("service GetCobChecksum: the argument table needs a `load` that is an entry of `loads`" in e for e in self.errors(ann)))
+
     def test_a_realloc_is_answered_by_a_real_reallocation_of_its_old_block(self):
         ann = annotations()
         self.assertFalse([e for e in self.errors(ann) if "service SimRealloc" in e])

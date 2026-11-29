@@ -16,8 +16,8 @@ names the first differing line.
 
 A play that the timeout ends (the game still runs after RUN_SECONDS_BASE + ticks / RUN_TICKS_PER_SECOND seconds) makes `--check` print `<recording>: differs, hung at tick N` and count as a difference; the other recordings still play.
 
-The comparison of `--check` frees what #1209 says a module's behaviour does not depend on: `services.GetGafFrame` is a query answered
-by its arguments, so its calls (and their answers) may come in any order and number, but a call with arguments the stored recording
+The comparison of `--check` frees what #1209 says a module's behaviour does not depend on: `services.GetGafFrame` and `services.GetCobChecksum` are queries answered
+by their arguments, so their calls (and their answers) may come in any order and number, but a call with arguments the stored recording
 has no answer to, or an answer that differs, is a difference (reported as the query). An answer names its frame `GafFrame#N`, numbered
 by first appearance, so only the calls that answer a frame already named are free; two calls that name new frames in the other order
 differ; and the y of the position of
@@ -147,20 +147,20 @@ def scenario_ticks(text: str) -> int:
     raise Error("the scenario has no valid ticks line")
 
 
-QUERY_IMPORT = "  i services.GetGafFrame "
+QUERY_IMPORTS = ("  i services.GetGafFrame ", "  i services.GetCobChecksum ")
 UNREAD_Y = re.compile(r"^(  i los_radar\.GetMapCellAtPosition pos=\([^,)]*,)[^,)]*(,)")
 
 
 def reduce_recording(text: str) -> tuple[list[tuple[int, str, str]], list[tuple[int, str, str]]]:
     """A recording without what the scenario route frees (#1209): its lines as (index, line, line as compared), where the y of
-    a GetMapCellAtPosition position is masked, and its GetGafFrame answers as (index, arguments, answer text), taken out of the lines."""
+    a GetMapCellAtPosition position is masked, and its query answers (GetGafFrame, GetCobChecksum) as (index, arguments, answer text), taken out of the lines."""
     lines = text.split("\n")
     kept = []
     queries = []
     i = 0
     while i < len(lines):
         line = lines[i]
-        if line.startswith(QUERY_IMPORT):
+        if line.startswith(QUERY_IMPORTS):
             arguments, _, result = line.partition(" = ")
             j = i + 1
             prefix = f"  o {result}." if result else None
@@ -193,15 +193,15 @@ def first_mismatch(stored: str, got: str) -> tuple[int, str] | None:
         if found is not None and at >= found[0]:
             break
         if arguments not in answers:
-            return at, f"query services.GetGafFrame at line {at + 1}: no answer to these arguments: {arguments.strip()!r}"
+            return at, f"query {arguments.split()[1]} at line {at + 1}: no answer to these arguments: {arguments.strip()!r}"
         if answer not in answers[arguments]:
-            return at, f"query services.GetGafFrame at line {at + 1}: the answer to {arguments.strip()!r} differs"
+            return at, f"query {arguments.split()[1]} at line {at + 1}: the answer to {arguments.strip()!r} differs"
     return found
 
 
 def first_difference(a: str, b: str) -> str | None:
-    """The first line at which two recordings differ, as 'line N: A / B' (or the GetGafFrame query that has no recorded answer), or None when they are equal
-    or differ only in what the scenario route frees: the order and count of GetGafFrame calls and the y of a GetMapCellAtPosition position."""
+    """The first line at which two recordings differ, as 'line N: A / B' (or the query that has no recorded answer), or None when they are equal
+    or differ only in what the scenario route frees: the order and count of GetGafFrame and GetCobChecksum calls and the y of a GetMapCellAtPosition position."""
     if a == b:
         return None
     found = first_mismatch(a, b)

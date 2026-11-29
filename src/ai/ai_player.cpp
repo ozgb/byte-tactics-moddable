@@ -131,7 +131,6 @@ void __stdcall OrderSquad(Player*, int, unsigned char, int, Unit*, Vec3*, int, i
 #include "squad_timer.h"
 
 #include "../graphics/movies.h"
-int GetCobChecksum(int);
 
 void RegisterUnitOrders(void);
 #include "../ingame/control_panel.h"

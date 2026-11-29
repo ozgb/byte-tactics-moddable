@@ -42,7 +42,8 @@ are scripts' imports, all through seams or services (`uv run tools/coupling.py -
 - **map**, through the service `ScheduleMapCanPlaceUnitFootprint` (a script's `DropUnit`);
 - **game and presentation:** the effect records (`RecordWakeParticles`, `RecordThrustParticles`, `RecordWhiteSmoke`,
   `RecordBlackSmoke`, `RecordBubbles`), `ReleaseUnitPictures` (freeing a model's cached pictures) and the allocator
-  (`SimAllocTagged`, and `SimRealloc`, with which `SetCob` sizes a script's statics and pieces, a `services` import since services 4.4).
+  (`SimAllocTagged`, and `SimRealloc`, with which `SetCob` sizes a script's statics and pieces, a `services` import since services 4.4);
+- **the loaded script data:** `GetCobChecksum`, a `services` import since services 4.6, with which `SetCob` stores the checksum of the file a unit type's script was loaded from. A module reads the compiled script in the `load_data` region and never sees the file's bytes, so it cannot compute the checksum, and the host answers it for the address `CobScript.table` would hold. It is a query (answered by its argument alone), so the recordings carry it as `i services.GetCobChecksum UnitDef#68 = -938591297` and the oracle does not compare how often or where a module asks. `SetCob` and `CreatePlayerObjectState` take the script as a `linear` address of that region (`data`, module ABI section 7.1), as `CreateObjectState` and `CreatePlayerObjectState` take the model.
 
 Scripts draw from the game logic random stream: the RANDOM operation of the interpreter (`cob.cpp`) calls `RandomInt`.
 The draw is made inside a script's thread, so its place in the order of draws is the order in which `RunScripts` runs

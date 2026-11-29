@@ -930,6 +930,7 @@ call 1025 SetCob
   r CobScript#3.checksum 0
   a script CobScript#3
   a data UnitDef#21
+  i services.GetCobChecksum UnitDef#21 = -2122848590
   i services.SimRealloc null 608 = alloc#2
   i services.SimRealloc null 16 = alloc#3
   w CobScript#3.table UnitDef#21

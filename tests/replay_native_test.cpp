@@ -1444,7 +1444,7 @@ bool ParseEventFields(const char* name, unsigned table, void* buffer)
     }
     if (!ParseStructFields(name, ReplayEventObject(table, *(int*)buffer), buffer))
         return false;
-    void* group[REPLAY_GROUP_MAX];
+    static void* group[REPLAY_GROUP_MAX];
     unsigned past;
     ReplayEventGroup(ReplayEventObject(table, *(int*)buffer), buffer, group, REPLAY_GROUP_MAX, &past);
     if (past != 0) {
@@ -5086,7 +5086,8 @@ void FormSelfTest()
 
     printf("an event that holds a bitmask of units\n");
     {
-        ResetBlock();
+        Unit* outerUnits = g_game->units.get();
+        unsigned outerCount = g_game->poolCount;
         Unit* pool = (Unit*)SimAlloc(8 * (unsigned)sizeof(Unit));
         g_game->units = pool;
         g_game->poolCount = 8;
@@ -5104,6 +5105,8 @@ void FormSelfTest()
         LoadCall(lines);
         memset(group, 0, sizeof group);
         Check(!ParseEventFields("event", RET_ORDERS, group) && strcmp(g_refusedKey, "event.units past the unit pool") == 0, "a bit past the units the recording holds is refused");
+        g_game->units = outerUnits;
+        g_game->poolCount = outerCount;
     }
 
     printf("refused values\n");
@@ -6220,7 +6223,6 @@ void CommandsSelfTest()
 void FreeForgetsSelfTest()
 {
     printf("services: a free forgets the names inside the block\n");
-    ResetBlock();
     const char* body =
         "  i services.SimAlloc 64 = alloc#1\n"
         "  i services.SimFree alloc#1\n"
@@ -10036,8 +10038,8 @@ int SelfTest(const char* file)
     StringSelfTest();
     FilesSelfTest();
     CommandsSelfTest();
-    SimPlumbingSelfTest();
     FreeForgetsSelfTest();
+    SimPlumbingSelfTest();
     LoadReadsSelfTest();
     GafCursorSelfTest();
     RawPointerSelfTest();

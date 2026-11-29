@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-29T21:05:04+00:00",
+ "generated": "2026-11-29T22:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 71,
-   "total": 79
+   "total": 82
   },
   "180": {
    "done": 45,
@@ -502,7 +502,7 @@
    "spec": "done",
    "spec_pin": 92,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -511,6 +511,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 88,
+     "title": "Update: State the interceptor sweep limits",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/88",
+     "live": true
+    },
     {
      "number": 82,
      "title": "Implementer: impl/weapons-1328",
@@ -530,13 +537,6 @@
      "title": "Implementer: impl/weapons",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/74",
-     "live": false
-    },
-    {
-     "number": 69,
-     "title": "Add: The weapons behavioural spec",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/69",
      "live": false
     }
    ]

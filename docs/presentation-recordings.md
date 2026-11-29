@@ -14,7 +14,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 103 scenarios take 69 MB packed (715 MB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 104 scenarios take 69 MB packed (715 MB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones.
 
 ## presentation.bin

@@ -828,7 +828,7 @@ The nesting rule of this call:
 - **Other modules.** What an `Emit` delivers at once to another subsystem's module, or to the module's own through another subsystem's
   handler, still ends in the refusal above: only a publish whose route leads to the publisher's own inbox is exempt.
 - **A trap** in the nested `Apply`, or a fuel overrun, ends the game as a trap of a single call does.
-- **Recording.** The nested call is a `c orders.Apply` line under the `i services.SchedPublish` line of the publish
+- **Recording.** The nested call is a `c orders.Apply` line under the `i services.Emit` line of the publish
   (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
 
 The `SchedPassDeliver` import of a phase driver, which also runs the module's own `Apply` inside an import, is not exempt yet: it comes

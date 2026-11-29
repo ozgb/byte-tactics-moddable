@@ -368,6 +368,51 @@ bool WrittenFieldSaved(const ReplayObjectField& f)
     return f.kind != RK_EMBED && f.kind != RK_EMBEDS && f.kind != RK_UNITID && f.kind != RK_SELF;
 }
 
+enum { BLOCK_BEFORE_FIELDS = 256, BLOCK_BEFORE_BYTES = 4096, BLOCK_BEFORE_LARGEST = 256 };
+
+struct BlockBeforeEntry {
+    unsigned short field;
+    unsigned at;
+};
+
+BlockBeforeEntry s_blockBefore[BLOCK_BEFORE_FIELDS];
+unsigned char s_blockBeforeBytes[BLOCK_BEFORE_BYTES];
+unsigned s_blockBeforeCount;
+
+void ImportBlockBefore()
+{
+    s_blockBeforeCount = 0;
+    if (!s_recording || !s_rec[s_sub]->phase)
+        return;
+    const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
+    unsigned used = 0;
+    for (unsigned i = 0; i < sets.writeCount; i++) {
+        const ReplayField& f = kReplayFields[sets.writes[i]];
+        if ((f.base != RB_GAME && f.base != RB_SIM) || f.size > BLOCK_BEFORE_LARGEST || BlockBase(f) == nullptr)
+            continue;
+        if (s_blockBeforeCount == BLOCK_BEFORE_FIELDS || used + f.size > BLOCK_BEFORE_BYTES) {
+            ReplayFail("the block fields a phase driver writes, saved before an import, pass the room of the recorder");
+            return;
+        }
+        s_blockBefore[s_blockBeforeCount].field = sets.writes[i];
+        s_blockBefore[s_blockBeforeCount].at = used;
+        memcpy(s_blockBeforeBytes + used, BlockBase(f) + f.offset, f.size);
+        used += f.size;
+        s_blockBeforeCount++;
+    }
+}
+
+void ImportBlockChanges(ReplayText& t)
+{
+    Recording& r = *s_rec[s_sub];
+    for (unsigned i = 0; i < s_blockBeforeCount; i++) {
+        const ReplayField& f = kReplayFields[s_blockBefore[i].field];
+        if (memcmp(s_blockBeforeBytes + s_blockBefore[i].at, BlockBase(f) + f.offset, f.size) != 0)
+            ReplayEmitField(t, r.known, r.table, 'o', f.name, ReplayFieldView(f), BlockBase(f), s_field);
+    }
+    s_blockBeforeCount = 0;
+}
+
 void ImportBefore(const ReplayRoots* extra)
 {
     s_beforeTaken = false;
@@ -655,7 +700,7 @@ void SlotLeave()
 }
 
 bool IsImportOf(unsigned owner, unsigned slot);
-bool IsNestedSlot(unsigned slot);
+bool IsNestedSlot(unsigned owner, unsigned slot);
 bool HasPhaseSlot(unsigned sub);
 
 static bool RecordsPhase(unsigned sub)
@@ -677,9 +722,10 @@ public:
             ReplayFail("a call of a recorded subsystem made inside a call of another recorded subsystem is not recorded: record each in its own run");
         } else if (s_recording && ReplayOwned() && IsImportOf(s_sub, slot)) {
             role = 2;
+            ImportBlockBefore();
             ImportBefore(&roots);
             ReplayCalls() = 0;
-        } else if (s_recording && ReplayNestedDepth() != 0 && !s_nestedSlot && ReplayOwner() == host_thread_id() && IsNestedSlot(slot)) {
+        } else if (s_recording && ReplayNestedDepth() != 0 && !s_nestedSlot && ReplayOwner() == host_thread_id() && IsNestedSlot(s_sub, slot)) {
             role = 3;
             s_nestedSlot = true;
             ReplayCalls() = 1;
@@ -1380,6 +1426,7 @@ void FinishImport(ReplayText& line, const ReplayRoots& roots)
     s_call.AddText(line);
     s_call.AddChar('\n');
     line.Free();
+    ImportBlockChanges(s_call);
     ImportObjects(s_call, &roots);
 }
 

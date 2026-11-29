@@ -220,7 +220,15 @@ void __stdcall RecEconomyUpdatePlayerEconomy(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i economy.UpdatePlayerEconomy");
+        ImportValue(line, a0);
+    }
     s_inner_economy->UpdatePlayerEconomy(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -548,7 +556,15 @@ void __stdcall RecAiUpdatePlayerAI(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i ai.UpdatePlayerAI");
+        ImportValue(line, a0);
+    }
     s_inner_ai->UpdatePlayerAI(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -598,7 +614,15 @@ void __stdcall RecAiUpdateSquads(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i ai.UpdateSquads");
+        ImportValue(line, a0);
+    }
     s_inner_ai->UpdateSquads(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -736,7 +760,14 @@ void __stdcall RecPathfindingStep()
     SlotScope scope(RSL_PATHFINDING_STEP, SUB_PATHFINDING, roots);
     if (scope.Open()) {
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i pathfinding.Step");
+    }
     s_inner_pathfinding->Step();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -749,7 +780,21 @@ int __stdcall RecPathfindingPoll(PathfindingEventHeader* a0, unsigned int a1, Pa
         ArgValue(s_call, "size", a1);
         ArgValue(s_call, "capacity", a3);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i pathfinding.Poll");
+        ImportPending(line);
+        ImportValue(line, a1);
+        ImportPending(line);
+        ImportValue(line, a3);
+    }
     int result = s_inner_pathfinding->Poll(a0, a1, a2, a3);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        ImportOutBytes(line, "out", a0, (int)result, a1);
+        { static const ReplayCountRule rules[] = { { 1, 20 }, { 2, 24 } }; ImportOutBytes(line, "points", a2, ReplayArrayCount(a0, (unsigned)result, rules, 2, (int)a3) * 4, (int)a3 * 4); }
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
         ArgOutBytes(s_tail, "out", a0, (int)result, a1);
         ArgValue(s_tail, "result", result, "o");
@@ -1240,7 +1285,15 @@ void __stdcall RecLosRadarUpdateUnitLineOfSight(Unit* a0)
     if (scope.Open()) {
         ArgObject(s_call, "unit", ROK_UNIT, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i los_radar.UpdateUnitLineOfSight");
+        ImportObject(line, ROK_UNIT, a0);
+    }
     s_inner_los_radar->UpdateUnitLineOfSight(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1251,7 +1304,14 @@ void __stdcall RecLosRadarRecordRadarUnits()
     SlotScope scope(RSL_LOS_RADAR_RECORDRADARUNITS, SUB_LOS_RADAR, roots);
     if (scope.Open()) {
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i los_radar.RecordRadarUnits");
+    }
     s_inner_los_radar->RecordRadarUnits();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1262,7 +1322,14 @@ void __stdcall RecLosRadarUpdateSensorRadarAndCloak()
     SlotScope scope(RSL_LOS_RADAR_UPDATESENSORRADARANDCLOAK, SUB_LOS_RADAR, roots);
     if (scope.Open()) {
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i los_radar.UpdateSensorRadarAndCloak");
+    }
     s_inner_los_radar->UpdateSensorRadarAndCloak();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1273,7 +1340,14 @@ void __stdcall RecLosRadarRecordRadarMapped()
     SlotScope scope(RSL_LOS_RADAR_RECORDRADARMAPPED, SUB_LOS_RADAR, roots);
     if (scope.Open()) {
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i los_radar.RecordRadarMapped");
+    }
     s_inner_los_radar->RecordRadarMapped();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1438,7 +1512,15 @@ void __stdcall RecLosRadarRefreshUnitIndex(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i los_radar.RefreshUnitIndex");
+        ImportValue(line, a0);
+    }
     s_inner_los_radar->RefreshUnitIndex(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1494,7 +1576,17 @@ int __stdcall RecOrdersApply(const OrdersEventHeader* a0, unsigned int a1)
         ArgEvent(s_call, "event", RET_ORDERS, a0, a1);
         ArgValue(s_call, "size", a1);
     }
+    ReplayText line;
+    if (scope.Nested()) {
+        line.Add("\n    c orders.Apply");
+        ImportEffect(line, RET_ORDERS, a0, a1);
+        ImportValue(line, a1);
+    }
     int result = s_inner_orders->Apply(a0, a1);
+    if (scope.Nested()) {
+        ImportResult(line, result);
+        FinishNested(line);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
@@ -2022,7 +2114,15 @@ void __stdcall RecUnitsRefreshFactoryIndex(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i units.RefreshFactoryIndex");
+        ImportValue(line, a0);
+    }
     s_inner_units->RefreshFactoryIndex(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -2135,11 +2235,32 @@ int __stdcall RecPlayersApply(const PlayersEventHeader* a0, unsigned int a1)
         ArgEvent(s_call, "event", RET_PLAYERS, a0, a1);
         ArgValue(s_call, "size", a1);
     }
+    ReplayText line;
+    if (scope.Nested()) {
+        line.Add("\n    c players.Apply");
+        ImportEffect(line, RET_PLAYERS, a0, a1);
+        ImportValue(line, a1);
+    }
     int result = s_inner_players->Apply(a0, a1);
+    if (scope.Nested()) {
+        ImportResult(line, result);
+        FinishNested(line);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
     return result;
+}
+
+void __stdcall RecPlayersUpdatePlayers()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_PLAYERS_UPDATEPLAYERS, SUB_PLAYERS, roots, RecordsPhase(SUB_PLAYERS));
+    if (scope.Open()) {
+    }
+    s_inner_players->UpdatePlayers();
+    if (scope.Open()) {
+    }
 }
 
 void __stdcall RecPlayersDeactivateConditions(MissionConditions* a0)
@@ -2151,6 +2272,18 @@ void __stdcall RecPlayersDeactivateConditions(MissionConditions* a0)
         ArgObject(s_call, "conditions", ROK_MISSIONCONDITIONS, a0);
     }
     s_inner_players->DeactivateConditions(a0);
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecPlayersUpdatePlayersOnStream(RandStream a0)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_PLAYERS_UPDATEPLAYERSONSTREAM, SUB_PLAYERS, roots, RecordsPhase(SUB_PLAYERS));
+    if (scope.Open()) {
+        ArgValue(s_call, "stream", a0);
+    }
+    s_inner_players->UpdatePlayersOnStream(a0);
     if (scope.Open()) {
     }
 }
@@ -4939,6 +5072,29 @@ void __stdcall RecScriptsDeleteScript(CobScript* a0)
     }
 }
 
+void __stdcall RecMovementApplyPathEvent(const PathfindingEventHeader* a0, unsigned int a1, const PathPoint* a2)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_MOVEMENT_APPLYPATHEVENT, SUB_MOVEMENT, roots, false);
+    if (scope.Open()) {
+        ArgPending(s_call, "event");
+        ArgValue(s_call, "size", a1);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i movement.ApplyPathEvent");
+        ImportBytes(line, a0, a1);
+        ImportValue(line, a1);
+        { static const ReplayCountRule rules[] = { { 1, 20 }, { 2, 24 } }; ImportBytes(line, a2, ReplayArrayCount(a0, (unsigned)a1, rules, 2, 64) * 4); }
+    }
+    s_inner_movement->ApplyPathEvent(a0, a1, a2);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
+}
+
 unsigned int __stdcall RecMovementLoadTarget(int a0, unsigned int a1, HapiBank* a2, const char* a3)
 {
     ReplayRoots roots;
@@ -6089,6 +6245,30 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_LOS_RADAR_CLAMPWORLDPOSTOTERRAIN)
             return true;
+        if (slot == RSL_PATHFINDING_STEP)
+            return true;
+        if (slot == RSL_PATHFINDING_POLL)
+            return true;
+        if (slot == RSL_MOVEMENT_APPLYPATHEVENT)
+            return true;
+        if (slot == RSL_AI_UPDATESQUADS)
+            return true;
+        if (slot == RSL_AI_UPDATEPLAYERAI)
+            return true;
+        if (slot == RSL_LOS_RADAR_REFRESHUNITINDEX)
+            return true;
+        if (slot == RSL_LOS_RADAR_UPDATEUNITLINEOFSIGHT)
+            return true;
+        if (slot == RSL_LOS_RADAR_RECORDRADARUNITS)
+            return true;
+        if (slot == RSL_LOS_RADAR_UPDATESENSORRADARANDCLOAK)
+            return true;
+        if (slot == RSL_LOS_RADAR_RECORDRADARMAPPED)
+            return true;
+        if (slot == RSL_UNITS_REFRESHFACTORYINDEX)
+            return true;
+        if (slot == RSL_ECONOMY_UPDATEPLAYERECONOMY)
+            return true;
         return false;
     case SUB_MAP:
         if (slot == RSL_LOS_RADAR_GETMAPCELL)
@@ -6129,11 +6309,15 @@ bool IsImportOf(unsigned owner, unsigned slot)
     }
 }
 
-bool IsNestedSlot(unsigned slot)
+bool IsNestedSlot(unsigned owner, unsigned slot)
 {
     switch (slot) {
+    case RSL_ORDERS_APPLY:
+        return owner == SUB_ORDERS;
     case RSL_UNITS_APPLY:
-        return true;
+        return owner == SUB_UNITS;
+    case RSL_PLAYERS_APPLY:
+        return owner == SUB_PLAYERS;
     default:
         return false;
     }
@@ -6206,7 +6390,7 @@ void HookSeams(const bool* on)
         s_rec_economy.Apply = RecEconomyApply;
     if (on[SUB_ECONOMY])
         s_rec_economy.Spend = RecEconomySpend;
-    if (on[SUB_ECONOMY])
+    if (on[SUB_ECONOMY] || on[SUB_PLAYERS])
         s_rec_economy.UpdatePlayerEconomy = RecEconomyUpdatePlayerEconomy;
     if (on[SUB_ECONOMY])
         s_rec_economy.UpdateMetalExtraction = RecEconomyUpdateMetalExtraction;
@@ -6248,7 +6432,7 @@ void HookSeams(const bool* on)
         s_rec_ai.CreatePlayerAI = RecAiCreatePlayerAI;
     if (on[SUB_AI])
         s_rec_ai.DestroyPlayerAI = RecAiDestroyPlayerAI;
-    if (on[SUB_AI])
+    if (on[SUB_AI] || on[SUB_PLAYERS])
         s_rec_ai.UpdatePlayerAI = RecAiUpdatePlayerAI;
     if (on[SUB_AI])
         s_rec_ai.RebuildFeatureCells = RecAiRebuildFeatureCells;
@@ -6256,7 +6440,7 @@ void HookSeams(const bool* on)
         s_rec_ai.CreateSquads = RecAiCreateSquads;
     if (on[SUB_AI])
         s_rec_ai.FreeSquads = RecAiFreeSquads;
-    if (on[SUB_AI])
+    if (on[SUB_AI] || on[SUB_PLAYERS])
         s_rec_ai.UpdateSquads = RecAiUpdateSquads;
     if (on[SUB_AI])
         s_rec_ai.CreateSquadManager = RecAiCreateSquadManager;
@@ -6274,9 +6458,9 @@ void HookSeams(const bool* on)
         s_rec_pathfinding.Cancel = RecPathfindingCancel;
     if (on[SUB_PATHFINDING])
         s_rec_pathfinding.CellsChanged = RecPathfindingCellsChanged;
-    if (on[SUB_PATHFINDING])
+    if (on[SUB_PATHFINDING] || on[SUB_PLAYERS])
         s_rec_pathfinding.Step = RecPathfindingStep;
-    if (on[SUB_PATHFINDING])
+    if (on[SUB_PATHFINDING] || on[SUB_PLAYERS])
         s_rec_pathfinding.Poll = RecPathfindingPoll;
     if (on[SUB_WEAPONS])
         s_rec_weapons.Apply = RecWeaponsApply;
@@ -6324,13 +6508,13 @@ void HookSeams(const bool* on)
         s_rec_los_radar.IsUnitVisibleToPlayer = RecLosRadarIsUnitVisibleToPlayer;
     if (on[SUB_LOS_RADAR] || on[SUB_FEATURES] || on[SUB_WEAPONS])
         s_rec_los_radar.SoundHeardMask = RecLosRadarSoundHeardMask;
-    if (on[SUB_LOS_RADAR])
+    if (on[SUB_LOS_RADAR] || on[SUB_PLAYERS])
         s_rec_los_radar.UpdateUnitLineOfSight = RecLosRadarUpdateUnitLineOfSight;
-    if (on[SUB_LOS_RADAR])
+    if (on[SUB_LOS_RADAR] || on[SUB_PLAYERS])
         s_rec_los_radar.RecordRadarUnits = RecLosRadarRecordRadarUnits;
-    if (on[SUB_LOS_RADAR])
+    if (on[SUB_LOS_RADAR] || on[SUB_PLAYERS])
         s_rec_los_radar.UpdateSensorRadarAndCloak = RecLosRadarUpdateSensorRadarAndCloak;
-    if (on[SUB_LOS_RADAR])
+    if (on[SUB_LOS_RADAR] || on[SUB_PLAYERS])
         s_rec_los_radar.RecordRadarMapped = RecLosRadarRecordRadarMapped;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.ExpireEyeballs = RecLosRadarExpireEyeballs;
@@ -6346,7 +6530,7 @@ void HookSeams(const bool* on)
         s_rec_los_radar.CreateUnitIndex = RecLosRadarCreateUnitIndex;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.FreeUnitIndex = RecLosRadarFreeUnitIndex;
-    if (on[SUB_LOS_RADAR])
+    if (on[SUB_LOS_RADAR] || on[SUB_PLAYERS])
         s_rec_los_radar.RefreshUnitIndex = RecLosRadarRefreshUnitIndex;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.RegionSize = RecLosRadarRegionSize;
@@ -6354,7 +6538,7 @@ void HookSeams(const bool* on)
         s_rec_los_radar.Init = RecLosRadarInit;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.Shutdown = RecLosRadarShutdown;
-    if (on[SUB_ORDERS])
+    if (on[SUB_ORDERS] || any)
         s_rec_orders.Apply = RecOrdersApply;
     if (on[SUB_ORDERS] || on[SUB_UNITS])
         s_rec_orders.RunOrders = RecOrdersRunOrders;
@@ -6404,7 +6588,7 @@ void HookSeams(const bool* on)
         s_rec_units.CreateFactoryIndex = RecUnitsCreateFactoryIndex;
     if (on[SUB_UNITS])
         s_rec_units.FreeFactoryIndex = RecUnitsFreeFactoryIndex;
-    if (on[SUB_UNITS])
+    if (on[SUB_UNITS] || on[SUB_PLAYERS])
         s_rec_units.RefreshFactoryIndex = RecUnitsRefreshFactoryIndex;
     if (on[SUB_UNITS] || on[SUB_ORDERS] || on[SUB_MOVEMENT])
         s_rec_units.UnitRefInit = RecUnitsUnitRefInit;
@@ -6414,10 +6598,14 @@ void HookSeams(const bool* on)
         s_rec_units.UnitRefGet = RecUnitsUnitRefGet;
     if (on[SUB_UNITS] || on[SUB_ORDERS])
         s_rec_units.UnitRefSetValue = RecUnitsUnitRefSetValue;
-    if (on[SUB_PLAYERS])
+    if (on[SUB_PLAYERS] || any)
         s_rec_players.Apply = RecPlayersApply;
     if (on[SUB_PLAYERS])
+        s_rec_players.UpdatePlayers = RecPlayersUpdatePlayers;
+    if (on[SUB_PLAYERS])
         s_rec_players.DeactivateConditions = RecPlayersDeactivateConditions;
+    if (on[SUB_PLAYERS])
+        s_rec_players.UpdatePlayersOnStream = RecPlayersUpdatePlayersOnStream;
     if (on[SUB_PLAYERS])
         s_rec_players.UpdatePlayerHead = RecPlayersUpdatePlayerHead;
     if (on[SUB_PLAYERS])
@@ -6710,6 +6898,8 @@ void HookSeams(const bool* on)
         s_rec_scripts.ObjectStateSize = RecScriptsObjectStateSize;
     if (on[SUB_UNITS])
         s_rec_scripts.DeleteScript = RecScriptsDeleteScript;
+    if (on[SUB_PLAYERS])
+        s_rec_movement.ApplyPathEvent = RecMovementApplyPathEvent;
     if (on[SUB_ORDERS])
         s_rec_movement.LoadTarget = RecMovementLoadTarget;
     g_seams.wind_meteors = &s_rec_wind_meteors;
@@ -6798,5 +6988,5 @@ bool RecordsAlways(unsigned slot)
 
 bool HasPhaseSlot(unsigned sub)
 {
-    return sub == SUB_FEATURES || sub == SUB_UNITS;
+    return sub == SUB_FEATURES || sub == SUB_UNITS || sub == SUB_PLAYERS;
 }

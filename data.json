@@ -1,14 +1,14 @@
 {
- "generated": "2026-11-29T06:05:04+00:00",
+ "generated": "2026-11-29T07:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 65,
-   "total": 70
+   "total": 71
   },
   "180": {
-   "done": 38,
+   "done": 39,
    "total": 56
   }
  },
@@ -29,7 +29,7 @@
     "title": "Engine core: Run the clean-room implementer",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1207",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {

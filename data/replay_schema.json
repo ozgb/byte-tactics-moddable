@@ -21993,7 +21993,8 @@
       "param": "size",
       "cast": "unsigned int"
      }
-    ]
+    ],
+    "nested": true
    },
    {
     "name": "ScheduleFeaturesPlace",

@@ -380,6 +380,8 @@ void ReplayImportEnd(ReplayImport& c)
         ReplayAddEffect(t, kReplaySubsystems[s_sub].events, a[0].v.p, (unsigned)a[1].v.i, Table());
         AddSpace(t);
         t.AddInt(a[1].v.i);
+        t.AddText(s_nested);
+        s_nested.Clear();
         break;
     }
     case RI_SCHEDULE_FEATURES_PLACE:

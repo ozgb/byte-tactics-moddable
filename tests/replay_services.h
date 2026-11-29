@@ -482,7 +482,8 @@ void __stdcall Emit(const void* effect, unsigned int size)
     ReplayAddEffect(t, ReplaySubsystemEvents(g_subsystem), effect, (unsigned int)size, g_objects);
     Space(t);
     t.AddInt((int)(unsigned int)size);
-    const char* r = Enter(t);
+    const char* r = EnterNested(t);
+    PlayNestedCalls("services.Emit");
     (void)r;
 }
 

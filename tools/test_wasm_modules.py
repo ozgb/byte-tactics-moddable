@@ -805,7 +805,7 @@ class GlueManifestTests(unittest.TestCase):
             wat = open(os.path.join(wm.ROOT, "tests", "wasm", "fixtures", name + ".wat")).read()
             recording = open(os.path.join(wm.ROOT, "tests", "wasm", "fixtures", name + ".txt")).read()
             self.assertIn('(import "services" "Emit"', wat)
-            self.assertIn("i services.SchedPublish 3 44\n    c orders.Apply (295,", recording)
+            self.assertIn("i services.Emit (295,null,0,0,null,0,0,0,0,0,0) 44\n    c orders.Apply (295,", recording)
             self.assertEqual(wat.count("(call $publish)"), 2 if nested else 1, name)
 
     def test_only_the_modules_whose_recordings_emit_publish_through_emit_from(self):

@@ -324,7 +324,7 @@ The HPA* demo of `src/ai/pathfind_hpa.cpp` (#930) is counted apart, with the rea
 
 Issue #15. 119 functions. `UpdateProjectiles`, `UpdateExplosions`, `UpdateUnitWeapons`, ballistics, damage and the weapon definitions (`src/weapons/*.cpp`).
 
-Coverage: 92.2% of functions (107 of 116), 91.7% of lines, 75.9% of branches; 9 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
+Coverage: 92.2% of functions (107 of 116), 91.8% of lines, 75.9% of branches; 9 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
 
 **weapons, functions no scenario enters** (9 of 116 after the scenarios of `reference/scenarios/`; 107 are entered, 92.2%), by reason:
 
@@ -430,9 +430,9 @@ Coverage: 100.0% of functions (21 of 21), 96.2% of lines, 79.1% of branches; 0 l
 
 Issue #17. 114 functions. Line of sight, radar and sonar, the LOS tables, the map cell accessor and the TNT loader (`src/map/line_of_sight*.cpp`, `los_tables*.cpp`, `radar.cpp`, and two `src/game/players_46*.cpp` files).
 
-Coverage: 96.9% of functions (94 of 97), 91.4% of lines, 75.7% of branches; 3 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
+Coverage: 96.9% of functions (95 of 98), 91.4% of lines, 75.7% of branches; 3 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
 
-**Live functions no scenario enters** (3 of 97 after `sensors-los-off`, `los-off-mapped-ai` and `hailstorm-los-off` (#421), `sensors-sonar-jam` and `orders-tier2-core` (#426) and `sensors-floating-teeth` and `sensors-floating-teeth-los-off` (#437), and the six `console-` scenarios (#445); 94 are entered, 96.9%), by reason:
+**Live functions no scenario enters** (3 of 98 after `sensors-los-off`, `los-off-mapped-ai` and `hailstorm-los-off` (#421), `sensors-sonar-jam` and `orders-tier2-core` (#426) and `sensors-floating-teeth` and `sensors-floating-teeth-los-off` (#437), and the six `console-` scenarios (#445); 95 are entered, 96.9%), by reason:
 
 - Needs a case no scenario sets up yet (1): `GetSeenUnitsInRadius`. Its only caller is ai's `SumUnitRatingsInRange`, which no scenario enters (see ai).
 - Network only (2): `CmdShareMapping` and `CmdShareRadar` (the share commands, which los_radar runs from its share events since #978 and which check `netGameFlags & 1`, a network game). Test mode runs a skirmish.
@@ -619,7 +619,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 
 **game** (436 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 273 functions are called from outside, by platform (101 distinct functions) and presentation (42); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 631 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 30, files 23 and units 25.
 
-**game, functions no scenario enters** (88 of 417 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 329 are entered, 78.9%), by reason:
+**game, functions no scenario enters** (91 of 448 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 357 are entered, 79.7%), by reason:
 
 - Network only (9): `PreBattleFrame`, `RecordMessage`, `UpdateBattleRoom`, `MovementPublishSetSpeed` (movement's SET_SPEED, which `ReadUnitState` publishes from a unit state packet), `WeaponsPublishRemoteDamage` (the remote damage packet's event, which `HandleNetPackets` publishes), `ScheduleUnitsDeliver` (units' inbox, delivered by `ReceiveUnitStates` after each unit's `UpdateMotion`), `FillScoreTables` and `IsReporterDllLoaded` (the score tables of the online score reporter of the lobby and of `UnitSync`), `PlayerRecordAt` (a static of `DrawSyncStatus`, the load-progress strip drawn only for game type 3 while waiting for other machines). Needs other machines or a network session; test mode runs every player on one machine. Covered by the replay recordings, #10 and #389.
 - Needs a case no scenario sets up yet (2): `RecordFocusCommander` (the camera move after a commander is created for a player who starts without one) and `RecordTeleportParticles` (the sparks of a teleport order).
@@ -631,8 +631,8 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - Key, window or screenshot input only (3): `InstallOutOfMemoryHandler`, `SaveCdLists`, and `PlayersPublishCompactRanks` (the score panel publishes the rank compaction, and it shows only while F4 is on or Space is held). Test mode sends no input. Covered by #398.
 - Shutdown only (1): `DestroySimGlobals`. It is the `atexit` handler `SimCreate` registers, first run from the initialiser `InitMemoryCache`, and it destroys `SimGlobals`. The profile is written by the `atexit` handler `HarnessInit` registers, so an `atexit` handler registered before it (by an initialiser that runs before `WinMain`) runs after the profile is written and is never counted.
 - Game over only (2): `EndGameFrame` and `RunEndGameState`. The end-game screen. A run ends at the end of the step that sets the game over flags (`commander-death` and `allied-victory` end at tick 360), before the frame code switches to `EndGameFrame`, so no scenario steps into it; the stats screen itself is #398's.
-- Error paths only (6): `Fail`, `Fatal`, `Fatal`, `OutOfBlock`, `OutOfMemoryHandler`, `ReportViaException`. Fatal errors and out-of-memory handlers, which a passing run never reaches. The second `Fatal` is match setup's (`src/game/match_setup.cpp`), for a block size or search step count out of range.
-- Test only (3): `QuirksFlipFirstSim`, `SimBlockForEach`, and `SimBlockSize`. `QuirksFlipFirstSim` is the quirk-freeze check's deliberate failure (`quirks_tamper`), which exits 2 and so has no stored trace. `SimBlockForEach` is called only by the harness's block scan, which `reference.py --check` runs with `-blockscan` and the coverage run does not. `SimBlockSize` is called only by the harness's round trip of the block (`--roundtrip`), which the coverage run does not pass.
+- Error paths only (8): `Fail`, `Fatal`, `Fatal`, `Fatal`, `FatalAddress`, `OutOfBlock`, `OutOfMemoryHandler`, `ReportViaException`. Fatal errors and out-of-memory handlers, which a passing run never reaches. The second `Fatal` is match setup's (`src/game/match_setup.cpp`), for a block size or search step count out of range. The third `Fatal` and `FatalAddress` are the mapped load data's (`src/state/load_data.cpp`), for a region that is out of memory or full, or an address that is not in it.
+- Test only (4): `LoadNativeIfLoadData`, `QuirksFlipFirstSim`, `SimBlockForEach`, and `SimBlockSize`. `QuirksFlipFirstSim` is the quirk-freeze check's deliberate failure (`quirks_tamper`), which exits 2 and so has no stored trace. `SimBlockForEach` is called only by the harness's block scan, which `reference.py --check` runs with `-blockscan` and the coverage run does not. `SimBlockSize` is called only by the harness's round trip of the block (`--roundtrip`), which the coverage run does not pass. `LoadNativeIfLoadData` is called only by the replay recorder, to name a pointer that may or may not be load data, which the coverage run does not record.
 - Moddable-only key (1): `QuirksNormalise`. Entered by a `quirks` line, which the reference harness does not read, so a scenario with one has no stored trace.
 - Native modules switch only (2): `Reserve`, `SimBlockNew`. With WASM modules (#564) the sim block is attached inside the modules' shared memory, so the block reserves its own memory only with `-modules=native`, which the coverage run does not pass. `SimBlockNew` is called by `Reserve` and, with native modules, by the harness's round trip.
 - Command-line switch only (1): `SwitchValue`. It reads the `-blockbytes` and `-searchsteps` switches of match setup; test mode sets the match setup itself (`MatchSetupRequest`), so the command line is never read.
@@ -767,9 +767,9 @@ A live function that the suite cannot enter by design is counted apart, like a d
 | **features** | 55 of 55 | 100.0% | 89.9% | 76.4% | 0 | 4 |
 | **ai** | 94 of 112 | 83.9% | 77.2% | 74.2% | 18 | 31 |
 | **pathfinding** | 72 of 79 | 91.1% | 83.3% | 69.1% | 7 | 10 |
-| **weapons** | 107 of 116 | 92.2% | 91.7% | 75.9% | 9 | 19 |
+| **weapons** | 107 of 116 | 92.2% | 91.8% | 75.9% | 9 | 19 |
 | **targeting** | 21 of 21 | 100.0% | 96.2% | 79.1% | 0 | 1 |
-| **los_radar** | 94 of 97 | 96.9% | 91.4% | 75.7% | 3 | 22 |
+| **los_radar** | 95 of 98 | 96.9% | 91.4% | 75.7% | 3 | 22 |
 | **orders** | 241 of 252 | 95.6% | 85.7% | 65.7% | 11 | 18 |
 | **units** | 115 of 122 | 94.3% | 88.9% | 73.1% | 7 | 28 |
 | **players** | 113 of 162 | 69.8% | 72.5% | 64.5% | 49 | 10 |
@@ -778,10 +778,10 @@ A live function that the suite cannot enter by design is counted apart, like a d
 | **scripts** | 65 of 87 | 74.7% | 86.5% | 78.2% | 22 | 6 |
 | **movement** | 118 of 177 | 66.7% | 69.4% | 62.2% | 59 | 8 |
 | files | 114 of 142 | 80.3% | 80.5% | 66.1% | 28 | 35 |
-| game | 329 of 417 | 78.9% | 63.8% | 44.4% | 88 | 25 |
+| game | 357 of 448 | 79.7% | 65.2% | 45.8% | 91 | 26 |
 | network | 65 of 297 | 21.9% | 12.5% | 5.1% | 232 | 74 |
-| platform | 442 of 1311 | 33.7% | 28.8% | 29.9% | 869 | 87 |
-| presentation | 760 of 1153 | 65.9% | 51.2% | 42.0% | 393 | 295 |
+| platform | 443 of 1321 | 33.5% | 28.6% | 29.4% | 878 | 88 |
+| presentation | 761 of 1156 | 65.8% | 51.2% | 41.9% | 395 | 295 |
 | seams | 217 of 234 | 92.7% | 94.5% | 59.6% | 17 | 0 |
 | state | 511 of 565 | 90.4% | 74.4% | 51.2% | 54 | 59 |
 

@@ -56511,6 +56511,19 @@ address,function,file,kind,target
 ,ImportInOut,src/harness/replay.cpp,call,ReplayText::AddChar
 ,ImportInOut,src/harness/replay.cpp,call,Table
 ,ImportInOut,src/harness/replay.cpp,function,
+,ImportListRepeat,src/harness/replay.cpp,call,ReplayText::Data
+,ImportListRepeat,src/harness/replay.cpp,call,ReplayText::Size
+,ImportListRepeat,src/harness/replay.cpp,call,strcmp
+,ImportListRepeat,src/harness/replay.cpp,call,strcpy
+,ImportListRepeat,src/harness/replay.cpp,function,
+,ImportListRepeat,src/harness/replay.cpp,global_escape,s_listKey
+,ImportListRepeat,src/harness/replay.cpp,global_maybe_written,s_listKey
+,ImportListRepeat,src/harness/replay.cpp,global_read,s_listCapacity
+,ImportListRepeat,src/harness/replay.cpp,global_read,s_listOver
+,ImportListRepeat,src/harness/replay.cpp,global_read,s_listValid
+,ImportListRepeat,src/harness/replay.cpp,global_write,s_listCapacity
+,ImportListRepeat,src/harness/replay.cpp,global_write,s_listOver
+,ImportListRepeat,src/harness/replay.cpp,global_write,s_listValid
 ,ImportLoad,src/harness/replay.cpp,call,ReplayAddLoadName
 ,ImportLoad,src/harness/replay.cpp,call,ReplayText::AddChar
 ,ImportLoad,src/harness/replay.cpp,call,Table
@@ -56571,8 +56584,6 @@ address,function,file,kind,target
 ,ImportOutInOut,src/harness/replay.cpp,call,Table
 ,ImportOutInOut,src/harness/replay.cpp,function,
 ,ImportOutUnitBuffer,src/harness/replay.cpp,call,ImportOutUnits
-,ImportOutUnitBuffer,src/harness/replay.cpp,call,ReplayFail
-,ImportOutUnitBuffer,src/harness/replay.cpp,call,_snprintf
 ,ImportOutUnitBuffer,src/harness/replay.cpp,call,get
 ,ImportOutUnitBuffer,src/harness/replay.cpp,call,push_back
 ,ImportOutUnitBuffer,src/harness/replay.cpp,deref_read,*Ref<Unit>
@@ -63548,8 +63559,10 @@ address,function,file,kind,target
 ,RecAiDestroyPlayerAI,src/harness/replay_hooks.inc,global_read,s_call
 ,RecAiDestroyPlayerAI,src/harness/replay_hooks.inc,global_read,s_inner_ai
 ,RecAiDestroyPlayerAI,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::DestroyPlayerAI]
+,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,Add
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ArgHandle
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ArgValue
+,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ReplayTableElement
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,field_read,AiSeam::DumpPlayerAI
@@ -64692,6 +64705,7 @@ address,function,file,kind,target
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,ArgValue
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,ArgVec3
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,ImportListRepeat
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,ImportOutUnitBuffer
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,ImportValue
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,ImportVec3
@@ -64699,6 +64713,8 @@ address,function,file,kind,target
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,operator[]
+,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,call,resize
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,field_read,LosRadarSeam::GetSeenUnitsInRadius
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,function,
 ,RecLosRadarGetSeenUnitsInRadius,src/harness/replay_hooks.inc,global_escape,kReplayReachFields@src/harness/replay_schema.h
@@ -64710,6 +64726,7 @@ address,function,file,kind,target
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,ArgValue
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,ArgVec3
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,ImportListRepeat
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,ImportOutUnitBuffer
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,ImportValue
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,ImportVec3
@@ -64717,6 +64734,8 @@ address,function,file,kind,target
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,operator[]
+,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,call,resize
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,field_read,LosRadarSeam::GetVisibleEnemiesInRadius
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,function,
 ,RecLosRadarGetVisibleEnemiesInRadius,src/harness/replay_hooks.inc,global_escape,kReplayReachFields@src/harness/replay_schema.h
@@ -66710,6 +66729,7 @@ address,function,file,kind,target
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,ArgValue
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,ArgVec3
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,FinishImport
+,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,ImportListRepeat
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,ImportOutUnitBuffer
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,ImportValue
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,ImportVec3
@@ -66717,6 +66737,8 @@ address,function,file,kind,target
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,operator[]
+,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,call,resize
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,field_read,UnitsSeam::GetFactoriesInRadius
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,function,
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,global_escape,kReplayReachFields@src/harness/replay_schema.h
@@ -69664,6 +69686,7 @@ address,function,file,kind,target
 ,RunScriptedConsole,src/harness/harness.cpp,call,FailLine
 ,RunScriptedConsole,src/harness/harness.cpp,call,GameAt
 ,RunScriptedConsole,src/harness/harness.cpp,call,WorldPosition
+,RunScriptedConsole,src/harness/harness.cpp,call,_stricmp
 ,RunScriptedConsole,src/harness/harness.cpp,call,memcpy
 ,RunScriptedConsole,src/harness/harness.cpp,call,sprintf
 ,RunScriptedConsole,src/harness/harness.cpp,call,strcpy

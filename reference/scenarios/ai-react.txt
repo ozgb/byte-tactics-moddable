@@ -1,10 +1,9 @@
-# Spawned light infantry attack the Core commander next to a Core factory and metal makers and a fusion plant, so its computer player reacts to the attack and queues builds; a typed command dumps the weights of a player, and the plan, weight and limit commands run through the debug key that repeats the last typed line; 600 ticks.
+# Spawned light infantry attack the Core commander next to a Core factory, a fusion plant and metal makers, so its computer player reacts to the attack and queues builds; the console dumps the weights of a player and runs the plan, weight and limit commands; 600 ticks.
 game_seed 1326
 crt_seed 2326
 view_seed 3326
 map The Pass
 start_positions fixed
-debug_keys 1
 ticks 600
 player0.controller human
 player0.side Arm
@@ -28,80 +27,7 @@ spawn 2 0 ARMPW 2820 1000
 order 10 0:ARMPW:1 attack 1:CORCOM:1
 order 10 0:ARMPW:2 attack 1:CORCOM:1
 order 10 0:ARMPW:3 attack 1:CORCOM:1
-input 40 char 13
-input 43 char 43
-input 45 char p
-input 47 char r
-input 49 char i
-input 51 char n
-input 53 char t
-input 55 char w
-input 57 char e
-input 59 char i
-input 61 char g
-input 63 char h
-input 65 char t
-input 67 char s
-input 69 char 32
-input 71 char 49
-input 73 char 32
-input 75 char w
-input 77 char e
-input 79 char i
-input 81 char g
-input 83 char h
-input 85 char t
-input 87 char s
-input 89 char 46
-input 91 char t
-input 93 char x
-input 95 char t
-input 97 char 13
-input 100 char 13
-input 103 char 43
-input 105 char p
-input 107 char l
-input 109 char a
-input 111 char n
-input 113 char 32
-input 115 char a
-input 117 char n
-input 119 char y
-input 121 char 13
-input 124 char 92
-input 127 char 13
-input 130 char 43
-input 132 char w
-input 134 char e
-input 136 char i
-input 138 char g
-input 140 char h
-input 142 char t
-input 144 char 32
-input 146 char C
-input 148 char O
-input 150 char R
-input 152 char A
-input 154 char K
-input 156 char 32
-input 158 char 56
-input 160 char 48
-input 162 char 13
-input 165 char 92
-input 168 char 13
-input 171 char 43
-input 173 char l
-input 175 char i
-input 177 char m
-input 179 char i
-input 181 char t
-input 183 char 32
-input 185 char C
-input 187 char O
-input 189 char R
-input 191 char A
-input 193 char K
-input 195 char 32
-input 197 char 51
-input 199 char 13
-input 202 char 92
+console 40 +printweights 1 weights.txt
+console 80 +plan any
+console 120 +weight CORAK 80
+console 160 +limit CORAK 3

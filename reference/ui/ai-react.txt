@@ -3,116 +3,39 @@ bt-ui 2
 1 view 1
 1 select -
 11 view 2
-40 input char 13
-43 input char 43
-45 input char 112
-47 input char 114
-49 input char 105
-51 input char 110
-53 input char 116
-55 input char 119
-57 input char 101
-59 input char 105
-61 input char 103
-63 input char 104
-65 input char 116
-67 input char 115
-69 input char 32
-71 input char 49
-73 input char 32
-75 input char 119
-77 input char 101
-79 input char 105
-81 input char 103
-83 input char 104
-85 input char 116
-87 input char 115
-89 input char 46
-91 input char 116
-93 input char 120
-95 input char 116
-97 input char 13
-100 input char 13
-103 input char 43
-105 input char 112
-107 input char 108
-109 input char 97
-111 input char 110
-113 input char 32
-115 input char 97
-117 input char 110
-119 input char 121
-121 input char 13
-124 input char 92
-127 input char 13
-130 input char 43
-132 input char 119
-134 input char 101
-136 input char 105
-138 input char 103
-140 input char 104
-142 input char 116
-144 input char 32
-146 input char 67
-148 input char 79
-150 input char 82
-152 input char 65
-154 input char 75
-156 input char 32
-158 input char 56
-160 input char 48
-162 input char 13
-165 input char 92
-168 input char 13
 169 view 32
 170 view 92
-171 input char 43
 171 view 152
 172 view 242
-173 input char 108
 173 view 362
 174 view 482
-175 input char 105
 175 view 602
 176 view 722
-177 input char 109
 177 view 842
 178 view 962
-179 input char 105
 179 view 1082
 180 view 1202
-181 input char 116
 181 view 1322
 182 view 1442
-183 input char 32
 183 view 1562
 184 view 1682
-185 input char 67
 185 view 1802
 186 view 1922
-187 input char 79
 187 view 2042
 188 view 2162
-189 input char 82
 189 view 2282
 190 view 2402
-191 input char 65
 191 view 2522
 192 view 2642
-193 input char 75
 193 view 2762
 194 view 2882
-195 input char 32
 195 view 3002
 196 view 3122
-197 input char 51
 197 view 3242
 198 view 3362
-199 input char 13
 199 view 3482
 200 view 3602
 201 view 3722
-202 input char 92
 202 view 3842
 203 view 3962
 204 view 4082

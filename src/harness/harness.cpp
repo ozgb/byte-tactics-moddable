@@ -387,7 +387,7 @@ static const char* const s_consoleAllowed[] = {
     "meteor", "burnall", "burnone", "feature", "kill", "reload", "reloadaiprofiles", "los", "lostype", "radar",
     "mapping", "nowisee", "ai", "atm", "assign", "control", "doubleshot", "halfshot", "drop", "edge", "ilose",
     "iwin", "move", "search", "sealevel", "selectable", "shootall", "treedeath", "view", "assert", "dprint",
-    "mem", "zbuffer", "now", "iface"
+    "mem", "zbuffer", "now", "iface", "plan", "weight", "limit", "printweights"
 };
 
 static char* NextToken(char** cursor)
@@ -4389,6 +4389,8 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         mask = 7;
     if (g_nonCampaignGame)
         mask |= 2;
+    if (_stricmp(c->word, "plan") == 0 || _stricmp(c->word, "weight") == 0 || _stricmp(c->word, "limit") == 0)
+        mask |= 8;
     {
         int cursor[3];
         WorldPosition(640, 260, cursor);

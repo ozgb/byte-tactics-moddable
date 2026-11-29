@@ -181,10 +181,10 @@ The text after the tick and the `+` of a `console` line (at most 79 characters) 
   command that is not enabled does nothing (the line is then given to the unit-name handler, which is enabled only
   with the cheat code, and which finds no unit type of that name). A harness refuses, with status 2, a line whose first
   word is neither a command of the table nor the name of a unit type (`docs/scenario-format.md`, section 4.3).
-- **Enabled.** Each command of the table has a class: `always`, `skirmish` or `cheat`. A line is run with the classes
+- **Enabled.** Each command of the table has a class: `always`, `skirmish`, `cheat` or `ai`. A line is run with the classes
   `always`, plus `skirmish` when the match is a skirmish (game type 2; the other game types of the scenarios do not
   allow it), or with all three classes when bit 0x2 of `uiOptionFlags` is set when the line is delivered. The unit
-  names of section 4.2 are in the class `cheat`.
+  names of section 4.2 are in the class `cheat`. The commands `plan`, `weight` and `limit` are in a fourth class, `ai`, which only the harness enables, for those three words alone (the game's own typed line never has it).
 - **The cheat code.** The command `now` sets bit 0x2 of `uiOptionFlags` when its line has exactly six words and they
   are `now Film Chris Include Reload Assert` (the five after the command are compared exactly, in that case), and clears
   that bit otherwise. The bit is not part of the hashed word (the trace keeps bits 3 and 7 to 10 of `uiOptionFlags`).
@@ -229,6 +229,8 @@ The class is the one of section 3. Command words are compared in any case.
 | `kill` | converted | cheat | UNITS_KILL_ALL or PLAYERS_KILL_UNITS, then PLAYERS_DEACTIVATE_CONDITIONS |
 | `reload` | converted | cheat | UNITS_RELOAD_TYPE |
 | `reloadaiprofiles` | converted | cheat | AI_RELOAD_PROFILES |
+| `plan`, `weight`, `limit` | converted | ai | AI_PLAN, AI_WEIGHT, AI_LIMIT |
+| `printweights` | direct | cheat | none: it writes the file its second argument names |
 | `burnall` | converted | cheat | FEATURES_REMOVE_ALL |
 | `burnone` | converted | cheat | FEATURES_REMOVE |
 | `feature` | converted | cheat | FEATURES_PLACE |
@@ -303,6 +305,8 @@ Each command below says its guards and then its events, in publication order. "T
 - **`reloadaiprofiles`.** Arguments are ignored. AI_RELOAD_PROFILES, always, the header alone. The AI module reads the
   profile files itself when it consumes it: the lines of the AI script are AI data, not console lines, so they publish
   no event of their own.
+- **`plan <difficulty>...`, `weight <type or category> <factor>`, `limit <type or category> <limit>`.** AI_PLAN with the bits of the difficulties named (`easy` 1, `medium` 2, `hard` 4, and `any` as the first word 8), AI_WEIGHT with the factor and AI_LIMIT with the limit, each with the set of unit types the word names and `fix` the number of types that word matched (the count the set's lookup returns); always, and the AI module decides what it does with them (its commands are off unless a plan names the match's difficulty). A scenario's `console` line runs them in the class `ai` (section 3).
+- **`printweights <slot> <file>`.** With exactly two arguments and a slot that holds an active player of type 1, 2 or 3, writes the weights, limits and ratings of that player's computer-player state to the file in the run's directory; it publishes nothing, so a scenario that uses it is not judged.
 - **`burnall`.** FEATURES_REMOVE_ALL, always.
 - **`burnone`.** Nothing unless the cursor's feature is below 0xfffb (there is a feature). FEATURES_REMOVE with `x` 40,
   `z` 16, `force` 1.
@@ -510,7 +514,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | Scenario | Verdict | Reason |
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
-| ai-react | left out | has `input` lines: it needs the presentation |
+| ai-react | left out | types `printweights`, which writes a file, and `plan`, `weight` and `limit`, which the core spec does not take |
 | ai-squads | left out | has `input` lines: it needs the presentation |
 | allied-victory | judged | - |
 | combat-deaths | judged | - |

@@ -314,15 +314,14 @@ The commands a line may type, by their names in the game's command table (any ca
 | Features and the map | `feature`, `burnone`, `burnall`, `treedeath`, `meteor`, `sealevel`, `edge`, `search`, `move`, `drop` |
 | Sight | `los`, `lostype`, `mapping`, `radar`, `nowisee` |
 | Interface | `iface <0 or 1>`: the interface type, 0 for left-click orders and 1 for right-click orders |
-| AI | `reloadaiprofiles` |
+| AI | `reloadaiprofiles`, `plan`, `weight`, `limit`, `printweights <slot> <file>` |
 | Game end | `iwin`, `ilose` |
 | No effect | `assert`, `dprint`, `mem`, `zbuffer` |
 
 The sharing commands, `assert`, `dprint`, `mem`, `zbuffer`, `assign` (nothing is selected), `selectable`, `drop`
 and `edge` change no field the trace hashes. A command that is not in the table, and a first word that is
 neither a listed command nor a unit type, exits with status 2. The commands that are left out are the display,
-sound, debugger and host commands, `compression`, `netstats`, `sharemapping`, `shareradar`, `include` and
-`printweights`.
+sound, debugger and host commands, `compression`, `netstats`, `sharemapping`, `shareradar` and `include`. `plan`, `weight` and `limit` are run in the class `ai` of `docs/commands.md`, and `printweights` writes the file its second argument names in the run's directory, which no output of section 7 holds.
 
 ### 4.4 `input`
 

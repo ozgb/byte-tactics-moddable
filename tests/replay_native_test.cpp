@@ -6245,6 +6245,14 @@ void FreeForgetsSelfTest()
     Check(g_diffs == 0 && g_importIndex == 4, "and the replay is equal");
 }
 
+void ResetLimitSelfTest()
+{
+    printf("a block reset many times\n");
+    for (int i = 0; i < 130; i++)
+        ResetBlock();
+    Check(g_game != nullptr && g_simGlobals != nullptr, "more than a hundred resets leave a usable block");
+}
+
 void SimPlumbingSelfTest()
 {
     printf("services: sim plumbing\n");
@@ -10039,6 +10047,7 @@ int SelfTest(const char* file)
     FilesSelfTest();
     CommandsSelfTest();
     FreeForgetsSelfTest();
+    ResetLimitSelfTest();
     SimPlumbingSelfTest();
     LoadReadsSelfTest();
     GafCursorSelfTest();

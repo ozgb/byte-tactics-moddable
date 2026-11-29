@@ -189,6 +189,7 @@ CONTENTS = [
     ("file", "docs/commands.md", "the commands of a tick as events, and the scenarios of the core's verdict"),
     ("dir", "interfaces", "the subsystem interface headers"),
     ("file", "docs/module-abi.md", "the module ABI"),
+    ("file", "docs/presentation-interface.md", "the presentation interface: what the core calls, what the module may call, and the docs that state each"),
     ("file", FUEL_PASS, "the fuel pass of ABI 11, standard library and wasm-tools only"),
     ("dir", "tests/replay", "the stored replay recordings"),
     ("file", "docs/replay-format.md", "the replay format"),

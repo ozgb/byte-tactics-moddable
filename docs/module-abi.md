@@ -25,6 +25,7 @@ Contents:
 14. [Worked example: the Rust fixture](#14-worked-example-the-rust-fixture)
 15. [Judging a module](#15-judging-a-module)
 16. [Appendix: values in the manifests](#16-appendix-values-in-the-manifests)
+17. [The presentation module](#17-the-presentation-module)
 
 ## 1. Conventions
 
@@ -1204,3 +1205,40 @@ The values below are read from the files named; they are copied here for orienta
 | the 14 subsystems | entry *i* (1 to 14, section 2.1): `data_base` 0x30000 + *i* * 0x8000, `table_base` 48 + *i* * 32 | |
 | module `rust` | | `data_base` 65536, `table_base` 16 |
 | module `c` | | `data_base` 131072, `table_base` 32 |
+
+## 17. The presentation module
+
+The presentation module is the one module of the manifest that has no part in the tick. Its interface is
+`interfaces/presentation.h` (`docs/presentation-interface.md` is the inventory), and it differs from a subsystem's in what its
+entry may hold.
+
+**The entry.** It is named `presentation` and its `interface` is `presentation`. Its `exports` are the slots of
+`PresentationEntries` in the header's order, with these kinds (all are `linear` for a pointer to a record of the module's memory,
+`int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, `view` and `files`.
+
+**What it may import.** Five groups, and nothing else:
+
+| Group | Interface struct | Imports |
+| --- | --- | --- |
+| `display` | `DisplayCalls` | all 40 calls, named as the header names them |
+| `sound` | `SoundCalls` | all 8 calls |
+| `interface` | `InterfaceCalls` | all 7 calls |
+| `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
+| `files` | `FilesSeam` | the calls the module's spec names |
+
+It has no `services` import of the sim (no `Emit`, no allocation in the block, no random draw of the game's streams, no sim
+event recorder), no import of another subsystem's slots, no `publishes` table, and none of the loader's data words: `data`
+is empty, since it has no access to the state block. The `blocked` field does not apply, and the host has no native default to
+fall back on in a re-implementation.
+
+**The memory it reads.** The `view` of a frame input is a `linear` address of a `PlayerView` that the host places outside the
+state block and outside every window, and the module reads it and never writes it, as it reads the `inputs` and `events`
+arrays. Like every record it is valid for the call alone. What the module keeps between frames is in memory of its own that the entry's window and size budget give it,
+and its fuel (section 11) is a budget for a frame, not for a tick.
+
+**What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
+sound log, the UI log and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`,
+`docs/commands.md`, section 8); the host writes each log's text from the call's plain values, and stamps a UI log record
+with the tick of the frame unless the call carries its own. `Pause` and `Console` are requests to the driver and the core. The host refuses a
+command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
+traps as section 7.2 says.

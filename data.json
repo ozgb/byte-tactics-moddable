@@ -1,14 +1,14 @@
 {
- "generated": "2026-11-29T04:05:05+00:00",
+ "generated": "2026-11-29T05:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 64,
-   "total": 67
+   "total": 69
   },
   "180": {
-   "done": 37,
+   "done": 38,
    "total": 56
   }
  },
@@ -742,7 +742,7 @@
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1291,
@@ -752,6 +752,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 78,
+     "title": "Implementer: impl/host-display",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/78",
+     "live": true
+    },
     {
      "number": 73,
      "title": "Add: Host display, audio and input spec",

@@ -926,7 +926,7 @@ class Phase(unittest.TestCase):
         self.assertNotIn("UpdateFeatures", model["subsystems"]["features"]["unrecorded"])
         hooks = files[rs.HOOKS_H]
         self.assertIn("SlotScope scope(RSL_FEATURES_UPDATEFEATURES, SUB_FEATURES, roots, RecordsPhase(SUB_FEATURES));", hooks)
-        self.assertIn("bool HasPhaseSlot(unsigned sub)\n{\n    return sub == SUB_FEATURES || sub == SUB_UNITS;\n}", hooks)
+        self.assertIn("bool HasPhaseSlot(unsigned sub)\n{\n    return sub == SUB_FEATURES || sub == SUB_UNITS || sub == SUB_PLAYERS;\n}", hooks)
 
     def test_a_phase_names_other_recorded_slots(self):
         ann = annotations()

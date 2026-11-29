@@ -14,7 +14,7 @@ An edge is a writer, a reader, an item and a phase. The class is the first that 
 - **read-only**: the reader reads the item and no run shows anyone writing it in that phase.
 - **unobserved**: an edge of data/coupling.csv that no run enters.
 
-Edges in data/dependencies.csv: 74 ordered, 269 immediate, 14 deferrable, 1223 read-only, 1541 unobserved.
+Edges in data/dependencies.csv: 74 ordered, 268 immediate, 14 deferrable, 1224 read-only, 1541 unobserved.
 
 ## Cutting rule
 
@@ -27,11 +27,11 @@ S can be cut from T when no edge between them, in either direction, is `immediat
 | wind_meteors | 0 | 0 | 0 | 18 | 126 | 14 of 14 |
 | economy | 0 | 42 | 0 | 4 | 85 | 5 of 14 |
 | features | 15 | 16 | 2 | 77 | 207 | 8 of 14 |
-| ai | 11 | 19 | 2 | 109 | 237 | 6 of 14 |
+| ai | 11 | 18 | 2 | 110 | 237 | 6 of 14 |
 | pathfinding | 0 | 0 | 0 | 66 | 57 | 14 of 14 |
 | weapons | 30 | 66 | 2 | 228 | 208 | 4 of 14 |
 | targeting | 11 | 31 | 1 | 40 | 111 | 5 of 14 |
-| los_radar | 6 | 34 | 2 | 138 | 275 | 5 of 14 |
+| los_radar | 6 | 33 | 2 | 138 | 275 | 5 of 14 |
 | orders | 18 | 55 | 9 | 138 | 299 | 4 of 14 |
 | units | 28 | 152 | 6 | 79 | 444 | 3 of 14 |
 | players | 4 | 13 | 1 | 75 | 304 | 10 of 14 |
@@ -608,9 +608,9 @@ The 15 groups with the most rows are shown.
 | class | as writer | as reader |
 |---|---|---|
 | ordered | 5 | 6 |
-| immediate | 1 | 18 |
+| immediate | 0 | 18 |
 | deferrable | 1 | 1 |
-| read-only | 0 | 109 |
+| read-only | 0 | 110 |
 | unobserved | 74 | 163 |
 
 **Ordered** (11).
@@ -629,7 +629,7 @@ The 15 groups with the most rows are shown.
 | writes to weapons | `rng.parkMiller` | units | 1 | eight-full-moon@8081 |
 | reads from features | `rng.parkMiller` | projectiles | 1 | long-greenhaven-8p@27850 |
 
-**Immediate** (19).
+**Immediate** (18).
 
 | direction | item | phase | runs | example |
 |---|---|---|---|---|
@@ -650,7 +650,6 @@ The 15 groups with the most rows are shown.
 | reads from economy | `pad_1df4` | units | 2 | long-greenhaven-8p@22430 |
 | reads from economy | `unknown_1b8e` | units | 2 | long-great-divide-2p@29515 |
 | reads from economy | `unknown_1cd9` | players | 2 | skirmish4-long@15900 |
-| writes to los_radar | `SpatialTimer::probe` | players | 1 | los-radar-cloak@40 |
 | reads from weapons | `Unit::f_57` | players | 1 | long-great-divide-2p@40500 |
 
 **Deferrable** (2).
@@ -664,7 +663,7 @@ The 15 groups with the most rows are shown.
 
 | other | ai is writer | ai is reader |
 |---|---|---|
-| (no writer) | 0 | 109 |
+| (no writer) | 0 | 110 |
 
 **Unobserved**, by the other subsystem.
 
@@ -1223,7 +1222,7 @@ The 15 groups with the most rows are shown.
 | class | as writer | as reader |
 |---|---|---|
 | ordered | 3 | 3 |
-| immediate | 11 | 23 |
+| immediate | 11 | 22 |
 | deferrable | 1 | 1 |
 | read-only | 0 | 138 |
 | unobserved | 122 | 153 |
@@ -1239,7 +1238,7 @@ The 15 groups with the most rows are shown.
 | writes to players | `sim-event` | players | 4 | mission-build-unit@30 |
 | reads from players | `sim-event` | players | 3 | mission-build-unit@30 |
 
-**Immediate** (34).
+**Immediate** (33).
 
 | direction | item | phase | runs | example |
 |---|---|---|---|---|
@@ -1273,7 +1272,6 @@ The 15 groups with the most rows are shown.
 | reads from economy | `pad_1df4` | units | 3 | eight-full-moon@8022 |
 | writes to orders | `Unit::flags` | players | 3 | skirmish4-long@15900 |
 | reads from map | `Unit::flags` | units | 2 | ten-ring-atoll@8741 |
-| reads from ai | `SpatialTimer::probe` | players | 1 | los-radar-cloak@40 |
 | reads from features | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 1 | sensors-floating-teeth-los-off@10 |
 | writes to map | `LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY` | units | 1 | long-greenhaven-8p@25957 |
 | writes to orders | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 1 | orders-tier2-core@615 |

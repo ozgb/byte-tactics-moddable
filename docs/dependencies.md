@@ -98,17 +98,17 @@ Each deferrable edge was held back to the end of its phase in a full-suite run (
 
 Results: 45 equal.
 
-`defer_held` is 0 for every one of the 45 edges in 12 groups (1120 scenario runs counted in all): in no run did a reader meet a write that the barrier held back.
+`defer_held` is 0 for every one of the 45 edges in 12 groups (1124 scenario runs counted in all): in no run did a reader meet a write that the barrier held back.
 
 The runs add no evidence on paths the suite does not reach. The control (tests/defer/immediate-control.defer) shows that the barrier changes a trace on an immediate edge, so the barrier can change what a run shows.
 
 | group | edges | scenarios | counted | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|
-| g1 | 14 | 102 | 100 | equal | 0 | 0 |
-| g10 | 1 | 102 | 100 | equal | 0 | 0 |
-| g11 | 3 | 102 | 100 | equal | 0 | 0 |
-| g12 | 1 | 102 | 100 | equal | 0 | 0 |
-| g2 | 4 | 102 | 100 | equal | 0 | 0 |
+| g1 | 14 | 103 | 101 | equal | 0 | 0 |
+| g10 | 1 | 103 | 101 | equal | 0 | 0 |
+| g11 | 3 | 103 | 101 | equal | 0 | 0 |
+| g12 | 1 | 103 | 101 | equal | 0 | 0 |
+| g2 | 4 | 103 | 101 | equal | 0 | 0 |
 | g3 | 9 | 92 | 90 | equal | 0 | 1688 |
 | g4 | 3 | 92 | 90 | equal | 0 | 0 |
 | g5 | 1 | 92 | 90 | equal | 0 | 0 |
@@ -598,8 +598,8 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| features -> orders | `FeatureAnimEntry::bytes_10` | units | g2 | 102 | equal | 0 | 0 |
-| features -> weapons | `FeatureAnimEntry::bytes_8` | projectiles | g1 | 102 | equal | 0 | 0 |
+| features -> orders | `FeatureAnimEntry::bytes_10` | units | g2 | 103 | equal | 0 | 0 |
+| features -> weapons | `FeatureAnimEntry::bytes_8` | projectiles | g1 | 103 | equal | 0 | 0 |
 
 ## ai
 
@@ -763,8 +763,8 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| ai -> orders | `Unit::group` | units | g1 | 102 | equal | 0 | 0 |
-| units -> ai | `Unit::group` | units | g11 | 102 | equal | 0 | 0 |
+| ai -> orders | `Unit::group` | units | g1 | 103 | equal | 0 | 0 |
+| units -> ai | `Unit::group` | units | g11 | 103 | equal | 0 | 0 |
 
 ## pathfinding
 
@@ -1047,8 +1047,8 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| features -> weapons | `FeatureAnimEntry::bytes_8` | projectiles | g1 | 102 | equal | 0 | 0 |
-| weapons -> orders | `Unit::field_1e` | units | g3 | 102 | equal | 0 | 1688 |
+| features -> weapons | `FeatureAnimEntry::bytes_8` | projectiles | g1 | 103 | equal | 0 | 0 |
+| weapons -> orders | `Unit::field_1e` | units | g3 | 103 | equal | 0 | 1688 |
 
 ## targeting
 
@@ -1213,7 +1213,7 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| units -> targeting | `Unit::activateFlags` | units | g2 | 102 | equal | 0 | 0 |
+| units -> targeting | `Unit::activateFlags` | units | g2 | 103 | equal | 0 | 0 |
 
 ## los_radar
 
@@ -1385,8 +1385,8 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| los_radar -> players | `bits_142f1` | tail | g1 | 102 | equal | 0 | 0 |
-| orders -> los_radar | `Order::pos` | units | g1 | 102 | equal | 0 | 0 |
+| los_radar -> players | `bits_142f1` | tail | g1 | 103 | equal | 0 | 0 |
+| orders -> los_radar | `Order::pos` | units | g1 | 103 | equal | 0 | 0 |
 
 ## orders
 
@@ -1605,15 +1605,15 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| ai -> orders | `Unit::group` | units | g1 | 102 | equal | 0 | 0 |
-| features -> orders | `FeatureAnimEntry::bytes_10` | units | g2 | 102 | equal | 0 | 0 |
-| orders -> los_radar | `Order::pos` | units | g1 | 102 | equal | 0 | 0 |
-| orders -> movement | `Order::unit` | projectiles | g11 | 102 | equal | 0 | 0 |
-| units -> orders | `Unit::activateFlags` | units | g3 | 102 | equal | 0 | 1688 |
-| units -> orders | `Unit::group` | units | g12 | 102 | equal | 0 | 0 |
-| units -> orders | `Unit::killCount` | units | g3 | 102 | equal | 0 | 1688 |
-| units -> orders | `Unit::lastDamageType` | units | g10 | 102 | equal | 0 | 0 |
-| weapons -> orders | `Unit::field_1e` | units | g3 | 102 | equal | 0 | 1688 |
+| ai -> orders | `Unit::group` | units | g1 | 103 | equal | 0 | 0 |
+| features -> orders | `FeatureAnimEntry::bytes_10` | units | g2 | 103 | equal | 0 | 0 |
+| orders -> los_radar | `Order::pos` | units | g1 | 103 | equal | 0 | 0 |
+| orders -> movement | `Order::unit` | projectiles | g11 | 103 | equal | 0 | 0 |
+| units -> orders | `Unit::activateFlags` | units | g3 | 103 | equal | 0 | 1688 |
+| units -> orders | `Unit::group` | units | g12 | 103 | equal | 0 | 0 |
+| units -> orders | `Unit::killCount` | units | g3 | 103 | equal | 0 | 1688 |
+| units -> orders | `Unit::lastDamageType` | units | g10 | 103 | equal | 0 | 0 |
+| weapons -> orders | `Unit::field_1e` | units | g3 | 103 | equal | 0 | 1688 |
 
 ## units
 
@@ -1823,12 +1823,12 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| units -> ai | `Unit::group` | units | g11 | 102 | equal | 0 | 0 |
-| units -> orders | `Unit::activateFlags` | units | g3 | 102 | equal | 0 | 1688 |
-| units -> orders | `Unit::group` | units | g12 | 102 | equal | 0 | 0 |
-| units -> orders | `Unit::killCount` | units | g3 | 102 | equal | 0 | 1688 |
-| units -> orders | `Unit::lastDamageType` | units | g10 | 102 | equal | 0 | 0 |
-| units -> targeting | `Unit::activateFlags` | units | g2 | 102 | equal | 0 | 0 |
+| units -> ai | `Unit::group` | units | g11 | 103 | equal | 0 | 0 |
+| units -> orders | `Unit::activateFlags` | units | g3 | 103 | equal | 0 | 1688 |
+| units -> orders | `Unit::group` | units | g12 | 103 | equal | 0 | 0 |
+| units -> orders | `Unit::killCount` | units | g3 | 103 | equal | 0 | 1688 |
+| units -> orders | `Unit::lastDamageType` | units | g10 | 103 | equal | 0 | 0 |
+| units -> targeting | `Unit::activateFlags` | units | g2 | 103 | equal | 0 | 0 |
 
 ## players
 
@@ -1960,7 +1960,7 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| los_radar -> players | `bits_142f1` | tail | g1 | 102 | equal | 0 | 0 |
+| los_radar -> players | `bits_142f1` | tail | g1 | 103 | equal | 0 | 0 |
 
 ## map
 
@@ -2140,7 +2140,7 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| movement -> map | `PathOrder::pos_z` | units | g11 | 102 | equal | 0 | 0 |
+| movement -> map | `PathOrder::pos_z` | units | g11 | 103 | equal | 0 | 0 |
 
 ## scripts
 
@@ -2459,8 +2459,8 @@ The 15 groups with the most rows are shown.
 
 | edge | item | phase | group | scenarios | result | defer_held | defer_third_stores |
 |---|---|---|---|---|---|---|---|
-| movement -> map | `PathOrder::pos_z` | units | g11 | 102 | equal | 0 | 0 |
-| orders -> movement | `Order::unit` | projectiles | g11 | 102 | equal | 0 | 0 |
+| movement -> map | `PathOrder::pos_z` | units | g11 | 103 | equal | 0 | 0 |
+| orders -> movement | `Order::unit` | projectiles | g11 | 103 | equal | 0 | 0 |
 
 ## mission
 

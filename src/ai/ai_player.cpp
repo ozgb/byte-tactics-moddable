@@ -866,8 +866,9 @@ void SpatialTimer::OnTimer()
         step = Offset(angle, 0x1400000);
     }
     probe += step;
-    if (IsVisible((Player*)group->player, (Vec3Words*)&probe)) {
-        int r = SumUnitRatingsInRange(player, &probe, 0xa0);
+    Vec3 here = probe;
+    if (IsVisible((Player*)group->player, (Vec3Words*)&here)) {
+        int r = SumUnitRatingsInRange(player, &here, 0xa0);
         if (RandomInt(r) > RandomInt(bestRating)) {
             bestRating = r;
             best = probe;

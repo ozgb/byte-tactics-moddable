@@ -157,6 +157,12 @@
         "recording": "orders-guard-attacked.txt",
         "expect": 10,
         "field": "Order#3.created"
+      },
+      {
+        "define": "BT_REPLAY_INJECT_FEATURE_SHIFT=-204",
+        "recording": "orders-tier2-core.txt",
+        "expect": 2,
+        "field": "import 2 scripts.FindScript"
       }
     ]
   }

@@ -769,7 +769,7 @@ the dump as section "Who records the dump's events" states.
 | `services.ScheduleTargetingFireAtWill` | `targeting.FindBestTargetIfFireAtWill` | picks the best enemy for a unit that fires at will |
 | `services.ScheduleMapCanBuildAt` | `map.CanBuildAt` | asks whether a unit type can be built at a cell; the recording's `SimGlobals.g_lastPlaceMetalSum` output is the placement record the callee filled |
 | `services.ScheduleMapCanPlaceUnitFootprint` | `map.CanPlaceUnitFootprint` | asks whether a unit type's footprint fits at a cell, with the same output |
-| `services.ScheduleMapPickReclaimable` | `map.PickRandomReclaimableResourcesInRadius` | picks the best reclaimable energy feature and metal feature within a radius of a position (`docs/map-interface.md`); the `energy` and `metal` arguments are the addresses of 4-byte cells of the module, each holding the address of a `Vec3` of the module's own or 0, and `energyAmount` and `metalAmount` are the addresses of floats, as the paragraph below says |
+| `services.ScheduleMapPickReclaimable` | `map.PickRandomReclaimableResourcesInRadius` | picks the best reclaimable energy feature and metal feature within a radius of a position (`docs/map-interface.md`); the `energy` and `metal` arguments are the addresses of 4-byte cells of the module, each holding the address of a `Vec3` of the module's own, and `energyAmount` and `metalAmount` are the addresses of floats, as the paragraph below says |
 | `services.ScheduleEconomySpend` | `economy.Spend` | spends a player's energy and metal (an `EconomySpend`) |
 | `services.ScheduleEconomyRequestGranted` | `economy.RequestGranted` | asks whether a unit's request for resources would be granted |
 | `services.ScheduleMetalExtraction` | `economy.UpdateMetalExtraction` | sets a metal extractor's rate |
@@ -779,9 +779,9 @@ The kinds each module's outbox carries are the rows of `data/routes.csv` with th
 `map.PickRandomReclaimableResourcesInRadius` is synchronous and draws from the game logic stream, so a module that calls it
 gets the draws in the order of the call (`docs/map-interface.md`, section 6). The call takes the position (the address of a
 `Vec3`), the radius as an integer, and the four out arguments. For each kind the scan found (energy first, then metal), the
-callee writes the chosen position's `x` and `z` into the `Vec3` the cell points at (its `y` is not written), leaves the cell
+callee writes the chosen position's `x` and `z` into the `Vec3` the cell points at (its `y` is written too, with an indeterminate value that no caller reads, so a module must not rely on its own `y` surviving), leaves the cell
 as it was, and writes the amount into the float. For a kind it found nothing of, it writes 0 into the cell and 0.0 into the
-float. A cell that holds 0 on entry is a null `Vec3`, which the callee writes through when it finds the kind, so a module always points its cells at values of its own. The result is 1 when
+float. A module gives each cell the address of a `Vec3` of its own and each amount the address of a float of its own; the call is refused with an import error, as `Emit`'s refusals are, when an address is 0 or too near the end of the module's memory to hold its value, or when a cell's value is 0 or leaves less than 12 bytes (a `Vec3`) to the end of memory. The result is 1 when
 either kind was found, else 0. The recording's import line holds the radius and the result, followed by
 `o energy`, `o energyAmount`, `o metal` and `o metalAmount` lines (`docs/replay-format.md`, "A service that leaves a block
 field behind"): the position is `(x,z)` or `null` (the cell now holds 0), and the amount is a float's bits.

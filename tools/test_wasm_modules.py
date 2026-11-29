@@ -804,10 +804,44 @@ class GlueManifestTests(unittest.TestCase):
         self.assertIn("ScheduleMapCanBuildAt(unit, *cell, type, player)", self.tables)
         self.assertIn("ScheduleMapPickReclaimable(pos, range, energy, energyAmount, metal, metalAmount)", self.tables)
 
-    def test_the_reclaim_pick_import_reads_its_out_pointers_as_cells_of_the_module(self):
+    def reclaim_pick_thunk(self):
         start = self.tables.index("const char* __cdecl GlueImportMapPickRandomReclaimableResourcesInRadius")
-        thunk = self.tables[start:self.tables.index("\n}\n", start)]
-        self.assertIn("Vec3* energyTo = *energyCell == 0 ? nullptr : (Vec3*)GlueLinear(*energyCell);", thunk)
+        return self.tables[start:self.tables.index("\n}\n", start)]
+
+    def refusal(self, thunk, argument, what, size):
+        return ('GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "%s", %s, %s))\n        return error;'
+                % (what, argument, size))
+
+    def test_the_reclaim_pick_refuses_a_cell_address_that_is_zero_or_outside_memory(self):
+        thunk = self.reclaim_pick_thunk()
+        for slot in (2, 4):
+            self.assertIn(self.refusal(thunk, "(unsigned)a[%d].i32" % slot, "argument %d is null or outside the module memory" % slot,
+                                       "sizeof(unsigned)"), thunk)
+
+    def test_the_reclaim_pick_refuses_a_cell_value_that_is_zero_or_leaves_no_room_for_a_vec3(self):
+        thunk = self.reclaim_pick_thunk()
+        for slot, name in ((2, "energy"), (4, "metal")):
+            self.assertIn(self.refusal(thunk, "*%sCell" % name, "the cell of argument %d is null or points outside the module memory" % slot,
+                                       "sizeof(Vec3)"), thunk)
+            self.assertLess(thunk.index("*%sCell, sizeof(Vec3)" % name), thunk.index("%sTo = (Vec3*)GlueLinear" % name))
+            self.assertNotIn("== 0 ? nullptr", thunk)
+
+    def test_the_reclaim_pick_refuses_an_amount_address_that_is_zero_or_outside_memory(self):
+        thunk = self.reclaim_pick_thunk()
+        for slot in (3, 5):
+            self.assertIn(self.refusal(thunk, "(unsigned)a[%d].i32" % slot, "argument %d is null or outside the module memory" % slot,
+                                       "sizeof(float)"), thunk)
+
+    def test_the_range_check_refuses_zero_and_an_address_whose_size_runs_past_the_memory(self):
+        core = open(os.path.join(wm.ROOT, "src", "wasm", "module_glue.cpp")).read()
+        start = core.index("const char* GlueRangeError(")
+        body = core[start:core.index("\n}\n", start)]
+        self.assertIn("if (address == 0)", body)
+        self.assertIn("size > ModulesMemory()->size - address", body)
+
+    def test_the_reclaim_pick_import_reads_its_out_pointers_as_cells_of_the_module(self):
+        thunk = self.reclaim_pick_thunk()
+        self.assertIn("Vec3* energyTo = (Vec3*)GlueLinear(*energyCell);", thunk)
         self.assertIn("Vec3** metal = &metalTo;", thunk)
         self.assertIn("*metalCell = address;", thunk)
         orders = next(m for m in self.game["modules"] if m["name"] == "orders")

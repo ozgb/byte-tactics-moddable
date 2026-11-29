@@ -5344,17 +5344,25 @@ const char* __cdecl GlueImportMapPickRandomReclaimableResourcesInRadius(wasmtime
     GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 0);
     Vec3* pos = (Vec3*)GlueLinear((unsigned)a[0].i32);
     int range = (int)a[1].i32;
-    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 2);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 2 is null or outside the module memory", (unsigned)a[2].i32, sizeof(unsigned)))
+        return error;
     unsigned* energyCell = (unsigned*)GlueLinear((unsigned)a[2].i32);
-    Vec3* energyTo = *energyCell == 0 ? nullptr : (Vec3*)GlueLinear(*energyCell);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "the cell of argument 2 is null or points outside the module memory", *energyCell, sizeof(Vec3)))
+        return error;
+    Vec3* energyTo = (Vec3*)GlueLinear(*energyCell);
     Vec3** energy = &energyTo;
-    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 3);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 3 is null or outside the module memory", (unsigned)a[3].i32, sizeof(float)))
+        return error;
     float* energyAmount = (float*)GlueLinear((unsigned)a[3].i32);
-    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 4);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 4 is null or outside the module memory", (unsigned)a[4].i32, sizeof(unsigned)))
+        return error;
     unsigned* metalCell = (unsigned*)GlueLinear((unsigned)a[4].i32);
-    Vec3* metalTo = *metalCell == 0 ? nullptr : (Vec3*)GlueLinear(*metalCell);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "the cell of argument 4 is null or points outside the module memory", *metalCell, sizeof(Vec3)))
+        return error;
+    Vec3* metalTo = (Vec3*)GlueLinear(*metalCell);
     Vec3** metal = &metalTo;
-    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 5);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 5 is null or outside the module memory", (unsigned)a[5].i32, sizeof(float)))
+        return error;
     float* metalAmount = (float*)GlueLinear((unsigned)a[5].i32);
     int result = ScheduleMapPickReclaimable(pos, range, energy, energyAmount, metal, metalAmount);
     {

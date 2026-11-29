@@ -1543,7 +1543,7 @@ The services a delivered event makes, such as
 A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
 
 A publish that the engine delivers at once to the publisher's own inbox (orders' COMMAND, outside the tick: `data/routes.csv`) is the
-same form: the `i services.SchedPublish <outbox> <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
+same form: the `i services.Emit (<effect value>) <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
 lines of the events it ran through the recorded subsystem's own `Apply` (the queue the inbox held, then the event itself), and the
 replayer calls `Apply` through the seam with each and compares the result at `<import>.c[<k>]`, as above. A WASM module's `Apply`
 runs inside its `Emit` import for this (`docs/module-abi.md`, section 9.3, "The nesting rule"). A publish with no such delivery has no `c` line,

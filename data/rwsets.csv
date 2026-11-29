@@ -47626,6 +47626,7 @@ address,function,file,kind,target
 ,EventRoots,src/harness/replay.cpp,call,Add
 ,EventRoots,src/harness/replay.cpp,call,ReplayEventGroup
 ,EventRoots,src/harness/replay.cpp,call,ReplayEventObject
+,EventRoots,src/harness/replay.cpp,call,ReplayFail
 ,EventRoots,src/harness/replay.cpp,call,ReplayTableElement
 ,EventRoots,src/harness/replay.cpp,call,ReplayWeaponAt
 ,EventRoots,src/harness/replay.cpp,call,SimBlockBase
@@ -69012,6 +69013,7 @@ address,function,file,kind,target
 ,ReplayObjectTable::Counts,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
 ,ReplayObjectTable::Counts,src/harness/replay_objects.cpp,function,
 ,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,ReplayObjectTable::Unbind
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,isalnum
 ,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,sprintf
 ,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,strlen
 ,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,strstr

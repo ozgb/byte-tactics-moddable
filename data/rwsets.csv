@@ -43241,6 +43241,12 @@ address,function,file,kind,target
 ,AddLiveRoots,src/harness/replay.cpp,field_read,ReplayRoots::kind
 ,AddLiveRoots,src/harness/replay.cpp,field_read,ReplayRoots::object
 ,AddLiveRoots,src/harness/replay.cpp,function,
+,AddOutPtrXz,src/harness/replay.cpp,call,ReplayText::Add
+,AddOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddChar
+,AddOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddInt
+,AddOutPtrXz,src/harness/replay.cpp,field_read,Vec3::x
+,AddOutPtrXz,src/harness/replay.cpp,field_read,Vec3::z
+,AddOutPtrXz,src/harness/replay.cpp,function,
 ,AddPictureLine,src/harness/display_log.cpp,call,Fail
 ,AddPictureLine,src/harness/display_log.cpp,call,HashRun
 ,AddPictureLine,src/harness/display_log.cpp,call,PictureText
@@ -43928,12 +43934,10 @@ address,function,file,kind,target
 ,ArgOutPtr,src/harness/replay.cpp,call,Table
 ,ArgOutPtr,src/harness/replay.cpp,deref_read,*void
 ,ArgOutPtr,src/harness/replay.cpp,function,
+,ArgOutPtrXz,src/harness/replay.cpp,call,AddOutPtrXz
 ,ArgOutPtrXz,src/harness/replay.cpp,call,ReplayText::Add
 ,ArgOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddChar
-,ArgOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddInt
 ,ArgOutPtrXz,src/harness/replay.cpp,deref_read,*Vec3
-,ArgOutPtrXz,src/harness/replay.cpp,field_read,Vec3::x
-,ArgOutPtrXz,src/harness/replay.cpp,field_read,Vec3::z
 ,ArgOutPtrXz,src/harness/replay.cpp,function,
 ,ArgOutUnitBuffer,src/harness/replay.cpp,call,ReplayAddObjectName
 ,ArgOutUnitBuffer,src/harness/replay.cpp,call,ReplayText::Add
@@ -50842,6 +50846,17 @@ address,function,file,kind,target
 ,GlueImportMapIsPadSlotFree,src/wasm/glue_tables.cpp,function,
 ,GlueImportMapIsPadSlotFree,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportMapIsPadSlotFree,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(Unit *, int) __attribute__((stdcall)) [MapSeam::IsPadSlotFree]"
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueAddressOf
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueRangeError
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,ScheduleMapPickReclaimable
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,deref_read,*unsigned int
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,deref_write,*unsigned int
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueImportMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -53242,6 +53257,11 @@ address,function,file,kind,target
 ,GluePlayersUpdatePlayersOnStream,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersUpdatePlayersOnStream,src/wasm/glue_tables.cpp,function,
 ,GluePlayersUpdatePlayersOnStream,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GlueRangeError,src/wasm/module_glue.cpp,call,GlueImportError
+,GlueRangeError,src/wasm/module_glue.cpp,call,GlueInMemory
+,GlueRangeError,src/wasm/module_glue.cpp,call,ModulesMemory
+,GlueRangeError,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
+,GlueRangeError,src/wasm/module_glue.cpp,function,
 ,GlueResult,src/wasm/module_glue.cpp,call,GlueInMemory
 ,GlueResult,src/wasm/module_glue.cpp,call,GlueLinear
 ,GlueResult,src/wasm/module_glue.cpp,call,GlueStop
@@ -68734,7 +68754,9 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddAlloc
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddAllocName
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddDoubleBits
+,ReplayImportEnd,src/harness/replay_services.inc,call,AddFloatBits
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddHandle
+,ReplayImportEnd,src/harness/replay_services.inc,call,AddOutPtrXz
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddRealloc
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddResult
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddSnapshot
@@ -68760,6 +68782,8 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayText::AddText
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayText::Clear
 ,ReplayImportEnd,src/harness/replay_services.inc,call,Table
+,ReplayImportEnd,src/harness/replay_services.inc,deref_read,*Vec3
+,ReplayImportEnd,src/harness/replay_services.inc,deref_read,*float
 ,ReplayImportEnd,src/harness/replay_services.inc,deref_read,*int
 ,ReplayImportEnd,src/harness/replay_services.inc,deref_read,*unsigned int
 ,ReplayImportEnd,src/harness/replay_services.inc,field_escape,ReplayImport::args

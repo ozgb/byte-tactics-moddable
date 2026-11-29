@@ -916,20 +916,25 @@ void ArgOutPtr(ReplayText& t, const char* name, unsigned kind, const void* const
     t.AddChar('\n');
 }
 
+void AddOutPtrXz(ReplayText& t, const Vec3* p)
+{
+    if (p == nullptr) {
+        t.Add("null");
+    } else {
+        t.AddChar('(');
+        t.AddInt(p->x);
+        t.AddChar(',');
+        t.AddInt(p->z);
+        t.AddChar(')');
+    }
+}
+
 void ArgOutPtrXz(ReplayText& t, const char* name, const Vec3* const* pp)
 {
     t.Add("  o ");
     t.Add(name);
     t.AddChar(' ');
-    if (*pp == nullptr) {
-        t.Add("null");
-    } else {
-        t.AddChar('(');
-        t.AddInt((*pp)->x);
-        t.AddChar(',');
-        t.AddInt((*pp)->z);
-        t.AddChar(')');
-    }
+    AddOutPtrXz(t, *pp);
     t.AddChar('\n');
 }
 

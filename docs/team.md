@@ -139,7 +139,7 @@ Only the maintainer merges. A branch doesn't have to contain `moddable`'s head t
 
 ## The generated docs
 
-Pull requests do not regenerate `docs/subsystems.md` or the count table of `docs/state.md`, and the checks of those two docs run only on pushes to `moddable`, not on pull requests. A pull request that edits their prose still passes commentlint and citecheck. After each push to `moddable`, the `Regenerate docs` workflow regenerates both and opens or updates the pull request `bot/regen-docs` with the result, and starts `CI` on its branch. The maintainer merges it on green like any doc-only change. Leads drop "regenerate subsystems.md" from their merge steps. The CSVs in `data/` stay as they are: a lead regenerates them.
+Pull requests do not regenerate `docs/subsystems.md` or the count table of `docs/state.md`, and the checks of those two docs run only on the bot pull request's branch (`bot/regen-docs`), not on pull requests and not on `moddable`, so the bot pull request checks these docs and `moddable` stays green between a merge and the bot pull request landing. A pull request that edits their prose still passes commentlint and citecheck. After each push to `moddable`, the `Regenerate docs` workflow regenerates both and opens or updates the pull request `bot/regen-docs` with the result, and starts `CI` on its branch. The maintainer merges it on green like any doc-only change. Leads drop "regenerate subsystems.md" from their merge steps. The CSVs in `data/` stay as they are: a lead regenerates them.
 
 ## Labels
 

@@ -552,6 +552,18 @@ int __stdcall ScheduleMapPickReclaimable(Vec3* pos, int range, Vec3** energy, fl
     Space(t);
     t.AddInt((int)range);
     const char* result = Enter(t);
+    const char* energyText = OutValue("energy");
+    if (energyText != nullptr && energy != nullptr)
+        ParseOutPtrXz(energyText, energy);
+    const char* energyAmountText = OutValue("energyAmount");
+    if (energyAmountText != nullptr && energyAmount != nullptr)
+        ParseScalar(energyAmountText, *energyAmount);
+    const char* metalText = OutValue("metal");
+    if (metalText != nullptr && metal != nullptr)
+        ParseOutPtrXz(metalText, metal);
+    const char* metalAmountText = OutValue("metalAmount");
+    if (metalAmountText != nullptr && metalAmount != nullptr)
+        ParseScalar(metalAmountText, *metalAmount);
     return atoi(result);
 }
 

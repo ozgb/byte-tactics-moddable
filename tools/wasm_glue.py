@@ -561,6 +561,7 @@ def import_thunk(w, group, slot, function):
     w("{")
     names = []
     fixups = []
+    cells = []
     specs = [dict(s, **s.get("import", {})) for s in slot.specs]
     for i, ((ctype, name), spec) in enumerate(zip(slot.params, specs)):
         if not pointer(ctype):
@@ -572,6 +573,13 @@ def import_thunk(w, group, slot, function):
             w(f"    if ({name}Error != nullptr)")
             w(f"        return {name}Error;")
             w(f"    {ctype} {name} = ({ctype}){name}Native;")
+        elif spec.get("mode") == "outptr":
+            base = pointee(pointee(ctype))
+            w(f"    GLUE_NEED(\"{label}\", {i});")
+            w(f"    unsigned* {name}Cell = (unsigned*)GlueLinear((unsigned)a[{i}].i32);")
+            w(f"    {base}* {name}To = *{name}Cell == 0 ? nullptr : ({base}*)GlueLinear(*{name}Cell);")
+            w(f"    {ctype} {name} = &{name}To;")
+            cells.append(name)
         elif (group, slot.name, name) in LOAD_DATA_ARGS:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
@@ -606,6 +614,14 @@ def import_thunk(w, group, slot, function):
         w("        if (error != nullptr)")
         w("            return error;")
         w(f"        *(unsigned*){name} = address;")
+        w("    }")
+    for name in cells:
+        w("    {")
+        w("        unsigned address;")
+        w(f"        const char* error = GlueAddressOf(\"{label}\", {name}To, 0, &address, \"pointer\");")
+        w("        if (error != nullptr)")
+        w("            return error;")
+        w(f"        *{name}Cell = address;")
         w("    }")
     if slot.ret != "void":
         if pointer(slot.ret):

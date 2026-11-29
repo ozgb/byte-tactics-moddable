@@ -5992,7 +5992,7 @@ static const unsigned char kReplayMapCanPlaceFootprintAtReads[] = { 1, 2, 17, 19
 static const unsigned short kReplayMapCanPlaceFootprintAtObjReads[] = { 48, 49, 52, 105, 107, 140, 142, 143, 150, 264, 265, 267, 268, 269, 270, 271, 272, 488 };
 static const unsigned short kReplayMapIsPadSlotFreeObjReads[] = { 70, 72, 98, 99 };
 static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusAllOf[] = { ROK_FEATURE };
-static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusReads[] = { 87, 88, 89 };
+static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusReads[] = { 1, 2, 87, 88, 89 };
 static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusWrites[] = { 87, 88, 89 };
 static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusObjReads[] = { 479, 480, 488 };
 static const unsigned short kReplayMapGetGroundHeightAllOf[] = { ROK_CELL };
@@ -6232,7 +6232,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "SnapWorldPosToFootprint", SUB_MAP, kReplayMapSnapWorldPosToFootprintReads, 3, nullptr, 0, kReplayMapSnapWorldPosToFootprintObjReads, 9, nullptr, 0, kReplayMapSnapWorldPosToFootprintAllOf, 1 },
     { "CanPlaceFootprintAt", SUB_MAP, kReplayMapCanPlaceFootprintAtReads, 6, nullptr, 0, kReplayMapCanPlaceFootprintAtObjReads, 18, nullptr, 0, kReplayMapCanPlaceFootprintAtAllOf, 3 },
     { "IsPadSlotFree", SUB_MAP, nullptr, 0, nullptr, 0, kReplayMapIsPadSlotFreeObjReads, 4, nullptr, 0, nullptr, 0 },
-    { "PickRandomReclaimableResourcesInRadius", SUB_MAP, kReplayMapPickRandomReclaimableResourcesInRadiusReads, 3, kReplayMapPickRandomReclaimableResourcesInRadiusWrites, 3, kReplayMapPickRandomReclaimableResourcesInRadiusObjReads, 3, nullptr, 0, kReplayMapPickRandomReclaimableResourcesInRadiusAllOf, 1 },
+    { "PickRandomReclaimableResourcesInRadius", SUB_MAP, kReplayMapPickRandomReclaimableResourcesInRadiusReads, 5, kReplayMapPickRandomReclaimableResourcesInRadiusWrites, 3, kReplayMapPickRandomReclaimableResourcesInRadiusObjReads, 3, nullptr, 0, kReplayMapPickRandomReclaimableResourcesInRadiusAllOf, 1 },
     { "GetGroundHeight", SUB_MAP, kReplayMapGetGroundHeightReads, 2, nullptr, 0, kReplayMapGetGroundHeightObjReads, 1, nullptr, 0, kReplayMapGetGroundHeightAllOf, 1 },
     { "PassMapGet", SUB_MAP, nullptr, 0, nullptr, 0, kReplayMapPassMapGetObjReads, 2, nullptr, 0, kReplayMapPassMapGetAllOf, 1 },
     { "PassMapInBounds", SUB_MAP, nullptr, 0, nullptr, 0, kReplayMapPassMapInBoundsObjReads, 2, nullptr, 0, kReplayMapPassMapInBoundsAllOf, 1 },

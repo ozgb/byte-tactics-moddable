@@ -4246,6 +4246,12 @@ def render_service_end(services: list[dict]) -> str:
             elif "int" in o:
                 L.append('        t.Add("\\n  o %s ");' % o["label"])
                 L.append("        t.AddInt(*(const int*)a[%d].v.p);" % index[o["int"]])
+            elif "vec3xz" in o:
+                L.append('        t.Add("\\n  o %s ");' % o["label"])
+                L.append("        AddOutPtrXz(t, *(const Vec3* const*)a[%d].v.p);" % index[o["vec3xz"]])
+            elif "f32" in o:
+                L.append('        t.Add("\\n  o %s ");' % o["label"])
+                L.append("        AddFloatBits(t, *(const float*)a[%d].v.p);" % index[o["f32"]])
             else:
                 L.append('        t.Add("\\n  o %s ");' % o["label"])
                 L.append("        t.AddString((const char*)a[%d].v.p);" % index[o["text"]])
@@ -4283,6 +4289,12 @@ def service_result_lines(s: dict, ctx: str) -> list[str]:
             elif "int" in o:
                 L.append('const char* %sText = OutValue("%s");' % (o["int"], o["label"]))
                 L.append("if (%sText != nullptr && %s != nullptr)\n    *%s = atoi(%sText);" % (o["int"], o["int"], o["int"], o["int"]))
+            elif "vec3xz" in o:
+                L.append('const char* %sText = OutValue("%s");' % (o["vec3xz"], o["label"]))
+                L.append("if (%sText != nullptr && %s != nullptr)\n    ParseOutPtrXz(%sText, %s);" % (o["vec3xz"], o["vec3xz"], o["vec3xz"], o["vec3xz"]))
+            elif "f32" in o:
+                L.append('const char* %sText = OutValue("%s");' % (o["f32"], o["label"]))
+                L.append("if (%sText != nullptr && %s != nullptr)\n    ParseScalar(%sText, *%s);" % (o["f32"], o["f32"], o["f32"], o["f32"]))
             else:
                 L.append('const char* %sText = OutValue("%s");' % (o["text"], o["label"]))
                 L.append("if (%sText != nullptr)\n    ParseQuoted(%sText, %s, (unsigned)%s);" % (o["text"], o["text"], o["text"], o["size"]))

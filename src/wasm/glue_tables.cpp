@@ -5339,6 +5339,42 @@ const char* __cdecl GlueImportMapIsPadSlotFree(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportMapPickRandomReclaimableResourcesInRadius(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 0);
+    Vec3* pos = (Vec3*)GlueLinear((unsigned)a[0].i32);
+    int range = (int)a[1].i32;
+    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 2);
+    unsigned* energyCell = (unsigned*)GlueLinear((unsigned)a[2].i32);
+    Vec3* energyTo = *energyCell == 0 ? nullptr : (Vec3*)GlueLinear(*energyCell);
+    Vec3** energy = &energyTo;
+    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 3);
+    float* energyAmount = (float*)GlueLinear((unsigned)a[3].i32);
+    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 4);
+    unsigned* metalCell = (unsigned*)GlueLinear((unsigned)a[4].i32);
+    Vec3* metalTo = *metalCell == 0 ? nullptr : (Vec3*)GlueLinear(*metalCell);
+    Vec3** metal = &metalTo;
+    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 5);
+    float* metalAmount = (float*)GlueLinear((unsigned)a[5].i32);
+    int result = ScheduleMapPickReclaimable(pos, range, energy, energyAmount, metal, metalAmount);
+    {
+        unsigned address;
+        const char* error = GlueAddressOf("map.PickRandomReclaimableResourcesInRadius", energyTo, 0, &address, "pointer");
+        if (error != nullptr)
+            return error;
+        *energyCell = address;
+    }
+    {
+        unsigned address;
+        const char* error = GlueAddressOf("map.PickRandomReclaimableResourcesInRadius", metalTo, 0, &address, "pointer");
+        if (error != nullptr)
+            return error;
+        *metalCell = address;
+    }
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportMapSnapWorldPosToFootprint(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("map.SnapWorldPosToFootprint", 0);
@@ -6388,6 +6424,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"map", "GetCellMeanHeight", "i>i", GlueImportMapGetCellMeanHeight},
     {"map", "GetGroundHeight", "i>i", GlueImportMapGetGroundHeight},
     {"map", "IsPadSlotFree", "ii>i", GlueImportMapIsPadSlotFree},
+    {"map", "PickRandomReclaimableResourcesInRadius", "iiiiii>i", GlueImportMapPickRandomReclaimableResourcesInRadius},
     {"map", "SnapWorldPosToFootprint", "ii>", GlueImportMapSnapWorldPosToFootprint},
     {"map", "UnitsInRange", "iiiii>i", GlueImportMapUnitsInRange},
     {"mission", "GetGameType", ">i", GlueImportMissionGetGameType},

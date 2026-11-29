@@ -802,6 +802,17 @@ class GlueManifestTests(unittest.TestCase):
     def test_the_scheduled_imports_call_the_wrappers(self):
         self.assertIn("ScheduleEconomyRequestGranted(unit, resources)", self.tables)
         self.assertIn("ScheduleMapCanBuildAt(unit, *cell, type, player)", self.tables)
+        self.assertIn("ScheduleMapPickReclaimable(pos, range, energy, energyAmount, metal, metalAmount)", self.tables)
+
+    def test_the_reclaim_pick_import_reads_its_out_pointers_as_cells_of_the_module(self):
+        start = self.tables.index("const char* __cdecl GlueImportMapPickRandomReclaimableResourcesInRadius")
+        thunk = self.tables[start:self.tables.index("\n}\n", start)]
+        self.assertIn("Vec3* energyTo = *energyCell == 0 ? nullptr : (Vec3*)GlueLinear(*energyCell);", thunk)
+        self.assertIn("Vec3** metal = &metalTo;", thunk)
+        self.assertIn("*metalCell = address;", thunk)
+        orders = next(m for m in self.game["modules"] if m["name"] == "orders")
+        self.assertEqual(orders["imports"]["map"]["PickRandomReclaimableResourcesInRadius"],
+                         [["linear", "int", "linear", "linear", "linear", "linear"], "int"])
 
     def test_a_module_whose_code_records_sim_events_imports_record_sim_event(self):
         callers = self.glue.sim_event_callers()

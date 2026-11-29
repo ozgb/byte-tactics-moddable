@@ -698,6 +698,7 @@ call 685 NewPathOrderToUnitAtAngle
   m PathOrder#1.ref.next PathOrder#2.ref
   m PathOrder#2.ref.next Order#2.link
   m PathOrder#2.ref.value null
+  m PlainOrderFx#1 PathOrder#1
   w PathOrder#1.approachRadius 0
   w PathOrder#1.flags 5
   w PathOrder#1.posX 31034852
@@ -1118,6 +1119,7 @@ call 700 NewPathOrderToUnitAtAngle
   m PathOrder#2.ref.owner Unit#2
   m PathOrder#2.ref.next PathOrder#1.ref
   m PathOrder#1.ref.next Order#2.link
+  m PlainOrderFx#2 PathOrder#2
   w PathOrder#2.flags 5
   w PathOrder#2.posX 30534220
   w PathOrder#2.posY 5111808
@@ -1527,6 +1529,7 @@ call 715 NewPathOrderToUnitAtAngle
   m PathOrder#1.ref.owner Unit#2
   m PathOrder#1.ref.next PathOrder#2.ref
   m PathOrder#2.ref.next Order#2.link
+  m PlainOrderFx#3 PathOrder#1
   w PathOrder#1.flags 5
   w PathOrder#1.posX 30413232
   w PathOrder#1.posY 4128768
@@ -1931,6 +1934,7 @@ call 730 NewPathOrderToUnitAtAngle
   m PathOrder#2.ref.owner Unit#2
   m PathOrder#2.ref.next PathOrder#1.ref
   m PathOrder#1.ref.next Order#2.link
+  m PlainOrderFx#4 PathOrder#2
   w PathOrder#2.flags 5
   w PathOrder#2.posX 30409339
   w PathOrder#2.posY 3145728
@@ -2325,6 +2329,7 @@ call 745 NewPathOrderToUnitAtAngle
   m PathOrder#1.ref.owner Unit#2
   m PathOrder#1.ref.next PathOrder#2.ref
   m PathOrder#2.ref.next Order#2.link
+  m PlainOrderFx#5 PathOrder#1
   w PathOrder#1.flags 5
   w PathOrder#1.posX 30408790
   w PathOrder#1.posY 2162688

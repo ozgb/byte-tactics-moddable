@@ -8039,40 +8039,40 @@ call 30 Apply
   i units.FindUnitTypeId "CORACK" = 87
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#130
-  o Order#130.link.owner null
-  o Order#130.link.next null
-  o Order#130.link.value Order#130
-  o UnitDef#87.footprintz 2
-  o UnitDef#87.minwaterdepth -10000
-  o UnitDef#87.modelMaxYHigh 31
-  o UnitDef#87.flags1 0x009080c9
-  o UnitDef#87.buildtime 13963
-  o UnitDef#87.flags2 0x005006e9
-  o UnitDef#87.capacity 0
-  o UnitDef#87.modelMaxY 2097151
-  o UnitDef#87.range 245
-  o UnitDef#87.footprintx 2
-  o UnitDef#87.maxHealth 1070
-  o UnitDef#87.ids [10] 0:80005d00770087007f006c0074005e00a2007300
-  o UnitDef#87.metalCost f32:0x43a28000
-  o UnitDef#87.modelMinX -1048576
-  o UnitDef#87.modelMinZ -1048576
-  o UnitDef#87.modelMaxX 1048576
-  o UnitDef#87.modelMaxZ 1048576
-  o UnitDef#87.modelSizeZ 2097152
-  o UnitDef#87.radius 1398101
-  o UnitDef#87.maxvelocity 39321
-  o UnitDef#87.buildRate 160
-  o UnitDef#87.buildRange 60
-  o UnitDef#87.attackrunlength 0
-  o UnitDef#87.kamikazedistance 0
-  o UnitDef#87.altitude 0
-  o UnitDef#87.maneuverleashlength 640
-  o UnitDef#87.modelMinY 0
+  m Order#130.link.owner null
+  m Order#130.link.next null
+  m Order#130.link.value Order#130
+  m UnitDef#87.footprintz 2
+  m UnitDef#87.minwaterdepth -10000
+  m UnitDef#87.modelMaxYHigh 31
+  m UnitDef#87.flags1 0x009080c9
+  m UnitDef#87.buildtime 13963
+  m UnitDef#87.flags2 0x005006e9
+  m UnitDef#87.capacity 0
+  m UnitDef#87.modelMaxY 2097151
+  m UnitDef#87.range 245
+  m UnitDef#87.footprintx 2
+  m UnitDef#87.maxHealth 1070
+  m UnitDef#87.ids [10] 0:80005d00770087007f006c0074005e00a2007300
+  m UnitDef#87.metalCost f32:0x43a28000
+  m UnitDef#87.modelMinX -1048576
+  m UnitDef#87.modelMinZ -1048576
+  m UnitDef#87.modelMaxX 1048576
+  m UnitDef#87.modelMaxZ 1048576
+  m UnitDef#87.modelSizeZ 2097152
+  m UnitDef#87.radius 1398101
+  m UnitDef#87.maxvelocity 39321
+  m UnitDef#87.buildRate 160
+  m UnitDef#87.buildRange 60
+  m UnitDef#87.attackrunlength 0
+  m UnitDef#87.kamikazedistance 0
+  m UnitDef#87.altitude 0
+  m UnitDef#87.maneuverleashlength 640
+  m UnitDef#87.modelMinY 0
   i units.UnitRefSetUnit Order#130.link null
   w Unit#251.list Order#130
   w Order#130.state 0
@@ -8197,11 +8197,11 @@ call 31 RunSecondaryOrders
 call 31 RunOrders
   r UnitDef#87.defaultmissiontype 41
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,0) 12
   i units.UnitRefSetUnit Order#130.link null
-  i services.SchedPublish 3 16
-  o Unit#251.activateFlags 1
-  i services.SchedPublish 3 12
+  i services.Emit (304,Unit#251,1,1) 16
+  m Unit#251.activateFlags 1
+  i services.Emit (314,Unit#251,0) 12
   w Order#130.state 1
   w Order#130.flags 6
 call 31 RunSecondaryOrders
@@ -8353,12 +8353,13 @@ call 31 RunOrders
   r Unit#287.heading -16331
   r Unit#287.posX 123459729
   a unit Unit#287
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#287,1) 12
   i movement.NewApproachRadius Order#85 139812352 6760448 88 = ApproachRadius#9
-  i services.SchedPublish 3 12
-  o Order#85.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#287,null) 12
+  m Order#85.subFlags 128
+  m ApproachRadius#8 PlainOrderFx#1
+  i services.Emit (327,Unit#287,PlainOrderFx#1) 12
+  i services.Emit (326,Unit#287,ApproachRadius#9) 12
   w Order#85.attached ApproachRadius#9
   w Order#85.wakeFrame 61
   w Order#85.subFlags 0

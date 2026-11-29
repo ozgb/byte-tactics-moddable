@@ -710,6 +710,14 @@ and resolved as the concrete kind its vtable says (`a event.target ApproachRadiu
 number outside the table, such as the -1 of a spawn with no weapon, adds no root). The check fails for a member that is no `int`
 of a struct of the module's interface header, and for one named twice.
 
+`"groups"` maps a payload member (`Struct.mask`, an array of `unsigned int`) to the member of the same struct that holds the first unit (`Struct.first`, a unit ref):
+`{"OrdersGroupCommand.units": "OrdersGroupCommand.unit"}`. The array is a bitmask of units: bit `b` of word `w` names the unit `w * 32 + b` places after the first unit in the unit pool (`Unit#N` is
+the first, so the bit names `Unit#(N + w * 32 + b)`), as a group command reads it. The lines keep the words (`a event.units0 9`). The recorder makes every unit that a set bit names a root of the
+call, so the slot's reads of it are `r` lines (`ExpandGroupCommand` reads the position of each unit of the group, not only the first), and only the units that a set bit names: a bit
+clear adds no root. A replayer needs no rule of its own for the roots, since the `r` lines name the units; it refuses a recording whose set
+bit names a unit past the pool (`N + w * 32 + b` at or beyond `Game.poolCount`) with `event.units past the unit pool`, as it refuses any event field it cannot restore, and does not walk it.
+The check fails for a mask that is no array of `unsigned int` of a struct of the module's interface header, and for a first that is no unit ref of the same struct.
+
 The `Emit` service, which a module calls to publish an effect, is one `value` followed by the `size` as an `int`
 (`i services.Emit (80,227,136162080,88473600,172703296,-139810,-983040,139810,1) 36`). The value is the payload as the
 value of the payload struct of the effect's kind, chosen by the kind (the effect's first `int`) in the event table that holds it:

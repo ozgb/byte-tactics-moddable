@@ -1436,7 +1436,16 @@ bool ParseEventFields(const char* name, unsigned table, void* buffer)
             return false;
         }
     }
-    return ParseStructFields(name, ReplayEventObject(table, *(int*)buffer), buffer);
+    if (!ParseStructFields(name, ReplayEventObject(table, *(int*)buffer), buffer))
+        return false;
+    void* group[REPLAY_GROUP_MAX];
+    unsigned past;
+    ReplayEventGroup(ReplayEventObject(table, *(int*)buffer), buffer, group, REPLAY_GROUP_MAX, &past);
+    if (past != 0) {
+        sprintf(g_refusedKey, "%s.units past the unit pool", name);
+        return false;
+    }
+    return true;
 }
 
 void ParseEvent(const char* name, unsigned table, void* buffer)
@@ -4940,6 +4949,28 @@ void FormSelfTest()
     memset(buffer, 0, sizeof buffer);
     ParseEvent("event", RET_MOVEMENT, buffer);
     Check(targetBack->target == 0, "and null is 0");
+
+    printf("an event that holds a bitmask of units\n");
+    {
+        ResetBlock();
+        Unit* pool = (Unit*)SimAlloc(8 * (unsigned)sizeof(Unit));
+        g_game->units = pool;
+        g_game->poolCount = 8;
+        char lines[256];
+        sprintf(lines, "  a event.kind %d\n  a event.unit Unit#2\n  a event.units0 9\n", ORDERS_GROUP_COMMAND);
+        LoadCall(lines);
+        unsigned char group[REPLAY_EVENT_MAX];
+        memset(group, 0, sizeof group);
+        ParseEvent("event", RET_ORDERS, group);
+        void* members[REPLAY_GROUP_MAX];
+        unsigned past = 0;
+        unsigned n = ReplayEventGroup(ROK_ORDERSGROUPCOMMAND, group, members, REPLAY_GROUP_MAX, &past);
+        Check(n == 2 && past == 0 && members[0] == &pool[2] && members[1] == &pool[5], "the units a mask names are the first unit and each set bit past it");
+        sprintf(lines, "  a event.kind %d\n  a event.unit Unit#2\n  a event.units0 64\n", ORDERS_GROUP_COMMAND);
+        LoadCall(lines);
+        memset(group, 0, sizeof group);
+        Check(!ParseEventFields("event", RET_ORDERS, group) && strcmp(g_refusedKey, "event.units past the unit pool") == 0, "a bit past the units the recording holds is refused");
+    }
 
     printf("refused values\n");
     LoadCall("  a event.kind 1\n  a event.unit FrameTable#?\n");

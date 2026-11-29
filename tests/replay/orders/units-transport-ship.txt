@@ -1263,6 +1263,7 @@ call 19 RunOrders
 call 19 RunSecondaryOrders
   a unit Unit#251
 call 20 ExpandGroupCommand
+  r Unit#2.flags 0x18240231
   a command.kind 297
   a command.unit Unit#1
   a command.mode 6
@@ -1293,7 +1294,7 @@ call 20 ExpandGroupCommand
   a command.units15 0
   a size 112
   i units.CanLoad Unit#2 Unit#1 = 1
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#2,20,0,Unit#1,1,55574528,5636096,152043520,0,0) 44
   o result 1
 call 20 RunOrders
   a unit Unit#1
@@ -1301,6 +1302,7 @@ call 20 RunSecondaryOrders
   a unit Unit#1
 call 20 RunOrders
   r Unit#2.list Order#4
+  r Unit#2.flags 0x18240221
   r Order#4.state 0
   r Order#4.attached null
   r Order#4.next null
@@ -1323,11 +1325,11 @@ call 20 RunOrders
   r Order#4.link.next null
   r Order#4.link.value Order#4
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,0) 12
   i services.RecordSimEvent 1 0 [2,5,18] 3
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 76
+  i services.Emit (314,Unit#2,0) 12
+  i services.Emit (314,Unit#2,0) 12
+  i services.Emit (311,Unit#2,1,0,"TransportPickup",0,1,1,1,0,0,0) 76
   i services.RecordSimEvent 1 0 [2,12,0] 3
   w Order#4.state 3
   w Order#4.ticks 1

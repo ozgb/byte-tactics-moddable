@@ -56,7 +56,7 @@ call 29 UpdateMotion
   r AiSearchGoal#1.repathClaimTick 0
   r AiSearchGoal#1.flags 8
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 29 UpdateMotion
   r Unit#251.cell (210,87)
   r Unit#251.footprint (2,2)
@@ -108,11 +108,11 @@ call 29 UpdateMotion
   r AiSearchGoal#2.repathClaimTick 0
   r AiSearchGoal#2.flags 8
   a unit Unit#251
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8
 call 30 UpdateMotion
   r Unit#1.flags 0x90e04321
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 30 UnitTarget
   a unit Unit#1
   o result null
@@ -132,4 +132,4 @@ call 30 Apply
 call 30 UpdateMotion
   r Unit#251.flags 0x90e40021
   a unit Unit#251
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8

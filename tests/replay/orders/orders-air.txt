@@ -2734,6 +2734,8 @@ call 4099 RunSecondaryOrders
   a unit Unit#256
 call 4100 ExpandGroupCommand
   r Unit#5.flags 0x9024233a
+  r Unit#5.posX 64257579
+  r Unit#5.posZ 25607439
   a command.kind 297
   a command.unit Unit#1
   a command.mode 9
@@ -2811,8 +2813,6 @@ call 4100 RunOrders
   r Unit#5.spatialBucket SpatialBucket#91
   r Unit#5.list Order#11
   r Unit#5.flags 0x9024232a
-  r Unit#5.posX 64257579
-  r Unit#5.posZ 25607439
   r Order#11.state 0
   r Order#11.attached null
   r Order#11.next null

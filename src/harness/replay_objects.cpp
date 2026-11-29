@@ -999,6 +999,11 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         if (!table.newObject)
             table.NoteClassChange(heldKind, heldOrdinal, kind, ordinal);
         table.Unbind(heldKind, p);
+        const ReplayObjectKind& base = kReplayObjectKinds[PolyFamilyOf(kind)];
+        for (unsigned i = 0; i < base.polyCount; i++) {
+            if (kReplayPolyKinds[base.polyFirst + i] != kind)
+                table.Unbind(kReplayPolyKinds[base.polyFirst + i], p);
+        }
     }
     t.Add(kReplayObjectKinds[kind].name);
     if (ordinal == 0) {
@@ -1791,6 +1796,37 @@ void* ReplayTableElement(unsigned kind, unsigned index)
     if (index == 0 || !TableSpan(kind, &base, &count, &stride) || index >= count)
         return nullptr;
     return base + index * stride;
+}
+
+unsigned ReplayEventGroup(unsigned object, const void* event, void** units, unsigned max, unsigned* past)
+{
+    unsigned n = 0;
+    *past = 0;
+    unsigned char* base;
+    unsigned count;
+    unsigned stride;
+    if (!TableSpan(ROK_UNIT, &base, &count, &stride))
+        return 0;
+    for (unsigned i = 0; i < kReplayObjectFieldCount; i++) {
+        const ReplayObjectField& f = kReplayObjectFields[i];
+        if (f.object != object || f.groupFirst == 0)
+            continue;
+        unsigned word = *(const unsigned*)((const unsigned char*)event + f.offset);
+        unsigned char* first = BlockAt(*(const unsigned*)((const unsigned char*)event + f.groupFirst));
+        if (word == 0 || first == nullptr)
+            continue;
+        unsigned from = first >= base ? (unsigned)(first - base) / stride : count;
+        for (unsigned bit = 0; bit < 32; bit++) {
+            if (!((word >> bit) & 1))
+                continue;
+            unsigned index = from + f.groupWord * 32 + bit;
+            if (index >= count)
+                (*past)++;
+            else if (n < max)
+                units[n++] = base + index * stride;
+        }
+    }
+    return n;
 }
 
 void ReplaySetWalkSkip(ReplayWalkSkipFn skip)

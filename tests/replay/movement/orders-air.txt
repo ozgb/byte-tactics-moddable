@@ -1373,6 +1373,7 @@ call 4100 NewPathOrderAt
   i units.UnitRefInit PathOrder#1.ref null null
   m PathOrder#1.ref.next null
   m PathOrder#1.ref.value null
+  m PlainOrderFx#1 PathOrder#1
   w PathOrder#1.source Order#9
   w PathOrder#1.altitude 0
   w PathOrder#1.flags 32

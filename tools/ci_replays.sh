@@ -62,5 +62,20 @@ if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-without-class-chan
   echo "ci_replays.sh: orders-air replays without its class change line" >&2
   exit 1
 fi
+# a moved unit of a group command must not replay: the payload depends on the position of every unit of the group
+"$py" - "$rec/orders/orders-air.txt" "$logs/orders-air-moved-unit.txt" <<'PY'
+import sys
+lines = open(sys.argv[1]).read().split("\n")
+calls = [i for i, l in enumerate(lines) if l.startswith("call ")]
+start = calls[262]
+assert lines[start].endswith(" ExpandGroupCommand")
+at = next(i for i in range(start, calls[263]) if lines[i].startswith("  r Unit#5.posX "))
+lines[at] = lines[at].rsplit(" ", 1)[0] + " " + str(int(lines[at].rsplit(" ", 1)[1]) + 65536)
+open(sys.argv[2], "w").write("\n".join(lines))
+PY
+if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-moved-unit.txt" >/dev/null 2>&1; then
+  echo "ci_replays.sh: orders-air replays with a moved unit of its group command" >&2
+  exit 1
+fi
 cp tests/wasm/fixtures/features_load_pointers.wasm "$bindir/"
 run replay_wasm_load_pointers replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/features_load_pointers.wasm" --no-budgets tests/wasm/fixtures/features_model_pointer.txt tests/wasm/fixtures/features_smoke_cursor.txt

@@ -908,6 +908,8 @@ call 99 RunSecondaryOrders
   a unit Unit#251
 call 100 ExpandGroupCommand
   r Unit#1.flags 0x90e00335
+  r Unit#1.posX 42241708
+  r Unit#1.posZ 19069231
   a command.kind 297
   a command.unit Unit#1
   a command.mode 3
@@ -943,8 +945,6 @@ call 100 RunOrders
   r Unit#1.heading -25248
   r Unit#1.list Order#3
   r Unit#1.flags 0x90e00325
-  r Unit#1.posX 42241708
-  r Unit#1.posZ 19069231
   r Order#3.state 0
   r Order#3.attached null
   r Order#3.next null

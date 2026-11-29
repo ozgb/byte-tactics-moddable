@@ -806,6 +806,11 @@ void EventRoots(ReplayRoots& roots, unsigned table, const void* p, unsigned size
     memset(copy, 0, sizeof copy);
     memcpy(copy, p, size < sizeof copy ? size : sizeof copy);
     unsigned object = ReplayEventObject(table, *(int*)copy);
+    void* group[REPLAY_GROUP_MAX];
+    unsigned past;
+    unsigned members = ReplayEventGroup(object, copy, group, REPLAY_GROUP_MAX, &past);
+    for (unsigned i = 0; i < members; i++)
+        roots.Add(ROK_UNIT, group[i]);
     for (unsigned i = 0; i < kReplayObjectFieldCount; i++) {
         const ReplayObjectField& f = kReplayObjectFields[i];
         if (f.object == object && f.kind == RK_I32 && f.target == ROK_WEAPONDEF) {

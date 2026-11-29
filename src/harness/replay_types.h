@@ -118,6 +118,7 @@ struct ReplayObjectKind {
 };
 
 #define REPLAY_EVENT_MAX 256
+#define REPLAY_GROUP_MAX 1024
 
 struct ReplayEventKind {
     int kind;
@@ -170,6 +171,8 @@ struct ReplayObjectField {
     unsigned short reachFirst;
     unsigned short reachCount;
     unsigned short array;
+    unsigned groupFirst;
+    unsigned short groupWord;
 };
 
 struct ReplayIdReach {

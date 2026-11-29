@@ -14,6 +14,8 @@ tests/replay/playtests.json lists), and names each by its path (`mission/long/mi
 (call tick, slot, kind and name of the line, and its value; never the stored line), keyed by that path without `.txt`, the form tools/oraclegate.py reads. `--compare` fails when two directories do not hold the same files with the same bytes, long/ included, and
 names the first differing line.
 
+A play that the timeout ends (the game still runs after RUN_SECONDS_BASE + ticks / RUN_TICKS_PER_SECOND seconds) makes `--check` print `<recording>: differs, hung at tick N` and count as a difference; the other recordings still play.
+
 The comparison of `--check` frees what #1209 says a module's behaviour does not depend on: `services.GetGafFrame` is a query answered
 by its arguments, so its calls (and their answers) may come in any order and number, but a call with arguments the stored recording
 has no answer to, or an answer that differs, is a difference (reported as the query). An answer names its frame `GafFrame#N`, numbered
@@ -32,6 +34,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import reference
 import tracediff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -267,6 +270,20 @@ def check_form(text: str, subsystem: str = "wind_meteors") -> list[str]:
     return problems
 
 
+class Hung(tracediff.Error):
+    """A play that its timeout ended; str() is `hung at tick N`."""
+
+
+def hang_of(error: tracediff.Error) -> Hung | None:
+    """The Hung for a failed play whose game was still running at its timeout (the tick is the last whole one of its trace), else None."""
+    if "still runs after" not in str(error):
+        return None
+    m = re.search(r"^logs and screenshots: (.+)/$", str(error), re.M)
+    runs = [d for d in (ROOT / m[1]).iterdir() if (d / "trace.txt").is_file()] if m and (ROOT / m[1]).is_dir() else []
+    tick = reference.trace_end(runs[0] / "trace.txt")[0] if len(runs) == 1 else 0
+    return Hung(f"hung at tick {tick}")
+
+
 def play_recording(exe: Path, scenario: Path, game_dir: str | None, native: bool, window: tuple[int, int] | dict[str, tuple[int, int]] | None,
                    directory: Path, subsystems: list[str], phase: frozenset[str] | set[str] = frozenset()) -> dict[str, str]:
     """Play one scenario with a record line per subsystem and return the text of each recording it wrote."""
@@ -296,14 +313,22 @@ def play_recording(exe: Path, scenario: Path, game_dir: str | None, native: bool
             return {s: tracediff.need(run, f"replay-{s}.txt").read_text() for s in subsystems}
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
+    except tracediff.Error as e:
+        hung = hang_of(e)
+        if hung is None:
+            raise
+        raise hung from e
     finally:
         if scratch is not None:
             shutil.rmtree(scratch, ignore_errors=True)
 
 
 def record(exe: Path, plan: dict[str, list[str]], game_dir: str | None, native: bool, window: tuple[int, int] | None,
-           out: Path, parallel: int, phase: bool = False) -> dict[tuple[str, str], str]:
-    """Record the scenarios of the plan (scenario name -> subsystems) into `out`/<subsystem>/; the text by (subsystem, scenario)."""
+           out: Path, parallel: int, phase: bool = False, hangs: dict[tuple[str, str], str] | None = None) -> dict[tuple[str, str], str]:
+    """Record the scenarios of the plan (scenario name -> subsystems) into `out`/<subsystem>/; the text by (subsystem, scenario).
+
+    A play that hangs is an error, unless `hangs` is given: it then gets that (subsystem, scenario) -> "hung at tick N", and the rest still play.
+    """
     out.mkdir(parents=True, exist_ok=True)
     work = out / ".scenarios"
     results: dict[tuple[str, str], str] = {}
@@ -316,7 +341,12 @@ def record(exe: Path, plan: dict[str, list[str]], game_dir: str | None, native: 
         for s in plan[name]:
             chosen = window if window is not None else stored.get(f"{s}/{scenario.stem}")
             whole = {s} if phase or f"{s}/{scenario.stem}" in phases else set()
-            texts.update(play_recording(exe, scenario, game_dir, native, chosen, work / f"{scenario.stem}-{s}", [s], whole))
+            try:
+                texts.update(play_recording(exe, scenario, game_dir, native, chosen, work / f"{scenario.stem}-{s}", [s], whole))
+            except Hung as e:
+                if hangs is None:
+                    raise
+                hangs[(s, scenario.stem)] = str(e)
         for subsystem, text in texts.items():
             problems = check_form(text, subsystem)
             if problems:
@@ -406,12 +436,19 @@ def main() -> int:
         (ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
         plan = plan_for(subsystems, args.scenario)
         with tempfile.TemporaryDirectory(prefix="replay-", dir=ROOT / "build/scratch") as tmp:
-            record(exe, plan, args.game_dir, args.native_modules, None, Path(tmp), args.parallel)
+            hangs: dict[tuple[str, str], str] = {}
+            record(exe, plan, args.game_dir, args.native_modules, None, Path(tmp), args.parallel, hangs=hangs)
             bad = 0
             verdicts: dict[str, dict] = {}
             for name, subs in plan.items():
                 for subsystem in subs:
                     stored = stored_recording(subsystem, scenario_path(name).stem)
+                    hung = hangs.get((subsystem, scenario_path(name).stem))
+                    if hung is not None:
+                        print(f"{stored.relative_to(RECORDINGS).as_posix()}: differs, {hung}")
+                        bad += 1
+                        verdicts[recording_name(stored)] = {"status": "differs", "line": 0}
+                        continue
                     got = (Path(tmp) / stored.relative_to(RECORDINGS)).read_text()
                     diff = first_difference(stored.read_text(), got) if stored.is_file() else "no stored recording"
                     print(f"{stored.relative_to(RECORDINGS).as_posix()}: {'equal' if diff is None else 'differs, ' + diff}")

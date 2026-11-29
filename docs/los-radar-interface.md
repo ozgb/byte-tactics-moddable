@@ -106,7 +106,7 @@ none of these, so no trace moves; a module publishing from WASM can.
 | Slot | What it is |
 |---|---|
 | `GetVisibleEnemiesInRadius` | query, formerly ai's: the ready enemy units within a radius of a position that a player saw at its last `RefreshUnitIndex`, or, when it saw none there and has a finished unit of a type with flag 0x400 switched on, the ready enemy units with flag 0x100 there; it writes the first `capacity` of them to the caller's buffer and returns how many there are. Its callers are orders' guard and wait and targeting's weapon search. |
-| `HasReadyUnitInRange` | query, formerly ai's: whether an enemy unit the player saw is within a range, ready (flag 0x10000000) and not dying (flag 0x4000); the info panel calls it |
+| `HasReadyUnitInRange` | query, formerly ai's: whether an enemy unit the player saw is within a range, ready (flag 0x10000000) and not dying (flag 0x4000); `UpdateSensorRadarAndCloak` calls it for each unit that can cloak |
 | `IsPointVisible` | query, formerly ai's: whether the viewing player sees a position, on the grid of the player's explored map; weapons' drawing and players' `IsVisible` call it |
 | `GetSeenUnitsInRadius` | new query, the buffer form of the visible query with no ready filter and no known fallback; ai's spatial timer sums its ratings from it (it read the list directly before) |
 | `CreateUnitIndex`, `FreeUnitIndex` | set-up slots, outside the tick: players' set-up creates and frees a player's index beside ai's per-player state (`InitPlayerSlot`, `FreePlayers`), under the same condition |

@@ -20858,7 +20858,33 @@
     "issue": 1045
    },
    "network": {
-    "status": "pending"
+    "status": "pending",
+    "slots": {
+     "SendWeaponFire": {
+      "args": {
+       "origin": {
+        "mode": "vec3",
+        "label": "origin"
+       },
+       "aimOrVel": {
+        "mode": "vec3",
+        "label": "aimOrVel"
+       }
+      }
+     },
+     "SendWeaponFireAt": {
+      "args": {
+       "origin": {
+        "mode": "vec3",
+        "label": "origin"
+       },
+       "aimOrVel": {
+        "mode": "vec3",
+        "label": "aimOrVel"
+       }
+      }
+     }
+    }
    },
    "econworld": {
     "status": "complete",
@@ -23291,7 +23317,7 @@
    }
   },
   "network": {
-   "header": {"interface": "interfaces/network.h", "struct": "NetworkSeam", "version": [2, 0], "status": "pending", "imports": [], "pending": {"untracked": 5, "ruleless": 0, "unresolvedSlots": ["SendBuilderLink", "SendUnitKilled", "SendUnitDamage", "SendAttach", "SendOwnershipTransfer", "SendActivateFlags", "SendWeaponFire", "SendWeaponFireAt", "SendProjectileDetonated", "SendFeatureHit", "SendFeatureKilled", "SendFeatureBurning", "SendFeatureReclaimed", "BroadcastPlayerEconomy", "SendUnitStates"], "unannotatedArgs": ["SendWeaponFire(slot)", "SendWeaponFire(origin)", "SendWeaponFire(aimOrVel)", "SendWeaponFireAt(origin)", "SendWeaponFireAt(aimOrVel)"]}},
+   "header": {"interface": "interfaces/network.h", "struct": "NetworkSeam", "version": [2, 0], "status": "pending", "imports": [], "pending": {"untracked": 5, "ruleless": 0, "unresolvedSlots": ["SendBuilderLink", "SendUnitKilled", "SendUnitDamage", "SendAttach", "SendOwnershipTransfer", "SendActivateFlags", "SendWeaponFire", "SendWeaponFireAt", "SendProjectileDetonated", "SendFeatureHit", "SendFeatureKilled", "SendFeatureBurning", "SendFeatureReclaimed", "BroadcastPlayerEconomy", "SendUnitStates"], "unannotatedArgs": ["SendWeaponFire(slot)"]}},
    "slots": {
     "BroadcastPlayerInfo": {"conv": "__stdcall", "ret": "void", "functions": ["BroadcastPlayerInfo"], "reads": ["Game.flags_2a44"], "writes": [], "objectReads": ["Player.id", "Player.info"], "objectWrites": [], "allOf": ["Player"], "args": [], "result": null, "native": "BroadcastPlayerInfo"},
     "SendNewUnit": {"conv": "__stdcall", "ret": "void", "functions": ["SendNewUnit"], "reads": [], "writes": [], "objectReads": ["Player.id", "Unit.id", "Unit.unitDefIndex", "Unit.player"], "objectWrites": [], "allOf": [], "args": [{"name": "unit", "type": "Unit*", "line": "unit", "mode": "object", "kind": "Unit"}], "result": null, "native": "SendNewUnit"},
@@ -23301,8 +23327,8 @@
     "SendAttach": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "unit", "type": "Unit*", "line": "unit", "mode": "object", "kind": "Unit"}, {"name": "carrier", "type": "Unit*", "line": "carrier", "mode": "object", "kind": "Unit"}, {"name": "piece", "type": "char", "line": "piece", "mode": "scalar"}, {"name": "mode", "type": "char", "line": "mode", "mode": "scalar"}], "result": null, "native": "SendAttach"},
     "SendOwnershipTransfer": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "unit", "type": "Unit*", "line": "unit", "mode": "object", "kind": "Unit"}, {"name": "newOwner", "type": "Player*", "line": "newOwner", "mode": "object", "kind": "Player"}], "result": null, "native": "SendOwnershipTransfer"},
     "SendActivateFlags": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "unit", "type": "Unit*", "line": "unit", "mode": "object", "kind": "Unit"}], "result": null, "native": "SendActivateFlags"},
-    "SendWeaponFire": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "shooter", "type": "Unit*", "line": "shooter", "mode": "object", "kind": "Unit"}, {"name": "slot", "type": "UnitWeaponSlot*", "line": "slot", "mode": "pending"}, {"name": "target", "type": "Unit*", "line": "target", "mode": "object", "kind": "Unit"}, {"name": "origin", "type": "Vec3*", "line": "origin", "mode": "pending"}, {"name": "aimOrVel", "type": "Vec3*", "line": "aimOrVel", "mode": "pending"}], "result": null, "native": "SendWeaponFire"},
-    "SendWeaponFireAt": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "weaponIndex", "type": "unsigned char", "line": "weaponIndex", "mode": "scalar"}, {"name": "origin", "type": "Vec3*", "line": "origin", "mode": "pending"}, {"name": "aimOrVel", "type": "Vec3*", "line": "aimOrVel", "mode": "pending"}], "result": null, "native": "SendWeaponFireAt"},
+    "SendWeaponFire": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "shooter", "type": "Unit*", "line": "shooter", "mode": "object", "kind": "Unit"}, {"name": "slot", "type": "UnitWeaponSlot*", "line": "slot", "mode": "pending"}, {"name": "target", "type": "Unit*", "line": "target", "mode": "object", "kind": "Unit"}, {"name": "origin", "type": "Vec3*", "line": "origin", "mode": "vec3", "label": "origin"}, {"name": "aimOrVel", "type": "Vec3*", "line": "aimOrVel", "mode": "vec3", "label": "aimOrVel"}], "result": null, "native": "SendWeaponFire"},
+    "SendWeaponFireAt": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "weaponIndex", "type": "unsigned char", "line": "weaponIndex", "mode": "scalar"}, {"name": "origin", "type": "Vec3*", "line": "origin", "mode": "vec3", "label": "origin"}, {"name": "aimOrVel", "type": "Vec3*", "line": "aimOrVel", "mode": "vec3", "label": "aimOrVel"}], "result": null, "native": "SendWeaponFireAt"},
     "SendProjectileDetonated": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "attacker", "type": "Unit*", "line": "attacker", "mode": "object", "kind": "Unit"}, {"name": "projectile", "type": "Projectile*", "line": "projectile", "mode": "object", "kind": "Projectile"}], "result": null, "native": "SendProjectileDetonated"},
     "SendFeatureHit": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "weapon", "type": "WeaponDef*", "line": "weapon", "mode": "object", "kind": "weapondef"}, {"name": "x", "type": "int", "line": "x", "mode": "scalar"}, {"name": "z", "type": "int", "line": "z", "mode": "scalar"}], "result": null, "native": "SendFeatureHit"},
     "SendFeatureKilled": {"conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "x", "type": "int", "line": "x", "mode": "scalar"}, {"name": "z", "type": "int", "line": "z", "mode": "scalar"}], "result": null, "native": "SendFeatureKilled"},

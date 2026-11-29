@@ -1,0 +1,6 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+line screen 0 0 640 480 -32000 -31000 33000 30000 120
+line screen 0 100 640 141 -50000 100 50000 140 200
+cursor - - -

@@ -592,6 +592,125 @@ class Raster(unittest.TestCase):
         self.assertEqual(found, {"part": "pixels", "item": None, "kind": None, "x": 0, "y": 0})
 
 
+MADE_FAKE = RASTER_FAKE.replace('call[2] + ".bin")', 'call[2] + ".bin.xz")').replace(
+    'data = open(path, "rb").read()', 'import lzma\n        data = lzma.decompress(open(path, "rb").read())')
+
+
+class Made(unittest.TestCase):
+    """The raster-made group on small stored data and a fake core, and the stored group against its tool."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = Path(tempfile.mkdtemp(prefix="test-made-"))
+        cls.script = cls.tmp / "fake.py"
+        cls.script.write_text(MADE_FAKE % {"tools": str(coregate.ROOT / "tools")})
+        cls.module = cls.tmp / "m.wasm"
+        cls.module.write_bytes(b"\0asm\1\0\0\0")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        shutil.rmtree(cls.tmp)
+
+    def setUp(self) -> None:
+        self.where = Path(tempfile.mkdtemp(dir=self.tmp))
+        self.lists, self.frames, self.vectors = (self.where / n for n in ("lists", "frames", "core"))
+        for d in (self.lists, self.frames, self.vectors):
+            d.mkdir()
+        (self.lists / "alpha.txt").write_text(LIST_TEXT)
+        for tick in (0, 2, 5):
+            self.put(self.frames, "alpha", tick, frame_file(tick, {(15, 12): 7}))
+        self.log = self.where / "log"
+        self.log.write_text("")
+
+    def put(self, root: Path, name: str, tick: int, data: bytes) -> None:
+        (root / name).mkdir(exist_ok=True)
+        (root / name / ("%d.bin.xz" % tick)).write_bytes(lzma.compress(data))
+
+    def judge(self, core_frames: Path, mode: str = "") -> dict:
+        (self.vectors / "raster-made.json").write_text(coregate.dump(coregate.made_vectors(self.lists, self.frames)))
+        env = {**os.environ, "FAKE_MODE": mode, "FAKE_FRAMES": str(core_frames), "FAKE_LOG": str(self.log)}
+
+        def fixture(where: Path) -> list[str]:
+            where.mkdir()
+            return []
+
+        patches = (mock.patch.object(coregate, "VECTORS", self.vectors), mock.patch.object(coregate, "MADE_LISTS", self.lists),
+                   mock.patch.object(coregate, "MADE_FRAMES", self.frames),
+                   mock.patch.object(coregate, "build_made_fixture", fixture))
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, ("raster-made",), env=env)
+
+    def test_it_needs_no_game_directory(self) -> None:
+        groups, skip = coregate.plan_groups(None, None)
+        self.assertIn("raster-made", groups)
+        self.assertNotIn("raster-made", skip)
+
+    def test_equal_and_the_vector_has_a_draw_for_each_tick(self) -> None:
+        result = self.judge(self.frames)
+        self.assertEqual(result["groups"]["raster-made"], {"status": "equal", "vectors": 1})
+        self.assertEqual(coregate.made_vectors(self.lists, self.frames)["vectors"][0]["calls"],
+                         [["draw", "raster-made/alpha.txt", t] for t in ("0", "2", "5")])
+        self.assertFalse([c for c in self.calls() if c.startswith("frame-dump")])
+
+    def calls(self) -> list[str]:
+        return self.log.read_text().splitlines()
+
+    def test_a_pixel_names_the_item_and_the_position_only(self) -> None:
+        core = self.where / "core-frames"
+        shutil.copytree(self.frames, core)
+        self.put(core, "alpha", 5, frame_file(5, {(15, 12): 9}))
+        result = self.judge(core)
+        got = result["vectors"]["raster-made/alpha"]
+        self.assertEqual((got["status"], got["line"]), ("differs", 3))
+        self.assertEqual(got["where"], {"part": "pixels", "item": 1, "kind": "fill", "x": 15, "y": 12})
+        self.assertEqual([c for c in self.calls() if c.startswith("frame-dump")], ["frame-dump raster-made/alpha.txt 5"])
+
+    def test_the_lists_are_in_the_inputs(self) -> None:
+        with mock.patch.object(coregate, "VECTORS", self.vectors):
+            (self.vectors / "raster-made").mkdir()
+            (self.vectors / "raster-made" / "alpha.txt").write_text(LIST_TEXT)
+            where = self.where / "inputs"
+            where.mkdir()
+            coregate.make_inputs(where, self.module)
+        self.assertEqual((where / "raster-made" / "alpha.txt").read_text(), LIST_TEXT)
+
+    def test_the_trusted_adapter_answers_from_the_stored_frames(self) -> None:
+        import coreadapter
+        calls, out = self.where / "calls", self.where / "out"
+        calls.write_text(coregate.calls_text([["draw", "raster-made/alpha.txt", "2"]]))
+        with mock.patch.object(coregate, "MADE_FRAMES", self.frames):
+            self.assertEqual(coreadapter.answer_raster(str(calls), str(out), True), 0)
+        self.assertEqual(json.loads(out.read_text().split("\t")[1]), coregate.frame_hashes(frame_file(2, {(15, 12): 7})))
+
+    def test_the_stored_group_is_what_the_tool_and_the_frames_make(self) -> None:
+        import rastermade
+        stored = {p.stem: p.read_text() for p in coregate.MADE_LISTS.glob("*.txt")}
+        self.assertEqual(stored, rastermade.lists())
+        self.assertEqual(json.loads((coregate.VECTORS / "raster-made.json").read_text()), coregate.made_vectors())
+        self.assertEqual(json.loads((coregate.MADE_DIR / "fixture.json").read_text()), rastermade.digests())
+        for name in stored:
+            frame = coregate.stored_frame(coregate.MADE, name, rastermade.TICK)
+            self.assertIsNone(coregate.check_frame(frame), name)
+            self.assertNotEqual(set(frame[16 + 1024:]), {3}, "%s draws nothing" % name)
+
+    def test_the_fixture_rebuilds_as_stored(self) -> None:
+        self.assertEqual(coregate.build_made_fixture(self.where / "fixture"), [])
+
+    def test_the_tables_are_the_specs_for_the_retail_palette(self) -> None:
+        import hashlib
+        import rastermade
+        data = (coregate.FRAMES / "display-tab-menu" / "20.bin").read_bytes()[16:16 + 1024]
+        blend, shade, light, none = rastermade.tables([tuple(data[4 * i:4 * i + 3]) for i in range(256)])
+        self.assertEqual(none, 0)
+        self.assertEqual([hashlib.sha256(t).hexdigest() for t in (blend, shade, light)], [
+            "93ec860f8a5cc85789c3d4b349f1c8f653eca7528a861594da073f9caa17f874",
+            "0fb5eca91b7d339b39760f901ac8f071253fbfebefe84e6653647f8ab379db1c",
+            "54ab5e151e3f44d73316c05b3155b2d8bdd16e74f3e00c9fd5abbb0242804cb7"])
+        self.assertEqual(rastermade.hash_bytes(data), int("28d82e7e3b99a38e", 16))
+
+
 class HeldOut(unittest.TestCase):
     """The kit leaves out the held-out frames and their hashes, and nothing else."""
 

@@ -754,7 +754,7 @@ class Program:
     def routes_to(self, sub: str, fn: str, handler: str) -> bool:
         """Whether code of `sub` can run the route table handler from `fn`: SchedPublish and EmitFrom run the handlers of the
         events the subsystem publishes, SchedDeliver those queued for the subscribers it publishes to."""
-        if sub not in SIMS or fn not in ("SchedPublish", "EmitFrom", "SchedDeliver") or handler not in self.handlers:
+        if sub not in SIMS or fn not in ("SchedPublish", "EmitFrom", "SchedDeliver", "SchedPassDeliver") or handler not in self.handlers:
             return True
         mine = self.outboxes.get(sub, set()) | {sub}
         if fn in ("SchedPublish", "EmitFrom"):

@@ -127,6 +127,17 @@ int main()
     Check(Ask(kOther) == 0, "a LOAD of another unit pending does not fail the request");
     SchedEndTick();
 
+    SchedBeginTick();
+    EconomyEventHeader pending = EconHeader(ECONOMY_RESET, 0, kUnit);
+    SchedPublish(SCHED_UNITS, &pending, sizeof pending);
+    const int outside[] = { -1, SCHED_MODULE_COUNT, SCHED_MODULE_COUNT + 1, 1000, 0x7fffffff, (int)0x80000000 };
+    for (unsigned i = 0; i < sizeof outside / sizeof outside[0]; i++)
+        SchedPassDeliver(outside[i]);
+    Check(Ask(kUnit) == 1, "a delivery to a module id outside the table delivers nothing");
+    SchedPassDeliver(SCHED_ECONOMY);
+    Check(Ask(kUnit) == 0, "a delivery to economy runs its queue");
+    SchedEndTick();
+
     printf(g_failures ? "FAILED\n" : "request_guard_test: all passed\n");
     return g_failures != 0;
 }

@@ -348,6 +348,14 @@ void ReplayImportEnd(ReplayImport& c)
         t.AddInt(a[2].v.i);
         break;
     }
+    case RI_SCHED_PASS_DELIVER:
+    {
+        AddSpace(t);
+        t.AddInt(a[0].v.i);
+        t.AddText(s_nested);
+        s_nested.Clear();
+        break;
+    }
     case RI_SCHEDULE_ECONOMY_SPEND:
     {
         AddResult(t, c.result);

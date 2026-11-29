@@ -2307,6 +2307,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                 entry["playsAs"] = note["playsAs"]
             if note.get("nested") is True:
                 entry["nested"] = True
+            if note.get("nestedOwn") is True:
+                entry["nestedOwn"] = True
             if phase is not None:
                 entry["phase"] = list(phase)
             for a in args:
@@ -2971,7 +2973,7 @@ def render_hooks(ann: dict, model: dict) -> str:
             continue
         unrecorded = slot in spec.get("unrecorded", {})
         owners = ([] if unrecorded else ["on[SUB_%s]" % upper(sub)]) + ["on[SUB_%s]" % upper(o) for o in imported.get(sub + "." + slot, [])]
-        if not unrecorded and nestable(slot, s):
+        if not unrecorded and nestable(slot, s) and not s.get("nestedOwn"):
             owners.append("any")
         L.append("    if (%s)" % " || ".join(owners))
         L.append("        s_rec_%s.%s = Rec%s%s;" % (sub, slot, camel(sub), slot))

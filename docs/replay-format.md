@@ -1528,6 +1528,14 @@ The services a delivered event makes, such as
 `services.SchedPublish`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
 A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
 
+A publish that the engine delivers at once to the publisher's own inbox (orders' COMMAND, outside the tick: `data/routes.csv`) is the
+same form: the `i services.SchedPublish <outbox> <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
+lines of the events it ran through the recorded subsystem's own `Apply` (the queue the inbox held, then the event itself), and the
+replayer calls `Apply` through the seam with each and compares the result at `<import>.c[<k>]`, as above. A WASM module's `Apply`
+runs inside its `Emit` import for this (`docs/module-abi.md`, section 9.3, "The nesting rule"). A publish with no such delivery has no `c` line,
+so every stored recording is unchanged. The slot's annotation is `"nested": true` with `"nestedOwn": true`: its `c` lines are recorded
+under the subsystem's own calls only, not under another subsystem's driver.
+
 `uv run tools/replayschema.py` also writes the recorder's tables, the recording copy of every seam table with its argument
 hooks and the import hooks, and the slot runners, import stubs and native seam tables of the replayer. The services imports (`GameRand`, `RandomInt`, `FatalError`, `BuildDataPath`, the TDF and command classes) are the `services`
 annotation: each entry names its declaration, in `interfaces/services.h` or in the engine header that holds the services no

@@ -1477,7 +1477,17 @@ int __stdcall RecOrdersApply(const OrdersEventHeader* a0, unsigned int a1)
         ArgEvent(s_call, "event", RET_ORDERS, a0, a1);
         ArgValue(s_call, "size", a1);
     }
+    ReplayText line;
+    if (scope.Nested()) {
+        line.Add("\n    c orders.Apply");
+        ImportEffect(line, RET_ORDERS, a0, a1);
+        ImportValue(line, a1);
+    }
     int result = s_inner_orders->Apply(a0, a1);
+    if (scope.Nested()) {
+        ImportResult(line, result);
+        FinishNested(line);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
@@ -6107,6 +6117,7 @@ bool IsImportOf(unsigned owner, unsigned slot)
 bool IsNestedSlot(unsigned slot)
 {
     switch (slot) {
+    case RSL_ORDERS_APPLY:
     case RSL_UNITS_APPLY:
         return true;
     default:

@@ -18,6 +18,7 @@
 #include "replay_text.h"
 #include "replay_types.h"
 #include "replay_objects.h"
+#include "replay_services.h"
 #include "../graphics/object3do.h"
 #include "../graphics/piece_frame.h"
 #include "../graphics/memory_cache.h"

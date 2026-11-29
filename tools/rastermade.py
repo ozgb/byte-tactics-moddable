@@ -136,6 +136,15 @@ def gaf_files() -> dict[str, bytes]:
     }
 
 
+def stored_order_archive() -> bytes:
+    """An archive whose `textures` directory stores `zord.gaf` before `aord.gaf`, both holding the entry `madeord` (a
+    different picture in each), so that the order of its listing, the order it stores, and the order of the names differ."""
+    solid = lambda value: ff.Frame(64, 64, 0, 0, 0, rows=[[value] * 64 for _ in range(64)])
+    stored = [("zord.gaf", 90), ("aord.gaf", 160)]
+    return ff.archive([ff.Dir("textures", [ff.File(name, ff.gaf([("madeord", 0, [(solid(value), 1)])]))
+                                           for name, value in stored])], key=0x07)
+
+
 def box(name: str, w: int, d: int, h: int, colours: tuple[int, int, int, int], children=(), offset=(0, 0, 0),
         textured: tuple[str | None, str | None] = (None, None)) -> ff.Piece:
     """A box of half-width w, half-depth d and height h (pixels): four side faces, the top and a triangle on it.
@@ -187,7 +196,9 @@ def models() -> dict[bytes, bytes]:
         box("flag", 10, 8, 10, (33, 66, 99, 132), offset=(0, 14, 0), textured=("madeanim", "madeanim"))])])
     wide = model([box("base", 26, 14, 16, (60, 120, 90, 170), textured=("madewide", "madewide"))])
     dup = model([box("base", 20, 14, 16, (60, 120, 90, 170), textured=("madedup", "madedup"))])
-    return {b"madeflat": flat, b"madestill": still, b"madeanim": anim, b"madewide": wide, b"madedup": dup}
+    order = model([box("base", 20, 14, 16, (60, 120, 90, 170), textured=("madeord", "madeord"))])
+    return {b"madeflat": flat, b"madestill": still, b"madeanim": anim, b"madewide": wide, b"madedup": dup,
+            b"madeorder": order}
 
 
 def build_files() -> dict[bytes, bytes]:
@@ -202,6 +213,7 @@ def build_files() -> dict[bytes, bytes]:
         files[b"objects3d/" + name + b".3do"] = data
     files[b"made.ufo"] = ff.archive([ff.Dir("objects3d", [ff.File(HIGH_NAME.decode("latin-1") + ".3do", models()[b"madeflat"])])],
                                     key=0x07)
+    files[b"made2.ufo"] = stored_order_archive()
     for path, data in sorted(gaf_files().items(), reverse=True):
         files[path.encode()] = data
     return files
@@ -229,12 +241,17 @@ def pieces(*fields: tuple[str, int]) -> list[str]:
 LIGHT = "bf4ccccd,3f800000,3e800000"
 
 
+def light_text(x: float, y: float, z: float) -> str:
+    """The `light` field for a direction: three IEEE 754 singles as 8 hexadecimal digits each."""
+    return ",".join("%08x" % struct.unpack("<I", struct.pack("<f", v))[0] for v in (x, y, z))
+
+
 def model_line(model: bytes, kind: str, x: int, y: int, key: str, draw: str, cache: str, flags: list[tuple[str, int]],
-               turn: tuple[int, int, int] = (0, 0, 0), cloak: int = 0, build: str = "00000000") -> str:
+               turn: tuple[int, int, int] = (0, 0, 0), cloak: int = 0, build: str = "00000000", light: str = LIGHT) -> str:
     """A `model` item whose scroll is zero: the world position is (x - 128, 0, y - 32) pixels, so the live pieces of a
     model with no depth plane land where the item's own x y put the kept picture."""
     fields = [kind, "screen", "128", "32", "640", "448", "made", escaped(model), str(x), str(y),
-              str((x - 128) * UNIT), "0", str((y - 32) * UNIT), *map(str, turn), "1", build, str(cloak), LIGHT, key, cache,
+              str((x - 128) * UNIT), "0", str((y - 32) * UNIT), *map(str, turn), "1", build, str(cloak), light, key, cache,
               draw, *pieces(*flags)]
     return " ".join(fields)
 
@@ -253,7 +270,7 @@ FLAT_MIXED = [("base", 3), ("turret", 1)]
 def lists() -> dict[str, str]:
     """The made display lists by name: one frame each, at tick 20."""
     m = model_line
-    flat, still, anim, wide, dup = b"madeflat", b"madestill", b"madeanim", b"madewide", b"madedup"
+    flat, still, anim, wide, dup, order = b"madeflat", b"madestill", b"madeanim", b"madewide", b"madedup", b"madeorder"
     out = {
         "model-noz-unit": [m(flat, "model", 200, 240, "1", "-", "n", FLAT_MIXED),
                            m(flat, "model", 400, 240, "2", "-", "n", FLAT_LIVE, turn=(0, 8192, 0))],
@@ -287,7 +304,35 @@ def lists() -> dict[str, str]:
         "wrap-circle": ["circle screen 300 0 640 480 50000 240 49700 90", "circle screen 0 0 301 480 -50000 240 50300 160",
                         "circle_dashed screen 0 200 640 480 320 40000 39800 100 90 3"],
     }
+    out.update(more_lists())
     return {name: frame_text(items) for name, items in out.items()}
+
+
+def more_lists() -> dict[str, list[str]]:
+    """The lists of #1342: what the first lists leave out (the texture archives of one directory, `hv`, a lit textured fill
+    whose shade row is not 15, a polygon whose corners miss the area, a `dither` wider than its target)."""
+    m = model_line
+    flat, still, wide, order = b"madeflat", b"madestill", b"madewide", b"madeorder"
+    hv = [m(flat, "model", 170 + 140 * (i % 4), 100 + 130 * (i // 4), "hv%d" % i, kind, "n", pieces)
+          for i, (kind, pieces) in enumerate(
+              [(k, FLAT_MIXED) for k in ("shv", "sh", "sv", "s")] + [(k, [("base", 7), ("turret", 7)]) for k in ("shv", "sh", "sv", "s")]
+              + [(k, FLAT_MIXED) for k in ("hv", "h", "v", "-")])]
+    lights = [light_text(1, 0, 0), light_text(0, 0, 1), LIGHT, light_text(0.3, 0.9, -0.4)]
+    rows = [m((still, wide)[i // 6], "model", 170 + 140 * (i % 4), 100 + 130 * (i // 4), "lit%d" % i, "s", "n",
+              [("base", 7)], turn=(0, (3000, 9000, 20000)[i % 3], 0), light=lights[(i + i // 3) % 4])
+            for i in range(12)]
+    dither = ["dither screen %d %d %d %d %d" % (x0, 20 + 50 * i, x1, 32 + 50 * i, i & 1)
+              for i, (x0, x1) in enumerate([(0, 641), (1, 642), (2, 643), (3, 644), (4, 645), (7, 700), (5, 960), (0, 1000)])]
+    return {
+        "model-noz-structure-hv": hv,
+        "model-noz-lit-rows": rows,
+        "model-archive-order": [m(order, "model", 200, 240, "17", "-", "n", [("base", 3)]),
+                                m(order, "model", 400, 240, "18", "-", "n", [("base", 1)])],
+        "wrap-polygon-outside": ["polygon screen 0 100 640 301 90 -61729,130 -54545,253 -11085,241",
+                                 "polygon screen 0 100 640 301 120 61729,130 54545,253 11085,241",
+                                 "polygon screen 0 100 640 301 150 -61729,130 -54545,253 400,241"],
+        "dither-wide": dither,
+    }
 
 
 def check(out: Path) -> list[str]:

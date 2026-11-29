@@ -1,4 +1,18 @@
 {"format": 1, "group": "raster-made", "vectors": [
+ {"name": "dither-wide",
+  "calls": [
+   ["draw", "raster-made/dither-wide.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "b91dd4c47faa45929a15344e76389f15b2a3896321f20c209a8137172b9fbb3c"]]
+  ]},
+ {"name": "model-archive-order",
+  "calls": [
+   ["draw", "raster-made/model-archive-order.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "54545416f2d2708b2892cf6037379429b690c49cbf384756f3e9417a5a3b4b78"]]
+  ]},
  {"name": "model-disk-order",
   "calls": [
    ["draw", "raster-made/model-disk-order.txt", "20"]
@@ -41,6 +55,13 @@
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "c92351a5d844d89271e24170ea50730a422461210c96def78a8d5d43c6281466"]]
   ]},
+ {"name": "model-noz-lit-rows",
+  "calls": [
+   ["draw", "raster-made/model-noz-lit-rows.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "ba5d7208d0c7d15d0a3197dd36fb5c81ba84e77db94b8f49e861fa12852ba746"]]
+  ]},
  {"name": "model-noz-lit-textured",
   "calls": [
    ["draw", "raster-made/model-noz-lit-textured.txt", "20"]
@@ -61,6 +82,13 @@
   ],
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d9d4d4430462fd7ea3d9cb571d4355cbbf30d99e993db84f7ce8b6067659e6b0"]]
+  ]},
+ {"name": "model-noz-structure-hv",
+  "calls": [
+   ["draw", "raster-made/model-noz-structure-hv.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "5cae65e943f2ab7443e005241f75096789eef1bc0525569fb19596729a1d704f"]]
   ]},
  {"name": "model-noz-structure",
   "calls": [
@@ -96,6 +124,13 @@
   ],
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d1b04f67a1009df9924be0eff7504d54f571b6bf978c370186e576eb114b227b"]]
+  ]},
+ {"name": "wrap-polygon-outside",
+  "calls": [
+   ["draw", "raster-made/wrap-polygon-outside.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "f782d6cffb15588c3d9b383bb7f86a01e314724f13a288d85d4663e0baf16c75"]]
   ]},
  {"name": "wrap-polygon",
   "calls": [

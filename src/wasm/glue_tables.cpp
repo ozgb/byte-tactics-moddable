@@ -5395,6 +5395,50 @@ const char* __cdecl GlueImportMapIsPadSlotFree(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportMapPickRandomReclaimableResourcesInRadius(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("map.PickRandomReclaimableResourcesInRadius", 0);
+    Vec3* pos = (Vec3*)GlueLinear((unsigned)a[0].i32);
+    int range = (int)a[1].i32;
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 2 is null or outside the module memory", (unsigned)a[2].i32, sizeof(unsigned)))
+        return error;
+    unsigned* energyCell = (unsigned*)GlueLinear((unsigned)a[2].i32);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "the cell of argument 2 is null or points outside the module memory", *energyCell, sizeof(Vec3)))
+        return error;
+    Vec3* energyTo = (Vec3*)GlueLinear(*energyCell);
+    Vec3** energy = &energyTo;
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 3 is null or outside the module memory", (unsigned)a[3].i32, sizeof(float)))
+        return error;
+    float* energyAmount = (float*)GlueLinear((unsigned)a[3].i32);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 4 is null or outside the module memory", (unsigned)a[4].i32, sizeof(unsigned)))
+        return error;
+    unsigned* metalCell = (unsigned*)GlueLinear((unsigned)a[4].i32);
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "the cell of argument 4 is null or points outside the module memory", *metalCell, sizeof(Vec3)))
+        return error;
+    Vec3* metalTo = (Vec3*)GlueLinear(*metalCell);
+    Vec3** metal = &metalTo;
+    if (const char* error = GlueRangeError("map.PickRandomReclaimableResourcesInRadius", "argument 5 is null or outside the module memory", (unsigned)a[5].i32, sizeof(float)))
+        return error;
+    float* metalAmount = (float*)GlueLinear((unsigned)a[5].i32);
+    int result = ScheduleMapPickReclaimable(pos, range, energy, energyAmount, metal, metalAmount);
+    {
+        unsigned address;
+        const char* error = GlueAddressOf("map.PickRandomReclaimableResourcesInRadius", energyTo, 0, &address, "pointer");
+        if (error != nullptr)
+            return error;
+        *energyCell = address;
+    }
+    {
+        unsigned address;
+        const char* error = GlueAddressOf("map.PickRandomReclaimableResourcesInRadius", metalTo, 0, &address, "pointer");
+        if (error != nullptr)
+            return error;
+        *metalCell = address;
+    }
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportMapSnapWorldPosToFootprint(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("map.SnapWorldPosToFootprint", 0);
@@ -6538,6 +6582,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"map", "GetCellMeanHeight", "i>i", GlueImportMapGetCellMeanHeight},
     {"map", "GetGroundHeight", "i>i", GlueImportMapGetGroundHeight},
     {"map", "IsPadSlotFree", "ii>i", GlueImportMapIsPadSlotFree},
+    {"map", "PickRandomReclaimableResourcesInRadius", "iiiiii>i", GlueImportMapPickRandomReclaimableResourcesInRadius},
     {"map", "SnapWorldPosToFootprint", "ii>", GlueImportMapSnapWorldPosToFootprint},
     {"map", "UnitsInRange", "iiiii>i", GlueImportMapUnitsInRange},
     {"mission", "GetGameType", ">i", GlueImportMissionGetGameType},
@@ -6832,7 +6877,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 522b9414004efd2d";
+const char kGlueManifestDigest[] = "bt-manifest-digest d381a2c598b9cc11";
 
 const char* GlueManifestDigest()
 {

@@ -417,7 +417,10 @@ def runtime_mismatch(exe):
     if built is None or not os.path.isfile(manifest):
         return None
     with open(manifest, "rb") as f:
-        found = manifest_digest(f.read())
+        data = f.read()
+    if not data:
+        return f"{manifest} is empty: rebuild the runtime ({RUNTIME_FIX}), or run with -modules=native"
+    found = manifest_digest(data)
     if found == built:
         return None
     return mismatch_text(manifest, exe, found, built)

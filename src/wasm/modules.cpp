@@ -213,7 +213,13 @@ void CheckManifest(const char* manifest)
     size_t size = 0;
     unsigned char* data = ReadFile(manifest, &size);
     if (data == nullptr) {
-        sprintf(text, "%s is missing: build the wasm_runtime target (cmake --build build/modern --target wasm_runtime), or run with -modules=native", manifest);
+        FILE* file = fopen(manifest, "rb");
+        if (file != nullptr) {
+            fclose(file);
+            sprintf(text, "%s is empty: rebuild the runtime (cmake --build build/modern --target wasm_runtime), or run with -modules=native", manifest);
+        } else {
+            sprintf(text, "%s is missing: build the wasm_runtime target (cmake --build build/modern --target wasm_runtime), or run with -modules=native", manifest);
+        }
         ModulesFatal(text);
     }
     ManifestDigest(data, size, found);

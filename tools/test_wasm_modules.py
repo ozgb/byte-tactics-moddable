@@ -845,6 +845,13 @@ class ManifestDigestTests(unittest.TestCase):
                 f.write(manifest)
         return exe
 
+    def test_an_empty_manifest_is_named_empty(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = self.runtime(d, wm.manifest_digest(b"{}\n"), b"")
+            text = wm.runtime_mismatch(exe)
+            self.assertIn("modules.json is empty", text)
+            self.assertIn(wm.RUNTIME_FIX, text)
+
     def test_a_runtime_from_the_same_manifest_passes(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertIsNone(wm.runtime_mismatch(self.runtime(d, wm.manifest_digest(b"{}\n"), b"{}\n")))
@@ -875,7 +882,7 @@ class ManifestDigestTests(unittest.TestCase):
             self.assertIn(wm.RUNTIME_FIX, r.stderr)
 
 
-MODERN_EXE = os.path.join(wm.ROOT, "build", "modern", "TotalA.exe")
+MODERN_EXE = os.environ.get("BT_EXE") or os.path.join(wm.ROOT, "build", "modern", "TotalA.exe")
 GAME_DIRS = [os.path.expanduser(p) for p in ("~/.ta", "~/.local/share/Steam/steamapps/common/Total Annihilation",
                                              "~/.steam/steam/steamapps/common/Total Annihilation")]
 GAME_DIR = next((d for d in [os.environ.get("BT_GAME_DIR", "")] + GAME_DIRS if d and os.path.isdir(d)), None)
@@ -885,23 +892,32 @@ GAME_DIR = next((d for d in [os.environ.get("BT_GAME_DIR", "")] + GAME_DIRS if d
 class LoaderRefusalTests(unittest.TestCase):
     """The built exe stops with the message, before any module runs, when the modules.json beside it is not its manifest."""
 
-    def test_the_exe_refuses_a_changed_manifest(self):
+    def play(self, manifest):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy2(MODERN_EXE, d)
             for name in os.listdir(GAME_DIR):
                 if name.lower().endswith(".dll"):
                     shutil.copy2(os.path.join(GAME_DIR, name), d)
-            with open(wm.GAME_MODULES, "rb") as f:
-                manifest = f.read()
             with open(os.path.join(d, "modules.json"), "wb") as f:
-                f.write(manifest + b" ")
+                f.write(manifest)
             env = dict(os.environ, WINEDEBUG="-all")
-            r = subprocess.run(["wine", "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
-                               env=env, timeout=120)
-            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-            self.assertIn("is not the manifest", r.stderr)
-            self.assertIn(wm.manifest_digest(manifest + b" "), r.stderr)
-            self.assertIn(wm.RUNTIME_FIX, r.stderr)
+            return subprocess.run(["wine", "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
+                                  env=env, timeout=120)
+
+    def test_the_exe_refuses_a_changed_manifest(self):
+        with open(wm.GAME_MODULES, "rb") as f:
+            manifest = f.read()
+        r = self.play(manifest + b" ")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("is not the manifest", r.stderr)
+        self.assertIn(wm.manifest_digest(manifest + b" "), r.stderr)
+        self.assertIn(wm.RUNTIME_FIX, r.stderr)
+
+    def test_the_exe_names_an_empty_manifest_empty(self):
+        r = self.play(b"")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("modules.json is empty", r.stderr)
+        self.assertIn(wm.RUNTIME_FIX, r.stderr)
 
 
 if __name__ == "__main__":

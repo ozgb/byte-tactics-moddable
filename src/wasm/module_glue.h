@@ -71,6 +71,7 @@ struct GlueModule {
 GlueModule* const* GlueModules(unsigned* count);
 const GlueImport* GlueInterfaceImports(unsigned* count);
 const GlueRoute* GlueRoutes(unsigned* count);
+const char* GlueManifestDigest();
 const GlueEffectHook* GlueEffectHooks(unsigned* count);
 
 const GlueImport* GlueServiceImport(const char* name);

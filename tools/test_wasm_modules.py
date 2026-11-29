@@ -6,6 +6,7 @@
 import json
 import re
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -819,6 +820,88 @@ class GlueManifestTests(unittest.TestCase):
         manifest_text, tables_text = self.glue.build()
         self.assertEqual(manifest_text, open(wm.GAME_MODULES).read())
         self.assertEqual(tables_text, self.tables)
+
+class ManifestDigestTests(unittest.TestCase):
+    """The digest of the manifest the glue was generated from, which the loader and the gate compare with the runtime's (#1326)."""
+
+    def test_the_digest_is_fnv1a_64_without_carriage_returns(self):
+        self.assertEqual(wm.manifest_digest(b""), "cbf29ce484222325")
+        self.assertEqual(wm.manifest_digest(b"a"), "af63dc4c8601ec8c")
+        self.assertEqual(wm.manifest_digest(b"{\r\n}\r\n"), wm.manifest_digest(b"{\n}\n"))
+
+    def test_the_glue_tables_embed_the_digest_of_the_game_manifest(self):
+        import wasm_glue
+        with open(wm.GAME_MODULES, "rb") as f:
+            digest = wm.manifest_digest(f.read())
+        with open(wasm_glue.TABLES, "rb") as f:
+            self.assertEqual(wm.exe_manifest_digest(f.read()), digest)
+
+    def runtime(self, directory, exe_digest, manifest):
+        exe = os.path.join(directory, "TotalA.exe")
+        with open(exe, "wb") as f:
+            f.write(b"MZ\0" + (wm.MANIFEST_DIGEST_MARK + exe_digest.encode() if exe_digest else b"") + b"\0rest")
+        if manifest is not None:
+            with open(os.path.join(directory, "modules.json"), "wb") as f:
+                f.write(manifest)
+        return exe
+
+    def test_a_runtime_from_the_same_manifest_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(wm.runtime_mismatch(self.runtime(d, wm.manifest_digest(b"{}\n"), b"{}\n")))
+
+    def test_a_changed_manifest_beside_the_exe_is_refused_with_the_fix(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = self.runtime(d, wm.manifest_digest(b"{}\n"), b'{"window": 1}\n')
+            text = wm.runtime_mismatch(exe)
+            self.assertIsNotNone(text)
+            self.assertIn(os.path.join(d, "modules.json"), text)
+            self.assertIn(exe, text)
+            self.assertIn(wm.manifest_digest(b"{}\n"), text)
+            self.assertIn(wm.RUNTIME_FIX, text)
+
+    def test_an_exe_without_a_digest_or_a_build_without_a_manifest_is_not_judged(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(wm.runtime_mismatch(self.runtime(d, None, b"{}\n")))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(wm.runtime_mismatch(self.runtime(d, wm.manifest_digest(b"{}\n"), None)))
+
+    def test_the_gate_stops_before_it_plays_on_a_mismatched_runtime(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = self.runtime(d, wm.manifest_digest(b"{}\n"), b'{"window": 1}\n')
+            r = subprocess.run([sys.executable, os.path.join(wm.ROOT, "tools", "reference.py"), "--check", "--tier", "--no-cache", "--no-lock", "--exe", exe],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("is not the manifest", r.stderr)
+            self.assertIn(wm.RUNTIME_FIX, r.stderr)
+
+
+MODERN_EXE = os.path.join(wm.ROOT, "build", "modern", "TotalA.exe")
+GAME_DIRS = [os.path.expanduser(p) for p in ("~/.ta", "~/.local/share/Steam/steamapps/common/Total Annihilation",
+                                             "~/.steam/steam/steamapps/common/Total Annihilation")]
+GAME_DIR = next((d for d in [os.environ.get("BT_GAME_DIR", "")] + GAME_DIRS if d and os.path.isdir(d)), None)
+
+
+@unittest.skipUnless(os.path.isfile(MODERN_EXE) and shutil.which("wine") and GAME_DIR, "needs build/modern/TotalA.exe, wine and the game's DLLs (BT_GAME_DIR)")
+class LoaderRefusalTests(unittest.TestCase):
+    """The built exe stops with the message, before any module runs, when the modules.json beside it is not its manifest."""
+
+    def test_the_exe_refuses_a_changed_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            shutil.copy2(MODERN_EXE, d)
+            for name in os.listdir(GAME_DIR):
+                if name.lower().endswith(".dll"):
+                    shutil.copy2(os.path.join(GAME_DIR, name), d)
+            with open(wm.GAME_MODULES, "rb") as f:
+                manifest = f.read()
+            with open(os.path.join(d, "modules.json"), "wb") as f:
+                f.write(manifest + b" ")
+            env = dict(os.environ, WINEDEBUG="-all")
+            r = subprocess.run(["wine", "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
+                               env=env, timeout=120)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("is not the manifest", r.stderr)
+            self.assertIn(wm.manifest_digest(manifest + b" "), r.stderr)
+            self.assertIn(wm.RUNTIME_FIX, r.stderr)
 
 
 if __name__ == "__main__":

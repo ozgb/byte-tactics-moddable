@@ -102,6 +102,7 @@ import savefile
 import tracediff
 import tracedigest
 import viewblock
+import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUTS = ("TotalA.exe", "SMACKW32.DLL", "commit.txt")
@@ -2512,6 +2513,10 @@ def main() -> None:
     if not Path(args.exe).is_file():
         ap.error(f"{args.exe} is not a file")
     exe = Path(args.exe).resolve()
+    if not args.native_modules:
+        mismatch = wasm_modules.runtime_mismatch(exe)
+        if mismatch is not None:
+            sys.exit(f"FAIL: {mismatch}")
     key = None
     if not args.no_cache and not args.save_blockptrs:
         key = gate_key(exe, {"tier": args.tier, "mode": "both" if args.both_modes else "native" if args.native_modules else "wasm",

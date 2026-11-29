@@ -383,6 +383,51 @@ def manifest_text(game):
     return dump_manifest(game) + "\n"
 
 
+MANIFEST_DIGEST_MARK = b"bt-manifest-digest "
+RUNTIME_FIX = "cmake --build build/modern --target wasm_runtime"
+
+
+def manifest_digest(data):
+    """The FNV-1a 64 of a manifest's bytes with every carriage return left out, as 16 hex digits: the digest src/wasm/glue_tables.cpp embeds and the loader checks."""
+    h = 0xcbf29ce484222325
+    for byte in data:
+        if byte == 0x0d:
+            continue
+        h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
+    return f"{h:016x}"
+
+
+def exe_manifest_digest(exe_bytes):
+    """The manifest digest an exe was built with, or None when it embeds none."""
+    at = exe_bytes.find(MANIFEST_DIGEST_MARK)
+    if at < 0:
+        return None
+    digest = exe_bytes[at + len(MANIFEST_DIGEST_MARK):at + len(MANIFEST_DIGEST_MARK) + 16]
+    if not re.fullmatch(rb"[0-9a-f]{16}", digest):
+        return None
+    return digest.decode()
+
+
+def runtime_mismatch(exe):
+    """The loader's refusal when the modules.json beside exe is not the manifest exe's glue was generated from, else None."""
+    exe = os.path.abspath(exe)
+    manifest = os.path.join(os.path.dirname(exe), "modules.json")
+    with open(exe, "rb") as f:
+        built = exe_manifest_digest(f.read())
+    if built is None or not os.path.isfile(manifest):
+        return None
+    with open(manifest, "rb") as f:
+        found = manifest_digest(f.read())
+    if found == built:
+        return None
+    return mismatch_text(manifest, exe, found, built)
+
+
+def mismatch_text(manifest, exe, found, built):
+    return (f"{manifest} (digest {found}) is not the manifest {exe} was built from (digest {built}): "
+            f"the runtime and the exe come from different trees; rebuild the runtime ({RUNTIME_FIX})")
+
+
 def write_game_manifest(game):
     """Write game to wasm/modules.json when its text differs from the file's."""
     text = manifest_text(game)

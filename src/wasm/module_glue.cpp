@@ -17,6 +17,7 @@
 #include "../../interfaces/sim_events.h"
 #include "../state/sim_globals.h"
 #include "../game/los_helpers.h"
+#include "../game/scheduler.h"
 #include "../state/block.h"
 #include "../state/load_data.h"
 #include "../../interfaces/rand_stream.h"
@@ -35,6 +36,8 @@ int s_slotDepth;
 unsigned s_slotOwner;
 int s_importDepth;
 unsigned s_importThread;
+GlueModule* s_selfEmit;
+int s_selfApplyDepth;
 int s_fatalPending;
 char s_fatalText[700];
 GlueModule* s_active;
@@ -440,6 +443,16 @@ IMPORT(StepGafSequenceImport)
 
 const unsigned kEffectCapacity = 128;
 
+int SelfRouted(int outbox, int kind)
+{
+    int count;
+    const SchedRoute* routes = SchedRoutes(&count);
+    for (int i = 0; i < count; i++)
+        if (routes[i].outbox == outbox && routes[i].kind == kind && routes[i].subscriber == outbox)
+            return 1;
+    return 0;
+}
+
 int Routed(int outbox, int kind)
 {
     unsigned count;
@@ -477,10 +490,14 @@ IMPORT(EmitImport)
         if (error != nullptr)
             return error;
     }
+    GlueModule* outer = s_selfEmit;
+    if (SelfRouted(glue->def->outbox, effect[0]))
+        s_selfEmit = glue;
     if (glue->def->schedPublish)
         SchedPublish(glue->def->outbox, effect, size);
     else
         EmitFrom(glue->def->outbox, effect, size);
+    s_selfEmit = outer;
     return nullptr;
 }
 
@@ -845,11 +862,22 @@ void GlueTimed(GlueModule* glue, unsigned slot, unsigned long long start)
 
 void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t count)
 {
+    int selfApply = 0;
     if (s_importDepth > 0) {
         char text[200];
-        sprintf(text, "slot %s: called inside an import", glue->def->slots[slot]);
-        RecordFatal(text);
-        return;
+        if (s_selfEmit == glue && strcmp(glue->def->slots[slot], "Apply") == 0) {
+            if (s_selfApplyDepth == 0) {
+                selfApply = 1;
+            } else {
+                sprintf(text, "slot %s: called inside the Apply of a publish to its own inbox", glue->def->slots[slot]);
+                RecordFatal(text);
+                return;
+            }
+        } else {
+            sprintf(text, "slot %s: called inside an import", glue->def->slots[slot]);
+            RecordFatal(text);
+            return;
+        }
     }
     unsigned long long start = s_timing ? host_time_counter() : 0;
     unsigned thread = host_thread_id();
@@ -862,9 +890,11 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
     GlueModule* outer = s_active;
     s_active = glue;
     s_slotDepth++;
+    s_selfApplyDepth += selfApply;
     unsigned long long callStart = s_timing ? host_time_counter() : 0;
     wl_call(glue->loader, glue->module, &glue->def->funcs[slot], a, count);
     unsigned long long callEnd = s_timing ? host_time_counter() : 0;
+    s_selfApplyDepth -= selfApply;
     --s_slotDepth;
     s_active = outer;
     if (s_fatalPending && s_slotDepth == 0) {

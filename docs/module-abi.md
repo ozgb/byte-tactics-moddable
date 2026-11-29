@@ -449,7 +449,7 @@ generated from the engine and checked in CI, so the two do not drift; it is also
 - **Nested calls.** The host supports a slot call made while another slot call of the same module
   is running (an import that calls back into the engine). The handle table and the fuel counter treat
   only the outermost call as the boundary (sections 8 and 11). A slot call of any module made while an
-  import runs is refused (section 13), so one module's import cannot reach another WASM module's slot yet.
+  import runs is refused (section 13), except the module's own `Apply` inside its `Emit` (section 9.3), so one module's import cannot reach another WASM module's slot yet.
 
 - **Hook points.** Every slot's doc comment ends with a `Hooks:` line: the synced mod hooks of
   [#1](https://github.com/ozgb/byte-tactics-moddable/issues/1) that attach to that call, or
@@ -833,8 +833,31 @@ after the event is copied and before `Emit` returns, so the module is re-entered
 `Apply` runs to its end on top of them, and may itself `Emit`. When `Apply` returns, `Emit` returns and the first call
 goes on, so what `Apply` wrote is there for its next statement, as for the native module. This is the one slot call
 made while an import runs that is an exception to the refusal above; any slot of another subsystem's module, and any other slot of the
-module, is still refused. The nesting rule of this call (what the fuel, the handles and the depth of nested calls do) is not
-yet specified.
+module, is still refused. The exception holds while an `Emit` of a kind that a route takes to the publisher's own subsystem runs, and
+only for the module's `Apply` slot: the events already queued in the inbox are delivered first, each in its own call, then the event itself,
+one nested call after another and never two at once.
+
+The nesting rule of this call:
+
+- **Fuel.** The nested `Apply` burns from the counter of the call it interrupts (section 11.2: the host does not reset the counter
+  within a tick), so the pair never burns more than one budget. A nested `Apply` that runs the counter below zero is out of fuel for
+  the whole call, as a single call would be.
+- **Handles.** The handle table is the outer call's (section 8.1): a handle the outer call holds at the `Emit` stays valid in the nested
+  `Apply` and after it, a handle the nested `Apply` gets is valid in the outer call after `Emit` returns, and the table's 32 entries are
+  shared between the two.
+- **Depth.** One level. An `Emit` made by the nested `Apply` that would deliver to the module's own inbox at once again is refused with
+  `slot Apply: called inside the Apply of a publish to its own inbox`, and the game ends once the outer call returns. In 3.1c the one
+  such route is orders' COMMAND (`data/routes.csv`, orders to orders), and its handler publishes no COMMAND, so the reference never nests
+  a second level. A publish of the nested `Apply` that a queued route takes to the module's own inbox, or any route to another
+  subsystem, is an ordinary publish and does not nest.
+- **Other modules.** What an `Emit` delivers at once to another subsystem's module, or to the module's own through another subsystem's
+  handler, still ends in the refusal above: only a publish whose route leads to the publisher's own inbox is exempt.
+- **A trap** in the nested `Apply`, or a fuel overrun, ends the game as a trap of a single call does.
+- **Recording.** The nested call is a `c orders.Apply` line under the `i services.SchedPublish` line of the publish
+  (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
+
+The `SchedPassDeliver` import of a phase driver, which also runs the module's own `Apply` inside an import, is not exempt yet: it comes
+with the first module that builds as a driver (the units pass).
 
 **What stays in the engine.** A slot of an entry's `engine` (section 6) is not a module's, and nothing a module imports
 reaches its state. `WriteState`, the dump's writer of a subsystem's state, is one: it is called by the test harness
@@ -1050,7 +1073,8 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   sim block`, `slot <name>: an object argument is not in the sim block`,
   `slot <name>: g_simGlobals is not in the sim block`, `slot <name>: the argument does not fit the
   scratch area`, `slot <name>: called inside an import` (a slot call made while an import runs; the
-  call does nothing and the game ends once the outer call returns), and `<module>: the handle table
+  call does nothing and the game ends once the outer call returns), `slot <name>: called inside the Apply of a publish to its own inbox` (the
+  second level of that exception, section 9.3), and `<module>: the handle table
   is full`.
 - **A service that ends the game on purpose.** `FatalError(message)` does not end the process inside
   the call. The import returns an error carrying the message, so the call unwinds as a trap does, and

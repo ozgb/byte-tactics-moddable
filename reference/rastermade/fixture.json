@@ -1,9 +1,11 @@
 {
  "files": {
   "made.ufo": "68c36aa4403c01f6b26ef6be5d3664148471429e1f1c4218a94b2bafed338370",
+  "made2.ufo": "c046c12f89dad9e1a3018f5548e758f38fa73168540d09513089a322764daab5",
   "objects3d/madeanim.3do": "3f81237668283c2c9f4931b5c8c5b222a89df042b4f584187da8a0698449cf86",
   "objects3d/madedup.3do": "5e35a4e775f2550cfe6a26d766bed0cde23751257f0b8c7b434baf869e8b45f3",
   "objects3d/madeflat.3do": "12c1b84c721e98bb052a08ee80aec78061da36e056980ddac7c27524d3d4d71a",
+  "objects3d/madeorder.3do": "837280a11a34d2a4a977360a0d515839e0135fc8045a67b2c431bb54157ec085",
   "objects3d/madestill.3do": "846fa205000cfdce684f7710db2fb778fda9aa40faee0266bca8505d37f6502f",
   "objects3d/madewide.3do": "d20ed33b748532b27acc11f524f6547bb83fa2062372da08345ec6d300be03d7",
   "palettes/PALETTE.ALP": "2c98ac501d87c3bce1399bb69bd324709242b7bc2a78eefca448c1794d6ae88c",

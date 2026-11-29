@@ -533,7 +533,8 @@ and the gate checks it against `reference/rastermade/fixture.json` before the ru
 it is in the inputs directory, as the files gate's fixtures are, so the group is judged in every run and needs no
 `--game-dir`. It holds a palette with its four tables (`palettes\PALETTE.PAL`, `.ALP`, `.SHD`, `.LHT`, the tables built by the
 rules of the display spec, so a core that reads them and one that computes them get the same bytes), five 3DO models under
-`objects3d`, three texture archives under `textures`, and `made.ufo`, an archive that holds `objects3d\caf\xe9.3do`.
+`objects3d` (a sixth, `madeorder`, for `model-archive-order`), three texture archives under `textures`, `made.ufo`, an archive that holds
+`objects3d\caf\xe9.3do`, and `made2.ufo`, an archive whose `textures` directory stores `zord.gaf` before `aord.gaf`.
 
 The calls, the values and the judging are those of `raster` ("raster", above): one vector for each list, named after it, with a
 `draw` for each tick of its frame lines, and `frame-dump` for the first tick that differs, with the same `where`. The lists are
@@ -546,7 +547,8 @@ the fixture's palette), requires the two frames to agree, and stores them under 
 hashes of `reference/core/raster-made.json`. `--trusted` answers the group from those frames, so a trusted run is trivial and
 says nothing about the lists. Every `model` item of these lists has its world position at `(x - 128, 0, y - 32)` pixels
 (in 16.16), so that the scroll of the frame is 0 and no `terrain` item is needed (the fixture holds no map); the ground
-height is then -1 and the sea level 0.
+height under a model with no `terrain` item is then 0 and the sea level 0. The replay reads the scenario's real map for those
+cells, which the made game directory does not hold, so the frames depend on that map and are not hermetic in that respect.
 
 | Vector | What it reaches |
 | --- | --- |
@@ -557,7 +559,7 @@ height is then -1 and the sea level 0.
 | `model-noz-cache` | `cache` `-` (no kept picture), then `n` and `k` for one key |
 | `model-noz-cloak` | `cloak` 1 on this path, a unit and a structure |
 | `model-noz-animated` | an animated texture on a live piece, with `m` (the frame of the clock) and without (frame 0) |
-| `model-noz-lit-textured` | Q5.7 of the display spec: a lit textured fill into a picture with no depth plane (a structure's kept piece and live piece), where the shade row is ignored |
+| `model-noz-lit-textured` | the lit textured fills of a structure's kept piece and live piece, where the shade row is ignored; they run on the doubled picture, which has a depth plane, so this is not Q5.7 of the display spec (a lit textured fill into a picture with no depth plane), which no made list reaches with the options on |
 | `model-noz-wide` | Q5.6 of the display spec: a texture 128 wide into a picture with no depth plane, whose spans are drawn twice, in the plain mode (a unit, kept and live) and in the lit mode (a structure) |
 | `model-noz-cargo` | a `cargo` item after a model on this path |
 | `model-disk-order` | a texture named in two archives of the `textures` directory, `armx.gaf` and `arm_x.gaf`, which the build writes in the order opposite to their names (a listing of the disk sorts by name with the letters folded to upper case, so `armx` comes first and its picture is the one drawn: `docs/files-gate.md`, "The order of a disk listing") |
@@ -565,6 +567,11 @@ height is then -1 and the sea level 0.
 | `wrap-polygon` | `polygon` items whose edges span 40000 pixels, so that `(xb - xa) << 16` does not fit in 32 bits |
 | `wrap-line` | `line` items whose ends are 30000 or more pixels from the screen, so that the products of the clip wrap |
 | `wrap-circle` | `circle` and `circle_dashed` items whose radius is 39800 to 50300 and whose centre is far outside the screen, so that the points of the 32 lines and the products of their clipping do not fit in 32 bits |
+| `model-noz-structure-hv` | `v` with `h` on a structure (`shv` beside `sh`, `sv` and `s`, with kept pieces, and with kept and lit pieces) and on a unit (`hv` beside `h`, `v` and `-`): `v` stops the silhouette, so `shv` is neither `sh` nor `sv` |
+| `model-noz-lit-rows` | a lit (piece state 4) textured fill of a structure, a texture 64 and one 128 wide, at three turns and four lights, so that the shade row is not 15 and a host that writes the raw texel differs on each of the twelve models |
+| `model-archive-order` | a texture named in two archives of one archive's `textures` directory, stored in the order opposite to their names: the first stored (`zord.gaf`, colour 90) is the picture drawn, and a listing sorted by name draws the other |
+| `wrap-polygon-outside` | `polygon` items whose corners are all left (or all right) of the area, with edges longer than 32767 pixels: the extent test of the fill leaves them out and draws nothing, where a host that fills them draws the columns the 32-bit wrap puts inside the area; a third item with one corner inside the area is drawn |
+| `dither-wide` | `dither` over areas up to 360 pixels wider than the 640-pixel target, with a width of 0, 1, 2 and 3 mod 4 and both phases: the area is cut to the target, and nothing lands on the next rows |
 
 Input that the game never meets is not here: an oversized shadow, a malformed 3DO, `lz77` output past its size, and a bound
 per item are left to Milestone 3 (#392), and the gate's 120 second limit is the only bound.

@@ -9687,7 +9687,7 @@ void LoadByteFlipSelfTest(const char* file)
     Outcome same;
     ReplayFile(file, same);
     Check(!same.diverged, "the recording replays equal");
-    char* pieceCount = chunk + 7 + 16;
+    char* pieceCount = chunk + 7 + 17;
     pieceCount[0] = pieceCount[0] == '0' ? '1' : '0';
     Outcome changed;
     ReplayChangedText(text, size, changed);

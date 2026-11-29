@@ -622,6 +622,7 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     s_snapshots.Reset();
     s_nested.Clear();
     s_call.Clear();
+    Table().allocated.clear();
     s_tail.Clear();
     s_roots = roots;
     s_freedCount = 0;
@@ -1474,6 +1475,7 @@ void AddAlloc(ReplayText& t, const void* p, const char* tag)
     }
     if (s_recording && kReplaySubsystems[s_sub].forgetsAllocations)
         Table().Forget(p);
+    Table().allocated.push_back(p);
     unsigned kind = ROK_ALLOC;
     for (unsigned i = 0; tag != nullptr && i < kReplayAllocTagCount; i++) {
         if (strcmp(kReplayAllocTags[i].tag, tag) == 0)

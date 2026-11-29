@@ -80,6 +80,7 @@ public:
     void NoteClassChange(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal);
     bool tracksClassChanges = false;
     bool newObject = false;
+    std::vector<const void*> allocated;
     std::vector<unsigned> classChanges;
     unsigned Count(unsigned kind) const { return count[kind]; }
 

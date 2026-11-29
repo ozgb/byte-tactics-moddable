@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <stdio.h>
 #include "../state/load_data.h"
 #include <stdlib.h>
@@ -996,7 +997,7 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
     }
     ordinal = assign ? table.Name(kind, p) : table.Find(kind, p);
     if (heldOrdinal != 0 && ordinal != 0) {
-        if (!table.newObject)
+        if (!table.newObject && std::find(table.allocated.begin(), table.allocated.end(), p) == table.allocated.end())
             table.NoteClassChange(heldKind, heldOrdinal, kind, ordinal);
         table.Unbind(heldKind, p);
         const ReplayObjectKind& base = kReplayObjectKinds[PolyFamilyOf(kind)];

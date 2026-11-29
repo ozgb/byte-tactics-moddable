@@ -60602,6 +60602,7 @@ address,function,file,kind,target
 ,Note,src/harness/block_scan.cpp,global_write,g_cursor
 ,Note,src/harness/block_scan.cpp,global_write,g_rowCount
 ,NoteLoadText,src/harness/replay_objects.cpp,call,LoadDataRegisterBytes
+,NoteLoadText,src/harness/replay_objects.cpp,call,abort
 ,NoteLoadText,src/harness/replay_objects.cpp,call,realloc
 ,NoteLoadText,src/harness/replay_objects.cpp,deref_write,*unsigned char
 ,NoteLoadText,src/harness/replay_objects.cpp,function,

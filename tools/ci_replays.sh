@@ -58,3 +58,9 @@ cp tests/wasm/fixtures/mission_pointer_fields.wasm "$bindir/"
 run replay_wasm_pointer_fields replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/mission_pointer_fields.wasm" --no-budgets tests/wasm/fixtures/mission_pointer_fields.txt
 cp tests/wasm/fixtures/features_load_pointers.wasm "$bindir/"
 run replay_wasm_load_pointers replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/features_load_pointers.wasm" --no-budgets tests/wasm/fixtures/features_model_pointer.txt tests/wasm/fixtures/features_smoke_cursor.txt
+cp tests/wasm/fixtures/orders_self_publish.wasm "$bindir/"
+run replay_wasm_self_publish replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/orders_self_publish.wasm" --no-budgets tests/wasm/fixtures/orders_self_publish.txt
+cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"
+# shellcheck disable=SC2086
+$runner "$bindir/replay_native_test.exe" --wasm "$bindir/orders_nested_refused.wasm" --no-budgets tests/wasm/fixtures/orders_nested_refused.txt </dev/null | tee "$logs/replay_wasm_nested_refused.log" || true
+grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_nested_refused.log"

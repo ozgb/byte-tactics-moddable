@@ -1,0 +1,7 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+circle screen 300 0 640 480 50000 240 49700 90
+circle screen 0 0 301 480 -50000 240 50300 160
+circle_dashed screen 0 200 640 480 320 40000 39800 100 90 3
+cursor - - -

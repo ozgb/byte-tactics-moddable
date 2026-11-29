@@ -2,7 +2,7 @@
 
 The core gate judges an engine core by what it does itself, before any module of the game exists: the hash of the
 state, the random streams, the sim event queue, the delivery of commands, the module loader, fuel, hosting a module
-against its recordings, the files service, the console lines a core reads alone, the results of the runtime, and the frames a core draws from the stored display lists. It does not play a scenario. The same gate judges a core on scenarios
+against its recordings, the files service, the console lines a core reads alone, the results of the runtime, and the frames a core draws from the stored display lists and from made ones. It does not play a scenario. The same gate judges a core on scenarios
 later (the scenario mode, below), with the same command line and the same result.
 
 The vectors are in `reference/core/` and `reference/files/` (the kit's copy of `reference/core/raster.json` lacks the held-out scenarios, "raster" below), and the runtime's in `tests/runtime/vectors/` (the kit's
@@ -29,6 +29,7 @@ The files group is the one exception: the gate runs it as the files gate runs a 
 (`docs/files-gate.md`, "Running a loader").
 
 The raster group is the other: `CORE raster --game DIR CALLS OUT`, with the retail game directory as `DIR` ("raster", below).
+The `raster-made` group runs the same way, with a made game directory as `DIR` ("raster-made", below).
 
 A call is its name and its arguments, separated by tab characters. A line of `OUT` is the call's name, a tab, and its
 value as JSON. The gate compares parsed values, so spacing within the JSON is free, but the types must match: an integer
@@ -55,6 +56,7 @@ the wrong call, or a missing one, is `differs`.
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
 | `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
+| `raster-made` | drawing made display lists, over a made game directory, into frames, judged as `raster` is: the cases the stored lists do not reach |
 
 A vector file is `reference/core/<group>.json`: `{"format", "group", "vectors"}`, where each vector is `{"name",
 "calls", "results"}`: the calls, each a list of strings, and the `[call, value]` the in-repo engine wrote for each.
@@ -522,6 +524,51 @@ default run without it reports `raster` as `not_judged`, as it does `play`, and 
 run that asks for the group (`--group raster`) without one reports it `failed`, with that reason. `--trusted` answers the
 group from the stored frames (the adapter is the oracle), so the group of a trusted run is trivially equal and says nothing
 about the lists; `tools/displayreplay.py` checks them.
+
+### raster-made
+
+The group is run as `CORE raster-made --game DIR CALLS OUT`, where `DIR` is a game directory the gate builds, with no retail
+byte: `tools/rastermade.py` (standard library only, with `tools/filesfixtures.py`; both are in the kit) makes it from text,
+and the gate checks it against `reference/rastermade/fixture.json` before the run. Unlike the retail directory of `raster`,
+it is in the inputs directory, as the files gate's fixtures are, so the group is judged in every run and needs no
+`--game-dir`. It holds a palette with its four tables (`palettes\PALETTE.PAL`, `.ALP`, `.SHD`, `.LHT`, the tables built by the
+rules of the display spec, so a core that reads them and one that computes them get the same bytes), five 3DO models under
+`objects3d`, three texture archives under `textures`, and `made.ufo`, an archive that holds `objects3d\caf\xe9.3do`.
+
+The calls, the values and the judging are those of `raster` ("raster", above): one vector for each list, named after it, with a
+`draw` for each tick of its frame lines, and `frame-dump` for the first tick that differs, with the same `where`. The lists are
+in `reference/core/raster-made/<name>.txt`, in the inputs directory as `raster-made/<name>.txt`, and every one is a single
+frame of tick 20 whose steps are 20 (so the clock of an animated texture is 20): it clears the screen to colour 3 and draws the
+items below. The expected values are not from the stored frames of a scenario: `tools/coregate.py record raster-made --game-dir DIR`
+has the in-repo engine draw each list twice over the fixture (the engine's display replay, "The replay" of
+`docs/display-log.md`, with the fixture's files placed in the game's copy, where the disk is searched before the archives, and
+the fixture's palette), requires the two frames to agree, and stores them under `reference/rastermade/frames/` (xz) beside the
+hashes of `reference/core/raster-made.json`. `--trusted` answers the group from those frames, so a trusted run is trivial and
+says nothing about the lists. Every `model` item of these lists has its world position at `(x - 128, 0, y - 32)` pixels
+(in 16.16), so that the scroll of the frame is 0 and no `terrain` item is needed (the fixture holds no map); the ground
+height under a model with no `terrain` item is then 0 and the sea level 0. The replay reads the scenario's real map for those
+cells, which the made game directory does not hold, so the frames depend on that map and are not hermetic in that respect.
+
+| Vector | What it reaches |
+| --- | --- |
+| `model-noz-unit` | a model with no `z` and `build` `00000000`, a unit (`draw` `-`): one with a kept and a live piece, one with live pieces only and turned |
+| `model-noz-structure` | the same for a structure (`s`): the lit kept picture and its shadow, live pieces of a structure |
+| `model-noz-moving` | `m` on a unit and on a structure (`sm`) |
+| `model-noz-structure-h` | `h` on a structure (`sh`), where the shadow is the silhouette, and on a unit |
+| `model-noz-cache` | `cache` `-` (no kept picture), then `n` and `k` for one key |
+| `model-noz-cloak` | `cloak` 1 on this path, a unit and a structure |
+| `model-noz-animated` | an animated texture on a live piece, with `m` (the frame of the clock) and without (frame 0) |
+| `model-noz-lit-textured` | the lit textured fills of a structure's kept piece and live piece, where the shade row is ignored; they run on the doubled picture, which has a depth plane, so this is not Q5.7 of the display spec (a lit textured fill into a picture with no depth plane), which no made list reaches with the options on |
+| `model-noz-wide` | Q5.6 of the display spec: a texture 128 wide into a picture with no depth plane, whose spans are drawn twice, in the plain mode (a unit, kept and live) and in the lit mode (a structure) |
+| `model-noz-cargo` | a `cargo` item after a model on this path |
+| `model-disk-order` | a texture named in two archives of the `textures` directory, `armx.gaf` and `arm_x.gaf`, which the build writes in the order opposite to their names (a listing of the disk sorts by name with the letters folded to upper case, so `armx` comes first and its picture is the one drawn: `docs/files-gate.md`, "The order of a disk listing") |
+| `model-high-byte-name` | a model whose name holds the byte 0xE9, `caf%E9`, which only an archive can hold on every host |
+| `wrap-polygon` | `polygon` items whose edges span 40000 pixels, so that `(xb - xa) << 16` does not fit in 32 bits |
+| `wrap-line` | `line` items whose ends are 30000 or more pixels from the screen, so that the products of the clip wrap |
+| `wrap-circle` | `circle` and `circle_dashed` items whose radius is 39800 to 50300 and whose centre is far outside the screen, so that the points of the 32 lines and the products of their clipping do not fit in 32 bits |
+
+Input that the game never meets is not here: an oversized shadow, a malformed 3DO, `lz77` output past its size, and a bound
+per item are left to Milestone 3 (#392), and the gate's 120 second limit is the only bound.
 
 ## The scenario mode
 

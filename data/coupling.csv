@@ -670,8 +670,8 @@ game,harness,call,HarnessWeaponsEvent,1
 game,harness,call,HarnessWindMeteorsEvent,1
 game,harness,call,ReplayImport::Answered,6
 game,harness,call,ReplayImport::AnsweredPointer,4
-game,harness,call,ReplayImport::Int,10
-game,harness,call,ReplayImport::Nested,1
+game,harness,call,ReplayImport::Int,9
+game,harness,call,ReplayImport::Nested,2
 game,harness,call,ReplayImport::Ptr,8
 game,harness,call,ReplayImport::Result,2
 game,harness,call,ReplayImport::~ReplayImport,12
@@ -1797,6 +1797,7 @@ harness,game,shared_write,PlayersSeam::UpdatePlayerHead,1
 harness,game,shared_write,PlayersSeam::UpdatePlayerTail,1
 harness,game,shared_write,PlayersSeam::UpdatePlayers,1
 harness,game,shared_write,PlayersSeam::UpdatePlayersFinish,1
+harness,game,shared_write,ReplayImport::nested,1
 harness,game,shared_write,ScriptsSeam::RunScripts,1
 harness,game,shared_write,Seams::ai,2
 harness,game,shared_write,Seams::economy,4
@@ -2944,8 +2945,8 @@ map,files,call,HapiBank::OpenAccount,4
 map,files,call,HapiBank::OpenNamedBox,4
 map,files,call,HapiBank::ReadBox,2
 map,files,call,HapiBank::WriteBox,2
-map,game,call,EmitFrom,1
 map,game,call,MapEventSize,1
+map,game,call,SchedPublish,1
 map,game,call,SimAlloc,3
 map,game,shared_write,Game::mapHeight,3
 map,game,shared_write,Game::mapWidth,4
@@ -4185,6 +4186,7 @@ platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1
 platform,game,call,SchedPublish,1
+platform,game,call,SchedRoutes,1
 platform,game,call,SimAlloc,3
 platform,game,call,SimAllocTagged,1
 platform,game,call,SimBlockAttach,1
@@ -7447,7 +7449,6 @@ units,files,call,ListDirectory,3
 units,game,call,EconHandleOf,7
 units,game,call,EconPublish,3
 units,game,call,EconPublishLoad,1
-units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
@@ -7468,6 +7469,7 @@ units,game,call,RecordSelectionOrdersDirty,1
 units,game,call,RecordSimEvent,2
 units,game,call,RecordSmoke,1
 units,game,call,RecordUnitSpeech,2
+units,game,call,SchedPublish,1
 units,game,call,SchedUnitsPhase,1
 units,game,call,ScheduleUnitsDeliver,1
 units,game,call,SimAllocTagged,6

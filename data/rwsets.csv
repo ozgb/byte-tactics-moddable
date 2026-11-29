@@ -54937,7 +54937,9 @@ address,function,file,kind,target
 ,HarnessInit,src/harness/harness.cpp,global_write,g_seams
 ,HarnessInit,src/harness/harness.cpp,global_write,s_record@src/harness/harness.cpp
 ,HarnessInit,src/harness/harness.cpp,global_write,s_viewState@src/harness/harness.cpp
+,HarnessLoadBegins,src/harness/harness.cpp,call,DlSetMatch
 ,HarnessLoadBegins,src/harness/harness.cpp,call,HarnessTestMode
+,HarnessLoadBegins,src/harness/harness.cpp,call,PrLoadBegins
 ,HarnessLoadBegins,src/harness/harness.cpp,call,ScenarioTable
 ,HarnessLoadBegins,src/harness/harness.cpp,call,WriteSetupLog
 ,HarnessLoadBegins,src/harness/harness.cpp,call,host_event_create
@@ -62762,6 +62764,10 @@ address,function,file,kind,target
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
+,PrLoadBegins,src/harness/presentation_record.cpp,function,
+,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_cur@src/harness/presentation_record.cpp
+,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_curSize@src/harness/presentation_record.cpp
+,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_hasView@src/harness/presentation_record.cpp
 ,PrOpen,src/harness/presentation_record.cpp,call,DlScopesOn
 ,PrOpen,src/harness/presentation_record.cpp,call,Fail
 ,PrOpen,src/harness/presentation_record.cpp,call,Put16

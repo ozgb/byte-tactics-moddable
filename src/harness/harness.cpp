@@ -2122,6 +2122,8 @@ void HarnessLoadBegins()
     if (!HarnessTestMode())
         return;
     s_loadEnded = host_event_create(1, 0);
+    PrLoadBegins();
+    DlSetMatch(0);
     if (s_loadLine != 0)
         return;
     if (s_frontend)

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T07:05:04+00:00",
+ "generated": "2026-11-29T08:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -754,9 +754,9 @@
    "kit": "partial",
    "kit_note": "contract in the kit, gate waits on #1291",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
+   "spec": "done",
+   "spec_pin": 78,
+   "impl": "built",
    "active": true,
    "issue": {
     "number": 1291,
@@ -769,16 +769,16 @@
     {
      "number": 78,
      "title": "Implementer: impl/host-display",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/78",
-     "live": true
+     "live": false
     },
     {
      "number": 73,
      "title": "Add: Host display, audio and input spec",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/73",
-     "live": true
+     "live": false
     }
    ]
   }

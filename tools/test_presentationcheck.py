@@ -10,7 +10,7 @@ from pathlib import Path
 import presentationcheck
 
 FILES = ("interfaces/presentation.h", "docs/display-log.md", "docs/sound-log.md", "docs/ui-log.md", "docs/commands.md",
-         "data/display_items.csv")
+         "docs/scenario-format.md", "data/display_items.csv")
 
 
 class PresentationCheck(unittest.TestCase):
@@ -117,6 +117,43 @@ class PresentationCheck(unittest.TestCase):
     def test_command(self):
         self.edit("docs/commands.md", "| `PLAYERS_SET_STORE` |", "| `PLAYERS_SET_STORES` |")
         self.assertEqual(len(presentationcheck.check(self.tmp)), 2)
+
+    def test_setup_key_without_field(self):
+        self.edit("docs/scenario-format.md", "`local_player`, then", "`local_player`, `fog`, then")
+        self.assertIn("setup log keys: fog is in the docs and not in the header", presentationcheck.check(self.tmp))
+
+    def test_field_without_setup_key(self):
+        self.edit("interfaces/presentation.h", "    int losType;\n", "    int losType;\n    int fog;\n")
+        self.assertIn("setup log keys: fog is in the header and not in the docs", presentationcheck.check(self.tmp))
+
+    def test_slot_key_without_field(self):
+        self.edit("interfaces/presentation.h", "    int energy;\n", "")
+        self.assertIn("setup log slot keys: energy is in the docs and not in the header", presentationcheck.check(self.tmp))
+
+    def test_slot_field_without_key(self):
+        self.edit("interfaces/presentation.h", "    int team;\n", "    int team;\n    int handicap;\n")
+        self.assertIn("setup log slot keys: handicap is in the header and not in the docs", presentationcheck.check(self.tmp))
+
+    def test_controller_value(self):
+        self.edit("docs/scenario-format.md", "| `ai` or `human` |", "| `ai`, `human` or `remote` |")
+        self.assertIn("controllers: REMOTE is in the docs and not in the header", presentationcheck.check(self.tmp))
+
+    def test_start_positions_constant(self):
+        self.edit("interfaces/presentation.h", "PRESENTATION_START_POSITIONS_RANDOM = 1", "PRESENTATION_START_POSITIONS_SHUFFLED = 1")
+        found = presentationcheck.check(self.tmp)
+        self.assertIn("start positions: RANDOM is in the docs and not in the header", found)
+
+    def test_game_type_value(self):
+        self.edit("interfaces/presentation.h", "PRESENTATION_GAME_TYPE_SKIRMISH = 2", "PRESENTATION_GAME_TYPE_SKIRMISH = 4")
+        self.assertIn("game types: SKIRMISH is not 2", presentationcheck.check(self.tmp))
+
+    def test_start_match_is_required(self):
+        self.edit("interfaces/presentation.h", "int (__stdcall* StartMatch)(", "int (__stdcall* Begin)(")
+        self.assertIn("interface calls: StartMatch is not in the header", presentationcheck.check(self.tmp))
+
+    def test_match_event_value(self):
+        self.edit("interfaces/presentation.h", "PRESENTATION_MATCH_ENDED = 2", "PRESENTATION_MATCH_ENDED = 3")
+        self.assertIn("match events: ENDED is not 2", presentationcheck.check(self.tmp))
 
 
 if __name__ == "__main__":

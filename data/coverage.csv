@@ -59,7 +59,7 @@ economy,EconomyWriteState,src/game/economy.cpp,1,0,0,0,0,0,?EconomyWriteState@@Y
 economy,InitStartingResourcesFromSkirmish,src/game/main_loop.cpp,0,0,0,0,0,0,?InitStartingResourcesFromSkirmish@@YGXXZ,1,
 economy,RequestMetalOn,src/game/economy.cpp,1,0,0,0,0,0,?RequestMetalOn@@YGHPAUEconAccount@@M@Z,0,no-caller
 economy,SetStartingStorageBonusInline,src/game/main_loop.cpp,0,0,0,0,0,0,?SetStartingStorageBonusInline@@YGXPAUPlayer@@HH@Z,1,
-features,*,,55,55,1092,982,454,347,,4,
+features,*,,55,55,1093,983,454,347,,4,
 features,??$copy@PAGPAG@std@@YGPAGPAG00@Z,src/map/features.cpp,0,0,0,0,0,0,??$copy@PAGPAG@std@@YGPAGPAG00@Z,1,
 features,AssignTdfFileVector,src/map/features.cpp,0,0,0,0,0,0,?AssignTdfFileVector@@YGXPAV?$vector@PAVTdfFile@@V?$allocator@PAVTdfFile@@@std@@@std@@PBV12@@Z,1,
 features,ReplaceFeatureWithBurnt,src/map/features.cpp,0,0,0,0,0,0,?ReplaceFeatureWithBurnt@@YGXPAUFeatureSite@@@Z,1,
@@ -128,7 +128,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,417,329,6367,4062,2372,1054,,25,
+game,*,,448,357,6689,4362,2520,1153,,26,
 game,??$AiFillHeader@UAiLimit@@@@YGXPAUAiLimit@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiLimit@@@@YGXPAUAiLimit@@H@Z,0,console
 game,??$AiFillHeader@UAiPlan@@@@YGXPAUAiPlan@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiPlan@@@@YGXPAUAiPlan@@H@Z,0,console
 game,??$AiFillHeader@UAiWeight@@@@YGXPAUAiWeight@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiWeight@@@@YGXPAUAiWeight@@H@Z,0,console
@@ -186,6 +186,8 @@ game,EndGameFrame,src/ingame/build_placement.cpp,1,0,0,0,0,0,?EndGameFrame@@YGXX
 game,Fail,src/quirks/quirks.cpp,1,0,0,0,0,0,?Fail@?A0x@@YGXPADHPBD1@Z,0,error-path
 game,Fatal,src/game/match_setup.cpp,1,0,0,0,0,0,?Fatal@?A0x@@YGXPBD@Z,0,error-path
 game,Fatal,src/state/block.cpp,1,0,0,0,0,0,?Fatal@?A0x@@YGXPBD@Z,0,error-path
+game,Fatal,src/state/load_data.cpp,1,0,0,0,0,0,?Fatal@?A0x@@YGXPBD@Z,0,error-path
+game,FatalAddress,src/state/load_data.cpp,1,0,0,0,0,0,?FatalAddress@?A0x@@YGXPBDI@Z,0,error-path
 game,FillScoreTables,src/game/statistics.cpp,1,0,0,0,0,0,?FillScoreTables@@YGHXZ,0,network
 game,FreeOffscreenSurface,src/game/game_state.cpp,0,0,0,0,0,0,?FreeOffscreenSurface@@YGXXZ,1,
 game,FreePreviewCaches,src/game/game_state.cpp,0,0,0,0,0,0,?FreePreviewCaches@@YGXXZ,1,
@@ -195,9 +197,11 @@ game,InstallOutOfMemoryHandler,src/game/main.cpp,1,0,0,0,0,0,?InstallOutOfMemory
 game,IsPlaying,src/game/main_loop.cpp,0,0,0,0,0,0,?IsPlaying@@YGHE@Z,1,
 game,IsReporterDllLoaded,src/game/statistics.cpp,1,0,0,0,0,0,?IsReporterDllLoaded@@YG_NXZ,0,network
 game,ListSavedGames,src/game/savegame.cpp,1,0,0,0,0,0,?ListSavedGames@@YGPADPAH@Z,0,save-load
+game,LoadAddressIfLoadData,src/state/load_data.cpp,0,0,0,0,0,0,?LoadAddressIfLoadData@@YAIPBX@Z,1,
 game,LoadCampaignRegistryName,src/game/settings_campaign.cpp,0,0,0,0,0,0,?LoadCampaignRegistryName@@YGXHPAD@Z,1,
 game,LoadCdLists,src/game/game_state.cpp,0,0,0,0,0,0,?LoadCdLists@@YGXXZ,1,
 game,LoadGameScreenHandler,src/game/savegame.cpp,1,0,0,0,0,0,?LoadGameScreenHandler@@YGXPAUGui@@@Z,0,save-load
+game,LoadNativeIfLoadData,src/state/load_data.cpp,1,0,0,0,0,0,?LoadNativeIfLoadData@@YAPAXI@Z,0,test-only
 game,LosRadarPublishShareMapping,src/game/los_radar_events.h,1,0,0,0,0,0,?LosRadarPublishShareMapping@@YGXHH@Z,0,console
 game,LosRadarPublishShareRadar,src/game/los_radar_events.h,1,0,0,0,0,0,?LosRadarPublishShareRadar@@YGXHH@Z,0,console
 game,MinimapCursorToWorldPos,src/game/game_load.cpp,0,0,0,0,0,0,?MinimapCursorToWorldPos@@YGXPAUMinimapWorldPos@@@Z,1,
@@ -242,7 +246,7 @@ game,SwitchValue,src/game/match_setup.cpp,1,0,0,0,0,0,?SwitchValue@?A0x@@YG_NPBD
 game,UpdateBattleHoverMode,src/game/game_state.cpp,0,0,0,0,0,0,?UpdateBattleHoverMode@@YGXH@Z,1,
 game,UpdateBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateBattleRoom@@YGXXZ,0,network
 game,WeaponsPublishRemoteDamage,src/game/weapons_events.h,1,0,0,0,0,0,?WeaponsPublishRemoteDamage@@YGXHPAUUnit@@0HHE@Z,0,network
-los_radar,*,,97,94,2039,1864,1012,766,,22,
+los_radar,*,,98,95,2042,1867,1012,766,,22,
 los_radar,AssignRange,src/map/los_tables.cpp,0,0,0,0,0,0,?AssignRange@@YGXPAUStringValueElem@@00@Z,1,
 los_radar,AssignRangeBack,src/map/los_tables.cpp,0,0,0,0,0,0,?AssignRangeBack@@YGPAUStringValueElem@@PAU1@00@Z,1,
 los_radar,CmdShareMapping,src/game/share_commands.cpp,1,0,0,0,0,0,?CmdShareMapping@@YGHH@Z,0,network
@@ -782,7 +786,7 @@ pathfinding,WriteCells,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteCells@?A0x@@YGXPBUS
 pathfinding,WriteNodes,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteNodes@?A0x@@YGXPBUStateWriter@@PAVPathfinder@@@Z,0,test-only
 pathfinding,WriteRequest,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteRequest@?A0x@@YGXPBUStateWriter@@HHPBUPathRequest@@I@Z,0,demo: hpa
 pathfinding,WriteSearch,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteSearch@?A0x@@YGXPBUStateWriter@@PAUHpaView@?A0x@@@Z,0,demo: hpa
-platform,*,,1311,442,13387,3850,3700,1107,,87,
+platform,*,,1321,443,13556,3871,3806,1118,,88,
 platform,AbortProgram,src/debug/debug_lib.cpp,1,0,0,0,0,0,?AbortProgram@@YGXXZ,0,
 platform,ActiveName,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ActiveName@?A0x@@YGPBDXZ,0,
 platform,AddAnimplayPointer,src/game/data_files.cpp,0,0,0,0,0,0,?AddAnimplayPointer@@YGXPAX@Z,1,
@@ -962,17 +966,19 @@ platform,FreedBlockAllocator::max_size,src/debug/debug_lib.cpp,0,0,0,0,0,0,?max_
 platform,FreedBlockRing::FreedBlockRing,src/debug/debug_lib.cpp,1,0,0,0,0,0,??0?$FreedBlockRing@HV?$allocator@H@std@@@@QAE@ABV?$allocator@H@std@@@Z,0,
 platform,FreedBlockRing::operator?2,src/debug/debug_lib.cpp,1,0,0,0,0,0,??2?$FreedBlockRing@HV?$allocator@H@std@@@@SGPAXI@Z,0,
 platform,FunctionTableAccess,src/host/win32/crash.cpp,1,0,0,0,0,0,?FunctionTableAccess@@YGXHI@Z,0,
+platform,GafCursor,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GafCursor@?A0x@@YGPBDPBDI@Z,0,
 platform,GetBlockMap,src/debug/debug_lib.cpp,1,0,0,0,0,0,?GetBlockMap@@YGPAXXZ,0,
 platform,GetDebugFillPattern,src/debug/debug_lib.cpp,1,0,0,0,0,0,?GetDebugFillPattern@@YGHXZ,0,
 platform,GetDisplayModes,src/graphics/display.cpp,1,0,0,0,0,0,?GetDisplayModes@@YGHPAUDisplayModeTable@@@Z,0,
 platform,GetExceptionName,src/host/win32/crash.cpp,1,0,0,0,0,0,?GetExceptionName@@YAPADK@Z,0,
 platform,GetFreeBlockSet,src/debug/debug_lib.cpp,1,0,0,0,0,0,?GetFreeBlockSet@@YGPAVFreeBlockMap@@XZ,0,
 platform,GetFreedBlockRing,src/debug/debug_lib.cpp,1,0,0,0,0,0,?GetFreedBlockRing@@YGPAV?$FreedBlockRing@HV?$allocator@H@std@@@@XZ,0,
+platform,GetGafFrameImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GetGafFrameImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
+platform,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GetGafSequenceFrameImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GetModuleBase,src/host/win32/crash.cpp,1,0,0,0,0,0,?GetModuleBase@@YGXHH@Z,0,
 platform,GetSlotDpidImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GetSlotDpidImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GetStackHigh,src/host/win32/crash.cpp,1,0,0,0,0,0,?GetStackHigh@@YGPAXXZ,0,
 platform,GetStackLow,src/host/win32/crash.cpp,1,0,0,0,0,0,?GetStackLow@@YAHXZ,0,
-platform,GetTickRate,src/graphics/display.cpp,1,0,0,0,0,0,?GetTickRate@@YGHXZ,0,
 platform,GlueActive,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueActive@@YGPAUGlueModule@@XZ,0,
 platform,GlueAiApply,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueAiApply@?A0x@@YGHPBUAiEventHeader@@I@Z,0,
 platform,GlueAiCreatePlayerAI,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueAiCreatePlayerAI@?A0x@@YGXH@Z,0,
@@ -1066,6 +1072,7 @@ platform,GlueImportError,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueImportError@@
 platform,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesFindFeatureAtPos@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportFeaturesGetCellFeature,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesGetCellFeature@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesGetFootprintCentre@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
+platform,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesPlace@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportLosRadarClampWorldPosToTerrain,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarClampWorldPosToTerrain@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportLosRadarGetMapCell,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarGetMapCell@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportLosRadarGetMapCellAtPosition,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarGetMapCellAtPosition@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
@@ -1176,6 +1183,7 @@ platform,GlueImportWeaponsFindTargetableProjectile,src/wasm/glue_tables.cpp,1,0,
 platform,GlueImportWeaponsGetWeaponRange,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportWeaponsGetWeaponRange@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportWeaponsWeaponCanReachPos,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportWeaponsWeaponCanReachPos@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,GlueImportWeaponsWeaponCanReachUnit,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportWeaponsWeaponCanReachUnit@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
+platform,GlueInPointer,src/wasm/module_glue.cpp,0,0,0,0,0,0,?GlueInPointer@@YGXPAUGlueModule@@IPBXIIH@Z,1,
 platform,GlueLosRadarApply,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueLosRadarApply@?A0x@@YGHPBULosRadarEventHeader@@I@Z,0,
 platform,GlueLosRadarClampWorldPosToTerrain,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueLosRadarClampWorldPosToTerrain@?A0x@@YGXHHPAUVec3@@@Z,0,
 platform,GlueLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueLosRadarCreateUnitIndex@?A0x@@YGXH@Z,0,
@@ -1318,6 +1326,7 @@ platform,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,1,0,0,0,0,0
 platform,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueOrdersTimedRunOrders@?A0x@@YGXPAUUnit@@@Z,0,
 platform,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueOrdersTimedRunSecondaryOrders@?A0x@@YGXPAUUnit@@@Z,0,
 platform,GlueOutOfFuel,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutOfFuel@@YGHPAIPAPBD@Z,0,
+platform,GlueOutPointer,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutPointer@@YGXPAUGlueModule@@IPAXI@Z,0,
 platform,GluePathfindingCancel,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingCancel@?A0x@@YGXI@Z,0,
 platform,GluePathfindingCellsChanged,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingCellsChanged@?A0x@@YGXHHHHIH@Z,0,
 platform,GluePathfindingInit,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingInit@?A0x@@YGXPBUPathMapInfo@@PAXI@Z,0,
@@ -1490,6 +1499,7 @@ platform,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?G
 platform,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueWindMeteorsTimedSaveMeteors@?A0x@@YGXPAVHapiBank@@@Z,0,
 platform,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueWindMeteorsTimedUpdateMeteors@?A0x@@YGXXZ,0,
 platform,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueWindMeteorsTimedUpdateWind@?A0x@@YAXW4RandStream@@@Z,0,
+platform,GlueZero,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueZero@@YGXPBXII@Z,0,
 platform,GonzoAtexitHandler,src/debug/debug_lib.cpp,0,0,0,0,0,0,?GonzoAtexitHandler@@YGXXZ,1,
 platform,HAPINET_enumconnections,src/host/win32/net.cpp,1,0,0,0,0,0,?HAPINET_enumconnections@?A0x@@YGHPAUhost_guid@@PAXKPAUDPName@?A0x@@KPAUhost_net@@@Z,0,
 platform,HAPINET_getgamescallback,src/host/win32/net.cpp,1,0,0,0,0,0,?HAPINET_getgamescallback@?A0x@@YGHPAUSessionDesc@?A0x@@PAHIPAUhost_net@@@Z,0,
@@ -1531,6 +1541,7 @@ platform,HostFrameDumpRequest,src/host/win32/display.cpp,1,0,0,0,0,0,?HostFrameD
 platform,ImageHelpEnabled,src/host/win32/crash.cpp,1,0,0,0,0,0,?ImageHelpEnabled@@YGDXZ,0,
 platform,ImageHlpAtexitHandler,src/host/win32/crash.cpp,0,0,0,0,0,0,?ImageHlpAtexitHandler@@YGXXZ,1,
 platform,IncByMin,src/debug/debug_lib.cpp,0,0,0,0,0,0,?IncByMin@@YGXAAVFreeBlockIter@@@Z,1,
+platform,InitGafSequenceImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?InitGafSequenceImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,InsertNew,src/util/tdf.cpp,1,0,0,0,0,0,?InsertNew@@YGPAVStringRef@@PAVTranslationTable@@PAUTdfField@@ABV1@@Z,0,
 platform,IsBackAlign,src/debug/debug_lib.cpp,1,0,0,0,0,0,?IsBackAlign@@YGDXZ,0,
 platform,IsOutsideStack,src/host/win32/crash.cpp,1,0,0,0,0,0,?IsOutsideStack@@YADPADH@Z,0,
@@ -1575,6 +1586,7 @@ platform,PathfindingTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?Pathfinding
 platform,PathfindingUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PathfindingUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,
 platform,PlayersTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PlayersTimeNative@?A0x@@YGXXZ,0,
 platform,PlayersUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PlayersUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,
+platform,ProbeLive,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ProbeLive@?A0x@@YAXPAXI0@Z,0,
 platform,Push,src/host/win32/window.cpp,1,0,0,0,0,0,?Push@?A0x@@YGXABUhost_event@@@Z,0,
 platform,Query,src/host/win32/music.cpp,1,0,0,0,0,0,?Query@?A0x@@YGHPBDPADI@Z,0,
 platform,QueryNumber,src/host/win32/music.cpp,1,0,0,0,0,0,?QueryNumber@?A0x@@YGHPBD@Z,0,
@@ -1610,9 +1622,11 @@ platform,SimAllocImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?SimAllocImport@?A0
 platform,SimAllocTaggedImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?SimAllocTaggedImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,SimCaptureAllocImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?SimCaptureAllocImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,SimFreeImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?SimFreeImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
+platform,SimReallocImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?SimReallocImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,SkipTextLines,src/host/win32/net.cpp,1,0,0,0,0,0,?SkipTextLines@?A0x@@YGPADPADH@Z,0,
 platform,StackTrace::CaptureStack,src/host/win32/crash.cpp,1,0,0,0,0,0,?CaptureStack@StackTrace@@QAEXPAH0HH@Z,0,
 platform,StackTrace::FormatStackReport,src/host/win32/crash.cpp,1,0,0,0,0,0,?FormatStackReport@StackTrace@@QAEXXZ,0,
+platform,StepGafSequenceImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?StepGafSequenceImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,
 platform,StringMaxSize,src/debug/debug_lib.cpp,0,0,0,0,0,0,?StringMaxSize@@YGHXZ,1,
 platform,SystemValueType,src/host/win32/settings.cpp,1,0,0,0,0,0,?SystemValueType@@YGKH@Z,0,
 platform,TargetingTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?TargetingTimeNative@?A0x@@YGXXZ,0,
@@ -1799,8 +1813,9 @@ players,VictoryUnitTypePassesX::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?Save
 players,VictoryUnitTypePassesZ::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,VictoryUnitTypePassesZ::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,WriteCondition,src/game/players.cpp,1,0,0,0,0,0,?WriteCondition@@YGXPBUStateWriter@@PBDPAVMissionCondition@@@Z,0,test-only
-presentation,*,,1153,760,31716,16250,12090,5075,,295,
+presentation,*,,1156,761,31773,16259,12126,5080,,295,
 presentation,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,src/graphics/memory_cache.h,1,0,0,0,0,0,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,0,
+presentation,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,src/ingame/info_panel.cpp,1,0,0,0,0,0,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,0,
 presentation,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,src/ingame/markers.cpp,1,0,0,0,0,0,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,0,
 presentation,Activate,src/gui/gui.cpp,1,0,0,0,0,0,?Activate@@YGXPAUGui@@H@Z,0,
 presentation,ActivatePlayerGadgets,src/frontend/endgame.cpp,0,0,0,0,0,0,?ActivatePlayerGadgets@@YGXPAD@Z,1,
@@ -1920,6 +1935,7 @@ presentation,DrawCellContours,src/game/console_commands.cpp,1,0,0,0,0,0,?DrawCel
 presentation,DrawClosedPolygon,src/ingame/info_panel.cpp,0,0,0,0,0,0,?DrawClosedPolygon@@YGXPAXPAUPoint@@HH@Z,1,
 presentation,DrawColorCellOutline,src/gui/dialogs.cpp,0,0,0,0,0,0,?DrawColorCellOutline@@YGXPAUGui@@HH@Z,1,
 presentation,DrawColorGrid,src/gui/dialogs.cpp,0,0,0,0,0,0,?DrawColorGrid@@YGXPAUGui@@@Z,1,
+presentation,DrawDebrisProjectedNative,src/ingame/info_panel.cpp,1,0,0,0,0,0,?DrawDebrisProjectedNative@@YGXPAXPAUVec3@@PAUDebrisPiece@@PAF@Z,0,
 presentation,DrawEndGameFrame,src/frontend/endgame.cpp,0,0,0,0,0,0,?DrawEndGameFrame@@YGHXZ,1,
 presentation,DrawExplodedPieces,src/weapons/explosions.cpp,0,0,0,0,0,0,?DrawExplodedPieces@@YGXPAX@Z,1,
 presentation,DrawFrameRate,src/graphics/display.cpp,0,0,0,0,0,0,?DrawFrameRate@@YGHXZ,1,
@@ -2693,7 +2709,7 @@ units,UnitRef::LinkToUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?LinkToUnit@Uni
 units,UnitRef::UnlinkFromUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?UnlinkFromUnit@UnitRef@@QAEXXZ,1,
 units,WriteUnitState,src/units/unit_position.cpp,1,0,0,0,0,0,?WriteUnitState@@YGXPAVBitWriter@@PAUUnit@@@Z,0,network
 units,spd,src/units/unit_targets.cpp,1,0,0,0,0,0,?spd@@YGMH@Z,0,unit-info
-weapons,*,,116,107,2641,2423,1150,873,,19,
+weapons,*,,116,107,2653,2435,1150,873,,19,
 weapons,??$WeaponsHeaderOf@URockUnitView@@@@YG?AUWeaponsEventHeader@@HPAURockUnitView@@@Z,src/game/weapons_events.h,0,0,0,0,0,0,??$WeaponsHeaderOf@URockUnitView@@@@YG?AUWeaponsEventHeader@@HPAURockUnitView@@@Z,1,
 weapons,??$WeaponsPublishStartScriptWithArgs@URockUnitView@@@@YGXPAURockUnitView@@HIHHHHHH@Z,src/game/weapons_events.h,0,0,0,0,0,0,??$WeaponsPublishStartScriptWithArgs@URockUnitView@@@@YGXPAURockUnitView@@HIHHHHHH@Z,1,
 weapons,??8@YG_NABVStringRef@@0@Z,src/weapons/weapon_types.cpp,1,0,0,0,0,0,??8@YG_NABVStringRef@@0@Z,0,unset-case

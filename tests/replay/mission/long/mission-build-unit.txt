@@ -32,6 +32,10 @@ call 0 GetGameType
   o result 1
 call 0 GetGameType
   o result 1
+call 0 GetGameType
+  o result 1
+call 0 GetGameType
+  o result 1
 call 0 GetNameSlot
   r Mission#0.names0 "camps\\Battle Tactics - Arm Short.TDF"
   r Mission#0.names1 "Maps\\Ice Base Baryn.TNT"

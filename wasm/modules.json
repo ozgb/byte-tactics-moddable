@@ -914,6 +914,7 @@
           "SnapWorldPosToFootprint": [["block", "linear"], "void"],
           "CanPlaceFootprintAt": [["block", "linear"], "int"],
           "IsPadSlotFree": [["block", "int"], "int"],
+          "PickRandomReclaimableResourcesInRadius": [["linear", "int", "linear", "linear", "linear", "linear"], "int"],
           "GetGroundHeight": [["linear"], "int"]
         },
         "network": {

@@ -18587,6 +18587,7 @@
     },
     "services": [
      "ScheduleEconomyRequestGranted",
+     "ScheduleMapPickReclaimable",
      "ScheduleTargetingTargetUnit"
     ]
    },
@@ -20529,7 +20530,11 @@
         "mode": "scalar",
         "dir": "out"
        }
-      }
+      },
+      "reads": [
+       "Game.width",
+       "Game.height"
+      ]
      },
      "CanBuildAt": {
       "native": "CanBuildAtSlot",
@@ -22153,6 +22158,24 @@
       "param": "metalAmount"
      }
     ],
+    "outs": [
+     {
+      "label": "energy",
+      "vec3xz": "energy"
+     },
+     {
+      "label": "energyAmount",
+      "f32": "energyAmount"
+     },
+     {
+      "label": "metal",
+      "vec3xz": "metal"
+     },
+     {
+      "label": "metalAmount",
+      "f32": "metalAmount"
+     }
+    ],
     "result": "int"
    },
    {
@@ -23260,7 +23283,7 @@
     "SnapWorldPosToFootprint": {"conv": "__stdcall", "ret": "void", "functions": ["SnapWorldPosToFootprint", "CellToWorld", "GetFootprintHeight", "WorldToCell"], "reads": ["Game.width", "Game.height", "Game.seaLevel"], "writes": [], "objectReads": ["Unit.cell", "Unit.footprint", "UnitDef.footprintz", "UnitDef.yardmap", "UnitDef.draft", "UnitDef.mobile", "UnitDef.footprintx", "Cell.high", "Cell.low"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "unit", "type": "UnitDef*", "line": "unit", "mode": "object", "kind": "UnitDef"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "inout"}], "result": null, "native": "SnapWorldPosToFootprint"},
     "CanPlaceFootprintAt": {"conv": "__stdcall", "ret": "int", "functions": ["CanPlaceFootprintAt"], "reads": ["Game.width", "Game.height", "Game.seaLevel", "Game.featureCount", "Game.visibilityMask", "Game.poolCount"], "writes": [], "objectReads": ["Unit.cell", "Unit.footprint", "Unit.id", "Unit.def", "Unit.playerIndex", "UnitDef.maxslope", "UnitDef.maxwaterdepth", "UnitDef.minwaterdepth", "UnitDef.flags1", "Cell.unit", "Cell.unit2", "Cell.high", "Cell.low", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Feature.flags16"], "objectWrites": [], "allOf": ["Unit", "Cell", "Feature"], "args": [{"name": "unit", "type": "Unit*", "line": "unit", "mode": "object", "kind": "Unit"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "in"}], "result": {"type": "int", "mode": "scalar"}, "native": "CanPlaceFootprintAt"},
     "IsPadSlotFree": {"conv": "__stdcall", "ret": "int", "functions": ["IsPadSlotFree"], "reads": [], "writes": [], "objectReads": ["Unit.cargo", "Unit.transportPiece", "Unit.cargoNext", "Unit.carrier"], "objectWrites": [], "allOf": [], "args": [{"name": "pad", "type": "Unit*", "line": "pad", "mode": "object", "kind": "Unit"}, {"name": "id", "type": "int", "line": "id", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "IsPadSlotFree"},
-    "PickRandomReclaimableResourcesInRadius": {"conv": "__stdcall", "ret": "int", "functions": ["PickRandomReclaimableResourcesInRadius"], "reads": ["rng.main", "rng.load", "rng.seed"], "writes": ["rng.main", "rng.load", "rng.seed"], "objectReads": ["Feature.energy", "Feature.metal", "Feature.flags16"], "objectWrites": [], "allOf": ["Feature"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "in"}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "energy", "type": "Vec3**", "line": "energy", "mode": "outptr", "kind": "Vec3", "axes": "xz"}, {"name": "energyAmount", "type": "float*", "line": "energyAmount", "mode": "scalar", "dir": "out"}, {"name": "metal", "type": "Vec3**", "line": "metal", "mode": "outptr", "kind": "Vec3", "axes": "xz"}, {"name": "metalAmount", "type": "float*", "line": "metalAmount", "mode": "scalar", "dir": "out"}], "result": {"type": "int", "mode": "scalar"}, "native": "PickRandomReclaimableResourcesInRadius"},
+    "PickRandomReclaimableResourcesInRadius": {"conv": "__stdcall", "ret": "int", "functions": ["PickRandomReclaimableResourcesInRadius"], "reads": ["Game.width", "Game.height", "rng.main", "rng.load", "rng.seed"], "writes": ["rng.main", "rng.load", "rng.seed"], "objectReads": ["Feature.energy", "Feature.metal", "Feature.flags16"], "objectWrites": [], "allOf": ["Feature"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "in"}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "energy", "type": "Vec3**", "line": "energy", "mode": "outptr", "kind": "Vec3", "axes": "xz"}, {"name": "energyAmount", "type": "float*", "line": "energyAmount", "mode": "scalar", "dir": "out"}, {"name": "metal", "type": "Vec3**", "line": "metal", "mode": "outptr", "kind": "Vec3", "axes": "xz"}, {"name": "metalAmount", "type": "float*", "line": "metalAmount", "mode": "scalar", "dir": "out"}], "result": {"type": "int", "mode": "scalar"}, "native": "PickRandomReclaimableResourcesInRadius"},
     "GetGroundHeight": {"conv": "__stdcall", "ret": "int", "functions": ["GetGroundHeight", "WholePart"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Cell.height"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "vec3", "label": "pos", "axes": "xz"}], "result": {"type": "int", "mode": "scalar"}, "native": "GetGroundHeight"},
     "PassMapGet": {"conv": "__stdcall", "ret": "int", "functions": ["PassMap::Get"], "reads": [], "writes": [], "objectReads": ["PassMap.width", "PassMap.cells"], "objectWrites": [], "allOf": ["PassMap"], "args": [{"name": "moveClass", "type": "int", "line": "moveClass", "mode": "scalar"}, {"name": "x", "type": "int", "line": "x", "mode": "scalar"}, {"name": "y", "type": "int", "line": "y", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "PassMapGetSlot"},
     "PassMapInBounds": {"conv": "__stdcall", "ret": "int", "functions": ["PassMap::InBounds"], "reads": [], "writes": [], "objectReads": ["PassMap.width", "PassMap.height"], "objectWrites": [], "allOf": ["PassMap"], "args": [{"name": "moveClass", "type": "int", "line": "moveClass", "mode": "scalar"}, {"name": "x", "type": "unsigned int", "line": "x", "mode": "scalar"}, {"name": "y", "type": "unsigned int", "line": "y", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "PassMapInBoundsSlot"},

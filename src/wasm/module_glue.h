@@ -106,6 +106,7 @@ GlueModule* GlueActive();
 int GlueInMemory(unsigned address);
 void* GlueLinear(unsigned address);
 const char* GlueImportError(const char* import, const char* what);
+const char* GlueRangeError(const char* import, const char* what, unsigned address, unsigned size);
 const char* GlueNativeOf(const char* import, unsigned handle, void** native);
 const char* GlueLiveOf(const char* import, unsigned handle, void** native);
 const char* GlueAddressOf(const char* import, const void* native, int inBlock, unsigned* address, const char* noun);

@@ -436,6 +436,14 @@ void ReplayImportEnd(ReplayImport& c)
         AddSpace(t);
         t.AddInt(a[1].v.i);
         AddResult(t, c.result);
+        t.Add("\n  o energy ");
+        AddOutPtrXz(t, *(const Vec3* const*)a[2].v.p);
+        t.Add("\n  o energyAmount ");
+        AddFloatBits(t, *(const float*)a[3].v.p);
+        t.Add("\n  o metal ");
+        AddOutPtrXz(t, *(const Vec3* const*)a[4].v.p);
+        t.Add("\n  o metalAmount ");
+        AddFloatBits(t, *(const float*)a[5].v.p);
         break;
     }
     case RI_SIM_CAPTURE_ALLOC:

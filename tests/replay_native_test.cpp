@@ -1327,6 +1327,16 @@ void ParseScalar(const char* v, Vec3& out)
         out.y = 0;
     }
 }
+void ParseOutPtrXz(const char* v, Vec3** pointer)
+{
+    int x, z;
+    if (sscanf(v, "(%d,%d)", &x, &z) == 2 && *pointer != nullptr) {
+        (*pointer)->x = x;
+        (*pointer)->z = z;
+    } else {
+        *pointer = nullptr;
+    }
+}
 
 template <class T> T ArgScalar(const char* name)
 {

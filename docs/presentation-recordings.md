@@ -14,7 +14,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 103 scenarios take 69 MB packed (715 MB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones.
 
 ## presentation.bin
@@ -111,6 +111,12 @@ The last line is `tail <sc> <sh>`: the sounds asked after the last frame was dra
 
 The sounds of a scenario are the sum of the `sc` counts and the tail's; `sh` digests only the lines of one frame, so the
 whole log is judged by `reference/sounds` and the frames' own digests by this file.
+
+## A load
+
+A load of a match resets the recorder and the scope rule's match flag: the frames after it have no view (mode 0, frontend
+scope) until the first tick, and the first view after it is whole and has `matchEvent` 1. A run holds one match, so no
+stored recording has a second.
 
 ## What a run with a recording does
 

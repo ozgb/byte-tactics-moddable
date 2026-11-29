@@ -62768,6 +62768,7 @@ address,function,file,kind,target
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_cur@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_curSize@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_hasView@src/harness/presentation_record.cpp
+,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_prevHadView@src/harness/presentation_record.cpp
 ,PrOpen,src/harness/presentation_record.cpp,call,DlScopesOn
 ,PrOpen,src/harness/presentation_record.cpp,call,Fail
 ,PrOpen,src/harness/presentation_record.cpp,call,Put16

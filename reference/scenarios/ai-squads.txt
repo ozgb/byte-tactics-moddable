@@ -1,0 +1,168 @@
+# With the whole map shown, control groups 2, 3, 6, 7, 8 and 9 of a human slot become the squads of a computer player when the console turns the slot over to the AI: the assault, escort, squad scout and spatial timers act on them, a gun tower and a factory join its squads, and a block of idle units of a third slot stands where the spatial timer probes, so that it sees more than 64 units; the console switches the mapping option at tick 1300; 2400 ticks.
+game_seed 1336
+crt_seed 2325
+view_seed 3325
+map The Pass
+mapping 0
+line_of_sight 0
+start_positions fixed
+ticks 2400
+player0.controller human
+player0.side Arm
+player0.metal 20000
+player0.energy 20000
+player1.controller ai
+player1.side Core
+player2.controller human
+player2.side Core
+console 1 +iface 1
+console 1 +now Film Chris Include Reload Assert
+spawn 2 1 CORAK 1000 300
+spawn 2 1 CORAK 1010 320
+spawn 2 0 ARMPW 420 260
+spawn 2 0 ARMPW 440 270
+spawn 2 0 ARMPW 480 300
+spawn 2 0 ARMPW 440 360
+spawn 2 0 ARMPW 330 200
+spawn 2 0 ARMPW 780 200
+spawn 2 0 ARMPW 600 360
+spawn 2 0 ARMPW 680 300
+spawn 2 0 ARMPW 700 300
+spawn 2 0 ARMPW 720 300
+spawn 2 0 ARMPW 740 300
+spawn 2 0 ARMPW 760 300
+spawn 2 0 ARMPW 680 380
+spawn 2 0 ARMPW 520 240
+spawn 2 0 ARMPW 540 230
+console 100 +ai 0
+console 1300 +mapping
+spawn 1005 2 CORAK 2827 156
+spawn 1005 2 CORAK 2851 156
+spawn 1005 2 CORAK 2875 156
+spawn 1005 2 CORAK 2899 156
+spawn 1005 2 CORAK 2923 156
+spawn 1005 2 CORAK 2947 156
+spawn 1005 2 CORAK 2971 156
+spawn 1005 2 CORAK 2995 156
+spawn 1005 2 CORAK 3019 156
+spawn 1005 2 CORAK 3043 156
+spawn 1005 2 CORAK 2827 180
+spawn 1005 2 CORAK 2851 180
+spawn 1005 2 CORAK 2875 180
+spawn 1005 2 CORAK 2899 180
+spawn 1005 2 CORAK 2923 180
+spawn 1005 2 CORAK 2947 180
+spawn 1005 2 CORAK 2971 180
+spawn 1005 2 CORAK 2995 180
+spawn 1005 2 CORAK 3019 180
+spawn 1005 2 CORAK 3043 180
+spawn 1005 2 CORAK 2827 204
+spawn 1005 2 CORAK 2851 204
+spawn 1005 2 CORAK 2875 204
+spawn 1005 2 CORAK 2899 204
+spawn 1005 2 CORAK 2923 204
+spawn 1005 2 CORAK 2947 204
+spawn 1005 2 CORAK 2971 204
+spawn 1005 2 CORAK 2995 204
+spawn 1005 2 CORAK 3019 204
+spawn 1005 2 CORAK 3043 204
+spawn 1005 2 CORAK 2827 228
+spawn 1005 2 CORAK 2851 228
+spawn 1005 2 CORAK 2875 228
+spawn 1005 2 CORAK 2899 228
+spawn 1005 2 CORAK 2923 228
+spawn 1005 2 CORAK 2947 228
+spawn 1005 2 CORAK 2971 228
+spawn 1005 2 CORAK 2995 228
+spawn 1005 2 CORAK 3019 228
+spawn 1005 2 CORAK 3043 228
+spawn 1005 2 CORAK 2827 252
+spawn 1005 2 CORAK 2851 252
+spawn 1005 2 CORAK 2875 252
+spawn 1005 2 CORAK 2899 252
+spawn 1005 2 CORAK 2923 252
+spawn 1005 2 CORAK 2947 252
+spawn 1005 2 CORAK 2971 252
+spawn 1005 2 CORAK 2995 252
+spawn 1005 2 CORAK 3019 252
+spawn 1005 2 CORAK 3043 252
+spawn 1005 2 CORAK 2827 276
+spawn 1005 2 CORAK 2851 276
+spawn 1005 2 CORAK 2875 276
+spawn 1005 2 CORAK 2899 276
+spawn 1005 2 CORAK 2923 276
+spawn 1005 2 CORAK 2947 276
+spawn 1005 2 CORAK 2971 276
+spawn 1005 2 CORAK 2995 276
+spawn 1005 2 CORAK 3019 276
+spawn 1005 2 CORAK 3043 276
+spawn 1005 2 CORAK 2827 300
+spawn 1005 2 CORAK 2851 300
+spawn 1005 2 CORAK 2875 300
+spawn 1005 2 CORAK 2899 300
+spawn 1005 2 CORAK 2923 300
+spawn 1005 2 CORAK 2947 300
+spawn 1005 2 CORAK 2971 300
+spawn 1005 2 CORAK 2995 300
+spawn 1005 2 CORAK 3019 300
+spawn 1005 2 CORAK 3043 300
+spawn 1005 2 CORAK 2827 324
+spawn 1005 2 CORAK 2851 324
+spawn 1005 2 CORAK 2875 324
+spawn 1005 2 CORAK 2899 324
+spawn 1005 2 CORAK 2923 324
+spawn 1005 2 CORAK 2947 324
+spawn 1005 2 CORAK 2971 324
+spawn 1005 2 CORAK 2995 324
+spawn 1005 2 CORAK 3019 324
+spawn 1005 2 CORAK 3043 324
+spawn 700 0 ARMLLT 560 200
+spawn 1100 0 ARMLAB 640 260
+input 10 mouse move 230 240
+input 11 mouse left down 230 240
+input 12 mouse move 320 320
+input 13 mouse move 320 321
+input 14 mouse left up 320 321
+input 16 key down ctrl
+input 17 key down 6
+input 18 key up 6
+input 19 key up ctrl
+input 22 mouse move 264 360
+input 23 mouse left down 264 360
+input 24 mouse left up 264 360
+input 26 key down ctrl
+input 27 key down 3
+input 28 key up 3
+input 29 key up ctrl
+input 32 mouse move 140 185
+input 33 mouse left down 140 185
+input 34 mouse move 620 215
+input 35 mouse move 620 216
+input 36 mouse left up 620 216
+input 38 key down ctrl
+input 39 key down 2
+input 40 key up 2
+input 41 key up ctrl
+input 44 mouse move 424 360
+input 45 mouse left down 424 360
+input 46 mouse left up 424 360
+input 48 key down ctrl
+input 49 key down 7
+input 50 key up 7
+input 51 key up ctrl
+input 54 mouse move 490 280
+input 55 mouse left down 490 280
+input 56 mouse move 600 320
+input 57 mouse move 600 321
+input 58 mouse left up 600 321
+input 60 key down ctrl
+input 61 key down 8
+input 62 key up 8
+input 63 key up ctrl
+input 66 mouse move 504 380
+input 67 mouse left down 504 380
+input 68 mouse left up 504 380
+input 70 key down ctrl
+input 71 key down 9
+input 72 key up 9
+input 73 key up ctrl

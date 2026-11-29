@@ -239,6 +239,7 @@
    "OrderTableEntry::name": "the names of the order table, which the slot reads through SimGlobals.g_missionOrderTableVec, whose elements are recorded with their names"
   },
   "exempt_types": {
+   "ReclaimableResource": "a candidate of the pick of PickRandomReclaimableResourcesInRadius, in two scratch arrays the call allocates and frees",
    "Ref<Unit>": "the handle of a unit, built from its pointer and turned back into it by the event of targeting",
    "Ref<WeaponAimCobCb>": "the handle of a weapon's aim callback, built from its address in a slot and turned back into it by the AIM_DONE event of weapons",
    "SumFixed": "a union on the stack of UpdateMetalExtraction, summed from map cells and not kept",
@@ -9085,6 +9086,25 @@
     ]
    },
    {
+    "kind": "deref_write",
+    "target": "*float",
+    "rule": "fields",
+    "functions": [
+     "PickRandomReclaimableResourcesInRadius"
+    ],
+    "note": "the amounts of the pick, written through the caller's floats and recorded as the `o` lines of the slot"
+   },
+   {
+    "kind": "deref_write",
+    "target": "*Vec3",
+    "rule": "fields",
+    "whole": false,
+    "functions": [
+     "PickRandomReclaimableResourcesInRadius"
+    ],
+    "note": "the position of the pick, written into the caller's own Vec3 and recorded as the `o` lines of the slot"
+   },
+   {
     "kind": "field_write",
     "target": "PlayerInfo::kind",
     "rule": "fields",
@@ -10458,7 +10478,8 @@
      "GetPassMapCellValue",
      "GetPassMapFootprintValue",
      "SteepCell",
-     "PlayerAI::BuildFeatureCells"
+     "PlayerAI::BuildFeatureCells",
+     "PickRandomReclaimableResourcesInRadius"
     ],
     "note": "the feature table: every feature type is a root of the call"
    },
@@ -20406,8 +20427,34 @@
       "reason": "#660 part 3"
      },
      "PickRandomReclaimableResourcesInRadius": {
-      "record": false,
-      "reason": "#1267"
+      "functions": [
+       "PickRandomReclaimableResourcesInRadius"
+      ],
+      "args": {
+       "pos": {
+        "mode": "struct",
+        "kind": "Vec3",
+        "dir": "in"
+       },
+       "energy": {
+        "mode": "outptr",
+        "kind": "Vec3",
+        "axes": "xz"
+       },
+       "energyAmount": {
+        "mode": "scalar",
+        "dir": "out"
+       },
+       "metal": {
+        "mode": "outptr",
+        "kind": "Vec3",
+        "axes": "xz"
+       },
+       "metalAmount": {
+        "mode": "scalar",
+        "dir": "out"
+       }
+      }
      },
      "CanBuildAt": {
       "native": "CanBuildAtSlot",
@@ -20590,10 +20637,6 @@
      "los_radar.GetMapCellAtPosition",
      "features.GetCellFeature"
     ],
-    "unrecorded_imports": {
-     "los_radar.GetMapCellAtPosition": "the cell of each position the reclaim pick scans; the pick is not recorded yet (#1267)",
-     "features.GetCellFeature": "as los_radar.GetMapCellAtPosition: the feature on each cell the reclaim pick scans"
-    },
     "services": [
      "RandomInt"
     ]
@@ -23089,7 +23132,7 @@
    }
   },
   "map": {
-   "header": {"interface": "interfaces/map.h", "struct": "MapSeam", "version": [9, 2], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"], "issue": 693, "unrecorded": {"UnitsInRange": {"reason": "#660 part 3", "native": "UnitsInRange", "conv": "__stdcall", "ret": "int", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "value", "kind": "Vec3", "byPointer": true}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "skip", "type": "int", "line": "skip", "mode": "scalar"}, {"name": "ids", "type": "unsigned short*", "line": "ids", "mode": "bytes-out", "length": "capacity", "elem": "u16", "resultElem": "u16", "lengthIndex": 4}, {"name": "capacity", "type": "int", "line": "capacity", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}}, "FreePassMaps": {"reason": "#660 part 3", "native": "FreePassMaps"}, "LoadMetalPlotmap": {"reason": "#660 part 3", "native": "LoadMetalPlotmap"}, "LoadPlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "LoadPlayerFeaturesPlotmap"}, "SaveMetalPlotmap": {"reason": "#660 part 3", "native": "SaveMetalPlotmap"}, "SavePlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "SavePlayerFeaturesPlotmap"}, "PickRandomReclaimableResourcesInRadius": {"reason": "#1267", "native": "PickRandomReclaimableResourcesInRadius"}, "AllocateBuckets": {"reason": "#660 part 3", "native": "AllocateBucketsSlot"}, "FreeBuckets": {"reason": "#660 part 3", "native": "FreeBucketsSlot"}, "WriteState": {"reason": "a dump query, called from the harness only", "native": "WriteStateSlot"}, "PathLockStamp": {"reason": "a query of a saved game, outside the tick", "native": "PathLockStamp"}}},
+   "header": {"interface": "interfaces/map.h", "struct": "MapSeam", "version": [9, 2], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"], "issue": 693, "unrecorded": {"UnitsInRange": {"reason": "#660 part 3", "native": "UnitsInRange", "conv": "__stdcall", "ret": "int", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "value", "kind": "Vec3", "byPointer": true}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "skip", "type": "int", "line": "skip", "mode": "scalar"}, {"name": "ids", "type": "unsigned short*", "line": "ids", "mode": "bytes-out", "length": "capacity", "elem": "u16", "resultElem": "u16", "lengthIndex": 4}, {"name": "capacity", "type": "int", "line": "capacity", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}}, "FreePassMaps": {"reason": "#660 part 3", "native": "FreePassMaps"}, "LoadMetalPlotmap": {"reason": "#660 part 3", "native": "LoadMetalPlotmap"}, "LoadPlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "LoadPlayerFeaturesPlotmap"}, "SaveMetalPlotmap": {"reason": "#660 part 3", "native": "SaveMetalPlotmap"}, "SavePlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "SavePlayerFeaturesPlotmap"}, "AllocateBuckets": {"reason": "#660 part 3", "native": "AllocateBucketsSlot"}, "FreeBuckets": {"reason": "#660 part 3", "native": "FreeBucketsSlot"}, "WriteState": {"reason": "a dump query, called from the harness only", "native": "WriteStateSlot"}, "PathLockStamp": {"reason": "a query of a saved game, outside the tick", "native": "PathLockStamp"}}},
    "slots": {
     "Apply": {"conv": "__stdcall", "ret": "int", "functions": ["ApplyMapEvent", "MapUnitOfHandle", "MapPoint", "AddUnitToMap", "RefreshAllPassMapsForUnits", "RefreshAndReportAllPassMaps", "PassMap::Refresh", "GetPassMapFootprintValueWithEdgeStrips", "GetPassMapFootprintValue", "FootprintValueWithEdgeStrips", "FootprintValue", "SetOwner", "UnlinkBucketUnit", "RemoveUnitFromMap", "RefreshPassMapsForUnit", "VisitObjectsInArea", "ClearFootprintAndUnlink", "ForceNeighborFootprintReclaim", "SetYardOpen", "ClaimFootprintCells", "IsFootprintClear", "RefreshAllPassMaps", "SpatialBucket::PrependUnit", "SpatialBucket::UnlinkUnit"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.seaLevel", "Game.featureCount", "Game.width_142a3", "Game.height_142a7", "Game.poolCount", "Game.overflowBucket", "Game.baseX", "Game.baseY", "Game.mapWidth", "Game.mapHeight"], "writes": ["Game.seaLevel", "Game.mapWidth", "Game.mapHeight"], "objectReads": ["Player.active", "Player.type", "Unit.cell", "Unit.footprint", "Unit.id", "Unit.cobStateFlags", "Unit.cargo", "Unit.spatialBucket", "Unit.flags", "Unit.cargoNext", "Unit.carrier", "Unit.def", "Unit.player", "Unit.motion", "Unit.posX", "Unit.posY", "Unit.posZ", "UnitDef.yardmap", "SpatialBucket.head", "OverflowBucket.head", "Cell.unit", "Cell.unit2", "Cell.high", "Cell.low", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.occupant", "Cell.occupant2", "UnitMotion.pathLockStamp", "PassMap.footprintX", "PassMap.footprintZ", "PassMap.maxWaterDepth", "PassMap.minWaterDepth", "PassMap.maxSlope", "PassMap.badSlope", "PassMap.maxWaterSlope", "PassMap.badWaterSlope", "PassMap.defined", "PassMap.width", "PassMap.height", "PassMap.cells", "PassMap.lastTick", "Feature.flags16"], "objectWrites": ["Unit.cobStateFlags", "Unit.spatialBucket", "Unit.flags", "Unit.cargoNext", "SpatialBucket.head", "OverflowBucket.head", "Cell.unit", "Cell.unit2", "Cell.flags", "UnitMotion.pathLockStamp", "PassMap.cells"], "allOf": ["Unit", "SpatialBucket", "Cell", "PassMap", "Feature"], "args": [{"name": "event", "type": "MapEventHeader*", "line": "event", "mode": "event", "events": "map", "size": "size", "sizeIndex": 1}, {"name": "size", "type": "unsigned int", "line": "size", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "ApplyMapEventSlot"},
     "GetCellMeanHeight": {"conv": "__stdcall", "ret": "int", "functions": ["GetCellMeanHeight", "GetCellCachedWidth", "WholePart"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Cell.high", "Cell.low"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "vec3", "label": "pos", "axes": "xz"}], "result": {"type": "int", "mode": "scalar"}, "native": "GetCellMeanHeight"},
@@ -23099,6 +23142,7 @@
     "SnapWorldPosToFootprint": {"conv": "__stdcall", "ret": "void", "functions": ["SnapWorldPosToFootprint", "CellToWorld", "GetFootprintHeight", "WorldToCell"], "reads": ["Game.width", "Game.height", "Game.seaLevel"], "writes": [], "objectReads": ["Unit.cell", "Unit.footprint", "UnitDef.footprintz", "UnitDef.yardmap", "UnitDef.draft", "UnitDef.mobile", "UnitDef.footprintx", "Cell.high", "Cell.low"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "unit", "type": "UnitDef*", "line": "unit", "mode": "object", "kind": "UnitDef"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "inout"}], "result": null, "native": "SnapWorldPosToFootprint"},
     "CanPlaceFootprintAt": {"conv": "__stdcall", "ret": "int", "functions": ["CanPlaceFootprintAt"], "reads": ["Game.width", "Game.height", "Game.seaLevel", "Game.featureCount", "Game.visibilityMask", "Game.poolCount"], "writes": [], "objectReads": ["Unit.cell", "Unit.footprint", "Unit.id", "Unit.def", "Unit.playerIndex", "UnitDef.maxslope", "UnitDef.maxwaterdepth", "UnitDef.minwaterdepth", "UnitDef.flags1", "Cell.unit", "Cell.unit2", "Cell.high", "Cell.low", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Feature.flags16"], "objectWrites": [], "allOf": ["Unit", "Cell", "Feature"], "args": [{"name": "unit", "type": "Unit*", "line": "unit", "mode": "object", "kind": "Unit"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "in"}], "result": {"type": "int", "mode": "scalar"}, "native": "CanPlaceFootprintAt"},
     "IsPadSlotFree": {"conv": "__stdcall", "ret": "int", "functions": ["IsPadSlotFree"], "reads": [], "writes": [], "objectReads": ["Unit.cargo", "Unit.transportPiece", "Unit.cargoNext", "Unit.carrier"], "objectWrites": [], "allOf": [], "args": [{"name": "pad", "type": "Unit*", "line": "pad", "mode": "object", "kind": "Unit"}, {"name": "id", "type": "int", "line": "id", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "IsPadSlotFree"},
+    "PickRandomReclaimableResourcesInRadius": {"conv": "__stdcall", "ret": "int", "functions": ["PickRandomReclaimableResourcesInRadius"], "reads": ["rng.main", "rng.load", "rng.seed"], "writes": ["rng.main", "rng.load", "rng.seed"], "objectReads": ["Feature.energy", "Feature.metal", "Feature.flags16"], "objectWrites": [], "allOf": ["Feature"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "struct", "kind": "Vec3", "dir": "in"}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "energy", "type": "Vec3**", "line": "energy", "mode": "outptr", "kind": "Vec3", "axes": "xz"}, {"name": "energyAmount", "type": "float*", "line": "energyAmount", "mode": "scalar", "dir": "out"}, {"name": "metal", "type": "Vec3**", "line": "metal", "mode": "outptr", "kind": "Vec3", "axes": "xz"}, {"name": "metalAmount", "type": "float*", "line": "metalAmount", "mode": "scalar", "dir": "out"}], "result": {"type": "int", "mode": "scalar"}, "native": "PickRandomReclaimableResourcesInRadius"},
     "GetGroundHeight": {"conv": "__stdcall", "ret": "int", "functions": ["GetGroundHeight", "WholePart"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Cell.height"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "vec3", "label": "pos", "axes": "xz"}], "result": {"type": "int", "mode": "scalar"}, "native": "GetGroundHeight"},
     "PassMapGet": {"conv": "__stdcall", "ret": "int", "functions": ["PassMap::Get"], "reads": [], "writes": [], "objectReads": ["PassMap.width", "PassMap.cells"], "objectWrites": [], "allOf": ["PassMap"], "args": [{"name": "moveClass", "type": "int", "line": "moveClass", "mode": "scalar"}, {"name": "x", "type": "int", "line": "x", "mode": "scalar"}, {"name": "y", "type": "int", "line": "y", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "PassMapGetSlot"},
     "PassMapInBounds": {"conv": "__stdcall", "ret": "int", "functions": ["PassMap::InBounds"], "reads": [], "writes": [], "objectReads": ["PassMap.width", "PassMap.height"], "objectWrites": [], "allOf": ["PassMap"], "args": [{"name": "moveClass", "type": "int", "line": "moveClass", "mode": "scalar"}, {"name": "x", "type": "unsigned int", "line": "x", "mode": "scalar"}, {"name": "y", "type": "unsigned int", "line": "y", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "PassMapInBoundsSlot"},

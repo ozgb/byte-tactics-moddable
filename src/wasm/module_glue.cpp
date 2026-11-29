@@ -782,6 +782,22 @@ void GlueOutPointer(GlueModule* glue, unsigned slot, void* native, unsigned offs
     *field = GlueLinear(address);
 }
 
+void GlueOutPtrCell(GlueModule* glue, unsigned slot, void** native, unsigned cell, unsigned pointee, unsigned size)
+{
+    if (native == nullptr)
+        return;
+    unsigned value;
+    memcpy(&value, ModulesMemory()->base + cell, sizeof value);
+    if (value == 0) {
+        *native = nullptr;
+        return;
+    }
+    if (value != pointee)
+        GlueStop(glue, slot, "an out pointer names a place the caller did not give");
+    if (*native != nullptr)
+        memcpy(*native, ModulesMemory()->base + pointee, size);
+}
+
 unsigned GlueObject(GlueModule* glue, unsigned slot, const void* native)
 {
     if (native == nullptr)

@@ -72,6 +72,7 @@ ENGINE_SLOTS = {
     ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
 }
 
+WRITTEN_UNCONDITIONALLY = {("map", "PickRandomReclaimableResourcesInRadius")}
 LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model"), ("scripts", "CreateObjectState", "model"),
                   ("scripts", "CreatePlayerObjectState", "model"), ("scripts", "CreatePlayerObjectState", "data"),
                   ("scripts", "SetCob", "data")}
@@ -568,6 +569,7 @@ def import_thunk(w, group, slot, function):
     w("{")
     names = []
     fixups = []
+    cells = []
     specs = [dict(s, **s.get("import", {})) for s in slot.specs]
     for i, ((ctype, name), spec) in enumerate(zip(slot.params, specs)):
         if not pointer(ctype):
@@ -579,9 +581,23 @@ def import_thunk(w, group, slot, function):
             w(f"    if ({name}Error != nullptr)")
             w(f"        return {name}Error;")
             w(f"    {ctype} {name} = ({ctype}){name}Native;")
+        elif spec.get("mode") == "outptr":
+            base = pointee(pointee(ctype))
+            w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, sizeof(unsigned)))")
+            w("        return error;")
+            w(f"    unsigned* {name}Cell = (unsigned*)GlueLinear((unsigned)a[{i}].i32);")
+            w(f"    if (const char* error = GlueRangeError(\"{label}\", \"the cell of argument {i} is null or points outside the module memory\", *{name}Cell, sizeof({base})))")
+            w("        return error;")
+            w(f"    {base}* {name}To = ({base}*)GlueLinear(*{name}Cell);")
+            w(f"    {ctype} {name} = &{name}To;")
+            cells.append(name)
         elif (group, slot.name, name) in LOAD_DATA_ARGS:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
+        elif spec.get("mode") == "scalar" and spec.get("dir") == "out" and (group, slot.name) in WRITTEN_UNCONDITIONALLY:
+            w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, sizeof({pointee(ctype)})))")
+            w("        return error;")
+            w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
         else:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
@@ -613,6 +629,14 @@ def import_thunk(w, group, slot, function):
         w("        if (error != nullptr)")
         w("            return error;")
         w(f"        *(unsigned*){name} = address;")
+        w("    }")
+    for name in cells:
+        w("    {")
+        w("        unsigned address;")
+        w(f"        const char* error = GlueAddressOf(\"{label}\", {name}To, 0, &address, \"pointer\");")
+        w("        if (error != nullptr)")
+        w("            return error;")
+        w(f"        *{name}Cell = address;")
         w("    }")
     if slot.ret != "void":
         if pointer(slot.ret):

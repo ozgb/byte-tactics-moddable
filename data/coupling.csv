@@ -4734,6 +4734,7 @@ platform,seams,call,ScheduleEconomySpend,1
 platform,seams,call,ScheduleFeaturesPlace,1
 platform,seams,call,ScheduleMapCanBuildAt,1
 platform,seams,call,ScheduleMapCanPlaceUnitFootprint,1
+platform,seams,call,ScheduleMapPickReclaimable,1
 platform,seams,call,ScheduleMetalExtraction,1
 platform,seams,call,ScheduleTargetingFind,1
 platform,seams,call,ScheduleTargetingFireAtWill,1

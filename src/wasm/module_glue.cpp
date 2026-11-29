@@ -681,6 +681,15 @@ const char* GlueImportError(const char* import, const char* what)
     return s_error;
 }
 
+const char* GlueRangeError(const char* import, const char* what, unsigned address, unsigned size)
+{
+    if (address == 0)
+        return GlueImportError(import, what);
+    if (!GlueInMemory(address) || size > ModulesMemory()->size - address)
+        return GlueImportError(import, what);
+    return nullptr;
+}
+
 unsigned GlueHandleOf(void* native)
 {
     if (native == nullptr)

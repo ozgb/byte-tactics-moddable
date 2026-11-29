@@ -1,14 +1,14 @@
 {
- "generated": "2026-11-29T10:05:04+00:00",
+ "generated": "2026-11-29T11:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 66,
-   "total": 73
+   "done": 67,
+   "total": 75
   },
   "180": {
-   "done": 39,
+   "done": 41,
    "total": 56
   }
  },
@@ -464,31 +464,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 2,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 85,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1195,
     "title": "Spec: Write the AI spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1195",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 71,
      "title": "Implementer: impl/ai",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/71",
-     "live": true
+     "live": false
     },
     {
      "number": 67,
      "title": "Add: The ai spec",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/67",
-     "live": true
+     "live": false
     }
    ]
   },
@@ -499,8 +499,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 89,
    "impl": "active",
    "active": true,
    "issue": {
@@ -521,9 +521,9 @@
     {
      "number": 69,
      "title": "Add: The weapons behavioural spec",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/69",
-     "live": true
+     "live": false
     }
    ]
   },
@@ -542,7 +542,7 @@
     "number": 1197,
     "title": "Spec: Write the scripts spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1197",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [

@@ -163,7 +163,6 @@ call 150 NewApproachRadius
   a y 19689825
   a radius 16
   i services.SimAlloc 20 = alloc#1
-  m PointMarker#2 ApproachRadius#1
   w ApproachRadius#1.source Order#3
   w ApproachRadius#1.pos (43,18)
   w ApproachRadius#1.radius 16

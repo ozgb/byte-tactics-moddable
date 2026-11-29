@@ -66949,7 +66949,7 @@ call 0 RebuildFeatureCells
   o Cell#4032.metal 3
   i los_radar.GetMapCell 0 19 = Cell#4256
   o Cell#4256.metal 3
-  i services.SimAlloc 8 = alloc#43
+  i services.SimAlloc 8 = alloc#46
   i los_radar.GetMapCell 0 20 = Cell#4480
   o Cell#4480.metal 3
   i los_radar.GetMapCell 0 21 = Cell#4704
@@ -66970,8 +66970,8 @@ call 0 RebuildFeatureCells
   o Cell#6272.metal 3
   i los_radar.GetMapCell 0 29 = Cell#6496
   o Cell#6496.metal 3
-  i services.SimAlloc 16 = alloc#44
-  i services.SimFree alloc#43
+  i services.SimAlloc 16 = alloc#47
+  i services.SimFree alloc#46
   i los_radar.GetMapCell 0 30 = Cell#6720
   o Cell#6720.metal 3
   i los_radar.GetMapCell 0 31 = Cell#6944
@@ -67018,8 +67018,8 @@ call 0 RebuildFeatureCells
   o Cell#11424.metal 3
   i los_radar.GetMapCell 0 52 = Cell#11648
   o Cell#11648.metal 3
-  i services.SimAlloc 32 = alloc#46
-  i services.SimFree alloc#44
+  i services.SimAlloc 32 = alloc#48
+  i services.SimFree alloc#47
   i los_radar.GetMapCell 0 53 = Cell#11872
   o Cell#11872.metal 3
   i los_radar.GetMapCell 0 54 = Cell#12096
@@ -67514,7 +67514,7 @@ call 29 UpdatePlayerAI
 call 29 UpdateSquads
   a player 1
   i services.Emit (246,Unit#251,1,2) 16
-  i services.SimAlloc 4 = alloc#43
+  i services.SimAlloc 4 = alloc#49
   w Unit#251.group 4
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#270

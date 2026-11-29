@@ -317,7 +317,7 @@ void ReplayImportEnd(ReplayImport& c)
     case RI_SIM_FREE:
     {
         AddSpace(t);
-        AddAllocName(t, a[0].v.p);
+        AddFreeName(t, a[0].v.p, a[1].v.i);
         break;
     }
     case RI_SIM_REALLOC:

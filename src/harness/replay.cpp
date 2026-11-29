@@ -1462,15 +1462,34 @@ void AddAllocName(ReplayText& t, const void* p)
             return;
         }
     }
-    unsigned kind;
-    unsigned ordinal;
-    if (Table().NameOf(p, &kind, &ordinal)) {
-        t.Add(kReplayObjectKinds[kind].name);
-        t.AddChar('#');
-        t.AddUnsigned(ordinal);
+    t.Add("alloc#?");
+}
+
+void AddFreeName(ReplayText& t, const void* p, int size)
+{
+    if (p == nullptr) {
+        t.Add("null");
         return;
     }
-    t.Add("alloc#?");
+    unsigned kind;
+    unsigned ordinal;
+    if (Table().Find(ROK_ALLOC, p) != 0 || Table().NameOf(p, &kind, &ordinal) == false) {
+        AddAllocName(t, p);
+    } else {
+        bool tagged = false;
+        for (unsigned i = 0; i < kReplayAllocTagCount; i++)
+            tagged = tagged || Table().Find(kReplayAllocTags[i].kind, p) != 0;
+        if (tagged) {
+            AddAllocName(t, p);
+        } else {
+            t.Add(kReplayObjectKinds[kind].name);
+            t.AddChar('#');
+            t.AddUnsigned(ordinal);
+            t.Add(" size ");
+            t.AddUnsigned((unsigned)size);
+        }
+    }
+    Table().ForgetRange(p, (unsigned)size);
 }
 
 void AddAlloc(ReplayText& t, const void* p, const char* tag)

@@ -478,6 +478,25 @@ bool ReplayObjectTable::NameOf(const void* p, unsigned* kind, unsigned* ordinal)
     return false;
 }
 
+void ReplayObjectTable::ForgetRange(const void* p, unsigned size)
+{
+    const unsigned char* low = (const unsigned char*)p;
+    for (unsigned k = 0; k < KINDS && k < kReplayObjectKindCount; k++) {
+        if (count[k] == 0 || kReplayObjectKinds[k].table != RT_ORDER)
+            continue;
+        bool forgot = false;
+        for (unsigned at = 0; at < count[k]; at++) {
+            const unsigned char* q = (const unsigned char*)objects[k][at];
+            if (q != nullptr && q >= low && q < low + (size == 0 ? 1 : size)) {
+                objects[k][at] = nullptr;
+                forgot = true;
+            }
+        }
+        if (forgot)
+            Rebuild(k);
+    }
+}
+
 void ReplayObjectTable::Forget(const void* p)
 {
     for (unsigned k = 0; k < KINDS; k++) {

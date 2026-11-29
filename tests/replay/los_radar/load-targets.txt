@@ -80705,9 +80705,9 @@ call 150 RefreshUnitIndex
   i services.SimAlloc 4 = alloc#5
   i services.SimAlloc 8 = alloc#6
   i services.SimFree alloc#4
-  i services.SimAlloc 8 = alloc#4
+  i services.SimAlloc 8 = alloc#7
   i services.SimFree alloc#5
-  i services.SimAlloc 16 = alloc#7
+  i services.SimAlloc 16 = alloc#8
   i services.SimFree alloc#6
   w LosUnitIndex#1.players[1].lastTick 150
   w LosUnitIndex#1.players[1].visible [2/2] Unit#2,Unit#3

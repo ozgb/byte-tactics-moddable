@@ -4034,7 +4034,7 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
     return "\n".join(L)
 
 
-SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "textn", "commandargs", "value", "effect"}
+SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "freed", "textn", "commandargs", "value", "effect"}
 SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "realloc", "arg"}
 HANDLE_KINDS = ("file", "rec", "bank")
 
@@ -4206,6 +4206,8 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
             L.append("ReplayAddWords(t, (const unsigned*)%s, (unsigned)%s);" % (v, service_param_expr(s, a["count"], ctx)))
         elif m == "allocated":
             L.append("AddAllocName(t, %s);" % v)
+        elif m == "freed":
+            L.append("AddFreeName(t, %s, %s);" % (v, v.replace(".p", ".i").replace("[%d]" % i, "[%d]" % (i + 1))))
         elif m == "textn":
             L.append("ReplayAddTextN(t, %s, (int)%s);" % (v, service_param_expr(s, a["length"], ctx)))
         elif m == "commandargs":
@@ -4251,6 +4253,8 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        ReplayAddWords(t, (const unsigned*)a[%d].v.p, (unsigned)a[%d].v.i);" % (i, index[a["count"]]))
             elif m == "allocated":
                 L.append("        AddAllocName(t, a[%d].v.p);" % i)
+            elif m == "freed":
+                L.append("        AddFreeName(t, a[%d].v.p, a[%d].v.i);" % (i, i + 1))
             elif m == "textn":
                 L.append("        ReplayAddTextN(t, (const char*)a[%d].v.p, a[%d].v.i);" % (i, index[a["length"]]))
             elif m == "commandargs":

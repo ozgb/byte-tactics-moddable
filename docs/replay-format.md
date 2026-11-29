@@ -1354,8 +1354,7 @@ call skip that object until `services.SimAlloc` hands its address out again, as 
 until units clears it records no line of that script (its vtable is its base's once the destructor has run). `replayschema.py --check` fails for a name that is no object argument of the slot.
 A subsystem that frees an object and allocates the next at the same address also gives `"fresh_allocations": "<reason>"` (orders has it): the recorder forgets the names other
 objects held at the block's first address before it names the block of `services.SimAlloc`, and the replayer forgets them before it binds the block, so a new order is
-`Order#5`, not the name of the order freed there. Only the first address is forgotten: a `PathOrderAttach` named on its own at an offset inside the freed block (as
-`units.UnitRefInit`'s argument) keeps its name, in the recorder and the replayer alike. `replayschema.py --check` fails for one with no reason or on a subsystem with no `import_objects`. The other subsystems record as before: their slots read such fields again from the `r` lines of their next call, and a slot whose read set has none has no lines. The self-test replays the
+`Order#5`, not the name of the order freed there. The names inside a freed block are forgotten by the free itself ("Services"). `replayschema.py --check` fails for one with no reason or on a subsystem with no `import_objects`. The other subsystems record as before: their slots read such fields again from the `r` lines of their next call, and a slot whose read set has none has no lines. The self-test replays the
 form on a fixture (`an object field that an import changes`).
 
 ## The schema and its annotations
@@ -1661,9 +1660,15 @@ saved game that a module calls are the imports `services.HapiBank_OpenAccount`, 
 the box reads and seeks, are recorded as `files.<Slot>` imports, as any import is. A hook records only for the thread that opened the slot, so
 the calls of the loading thread or the drawing code that overlap a slot are not its calls.
 
-The block that `SimFree` (and the old block of `SimRealloc`) frees is written by the name the recording holds for its address: `alloc#N` or the object of the tag's kind for a block of the window's `SimAlloc`, and otherwise the name of the
-object the address holds (`services.SimFree PointMarker#2`, an order freed by `Apply`), whatever its kind. `alloc#?` is written only for a block that is neither: not an allocation of the window and no named object. The replayer names the block it frees
-the same way, so the free of a named object, and an allocation that gets the same address afterwards, reach the class-change line (`m <old> <new>`) with the object freed and the object allocated named alike in both runs.
+The block that `SimFree` frees is written by the name the recording holds for its address: `alloc#N` or the object of the tag's kind for a block of the window's `SimAlloc`, and otherwise the name of the object the address holds
+(`services.SimFree PointMarker#2 size 20`, an order freed by `Apply`), whatever its kind, followed by `size` and the size of the block in bytes. The size is the one the allocator holds for the block: for a block of the window, the size that
+`SimAlloc` was asked for (the replayer holds it, and the line carries no `size`); for a block named only as an object, the size in the block's own chunk header, which the recorder writes. A free of a named object whose line has no `size`
+differs at its import from the replayed one, which writes it. `alloc#?` is written only for a block that is neither an allocation of the window nor a named object. The size is never the size of the object's kind: an object may sit in a
+larger block (an array, a header). The old block of `SimRealloc` is written as the name of a block of the window only.
+
+A free forgets every name bound to an address in `[base, base + size)` of the block, on both sides, once the line is written: nothing inside a freed block is alive, so no name (the object at the base, one named at an offset inside it such as the
+`PathOrderAttach` that `units.UnitRefInit` names inside a path order, or the `alloc#N` of the block) outlives it. An allocation that gets any address of the block afterwards is a new object, named by a new number, and the line that class-changes an
+address (`m <old> <new>`) is written only for an address that was not freed. The self-test `a free forgets the names inside the block` frees a block that holds an object named at an inner offset, allocates at the same address and replays equal.
 
 A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation, `SimFree` and `SimRealloc`, which the block source defines) is not
 defined by the replayer. The hook in the real function asks `call.Answered()`, which is true only while the replayer runs a slot, and the

@@ -5509,7 +5509,7 @@ call 75 Apply
   a event.unit Unit#48
   a event.target ApproachRadius#8
   a size 12
-  i services.SimFree ApproachRadius#8
+  i services.SimFree ApproachRadius#8 size 20
   o result 1
 call 75 Apply
   r Unit#48.spatialBucket null
@@ -5517,8 +5517,8 @@ call 75 Apply
   a event.unit Unit#48
   a size 8
   i pathfinding.Cancel AiSearchGoal#33
-  i services.SimFree AiSearchGoal#33
-  i services.SimFree UnitMotion#33
+  i services.SimFree AiSearchGoal#33 size 101
+  i services.SimFree UnitMotion#33 size 47
   w Unit#48.motion null
   o result 1
 call 75 UpdateMotion

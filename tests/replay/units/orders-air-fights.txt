@@ -113514,36 +113514,36 @@ call 10 Apply
   a event.pos2 19660800
   a size 28
   i services.RandomInt 0 = 0
-  o UnitModel#51.model UnitDef#51
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
+  m UnitModel#51.model UnitDef#51
+  i services.Emit (137,Unit#2) 8
+  i services.Emit (99,Unit#2,0) 12
+  i services.Emit (259,Unit#2,0) 12
+  i services.Emit (99,Unit#2,1) 12
+  i services.Emit (259,Unit#2,1) 12
+  i services.Emit (99,Unit#2,2) 12
+  i services.Emit (259,Unit#2,2) 12
+  i services.Emit (0,0,Unit#2) 12
   i services.RandomInt 65536 = 39487
-  i services.SchedPublish 2 12
-  o Unit#2.group 0
+  i services.Emit (226,Unit#2,0) 12
+  m Unit#2.group 0
   i scripts.NewUnitScript Unit#2
-  o Unit#2.script CobScript#3
+  m Unit#2.script CobScript#3
   i scripts.SetCob CobScript#3 UnitDef#51
   i scripts.CreatePlayerObjectState UnitDef#51 UnitDef#51 Unit#2 = ModelState#3
   i scripts.SetObjectState CobScript#3 ModelState#3
-  o ModelState#3.owner Unit#2
-  o ModelState#3.bitmap null
-  i services.SchedPublish 2 76
-  i services.SchedPublish 2 8
+  m ModelState#3.owner Unit#2
+  m ModelState#3.bitmap null
+  i services.Emit (416,Unit#2,0,0,"Create",null,1,0,0,0,0,0) 76
+  i services.Emit (261,Unit#2) 8
   i services.ScheduleMetalExtraction Unit#2
-  i services.SchedPublish 2 8
-  o Unit#2.motion UnitMotion#3
-  o UnitMotion#3.speed 0
-  o UnitMotion#3.lastMoveTick 0
-  i services.SchedPublish 2 8
+  i services.Emit (320,Unit#2) 8
+  m Unit#2.motion UnitMotion#3
+  m UnitMotion#3.speed 0
+  m UnitMotion#3.lastMoveTick 0
+  i services.Emit (160,Unit#2) 8
   i network.SendNewUnit Unit#2
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 8
+  i services.Emit (130,Unit#2) 8
+  i services.Emit (194,Unit#2) 8
   w rng.seed 0x74399a3f
   w Player#0.unitCount 2
   w Player#0.unitsCreated 2
@@ -113573,35 +113573,35 @@ call 10 Apply
   a event.pos2 19660800
   a size 28
   i services.RandomInt 0 = 0
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
+  i services.Emit (137,Unit#3) 8
+  i services.Emit (99,Unit#3,0) 12
+  i services.Emit (259,Unit#3,0) 12
+  i services.Emit (99,Unit#3,1) 12
+  i services.Emit (259,Unit#3,1) 12
+  i services.Emit (99,Unit#3,2) 12
+  i services.Emit (259,Unit#3,2) 12
+  i services.Emit (0,0,Unit#3) 12
   i services.RandomInt 65536 = 55733
-  i services.SchedPublish 2 12
-  o Unit#3.group 0
+  i services.Emit (226,Unit#3,0) 12
+  m Unit#3.group 0
   i scripts.NewUnitScript Unit#3
-  o Unit#3.script CobScript#4
+  m Unit#3.script CobScript#4
   i scripts.SetCob CobScript#4 UnitDef#51
   i scripts.CreatePlayerObjectState UnitDef#51 UnitDef#51 Unit#3 = ModelState#4
   i scripts.SetObjectState CobScript#4 ModelState#4
-  o ModelState#4.owner Unit#3
-  o ModelState#4.bitmap null
-  i services.SchedPublish 2 76
-  i services.SchedPublish 2 8
+  m ModelState#4.owner Unit#3
+  m ModelState#4.bitmap null
+  i services.Emit (416,Unit#3,0,0,"Create",null,1,0,0,0,0,0) 76
+  i services.Emit (261,Unit#3) 8
   i services.ScheduleMetalExtraction Unit#3
-  i services.SchedPublish 2 8
-  o Unit#3.motion UnitMotion#4
-  o UnitMotion#4.speed 0
-  o UnitMotion#4.lastMoveTick 0
-  i services.SchedPublish 2 8
+  i services.Emit (320,Unit#3) 8
+  m Unit#3.motion UnitMotion#4
+  m UnitMotion#4.speed 0
+  m UnitMotion#4.lastMoveTick 0
+  i services.Emit (160,Unit#3) 8
   i network.SendNewUnit Unit#3
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 8
+  i services.Emit (130,Unit#3) 8
+  i services.Emit (194,Unit#3) 8
   w rng.seed 0x71bdd9b5
   w Player#0.unitCount 3
   w Player#0.unitsCreated 3
@@ -113648,37 +113648,37 @@ call 10 Apply
   a event.pos2 22282240
   a size 28
   i services.RandomInt 0 = 0
-  o UnitModel#123.model UnitDef#123
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
+  m UnitModel#123.model UnitDef#123
+  i services.Emit (137,Unit#4) 8
+  i services.Emit (99,Unit#4,0) 12
+  i services.Emit (259,Unit#4,0) 12
+  i services.Emit (99,Unit#4,1) 12
+  i services.Emit (259,Unit#4,1) 12
+  i services.Emit (99,Unit#4,2) 12
+  i services.Emit (259,Unit#4,2) 12
+  i services.Emit (0,0,Unit#4) 12
   i services.RandomInt 65536 = 13417
-  i services.SchedPublish 2 12
-  o Unit#4.group 0
+  i services.Emit (226,Unit#4,0) 12
+  m Unit#4.group 0
   i scripts.NewUnitScript Unit#4
-  o Unit#4.script CobScript#5
+  m Unit#4.script CobScript#5
   i scripts.SetCob CobScript#5 UnitDef#123
   i scripts.CreatePlayerObjectState UnitDef#123 UnitDef#123 Unit#4 = ModelState#5
   i scripts.SetObjectState CobScript#5 ModelState#5
-  o ModelState#5.owner Unit#4
-  o ModelState#5.bitmap null
-  i services.SchedPublish 2 76
-  i services.SchedPublish 2 8
+  m ModelState#5.owner Unit#4
+  m ModelState#5.bitmap null
+  i services.Emit (416,Unit#4,0,0,"Create",null,1,0,0,0,0,0) 76
+  i services.Emit (261,Unit#4) 8
   i services.ScheduleMetalExtraction Unit#4
-  i services.SchedPublish 2 8
-  o Unit#4.motion UnitMotion#5
-  o UnitMotion#5.speed 0
-  o UnitMotion#5.lastMoveTick 0
-  i services.SchedPublish 2 8
-  o Unit#4.cargoNext Unit#2
+  i services.Emit (320,Unit#4) 8
+  m Unit#4.motion UnitMotion#5
+  m UnitMotion#5.speed 0
+  m UnitMotion#5.lastMoveTick 0
+  i services.Emit (160,Unit#4) 8
+  m Unit#4.cargoNext Unit#2
   i network.SendNewUnit Unit#4
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 8
+  i services.Emit (130,Unit#4) 8
+  i services.Emit (194,Unit#4) 8
   w rng.seed 0x67203469
   w Player#0.unitCount 4
   w Player#0.unitsCreated 4
@@ -113725,37 +113725,37 @@ call 10 Apply
   a event.pos2 22282240
   a size 28
   i services.RandomInt 0 = 0
-  o UnitModel#29.model UnitDef#29
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
+  m UnitModel#29.model UnitDef#29
+  i services.Emit (137,Unit#5) 8
+  i services.Emit (99,Unit#5,0) 12
+  i services.Emit (259,Unit#5,0) 12
+  i services.Emit (99,Unit#5,1) 12
+  i services.Emit (259,Unit#5,1) 12
+  i services.Emit (99,Unit#5,2) 12
+  i services.Emit (259,Unit#5,2) 12
+  i services.Emit (0,0,Unit#5) 12
   i services.RandomInt 65536 = 3683
-  i services.SchedPublish 2 12
-  o Unit#5.group 0
+  i services.Emit (226,Unit#5,0) 12
+  m Unit#5.group 0
   i scripts.NewUnitScript Unit#5
-  o Unit#5.script CobScript#6
+  m Unit#5.script CobScript#6
   i scripts.SetCob CobScript#6 UnitDef#29
   i scripts.CreatePlayerObjectState UnitDef#29 UnitDef#29 Unit#5 = ModelState#6
   i scripts.SetObjectState CobScript#6 ModelState#6
-  o ModelState#6.owner Unit#5
-  o ModelState#6.bitmap null
-  i services.SchedPublish 2 76
-  i services.SchedPublish 2 8
+  m ModelState#6.owner Unit#5
+  m ModelState#6.bitmap null
+  i services.Emit (416,Unit#5,0,0,"Create",null,1,0,0,0,0,0) 76
+  i services.Emit (261,Unit#5) 8
   i services.ScheduleMetalExtraction Unit#5
-  i services.SchedPublish 2 8
-  o Unit#5.motion UnitMotion#6
-  o UnitMotion#6.speed 0
-  o UnitMotion#6.lastMoveTick 0
-  i services.SchedPublish 2 8
-  o Unit#5.cargoNext Unit#3
+  i services.Emit (320,Unit#5) 8
+  m Unit#5.motion UnitMotion#6
+  m UnitMotion#6.speed 0
+  m UnitMotion#6.lastMoveTick 0
+  i services.Emit (160,Unit#5) 8
+  m Unit#5.cargoNext Unit#3
   i network.SendNewUnit Unit#5
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 8
+  i services.Emit (130,Unit#5) 8
+  i services.Emit (194,Unit#5) 8
   w rng.seed 0x73510e63
   w Player#0.unitCount 5
   w Player#0.unitsCreated 5
@@ -113804,37 +113804,37 @@ call 10 Apply
   a event.pos2 22282240
   a size 28
   i services.RandomInt 0 = 0
-  o UnitModel#144.model UnitDef#144
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
-  i services.SchedPublish 2 12
+  m UnitModel#144.model UnitDef#144
+  i services.Emit (137,Unit#252) 8
+  i services.Emit (99,Unit#252,0) 12
+  i services.Emit (259,Unit#252,0) 12
+  i services.Emit (99,Unit#252,1) 12
+  i services.Emit (259,Unit#252,1) 12
+  i services.Emit (99,Unit#252,2) 12
+  i services.Emit (259,Unit#252,2) 12
+  i services.Emit (0,1,Unit#252) 12
   i services.RandomInt 65536 = 49338
-  i services.SchedPublish 2 12
-  o Unit#252.group 0
+  i services.Emit (226,Unit#252,0) 12
+  m Unit#252.group 0
   i scripts.NewUnitScript Unit#252
-  o Unit#252.script CobScript#7
+  m Unit#252.script CobScript#7
   i scripts.SetCob CobScript#7 UnitDef#144
   i scripts.CreatePlayerObjectState UnitDef#144 UnitDef#144 Unit#252 = ModelState#7
   i scripts.SetObjectState CobScript#7 ModelState#7
-  o ModelState#7.owner Unit#252
-  o ModelState#7.bitmap null
-  i services.SchedPublish 2 76
-  i services.SchedPublish 2 8
+  m ModelState#7.owner Unit#252
+  m ModelState#7.bitmap null
+  i services.Emit (416,Unit#252,0,0,"Create",null,1,0,0,0,0,0) 76
+  i services.Emit (261,Unit#252) 8
   i services.ScheduleMetalExtraction Unit#252
-  i services.SchedPublish 2 8
-  o Unit#252.motion UnitMotion#7
-  o UnitMotion#7.speed 0
-  o UnitMotion#7.lastMoveTick 0
+  i services.Emit (320,Unit#252) 8
+  m Unit#252.motion UnitMotion#7
+  m UnitMotion#7.speed 0
+  m UnitMotion#7.lastMoveTick 0
   i map.GetGroundHeight pos=(50462720,22282240) = 1
-  i services.SchedPublish 2 8
+  i services.Emit (160,Unit#252) 8
   i network.SendNewUnit Unit#252
-  i services.SchedPublish 2 8
-  i services.SchedPublish 2 8
+  i services.Emit (130,Unit#252) 8
+  i services.Emit (194,Unit#252) 8
   w rng.seed 0x4e87c0ba
   w Player#1.unitCount 2
   w Player#1.unitsCreated 2
@@ -113894,7 +113894,7 @@ call 10 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#2
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#2
-  i services.SchedPublish 2 76
+  i services.Emit (416,Unit#2,1,0,"setSFXoccupy",null,1,1,4,0,0,0) 76
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#2) 8 = 1
   i services.SchedPassDeliver 2
@@ -113911,7 +113911,7 @@ call 10 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#3
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#3
-  i services.SchedPublish 2 76
+  i services.Emit (416,Unit#3,1,0,"setSFXoccupy",null,1,1,4,0,0,0) 76
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#3) 8 = 1
   i services.SchedPassDeliver 2
@@ -113928,7 +113928,7 @@ call 10 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#4
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#4
-  i services.SchedPublish 2 76
+  i services.Emit (416,Unit#4,1,0,"setSFXoccupy",null,1,1,4,0,0,0) 76
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#4) 8 = 1
   i services.SchedPassDeliver 2
@@ -113945,7 +113945,7 @@ call 10 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#5
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#5
-  i services.SchedPublish 2 76
+  i services.Emit (416,Unit#5,1,0,"setSFXoccupy",null,1,1,4,0,0,0) 76
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#5) 8 = 1
   i services.SchedPassDeliver 2
@@ -113978,7 +113978,7 @@ call 10 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#252
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#252
-  i services.SchedPublish 2 76
+  i services.Emit (416,Unit#252,1,0,"setSFXoccupy",null,1,1,4,0,0,0) 76
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#252) 8 = 1
   w Game.f14353 7
@@ -114507,7 +114507,7 @@ call 15 UpdateAllUnits
   i mission.GetMissionParams = (3,100,3000,112,f32:0x00000000,0,0,0,0,f32:0x42480000,f32:0x00000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000)
   i services.SchedPassDeliver 3
   i orders.RunOrders Unit#1
-  o Unit#1.flags 0x90c00021
+  m Unit#1.flags 0x90c00021
   i services.SchedPassDeliver 3
   i orders.RunSecondaryOrders Unit#1
   i services.SchedPassDeliver 14
@@ -115122,16 +115122,16 @@ call 20 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#1
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#1
-  o UnitMotion#1.speed 9830
-  o UnitMotion#1.lastMoveTick 20
-  o Unit#1.heading -1044
-  o Unit#1.flags 0x90c10021
-  o Unit#1.posX 36701124
-  o Unit#1.posZ 15718857
+  m UnitMotion#1.speed 9830
+  m UnitMotion#1.lastMoveTick 20
+  m Unit#1.heading -1044
+  m Unit#1.flags 0x90c10021
+  m Unit#1.posX 36701124
+  m Unit#1.posZ 15718857
   i services.SchedPassDeliver 2
     c units.Apply (353,Unit#1,12,4) 16 = 1
     c units.Apply (385,Unit#1) 8 = 1
-  o Unit#1.flags 0x90c10025
+  m Unit#1.flags 0x90c10025
   i map.GetGroundHeight pos=(36701124,15718857) = 1
   i services.SchedPassDeliver 2
   i services.SchedPassDeliver 6
@@ -115249,12 +115249,12 @@ call 21 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#1
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#1
-  o UnitMotion#1.speed 19660
-  o UnitMotion#1.lastMoveTick 21
-  o Unit#1.heading -2088
-  o Unit#1.flags 0x90c10025
-  o Unit#1.posX 36705197
-  o Unit#1.posZ 15699624
+  m UnitMotion#1.speed 19660
+  m UnitMotion#1.lastMoveTick 21
+  m Unit#1.heading -2088
+  m Unit#1.flags 0x90c10025
+  m Unit#1.posX 36705197
+  m Unit#1.posZ 15699624
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#1) 8 = 1
   i map.GetGroundHeight pos=(36705197,15699624) = 1
@@ -115374,12 +115374,12 @@ call 22 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#1
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#1
-  o UnitMotion#1.speed 29490
-  o UnitMotion#1.lastMoveTick 22
-  o Unit#1.heading -3132
-  o Unit#1.flags 0x90c10025
-  o Unit#1.posX 36714103
-  o Unit#1.posZ 15671513
+  m UnitMotion#1.speed 29490
+  m UnitMotion#1.lastMoveTick 22
+  m Unit#1.heading -3132
+  m Unit#1.flags 0x90c10025
+  m Unit#1.posX 36714103
+  m Unit#1.posZ 15671513
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#1) 8 = 1
   i map.GetGroundHeight pos=(36714103,15671513) = 1
@@ -115499,12 +115499,12 @@ call 23 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#1
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#1
-  o UnitMotion#1.speed 39320
-  o UnitMotion#1.lastMoveTick 23
-  o Unit#1.heading -4176
-  o Unit#1.flags 0x90c10025
-  o Unit#1.posX 36729597
-  o Unit#1.posZ 15635375
+  m UnitMotion#1.speed 39320
+  m UnitMotion#1.lastMoveTick 23
+  m Unit#1.heading -4176
+  m Unit#1.flags 0x90c10025
+  m Unit#1.posX 36729597
+  m Unit#1.posZ 15635375
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#1) 8 = 1
   i map.GetGroundHeight pos=(36729597,15635375) = 1
@@ -115624,12 +115624,12 @@ call 24 UpdateAllUnits
   i orders.RunSecondaryOrders Unit#1
   i services.SchedPassDeliver 14
   i movement.UpdateMotion Unit#1
-  o UnitMotion#1.speed 49150
-  o UnitMotion#1.lastMoveTick 24
-  o Unit#1.heading -5220
-  o Unit#1.flags 0x90c10025
-  o Unit#1.posX 36753296
-  o Unit#1.posZ 15592315
+  m UnitMotion#1.speed 49150
+  m UnitMotion#1.lastMoveTick 24
+  m Unit#1.heading -5220
+  m Unit#1.flags 0x90c10025
+  m Unit#1.posX 36753296
+  m Unit#1.posZ 15592315
   i services.SchedPassDeliver 2
     c units.Apply (385,Unit#1) 8 = 1
   i map.GetGroundHeight pos=(36753296,15592315) = 1

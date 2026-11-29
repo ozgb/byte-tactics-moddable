@@ -809,7 +809,7 @@ bool ReplayAnswerImport(ReplayImport& c)
         ReplayText t;
         StartImport(t, RI_SIM_FREE);
         Space(t);
-        AddAllocName(t, c.args[0].v.p);
+        AddFreeName(t, c.args[0].v.p, c.args[1].v.i);
         const char* r = Enter(t);
         (void)r;
         return false;

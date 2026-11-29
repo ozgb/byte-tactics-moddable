@@ -312,7 +312,7 @@ call 670 Apply
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
   m PathOrder#1.ref.owner null
-  i services.SimFree PathOrder#1
+  i services.SimFree PathOrder#1 size 54
   o result 1
 call 670 Apply
   a event.kind 326
@@ -1122,8 +1122,10 @@ call 700 NewPathOrderToUnitAtAngle
   a unit Unit#2
   a angle 1
   i services.SimAlloc 54 = alloc#3
-  i units.UnitRefInit PathOrderAttach#1 Unit#2 null
-  m PathOrderAttach#1.next PathOrder#3.ref
+  i units.UnitRefInit PathOrderAttach#3 Unit#2 null
+  m PathOrderAttach#3.owner Unit#2
+  m PathOrderAttach#3.next PathOrder#3.ref
+  m PathOrderAttach#3.value null
   m PathOrder#3.ref.next Order#2.link
   m PathOrder#3.ref.value null
   w PathOrder#4.source Order#2
@@ -1539,8 +1541,10 @@ call 715 NewPathOrderToUnitAtAngle
   a unit Unit#2
   a angle 1
   i services.SimAlloc 54 = alloc#4
-  i units.UnitRefInit PathOrderAttach#2 Unit#2 null
-  m PathOrderAttach#2.next PathOrder#4.ref
+  i units.UnitRefInit PathOrderAttach#4 Unit#2 null
+  m PathOrderAttach#4.owner Unit#2
+  m PathOrderAttach#4.next PathOrder#4.ref
+  m PathOrderAttach#4.value null
   m PathOrder#4.ref.next Order#2.link
   m PathOrder#4.ref.value null
   w PathOrder#5.source Order#2
@@ -1951,8 +1955,10 @@ call 730 NewPathOrderToUnitAtAngle
   a unit Unit#2
   a angle 1
   i services.SimAlloc 54 = alloc#5
-  i units.UnitRefInit PathOrderAttach#1 Unit#2 null
-  m PathOrderAttach#1.next PathOrder#5.ref
+  i units.UnitRefInit PathOrderAttach#5 Unit#2 null
+  m PathOrderAttach#5.owner Unit#2
+  m PathOrderAttach#5.next PathOrder#5.ref
+  m PathOrderAttach#5.value null
   m PathOrder#5.ref.next Order#2.link
   m PathOrder#5.ref.value null
   w PathOrder#6.source Order#2
@@ -2353,8 +2359,10 @@ call 745 NewPathOrderToUnitAtAngle
   a unit Unit#2
   a angle 1
   i services.SimAlloc 54 = alloc#6
-  i units.UnitRefInit PathOrderAttach#2 Unit#2 null
-  m PathOrderAttach#2.next PathOrder#6.ref
+  i units.UnitRefInit PathOrderAttach#6 Unit#2 null
+  m PathOrderAttach#6.owner Unit#2
+  m PathOrderAttach#6.next PathOrder#6.ref
+  m PathOrderAttach#6.value null
   m PathOrder#6.ref.next Order#2.link
   m PathOrder#6.ref.value null
   w PathOrder#7.source Order#2

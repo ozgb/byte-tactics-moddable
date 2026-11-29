@@ -1878,15 +1878,30 @@ void AddAllocName(ReplayText& t, const void* p)
             return;
         }
     }
+    t.Add("alloc#?");
+}
+
+void AddFreeName(ReplayText& t, const void* p, int size)
+{
+    if (p == nullptr) {
+        t.Add("null");
+        return;
+    }
     unsigned kind;
     unsigned ordinal;
-    if (g_objects.NameOf(p, &kind, &ordinal)) {
+    bool tagged = false;
+    for (unsigned i = 0; i < kReplayAllocTagCount; i++)
+        tagged = tagged || g_objects.Find(kReplayAllocTags[i].kind, p) != 0;
+    if (g_objects.Find(ROK_ALLOC, p) != 0 || tagged || !g_objects.NameOf(p, &kind, &ordinal)) {
+        AddAllocName(t, p);
+    } else {
         t.Add(kReplayObjectKinds[kind].name);
         t.AddChar('#');
         t.AddUnsigned(ordinal);
-        return;
+        t.Add(" size ");
+        t.AddUnsigned((unsigned)size);
     }
-    t.Add("alloc#?");
+    g_objects.ForgetRange(p, (unsigned)size);
 }
 
 void* AllocAnswer(const char* result, unsigned size)
@@ -6194,6 +6209,32 @@ void CommandsSelfTest()
     free(args);
 }
 
+void FreeForgetsSelfTest()
+{
+    printf("services: a free forgets the names inside the block\n");
+    ResetBlock();
+    const char* body =
+        "  i services.SimAlloc 64 = alloc#1\n"
+        "  i services.SimFree alloc#1\n"
+        "  i services.SimAlloc 64 = alloc#2\n"
+        "  i services.SimFree alloc#2\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    char* first = (char*)SimAlloc(64);
+    Check(g_objects.Pointer(ROK_ALLOC, 1) == first, "the block is named as the recording names it");
+    unsigned inner = g_objects.Name(ROK_PATHORDERATTACH, first + 16);
+    Check(inner == 1 && g_objects.Find(ROK_PATHORDERATTACH, first + 16) == 1, "an object is named at an inner offset of the block");
+    SimFree(first);
+    Check(g_objects.Find(ROK_PATHORDERATTACH, first + 16) == 0 && g_objects.Find(ROK_ALLOC, first) == 0, "the free forgets the name inside the block and the name of the block");
+    char* again = (char*)SimAlloc(64);
+    Check(again == first && g_objects.Pointer(ROK_ALLOC, 2) == again, "an allocation that reuses the address is a new block, named alloc#2");
+    Check(g_objects.Name(ROK_PATHORDERATTACH, again + 16) == 2, "and an object at the same inner offset is a new object, not the freed one");
+    SimFree(again);
+    ReplayAnswerHook() = nullptr;
+    CompareSnapshots();
+    Check(g_diffs == 0 && g_importIndex == 4, "and the replay is equal");
+}
+
 void SimPlumbingSelfTest()
 {
     printf("services: sim plumbing\n");
@@ -7515,7 +7556,7 @@ void GoalSelfTest()
     g_sets = &goalSets;
     bool outerImportChanges = g_importChanges;
     g_importChanges = true;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  o FixtureGoalA#1.ticks 9\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  m FixtureGoalA#1.ticks 9\n");
     BeginImport();
     FixtureGoalA* changed = (FixtureGoalA*)ReplayRefPtr(Imp_fixture_MakeGoal());
     Check(g_diffs == 0 && changed != nullptr && changed->ticks == 9, "the stub sets a field the slot reads from its line after the import");
@@ -7531,22 +7572,22 @@ void GoalSelfTest()
     printf("a written field that an import changes\n");
     g_known.Set("FixtureGoalA#1.heading", "5");
     changed->heading = 5;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  o FixtureGoalA#1.heading 7\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  m FixtureGoalA#1.heading 7\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 0 && changed->heading == 7, "the module's value before the import is the last known one, and the line sets the import's");
     changed->heading = 4;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  o FixtureGoalA#1.heading 9\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  m FixtureGoalA#1.heading 9\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 1 && strcmp(g_firstKey, "FixtureGoalA#1.heading") == 0 && changed->heading == 9, "a wrong write that the import overwrites is a difference");
     changed->heading = 6;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  o FixtureGoalA#1.heading 8\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  m FixtureGoalA#1.heading 8\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 0 && changed->heading == 8, "a b line gives the value the slot wrote in the call before the import");
     changed->heading = 3;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  o FixtureGoalA#1.heading 8\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  m FixtureGoalA#1.heading 8\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 1 && strcmp(g_firstKey, "FixtureGoalA#1.heading") == 0, "and a module that wrote another value differs from it");
@@ -9938,6 +9979,7 @@ int SelfTest(const char* file)
     FilesSelfTest();
     CommandsSelfTest();
     SimPlumbingSelfTest();
+    FreeForgetsSelfTest();
     LoadReadsSelfTest();
     GafCursorSelfTest();
     RawPointerSelfTest();

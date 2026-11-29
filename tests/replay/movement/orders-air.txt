@@ -840,7 +840,7 @@ call 4095 Apply
   a event.target PathOrder#1
   a size 12
   i units.UnitRefUnlink PathOrder#1.ref
-  i services.SimFree PathOrder#1
+  i services.SimFree PathOrder#1 size 54
   o result 1
 call 4095 Apply
   a event.kind 326
@@ -1319,7 +1319,7 @@ call 4100 Apply
   a event.target PathOrder#3
   a size 12
   i units.UnitRefUnlink PathOrder#3.ref
-  i services.SimFree PathOrder#3
+  i services.SimFree PathOrder#3 size 54
   o result 1
 call 4100 UpdateMotion
   a unit Unit#1

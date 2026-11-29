@@ -21785,7 +21785,7 @@
     "proceed": true,
     "args": [
      {
-      "mode": "allocated",
+      "mode": "freed",
       "param": "p"
      }
     ]

@@ -1,0 +1,7 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+model screen 128 32 640 448 made madeflat 200 240 4718592 0 13631488 0 0 0 1 00000000 0 bf4ccccd,3f800000,3e800000 5 - - base,3,0,0,0,0,0,0 turret,1,0,0,0,0,0,0
+model screen 128 32 640 448 made madeflat 400 240 17825792 0 13631488 0 0 0 1 00000000 0 bf4ccccd,3f800000,3e800000 6 n - base,3,0,0,0,0,0,0 turret,1,0,0,0,0,0,0
+model screen 128 32 640 448 made madeflat 400 240 17825792 0 13631488 0 0 0 1 00000000 0 bf4ccccd,3f800000,3e800000 6 k - base,3,0,0,0,0,0,0 turret,1,0,0,0,0,0,0
+cursor - - -

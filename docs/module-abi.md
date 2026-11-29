@@ -449,7 +449,7 @@ generated from the engine and checked in CI, so the two do not drift; it is also
 - **Nested calls.** The host supports a slot call made while another slot call of the same module
   is running (an import that calls back into the engine). The handle table and the fuel counter treat
   only the outermost call as the boundary (sections 8 and 11). A slot call of any module made while an
-  import runs is refused (section 13), so one module's import cannot reach another WASM module's slot yet.
+  import runs is refused (section 13), except the module's own `Apply` inside its `Emit` (section 9.3), so one module's import cannot reach another WASM module's slot yet.
 
 - **Hook points.** Every slot's doc comment ends with a `Hooks:` line: the synced mod hooks of
   [#1](https://github.com/ozgb/byte-tactics-moddable/issues/1) that attach to that call, or
@@ -785,11 +785,22 @@ the dump as section "Who records the dump's events" states.
 | `services.ScheduleTargetingFireAtWill` | `targeting.FindBestTargetIfFireAtWill` | picks the best enemy for a unit that fires at will |
 | `services.ScheduleMapCanBuildAt` | `map.CanBuildAt` | asks whether a unit type can be built at a cell; the recording's `SimGlobals.g_lastPlaceMetalSum` output is the placement record the callee filled |
 | `services.ScheduleMapCanPlaceUnitFootprint` | `map.CanPlaceUnitFootprint` | asks whether a unit type's footprint fits at a cell, with the same output |
+| `services.ScheduleMapPickReclaimable` | `map.PickRandomReclaimableResourcesInRadius` | picks the best reclaimable energy feature and metal feature within a radius of a position (the callee scans the cells of the radius for reclaimable features and draws three times from the game logic stream for each kind it found); the `energy` and `metal` arguments are the addresses of 4-byte cells of the module, each holding the address of a `Vec3` of the module's own, and `energyAmount` and `metalAmount` are the addresses of floats, as the paragraph below says |
 | `services.ScheduleEconomySpend` | `economy.Spend` | spends a player's energy and metal (an `EconomySpend`) |
 | `services.ScheduleEconomyRequestGranted` | `economy.RequestGranted` | asks whether a unit's request for resources would be granted |
 | `services.ScheduleMetalExtraction` | `economy.UpdateMetalExtraction` | sets a metal extractor's rate |
 
 The kinds each module's outbox carries are the rows of `data/routes.csv` with that publisher; a spec names a publish by its kind and cites that file.
+
+`map.PickRandomReclaimableResourcesInRadius` is synchronous and draws from the game logic stream, so a module that calls it
+gets the draws in the order of the call. The call takes the position (the address of a
+`Vec3`), the radius as an integer, and the four out arguments. For each kind the scan found (energy first, then metal), the
+callee writes the chosen position's `x` and `z` into the `Vec3` the cell points at (its `y` is written too, with an indeterminate value that no caller reads, so a module must not rely on its own `y` surviving), leaves the cell
+as it was, and writes the amount into the float. For a kind it found nothing of, it writes 0 into the cell and 0.0 into the
+float. A module gives each cell the address of a `Vec3` of its own and each amount the address of a float of its own; the call is refused with an import error, as `Emit`'s refusals are, when an address is 0 or too near the end of the module's memory to hold its value, or when a cell's value is 0 or leaves less than 12 bytes (a `Vec3`) to the end of memory. The result is 1 when
+either kind was found, else 0. The recording's import line holds the radius and the result, followed by
+`o energy`, `o energyAmount`, `o metal` and `o metalAmount` lines (`docs/replay-format.md`, "A service that leaves a block
+field behind"): the position is `(x,z)` or `null` (the cell now holds 0), and the amount is a float's bits.
 
 `economy.RequestGranted` reaches the engine's `ScheduleEconomyRequestGranted`, so a module's call gets the same check a
 native caller's does: a call made while economy's inbox has events not yet delivered is a fatal error. The engine's
@@ -812,8 +823,31 @@ after the event is copied and before `Emit` returns, so the module is re-entered
 `Apply` runs to its end on top of them, and may itself `Emit`. When `Apply` returns, `Emit` returns and the first call
 goes on, so what `Apply` wrote is there for its next statement, as for the native module. This is the one slot call
 made while an import runs that is an exception to the refusal above; any slot of another subsystem's module, and any other slot of the
-module, is still refused. The nesting rule of this call (what the fuel, the handles and the depth of nested calls do) is not
-yet specified.
+module, is still refused. The exception holds while an `Emit` of a kind that a route takes to the publisher's own subsystem runs, and
+only for the module's `Apply` slot: the events already queued in the inbox are delivered first, each in its own call, then the event itself,
+one nested call after another and never two at once.
+
+The nesting rule of this call:
+
+- **Fuel.** The nested `Apply` burns from the counter of the call it interrupts (section 11.2: the host does not reset the counter
+  within a tick), so the pair never burns more than one budget. A nested `Apply` that runs the counter below zero is out of fuel for
+  the whole call, as a single call would be.
+- **Handles.** The handle table is the outer call's (section 8.1): a handle the outer call holds at the `Emit` stays valid in the nested
+  `Apply` and after it, a handle the nested `Apply` gets is valid in the outer call after `Emit` returns, and the table's 32 entries are
+  shared between the two.
+- **Depth.** One level. An `Emit` made by the nested `Apply` that would deliver to the module's own inbox at once again is refused with
+  `slot Apply: called inside the Apply of a publish to its own inbox`, and the game ends once the outer call returns. In 3.1c the one
+  such route is orders' COMMAND (`data/routes.csv`, orders to orders), and its handler publishes no COMMAND, so the reference never nests
+  a second level. A publish of the nested `Apply` that a queued route takes to the module's own inbox, or any route to another
+  subsystem, is an ordinary publish and does not nest.
+- **Other modules.** What an `Emit` delivers at once to another subsystem's module, or to the module's own through another subsystem's
+  handler, still ends in the refusal above: only a publish whose route leads to the publisher's own inbox is exempt.
+- **A trap** in the nested `Apply`, or a fuel overrun, ends the game as a trap of a single call does.
+- **Recording.** The nested call is a `c orders.Apply` line under the `i services.SchedPublish` line of the publish
+  (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
+
+The `SchedPassDeliver` import of a phase driver, which also runs the module's own `Apply` inside an import, is not exempt yet: it comes
+with the first module that builds as a driver (the units pass).
 
 **What stays in the engine.** A slot of an entry's `engine` (section 6) is not a module's, and nothing a module imports
 reaches its state. `WriteState`, the dump's writer of a subsystem's state, is one: it is called by the test harness
@@ -1029,7 +1063,8 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   sim block`, `slot <name>: an object argument is not in the sim block`,
   `slot <name>: g_simGlobals is not in the sim block`, `slot <name>: the argument does not fit the
   scratch area`, `slot <name>: called inside an import` (a slot call made while an import runs; the
-  call does nothing and the game ends once the outer call returns), and `<module>: the handle table
+  call does nothing and the game ends once the outer call returns), `slot <name>: called inside the Apply of a publish to its own inbox` (the
+  second level of that exception, section 9.3), and `<module>: the handle table
   is full`.
 - **A service that ends the game on purpose.** `FatalError(message)` does not end the process inside
   the call. The import returns an error carrying the message, so the call unwinds as a trap does, and

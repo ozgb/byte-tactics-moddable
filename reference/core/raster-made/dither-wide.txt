@@ -1,0 +1,12 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+dither screen 0 20 641 32 0
+dither screen 1 70 642 82 1
+dither screen 2 120 643 132 0
+dither screen 3 170 644 182 1
+dither screen 4 220 645 232 0
+dither screen 7 270 700 282 1
+dither screen 5 320 960 332 0
+dither screen 0 370 1000 382 1
+cursor - - -

@@ -5523,6 +5523,14 @@ const char* __cdecl GlueImportMovementUnitTarget(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportMovementUpdateMotion(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("movement.UpdateMotion", 0);
+    Unit* unit = (Unit*)GlueLinear((unsigned)a[0].i32);
+    g_seams.movement->UpdateMotion(unit);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportNetworkBroadcastPlayerEconomy(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("network.BroadcastPlayerEconomy", 0);
@@ -5712,6 +5720,14 @@ const char* __cdecl GlueImportNetworkSendUnitKilled(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportNetworkSendUnitStates(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("network.SendUnitStates", 0);
+    Player* owner = (Player*)GlueLinear((unsigned)a[0].i32);
+    g_seams.network->SendUnitStates(owner);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportNetworkSendWeaponFire(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("network.SendWeaponFire", 0);
@@ -5759,6 +5775,22 @@ const char* __cdecl GlueImportOrdersGetOrderType(wasmtime_val_raw_t* a)
     Vec3* pos = (Vec3*)GlueLinear((unsigned)a[3].i32);
     int result = g_seams.orders->GetOrderType(mode, unit, target, pos);
     a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportOrdersRunOrders(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("orders.RunOrders", 0);
+    Unit* unit = (Unit*)GlueLinear((unsigned)a[0].i32);
+    g_seams.orders->RunOrders(unit);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportOrdersRunSecondaryOrders(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("orders.RunSecondaryOrders", 0);
+    Unit* unit = (Unit*)GlueLinear((unsigned)a[0].i32);
+    g_seams.orders->RunSecondaryOrders(unit);
     return nullptr;
 }
 
@@ -6084,6 +6116,15 @@ const char* __cdecl GlueImportScriptsQueryScript(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportScriptsRunScripts(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("scripts.RunScripts", 0);
+    CobScript* script = (CobScript*)GlueLinear((unsigned)a[0].i32);
+    int elapsed = (int)a[1].i32;
+    g_seams.scripts->RunScripts(script, elapsed);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportScriptsSetCob(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.SetCob", 0);
@@ -6341,6 +6382,14 @@ const char* __cdecl GlueImportWeaponsGetWeaponRange(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportWeaponsUpdateUnitWeapons(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("weapons.UpdateUnitWeapons", 0);
+    Unit* unit = (Unit*)GlueLinear((unsigned)a[0].i32);
+    g_seams.weapons->UpdateUnitWeapons(unit);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportWeaponsWeaponCanReachPos(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("weapons.WeaponCanReachPos", 0);
@@ -6439,6 +6488,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"movement", "NewPointMarker", "iii>i", GlueImportMovementNewPointMarker},
     {"movement", "NewRingApproach", "iiiii>i", GlueImportMovementNewRingApproach},
     {"movement", "UnitTarget", "i>i", GlueImportMovementUnitTarget},
+    {"movement", "UpdateMotion", "i>", GlueImportMovementUpdateMotion},
     {"network", "BroadcastPlayerEconomy", "i>", GlueImportNetworkBroadcastPlayerEconomy},
     {"network", "BroadcastPlayerInfo", ">", GlueImportNetworkBroadcastPlayerInfo},
     {"network", "SendActivateFlags", "i>", GlueImportNetworkSendActivateFlags},
@@ -6458,10 +6508,13 @@ const GlueImport kGlueInterfaceImports[] = {
     {"network", "SendShareMetal", "iif>", GlueImportNetworkSendShareMetal},
     {"network", "SendUnitDamage", "iiiii>", GlueImportNetworkSendUnitDamage},
     {"network", "SendUnitKilled", "iiii>", GlueImportNetworkSendUnitKilled},
+    {"network", "SendUnitStates", "i>", GlueImportNetworkSendUnitStates},
     {"network", "SendWeaponFire", "iiiii>", GlueImportNetworkSendWeaponFire},
     {"network", "SendWeaponFireAt", "iii>", GlueImportNetworkSendWeaponFireAt},
     {"orders", "GetOrderFlags", "i>i", GlueImportOrdersGetOrderFlags},
     {"orders", "GetOrderType", "iiii>i", GlueImportOrdersGetOrderType},
+    {"orders", "RunOrders", "i>", GlueImportOrdersRunOrders},
+    {"orders", "RunSecondaryOrders", "i>", GlueImportOrdersRunSecondaryOrders},
     {"pathfinding", "Cancel", "i>", GlueImportPathfindingCancel},
     {"pathfinding", "Submit", "i>", GlueImportPathfindingSubmit},
     {"pathworld", "BeginSearch", "i>", GlueImportPathworldBeginSearch},
@@ -6496,6 +6549,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"scripts", "NewUnitScript", "i>", GlueImportScriptsNewUnitScript},
     {"scripts", "ObjectStateSize", "i>i", GlueImportScriptsObjectStateSize},
     {"scripts", "QueryScript", "iiiiii>i", GlueImportScriptsQueryScript},
+    {"scripts", "RunScripts", "ii>", GlueImportScriptsRunScripts},
     {"scripts", "SetCob", "ii>", GlueImportScriptsSetCob},
     {"scripts", "SetObjectState", "ii>", GlueImportScriptsSetObjectState},
     {"targeting", "ChooseWeapon", "i>i", GlueImportTargetingChooseWeapon},
@@ -6519,6 +6573,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"weapons", "FindTargetableProjectile", "ii>i", GlueImportWeaponsFindTargetableProjectile},
     {"weapons", "FindWeaponByName", "i>i", GlueImportWeaponsFindWeaponByName},
     {"weapons", "GetWeaponRange", "ii>i", GlueImportWeaponsGetWeaponRange},
+    {"weapons", "UpdateUnitWeapons", "i>", GlueImportWeaponsUpdateUnitWeapons},
     {"weapons", "WeaponCanReachPos", "iiii>i", GlueImportWeaponsWeaponCanReachPos},
     {"weapons", "WeaponCanReachUnit", "iii>i", GlueImportWeaponsWeaponCanReachUnit},
 };

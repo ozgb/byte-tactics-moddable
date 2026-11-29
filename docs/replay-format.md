@@ -1520,6 +1520,27 @@ UpdateFeatures` line, and the slots it calls are inside it, so their imports and
 driver writes no line and the slots it calls are recorded on their own, as before. A module replays the phase recording through
 its own driver, and the native replayer through the native slots in the same order.
 
+A driver that delivers events to the subsystems' inboxes between its slots (the units pass) makes each delivery the import
+`services.SchedPassDeliver <module>`, a slot of `interfaces/services.h` (services 4.5) that a module imports to run the events queued for a scheduler
+module before it goes on. `<module>` is the scheduler module id: engine 0, economy 1,
+units 2, orders 3, players 4, features 5, weapons 6, map 7, wind_meteors 8, targeting 9, ai 10, los_radar 11, pathfinding 12, scripts 13, movement 14. The import is
+re-entrant like the command service (`"nested": true`): the events that a delivery runs through the recorded subsystem's own `Apply` are `c` lines
+straight after the delivery's `i` line, in the order they ran, each indented four spaces: `c units.Apply (<event value>) <size> = <result>`.
+The event is written as an effect (`(385,Unit#1)` is the kind and the fields of its payload), `<size>` is the byte size of the event as `Apply`
+received it, and `<result>` is what `Apply` returned. The replayer calls `Apply` through the seam table with each, in order, and compares each result
+with the recorded one as it does for a command (`CallbackDone`), reporting a difference at `<import>.c[<k>]`, `k` counting the `c` lines of the delivery from 0. A slot is
+nestable when its annotation says `"nested": true` (the `Cmd` slots of the command service are nestable by their name):
+
+```
+  i services.SchedPassDeliver 2
+    c units.Apply (385,Unit#1) 8 = 1
+  i services.SchedPassDeliver 6
+```
+
+The services a delivered event makes, such as
+`services.SchedPublish`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
+A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
+
 `uv run tools/replayschema.py` also writes the recorder's tables, the recording copy of every seam table with its argument
 hooks and the import hooks, and the slot runners, import stubs and native seam tables of the replayer. The services imports (`GameRand`, `RandomInt`, `FatalError`, `BuildDataPath`, the TDF and command classes) are the `services`
 annotation: each entry names its declaration, in `interfaces/services.h` or in the engine header that holds the services no
@@ -1767,7 +1788,7 @@ units is complete with its whole tick seam recorded: the slots below are `record
 - `FreeFactoryIndex` is recorded, and called only when a match is unloaded (`FreePlayers`). `GetFactoriesInRadius` and `UnitRefUnlink` are recorded, and only an aircraft that looks for a repair pad, and movement's targets of an air unit, call them: `orders-air-repair` reaches both over ticks 231 to 699 (one pad search at tick 382, an unlink every 30 ticks), which replays equal, but the stored window of that scenario is the self-repair of ticks 848 to 853.
 - `Apply` of SET_POSITION, ATTACH_TO_PIECE, FINISH_CONSTRUCTION, BUILD_DECAY, REPAIR, SET_STANCE, SET_ANGLES, SET_BUILD_STATE, CHANGE_CELL, SEND, CAPTURE and FORGET_ATTACKER is recorded, and no stored window holds it. KILL_ALL and RELOAD_TYPE are console commands that reload the unit types (`unrecorded`, `load class`).
 - `FindMissionUnit`: only units itself calls it, through the seam, while it places the units of a mission at the mission's load, which no recording holds.
-- `UpdateAllUnits` is the scheduler's loop over every unit. It calls `UpdateUnitHead`, `UpdateUnitBody` and `UpdateUnitTail` through the seam, and other subsystems' slots between them, so its recording would hold a call of another recorded subsystem inside it; the head and body slots are recorded one by one.
+- `UpdateAllUnits` is a phase driver (see The phase driver): the stored recording `orders-air-fights`, ticks 8 to 24, records it whole, with the scripts, orders, movement and weapons slots it calls between the head, body and tail slots as imports. The `network.SendUnitStates` it calls when `Game.netGameFlags` has bit 0 is an unrecorded import (a network game), and so is the `Player.syncTick` it writes. The phase's calls to `RefreshFactoryIndex` and the other slots that the players pass makes are recorded on their own.
 - `WriteState`, `SaveUnits`, `GetMovementLimits`, `CreateFactoryIndex` and `FreeFactoryIndex` are queries or set-up outside the tick, and the load slots are load class.
 - `UpdateUnitBody`'s water damage (`mission.waterDoesDamage` with a damage and a unit at or under the sea level that does not float) and its selection reset (`selected` with `selectable` cleared): no recorded window has a mission that sets water damage, and a unit is selected only by the interface.
 - `UpdateUnitHead`'s wind generator branch (`windgenerator` above 0 with the wind on): the recorded windows have no wind generator.

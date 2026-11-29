@@ -1847,6 +1847,14 @@ draw returns the recorded result, and the stream words advance as the game's do,
 A call that differs is reported with the first import or field that differs and both values, and the file stops
 there. Each file is replayed twice and the two results must be identical.
 
+**The class words.** Before the first call the replayer writes the class word table of `docs/module-abi.md` section 7.1
+into the `load_data` region: one 32-bit word for each `class_words` entry, entry `index` at the region's base + 4 × `index`,
+the word of the entry's class in the build that replays (not the recording's). Each object it makes of a class in the table
+holds that class's word at the entry's offset, and the word of the class's second base at the base's offset when its entry
+names one, so a module that compares an object's word with the table's entries finds the class, and one that copies an entry
+into an object it makes writes the word the replayer's own slots and imports expect. A word is opaque and never appears in a
+recording. The gate's class word vectors rely on it (`docs/core-gate.md`).
+
 Two rules narrow the import comparison (`docs/module-abi.md`, section 15, names them in the oracle's result):
 
 - **Queries.** `services.GetGafFrame` is a pure query: its answer depends on its arguments alone. Whenever the module
@@ -1863,6 +1871,13 @@ the module asks for the frame before each slot and twice after it (5699 frames a
 another order and count), equal with an extra recorded frame it never asks for, placed just before an import judged in order, and a frame index no line answers is reported at the query. Every `--self-test` also
 replays a cell lookup whose `y` changed, which is equal, one whose `z` changed, which is reported at its import, and a
 `los_radar.GetOriginCellAtPosition` whose `y` changed, which is reported too: the rule is that one import's alone.
+
+**An import past the recording.** A module's call that the recording has no `i` line left for, once the lines of its call
+have run out, has no recorded answer: the call leaves its `i` line with the arguments alone and no `o` line, and the answer
+is 0 (null for a pointer result, nothing written for an out argument). A replay that compares against the recording reports
+the call as `import <n> <name>: no such import call`, a difference; the core gate's `host` group takes the `i` line the call
+leaves as part of the core's answer and answers 0 as well, which the vector `find_slot_none` relies on
+(`docs/core-gate.md`).
 
 `--self-test [FILE]` first round-trips a small graph of objects (a `Player` with two `Unit`s sharing a `UnitDef`)
 through the text form and reports a changed field at its `Kind#N.field`. It then does the same for each form of the text

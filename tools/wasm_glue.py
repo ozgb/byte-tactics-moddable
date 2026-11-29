@@ -72,6 +72,8 @@ ENGINE_SLOTS = {
     ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
 }
 
+LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model")}
+
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
 SCHEDULED = {
@@ -492,6 +494,13 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int){name}At;")
             if mode != "bytes-in" and not ctype.startswith("const "):
                 after.append(f"    GlueOut((void*){name}, {name}At, {size});")
+        elif mode == "outptr":
+            kind_base = ctype.replace("const ", "").rstrip("*").strip()
+            w(f"    unsigned {name}At = GlueIn(glue, {index}, *{name}, sizeof({kind_base}), 0);")
+            w(f"    unsigned {name}Cell = {name}At;")
+            w(f"    unsigned {name}CellAt = GlueIn(glue, {index}, &{name}Cell, sizeof({name}Cell), 1);")
+            w(f"    slotArgs[{i}].i32 = (int){name}CellAt;")
+            after.append(f"    GlueOutPtrCell(glue, {index}, (void**){name}, {name}CellAt, {name}At, sizeof({kind_base}));")
         elif not mode:
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
         else:
@@ -563,6 +572,9 @@ def import_thunk(w, group, slot, function):
             w(f"    if ({name}Error != nullptr)")
             w(f"        return {name}Error;")
             w(f"    {ctype} {name} = ({ctype}){name}Native;")
+        elif (group, slot.name, name) in LOAD_DATA_ARGS:
+            w(f"    GLUE_NEED(\"{label}\", {i});")
+            w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
         else:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
@@ -634,6 +646,7 @@ def tables(manifest, all_seams):
                    "units", "players", "map", "scripts", "movement", "mission", "network", "ref", "rand_stream", "services", "seams"):
         w(f"#include \"../../interfaces/{header}.h\"")
     w("#include \"../util/engine_services.h\"")
+    w("#include \"../state/load_data.h\"")
     w("#include \"module_glue.h\"")
     w()
     w("namespace {")

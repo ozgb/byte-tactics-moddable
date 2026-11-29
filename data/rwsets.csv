@@ -43923,6 +43923,19 @@ address,function,file,kind,target
 ,ArgOutBytes,src/harness/replay.cpp,call,ReplayText::Add
 ,ArgOutBytes,src/harness/replay.cpp,call,ReplayText::AddChar
 ,ArgOutBytes,src/harness/replay.cpp,function,
+,ArgOutPtr,src/harness/replay.cpp,call,ReplayAddValue
+,ArgOutPtr,src/harness/replay.cpp,call,ReplayText::Add
+,ArgOutPtr,src/harness/replay.cpp,call,ReplayText::AddChar
+,ArgOutPtr,src/harness/replay.cpp,call,Table
+,ArgOutPtr,src/harness/replay.cpp,deref_read,*void
+,ArgOutPtr,src/harness/replay.cpp,function,
+,ArgOutPtrXz,src/harness/replay.cpp,call,ReplayText::Add
+,ArgOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddChar
+,ArgOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddInt
+,ArgOutPtrXz,src/harness/replay.cpp,deref_read,*Vec3
+,ArgOutPtrXz,src/harness/replay.cpp,field_read,Vec3::x
+,ArgOutPtrXz,src/harness/replay.cpp,field_read,Vec3::z
+,ArgOutPtrXz,src/harness/replay.cpp,function,
 ,ArgOutUnitBuffer,src/harness/replay.cpp,call,ReplayAddObjectName
 ,ArgOutUnitBuffer,src/harness/replay.cpp,call,ReplayText::Add
 ,ArgOutUnitBuffer,src/harness/replay.cpp,call,ReplayText::AddChar
@@ -51349,7 +51362,7 @@ address,function,file,kind,target
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNative
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::ObjectStateSize
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -52087,9 +52100,12 @@ address,function,file,kind,target
 ,GlueMapPassMapInBounds,src/wasm/glue_tables.cpp,function,
 ,GlueMapPassMapInBounds,src/wasm/glue_tables.cpp,global_escape,s_mapGlue
 ,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueCall
-,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueIn
+,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueOut
+,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueOutPtrCell
 ,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,deref_read,*Vec3
 ,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
@@ -52794,6 +52810,13 @@ address,function,file,kind,target
 ,GlueOutPointer,src/wasm/module_glue.cpp,deref_read,*void
 ,GlueOutPointer,src/wasm/module_glue.cpp,deref_write,*void
 ,GlueOutPointer,src/wasm/module_glue.cpp,function,
+,GlueOutPtrCell,src/wasm/module_glue.cpp,call,GlueStop
+,GlueOutPtrCell,src/wasm/module_glue.cpp,call,ModulesMemory
+,GlueOutPtrCell,src/wasm/module_glue.cpp,call,memcpy
+,GlueOutPtrCell,src/wasm/module_glue.cpp,deref_read,*void
+,GlueOutPtrCell,src/wasm/module_glue.cpp,deref_write,*void
+,GlueOutPtrCell,src/wasm/module_glue.cpp,field_read,ModuleMemory::base
+,GlueOutPtrCell,src/wasm/module_glue.cpp,function,
 ,GluePathfindingCancel,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePathfindingCancel,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GluePathfindingCancel,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -55607,6 +55630,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::IsPadSlotFree
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::PassMapGet
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::PassMapInBounds
+,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::PickRandomReclaimableResourcesInRadius
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::RefreshMovedUnits
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::RefreshUnitIfStale
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::SnapWorldPosToFootprint
@@ -55889,6 +55913,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapIsPadSlotFree
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapPassMapGet
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapPassMapInBounds
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapPickRandomReclaimableResourcesInRadius
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapRefreshMovedUnits
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapRefreshUnitIfStale
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapSnapWorldPosToFootprint
@@ -58622,6 +58647,7 @@ address,function,file,kind,target
 ,LoadScriptStateNative,src/seams/native.cpp,call,CobScript::LoadScriptState
 ,LoadScriptStateNative,src/seams/native.cpp,function,
 ,LoadSideNative,src/harness/replay_objects.cpp,call,LoadNativeIfLoadData
+,LoadSideNative,src/harness/replay_objects.cpp,call,ReplayLoadSideKind
 ,LoadSideNative,src/harness/replay_objects.cpp,function,
 ,LoadSideRect,src/game/side_data.cpp,call,FatalError
 ,LoadSideRect,src/game/side_data.cpp,call,TdfFile::GetCurrentRecord
@@ -64876,6 +64902,18 @@ address,function,file,kind,target
 ,RecMapPassMapInBounds,src/harness/replay_hooks.inc,global_read,s_inner_map
 ,RecMapPassMapInBounds,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecMapPassMapInBounds,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(int, unsigned int, unsigned int) __attribute__((stdcall)) [MapSeam::PassMapInBounds]"
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,call,ArgOutPtrXz
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,call,ArgStruct
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,call,ArgValue
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,deref_read,*float
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,field_read,MapSeam::PickRandomReclaimableResourcesInRadius
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,function,
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,global_read,s_call
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,global_read,s_inner_map
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,global_read,s_tail
+,RecMapPickRandomReclaimableResourcesInRadius,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Vec3 *, int, Vec3 **, float *, Vec3 **, float *) __attribute__((stdcall)) [MapSeam::PickRandomReclaimableResourcesInRadius]"
 ,RecMapRefreshMovedUnits,src/harness/replay_hooks.inc,call,Add
 ,RecMapRefreshMovedUnits,src/harness/replay_hooks.inc,call,ArgObject
 ,RecMapRefreshMovedUnits,src/harness/replay_hooks.inc,call,ArgValue
@@ -68490,6 +68528,7 @@ address,function,file,kind,target
 ,ReplayLoadNote,src/harness/replay_objects.cpp,field_write,LoadEntry::size
 ,ReplayLoadNote,src/harness/replay_objects.cpp,function,
 ,ReplayLoadNote,src/harness/replay_objects.cpp,global_read,kReplayLoadCount@src/harness/replay_schema.h
+,ReplayLoadSideKind,src/harness/replay_objects.cpp,function,
 ,ReplayLoaded,src/harness/replay.h,call,ReplayLoadHook
 ,ReplayLoaded,src/harness/replay.h,function,
 ,ReplayLoaded,src/harness/replay.h,indirect_call,"indirect via void (*)(unsigned int, const char *, const void *) __attribute__((stdcall))"
@@ -68731,6 +68770,7 @@ address,function,file,kind,target
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ParseHex8
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayFieldLive
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayKindFits
+,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayLoadSideKind
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayParseLoad
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayParseWeapon
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayResolveObject

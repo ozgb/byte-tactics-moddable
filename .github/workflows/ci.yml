@@ -110,6 +110,11 @@ jobs:
           python3 tools/test_commands.py
           python3 tools/commands.py --check
 
+      - name: Presentation interface matches the docs
+        run: |
+          python3 tools/test_presentationcheck.py
+          python3 tools/presentationcheck.py
+
       - name: Test the files gate and its fixtures
         run: python3 tools/test_filesgate.py
 

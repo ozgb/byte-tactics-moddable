@@ -25,6 +25,7 @@
 #include "../../interfaces/services.h"
 #include "../../interfaces/seams.h"
 #include "../util/engine_services.h"
+#include "../state/load_data.h"
 #include "module_glue.h"
 
 namespace {
@@ -3464,13 +3465,26 @@ int __stdcall GlueMapPickRandomReclaimableResourcesInRadius(Vec3* pos, int range
     unsigned mark = GlueScratchMark();
     wasmtime_val_raw_t slotArgs[6];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 9, pos);
+    unsigned posAt = GlueIn(glue, 9, pos, sizeof(Vec3), 1);
+    slotArgs[0].i32 = (int)posAt;
     slotArgs[1].i32 = (int)range;
-    slotArgs[2].i32 = (int)GlueObject(glue, 9, energy);
-    slotArgs[3].i32 = (int)GlueObject(glue, 9, energyAmount);
-    slotArgs[4].i32 = (int)GlueObject(glue, 9, metal);
-    slotArgs[5].i32 = (int)GlueObject(glue, 9, metalAmount);
+    unsigned energyAt = GlueIn(glue, 9, *energy, sizeof(Vec3), 0);
+    unsigned energyCell = energyAt;
+    unsigned energyCellAt = GlueIn(glue, 9, &energyCell, sizeof(energyCell), 1);
+    slotArgs[2].i32 = (int)energyCellAt;
+    unsigned energyAmountAt = GlueIn(glue, 9, energyAmount, sizeof(float), 0);
+    slotArgs[3].i32 = (int)energyAmountAt;
+    unsigned metalAt = GlueIn(glue, 9, *metal, sizeof(Vec3), 0);
+    unsigned metalCell = metalAt;
+    unsigned metalCellAt = GlueIn(glue, 9, &metalCell, sizeof(metalCell), 1);
+    slotArgs[4].i32 = (int)metalCellAt;
+    unsigned metalAmountAt = GlueIn(glue, 9, metalAmount, sizeof(float), 0);
+    slotArgs[5].i32 = (int)metalAmountAt;
     GlueCall(glue, 9, slotArgs, 6);
+    GlueOutPtrCell(glue, 9, (void**)energy, energyCellAt, energyAt, sizeof(Vec3));
+    GlueOut((void*)energyAmount, energyAmountAt, sizeof(float));
+    GlueOutPtrCell(glue, 9, (void**)metal, metalCellAt, metalAt, sizeof(Vec3));
+    GlueOut((void*)metalAmount, metalAmountAt, sizeof(float));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -6009,7 +6023,7 @@ const char* __cdecl GlueImportScriptsNewUnitScript(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsObjectStateSize(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.ObjectStateSize", 0);
-    Object3do* model = (Object3do*)GlueLinear((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNative((unsigned)a[0].i32);
     unsigned int result = g_seams.scripts->ObjectStateSize(model);
     a[0].i32 = (int)result;
     return nullptr;

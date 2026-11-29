@@ -406,7 +406,7 @@ IMPORT(GetGafSequenceFrameImport)
     const char* cursor = (const char*)GlueLinear(a[0].i32);
     unsigned short index = *(const unsigned short*)cursor;
     unsigned animation = *(const unsigned*)(cursor + 8);
-    if (animation != 0 && index >= *(const unsigned short*)LoadNative(animation)) {
+    if (animation != 0 && LoadNative(animation) != nullptr && index >= *(const unsigned short*)GlueLinear(animation)) {
         a[0].i32 = 0;
         return nullptr;
     }
@@ -780,6 +780,22 @@ void GlueOutPointer(GlueModule* glue, unsigned slot, void* native, unsigned offs
     if (!GlueInMemory(address))
         GlueStop(glue, slot, "wrote a pointer outside the module memory into a record");
     *field = GlueLinear(address);
+}
+
+void GlueOutPtrCell(GlueModule* glue, unsigned slot, void** native, unsigned cell, unsigned pointee, unsigned size)
+{
+    if (native == nullptr)
+        return;
+    unsigned value;
+    memcpy(&value, ModulesMemory()->base + cell, sizeof value);
+    if (value == 0) {
+        *native = nullptr;
+        return;
+    }
+    if (value != pointee)
+        GlueStop(glue, slot, "an out pointer names a place the caller did not give");
+    if (*native != nullptr)
+        memcpy(*native, ModulesMemory()->base + pointee, size);
 }
 
 unsigned GlueObject(GlueModule* glue, unsigned slot, const void* native)

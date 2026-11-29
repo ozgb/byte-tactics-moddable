@@ -903,9 +903,14 @@ namespace {
 
 const void* LoadSideNative(unsigned kind, const void* p)
 {
-    return kind == ROK_FRAMETABLE || kind == ROK_GAFFRAME ? LoadNativeIfLoadData((unsigned)p) : p;
+    return ReplayLoadSideKind(kind) ? LoadNativeIfLoadData((unsigned)p) : p;
 }
 
+}
+
+bool ReplayLoadSideKind(unsigned kind)
+{
+    return kind == ROK_FRAMETABLE || kind == ROK_GAFFRAME || kind == ROK_OBJECT3DO;
 }
 
 unsigned ReplayLengthOf(const ReplayLength& length, const void* object)
@@ -1409,7 +1414,7 @@ bool ReplayRestoreObjectField(const ReplayObjectField& f, void* object, const ch
             if (target == nullptr || !ReplayKindFits(f.target, kind))
                 return false;
         }
-        *(void**)at = f.target == ROK_FRAMETABLE || f.target == ROK_GAFFRAME ? (void*)LoadAddressIfLoadData(target) : target;
+        *(void**)at = ReplayLoadSideKind(f.target) ? (void*)LoadAddressIfLoadData(target) : target;
         break;
     }
     case RK_LOAD: {

@@ -1,0 +1,146 @@
+# The presentation interface
+
+Presentation sits behind `interfaces/presentation.h` (version 1.0). It is the module that draws the battle view, runs the
+in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
+was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
+3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
+do, and they are what a presentation is judged on.
+
+## 1. The model
+
+The architecture is the human's of 2026-11-26 (#1047): the engine core is native, and presentation is a WebAssembly module
+that the core loads and calls. The host owns the rasteriser, the audio and the raw input.
+
+- **One module.** `presentation` is one module, which the specs of the battle view, the in-game interface, the frontend and
+  the sound fill in by section. If the work shows it must be several, the interface gets a second header by a decision of
+  the human, not before.
+- **No sim seam, no state writer.** The module reads the simulation only through the view (`PlayerView`, `docs/view.md`) and
+  changes it only through the interface's commands. It calls no slot of another subsystem, and it has none of the loader's
+  data words that give a sim module the state block (`docs/module-abi.md`, section 8.2).
+- **Its state is its own.** What the module keeps between frames (the camera, the selection, the particles, the menus, the
+  view random stream) lives in its own memory, outside the state block, and no trace row hashes it. A module that is loaded
+  again with the same input produces the same frames: the view stream is drawn from `PresentationLoad.viewSeed` and from
+  nothing else, and the module reads no clock (the frame time is `steps`).
+- **A frame is a function** of the view at the end of the frame's last tick, the sim events and the raw input since the last
+  frame, and the frame time in steps (`docs/display-log.md`, "Frames"). Its result is the display list, the sounds it asks
+  for, the commands it sends and the interface calls it makes (the UI log's records, a pause request, a console line), and
+  nothing else.
+
+## 2. What the core calls
+
+`PresentationEntries` has three entries.
+
+| Slot | Called | What it takes and gives |
+| --- | --- | --- |
+| `Load` | once, before the first frame of a session, outside the tick | a `PresentationLoad` (the view seed and the size of the display); returns 0 when ready |
+| `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
+| `Shutdown` | once, after the last frame, outside the tick | nothing |
+
+The input of a frame:
+
+| Field | Meaning | Stated in |
+| --- | --- | --- |
+| `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
+| `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs | `docs/view.md` |
+| `events` | the sim events of the ticks since the last frame, each with its tick; the last tick's are the view's messages | `docs/sim-events.md` |
+| `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
+
+The raw input is the eight events of the UI log: `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+`_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
+window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
+
+The module saves nothing in a saved game and takes nothing back from one: the interface has no save or load slot. If a spec
+finds a fact of presentation that a saved game holds and the view does not, that adds slots at a minor version.
+
+## 3. Areas
+
+Every item of the display list has an **area** (`docs/display-log.md`, "The area"): the rectangle it can change, cut to the
+clip rectangle of its target. The module never states an area as a field. The host computes it from the call, and drops a draw
+whose area is empty, so a module may make such a draw or leave it out.
+
+- **A rectangle in the call.** `Fill`, `Fade`, `Gray` and `Dither` take `x0 y0 x1 y1`, the rectangle itself: `x0` and `y0`
+  are included, `x1` and `y1` are not, and the area is that rectangle cut to the clip. `Outline` and `OutlineLit` take the
+  rectangle `rx0 ry0 rx1 ry1` whose edges they draw, both ends included, so their area is the edges' box.
+- **From the fields.** The sprite calls, `Lens`, `Quad`, `Polygon`, `Line`, `Pixel`, the circles, `Blit`, `Copy` and `Text`
+  have the area the display log gives from their fields (the picture's rectangle, the bounding box of the corners, the
+  string's box, the copied rectangle), cut to the clip. A `Text` whose box is not inside the clip is not drawn: the host
+  leaves it out.
+- **The clip.** `Model`, `Cargo`, `Projectile`, `Debris` and `Shard` have the clip rectangle of the target as their area, so
+  the module sets it with `Clip` before them. `Terrain` takes its rectangle (the view of the map) in the call, and `Clear`
+  has the whole target. `Pixels` has the rectangle of its picture at `x0 y0`.
+- **The clip itself.** `Clip` sets the rectangle for the calls after it on the current target. It stays until the next `Clip`
+  or `Target`, and a new target starts with its whole surface.
+
+The area orders the items (`docs/display-log.md`, "Which orders count"), so a module that gets a rectangle wrong changes the
+layers and not only the pixels.
+
+## 4. What the module may call
+
+The module imports, by group and name, the calls below and nothing else (no clock, no random source, no file or network
+function, as `docs/module-abi.md`, section 9.1).
+
+**`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
+`SpriteBlend`), in the order the module makes them, and the calls that frame them.
+
+| Calls | What they give |
+| --- | --- |
+| `FrameBegin`, `FrameEnd` | the frame line of the list and the end of the frame |
+| `Palette` | the 1024 bytes the frame line's palette hash is made of |
+| `TargetCreate`, `TargetFree`, `Target`, `Clip` | the surfaces, the one items draw on, and its clip rectangle, which cuts the area of each item |
+| `Picture` | a picture the module made, which no file holds (the `picture` lines of the list) |
+| `Cursor` | the cursor line that closes the frame |
+| one for each kind of the table of kinds of `docs/display-log.md`, `pixels` and `cargo` included | the item |
+
+The item calls carry the fields of the kind's row in that table, in its order. Section 3 says which kinds carry their
+area and which have it from their fields. A draw whose area would be empty may be made or left out. A model is a
+`DisplayModelItem` with its pieces.
+
+The calls pass plain data, never a line of a log: the host writes the log text from the values. A model's `cache` is a
+`DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`), and its `key` is a `DisplayModelKey` and a
+number. A `Shard`'s face is a picture name, or a colour when the picture is null. A float (`build`, `light`) is the IEEE 754
+single whose 8 hexadecimal digits the log holds, so a module gives the same bits as 3.1c and the digests do not change. What
+stays a string is a name the log itself spells as a name (`docs/display-log.md`, "Names"): a picture, a target, a font, a
+model and its pieces, a unit type, a map, and the text of a `Text` item; a sound's name; and the line of `Console`. Every kind of the table has a call, and every call of the group has a kind.
+
+**`sound`** (`SoundCalls`): one call for each kind of `docs/sound-log.md`: `Play`, `Loop`, `PlayFile`, `Wav`, `WavLoop`,
+`WavFile`, `StopAll` and `StopStream`. A call is a request, as the log records it: what the host's mixer makes of it is not
+judged.
+
+**`interface`** (`InterfaceCalls`): what the interface records of its own state, and two requests that are not commands. The UI
+log's records (`docs/ui-log.md`, "Format") each have a call: `Scroll`, `View` (the draws from the view stream), `Select`, `Group` and `Groupsel`. The values are
+plain: `Select`, `Group` and `Groupsel` take the units as an array of indices and a count, and the host writes the list in
+ascending order, so a module may pass them in any order. A frame can span several ticks (`steps`), and the module steps
+its camera and its view stream once for each: `Scroll` and `View` take the tick, and the module makes them for tick 1 and
+for each tick of the frame where the value differs from its last call; the other records are stamped by the host with the
+tick of the frame. The `input` record is the host's, from the input it delivered.
+`Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
+network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
+starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
+publishes as the interface's events, so the module never parses it. A chat line that does not start with `+` publishes nothing,
+and the module does not send it.
+
+**`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
+events of `docs/commands.md`, section 8, and the host refuses any other kind. A click on the ground with a selection sends
+one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
+the event is delivered at once, as that section's rule of delivery says.
+
+**The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
+pictures, the models, the fonts, the sounds, the menu layouts) through the files service (`interfaces/files.h`), and the
+loaded definitions of units, weapons and features by the indices the view gives (`docs/view.md`, "Loaded data").
+
+## 5. What the interface does not say
+
+- **The match setup.** The commands of section 8 of `docs/commands.md` are the ones the interface sends during a battle.
+  How the frontend starts a match (the setup of its players, its map and its options) is not a command of that table, and
+  `reference/setup` holds only its result. The frontend's spec has to say how a match starts; this page leaves it open.
+- **Music.** `SoundCalls` has `StopStream` and nothing that starts the stream, as the sound log has it: music is out of scope
+  since #1047, and a module that plays it needs a call added at a minor version.
+- **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
+- **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
+
+## 6. What the gate decides
+
+A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
+view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands`, in the 14 scenarios each
+has.

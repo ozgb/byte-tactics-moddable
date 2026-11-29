@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T13:05:04+00:00",
+ "generated": "2026-11-29T14:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -501,8 +501,8 @@
    "recordings": 9,
    "spec": "done",
    "spec_pin": 89,
-   "impl": "built",
-   "active": false,
+   "impl": "building",
+   "active": true,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -511,6 +511,20 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 82,
+     "title": "Implementer: impl/weapons-1328",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/82",
+     "live": true
+    },
+    {
+     "number": 81,
+     "title": "Update: Pin weapons to v92 and pass the points",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/81",
+     "live": true
+    },
     {
      "number": 74,
      "title": "Implementer: impl/weapons",

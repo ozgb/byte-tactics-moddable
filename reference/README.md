@@ -276,6 +276,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
 | long-greenhaven-8p | Greenhaven | 8 | 54000 | Eight players on Greenhaven in two allied teams of four for 54000 ticks (thirty minutes), a long run |
+| los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
 | mission-build-unit | Ice Base Baryn | 2 | 400 | Game type 1 on Easy: a finished advanced kbot lab is spawned beside the human lab, so the victory condition `BuildUnitType` ends the run early |
 | mission-capture | Kaki Island Assault | 2 | 1000 | Game type 1 on Easy: the human commander captures a spawned enemy geothermal plant (`capture`), so the victory condition `CaptureUnitType` ends the run early |
 | mission-defeat | Sub Hunting | 2 | 2400 | Game type 1, the Arm Very Short campaign on Easy: the human sonar buoy self-destructs, so a defeat condition ends the run early |
@@ -366,6 +367,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | long-great-divide-2p | judged | - |
 | long-greenhaven-8p | judged | - |
 | los-off-mapped-ai | judged | - |
+| los-radar-cloak | left out | has `input` lines: it needs the presentation |
 | meteors-earthquake | judged | - |
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
@@ -703,8 +705,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 44 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,161 ticks of the 380,871 that the suite's 102 scenarios play (10.3%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 45 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 39,861 ticks of the 381,571 that the suite's 103 scenarios play (10.4%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -730,6 +732,8 @@ the five that draw extra numbers from the view random stream before tick 1 joine
 
 `share-all` (#953) is in the tier by hand: it is the only scenario of the tier that shares resources with an ally, so
 without it the tier would never enter the resource sharing of a network game.
+
+`los-radar-cloak` (#1275) is in it by hand, 700 ticks: on the coverage build it adds to the tier's other scenarios 3 functions and 3.2 points of lines of ai (the spatial timer, reached through a control group handed to the computer player), and `GetSeenUnitsInRadius` of los_radar, which no other tier scenario enters. Its cloak pass writes `workTime` twice, where the rest of the tier writes it once.
 
 `save-targets` and `load-targets` (#1029) are in it by hand too: theirs is the only save of the suite in which a weapon
 holds a target (one a unit, one a ground point), so they are what catches a target saved or loaded wrongly.

@@ -1660,10 +1660,8 @@ address,function,file,kind,target
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,call,operator=
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,deref_read,*Ref<Unit>
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_escape,SpatialTimer::best
-0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_escape,SpatialTimer::probe
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_escape,Unit::pos
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_maybe_written,Group::units
-0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_maybe_written,SpatialTimer::probe
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_read,Game::ticks
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_read,Group::player
 0x407e90,SpatialTimer::OnTimer,src/ai/ai_player.cpp,field_read,Group::units

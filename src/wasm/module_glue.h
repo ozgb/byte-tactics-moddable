@@ -95,6 +95,7 @@ void GlueOut(void* native, unsigned address, unsigned size);
 void GlueZero(const void* native, unsigned address, unsigned size);
 void GlueInPointer(GlueModule* glue, unsigned slot, const void* native, unsigned address, unsigned offset, int text);
 void GlueOutPointer(GlueModule* glue, unsigned slot, void* native, unsigned offset);
+void GlueOutPtrCell(GlueModule* glue, unsigned slot, void** native, unsigned cell, unsigned pointee, unsigned size);
 unsigned GlueObject(GlueModule* glue, unsigned slot, const void* native);
 unsigned GlueText(GlueModule* glue, unsigned slot, const char* native);
 void* GlueResult(GlueModule* glue, unsigned slot, unsigned address, int inBlock);

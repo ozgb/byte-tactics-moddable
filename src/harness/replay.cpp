@@ -897,6 +897,35 @@ template <class T> void ArgInOutScalarExit(ReplayText& t, const char* name, cons
     t.AddChar('\n');
 }
 
+void ArgOutPtr(ReplayText& t, const char* name, unsigned kind, const void* const* pp)
+{
+    t.Add("  o ");
+    t.Add(name);
+    t.AddChar(' ');
+    if (*pp == nullptr)
+        t.Add("null");
+    else
+        ReplayAddValue(t, kind, *pp, Table());
+    t.AddChar('\n');
+}
+
+void ArgOutPtrXz(ReplayText& t, const char* name, const Vec3* const* pp)
+{
+    t.Add("  o ");
+    t.Add(name);
+    t.AddChar(' ');
+    if (*pp == nullptr) {
+        t.Add("null");
+    } else {
+        t.AddChar('(');
+        t.AddInt((*pp)->x);
+        t.AddChar(',');
+        t.AddInt((*pp)->z);
+        t.AddChar(')');
+    }
+    t.AddChar('\n');
+}
+
 void ArgValueStruct(ReplayText& t, const char* tag, const char* name, unsigned kind, const void* p)
 {
     t.Add("  ");

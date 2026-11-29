@@ -1530,8 +1530,7 @@ A delivery to a subsystem that is not recorded (weapons, scripts, orders, moveme
 
 Only the recorded subsystem's own `Apply` is nested (a slot is nested only in a recording of its own subsystem): the deliveries of the players pass to units, ai, los_radar
 and economy run their handlers with no `c` line, as the deliveries to weapons do in the units pass, and the players pass's `c players.Apply` lines are the events
-published to players inside the pass. The players pass is `UpdatePlayers` and `UpdatePlayersOnStream` (`"phase": ["UpdatePlayerHead", "UpdatePlayerBody", "UpdatePlayerTail", "UpdatePlayersFinish", "Apply"]`,
-with `SchedPlayersPhase` as the driver's own function): the path search (`pathfinding.Step` and `Poll`, then `movement.ApplyPathEvent` for each event, the waypoints as the `array` form), the
+published to players inside the pass. The players pass is `UpdatePlayers` and `UpdatePlayersOnStream` (`"phase": ["UpdatePlayerHead", "UpdatePlayerBody", "UpdatePlayerTail", "UpdatePlayersFinish", "Apply"]`): the path search (`pathfinding.Step` and `Poll`, then `movement.ApplyPathEvent` for each event, the waypoints as the `array` form), the
 computer players (`ai.UpdateSquads`, `ai.UpdatePlayerAI`), the line of sight and radar passes (`los_radar`), `units.RefreshFactoryIndex` and `economy.UpdatePlayerEconomy` are imports.
 
 An import of a phase driver can change a block field that the driver writes too: `los_radar.UpdateUnitLineOfSight` clears bit 3 of `Game.mapFlags`, which players' own

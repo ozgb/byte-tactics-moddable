@@ -3176,6 +3176,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
             a["sizeIndex"] = names.index(a["size"])
     own = self_buffer(s)
     view = import_view(s)
+    view["args"] = [dict(a) for a in view["args"]]
     for a in view["args"]:
         if a["mode"] == "array":
             a["parts"] = array_parts(a, names, "result")
@@ -3655,6 +3656,7 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
     for a in s["args"]:
         if a.get("length") in names:
             a["lengthIndex"] = names.index(a["length"])
+    s = dict(s, args=[dict(a) for a in s["args"]])
     for a in s["args"]:
         if a["mode"] == "array":
             a["parts"] = array_parts(a, names, "ParseResult<int>(r)")

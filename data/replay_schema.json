@@ -22415,6 +22415,19 @@
     "result": "int"
    },
    {
+    "name": "GetCobChecksum",
+    "id": "RI_GET_COB_CHECKSUM",
+    "declaration": "int __stdcall GetCobChecksum(ScriptTable* table);",
+    "args": [
+     {
+      "mode": "load",
+      "param": "table",
+      "load": "cob"
+     }
+    ],
+    "result": "int"
+   },
+   {
     "name": "ExecuteCommandText",
     "id": "RI_EXECUTE_COMMAND_TEXT",
     "header": "src/util/engine_services.h",

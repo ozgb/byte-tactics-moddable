@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-29T02:05:04+00:00",
+ "generated": "2026-11-29T03:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 64,
-   "total": 65
+   "total": 66
   },
   "180": {
    "done": 37,
@@ -23,15 +23,22 @@
    "spec": "done",
    "spec_pin": 64,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1207,
     "title": "Engine core: Run the clean-room implementer",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1207",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 76,
+     "title": "Update: Move the core specs to interfaces-v82",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/76",
+     "live": true
+    },
     {
      "number": 52,
      "title": "Implementer: impl/engine-core",
@@ -51,13 +58,6 @@
      "title": "Implementer: impl/engine-core",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/48",
-     "live": false
-    },
-    {
-     "number": 47,
-     "title": "Update: Move the core specs to interfaces-v59",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/47",
      "live": false
     }
    ]

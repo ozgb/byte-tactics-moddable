@@ -62,3 +62,5 @@ if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-without-class-chan
   echo "ci_replays.sh: orders-air replays without its class change line" >&2
   exit 1
 fi
+cp tests/wasm/fixtures/features_load_pointers.wasm "$bindir/"
+run replay_wasm_load_pointers replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/features_load_pointers.wasm" --no-budgets tests/wasm/fixtures/features_model_pointer.txt tests/wasm/fixtures/features_smoke_cursor.txt

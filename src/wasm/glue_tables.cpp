@@ -25,6 +25,7 @@
 #include "../../interfaces/services.h"
 #include "../../interfaces/seams.h"
 #include "../util/engine_services.h"
+#include "../state/load_data.h"
 #include "module_glue.h"
 
 namespace {
@@ -6009,7 +6010,7 @@ const char* __cdecl GlueImportScriptsNewUnitScript(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsObjectStateSize(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.ObjectStateSize", 0);
-    Object3do* model = (Object3do*)GlueLinear((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNative((unsigned)a[0].i32);
     unsigned int result = g_seams.scripts->ObjectStateSize(model);
     a[0].i32 = (int)result;
     return nullptr;

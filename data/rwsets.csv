@@ -51349,7 +51349,7 @@ address,function,file,kind,target
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNative
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::ObjectStateSize
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -58622,6 +58622,7 @@ address,function,file,kind,target
 ,LoadScriptStateNative,src/seams/native.cpp,call,CobScript::LoadScriptState
 ,LoadScriptStateNative,src/seams/native.cpp,function,
 ,LoadSideNative,src/harness/replay_objects.cpp,call,LoadNativeIfLoadData
+,LoadSideNative,src/harness/replay_objects.cpp,call,ReplayLoadSideKind
 ,LoadSideNative,src/harness/replay_objects.cpp,function,
 ,LoadSideRect,src/game/side_data.cpp,call,FatalError
 ,LoadSideRect,src/game/side_data.cpp,call,TdfFile::GetCurrentRecord
@@ -68489,6 +68490,7 @@ address,function,file,kind,target
 ,ReplayLoadNote,src/harness/replay_objects.cpp,field_write,LoadEntry::size
 ,ReplayLoadNote,src/harness/replay_objects.cpp,function,
 ,ReplayLoadNote,src/harness/replay_objects.cpp,global_read,kReplayLoadCount@src/harness/replay_schema.h
+,ReplayLoadSideKind,src/harness/replay_objects.cpp,function,
 ,ReplayLoaded,src/harness/replay.h,call,ReplayLoadHook
 ,ReplayLoaded,src/harness/replay.h,function,
 ,ReplayLoaded,src/harness/replay.h,indirect_call,"indirect via void (*)(unsigned int, const char *, const void *) __attribute__((stdcall))"
@@ -68712,6 +68714,7 @@ address,function,file,kind,target
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ParseHex8
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayFieldLive
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayKindFits
+,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayLoadSideKind
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayParseLoad
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayParseWeapon
 ,ReplayRestoreObjectField,src/harness/replay_objects.cpp,call,ReplayResolveObject

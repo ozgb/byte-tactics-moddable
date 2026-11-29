@@ -850,6 +850,7 @@
         "features": 5,
         "targeting": 4,
         "mission": 2,
+        "economy": 5,
         "services": 4
       },
       "data_base": 458752,
@@ -935,6 +936,9 @@
         "mission": {
           "GetGameType": [[], "int"],
           "GetMissionParams": [["linear"], "void"]
+        },
+        "economy": {
+          "RequestGranted": [["int", "int"], "int"]
         },
         "services": {
           "RandomInt": [["int"], "int"],

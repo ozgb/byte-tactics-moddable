@@ -233,6 +233,12 @@ for `Handle.src`. It is written exactly as a `ref` is, `FrameTable#N` or `null`,
 of the object, where a `ref` stores an offset from the block base. The walk does not follow a `ptr`, so the object it points at is
 written only where something else reaches it (an argument, a result).
 
+Against a WASM module, a `ptr` to a frame table, a frame or a model (`FrameTable`, `GafFrame`, `Object3do`) holds the address
+of the replayer's copy in the `load_data` region (`docs/module-abi.md`, section 7.1), and an import that takes one names
+the object the copy is of. A frame table's copy has the count its recording gives (`r FrameTable#1.count 10`); a table whose
+count no line gives has 65535 frames, so the host's bound on a cursor's index (`GetGafSequenceFrame`) never drops a call
+that the recording holds.
+
 | Kind | Stored as | Written as |
 |---|---|---|
 | `ref` | an offset from the block base | `Unit#1`, `null` |
@@ -1794,7 +1800,7 @@ scripts:
 - `WriteState`: `record: false`, a query for the trace's dump, outside the tick.
 - `PoseUnitModel`: `record: false`, no caller outside scripts (it runs inside `GetSweetSpot` and the DETACH_PIECE event).
 - `UpdateObjectState`: `record: false`, called by the renderer and by a script's sound-and-smoke effect; no scenario draws a unit.
-- `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form.
+- `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form. In a WASM replay the replayer copies the `Object3do` into the `load_data` region, as it does a frame table, and `Feature.object` holds the copy's address: a module passes the 32 bits of the field, and the import names the object the recording names (`i scripts.ObjectStateSize Object3do#22 = 88`).
 - `GetAimFromPosition`, `GetNanoPiecePosition` and `GetSweetSpot`: `record: false`. Their out `Vec3` is written in the import form (`o out (x,y,z)`) by the recordings of weapons, targeting and orders, which a slot form would change; weapons' and targeting's recordings hold the first and the third as imports, and their results are checked there.
 - `Apply` of FREE_STATE and INIT_STATE: unrecorded (`unrecorded` of the slot). They free and build the model state of a feature spot from `Feature.object`, the model of a feature type, which no holder of the load kinds names, so the pointer could not be written. DETACH_PIECE: weapons publishes it when a piece of a unit explodes (EXPLODE_PIECE, recorded in weapons' `combat-deaths`), and no scripts window holds an exploding piece.
 - `CreateObjectState` is a recorded slot that no committed recording calls: it builds the model state of a unit type that has no script, and every unit type that the scenarios checked (`orders-factory`, `orders-air`, `mission-victory`, `console-units`) create has one.
@@ -2078,7 +2084,9 @@ form of `services.SimAlloc` and the embedded attachment it links (`i units.UnitR
 is an `o` line (`An object field that an import changes`). `replay_inject_test.exe` is also built with two injections. The state-step injection of 2 (the step of 1 by which
 `RunOrders` moves an order's state on when its handler returns 1) is reported at call 19 of `ui-right-click` and at `Order#4.state` (recorded 1, replayed 2). The created-shift
 injection of 1 (a new order's `created` one tick past the tick it is made on) is reported at call 10 of `orders-guard-attacked` and at `Order#3.created` (recorded 10,
-replayed 11), on the `w` line of the call that makes the order. Each row uses a recording whose first divergence is its own injection:
+replayed 11), on the `w` line of the call that makes the order.
+
+Eight more recordings of orders (#1296) reach imports the first eight leave out; each is a window of a scenario the suite already plays. `orders-guard-reclaim` (ticks 250 to 262: `units.CanReclaim`, `UnitRefGet`), `units-transport-ship` (19 to 21: `units.CanLoad`), `ui-build-menu` (86 to 88: `scripts.QueryScript`, `GetPiecePosition`), `mission-passes-z` (29 to 31: `units.FindUnitTypeId`), `orders-air-fights` (927 to 1224, 3,586 calls: `mission.GetMissionParams`, `map.CanPlaceFootprintAt`, `GetGroundHeight`; the window 926 to 1223 diverges in the native replay at its call 6, so this one starts a tick later), `mission-build-unit` (72 to 74: `los_radar.GetVisibleEnemiesInRadius`), `sensors-los-off` (6999 to 7001: `movement.NewPathOrderToUnitAtAngle`, `map.IsPadSlotFree`) and `orders-weapon-build` (700 to 780, 611 calls: `services.ScheduleEconomyRequestGranted` of the stockpile's reload, with `economy.RequestGranted` on orders' import list). Twelve imports of the entry stay unreached, each with its reason in `unrecorded_imports` of orders in `data/replay_schema.json`: `movement.NewPathOrderToUnitAt` and `NewAirManeuverOrder`, `units.GetFactoriesInRadius`, `scripts.GetPieceOffset`, `network.SendScriptCallByName` and `SendFeatureReclaimed` (no scenario has an air transport pick up a unit or a repairing aircraft look for a pad, or is a network game), `movement.LoadTarget` and `units.LoadUnit` (a saved game's load), and `features.FindFeatureAtPos`, `features.GetCellFeature`, `los_radar.GetOriginCellAtPosition` and `mission.GetGameType`. The last four are reached, by the reclaim and resurrect orders, but a recording that holds one cannot be replayed: the order goes on to read the feature spot table (`Game.spots`) and the feature table, which no recording of orders carries, and the native replay faults there (windows of `orders-tier2-core`, `orders-reclaim-feature` and `mission-kill-of-type` were tried). For the same reason no recording of orders carries a field of `Cell`, `Feature` or the feature spot table, and none a field of `UnitTypeSet`, whose `bits` no slot of orders reads (a unit type's `categories` and `weaponCategories` name a set, `r UnitDef#34.categories UnitTypeSet#1`, and the set's own line is never written). They stay unjudged until a schema change carries those tables in the orders recordings, and the hand-over names them as such. Each row uses a recording whose first divergence is its own injection:
 
 ```sh
 wine build/modern/replay_inject_test.exe --expect 19 Order#4.state tests/replay/orders/ui-right-click.txt

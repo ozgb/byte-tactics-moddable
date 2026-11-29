@@ -395,9 +395,11 @@ void __stdcall Imp_network_SendWeaponFire(Unit* a0, UnitWeaponSlot* a1, Unit* a2
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_UNIT, a2, true);
     Space(t);
-    t.Add("?");
+    t.Add("origin=");
+    AddVec3(t, a3);
     Space(t);
-    t.Add("?");
+    t.Add("aimOrVel=");
+    AddVec3(t, a4);
     const char* r = Enter(t);
     (void)r;
 }
@@ -409,9 +411,11 @@ void __stdcall Imp_network_SendWeaponFireAt(unsigned char a0, Vec3* a1, Vec3* a2
     Space(t);
     ReplayValue(t, a0);
     Space(t);
-    t.Add("?");
+    t.Add("origin=");
+    AddVec3(t, a1);
     Space(t);
-    t.Add("?");
+    t.Add("aimOrVel=");
+    AddVec3(t, a2);
     const char* r = Enter(t);
     (void)r;
 }

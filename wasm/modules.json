@@ -177,8 +177,8 @@
       "SendFeatureBurning": [["int", "int"], "void"],
       "SendFeatureReclaimed": [["block", "int", "int"], "void"],
       "SendUnitDamage": [["block", "block", "int", "int", "int"], "void"],
-      "SendWeaponFire": [["block", "block", "block", "block", "block"], "void"],
-      "SendWeaponFireAt": [["int", "block", "block"], "void"],
+      "SendWeaponFire": [["block", "block", "block", "linear", "linear"], "void"],
+      "SendWeaponFireAt": [["int", "linear", "linear"], "void"],
       "SendProjectileDetonated": [["block", "block"], "void"],
       "SendScriptCallByName": [["block", "linear", "int", "int", "int", "int", "int"], "int"],
       "BroadcastPlayerInfo": [[], "void"],
@@ -701,8 +701,8 @@
         },
         "network": {
           "SendUnitDamage": [["block", "block", "int", "int", "int"], "void"],
-          "SendWeaponFire": [["block", "block", "block", "block", "block"], "void"],
-          "SendWeaponFireAt": [["int", "block", "block"], "void"],
+          "SendWeaponFire": [["block", "block", "block", "linear", "linear"], "void"],
+          "SendWeaponFireAt": [["int", "linear", "linear"], "void"],
           "SendProjectileDetonated": [["block", "block"], "void"],
           "SendScriptCallByName": [["block", "linear", "int", "int", "int", "int", "int"], "int"]
         },

@@ -135,7 +135,11 @@ Only the maintainer merges. A branch doesn't have to contain `moddable`'s head t
 
 - **Merge as it stands** when GitHub reports no conflicts and the commits the branch lacks touch none of its files and none of the tools its gate runs. Check with `git diff --name-only $(git merge-base origin/moddable <head>) origin/moddable`.
 - **Test the merge** when those commits do overlap the pull request but git merges them cleanly and the pull request is approved on content. The maintainer merges `origin/moddable` into the head in a review worktree, runs the pull request's data checks and tests on that tree, and merges through GitHub if they pass. The lead pushes no update and no extra CI round runs.
-- **Update first** when there are conflicts, when the merged tree needs regenerated files (a data `--check` or a counts test fails on it), or when the pull request's gate is a trace gate whose inputs the commits touch. The maintainer makes this a must-change finding naming the overlapping commits. The lead merges `origin/moddable` into the branch, re-runs the gate and pushes. Merge rather than rebase: `git-safe push` refuses force-pushes.
+- **Update first** when there are conflicts, when the merged tree needs regenerated files (a data `--check` fails on it), or when the pull request's gate is a trace gate whose inputs the commits touch. The maintainer makes this a must-change finding naming the overlapping commits. The lead merges `origin/moddable` into the branch, re-runs the gate and pushes. Merge rather than rebase: `git-safe push` refuses force-pushes.
+
+## The generated docs
+
+Pull requests do not regenerate `docs/subsystems.md` or the count table of `docs/state.md`, and the checks of those two docs run only on pushes to `moddable`, not on pull requests. A pull request that edits their prose still passes commentlint and citecheck. After each push to `moddable`, the `Regenerate docs` workflow regenerates both and opens or updates the pull request `bot/regen-docs` with the result, and starts `CI` on its branch. The maintainer merges it on green like any doc-only change. Leads drop "regenerate subsystems.md" from their merge steps. The CSVs in `data/` stay as they are: a lead regenerates them.
 
 ## Labels
 

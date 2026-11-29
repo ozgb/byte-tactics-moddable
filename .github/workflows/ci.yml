@@ -607,6 +607,9 @@ jobs:
             uv run tools/test_trace_coverage.py
             uv run tools/stateclasses.py --check --build-dir build/modern
             uv run tools/stateclasses.py --unclassified
+            if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+              uv run tools/stateclasses.py --counts-check
+            fi
             uv run tools/test_blockpointers.py
             uv run tools/blockpointers.py --check
             uv run tools/test_simalloc.py
@@ -766,7 +769,9 @@ jobs:
           uv run tools/test_coupling.py
           uv run tools/coupling.py --check
           uv run tools/test_subsystemsdoc.py
-          uv run tools/subsystemsdoc.py --check
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            uv run tools/subsystemsdoc.py --check
+          fi
           uv run tools/test_simeventsdoc.py
           uv run tools/simeventsdoc.py --check
 

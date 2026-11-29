@@ -1,0 +1,333 @@
+"""Build the game directory and the display lists of the core gate's raster-made group (#1318), standard library only.
+
+    python3 tools/rastermade.py build DIR     # the fixture game directory in DIR, and the lists in DIR/lists/
+    python3 tools/rastermade.py check DIR     # exit 1 when a built file differs from reference/rastermade/fixture.json
+    python3 tools/rastermade.py digests       # print the digests that reference/rastermade/fixture.json holds
+
+The raster group draws the lists that scenarios stored, with the retail game data. The cases those lists do not reach
+need a list made here and a game directory made here: a palette and its tables, 3DO models, texture archives (GAF) and
+a model whose name holds a byte of 0x80 or more. Every byte is made from the text of this file, with no retail byte: the
+palette and the tables are built by the rules of the display spec, the models and pictures by tools/filesfixtures.py.
+The output depends only on these two files, so a rebuild anywhere gives the same bytes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import bisect
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import filesfixtures as ff
+
+ROOT = Path(__file__).resolve().parent.parent
+DIGESTS = ROOT / "reference" / "rastermade" / "fixture.json"
+OFFSET_BASIS = 0xCBF29CE484222325
+PRIME = 0x100000001B3
+MASK64 = (1 << 64) - 1
+TICK = 20
+STEPS = 20
+UNIT = 65536
+HIGH_NAME = b"caf\xe9"
+
+
+def palette() -> list[tuple[int, int, int]]:
+    """The 256 colours: entry 0 black, entry 255 white, the others spread over the cube so that every brightness has a neighbour."""
+    entries = [(0, 0, 0)]
+    for i in range(1, 255):
+        entries.append(((i * 5 + 40 * (i // 51)) & 255, (i * 11 + 17 * (i // 37)) & 255, (i * 23 + 9 * (i // 29)) & 255))
+    entries.append((255, 255, 255))
+    return entries
+
+
+def palette_bytes(entries: list[tuple[int, int, int]]) -> bytes:
+    return b"".join(bytes(e) + b"\0" for e in entries)
+
+
+def hash_bytes(data: bytes) -> int:
+    """HB(data) of docs/trace-format.md, section 3, applied once to the bytes."""
+    h = OFFSET_BASIS
+    i = 0
+    while len(data) - i >= 8:
+        h = ((h ^ int.from_bytes(data[i:i + 8], "little")) * PRIME) & MASK64
+        i += 8
+    while i < len(data):
+        h = ((h ^ data[i]) * PRIME) & MASK64
+        i += 1
+    return h
+
+
+class Nearest:
+    """Nearest(r, g, b) of the display spec, "Constructing the tables": the brightness order and the search in it."""
+
+    def __init__(self, entries: list[tuple[int, int, int]]) -> None:
+        self.entries = entries
+        index = list(range(256))
+        sums = [sum(e) for e in entries]
+        for left in range(256):
+            for right in range(left + 1, 256):
+                if sums[left] > sums[right]:
+                    index[left], index[right] = index[right], index[left]
+                    sums[left], sums[right] = sums[right], sums[left]
+        self.index, self.sums = index, sums
+        self.fallbacks = 0
+
+    def __call__(self, r: int, g: int, b: int) -> int:
+        s = r + g + b
+        lo = bisect.bisect_left(self.sums, s - 40)
+        hi = bisect.bisect_right(self.sums, s + 40)
+        if lo == hi:
+            self.fallbacks += 1
+            return self.index[hi]
+        best, answer = None, 0
+        for p in range(lo, hi):
+            R, G, B = self.entries[self.index[p]]
+            d = (R - r) ** 2 + (G - g) ** 2 + (B - b) ** 2
+            if best is None or d < best:
+                best, answer = d, self.index[p]
+        return answer
+
+
+def tables(entries: list[tuple[int, int, int]]) -> tuple[bytes, bytes, bytes, int]:
+    """(blend, shade, light, the number of searches that found no colour in range) by the rules of the display spec."""
+    nearest = Nearest(entries)
+    blend = bytearray(65536)
+    for a in range(256):
+        blend[a * 257] = a
+        for b in range(a + 1, 256):
+            c = nearest(*((entries[a][k] + entries[b][k]) // 2 for k in range(3)))
+            blend[a * 256 + b] = blend[b * 256 + a] = c
+    light = bytearray()
+    for r in range(32):
+        factor = 1.0 + r * 0.03333333333333333
+        for i in range(256):
+            light.append(nearest(*(min(255, int(c * factor)) for c in entries[i])))
+    shade = bytearray()
+    factor = 0.0
+    for r in range(32):
+        for i in range(256):
+            shade.append(nearest(*(min(255, int(c * factor)) for c in entries[i])))
+        factor += 0.06875
+    return bytes(blend), bytes(shade), bytes(light), nearest.fallbacks
+
+
+def texture(width: int, height: int, seed: int) -> list[list[int]]:
+    """A picture of palette indices that no two seeds share, with no pixel of the transparent index 0."""
+    return [[1 + (x * 3 + y * 5 + seed * 29 + (x * y >> 3)) % 254 for x in range(width)] for y in range(height)]
+
+
+def gaf_files() -> dict[str, bytes]:
+    """The texture archives: stills, an animation of three frames, a texture 128 wide, and one entry in two files."""
+    def one(width: int, seed: int) -> ff.Frame:
+        return ff.Frame(width, 64, 0, 0, 0, rows=texture(width, 64, seed))
+    solid = lambda value: ff.Frame(64, 64, 0, 0, 0, rows=[[value] * 64 for _ in range(64)])
+    return {
+        "textures/madetex.gaf": ff.gaf([
+            ("madestill", 0, [(one(64, 1), 1)]),
+            ("madeanim", 1, [(one(64, 2), 3), (one(64, 3), 2), (one(64, 4), 4)]),
+            ("madewide", 0, [(one(128, 5), 1)]),
+        ]),
+        "textures/armx.gaf": ff.gaf([("madedup", 0, [(solid(70), 1)])]),
+        "textures/arm_x.gaf": ff.gaf([("madedup", 0, [(solid(200), 1)])]),
+    }
+
+
+def box(name: str, w: int, d: int, h: int, colours: tuple[int, int, int, int], children=(), offset=(0, 0, 0),
+        textured: tuple[str | None, str | None] = (None, None)) -> ff.Piece:
+    """A box of half-width w, half-depth d and height h (pixels): four side faces, the top and a triangle on it.
+
+    Vertex y is the height, z the depth. `textured` names the textures of the front face and of the top face."""
+    s = UNIT
+    verts = [(-w * s, 0, -d * s), (w * s, 0, -d * s), (w * s, 0, d * s), (-w * s, 0, d * s),
+             (-w * s, h * s, -d * s), (w * s, h * s, -d * s), (w * s, h * s, d * s), (-w * s, h * s, d * s),
+             (0, (h + 6) * s, 0)]
+    faces = [(colours[0], [0, 1, 5, 4], textured[0]), (colours[1], [1, 2, 6, 5], None),
+             (colours[2], [4, 5, 6, 7], textured[1]), (colours[3], [7, 6, 8], None), (colours[1], [3, 0, 4, 7], None)]
+    return ff.Piece(name, tuple(c * s for c in offset), verts, faces, children=children)
+
+
+def model(pieces: list[ff.Piece]) -> bytes:
+    """filesfixtures.model with the last word of each primitive set to 1 for a flat face (the game reads it as the flag
+    that says no texture is drawn), and 0 for a textured one."""
+    b = ff.Blob()
+
+    def chain(rest: list[ff.Piece]) -> int:
+        if not rest:
+            return 0
+        p = rest[0]
+        at = b.take(52)
+        name = 0 if p.name is None else b.string(p.name)
+        verts = b.put(b"".join(struct.pack("<iii", *v) for v in p.vertices))
+        prims = b.take(32 * len(p.primitives))
+        for i, (colour, indices, tex_name) in enumerate(p.primitives):
+            idx = b.put(struct.pack("<%dH" % len(indices), *indices))
+            tex = 0 if tex_name is None else b.string(tex_name)
+            struct.pack_into("<8i", b.data, prims + 32 * i, colour, len(indices), 0, idx, tex, 0, 0,
+                             1 if tex_name is None else 0)
+        child = chain(p.children)
+        sibling = chain(rest[1:])
+        struct.pack_into("<13i", b.data, at, 1, len(p.vertices), len(p.primitives), p.selection, *p.offset, name, 0,
+                         verts, prims, sibling, child)
+        return at
+
+    chain(pieces)
+    return bytes(b.data)
+
+
+def models() -> dict[bytes, bytes]:
+    """The 3DO files of the group by file name (without directory or extension)."""
+    flat = model([box("base", 24, 16, 20, (52, 130, 94, 180), children=[
+        box("turret", 8, 6, 8, (210, 33, 77, 150), offset=(2, 20, 0))])])
+    still = model([box("base", 22, 14, 18, (60, 120, 90, 170), textured=("madestill", "madestill"))])
+    anim = model([box("base", 18, 12, 14, (60, 120, 90, 170), children=[
+        box("flag", 10, 8, 10, (33, 66, 99, 132), offset=(0, 14, 0), textured=("madeanim", "madeanim"))])])
+    wide = model([box("base", 26, 14, 16, (60, 120, 90, 170), textured=("madewide", "madewide"))])
+    dup = model([box("base", 20, 14, 16, (60, 120, 90, 170), textured=("madedup", "madedup"))])
+    return {b"madeflat": flat, b"madestill": still, b"madeanim": anim, b"madewide": wide, b"madedup": dup}
+
+
+def build_files() -> dict[bytes, bytes]:
+    """Every file of the fixture directory by its path. The model whose name holds a byte of 0x80 is inside an archive, which stores names as bytes: a disk file of that name has no one spelling on every host."""
+    entries = palette()
+    blend, shade, light, fallbacks = tables(entries)
+    if fallbacks:
+        raise AssertionError("the palette leaves %d searches with no colour in range" % fallbacks)
+    files: dict[bytes, bytes] = {b"palettes/PALETTE.PAL": palette_bytes(entries), b"palettes/PALETTE.ALP": blend,
+                                 b"palettes/PALETTE.SHD": shade, b"palettes/PALETTE.LHT": light}
+    for name, data in models().items():
+        files[b"objects3d/" + name + b".3do"] = data
+    files[b"made.ufo"] = ff.archive([ff.Dir("objects3d", [ff.File(HIGH_NAME.decode("latin-1") + ".3do", models()[b"madeflat"])])],
+                                    key=0x07)
+    for path, data in sorted(gaf_files().items(), reverse=True):
+        files[path.encode()] = data
+    return files
+
+
+def build(out: Path) -> dict[str, str]:
+    """Write the fixture directory into `out` (files made in reverse name order, so that directory order is not name order)."""
+    digests = {}
+    for path, data in build_files().items():
+        full = out / path.decode()
+        full.parent.mkdir(parents=True, exist_ok=True)
+        full.write_bytes(data)
+        digests[path.decode("latin-1")] = hashlib.sha256(data).hexdigest()
+    return digests
+
+
+def escaped(name: bytes) -> str:
+    return "".join("%%%02X" % b if b < 0x21 or b > 0x7E or chr(b) in "%,#" else chr(b) for b in name)
+
+
+def pieces(*fields: tuple[str, int]) -> list[str]:
+    return ["%s,%d,0,0,0,0,0,0" % f for f in fields]
+
+
+LIGHT = "bf4ccccd,3f800000,3e800000"
+
+
+def model_line(model: bytes, kind: str, x: int, y: int, key: str, draw: str, cache: str, flags: list[tuple[str, int]],
+               turn: tuple[int, int, int] = (0, 0, 0), cloak: int = 0, build: str = "00000000") -> str:
+    """A `model` item whose scroll is zero: the world position is (x - 128, 0, y - 32) pixels, so the live pieces of a
+    model with no depth plane land where the item's own x y put the kept picture."""
+    fields = [kind, "screen", "128", "32", "640", "448", "made", escaped(model), str(x), str(y),
+              str((x - 128) * UNIT), "0", str((y - 32) * UNIT), *map(str, turn), "1", build, str(cloak), LIGHT, key, cache,
+              draw, *pieces(*flags)]
+    return " ".join(fields)
+
+
+def frame_text(items: list[str], pictures: list[str] = ()) -> str:
+    """One frame at tick 20 whose clock is 20 steps: clear the screen, the items, no cursor."""
+    head = ["bt-display 1.2", "frame 1 %d %d %016x" % (TICK, STEPS, hash_bytes(palette_bytes(palette())))]
+    return "\n".join([*head, *pictures, "clear screen 0 0 640 480 3", *items, "cursor - - -"]) + "\n"
+
+
+FLAT = [("base", 3), ("turret", 3)]
+FLAT_LIVE = [("base", 1), ("turret", 1)]
+FLAT_MIXED = [("base", 3), ("turret", 1)]
+
+
+def lists() -> dict[str, str]:
+    """The made display lists by name: one frame each, at tick 20."""
+    m = model_line
+    flat, still, anim, wide, dup = b"madeflat", b"madestill", b"madeanim", b"madewide", b"madedup"
+    out = {
+        "model-noz-unit": [m(flat, "model", 200, 240, "1", "-", "n", FLAT_MIXED),
+                           m(flat, "model", 400, 240, "2", "-", "n", FLAT_LIVE, turn=(0, 8192, 0))],
+        "model-noz-structure": [m(flat, "model", 200, 240, "s1", "s", "n", FLAT_MIXED),
+                                m(flat, "model", 400, 240, "s2", "s", "n", FLAT_LIVE, turn=(0, 16384, 0))],
+        "model-noz-moving": [m(flat, "model", 200, 240, "3", "m", "n", FLAT_MIXED),
+                             m(flat, "model", 400, 240, "s3", "sm", "n", FLAT_MIXED)],
+        "model-noz-structure-h": [m(flat, "model", 200, 240, "s4", "sh", "n", FLAT_MIXED),
+                                  m(flat, "model", 400, 240, "4", "h", "n", FLAT_MIXED)],
+        "model-noz-cache": [m(flat, "model", 200, 240, "5", "-", "-", FLAT_MIXED),
+                            m(flat, "model", 400, 240, "6", "-", "n", FLAT_MIXED),
+                            m(flat, "model", 400, 240, "6", "-", "k", FLAT_MIXED)],
+        "model-noz-cloak": [m(flat, "model", 200, 240, "7", "-", "n", FLAT_MIXED, cloak=1),
+                            m(flat, "model", 400, 240, "s5", "s", "n", FLAT_MIXED, cloak=1)],
+        "model-noz-animated": [m(anim, "model", 200, 240, "8", "m", "n", [("base", 3), ("flag", 1)]),
+                               m(anim, "model", 400, 240, "9", "-", "n", [("base", 3), ("flag", 1)])],
+        "model-noz-lit-textured": [m(still, "model", 200, 240, "s6", "s", "n", [("base", 3)]),
+                                   m(still, "model", 400, 240, "s7", "s", "n", [("base", 1)])],
+        "model-noz-wide": [m(wide, "model", 200, 240, "10", "-", "n", [("base", 3)]),
+                           m(wide, "model", 400, 240, "11", "-", "n", [("base", 1)]),
+                           m(wide, "model", 300, 340, "s8", "s", "n", [("base", 1)])],
+        "model-noz-cargo": [m(flat, "model", 200, 240, "12", "-", "n", FLAT_MIXED),
+                            m(flat, "cargo", 230, 220, "13", "-", "n", FLAT_LIVE)],
+        "model-disk-order": [m(dup, "model", 200, 240, "14", "-", "n", [("base", 3)]),
+                             m(dup, "model", 400, 240, "15", "-", "n", [("base", 1)])],
+        "model-high-byte-name": [m(HIGH_NAME, "model", 300, 240, "16", "-", "n", FLAT_MIXED)],
+        "wrap-polygon": ["polygon screen 0 100 640 401 90 -40000,100 40000,100 0,400",
+                         "polygon screen 0 0 640 480 150 -40000,-100 20,479 700,-200"],
+        "wrap-line": ["line screen 0 0 640 480 -32000 -31000 33000 30000 120",
+                      "line screen 0 100 640 141 -50000 100 50000 140 200"],
+        "wrap-circle": ["circle screen 300 0 640 480 50000 240 49700 90", "circle screen 0 0 301 480 -50000 240 50300 160",
+                        "circle_dashed screen 0 200 640 480 320 40000 39800 100 90 3"],
+    }
+    return {name: frame_text(items) for name, items in out.items()}
+
+
+def check(out: Path) -> list[str]:
+    """The files of `out` that differ from the stored digests (the problems, one a line)."""
+    stored = json.loads(DIGESTS.read_text())["files"]
+    problems = []
+    built = build(out)
+    for path in sorted(set(stored) | set(built)):
+        if stored.get(path) != built.get(path):
+            problems.append("%s: %s" % (path, "not stored" if path not in stored else "not built" if path not in built else "differs"))
+    return problems
+
+
+def digests() -> dict:
+    files = build_files()
+    return {"files": {p.decode("latin-1"): hashlib.sha256(d).hexdigest() for p, d in files.items()}}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("command", choices=("build", "check", "digests"))
+    parser.add_argument("out", nargs="?", type=Path)
+    args = parser.parse_args()
+    if args.command == "digests":
+        print(json.dumps(digests(), indent=1, sort_keys=True))
+        return
+    if args.out is None:
+        parser.error("%s needs DIR" % args.command)
+    if args.command == "build":
+        build(args.out)
+        lists_dir = args.out / "lists"
+        lists_dir.mkdir(parents=True, exist_ok=True)
+        for name, text in lists().items():
+            (lists_dir / (name + ".txt")).write_text(text, newline="")
+        return
+    problems = check(args.out)
+    for line in problems:
+        print(line)
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

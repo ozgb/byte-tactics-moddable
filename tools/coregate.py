@@ -67,8 +67,15 @@ TRUSTED_MODULE = ROOT / "build" / "modern" / "wind_meteors.wasm"
 FORMAT = 1
 TIMEOUT = 120
 OUT_LIMIT = 256 << 20
-JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "runtime", "raster")
-RECORDED = tuple(g for g in JUDGED if g not in ("runtime", "raster"))
+MADE = "raster-made"
+JUDGED = ("hash", "rand", "events", "commands", "loader", "fuel", "host", "console", "runtime", "raster", MADE)
+RASTER_GROUPS = ("raster", MADE)
+RECORDED = tuple(g for g in JUDGED if g not in ("runtime", *RASTER_GROUPS))
+MADE_DIR = ROOT / "reference" / "rastermade"
+MADE_FRAMES = MADE_DIR / "frames"
+MADE_LISTS = VECTORS / MADE
+MADE_FIXTURE = "rastermade"
+REPLAY_SCENARIO = ROOT / "reference" / "scenarios" / "display-tab-menu.txt"
 SCENARIOS = ROOT / "reference" / "scenarios"
 LISTS = ROOT / "reference" / "displaylists"
 FRAMES = ROOT / "reference" / "frames"
@@ -83,6 +90,12 @@ BYTES = re.compile(r"bytes([1-9][0-9]*)")
 GROUPS = (*JUDGED, "files", "play")
 BASE_BRANCH = "origin/moddable"
 FROZEN = "data/frozen_interfaces.csv"
+
+
+def made_frame(name: str) -> bytes | None:
+    """The stored frame of a made list (reference/rastermade/frames/<name>.bin.xz), or None."""
+    path = MADE_FRAMES / (name + ".bin.xz")
+    return lzma.decompress(path.read_bytes()) if path.is_file() else None
 
 
 def calls_text(calls: list[list[str]]) -> str:
@@ -325,6 +338,51 @@ def raster_vectors(lists: Path = LISTS, frames: Path = FRAMES, scenarios: Path =
     return {"format": FORMAT, "group": "raster", "vectors": vectors}
 
 
+def made_vectors(lists: Path = MADE_LISTS, frames: Path = MADE_FRAMES) -> dict:
+    """The raster-made group from the made lists and their stored frames: one vector for each list, a `draw` for each
+    tick of its frame lines in ascending order, the result the hashes of the stored frame. No engine runs."""
+    vectors = []
+    for listing in sorted(lists.glob("*.txt")):
+        name = listing.stem
+        text = listing.read_text(encoding="latin-1")
+        ticks = sorted({int(line.split(" ")[2]) for line in text.split("\n") if line.startswith("frame ")})
+        calls, results = [], []
+        for tick in ticks:
+            path = frames / name / ("%d.bin.xz" % tick)
+            if not path.is_file():
+                raise ValueError("%s has no stored frame for tick %d" % (name, tick))
+            data = lzma.decompress(path.read_bytes())
+            problem = check_frame(data)
+            if problem is None and struct.unpack_from("<HH", data, 6) != SCREEN:
+                problem = "not 640x480"
+            if problem is None and struct.unpack_from("<I", data, 12)[0] != tick:
+                problem = "its tick is not %d" % tick
+            if problem:
+                raise ValueError("%s/%d: %s" % (name, tick, problem))
+            calls.append(["draw", "%s/%s.txt" % (MADE, name), str(tick)])
+            results.append(["draw", frame_hashes(data)])
+        vectors.append({"name": name, "calls": calls, "results": results})
+    return {"format": FORMAT, "group": MADE, "vectors": vectors}
+
+
+def stored_frame(group: str, name: str, tick: int) -> bytes | None:
+    """The stored frame a raster group's vector compares with, or None."""
+    if group == MADE:
+        path = MADE_FRAMES / name / ("%d.bin.xz" % tick)
+        return lzma.decompress(path.read_bytes()) if path.is_file() else None
+    path = FRAMES / name / ("%d.bin" % tick)
+    return path.read_bytes() if path.is_file() else None
+
+
+def stored_items(group: str, name: str, tick: int) -> list[str] | None:
+    """The item lines of the first frame of this tick in the list a raster group's vector draws, or None."""
+    if group == MADE:
+        path = MADE_LISTS / (name + ".txt")
+        return frame_items(path.read_text(encoding="latin-1"), tick) if path.is_file() else None
+    listing = LISTS / (name + ".txt.xz")
+    return frame_items(read_list(listing), tick) if listing.is_file() else None
+
+
 def hex_frame(value) -> bytes | None:
     """The bytes of a `frame-dump` value: one lowercase hex string that is a whole frame file, else None."""
     if not isinstance(value, str) or len(value) % 2 or HEX.fullmatch(value) is None:
@@ -403,7 +461,7 @@ def plan_groups(requested, game_dir) -> tuple[tuple[str, ...], tuple[str, ...]]:
     return GROUPS, ()
 
 
-def dump_where(name: str, call: list[str], run: dict | None, want: bytes | None) -> dict:
+def dump_where(items: list[str] | None, run: dict | None, want: bytes | None) -> dict:
     """What the first differing tick's `frame-dump` run adds to the vector: {"where": ...}, {"failed": reason} or {}."""
     if run is None or "failed" in run or want is None or not run["lines"]:
         return {}
@@ -411,10 +469,6 @@ def dump_where(name: str, call: list[str], run: dict | None, want: bytes | None)
     got = hex_frame(line[1]) if len(run["lines"]) == 1 and line[0] == "frame-dump" else None
     if got is None:
         return {"failed": "frame-dump is not one lowercase hex string holding a frame file"}
-    items = None
-    listing = LISTS / (name + ".txt.xz")
-    if listing.is_file():
-        items = frame_items(read_list(listing), int(call[2]))
     return {"where": first_difference(want, got, items)}
 
 
@@ -432,7 +486,13 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
         inputs = Path(tmp) / "inputs"
         (inputs / "runs").mkdir(parents=True)
         make_inputs(inputs, module, "raster" in judged)
-        work = [("%s/%s" % (g, v["name"]), [g, "--game", str(game_dir)] if g == "raster" else [g], v)
+        if MADE in judged:
+            problems = build_made_fixture(inputs / MADE_FIXTURE)
+            if problems:
+                raise CouldNotRun("coregate: the rebuilt raster-made fixture differs from reference/rastermade/fixture.json:\n"
+                                  + "\n".join(problems))
+        games = {"raster": str(game_dir), MADE: str(inputs / MADE_FIXTURE)}
+        work = [("%s/%s" % (g, v["name"]), [g, "--game", games[g]] if g in games else [g], v)
                 for g in judged for v in data[g]["vectors"]]
         files_data, files_problem = {}, None
         if "files" in groups:
@@ -450,7 +510,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
         main_jobs = len(work)
         dump_job: dict[tuple[str, int], int] = {}
         for key, args, v in work[:main_jobs]:
-            if key.startswith("raster/"):
+            if key.split("/")[0] in RASTER_GROUPS:
                 for i, call in enumerate(v["calls"]):
                     dump_job[(key, i)] = len(work)
                     work.append(("%s#%d" % (key, i + 1), args, {"calls": [["frame-dump", call[1], call[2]]]}))
@@ -458,7 +518,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
         def first_difference_of(n: int, runs: list) -> tuple[int, dict] | None:
             key, _, v = work[n]
             run = runs[n]
-            if key.startswith("raster/") and run is not None and "failed" not in run:
+            if key.split("/")[0] in RASTER_GROUPS and run is not None and "failed" not in run:
                 found = compare(v["calls"], v["results"], run["lines"])
                 if found["status"] == "differs" and (key, found["line"] - 1) in dump_job:
                     return dump_job[(key, found["line"] - 1)], found
@@ -474,9 +534,9 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
             vectors[key] = verdict(v["calls"], v["results"], runs[n])
             hit = first_difference_of(n, runs)
             if hit is not None:
-                name, call = v["name"], v["calls"][vectors[key]["line"] - 1]
-                stored_frame = FRAMES / name / ("%s.bin" % call[2])
-                extra = dump_where(name, call, runs[hit[0]], stored_frame.read_bytes() if stored_frame.is_file() else None)
+                group, name, call = key.split("/")[0], v["name"], v["calls"][vectors[key]["line"] - 1]
+                extra = dump_where(stored_items(group, name, int(call[2])), runs[hit[0]],
+                                   stored_frame(group, name, int(call[2])))
                 if "failed" in extra:
                     vectors[key] = {"status": "failed", "reason": extra["failed"]}
                 else:
@@ -550,6 +610,68 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_d
     finally:
         shutil.rmtree(share, ignore_errors=True)
     return {**result, "core": about}
+
+
+def build_made_fixture(where: Path) -> list[str]:
+    """Build the raster-made fixture directory in `where`; the files that differ from the stored digests, one a line."""
+    import rastermade
+
+    return rastermade.check(where)
+
+
+def run_replay(exe: Path, game_dir: Path, fixture: Path, listing: Path) -> bytes:
+    """The frame of tick 20 that the in-repo engine draws from `listing` over the retail game directory with the fixture's
+    files placed in its copy (the disk is searched before the archives): the file as the frame dump writes it."""
+    import tracediff
+
+    put = {str(p.relative_to(fixture)): p for p in sorted(fixture.rglob("*")) if p.is_file()}
+    put["displayreplay.txt"] = listing
+    run = tracediff.play(exe, REPLAY_SCENARIO, str(game_dir), None, 900, put=put, collect=("frames/20.bin",),
+                         testreplay="displayreplay.txt")
+    try:
+        log = (run / "wine.log").read_text(errors="replace") if (run / "wine.log").is_file() else ""
+        left = [line for line in log.splitlines() if re.fullmatch(r"testreplay: \d+ .+ items not drawn", line)]
+        if left:
+            raise SystemExit("coregate: %s: %s" % (listing.stem, "; ".join(left)))
+        return (run / "frames" / "20.bin").read_bytes()
+    finally:
+        shutil.rmtree(run.parent, ignore_errors=True)
+
+
+def record_made(exe: Path, game_dir: Path) -> None:
+    """Write the lists, the fixture digests, the stored frames and reference/core/raster-made.json: the in-repo engine
+    (`exe`, with the retail data of `game_dir` under it) draws each list twice over the fixture, and the runs must agree."""
+    import rastermade
+
+    lists = rastermade.lists()
+    MADE_LISTS.mkdir(parents=True, exist_ok=True)
+    for stale in MADE_LISTS.glob("*.txt"):
+        if stale.stem not in lists:
+            stale.unlink()
+    for name, text in lists.items():
+        (MADE_LISTS / (name + ".txt")).write_text(text, newline="")
+    scratch = ROOT / "build" / "scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="coregate-made-", dir=scratch) as tmp:
+        fixture = Path(tmp) / MADE_FIXTURE
+        rastermade.build(fixture)
+        jobs = [(name, k) for name in lists for k in range(2)]
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            frames = list(pool.map(lambda j: run_replay(exe, game_dir, fixture, MADE_LISTS / (j[0] + ".txt")), jobs))
+    for k in range(0, len(jobs), 2):
+        if frames[k] != frames[k + 1]:
+            raise SystemExit("coregate: %s differs between two runs" % jobs[k][0])
+        target = MADE_FRAMES / jobs[k][0] / ("%d.bin.xz" % rastermade.TICK)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(lzma.compress(frames[k], preset=9 | lzma.PRESET_EXTREME))
+    MADE_DIR.mkdir(parents=True, exist_ok=True)
+    (MADE_DIR / "fixture.json").write_text(json.dumps(rastermade.digests(), indent=1, sort_keys=True) + "\n")
+    try:
+        body = made_vectors()
+    except (OSError, ValueError) as e:
+        raise SystemExit("coregate: %s: %s" % (MADE, e))
+    (VECTORS / (MADE + ".json")).write_text(dump(body))
+    print("coregate: wrote %s (%d vectors)" % (MADE, len(body["vectors"])))
 
 
 def record_raster() -> None:
@@ -706,10 +828,23 @@ def check_frozen(ref: str | None) -> int:
 def main() -> None:
     if sys.argv[1:2] == ["record"]:
         os.environ.setdefault("WINEDEBUG", "-all")
-        unknown = [g for g in sys.argv[2:] if g not in (*RECORDED, "raster")]
+        rec = argparse.ArgumentParser(prog="coregate.py record")
+        rec.add_argument("groups", nargs="*")
+        rec.add_argument("--exe", type=Path, default=ROOT / "build" / "modern" / "TotalA.exe",
+                         help="the engine that draws the made lists (record %s)" % MADE)
+        rec.add_argument("--game-dir", type=Path, help="the retail game directory under it (record %s)" % MADE)
+        opts = rec.parse_args(sys.argv[2:])
+        known = (*RECORDED, "raster", MADE)
+        unknown = [g for g in opts.groups if g not in known]
         if unknown:
-            raise SystemExit("coregate: record takes %s, not %s" % (", ".join((*RECORDED, "raster")), ", ".join(unknown)))
-        record(tuple(sys.argv[2:]))
+            raise SystemExit("coregate: record takes %s, not %s" % (", ".join(known), ", ".join(unknown)))
+        if MADE in opts.groups:
+            if opts.game_dir is None:
+                raise SystemExit("coregate: record %s needs --game-dir" % MADE)
+            record_made(opts.exe.resolve(), opts.game_dir.resolve())
+        others = tuple(g for g in opts.groups if g != MADE)
+        if others or not opts.groups:
+            record(others)
         return
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("core", type=Path, nargs="?")

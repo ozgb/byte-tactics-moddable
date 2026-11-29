@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import replay_subsystems as rs
+from test_renumber_orders import RenumberTest
 
 
 def entry(recording="a.txt", **extra):

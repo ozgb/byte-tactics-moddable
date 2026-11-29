@@ -126,6 +126,7 @@ void AddCString(ReplayText& out, bool ref, const unsigned char* slot, bool load 
 bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocFn alloc, bool load = false)
 {
     unsigned char* text = nullptr;
+    unsigned length = 0;
     if (strcmp(value, "null") != 0) {
         if (value[0] != '"' || alloc == nullptr)
             return false;
@@ -133,12 +134,13 @@ bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocF
         text = (unsigned char*)alloc(size + 1);
         if (text == nullptr)
             return false;
-        text[DecodeQuoted(value, text, size)] = '\0';
+        length = DecodeQuoted(value, text, size);
+        text[length] = '\0';
     }
     if (ref) {
         *(unsigned*)slot = text == nullptr ? 0u : (unsigned)(text - (unsigned char*)SimBlockBase());
     } else if (load && text != nullptr) {
-        NoteLoadText(text, (unsigned)strlen(value) + 1);
+        NoteLoadText(text, length + 1);
         *(unsigned*)slot = LoadAddressIfLoadData(text);
     } else {
         *(unsigned char**)slot = text;

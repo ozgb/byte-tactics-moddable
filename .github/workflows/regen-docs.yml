@@ -1,0 +1,76 @@
+name: Regenerate docs
+
+on:
+  push:
+    branches: [moddable]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: regen-docs
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: 0.12.19
+  BRANCH: bot/regen-docs
+  BT_NO_ORIG: 1
+  BT_NO_GHIDRA: 1
+  BT_NO_ZLIB: 1
+
+jobs:
+  regen:
+    name: regen-docs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: moddable
+          fetch-depth: 0
+
+      - name: Install uv
+        run: |
+          curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Regenerate docs/subsystems.md and docs/state.md
+        run: |
+          uv run tools/subsystemsdoc.py --write
+          uv run tools/stateclasses.py --counts-write
+
+      - name: Open, update or close the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          open=$(gh pr list --head "$BRANCH" --base moddable --state open --json number --jq '.[0].number // empty')
+          if git diff --quiet -- docs/subsystems.md docs/state.md; then
+            if [ -n "$open" ]; then
+              gh pr close "$open" --delete-branch \
+                --comment "moddable already has the generated docs this pull request carried."
+            fi
+            echo "The generated docs are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add docs/subsystems.md docs/state.md
+          git commit -F - <<MSG
+          Update: Regenerate the generated docs
+
+          docs/subsystems.md by tools/subsystemsdoc.py --write and the
+          Counts table of docs/state.md by tools/stateclasses.py --counts-write,
+          from moddable at $(git rev-parse --short moddable).
+
+          Assisted-by: github-actions:regen-docs
+          MSG
+          git push --force origin "$BRANCH"
+          if [ -z "$open" ]; then
+            gh pr create --base moddable --head "$BRANCH" \
+              --title "Update: Regenerate the generated docs" \
+              --body "The numbers of docs/subsystems.md and the Counts table of docs/state.md, regenerated from moddable at $(git rev-parse --short moddable). Opened by the Regenerate docs workflow; pull requests don't regenerate these two docs."
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"

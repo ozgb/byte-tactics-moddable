@@ -172,7 +172,8 @@ def scenario_load(scenario: Path) -> str | None:
 
 
 def play(exe: Path, scenario: Path, game_dir: str | None, dump: int | None, timeout: float | None = None,
-         poison: bool = False, put: dict[str, Path] | None = None, collect: tuple[str, ...] = ()) -> Path:
+         poison: bool = False, put: dict[str, Path] | None = None, collect: tuple[str, ...] = (),
+         testrecord: bool = False) -> Path:
     """Run the exe on the scenario with playtest.py; the run's directory.
 
     `put` maps a path in the run's game copy to a file placed there before the exe starts, and each path of
@@ -191,6 +192,8 @@ def play(exe: Path, scenario: Path, game_dir: str | None, dump: int | None, time
         cmd += ["--testmode-timeout", f"{timeout:g}"]
     if poison:
         cmd.append("--poison")
+    if testrecord:
+        cmd.append("--testrecord")
     r = subprocess.run(cmd, capture_output=True, text=True)
     sys.stderr.write(r.stderr)
     m = re.search(r"^logs and screenshots: (.+)/$", r.stdout, re.M)

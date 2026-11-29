@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "display_log.h"
+#include "presentation_record.h"
 
 static int g_dlOn;
 static int g_dlDepth;
@@ -789,6 +790,7 @@ struct Item {
     int start;
     int lineOff;
     int end;
+    int scope;
 };
 
 static Item s_items[kMaxItems];
@@ -798,6 +800,33 @@ static int s_textUsed = 0;
 static int s_open = 0;
 static int s_curStart = 0;
 static int s_dropItem = 0;
+static int s_match = 0;
+static int s_scopesOn = 0;
+static DlScopeDigest s_scopes[DL_SCOPE_COUNT];
+
+void DlSetMatch(int loaded)
+{
+    s_match = loaded;
+}
+
+void DlScopesOn()
+{
+    s_scopesOn = 1;
+}
+
+void DlLastScopes(DlScopeDigest* out)
+{
+    memcpy(out, s_scopes, sizeof s_scopes);
+}
+
+static int ScopeOf(const TargetSlot* t, const DlSurface* dst, int offX, int offY)
+{
+    if (strcmp(s_nameBytes + t->name, "screen") != 0)
+        return DL_SCOPE_INTERFACE;
+    int inside = dst->clipLeft + offX >= DL_BATTLE_X0 && dst->clipTop + offY >= DL_BATTLE_Y0
+        && dst->clipRight + 1 + offX <= DL_BATTLE_X1 && dst->clipBottom + 1 + offY <= DL_BATTLE_Y1;
+    return inside ? DL_SCOPE_BATTLE : DL_SCOPE_INTERFACE;
+}
 
 static TargetSlot* SlotFor(const unsigned char* base, int width, int height, int name)
 {
@@ -1272,6 +1301,7 @@ int DlBegin(const char* kind, const DlSurface* dst, int x0, int y0, int x1, int 
     DlPutRaw(" ");
     s_items[s_itemCount].start = s_curStart;
     s_items[s_itemCount].lineOff = s_textUsed;
+    s_items[s_itemCount].scope = ScopeOf(t, dst, r.offX, r.offY);
     DlPutRaw(kind);
     DlPutRaw(" ");
     DlPutRaw(s_nameBytes + t->name);
@@ -1424,6 +1454,43 @@ void DlClose()
     g_dlOn = 0;
 }
 
+static void ScopeDigests(const char* line, const char* cursorLine)
+{
+    DlHash ordered[DL_SCOPE_COUNT];
+    DlHash set[DL_SCOPE_COUNT];
+    int owner = s_match != 0 ? DL_SCOPE_INTERFACE : DL_SCOPE_FRONTEND;
+    int k;
+    int i;
+    for (k = 0; k < DL_SCOPE_COUNT; k++) {
+        HashStart(&ordered[k]);
+        HashStart(&set[k]);
+        s_scopes[k].count = 0;
+    }
+    HashFeed(&ordered[owner], (const unsigned char*)line, (unsigned)strlen(line));
+    HashFeed(&set[owner], (const unsigned char*)line, (unsigned)strlen(line));
+    for (i = 0; i < s_itemCount; i++) {
+        const Item* it = &s_items[i];
+        int scope = s_match != 0 ? it->scope : DL_SCOPE_FRONTEND;
+        if (scope < 0 || scope >= DL_SCOPE_COUNT) {
+            PrFailed("testmode: a display item is in no scope\n");
+            return;
+        }
+        HashFeed(&ordered[scope], (const unsigned char*)s_text + it->lineOff, (unsigned)(it->end - it->lineOff));
+        s_scopes[scope].count++;
+    }
+    for (i = 0; i < s_itemCount; i++) {
+        const Item* it = &s_items[s_order[i]];
+        HashFeed(&set[s_match != 0 ? it->scope : DL_SCOPE_FRONTEND], (const unsigned char*)s_text + it->start,
+                 (unsigned)(it->end - it->start));
+    }
+    HashFeed(&ordered[owner], (const unsigned char*)cursorLine, (unsigned)strlen(cursorLine));
+    HashFeed(&set[owner], (const unsigned char*)cursorLine, (unsigned)strlen(cursorLine));
+    for (k = 0; k < DL_SCOPE_COUNT; k++) {
+        s_scopes[k].ordered = HashEnd(&ordered[k]);
+        s_scopes[k].set = HashEnd(&set[k]);
+    }
+}
+
 void DlFrameEnd(unsigned number, unsigned tick, unsigned steps, const unsigned char* palette, int list, const DlPicture* cursor,
                 int cursorX, int cursorY)
 {
@@ -1479,6 +1546,8 @@ void DlFrameEnd(unsigned number, unsigned tick, unsigned steps, const unsigned c
     HexHash(orderedText, HashEnd(&ordered));
     HexHash(setText, HashEnd(&set));
     fprintf(s_digest, "%u %u %d %s %s\n", number, tick, s_itemCount, orderedText, setText);
+    if (s_scopesOn != 0)
+        ScopeDigests(line, cursorLine);
     int listed = list || s_listAll;
     for (i = 0; i < s_picturePendingCount; i++)
         s_pictureState[s_picturePending[i]] = listed ? 2 : 0;

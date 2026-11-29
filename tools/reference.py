@@ -71,6 +71,11 @@ DISPLAY_LISTS = ROOT / "reference/displaylists"
 DISPLAY_LIST_FILE = "displaylist.txt"
 DISPLAY_LOGS: dict[str, str | None] = {}
 DISPLAY_LIST_LOGS: dict[str, str | None] = {}
+PRESENTATIONS = ROOT / "reference/presentation"
+PRESENTATION_FILE = "presentation.bin"
+SCOPES_FILE = "scopes.txt"
+PRESENTATION_STAGING = ROOT / "build/scratch/presentation"
+PRESENTATION_LOGS: dict[str, bool] = {}
 SAVES = ROOT / "reference/saves"
 SAVE_FILE = tracediff.SAVE_FILES[0]
 SAVE_BYTES: dict[str, bytes | None] = {}
@@ -282,7 +287,7 @@ def run_timeout(ticks: int) -> float:
 
 def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
                   want: tuple[dict[str, str], list[tuple[int, str]]] | None = None, poison: bool = False,
-                  save_to: Path | None = None, load_from: Path | None = None,
+                  save_to: Path | None = None, load_from: Path | None = None, record: bool = False,
                   ) -> tuple[dict[str, str], list[tuple[int, str]], float, Path | None]:
     """Run the scenario under Wine: the trace header, the digest of each tick, the seconds taken.
 
@@ -304,10 +309,12 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
     t0 = time.time()
     for attempt in range(RUN_ATTEMPTS):
         try:
-            extra: dict = {"collect": (SOUND_FILE, UI_FILE, INTERFACE_FILE, EVENTS_FILE, DISPLAY_FILE, DISPLAY_LIST_FILE, SETUP_FILE, *(frame_path(t) for t in scenario_frames(scenario)),
+            extra: dict = {"collect": (*((PRESENTATION_FILE, SCOPES_FILE) if record else ()), SOUND_FILE, UI_FILE, INTERFACE_FILE, EVENTS_FILE, DISPLAY_FILE, DISPLAY_LIST_FILE, SETUP_FILE, *(frame_path(t) for t in scenario_frames(scenario)),
                                 *(view_path(t) for t in scenario_frames(scenario)),
                                 *dict.fromkeys((*(tracediff.SAVE_FILES if save_to is not None else ()),
                                                 *((SAVE_FILE,) if scenario_saves(scenario) else ()))))}
+            if record:
+                extra["testrecord"] = True
             if load_from is not None:
                 extra["put"] = {path: load_from / Path(path).name for path in tracediff.SAVE_FILES}
             run = tracediff.play(exe, scenario, game_dir, None, timeout, poison, **extra)
@@ -324,6 +331,12 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
             for path in tracediff.SAVE_FILES:
                 if (run / path).is_file():
                     shutil.copyfile(run / path, save_to / Path(path).name)
+        recorded = (run / PRESENTATION_FILE, run / SCOPES_FILE)
+        PRESENTATION_LOGS[scenario.stem] = record and all(p.is_file() for p in recorded)
+        if PRESENTATION_LOGS[scenario.stem]:
+            (PRESENTATION_STAGING / scenario.stem).mkdir(parents=True, exist_ok=True)
+            for path in recorded:
+                shutil.copyfile(path, PRESENTATION_STAGING / scenario.stem / path.name)
         sound_log = run / SOUND_FILE
         SOUND_LOGS[scenario.stem] = sound_log.read_text() if sound_log.is_file() else None
         ui_log = run / UI_FILE
@@ -368,7 +381,8 @@ def last_lines(error: Exception, count: int = 1) -> str:
 
 
 def play_all(exe: Path, scenarios: dict[str, Path], game_dir: str | None, parallel: int,
-             expected: dict[str, tuple] | None = None, poison: bool = False) -> dict[str, tuple]:
+             expected: dict[str, tuple] | None = None, poison: bool = False,
+             record: bool = False) -> dict[str, tuple]:
     """Every scenario's play_scenario result, `parallel` at a time and longest first; exits 1 if one fails to run.
 
     Each run has its own session directory, Wine prefix, game directory, X display and audio sink
@@ -409,7 +423,7 @@ def play_all(exe: Path, scenarios: dict[str, Path], game_dir: str | None, parall
             saver = loads[name]
             results[name] = play_scenario(exe, scenarios[name], game_dir, (expected or {}).get(name), poison,
                                           save_to=saves / name if name in loads.values() else None,
-                                          load_from=saves / saver if saver else None)
+                                          load_from=saves / saver if saver else None, record=record)
         except (tracediff.Error, OSError) as e:
             errors[name] = last_lines(e, 5)
             failures.append(f"{name}: failed to run, playtest.py ended with:\n    {last_lines(e, 5)}")
@@ -437,7 +451,8 @@ def write_traces(sha: str, exe: Path, game_dir: str | None, parallel: int) -> No
     if not scenarios:
         fail(f"no scenarios in {SCENARIOS.relative_to(ROOT)}")
     t0 = time.time()
-    results = play_all(exe, scenarios, game_dir, parallel)
+    shutil.rmtree(PRESENTATION_STAGING, ignore_errors=True)
+    results = play_all(exe, scenarios, game_dir, parallel, record=True)
     rendered = {}
     for name, (header, digests, elapsed, _) in results.items():
         if not digests or any(k not in header for k in ("game_seed", "crt_seed", "view_seed")):
@@ -475,6 +490,9 @@ def write_traces(sha: str, exe: Path, game_dir: str | None, parallel: int) -> No
         for tick, dump in VIEW_DUMPS.get(name, {}).items():
             if dump is None:
                 fail(f"{name}: the run wrote no {view_path(tick)}; the stored views are untouched")
+    for name in results:
+        if not PRESENTATION_LOGS.get(name):
+            fail(f"{name}: the run wrote no {PRESENTATION_FILE} or {SCOPES_FILE}; the stored recordings are untouched")
     for name in results:
         if scenario_frontend(scenarios[name]) and SETUP_LOGS.get(name) is None:
             fail(f"{name}: the run wrote no {SETUP_FILE}; the stored setup logs are untouched")
@@ -542,6 +560,11 @@ def write_traces(sha: str, exe: Path, game_dir: str | None, parallel: int) -> No
             (FRAMES / name / f"{tick}.bin").write_bytes(dump)
             frames += 1
     print(f"{frames} frames written to {FRAMES.relative_to(ROOT)}")
+    shutil.rmtree(PRESENTATIONS, ignore_errors=True)
+    PRESENTATIONS.mkdir(parents=True, exist_ok=True)
+    for name in results:
+        shutil.move(str(PRESENTATION_STAGING / name), str(PRESENTATIONS / name))
+    print(f"{len(results)} presentation recordings written to {PRESENTATIONS.relative_to(ROOT)}")
     shutil.rmtree(VIEWS, ignore_errors=True)
     views = 0
     for name in results:

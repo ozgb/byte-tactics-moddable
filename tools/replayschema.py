@@ -1454,7 +1454,7 @@ def classify_result(ret: str, note: dict | None, ann: dict) -> dict | None:
     return out
 
 
-ARG_MODES = {"scalar", "stream", "text", "handle", "object", "struct", "structs", "event", "value", "argv", "bytes-in", "bytes-out", "weapon", "vec3", "units", "units-buffer", "vector", "callback", "region", "world", "effect", "load", "scratch", "pending"}
+ARG_MODES = {"scalar", "stream", "text", "handle", "object", "struct", "structs", "event", "value", "argv", "bytes-in", "bytes-out", "weapon", "vec3", "units", "units-buffer", "vector", "callback", "region", "world", "effect", "load", "scratch", "outptr", "pending"}
 STATE_PATH = re.compile(r"^Game(\.[A-Za-z_]\w*)+$")
 
 
@@ -1490,6 +1490,7 @@ RESULT_MODES = {"scalar", "object", "text", "weapon", "value", "region", "load",
 
 CAST_MODES = {"object", "struct", "structs", "vec3"}
 SCALAR_INOUT = {"int*", "unsigned int*", "short*", "unsigned short*", "unsigned char*"}
+SCALAR_OUT = SCALAR_INOUT | {"float*"}
 
 
 def is_vec3_out(a: dict) -> bool:
@@ -1535,6 +1536,11 @@ def pointee(a: dict) -> str:
 def is_scalar_out(a: dict) -> bool:
     """A pointer to a scalar that an import fills and that is not its result (`{"mode": "scalar", "dir": "out"}`): nothing goes in, and the `o <line> 12` line follows the import line."""
     return a["mode"] == "scalar" and a.get("dir") == "out"
+
+
+def is_outptr(a: dict) -> bool:
+    """A pointer to a pointer to a value kind that a recorded slot writes (`{"mode": "outptr", "kind": "Vec3"}`, `Vec3**`): the caller's pointer points at the caller's own value, and the slot fills that value or sets the pointer to null."""
+    return a["mode"] == "outptr"
 
 
 def is_scalar_inout(a: dict) -> bool:
@@ -1723,8 +1729,18 @@ def check_forms(where: str, args: list[dict], result: dict | None, ann: dict) ->
         elif a["mode"] == "scalar" and "dir" in a:
             if a["dir"] != "out":
                 errors.append("%s: %s is a scalar with the direction %s, and only out is allowed on a scalar" % (where, label, a["dir"]))
-            if a["type"] not in SCALAR_INOUT:
-                errors.append("%s: %s is %s, and a scalar out value is a pointer to one of %s" % (where, label, a["type"], ", ".join(sorted(SCALAR_INOUT))))
+            if a["type"] not in SCALAR_OUT:
+                errors.append("%s: %s is %s, and a scalar out value is a pointer to one of %s" % (where, label, a["type"], ", ".join(sorted(SCALAR_OUT))))
+        elif is_outptr(a):
+            spec = kinds.get(a.get("kind"))
+            if spec is None or spec["scope"] != "value":
+                errors.append("%s: %s needs a `kind` that is a value kind of the schema" % (where, label))
+            elif arg_type(a) != spec["type"] + "**":
+                errors.append("%s: %s is %s, and an outptr of the kind %s is %s**" % (where, label, a["type"], a["kind"], spec["type"]))
+            if "axes" in a and (a["axes"] != "xz" or a.get("kind") != "Vec3"):
+                errors.append("%s: the `axes` of an outptr is xz, and for a Vec3" % where)
+            if a.get("dir") not in (None, "out") or "nullable" in a or "when" in a:
+                errors.append("%s: %s is an outptr, which takes no `dir`, `nullable` or `when`" % (where, label))
         elif a["mode"] == "structs":
             value_kind(a, label, True)
             if a.get("dir", "in") != "in":
@@ -2163,8 +2179,10 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                             pass
                         elif target.startswith("Game::") or target.startswith("g_"):
                             pending["untracked"].add(target)
-                    for whole in whole_struct_kinds(kind, target, ann, whole_index):
-                        obj_writes.update(i for i, f in enumerate(object_fields) if f["object"] == whole)
+                    whole_rule = rule_for(kind, target, fn)
+                    if whole_rule is None or ann["rules"][whole_rule].get("whole") is not False:
+                        for whole in whole_struct_kinds(kind, target, ann, whole_index):
+                            obj_writes.update(i for i, f in enumerate(object_fields) if f["object"] == whole)
                     if kind in OBJECT_KINDS:
                         hits = object_targets(target, ann, target_index)
                         for hit in hits:
@@ -2250,8 +2268,6 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             if any("import" in x for x in args + [result or {}]):
                 view = import_view({"args": args, "result": result})
                 errors += [e for e in check_forms("%s.%s (import side)" % (sub, s["name"]), view["args"], view["result"], ann) if "`import` of" not in e]
-            errors += ["%s.%s(%s): a scalar out value is recorded for an import, and this slot is recorded" % (sub, s["name"], a["name"])
-                       for a in args if is_scalar_out(a) and not skipped]
             errors += ["%s.%s(%s): a scratch buffer is for a recorded slot, and this slot is imported" % (sub, s["name"], a["name"])
                        for a in args if a["mode"] == "scratch" and "%s.%s" % (sub, s["name"]) in imported_any]
             needed = not skipped or "%s.%s" % (sub, s["name"]) in imported_complete
@@ -3105,7 +3121,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         if i in held_args:
             L.append('        ArgCallback(s_call, "%s", held%d, RCB_%s, a%d);' % (a["line"], i, upper(a["callback"]), i))
         else:
-            L += ["        " + x for x in arg_out(a, i, "a", objects)]
+            L += ["        " + x for x in arg_out(a, i, "a", objects, not is_import)]
     L.append("    }")
     nest = nestable(slot, s) and not unrecorded
     if is_import or nest:
@@ -3188,7 +3204,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
     for i in held_args:
         L.append("        ArgCallbackExit(s_tail, held%d);" % i)
     for i, a in enumerate(s["args"]):
-        L += ["        " + x for x in arg_out(a, i, "o", objects)]
+        L += ["        " + x for x in arg_out(a, i, "o", objects, not is_import)]
         if a["mode"] == "units-buffer" and own is not None and not unrecorded:
             L.append('        ArgOutUnitBuffer(s_tail, "%s.%s", "%s", a%d, result, a%d);' % (sub, slot, a["line"], i, own[1]))
     if res is not None and res["mode"] in ("scalar", "object", "value", "region", "text", "weapon", "load"):
@@ -3215,11 +3231,19 @@ def arg_var(a: dict, i: int) -> str:
     return "((%s)a%d)" % (a["cast"], i) if a.get("cast") else "a%d" % i
 
 
-def arg_out(a: dict, i: int, phase: str, objects: dict) -> list[str]:
-    """Lines of C++ recording argument i. phase: 'a' outer entry, 'i' import line, 'o' outer exit."""
+def arg_out(a: dict, i: int, phase: str, objects: dict, slot: bool = False) -> list[str]:
+    """Lines of C++ recording argument i. phase: 'a' outer entry, 'i' import line, 'o' outer exit. slot: the call is a slot of the recorded module, not an import it makes."""
     mode, var, line = a["mode"], arg_var(a, i), a["line"]
     out = phase == "o"
     if is_scalar_out(a):
+        if slot and phase == "o":
+            return ['if (%s != nullptr) ArgValue(s_tail, "%s", *%s, "o");' % (var, line, var)]
+        return []
+    if is_outptr(a):
+        if slot and phase == "o":
+            if a.get("axes") == "xz":
+                return ['ArgOutPtrXz(s_tail, "%s", (const Vec3* const*)%s);' % (line, var)]
+            return ['ArgOutPtr(s_tail, "%s", ROK_%s, (const void* const*)%s);' % (line, upper(a["kind"]), var)]
         return []
     if mode == "scalar" or mode == "stream":
         if phase == "a":
@@ -3646,7 +3670,26 @@ def runner(sub: str, slot: str, s: dict, target: str | None = None) -> list[str]
     for i, a in enumerate(s["args"]):
         m, line, v = a["mode"], a["line"], "p%d" % i
         t = a["type"]
-        if m == "scalar":
+        if is_scalar_out(a):
+            g = "g_out_%s_%s_%d" % (sub, slot, i)
+            head.append("%s %s;" % (pointee(a), g))
+            L.append("    %s = 0;" % g)
+            closing.append(line + " ")
+            after.append('    CompareOutScalar("%s", &%s);' % (line, g))
+            call.append("&" + g)
+        elif is_outptr(a):
+            ctype = pointee(a)[:-1]
+            g = "g_out_%s_%s_%d" % (sub, slot, i)
+            head += ["%s %s;" % (ctype, g), "%s* %s_ptr;" % (ctype, g)]
+            L.append("    memset(&%s, 0, sizeof %s);" % (g, g))
+            L.append("    %s_ptr = &%s;" % (g, g))
+            closing.append(line + " ")
+            if a.get("axes") == "xz":
+                after.append('    CompareOutPtrXz("%s", %s_ptr);' % (line, g))
+            else:
+                after.append('    CompareOutPtr("%s", ROK_%s, %s_ptr, &%s);' % (line, upper(a["kind"]), g, g))
+            call.append("&%s_ptr" % g)
+        elif m == "scalar":
             L.append("    %s %s = ArgScalar<%s>(\"%s\");" % (t, v, t, line))
             call.append(v)
         elif m == "stream":

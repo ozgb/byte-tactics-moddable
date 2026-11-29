@@ -3,17 +3,18 @@
 #include <string.h>
 
 #include "../../interfaces/view.h"
+#include "display_log.h"
 #include "presentation_record.h"
 
 enum {
-    kModeNone = 0,
-    kModeWhole = 1,
-    kModeDelta = 2,
-    kModeSame = 3,
-    kMatchLoaded = 1,
-    kMaxInputs = 256,
-    kMaxEvents = 16 * VIEW_MAX_MESSAGES,
-    kRunGap = 8
+    PR_MODE_NONE = 0,
+    PR_MODE_WHOLE = 1,
+    PR_MODE_DELTA = 2,
+    PR_MODE_SAME = 3,
+    PR_MATCH_LOADED = 1,
+    PR_MAX_INPUTS = 256,
+    PR_MAX_EVENTS = 16 * VIEW_MAX_MESSAGES,
+    PR_RUN_GAP = 8
 };
 
 struct PrEvent {
@@ -26,11 +27,11 @@ static FILE* s_scopes = NULL;
 static char s_binBuffer[1 << 16];
 static char s_scopesBuffer[1 << 16];
 
-static int s_inputKind[kMaxInputs];
-static int s_inputA[kMaxInputs];
-static int s_inputB[kMaxInputs];
+static int s_inputKind[PR_MAX_INPUTS];
+static int s_inputA[PR_MAX_INPUTS];
+static int s_inputB[PR_MAX_INPUTS];
 static int s_inputCount = 0;
-static PrEvent s_events[kMaxEvents];
+static PrEvent s_events[PR_MAX_EVENTS];
 static int s_eventCount = 0;
 
 static const unsigned char* s_cur = NULL;
@@ -137,7 +138,7 @@ void PrInput(unsigned hostEventType, int a, int b)
         Fail("testmode: a scripted input of a kind the presentation recording does not hold\n");
         return;
     }
-    if (s_inputCount >= kMaxInputs) {
+    if (s_inputCount >= PR_MAX_INPUTS) {
         Fail("testmode: more input events in a frame than the presentation recording holds\n");
         return;
     }
@@ -154,7 +155,7 @@ void PrTick(unsigned tick, const unsigned char* view, unsigned size, const ViewM
     s_cur = view;
     s_curSize = size;
     s_hasView = 1;
-    if (s_eventCount + (int)messageCount > kMaxEvents) {
+    if (s_eventCount + (int)messageCount > PR_MAX_EVENTS) {
         Fail("testmode: more sim events since the last frame than the presentation recording holds\n");
         return;
     }
@@ -204,7 +205,7 @@ static unsigned CountRuns()
         }
         unsigned end = i + 1;
         unsigned gap = 0;
-        for (unsigned j = end; j < s_curSize && gap <= kRunGap; j++) {
+        for (unsigned j = end; j < s_curSize && gap <= PR_RUN_GAP; j++) {
             if (s_cur[j] != Prev(j)) {
                 end = j + 1;
                 gap = 0;
@@ -228,7 +229,7 @@ static void PutRuns()
         }
         unsigned end = i + 1;
         unsigned gap = 0;
-        for (unsigned j = end; j < s_curSize && gap <= kRunGap; j++) {
+        for (unsigned j = end; j < s_curSize && gap <= PR_RUN_GAP; j++) {
             if (s_cur[j] != Prev(j)) {
                 end = j + 1;
                 gap = 0;
@@ -247,17 +248,17 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
 {
     if (s_bin == NULL)
         return 0;
-    int mode = kModeNone;
+    int mode = PR_MODE_NONE;
     unsigned runs = 0;
     if (s_hasView) {
         if (!s_prevHadView) {
-            mode = kModeWhole;
+            mode = PR_MODE_WHOLE;
         } else {
             runs = CountRuns();
-            mode = (runs == 0 && s_curSize == s_prevSize) ? kModeSame : kModeDelta;
+            mode = (runs == 0 && s_curSize == s_prevSize) ? PR_MODE_SAME : PR_MODE_DELTA;
         }
     }
-    int matchEvent = (s_hasView && !s_prevHadView) ? kMatchLoaded : 0;
+    int matchEvent = (s_hasView && !s_prevHadView) ? PR_MATCH_LOADED : 0;
     int i;
     fputc('F', s_bin);
     fputc(matchEvent, s_bin);
@@ -277,10 +278,10 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
         Put32((unsigned)s_events[i].tick);
         fwrite(&s_events[i].message, 1, sizeof(ViewMessage), s_bin);
     }
-    if (mode == kModeWhole) {
+    if (mode == PR_MODE_WHOLE) {
         Put32(s_curSize);
         fwrite(s_cur, 1, s_curSize, s_bin);
-    } else if (mode == kModeDelta) {
+    } else if (mode == PR_MODE_DELTA) {
         Put32(s_curSize);
         Put32(runs);
         PutRuns();
@@ -288,7 +289,7 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
     s_inputCount = 0;
     s_eventCount = 0;
     s_prevHadView = s_hasView;
-    if (s_hasView && mode != kModeSame) {
+    if (s_hasView && mode != PR_MODE_SAME) {
         memcpy(s_prev, s_cur, s_curSize);
         s_prevSize = s_curSize;
     }

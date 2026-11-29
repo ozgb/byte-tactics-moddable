@@ -56,6 +56,8 @@ This step is done when the pull request is open with an `approve` from phase 2.
 
 Get phase 1 from the `spec-reviewer` skill: a fresh reviewer in the VM, with only the spec and the kit. Answer every point it raises by changing the spec. Each change goes back through phase 2 (on the diff) before you push it.
 
+For a core, phase 1 uses [`phase1-core-prompt.md`](../spec-reviewer/phase1-core-prompt.md): a core is too large to write from scratch in one session, so its reviewer checks each changed passage against the kit rather than replaying recordings against a scratch implementation.
+
 This step is done when phase 1 gives `approve`, or every point it raised is answered in a pushed, phase-2-approved revision.
 
 ## 6. The implementer
@@ -83,9 +85,11 @@ This step is done when a verdict is `equal`, the implementer's pull request hold
 
 The engine core (#1207) runs the same way, with these differences:
 
-- **The prompt** is [`core-implementer-prompt.md`](core-implementer-prompt.md), with the groups the session is not judged on filled in. The tree is btm `main` on the core specs' branch, so it holds `wind_meteors/`, the module the core hosts.
-- **The hosted module** must be at the kit's interface: before a session, check that `specs/wind_meteors.md` on the tree's branch is pinned at the core specs' kit (its section 8), or the loader refuses the module and `host` can't be `equal` whatever the core does (#1207's first session: the module was at `wind_meteors` 1.2, the kit at 3.1).
-- **The request** is `outbox/ID/core` (a static musl x86_64 executable) and `outbox/ID/module.wasm`, with no `subsystem` file. `launch.py` gives the broker the session's image as `--core-image`, and `tools/coregate.py` runs the core in a second microVM of that image, one run per vector.
+- **The prompt** is [`core-implementer-prompt.md`](core-implementer-prompt.md), with the groups the session is not judged on filled in. The tree holds `core/` on `impl/engine-core` and `wind_meteors/`, the module the core hosts.
+- **The pin first.** The core specs follow the newest kit pair (`interfaces-v*` with the highest `reference-traces-v*` merged into it, `docs/reference-traces.md`), so each round starts by moving their pin, with both reviews on the diff, leakage first. Fetch the spec branch `spec-engine-core-v<NN>` into `tree/` without touching `impl/engine-core`; the implementer merges it (its prompt says so), and the branch's name says the pair.
+- **The hosted module** must still load. Its `specs/wind_meteors.md` pin may lag the core specs' (the two moved apart after #1214, and the module kept loading because its manifest entry did not change), so check what the loader reads instead: build `wind_meteors/`, and compare its interface major, exports, imports, `data` words, `publishes`, `data_base`, `table_base`, window and `fuel_budget` with the kit's `wasm/modules.json`; its `__stack_pointer` and data must lie inside the kit's `window` (32768 at `interfaces-v82`). A module at another interface makes `host` differ whatever the core does (#1207's first session: the module was at `wind_meteors` 1.2, the kit at 3.1).
+- **What the core carries.** No call names the game manifest, so the core embeds the kit's `wasm/modules.json` whole, `load_data` and `blocked` entries included, and it writes `layout.json`'s `class_words` at the load data base. Only `wind_meteors` builds to WASM at `interfaces-v82`; the other 14 entries are `blocked` and run native defaults, so `host` is judged against the wind_meteors module and the gate's class word fixtures.
+- **The request** is `outbox/ID/core` (a static musl x86_64 executable) and `outbox/ID/module.wasm`, with no `subsystem` file. `launch.py` gives the broker the session's image as `--core-image` (there is no separate core image), and `tools/coregate.py` runs the core in a second microVM of that image, one run per vector.
 - **The verdict** is per group (`docs/core-gate.md`, "The verdict"). The broker runs every group, so a group the session leaves out (`files` until the Nanolathe port merges) still appears; judge the session on the others, and say which you left out and why on the issue before the first session.
 - **The review** (step 7) uses the core prompt of [`code-reviewer-prompt.md`](code-reviewer-prompt.md), and its diff is limited to `core/`. A core's report is long: the ABI's refusals, the hash reader's leniency and the panics of malformed calls are code no vector reaches.
 - **A new hosted module** on btm `main` reaches the core as a spec change does: fetch `main` into `tree/` without touching the implementer's branch, and the implementer merges it (its prompt says so).

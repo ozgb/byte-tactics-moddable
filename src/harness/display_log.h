@@ -24,6 +24,30 @@ struct DlPicture {
     int transparency;
 };
 
+enum {
+    DL_SCOPE_BATTLE = 0,
+    DL_SCOPE_INTERFACE = 1,
+    DL_SCOPE_FRONTEND = 2,
+    DL_SCOPE_COUNT = 3
+};
+
+enum {
+    DL_BATTLE_X0 = 128,
+    DL_BATTLE_Y0 = 32,
+    DL_BATTLE_X1 = 640,
+    DL_BATTLE_Y1 = 448
+};
+
+struct DlScopeDigest {
+    unsigned count;
+    unsigned __int64 ordered;
+    unsigned __int64 set;
+};
+
+void DlSetMatch(int loaded);
+void DlScopesOn();
+void DlLastScopes(DlScopeDigest* out);
+
 int DlWants();
 int DlIsOn();
 int DlOnOtherThread();

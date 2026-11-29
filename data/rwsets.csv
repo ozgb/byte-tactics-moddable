@@ -48754,6 +48754,8 @@ address,function,file,kind,target
 ,FinishImport,src/harness/replay.cpp,function,
 ,FinishImport,src/harness/replay.cpp,global_maybe_written,s_call
 ,FinishImport,src/harness/replay.cpp,global_read,s_call
+,FinishImport,src/harness/replay.cpp,global_read,s_importCount
+,FinishImport,src/harness/replay.cpp,global_write,s_importCount
 ,FinishNested,src/harness/replay.cpp,call,ReplayText::AddText
 ,FinishNested,src/harness/replay.cpp,call,ReplayText::Free
 ,FinishNested,src/harness/replay.cpp,function,
@@ -56675,9 +56677,12 @@ address,function,file,kind,target
 ,ImportListRepeat,src/harness/replay.cpp,function,
 ,ImportListRepeat,src/harness/replay.cpp,global_escape,s_listKey
 ,ImportListRepeat,src/harness/replay.cpp,global_maybe_written,s_listKey
+,ImportListRepeat,src/harness/replay.cpp,global_read,s_importCount
+,ImportListRepeat,src/harness/replay.cpp,global_read,s_listAt
 ,ImportListRepeat,src/harness/replay.cpp,global_read,s_listCapacity
 ,ImportListRepeat,src/harness/replay.cpp,global_read,s_listOver
 ,ImportListRepeat,src/harness/replay.cpp,global_read,s_listValid
+,ImportListRepeat,src/harness/replay.cpp,global_write,s_listAt
 ,ImportListRepeat,src/harness/replay.cpp,global_write,s_listCapacity
 ,ImportListRepeat,src/harness/replay.cpp,global_write,s_listOver
 ,ImportListRepeat,src/harness/replay.cpp,global_write,s_listValid
@@ -63719,7 +63724,7 @@ address,function,file,kind,target
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,Add
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ArgHandle
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ArgValue
-,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ReplayTableElement
+,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,ReplayTableSlot
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiDumpPlayerAI,src/harness/replay_hooks.inc,field_read,AiSeam::DumpPlayerAI
@@ -68802,8 +68807,10 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,kReplayImportNames@src/harness/replay_services.h
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,kReplaySubsystems@src/harness/replay_schema.h
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_call
+,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_importCount
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_nested
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_sub
+,ReplayImportEnd,src/harness/replay_services.inc,global_write,s_importCount
 ,ReplayImportEnd,src/harness/replay_services.inc,member_read,ReplayArg::v
 ,ReplayInDeltaTable,src/harness/replay_objects.cpp,call,TableSpan
 ,ReplayInDeltaTable,src/harness/replay_objects.cpp,field_read,ReplayReach::deltaCount
@@ -69232,6 +69239,8 @@ address,function,file,kind,target
 ,ReplaySubsystemEvents,src/harness/replay_objects.cpp,global_read,kReplaySubsystems@src/harness/replay_schema.h
 ,ReplayTableElement,src/harness/replay_objects.cpp,call,TableSpan
 ,ReplayTableElement,src/harness/replay_objects.cpp,function,
+,ReplayTableSlot,src/harness/replay_objects.cpp,call,TableSpan
+,ReplayTableSlot,src/harness/replay_objects.cpp,function,
 ,ReplayText::Add,src/harness/replay_text.cpp,call,ReplayText::Reserve
 ,ReplayText::Add,src/harness/replay_text.cpp,call,memcpy
 ,ReplayText::Add,src/harness/replay_text.cpp,call,strlen
@@ -71548,6 +71557,7 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,call,ReplayCaptureDebrisCache
 ,SlotEnter,src/harness/replay.cpp,call,ReplayHandles
 ,SlotEnter,src/harness/replay.cpp,call,ReplayKnown::Set
+,SlotEnter,src/harness/replay.cpp,call,ReplayObjectTable::Find
 ,SlotEnter,src/harness/replay.cpp,call,ReplayOrdinals::Reset
 ,SlotEnter,src/harness/replay.cpp,call,ReplayOwner
 ,SlotEnter,src/harness/replay.cpp,call,ReplaySnapshots::Reset
@@ -71555,6 +71565,7 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,call,ReplayText::Clear
 ,SlotEnter,src/harness/replay.cpp,call,ReplayText::Data
 ,SlotEnter,src/harness/replay.cpp,call,SetsOfKind
+,SlotEnter,src/harness/replay.cpp,call,Table
 ,SlotEnter,src/harness/replay.cpp,call,host_thread_id
 ,SlotEnter,src/harness/replay.cpp,call,operator=
 ,SlotEnter,src/harness/replay.cpp,call,strcmp
@@ -71566,6 +71577,10 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,field_read,Recording::last
 ,SlotEnter,src/harness/replay.cpp,field_read,Recording::windowed
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplayCacheStart::taken
+,SlotEnter,src/harness/replay.cpp,field_read,ReplayObjectKind::table
+,SlotEnter,src/harness/replay.cpp,field_read,ReplayRoots::count
+,SlotEnter,src/harness/replay.cpp,field_read,ReplayRoots::kind
+,SlotEnter,src/harness/replay.cpp,field_read,ReplayRoots::object
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplaySlotSets::readCount
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplaySlotSets::reads
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplaySubsystem::name
@@ -71577,6 +71592,8 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,global_maybe_written,s_snapshots
 ,SlotEnter,src/harness/replay.cpp,global_maybe_written,s_tail
 ,SlotEnter,src/harness/replay.cpp,global_read,g_game
+,SlotEnter,src/harness/replay.cpp,global_read,kReplayObjectKindCount@src/harness/replay_schema.h
+,SlotEnter,src/harness/replay.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,SlotEnter,src/harness/replay.cpp,global_read,kReplaySubsystems@src/harness/replay_schema.h
 ,SlotEnter,src/harness/replay.cpp,global_read,s_field
 ,SlotEnter,src/harness/replay.cpp,global_read,s_rec
@@ -71586,6 +71603,7 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,global_write,s_freedCount
 ,SlotEnter,src/harness/replay.cpp,global_write,s_importFreedCount
 ,SlotEnter,src/harness/replay.cpp,global_write,s_kind
+,SlotEnter,src/harness/replay.cpp,global_write,s_listValid
 ,SlotEnter,src/harness/replay.cpp,global_write,s_recording
 ,SlotEnter,src/harness/replay.cpp,global_write,s_roots
 ,SlotEnter,src/harness/replay.cpp,global_write,s_slot

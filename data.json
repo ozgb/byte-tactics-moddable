@@ -1,10 +1,10 @@
 {
- "generated": "2026-11-29T19:05:05+00:00",
+ "generated": "2026-11-29T20:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 70,
+   "done": 71,
    "total": 78
   },
   "180": {
@@ -771,7 +771,7 @@
    "spec": "done",
    "spec_pin": 93,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1291,
     "title": "Spec: Write the host display, audio and input spec for btm",
@@ -780,6 +780,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 85,
+     "title": "Docs: Host display spec for kit v97",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/85",
+     "live": true
+    },
     {
      "number": 83,
      "title": "Update: State the 32-bit wrap and raster-made",

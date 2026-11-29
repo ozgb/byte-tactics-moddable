@@ -3145,6 +3145,7 @@ CheckFrontendScenario,src/harness/harness.cpp,harness,folder:src/harness/,
 CheckGameType,src/harness/harness.cpp,harness,folder:src/harness/,
 CheckInputs,src/harness/harness.cpp,harness,folder:src/harness/,
 CheckLoadScenario,src/harness/harness.cpp,harness,folder:src/harness/,
+CheckManifest,src/wasm/modules.cpp,platform,folder:src/wasm/,
 CheckOnlineVersion,src/host/win32/net.cpp,platform,folder:src/host/,
 CheckOrders,src/harness/harness.cpp,harness,folder:src/harness/,
 CheckPixels,src/harness/display_log.cpp,harness,folder:src/harness/,
@@ -4079,6 +4080,7 @@ GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,platform,fol
 GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueLosRadarUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueLosRadarUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
+GlueManifestDigest,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueMapApply,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueMapBuildAllPassMaps,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueMapCanBuildAt,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
@@ -4858,6 +4860,7 @@ MakePoint,src/orders/unit_orders.cpp,orders,file:src/orders/,
 MakeVec3,src/ai/ai_player.cpp,platform,file:src/ai/,platform
 MakeVec3,src/game/victory.cpp,platform,file:src/game/victory,platform
 MakeVec3,src/movement/packed_goal.cpp,platform,file:src/movement/,platform
+ManifestDigest,src/wasm/modules.cpp,platform,folder:src/wasm/,
 MapAdd,src/harness/harness.cpp,harness,folder:src/harness/,
 MapAllocateBuckets,src/map/terrain.cpp,map,file:src/map/terrain,
 MapCacheEntry::MapCacheEntry,src/mission/map_cache_entry.h,mission,file:src/mission/,

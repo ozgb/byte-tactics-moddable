@@ -157,6 +157,12 @@ no slot and no key lock, for runs that are not gates). Run either on a fresh pre
 `build/playtest/prefix` first). `reference/README.md`, "Gate", says which
 changes need a gate. Say in the pull request which one you ran.
 
+Pull requests do not regenerate `docs/subsystems.md` or the count table of
+`docs/state.md`, and CI does not check them there. After each push to
+`moddable`, the `Regenerate docs` workflow regenerates both
+(`tools/subsystemsdoc.py --write`, `tools/stateclasses.py --counts-write`) and
+opens or updates one pull request, `bot/regen-docs`, that carries them.
+
 A passing `--check` is cached in `~/.cache/bt-gate/`, keyed on the exe, the runtime files, `reference/` and the gate tools; a
 repeat on the same inputs reports `cached pass from <date> at <commit>` and counts as a gate run (write "cached" in the pull
 request). `--no-cache` plays anyway.

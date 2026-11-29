@@ -423,7 +423,7 @@ class RecordingsRoute(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             result = oraclegate.build_recordings_result("los_radar", self.module(tmp), {}, recordings, None, 3)
         self.assertEqual((result["format"], result["scope"], result["scenarios"], result["verdict"], result["budgets"]), (4, "recordings", "not_judged", "equal", "judged"))
-        self.assertEqual(result["rules"], {"queries": ["services.GetGafFrame"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]})
+        self.assertEqual(result["rules"], {"queries": ["services.GetGafFrame", "services.GetCobChecksum"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]})
         self.assertEqual(oraclegate.summary(result), "equal on recordings; scenarios not judged (0 not equal)")
 
     def test_a_difference_names_its_recording_and_call(self):

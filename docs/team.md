@@ -103,6 +103,8 @@ A pull request **needs review** when it is open, not a draft, and its head SHA d
 
 A pull request body names the gate tier it ran: `--tier` (the scenarios of `GATE_TIER`, the gate of every change the gate applies to) or the full `--check` (the gate only of a change that regenerates the stored reference data, as `reference/README.md`, "When the full suite is the gate", says). A body that names only `--tier` for such a change is sent back. The play-tests are not part of a pull request's gate: they run with the full `--check` on `moddable` nightly, run by the maintainer when a merge since the last run needed the gate (`uv run tools/fullgate.py due` exits 1).
 
+The CI replay on Windows ARM (`replay-hosts (windows-11-arm)`) runs on pushes to `moddable` and in `workflow_dispatch` only, not on pull requests, which replay on `windows-latest`. A failure on a `moddable` push is handled like a nightly one: the maintainer files an issue at once, never `parked`, first in #2's "Priority now", and merges carry on.
+
 ## Human review
 
 Most pull requests are merged on the maintainer's review alone. One **needs human review** when it:
@@ -135,7 +137,11 @@ Only the maintainer merges. A branch doesn't have to contain `moddable`'s head t
 
 - **Merge as it stands** when GitHub reports no conflicts and the commits the branch lacks touch none of its files and none of the tools its gate runs. Check with `git diff --name-only $(git merge-base origin/moddable <head>) origin/moddable`.
 - **Test the merge** when those commits do overlap the pull request but git merges them cleanly and the pull request is approved on content. The maintainer merges `origin/moddable` into the head in a review worktree, runs the pull request's data checks and tests on that tree, and merges through GitHub if they pass. The lead pushes no update and no extra CI round runs.
-- **Update first** when there are conflicts, when the merged tree needs regenerated files (a data `--check` or a counts test fails on it), or when the pull request's gate is a trace gate whose inputs the commits touch. The maintainer makes this a must-change finding naming the overlapping commits. The lead merges `origin/moddable` into the branch, re-runs the gate and pushes. Merge rather than rebase: `git-safe push` refuses force-pushes.
+- **Update first** when there are conflicts, when the merged tree needs regenerated files (a data `--check` fails on it), or when the pull request's gate is a trace gate whose inputs the commits touch. The maintainer makes this a must-change finding naming the overlapping commits. The lead merges `origin/moddable` into the branch, re-runs the gate and pushes. Merge rather than rebase: `git-safe push` refuses force-pushes.
+
+## The generated docs
+
+Pull requests do not regenerate `docs/subsystems.md` or the count table of `docs/state.md`, and the checks of those two docs run only on the bot pull request's branch (`bot/regen-docs`), not on pull requests and not on `moddable`, so the bot pull request checks these docs and `moddable` stays green between a merge and the bot pull request landing. A pull request that edits their prose still passes commentlint and citecheck. After each push to `moddable`, the `Regenerate docs` workflow regenerates both and opens or updates the pull request `bot/regen-docs` with the result, and starts `CI` on its branch. The maintainer merges it on green like any doc-only change. Leads drop "regenerate subsystems.md" from their merge steps. The CSVs in `data/` stay as they are: a lead regenerates them.
 
 ## Labels
 

@@ -36781,6 +36781,7 @@ address,function,file,kind,target
 0x4b2450,LoadCobScript,src/util/int_map.cpp,call,ComputeChecksum
 0x4b2450,LoadCobScript,src/util/int_map.cpp,call,HAPI_FileLengthByName
 0x4b2450,LoadCobScript,src/util/int_map.cpp,call,HAPI_LoadFile
+0x4b2450,LoadCobScript,src/util/int_map.cpp,call,LoadDataRegisterCob
 0x4b2450,LoadCobScript,src/util/int_map.cpp,call,Relocate
 0x4b2450,LoadCobScript,src/util/int_map.cpp,call,ReplayLoaded
 0x4b2450,LoadCobScript,src/util/int_map.cpp,call,operator[]
@@ -36790,9 +36791,18 @@ address,function,file,kind,target
 0x4b2540,FreeCobScript,src/util/int_map.cpp,call,erase
 0x4b2540,FreeCobScript,src/util/int_map.cpp,function,
 0x4b2540,FreeCobScript,src/util/int_map.cpp,global_maybe_written,s_cobScriptCache@src/util/int_map.cpp
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,operator[]
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Answered
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::AnsweredInt
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Ptr
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Result
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::~ReplayImport
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,end
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,find
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,operator->
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,operator==
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,field_read,"std::pair< int, int>::second"
 0x4b26f0,GetCobChecksum,src/util/int_map.cpp,function,
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,global_read,s_cobScriptCache@src/util/int_map.cpp
+0x4b26f0,GetCobChecksum,src/util/int_map.cpp,global_maybe_written,s_cobScriptCache@src/util/int_map.cpp
 0x4b3620,AccountBank::InitBank,src/files/hapi_bank.cpp,field_write,AccountBank::bank
 0x4b3620,AccountBank::InitBank,src/files/hapi_bank.cpp,function,
 0x4b3630,AccountBank::CloseBank,src/files/hapi_bank.cpp,call,GameFreeThunk
@@ -49548,6 +49558,11 @@ address,function,file,kind,target
 ,GetCellPixel,src/map/line_of_sight.cpp,field_read,Game::width
 ,GetCellPixel,src/map/line_of_sight.cpp,function,
 ,GetCellPixel,src/map/line_of_sight.cpp,global_read,g_game
+,GetCobChecksumImport,src/wasm/module_glue.cpp,call,GetCobChecksum
+,GetCobChecksumImport,src/wasm/module_glue.cpp,call,LoadNative
+,GetCobChecksumImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
+,GetCobChecksumImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
+,GetCobChecksumImport,src/wasm/module_glue.cpp,function,
 ,GetCurrentDriveLetter,src/files/files_api.h,field_read,FilesSeam::GetCurrentDriveLetter
 ,GetCurrentDriveLetter,src/files/files_api.h,field_read,Seams::files
 ,GetCurrentDriveLetter,src/files/files_api.h,function,
@@ -51501,6 +51516,7 @@ address,function,file,kind,target
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,LoadNative
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::SetCob
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53413,6 +53429,7 @@ address,function,file,kind,target
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,LoadAddress
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,function,
@@ -58614,6 +58631,8 @@ address,function,file,kind,target
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_region
 ,LoadDataRegister,src/state/load_data.cpp,call,Register
 ,LoadDataRegister,src/state/load_data.cpp,function,
+,LoadDataRegisterCob,src/state/load_data.cpp,call,Register
+,LoadDataRegisterCob,src/state/load_data.cpp,function,
 ,LoadDataRegisterFrame,src/state/load_data.cpp,call,Register
 ,LoadDataRegisterFrame,src/state/load_data.cpp,function,
 ,LoadDataRegisterModel,src/state/load_data.cpp,call,Register
@@ -59424,6 +59443,7 @@ address,function,file,kind,target
 ,MapRegistered,src/state/load_data.cpp,call,Fatal
 ,MapRegistered,src/state/load_data.cpp,call,Grow
 ,MapRegistered,src/state/load_data.cpp,call,HashBytes
+,MapRegistered,src/state/load_data.cpp,call,RelocateCob
 ,MapRegistered,src/state/load_data.cpp,call,RelocateGaf
 ,MapRegistered,src/state/load_data.cpp,call,RelocateModelNode
 ,MapRegistered,src/state/load_data.cpp,call,RelocateTable
@@ -67727,6 +67747,20 @@ address,function,file,kind,target
 ,ReleaseUnits,src/map/line_of_sight_index.cpp,call,BlockVector::~BlockVector
 ,ReleaseUnits,src/map/line_of_sight_index.cpp,call,operator new
 ,ReleaseUnits,src/map/line_of_sight_index.cpp,function,
+,RelocateCob,src/state/load_data.cpp,call,FatalAddress
+,RelocateCob,src/state/load_data.cpp,call,Rebase
+,RelocateCob,src/state/load_data.cpp,call,RelocateCobPointers
+,RelocateCob,src/state/load_data.cpp,deref_read,*unsigned int
+,RelocateCob,src/state/load_data.cpp,deref_write,*unsigned int
+,RelocateCob,src/state/load_data.cpp,field_read,Registered::native
+,RelocateCob,src/state/load_data.cpp,field_read,Registered::size
+,RelocateCob,src/state/load_data.cpp,function,
+,RelocateCobPointers,src/state/load_data.cpp,call,Rebase
+,RelocateCobPointers,src/state/load_data.cpp,call,Slot
+,RelocateCobPointers,src/state/load_data.cpp,deref_read,*unsigned int
+,RelocateCobPointers,src/state/load_data.cpp,deref_write,*int
+,RelocateCobPointers,src/state/load_data.cpp,field_read,Registered::native
+,RelocateCobPointers,src/state/load_data.cpp,function,
 ,RelocateGaf,src/state/load_data.cpp,call,Rebase
 ,RelocateGaf,src/state/load_data.cpp,call,Slot
 ,RelocateGaf,src/state/load_data.cpp,deref_read,*int
@@ -68712,6 +68746,7 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ImportServiceObjects
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayAddArgs
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayAddEffect
+,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayAddLoadName
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayAddObjectName
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayAddTextN
 ,ReplayImportEnd,src/harness/replay_services.inc,call,ReplayAddValueOrNull

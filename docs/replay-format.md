@@ -31,7 +31,7 @@ uv run tools/replay.py --compare DIR_A DIR_B
 `--subsystem` is repeatable and defaults to every subsystem that has a `tests/replay/<subsystem>/` directory.
 `--check` records again and fails when a recording of `tests/replay/` differs. `--compare` fails when two
 directories differ and names the first differing line. Record on a fresh Wine prefix, as the gate runs.
-`--check` compares as text, except for what a module's behaviour does not depend on (#1209): `services.GetGafFrame` is a query answered by its
+`--check` compares as text, except for what a module's behaviour does not depend on (#1209): `services.GetGafFrame` and `services.GetCobChecksum` are queries answered by their
 arguments, so its calls may come in any order and number, but a call whose arguments the stored recording has no answer to, or whose answer
 differs, is a difference (reported as the query). An answer names its frame `GafFrame#N`, numbered by first appearance ("Objects"), so only
 the calls that answer a frame already named are free: two calls that name new frames in the other order swap their numbers and differ; and the `y` of the position of `los_radar.GetMapCellAtPosition` is an unread argument.
@@ -1212,6 +1212,10 @@ refused (`a value that cannot be restored`) when its text is no name.
 
 A WASM module reads a model through the address its field holds (module ABI, section 7.1), so the replayer gives it the model where the game's own loader left it, not the bytes of the `x` lines. After the `bind` lines of a model are applied, the replayer copies the whole model into the `load_data` region the first time a field takes an address into it, and moves every pointer of the copy to the copy: the name, vertices, faces, sibling and child of each node, the vertex indices of each face and the texture or the sequence of a face that has one (a frame, or a frame table that the `bind` line names). A field of the `model` load kind (`ModelPiece.object`, `UnitModel.model`, the element of `Game.types` that a holder stores) holds the address of the node in the copy, `base + offset` of the copy, and is compared and named as the node of its holder (`UnitDef#112+1073`) as before. A model made by the replayer from the fields of an `Object3do` object (`Feature.object`, which no holder names) is copied as a frame table is, as the `ObjectStateSize` item says. The recordings need no change: the faces' order is the order the loader gives (it sorts the faces of a node on loading, and does the same on the file the `x` lines give), and their flags and textures are the `bind` lines'. A slot or an import that takes a model (the `model` of `scripts.CreateObjectState` and `scripts.CreatePlayerObjectState`) is passed and answered with the same address, and names the model as the recording does. The self-test `a loaded model in the module memory` reads the node of `weapons/combat-deaths` at tick 857 (`ModelState#1.pieces[1].object`, `UnitDef#112+1073`) through the memory of the module and finds a node with state 1, 9 vertices, 6 faces and first face -1.
 
+### A script in the memory of a WASM module
+
+A WASM module reads a compiled script through the address `CobScript.table` holds (module ABI, section 7.1), so the replayer gives it the file where the game's own loader left it, not the bytes of the `x` lines. When a field of the `cob` load kind (`CobScript.table`) or an argument of the `cob` load kind (the `data` of `scripts.SetCob` and `scripts.CreatePlayerObjectState`) first takes the address of a script, the replayer copies the whole file into the `load_data` region, relocated as the game relocates it, and moves the pointers of the copy to the copy: the entries, the names and the piece names with each name of them, the code and the pairs with the pointer of each. The address is the start of the copy, and the field is compared and named as the holder of the script (`UnitDef#68`) as before. A slot that takes a script is passed that address, and an import that takes one, `services.GetCobChecksum`, is answered by its argument alone: an import line names the script as the recording does (`i services.GetCobChecksum UnitDef#68 = -938591297`), as a query (see the rules of the oracle's result, "Queries"). The recordings of `scripts` that run `SetCob` carry that line after the call's reallocations. The self-test `a loaded script in the module memory` reads the table of `scripts/orders-factory` at `UnitDef#68` through the memory of the module and finds the header the file has: 19 scripts, 16 pieces, 4 statics and no pairs.
+
 ## Fields
 
 Block fields are named as `data/rwsets.csv` names them: `Game.windCounter` for the member `windCounter` of `Game`,
@@ -1890,11 +1894,11 @@ there. Each file is replayed twice and the two results must be identical.
 
 Two rules narrow the import comparison (`docs/module-abi.md`, section 15, names them in the oracle's result):
 
-- **Queries.** `services.GetGafFrame` is a pure query: its answer depends on its arguments alone. Whenever the module
+- **Queries.** `services.GetGafFrame` and `services.GetCobChecksum` are pure queries: their answers depend on their arguments alone. Whenever the module
   calls it, the replayer answers from a recorded `i` line with the same arguments (in the current call first, then
   anywhere in the file) and that line's `o` lines of the result, and does not count it as an import or compare where it
   falls. Its recorded lines are skipped when the other imports are matched, and are never missing. Arguments no recorded
-  call has are reported at `query services.GetGafFrame`. `InitGafSequence` and `StepGafSequence` change their cursor and
+  call has are reported at the query (`query services.GetGafFrame`, `query services.GetCobChecksum`). `InitGafSequence` and `StepGafSequence` change their cursor and
   `GetGafSequenceFrame` reads it, so they stay in order.
 - **Unread arguments.** The `y` of `los_radar.GetMapCellAtPosition`'s `pos` is not compared: the lookup reads only `x`
   and `z`, and the reclaim scan passes a position whose `y` it never sets.

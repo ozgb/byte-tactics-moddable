@@ -380,6 +380,12 @@ IMPORT(GetGafFrameImport)
     return nullptr;
 }
 
+IMPORT(GetCobChecksumImport)
+{
+    a[0].i32 = a[0].i32 == 0 ? 0 : GetCobChecksum((ScriptTable*)LoadNative((unsigned)a[0].i32));
+    return nullptr;
+}
+
 const unsigned kGafCursorSize = 12;
 
 const char* GafCursor(const char* import, unsigned address)
@@ -506,6 +512,7 @@ const GlueImport kServiceImports[] = {
     {"services", "InitGafSequence", "iii>", InitGafSequenceImport},
     {"services", "StepGafSequence", "i>i", StepGafSequenceImport},
     {"services", "GetGafSequenceFrame", "i>i", GetGafSequenceFrameImport},
+    {"services", "GetCobChecksum", "i>i", GetCobChecksumImport},
     {"services", "Emit", "ii>", EmitImport},
 };
 

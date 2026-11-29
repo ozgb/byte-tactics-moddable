@@ -221,7 +221,7 @@ the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `re
 `reference-traces-v54`, and the kit at `interfaces-v66`, on the commit of `reference-traces-v55`, pairs with it, as do the kits at `interfaces-v67` and
 `interfaces-v68`, the kit at `interfaces-v69`, on the commit of `reference-traces-v56`, pairs with it, as does the kit at `interfaces-v70`,
 and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs with it, as do the kits at `interfaces-v72` and
-`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, and the kits from `interfaces-v90` on, on the commit of `reference-traces-v60`, pair with it, and the kits from the next `interfaces-v*` tag on, on the commit of `reference-traces-v62`, pair with it, until the next `reference-traces` tag.
+`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kits from `interfaces-v90` to `interfaces-v92`, on the commit of `reference-traces-v60`, pair with it, the kits at `interfaces-v93` and `interfaces-v94`, on the commit of `reference-traces-v61`, pair with it, and the kits from the next `interfaces-v*` tag on, on the commit of `reference-traces-v62`, pair with it, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -534,13 +534,14 @@ and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs 
   `reference/core/raster.json`, #1291 (the frames the host draws from the stored display lists, judged by hash). Its kit
   is `interfaces-v88`, the next free tag in merge order when this was written.
 - `reference-traces-v60` (#1275): the 103 scenarios, the 102 of v59 and `los-radar-cloak` (a cloaked commander with an enemy inside its decloak distance, and the computer player's spatial timer on a control group), with its digests, display digest, UI log, interface commands and events, and a place in the gate tier; it has no stored sound log (the reference build writes an empty one under Wine on the machine that made it, so the sounds stay the 102 of v59); the other scenarios' files are those of v59. Its kit is `interfaces-v90`.
-- `reference-traces-v62` (#1329): the 103 scenarios and the files of v61 (v60's, with the raster-made vectors of #1335), and for every scenario the presentation recording and its scope digests in `reference/presentation/<scenario>/` (`docs/presentation-recordings.md`); the trace format and the other files are unchanged. Its kit is the next `interfaces-v*` tag in merge order.
+- `reference-traces-v61` (#1335, for #1318): the 103 scenarios of v60 with their digests, sounds, UI logs, events, frames, views and saves unchanged, and the core gate's vectors of v60 with new ones added and none changed (`docs/core-gate.md`): the raster-made group's 15 vectors, `reference/core/raster-made.json` and `reference/core/raster-made/`, and the data they are judged against, `reference/rastermade/` (the fixture and the frames the reference draws over the made game directory). Its kit is `interfaces-v93`.
+- `reference-traces-v62` (#1329): the 103 scenarios and the files of v61 unchanged, and for every scenario the presentation recording and its scope digests in `reference/presentation/<scenario>/` (`docs/presentation-recordings.md`); the trace format is unchanged. Its kit is the next `interfaces-v*` tag in merge order.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it
 by decoded contents: `tools/savefile.py` lists the masked bytes, each with its offset and reason.
 
 `bt-trace N` does not name which fields are hashed. v1 to v25 are
-all `bt-trace 3`, v26 is `bt-trace 4` and v27, v28 and v29 are `bt-trace 5` and v30 is `bt-trace 6` and v31 is `bt-trace 7` and v32 and v33 are `bt-trace 8` and v34 to v46 are `bt-trace 9` and v47 to v61 are `bt-trace 10`, but v1, v2 and v3 hash different fields, so their digests are not
+all `bt-trace 3`, v26 is `bt-trace 4` and v27, v28 and v29 are `bt-trace 5` and v30 is `bt-trace 6` and v31 is `bt-trace 7` and v32 and v33 are `bt-trace 8` and v34 to v46 are `bt-trace 9` and v47 to v62 are `bt-trace 10`, but v1, v2 and v3 hash different fields, so their digests are not
 comparable. The hashed fields are those of `data/trace_schema.json` at the tag. What makes a new format number is in
 `docs/trace-format.md`, "Format numbers".

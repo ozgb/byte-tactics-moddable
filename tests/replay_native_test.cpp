@@ -224,6 +224,7 @@ void __cdecl RotatePoint2D(short angle, int* xz)
 #pragma comment(linker, "/alternatename:?AddExplosionEffect@@YGXPAUVec3@@PAXHH@Z=?AddExplosionEffect@@YGXPAUVec3@@PAUGafSequence@@HH@Z")
 #pragma comment(linker, "/alternatename:?AddExplosionEffect@@YGXPAX0HH@Z=?AddExplosionEffect@@YGXPAUVec3@@PAUGafSequence@@HH@Z")
 #pragma comment(linker, "/alternatename:?GetGafFrame@@YGPAXPAUGafSequence@@H@Z=?GetGafFrame@@YGPAUGafFrame@@PAUFrameTable@@H@Z")
+#pragma comment(linker, "/alternatename:?GetCobChecksum@@YGHPAUScriptTable@@@Z=?GetCobChecksum@@YGHH@Z")
 #pragma comment(linker, "/alternatename:?CalcAimAngles@@YGHPAUUnit@@PAUWeaponDef@@PAF2EPAUVec3@@@Z=?CalcAimAngles@@YGHPAUUnit@@0PAF1HPAUVec3@@@Z")
 #pragma comment(linker, "/alternatename:?CalcAimAngles@@YGHPAUUnit@@PAUWeaponDef@@PAG2EPAUVec3@@@Z=?CalcAimAngles@@YGHPAUUnit@@0PAF1HPAUVec3@@@Z")
 #pragma comment(linker, "/alternatename:?FindTargetableProjectile@@YGPAHPAUUnit@@E@Z=?FindTargetableProjectile@@YGPAUProjectile@@PAUInterceptorUnitView@@H@Z")
@@ -367,7 +368,7 @@ struct LoadObject {
 };
 
 std::vector<LoadObject> g_loadObjects;
-std::vector<const void*> g_loadedModels;
+std::vector<const void*> g_loadedFiles;
 std::vector<const void*> g_countedTables;
 
 void NoteLoadField(const ReplayObjectField& f, const void* object)
@@ -445,9 +446,9 @@ void SyncLoadObjects()
 
 void ForgetLoadObjects()
 {
-    for (size_t i = 0; i < g_loadedModels.size(); i++)
-        LoadDataUnregister(g_loadedModels[i]);
-    g_loadedModels.clear();
+    for (size_t i = 0; i < g_loadedFiles.size(); i++)
+        LoadDataUnregister(g_loadedFiles[i]);
+    g_loadedFiles.clear();
     for (size_t i = 0; i < g_loadObjects.size(); i++) {
         LoadDataUnregister(g_loadObjects[i].native);
         if (g_loadObjects[i].pixels != nullptr) {
@@ -892,7 +893,7 @@ const ReplayField* ImportOutField(const char* name)
     return nullptr;
 }
 
-const char* const kQueryImports[] = { "services.GetGafFrame" };
+const char* const kQueryImports[] = { "services.GetGafFrame", "services.GetCobChecksum" };
 
 struct UnreadArgument {
     const char* import;
@@ -3543,10 +3544,10 @@ void LoadInputs(const char* file, int end)
         g_loading = false;
         if (base == nullptr)
             Fatal(file, 0, "the loader refused the file of a load line", line);
-        if (load == RL_MODEL) {
+        if (load == RL_MODEL)
             BindModelFaces(file, base, size, binds);
-            g_loadedModels.push_back(base);
-        }
+        if (load == RL_MODEL || load == RL_COB)
+            g_loadedFiles.push_back(base);
         ReplayLoadAdopt(load, (unsigned)kind, index, base, size);
         StoreGameHolder(file, line, load, (unsigned)kind, index, base);
     }
@@ -9703,17 +9704,17 @@ void LoadByteFlipSelfTest(const char* file)
     char want[80];
     sprintf(want, "\nload cob %s ", holder);
     char* load = holder[0] == '\0' ? nullptr : strstr(text, want);
-    char* chunk = load == nullptr ? nullptr : strstr(load, "\n  x ");
-    char* end = chunk == nullptr ? nullptr : strchr(chunk + 1, '\n');
-    if (end == nullptr)
+    char* chunk = load == nullptr ? nullptr : strstr(load, "\n  x 0:");
+    if (chunk == nullptr)
         Fatal(file, 0, "a scripts recording with a SetCob call and the load of its script", "load cob");
     Outcome same;
     ReplayFile(file, same);
     Check(!same.diverged, "the recording replays equal");
-    end[-1] = end[-1] == '0' ? '1' : '0';
+    char* pieceCount = chunk + 7 + 17;
+    pieceCount[0] = pieceCount[0] == '0' ? '1' : '0';
     Outcome changed;
     ReplayChangedText(text, size, changed);
-    Check(changed.diverged && strstr(changed.key, "checksum") != nullptr, "a changed byte of a loaded file is reported at the field the script's load computes from it");
+    Check(changed.diverged && strstr(changed.key, "SimRealloc") != nullptr, "a changed piece count of a loaded file is reported at the reallocation SetCob sizes from it");
     free(text);
 }
 
@@ -9884,6 +9885,54 @@ void LoadDataModelSelfTest()
     ForgetLoads();
 }
 
+void LoadDataCobSelfTest()
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("a loaded script in the module memory\n");
+    const char* file = "tests/replay/scripts/orders-factory.txt";
+    unsigned size = 0;
+    char* text = ReadWholeFile(file, &size);
+    char* firstCall = strstr(text, "\ncall ");
+    if (firstCall == nullptr)
+        Fatal(file, 0, "a recording with a call", "call");
+    firstCall[1] = '\0';
+    free(g_text);
+    g_text = text;
+    SplitLines();
+    g_callIndex = 0;
+    LoadInputs(file, g_lineCount);
+    Check(RestoreObjectLine("CobScript#1.scale", "30", file, nullptr, "  r CobScript#1.scale 30"), "a script restores");
+    Check(RestoreObjectLine("CobScript#1.table", "UnitDef#68", file, nullptr, "  r CobScript#1.table UnitDef#68"), "and so does its table, a loaded script");
+    const unsigned char* script = (const unsigned char*)g_objects.Pointer(ROK_COBSCRIPT, 1);
+    Check(script != nullptr, "the script is an object of the replay");
+    unsigned field = *(const unsigned*)(script + offsetof(UnitScript, table));
+    const unsigned regionBase = ReplayWasmLoadDataBase();
+    Check(field >= regionBase && field < regionBase + 64u * 1024 * 1024, "the field holds an address of the load data region, not the replayer's");
+    const LoadFileBytes* raw = FindLoadFile("scripts\\ARMLAB.COB");
+    Check(raw != nullptr && raw->bytes.size() > 0x2c, "the recording holds the file of the script");
+    const unsigned* file0 = (const unsigned*)&raw->bytes[0];
+    const unsigned* header = (const unsigned*)ReplayWasmLinear(field);
+    Check(header[1] == 19 && header[2] == 16 && header[4] == 4 && header[5] == 0 && header[1] == file0[1] && header[2] == file0[2] && header[4] == file0[4], "where the module finds the header: the script, piece, static and pair counts of the file");
+    bool inside = true;
+    for (int word = 6; word <= 10; word++)
+        inside = inside && header[word] == field + file0[word];
+    Check(inside, "and its entries, names, piece names, code and pairs, addresses of the copy");
+    const unsigned* names = (const unsigned*)ReplayWasmLinear(header[7]);
+    const unsigned* pieces = (const unsigned*)ReplayWasmLinear(header[8]);
+    const unsigned char* fileBytes = &raw->bytes[0];
+    Check(file0[1] > 0 && names[0] == field + *(const unsigned*)(fileBytes + file0[7]) && strcmp((const char*)ReplayWasmLinear(names[0]), (const char*)(fileBytes + *(const unsigned*)(fileBytes + file0[7]))) == 0, "a script's name is a string of the copy");
+    Check(file0[2] > 0 && pieces[0] == field + *(const unsigned*)(fileBytes + file0[8]), "so is a piece's");
+    Check(*(const unsigned*)ReplayWasmLinear(header[6]) == *(const unsigned*)(fileBytes + file0[6]), "the entries and the code are the file's words");
+    g_loading = true;
+    int checksum = ComputeChecksum((unsigned char*)fileBytes, (int)raw->bytes.size());
+    g_loading = false;
+    Check(GetCobChecksum((ScriptTable*)LoadNative(field)) == checksum, "the checksum of the table is the file's, which the module asks the host for");
+    LoadDataCheck(1);
+    ForgetLoadObjects();
+    ForgetLoads();
+}
+
 void UnreadArgumentSelfTest()
 {
     printf("an argument the callee does not read\n");
@@ -10046,6 +10095,7 @@ int SelfTest(const char* file)
     RegionSelfTest();
     LoadDataMapSelfTest();
     LoadDataModelSelfTest();
+    LoadDataCobSelfTest();
     LoadDataReclaimSelfTest();
     LoadDataClassWordsSelfTest();
     UnreadArgumentSelfTest();

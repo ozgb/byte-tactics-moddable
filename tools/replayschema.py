@@ -4130,7 +4130,7 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
     return "\n".join(L)
 
 
-SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "textn", "commandargs", "value", "effect"}
+SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "textn", "commandargs", "value", "effect", "load"}
 SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "realloc", "arg"}
 HANDLE_KINDS = ("file", "rec", "bank")
 
@@ -4192,6 +4192,8 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
                 errors.append("%s: the argument %s needs a `kind` that is an object kind of the schema" % (where, a["param"]))
             elif m == "handle" and a.get("kind") not in HANDLE_KINDS:
                 errors.append("%s: the argument %s needs a `kind` of file, rec or bank" % (where, a["param"]))
+            elif m == "load" and a.get("load") not in ann.get("loads", {}):
+                errors.append("%s: the argument %s needs a `load` that is an entry of `loads`" % (where, a["param"]))
             elif m == "value" and (a.get("kind") not in kinds or kinds[a["kind"]]["scope"] != "value"):
                 errors.append("%s: the argument %s needs a `kind` that is a value kind of the schema" % (where, a["param"]))
             elif m == "value" and "size" in a and params.get(a["size"], {}).get("mode") != "int":
@@ -4302,6 +4304,8 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
             L.append("ReplayAddWords(t, (const unsigned*)%s, (unsigned)%s);" % (v, service_param_expr(s, a["count"], ctx)))
         elif m == "allocated":
             L.append("AddAllocName(t, %s);" % v)
+        elif m == "load":
+            L.append("ReplayAddLoadName(t, g_objects, RL_%s, %s, false);" % (upper(a["load"]), v))
         elif m == "textn":
             L.append("ReplayAddTextN(t, %s, (int)%s);" % (v, service_param_expr(s, a["length"], ctx)))
         elif m == "commandargs":
@@ -4347,6 +4351,8 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        ReplayAddWords(t, (const unsigned*)a[%d].v.p, (unsigned)a[%d].v.i);" % (i, index[a["count"]]))
             elif m == "allocated":
                 L.append("        AddAllocName(t, a[%d].v.p);" % i)
+            elif m == "load":
+                L.append("        ReplayAddLoadName(t, Table(), RL_%s, a[%d].v.p);" % (upper(a["load"]), i))
             elif m == "textn":
                 L.append("        ReplayAddTextN(t, (const char*)a[%d].v.p, a[%d].v.i);" % (i, index[a["length"]]))
             elif m == "commandargs":

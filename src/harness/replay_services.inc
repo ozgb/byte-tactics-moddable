@@ -544,6 +544,13 @@ void ReplayImportEnd(ReplayImport& c)
         AddResult(t, c.result);
         break;
     }
+    case RI_GET_COB_CHECKSUM:
+    {
+        AddSpace(t);
+        ReplayAddLoadName(t, Table(), RL_COB, a[0].v.p);
+        AddResult(t, c.result);
+        break;
+    }
     case RI_EXECUTE_COMMAND_TEXT:
     {
         AddSpace(t);

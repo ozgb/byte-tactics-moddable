@@ -27,7 +27,6 @@ struct SavedScript {
 
 #include "../graphics/display.h"
 #include "../graphics/object_pool.h"
-int __stdcall GetCobChecksum(void* param);
 #include "../util/math.h"
 
 #ifndef BT_REPLAY_INJECT_TURN_SCALE

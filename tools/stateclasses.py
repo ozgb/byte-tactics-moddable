@@ -4,6 +4,8 @@
     uv run tools/stateclasses.py --out F         # write F instead (a dry run; class and note kept from the data file)
     uv run tools/stateclasses.py --check         # fail if anything but class and note differs, or presentation writes sim state
     uv run tools/stateclasses.py --unclassified  # fail if a row has an empty class
+    uv run tools/stateclasses.py --counts-check  # fail if the Counts table of docs/state.md differs from the data file
+    uv run tools/stateclasses.py --counts-write  # rewrite that table and its row count (needs no build)
     uv run tools/stateclasses.py --unjoined      # list the globals no row of data/rwsets.csv names
     uv run tools/stateclasses.py --build-dir D   # use D/compile_commands.json (default build/rwsets)
     uv run tools/stateclasses.py --jobs N        # clang-cl processes at once (default 4)
@@ -1266,9 +1268,40 @@ def differences(have: list[dict], want: list[dict]) -> list[str]:
                                      lineterm="", n=0))
 
 
+STATE_DOC = ROOT / "docs/state.md"
+COUNTS_HEAD = "## Counts"
+
+
+def counts_table(rows: list[dict]) -> str:
+    """The markdown table of rows by kind and class."""
+    counts: dict[tuple[str, str], int] = {}
+    for r in rows:
+        counts[(r["kind"], r["class"])] = counts.get((r["kind"], r["class"]), 0) + 1
+    out = ["| kind | " + " | ".join(CLASSES) + " | total |", "|---" * (len(CLASSES) + 2) + "|"]
+    for kind in ("global", "static", "game-region", "heap"):
+        cells = [counts.get((kind, c), 0) for c in CLASSES]
+        out.append("| %s | %s | %d |" % (kind, " | ".join(map(str, cells)), sum(cells)))
+    return "\n".join(out)
+
+
+def counts_doc(text: str, rows: list[dict]) -> str:
+    """`text` with the row count and the table of its Counts section made to match `rows`."""
+    head, sep, rest = text.partition(COUNTS_HEAD + "\n")
+    if not sep:
+        sys.exit("stateclasses: docs/state.md has no '%s' section" % COUNTS_HEAD)
+    body, sep2, tail = rest.partition("\n## ")
+    body, n = re.subn(r"\(\d+ rows\)", "(%d rows)" % len(rows), body, count=1)
+    body, m = re.subn(r"(?m)^\|.*(?:\n\|.*)*", lambda _: counts_table(rows), body, count=1)
+    if n != 1 or m != 1:
+        sys.exit("stateclasses: the Counts section of docs/state.md has no '(N rows)' or no table")
+    return head + sep + body + sep2 + tail
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if anything but class and note differs")
+    parser.add_argument("--counts-check", action="store_true", help="fail if the Counts table of docs/state.md is stale")
+    parser.add_argument("--counts-write", action="store_true", help="rewrite the Counts table of docs/state.md")
     parser.add_argument("--unclassified", action="store_true", help="fail if a row has no class")
     parser.add_argument("--unjoined", action="store_true", help="list the globals no row of rwsets.csv names")
     parser.add_argument("--build-dir", type=Path, default=rwsets.DEFAULT_BUILD_DIR)
@@ -1280,6 +1313,20 @@ def main() -> None:
         astcache.disable()
     sys.setrecursionlimit(100000)
     old = read_rows()
+    if args.counts_check or args.counts_write:
+        text = STATE_DOC.read_text()
+        new = counts_doc(text, old)
+        if args.counts_write:
+            if new != text:
+                STATE_DOC.write_text(new)
+            print("stateclasses: docs/state.md counts %s (%d rows)" % ("rewritten" if new != text else "already current", len(old)))
+        elif new != text:
+            print("stateclasses: the Counts table of docs/state.md is out of date; run "
+                  "`uv run tools/stateclasses.py --counts-write` and commit the result")
+            sys.exit(1)
+        else:
+            print("stateclasses: docs/state.md counts match (%d rows)" % len(old))
+        return
     if args.unclassified:
         empty = [r for r in old if not r["class"]]
         bad = [r for r in old if r["class"] and r["class"] not in CLASSES]

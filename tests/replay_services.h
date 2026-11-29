@@ -861,6 +861,15 @@ bool ReplayAnswerImport(ReplayImport& c)
         c.Return(atoi(result));
         return true;
     }
+    case RI_GET_COB_CHECKSUM: {
+        ReplayText t;
+        StartImport(t, RI_GET_COB_CHECKSUM);
+        Space(t);
+        ReplayAddLoadName(t, g_objects, RL_COB, c.args[0].v.p, false);
+        const char* result = Enter(t);
+        c.Return(atoi(result));
+        return true;
+    }
     default:
         return false;
     }

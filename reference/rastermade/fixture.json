@@ -1,0 +1,17 @@
+{
+ "files": {
+  "made.ufo": "68c36aa4403c01f6b26ef6be5d3664148471429e1f1c4218a94b2bafed338370",
+  "objects3d/madeanim.3do": "3f81237668283c2c9f4931b5c8c5b222a89df042b4f584187da8a0698449cf86",
+  "objects3d/madedup.3do": "5e35a4e775f2550cfe6a26d766bed0cde23751257f0b8c7b434baf869e8b45f3",
+  "objects3d/madeflat.3do": "12c1b84c721e98bb052a08ee80aec78061da36e056980ddac7c27524d3d4d71a",
+  "objects3d/madestill.3do": "846fa205000cfdce684f7710db2fb778fda9aa40faee0266bca8505d37f6502f",
+  "objects3d/madewide.3do": "d20ed33b748532b27acc11f524f6547bb83fa2062372da08345ec6d300be03d7",
+  "palettes/PALETTE.ALP": "2c98ac501d87c3bce1399bb69bd324709242b7bc2a78eefca448c1794d6ae88c",
+  "palettes/PALETTE.LHT": "f5688245a57100e518efb279c28f2d844dabbba23937fd439a22c2050e5401d2",
+  "palettes/PALETTE.PAL": "a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb",
+  "palettes/PALETTE.SHD": "aefd548bcd08b4e69d0bbbcee08d554f8532e42f7bd5f98649bf2145cd77fba7",
+  "textures/arm_x.gaf": "d21395b85d759e88734d0e24cc12454c6e3c32ae8101ea3d7f61fa1a32e6dd14",
+  "textures/armx.gaf": "9a96b5a93242d1b1ad3806973e147878c569357379488a6378cf52b8c78e05a8",
+  "textures/madetex.gaf": "5965ed643816502a9b608c51d2f47e64836626e5911c52e2459b39db7e5944cc"
+ }
+}

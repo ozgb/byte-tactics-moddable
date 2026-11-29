@@ -1371,12 +1371,12 @@ def resolve_conditions(ann: dict, object_fields: list, object_index: dict) -> li
 
 
 def check_phase(where: str, phase, slot: dict, names: list[str], notes: dict) -> list[str]:
-    """Errors for `phase`: the phase driver takes no argument and returns nothing, and names the recorded slots of its subsystem it calls, in order."""
+    """Errors for `phase`: the phase driver returns nothing, and names the recorded slots of its subsystem it calls, in order."""
     if not isinstance(phase, list) or not phase or not all(isinstance(n, str) for n in phase):
         return ["%s: `phase` lists the slots the phase driver calls" % where]
     errors = []
-    if slot["params"] or slot["ret"] != "void":
-        errors.append("%s: a phase driver takes no argument and returns nothing" % where)
+    if slot["ret"] != "void":
+        errors.append("%s: a phase driver returns nothing" % where)
     for n in phase:
         if n not in names or n == slot["name"]:
             errors.append("%s: `phase` names %s, which is no other slot of the interface" % (where, n))
@@ -1454,7 +1454,7 @@ def classify_result(ret: str, note: dict | None, ann: dict) -> dict | None:
     return out
 
 
-ARG_MODES = {"scalar", "stream", "text", "handle", "object", "struct", "structs", "event", "value", "argv", "bytes-in", "bytes-out", "weapon", "vec3", "units", "units-buffer", "vector", "callback", "region", "world", "effect", "load", "scratch", "outptr", "pending"}
+ARG_MODES = {"scalar", "stream", "text", "handle", "object", "struct", "structs", "event", "value", "argv", "bytes-in", "bytes-out", "weapon", "vec3", "units", "units-buffer", "vector", "callback", "region", "world", "effect", "load", "scratch", "array", "outptr", "pending"}
 STATE_PATH = re.compile(r"^Game(\.[A-Za-z_]\w*)+$")
 
 
@@ -1485,6 +1485,105 @@ def length_parts(a: dict, i: int) -> tuple[list[str], str]:
     last = len(steps) - 1
     lines.append("int len%d = l%d_%d != nullptr ? (int)l%d_%d->%s : 0;" % (i, i, last, i, last, steps[-1]))
     return lines, "len%d" % i if scale == 1 else "(len%d * %d)" % (i, scale)
+BASE_SIZES = {"char": 1, "unsigned char": 1, "short": 2, "unsigned short": 2, "int": 4, "unsigned int": 4, "unsigned": 4, "float": 4}
+
+
+@functools.lru_cache(maxsize=None)
+def interface_typedefs(subsystem: str) -> dict[str, str]:
+    """The `typedef <type> <name>;` lines of interfaces/<subsystem>.h."""
+    text = re.sub(r"//[^\n]*", "", (INTERFACES / (subsystem + ".h")).read_text())
+    return {m.group(2): m.group(1).strip() for m in re.finditer(r"^\s*typedef\s+([A-Za-z_][\w ]*?)\s+(\w+);", text, re.M)}
+
+
+def struct_layout(subsystem: str, name: str) -> tuple[int, int, dict[str, int]]:
+    """The size, alignment and member offsets of a plain struct of interfaces/<subsystem>.h, laid out as the compiler does."""
+    structs = interface_structs(subsystem)
+    typedefs = interface_typedefs(subsystem)
+    offset, align, offsets = 0, 1, {}
+    for ctype, member, length in structs[name]:
+        while ctype in typedefs:
+            ctype = typedefs[ctype]
+        if ctype in structs:
+            size, alignment, _ = struct_layout(subsystem, ctype)
+        elif ctype in BASE_SIZES:
+            size = alignment = BASE_SIZES[ctype]
+        else:
+            raise Error("interfaces/%s.h: %s::%s has the type %s, which the layout of an array rule does not know" % (subsystem, name, member, ctype))
+        offset = (offset + alignment - 1) // alignment * alignment
+        offsets[member] = offset
+        offset += size * (length or 1)
+        align = max(align, alignment)
+    return (offset + align - 1) // align * align, align, offsets
+
+
+def enum_values(subsystem: str, enum: str) -> dict[str, int]:
+    """The enumerators of `enum` in interfaces/<subsystem>.h by name, with their values."""
+    text = re.sub(r"//[^\n]*", "", (INTERFACES / (subsystem + ".h")).read_text())
+    m = re.search(r"\benum %s\s*\{(.*?)\}" % enum, text, re.S)
+    if m is None:
+        raise Error("interfaces/%s.h has no enum %s" % (subsystem, enum))
+    out, value = {}, 0
+    for item in m.group(1).split(","):
+        if not item.strip():
+            continue
+        name, _, given = item.partition("=")
+        value = int(given.strip(), 0) if given.strip() else value
+        out[name.strip()] = value
+        value += 1
+    return out
+
+
+def check_array_arg(where: str, a: dict, label: str, args: list[dict], errors: list[str]) -> None:
+    """Errors for an `array` argument: the elements of a struct of `interface`, as many as the event in another argument says, at most `capacity` (an integer argument) or `max` (a number)."""
+    names = [x["name"] for x in args]
+    iface = a.get("interface")
+    structs = interface_structs(iface) if iface in EVENT_SUBSYSTEMS or (INTERFACES / ("%s.h" % iface)).exists() else {}
+    if a.get("dir") not in ("in", "out"):
+        errors.append("%s: %s is an array and needs `dir` in or out" % (where, label))
+    if a.get("elem") not in structs:
+        errors.append("%s: the `elem` of %s names a struct of interfaces/%s.h" % (where, label, iface))
+    if a.get("from") not in names or a.get("from") == a["name"]:
+        errors.append("%s: `from` of %s names the argument that holds the event" % (where, label))
+    if a.get("size") == "result":
+        if a.get("dir") != "out":
+            errors.append("%s: `size` of %s is `result` only for an out array, as the slot returns the event's size" % (where, label))
+    elif a.get("size") not in names or args[names.index(a["size"])]["type"] not in INTEGER_ARGS:
+        errors.append("%s: `size` of %s names an integer argument, or `result`" % (where, label))
+    if ("capacity" in a) == ("max" in a):
+        errors.append("%s: %s has a `capacity` (an integer argument) or a `max` (a number), one of the two" % (where, label))
+    elif "capacity" in a and (a["capacity"] not in names or args[names.index(a["capacity"])]["type"] not in INTEGER_ARGS):
+        errors.append("%s: `capacity` of %s names an integer argument" % (where, label))
+    elif "max" in a and not isinstance(a["max"], int):
+        errors.append("%s: `max` of %s is a number" % (where, label))
+    count = a.get("count")
+    if not isinstance(count, dict) or not count:
+        errors.append("%s: `count` of %s maps the name of an event kind to the `Struct.member` that holds the number of elements" % (where, label))
+        return
+    if errors:
+        return
+    try:
+        kinds = enum_values(iface, a.get("kinds", ""))
+        for kind, path in count.items():
+            struct, _, member = str(path).partition(".")
+            if kind not in kinds:
+                errors.append("%s: `count` of %s names %s, which is no enumerator of %s" % (where, label, kind, a.get("kinds")))
+            elif struct not in structs or member not in struct_layout(iface, struct)[2]:
+                errors.append("%s: `count` of %s names %s, which is no member of a struct of interfaces/%s.h" % (where, label, path, iface))
+    except Error as e:
+        errors.append("%s: %s: %s" % (where, label, e))
+
+
+def array_parts(a: dict, names: list[str], result_size: str) -> tuple[list[str], str, str, int]:
+    """The declarations, the C++ expression of the element count, the expression of the most elements and the element size of an array argument."""
+    iface = a["interface"]
+    kinds = enum_values(iface, a["kinds"])
+    rules = ", ".join("{ %d, %d }" % (kinds[k], struct_layout(iface, path.partition(".")[0])[2][path.partition(".")[2]]) for k, path in a["count"].items())
+    size = result_size if a["size"] == "result" else "a%d" % names.index(a["size"])
+    most = "(int)a%d" % names.index(a["capacity"]) if "capacity" in a else str(a["max"])
+    decl = ["static const ReplayCountRule rules[] = { %s };" % rules]
+    return decl, "ReplayArrayCount(a%d, (unsigned)%s, rules, %d, %s)" % (names.index(a["from"]), size, len(a["count"]), most), most, struct_layout(iface, a["elem"])[0]
+
+
 RESULT_MODES = {"scalar", "object", "text", "weapon", "value", "region", "load", "pending"}
 
 
@@ -1647,6 +1746,12 @@ def check_forms(where: str, args: list[dict], result: dict | None, ann: dict) ->
         if over is None:
             continue
         spec = kinds.get(over.get("kind")) if isinstance(over, dict) else None
+        if isinstance(over, dict) and over.get("mode") == "array":
+            if item.get("mode") not in ("scratch", "array"):
+                errors.append("%s: `import` of %s is an array form, which a scratch buffer takes on the import side" % (where, label))
+            else:
+                check_array_arg(where, dict(over, name=item["name"]), label, args, errors)
+            continue
         if not isinstance(over, dict) or over.get("mode") not in ("object", "scalar", "text", "value") or (over.get("mode") in ("object", "value") and (spec is None or spec["scope"] != ("state" if over["mode"] == "object" else "value"))):
             errors.append("%s: `import` of %s is an object (a state kind), value (a value kind), scalar or text form, which the import side records in place of the slot side's" % (where, label))
         elif item.get("mode") not in ("scalar", "struct", "value"):
@@ -1720,6 +1825,8 @@ def check_forms(where: str, args: list[dict], result: dict | None, ann: dict) ->
                 errors.append("%s: %s needs a `capacity` that names an integer argument" % (where, label))
         elif a["mode"] in ("bytes-in", "bytes-out"):
             check_length(where, a, label, args, errors)
+        elif a["mode"] == "array":
+            check_array_arg(where, a, label, args, errors)
         elif a["mode"] == "scratch":
             capacity = a.get("capacity")
             if capacity not in names or names.index(capacity) <= names.index(a["name"]) or args[names.index(capacity)]["type"] not in INTEGER_ARGS:
@@ -2267,9 +2374,11 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             errors += check_forms("%s.%s" % (sub, s["name"]), args, result, ann)
             if any("import" in x for x in args + [result or {}]):
                 view = import_view({"args": args, "result": result})
-                errors += [e for e in check_forms("%s.%s (import side)" % (sub, s["name"]), view["args"], view["result"], ann) if "`import` of" not in e]
+                errors += [e for e in check_forms("%s.%s (import side)" % (sub, s["name"]), view["args"], view["result"], ann) if "`import` of" not in e and e.replace(" (import side)", "") not in errors]
             errors += ["%s.%s(%s): a scratch buffer is for a recorded slot, and this slot is imported" % (sub, s["name"], a["name"])
-                       for a in args if a["mode"] == "scratch" and "%s.%s" % (sub, s["name"]) in imported_any]
+                       for a in args if a["mode"] == "scratch" and a.get("import", {}).get("mode") != "array" and "%s.%s" % (sub, s["name"]) in imported_any]
+            errors += ["%s.%s(%s): an array is for an import: the slot side of a recorded slot takes `scratch` with an `import` form" % (sub, s["name"], a["name"])
+                       for a in args if a["mode"] == "array" and not skipped]
             needed = not skipped or "%s.%s" % (sub, s["name"]) in imported_complete
             for a in args:
                 if a["mode"] == "pending" and needed:
@@ -2307,8 +2416,6 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                 entry["playsAs"] = note["playsAs"]
             if note.get("nested") is True:
                 entry["nested"] = True
-            if note.get("nestedOwn") is True:
-                entry["nestedOwn"] = True
             if phase is not None:
                 entry["phase"] = list(phase)
             for a in args:
@@ -2949,12 +3056,13 @@ def render_hooks(ann: dict, model: dict) -> str:
                 L.append("            return true;")
             L.append("        return false;")
     L += ["    default:", "        return false;", "    }", "}", ""]
-    L += ["bool IsNestedSlot(unsigned slot)", "{", "    switch (slot) {"]
+    L += ["bool IsNestedSlot(unsigned owner, unsigned slot)", "{", "    switch (slot) {"]
     for sub, spec in subsystems.items():
         for slot, s in spec["slots"].items():
             if nestable(slot, s):
                 L.append("    case RSL_%s_%s:" % (upper(sub), upper(slot)))
-    L += ["        return true;", "    default:", "        return false;", "    }", "}", ""]
+                L.append("        return %s;" % ("owner == SUB_%s" % upper(sub) if not slot.startswith("Cmd") else "true"))
+    L += ["    default:", "        return false;", "    }", "}", ""]
     L.append("void HookSeams(const bool* on)")
     L.append("{")
     L.append("    bool any = false;")
@@ -2973,7 +3081,7 @@ def render_hooks(ann: dict, model: dict) -> str:
             continue
         unrecorded = slot in spec.get("unrecorded", {})
         owners = ([] if unrecorded else ["on[SUB_%s]" % upper(sub)]) + ["on[SUB_%s]" % upper(o) for o in imported.get(sub + "." + slot, [])]
-        if not unrecorded and nestable(slot, s) and not s.get("nestedOwn"):
+        if not unrecorded and nestable(slot, s):
             owners.append("any")
         L.append("    if (%s)" % " || ".join(owners))
         L.append("        s_rec_%s.%s = Rec%s%s;" % (sub, slot, camel(sub), slot))
@@ -3083,6 +3191,11 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         if a.get("size") in names:
             a["sizeIndex"] = names.index(a["size"])
     own = self_buffer(s)
+    view = import_view(s)
+    view["args"] = [dict(a) for a in view["args"]]
+    for a in view["args"]:
+        if a["mode"] == "array":
+            a["parts"] = array_parts(a, names, "result")
     L = ["%s %s Rec%s%s(%s)" % (ret, s["conv"], camel(sub), slot, params), "{"]
     for i, a in enumerate(s["args"]):
         if a["mode"] == "event" and a.get("unrecorded"):
@@ -3144,7 +3257,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
             head = 'line.Add("\\n    c %s.%s");' % (sub, slot)
         L.append("    if (%s) {" % condition)
         L.append("        " + head)
-        for i, a in enumerate(import_view(s)["args"]):
+        for i, a in enumerate(view["args"]):
             if a.get("size") in names:
                 a["sizeIndex"] = names.index(a["size"])
             if own is None or i != own[1]:
@@ -3161,14 +3274,17 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
             L.append("    cb%d.Stop();" % i)
         L.append("    if (scope.Import()) {")
         if res is not None and own is None:
-            L += ["        " + x for x in result_out(import_view(s)["result"], objects, "i")]
+            L += ["        " + x for x in result_out(view["result"], objects, "i")]
         for i, a in enumerate(s["args"]):
             if is_value_out(a):
                 L.append("        ImportResultValue(line, ROK_%s, %s);" % (upper(a["kind"]), arg_var(a, i)))
         for i in callback_args:
             L.append("        line.AddText(cb%d.Lines());" % i)
         for i, a in enumerate(s["args"]):
-            if a["mode"] == "bytes-out":
+            if view["args"][i]["mode"] == "array" and view["args"][i]["dir"] == "out":
+                decl, count, most, size = view["args"][i]["parts"]
+                L.append('        { %s ImportOutBytes(line, "%s", a%d, %s * %d, %s * %d); }' % (" ".join(decl), a["line"], i, count, size, most, size))
+            elif a["mode"] == "bytes-out":
                 L.append('        ImportOutBytes(line, "%s", a%d, (int)result%s, %s);' % (a["line"], i, " * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "", length_parts(a, i)[1]))
             elif is_scalar_out(a):
                 L.append('        ImportOutScalar(line, "%s", %s);' % (a["line"], arg_var(a, i)))
@@ -3362,6 +3478,12 @@ def arg_out(a: dict, i: int, phase: str, objects: dict, slot: bool = False) -> l
             count = "(int)result" + (" * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "")
             return ['ArgOutBytes(s_tail, "%s", %s, %s, %s);' % (line, var, count, length_parts(a, i)[1])]
     elif mode == "scratch":
+        if phase == "i":
+            return ["ImportPending(line);"]
+    elif mode == "array":
+        if phase == "i" and a["dir"] == "in":
+            decl, count, _, size = a["parts"]
+            return ["{ %s ImportBytes(line, %s, %s * %d); }" % (" ".join(decl), var, count, size)]
         if phase == "i":
             return ["ImportPending(line);"]
     elif mode == "pending":
@@ -3558,6 +3680,10 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
     for a in s["args"]:
         if a.get("length") in names:
             a["lengthIndex"] = names.index(a["length"])
+    s = dict(s, args=[dict(a) for a in s["args"]])
+    for a in s["args"]:
+        if a["mode"] == "array":
+            a["parts"] = array_parts(a, names, "ParseResult<int>(r)")
     L = ["%s %s Imp_%s_%s(%s)" % (s["ret"], s["conv"], seam, slot, params), "{"]
     L += ["    ReplayText t;", '    StartImport(t, "%s.%s");' % (seam, slot)]
     for i, a in enumerate(s["args"]):
@@ -3601,6 +3727,9 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
             L.append("    Space(t);\n    ReplayAddObjectName(t, g_objects, ROK_%s, %s, true);" % (upper(a["kind"]), "ReplayRefPtr(%s)" % v if a.get("ref") else v))
         elif m == "bytes-in":
             L.append("    Space(t);\n    AddBytes(t, %s, %s);" % (v, length_parts(a, i)[1]))
+        elif m == "array" and a["dir"] == "in":
+            decl, count, _, size = a["parts"]
+            L.append("    Space(t);\n    { %s AddBytes(t, %s, %s * %d); }" % (" ".join(decl), v, count, size))
         elif is_value_out(a):
             pass
         elif m == "value":
@@ -3616,6 +3745,9 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
             L.append('    ApplyOutScalar(a%d, "%s");' % (i, a["line"]))
         elif a["mode"] == "bytes-out":
             L.append('    ApplyBytes(a%d, %s, "%s");' % (i, length_parts(a, i)[1], a["line"]))
+        elif a["mode"] == "array" and a["dir"] == "out":
+            decl, count, most, size = a["parts"]
+            L.append('    { %s ApplyBytes(a%d, %s * %d, "%s"); }' % (" ".join(decl), i, count, size, a["line"]))
         elif (a["mode"] == "vec3" and a.get("dir") == "out") or is_vec3_out(a):
             L.append('    ApplyVec3(%s, "%s");' % (arg_var(a, i), a["line"]))
         elif is_named_out(a) or is_struct_out_import(a):

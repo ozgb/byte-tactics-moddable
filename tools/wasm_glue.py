@@ -45,16 +45,16 @@ BLOCKED = {
     "pathfinding": "the direction and turn tables (g_dirDeltaX, g_dirDeltaZ, g_turnCosts) live in another file, and "
                    "PathGoalDistance, PathGoalCells and PathGoalContains are direct calls with no import",
     "weapons": "about 20 engine calls with no import (AngleOfVector, SolveLaunchAngle, InitProjectile, CalcAimAngles, "
-               "AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data",
+               "AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
     "targeting": "unit_query_buffer.h is a std::vector<Ref<Unit>> on the heap",
     "los_radar": "operator new in line_of_sight.cpp, the std::allocator internals of los_tables.cpp and the GAF services, "
                  "which the glue does not give until the frame tables are in the shared memory",
     "orders": "std::list in vtol_orders.cpp, the MSVC STL internals of order_list.cpp and new of sim objects",
     "units": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, "
-             "and UI code in its files",
+             "and UI code in its files. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
     "players": "ScheduleMapCanPlaceUnitFootprint, FindHostSlot and the four g_*Key string tables have no import",
     "map": "operator new[] and delete[] of the spatial buckets",
-    "scripts": "std::string in unit_script.cpp and ReleaseUnitPictures in its files",
+    "scripts": "std::string in unit_script.cpp and ReleaseUnitPictures in its files. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
     "movement": "the MSVC vector internals of order_targets.cpp, new and delete of path orders, and PathGoal::DrawOnSurface (UI)",
     "mission": "its slots read a heap singleton (TheMission) with a std::vector map cache",
 }
@@ -72,7 +72,8 @@ ENGINE_SLOTS = {
     ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
 }
 
-LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model")}
+LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model"), ("scripts", "CreateObjectState", "model"),
+                  ("scripts", "CreatePlayerObjectState", "model")}
 
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
@@ -221,6 +222,8 @@ def kind_of(ctype, spec, result=False):
         return {"f64": "f64", "f32": "f32"}.get(scalar_field(ctype), "int")
     if mode == "handle":
         return "handle"
+    if mode == "load" and spec.get("load") == "model":
+        return "linear"
     if mode in ("object", "weapon", "region", "load", "pending"):
         return "block"
     return "linear"
@@ -474,6 +477,8 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int)GlueHandleOf((void*){name});")
         elif mode == "text":
             w(f"    slotArgs[{i}].i32 = (int)GlueText(glue, {index}, {name});")
+        elif mode == "load" and spec.get("load") == "model":
+            w(f"    slotArgs[{i}].i32 = (int)LoadAddress({name});")
         elif mode in ("object", "load", "pending", "weapon"):
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
         elif mode == "region":

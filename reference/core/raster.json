@@ -1,0 +1,140 @@
+{"format": 1, "group": "raster", "vectors": [
+ {"name": "combat-deaths",
+  "calls": [
+   ["draw", "raster/combat-deaths.txt", "60"],
+   ["draw", "raster/combat-deaths.txt", "90"],
+   ["draw", "raster/combat-deaths.txt", "870"],
+   ["draw", "raster/combat-deaths.txt", "900"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "41c6c9ce239e5ccbc2b8d5bb69e5362fd658acffa6cf4b5318b1d04abc20ee4c"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "48a4b5f5cd8f9aaa12aa1ca5219844d62969ed2d0e65fdad5e77dcbbe2849580"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "800c87846a6d2f1da57e6dbfc230b52aeb5cef6de191d6f3edb61d274532567e"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "948990f95c7e0c31ed41e80314254a779787444d67b68d0d40657872f41f5823"]]
+  ]},
+ {"name": "commander-death",
+  "calls": [
+   ["draw", "raster/commander-death.txt", "190"],
+   ["draw", "raster/commander-death.txt", "220"],
+   ["draw", "raster/commander-death.txt", "250"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e1b1c5c4c2e55ca30736104878927db2ed217a1d8253a7ec7085cc5295974f94"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "64ea1ef91302071c21379e3fde89e82553a99670ae55935aa27771967381bfa9"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "fb6e7930113a52b9421154ed4d93d14a4822d86ac4d119e730b2dd79698a0d62"]]
+  ]},
+ {"name": "display-chat-dither",
+  "calls": [
+   ["draw", "raster/display-chat-dither.txt", "27"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e65926655f576ebd871548b39907a3f47edb7b445f6f33748433e74ec87a84da"]]
+  ]},
+ {"name": "display-debug-overlay",
+  "calls": [
+   ["draw", "raster/display-debug-overlay.txt", "30"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "19de15109506ce8046a32e5c5152e59210ecb96092b8452e7042a486f7f77177"]]
+  ]},
+ {"name": "display-tab-menu",
+  "calls": [
+   ["draw", "raster/display-tab-menu.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4ba8afa7e1b7e8b9a0eacddea44f5b97883f5164988de2dce3166f93da5f1c90"]]
+  ]},
+ {"name": "orders-air-fights",
+  "calls": [
+   ["draw", "raster/orders-air-fights.txt", "600"],
+   ["draw", "raster/orders-air-fights.txt", "900"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "99880fb647ac8a1b77596562977a48319bf46f5c56533537566e972bc014653b"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "808bcbc0f3267aa3214aa36c7d64f0a0f8fe3aca8f00029e83785a1497f70817"]]
+  ]},
+ {"name": "orders-factory",
+  "calls": [
+   ["draw", "raster/orders-factory.txt", "700"],
+   ["draw", "raster/orders-factory.txt", "1450"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "df5714be6733962f20b3eebce4086dca1d191115627170fe7b467c6e4b774d50"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "cfca9a3e59c4c466effa8b505ca8bab121f4dcf6f7f95d0d19f8f84bab531ea8"]]
+  ]},
+ {"name": "ui-antinuke-range",
+  "calls": [
+   ["draw", "raster/ui-antinuke-range.txt", "3610"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "fae528cd7cfa95e9c7f7de01c761ee378bdd9d9fb00515719794a91273c8c9cf"]]
+  ]},
+ {"name": "ui-build-menu",
+  "calls": [
+   ["draw", "raster/ui-build-menu.txt", "16"],
+   ["draw", "raster/ui-build-menu.txt", "45"],
+   ["draw", "raster/ui-build-menu.txt", "70"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ba65ddcc990d153a2140c1ad25805112eb816b63df347fc6e8ccc9921f91bec9"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "1a84b2fcfa8996478e96ae808e69c9ea19706eaefbcd18c7fa6c52c06f49316a"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "bd1f7c5eebfe2a2cde0a6886dfe3e9903d8f3e9836de468c11543f8f84bdeefb"]]
+  ]},
+ {"name": "ui-click-select",
+  "calls": [
+   ["draw", "raster/ui-click-select.txt", "16"],
+   ["draw", "raster/ui-click-select.txt", "40"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "acf9f79516bde387b55eb3c011c142e76b6a32506fd25066fba70343b756d846"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d91277168a3500f65e708eb523a251d25ec558f6e74fe0d1d68baa7ebeacd1f5"]]
+  ]},
+ {"name": "ui-debug-keys",
+  "calls": [
+   ["draw", "raster/ui-debug-keys.txt", "44"],
+   ["draw", "raster/ui-debug-keys.txt", "70"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "c13c5d48d253a354f71570bd7cbceac23acaaa562acddbc90f6e1764dab57bc8"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "2da82517c4f5a4d90c642a786aaa9cfed3385722a889e29e6a7af625c03a5729"]]
+  ]},
+ {"name": "ui-dialogs",
+  "calls": [
+   ["draw", "raster/ui-dialogs.txt", "11"],
+   ["draw", "raster/ui-dialogs.txt", "21"],
+   ["draw", "raster/ui-dialogs.txt", "61"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "60903cc78c81fd072b231617e0fb3671486307ac9a25064942cfe9f88373d4b2"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "8a01dba4232a08e53f90cae0ed4df24a85cf39ee2d9becc3b9f86e83e3c810ab"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "f9ce9ca91f7acae6e3794546286cba6155a6a215790c7266fc74c2cfc742358b"]]
+  ]},
+ {"name": "ui-scroll-groups",
+  "calls": [
+   ["draw", "raster/ui-scroll-groups.txt", "22"],
+   ["draw", "raster/ui-scroll-groups.txt", "70"],
+   ["draw", "raster/ui-scroll-groups.txt", "100"],
+   ["draw", "raster/ui-scroll-groups.txt", "154"],
+   ["draw", "raster/ui-scroll-groups.txt", "205"],
+   ["draw", "raster/ui-scroll-groups.txt", "285"],
+   ["draw", "raster/ui-scroll-groups.txt", "655"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a2643a62c7a03142c0831fd26a2f02f0fd3951cb81d9b47637ab57515ed9f0d9"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4b8c63d5a9c356800e0c1639edf9e96263d5ebec43fcc06d3638f04a59611287"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ae3eeb5edd74df742f684f8c8cd02024c9b00ff6d4f2e9d72fb79314a7123f2a"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "5d28da6f53169742213ca7472d494cfafe8a4c7a0a48326e3a272ae79f91f900"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "2873f8a5a8082145625dd3aba400204b8ac01b955b5005b2ab915b7bdb1722a7"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "5fe5ac5eeb08ddb40f2f1634c36093b18cf356e979d73510d6d5b177dacee8e2"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ee0d4859f48e0500f53834c7a40ea3356326fe28f44d2d6dc0755b1c60b5cdc9"]]
+  ]},
+ {"name": "ui-share-chat",
+  "calls": [
+   ["draw", "raster/ui-share-chat.txt", "22"],
+   ["draw", "raster/ui-share-chat.txt", "55"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "dabd39d8df1702ef809f0bb5f33f4b1f8b3072a38dd3ff7360f5286286a77f4b"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ffce3a61a2d3961c622e6ceef9589a9c5130db0df65c4a7da3ed3c7b53903602"]]
+  ]}
+]}

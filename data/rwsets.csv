@@ -41179,6 +41179,7 @@ address,function,file,kind,target
 0x4cb4c0,RelocateObject,src/graphics/pcx.cpp,function,
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,DisplayLog3do
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,HAPI_LoadFile
+0x4cb560,Load3do,src/graphics/pcx.cpp,call,LoadDataRegisterModel
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,RelocateObject
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,ReplayImport::Answered
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,ReplayImport::AnsweredPointer
@@ -51293,7 +51294,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNative
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreateObjectState
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -51305,6 +51306,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNative
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreatePlayerObjectState
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53186,10 +53188,10 @@ address,function,file,kind,target
 ,GlueScriptsApply,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsApply,src/wasm/glue_tables.cpp,global_escape,s_scriptsGlue
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueCall
-,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueResult
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadAddress
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
@@ -53200,6 +53202,7 @@ address,function,file,kind,target
 ,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueResult
 ,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadAddress
 ,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
@@ -58492,6 +58495,8 @@ address,function,file,kind,target
 ,LoadDataRegister,src/state/load_data.cpp,function,
 ,LoadDataRegisterFrame,src/state/load_data.cpp,call,Register
 ,LoadDataRegisterFrame,src/state/load_data.cpp,function,
+,LoadDataRegisterModel,src/state/load_data.cpp,call,Register
+,LoadDataRegisterModel,src/state/load_data.cpp,function,
 ,LoadDataRegisterTable,src/state/load_data.cpp,call,Register
 ,LoadDataRegisterTable,src/state/load_data.cpp,function,
 ,LoadDataStoreByte,src/state/load_data.cpp,call,FindRegistered
@@ -59265,6 +59270,12 @@ address,function,file,kind,target
 ,MapPoint,src/map/terrain.cpp,field_write,Point16::x
 ,MapPoint,src/map/terrain.cpp,field_write,Point16::y
 ,MapPoint,src/map/terrain.cpp,function,
+,MapPointer,src/state/load_data.cpp,call,FatalAddress
+,MapPointer,src/state/load_data.cpp,call,FindRegistered
+,MapPointer,src/state/load_data.cpp,call,MapRegistered
+,MapPointer,src/state/load_data.cpp,field_read,Registered::native
+,MapPointer,src/state/load_data.cpp,function,
+,MapPointer,src/state/load_data.cpp,global_read,s_registered
 ,MapPublishCellsChanged,src/game/map_events.h,call,HarnessMapEvent
 ,MapPublishCellsChanged,src/game/map_events.h,call,SchedPublish
 ,MapPublishCellsChanged,src/game/map_events.h,call,memset
@@ -59293,6 +59304,7 @@ address,function,file,kind,target
 ,MapRegistered,src/state/load_data.cpp,call,Grow
 ,MapRegistered,src/state/load_data.cpp,call,HashBytes
 ,MapRegistered,src/state/load_data.cpp,call,RelocateGaf
+,MapRegistered,src/state/load_data.cpp,call,RelocateModelNode
 ,MapRegistered,src/state/load_data.cpp,call,RelocateTable
 ,MapRegistered,src/state/load_data.cpp,call,memcpy
 ,MapRegistered,src/state/load_data.cpp,call,memset
@@ -67524,6 +67536,19 @@ address,function,file,kind,target
 ,RelocateGaf,src/state/load_data.cpp,deref_write,*int
 ,RelocateGaf,src/state/load_data.cpp,field_read,Registered::native
 ,RelocateGaf,src/state/load_data.cpp,function,
+,RelocateModelNode,src/state/load_data.cpp,call,FatalAddress
+,RelocateModelNode,src/state/load_data.cpp,call,MapPointer
+,RelocateModelNode,src/state/load_data.cpp,call,Rebase
+,RelocateModelNode,src/state/load_data.cpp,call,RelocateModelNode
+,RelocateModelNode,src/state/load_data.cpp,deref_read,*unsigned int
+,RelocateModelNode,src/state/load_data.cpp,deref_write,*unsigned int
+,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::child
+,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::faceCount
+,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::faces
+,RelocateModelNode,src/state/load_data.cpp,field_read,Object3do::sibling
+,RelocateModelNode,src/state/load_data.cpp,field_read,Registered::native
+,RelocateModelNode,src/state/load_data.cpp,field_read,Registered::size
+,RelocateModelNode,src/state/load_data.cpp,function,
 ,RelocateTable,src/state/load_data.cpp,call,FatalAddress
 ,RelocateTable,src/state/load_data.cpp,call,FindRegistered
 ,RelocateTable,src/state/load_data.cpp,call,MapRegistered
@@ -68366,6 +68391,7 @@ address,function,file,kind,target
 ,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,FormatCode
 ,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,FormatSelfIndex
 ,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,FormatVector
+,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,LoadNativeIfLoadData
 ,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,ReplayAddLoadName
 ,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,ReplayAddObjectName
 ,ReplayFormatObjectField,src/harness/replay_objects.cpp,call,ReplayAddWeapon

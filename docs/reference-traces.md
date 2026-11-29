@@ -221,7 +221,7 @@ the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `re
 `reference-traces-v54`, and the kit at `interfaces-v66`, on the commit of `reference-traces-v55`, pairs with it, as do the kits at `interfaces-v67` and
 `interfaces-v68`, the kit at `interfaces-v69`, on the commit of `reference-traces-v56`, pairs with it, as does the kit at `interfaces-v70`,
 and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs with it, as do the kits at `interfaces-v72` and
-`interfaces-v73`, and the kits at `interfaces-v74` to `interfaces-v84` (`interfaces-v84` is the recording of the reclaim pick of #1298), the kit at `interfaces-v85` (the re-recording of #1309), and the kit at `interfaces-v86` (#1295), on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v87` on, on the commit of `reference-traces-v59`, pair with it, until the next `reference-traces` tag.
+`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` on, on the commit of `reference-traces-v59`, pair with it, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -532,7 +532,7 @@ and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs 
 - `reference-traces-v59` (#1291): the digests, sounds, UI logs, events, frames, views and saves of v58, and the core
   gate's vectors of v58 with new ones added and none changed (`docs/core-gate.md`): the raster group's 14 vectors,
   `reference/core/raster.json`, #1291 (the frames the host draws from the stored display lists, judged by hash). Its kit
-  is `interfaces-v87`, the next free tag in merge order when this was written.
+  is `interfaces-v88`, the next free tag in merge order when this was written.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

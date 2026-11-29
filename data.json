@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-29T05:05:04+00:00",
+ "generated": "2026-11-29T06:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 64,
-   "total": 69
+   "done": 65,
+   "total": 70
   },
   "180": {
    "done": 38,
@@ -472,7 +472,7 @@
     "number": 1195,
     "title": "Spec: Write the AI spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1195",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -598,7 +598,7 @@
    "kit_note": "recordings gate",
    "recordings": 8,
    "spec": "done",
-   "spec_pin": 78,
+   "spec_pin": 84,
    "impl": "built",
    "active": false,
    "issue": {
@@ -609,6 +609,20 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 80,
+     "title": "Implementer: impl/orders-v84",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/80",
+     "live": false
+    },
+    {
+     "number": 79,
+     "title": "Update: Pin the orders spec to interfaces-v84",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/79",
+     "live": false
+    },
     {
      "number": 72,
      "title": "Implementer: impl/orders",

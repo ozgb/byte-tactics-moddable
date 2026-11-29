@@ -410,6 +410,10 @@ static int check_layout(wl_loader* loader)
             set_error(loader, "module %s: window [%#x, %#x) reaches the load data at %#x", an, (unsigned)a_low, (unsigned)a_high, l->load_data_base);
             return 0;
         }
+        if (l->has_view && a_high > l->view_base) {
+            set_error(loader, "module %s: window [%#x, %#x) reaches the view at %#x", an, (unsigned)a_low, (unsigned)a_high, l->view_base);
+            return 0;
+        }
         for (b = a->next; b; b = b->next) {
             const char* bn = wl_json_get(b, "name")->text;
             unsigned long long b_low = (unsigned long long)wl_json_get(b, "data_base")->number;
@@ -437,6 +441,7 @@ int wl_load_manifest_text(wl_loader* loader, const char* text, size_t size, cons
     const wl_json* entry;
     const wl_json* scratch;
     const wl_json* load_data;
+    const wl_json* view;
     wl_layout layout;
     char owner[128];
     memset(&layout, 0, sizeof layout);
@@ -512,6 +517,32 @@ int wl_load_manifest_text(wl_loader* loader, const char* text, size_t size, cons
         if ((layout.has_block && layout.load_data_base < (unsigned long long)layout.block_base + layout.block_max)
             || layout.load_data_base < (unsigned long long)layout.scratch_base + layout.scratch_size) {
             set_error(loader, "%s: load_data [%#x, +%#x) does not lie above the block and the scratch area", name, layout.load_data_base, layout.load_data_size);
+            goto bad;
+        }
+    }
+    view = wl_json_get(root, "view");
+    if (view) {
+        unsigned long long end;
+        unsigned long long lowest = (unsigned long long)layout.scratch_base + layout.scratch_size;
+        if (view->kind != WL_JSON_ARRAY || wl_json_count(view) != 2 || view->first->kind != WL_JSON_NUMBER
+            || view->first->next->kind != WL_JSON_NUMBER || view->first->number < 0 || view->first->next->number <= 0) {
+            set_error(loader, "%s: view must be [base, size] with a size above 0", name);
+            goto bad;
+        }
+        layout.has_view = 1;
+        layout.view_base = (unsigned)view->first->number;
+        layout.view_size = (unsigned)view->first->next->number;
+        end = (unsigned long long)layout.view_base + layout.view_size;
+        if (end > (unsigned long long)layout.pages * 65536ull) {
+            set_error(loader, "%s: view [%#x, +%#x) does not fit the memory", name, layout.view_base, layout.view_size);
+            goto bad;
+        }
+        if (layout.has_block && (unsigned long long)layout.block_base + layout.block_max > lowest)
+            lowest = (unsigned long long)layout.block_base + layout.block_max;
+        if (layout.has_load_data && (unsigned long long)layout.load_data_base + layout.load_data_size > lowest)
+            lowest = (unsigned long long)layout.load_data_base + layout.load_data_size;
+        if (layout.view_base < lowest) {
+            set_error(loader, "%s: view [%#x, +%#x) does not lie above the block, the scratch area and the load data", name, layout.view_base, layout.view_size);
             goto bad;
         }
     }

@@ -424,7 +424,7 @@ struct InterfaceCalls {
 
 // What the host delivers to the simulation for the module. Hooks: none.
 struct CommandCalls {
-    // Publishes an event of a PresentationCommandKind, a payload of size bytes that starts with its interface's event header, as the interface's event; the host refuses any other kind, and delivers the event at once, since the module runs while no tick does.
+    // Publishes an event of a PresentationCommandKind, a payload of size bytes that starts with its interface's event header, as the interface's event; the host refuses any other kind and a size other than the sizeof of the kind's payload struct (docs/module-abi.md, section 17), and delivers the event at once, since the module runs while no tick does.
     void (__stdcall* Send)(const void* event, unsigned int size);
 };
 

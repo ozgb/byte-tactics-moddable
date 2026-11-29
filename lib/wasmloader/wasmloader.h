@@ -52,6 +52,9 @@ typedef struct wl_layout {
     int has_load_data;
     unsigned load_data_base;
     unsigned load_data_size;
+    int has_view;
+    unsigned view_base;
+    unsigned view_size;
 } wl_layout;
 
 wl_loader* WL_CALL wl_create(const wl_config* config, char* error, size_t error_size);

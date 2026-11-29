@@ -7,8 +7,9 @@
   "block_max": 268435456,
   "scratch": [983040, 65536],
   "load_data": [269484032, 67108864],
-  "memory_pages": 5136,
-  "table_size": 528,
+  "view": [336592896, 8585216],
+  "memory_pages": 5267,
+  "table_size": 560,
   "stack_size": 4096,
   "window": 32768,
   "table_slots": 32,
@@ -40,7 +41,11 @@
     "weapons": 4,
     "wind_meteors": 3,
     "econworld": 5,
-    "pathworld": 4
+    "pathworld": 4,
+    "display": 1,
+    "sound": 1,
+    "interface": 1,
+    "commands": 1
   },
   "signatures": {
     "ai": {
@@ -55,6 +60,51 @@
       "UpdateSquads": [["int"], "void"],
       "CreateSquadManager": [["block"], "void"],
       "FreeSquadManager": [["block"], "void"]
+    },
+    "commands": {
+      "Send": [["linear", "int"], "void"]
+    },
+    "display": {
+      "FrameBegin": [["int", "int", "int"], "void"],
+      "FrameEnd": [[], "void"],
+      "Palette": [["linear"], "void"],
+      "TargetCreate": [["linear", "int", "int"], "void"],
+      "TargetFree": [["linear"], "void"],
+      "Target": [["linear"], "void"],
+      "Clip": [["int", "int", "int", "int"], "void"],
+      "Picture": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+      "Cursor": [["linear", "int", "int"], "void"],
+      "Sprite": [["linear", "int", "int"], "void"],
+      "SpriteOpaque": [["linear", "int", "int"], "void"],
+      "SpriteBlend": [["linear", "int", "int"], "void"],
+      "SpriteGray": [["linear", "int", "int"], "void"],
+      "SpriteShadow": [["linear", "int", "int"], "void"],
+      "SpriteLit": [["linear", "int", "int", "int"], "void"],
+      "SpriteErase": [["linear", "int", "int", "int"], "void"],
+      "Lens": [["linear", "int", "int"], "void"],
+      "Quad": [["linear", "linear", "linear"], "void"],
+      "Blit": [["linear", "int", "int"], "void"],
+      "Copy": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+      "Clear": [["int"], "void"],
+      "Fill": [["int", "int", "int", "int", "int"], "void"],
+      "Fade": [["int", "int", "int", "int", "int"], "void"],
+      "Gray": [["int", "int", "int", "int"], "void"],
+      "Dither": [["int", "int", "int", "int", "int"], "void"],
+      "Outline": [["int", "int", "int", "int", "int"], "void"],
+      "OutlineLit": [["int", "int", "int", "int", "int"], "void"],
+      "Line": [["int", "int", "int", "int", "int"], "void"],
+      "Pixel": [["int", "int", "int"], "void"],
+      "Circle": [["int", "int", "int", "int"], "void"],
+      "CircleDashed": [["int", "int", "int", "int", "int", "int"], "void"],
+      "Polygon": [["int", "linear", "int"], "void"],
+      "Text": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+      "Pixels": [["int", "int", "linear"], "void"],
+      "Terrain": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+      "Model": [["linear"], "void"],
+      "Cargo": [["linear"], "void"],
+      "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+      "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+      "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
     },
     "economy": {
       "RegionSize": [["linear"], "int"],
@@ -98,6 +148,31 @@
       "FirstFeatureSpot": [[], "int"],
       "UpdateFeatureSpot": [["int"], "int"],
       "FindFeatureAtPos": [["linear", "linear", "linear"], "int"]
+    },
+    "files": {
+      "OpenRead": [["linear"], "handle"],
+      "Close": [["handle"], "int"],
+      "Seek": [["handle", "int"], "int"],
+      "Tell": [["handle"], "int"],
+      "Read": [["handle", "linear", "int"], "int"],
+      "Length": [["handle"], "int"],
+      "LengthByName": [["linear"], "int"],
+      "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+      "MatchWildcard": [["linear", "linear"], "int"],
+      "FindFirst": [["linear", "linear", "int", "int"], "int"],
+      "FindNext": [["int", "linear"], "int"],
+      "FindClose": [["int"], "int"],
+      "CountDirectoryEntries": [["linear", "int"], "int"]
+    },
+    "interface": {
+      "Scroll": [["int", "int", "int"], "void"],
+      "View": [["int", "int"], "void"],
+      "Select": [["int", "linear"], "void"],
+      "Group": [["int", "int", "linear"], "void"],
+      "Groupsel": [["int", "int", "linear"], "void"],
+      "Pause": [["int"], "void"],
+      "Console": [["linear"], "void"],
+      "StartMatch": [["linear"], "int"]
     },
     "los_radar": {
       "GetMapCell": [["int", "int"], "block"],
@@ -246,6 +321,11 @@
       "Init": [["linear", "block", "int"], "void"],
       "Shutdown": [[], "block"]
     },
+    "presentation": {
+      "Load": [["linear"], "int"],
+      "Frame": [["linear"], "int"],
+      "Shutdown": [[], "void"]
+    },
     "scripts": {
       "ObjectStateSize": [["linear"], "int"],
       "QueryScript": [["block", "linear", "linear", "linear", "linear", "linear"], "int"],
@@ -298,6 +378,16 @@
       "FindSlotByDpid": [["int"], "int"],
       "SchedPassDeliver": [["int"], "void"],
       "Emit": [["linear", "int"], "void"]
+    },
+    "sound": {
+      "Play": [["linear", "int", "int", "int", "int", "int"], "void"],
+      "Loop": [["linear", "int", "int", "int", "int", "int"], "void"],
+      "PlayFile": [["linear", "int"], "void"],
+      "Wav": [["linear"], "void"],
+      "WavLoop": [["linear"], "void"],
+      "WavFile": [["linear"], "void"],
+      "StopAll": [[], "void"],
+      "StopStream": [[], "void"]
     },
     "targeting": {
       "GetWeaponTargetUnit": [["block", "int"], "block"],
@@ -1363,6 +1453,111 @@
       },
       "imports": {
 
+      }
+    },
+    {
+      "name": "presentation",
+      "interface": "presentation",
+      "majors": {
+        "presentation": 1,
+        "display": 1,
+        "sound": 1,
+        "interface": 1,
+        "commands": 1,
+        "files": 3,
+        "view": 2
+      },
+      "data_base": 688128,
+      "table_base": 528,
+      "blocked": "a clean-room module only: the native presentation is behind no seam, so the repository builds no module of it",
+      "exports": ["Load", "Frame", "Shutdown"],
+      "data": [],
+      "slots": {
+        "Load": [["linear"], "int"],
+        "Frame": [["linear"], "int"],
+        "Shutdown": [[], "void"]
+      },
+      "imports": {
+        "display": {
+          "FrameBegin": [["int", "int", "int"], "void"],
+          "FrameEnd": [[], "void"],
+          "Palette": [["linear"], "void"],
+          "TargetCreate": [["linear", "int", "int"], "void"],
+          "TargetFree": [["linear"], "void"],
+          "Target": [["linear"], "void"],
+          "Clip": [["int", "int", "int", "int"], "void"],
+          "Picture": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+          "Cursor": [["linear", "int", "int"], "void"],
+          "Sprite": [["linear", "int", "int"], "void"],
+          "SpriteOpaque": [["linear", "int", "int"], "void"],
+          "SpriteBlend": [["linear", "int", "int"], "void"],
+          "SpriteGray": [["linear", "int", "int"], "void"],
+          "SpriteShadow": [["linear", "int", "int"], "void"],
+          "SpriteLit": [["linear", "int", "int", "int"], "void"],
+          "SpriteErase": [["linear", "int", "int", "int"], "void"],
+          "Lens": [["linear", "int", "int"], "void"],
+          "Quad": [["linear", "linear", "linear"], "void"],
+          "Blit": [["linear", "int", "int"], "void"],
+          "Copy": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+          "Clear": [["int"], "void"],
+          "Fill": [["int", "int", "int", "int", "int"], "void"],
+          "Fade": [["int", "int", "int", "int", "int"], "void"],
+          "Gray": [["int", "int", "int", "int"], "void"],
+          "Dither": [["int", "int", "int", "int", "int"], "void"],
+          "Outline": [["int", "int", "int", "int", "int"], "void"],
+          "OutlineLit": [["int", "int", "int", "int", "int"], "void"],
+          "Line": [["int", "int", "int", "int", "int"], "void"],
+          "Pixel": [["int", "int", "int"], "void"],
+          "Circle": [["int", "int", "int", "int"], "void"],
+          "CircleDashed": [["int", "int", "int", "int", "int", "int"], "void"],
+          "Polygon": [["int", "linear", "int"], "void"],
+          "Text": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+          "Pixels": [["int", "int", "linear"], "void"],
+          "Terrain": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+          "Model": [["linear"], "void"],
+          "Cargo": [["linear"], "void"],
+          "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+          "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+          "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
+        },
+        "sound": {
+          "Play": [["linear", "int", "int", "int", "int", "int"], "void"],
+          "Loop": [["linear", "int", "int", "int", "int", "int"], "void"],
+          "PlayFile": [["linear", "int"], "void"],
+          "Wav": [["linear"], "void"],
+          "WavLoop": [["linear"], "void"],
+          "WavFile": [["linear"], "void"],
+          "StopAll": [[], "void"],
+          "StopStream": [[], "void"]
+        },
+        "interface": {
+          "Scroll": [["int", "int", "int"], "void"],
+          "View": [["int", "int"], "void"],
+          "Select": [["int", "linear"], "void"],
+          "Group": [["int", "int", "linear"], "void"],
+          "Groupsel": [["int", "int", "linear"], "void"],
+          "Pause": [["int"], "void"],
+          "Console": [["linear"], "void"],
+          "StartMatch": [["linear"], "int"]
+        },
+        "commands": {
+          "Send": [["linear", "int"], "void"]
+        },
+        "files": {
+          "OpenRead": [["linear"], "handle"],
+          "Close": [["handle"], "int"],
+          "Seek": [["handle", "int"], "int"],
+          "Tell": [["handle"], "int"],
+          "Read": [["handle", "linear", "int"], "int"],
+          "Length": [["handle"], "int"],
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "MatchWildcard": [["linear", "linear"], "int"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"],
+          "CountDirectoryEntries": [["linear", "int"], "int"]
+        }
       }
     }
   ]

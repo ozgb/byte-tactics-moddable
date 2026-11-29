@@ -670,7 +670,7 @@ game,harness,call,HarnessWeaponsEvent,1
 game,harness,call,HarnessWindMeteorsEvent,1
 game,harness,call,ReplayImport::Answered,6
 game,harness,call,ReplayImport::AnsweredPointer,4
-game,harness,call,ReplayImport::Int,9
+game,harness,call,ReplayImport::Int,10
 game,harness,call,ReplayImport::Nested,1
 game,harness,call,ReplayImport::Ptr,8
 game,harness,call,ReplayImport::Result,2

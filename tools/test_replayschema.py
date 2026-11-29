@@ -1784,7 +1784,7 @@ class Services(unittest.TestCase):
         answers = rs.render_service_answers(ann["services"], rs.linked_services(ann["services"]))
         body = answers[answers.index("case RI_SIM_REALLOC: {"):]
         body = body[:body.index("    }\n")]
-        self.assertIn("AddFreeName(t, c.args[0].v.p, c.args[1].v.i);", body)
+        self.assertIn("AddAllocName(t, c.args[0].v.p);", body)
         self.assertIn("c.Return(ReallocAnswer(result, c.args[0].v.p, (unsigned)c.args[1].v.i));", body)
         self.assertIn("AddRealloc(t, a[0].v.p, (c.result.kind == 1 ? c.result.v.p : nullptr));", rs.render_service_end(ann["services"]))
 

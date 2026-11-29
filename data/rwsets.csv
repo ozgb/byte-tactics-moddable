@@ -43124,9 +43124,7 @@ address,function,file,kind,target
 ,AddAlloc,src/harness/replay.cpp,call,ReplayObjectTable::Forget
 ,AddAlloc,src/harness/replay.cpp,call,ReplayText::Add
 ,AddAlloc,src/harness/replay.cpp,call,Table
-,AddAlloc,src/harness/replay.cpp,call,push_back
 ,AddAlloc,src/harness/replay.cpp,call,strcmp
-,AddAlloc,src/harness/replay.cpp,field_maybe_written,ReplayObjectTable::allocated
 ,AddAlloc,src/harness/replay.cpp,field_read,ReplayAllocTag::kind
 ,AddAlloc,src/harness/replay.cpp,field_read,ReplayAllocTag::tag
 ,AddAlloc,src/harness/replay.cpp,field_read,ReplaySubsystem::forgetsAllocations
@@ -43194,6 +43192,20 @@ address,function,file,kind,target
 ,AddFixed,src/movement/motion.cpp,function,
 ,AddFloatBits,src/harness/replay.cpp,call,ReplayValue
 ,AddFloatBits,src/harness/replay.cpp,function,
+,AddFreeName,src/harness/replay.cpp,call,AddAllocName
+,AddFreeName,src/harness/replay.cpp,call,ReplayObjectTable::Find
+,AddFreeName,src/harness/replay.cpp,call,ReplayObjectTable::ForgetRange
+,AddFreeName,src/harness/replay.cpp,call,ReplayObjectTable::NameOf
+,AddFreeName,src/harness/replay.cpp,call,ReplayText::Add
+,AddFreeName,src/harness/replay.cpp,call,ReplayText::AddChar
+,AddFreeName,src/harness/replay.cpp,call,ReplayText::AddUnsigned
+,AddFreeName,src/harness/replay.cpp,call,Table
+,AddFreeName,src/harness/replay.cpp,field_read,ReplayAllocTag::kind
+,AddFreeName,src/harness/replay.cpp,field_read,ReplayObjectKind::name
+,AddFreeName,src/harness/replay.cpp,function,
+,AddFreeName,src/harness/replay.cpp,global_read,kReplayAllocTagCount@src/harness/replay_schema.h
+,AddFreeName,src/harness/replay.cpp,global_read,kReplayAllocTags@src/harness/replay_schema.h
+,AddFreeName,src/harness/replay.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,AddFront,src/orders/order_list.cpp,call,operator Order *
 ,AddFront,src/orders/order_list.cpp,call,operator!=
 ,AddFront,src/orders/order_list.cpp,call,operator->
@@ -56562,6 +56574,10 @@ address,function,file,kind,target
 ,ImportObjects,src/harness/replay.cpp,call,ImportFieldWanted
 ,ImportObjects,src/harness/replay.cpp,call,ImportWrittenObjects
 ,ImportObjects,src/harness/replay.cpp,call,ReplayCaptureObjects
+,ImportObjects,src/harness/replay.cpp,call,ReplayObjectTable::Counts
+,ImportObjects,src/harness/replay.cpp,call,ReplayObjectTable::DropUnprinted
+,ImportObjects,src/harness/replay.cpp,call,ReplayText::Data
+,ImportObjects,src/harness/replay.cpp,call,ReplayText::Size
 ,ImportObjects,src/harness/replay.cpp,call,ReplayWalk
 ,ImportObjects,src/harness/replay.cpp,call,SetsOfKind
 ,ImportObjects,src/harness/replay.cpp,deref_read,*Recording
@@ -56569,6 +56585,7 @@ address,function,file,kind,target
 ,ImportObjects,src/harness/replay.cpp,deref_read,*unsigned short
 ,ImportObjects,src/harness/replay.cpp,field_escape,ReplayRoots::kind
 ,ImportObjects,src/harness/replay.cpp,field_escape,ReplayRoots::object
+,ImportObjects,src/harness/replay.cpp,field_maybe_written,Recording::table
 ,ImportObjects,src/harness/replay.cpp,field_read,Recording::known
 ,ImportObjects,src/harness/replay.cpp,field_read,Recording::table
 ,ImportObjects,src/harness/replay.cpp,field_read,ReplayRoots::count
@@ -67782,10 +67799,6 @@ address,function,file,kind,target
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,ReplayText::Add
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,ReplayText::AddChar
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,ReplayText::AddUnsigned
-,ReplayAddObjectName,src/harness/replay_objects.cpp,call,begin
-,ReplayAddObjectName,src/harness/replay_objects.cpp,call,end
-,ReplayAddObjectName,src/harness/replay_objects.cpp,call,find
-,ReplayAddObjectName,src/harness/replay_objects.cpp,field_maybe_written,ReplayObjectTable::allocated
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,field_read,ReplayInsideSite::container
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::name
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::polyCount
@@ -68522,6 +68535,7 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddAlloc
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddAllocName
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddDoubleBits
+,ReplayImportEnd,src/harness/replay_services.inc,call,AddFreeName
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddHandle
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddRealloc
 ,ReplayImportEnd,src/harness/replay_services.inc,call,AddResult
@@ -68738,6 +68752,22 @@ address,function,file,kind,target
 ,ReplayObjectTable::ClearLoadUses,src/harness/replay_objects.cpp,function,
 ,ReplayObjectTable::Count,src/harness/replay_objects.h,field_read,ReplayObjectTable::count
 ,ReplayObjectTable::Count,src/harness/replay_objects.h,function,
+,ReplayObjectTable::Counts,src/harness/replay_objects.cpp,deref_write,*unsigned int
+,ReplayObjectTable::Counts,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
+,ReplayObjectTable::Counts,src/harness/replay_objects.cpp,function,
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,ReplayObjectTable::Unbind
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,sprintf
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,strlen
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,call,strstr
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,deref_read,*char
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,deref_read,*unsigned int
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::name
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::table
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,field_write,ReplayObjectTable::count
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,function,
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,global_read,kReplayObjectKindCount@src/harness/replay_schema.h
+,ReplayObjectTable::DropUnprinted,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,ReplayObjectTable::Find,src/harness/replay_objects.cpp,call,PointerHash
 ,ReplayObjectTable::Find,src/harness/replay_objects.cpp,call,TableIndex
 ,ReplayObjectTable::Find,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::table
@@ -68747,6 +68777,12 @@ address,function,file,kind,target
 ,ReplayObjectTable::Forget,src/harness/replay_objects.cpp,call,ReplayObjectTable::Rebuild
 ,ReplayObjectTable::Forget,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
 ,ReplayObjectTable::Forget,src/harness/replay_objects.cpp,function,
+,ReplayObjectTable::ForgetRange,src/harness/replay_objects.cpp,call,ReplayObjectTable::Rebuild
+,ReplayObjectTable::ForgetRange,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::table
+,ReplayObjectTable::ForgetRange,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
+,ReplayObjectTable::ForgetRange,src/harness/replay_objects.cpp,function,
+,ReplayObjectTable::ForgetRange,src/harness/replay_objects.cpp,global_read,kReplayObjectKindCount@src/harness/replay_schema.h
+,ReplayObjectTable::ForgetRange,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,ReplayObjectTable::LoadUses,src/harness/replay_objects.h,field_read,ReplayObjectTable::loadUses
 ,ReplayObjectTable::LoadUses,src/harness/replay_objects.h,function,
 ,ReplayObjectTable::Name,src/harness/replay_objects.cpp,call,ReplayFail
@@ -68758,6 +68794,13 @@ address,function,file,kind,target
 ,ReplayObjectTable::Name,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
 ,ReplayObjectTable::Name,src/harness/replay_objects.cpp,function,
 ,ReplayObjectTable::Name,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,call,ReplayObjectTable::Find
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,deref_write,*unsigned int
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::table
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,field_read,ReplayObjectTable::count
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,function,
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,global_read,kReplayObjectKindCount@src/harness/replay_schema.h
+,ReplayObjectTable::NameOf,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,ReplayObjectTable::NoteClassChange,src/harness/replay_objects.cpp,call,push_back
 ,ReplayObjectTable::NoteClassChange,src/harness/replay_objects.cpp,field_maybe_written,ReplayObjectTable::classChanges
 ,ReplayObjectTable::NoteClassChange,src/harness/replay_objects.cpp,function,
@@ -71209,9 +71252,13 @@ address,function,file,kind,target
 ,SimFree,src/state/block.cpp,call,FreeLocked
 ,SimFree,src/state/block.cpp,call,Guard::~Guard
 ,SimFree,src/state/block.cpp,call,ReplayImport::Answered
+,SimFree,src/state/block.cpp,call,ReplayImport::Int
 ,SimFree,src/state/block.cpp,call,ReplayImport::Ptr
 ,SimFree,src/state/block.cpp,call,ReplayImport::~ReplayImport
+,SimFree,src/state/block.cpp,call,SimPayloadSize
 ,SimFree,src/state/block.cpp,field_read,AllocHooks::removed
+,SimFree,src/state/block.cpp,field_read,ReplayImport::active
+,SimFree,src/state/block.cpp,field_read,ReplayImport::answering
 ,SimFree,src/state/block.cpp,function,
 ,SimFree,src/state/block.cpp,global_read,g_allocHooks
 ,SimFree,src/state/block.cpp,indirect_call,indirect via void (*const)(void *) __attribute__((cdecl)) [AllocHooks::removed]
@@ -71231,6 +71278,17 @@ address,function,file,kind,target
 ,SimOwns,src/state/block.cpp,call,Size
 ,SimOwns,src/state/block.cpp,function,
 ,SimOwns,src/state/block.cpp,global_read,g_base
+,SimPayloadSize,src/state/block.cpp,call,At
+,SimPayloadSize,src/state/block.cpp,call,Guard::~Guard
+,SimPayloadSize,src/state/block.cpp,call,SimOwns
+,SimPayloadSize,src/state/block.cpp,call,Size
+,SimPayloadSize,src/state/block.cpp,field_read,BlockChunk::aux
+,SimPayloadSize,src/state/block.cpp,field_read,BlockChunk::size
+,SimPayloadSize,src/state/block.cpp,function,
+,SimPayloadSize,src/state/block.cpp,global_read,g_base
+,SimPayloadSize,src/state/block.cpp,global_read,kChunkHeader
+,SimPayloadSize,src/state/block.cpp,global_read,kFirstChunk
+,SimPayloadSize,src/state/block.cpp,global_read,kFreeBit
 ,SimRandStream,src/state/block.cpp,call,Guard::~Guard
 ,SimRandStream,src/state/block.cpp,call,Head
 ,SimRandStream,src/state/block.cpp,field_escape,bx_rand_state::holdrand
@@ -71333,14 +71391,11 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,call,ReplayText::Clear
 ,SlotEnter,src/harness/replay.cpp,call,ReplayText::Data
 ,SlotEnter,src/harness/replay.cpp,call,SetsOfKind
-,SlotEnter,src/harness/replay.cpp,call,Table
-,SlotEnter,src/harness/replay.cpp,call,clear
 ,SlotEnter,src/harness/replay.cpp,call,host_thread_id
 ,SlotEnter,src/harness/replay.cpp,call,operator=
 ,SlotEnter,src/harness/replay.cpp,call,strcmp
 ,SlotEnter,src/harness/replay.cpp,deref_read,*Recording
 ,SlotEnter,src/harness/replay.cpp,field_maybe_written,Recording::known
-,SlotEnter,src/harness/replay.cpp,field_maybe_written,ReplayObjectTable::allocated
 ,SlotEnter,src/harness/replay.cpp,field_read,Game::ticks
 ,SlotEnter,src/harness/replay.cpp,field_read,Recording::callCache
 ,SlotEnter,src/harness/replay.cpp,field_read,Recording::first

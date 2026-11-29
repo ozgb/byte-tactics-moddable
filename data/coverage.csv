@@ -128,7 +128,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,448,357,6689,4362,2520,1153,,26,
+game,*,,451,358,6734,4367,2554,1155,,26,
 game,??$AiFillHeader@UAiLimit@@@@YGXPAUAiLimit@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiLimit@@@@YGXPAUAiLimit@@H@Z,0,console
 game,??$AiFillHeader@UAiPlan@@@@YGXPAUAiPlan@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiPlan@@@@YGXPAUAiPlan@@H@Z,0,console
 game,??$AiFillHeader@UAiWeight@@@@YGXPAUAiWeight@@H@Z,src/game/ai_events.h,1,0,0,0,0,0,??$AiFillHeader@UAiWeight@@@@YGXPAUAiWeight@@H@Z,0,console
@@ -788,7 +788,7 @@ pathfinding,WriteCells,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteCells@?A0x@@YGXPBUS
 pathfinding,WriteNodes,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteNodes@?A0x@@YGXPBUStateWriter@@PAVPathfinder@@@Z,0,test-only
 pathfinding,WriteRequest,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteRequest@?A0x@@YGXPBUStateWriter@@HHPBUPathRequest@@I@Z,0,demo: hpa
 pathfinding,WriteSearch,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteSearch@?A0x@@YGXPBUStateWriter@@PAUHpaView@?A0x@@@Z,0,demo: hpa
-platform,*,,1321,443,13556,3871,3806,1118,,88,
+platform,*,,1322,443,13583,3871,3814,1118,,88,
 platform,AbortProgram,src/debug/debug_lib.cpp,1,0,0,0,0,0,?AbortProgram@@YGXXZ,0,
 platform,ActiveName,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ActiveName@?A0x@@YGPBDXZ,0,
 platform,AddAnimplayPointer,src/game/data_files.cpp,0,0,0,0,0,0,?AddAnimplayPointer@@YGXPAX@Z,1,
@@ -1329,6 +1329,7 @@ platform,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueOrde
 platform,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueOrdersTimedRunSecondaryOrders@?A0x@@YGXPAUUnit@@@Z,0,
 platform,GlueOutOfFuel,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutOfFuel@@YGHPAIPAPBD@Z,0,
 platform,GlueOutPointer,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutPointer@@YGXPAUGlueModule@@IPAXI@Z,0,
+platform,GlueOutPtrCell,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutPtrCell@@YGXPAUGlueModule@@IPAPAXIII@Z,0,
 platform,GluePathfindingCancel,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingCancel@?A0x@@YGXI@Z,0,
 platform,GluePathfindingCellsChanged,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingCellsChanged@?A0x@@YGXHHHHIH@Z,0,
 platform,GluePathfindingInit,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingInit@?A0x@@YGXPBUPathMapInfo@@PAXI@Z,0,
@@ -1815,7 +1816,7 @@ players,VictoryUnitTypePassesX::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?Save
 players,VictoryUnitTypePassesZ::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,VictoryUnitTypePassesZ::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,WriteCondition,src/game/players.cpp,1,0,0,0,0,0,?WriteCondition@@YGXPBUStateWriter@@PBDPAVMissionCondition@@@Z,0,test-only
-presentation,*,,1156,761,31773,16259,12126,5080,,295,
+presentation,*,,1156,761,31775,16261,12126,5080,,295,
 presentation,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,src/graphics/memory_cache.h,1,0,0,0,0,0,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,0,
 presentation,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,src/ingame/info_panel.cpp,1,0,0,0,0,0,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,0,
 presentation,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,src/ingame/markers.cpp,1,0,0,0,0,0,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,0,

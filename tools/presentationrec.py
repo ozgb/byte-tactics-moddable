@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Read a presentation recording (docs/presentation-recordings.md).
+
+    presentationrec.py FILE [--views DIR]    print each frame's header; with --views, check the view of every frame
+                                             whose tick has a DIR/<tick>.bin against it
+
+`frames(data)` yields one `Frame` for each frame record of a presentation.bin, with the view rebuilt from its whole, delta or same record.
+"""
+from __future__ import annotations
+
+import argparse
+import lzma
+import struct
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Iterator
+
+MAGIC = b"BTPR"
+VERSION = 1
+HEADER = struct.Struct("<4sHHIHH")
+FRAME = struct.Struct("<ccBBIIIII")
+MODE_NONE, MODE_WHOLE, MODE_DELTA, MODE_SAME = 0, 1, 2, 3
+INPUT_BYTES = 12
+EVENT_BYTES = 32
+
+
+class Error(Exception):
+    """A recording that does not follow the layout."""
+
+
+@dataclass
+class Header:
+    view_seed: int
+    width: int
+    height: int
+
+
+@dataclass
+class Frame:
+    number: int
+    tick: int
+    steps: int
+    match_event: int
+    mode: int
+    inputs: list[tuple[int, int, int]] = field(default_factory=list)
+    events: list[tuple[int, bytes]] = field(default_factory=list)
+    view: bytes | None = None
+    end: int = 0
+
+
+def load(path: Path) -> bytes:
+    """The bytes of a presentation.bin, or of its .xz."""
+    data = path.read_bytes()
+    return lzma.decompress(data) if path.suffix == ".xz" else data
+
+
+def header(data: bytes) -> Header:
+    if len(data) < HEADER.size:
+        raise Error("the file is shorter than its header")
+    magic, version, reserved, seed, width, height = HEADER.unpack_from(data)
+    if magic != MAGIC:
+        raise Error("the file does not start with BTPR")
+    if version != VERSION:
+        raise Error(f"version {version}, not {VERSION}")
+    if reserved != 0:
+        raise Error("the header's reserved field is not 0")
+    return Header(seed, width, height)
+
+
+def frames(data: bytes) -> Iterator[Frame]:
+    header(data)
+    at = HEADER.size
+    view: bytes | None = None
+    expect = 1
+    while at < len(data):
+        if len(data) - at < FRAME.size:
+            raise Error(f"offset {at}: a frame record is cut")
+        tag, match, mode, reserved, number, tick, steps, n, m = FRAME.unpack_from(data, at)
+        at += FRAME.size
+        if tag != b"F" or reserved != 0 or number != expect:
+            raise Error(f"offset {at - FRAME.size}: not the record of frame {expect}")
+        expect += 1
+        end = at + n * INPUT_BYTES + m * EVENT_BYTES
+        if end > len(data):
+            raise Error(f"frame {number}: the inputs and events run past the end of the file")
+        frame = Frame(number, tick, steps, match[0], mode)
+        for i in range(n):
+            frame.inputs.append(struct.unpack_from("<iii", data, at + i * INPUT_BYTES))
+        at += n * INPUT_BYTES
+        for i in range(m):
+            frame.events.append((struct.unpack_from("<i", data, at)[0], data[at + 4:at + EVENT_BYTES]))
+            at += EVENT_BYTES
+        if mode == MODE_NONE:
+            view = None
+        elif mode == MODE_WHOLE:
+            (size,) = struct.unpack_from("<I", data, at)
+            at += 4
+            if at + size > len(data):
+                raise Error(f"frame {number}: the whole view runs past the end of the file")
+            view = data[at:at + size]
+            at += size
+        elif mode == MODE_DELTA:
+            if view is None:
+                raise Error(f"frame {number}: a delta view with no view before it")
+            size, runs = struct.unpack_from("<II", data, at)
+            at += 8
+            out = bytearray(view[:size].ljust(size, b"\0"))
+            last = 0
+            for _ in range(runs):
+                offset, length = struct.unpack_from("<II", data, at)
+                at += 8
+                if offset < last or offset + length > size or at + length > len(data):
+                    raise Error(f"frame {number}: a run is out of order, outside the view or past the end of the file")
+                out[offset:offset + length] = data[at:at + length]
+                at += length
+                last = offset + length
+            view = bytes(out)
+        elif mode == MODE_SAME:
+            if view is None:
+                raise Error(f"frame {number}: a same view with no view before it")
+        else:
+            raise Error(f"frame {number}: view mode {mode}")
+        frame.view = view
+        frame.end = at
+        yield frame
+
+
+def check_views(data: bytes, directory: Path) -> tuple[int, str | None]:
+    """(how many views of `directory` the recording matches, the first difference or None)."""
+    seen = 0
+    last: Frame | None = None
+    for frame in frames(data):
+        stored = directory / f"{frame.tick}.bin"
+        if frame.view is not None and stored.is_file():
+            want = stored.read_bytes()
+            if want[8:] != frame.view:
+                return seen, f"frame {frame.number}, tick {frame.tick}: the view differs from {stored}"
+            seen += 1
+        last = frame
+    return seen, None if last is not None else "no frames"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("file", type=Path)
+    ap.add_argument("--views", type=Path, metavar="DIR")
+    args = ap.parse_args()
+    data = load(args.file)
+    head = header(data)
+    print(f"view seed {head.view_seed}, {head.width}x{head.height}")
+    if args.views is not None:
+        seen, diff = check_views(data, args.views)
+        print(f"{seen} views equal" if diff is None else f"{seen} views equal, then: {diff}")
+        sys.exit(0 if diff is None else 1)
+    for frame in frames(data):
+        print(f"{frame.number} tick {frame.tick} steps {frame.steps} match {frame.match_event} view {frame.mode}"
+              f" inputs {len(frame.inputs)} events {len(frame.events)}")
+
+
+if __name__ == "__main__":
+    main()

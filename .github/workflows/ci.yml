@@ -105,6 +105,9 @@ jobs:
       - name: Test the oracle kit export
         run: python3 tools/test_oraclekit.py
 
+      - name: Test the presentation recording reader
+        run: python3 tools/test_presentationrec.py
+
       - name: Commands as events
         run: |
           python3 tools/test_commands.py

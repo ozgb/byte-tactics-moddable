@@ -695,6 +695,23 @@ class Made(unittest.TestCase):
             self.assertIsNone(coregate.check_frame(frame), name)
             self.assertNotEqual(set(frame[16 + 1024:]), {3}, "%s draws nothing" % name)
 
+    def test_the_lists_of_1342_reach_what_they_name(self) -> None:
+        import rastermade
+        from collections import Counter
+
+        def colours(name: str) -> Counter:
+            return Counter(coregate.stored_frame(coregate.MADE, name, rastermade.TICK)[16 + 1024:])
+
+        self.assertEqual(set(colours("wrap-polygon-outside")) - {3}, {150})
+        self.assertNotIn(160, colours("model-archive-order"))
+        self.assertIn(90, colours("model-archive-order"))
+        self.assertEqual(set(colours("dither-wide")), {0, 3})
+        lists = rastermade.lists()
+        for name in ("model-noz-structure-hv", "model-noz-lit-rows", "dither-wide"):
+            self.assertIn(name, lists)
+        self.assertEqual({line.split(" ")[22] for line in lists["model-noz-structure-hv"].splitlines() if line.startswith("model ")},
+                         {"shv", "sh", "sv", "s", "hv", "h", "v", "-"})
+
     def test_the_fixture_rebuilds_as_stored(self) -> None:
         self.assertEqual(coregate.build_made_fixture(self.where / "fixture"), [])
 

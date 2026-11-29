@@ -29,6 +29,7 @@
 #include "../state/sim_globals.h"
 #include "block_scan.h"
 #include "path_results.h"
+#include "presentation_record.h"
 #include "event_results.h"
 #include "../game/ai_events.h"
 #include "../state/block.h"
@@ -198,6 +199,11 @@ static void Fail(const char* text)
 {
     host_log(text);
     host_exit(2);
+}
+
+void PrFailed(const char* text)
+{
+    Fail(text);
 }
 
 static void CloseCommands()
@@ -809,6 +815,7 @@ static void DeliverScriptedInput(const ScriptedInput* in)
         if (in->a == 0x12)
             s_altHeld = in->type == HOST_EVENT_KEY_DOWN;
     }
+    PrInput(in->type, in->mouse ? in->x : (int)in->a, in->mouse ? in->y : 0);
     host_inject_event(&ev);
     UiLogInput(in);
 }
@@ -1659,6 +1666,7 @@ static void ParseTestDisplay(char* cmdLine)
 }
 
 static char s_replayPath[260];
+static int s_record = 0;
 
 static void ParseTestReplay(char* cmdLine)
 {
@@ -1964,6 +1972,7 @@ void HarnessInit(char* cmdLine)
     ParseTestDump(cmdLine);
     ParseTestDisplay(cmdLine);
     ParseTestReplay(cmdLine);
+    s_record = PrParseSwitch(cmdLine);
     ParseTestCommands(cmdLine);
 
     char* q = flag + 9;
@@ -2113,6 +2122,8 @@ void HarnessLoadBegins()
     if (!HarnessTestMode())
         return;
     s_loadEnded = host_event_create(1, 0);
+    PrLoadBegins();
+    DlSetMatch(0);
     if (s_loadLine != 0)
         return;
     if (s_frontend)
@@ -2211,6 +2222,7 @@ static void FinishRun(bool early, const char* last)
         fclose(s_ui);
     s_ui = nullptr;
     DlClose();
+    PrClose();
     if (!early && s_displayTickLine != 0 && !s_displayTickDone) {
         sprintf(msg, "testmode: no frame was drawn at tick %u\n", s_displayTick);
         Fail(msg);
@@ -4888,15 +4900,18 @@ void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, 
     }
     if (name == nullptr || name[0] == '\0')
         name = "-";
-    fprintf(s_sound, "%u %s %s ", GameU32(GAME_TICK), kind, name);
+    char line[512];
+    int n = sprintf(line, "%u %s %s ", GameU32(GAME_TICK), kind, name);
     if (volume != nullptr)
-        fprintf(s_sound, "%d ", *volume);
+        n += sprintf(line + n, "%d ", *volume);
     else
-        fprintf(s_sound, "- ");
+        n += sprintf(line + n, "- ");
     if (position != nullptr)
-        fprintf(s_sound, "%d %d %d\n", position[0], position[1], position[2]);
+        sprintf(line + n, "%d %d %d\n", position[0], position[1], position[2]);
     else
-        fprintf(s_sound, "- - -\n");
+        sprintf(line + n, "- - -\n");
+    fputs(line, s_sound);
+    PrSound(line);
 }
 
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const tagPALETTEENTRY* entries)
@@ -4972,6 +4987,8 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
     unsigned tick = GameU32(GAME_TICK);
     if (DlIsOn() != 0 && s_replayPath[0] != '\0' && tick >= 1)
         DisplayReplayRun(s_replayPath, s_frameTicks, s_frameCount);
+    if (DlIsOn() != 0)
+        PrFrame(s_displayFrames + 1, tick, s_displaySteps);
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;
@@ -4993,6 +5010,7 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
     }
     s_displayFrames++;
     DlFrameEnd(s_displayFrames, tick, s_displaySteps, palette, list, cursor, cursorX, cursorY);
+    PrScopes(s_displayFrames, tick);
     s_displaySteps = 0;
 }
 
@@ -5261,6 +5279,8 @@ static void WriteViewRow()
 {
     ViewFill(&s_view);
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
+    PrTick(s_view.tick, s_viewBytes, size, s_view.messages, s_view.messageCount);
+    DlSetMatch(1);
     s_hash = kHashOffset;
     HashBuf(s_viewBytes, size);
     unsigned tick = s_view.tick;
@@ -5334,6 +5354,8 @@ static void OpenTrace(unsigned controlWord)
     setvbuf(s_ui, s_uiBuffer, _IOFBF, sizeof s_uiBuffer);
     fprintf(s_ui, "bt-ui 2\n");
     DlOpen(s_displayAll);
+    if (s_record != 0 && s_replay == nullptr && s_replayPath[0] == '\0')
+        PrOpen(s_viewSeed);
     fprintf(s_trace, "bt-trace %d\ncommit %s\nscenario %s\ngame_seed %u\ncrt_seed %u\nview_seed %u\n"
                      "fpu_control_word 0x%05X\n",
             TRACE_FORMAT, commit, s_scenarioPath, s_gameSeed, s_crtSeed, s_viewSeed, controlWord);

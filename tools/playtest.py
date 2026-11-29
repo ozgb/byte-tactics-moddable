@@ -29,7 +29,7 @@ before the exe starts, and `--collect PATH` copies a file the game wrote there (
 `savegame/harness.sav`) to the run's directory, both with `--testmode`. `--testcommands FILE` places FILE, a `commands.txt`
 that a run of the same scenario on the same exe wrote, in the game copy and runs the exe with `-testcommands`: the run
 plays the file's commands instead of the scenario's `spawn`, `order`, `console` and `input` lines (docs/commands.md,
-section 2.2). Every `--testmode` run passes the game's
+section 2.2). `--testrecord` runs the exe with `-testrecord`: it writes presentation.bin and scopes.txt (docs/presentation-recordings.md). Every `--testmode` run passes the game's
 own `-memset=0` switch, which makes GameAlloc (and so operator new) zero new memory. `--poison` passes
 `-memset=0xcdcdcdcd` instead, which fills it with 0xCD. `--blockscan` adds `-blockscan` (every tick) and copies
 blockptrs.txt too; `--blockscan-every N` adds `-blockscan=N`;
@@ -624,6 +624,8 @@ class Instance:
             args += ["-testreplay", self.run.testreplay]
         if self.run.testmode and self.run.testcommands:
             args += ["-testcommands", TESTCOMMANDS_FILE]
+        if self.run.testmode and self.run.testrecord:
+            args += ["-testrecord"]
         if self.run.testmode:
             args += [POISON_SWITCH if self.run.poison else ZERO_FILL_SWITCH]
         if self.run.native_modules and runs_wasm_modules(self.run.exes[min(self.index, len(self.run.exes)) - 1]):
@@ -866,7 +868,7 @@ class Instance:
                     self.run.notes.append(f"{name}: {self.run.out / name}")
         if not self.run.testmode:
             return
-        for name in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", CRASH_FILE):
+        for name in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", "presentation.bin", "scopes.txt", CRASH_FILE):
             if (self.game / name).is_file():
                 shutil.copyfile(self.game / name, self.run.out / name)
                 self.run.notes.append(f"{name}: {self.run.out / name}")
@@ -1085,7 +1087,8 @@ class Run:
                  windowed: bool = False, put: list[tuple[str, Path]] | None = None,
                  collect: list[str] | None = None, xserver: bool = False, native_modules: bool = False,
                  framedump: bool = False, blockscan_verify: bool = False, record: str | None = None,
-                 testdisplay: str | None = None, testreplay: str | None = None, testcommands: bool = False):
+                 testdisplay: str | None = None, testreplay: str | None = None, testcommands: bool = False,
+                 testrecord: bool = False):
         self.number = number
         self.name = name
         self.scenario = scenario
@@ -1101,6 +1104,7 @@ class Run:
         self.testdisplay = testdisplay
         self.testreplay = testreplay
         self.testcommands = testcommands
+        self.testrecord = testrecord
         self.poison = poison
         self.blockscan = blockscan
         self.blockscan_verify = blockscan_verify
@@ -1648,6 +1652,8 @@ def main() -> None:
                          "the list's frames after the load, writes frames/<tick>.bin for the scenario's frames and exits")
     ap.add_argument("--testcommands", metavar="FILE",
                     help="--testmode: play the commands of FILE (a run's commands.txt) instead of the scenario's (-testcommands)")
+    ap.add_argument("--testrecord", action="store_true",
+                    help="--testmode: run with -testrecord, which writes presentation.bin and scopes.txt (docs/presentation-recordings.md)")
     ap.add_argument("--poison", action="store_true",
                     help="--testmode: fill new game allocations with 0xCD (the game's -memset switch)")
     ap.add_argument("--blockscan", action="store_true",
@@ -1814,7 +1820,8 @@ def main() -> None:
                                 args.collect if sc is testmode else None, args.xserver and sc is testmode,
                                 args.native_modules, args.framedump, args.blockscan_verify, args.record,
                                 args.testdisplay if sc is testmode else None,
-                                args.testreplay if sc is testmode else None, args.testcommands is not None and sc is testmode))
+                                args.testreplay if sc is testmode else None, args.testcommands is not None and sc is testmode,
+                                args.testrecord and sc is testmode))
     parallel = args.parallel or min(3, len(runs))
     template = template_prefix()
     dplay = directplay_prefix() if any(sc.directplay for sc in scenarios) else None

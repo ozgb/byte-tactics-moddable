@@ -43124,7 +43124,9 @@ address,function,file,kind,target
 ,AddAlloc,src/harness/replay.cpp,call,ReplayObjectTable::Forget
 ,AddAlloc,src/harness/replay.cpp,call,ReplayText::Add
 ,AddAlloc,src/harness/replay.cpp,call,Table
+,AddAlloc,src/harness/replay.cpp,call,push_back
 ,AddAlloc,src/harness/replay.cpp,call,strcmp
+,AddAlloc,src/harness/replay.cpp,field_maybe_written,ReplayObjectTable::allocated
 ,AddAlloc,src/harness/replay.cpp,field_read,ReplayAllocTag::kind
 ,AddAlloc,src/harness/replay.cpp,field_read,ReplayAllocTag::tag
 ,AddAlloc,src/harness/replay.cpp,field_read,ReplaySubsystem::forgetsAllocations
@@ -67680,6 +67682,10 @@ address,function,file,kind,target
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,ReplayText::Add
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,ReplayText::AddChar
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,ReplayText::AddUnsigned
+,ReplayAddObjectName,src/harness/replay_objects.cpp,call,begin
+,ReplayAddObjectName,src/harness/replay_objects.cpp,call,end
+,ReplayAddObjectName,src/harness/replay_objects.cpp,call,find
+,ReplayAddObjectName,src/harness/replay_objects.cpp,field_maybe_written,ReplayObjectTable::allocated
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,field_read,ReplayInsideSite::container
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::name
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::polyCount
@@ -71219,11 +71225,14 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,call,ReplayText::Clear
 ,SlotEnter,src/harness/replay.cpp,call,ReplayText::Data
 ,SlotEnter,src/harness/replay.cpp,call,SetsOfKind
+,SlotEnter,src/harness/replay.cpp,call,Table
+,SlotEnter,src/harness/replay.cpp,call,clear
 ,SlotEnter,src/harness/replay.cpp,call,host_thread_id
 ,SlotEnter,src/harness/replay.cpp,call,operator=
 ,SlotEnter,src/harness/replay.cpp,call,strcmp
 ,SlotEnter,src/harness/replay.cpp,deref_read,*Recording
 ,SlotEnter,src/harness/replay.cpp,field_maybe_written,Recording::known
+,SlotEnter,src/harness/replay.cpp,field_maybe_written,ReplayObjectTable::allocated
 ,SlotEnter,src/harness/replay.cpp,field_read,Game::ticks
 ,SlotEnter,src/harness/replay.cpp,field_read,Recording::callCache
 ,SlotEnter,src/harness/replay.cpp,field_read,Recording::first

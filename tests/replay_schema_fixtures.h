@@ -6826,7 +6826,7 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "players", 5, 4, 1, 116, 9, RET_PLAYERS, 0, 0, nullptr },
     { "map", 9, 2, 1, 125, 14, RET_MAP, 0, 0, nullptr },
     { "scripts", 3, 0, 1, 139, 13, RET_SCRIPTS, 0, 0, nullptr },
-    { "movement", 5, 0, 1, 152, 13, RET_MOVEMENT, 1, 0, nullptr },
+    { "movement", 5, 0, 1, 152, 13, RET_MOVEMENT, 1, 1, nullptr },
     { "mission", 2, 0, 1, 165, 12, RET_COUNT, 0, 0, nullptr },
     { "files", 3, 0, 0, 177, 58, RET_COUNT, 0, 0, nullptr },
     { "network", 2, 0, 0, 235, 22, RET_COUNT, 0, 0, nullptr },

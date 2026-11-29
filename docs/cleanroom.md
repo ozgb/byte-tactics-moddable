@@ -141,7 +141,11 @@ command by `--secret-env` and never written to disk (see Credentials).
   runs `tools/coregate.py CORE --module MODULE --sandbox IMAGE --out DIR` in `SESSION/gate/ID/` on the host, where `IMAGE`
   is the broker's `--core-image` (`serve` and `once`; `launch.py` passes the session's image). The core runs only inside a microVM of that image that
   `tools/cleanroom/coresandbox.py` starts: no network, one host directory mounted read-write at the same path, and the
-  same share rules as a session mount. Only `out/result.json` crosses, as `inbox/ID.json` with `"gate": "coregate"`.
+  same share rules as a session mount. With the broker's `--game-dir` the core gate also mounts that game directory
+  (`~/.ta`) read-only, at its own path, in that machine alone and for the gate run alone (the raster group,
+  `docs/core-gate.md`); it is never one of the agent session's mounts, and it is the only retail data the gate gives a core.
+  The sandbox checks it apart (an existing directory, no colon, not the repository, the share or a forbidden home path, but
+  `~/.ta` itself may be it). Without `--game-dir` the group is `not_judged`. Only `out/result.json` crosses, as `inbox/ID.json` with `"gate": "coregate"`.
   Without `--core-image` a core request is answered with an `error` saying the core gate is not configured.
 
 ## Credentials

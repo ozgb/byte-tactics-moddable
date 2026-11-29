@@ -513,6 +513,9 @@ one byte of the record's layout; it is not an argument kind.
   | features | `Feature.seqburn`, `Feature.seqdie`, `Feature.seqreclamate` | sequences of the feature type's GAF |
   | features | `Spot.anim.src` | the animation of a sequence cursor, a frame table |
   | features | `Feature.object` | the 3D model of the feature type, which features never reads and passes, as the 32 bits the field holds, to `scripts.ObjectStateSize` |
+  | scripts, weapons | `ModelPiece.object` | a node of the loaded 3D model of the unit's type, the start of a piece of its model state |
+  | units | `UnitModel.model` (`Game.types[N]`) | the first node of the loaded 3D model of unit type N, which units passes to `scripts.CreatePlayerObjectState` |
+  | scripts | the `model` argument of `scripts.CreateObjectState` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | the first node of a loaded 3D model |
   | weapons | `weapondef.explosionSeq`, `weapondef.splash` | the explosion sequences of the weapon type's GAFs (the splash one on a lava world) |
   | weapons | `Debris.ref1.src`, `Debris.ref2.src` | the animation of a sequence cursor, a frame table |
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
@@ -526,9 +529,22 @@ one byte of the record's layout; it is not an argument kind.
   Nothing traps a write: a wasm32 memory has no read-only pages, so this is the module's obligation,
   not something the host enforces. The host copies frame tables and frames into the `load_data` region
   (section 2.1) when a field first points at one, and the fields hold the copy's address; the native
-  build maps nothing and its fields hold native pointers. A model is load data in the same way: the module never
-  reads its bytes, and `scripts.ObjectStateSize` takes it as an address of the `load_data` region (one of the memory
-  that is not a copy the host made ends the game as a load data error, section 13). Of the modules, only los_radar reads frame data as simulation input (the
+  build maps nothing and its fields hold native pointers. A loaded 3D model is load data in the same way: the host
+  copies the whole file, as the game holds it once loaded, into the `load_data` region when a field first points into it,
+  and every pointer inside the copy is an address of the copy. A model address of a field or an argument (above) may
+  point at any node of the model, not only its first. `scripts.ObjectStateSize`, `scripts.CreateObjectState` and
+  `scripts.CreatePlayerObjectState` take the model as such an address (one of the memory that is not a copy the host made
+  ends the game as a load data error, section 13). A module reads these parts of a model and never writes any of them:
+
+  | Part | Layout (byte offsets) |
+  | --- | --- |
+  | a node, 52 bytes | the state byte (0); the number of vertices (4), of faces (8) and the index of the first face, -1 for none (12), 32-bit signed; the box (16, 20, 24) of three signed 32-bit offsets of the node; the name (28), a pointer to a zero-terminated string; the vertices (36), the faces (40), the sibling (44) and the child (48), pointers that are 0 for none (the sibling and the child are nodes) |
+  | a vertex, 12 bytes | three signed 32-bit coordinates x, y and z, as the game holds them once loaded (x and z mirrored) |
+  | a face, 32 bytes | the fill colour (0); the number of vertices (4); the pointer to its 16-bit vertex indices (12); the flags word (28), whose bit 0 says the face is textured, bit 1 that it takes its picture from a sequence and bit 2 that it is shaded; the picture word (16), the number of the face's sequence (its index and duration) when bit 1 is set, else 0 or a pointer to a frame of load data (a texture) or to a string of the model; the sequence (24), a pointer to a frame table when bit 1 is set; the texture kind (20), whose low byte is the kind of the sequence |
+
+  The faces of a node are in the order the game holds them once loaded, which is not the order of the file (the loader
+  sorts them): a module reads that order from the copy and never computes it. A pointer field of a model that is not in
+  the list above is not one a module may follow. Of the modules, only los_radar reads frame data as simulation input (the
   sight masks of `Game.losTable`). features uses a sequence only as a timer, and weapons' cursors and
   debris pictures are presentation state kept in the block. units reads one more such field,
   `ModelState.bitmap`, a unit's cached picture: that frame is not load data but the presentation's,
@@ -1223,7 +1239,7 @@ entry may hold.
 | --- | --- | --- |
 | `display` | `DisplayCalls` | all 40 calls, named as the header names them |
 | `sound` | `SoundCalls` | all 8 calls |
-| `interface` | `InterfaceCalls` | all 7 calls |
+| `interface` | `InterfaceCalls` | all 8 calls; `StartMatch` is `[linear] -> int` |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
 | `files` | `FilesSeam` | the calls the module's spec names |
 
@@ -1240,6 +1256,6 @@ and its fuel (section 11) is a budget for a frame, not for a tick.
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
 sound log, the UI log and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`,
 `docs/commands.md`, section 8); the host writes each log's text from the call's plain values, and stamps a UI log record
-with the tick of the frame unless the call carries its own. `Pause` and `Console` are requests to the driver and the core. The host refuses a
+with the tick of the frame unless the call carries its own. `Pause`, `Console` and `StartMatch` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
 command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
 traps as section 7.2 says.

@@ -68,3 +68,10 @@ reported as the first of these that applies, for the first tick that differs:
 
 A tick with no stored file, or that the run did not write, is a difference. A scenario
 without a `frames` line is not compared.
+
+## In the data kit
+
+The repository holds the frames of every scenario with a `frames` line. The data kit holds them for the scenarios that
+`data/raster_heldout.csv` of the repository does not list, and no file of the others: the core gate judges a core's drawing
+of every scenario (`docs/core-gate.md`, "raster"), so that a core that stores the kit's frames cannot pass. The kit holds
+the stored views of every scenario (`docs/view.md`).

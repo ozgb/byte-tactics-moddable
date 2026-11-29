@@ -11,11 +11,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "Cursor"}
-INTERFACE_EXTRA = {"Pause", "Console"}
+INTERFACE_EXTRA = {"Pause", "Console", "StartMatch"}
 NOT_IN_CSV = {"pixels", "cargo"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}
 DRAW = {"s": "STRUCTURE", "m": "MOVING", "t": "OWN", "z": "DEPTH", "u": "SEA_SHADOW", "n": "NO_SHADOW", "h": "WATER_SHADOW", "v": "NO_OUTLINE"}
 KEY = {"UNIT": 0, "FEATURE": 1}
+GAME_TYPE = {"CAMPAIGN": 1, "SKIRMISH": 2, "MULTIPLAYER": 3}
+OPEN_CONTROLLER = "OPEN"
+MATCH_EVENT = {"NONE": 0, "LOADED": 1, "ENDED": 2}
 
 
 def camel(snake: str) -> str:
@@ -68,6 +71,37 @@ def format_units(units: list[int]) -> str:
     return ",".join(str(u) for u in sorted(units)) or "-"
 
 
+def struct_fields(header: str, struct: str) -> set[str]:
+    """The data members of a struct of the header: every declaration that is not a function pointer."""
+    body = re.search(r"^struct %s \{(.*?)^\};" % struct, header, re.M | re.S)
+    if not body:
+        return set()
+    text = re.sub(r"//[^\n]*", "", body.group(1))
+    return {m.group(1) for m in re.finditer(r"^\s+(?!.*\()[\w ]+?[\s*]+(\w+)(?:\[\w+\])?;", text, re.M)}
+
+
+def setup_keys(scenario: str) -> tuple[set[str], set[str]]:
+    """The match keys and the slot keys the setup log writes (section 3.6), as the member names of a record."""
+    log = section(scenario, "### 3.6 The setup log")
+    keys = re.search(r"Then the keys in the order.*?(?=^- \*\*The rule)", log, re.M | re.S)
+    names = re.findall(r"`([a-z_<>.A-Z]+)`", keys.group(0)) if keys else []
+    match = {camel_member(k) for k in names if not k.startswith("player<N>")}
+    slot = {camel_member(k.split(".", 1)[1]) for k in names if k.startswith("player<N>.")}
+    return match, slot
+
+
+def camel_member(snake: str) -> str:
+    """The lower camel case member of a snake_case key."""
+    head, *rest = snake.split("_")
+    return head + "".join(p.capitalize() for p in rest)
+
+
+def row_values(block: str, key: str) -> set[str]:
+    """The upper case names of the `a` or `b` values of the table row of a key, from its Value cell."""
+    row = re.search(r"^\| `%s` \| ([^|]*) \|" % re.escape(key), block, re.M)
+    return {v.upper() for v in re.findall(r"`([a-z]+)`", row.group(1))} if row else set()
+
+
 def bullet(block: str, name: str) -> str:
     """The text of a `- `name`:` bullet of a block, up to the next bullet."""
     match = re.search(r"^- `%s`:(.*?)(?=^- `|\n\n|\Z)" % name, block, re.M | re.S)
@@ -86,6 +120,7 @@ def check(root: Path = ROOT) -> list[str]:
     sound = (root / "docs/sound-log.md").read_text()
     ui = (root / "docs/ui-log.md").read_text()
     commands = (root / "docs/commands.md").read_text()
+    scenario = (root / "docs/scenario-format.md").read_text()
     problems: list[str] = []
 
     def same(what: str, docs: set[str], code: set[str]) -> None:
@@ -129,6 +164,19 @@ def check(root: Path = ROOT) -> list[str]:
     same("model key", set(KEY), set(enum_values(header, "DISPLAY_MODEL_KEY_")))
     same("input kinds", events, enum_names(header, "PRESENTATION_INPUT_"))
     same("commands", set(first_column(section(commands, "## 8. The interface's commands"))), enum_names(header, "PRESENTATION_COMMAND_"))
+    match_keys, slot_keys = setup_keys(scenario)
+    same("setup log keys", match_keys, struct_fields(header, "PresentationMatch") - {"players"})
+    same("setup log slot keys", slot_keys, struct_fields(header, "PresentationPlayer"))
+    same("game types", set(GAME_TYPE), set(enum_values(header, "PRESENTATION_GAME_TYPE_")))
+    for name, value in GAME_TYPE.items():
+        if enum_values(header, "PRESENTATION_GAME_TYPE_").get(name) != value:
+            problems.append("game types: %s is not %d" % (name, value))
+    same("controllers", row_values(scenario, "player<N>.controller") | {OPEN_CONTROLLER}, set(enum_values(header, "PRESENTATION_CONTROLLER_")))
+    same("start positions", row_values(scenario, "start_positions"), set(enum_values(header, "PRESENTATION_START_POSITIONS_")))
+    same("match events", set(MATCH_EVENT), set(enum_values(header, "PRESENTATION_MATCH_")))
+    for name, value in MATCH_EVENT.items():
+        if enum_values(header, "PRESENTATION_MATCH_").get(name) != value:
+            problems.append("match events: %s is not %d" % (name, value))
     return problems
 
 

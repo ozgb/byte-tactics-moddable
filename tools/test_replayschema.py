@@ -252,8 +252,8 @@ class Unrecorded(unittest.TestCase):
     def test_an_event_group_marks_each_word_of_the_mask_with_the_first_unit(self):
         ann = rs.with_events(annotations())
         fields = {f["name"]: f for f in ann["objects"]["OrdersGroupCommand"]["fields"]}
-        self.assertEqual([(fields["units%d" % i].get("groupFirst"), fields["units%d" % i].get("groupWord")) for i in (0, 15)], [("unit", 0), ("unit", 15)])
-        self.assertNotIn("groupFirst", fields["queue"])
+        self.assertEqual([(fields["units%d" % i].get("group_first"), fields["units%d" % i].get("group_word")) for i in (0, 15)], [("unit", 0), ("unit", 15)])
+        self.assertNotIn("group_first", fields["queue"])
 
     def imported(self):
         ann = annotations()

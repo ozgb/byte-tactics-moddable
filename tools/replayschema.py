@@ -255,7 +255,7 @@ def mark_event_weapons(ann: dict) -> None:
 
 
 def mark_event_groups(ann: dict) -> None:
-    """Marks the words of the unit bitmask that the `groups` of an event argument name (`Struct.mask` to `Struct.first`) with the member that holds the first unit (`groupFirst`) and their index (`groupWord`)."""
+    """Marks the words of the unit bitmask that the `groups` of an event argument name (`Struct.mask` to `Struct.first`) with the member that holds the first unit (`group_first`) and their index (`group_word`)."""
     for spec in ann.get("subsystems", {}).values():
         for note in spec.get("slots", {}).values():
             for arg in note.get("args", {}).values():
@@ -267,8 +267,8 @@ def mark_event_groups(ann: dict) -> None:
                     for f in obj.get("fields", []) if obj.get("generated") == "event" else []:
                         word = re.fullmatch(re.escape(member) + r"\[(\d+)\]", f.get("member", ""))
                         if word and f["kind"] == "u32":
-                            f["groupFirst"] = str(first).partition(".")[2]
-                            f["groupWord"] = int(word.group(1))
+                            f["group_first"] = str(first).partition(".")[2]
+                            f["group_word"] = int(word.group(1))
 
 
 def check_event_groups(where: str, label: str, a: dict, ann: dict) -> list[str]:
@@ -2391,7 +2391,7 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                         kind, _, field = n.partition(".")
                         if field not in [f["name"] for f in ann["objects"].get(kind, {}).get("fields", [])]:
                             errors.append("%s: import_fields names %s, which is no field of an object kind" % (sub, n))
-                    subsystems[sub]["importFields"] = list(names)
+                    subsystems[sub]["import_fields_list"] = list(names)
         elif "import_fields" in spec:
             errors.append("%s: import_fields names the fields of the import lines, and the subsystem has no import_objects" % sub)
         if "fresh_allocations" in spec:
@@ -2810,9 +2810,9 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         if f.get("tableIndex"):
             target = kind_id[f["tableIndex"]]
         extra = ", %d" % (f.get("array") or f.get("vector") or f.get("elems") or f.get("selfspec")) if f.get("array") or f.get("vector") or f.get("elems") or f.get("selfspec") else ""
-        if f.get("groupFirst"):
-            first = ofields[position[(f["object"], f["groupFirst"])]]
-            extra = ", 0, offsetof(%s, %s), %d" % (t, first.get("member", first["name"]), f["groupWord"])
+        if f.get("group_first"):
+            first = ofields[position[(f["object"], f["group_first"])]]
+            extra = ", 0, offsetof(%s, %s), %d" % (t, first.get("member", first["name"]), f["group_word"])
         when = "{ %d, %d, %s, %du, %d }" % (f["condField"], f.get("condVia", 0), kind_id[f["condKind"]], f.get("condMask", 0xFFFFFFFF), f["condValue"]) if f.get("condField") else "{}"
         L.append('    { "%s", %s, %s, %s, RK_%s, %s, %d, %d, %s, %d, %d%s },' % (
             f["name"], "0" if derived else "offsetof(%s, %s)" % (t, member), size_text, kind_id[f["object"]], FIELD_KINDS[field_kind(f)], target, range_end.get(i, 0), range_begin.get(i, 0),
@@ -2938,7 +2938,7 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
     first = 0
     for sub, spec in subsystems.items():
         n = len(spec["slots"])
-        fields = '"%s "' % " ".join(spec["importFields"]) if spec.get("importFields") else "nullptr"
+        fields = '"%s "' % " ".join(spec["import_fields_list"]) if spec.get("import_fields_list") else "nullptr"
         L.append('    { "%s", %d, %d, %d, %d, %d, %s, %d, %d, %s },' % (sub, spec["version"][0], spec["version"][1], int(spec["status"] == "complete"), first, n, "RET_" + upper(sub) if sub in events else "RET_COUNT", int("importObjects" in spec),
                                                          int("freshAllocations" in spec), fields))
         first += n

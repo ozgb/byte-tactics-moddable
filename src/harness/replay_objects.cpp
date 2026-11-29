@@ -108,9 +108,14 @@ unsigned g_loadTextCapacity;
 void NoteLoadText(unsigned char* text, unsigned size)
 {
     if (g_loadTextCount == g_loadTextCapacity) {
-        unsigned grown = g_loadTextCapacity == 0 ? 256 : g_loadTextCapacity * 2;
-        g_loadTexts = (unsigned char**)realloc(g_loadTexts, grown * sizeof(unsigned char*));
-        g_loadTextCapacity = grown;
+        unsigned wanted = g_loadTextCapacity == 0 ? 256 : g_loadTextCapacity * 2;
+        unsigned char** grown = (unsigned char**)realloc(g_loadTexts, wanted * sizeof(unsigned char*));
+        if (grown == nullptr) {
+            abort();
+            return;
+        }
+        g_loadTexts = grown;
+        g_loadTextCapacity = wanted;
     }
     LoadDataRegisterBytes(text, size);
     g_loadTexts[g_loadTextCount++] = text;

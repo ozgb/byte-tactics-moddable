@@ -240,7 +240,7 @@ count no line gives has 65535 frames, so the host's bound on a cursor's index (`
 that the recording holds.
 
 A `cstring` of an order type table entry (`OrderEntry.name` and `value`, the value kind of `SimGlobals.g_missionOrderTableVec`)
-is load data in the same way (`docs/orders-interface.md`, "The order type table's text words"): against a WASM module the replayer
+is load data in the same way, as the core's strings are, which a module reads and never writes: against a WASM module the replayer
 writes the string's address in the `load_data` region, where the module reads the text, and reads the text back from there.
 Every other `cstring` holds the replayer's own address, as it does natively.
 

@@ -136,15 +136,18 @@ replaced by `%` and two uppercase hexadecimal digits (a space is `%20`). An empt
 
 ### The area
 
-`x0 y0 x1 y1` is the item's **area**: the smallest rectangle of the target that holds every
-pixel the item can change, with `x0` and `y0` included and `x1` and `y1` not, in the target's
-pixels from its top left corner, cut to the target's clip rectangle at the time of the
-item. An item whose area is empty changes no pixel and is not in the log ("Draws that change
-no pixel" below). The area is what orders the
+`x0 y0 x1 y1` is the item's **area**: a rectangle of the target that holds every pixel the item
+draws, with `x0` and `y0` included and `x1` and `y1` not, in the target's pixels from its top
+left corner, cut to the target's clip rectangle at the time of the item. For the kinds whose
+area follows from their fields (below) it is the box those fields give, which for `polygon`,
+`quad` and `line` can be larger than the pixels drawn. An item whose area is empty changes no
+pixel and is not in the log ("Draws that change no pixel" below). The area is what orders the
 items (below), and it is also the clip of the item: a rasteriser that draws the item clipped
 to its area draws what the game drew.
-The one exception is `dither`: depending on where the area's right edge falls, it can also change up to two
-pixels just past that edge. No stored list holds such an item.
+Two kinds can draw outside the area: `dither`, which depending on where the area's right edge
+falls also changes up to two pixels just past that edge, and `text`, whose cell starts above
+the box (its first row, for the fonts `console` and `comix`, which is blank in every stored
+list). No stored list holds such an item.
 
 ### Kinds
 

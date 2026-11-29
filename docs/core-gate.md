@@ -9,6 +9,8 @@ The vectors are in `reference/core/` and `reference/files/` (the kit's copy of `
 `runtime/vectors/`). Each was made by the in-repo engine, and a vector the
 in-repo engine can't pass is wrong.
 
+The programs this page names (`tools/coregate.py`, `tools/displayreplay.py`, `tools/filesgate.py`, `tools/abidiff.py`, `tools/test_coregate.py`) belong to the repository and are not in the kit (the kit holds only the tools its README lists): the gate runs on the host, and a core is judged by the verdict it returns.
+
 ## Running a core
 
 A core is one program. The gate runs it once for each vector, as

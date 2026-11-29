@@ -4,11 +4,13 @@
 
 #include "load_data.h"
 #include "../graphics/gaf_frame.h"
+#include "../graphics/object3do.h"
+#include "../graphics/piece_frame.h"
 #include "../../interfaces/host.h"
 
 namespace {
 
-enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME };
+enum Kind { KIND_GAF, KIND_TABLE, KIND_FRAME, KIND_MODEL };
 
 struct Registered {
     const unsigned char* native;
@@ -176,6 +178,48 @@ void RelocateGaf(unsigned char* copy, const Registered& r, unsigned linear)
     }
 }
 
+unsigned MapPointer(unsigned value)
+{
+    unsigned at = FindRegistered((const void*)value);
+    if (at == (unsigned)-1)
+        FatalAddress("is not load data", value);
+    return MapRegistered(at) + (value - (unsigned)s_registered[at].native);
+}
+
+void RelocateModelNode(unsigned char* copy, const Registered& r, unsigned linear, const Object3do* node)
+{
+    for (; node != nullptr; node = node->sibling) {
+        unsigned at = (unsigned)((const unsigned char*)node - r.native);
+        if (at > r.size || r.size - at < sizeof(Object3do))
+            FatalAddress("is a model node outside its buffer", at);
+        Object3do* out = (Object3do*)(copy + at);
+        const unsigned* pointers[6] = { (const unsigned*)&node->name, (const unsigned*)&node->active, (const unsigned*)&node->vertices,
+                                        (const unsigned*)&node->faces, (const unsigned*)&node->sibling, (const unsigned*)&node->child };
+        unsigned* moved[6] = { (unsigned*)&out->name, (unsigned*)&out->active, (unsigned*)&out->vertices,
+                               (unsigned*)&out->faces, (unsigned*)&out->sibling, (unsigned*)&out->child };
+        for (int k = 0; k < 6; k++) {
+            if (*pointers[k] != 0)
+                *moved[k] = Rebase(r, linear, *pointers[k]);
+        }
+        unsigned faces = (unsigned)((const unsigned char*)node->faces - r.native);
+        if (node->faceCount < 0 || faces > r.size || (unsigned)node->faceCount > (r.size - faces) / sizeof(PieceFrame))
+            FatalAddress("is a model whose faces overrun its buffer", at);
+        const PieceFrame* face = node->faces;
+        PieceFrame* faceOut = (PieceFrame*)(copy + faces);
+        for (int i = 0; i < node->faceCount; i++, face++, faceOut++) {
+            if (face->always0 != 0)
+                faceOut->always0 = (int)Rebase(r, linear, (unsigned)face->always0);
+            *(unsigned*)&faceOut->indices = Rebase(r, linear, *(const unsigned*)&face->indices);
+            if ((*(const unsigned*)&face->flags & 2) == 0 && face->ptr_10 != 0)
+                faceOut->ptr_10 = (int)MapPointer((unsigned)face->ptr_10);
+            else if ((*(const unsigned*)&face->flags & 2) != 0 && *(const unsigned*)&face->color != 0)
+                *(unsigned*)&faceOut->color = MapPointer(*(const unsigned*)&face->color);
+        }
+        if (node->child != nullptr)
+            RelocateModelNode(copy, r, linear, node->child);
+    }
+}
+
 void RelocateTable(unsigned char* copy, const Registered& r)
 {
     unsigned count = *(const unsigned short*)r.native;
@@ -216,6 +260,8 @@ unsigned MapRegistered(unsigned at)
         RelocateGaf(copy, copyOfRegistered, linear);
     else if (r.kind == KIND_TABLE)
         RelocateTable(copy, copyOfRegistered);
+    else if (r.kind == KIND_MODEL)
+        RelocateModelNode(copy, copyOfRegistered, linear, (const Object3do*)r.native);
     else if (r.size >= sizeof(GafFrame)) {
         unsigned pixels = *(const unsigned*)(r.native + 16);
         if (pixels >= (unsigned)r.native && pixels - (unsigned)r.native < r.size)
@@ -265,6 +311,11 @@ void __cdecl LoadDataRegisterTable(const void* table, unsigned size)
 void __cdecl LoadDataRegisterFrame(const void* frame, unsigned size)
 {
     Register(frame, size, KIND_FRAME);
+}
+
+void __cdecl LoadDataRegisterModel(const void* model, unsigned size)
+{
+    Register(model, size, KIND_MODEL);
 }
 
 void __cdecl LoadDataUnregister(const void* buffer)

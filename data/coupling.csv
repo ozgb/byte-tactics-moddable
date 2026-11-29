@@ -687,6 +687,7 @@ game,harness,shared_write,Game::ticks,5
 game,harness,shared_write,Game::uiOptionFlags,1
 game,harness,shared_write,Handle::src,1
 game,harness,shared_write,LoadingFlags::value,1
+game,harness,shared_write,PieceFrame::ptr_10,1
 game,harness,shared_write,Player::allied,1
 game,harness,shared_write,PlayerInfo::color,2
 game,harness,shared_write,PlayersEventHeader::kind,1
@@ -1317,6 +1318,8 @@ game,presentation,shared_write,MapViewFlags::bit1,2
 game,presentation,shared_write,MapViewFlags::bit2,2
 game,presentation,shared_write,OrdersEventHeader::kind,2
 game,presentation,shared_write,OrdersEventHeader::unit,1
+game,presentation,shared_write,PieceFrame::always0,1
+game,presentation,shared_write,PieceFrame::ptr_10,1
 game,presentation,shared_write,Player::allied,6
 game,presentation,shared_write,Player::displayTimer,1
 game,presentation,shared_write,Player::rejectReason,2
@@ -1721,7 +1724,7 @@ harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
 harness,game,call,LoadAddressIfLoadData,1
 harness,game,call,LoadNative,3
-harness,game,call,LoadNativeIfLoadData,1
+harness,game,call,LoadNativeIfLoadData,2
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -4159,7 +4162,7 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,2
+platform,game,call,LoadAddress,4
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataUnregister,1
@@ -4167,7 +4170,7 @@ platform,game,call,LoadDataWriteClassWords,1
 platform,game,call,LoadGetGafFrame,1
 platform,game,call,LoadGetGafSequenceFrame,1
 platform,game,call,LoadInitGafSequence,1
-platform,game,call,LoadNative,2
+platform,game,call,LoadNative,4
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPublish,1
@@ -5449,6 +5452,7 @@ presentation,game,call,GetPreferenceInt,1
 presentation,game,call,GetPreferredLanguage,2
 presentation,game,call,InstallOutOfMemoryHandler,1
 presentation,game,call,LoadDataRegister,1
+presentation,game,call,LoadDataRegisterModel,1
 presentation,game,call,LoadGetGafFrameNative,1
 presentation,game,call,LoadGetGafSequenceFrame,2
 presentation,game,call,LoadSettings,2
@@ -5503,10 +5507,19 @@ presentation,game,shared_write,Game::numPlayers,6
 presentation,game,shared_write,Game::textLines,1
 presentation,game,shared_write,Game::uiOptionFlags,7
 presentation,game,shared_write,MissionType::index,2
+presentation,game,shared_write,Object3do::active,1
+presentation,game,shared_write,Object3do::child,1
+presentation,game,shared_write,Object3do::faces,1
+presentation,game,shared_write,Object3do::name,1
+presentation,game,shared_write,Object3do::sibling,1
+presentation,game,shared_write,Object3do::vertices,1
 presentation,game,shared_write,OnlineReportPlayer::allies,1
 presentation,game,shared_write,OnlineReportScoreBoard::scores,1
 presentation,game,shared_write,OrdersEventHeader::kind,1
 presentation,game,shared_write,OrdersEventHeader::unit,1
+presentation,game,shared_write,PieceFrame::always0,1
+presentation,game,shared_write,PieceFrame::indices,1
+presentation,game,shared_write,PieceFrame::ptr_10,1
 presentation,game,shared_write,Player::active,9
 presentation,game,shared_write,Player::allied,2
 presentation,game,shared_write,Player::id,2
@@ -5591,7 +5604,10 @@ presentation,harness,shared_write,Game::uiOptionFlags,1
 presentation,harness,shared_write,MissionType::index,1
 presentation,harness,shared_write,ModelState::cacheDrawCount,2
 presentation,harness,shared_write,Object3do::child,3
+presentation,harness,shared_write,Object3do::faces,1
+presentation,harness,shared_write,Object3do::name,4
 presentation,harness,shared_write,Object3do::sibling,3
+presentation,harness,shared_write,PieceFrame::ptr_10,1
 presentation,harness,shared_write,Player::allied,1
 presentation,harness,shared_write,Player::alliedBy,1
 presentation,harness,shared_write,PlayerInfo::color,2
@@ -5987,6 +6003,7 @@ presentation,scripts,shared_write,ModelState::cacheDrawCount,1
 presentation,scripts,shared_write,Object3do::box_x,1
 presentation,scripts,shared_write,Object3do::box_z,1
 presentation,scripts,shared_write,Object3do::child,5
+presentation,scripts,shared_write,Object3do::name,1
 presentation,scripts,shared_write,Object3do::sibling,5
 presentation,scripts,shared_write,Object3do::vertices,2
 presentation,scripts,shared_write,ObjectState::unit,8

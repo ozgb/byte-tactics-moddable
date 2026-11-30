@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T21:05:05+00:00",
+ "generated": "2026-11-30T22:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -724,10 +724,18 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
-   "prs": [],
+   "prs": [
+    {
+     "number": 96,
+     "title": "Spec: Battle view of the presentation module",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/96",
+     "live": true
+    }
+   ],
    "kit_active": false,
    "gate_parts": []
   },
@@ -738,15 +746,15 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "none",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [],
@@ -782,15 +790,15 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "none",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1290,
     "title": "Spec: Write the sound and music spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1290",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [],

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T14:05:04+00:00",
+ "generated": "2026-11-30T15:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 90
   },
   "180": {
-   "done": 48,
+   "done": 51,
    "total": 56
   }
  },
@@ -93,8 +93,8 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "impl": "draft",
+   "active": false,
    "issue": null,
    "prs": [
     {
@@ -109,7 +109,7 @@
      "title": "Add: Port data loading from Nanolathe",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/31",
-     "live": true
+     "live": false
     },
     {
      "number": 28,
@@ -401,31 +401,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 10,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 110,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1193,
     "title": "Spec: Write the players spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1193",
-    "claimed": true,
-    "state": "OPEN"
+    "claimed": false,
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 93,
      "title": "Implementer: impl/players",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/93",
-     "live": true
+     "live": false
     },
     {
      "number": 54,
      "title": "Add: Specify the players subsystem",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/54",
-     "live": true
+     "live": false
     }
    ]
   },
@@ -590,31 +590,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 6,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 110,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1198,
     "title": "Spec: Write the movement spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1198",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 92,
      "title": "Implementer: impl/movement",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/92",
-     "live": true
+     "live": false
     },
     {
      "number": 56,
      "title": "Add: Specify the movement subsystem",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/56",
-     "live": true
+     "live": false
     }
    ]
   },
@@ -674,9 +674,9 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 8,
-   "spec": "draft",
+   "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1200,
@@ -687,11 +687,18 @@
    },
    "prs": [
     {
+     "number": 94,
+     "title": "Implementer: impl/units",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/94",
+     "live": true
+    },
+    {
      "number": 58,
      "title": "Add: Specify the units subsystem",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/58",
-     "live": false
+     "live": true
     }
    ]
   },

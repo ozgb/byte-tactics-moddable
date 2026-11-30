@@ -1720,9 +1720,11 @@ harness,game,call,ApplySlotsToGamePlayers,1
 harness,game,call,ExecuteCommandLine,1
 harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
-harness,game,call,LoadAddressIfLoadData,1
+harness,game,call,LoadAddressIfLoadData,2
+harness,game,call,LoadDataRegisterBytes,1
+harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,3
-harness,game,call,LoadNativeIfLoadData,3
+harness,game,call,LoadNativeIfLoadData,4
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -7521,6 +7523,7 @@ units,game,shared_write,UnitTypeSet::bits,2
 units,game,shared_write,Vec3::x,4
 units,game,shared_write,Vec3::y,2
 units,game,shared_write,Vec3::z,4
+units,harness,shared_write,Game::units,1
 units,harness,shared_write,Player::unitsBegin,2
 units,harness,shared_write,Player::unitsEnd,2
 units,harness,shared_write,Point16::x,1

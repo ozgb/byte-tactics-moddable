@@ -113748,13 +113748,13 @@ call 852 Apply
   a size 16
   o result 1
 call 852 UnitRefInit
-  r PathOrderAttach#2.owner null
-  r PathOrderAttach#2.next null
-  a ref PathOrderAttach#2
+  r PathOrderAttach#1.owner null
+  r PathOrderAttach#1.next null
+  a ref PathOrderAttach#1
   a unit Unit#1
   a value null
-  w PathOrderAttach#2.owner Unit#1
-  w Unit#1.head PathOrderAttach#2
+  w PathOrderAttach#1.owner Unit#1
+  w Unit#1.head PathOrderAttach#1
 call 852 UnitRefSetValue
   a ref Order#2.link
   a value Order#2
@@ -113821,9 +113821,9 @@ call 852 CanRepair
   a target null
   o result 0
 call 852 UnitRefInit
-  r PathOrderAttach#3.owner null
-  r PathOrderAttach#3.next null
-  a ref PathOrderAttach#3
+  r PathOrderAttach#2.owner null
+  r PathOrderAttach#2.next null
+  a ref PathOrderAttach#2
   a unit null
   a value null
 call 852 Apply

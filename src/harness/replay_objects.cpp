@@ -102,15 +102,38 @@ unsigned DecodeQuoted(const char* value, unsigned char* out, unsigned size)
     return n;
 }
 
-void AddCString(ReplayText& out, bool ref, const unsigned char* slot)
-{
-    out.AddString(ref ? (const char*)BlockAt(*(const unsigned*)slot) : *(const char* const*)slot);
+unsigned char** g_loadTexts;
+unsigned g_loadTextCount;
+unsigned g_loadTextCapacity;
 
+void NoteLoadText(unsigned char* text, unsigned size)
+{
+    if (g_loadTextCount == g_loadTextCapacity) {
+        unsigned wanted = g_loadTextCapacity == 0 ? 256 : g_loadTextCapacity * 2;
+        unsigned char** grown = (unsigned char**)realloc(g_loadTexts, wanted * sizeof(unsigned char*));
+        if (grown == nullptr) {
+            abort();
+            return;
+        }
+        g_loadTexts = grown;
+        g_loadTextCapacity = wanted;
+    }
+    LoadDataRegisterBytes(text, size);
+    g_loadTexts[g_loadTextCount++] = text;
 }
 
-bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocFn alloc)
+void AddCString(ReplayText& out, bool ref, const unsigned char* slot, bool load = false)
+{
+    if (load)
+        out.AddString((const char*)LoadNativeIfLoadData(*(const unsigned*)slot));
+    else
+        out.AddString(ref ? (const char*)BlockAt(*(const unsigned*)slot) : *(const char* const*)slot);
+}
+
+bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocFn alloc, bool load = false)
 {
     unsigned char* text = nullptr;
+    unsigned length = 0;
     if (strcmp(value, "null") != 0) {
         if (value[0] != '"' || alloc == nullptr)
             return false;
@@ -118,12 +141,17 @@ bool StoreCString(bool ref, unsigned char* slot, const char* value, ReplayAllocF
         text = (unsigned char*)alloc(size + 1);
         if (text == nullptr)
             return false;
-        text[DecodeQuoted(value, text, size)] = '\0';
+        length = DecodeQuoted(value, text, size);
+        text[length] = '\0';
     }
-    if (ref)
+    if (ref) {
         *(unsigned*)slot = text == nullptr ? 0u : (unsigned)(text - (unsigned char*)SimBlockBase());
-    else
+    } else if (load && text != nullptr) {
+        NoteLoadText(text, length + 1);
+        *(unsigned*)slot = LoadAddressIfLoadData(text);
+    } else {
         *(unsigned char**)slot = text;
+    }
     return true;
 }
 
@@ -978,6 +1006,18 @@ bool ReplayLoadSideKind(unsigned kind)
     return kind == ROK_FRAMETABLE || kind == ROK_GAFFRAME || kind == ROK_OBJECT3DO;
 }
 
+bool ReplayLoadSideText(unsigned kind)
+{
+    return kind == ROK_ORDERENTRY;
+}
+
+void ReplayForgetLoadTexts()
+{
+    for (unsigned i = 0; i < g_loadTextCount; i++)
+        LoadDataUnregister(g_loadTexts[i]);
+    g_loadTextCount = 0;
+}
+
 unsigned ReplayLengthOf(const ReplayLength& length, const void* object)
 {
     unsigned long long n = (unsigned long long)FactorValue(length.first, object) * FactorValue(length.second, object);
@@ -1265,7 +1305,7 @@ bool ReplayFormatObjectField(const ReplayObjectField& f, const void* object, Rep
         break;
     case RK_CSTRING:
     case RK_CSTRINGREF:
-        AddCString(out, f.kind == RK_CSTRINGREF, at);
+        AddCString(out, f.kind == RK_CSTRINGREF, at, f.kind == RK_CSTRING && ReplayLoadSideText(f.object));
         break;
     case RK_CSTRINGS:
         FormatCStrings(f, object, out);
@@ -1482,7 +1522,7 @@ bool ReplayRestoreObjectField(const ReplayObjectField& f, void* object, const ch
         return false;
     case RK_CSTRING:
     case RK_CSTRINGREF:
-        return StoreCString(f.kind == RK_CSTRINGREF, at, value, alloc);
+        return StoreCString(f.kind == RK_CSTRINGREF, at, value, alloc, f.kind == RK_CSTRING && ReplayLoadSideText(f.object));
     case RK_SELFINDEX:
         return RestoreSelfIndex(f, object, value);
     case RK_CODE:
@@ -1662,7 +1702,7 @@ void Visit(ReplayReach& reach, ReplayObjectTable& table, bool assign, unsigned s
         return;
     }
     reach.slots[slot] = (short)reach.count;
-    if (assign && kReplayObjectKinds[kind].scope == RS_STATE && !ReplayIsEmbedded(kind, object, table))
+    if (assign && kReplayObjectKinds[kind].scope == RS_STATE && kReplayObjectKinds[kind].insideCount == 0 && !ReplayIsEmbedded(kind, object, table))
         table.Name(kind, object);
     reach.kind[reach.count] = kind;
     reach.object[reach.count] = object;

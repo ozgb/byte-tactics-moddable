@@ -1832,7 +1832,7 @@ int __stdcall RepairPatrolOrder(Unit* unit, Order* order, int flags)
             Player* owner = unit->player;
             if (unit->player->energy < 0.2 * owner->energyCapacity ||
                 unit->player->metal < unit->player->metalCapacity * 0.2) {
-                Vec3 energyPos, metalPos;
+                Vec3 energyPos = { 0, 0, 0 }, metalPos = { 0, 0, 0 };
                 Vec3* energy = &energyPos;
                 Vec3* metal = &metalPos;
                 int range2 = unit->def->range << 16;

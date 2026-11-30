@@ -114082,13 +114082,13 @@ call 4100 CanLoad
   a target Unit#1
   o result 1
 call 4100 UnitRefInit
-  r PathOrderAttach#3.owner null
-  r PathOrderAttach#3.next null
-  a ref PathOrderAttach#3
+  r PathOrderAttach#1.owner null
+  r PathOrderAttach#1.next null
+  a ref PathOrderAttach#1
   a unit Unit#1
   a value null
-  w PathOrderAttach#3.owner Unit#1
-  w Unit#1.head PathOrderAttach#3
+  w PathOrderAttach#1.owner Unit#1
+  w Unit#1.head PathOrderAttach#1
 call 4100 UnitRefSetValue
   a ref Order#3.link
   a value Order#3

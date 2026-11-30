@@ -2484,6 +2484,18 @@ class ArgumentShapes(unittest.TestCase):
         errors = self.errors(params, {"ids": {"mode": "bytes-out", "length": "capacity", "resultElem": "nope"}}, "int", {"mode": "scalar"})
         self.assertTrue(any("`resultElem` of" in e for e in errors), errors)
 
+    def test_unit_ids_are_for_bytes_out_in_elements_with_an_importer(self):
+        params = [("void*", "ids"), ("int", "capacity")]
+        bad = [
+            {"mode": "bytes-in", "length": "capacity", "idsOf": "Unit", "importer": "orders"},
+            {"mode": "bytes-out", "length": "capacity", "idsOf": "Unit", "importer": "orders"},
+            {"mode": "bytes-out", "length": "capacity", "resultElem": "u16", "idsOf": "Unit"},
+            {"mode": "bytes-out", "length": "capacity", "resultElem": "u16", "idsOf": "Unit", "importer": "nowhere"},
+        ]
+        for note in bad:
+            errors = self.errors(params, {"ids": note}, "int", {"mode": "scalar"})
+            self.assertTrue(any("`idsOf` of" in e for e in errors), (note, errors))
+
     def test_a_slot_records_its_bytes_out_after_the_call(self):
         params = [("void*", "out"), ("unsigned int", "size")]
         args = {"out": {"mode": "bytes-out", "length": "size"}}

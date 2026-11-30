@@ -113368,9 +113368,9 @@ call 149 Apply
 call 149 RefreshFactoryIndex
   a player 1
 call 150 UnitRefInit
-  r PathOrderAttach#3.owner null
-  r PathOrderAttach#3.next null
-  a ref PathOrderAttach#3
+  r PathOrderAttach#1.owner null
+  r PathOrderAttach#1.next null
+  a ref PathOrderAttach#1
   a unit null
   a value null
 call 150 UnitRefSetValue
@@ -113446,9 +113446,9 @@ call 150 CanRepair
   a target Unit#2
   o result 1
 call 150 UnitRefInit
-  r PathOrderAttach#4.owner null
-  r PathOrderAttach#4.next null
-  a ref PathOrderAttach#4
+  r PathOrderAttach#2.owner null
+  r PathOrderAttach#2.next null
+  a ref PathOrderAttach#2
   a unit null
   a value null
 call 150 UnitRefSetValue
@@ -113461,13 +113461,13 @@ call 150 UnitRefSetUnit
   a ref Order#4.link
   a unit null
 call 150 UnitRefInit
-  r PathOrderAttach#5.owner null
-  r PathOrderAttach#5.next null
-  a ref PathOrderAttach#5
+  r PathOrderAttach#3.owner null
+  r PathOrderAttach#3.next null
+  a ref PathOrderAttach#3
   a unit Unit#2
   a value null
-  w PathOrderAttach#5.owner Unit#2
-  w Unit#2.head PathOrderAttach#5
+  w PathOrderAttach#3.owner Unit#2
+  w Unit#2.head PathOrderAttach#3
 call 150 UnitRefSetValue
   a ref Order#5.link
   a value Order#5

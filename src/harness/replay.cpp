@@ -1315,6 +1315,25 @@ void ImportOutVec3(ReplayText& t, const char* name, const Vec3* v)
     ReplayValue(t, *v);
 }
 
+void ImportReachLines(ReplayText& t, std::vector<void*>& objects, const unsigned short* limit, unsigned limitCount)
+{
+    unsigned n = (unsigned)objects.size();
+    if (n == 0)
+        return;
+    std::vector<unsigned short> kinds(n, (unsigned short)ROK_UNIT);
+    ReplaySlotSets none = {};
+    ReplayWalk(s_reach, Table(), true, none, &kinds[0], &objects[0], n, limit, limitCount);
+    ReplayText lines;
+    ReplayCaptureObjects(lines, s_rec[s_sub]->known, Table(), s_reach, limit, limitCount, 'o');
+    if (lines.Size() != 0) {
+        t.AddChar('\n');
+        const char* data = lines.Data();
+        for (unsigned i = 0; i + 1 < lines.Size(); i++)
+            t.AddChar(data[i]);
+    }
+    lines.Free();
+}
+
 void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, std::allocator<Unit*> >* units, const unsigned short* limit, unsigned limitCount)
 {
     t.Add("\n  o ");
@@ -1327,23 +1346,21 @@ void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, st
         ReplayAddObjectName(t, Table(), ROK_UNIT, (*units)[i], true);
     }
     t.AddChar(']');
-    if (n == 0)
-        return;
-    std::vector<unsigned short> kinds(n, (unsigned short)ROK_UNIT);
     std::vector<void*> objects(n);
     for (unsigned i = 0; i < n; i++)
         objects[i] = (*units)[i];
-    ReplaySlotSets none = {};
-    ReplayWalk(s_reach, Table(), true, none, &kinds[0], &objects[0], n, limit, limitCount);
-    ReplayText lines;
-    ReplayCaptureObjects(lines, s_rec[s_sub]->known, Table(), s_reach, limit, limitCount, 'o');
-    if (lines.Size() != 0) {
-        t.AddChar('\n');
-        const char* data = lines.Data();
-        for (unsigned i = 0; i + 1 < lines.Size(); i++)
-            t.AddChar(data[i]);
-    }
-    lines.Free();
+    ImportReachLines(t, objects, limit, limitCount);
+}
+
+void ImportOutUnitIds(ReplayText& t, const unsigned short* ids, int result, int capacity, unsigned importer, const unsigned short* limit, unsigned limitCount)
+{
+    if (s_sub != importer || ids == nullptr)
+        return;
+    int held = result < capacity ? result : capacity;
+    std::vector<void*> objects;
+    for (int i = 0; i < held; i++)
+        objects.push_back(&g_game->units[ids[i]]);
+    ImportReachLines(t, objects, limit, limitCount);
 }
 
 void ImportOutUnitBuffer(ReplayText& t, const char* slot, const char* name, const Ref<Unit>* units, int result, int capacity, const unsigned short* limit, unsigned limitCount)

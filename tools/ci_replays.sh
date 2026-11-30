@@ -95,3 +95,9 @@ cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"
 # shellcheck disable=SC2086
 $runner "$bindir/replay_native_test.exe" --wasm "$bindir/orders_nested_refused.wasm" --no-budgets tests/wasm/fixtures/orders_nested_refused.txt </dev/null | tee "$logs/replay_wasm_nested_refused.log" || true
 grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_nested_refused.log"
+cp tests/wasm/fixtures/units_pass_deliver.wasm "$bindir/"
+run replay_wasm_pass_deliver replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/units_pass_deliver.wasm" --no-budgets tests/wasm/fixtures/units_pass_deliver.txt
+cp tests/wasm/fixtures/units_pass_nested_refused.wasm "$bindir/"
+# shellcheck disable=SC2086
+$runner "$bindir/replay_native_test.exe" --wasm "$bindir/units_pass_nested_refused.wasm" --no-budgets tests/wasm/fixtures/units_pass_nested_refused.txt </dev/null | tee "$logs/replay_wasm_pass_nested_refused.log" || true
+grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_pass_nested_refused.log"

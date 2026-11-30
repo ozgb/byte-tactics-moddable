@@ -833,6 +833,14 @@ class GlueManifestTests(unittest.TestCase):
             self.assertIn("i services.Emit (295,null,0,0,null,0,0,0,0,0,0) 44\n    c orders.Apply (295,", recording)
             self.assertEqual(wat.count("(call $publish)"), 2 if nested else 1, name)
 
+    def test_the_pass_deliver_fixtures_call_apply_inside_the_import(self):
+        for name, nested in (("units_pass_deliver", False), ("units_pass_nested_refused", True)):
+            wat = open(os.path.join(wm.ROOT, "tests", "wasm", "fixtures", name + ".wat")).read()
+            recording = open(os.path.join(wm.ROOT, "tests", "wasm", "fixtures", name + ".txt")).read()
+            self.assertIn('(import "services" "SchedPassDeliver"', wat)
+            self.assertIn("i services.SchedPassDeliver 2\n    c units.Apply (385,", recording)
+            self.assertEqual(wat.count("(call $deliver (i32.const 2))"), 2 if nested else 1, name)
+
     def test_only_the_modules_whose_recordings_emit_publish_through_emit_from(self):
         emit_from = [m for m in self.glue.MODULES if f'{{"{m}", ' in self.tables
                      and re.search(r'k\w+Def = \{"%s",[^;]*, 0\};' % m, self.tables)]

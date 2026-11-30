@@ -54,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import filesgate
+import wineserver
 from abidiff import frozen_rows
 from filesgate import CouldNotRun, compare, kit_tag, parse_out, same
 
@@ -870,7 +871,8 @@ def main() -> None:
         if args.trusted:
             if args.core or args.sandbox or args.module:
                 parser.error("--trusted runs the in-repo engine and takes no CORE, --sandbox or --module")
-            result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip)
+            with wineserver.persistent(["wine"]):
+                result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip)
         else:
             if not (args.core and args.sandbox and args.module):
                 parser.error("a core runs only in the sandbox: give CORE, --sandbox IMAGE and --module MODULE.wasm")

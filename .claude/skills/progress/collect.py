@@ -156,12 +156,27 @@ def main(out):
     gates = {}
     for pid, label, issue, slug, btm_dir, gate in PRESENTATION:
         if gate not in gates:
-            gates[gate] = (gh("issue", "view", str(gate), "-R", HERE, "--json", "state") or {}).get("state") == "CLOSED"
-        rows.append(row(dict(id=pid, label=label, spec=f"{slug}.md", btm_dir=btm_dir, issue=issue,
-                             heads=[f"spec-{slug}", f"impl/{slug}"],
-                             kit="presentation gate" if gates[gate] else None, kit_partial=True,
-                             kit_note=f"contract in the kit, gate waits on #{gate}",
-                             group="presentation")))
+            closed = (gh("issue", "view", str(gate), "-R", HERE, "--json", "state") or {}).get("state") == "CLOSED"
+            parts = [] if closed else gh("api", f"repos/{HERE}/issues/{gate}/sub_issues") or []
+            # Work on the gate happens in this repo, so it is lit from the gate's own parts.
+            working = [p for p in parts if p["state"] == "open" and p["assignees"]]
+            done = sum(p["state"] == "closed" for p in parts)
+            gates[gate] = dict(
+                closed=closed,
+                note=(f"gate #{gate}: {done}/{len(parts)} parts done" if parts
+                      else f"contract in the kit, gate waits on #{gate}"),
+                active=bool(working),
+                parts=[{"number": p["number"], "title": p["title"], "url": p["html_url"],
+                        "claimed": bool(p["assignees"])} for p in working])
+        g = gates[gate]
+        r = row(dict(id=pid, label=label, spec=f"{slug}.md", btm_dir=btm_dir, issue=issue,
+                     heads=[f"spec-{slug}", f"impl/{slug}"],
+                     kit="presentation gate" if g["closed"] else None, kit_partial=True,
+                     kit_note=g["note"], group="presentation"))
+        r["kit_active"] = g["active"]
+        r["gate_parts"] = g["parts"]
+        r["active"] = r["active"] or g["active"]
+        rows.append(r)
 
     data = {"generated": now.isoformat(timespec="seconds"), "interfaces": latest, "core_pin": core_pin,
             "milestones": milestones, "rows": rows}

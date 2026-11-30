@@ -172,9 +172,9 @@ function draw(data) {
 
     const k = el("g", {}, g);
     const kfill = kitOk ? metal : panel;
-    el("rect", { x: X.kit - 8, y: cy - 8, width: 16, height: 16, fill: kfill, stroke: r.kit === "none" ? dim : metal }, k);
+    el("rect", { x: X.kit - 8, y: cy - 8, width: 16, height: 16, fill: kfill, stroke: r.kit_active ? energy : r.kit === "none" ? dim : metal, "stroke-width": r.kit_active ? 2 : 1, class: r.kit_active ? "pulse" : "" }, k);
     if (r.kit === "partial") el("rect", { x: X.kit - 8, y: cy, width: 16, height: 8, fill: metal, opacity: .55 }, k);
-    el("text", { x: X.kit + 16, y: cy + 4, fill: muted, "font-size": 10 }, g, kitOk ? r.kit_note : r.recordings ? `${r.recordings} rec` : "");
+    el("text", { x: X.kit + 16, y: cy + 4, fill: r.kit_active ? energy : muted, "font-size": 10 }, g, kitOk ? r.kit_note : r.kit_active ? "gate" : r.recordings ? `${r.recordings} rec` : "");
 
     const d = `M ${X.spec} ${cy - 11} L ${X.spec + 11} ${cy} L ${X.spec} ${cy + 11} L ${X.spec - 11} ${cy} Z`;
     const specStroke = { done: metal, stale: stale, active: energy, draft: energy, none: dim }[r.spec];
@@ -206,6 +206,7 @@ function select(id) {
   const det = document.getElementById("detail");
   const links = [];
   if (r.issue) links.push(`<li><span class="tag">issue</span><a href="${r.issue.url}" target="_blank" rel="noopener">#${r.issue.number} ${esc(r.issue.title)}</a>${r.issue.claimed ? ' <span class="live">claimed</span>' : ""}</li>`);
+  for (const p of r.gate_parts || []) links.push(`<li><span class="tag">gate</span><a href="${p.url}" target="_blank" rel="noopener">#${p.number} ${esc(p.title)}</a>${p.claimed ? ' <span class="live">claimed</span>' : ""}</li>`);
   for (const p of r.prs) links.push(`<li><span class="tag">btm ${p.state.toLowerCase()}</span><a href="${p.url}" target="_blank" rel="noopener">#${p.number} ${esc(p.title)}</a>${p.live ? ' <span class="live">active</span>' : ""}</li>`);
   det.innerHTML = `
     <div>

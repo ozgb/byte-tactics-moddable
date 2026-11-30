@@ -160,6 +160,90 @@
   "results": [
    ["manifest", {"error": "layout", "modules": []}]
   ]},
+ {"name": "manifest_view_shape",
+  "calls": [
+   ["manifest", "loader/view_shape.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "manifest", "modules": []}]
+  ]},
+ {"name": "manifest_view_negative",
+  "calls": [
+   ["manifest", "loader/view_negative.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "manifest", "modules": []}]
+  ]},
+ {"name": "manifest_view_empty",
+  "calls": [
+   ["manifest", "loader/view_empty.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "manifest", "modules": []}]
+  ]},
+ {"name": "manifest_layout_view_memory",
+  "calls": [
+   ["manifest", "loader/layout_view_memory.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "layout", "modules": []}]
+  ]},
+ {"name": "manifest_layout_view_load_data",
+  "calls": [
+   ["manifest", "loader/layout_view_load_data.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "layout", "modules": []}]
+  ]},
+ {"name": "manifest_layout_view_block",
+  "calls": [
+   ["manifest", "loader/layout_view_block.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "layout", "modules": []}]
+  ]},
+ {"name": "manifest_layout_view_scratch",
+  "calls": [
+   ["manifest", "loader/layout_view_scratch.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "layout", "modules": []}]
+  ]},
+ {"name": "manifest_view_ok",
+  "calls": [
+   ["manifest", "loader/view_ok.json"]
+  ],
+  "results": [
+   ["manifest", null]
+  ]},
+ {"name": "manifest_view_ok_no_load_data",
+  "calls": [
+   ["manifest", "loader/view_ok_no_load_data.json"]
+  ],
+  "results": [
+   ["manifest", null]
+  ]},
+ {"name": "manifest_reaches_view",
+  "calls": [
+   ["manifest", "loader/reaches_view.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "window_reaches", "modules": ["b"]}]
+  ]},
+ {"name": "manifest_order_scratch_view",
+  "calls": [
+   ["manifest", "loader/order_scratch_view.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "layout", "modules": []}]
+  ]},
+ {"name": "manifest_order_load_data_view",
+  "calls": [
+   ["manifest", "loader/order_load_data_view.json"]
+  ],
+  "results": [
+   ["manifest", {"error": "manifest", "modules": []}]
+  ]},
  {"name": "manifest_no_modules",
   "calls": [
    ["manifest", "loader/no_modules.json"]

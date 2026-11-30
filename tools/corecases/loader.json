@@ -207,6 +207,114 @@
   ]
  },
  {
+  "name": "manifest_view_shape",
+  "calls": [
+   [
+    "manifest",
+    "loader/view_shape.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_view_negative",
+  "calls": [
+   [
+    "manifest",
+    "loader/view_negative.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_view_empty",
+  "calls": [
+   [
+    "manifest",
+    "loader/view_empty.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_layout_view_memory",
+  "calls": [
+   [
+    "manifest",
+    "loader/layout_view_memory.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_layout_view_load_data",
+  "calls": [
+   [
+    "manifest",
+    "loader/layout_view_load_data.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_layout_view_block",
+  "calls": [
+   [
+    "manifest",
+    "loader/layout_view_block.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_layout_view_scratch",
+  "calls": [
+   [
+    "manifest",
+    "loader/layout_view_scratch.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_view_ok",
+  "calls": [
+   [
+    "manifest",
+    "loader/view_ok.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_view_ok_no_load_data",
+  "calls": [
+   [
+    "manifest",
+    "loader/view_ok_no_load_data.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_reaches_view",
+  "calls": [
+   [
+    "manifest",
+    "loader/reaches_view.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_order_scratch_view",
+  "calls": [
+   [
+    "manifest",
+    "loader/order_scratch_view.json"
+   ]
+  ]
+ },
+ {
+  "name": "manifest_order_load_data_view",
+  "calls": [
+   [
+    "manifest",
+    "loader/order_load_data_view.json"
+   ]
+  ]
+ },
+ {
   "name": "manifest_no_modules",
   "calls": [
    [

@@ -54,7 +54,7 @@ unsigned FactorValue(const ReplayFactor& f, const void* object)
         return f.offset;
     const unsigned char* at = (const unsigned char*)object + f.offset;
     if (f.through) {
-        const unsigned char* data = *(const unsigned char* const*)((const unsigned char*)object + f.hop);
+        const unsigned char* data = (const unsigned char*)LoadNativeIfLoadData(*(const unsigned*)((const unsigned char*)object + f.hop));
         if (data == nullptr)
             return 0;
         at = data + f.offset;

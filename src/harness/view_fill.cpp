@@ -1073,7 +1073,7 @@ static void FillExplodedPieces(PlayerView* v, const ViewWeaponsReport* report)
                     teamColour = info[INFO_COLOR];
             }
         }
-        ViewFillExplodedGeometry(v, out, Plain(e->desc), teamColour);
+        ViewFillExplodedGeometry(v, out, (const unsigned char*)LoadNativeIfLoadData(e->desc), teamColour);
         if ((e->flags & 2) != 0)
             out->trail = 1;
         else if ((e->flags & 1) != 0)

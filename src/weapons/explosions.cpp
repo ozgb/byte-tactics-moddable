@@ -465,7 +465,7 @@ void __stdcall DrawExplodedPieceFaces(void* surface, ExplodedPiece* obj, PieceRe
     Point poly[25];
     int i;
 
-    Object3D* arr = inner->desc;
+    Object3D* arr = (Object3D*)LoadNative((unsigned)inner->desc);
     struct PieceScreenOffset { int a; int y; int b; };
     PieceScreenOffset off;
     off.a = inner->pos.x - (g_game->scrollX << 16);
@@ -624,14 +624,15 @@ int __stdcall DrawExplodedPiece(void* surface, ExplodedPiece* obj)
             Player* player = unit != nullptr ? unit->player.get() : nullptr;
             if (player != nullptr && player->info.get() != nullptr)
                 colour = player->info.get()->color;
-            DisplayLogDebris(surface, inner->desc, colour, ox, inner->pos.y, oz, angles);
+            DisplayLogDebris(surface, (Object3D*)LoadNative((unsigned)inner->desc), colour, ox, inner->pos.y, oz, angles);
         }
     }
     DisplayLogScope displayScope;
 
-    int n = inner->desc->vertexCount;
+    Object3D* innerDesc = (Object3D*)LoadNative((unsigned)inner->desc);
+    int n = innerDesc->vertexCount;
     for (int i = n - 1; i >= 0; i--) {
-        RotateByAngles(&inner->desc->verts[i], &inner->verts[i], angles);
+        RotateByAngles(&innerDesc->verts[i], &inner->verts[i], angles);
     }
 
     DrawExplodedPieceFaces(surface, obj, inner);
@@ -652,7 +653,7 @@ void __stdcall StartExplodePiece(ExplodedPiece* piece)
     if (index < 0) {
         return;
     }
-    int num = rec->desc->vertexCount;
+    int num = ((Object3D*)LoadNative((unsigned)rec->desc))->vertexCount;
     if (g_debrisMemCache.AllocHandle(&g_explodedPieces[index], num * 12 + 0x66) == 0) {
         return;
     }
@@ -682,7 +683,7 @@ void __stdcall BreakPieceIntoDebris(ExplodedPiece* param)
     PieceRec* piece =
         (PieceRec*)((char*)unit->state.get() + 0x22 + param->index * 0x36);
     int* count = &g_game->count_1491b;
-    Object3D* desc = piece->desc;
+    Object3D* desc = (Object3D*)LoadNative((unsigned)piece->desc);
     Vec3* verts = piece->verts;
     if (param->scale == 0)
         param->scale = 1;

@@ -61,7 +61,7 @@ ModelState* __stdcall CreatePlayerObjectState(Object3do* obj, ModelBuildList* li
     state->owner = owner;
     for (int i = 0; i < list->count; i++) {
         for (int j = i; j < state->count; j++) {
-            if (_strcmpi(list->names[i], state->pieces[j].object->name) == 0) {
+            if (_strcmpi(list->names[i], PieceObject(&state->pieces[j])->name) == 0) {
                 if (i != j) {
                     ModelPiece temp = state->pieces[i];
                     state->pieces[i] = state->pieces[j];
@@ -90,7 +90,7 @@ int __fastcall RestorePieceVertices(ModelPiece* piece, int force)
 {
     int result = force;
     if (piece->modified == 0 || force) {
-        memcpy(piece->points, piece->object->vertices, piece->object->vertexCount * 12);
+        memcpy(piece->points, PieceObject(piece)->vertices, PieceObject(piece)->vertexCount * 12);
         piece->offset.x = 0;
         piece->offset.y = 0;
         piece->offset.z = 0;
@@ -161,7 +161,7 @@ ModelPiece* __stdcall AddStateEntries(ModelState* state, Object3do* obj,
 {
     ModelPiece* e = &state->pieces[state->count];
     e->flags.word |= 2;
-    e->object = obj;
+    e->object = (Object3do*)LoadAddress(obj);
     e->modified = 0;
     e->points = (Vec3*)SimAllocTagged("Point List", obj->vertexCount * 12);
     memcpy(e->points, obj->vertices, obj->vertexCount * 12);
@@ -192,20 +192,20 @@ ModelPiece* __stdcall LinkStateEntries(ModelState* state, Object3do* obj, ModelP
     int i = state->count - 1;
     if (i >= 0) {
         while (1) {
-            if (state->pieces[i].object == obj)
+            if (PieceObject(&state->pieces[i]) == obj)
                 break;
             i--;
             if (i < 0)
                 return 0;
         }
         ModelPiece* e = &state->pieces[i];
-        if (e->object->sibling != 0) {
-            e->sibling = LinkStateEntries(state, e->object->sibling, parent);
+        if (PieceObject(e)->sibling != 0) {
+            e->sibling = LinkStateEntries(state, PieceObject(e)->sibling, parent);
         } else {
             e->sibling = 0;
         }
-        if (e->object->child != 0) {
-            e->child = LinkStateEntries(state, e->object->child, e);
+        if (PieceObject(e)->child != 0) {
+            e->child = LinkStateEntries(state, PieceObject(e)->child, e);
         } else {
             e->child = 0;
         }
@@ -223,13 +223,13 @@ void __fastcall TransformPieces(ModelState* owner, ModelPiece* piece,
         if (piece->modified == 0) {
             Vec3* offset = &piece->offset;
             RotateByAngles(offset, offset, (short*)angles);
-            int count = piece->object->vertexCount;
+            int count = PieceObject(piece)->vertexCount;
             for (int i = count - 1; i >= 0; i--)
                 RotateByAngles(&piece->points[i], &piece->points[i], (short*)angles);
             offset->x += delta->x;
             offset->y += delta->y;
             offset->z += delta->z;
-            count = piece->object->vertexCount;
+            count = PieceObject(piece)->vertexCount;
             for (int j = count - 1; j >= 0; j--) {
                 Vec3* p = &piece->points[j];
                 p->x += delta->x;
@@ -265,7 +265,7 @@ void __fastcall PoseModel(ModelState* model, ModelPiece* piece, int force)
         pos.y += model->pos.y;
     }
 
-    Object3do* object = piece->object;
+    Object3do* object = PieceObject(piece);
     Vec3 box;
     box.x = piece->rot_x + object->box_x;
     box.y = piece->rot_y + object->box_y;

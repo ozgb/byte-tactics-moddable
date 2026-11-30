@@ -3760,7 +3760,7 @@ static void NumberUnitHeap(unsigned char* units, unsigned count)
 
 static const char* OrderKindName(unsigned order)
 {
-    return (const char*)ReadU32At((unsigned)g_missionOrderTableVec.Begin() + *(const unsigned char*)(order + ORDER_KIND) * ORDER_TABLE_STRIDE, ORDER_TABLE_NAME);
+    return (const char*)LoadNativeIfLoadData(ReadU32At((unsigned)g_missionOrderTableVec.Begin() + *(const unsigned char*)(order + ORDER_KIND) * ORDER_TABLE_STRIDE, ORDER_TABLE_NAME));
 }
 
 static int OrderPosYUnset(unsigned order)

@@ -21,6 +21,8 @@ void __cdecl LoadDataUnregister(const void* buffer);
 
 void __cdecl LoadDataStoreByte(unsigned char* native, unsigned char value);
 
+int __cdecl LoadDataAttached(void);
+
 unsigned __cdecl LoadAddress(const void* native);
 
 unsigned __cdecl LoadAddressIfLoadData(const void* native);

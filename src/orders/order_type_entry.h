@@ -1,6 +1,8 @@
 #ifndef ORDER_TYPE_ENTRY_H
 #define ORDER_TYPE_ENTRY_H
 
+#include "../state/load_data.h"
+
 struct Order;
 struct Unit;
 struct View;
@@ -22,5 +24,15 @@ struct OrderTableEntry {
 };
 
 #pragma pack(pop)
+
+inline const char* OrderTypeName(const OrderTableEntry& entry)
+{
+    return (const char*)LoadNative((unsigned)entry.name);
+}
+
+inline const char* OrderTypeValue(const OrderTableEntry& entry)
+{
+    return (const char*)LoadNative((unsigned)entry.value);
+}
 
 #endif

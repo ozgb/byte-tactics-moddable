@@ -1,4 +1,5 @@
 #include "../game/scripts_events.h"
+#include "../state/load_data.h"
 #include "../game/orders_events.h"
 #include "../game/movement_events.h"
 #include "../../interfaces/movement.h"
@@ -394,7 +395,7 @@ void* __cdecl operator new(size_t size);
 // FUNCTION: 0x485d40
 void __stdcall InitUnitScript(Unit* self)
 {
-    Object3do* obj = ((Object3do **)g_game->types.get())[self->unitDefIndex];
+    Object3do* obj = (Object3do*)LoadNative((unsigned)((void **)g_game->types.get())[self->unitDefIndex]);
     if (self->def->data) {
         g_seams.scripts->NewUnitScript(self);
         g_seams.scripts->SetCob((CobScript*)self->script.get(), (ScriptTable*)self->def->data);

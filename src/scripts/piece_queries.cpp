@@ -22,6 +22,7 @@ struct FeatureCursorView;
 
 
 #include "piece_queries.h"
+#include "../state/load_data.h"
 
 #include "../util/math.h"
 
@@ -80,9 +81,9 @@ Vec3 __stdcall GetPieceOffset(PieceOffsetObjectView* obj, int index)
         out.z = 0;
     } else {
         PieceRecord* item = &block->items[index];
-        result.x = item->p->f10 + item->x;
-        result.y = item->p->f14 + item->y;
-        result.z = item->p->f18 + item->z;
+        result.x = ((PieceBase*)LoadNative((unsigned)item->p))->f10 + item->x;
+        result.y = ((PieceBase*)LoadNative((unsigned)item->p))->f14 + item->y;
+        result.z = ((PieceBase*)LoadNative((unsigned)item->p))->f18 + item->z;
         for (PieceRecord* n = item->next; n != 0; n = n->next) {
             short angles[3];
             angles[0] = n->f14;
@@ -94,9 +95,9 @@ Vec3 __stdcall GetPieceOffset(PieceOffsetObjectView* obj, int index)
                 angles[1] = angles[1] + obj->angles.heading;
             }
             RotateByAngles(&result, &result, angles);
-            result.x += n->p->f10 + n->x;
-            result.y += n->p->f14 + n->y;
-            result.z += n->p->f18 + n->z;
+            result.x += ((PieceBase*)LoadNative((unsigned)n->p))->f10 + n->x;
+            result.y += ((PieceBase*)LoadNative((unsigned)n->p))->f14 + n->y;
+            result.z += ((PieceBase*)LoadNative((unsigned)n->p))->f18 + n->z;
         }
         out.x = result.x;
         out.y = result.y;
@@ -140,7 +141,7 @@ void __stdcall GetPieceCenter(PieceCenterObjectView* obj, Vec3* out, int value)
     int maxx = 0, maxy = 0, maxz = 0;
     PieceVertexView* p = (PieceVertexView*)(obj->table + value * 0x36 + 0x22);
     Vec3* v = p->verts;
-    int n = p->geom->count;
+    int n = ((PieceGeometry*)LoadNative((unsigned)p->geom))->count;
     while (n > 0) {
         int x = v->x;
         if (x < minx) minx = x;

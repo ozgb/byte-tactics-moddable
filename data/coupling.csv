@@ -298,10 +298,11 @@ features,game,call,FeaturesPublishPlaceAt,1
 features,game,call,FeaturesPublishRemoveAll,1
 features,game,call,FeaturesPublishRemoveAt,1
 features,game,call,GameRand,1
-features,game,call,LoadAddress,2
+features,game,call,LoadAddress,3
 features,game,call,LoadDataStoreByte,1
 features,game,call,LoadGetGafSequenceFrame,1
 features,game,call,LoadInitGafSequence,3
+features,game,call,LoadNative,2
 features,game,call,LoadStepGafSequence,2
 features,game,call,RecordSoundAtName,1
 features,game,call,RecordTimedSubParticles,1
@@ -1724,7 +1725,7 @@ harness,game,call,LoadAddressIfLoadData,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,3
-harness,game,call,LoadNativeIfLoadData,4
+harness,game,call,LoadNativeIfLoadData,6
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -2313,6 +2314,7 @@ harness,presentation,call,IssueMobileBuildOrders,1
 harness,presentation,call,IssueOrderToSelection,1
 harness,presentation,call,LoadGaf,1
 harness,presentation,call,ModelState::OwnerView,1
+harness,presentation,call,PieceObject,3
 harness,presentation,call,QueueBuildOrderWithSound,1
 harness,presentation,call,UpdatePlacementGhostValidity,1
 harness,presentation,shared_write,Face::color,2
@@ -3804,6 +3806,11 @@ orders,files,call,HapiBank::WriteBox,1
 orders,game,call,EconHandleOf,1
 orders,game,call,EconPublish,1
 orders,game,call,FeaturesPublishRemove,1
+orders,game,call,LoadAddress,1
+orders,game,call,LoadDataAttached,1
+orders,game,call,LoadDataRegisterBytes,1
+orders,game,call,LoadDataUnregister,1
+orders,game,call,LoadNative,3
 orders,game,call,MovementPublishSetMode,6
 orders,game,call,MovementPublishTarget,6
 orders,game,call,MovementPublishTargetValue,21
@@ -5478,6 +5485,7 @@ presentation,game,call,LoadDataRegister,1
 presentation,game,call,LoadDataRegisterModel,1
 presentation,game,call,LoadGetGafFrameNative,1
 presentation,game,call,LoadGetGafSequenceFrame,2
+presentation,game,call,LoadNative,6
 presentation,game,call,LoadSettings,2
 presentation,game,call,LosRadarPublishShareMap,1
 presentation,game,call,MatchSetupToInfo,1
@@ -5785,6 +5793,7 @@ presentation,orders,call,GetOrderCursor,1
 presentation,orders,call,GetOrderName,1
 presentation,orders,call,GetOrderTarget,1
 presentation,orders,call,MissionType::GetTableEntry,1
+presentation,orders,call,OrderTypeName,1
 presentation,orders,call,SumQueuedBuildCount,1
 presentation,orders,indirect,OrdersMissionTypeFromName,1
 presentation,orders,shared_write,Angles16::heading,5
@@ -6149,6 +6158,8 @@ scripts,files,call,HapiBank::GetBoxSize,1
 scripts,files,call,HapiBank::ReadBox,2
 scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
+scripts,game,call,LoadAddress,1
+scripts,game,call,LoadNative,3
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
 scripts,game,call,RecordThrustParticles,1
@@ -6164,7 +6175,6 @@ scripts,game,shared_write,Unit::script,1
 scripts,game,shared_write,Vec3::x,4
 scripts,game,shared_write,Vec3::y,2
 scripts,game,shared_write,Vec3::z,4
-scripts,harness,shared_write,ModelPiece::object,3
 scripts,harness,shared_write,ModelPieceFlags::word,2
 scripts,harness,shared_write,ModelState::animDirty,1
 scripts,harness,shared_write,ModelState::cacheDrawCount,2
@@ -6218,16 +6228,17 @@ scripts,players,shared_write,Ref<Unit>::offset,1
 scripts,players,shared_write,Vec3::x,3
 scripts,players,shared_write,Vec3::y,3
 scripts,players,shared_write,Vec3::z,3
+scripts,presentation,call,PieceObject,5
 scripts,presentation,call,ReleaseUnitPictures,1
 scripts,presentation,shared_write,Angles16::bank,1
 scripts,presentation,shared_write,Angles16::heading,1
 scripts,presentation,shared_write,Angles16::pitch,1
-scripts,presentation,shared_write,ModelPiece::object,9
+scripts,presentation,shared_write,ModelPiece::object,1
 scripts,presentation,shared_write,ModelPiece::points,9
 scripts,presentation,shared_write,ModelPieceFlags::word,3
 scripts,presentation,shared_write,ModelState::cacheDrawCount,1
 scripts,presentation,shared_write,ModelState::count,9
-scripts,presentation,shared_write,ModelState::pieces,6
+scripts,presentation,shared_write,ModelState::pieces,9
 scripts,presentation,shared_write,Ref<Unit>::offset,3
 scripts,presentation,shared_write,Unit::script,1
 scripts,presentation,shared_write,Vec3::x,43
@@ -7457,6 +7468,8 @@ units,game,call,EconPublish,3
 units,game,call,EconPublishLoad,1
 units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
+units,game,call,LoadAddress,1
+units,game,call,LoadNative,3
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
 units,game,call,MovementPublishSetSpeed,1
@@ -8123,7 +8136,7 @@ weapons,game,call,LoadDataRegisterTable,1
 weapons,game,call,LoadDataStoreByte,1
 weapons,game,call,LoadGetGafFrame,1
 weapons,game,call,LoadInitGafSequence,1
-weapons,game,call,LoadNative,1
+weapons,game,call,LoadNative,4
 weapons,game,call,LoadStepGafSequence,1
 weapons,game,call,ReadStateWord,1
 weapons,game,call,RecordBuildMenuUpdate,1

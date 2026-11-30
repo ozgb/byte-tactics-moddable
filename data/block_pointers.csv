@@ -1166,6 +1166,7 @@ SimGlobals.g_meteorActive,*,*,0,0,-,not-a-pointer,"g_meteorActive: integers (tic
 SimGlobals.g_meteorNextHitTime,*,*,0,0,-,not-a-pointer,"g_meteorNextHitTime: integers (ticks, counts, seed) that only look like addresses"
 SimGlobals.g_meteorNextHitTime,0x1,CMemoryCache::InitCache: CMemoryCache CCH,1,1950,0x22ffe7,not-a-pointer,"g_meteorNextHitTime: integers (ticks, counts, seed) that only look like addresses"
 SimGlobals.g_meteorOrigin,*,*,0,0,-,not-a-pointer,"g_meteorOrigin: integers (ticks, counts, seed) that only look like addresses"
+SimGlobals.g_meteorSpawnMagnitude,*,*,0,0,-,not-a-pointer,"g_meteorSpawnMagnitude is 300 (MeteorRadius in METEOR.TDF, bytes 2c 01 00 00) and g_meteorSpawnInterval 15 (30 / MeteorDensity 2, bytes 0f 00 00 00): the words at +1 (0x0f000001) and +2 (0x000f0000) only look like an address when a heap allocation lands there"
 SimGlobals.g_meteorStrikeEndTime,*,*,0,0,-,not-a-pointer,"g_meteorStrikeEndTime: integers (ticks, counts, seed) that only look like addresses"
 SimGlobals.g_meteorStrikeEndTime,0x1,CMemoryCache::InitCache: CMemoryCache CCH,1,1950,0x22ffe8,not-a-pointer,"g_meteorStrikeEndTime: integers (ticks, counts, seed) that only look like addresses"
 SimGlobals.g_meteorTarget,*,*,0,0,-,not-a-pointer,"g_meteorTarget: integers (ticks, counts, seed) that only look like addresses"

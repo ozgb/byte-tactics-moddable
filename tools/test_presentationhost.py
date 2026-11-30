@@ -48,7 +48,7 @@ REFUSALS = {
     "refuse_model_names_long": "import Model: the type and model names are longer than the host's line allows",
     "refuse_cargo_without_model": "import Cargo: a cargo item without its model",
     "refuse_pixels_overflow": "import Pixels: a pixels item whose picture does not fit its target: p",
-    "refuse_pixels_undefined": "import Pixels: no such picture nope",
+    "refuse_pixels_undefined": "import Pixels: a picture name without its frame: nope",
     "refuse_copy_source": "import Copy: a copy whose source rectangle is outside its source: src",
     "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
 }

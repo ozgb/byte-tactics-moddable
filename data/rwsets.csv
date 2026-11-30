@@ -44853,6 +44853,17 @@ address,function,file,kind,target
 ,CheckLoadScenario,src/harness/harness.cpp,global_maybe_written,s_loadName@src/harness/harness.cpp
 ,CheckLoadScenario,src/harness/harness.cpp,global_read,s_decidedLine@src/harness/harness.cpp
 ,CheckLoadScenario,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
+,CheckManifest,src/wasm/modules.cpp,call,GlueManifestDigest
+,CheckManifest,src/wasm/modules.cpp,call,ManifestDigest
+,CheckManifest,src/wasm/modules.cpp,call,ModulesFatal
+,CheckManifest,src/wasm/modules.cpp,call,ReadFile
+,CheckManifest,src/wasm/modules.cpp,call,fclose
+,CheckManifest,src/wasm/modules.cpp,call,fopen
+,CheckManifest,src/wasm/modules.cpp,call,free
+,CheckManifest,src/wasm/modules.cpp,call,host_file_exe_path
+,CheckManifest,src/wasm/modules.cpp,call,sprintf
+,CheckManifest,src/wasm/modules.cpp,call,strcmp
+,CheckManifest,src/wasm/modules.cpp,function,
 ,CheckOnlineVersion,src/host/win32/net.cpp,call,GetProcAddress
 ,CheckOnlineVersion,src/host/win32/net.cpp,function,
 ,CheckOnlineVersion,src/host/win32/net.cpp,global_read,g_onlineDll@src/host/win32/net.cpp
@@ -52203,6 +52214,8 @@ address,function,file,kind,target
 ,GlueLosRadarUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueLosRadarUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
+,GlueManifestDigest,src/wasm/glue_tables.cpp,function,
+,GlueManifestDigest,src/wasm/glue_tables.cpp,global_escape,kGlueManifestDigest
 ,GlueMapApply,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueMapApply,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueMapApply,src/wasm/glue_tables.cpp,call,GlueMax
@@ -59391,6 +59404,9 @@ address,function,file,kind,target
 ,MakeVec3,src/movement/packed_goal.cpp,field_write,Vec3::y
 ,MakeVec3,src/movement/packed_goal.cpp,field_write,Vec3::z
 ,MakeVec3,src/movement/packed_goal.cpp,function,
+,ManifestDigest,src/wasm/modules.cpp,call,sprintf
+,ManifestDigest,src/wasm/modules.cpp,deref_read,*unsigned char
+,ManifestDigest,src/wasm/modules.cpp,function,
 ,MapAdd,src/harness/harness.cpp,call,MapSlot
 ,MapAdd,src/harness/harness.cpp,deref_read,*unsigned int
 ,MapAdd,src/harness/harness.cpp,deref_write,*unsigned int
@@ -72089,6 +72105,7 @@ address,function,file,kind,target
 ,StackTop,src/wasm/modules.cpp,function,
 ,StallsAllowRequest,src/util/x87_compare.h,call,X87LeTest41
 ,StallsAllowRequest,src/util/x87_compare.h,function,
+,Start,src/wasm/modules.cpp,call,CheckManifest
 ,Start,src/wasm/modules.cpp,call,GlueInstall
 ,Start,src/wasm/modules.cpp,call,GlueModules
 ,Start,src/wasm/modules.cpp,call,LoadDataAttach

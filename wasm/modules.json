@@ -338,8 +338,8 @@
       "CreateObjectState": [["linear"], "block"],
       "FreeObjectState": [["block"], "void"],
       "NewUnitScript": [["block"], "void"],
-      "SetCob": [["block", "block"], "void"],
-      "CreatePlayerObjectState": [["linear", "block", "block"], "block"],
+      "SetCob": [["block", "linear"], "void"],
+      "CreatePlayerObjectState": [["linear", "linear", "block"], "block"],
       "SetObjectState": [["block", "block"], "void"],
       "DeleteScript": [["linear"], "void"],
       "Apply": [["linear", "int"], "int"],
@@ -374,6 +374,7 @@
       "InitGafSequence": [["linear", "linear", "int"], "void"],
       "StepGafSequence": [["linear"], "int"],
       "GetGafSequenceFrame": [["linear"], "linear"],
+      "GetCobChecksum": [["linear"], "int"],
       "GetSlotDpid": [["int"], "int"],
       "FindSlotByDpid": [["int"], "int"],
       "SchedPassDeliver": [["int"], "void"],
@@ -1124,8 +1125,8 @@
           "CreateObjectState": [["linear"], "block"],
           "FreeObjectState": [["block"], "void"],
           "NewUnitScript": [["block"], "void"],
-          "SetCob": [["block", "block"], "void"],
-          "CreatePlayerObjectState": [["linear", "block", "block"], "block"],
+          "SetCob": [["block", "linear"], "void"],
+          "CreatePlayerObjectState": [["linear", "linear", "block"], "block"],
           "SetObjectState": [["block", "block"], "void"],
           "RunScripts": [["block", "int"], "void"],
           "DeleteScript": [["linear"], "void"]
@@ -1336,8 +1337,8 @@
         "UpdateObjectState": [["linear"], "void"],
         "ObjectStateSize": [["linear"], "int"],
         "NewUnitScript": [["block"], "void"],
-        "SetCob": [["block", "block"], "void"],
-        "CreatePlayerObjectState": [["linear", "block", "block"], "block"],
+        "SetCob": [["block", "linear"], "void"],
+        "CreatePlayerObjectState": [["linear", "linear", "block"], "block"],
         "SetObjectState": [["block", "block"], "void"],
         "RunScripts": [["block", "int"], "void"],
         "DeleteScript": [["linear"], "void"]
@@ -1357,6 +1358,7 @@
           "SimFree": [["linear"], "void"],
           "SimRealloc": [["linear", "int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
+          "GetCobChecksum": [["linear"], "int"],
           "Emit": [["linear", "int"], "void"]
         }
       },

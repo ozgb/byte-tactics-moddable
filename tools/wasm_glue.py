@@ -79,7 +79,9 @@ ENGINE_SLOTS = {
 
 WRITTEN_UNCONDITIONALLY = {("map", "PickRandomReclaimableResourcesInRadius")}
 LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model"), ("scripts", "CreateObjectState", "model"),
-                  ("scripts", "CreatePlayerObjectState", "model")}
+                  ("scripts", "CreatePlayerObjectState", "model"), ("scripts", "CreatePlayerObjectState", "data"),
+                  ("scripts", "SetCob", "data")}
+LOAD_DATA_KINDS = {"model", "cob"}
 
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
@@ -228,7 +230,7 @@ def kind_of(ctype, spec, result=False):
         return {"f64": "f64", "f32": "f32"}.get(scalar_field(ctype), "int")
     if mode == "handle":
         return "handle"
-    if mode == "load" and spec.get("load") == "model":
+    if mode == "load" and spec.get("load") in LOAD_DATA_KINDS:
         return "linear"
     if mode in ("object", "weapon", "region", "load", "pending"):
         return "block"
@@ -525,7 +527,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int)GlueHandleOf((void*){name});")
         elif mode == "text":
             w(f"    slotArgs[{i}].i32 = (int)GlueText(glue, {index}, {name});")
-        elif mode == "load" and spec.get("load") == "model":
+        elif mode == "load" and spec.get("load") in LOAD_DATA_KINDS:
             w(f"    slotArgs[{i}].i32 = (int)LoadAddress({name});")
         elif mode in ("object", "load", "pending", "weapon"):
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")

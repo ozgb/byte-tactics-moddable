@@ -340,7 +340,6 @@ void __stdcall BindModelTextures(Object3do* model, const char* name);
 int __stdcall GetObjectHeight(Object3do* model);
 CobScriptHeader* __stdcall LoadCobScript(char* path);
 void __stdcall FreeCobScript(CobScriptHeader* script);
-int __stdcall GetCobChecksum(CobScriptHeader* script);
 GafFrame* __stdcall AllocFrame(const char* name, int width, int height);
 void* __stdcall BuildLensFrame(int w, int h, int lens);
 char* __stdcall StripExtension(char* name);

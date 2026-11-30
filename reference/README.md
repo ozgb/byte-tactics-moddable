@@ -266,6 +266,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ai-antinuke-pair | The Pass | 2 | 5960 | Three computer-player anti-nuke silos side by side, each with a stockpiled missile, intercept three nukes that three human silos launch together: one missile's detonation sweeps another interceptor missile, whose own detonation sweeps a third in turn, so the interceptor sweep nests two levels deep |
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
+| commander-respawn | Lava Highground | 2 | 600 | Game type 3 with `commander_death 2`: the first human Arm commander self-destructs and a new one is placed on a lava map, so the respawn runs its height check |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
 | console-edge | The Pass | 2 | 1500 | Console: `edge` cuts the playable width and height in at tick 2, so the computer players' build range is smaller from tick 990, and puts them back with its defaults at tick 1200 |
 | console-features | The Pass | 2 | 300 | Console: `feature`, `burnone`, `burnall`, `treedeath`, `meteor` (a shower, meteors on and off) and `sealevel` |
@@ -351,6 +352,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |
+| commander-respawn | judged | - |
 | conditions-dark-side | judged | - |
 | conditions-shore-to-shore | judged | - |
 | console-economy | judged | - |

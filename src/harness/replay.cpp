@@ -397,7 +397,7 @@ unsigned s_blockBeforeCount;
 void ImportBlockBefore()
 {
     s_blockBeforeCount = 0;
-    if (!s_recording || !s_rec[s_sub]->phase)
+    if (!s_recording)
         return;
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
     unsigned used = 0;

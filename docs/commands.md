@@ -514,6 +514,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |
+| commander-respawn | judged | - |
 | conditions-dark-side | judged | - |
 | conditions-shore-to-shore | judged | - |
 | console-economy | judged | - |

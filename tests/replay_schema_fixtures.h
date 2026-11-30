@@ -6377,7 +6377,7 @@ static const unsigned short kReplayPlayersUpdatePlayerHeadObjReads[] = { 0, 22, 
 static const unsigned short kReplayPlayersUpdatePlayerBodyAllOf[] = { ROK_PLAYER, ROK_SIDEDEF };
 static const unsigned char kReplayPlayersUpdatePlayerBodyReads[] = { 0, 1, 2, 17, 21, 29, 31, 32, 33, 34, 35, 36, 91, 92, 93, 94 };
 static const unsigned char kReplayPlayersUpdatePlayerBodyWrites[] = { 21, 34, 35, 91, 92, 93, 94 };
-static const unsigned short kReplayPlayersUpdatePlayerBodyObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 35, 48, 49, 53, 96, 97, 99, 104, 105, 107, 108, 160, 252, 253, 254, 255, 256, 257, 258, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 660, 661, 662, 663, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 697, 698, 699, 700, 701, 702, 703, 704, 705 };
+static const unsigned short kReplayPlayersUpdatePlayerBodyObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 35, 48, 49, 53, 96, 97, 99, 104, 105, 107, 108, 160, 252, 253, 254, 255, 256, 257, 258, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 660, 661, 662, 663, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 697, 698, 699, 700, 701, 702, 703, 704, 705, 904 };
 static const unsigned short kReplayPlayersUpdatePlayerBodyObjWrites[] = { 16, 17, 21, 255, 638, 639, 640, 641, 643, 644, 645, 646, 647, 648, 649, 650, 651, 653, 654, 655, 657, 658, 661, 662, 663, 666, 667, 669, 670, 671, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 692, 693, 694, 697, 698, 700, 701, 703, 704 };
 static const unsigned short kReplayPlayersUpdatePlayerTailAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayPlayersUpdatePlayerTailReads[] = { 22, 75, 94 };
@@ -6645,7 +6645,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "DeactivateConditions", SUB_PLAYERS, kReplayPlayersDeactivateConditionsReads, 1, kReplayPlayersDeactivateConditionsWrites, 1, nullptr, 0, kReplayPlayersDeactivateConditionsObjWrites, 1, nullptr, 0 },
     { "UpdatePlayersOnStream", SUB_PLAYERS, kReplayPlayersUpdatePlayersOnStreamReads, 19, kReplayPlayersUpdatePlayersOnStreamWrites, 11, kReplayPlayersUpdatePlayersOnStreamObjReads, 104, kReplayPlayersUpdatePlayersOnStreamObjWrites, 57, kReplayPlayersUpdatePlayersOnStreamAllOf, 2 },
     { "UpdatePlayerHead", SUB_PLAYERS, kReplayPlayersUpdatePlayerHeadReads, 1, kReplayPlayersUpdatePlayerHeadWrites, 1, kReplayPlayersUpdatePlayerHeadObjReads, 3, nullptr, 0, kReplayPlayersUpdatePlayerHeadAllOf, 1 },
-    { "UpdatePlayerBody", SUB_PLAYERS, kReplayPlayersUpdatePlayerBodyReads, 16, kReplayPlayersUpdatePlayerBodyWrites, 7, kReplayPlayersUpdatePlayerBodyObjReads, 93, kReplayPlayersUpdatePlayerBodyObjWrites, 51, kReplayPlayersUpdatePlayerBodyAllOf, 2 },
+    { "UpdatePlayerBody", SUB_PLAYERS, kReplayPlayersUpdatePlayerBodyReads, 16, kReplayPlayersUpdatePlayerBodyWrites, 7, kReplayPlayersUpdatePlayerBodyObjReads, 94, kReplayPlayersUpdatePlayerBodyObjWrites, 51, kReplayPlayersUpdatePlayerBodyAllOf, 2 },
     { "UpdatePlayerTail", SUB_PLAYERS, kReplayPlayersUpdatePlayerTailReads, 3, kReplayPlayersUpdatePlayerTailWrites, 2, nullptr, 0, nullptr, 0, kReplayPlayersUpdatePlayerTailAllOf, 1 },
     { "UpdatePlayersFinish", SUB_PLAYERS, kReplayPlayersUpdatePlayersFinishReads, 3, kReplayPlayersUpdatePlayersFinishWrites, 3, kReplayPlayersUpdatePlayersFinishObjReads, 8, nullptr, 0, nullptr, 0 },
     { "RegionSize", SUB_PLAYERS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
@@ -6848,7 +6848,7 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "los_radar", 5, 1, 1, 65, 22, RET_LOS_RADAR, 0, 0, nullptr },
     { "orders", 6, 2, 1, 87, 7, RET_ORDERS, 1, 1, nullptr },
     { "units", 7, 2, 1, 94, 23, RET_UNITS, 1, 0, nullptr },
-    { "players", 5, 4, 1, 117, 11, RET_PLAYERS, 0, 0, nullptr },
+    { "players", 5, 4, 1, 117, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
     { "map", 9, 2, 1, 128, 14, RET_MAP, 0, 0, nullptr },
     { "scripts", 3, 0, 1, 142, 13, RET_SCRIPTS, 0, 0, nullptr },
     { "movement", 5, 0, 1, 155, 13, RET_MOVEMENT, 1, 1, nullptr },

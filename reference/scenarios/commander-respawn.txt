@@ -1,0 +1,14 @@
+# Game type 3 with commander_death 2 on Lava Highground: the first human Arm commander self-destructs, so a new one is placed and the match goes on past the death.
+game_seed 436
+crt_seed 1436
+view_seed 2436
+game_type 3
+map Lava Highground
+start_positions fixed
+commander_death 2
+ticks 600
+player0.controller human
+player0.side Arm
+player1.controller human
+player1.side Core
+order 30 0:ARMCOM:1 selfdestruct

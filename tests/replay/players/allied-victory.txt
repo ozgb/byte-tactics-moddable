@@ -202,6 +202,11 @@ call 329 UpdatePlayerBody
   r Player#9.allied x:0000000000000000000100
   r Player#9.alliedBy x:0000000000000000000100
   r Player#9.rejectReason 0
+  r SideDef#0.commander "ARMCOM"
+  r SideDef#1.commander "CORCOM"
+  r SideDef#2.commander ""
+  r SideDef#3.commander ""
+  r SideDef#4.commander ""
   r VictoryDestroyAllUnits#1.satisfied 0
   r VictoryDestroyAllUnits#1.celebrated 0
   r DefeatAllUnitsKilled#1.satisfied 0

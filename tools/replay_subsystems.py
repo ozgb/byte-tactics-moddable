@@ -68,7 +68,7 @@ def rows(entries, kind):
             out.append([log, name, wasm["module"]])
         elif kind == "wasm-self" and wasm and "self_test" in entry:
             out.append([log, name, wasm["module"], entry["self_test"]])
-        elif kind == "wasm-inject" and wasm:
+        elif kind == "wasm-inject" and wasm and "inject_variant" in wasm:
             out.append([log, name, wasm["inject_variant"], str(inject["expect"]), inject["field"], inject["recording"]])
     return out
 

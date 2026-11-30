@@ -652,6 +652,7 @@ game,files,call,MatchWildcard,1
 game,files,call,RemoveFile,1
 game,harness,call,DisplayLogFont,1
 game,harness,call,HarnessAfterStep,1
+game,harness,call,HarnessAiEvent,1
 game,harness,call,HarnessAwaitLoadAndEndFrame,1
 game,harness,call,HarnessBeforeStep,1
 game,harness,call,HarnessCommandEvent,1
@@ -1631,7 +1632,6 @@ harness,ai,shared_write,Game::ticks,12
 harness,ai,shared_write,LosRadarSeam::GetMapCell,1
 harness,ai,shared_write,MissionSeam::GetGameType,1
 harness,ai,shared_write,MissionSeam::GetMissionParams,2
-harness,ai,shared_write,MissionSeam::GetNameSlot,4
 harness,ai,shared_write,Player::energyCapacity,1
 harness,ai,shared_write,Player::metalCapacity,1
 harness,ai,shared_write,Player::type,8
@@ -1790,7 +1790,6 @@ harness,game,shared_write,MapSeam::SnapWorldPosToFootprint,2
 harness,game,shared_write,MissionSeam::GetGameType,12
 harness,game,shared_write,MissionSeam::GetMissionName,4
 harness,game,shared_write,MissionSeam::GetMissionParams,1
-harness,game,shared_write,MissionSeam::GetNameSlot,1
 harness,game,shared_write,MovementSeam::ApplyPathEvent,1
 harness,game,shared_write,MovementSeam::UpdateMotion,1
 harness,game,shared_write,NetworkSeam::SendUnitStates,1
@@ -1809,7 +1808,7 @@ harness,game,shared_write,PlayersSeam::UpdatePlayers,1
 harness,game,shared_write,PlayersSeam::UpdatePlayersFinish,1
 harness,game,shared_write,ReplayImport::nested,1
 harness,game,shared_write,ScriptsSeam::RunScripts,1
-harness,game,shared_write,Seams::ai,2
+harness,game,shared_write,Seams::ai,3
 harness,game,shared_write,Seams::economy,4
 harness,game,shared_write,Seams::features,6
 harness,game,shared_write,Seams::los_radar,10
@@ -1852,7 +1851,6 @@ harness,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
 harness,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
 harness,los_radar,shared_write,MapSeam::GetGroundHeight,1
 harness,los_radar,shared_write,MissionSeam::GetMissionParams,2
-harness,los_radar,shared_write,MissionSeam::GetNameSlot,1
 harness,los_radar,shared_write,NetworkSeam::BroadcastPlayerInfo,3
 harness,los_radar,shared_write,Player::type,2
 harness,los_radar,shared_write,PlayerInfo::color,2
@@ -2122,7 +2120,6 @@ harness,platform,shared_write,MapSeam::SnapWorldPosToFootprint,4
 harness,platform,shared_write,MissionSeam::GetGameType,4
 harness,platform,shared_write,MissionSeam::GetMissionName,3
 harness,platform,shared_write,MissionSeam::GetMissionParams,4
-harness,platform,shared_write,MissionSeam::GetNameSlot,4
 harness,platform,shared_write,MovementSeam::Apply,3
 harness,platform,shared_write,MovementSeam::ApplyPathEvent,4
 harness,platform,shared_write,MovementSeam::HasNetState,3
@@ -2355,7 +2352,6 @@ harness,presentation,shared_write,Game::ticks,37
 harness,presentation,shared_write,MissionSeam::GetGameType,17
 harness,presentation,shared_write,MissionSeam::GetMissionName,7
 harness,presentation,shared_write,MissionSeam::GetMissionParams,3
-harness,presentation,shared_write,MissionSeam::GetNameSlot,6
 harness,presentation,shared_write,ModelPieceFlags::word,3
 harness,presentation,shared_write,ModelState::cacheDrawCount,1
 harness,presentation,shared_write,NetworkSeam::BroadcastPlayerInfo,1
@@ -2478,7 +2474,6 @@ harness,seams,shared_write,MapSeam::SnapWorldPosToFootprint,1
 harness,seams,shared_write,MissionSeam::GetGameType,1
 harness,seams,shared_write,MissionSeam::GetMissionName,1
 harness,seams,shared_write,MissionSeam::GetMissionParams,1
-harness,seams,shared_write,MissionSeam::GetNameSlot,1
 harness,seams,shared_write,MovementSeam::Apply,2
 harness,seams,shared_write,MovementSeam::ApplyPathEvent,1
 harness,seams,shared_write,MovementSeam::HasNetState,1
@@ -4117,13 +4112,11 @@ platform,ai,call,CopyOneByte,1
 platform,ai,shared_write,AiSeam::Apply,2
 platform,ai,shared_write,AiSeam::UpdatePlayerAI,1
 platform,ai,shared_write,AiSeam::UpdateSquads,1
-platform,ai,shared_write,CommandArgs::count,2
 platform,ai,shared_write,EconomySeam::GetEnergyUse,1
 platform,ai,shared_write,Fixed::value,1
 platform,ai,shared_write,LosRadarSeam::GetMapCell,1
 platform,ai,shared_write,MissionSeam::GetGameType,1
 platform,ai,shared_write,MissionSeam::GetMissionParams,2
-platform,ai,shared_write,MissionSeam::GetNameSlot,4
 platform,ai,shared_write,Point16::x,8
 platform,ai,shared_write,Point16::y,8
 platform,ai,shared_write,Seams::economy,1
@@ -4143,7 +4136,6 @@ platform,economy,indirect,CmdSetShareMetal,1
 platform,economy,indirect,CmdShareAll,1
 platform,economy,indirect,CmdShareEnergy,1
 platform,economy,indirect,CmdShareMetal,1
-platform,economy,shared_write,CommandArgs::count,2
 platform,features,indirect,CmdBurnAll,1
 platform,features,indirect,CmdBurnOne,1
 platform,features,indirect,CmdFeature,1
@@ -4301,7 +4293,6 @@ platform,game,indirect,DefaultCommandHandler,1
 platform,game,indirect,OutOfMemoryHandler,6
 platform,game,shared_write,AiSeam::UpdatePlayerAI,1
 platform,game,shared_write,AiSeam::UpdateSquads,1
-platform,game,shared_write,CommandArgs::count,13
 platform,game,shared_write,EconomySeam::UpdatePlayerEconomy,1
 platform,game,shared_write,EconomySeam::UpdateResourceSharing,1
 platform,game,shared_write,FeaturesSeam::AnimateFeatureType,1
@@ -4327,7 +4318,6 @@ platform,game,shared_write,MapSeam::SnapWorldPosToFootprint,2
 platform,game,shared_write,MissionSeam::GetGameType,12
 platform,game,shared_write,MissionSeam::GetMissionName,4
 platform,game,shared_write,MissionSeam::GetMissionParams,1
-platform,game,shared_write,MissionSeam::GetNameSlot,1
 platform,game,shared_write,MovementSeam::ApplyPathEvent,1
 platform,game,shared_write,MovementSeam::UpdateMotion,1
 platform,game,shared_write,OrdersSeam::RunOrders,1
@@ -4342,7 +4332,7 @@ platform,game,shared_write,PlayersSeam::UpdatePlayersFinish,1
 platform,game,shared_write,Point16::x,1
 platform,game,shared_write,Point16::y,1
 platform,game,shared_write,ScriptsSeam::RunScripts,1
-platform,game,shared_write,Seams::ai,2
+platform,game,shared_write,Seams::ai,3
 platform,game,shared_write,Seams::economy,4
 platform,game,shared_write,Seams::features,6
 platform,game,shared_write,Seams::los_radar,10
@@ -4446,8 +4436,6 @@ platform,harness,call,ReplayLoaded,1
 platform,harness,shared_write,AiSeam::Apply,2
 platform,harness,shared_write,AiSeam::UpdatePlayerAI,2
 platform,harness,shared_write,AiSeam::UpdateSquads,2
-platform,harness,shared_write,CommandArgs::args,1
-platform,harness,shared_write,CommandArgs::count,1
 platform,harness,shared_write,EconomySeam::Apply,2
 platform,harness,shared_write,EconomySeam::GetEnergyUse,2
 platform,harness,shared_write,EconomySeam::Spend,2
@@ -4496,7 +4484,6 @@ platform,harness,shared_write,MapSeam::SnapWorldPosToFootprint,3
 platform,harness,shared_write,MissionSeam::GetGameType,4
 platform,harness,shared_write,MissionSeam::GetMissionName,2
 platform,harness,shared_write,MissionSeam::GetMissionParams,2
-platform,harness,shared_write,MissionSeam::GetNameSlot,2
 platform,harness,shared_write,MovementSeam::Apply,2
 platform,harness,shared_write,MovementSeam::ApplyPathEvent,2
 platform,harness,shared_write,MovementSeam::HasNetState,2
@@ -4603,7 +4590,6 @@ platform,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
 platform,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
 platform,los_radar,shared_write,MapSeam::GetGroundHeight,1
 platform,los_radar,shared_write,MissionSeam::GetMissionParams,2
-platform,los_radar,shared_write,MissionSeam::GetNameSlot,1
 platform,los_radar,shared_write,Point16::x,5
 platform,los_radar,shared_write,Point16::y,5
 platform,los_radar,shared_write,Seams::features,2
@@ -4797,7 +4783,6 @@ platform,presentation,shared_write,Fixed::whole,7
 platform,presentation,shared_write,MissionSeam::GetGameType,17
 platform,presentation,shared_write,MissionSeam::GetMissionName,7
 platform,presentation,shared_write,MissionSeam::GetMissionParams,3
-platform,presentation,shared_write,MissionSeam::GetNameSlot,6
 platform,presentation,shared_write,Point16::x,5
 platform,presentation,shared_write,Point16::y,5
 platform,presentation,shared_write,Seams::economy,1
@@ -4880,7 +4865,6 @@ platform,seams,shared_write,MapSeam::SnapWorldPosToFootprint,1
 platform,seams,shared_write,MissionSeam::GetGameType,1
 platform,seams,shared_write,MissionSeam::GetMissionName,1
 platform,seams,shared_write,MissionSeam::GetMissionParams,1
-platform,seams,shared_write,MissionSeam::GetNameSlot,1
 platform,seams,shared_write,MovementSeam::Apply,2
 platform,seams,shared_write,MovementSeam::ApplyPathEvent,1
 platform,seams,shared_write,MovementSeam::HasNetState,1
@@ -6370,7 +6354,6 @@ seams,ai,shared_write,EconomySeam::GetEnergyUse,1
 seams,ai,shared_write,LosRadarSeam::GetMapCell,1
 seams,ai,shared_write,MissionSeam::GetGameType,1
 seams,ai,shared_write,MissionSeam::GetMissionParams,2
-seams,ai,shared_write,MissionSeam::GetNameSlot,4
 seams,ai,shared_write,Player::ai,4
 seams,ai,shared_write,Point16::x,8
 seams,ai,shared_write,Point16::y,8
@@ -6381,7 +6364,6 @@ seams,ai,shared_write,Seams::mission,7
 seams,ai,shared_write,Seams::orders,3
 seams,ai,shared_write,Seams::units,1
 seams,ai,shared_write,Seams::weapons,2
-seams,ai,shared_write,UnitsSeam::UnitTypeSetAddTypeOrCategory,1
 seams,ai,shared_write,Vec3::x,15
 seams,ai,shared_write,Vec3::y,12
 seams,ai,shared_write,Vec3::z,15
@@ -6526,7 +6508,6 @@ seams,game,shared_write,MapSeam::SnapWorldPosToFootprint,2
 seams,game,shared_write,MissionSeam::GetGameType,12
 seams,game,shared_write,MissionSeam::GetMissionName,4
 seams,game,shared_write,MissionSeam::GetMissionParams,1
-seams,game,shared_write,MissionSeam::GetNameSlot,1
 seams,game,shared_write,MovementSeam::ApplyPathEvent,1
 seams,game,shared_write,MovementSeam::UpdateMotion,1
 seams,game,shared_write,NetworkSeam::SendUnitStates,1
@@ -6556,7 +6537,7 @@ seams,game,shared_write,Point16::y,1
 seams,game,shared_write,Ref<Unit>::offset,7
 seams,game,shared_write,ScriptsEventHeader::unit,1
 seams,game,shared_write,ScriptsSeam::RunScripts,1
-seams,game,shared_write,Seams::ai,2
+seams,game,shared_write,Seams::ai,3
 seams,game,shared_write,Seams::economy,4
 seams,game,shared_write,Seams::features,6
 seams,game,shared_write,Seams::los_radar,10
@@ -6576,7 +6557,6 @@ seams,game,shared_write,UnitsEventHeader::unit,1
 seams,game,shared_write,UnitsSeam::CreateUnit,3
 seams,game,shared_write,UnitsSeam::FindUnitTypeId,4
 seams,game,shared_write,UnitsSeam::RefreshFactoryIndex,1
-seams,game,shared_write,UnitsSeam::UnitTypeSetAddTypeOrCategory,2
 seams,game,shared_write,UnitsSeam::UpdateAllUnits,1
 seams,game,shared_write,UnitsSeam::UpdateUnitBody,1
 seams,game,shared_write,UnitsSeam::UpdateUnitHead,1
@@ -6669,7 +6649,6 @@ seams,harness,shared_write,MapSeam::SnapWorldPosToFootprint,3
 seams,harness,shared_write,MissionSeam::GetGameType,4
 seams,harness,shared_write,MissionSeam::GetMissionName,2
 seams,harness,shared_write,MissionSeam::GetMissionParams,2
-seams,harness,shared_write,MissionSeam::GetNameSlot,2
 seams,harness,shared_write,MovementSeam::Apply,2
 seams,harness,shared_write,MovementSeam::ApplyPathEvent,2
 seams,harness,shared_write,MovementSeam::HasNetState,2
@@ -6799,7 +6778,6 @@ seams,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
 seams,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
 seams,los_radar,shared_write,MapSeam::GetGroundHeight,1
 seams,los_radar,shared_write,MissionSeam::GetMissionParams,2
-seams,los_radar,shared_write,MissionSeam::GetNameSlot,1
 seams,los_radar,shared_write,NetworkSeam::BroadcastPlayerInfo,3
 seams,los_radar,shared_write,Point16::x,5
 seams,los_radar,shared_write,Point16::y,5
@@ -7041,7 +7019,6 @@ seams,platform,shared_write,MapSeam::SnapWorldPosToFootprint,4
 seams,platform,shared_write,MissionSeam::GetGameType,4
 seams,platform,shared_write,MissionSeam::GetMissionName,3
 seams,platform,shared_write,MissionSeam::GetMissionParams,4
-seams,platform,shared_write,MissionSeam::GetNameSlot,4
 seams,platform,shared_write,MovementSeam::Apply,3
 seams,platform,shared_write,MovementSeam::ApplyPathEvent,4
 seams,platform,shared_write,MovementSeam::HasNetState,3
@@ -7201,7 +7178,6 @@ seams,players,shared_write,Vec3::z,3
 seams,presentation,shared_write,MissionSeam::GetGameType,17
 seams,presentation,shared_write,MissionSeam::GetMissionName,7
 seams,presentation,shared_write,MissionSeam::GetMissionParams,3
-seams,presentation,shared_write,MissionSeam::GetNameSlot,6
 seams,presentation,shared_write,NetworkSeam::BroadcastPlayerInfo,1
 seams,presentation,shared_write,OrdersEventHeader::unit,1
 seams,presentation,shared_write,Point16::x,5
@@ -7498,7 +7474,6 @@ units,ai,shared_write,Unit::player,8
 units,ai,shared_write,Unit::pos,3
 units,ai,shared_write,Unit::unitDefIndex,4
 units,ai,shared_write,Unit::yWhole,1
-units,ai,shared_write,UnitDef::aiWeight,2
 units,ai,shared_write,UnitDef::c04,2
 units,ai,shared_write,UnitDef::c08,1
 units,ai,shared_write,UnitDef::canbuild,1

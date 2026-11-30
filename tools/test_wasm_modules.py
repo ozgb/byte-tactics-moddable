@@ -808,7 +808,7 @@ class GlueManifestTests(unittest.TestCase):
             else:
                 self.assertIn("fuel_budget", entry)
                 self.assertIn("size_budget", entry)
-        self.assertEqual([m["name"] for m in wm.built_modules(self.game)], ["wind_meteors"])
+        self.assertEqual([m["name"] for m in wm.built_modules(self.game)], ["wind_meteors", "ai"])
 
     def test_the_region_modules_have_the_region_word(self):
         with_region = sorted(m["name"] for m in self.game["modules"] if "g_region" in m["data"])

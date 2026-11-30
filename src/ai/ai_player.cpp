@@ -382,7 +382,7 @@ int __stdcall AiApply(const AiEventHeader* event, unsigned int size)
         SetLimits(reinterpret_cast<const AiLimit*>(event));
         return 1;
     case AI_RELOAD_PROFILES:
-        ResetAIPlayers();
+        ResetAIUnitTables();
         return 1;
     }
     return 0;
@@ -1111,6 +1111,56 @@ void SquadManager::RetargetWeapons(int force)
     }
 }
 
+#if defined(__wasm32__)
+const unsigned int kAiClassWords = 0x10100000;
+
+template <class T> struct TimerClassWord;
+template <> struct TimerClassWord<AssaultTimer> { enum { index = 3 }; };
+template <> struct TimerClassWord<BuildTimer> { enum { index = 4 }; };
+template <> struct TimerClassWord<EscortTimer> { enum { index = 17 }; };
+template <> struct TimerClassWord<SquadTimer> { enum { index = 25 }; };
+template <> struct TimerClassWord<ScoutTimer> { enum { index = 28 }; };
+template <> struct TimerClassWord<SpatialTimer> { enum { index = 29 }; };
+template <> struct TimerClassWord<SquadScoutTimer> { enum { index = 30 }; };
+
+static inline unsigned int ClassWord(int index) { return ((const unsigned int*)kAiClassWords)[index]; }
+
+template <class T>
+static inline T* StampTimer(T* timer)
+{
+    *(unsigned int*)timer = ClassWord(TimerClassWord<T>::index);
+    return timer;
+}
+
+static void RunTimer(SquadTimer* timer)
+{
+    unsigned int word = *(unsigned int*)timer;
+    if (word == ClassWord(TimerClassWord<AssaultTimer>::index))
+        static_cast<AssaultTimer*>(timer)->AssaultTimer::OnTimer();
+    else if (word == ClassWord(TimerClassWord<BuildTimer>::index))
+        static_cast<BuildTimer*>(timer)->BuildTimer::OnTimer();
+    else if (word == ClassWord(TimerClassWord<EscortTimer>::index))
+        static_cast<EscortTimer*>(timer)->EscortTimer::OnTimer();
+    else if (word == ClassWord(TimerClassWord<SquadTimer>::index))
+        timer->SquadTimer::OnTimer();
+    else if (word == ClassWord(TimerClassWord<ScoutTimer>::index))
+        static_cast<ScoutTimer*>(timer)->ScoutTimer::OnTimer();
+    else if (word == ClassWord(TimerClassWord<SpatialTimer>::index))
+        static_cast<SpatialTimer*>(timer)->SpatialTimer::OnTimer();
+    else if (word == ClassWord(TimerClassWord<SquadScoutTimer>::index))
+        static_cast<SquadScoutTimer*>(timer)->SquadScoutTimer::OnTimer();
+    else
+        __builtin_trap();
+}
+
+static inline void DeleteTimer(SquadTimer* timer) { SimFree(timer); }
+#else
+template <class T>
+static inline T* StampTimer(T* timer) { return timer; }
+static inline void RunTimer(SquadTimer* timer) { timer->OnTimer(); }
+static inline void DeleteTimer(SquadTimer* timer) { delete timer; }
+#endif
+
 // FUNCTION: 0x408bf0
 void SquadManager::TickTimers()
 {
@@ -1120,7 +1170,7 @@ void SquadManager::TickTimers()
     }
     for (int i = 0; i < 10; i++) {
         if (timers[i] != 0 && timers[i]->next <= (unsigned int)g_game->ticks) {
-            timers[i]->OnTimer();
+            RunTimer(timers[i]);
         }
     }
 }
@@ -1139,7 +1189,7 @@ void SquadManager::TickIfActive()
         }
         for (int i = 0; i < 10; i++) {
             if (timers[i] != 0 && timers[i]->next <= (unsigned int)g_game->ticks) {
-                timers[i]->OnTimer();
+                RunTimer(timers[i]);
             }
         }
         RetargetWeapons(1);
@@ -1159,15 +1209,15 @@ SquadManager::SquadManager(Player* p)
     nextAction = 0;
     for (int i = 0; i < 10; i++)
         timers[i] = 0;
-    timers[1] = new (kSim) BuildTimer(this, &player->groups[1]);
-    timers[4] = new (kSim) ScoutTimer(this, &player->groups[4]);
-    timers[5] = new (kSim) SquadTimer(this, &player->groups[5]);
-    timers[2] = new (kSim) AssaultTimer(this, &player->groups[2], 3, 20000);
-    timers[3] = new (kSim) EscortTimer(this, &player->groups[3], 2);
-    timers[6] = new (kSim) AssaultTimer(this, &player->groups[6], 7, 50000);
-    timers[7] = new (kSim) EscortTimer(this, &player->groups[7], 6);
-    timers[8] = new (kSim) SquadScoutTimer(this, &player->groups[8]);
-    timers[9] = new (kSim) SpatialTimer(this, &player->groups[9]);
+    timers[1] = StampTimer(new (kSim) BuildTimer(this, &player->groups[1]));
+    timers[4] = StampTimer(new (kSim) ScoutTimer(this, &player->groups[4]));
+    timers[5] = StampTimer(new (kSim) SquadTimer(this, &player->groups[5]));
+    timers[2] = StampTimer(new (kSim) AssaultTimer(this, &player->groups[2], 3, 20000));
+    timers[3] = StampTimer(new (kSim) EscortTimer(this, &player->groups[3], 2));
+    timers[6] = StampTimer(new (kSim) AssaultTimer(this, &player->groups[6], 7, 50000));
+    timers[7] = StampTimer(new (kSim) EscortTimer(this, &player->groups[7], 6));
+    timers[8] = StampTimer(new (kSim) SquadScoutTimer(this, &player->groups[8]));
+    timers[9] = StampTimer(new (kSim) SpatialTimer(this, &player->groups[9]));
 }
 
 // FUNCTION: 0x408f10
@@ -1175,7 +1225,7 @@ void SquadManager::DeleteTimers()
 {
     for (int i = 0; i < 10; i++) {
         if (timers[i] != 0) {
-            delete timers[i];
+            DeleteTimer(timers[i]);
         }
     }
 }
@@ -1183,6 +1233,7 @@ void SquadManager::DeleteTimers()
 typedef BlockVector<Ref<Unit> > UnitPtrVectorInsert;
 typedef void (UnitPtrVectorInsert::*UnitPtrInsertFn)(
     UnitPtrVectorInsert::iterator, UnitPtrVectorInsert::size_type, const Ref<Unit>&);
+
 
 void __stdcall ReserveUnitPtrVector(UnitPtrVectorInsert* units, int extra)
 {
@@ -1528,12 +1579,17 @@ void __stdcall LoadAIProfiles()
 // FUNCTION: 0x40a100
 void ResetAIPlayers()
 {
+    ResetAIUnitTables();
+    LoadAIProfiles();
+}
+
+void __stdcall ResetAIUnitTables()
+{
     for (int i = 0; i < 10; i++) {
         if (g_game->players[i].active != 0 && g_game->players[i].type == 2) {
             g_playerAI[i]->InitUnitTables();
         }
     }
-    LoadAIProfiles();
 }
 
 // FUNCTION: 0x40a150

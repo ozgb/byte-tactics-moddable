@@ -1145,6 +1145,8 @@ SetMissionType,0xa08,LoadSoundCategories #4,2,3060,0x40,not-a-pointer,Mission ta
 SetMissionType,0xc1d 0xc20,LoadTntMap: TILE SET #3,3,66600,0x225cc2-0x4effe0,not-a-pointer,Mission table words that only look like addresses
 SetMissionType,0xa08 0xa0c,SmokeParticles::Emit,3,182,0x20,not-a-pointer,Mission table words that only look like addresses
 SetMissionType,0xa08,TdfFile::LoadFile #3,11,39817,0x0,not-a-pointer,Mission table words that only look like addresses
+SimAllocImport,*,*,0,0,-,not-a-pointer,"a module's own allocations, through the services import: a module holds block offsets and linear addresses, never a native pointer, so a word that reads as an address is data"
+SimAllocTaggedImport,*,*,0,0,-,not-a-pointer,"a module's own allocations, through the services import: a module holds block offsets and linear addresses, never a native pointer, so a word that reads as an address is data"
 SimGlobals.g_debrisMemCache,*,*,0,0,-,not-a-pointer,words of SimGlobals.g_debrisMemCache that only look like addresses
 SimGlobals.g_debrisMemCache,0x6,CMemoryCache::InitCache: CMemoryCache CCH,1,1,0x22002a,not-a-pointer,words of SimGlobals.g_debrisMemCache that only look like addresses
 SimGlobals.g_debrisMemCache,0x6,HAPI_LoadFile,1,3585,0x1bda,not-a-pointer,words of SimGlobals.g_debrisMemCache that only look like addresses

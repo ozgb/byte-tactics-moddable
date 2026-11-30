@@ -1934,8 +1934,7 @@ void AddFreeName(ReplayText& t, const void* p, int size)
     g_objects.ForgetRange(p, (unsigned)size);
     unsigned kept = 0;
     for (unsigned i = 0; i < g_rootCount; i++) {
-        const char* root = (const char*)g_rootObjects[i];
-        if (root >= (const char*)p && root < (const char*)p + (size > 0 ? size : 1))
+        if (g_rootObjects[i] == p)
             continue;
         g_rootKinds[kept] = g_rootKinds[i];
         g_rootObjects[kept++] = g_rootObjects[i];
@@ -6383,9 +6382,12 @@ void FreedRootSelfTest()
     g_rootObjects[0] = freed;
     g_rootKinds[1] = ROK_PATHORDER;
     g_rootObjects[1] = kept;
-    g_rootCount = 2;
+    g_rootKinds[2] = ROK_PATHORDER;
+    g_rootObjects[2] = freed + 16;
+    g_rootCount = 3;
     SimFree(freed);
-    Check(g_rootCount == 1 && g_rootObjects[0] == kept, "the freed block is no root of the walk that follows, as in the recording");
+    Check(g_rootCount == 2 && g_rootObjects[0] == kept, "the freed block is no root of the walk that follows, as in the recording");
+    Check(g_rootObjects[1] == freed + 16, "a root at an inner offset of the block stays, as in the recorder");
     ReplayAnswerHook() = nullptr;
     g_rootCount = 0;
     SimFree(kept);

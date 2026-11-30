@@ -1,0 +1,791 @@
+#include <ctype.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "presentation_host.h"
+#include "view_block.h"
+
+static const PhSinks* s_sinks = NULL;
+static unsigned s_frameTick = 0;
+static char s_error[200];
+static int s_soundTick = -1;
+
+const char PhFeedDone[] = "done";
+
+int (*g_phDisplayLine)(const char* line) = NULL;
+void (*g_phDisplayScan)(const char* line) = NULL;
+void (*g_phDisplayBattle)(int count) = NULL;
+
+static const char* ErrorText(const char* format, unsigned a, unsigned b)
+{
+    sprintf(s_error, format, a, b);
+    return s_error;
+}
+
+static unsigned Read32(const unsigned char* p)
+{
+    return (unsigned)p[0] | ((unsigned)p[1] << 8) | ((unsigned)p[2] << 16) | ((unsigned)p[3] << 24);
+}
+
+int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error)
+{
+    memset(reader, 0, sizeof *reader);
+    if (size < 16) {
+        *error = "the file is shorter than its header";
+        return 0;
+    }
+    if (memcmp(data, "BTPR", 4) != 0) {
+        *error = "the file does not start with BTPR";
+        return 0;
+    }
+    if (data[4] != 1 || data[5] != 0) {
+        *error = "the version is not 1";
+        return 0;
+    }
+    if (data[6] != 0 || data[7] != 0) {
+        *error = "the header's reserved field is not 0";
+        return 0;
+    }
+    reader->data = data;
+    reader->size = size;
+    reader->at = 16;
+    reader->expect = 1;
+    reader->header.viewSeed = Read32(data + 8);
+    reader->header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
+    reader->header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+    reader->view = (unsigned char*)malloc(sizeof(PlayerView));
+    reader->events = (PresentationEvent*)malloc(PH_MAX_EVENTS * sizeof(PresentationEvent));
+    if (reader->view == NULL || reader->events == NULL) {
+        PhReaderClose(reader);
+        *error = "no memory for the recording";
+        return 0;
+    }
+    return 1;
+}
+
+void PhReaderClose(PhReader* reader)
+{
+    free(reader->view);
+    free(reader->events);
+    reader->view = NULL;
+    reader->events = NULL;
+}
+
+int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
+{
+    const unsigned char* d = reader->data;
+    unsigned at = reader->at;
+    if (at >= reader->size)
+        return 0;
+    if (reader->size - at < 24) {
+        *error = ErrorText("offset %u: a frame record is cut (frame %u)", at, (unsigned)reader->expect);
+        return -1;
+    }
+    int mode = d[at + 2];
+    if (d[at] != 'F' || d[at + 3] != 0 || (int)Read32(d + at + 4) != reader->expect) {
+        *error = ErrorText("offset %u: not the record of frame %u", at, (unsigned)reader->expect);
+        return -1;
+    }
+    out->frame = reader->expect++;
+    out->matchEvent = d[at + 1];
+    out->mode = mode;
+    out->tick = (int)Read32(d + at + 8);
+    out->steps = (int)Read32(d + at + 12);
+    unsigned n = Read32(d + at + 16);
+    unsigned m = Read32(d + at + 20);
+    at += 24;
+    if (n > PH_MAX_INPUTS || m > PH_MAX_EVENTS || (reader->size - at) / 12 < n || (reader->size - at - n * 12) / 32 < m) {
+        *error = ErrorText("frame %u: the inputs and events run past the end of the file or past the host's buffers", (unsigned)out->frame, 0);
+        return -1;
+    }
+    out->inputCount = n;
+    out->eventCount = m;
+    for (unsigned i = 0; i < n; i++) {
+        out->inputs[i].kind = (int)Read32(d + at);
+        out->inputs[i].a = (int)Read32(d + at + 4);
+        out->inputs[i].b = (int)Read32(d + at + 8);
+        at += 12;
+    }
+    for (unsigned i = 0; i < m; i++) {
+        reader->events[i].tick = (int)Read32(d + at);
+        memcpy(&reader->events[i].message, d + at + 4, sizeof(ViewMessage));
+        at += 32;
+    }
+    out->events = reader->events;
+    if (mode == PH_VIEW_NONE) {
+        reader->hasView = 0;
+    } else if (mode == PH_VIEW_WHOLE) {
+        if (reader->size - at < 4) {
+            *error = ErrorText("frame %u: the whole view is cut", (unsigned)out->frame, 0);
+            return -1;
+        }
+        unsigned size = Read32(d + at);
+        at += 4;
+        if (size > sizeof(PlayerView) || reader->size - at < size) {
+            *error = ErrorText("frame %u: the whole view runs past the end of the file", (unsigned)out->frame, 0);
+            return -1;
+        }
+        memcpy(reader->view, d + at, size);
+        reader->viewSize = size;
+        reader->hasView = 1;
+        at += size;
+    } else if (mode == PH_VIEW_DELTA) {
+        if (!reader->hasView || reader->size - at < 8) {
+            *error = ErrorText("frame %u: a delta view with no view before it, or cut", (unsigned)out->frame, 0);
+            return -1;
+        }
+        unsigned size = Read32(d + at);
+        unsigned runs = Read32(d + at + 4);
+        at += 8;
+        if (size > sizeof(PlayerView)) {
+            *error = ErrorText("frame %u: the delta view is larger than a view", (unsigned)out->frame, 0);
+            return -1;
+        }
+        if (size > reader->viewSize)
+            memset(reader->view + reader->viewSize, 0, size - reader->viewSize);
+        reader->viewSize = size;
+        unsigned last = 0;
+        for (unsigned r = 0; r < runs; r++) {
+            if (reader->size - at < 8) {
+                *error = ErrorText("frame %u: a run is cut", (unsigned)out->frame, 0);
+                return -1;
+            }
+            unsigned offset = Read32(d + at);
+            unsigned length = Read32(d + at + 4);
+            at += 8;
+            if (offset < last || offset > size || length > size - offset || reader->size - at < length) {
+                *error = ErrorText("frame %u: a run is out of order, outside the view or past the end of the file", (unsigned)out->frame, 0);
+                return -1;
+            }
+            memcpy(reader->view + offset, d + at, length);
+            at += length;
+            last = offset + length;
+        }
+    } else if (mode == PH_VIEW_SAME) {
+        if (!reader->hasView) {
+            *error = ErrorText("frame %u: a same view with no view before it", (unsigned)out->frame, 0);
+            return -1;
+        }
+    } else {
+        *error = ErrorText("frame %u: view mode %u", (unsigned)out->frame, (unsigned)mode);
+        return -1;
+    }
+    out->view = reader->hasView ? reader->view : NULL;
+    out->viewSize = reader->hasView ? reader->viewSize : 0;
+    reader->at = at;
+    return 1;
+}
+
+static const unsigned char* Take(const unsigned char* from, void* to, unsigned bytes)
+{
+    memcpy(to, from, bytes);
+    return from + bytes;
+}
+
+int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, const char** error)
+{
+    unsigned head = (unsigned)offsetof(PlayerView, players);
+    unsigned fixed = head + (unsigned)sizeof out->players;
+    if (size < fixed) {
+        *error = "the view is shorter than its header and players";
+        return 0;
+    }
+    memset(out, 0, sizeof *out);
+    memcpy(out, s, head);
+    if (out->unitCount > VIEW_MAX_UNITS || out->pieceCount > VIEW_MAX_PIECES || out->orderCount > VIEW_MAX_ORDERS
+        || out->blipCount > VIEW_MAX_BLIPS || out->featureCount > VIEW_MAX_FEATURES
+        || out->projectileCount > VIEW_MAX_PROJECTILES || out->debrisCount > VIEW_MAX_DEBRIS
+        || out->explodedPieceCount > VIEW_MAX_EXPLODED_PIECES || out->debrisVertexCount > VIEW_MAX_DEBRIS_VERTICES
+        || out->debrisFaceCount > VIEW_MAX_DEBRIS_FACES || out->debrisIndexCount > VIEW_MAX_DEBRIS_INDICES
+        || out->textureCount > VIEW_MAX_TEXTURES || out->messageCount > VIEW_MAX_MESSAGES) {
+        *error = "a count of the view is above its table's capacity";
+        return 0;
+    }
+    if (ViewSerializedSize(out) != size) {
+        *error = "the view's length is not the one its counts give";
+        return 0;
+    }
+    const unsigned char* at = s + head;
+    at = Take(at, out->players, (unsigned)sizeof out->players);
+    at = Take(at, out->units, out->unitCount * (unsigned)sizeof(ViewUnit));
+    at = Take(at, out->pieces, out->pieceCount * (unsigned)sizeof(ViewPiece));
+    at = Take(at, out->orders, out->orderCount * (unsigned)sizeof(ViewOrder));
+    at = Take(at, out->blips, out->blipCount * (unsigned)sizeof(ViewBlip));
+    at = Take(at, out->features, out->featureCount * (unsigned)sizeof(ViewFeature));
+    at = Take(at, out->projectiles, out->projectileCount * (unsigned)sizeof(ViewProjectile));
+    at = Take(at, out->debris, out->debrisCount * (unsigned)sizeof(ViewDebris));
+    at = Take(at, out->explodedPieces, out->explodedPieceCount * (unsigned)sizeof(ViewExplodedPiece));
+    at = Take(at, out->debrisVertices, out->debrisVertexCount * (unsigned)sizeof(ViewDebrisVertex));
+    at = Take(at, out->debrisFaces, out->debrisFaceCount * (unsigned)sizeof(ViewDebrisFace));
+    at = Take(at, out->debrisIndices, out->debrisIndexCount * (unsigned)sizeof(unsigned short));
+    at = Take(at, out->textures, out->textureCount * (unsigned)sizeof(ViewTexture));
+    at = Take(at, out->messages, out->messageCount * (unsigned)sizeof(ViewMessage));
+    Take(at, out->sight, ViewSightCells(out));
+    return 1;
+}
+
+void PhSetSinks(const PhSinks* sinks)
+{
+    s_sinks = sinks;
+}
+
+void PhSetFrameTick(unsigned tick)
+{
+    s_frameTick = tick;
+}
+
+void PhSetSoundTick(int tick)
+{
+    s_soundTick = tick;
+}
+
+static void SoundName(const char* kind, const char* name, const int* volume, const int* position)
+{
+    const char* base = name;
+    if (name != NULL) {
+        for (const char* p = name; *p != '\0'; p++) {
+            if (*p == '\\' || *p == '/')
+                base = p + 1;
+        }
+    }
+    if (base == NULL || base[0] == '\0')
+        base = "-";
+    s_sinks->Sound(s_soundTick >= 0 ? (unsigned)s_soundTick : s_frameTick, kind, base, volume, position);
+}
+
+static void SoundPositioned(const char* kind, const char* name, int volume, int hasPos, int x, int y, int z)
+{
+    int position[3] = { x, y, z };
+    SoundName(kind, name, &volume, hasPos ? position : NULL);
+}
+
+void PhSoundPlay(const char* name, int volume, int hasPos, int x, int y, int z)
+{
+    SoundPositioned("play", name, volume, hasPos, x, y, z);
+}
+
+void PhSoundLoop(const char* name, int volume, int hasPos, int x, int y, int z)
+{
+    SoundPositioned("loop", name, volume, hasPos, x, y, z);
+}
+
+void PhSoundPlayFile(const char* name, int volume)
+{
+    SoundName("play_file", name, &volume, NULL);
+}
+
+void PhSoundWav(const char* name)
+{
+    SoundName("wav", name, NULL, NULL);
+}
+
+void PhSoundWavLoop(const char* name)
+{
+    SoundName("wav_loop", name, NULL, NULL);
+}
+
+void PhSoundWavFile(const char* name)
+{
+    SoundName("wav_file", name, NULL, NULL);
+}
+
+void PhSoundStopAll(void)
+{
+    SoundName("stop_all", NULL, NULL, NULL);
+}
+
+void PhSoundStopStream(void)
+{
+    SoundName("stop_stream", NULL, NULL, NULL);
+}
+
+void PhInterfaceScroll(int tick, int x, int z)
+{
+    s_sinks->UiScroll((unsigned)tick, x, z);
+}
+
+void PhInterfaceView(int tick, int draws)
+{
+    s_sinks->UiView((unsigned)tick, (unsigned)draws);
+}
+
+static int __cdecl CompareInt(const void* a, const void* b)
+{
+    int x = *(const int*)a;
+    int y = *(const int*)b;
+    return x < y ? -1 : x > y;
+}
+
+static void UnitsRecord(const char* kind, int group, int count, const int* units)
+{
+    static int sorted[8192];
+    if (count < 0 || count > (int)(sizeof sorted / sizeof sorted[0])) {
+        s_sinks->Fail("testpresent: a unit list longer than the host's buffer\n");
+        return;
+    }
+    if (count > 0)
+        memcpy(sorted, units, (size_t)count * sizeof(int));
+    qsort(sorted, (size_t)count, sizeof(int), CompareInt);
+    s_sinks->UiUnits(s_frameTick, kind, group, (unsigned)count, sorted);
+}
+
+void PhInterfaceSelect(int count, const int* units)
+{
+    UnitsRecord("select", -1, count, units);
+}
+
+void PhInterfaceGroup(int n, int count, const int* units)
+{
+    UnitsRecord("group", n, count, units);
+}
+
+void PhInterfaceGroupsel(int n, int count, const int* units)
+{
+    UnitsRecord("groupsel", n, count, units);
+}
+
+void PhInterfacePause(int paused)
+{
+    char text[80];
+    sprintf(text, "testpresent: Pause(%d) ignored\n", paused);
+    s_sinks->Log(text);
+}
+
+void PhInterfaceConsole(const char* line)
+{
+    char text[600];
+    _snprintf(text, sizeof text - 1, "testpresent: Console(%s) ignored\n", line);
+    text[sizeof text - 1] = '\0';
+    s_sinks->Log(text);
+}
+
+int PhInterfaceStartMatch(void)
+{
+    s_sinks->Log("testpresent: StartMatch refused, a recording holds one match\n");
+    return 1;
+}
+
+static int PayloadSize(int kind)
+{
+    switch (kind) {
+    case PRESENTATION_COMMAND_AI_SET_SQUAD: return (int)sizeof(AiSetSquad);
+    case PRESENTATION_COMMAND_LOS_RADAR_SHARE_MAP: return (int)sizeof(LosRadarShareMap);
+    case PRESENTATION_COMMAND_ORDERS_CANCEL: return (int)sizeof(OrdersCancel);
+    case PRESENTATION_COMMAND_ORDERS_GROUP_BUILD: return (int)sizeof(OrdersGroupCommand);
+    case PRESENTATION_COMMAND_ORDERS_GROUP_COMMAND: return (int)sizeof(OrdersGroupCommand);
+    case PRESENTATION_COMMAND_ORDERS_QUEUE_BUILD: return (int)sizeof(OrdersQueueBuild);
+    case PRESENTATION_COMMAND_PLAYERS_COMPACT_RANKS: return (int)sizeof(PlayersEventHeader);
+    case PRESENTATION_COMMAND_PLAYERS_GIVE_UNIT: return (int)sizeof(PlayersGiveUnit);
+    case PRESENTATION_COMMAND_PLAYERS_LEAVE_GAME: return (int)sizeof(PlayersEventHeader);
+    case PRESENTATION_COMMAND_PLAYERS_SET_STORE: return (int)sizeof(PlayersSetStore);
+    case PRESENTATION_COMMAND_PLAYERS_TRANSFER: return (int)sizeof(PlayersTransfer);
+    case PRESENTATION_COMMAND_UNITS_FORGET_ATTACKER: return (int)sizeof(UnitsEventHeader);
+    }
+    return -1;
+}
+
+const char* PhCommandSend(const void* event, unsigned size)
+{
+    if (size < sizeof(int))
+        return "import Send: the kind is not a PresentationCommandKind";
+    int kind = *(const int*)event;
+    int expected = PayloadSize(kind);
+    if (expected < 0)
+        return "import Send: the kind is not a PresentationCommandKind";
+    if ((int)size != expected)
+        return "import Send: the size is not the payload's size of its kind";
+    s_sinks->Command(s_frameTick + 1, event, size);
+    return NULL;
+}
+
+struct FeedLines {
+    FILE* display;
+    FILE* sound;
+    FILE* ui;
+    FILE* commands;
+    FILE* scopes;
+    char* line;
+    char* pending;
+    int pendingValid;
+    char* uiLine;
+    int uiValid;
+    char* commandLine;
+    int commandValid;
+    unsigned lastSounds;
+    char error[300];
+};
+
+enum { FEED_LINE = 1 << 22, FEED_SMALL = 1 << 16 };
+
+static int ReadLine(FILE* f, char* buffer, unsigned size)
+{
+    if (fgets(buffer, (int)size, f) == NULL)
+        return 0;
+    size_t n = strlen(buffer);
+    while (n > 0 && (buffer[n - 1] == '\n' || buffer[n - 1] == '\r'))
+        buffer[--n] = '\0';
+    return 1;
+}
+
+static int ParseUnits(const char* text, int* out, int cap)
+{
+    int count = 0;
+    if (strcmp(text, "-") == 0)
+        return 0;
+    while (*text != '\0') {
+        char* end;
+        if (count >= cap)
+            return -1;
+        out[count++] = (int)strtol(text, &end, 10);
+        if (end == text)
+            return -1;
+        text = *end == ',' ? end + 1 : end;
+    }
+    return count;
+}
+
+static const char* FeedSounds(FeedLines* f, unsigned count, const int*)
+{
+    char line[1024];
+    for (unsigned i = 0; i < count; i++) {
+        if (!ReadLine(f->sound, line, sizeof line)) {
+            sprintf(f->error, "sound.txt ends before the %u sounds scopes.txt counts", count);
+            return f->error;
+        }
+        char* words[64];
+        int n = 0;
+        for (char* p = strtok(line, " "); p != NULL && n < 64; p = strtok(NULL, " "))
+            words[n++] = p;
+        if (n < 7) {
+            sprintf(f->error, "a sound line with %d fields", n);
+            return f->error;
+        }
+        const char* kind = words[1];
+        if (getenv("BT_PRESENT_FRAME_STAMPS") == NULL)
+            PhSetSoundTick(atoi(words[0]));
+        char name[256];
+        name[0] = '\0';
+        for (int k = 2; k < n - 4; k++) {
+            if (k > 2)
+                strcat(name, " ");
+            strncat(name, words[k], sizeof name - strlen(name) - 2);
+        }
+        const char* volumeText = words[n - 4];
+        int hasVolume = strcmp(volumeText, "-") != 0;
+        int volume = hasVolume ? atoi(volumeText) : 0;
+        int hasPos = strcmp(words[n - 3], "-") != 0;
+        int x = hasPos ? atoi(words[n - 3]) : 0;
+        int y = hasPos ? atoi(words[n - 2]) : 0;
+        int z = hasPos ? atoi(words[n - 1]) : 0;
+        if (strcmp(kind, "play") == 0)
+            PhSoundPlay(name, volume, hasPos, x, y, z);
+        else if (strcmp(kind, "loop") == 0)
+            PhSoundLoop(name, volume, hasPos, x, y, z);
+        else if (strcmp(kind, "play_file") == 0)
+            PhSoundPlayFile(name, volume);
+        else if (strcmp(kind, "wav") == 0)
+            PhSoundWav(name);
+        else if (strcmp(kind, "wav_loop") == 0)
+            PhSoundWavLoop(name);
+        else if (strcmp(kind, "wav_file") == 0)
+            PhSoundWavFile(name);
+        else if (strcmp(kind, "stop_all") == 0)
+            PhSoundStopAll();
+        else if (strcmp(kind, "stop_stream") == 0)
+            PhSoundStopStream();
+        else {
+            sprintf(f->error, "a sound line of kind %s", kind);
+            return f->error;
+        }
+        PhSetSoundTick(-1);
+    }
+    return NULL;
+}
+
+static const char* FeedUi(FeedLines* f, unsigned tick)
+{
+    static int units[8192];
+    while (f->uiValid || ReadLine(f->ui, f->uiLine, FEED_SMALL)) {
+        f->uiValid = 1;
+        char* end;
+        unsigned recordTick = strtoul(f->uiLine, &end, 10);
+        if (recordTick > tick)
+            return NULL;
+        f->uiValid = 0;
+        while (*end == ' ')
+            end++;
+        char* rest = strchr(end, ' ');
+        if (rest != NULL)
+            *rest++ = '\0';
+        else
+            rest = end + strlen(end);
+        if (strcmp(end, "input") == 0)
+            continue;
+        if (strcmp(end, "scroll") == 0) {
+            int x, z;
+            if (sscanf(rest, "%d %d", &x, &z) != 2)
+                return "a scroll record that is not two numbers";
+            PhInterfaceScroll((int)recordTick, x, z);
+        } else if (strcmp(end, "view") == 0) {
+            PhInterfaceView((int)recordTick, atoi(rest));
+        } else if (strcmp(end, "select") == 0) {
+            int count = ParseUnits(rest, units, 8192);
+            if (count < 0)
+                return "a select record that is not a unit list";
+            PhInterfaceSelect(count, units);
+        } else if (strcmp(end, "group") == 0 || strcmp(end, "groupsel") == 0) {
+            int isGroup = strcmp(end, "group") == 0;
+            char* list = strchr(rest, ' ');
+            if (list == NULL)
+                return "a group record with no unit list";
+            *list++ = '\0';
+            int count = ParseUnits(list, units, 8192);
+            if (count < 0)
+                return "a group record that is not a unit list";
+            if (isGroup)
+                PhInterfaceGroup(atoi(rest), count, units);
+            else
+                PhInterfaceGroupsel(atoi(rest), count, units);
+        } else {
+            sprintf(f->error, "a ui.txt record of kind %s", end);
+            return f->error;
+        }
+    }
+    return NULL;
+}
+
+static const char* FeedCommands(FeedLines* f, unsigned tick)
+{
+    unsigned char event[2048];
+    while (f->commandValid || ReadLine(f->commands, f->commandLine, FEED_SMALL)) {
+        f->commandValid = 1;
+        char* end;
+        unsigned stamp = strtoul(f->commandLine, &end, 10);
+        if (end == f->commandLine) {
+            f->commandValid = 0;
+            continue;
+        }
+        if (stamp > tick + 1)
+            return NULL;
+        f->commandValid = 0;
+        if (strncmp(end, " interface ", 11) != 0)
+            continue;
+        char* p = end + 11;
+        for (int token = 0; token < 3; token++) {
+            p = strchr(p, ' ');
+            if (p == NULL)
+                return "an interface line with no payload";
+            p++;
+        }
+        unsigned length = (unsigned)strlen(p);
+        if (length % 2 != 0 || length / 2 > sizeof event)
+            return "an interface line with a bad payload";
+        for (unsigned i = 0; i < length / 2; i++) {
+            char pair[3] = { p[i * 2], p[i * 2 + 1], '\0' };
+            event[i] = (unsigned char)strtoul(pair, NULL, 16);
+        }
+        const char* error = PhCommandSend(event, length / 2);
+        if (error != NULL)
+            return error;
+    }
+    return NULL;
+}
+
+static const char* FeedDisplay(FeedLines* f, int frame)
+{
+    if (g_phDisplayLine == NULL) {
+        if (getenv("BT_PRESENT_NO_DISPLAY") == NULL)
+            return "the display layer is not implemented (set BT_PRESENT_NO_DISPLAY=1 to run without it)";
+        for (;;) {
+            if (!ReadLine(f->display, f->line, FEED_LINE))
+                return "displaylist.txt ends inside a frame";
+            if (strncmp(f->line, "cursor ", 7) == 0)
+                return NULL;
+        }
+    }
+    for (;;) {
+        if (!f->pendingValid && !ReadLine(f->display, f->line, FEED_LINE))
+            return "displaylist.txt ends inside a frame";
+        f->pendingValid = 0;
+        if (strncmp(f->line, "bt-display", 10) == 0)
+            continue;
+        if (strncmp(f->line, "frame ", 6) == 0 && atoi(f->line + 6) != frame) {
+            sprintf(f->error, "displaylist.txt holds frame %d where frame %d is next", atoi(f->line + 6), frame);
+            return f->error;
+        }
+        if (g_phDisplayLine(f->line) != 0)
+            return "the display layer stopped the run";
+        if (strncmp(f->line, "cursor ", 7) == 0)
+            return NULL;
+    }
+}
+
+static const char* FeedBegin(void* state, const PresentationFrameInput* input)
+{
+    FeedLines* f = (FeedLines*)state;
+    char row[512];
+    if (!ReadLine(f->scopes, row, sizeof row))
+        return "scopes.txt ends before the frames do";
+    unsigned number, tick, c[9];
+    char h[9][20];
+    unsigned sounds;
+    char soundHash[20];
+    if (sscanf(row, "%u %u %u %19s %19s %u %19s %19s %u %19s %19s %u %19s", &number, &tick, &c[0], h[0], h[1], &c[1], h[2], h[3],
+               &c[2], h[4], h[5], &sounds, soundHash) != 13 || (int)number != input->frame) {
+        sprintf(f->error, "scopes.txt row %d is not the row of the frame", input->frame);
+        return f->error;
+    }
+    if (g_phDisplayBattle != NULL)
+        g_phDisplayBattle((int)c[0]);
+    const char* error = FeedDisplay(f, input->frame);
+    if (error != NULL)
+        return error;
+    error = FeedSounds(f, sounds, NULL);
+    if (error != NULL)
+        return error;
+    error = FeedUi(f, (unsigned)input->tick);
+    if (error != NULL)
+        return error;
+    return FeedCommands(f, (unsigned)input->tick);
+}
+
+static const char* FeedEnd(void*)
+{
+    return NULL;
+}
+
+static const char* FeedFinish(void* state)
+{
+    FeedLines* f = (FeedLines*)state;
+    char row[512];
+    unsigned sounds;
+    while (ReadLine(f->scopes, row, sizeof row)) {
+        if (sscanf(row, "tail %u", &sounds) == 1)
+            return FeedSounds(f, sounds, NULL);
+    }
+    return "scopes.txt has no tail line";
+}
+
+static void FeedClose(void* state)
+{
+    FeedLines* f = (FeedLines*)state;
+    FILE* files[5] = { f->display, f->sound, f->ui, f->commands, f->scopes };
+    for (int i = 0; i < 5; i++) {
+        if (files[i] != NULL)
+            fclose(files[i]);
+    }
+    free(f->line);
+    free(f->uiLine);
+    free(f->commandLine);
+    free(f);
+}
+
+static FILE* OpenIn(const char* directory, const char* name, const char** error, char* text)
+{
+    char path[600];
+    sprintf(path, "%s\\%s", directory, name);
+    FILE* f = fopen(path, "rb");
+    if (f == NULL) {
+        sprintf(text, "cannot open %s", path);
+        *error = text;
+    }
+    return f;
+}
+
+PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
+{
+    FeedLines* f = (FeedLines*)calloc(1, sizeof(FeedLines));
+    PhFeed* feed = (PhFeed*)calloc(1, sizeof(PhFeed));
+    f->line = (char*)malloc(FEED_LINE);
+    f->uiLine = (char*)malloc(FEED_SMALL);
+    f->commandLine = (char*)malloc(FEED_SMALL);
+    feed->state = f;
+    feed->begin = FeedBegin;
+    feed->end = FeedEnd;
+    feed->finish = FeedFinish;
+    feed->close = FeedClose;
+    f->display = OpenIn(directory, "displaylist.txt", error, f->error);
+    f->sound = f->display != NULL ? OpenIn(directory, "sound.txt", error, f->error) : NULL;
+    f->ui = f->sound != NULL ? OpenIn(directory, "ui.txt", error, f->error) : NULL;
+    f->commands = f->ui != NULL ? OpenIn(directory, "commands.txt", error, f->error) : NULL;
+    f->scopes = f->commands != NULL ? OpenIn(directory, "scopes.txt", error, f->error) : NULL;
+    if (f->scopes == NULL) {
+        FeedClose(f);
+        free(feed);
+        return NULL;
+    }
+    if (g_phDisplayScan != NULL) {
+        while (ReadLine(f->display, f->line, FEED_LINE))
+            g_phDisplayScan(f->line);
+        rewind(f->display);
+    }
+    char header[256];
+    if (!ReadLine(f->sound, header, sizeof header) || !ReadLine(f->ui, header, sizeof header)
+        || !ReadLine(f->commands, header, sizeof header) || !ReadLine(f->scopes, header, sizeof header)) {
+        *error = "a feed file is empty";
+        FeedClose(f);
+        free(feed);
+        return NULL;
+    }
+    return feed;
+}
+
+const char* PhRun(const unsigned char* data, unsigned size, PhFeed* feed, unsigned* frames)
+{
+    PhReader reader;
+    const char* error = NULL;
+    static PhFrameRecord record;
+    static PlayerView view;
+    *frames = 0;
+    if (!PhReaderOpen(&reader, data, size, &error))
+        return error;
+    const unsigned char* shown = NULL;
+    int shownValid = 0;
+    for (;;) {
+        int got = PhReaderNext(&reader, &record, &error);
+        if (got < 0)
+            break;
+        if (got == 0) {
+            error = NULL;
+            break;
+        }
+        PhSetFrameTick((unsigned)record.tick);
+        s_sinks->FrameBegin(&record);
+        for (unsigned i = 0; i < record.inputCount; i++)
+            s_sinks->UiInput((unsigned)record.tick, record.inputs[i].kind, record.inputs[i].a, record.inputs[i].b);
+        if (record.mode != PH_VIEW_NONE && record.mode != PH_VIEW_SAME) {
+            if (!PhViewDeserialize(record.view, record.viewSize, &view, &error))
+                break;
+            shownValid = 1;
+        }
+        (void)shown;
+        PresentationFrameInput input;
+        input.frame = record.frame;
+        input.tick = record.tick;
+        input.steps = record.steps;
+        input.inputCount = (int)record.inputCount;
+        input.inputs = record.inputs;
+        input.eventCount = (int)record.eventCount;
+        input.events = record.events;
+        input.view = record.mode != PH_VIEW_NONE && shownValid ? &view : NULL;
+        input.matchEvent = record.matchEvent;
+        error = feed->begin(feed->state, &input);
+        if (error != NULL)
+            break;
+        error = feed->end(feed->state);
+        if (error != NULL && error != PhFeedDone)
+            break;
+        s_sinks->FrameEnd(&record);
+        (*frames)++;
+        if (error == PhFeedDone) {
+            error = NULL;
+            break;
+        }
+    }
+    PhReaderClose(&reader);
+    if (error == NULL && feed->finish != NULL)
+        error = feed->finish(feed->state);
+    return error;
+}

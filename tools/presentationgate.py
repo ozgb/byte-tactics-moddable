@@ -1,0 +1,634 @@
+"""Judge a presentation by the stored recordings and logs (docs/presentation-gate.md).
+
+    uv run tools/presentationgate.py --check --tier --native --game-dir ~/.ta             # the gate tier, native proof
+    uv run tools/presentationgate.py --check ui-click-select --scope interface --native   # one scenario, one scope
+    uv run tools/presentationgate.py --check --module MODULE.wasm --game-dir ~/.ta        # a presentation module
+    uv run tools/presentationgate.py --list                                               # the frames in which each scope is non-empty
+
+For each scenario with a stored recording (reference/presentation/<scenario>/), the exe runs in test mode as a host: it is
+given the recording (`-testpresent`) in place of the simulation, and what the presentation behind it draws, plays and sends
+goes through the engine's own recorders into display.txt, scopes.txt, sound.txt, ui.txt and commands.txt. With `--native` the
+presentation is the engine's own: the scenario is first played natively (`-testrecord`, `-testdisplay all`) and the host is
+fed that run's output (`-testfeed`), which proves the host and the comparison. With `--module` the presentation is a WASM
+module the host loads. The stored outputs (reference/sounds, ui, commands, display, displaylists and scopes.txt) are never
+put in the host's game copy: they are only what the host's output is compared with.
+
+Per scope the comparison is (docs/presentation-gate.md, "The four scopes"):
+
+    battle, frontend   the count, ordered and set columns of scopes.txt
+    interface          the same columns, the UI log (ui.txt) and the interface commands (commands.txt, decoded)
+    sound              the sound columns of scopes.txt and the sound log (sound.txt)
+    display            the whole-frame digest, display.txt against reference/display (a cross-check, always compared)
+
+A scenario and scope line is `equal` or `differs: <first difference>`, the difference named by its frame, tick and item.
+`--list` prints, for each scenario, its frames and the number of them in which each scope holds an item. Exit status of --check: 0 every
+compared scope equal, 1 a difference, 2 an error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import contextlib
+import functools
+import hashlib
+import json
+import lzma
+import shutil
+import sys
+import tempfile
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import displaylog
+import interfacelog
+import presentationrec
+import tracediff
+
+ROOT = Path(__file__).resolve().parent.parent
+REFERENCE = ROOT / "reference"
+SCENARIOS = REFERENCE / "scenarios"
+PRESENTATIONS = REFERENCE / "presentation"
+SOUNDS = REFERENCE / "sounds"
+UI = REFERENCE / "ui"
+COMMANDS = REFERENCE / "commands"
+DISPLAY = REFERENCE / "display"
+DISPLAYLISTS = REFERENCE / "displaylists"
+SCHEMA = ROOT / "data/trace_schema.json"
+SCOPES = ("battle", "interface", "frontend", "sound")
+DIGEST_SCOPES = ("battle", "interface", "frontend")
+COLUMNS = ("count", "ordered", "set")
+SCOPES_HEADER = "bt-presentation-scopes 1"
+RECORDING = "presentation.bin"
+SCOPES_FILE = "scopes.txt"
+SOUND_FILE = "sound.txt"
+UI_FILE = "ui.txt"
+COMMANDS_FILE = "commands.txt"
+DISPLAY_FILE = "display.txt"
+LIST_FILE = "displaylist.txt"
+FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
+HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE)
+BATTLE_VIEW = (128, 32, 640, 448)
+EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
+SECONDS = 900
+LEFT_OUT = {
+    "load-midgame": "the host's run of a scenario that loads a save is not part of the native proof yet",
+    "load-targets": "the host's run of a scenario that loads a save is not part of the native proof yet",
+}
+
+
+class Error(Exception):
+    pass
+
+
+@dataclass
+class Difference:
+    """Where a scope's comparison first differs: the frame and tick (None when the log has none), the item and what differs."""
+
+    frame: int | None
+    tick: int | None
+    item: str
+    what: str
+
+    def __str__(self) -> str:
+        where = []
+        if self.frame is not None:
+            where.append(f"frame {self.frame}")
+        if self.tick is not None:
+            where.append(f"tick {self.tick}")
+        where.append(f"item {self.item}")
+        return f"{', '.join(where)}: {self.what}"
+
+
+@dataclass
+class ScopeRow:
+    """One line of scopes.txt: a frame's number and tick, the (count, ordered, set) of each digest scope, and the sound pair."""
+
+    number: int
+    tick: int
+    digests: dict[str, tuple[str, str, str]]
+    sound: tuple[str, str]
+
+
+def parse_scopes(text: str) -> tuple[list[ScopeRow], tuple[str, str] | None]:
+    """The frame rows of a scopes.txt and its tail (`sc sh`, None when the file has none); an Error for a malformed file."""
+    lines = text.splitlines()
+    if not lines or lines[0] != SCOPES_HEADER:
+        raise Error(f"scopes.txt does not start with `{SCOPES_HEADER}`")
+    rows: list[ScopeRow] = []
+    tail: tuple[str, str] | None = None
+    for number, line in enumerate(lines[1:], 2):
+        words = line.split(" ")
+        if words[0] == "tail":
+            if len(words) != 3:
+                raise Error(f"scopes.txt line {number}: `{line}` is not a tail line")
+            tail = (words[1], words[2])
+            continue
+        if len(words) != 13 or not words[0].isdigit() or not words[1].isdigit():
+            raise Error(f"scopes.txt line {number}: `{line}` is not a frame line")
+        digests = {scope: (words[2 + 3 * i], words[3 + 3 * i], words[4 + 3 * i]) for i, scope in enumerate(DIGEST_SCOPES)}
+        rows.append(ScopeRow(int(words[0]), int(words[1]), digests, (words[11], words[12])))
+    return rows, tail
+
+
+def row_difference(want: ScopeRow, have: ScopeRow, scope: str) -> Difference | None:
+    """The first column of `scope` in which two rows of one frame differ, or None; a frame or tick that differs is an item `frame`."""
+    if (want.number, want.tick) != (have.number, have.tick):
+        return Difference(want.number, want.tick, "frame",
+                          f"stored frame {want.number} tick {want.tick}, got frame {have.number} tick {have.tick}")
+    names, a, b = (COLUMNS, want.digests.get(scope), have.digests.get(scope)) if scope != "sound" else (
+        ("count", "digest"), want.sound, have.sound)
+    assert a is not None and b is not None
+    for name, x, y in zip(names, a, b):
+        if x != y:
+            return Difference(want.number, want.tick, name, f"stored {x}, got {y}")
+    return None
+
+
+def compare_scopes(stored: str, got: str, scope: str) -> Difference | None:
+    """Compare the `scope` columns of two scopes.txt texts: the first frame and column that differ, or None when equal.
+
+    `scope` is battle, interface, frontend or sound. A frame only one file has is an item `frame`; for `sound` the tail line
+    is compared after the last frame."""
+    if scope not in SCOPES:
+        raise Error(f"no scope {scope}")
+    want, want_tail = parse_scopes(stored)
+    have, have_tail = parse_scopes(got)
+    for a, b in zip(want, have):
+        diff = row_difference(a, b, scope)
+        if diff:
+            return diff
+    if len(want) != len(have):
+        longer, which = (want, "stored") if len(want) > len(have) else (have, "got")
+        extra = longer[min(len(want), len(have))]
+        return Difference(extra.number, extra.tick, "frame", f"only the {which} scopes.txt has the frame")
+    if scope == "sound" and want_tail != have_tail:
+        return Difference(None, None, "tail", f"stored {want_tail}, got {have_tail}")
+    return None
+
+
+def first_difference(stored: list[str], got: list[str], label: str) -> tuple[int, str] | None:
+    """(the 1-based line number, what differs) of the first line two lists of lines differ in, or None when equal."""
+    for number, (a, b) in enumerate(zip(stored, got), 1):
+        if a != b:
+            return number, f"{label} line {number}: stored `{a}`, got `{b}`"
+    if len(stored) != len(got):
+        number = min(len(stored), len(got)) + 1
+        longer, which = (stored, "stored") if len(stored) > len(got) else (got, "got")
+        return number, f"{label} line {number}: only the {which} log has it (`{longer[number - 1]}`)"
+    return None
+
+
+def line_tick(line: str) -> int | None:
+    """The tick a line of the sound, UI or commands log starts with, or None for a header line."""
+    word = line.split(" ", 1)[0]
+    return int(word) if word.isdigit() else None
+
+
+def frame_at(rows: list[ScopeRow], tick: int | None) -> int | None:
+    """The first frame drawn at or after `tick` (the frame that shows what a line of that tick caused), or None."""
+    if tick is None:
+        return None
+    return next((row.number for row in rows if row.tick >= tick), None)
+
+
+def compare_text_logs(stored: str, got: str, label: str, rows: list[ScopeRow] | None = None) -> Difference | None:
+    """Compare two sound, UI or decoded command logs line by line: the first line that differs, or None when equal.
+
+    The item is the line number; the tick is the one the line starts with and the frame, when `rows` (the stored scopes) are
+    given, the first frame drawn at or after that tick."""
+    found = first_difference(stored.splitlines(), got.splitlines(), label)
+    if found is None:
+        return None
+    number, what = found
+    lines = stored.splitlines() if number <= len(stored.splitlines()) else got.splitlines()
+    tick = line_tick(lines[number - 1])
+    return Difference(frame_at(rows, tick) if rows is not None else None, tick, f"line {number}", what)
+
+
+def compare_display(stored: str, got: str, rows: list[ScopeRow] | None = None) -> Difference | None:
+    """Compare two display digests (display.txt) as a whole: the first frame line that differs, or None when equal."""
+    found = displaylog.first_digest_difference(stored, got)
+    if found is None:
+        return None
+    number, a, b, what = found
+    frame = displaylog.line_frame(a) or displaylog.line_frame(b)
+    text = f"stored `{a}`, got `{b}`" if what == "differs" else f"{what} digest has it (`{a or b}`)"
+    return Difference(frame[0] if frame else None, frame[1] if frame else None, f"digest line {number}", text)
+
+
+def inside_battle_view(item: displaylog.Item) -> bool:
+    """Whether an item lies in the battle view: on `screen`, its area inside 128 32 640 448 (right and bottom edges excluded)."""
+    x0, y0, x1, y1 = item.area
+    left, top, right, bottom = BATTLE_VIEW
+    return item.target == "screen" and x0 >= left and y0 >= top and x1 <= right and y1 <= bottom
+
+
+def hash_lines(lines: Iterable[str]) -> str:
+    return f"{displaylog.hash_bytes(''.join(line + chr(10) for line in lines).encode('latin-1')):016x}"
+
+
+def split_scopes(frame: displaylog.Frame, has_view: bool) -> dict[str, list[displaylog.Item]]:
+    """The items of a frame (layers set) by scope, by the rule of docs/presentation-recordings.md ("The rule") with the clip
+    rectangle of an item taken to be its area: on `screen` and inside the battle view means battle. A list holds the area cut
+    to the clip, so an interface item drawn with a wide clip but a small area is put in `battle` here, which the host's own
+    recorders, that know the clip, do not."""
+    if not has_view:
+        return {"battle": [], "interface": [], "frontend": list(frame.items)}
+    battle = [item for item in frame.items if inside_battle_view(item)]
+    return {"battle": battle, "interface": [item for item in frame.items if not inside_battle_view(item)], "frontend": []}
+
+
+def scope_digests(frame: displaylog.Frame, has_view: bool) -> dict[str, tuple[str, str, str]]:
+    """The (count, ordered, set) of each digest scope of a frame, as scopes.txt writes them."""
+    displaylog.assign_layers(frame.items)
+    out: dict[str, tuple[str, str, str]] = {}
+    chrome = "interface" if has_view else "frontend"
+    for scope, items in split_scopes(frame, has_view).items():
+        first = [frame.line] if scope == chrome else []
+        last = [frame.cursor] if scope == chrome else []
+        ordered = [*first, *(item.line for item in items), *last]
+        layered = [*first, *sorted(f"{item.layer} {item.line}" for item in items), *last]
+        out[scope] = (str(len(items)), hash_lines(ordered), hash_lines(layered))
+    return out
+
+
+def scopes_from_list(text: str, views: dict[int, bool], sounds: dict[int, tuple[str, str]] | None = None,
+                     tail: tuple[str, str] = ("0", EMPTY_DIGEST)) -> str:
+    """A scopes.txt for the frames of a display list `text`: `views` says for each frame number whether it has a view
+    (presentation.bin's view mode is not 0), `sounds` gives a frame's (count, digest) of sound (none when absent)."""
+    out = [SCOPES_HEADER]
+    for frame in displaylog.parse_list(text):
+        digests = scope_digests(frame, views[frame.number])
+        sound = (sounds or {}).get(frame.number, ("0", EMPTY_DIGEST))
+        columns = [value for scope in DIGEST_SCOPES for value in digests[scope]]
+        out.append(" ".join([str(frame.number), str(frame.tick), *columns, *sound]))
+    out.append(f"tail {tail[0]} {tail[1]}")
+    return "\n".join(out) + "\n"
+
+
+def view_flags(recording: bytes) -> dict[int, bool]:
+    """For each frame of a presentation.bin, whether it has a view."""
+    return {frame.number: frame.mode != presentationrec.MODE_NONE for frame in presentationrec.frames(recording)}
+
+
+def drop_item(text: str, frame: int, index: int) -> str:
+    """The display list `text` without item number `index` (from 0) of frame `frame`: a dropped draw."""
+    lines = text.split("\n")
+    at = -1
+    seen = -1
+    in_frame = False
+    for number, line in enumerate(lines):
+        words = line.split(" ")
+        if words[0] == "frame":
+            in_frame = words[1] == str(frame)
+        elif in_frame and words[0] not in ("picture", "cursor"):
+            seen += 1
+            if seen == index:
+                at = number
+                break
+    if at < 0:
+        raise Error(f"frame {frame} has no item {index}")
+    del lines[at]
+    return "\n".join(lines)
+
+
+def dependent_pair(frame: displaylog.Frame) -> tuple[int, int] | None:
+    """The indexes of two adjacent items of a frame that depend on each other (one target, overlapping areas) and differ."""
+    for i, (a, b) in enumerate(zip(frame.items, frame.items[1:])):
+        if a.target == b.target and a.line != b.line and displaylog.overlaps(a.area, b.area):
+            return i, i + 1
+    return None
+
+
+def swap_items(text: str, frame: int, first: int, second: int) -> str:
+    """The display list `text` with items `first` and `second` (from 0, counted as in `drop_item`) of frame `frame` swapped."""
+    lines = text.split("\n")
+    where: list[int] = []
+    in_frame = False
+    for number, line in enumerate(lines):
+        words = line.split(" ")
+        if words[0] == "frame":
+            in_frame = words[1] == str(frame)
+        elif in_frame and words[0] not in ("picture", "cursor"):
+            where.append(number)
+    try:
+        a, b = where[first], where[second]
+    except IndexError:
+        raise Error(f"frame {frame} has no items {first} and {second}") from None
+    lines[a], lines[b] = lines[b], lines[a]
+    return "\n".join(lines)
+
+
+@functools.cache
+def stored_digests() -> dict[str, str]:
+    """The sha256 of each stored output file (sounds, ui, commands, display, displaylists and scopes.txt, unpacked), by path."""
+    found: dict[str, str] = {}
+    for directory in (SOUNDS, UI, COMMANDS, DISPLAY):
+        for path in sorted(directory.glob("*.txt")):
+            found[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for path in sorted(DISPLAYLISTS.glob("*.txt.xz")):
+        found[str(path)] = hashlib.sha256(lzma.decompress(path.read_bytes())).hexdigest()
+    for path in sorted(PRESENTATIONS.glob(f"*/{SCOPES_FILE}.xz")):
+        found[str(path)] = hashlib.sha256(lzma.decompress(path.read_bytes())).hexdigest()
+    return found
+
+
+def forbidden_inputs(files: dict[str, Path], stored: dict[str, str] | None = None) -> list[str]:
+    """The files of `files` (a path in the host's game copy to a source file) that are stored outputs: one that lies under
+    reference/ (the recording is unpacked into a scratch directory first) or whose bytes are those of a stored output."""
+    stored = stored_digests() if stored is None else stored
+    known = set(stored.values())
+    bad = []
+    for dest, source in sorted(files.items()):
+        if REFERENCE in source.resolve().parents or hashlib.sha256(source.read_bytes()).hexdigest() in known:
+            bad.append(dest)
+    return bad
+
+
+def host_inputs(recording: Path, module: Path | None = None) -> dict[str, Path]:
+    """What is put in the host's game copy: the unpacked recording and, for a module run, the module. Nothing else."""
+    files = {RECORDING: recording}
+    if module is not None:
+        files[module.name] = module
+    return files
+
+
+def assert_clean(files: dict[str, Path], extra: Iterable[Path] = ()) -> None:
+    """Raise an Error when a file given to the host, or one of the `extra` feed files, is a stored output."""
+    sources = dict(files)
+    sources.update({f"feed/{path.name}": path for path in extra})
+    bad = forbidden_inputs(sources)
+    if bad:
+        raise Error(f"a stored output would be given to the host: {', '.join(bad)}")
+
+
+@dataclass
+class Stored:
+    """The stored data of a scenario that its run is compared with; a field is None when the reference has none."""
+
+    scopes: str
+    sound: str | None
+    ui: str | None
+    commands: str | None
+    display: str | None
+
+
+def load_stored(name: str) -> Stored:
+    """The stored scopes, sound, UI, interface commands and display digest of a scenario."""
+    packed = PRESENTATIONS / name / f"{SCOPES_FILE}.xz"
+    if not packed.is_file():
+        raise Error(f"no stored recording for {name}: {packed.relative_to(ROOT)} is missing")
+
+    def text(path: Path) -> str | None:
+        return path.read_text() if path.is_file() else None
+
+    return Stored(lzma.decompress(packed.read_bytes()).decode(), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
+                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"))
+
+
+def decode_commands(raw: str | None) -> str | None:
+    """The `bt-interface 1` text of a host's commands.txt, or None when the host wrote none."""
+    if raw is None:
+        return None
+    return interfacelog.decode(raw, json.loads(SCHEMA.read_text()))
+
+
+def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, display: bool = True) -> dict[str, Difference | None | str]:
+    """The result of each scope in `scopes` (and `display`): None when equal, a Difference, or a string for a note that
+    needs no comparison (`equal`, with what is not stored). `got` holds the host's files by name (scopes.txt required).
+
+    `interface` is the first difference among the scope columns, the UI log and the interface commands, in that order."""
+    rows, _ = parse_scopes(stored.scopes)
+    out: dict[str, Difference | None | str] = {}
+    if SCOPES_FILE not in got:
+        raise Error(f"the host wrote no {SCOPES_FILE}")
+    for scope in scopes:
+        diff = compare_scopes(stored.scopes, got[SCOPES_FILE], scope)
+        if diff is None and scope == "interface":
+            if stored.ui is not None:
+                diff = compare_text_logs(stored.ui, got.get(UI_FILE, ""), "ui", rows) if UI_FILE in got else Difference(None, None, "file", f"the host wrote no {UI_FILE}")
+            if diff is None:
+                diff = commands_difference(stored, got, rows)
+        if diff is None and scope == "sound" and stored.sound is not None:
+            diff = compare_text_logs(stored.sound, got.get(SOUND_FILE, ""), "sound", rows) if SOUND_FILE in got else Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
+        out[scope] = diff
+    if display:
+        if stored.display is None:
+            out["display"] = "no stored display digest"
+        elif DISPLAY_FILE not in got:
+            out["display"] = Difference(None, None, "file", f"the host wrote no {DISPLAY_FILE}")
+        else:
+            out["display"] = compare_display(stored.display, got[DISPLAY_FILE], rows)
+    return out
+
+
+def commands_difference(stored: Stored, got: dict[str, str], rows: list[ScopeRow]) -> Difference | None:
+    """The first difference of the host's interface commands (decoded) with the stored ones; a scenario with no stored
+    file must have no record from the host."""
+    decoded = decode_commands(got.get(COMMANDS_FILE))
+    if stored.commands is None:
+        records = (decoded or "").splitlines()[1:]
+        return Difference(None, line_tick(records[0]), "line 2", f"commands line 2: stored none, got `{records[0]}`") if records else None
+    if decoded is None:
+        return Difference(None, None, "file", f"the host wrote no {COMMANDS_FILE}")
+    return compare_text_logs(stored.commands, decoded, "commands", rows)
+
+
+def render(result: Difference | None | str) -> str:
+    """`equal` (with a note when a comparison was skipped) or `differs: <first difference>`."""
+    if result is None:
+        return "equal"
+    if isinstance(result, str):
+        return f"equal ({result})"
+    return f"differs: {result}"
+
+
+def recorded() -> list[str]:
+    """The scenarios with a stored recording, sorted."""
+    return sorted(p.name for p in PRESENTATIONS.iterdir() if (p / f"{RECORDING}.xz").is_file())
+
+
+def scope_frames(scopes_text: str) -> dict[str, int]:
+    """For each scope of a stored scopes.txt, the number of frames in which it holds an item (for sound, a sound request;
+    the tail counts as a frame)."""
+    rows, tail = parse_scopes(scopes_text)
+    found = {scope: sum(row.digests[scope][0] != "0" for row in rows) for scope in DIGEST_SCOPES}
+    found["sound"] = sum(row.sound[0] != "0" for row in rows) + (1 if tail is not None and tail[0] != "0" else 0)
+    return found
+
+
+def list_scopes(names: list[str]) -> list[str]:
+    """One line for each scenario: its name, its frames, and the frames in which each scope of its stored scopes.txt is non-empty."""
+    lines = []
+    for name in names:
+        text = load_stored(name).scopes
+        counts = scope_frames(text)
+        lines.append(f"{name}: {len(parse_scopes(text)[0])} frames, " + " ".join(f"{scope} {counts[scope]}" for scope in SCOPES))
+    return lines
+
+
+def tier(names: list[str]) -> list[str]:
+    """The scenarios of reference.GATE_TIER that have a stored recording, in `names`' order."""
+    import reference
+    return [name for name in names if name in reference.GATE_TIER]
+
+
+def unpack_recording(name: str, where: Path) -> Path:
+    """The stored recording of `name` unpacked to `where`/presentation.bin (a scratch directory: never under reference/)."""
+    path = where / RECORDING
+    path.write_bytes(lzma.decompress((PRESENTATIONS / name / f"{RECORDING}.xz").read_bytes()))
+    return path
+
+
+def native_run(exe: Path, scenario: Path, game_dir: str | None, feed: Path) -> dict[str, Path]:
+    """Play `scenario` natively with a recording and every frame's display list, and keep its outputs in the directory
+    `feed`: the files the host is fed in a native proof (a scenario that loads a save plays its saver first)."""
+    collect = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
+    saver = tracediff.scenario_load(scenario)
+    put: dict[str, Path] = {}
+    with tempfile.TemporaryDirectory(prefix="save-", dir=scratch_root()) as save_dir:
+        if saver is not None:
+            run = tracediff.play(exe, scenario.parent / f"{saver}.txt", game_dir, None, SECONDS, collect=tracediff.SAVE_FILES)
+            try:
+                tracediff.copy_save(run, Path(save_dir))
+            finally:
+                shutil.rmtree(run.parent, ignore_errors=True)
+            put = tracediff.save_put(Path(save_dir), scenario.stem, saver)
+        run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=put, collect=collect, testdisplay="all", testrecord=True)
+        try:
+            kept = {}
+            for name in collect:
+                if (run / name).is_file():
+                    shutil.copyfile(run / name, feed / name)
+                    kept[name] = feed / name
+            return kept
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+
+def scratch_root() -> Path:
+    path = ROOT / "build/scratch"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def host_run(exe: Path, scenario: Path, game_dir: str | None, files: dict[str, Path], feed: Path | None = None,
+             module: Path | None = None) -> dict[str, str]:
+    """Run the host on a recording: the texts of the files it wrote, by name.
+
+    `files` is what is put in the game copy (host_inputs), `feed` the native feeder's directory, `module` a presentation module
+    that is already among `files`."""
+    assert_clean(files)
+    extra: dict = {"testpresent": RECORDING}
+    if feed is not None:
+        files = {**files, **{f"feed/{path.name}": path for path in sorted(feed.iterdir())}}
+        extra["testfeed"] = "feed"
+    if module is not None:
+        extra["testmodule"] = module.name
+    run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=files, collect=HOST_FILES, **extra)
+    try:
+        return {name: (run / name).read_text(errors="replace") for name in HOST_FILES if (run / name).is_file()}
+    finally:
+        shutil.rmtree(run.parent, ignore_errors=True)
+
+
+def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str, ...], native: bool, module: Path | None,
+                   mutate: Callable[[Path], None] | None = None) -> dict[str, Difference | None | str]:
+    """Run the host on the stored recording of scenario `name` and judge `scopes` (and `display`).
+
+    `mutate` is given the feed directory of a native proof before the host runs: a test's fault goes in there."""
+    stored = load_stored(name)
+    scenario = SCENARIOS / f"{name}.txt"
+    if not scenario.is_file():
+        raise Error(f"no scenario {name}")
+    with tempfile.TemporaryDirectory(prefix="presentation-", dir=scratch_root()) as scratch:
+        where = Path(scratch)
+        (where / "feed").mkdir()
+        (where / "rec").mkdir()
+        recording = unpack_recording(name, where / "rec")
+        files = host_inputs(recording, module)
+        feed = None
+        if native:
+            native_run(exe, scenario, game_dir, where / "feed")
+            if mutate is not None:
+                mutate(where / "feed")
+            feed = where / "feed"
+        got = host_run(exe, scenario, game_dir, files, feed, module)
+    return judge(stored, got, scopes)
+
+
+def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
+          jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext) -> tuple[bool, list[str]]:
+    """(whether every compared scope is equal, the report: a line for each scenario and scope)."""
+    results: dict[str, dict[str, Difference | None | str] | str] = {}
+
+    def one(name: str) -> tuple[str, dict[str, Difference | None | str] | str]:
+        if native and name in LEFT_OUT:
+            return name, LEFT_OUT[name]
+        with slot():
+            return name, check_scenario(exe, name, game_dir, scopes, native, module)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        for name, result in pool.map(one, names):
+            results[name] = result
+    lines: list[str] = []
+    ok = True
+    for name in names:
+        result = results[name]
+        if isinstance(result, str):
+            lines.append(f"{name}: left out ({result})")
+            continue
+        for scope, value in result.items():
+            lines.append(f"{name} {scope}: {render(value)}")
+            ok = ok and not isinstance(value, Difference)
+    return ok, lines
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("scenarios", nargs="*", help="scenario names (default: every scenario with a stored recording)")
+    ap.add_argument("--check", action="store_true", help="run the host on the stored recordings and compare per scope")
+    ap.add_argument("--list", action="store_true", help="print the frames in which each scope of a stored recording is non-empty")
+    ap.add_argument("--tier", action="store_true", help="only the scenarios of the gate tier (reference.py GATE_TIER)")
+    ap.add_argument("--scope", action="append", choices=SCOPES, help="a scope to compare (repeat; default all four)")
+    ap.add_argument("--exe", type=Path, default=ROOT / "build/modern/TotalA.exe", help="the exe that hosts (default: the modern build)")
+    ap.add_argument("--game-dir", help="the game data, as for tools/playtest.py")
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--module", type=Path, help="a presentation module (.wasm) the host loads")
+    group.add_argument("--native", action="store_true", help="the presentation is the engine's own: feed the host a native run's output")
+    ap.add_argument("--jobs", type=int, default=2, help="scenarios hosted at once (default 2)")
+    args = ap.parse_args()
+    if args.check == args.list:
+        ap.error("give --check or --list")
+    try:
+        have = recorded()
+        names = args.scenarios or have
+        missing = [n for n in names if n not in have]
+        if missing:
+            raise Error(f"no stored recording for {', '.join(missing)} in {PRESENTATIONS.relative_to(ROOT)}")
+        if args.tier:
+            names = tier(names)
+        if args.list:
+            print("\n".join(list_scopes(names)))
+            return 0
+        if not args.native and args.module is None:
+            ap.error("give --native or --module")
+        if not args.exe.is_file():
+            raise Error(f"no exe {args.exe}")
+        if args.module is not None and not args.module.is_file():
+            raise Error(f"no module {args.module}")
+        import reference
+        ok, lines = check(args.exe, args.game_dir, names, tuple(args.scope or SCOPES), args.native, args.module, args.jobs,
+                          reference.run_slot)
+        print("\n".join(lines))
+        return 0 if ok else 1
+    except (Error, tracediff.Error, OSError, lzma.LZMAError, ValueError) as e:
+        print(f"presentationgate: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

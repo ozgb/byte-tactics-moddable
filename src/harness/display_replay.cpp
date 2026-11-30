@@ -4,6 +4,7 @@
 
 #include "display_replay.h"
 #include "display_log.h"
+#include "display_game.h"
 #include "harness.h"
 #include "../../interfaces/host.h"
 #include "../game/game.h"
@@ -62,6 +63,15 @@ struct Target {
     int height;
     unsigned char* pixels;
 };
+
+static int s_record = 0;
+static int s_interfaceOverride = 0;
+static int s_sourceWidth, s_sourceHeight;
+static Target* s_cur = nullptr;
+static int s_clipX0, s_clipY0, s_clipX1, s_clipY1;
+static const int kHostTargetSide = 1024;
+
+static Target* TargetFor(const char* name, int x1, int y1);
 
 struct LoadedGaf {
     char path[260];
@@ -182,6 +192,57 @@ static void Grow(const char* name, int width, int height)
         t->height = height;
 }
 
+static void BaseName(const char* spelled, char* base, int cap, int* number)
+{
+    char escaped[128];
+    strncpy(escaped, spelled, sizeof escaped - 1);
+    escaped[sizeof escaped - 1] = '\0';
+    *number = 1;
+    int length = (int)strlen(escaped);
+    int digits = length;
+    while (digits > 0 && escaped[digits - 1] >= '0' && escaped[digits - 1] <= '9')
+        digits--;
+    if (digits > 0 && digits < length && escaped[digits - 1] == '#' && atoi(escaped + digits) >= 2) {
+        *number = atoi(escaped + digits);
+        escaped[digits - 1] = '\0';
+    }
+    Unescape(escaped, base, cap);
+}
+
+static const int kMaxPcx = 64;
+static char s_pcxNames[kMaxPcx][128];
+static int s_pcxCount;
+
+static void NotePcx(const char* spelled)
+{
+    int n = (int)strlen(spelled);
+    if (n < 5 || _stricmp(spelled + n - 4, ".PCX") != 0 || s_pcxCount >= kMaxPcx)
+        return;
+    char name[128];
+    Unescape(spelled, name, sizeof name);
+    for (int i = 0; i < s_pcxCount; i++) {
+        if (strcmp(s_pcxNames[i], name) == 0)
+            return;
+    }
+    strcpy(s_pcxNames[s_pcxCount++], name);
+}
+
+static void AllocTarget(Target* t)
+{
+    free(t->pixels);
+    t->pixels = (unsigned char*)calloc((size_t)t->width * t->height + 64, 1);
+    if (t->pixels == nullptr)
+        ReplayFail("no memory for the target ", t->name);
+    if (s_record != 0)
+        NotePcx(t->name);
+    if (s_record != 0 && t->name[0] != '?') {
+        char base[128];
+        int number;
+        BaseName(t->name, base, sizeof base, &number);
+        DlRegisterSurface(t, t->pixels, t->width, t->height, t->width, base);
+    }
+}
+
 static int Split(char* line, char** words)
 {
     int n = 0;
@@ -284,12 +345,8 @@ static void Measure(char* text)
             *next = '\n';
         line = next != nullptr ? next + 1 : nullptr;
     }
-    for (int i = 0; i < s_targetCount; i++) {
-        Target* t = &s_targets[i];
-        t->pixels = (unsigned char*)calloc((size_t)t->width * t->height + 64, 1);
-        if (t->pixels == nullptr)
-            ReplayFail("no memory for the target ", t->name);
-    }
+    for (int i = 0; i < s_targetCount; i++)
+        AllocTarget(&s_targets[i]);
 }
 
 static void SurfaceFor(Target* t, Surface* s, int x0, int y0, int x1, int y1)
@@ -361,44 +418,92 @@ static GafFrame* KeepPicture(const char* name, GafFrame* frame)
     return frame;
 }
 
+static void ForgetTargetPictures(const char* target)
+{
+    char name[160];
+    sprintf(name, "target:%s", target);
+    NamedPicture* known = FindPicture(name);
+    if (known != nullptr) {
+        free(known->frame);
+        known->frame = nullptr;
+    }
+}
+
+void DdPicture(const char* name, int width, int height, int xoffset, int yoffset, int transparent, const unsigned char* pixels)
+{
+    GafFrame* f = (GafFrame*)calloc(sizeof(GafFrame) + (size_t)width * height, 1);
+    if (f == nullptr)
+        ReplayFail("no memory for a picture", nullptr);
+    f->width = (unsigned short)width;
+    f->height = (unsigned short)height;
+    f->xOffset = (short)xoffset;
+    f->yOffset = (short)yoffset;
+    f->transparency = (unsigned char)transparent;
+    f->pixelsOrLayers = (unsigned char*)(f + 1);
+    memcpy(f->pixelsOrLayers, pixels, (size_t)width * height);
+    NamedPicture* old = FindPicture(name);
+    if (old != nullptr && old->frame != nullptr) {
+        if (s_record != 0)
+            DlFree(old->frame);
+        free(old->frame);
+    }
+    if (s_record != 0 && name[0] == '@') {
+        char text[300];
+        strncpy(text, name + 1, sizeof text - 1);
+        text[sizeof text - 1] = '\0';
+        char* hash = strrchr(text, ':');
+        if (hash != nullptr) {
+            *hash = '\0';
+            char* size = strrchr(text, ':');
+            if (size != nullptr)
+                *size = '\0';
+        }
+        char base[300];
+        Unescape(text, base, sizeof base);
+        DlRegisterFrame(f, f->pixelsOrLayers, width, height, base);
+    }
+    KeepPicture(name, f);
+}
+
 static void DefinePicture(char** w, int n, const char* line)
 {
     if (n < 6)
         ReplayFail("a picture line without its fields", nullptr);
-    const char* size = strchr(w[1] + 1, ':');
+    char text[400];
+    strncpy(text, w[1], sizeof text - 1);
+    text[sizeof text - 1] = '\0';
+    char* hashAt = strrchr(text, ':');
+    if (hashAt != nullptr)
+        *hashAt = '\0';
+    const char* size = text[0] == '?' ? text : strrchr(text, ':');
     int width = size != nullptr ? atoi(size + 1) : 0;
     const char* by = size != nullptr ? strchr(size, 'x') : nullptr;
     int height = by != nullptr ? atoi(by + 1) : 0;
     const char* hex = w[5];
     if (width <= 0 || height <= 0 || (int)strlen(hex) != width * height * 2)
         ReplayFail("a picture line whose pixels do not fit its size: ", w[1]);
-    GafFrame* f = (GafFrame*)calloc(sizeof(GafFrame) + (size_t)width * height, 1);
-    if (f == nullptr)
-        ReplayFail("no memory for a picture", nullptr);
-    f->width = (unsigned short)width;
-    f->height = (unsigned short)height;
-    f->xOffset = (short)atoi(w[2]);
-    f->yOffset = (short)atoi(w[3]);
-    f->transparency = (unsigned char)atoi(w[4]);
-    f->pixelsOrLayers = (unsigned char*)(f + 1);
+    static unsigned char* bytes = nullptr;
+    static int capacity = 0;
+    if (width * height > capacity) {
+        capacity = width * height;
+        free(bytes);
+        bytes = (unsigned char*)malloc((size_t)capacity);
+    }
     for (int i = 0; i < width * height; i++)
-        f->pixelsOrLayers[i] = (unsigned char)(Hex(hex[i * 2]) * 16 + Hex(hex[i * 2 + 1]));
-    NamedPicture* old = FindPicture(w[1]);
-    if (old != nullptr)
-        free(old->frame);
-    KeepPicture(w[1], f);
+        bytes[i] = (unsigned char)(Hex(hex[i * 2]) * 16 + Hex(hex[i * 2 + 1]));
+    DdPicture(w[1], width, height, atoi(w[2]), atoi(w[3]), atoi(w[4]), bytes);
     (void)line;
 }
 
 static GafFrame* Picture(const char* name)
 {
     NamedPicture* known = FindPicture(name);
-    if (known != nullptr)
+    if (known != nullptr && known->frame != nullptr)
         return known->frame;
     if (name[0] == '@' || name[0] == '?')
         ReplayFail("a picture with no picture line: ", name);
     if (strncmp(name, "target:", 7) == 0) {
-        Target* from = FindTarget(name + 7);
+        Target* from = s_record != 0 ? TargetFor(name + 7, 0, 0) : FindTarget(name + 7);
         if (from == nullptr)
             return nullptr;
         GafFrame* f = (GafFrame*)calloc(1, sizeof(GafFrame));
@@ -448,6 +553,12 @@ static GafFrame* Picture(const char* name)
                 *copy = *frame;
                 copy->xOffset = (short)xOffset;
                 copy->yOffset = (short)yOffset;
+                if (s_record != 0) {
+                    DlLockRegistries();
+                    DlGafBegin(file, copy);
+                    DlGafFrame(entryName, index, copy, frame->xOffset, frame->yOffset);
+                    DlUnlockRegistries();
+                }
                 frame = copy;
             }
             return KeepPicture(name, frame);
@@ -471,26 +582,6 @@ static Font* FontNamed(const char* escaped)
     strcpy(f->name, name);
     f->font = LoadFontByName(name);
     return f->font;
-}
-
-static void Corner(const char* text, Point* p)
-{
-    p->x = atoi(text);
-    const char* comma = strchr(text, ',');
-    p->y = comma != nullptr ? atoi(comma + 1) : 0;
-}
-
-static void Corners(const char* text, FrameQuad* q)
-{
-    const char* p = text;
-    for (int i = 0; i < 4; i++) {
-        q->p[i].x = atoi(p);
-        p = strchr(p, ',');
-        p = p != nullptr ? p + 1 : "0";
-        q->p[i].y = atoi(p);
-        p = strchr(p, ',');
-        p = p != nullptr ? p + 1 : "0";
-    }
 }
 
 struct ModelSlot {
@@ -649,6 +740,7 @@ static GafFrame* RestorePicture(const unsigned char* saved, int size, GafFrame**
 
 struct ModelFields {
     char* kind;
+    char* type;
     char* model;
     char* light;
     char* key;
@@ -674,6 +766,7 @@ static int ParseModel(char** w, int n, ModelFields* m)
     if (n < 23)
         return 0;
     m->kind = w[0];
+    m->type = w[6];
     m->model = w[7];
     m->x = atoi(w[8]);
     m->y = atoi(w[9]);
@@ -707,7 +800,12 @@ static void SetUpModel(ModelSlot* slot, const ModelFields* m, int player)
     u->cargo = nullptr;
     u->cargoNext = nullptr;
     u->unitDefIndex = HasAttr(m->attrs, 'u') ? 1 : 0;
-    u->id = m->key[0] >= '0' && m->key[0] <= '9' ? (unsigned short)atoi(m->key) : 0;
+    u->id = m->key[0] >= '9' + 1 || m->key[0] < '0' ? 0 : (unsigned short)atoi(m->key);
+    char* unitname = u->def.get()->unitname;
+    if (strcmp(m->type, "-") == 0)
+        unitname[0] = '\0';
+    else
+        Unescape(m->type, unitname, 0x20);
     u->playerIndex = (unsigned char)player;
     u->buildLeft = m->build;
     u->activateFlags = (unsigned char)((structure && moving ? 1 : 0) | (m->cloak ? 4 : 0));
@@ -768,9 +866,11 @@ static void DrawPendingModel()
             ReplayFail("a model item without its fields", nullptr);
     }
     char** w = words[0];
-    Target* t = FindTarget(w[1]);
     int x0 = atoi(w[2]), y0 = atoi(w[3]), x1 = atoi(w[4]), y1 = atoi(w[5]);
-    if (t == nullptr || x0 >= x1 || y0 >= y1)
+    if (x0 >= x1 || y0 >= y1)
+        return;
+    Target* t = TargetFor(w[1], x1, y1);
+    if (t == nullptr)
         return;
     int player = HasAttr(fields[0].attrs, 't') ? g_game->playerIndex : OtherPlayer();
     PlayerInfo* info = g_game->players_1b63[player].info.get();
@@ -823,7 +923,12 @@ static void DrawPendingModel()
     g_lightZ = HexFloat(third + 1);
     Surface s;
     SurfaceFor(t, &s, x0, y0, x1, y1);
+    int feature = m->key[0] == 'f';
+    if (feature)
+        DisplayLogFeatureType(slot->unit->def.get()->unitname, atoi(m->key + 1));
     ((CMemoryCache*)g_game->unitTable)->DrawObjectState(state, &s);
+    if (feature)
+        DisplayLogFeatureType(nullptr, -1);
     SavePicture(state->bitmap, &slot->picture, &slot->pictureSize);
     SavePicture(state->shadow, &slot->shadow, &slot->shadowSize);
     state->bitmap = nullptr;
@@ -837,7 +942,7 @@ static void DrawPendingModel()
     g_lightZ = lz;
 }
 
-static void DrawDebris(Surface* s, Object3D* piece, int colour, int ox, int oy, int oz, short ax, short ay, short az)
+static void DrawDebrisFaces(Surface* s, Object3D* piece, int colour, int ox, int oy, int oz, short ax, short ay, short az)
 {
     static Vec3 turned[2000];
     static Point projected[2000];
@@ -868,23 +973,571 @@ static void DrawDebris(Surface* s, Object3D* piece, int colour, int ox, int oy, 
     }
 }
 
-static void DrawShard(Surface* s, char** w)
+static void Corner(const char* text, Point* p)
 {
+    p->x = atoi(text);
+    const char* comma = strchr(text, ',');
+    p->y = comma != nullptr ? atoi(comma + 1) : 0;
+}
+
+static void Corners(const char* text, FrameQuad* q)
+{
+    const char* p = text;
+    for (int i = 0; i < 4; i++) {
+        q->p[i].x = atoi(p);
+        p = strchr(p, ',');
+        p = p != nullptr ? p + 1 : "0";
+        q->p[i].y = atoi(p);
+        p = strchr(p, ',');
+        p = p != nullptr ? p + 1 : "0";
+    }
+}
+
+struct KnownSize {
+    char name[128];
+    int width;
+    int height;
+};
+
+static KnownSize s_known[kMaxTargets];
+static int s_knownCount;
+
+static void Known(const char* name, int width, int height)
+{
+    for (int i = 0; i < s_knownCount; i++) {
+        if (strcmp(s_known[i].name, name) == 0) {
+            if (width > s_known[i].width)
+                s_known[i].width = width;
+            if (height > s_known[i].height)
+                s_known[i].height = height;
+            return;
+        }
+    }
+    if (s_knownCount < kMaxTargets) {
+        strncpy(s_known[s_knownCount].name, name, sizeof s_known[0].name - 1);
+        s_known[s_knownCount].width = width;
+        s_known[s_knownCount].height = height;
+        s_knownCount++;
+    }
+}
+
+void DdScanLine(const char* line)
+{
+    if (strncmp(line, "frame ", 6) == 0 || strncmp(line, "picture ", 8) == 0 || strncmp(line, "cursor ", 7) == 0
+        || strncmp(line, "bt-display", 10) == 0)
+        return;
+    char kind[32];
+    char name[128];
+    int x0, y0, x1, y1;
+    if (sscanf(line, "%31s %127s %d %d %d %d", kind, name, &x0, &y0, &x1, &y1) != 6 || x0 >= x1 || y0 >= y1)
+        return;
+    Known(name, x1, y1);
+    if (strcmp(kind, "blit") == 0) {
+        char source[128];
+        int bx, by;
+        if (sscanf(line, "%*s %*s %*d %*d %*d %*d %127s %d %d", source, &bx, &by) == 3 && x1 > bx && y1 > by)
+            Known(source, x1 - bx, y1 - by);
+    }
+}
+
+static Target* TargetFor(const char* name, int x1, int y1)
+{
+    Target* t = FindTarget(name);
+    if (s_record == 0)
+        return t;
+    int width = x1 > kHostTargetSide ? x1 : kHostTargetSide;
+    int height = y1 > kHostTargetSide ? y1 : kHostTargetSide;
+    if (strcmp(name, "screen") == 0) {
+        width = x1 > 640 ? x1 : 640;
+        height = y1 > 480 ? y1 : 480;
+    } else if (name[0] == '?' && strchr(name, 'x') != nullptr) {
+        width = atoi(name + 1);
+        height = atoi(strchr(name, 'x') + 1);
+    } else {
+        for (int i = 0; i < s_knownCount; i++) {
+            if (strcmp(s_known[i].name, name) == 0) {
+                width = s_known[i].width > x1 ? s_known[i].width : x1;
+                height = s_known[i].height > y1 ? s_known[i].height : y1;
+            }
+        }
+    }
+    if (t == nullptr || (name[0] != '?' && (t->width < x1 || t->height < y1))) {
+        DdTargetCreate(name, width, height);
+        t = FindTarget(name);
+    }
+    return t;
+}
+
+void DdTargetCreate(const char* name, int width, int height)
+{
+    Target* known = FindTarget(name);
+    if (known != nullptr) {
+        if (width <= known->width && height <= known->height)
+            return;
+        if (width < known->width)
+            width = known->width;
+        if (height < known->height)
+            height = known->height;
+        known->width = width;
+        known->height = height;
+        ForgetTargetPictures(known->name);
+        AllocTarget(known);
+        return;
+    }
+    char base[128];
+    int number;
+    BaseName(name, base, sizeof base, &number);
+    if (number >= 2) {
+        char escaped[128];
+        strncpy(escaped, name, sizeof escaped - 1);
+        escaped[sizeof escaped - 1] = '\0';
+        char* hash = strrchr(escaped, '#');
+        *hash = '\0';
+        for (int m = 1; m < number; m++) {
+            char spelled[140];
+            if (m == 1)
+                strcpy(spelled, escaped);
+            else
+                sprintf(spelled, "%s#%d", escaped, m);
+            if (FindTarget(spelled) == nullptr)
+                DdTargetCreate(spelled, width, height);
+        }
+    }
+    Grow(name, width, height);
+    AllocTarget(FindTarget(name));
+}
+
+void DdTargetFree(const char* name)
+{
+    Target* t = FindTarget(name);
+    if (t == nullptr)
+        return;
+    if (s_record != 0 && name[0] != '?')
+        DlFree(t);
+    ForgetTargetPictures(t->name);
+    if (s_cur == t)
+        s_cur = nullptr;
+    free(t->pixels);
+    for (int i = (int)(t - s_targets); i + 1 < s_targetCount; i++)
+        s_targets[i] = s_targets[i + 1];
+    s_targetCount--;
+}
+
+void DdTarget(const char* name)
+{
+    s_cur = FindTarget(name);
+    if (s_cur != nullptr) {
+        s_clipX0 = 0;
+        s_clipY0 = 0;
+        s_clipX1 = s_cur->width;
+        s_clipY1 = s_cur->height;
+    }
+}
+
+void DdGetClip(int* rect)
+{
+    rect[0] = s_clipX0;
+    rect[1] = s_clipY0;
+    rect[2] = s_clipX1;
+    rect[3] = s_clipY1;
+}
+
+int DdTargetExists(const char* name)
+{
+    return FindTarget(name) != nullptr;
+}
+
+void DdModelFlush(void)
+{
+    DrawPendingModel();
+}
+
+void DdClip(int x0, int y0, int x1, int y1)
+{
+    s_clipX0 = x0;
+    s_clipY0 = y0;
+    s_clipX1 = x1;
+    s_clipY1 = y1;
+}
+
+static int CurrentSurface(Surface* s)
+{
+    if (s_cur == nullptr || s_clipX0 >= s_clipX1 || s_clipY0 >= s_clipY1)
+        return 0;
+    SurfaceFor(s_cur, s, s_clipX0, s_clipY0, s_clipX1, s_clipY1);
+    return 1;
+}
+
+static void Sprite(const char* kind, const char* picture, int x, int y, int extra)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    GafFrame* f = Picture(picture);
+    if (f == nullptr) {
+        Skip(kind);
+        return;
+    }
+    if (strcmp(kind, "sprite") == 0)
+        DrawFrame(&s, f, x, y);
+    else if (strcmp(kind, "sprite_opaque") == 0)
+        DrawFrameOpaque(&s, f, x, y);
+    else if (strcmp(kind, "sprite_blend") == 0)
+        DrawFrameBlended(&s, f, x, y);
+    else if (strcmp(kind, "sprite_gray") == 0)
+        DrawFrameGray(&s, f, x, y);
+    else if (strcmp(kind, "sprite_shadow") == 0)
+        DrawFrameShadow(&s, f, x, y);
+    else if (strcmp(kind, "sprite_lit") == 0)
+        DrawFrameLit(&s, f, x, y, extra);
+    else if (strcmp(kind, "sprite_erase") == 0)
+        EraseFrameDithered(&s, f, x, y, extra);
+    else if (strcmp(kind, "lens") == 0)
+        DrawLens(&s, f, x, y);
+    else
+        Skip(kind);
+}
+
+void DdSprite(const char* picture, int x, int y)
+{
+    Sprite("sprite", picture, x, y, 0);
+}
+
+void DdSpriteOpaque(const char* picture, int x, int y)
+{
+    Sprite("sprite_opaque", picture, x, y, 0);
+}
+
+void DdSpriteBlend(const char* picture, int x, int y)
+{
+    Sprite("sprite_blend", picture, x, y, 0);
+}
+
+void DdSpriteGray(const char* picture, int x, int y)
+{
+    Sprite("sprite_gray", picture, x, y, 0);
+}
+
+void DdSpriteShadow(const char* picture, int x, int y)
+{
+    Sprite("sprite_shadow", picture, x, y, 0);
+}
+
+void DdSpriteLit(const char* picture, int x, int y, int row)
+{
+    Sprite("sprite_lit", picture, x, y, row);
+}
+
+void DdSpriteErase(const char* picture, int x, int y, int parity)
+{
+    Sprite("sprite_erase", picture, x, y, parity);
+}
+
+void DdLens(const char* picture, int x, int y)
+{
+    Sprite("lens", picture, x, y, 0);
+}
+
+void DdQuad(const char* picture, const int* corners, const int* source)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    GafFrame* f = Picture(picture);
+    if (f == nullptr) {
+        Skip("quad");
+        return;
+    }
+    FrameQuad quad;
+    for (int i = 0; i < 4; i++) {
+        quad.p[i].x = corners[i * 2];
+        quad.p[i].y = corners[i * 2 + 1];
+    }
+    FrameQuad from;
+    if (source != nullptr) {
+        for (int i = 0; i < 4; i++) {
+            from.p[i].x = source[i * 2];
+            from.p[i].y = source[i * 2 + 1];
+        }
+    }
+    DrawFrameQuad(&s, f, &quad, source != nullptr ? &from : nullptr);
+}
+
+void DdBlit(const char* source, int x, int y)
+{
+    Surface s;
+    Target* from = FindTarget(source);
+    if (!CurrentSurface(&s))
+        return;
+    if (from == nullptr) {
+        Skip("blit");
+        return;
+    }
+    Surface src;
+    SurfaceFor(from, &src, 0, 0, from->width, from->height);
+    if (s_record != 0 && s_sourceWidth > 0 && s_sourceWidth <= from->width && s_sourceHeight > 0 && s_sourceHeight <= from->height) {
+        src.width = s_sourceWidth;
+        src.height = s_sourceHeight;
+    }
+    Surface inside = s;
+    inside.pixels = s.pixels + (size_t)s_clipY0 * s.pitch + s_clipX0;
+    inside.width = s_clipX1 - s_clipX0;
+    inside.height = s_clipY1 - s_clipY0;
+    if (s_record != 0) {
+        inside.clip.left = 0;
+        inside.clip.top = 0;
+        inside.clip.right = inside.width - 1;
+        inside.clip.bottom = inside.height - 1;
+    }
+    DrawSurface(&inside, &src, x - s_clipX0, y - s_clipY0);
+}
+
+void DdCopy(const char* source, int sx0, int sy0, int sx1, int sy1, int x, int y)
+{
+    Surface s;
+    Target* from = FindTarget(source);
+    if (!CurrentSurface(&s))
+        return;
+    if (from == nullptr) {
+        Skip("copy");
+        return;
+    }
+    Surface src;
+    SurfaceFor(from, &src, 0, 0, from->width, from->height);
+    Rect r;
+    r.left = sx0;
+    r.top = sy0;
+    r.right = sx1;
+    r.bottom = sy1;
+    Point pos;
+    pos.x = x;
+    pos.y = y;
+    CopySurfaceRect(&s, &src, &r, &pos);
+}
+
+void DdClear(int colour)
+{
+    Surface s;
+    if (CurrentSurface(&s))
+        FillSurface(&s, colour);
+}
+
+static void AreaRect(Rect* area, int x0, int y0, int x1, int y1)
+{
+    area->left = x0;
+    area->top = y0;
+    area->right = x1 - 1;
+    area->bottom = y1 - 1;
+}
+
+void DdFill(int x0, int y0, int x1, int y1, int colour)
+{
+    Surface s;
+    Rect area;
+    AreaRect(&area, x0, y0, x1, y1);
+    if (CurrentSurface(&s))
+        FillRectangle(&s, &area, colour);
+}
+
+void DdFade(int x0, int y0, int x1, int y1, int level)
+{
+    Surface s;
+    Rect area;
+    AreaRect(&area, x0, y0, x1, y1);
+    if (CurrentSurface(&s))
+        FadeRectangle(&s, &area, level);
+}
+
+void DdGray(int x0, int y0, int x1, int y1)
+{
+    Surface s;
+    Rect area;
+    AreaRect(&area, x0, y0, x1, y1);
+    if (CurrentSurface(&s))
+        GrayRectangle(&s, &area);
+}
+
+void DdDither(int x0, int y0, int x1, int y1, int phase)
+{
+    Surface s;
+    Rect area;
+    AreaRect(&area, x0, y0, x1, y1);
+    if (CurrentSurface(&s))
+        DitherRectangle(&s, &area, phase);
+}
+
+void DdOutline(int rx0, int ry0, int rx1, int ry1, int colour)
+{
+    Surface s;
+    Rect r;
+    r.left = rx0;
+    r.top = ry0;
+    r.right = rx1;
+    r.bottom = ry1;
+    if (CurrentSurface(&s))
+        DrawRectangle(&s, &r, colour);
+}
+
+void DdOutlineLit(int rx0, int ry0, int rx1, int ry1, int row)
+{
+    Surface s;
+    int r[4] = { rx0, ry0, rx1, ry1 };
+    if (CurrentSurface(&s))
+        DrawLitRectangle(&s, r, row);
+}
+
+void DdLine(int ax, int ay, int bx, int by, int colour)
+{
+    Surface s;
+    if (CurrentSurface(&s))
+        DrawLine(&s, ax, ay, bx, by, colour);
+}
+
+void DdPixel(int x, int y, int colour)
+{
+    Surface s;
+    if (CurrentSurface(&s))
+        DrawPixel(&s, x, y, colour);
+}
+
+void DdCircle(int x, int y, int radius, int colour)
+{
+    Surface s;
+    if (CurrentSurface(&s))
+        DrawCircle(&s, x, y, radius, colour);
+}
+
+void DdCircleDashed(int x, int y, int radius, int colour, int dashes, int start)
+{
+    Surface s;
+    if (CurrentSurface(&s))
+        DrawDashedCircle(&s, x, y, radius, colour, dashes, start);
+}
+
+void DdPolygon(int colour, const int* corners, int count)
+{
+    Surface s;
+    Point points[256];
+    if (count > 256)
+        count = 256;
+    for (int i = 0; i < count; i++) {
+        points[i].x = corners[i * 2];
+        points[i].y = corners[i * 2 + 1];
+    }
+    if (CurrentSurface(&s))
+        FillPolygon(&s, points, count, (unsigned char)colour);
+}
+
+void DdText(const char* font, int fore, int back, int key, int x, int y, const char* text)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    Display* d = GetDisplay();
+    Font* oldFont = d->font;
+    int oldFore = d->foreColor, oldBack = d->backColor, oldKey = d->keyColor;
+    d->font = FontNamed(font);
+    d->foreColor = fore;
+    d->backColor = back;
+    d->keyColor = key;
+    s.clip.right = s_clipX1;
+    s.clip.bottom = s_clipY1;
+    DrawString(&s, (unsigned char*)text, x, y, -1);
+    d->font = oldFont;
+    d->foreColor = oldFore;
+    d->backColor = oldBack;
+    d->keyColor = oldKey;
+}
+
+void DdPixels(int x0, int y0, const char* picture)
+{
+    GafFrame* f = Picture(picture);
+    if (s_cur == nullptr || f == nullptr)
+        return;
+    if (x0 < 0 || y0 < 0 || x0 + f->width > s_cur->width || y0 + f->height > s_cur->height)
+        ReplayFail("a pixels item whose picture does not fit its target: ", picture);
+    if (s_record != 0) {
+        DlPixelsItem(s_cur, x0, y0, f->width, f->height, f->pixelsOrLayers);
+        return;
+    }
+    for (int y = 0; y < f->height; y++)
+        memcpy(s_cur->pixels + (size_t)(y0 + y) * s_cur->width + x0, f->pixelsOrLayers + (size_t)y * f->width, f->width);
+}
+
+void DdTerrain(const char* map, int sx, int sy, int x0, int y0, int x1, int y1)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    char name[200];
+    Unescape(map, name, sizeof name);
+    if (strcmp(name, HarnessMapName()) != 0)
+        ReplayFail("the list draws another map: ", name);
+    int left = g_game->rect.left, top = g_game->rect.top;
+    int vw = g_game->viewWidth, vh = g_game->viewHeight;
+    int oldX = g_game->scrollX, oldY = g_game->scrollY;
+    g_game->rect.left = x0;
+    g_game->rect.top = y0;
+    g_game->viewWidth = x1 - x0;
+    g_game->viewHeight = y1 - y0;
+    g_game->scrollX = sx;
+    g_game->scrollY = sy;
+    DrawMapTiles(&s);
+    g_game->rect.left = left;
+    g_game->rect.top = top;
+    g_game->viewWidth = vw;
+    g_game->viewHeight = vh;
+    g_game->scrollX = oldX;
+    g_game->scrollY = oldY;
+}
+
+void DdProjectile(const char* piece, int ox, int oy, int oz, int hasTurn, int ax, int ay, int az)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    if (!hasTurn && s_record == 0) {
+        Skip("projectile with no turn");
+        return;
+    }
+    if (!hasTurn)
+        DisplayLogNoAngles();
+    Vec3 offset;
+    offset.x = ox;
+    offset.y = oy;
+    offset.z = oz;
+    short angles[3] = {(short)ax, (short)ay, (short)az};
+    DrawModel3doProjected(&s, &offset, (ProjectedModel*)PieceNamed(piece), angles);
+}
+
+void DdDebris(const char* piece, int colour, int ox, int oy, int oz, int ax, int ay, int az)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    Object3D* object = (Object3D*)PieceNamed(piece);
+    short angles[3] = {(short)ax, (short)ay, (short)az};
+    if (DisplayLogWants())
+        DisplayLogDebris(&s, object, colour, ox, oy, oz, angles);
+    DisplayLogScope scope;
+    DrawDebrisFaces(&s, object, colour, ox, oy, oz, angles[0], angles[1], angles[2]);
+}
+
+void DdShard(const char* picture, int colour, int ox, int oy, int oz, int ax, int ay, int az, const int* corners)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
     DebrisPiece* box = &g_game->slots[299];
     Face* faces = box->faces.get();
     Vec3* verts = box->verts.get();
     FaceFlags flags;
     flags.raw = 0;
-    int colour = 0;
     void* pic = nullptr;
-    if (w[0][0] == '#') {
+    if (picture == nullptr) {
         flags.bits.a = 1;
-        colour = atoi(w[0] + 1);
-    } else if (strcmp(w[0], "-") == 0) {
-        Skip("shard with no face");
-        return;
     } else {
-        pic = Picture(w[0]);
+        pic = Picture(picture);
         if (pic == nullptr) {
             Skip("shard");
             return;
@@ -896,200 +1549,146 @@ static void DrawShard(Surface* s, char** w)
         faces[i].tex.pic = pic;
     }
     for (int i = 0; i < 8; i++) {
-        const char* v = w[7 + i];
-        verts[i].x = atoi(v);
-        v = strchr(v, ',');
-        verts[i].y = v != nullptr ? atoi(v + 1) : 0;
-        v = v != nullptr ? strchr(v + 1, ',') : nullptr;
-        verts[i].z = v != nullptr ? atoi(v + 1) : 0;
+        verts[i].x = corners[i * 3];
+        verts[i].y = corners[i * 3 + 1];
+        verts[i].z = corners[i * 3 + 2];
     }
     Vec3 offset;
-    offset.x = atoi(w[1]);
-    offset.y = atoi(w[2]);
-    offset.z = atoi(w[3]);
-    short angles[3] = {(short)atoi(w[4]), (short)atoi(w[5]), (short)atoi(w[6])};
-    DrawDebrisProjectedNative(s, &offset, box, angles);
+    offset.x = ox;
+    offset.y = oy;
+    offset.z = oz;
+    short angles[3] = {(short)ax, (short)ay, (short)az};
+    if (DisplayLogWants())
+        DisplayLogShard(&s, &offset, box, angles);
+    DisplayLogScope scope;
+    DrawDebrisProjectedNative(&s, &offset, box, angles);
 }
 
-static void Draw(char** w, int n)
+static void DrawItem(char** w, int n)
 {
     const char* kind = w[0];
-    Target* t = FindTarget(w[1]);
     int x0 = atoi(w[2]), y0 = atoi(w[3]), x1 = atoi(w[4]), y1 = atoi(w[5]);
-    if (t == nullptr || x0 >= x1 || y0 >= y1)
+    if (x0 >= x1 || y0 >= y1)
         return;
-    Surface s;
-    SurfaceFor(t, &s, x0, y0, x1, y1);
-    Rect area;
-    area.left = x0;
-    area.top = y0;
-    area.right = x1 - 1;
-    area.bottom = y1 - 1;
+    if (TargetFor(w[1], x1, y1) == nullptr)
+        return;
+    DdTarget(w[1]);
+    if (s_interfaceOverride)
+        DdClip(0, 0, s_cur->width, s_cur->height);
+    else
+        DdClip(x0, y0, x1, y1);
     if (strncmp(kind, "sprite", 6) == 0 || strcmp(kind, "lens") == 0) {
-        GafFrame* f = n >= 9 ? Picture(w[6]) : nullptr;
-        if (f == nullptr) {
+        if (n < 9) {
             Skip(kind);
             return;
         }
         int x = atoi(w[7]), y = atoi(w[8]);
-        if (strcmp(kind, "sprite") == 0)
-            DrawFrame(&s, f, x, y);
-        else if (strcmp(kind, "sprite_opaque") == 0)
-            DrawFrameOpaque(&s, f, x, y);
-        else if (strcmp(kind, "sprite_blend") == 0)
-            DrawFrameBlended(&s, f, x, y);
-        else if (strcmp(kind, "sprite_gray") == 0)
-            DrawFrameGray(&s, f, x, y);
-        else if (strcmp(kind, "sprite_shadow") == 0)
-            DrawFrameShadow(&s, f, x, y);
-        else if (strcmp(kind, "sprite_lit") == 0 && n >= 10)
-            DrawFrameLit(&s, f, x, y, atoi(w[9]));
-        else if (strcmp(kind, "sprite_erase") == 0 && n >= 10)
-            EraseFrameDithered(&s, f, x, y, atoi(w[9]));
-        else if (strcmp(kind, "lens") == 0)
-            DrawLens(&s, f, x, y);
-        else
+        int extra = n >= 10 ? atoi(w[9]) : 0;
+        if ((strcmp(kind, "sprite_lit") == 0 || strcmp(kind, "sprite_erase") == 0) && n < 10) {
             Skip(kind);
+            return;
+        }
+        Sprite(kind, w[6], x, y, extra);
     } else if (strcmp(kind, "quad") == 0 && n >= 12) {
-        GafFrame* f = Picture(w[6]);
-        if (f == nullptr) {
-            Skip(kind);
-            return;
+        int corners[8];
+        int source[8];
+        for (int i = 0; i < 4; i++) {
+            Point p;
+            Corner(w[7 + i], &p);
+            corners[i * 2] = p.x;
+            corners[i * 2 + 1] = p.y;
         }
-        FrameQuad corners;
-        for (int i = 0; i < 4; i++)
-            Corner(w[7 + i], &corners.p[i]);
-        FrameQuad source;
         int whole = strcmp(w[11], "-") == 0;
-        if (!whole)
-            Corners(w[11], &source);
-        DrawFrameQuad(&s, f, &corners, whole ? nullptr : &source);
+        if (!whole) {
+            FrameQuad q;
+            Corners(w[11], &q);
+            for (int i = 0; i < 4; i++) {
+                source[i * 2] = q.p[i].x;
+                source[i * 2 + 1] = q.p[i].y;
+            }
+        }
+        DdQuad(w[6], corners, whole ? nullptr : source);
     } else if (strcmp(kind, "blit") == 0 && n >= 9) {
-        Target* from = FindTarget(w[6]);
-        if (from == nullptr) {
-            Skip(kind);
-            return;
-        }
-        Surface src;
-        SurfaceFor(from, &src, 0, 0, from->width, from->height);
-        Surface inside = s;
-        inside.pixels = s.pixels + (size_t)y0 * s.pitch + x0;
-        inside.width = x1 - x0;
-        inside.height = y1 - y0;
-        DrawSurface(&inside, &src, atoi(w[7]) - x0, atoi(w[8]) - y0);
+        if (s_record != 0 && FindTarget(w[6]) == nullptr)
+            TargetFor(w[6], x1 - atoi(w[7]), y1 - atoi(w[8]));
+        s_sourceWidth = x1 - atoi(w[7]);
+        s_sourceHeight = y1 - atoi(w[8]);
+        DdBlit(w[6], atoi(w[7]), atoi(w[8]));
+        s_sourceWidth = 0;
+        s_sourceHeight = 0;
     } else if (strcmp(kind, "copy") == 0 && n >= 13) {
-        Target* from = FindTarget(w[6]);
-        if (from == nullptr) {
-            Skip(kind);
-            return;
-        }
-        Surface src;
-        SurfaceFor(from, &src, 0, 0, from->width, from->height);
-        Rect r;
-        r.left = atoi(w[7]);
-        r.top = atoi(w[8]);
-        r.right = atoi(w[9]);
-        r.bottom = atoi(w[10]);
-        Point pos;
-        pos.x = atoi(w[11]);
-        pos.y = atoi(w[12]);
-        CopySurfaceRect(&s, &src, &r, &pos);
+        if (s_record != 0 && FindTarget(w[6]) == nullptr)
+            TargetFor(w[6], atoi(w[9]) + 1, atoi(w[10]) + 1);
+        DdCopy(w[6], atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]), atoi(w[12]));
     } else if (strcmp(kind, "pixels") == 0 && n >= 7) {
         GafFrame* f = Picture(w[6]);
         if (f->width != x1 - x0 || f->height != y1 - y0)
             ReplayFail("a pixels item whose picture does not fit its area: ", w[6]);
-        for (int y = 0; y < f->height; y++)
-            memcpy(t->pixels + (size_t)(y0 + y) * t->width + x0, f->pixelsOrLayers + (size_t)y * f->width, f->width);
+        DdPixels(x0, y0, w[6]);
     } else if (strcmp(kind, "clear") == 0 && n >= 7) {
-        FillSurface(&s, atoi(w[6]));
+        DdClear(atoi(w[6]));
     } else if (strcmp(kind, "fill") == 0 && n >= 7) {
-        FillRectangle(&s, &area, atoi(w[6]));
+        DdFill(x0, y0, x1, y1, atoi(w[6]));
     } else if (strcmp(kind, "fade") == 0 && n >= 7) {
-        FadeRectangle(&s, &area, atoi(w[6]));
+        DdFade(x0, y0, x1, y1, atoi(w[6]));
     } else if (strcmp(kind, "gray") == 0) {
-        GrayRectangle(&s, &area);
+        DdGray(x0, y0, x1, y1);
     } else if (strcmp(kind, "dither") == 0 && n >= 7) {
-        DitherRectangle(&s, &area, atoi(w[6]));
+        DdDither(x0, y0, x1, y1, atoi(w[6]));
     } else if (strcmp(kind, "outline") == 0 && n >= 11) {
-        Rect r;
-        r.left = atoi(w[6]);
-        r.top = atoi(w[7]);
-        r.right = atoi(w[8]);
-        r.bottom = atoi(w[9]);
-        DrawRectangle(&s, &r, atoi(w[10]));
+        DdOutline(atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]));
     } else if (strcmp(kind, "outline_lit") == 0 && n >= 11) {
-        int r[4] = { atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]) };
-        DrawLitRectangle(&s, r, atoi(w[10]));
+        DdOutlineLit(atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]));
     } else if (strcmp(kind, "line") == 0 && n >= 11) {
-        DrawLine(&s, atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]));
+        DdLine(atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]));
     } else if (strcmp(kind, "pixel") == 0 && n >= 9) {
-        DrawPixel(&s, atoi(w[6]), atoi(w[7]), atoi(w[8]));
+        DdPixel(atoi(w[6]), atoi(w[7]), atoi(w[8]));
     } else if (strcmp(kind, "circle") == 0 && n >= 10) {
-        DrawCircle(&s, atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]));
+        DdCircle(atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]));
     } else if (strcmp(kind, "circle_dashed") == 0 && n >= 12) {
-        DrawDashedCircle(&s, atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]));
+        DdCircleDashed(atoi(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]));
     } else if (strcmp(kind, "polygon") == 0 && n >= 7) {
-        Point points[256];
+        int corners[512];
         int count = 0;
-        for (int i = 7; i < n && count < 256; i++)
-            Corner(w[i], &points[count++]);
-        FillPolygon(&s, points, count, (unsigned char)atoi(w[6]));
+        for (int i = 7; i < n && count < 256; i++) {
+            Point p;
+            Corner(w[i], &p);
+            corners[count * 2] = p.x;
+            corners[count * 2 + 1] = p.y;
+            count++;
+        }
+        DdPolygon(atoi(w[6]), corners, count);
     } else if (strcmp(kind, "text") == 0 && n >= 13) {
-        Display* d = GetDisplay();
-        Font* oldFont = d->font;
-        int fore = d->foreColor, back = d->backColor, key = d->keyColor;
-        d->font = FontNamed(w[6]);
-        d->foreColor = atoi(w[7]);
-        d->backColor = atoi(w[8]);
-        d->keyColor = atoi(w[9]);
         char text[400];
         Unescape(w[12], text, sizeof text);
-        s.clip.right = x1;
-        s.clip.bottom = y1;
-        DrawString(&s, (unsigned char*)text, atoi(w[10]), atoi(w[11]), -1);
-        d->font = oldFont;
-        d->foreColor = fore;
-        d->backColor = back;
-        d->keyColor = key;
+        DdText(w[6], atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]), text);
     } else if (strcmp(kind, "model") == 0 || strcmp(kind, "cargo") == 0) {
         Skip(kind);
     } else if (strcmp(kind, "projectile") == 0 && n >= 13) {
-        if (w[10][0] == '-') {
-            Skip("projectile with no turn");
-            return;
-        }
-        Vec3 offset;
-        offset.x = atoi(w[7]);
-        offset.y = atoi(w[8]);
-        offset.z = atoi(w[9]);
-        short angles[3] = {(short)atoi(w[10]), (short)atoi(w[11]), (short)atoi(w[12])};
-        DrawModel3doProjected(&s, &offset, (ProjectedModel*)PieceNamed(w[6]), angles);
+        int turned = strcmp(w[10], "-") != 0;
+        DdProjectile(w[6], atoi(w[7]), atoi(w[8]), atoi(w[9]), turned, turned ? atoi(w[10]) : 0, turned ? atoi(w[11]) : 0,
+                     turned ? atoi(w[12]) : 0);
     } else if (strcmp(kind, "debris") == 0 && n >= 14) {
-        DrawDebris(&s, (Object3D*)PieceNamed(w[6]), atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]),
-                   (short)atoi(w[11]), (short)atoi(w[12]), (short)atoi(w[13]));
+        DdDebris(w[6], atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]), atoi(w[12]), atoi(w[13]));
     } else if (strcmp(kind, "shard") == 0 && n >= 21) {
-        DrawShard(&s, w + 6);
+        char** f = w + 6;
+        int corners[24];
+        for (int i = 0; i < 8; i++) {
+            const char* v = f[7 + i];
+            corners[i * 3] = atoi(v);
+            v = strchr(v, ',');
+            corners[i * 3 + 1] = v != nullptr ? atoi(v + 1) : 0;
+            v = v != nullptr ? strchr(v + 1, ',') : nullptr;
+            corners[i * 3 + 2] = v != nullptr ? atoi(v + 1) : 0;
+        }
+        if (f[0][0] == '#')
+            DdShard(nullptr, atoi(f[0] + 1), atoi(f[1]), atoi(f[2]), atoi(f[3]), atoi(f[4]), atoi(f[5]), atoi(f[6]), corners);
+        else if (strcmp(f[0], "-") == 0)
+            Skip("shard with no face");
+        else
+            DdShard(f[0], 0, atoi(f[1]), atoi(f[2]), atoi(f[3]), atoi(f[4]), atoi(f[5]), atoi(f[6]), corners);
     } else if (strcmp(kind, "terrain") == 0 && n >= 9) {
-        char map[200];
-        Unescape(w[6], map, sizeof map);
-        if (strcmp(map, HarnessMapName()) != 0)
-            ReplayFail("the list draws another map: ", map);
-        int left = g_game->rect.left, top = g_game->rect.top;
-        int vw = g_game->viewWidth, vh = g_game->viewHeight;
-        int sx = g_game->scrollX, sy = g_game->scrollY;
-        g_game->rect.left = x0;
-        g_game->rect.top = y0;
-        g_game->viewWidth = x1 - x0;
-        g_game->viewHeight = y1 - y0;
-        g_game->scrollX = atoi(w[7]);
-        g_game->scrollY = atoi(w[8]);
-        DrawMapTiles(&s);
-        g_game->rect.left = left;
-        g_game->rect.top = top;
-        g_game->viewWidth = vw;
-        g_game->viewHeight = vh;
-        g_game->scrollX = sx;
-        g_game->scrollY = sy;
+        DdTerrain(w[6], atoi(w[7]), atoi(w[8]), x0, y0, x1, y1);
     } else {
         Skip(kind);
     }
@@ -1163,64 +1762,310 @@ static void RestartSequences()
     }
 }
 
+static char s_wantedPalette[20];
+static int s_frameNumber;
+static int s_frameTick;
+static int s_frameSteps;
+static int s_frameList;
+static char s_cursorName[300];
+static int s_cursorX, s_cursorY;
+static unsigned s_replayFrames;
+static unsigned long long s_replayWritten;
+static const unsigned* s_replayTicks;
+static unsigned s_replayTickCount;
+
+void DdFrameBegin(int frame, int tick, int steps)
+{
+    s_frameNumber = frame;
+    s_frameTick = tick;
+    s_frameSteps = steps;
+    s_tick = (unsigned)tick;
+    s_cursorName[0] = '\0';
+}
+
+void DdPalette(const unsigned char* entries)
+{
+    memcpy(s_palette, entries, sizeof s_palette);
+    s_paletteHash[0] = '\0';
+}
+
+void DdCursor(const char* picture, int x, int y)
+{
+    strncpy(s_cursorName, picture != nullptr ? picture : "-", sizeof s_cursorName - 1);
+    s_cursorName[sizeof s_cursorName - 1] = '\0';
+    s_cursorX = x;
+    s_cursorY = y;
+}
+
+static int CursorPicture(DlPicture* out)
+{
+    if (s_cursorName[0] == '\0' || strcmp(s_cursorName, "-") == 0)
+        return 0;
+    GafFrame* f = nullptr;
+    if (s_cursorName[0] == '@' || s_cursorName[0] == '?') {
+        f = Picture(s_cursorName);
+    } else {
+        char text[300];
+        strncpy(text, s_cursorName, sizeof text - 1);
+        text[sizeof text - 1] = '\0';
+        char* entry = strrchr(text, ':');
+        if (entry == nullptr)
+            ReplayFail("a cursor name without its entry: ", s_cursorName);
+        *entry++ = '\0';
+        char file[300];
+        char entryName[100];
+        Unescape(text, file, sizeof file);
+        Unescape(entry, entryName, sizeof entryName);
+        int* base = GafFile(file);
+        for (int i = 0; i < (short)base[1] && f == nullptr; i++) {
+            unsigned char* record = (unsigned char*)base[3 + i];
+            if (strcmp((const char*)(record + 8), entryName) == 0)
+                f = (GafFrame*)*(int*)(record + 0x28);
+        }
+        if (f == nullptr)
+            ReplayFail("no such cursor ", s_cursorName);
+    }
+    if (f == nullptr)
+        return 0;
+    out->key = f;
+    out->pixels = f->pixelsOrLayers;
+    out->width = f->width;
+    out->height = f->height;
+    out->compressed = f->compressed;
+    out->layered = f->layers;
+    out->xOffset = f->xOffset;
+    out->yOffset = f->yOffset;
+    out->transparency = f->transparency;
+    return 1;
+}
+
+static int PaletteHashIs(const unsigned char* palette, const char* hash)
+{
+    unsigned long long h = HashBytes(palette, 1024);
+    char text[20];
+    sprintf(text, "%08x%08x", (unsigned)(h >> 32), (unsigned)h);
+    return strcmp(text, hash) == 0;
+}
+
+static void ResolvePalette(const char* hash)
+{
+    if (hash[0] == '\0' || strcmp(hash, s_paletteHash) == 0)
+        return;
+    unsigned char candidate[1024];
+    memset(candidate, 0, sizeof candidate);
+    if (!PaletteHashIs(candidate, hash)) {
+        unsigned char* pal = (unsigned char*)HAPI_LoadFile("palettes\\PALETTE.PAL", nullptr);
+        int found = 0;
+        if (pal != nullptr) {
+            for (int i = 0; i < 256; i++) {
+                candidate[i * 4] = pal[i * 4];
+                candidate[i * 4 + 1] = pal[i * 4 + 1];
+                candidate[i * 4 + 2] = pal[i * 4 + 2];
+                candidate[i * 4 + 3] = 0;
+            }
+            found = PaletteHashIs(candidate, hash);
+        }
+        for (int k = 0; !found && k < s_pcxCount; k++) {
+            int length = HAPI_FileLengthByName(s_pcxNames[k]);
+            unsigned char* file = length >= 769 ? (unsigned char*)HAPI_LoadFile(s_pcxNames[k], nullptr) : nullptr;
+            if (file == nullptr)
+                continue;
+            const unsigned char* rgb = file + length - 768;
+            for (int i = 0; i < 256; i++) {
+                candidate[i * 4] = rgb[i * 3];
+                candidate[i * 4 + 1] = rgb[i * 3 + 1];
+                candidate[i * 4 + 2] = rgb[i * 3 + 2];
+                candidate[i * 4 + 3] = 0;
+            }
+            found = PaletteHashIs(candidate, hash);
+        }
+        if (!found)
+            ReplayFail("no palette is known with the hash ", hash);
+    }
+    memcpy(s_palette, candidate, sizeof s_palette);
+    strcpy(s_paletteHash, hash);
+}
+
+void DdFrameEnd(void)
+{
+    DrawPendingModel();
+    ResolvePalette(s_wantedPalette);
+    DlPicture cursor;
+    int shown = CursorPicture(&cursor);
+    DlFrameEnd((unsigned)s_frameNumber, (unsigned)s_frameTick, (unsigned)s_frameSteps, s_palette, s_frameList,
+               shown ? &cursor : nullptr, s_cursorX, s_cursorY);
+}
+
+void DdModelLine(const char* line)
+{
+    DrawPendingModel();
+    if (strlen(line) >= sizeof s_pending[0])
+        ReplayFail("a model item too long", nullptr);
+    strcpy(s_pending[s_pendingCount++], line);
+}
+
+void DdCargoLine(const char* line)
+{
+    if (s_pendingCount <= 0 || s_pendingCount > kMaxCargo || strlen(line) >= sizeof s_pending[0])
+        ReplayFail("a cargo item without its model", nullptr);
+    strcpy(s_pending[s_pendingCount++], line);
+}
+
+static void RunLine(char* line, int host)
+{
+    static char* words[kMaxWords];
+    int queued = 0;
+    if (strncmp(line, "model ", 6) == 0) {
+        DrawPendingModel();
+        queued = 1;
+    } else if (strncmp(line, "cargo ", 6) == 0) {
+        queued = s_pendingCount > 0 && s_pendingCount <= kMaxCargo;
+    } else {
+        DrawPendingModel();
+    }
+    if (queued) {
+        if (strlen(line) >= sizeof s_pending[0])
+            ReplayFail("a model item too long", nullptr);
+        strcpy(s_pending[s_pendingCount++], line);
+        return;
+    }
+    int n = Split(line, words);
+    if (n == 0) {
+    } else if (strcmp(words[0], "bt-display") == 0) {
+    } else if (strcmp(words[0], "picture") == 0) {
+        DefinePicture(words, n, line);
+    } else if (strcmp(words[0], "frame") == 0 && n >= 5) {
+        DdFrameBegin(atoi(words[1]), atoi(words[2]), atoi(words[3]));
+        if (host == 0) {
+            for (int step = atoi(words[3]); step > 0; step--)
+                StepAllGafSequences();
+            s_replayFrames++;
+        }
+        if (host != 0)
+            strncpy(s_wantedPalette, words[4], sizeof s_wantedPalette - 1);
+        else
+            LoadPalette(words[4]);
+    } else if (strcmp(words[0], "cursor") == 0) {
+        if (host != 0) {
+            DdCursor(n >= 2 ? words[1] : "-", n >= 4 ? atoi(words[2]) : 0, n >= 4 ? atoi(words[3]) : 0);
+            DdFrameEnd();
+        } else {
+            for (unsigned i = 0; i < s_replayTickCount; i++) {
+                if (s_replayTicks[i] == (unsigned)s_frameTick && (s_replayWritten & (1ull << i)) == 0) {
+                    WriteFrame((unsigned)s_frameTick);
+                    s_replayWritten |= 1ull << i;
+                }
+            }
+        }
+    } else if (n >= 6) {
+        DrawItem(words, n);
+    }
+}
+
+static int s_battleItems = -1;
+static char* s_frameLines = nullptr;
+static size_t s_frameUsed = 0;
+static size_t s_frameCapacity = 0;
+
+void DdBattleItems(int count)
+{
+    s_battleItems = count;
+}
+
+static int InBattleBox(const char* line)
+{
+    char kind[32], target[128];
+    int x0, y0, x1, y1;
+    if (sscanf(line, "%31s %127s %d %d %d %d", kind, target, &x0, &y0, &x1, &y1) != 6)
+        return 0;
+    if (strcmp(target, "screen") != 0 || strcmp(kind, "pixels") == 0 || strcmp(kind, "picture") == 0 || strcmp(kind, "frame") == 0
+        || strcmp(kind, "cursor") == 0)
+        return 0;
+    return x0 < x1 && y0 < y1 && x0 >= DL_BATTLE_X0 && y0 >= DL_BATTLE_Y0 && x1 <= DL_BATTLE_X1 && y1 <= DL_BATTLE_Y1;
+}
+
+static void RunFrame(char* lines, size_t used)
+{
+    if (DlMatchLoaded() == 0) {
+        for (size_t at = 0; at < used; at += strlen(lines + at) + 1)
+            RunLine(lines + at, 1);
+        return;
+    }
+    size_t terrain = used;
+    for (size_t at = 0; at < used; at += strlen(lines + at) + 1) {
+        if (strncmp(lines + at, "terrain ", 8) == 0) {
+            terrain = at;
+            break;
+        }
+    }
+    int ambiguous = 0;
+    for (size_t at = terrain; at < used; at += strlen(lines + at) + 1) {
+        if (InBattleBox(lines + at))
+            ambiguous++;
+    }
+    int interfaceItems = s_battleItems >= 0 && ambiguous > s_battleItems ? ambiguous - s_battleItems : 0;
+    int seen = 0;
+    for (size_t at = 0; at < used; at += strlen(lines + at) + 1) {
+        char* line = lines + at;
+        s_interfaceOverride = 0;
+        if (InBattleBox(line)) {
+            if (at < terrain) {
+                s_interfaceOverride = 1;
+            } else {
+                seen++;
+                s_interfaceOverride = seen > ambiguous - interfaceItems;
+            }
+        }
+        RunLine(line, 1);
+    }
+    s_interfaceOverride = 0;
+}
+
+int DdFeedLine(const char* line)
+{
+    size_t length = strlen(line) + 1;
+    if (strncmp(line, "frame ", 6) == 0)
+        s_frameUsed = 0;
+    if (s_frameUsed + length > s_frameCapacity) {
+        s_frameCapacity = (s_frameUsed + length) * 2;
+        s_frameLines = (char*)realloc(s_frameLines, s_frameCapacity);
+        if (s_frameLines == nullptr)
+            ReplayFail("no memory for a display frame", nullptr);
+    }
+    memcpy(s_frameLines + s_frameUsed, line, length);
+    s_frameUsed += length;
+    if (strncmp(line, "cursor ", 7) == 0)
+        RunFrame(s_frameLines, s_frameUsed);
+    return 0;
+}
+
+void DdHostOpen(int list)
+{
+    s_record = 1;
+    s_frameList = list;
+}
+
 void DisplayReplayRun(const char* path, const unsigned* frameTicks, unsigned frameCount)
 {
     DlEnter();
     char* text = ReadAll(path);
     Measure(text);
     RestartSequences();
-    unsigned long long written = 0;
-    if (frameCount > 8 * sizeof written)
+    s_replayWritten = 0;
+    if (frameCount > 8 * sizeof s_replayWritten)
         ReplayFail("more frames ticks than the replay marks", nullptr);
-    unsigned tick = 0;
-    unsigned frames = 0;
-    char* words[kMaxWords];
+    s_replayTicks = frameTicks;
+    s_replayTickCount = frameCount;
+    s_replayFrames = 0;
     for (char* line = text; line != nullptr && *line != '\0';) {
         char* next = strchr(line, '\n');
         if (next != nullptr)
             *next = '\0';
-        int queued = 0;
-        if (strncmp(line, "model ", 6) == 0) {
-            DrawPendingModel();
-            queued = 1;
-        } else if (strncmp(line, "cargo ", 6) == 0) {
-            queued = s_pendingCount > 0 && s_pendingCount <= kMaxCargo;
-        } else {
-            DrawPendingModel();
-        }
-        if (queued) {
-            if (strlen(line) >= sizeof s_pending[0])
-                ReplayFail("a model item too long", nullptr);
-            strcpy(s_pending[s_pendingCount++], line);
-            line = next != nullptr ? next + 1 : nullptr;
-            continue;
-        }
-        int n = Split(line, words);
-        if (n == 0) {
-        } else if (strcmp(words[0], "bt-display") == 0) {
-        } else if (strcmp(words[0], "picture") == 0) {
-            DefinePicture(words, n, line);
-        } else if (strcmp(words[0], "frame") == 0 && n >= 5) {
-            tick = (unsigned)atoi(words[2]);
-            s_tick = tick;
-            for (int step = atoi(words[3]); step > 0; step--)
-                StepAllGafSequences();
-            LoadPalette(words[4]);
-            frames++;
-        } else if (strcmp(words[0], "cursor") == 0) {
-            for (unsigned i = 0; i < frameCount; i++) {
-                if (frameTicks[i] == tick && (written & (1ull << i)) == 0) {
-                    WriteFrame(tick);
-                    written |= 1ull << i;
-                }
-            }
-        } else if (n >= 6) {
-            Draw(words, n);
-        }
+        RunLine(line, 0);
         line = next != nullptr ? next + 1 : nullptr;
     }
     char msg[200];
-    sprintf(msg, "testreplay: %u frames replayed\n", frames);
+    sprintf(msg, "testreplay: %u frames replayed\n", s_replayFrames);
     host_log(msg);
     for (int i = 0; i < s_skippedCount; i++) {
         sprintf(msg, "testreplay: %d %s items not drawn\n", s_skipped[i].count, s_skipped[i].kind);

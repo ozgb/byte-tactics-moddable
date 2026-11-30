@@ -163,3 +163,5 @@ A presentation module is judged on its display lists, its sound log, its UI log 
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
 `reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands`, in the 14 scenarios each
 has.
+
+A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

@@ -70546,8 +70546,13 @@ address,function,file,kind,target
 ,SchedPassDeliver,src/game/scheduler.cpp,call,SchedDeliver
 ,SchedPassDeliver,src/game/scheduler.cpp,function,
 ,SchedPassDeliverImport,src/wasm/module_glue.cpp,call,SchedPassDeliver
+,SchedPassDeliverImport,src/wasm/module_glue.cpp,field_read,GlueModule::def
+,SchedPassDeliverImport,src/wasm/module_glue.cpp,field_read,GlueModuleDef::outbox
 ,SchedPassDeliverImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,SchedPassDeliverImport,src/wasm/module_glue.cpp,function,
+,SchedPassDeliverImport,src/wasm/module_glue.cpp,global_read,s_active
+,SchedPassDeliverImport,src/wasm/module_glue.cpp,global_read,s_selfEmit
+,SchedPassDeliverImport,src/wasm/module_glue.cpp,global_write,s_selfEmit
 ,SchedPending,src/game/scheduler.cpp,field_read,Inbox::head
 ,SchedPending,src/game/scheduler.cpp,field_read,Inbox::tail
 ,SchedPending,src/game/scheduler.cpp,function,

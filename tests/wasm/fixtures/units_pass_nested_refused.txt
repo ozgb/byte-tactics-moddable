@@ -1,0 +1,7 @@
+bt-replay 2
+subsystem units 7.2
+call - FindUnitTypeId
+  a name "armsubk"
+  i services.SchedPassDeliver 2
+    c units.Apply (385,null) 8 = 1
+  o result 1

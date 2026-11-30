@@ -308,8 +308,14 @@ IMPORT(SimFreeImport)
 
 IMPORT(SchedPassDeliverImport)
 {
-    if ((unsigned)a[0].i32 < (unsigned)SCHED_MODULE_COUNT)
-        SchedPassDeliver(a[0].i32);
+    if ((unsigned)a[0].i32 >= (unsigned)SCHED_MODULE_COUNT)
+        return nullptr;
+    GlueModule* glue = s_active;
+    GlueModule* outer = s_selfEmit;
+    if (glue != nullptr && glue->def->outbox == a[0].i32)
+        s_selfEmit = glue;
+    SchedPassDeliver(a[0].i32);
+    s_selfEmit = outer;
     return nullptr;
 }
 

@@ -876,8 +876,16 @@ The nesting rule of this call:
 - **Recording.** The nested call is a `c orders.Apply` line under the `i services.Emit` line of the publish
   (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
 
-The `SchedPassDeliver` import of a phase driver, which also runs the module's own `Apply` inside an import, is not exempt yet: it comes
-with the first module that builds as a driver (the units pass).
+**A phase driver's delivery to its own inbox.** The `SchedPassDeliver` import (the table above) whose argument is the module's own
+subsystem (the units pass delivers `SchedPassDeliver(2)` between its slots) runs the events queued in the module's own inbox through
+the module's own `Apply`, each in its own nested call inside the import, in the order they were published, and returns when the
+inbox is empty. It is the second exemption to the refusal above, and the nesting rule above holds for it: the same fuel, the same
+handles, one level (a `SchedPassDeliver` of its own subsystem, or an `Emit` that delivers to its own inbox at once, made by the nested
+`Apply` is refused with the same `slot Apply: called inside the Apply of a publish to its own inbox`), and a trap or fuel overrun ends
+the game. The exemption holds only for the module's `Apply` while its own delivery runs. A delivery to the inbox of another
+subsystem whose module is built to WASM is a call into another module during an import, and is refused. The recording is a
+`c units.Apply` line under the `i services.SchedPassDeliver` line (`docs/replay-format.md`, "The phase driver"), and a replay
+compares its event, its size and its result.
 
 **What stays in the engine.** A slot of an entry's `engine` (section 6) is not a module's, and nothing a module imports
 reaches its state. `WriteState`, the dump's writer of a subsystem's state, is one: it is called by the test harness

@@ -1,4 +1,5 @@
 #include <io.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -6,7 +7,9 @@
 #include "wasmloader.h"
 
 #include "../../interfaces/seams.h"
+#include "../../interfaces/files.h"
 #include "../../interfaces/presentation.h"
+#include "../../interfaces/view.h"
 #include "../harness/display_replay.h"
 #include "../harness/presentation_host.h"
 #include "modules.h"
@@ -21,7 +24,7 @@ const int kMaxUnits = 8192;
 const int kMaxPieces = 512;
 const unsigned kHandleLimit = 32;
 const unsigned kSearchLimit = 16;
-const char* kName = "presentation";
+const char* const kName = "presentation";
 
 struct Feed {
     wl_loader* loader;
@@ -101,7 +104,7 @@ const char* Spelled(const char* import, const char* name)
 }
 
 #define TEXT(import, slot, var) \
-    const char* var; \
+    const char* var = nullptr; \
     do { \
         const char* textError = Text(import, a, slot, &var); \
         if (textError != nullptr) \
@@ -109,7 +112,7 @@ const char* Spelled(const char* import, const char* name)
     } while (0)
 
 #define OPTIONAL(import, slot, var) \
-    const char* var; \
+    const char* var = nullptr; \
     do { \
         const char* textError = Optional(import, a, slot, &var); \
         if (textError != nullptr) \
@@ -455,8 +458,8 @@ const char* ModelLine(const char* import, const char* kind, wasmtime_val_raw_t* 
     b[0].i32 = (int)typeAddress;
     b[1].i32 = (int)modelAddress;
     b[2].i32 = (int)piecesAddress;
-    const char* type;
-    const char* model;
+    const char* type = nullptr;
+    const char* model = nullptr;
     const char* error = Text(import, b, 0, &type);
     if (error == nullptr)
         error = Text(import, b, 1, &model);
@@ -466,6 +469,8 @@ const char* ModelLine(const char* import, const char* kind, wasmtime_val_raw_t* 
         error = Spelled(import, model);
     if (error != nullptr)
         return error;
+    if (type == nullptr || model == nullptr)
+        return GlueImportError(import, "a name is missing");
     if (strlen(type) + strlen(model) + 640 > cap)
         return GlueImportError(import, "the type and model names are longer than the host's line allows");
     if (item.pieceCount < 0 || item.pieceCount > kMaxPieces)
@@ -660,7 +665,7 @@ const char* Units(const char* import, wasmtime_val_raw_t* a, int countSlot, int 
 
 IMPORT(InterfaceSelect)
 {
-    const int* units;
+    const int* units = nullptr;
     const char* error = Units("Select", a, 0, 1, &units);
     if (error != nullptr)
         return error;
@@ -670,7 +675,7 @@ IMPORT(InterfaceSelect)
 
 IMPORT(InterfaceGroup)
 {
-    const int* units;
+    const int* units = nullptr;
     const char* error = Units("Group", a, 1, 2, &units);
     if (error != nullptr)
         return error;
@@ -680,7 +685,7 @@ IMPORT(InterfaceGroup)
 
 IMPORT(InterfaceGroupsel)
 {
-    const int* units;
+    const int* units = nullptr;
     const char* error = Units("Groupsel", a, 1, 2, &units);
     if (error != nullptr)
         return error;
@@ -1002,13 +1007,13 @@ const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
 {
     const GlueImport& import = kImports[(size_t)user];
     jmp_buf refuse;
-    g_ddRefuse = &refuse;
+    DdRefuseSet(&refuse);
     if (setjmp(refuse) != 0) {
-        g_ddRefuse = nullptr;
-        return GlueImportError(import.name, g_ddRefusal);
+        DdRefuseSet(nullptr);
+        return GlueImportError(import.name, DdRefusal());
     }
     const char* error = import.function(a);
-    g_ddRefuse = nullptr;
+    DdRefuseSet(nullptr);
     return error;
 }
 
@@ -1035,6 +1040,15 @@ int Enter(const wasmtime_func_t* func, wasmtime_val_raw_t* a, size_t count)
     s_feed.inCall = 0;
     ReleaseAll();
     return ok;
+}
+
+bool SameBytes(const unsigned char* a, const unsigned char* b, size_t n)
+{
+    for (size_t i = 0; i < n; i++) {
+        if (a[i] != b[i])
+            return false;
+    }
+    return true;
 }
 
 const char* Begin(void*, const PresentationFrameInput* input)
@@ -1068,7 +1082,7 @@ const char* Begin(void*, const PresentationFrameInput* input)
                       input->matchEvent };
     if (input->view != nullptr) {
         unsigned char* region = memory->base + s_feed.viewBase;
-        if (memcmp(region, input->view, sizeof(PlayerView)) != 0)
+        if (!SameBytes(region, reinterpret_cast<const unsigned char*>(input->view), sizeof(PlayerView)))
             memcpy(region, input->view, sizeof(PlayerView));
         record[7] = (int)s_feed.viewBase;
     }
@@ -1088,7 +1102,7 @@ const char* End(void*)
         sprintf(s_error, "%s: Frame made %d display FrameBegin and %d FrameEnd calls, and a frame makes one of each", kName, s_feed.began, s_feed.ended);
         return s_error;
     }
-    return s_feed.done ? PhFeedDone : nullptr;
+    return s_feed.done ? PhFeedDone() : nullptr;
 }
 
 const char* Finish(void*)
@@ -1142,6 +1156,7 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     unsigned char* bytes = length > 0 ? (unsigned char*)malloc((size_t)length) : nullptr;
     if (bytes == nullptr || fread(bytes, 1, (size_t)length, in) != (size_t)length) {
         fclose(in);
+        free(bytes);
         sprintf(s_error, "cannot read the module %s", file);
         *error = s_error;
         return nullptr;

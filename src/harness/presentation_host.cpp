@@ -1,22 +1,54 @@
-#include <ctype.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "presentation_host.h"
+#include "../../interfaces/ai.h"
+#include "../../interfaces/los_radar.h"
+#include "../../interfaces/orders.h"
+#include "../../interfaces/players.h"
+#include "../../interfaces/presentation.h"
+#include "../../interfaces/units.h"
+#include "../../interfaces/view.h"
 #include "view_block.h"
 
+static const size_t kViewBytes = sizeof(PlayerView);
 static const PhSinks* s_sinks = NULL;
 static unsigned s_frameTick = 0;
 static char s_error[200];
 static int s_soundTick = -1;
 
-const char PhFeedDone[] = "done";
+static const char s_feedDone[] = "done";
 
-int (*g_phDisplayLine)(const char* line) = NULL;
-void (*g_phDisplayScan)(const char* line) = NULL;
-void (*g_phDisplayBattle)(int);
+static int (*s_displayLine)(const char* line);
+static void (*s_displayScan)(const char* line);
+static void (*s_displayBattle)(int);
+
+const char* PhFeedDone(void)
+{
+    return s_feedDone;
+}
+
+void PhSetDisplayLine(int (*line)(const char* line))
+{
+    s_displayLine = line;
+}
+
+int PhHasDisplayLine(void)
+{
+    return s_displayLine != NULL;
+}
+
+void PhSetDisplayScan(void (*scan)(const char* line))
+{
+    s_displayScan = scan;
+}
+
+void PhSetDisplayBattle(void (*battle)(int))
+{
+    s_displayBattle = battle;
+}
 
 static const char* ErrorText(const char* format, unsigned a, unsigned b)
 {
@@ -55,7 +87,7 @@ int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, con
     reader->header.viewSeed = Read32(data + 8);
     reader->header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
     reader->header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
-    reader->view = (unsigned char*)malloc(sizeof(PlayerView));
+    reader->view = (unsigned char*)malloc(kViewBytes);
     reader->events = (PresentationEvent*)malloc(PH_MAX_EVENTS * sizeof(PresentationEvent));
     if (reader->view == NULL || reader->events == NULL) {
         PhReaderClose(reader);
@@ -595,7 +627,7 @@ static const char* FeedCommands(FeedLines* f, unsigned tick)
 
 static const char* FeedDisplay(FeedLines* f, int frame)
 {
-    if (g_phDisplayLine == NULL) {
+    if (s_displayLine == NULL) {
         if (getenv("BT_PRESENT_NO_DISPLAY") == NULL)
             return "the display layer is not implemented (set BT_PRESENT_NO_DISPLAY=1 to run without it)";
         for (;;) {
@@ -615,7 +647,7 @@ static const char* FeedDisplay(FeedLines* f, int frame)
             sprintf(f->error, "displaylist.txt holds frame %d where frame %d is next", atoi(f->line + 6), frame);
             return f->error;
         }
-        if (g_phDisplayLine(f->line) != 0)
+        if (s_displayLine(f->line) != 0)
             return "the display layer stopped the run";
         if (strncmp(f->line, "cursor ", 7) == 0)
             return NULL;
@@ -637,8 +669,8 @@ static const char* FeedBegin(void* state, const PresentationFrameInput* input)
         sprintf(f->error, "scopes.txt row %d is not the row of the frame", input->frame);
         return f->error;
     }
-    if (g_phDisplayBattle != NULL)
-        g_phDisplayBattle((int)c[0]);
+    if (s_displayBattle != NULL)
+        s_displayBattle((int)c[0]);
     const char* error = FeedDisplay(f, input->frame);
     if (error != NULL)
         return error;
@@ -726,10 +758,10 @@ PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
         free(feed);
         return NULL;
     }
-    if (g_phDisplayScan != NULL) {
+    if (s_displayScan != NULL) {
         while (ReadLine(f->display, f->line, FEED_LINE))
-            g_phDisplayScan(f->line);
-        rewind(f->display);
+            s_displayScan(f->line);
+        fseek(f->display, 0, SEEK_SET);
     }
     char header[256];
     if (!ReadLine(f->sound, header, sizeof header) || !ReadLine(f->ui, header, sizeof header)
@@ -785,11 +817,11 @@ const char* PhRun(const unsigned char* data, unsigned size, PhFeed* feed, unsign
         if (error != NULL)
             break;
         error = feed->end(feed->state);
-        if (error != NULL && error != PhFeedDone)
+        if (error != NULL && error != PhFeedDone())
             break;
         s_sinks->FrameEnd(&record);
         (*frames)++;
-        if (error == PhFeedDone) {
+        if (error == PhFeedDone()) {
             error = NULL;
             break;
         }

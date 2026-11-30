@@ -3,8 +3,8 @@
 
 #include <setjmp.h>
 
-extern jmp_buf* g_ddRefuse;
-extern char g_ddRefusal[600];
+void DdRefuseSet(jmp_buf* target);
+const char* DdRefusal(void);
 
 void DisplayReplayRun(const char* path, const unsigned* frameTicks, unsigned frameCount);
 

@@ -100,15 +100,25 @@ static int s_skippedCount;
 static unsigned char s_palette[1024];
 static char s_paletteHash[20];
 
-jmp_buf* g_ddRefuse;
-char g_ddRefusal[600];
+static jmp_buf* s_refuse;
+static char s_refusal[600];
+
+void DdRefuseSet(jmp_buf* target)
+{
+    s_refuse = target;
+}
+
+const char* DdRefusal(void)
+{
+    return s_refusal;
+}
 
 [[noreturn]] static void ReplayFail(const char* what, const char* detail)
 {
-    if (g_ddRefuse != nullptr) {
-        _snprintf(g_ddRefusal, sizeof g_ddRefusal - 1, "%s%s", what, detail != nullptr ? detail : "");
-        g_ddRefusal[sizeof g_ddRefusal - 1] = '\0';
-        longjmp(*g_ddRefuse, 1);
+    if (s_refuse != nullptr) {
+        _snprintf(s_refusal, sizeof s_refusal - 1, "%s%s", what, detail != nullptr ? detail : "");
+        s_refusal[sizeof s_refusal - 1] = '\0';
+        longjmp(*s_refuse, 1);
     }
     char msg[600];
     sprintf(msg, "testreplay: %s%s\n", what, detail != nullptr ? detail : "");
@@ -449,7 +459,8 @@ void DdPicture(const char* name, int width, int height, int xoffset, int yoffset
     f->yOffset = (short)yoffset;
     f->transparency = (unsigned char)transparent;
     f->pixelsOrLayers = (unsigned char*)(f + 1);
-    memcpy(f->pixelsOrLayers, pixels, (size_t)width * height);
+    if (pixels != nullptr)
+        memcpy(f->pixelsOrLayers, pixels, (size_t)width * height);
     NamedPicture* old = FindPicture(name);
     if (old != nullptr && old->frame != nullptr) {
         if (s_record != 0)
@@ -810,7 +821,10 @@ static void SetUpModel(ModelSlot* slot, const ModelFields* m, int player)
     u->cargoNext = nullptr;
     u->unitDefIndex = HasAttr(m->attrs, 'u') ? 1 : 0;
     u->id = m->key[0] >= '9' + 1 || m->key[0] < '0' ? 0 : (unsigned short)atoi(m->key);
-    char* unitname = u->def.get()->unitname;
+    UnitDef* def = u->def.get();
+    if (def == nullptr)
+        ReplayFail("a model has no unit definition", nullptr);
+    char* unitname = def->unitname;
     if (strcmp(m->type, "-") == 0)
         unitname[0] = '\0';
     else
@@ -821,7 +835,6 @@ static void SetUpModel(ModelSlot* slot, const ModelFields* m, int player)
     u->flags = (structure ? 0x20000000u : 0) | (HasAttr(m->attrs, 't') ? 0x200u : 0);
     u->zBufferFlag = HasAttr(m->attrs, 'z') ? 1 : 0;
     *(int*)(u->motion.get() + 0x20) = !structure && moving ? 1 : 0;
-    UnitDef* def = u->def.get();
     def->flags1 = (HasAttr(m->attrs, 'n') ? 0x2000000u : 0) | (HasAttr(m->attrs, 'h') ? 0x40000000u : 0)
         | (HasAttr(m->attrs, 'v') ? 0x1000u : 0);
     ModelState* state = slot->state;
@@ -2052,9 +2065,10 @@ int DdFeedLine(const char* line)
         s_frameUsed = 0;
     if (s_frameUsed + length > s_frameCapacity) {
         s_frameCapacity = (s_frameUsed + length) * 2;
-        s_frameLines = (char*)realloc(s_frameLines, s_frameCapacity);
-        if (s_frameLines == nullptr)
+        char* grown = (char*)realloc(s_frameLines, s_frameCapacity);
+        if (grown == nullptr)
             ReplayFail("no memory for a display frame", nullptr);
+        s_frameLines = grown;
     }
     memcpy(s_frameLines + s_frameUsed, line, length);
     s_frameUsed += length;

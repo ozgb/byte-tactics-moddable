@@ -91,7 +91,7 @@ int PhInterfaceStartMatch(void);
 
 const char* PhCommandSend(const void* event, unsigned size);
 
-extern const char PhFeedDone[];
+const char* PhFeedDone(void);
 
 struct PhFeed {
     void* state;
@@ -101,11 +101,12 @@ struct PhFeed {
     void (*close)(void* state);
 };
 
-extern int (*g_phDisplayLine)(const char* line);
+void PhSetDisplayLine(int (*line)(const char* line));
+int PhHasDisplayLine(void);
 
-extern void (*g_phDisplayScan)(const char* line);
+void PhSetDisplayScan(void (*scan)(const char* line));
 
-extern void (*g_phDisplayBattle)(int);
+void PhSetDisplayBattle(void (*battle)(int));
 
 PhFeed* PhNativeFeedOpen(const char* directory, const char** error);
 

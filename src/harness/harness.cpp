@@ -5115,7 +5115,7 @@ static void PresentFrameBegin(const PhFrameRecord* record)
 static void PresentFrameEnd(const PhFrameRecord* record)
 {
     PrFrame((unsigned)record->frame, (unsigned)record->tick, (unsigned)record->steps);
-    if (g_phDisplayLine == nullptr)
+    if (!PhHasDisplayLine())
         DlFrameEnd((unsigned)record->frame, (unsigned)record->tick, (unsigned)record->steps, s_presentBlankPalette, s_displayAll,
                    nullptr, 0, 0);
     PrScopes((unsigned)record->frame, (unsigned)record->tick);
@@ -5140,20 +5140,26 @@ static void PresentReopen(FILE** file, char* buffer, size_t bufferSize, const ch
 static void PresentHandOver()
 {
     FILE* in = fopen(s_presentPath, "rb");
-    if (in == nullptr)
+    if (in == nullptr) {
         Fail("testpresent: cannot open the recording\n");
+        return;
+    }
     fseek(in, 0, SEEK_END);
     long length = ftell(in);
     fseek(in, 0, SEEK_SET);
-    unsigned char* data = (unsigned char*)malloc((size_t)length + 1);
-    if (data == nullptr || length < 16 || fread(data, 1, (size_t)length, in) != (size_t)length)
+    unsigned char* data = length >= 16 ? (unsigned char*)malloc((size_t)length + 1) : nullptr;
+    if (data == nullptr || fread(data, 1, (size_t)length, in) != (size_t)length) {
+        free(data);
+        fclose(in);
         Fail("testpresent: cannot read the recording\n");
+        return;
+    }
     fclose(in);
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
                                    PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
     PhFeed* feed = nullptr;
-    g_phDisplayScan = DdScanLine;
-    g_phDisplayBattle = DdBattleItems;
+    PhSetDisplayScan(DdScanLine);
+    PhSetDisplayBattle(DdBattleItems);
     if (s_feedPath[0] != '\0') {
         const char* error = nullptr;
         feed = PhNativeFeedOpen(s_feedPath, &error);
@@ -5161,6 +5167,8 @@ static void PresentHandOver()
             char msg[400];
             sprintf(msg, "testpresent: -testfeed: %s\n", error);
             Fail(msg);
+            free(data);
+            return;
         }
     } else if (s_modulePath[0] != '\0') {
         const char* error = nullptr;
@@ -5173,23 +5181,32 @@ static void PresentHandOver()
             char msg[400];
             sprintf(msg, "testpresent: -testmodule: %s\n", error);
             Fail(msg);
+            free(data);
+            return;
         }
     } else {
         Fail("testpresent: no feed: give -testfeed or -testmodule\n");
+        free(data);
+        return;
     }
     DlFrameEnd(0, 0, 0, s_presentBlankPalette, 0, nullptr, 0, 0);
     DlClose();
     DlOpen(s_displayAll);
     DlRestart();
     DdHostOpen(s_displayAll);
-    g_phDisplayLine = DdFeedLine;
+    PhSetDisplayLine(DdFeedLine);
     PresentReopen(&s_sound, s_soundBuffer, sizeof s_soundBuffer, "sound.txt", "bt-sound 1\n");
     PresentReopen(&s_ui, s_uiBuffer, sizeof s_uiBuffer, "ui.txt", "bt-ui 2\n");
     if (s_commands != nullptr)
         fclose(s_commands);
     s_commands = fopen("commands.txt", "wb");
-    if (s_commands == nullptr)
+    if (s_commands == nullptr) {
         Fail("testmode: cannot write commands.txt\n");
+        feed->close(feed->state);
+        free(feed);
+        free(data);
+        return;
+    }
     fputs("bt-commands 3\n", s_commands);
     fprintf(s_commands, "units %u %u\n", Ref<Unit>((Unit*)GameRef(GAME_UNITS)).offset, (unsigned)UNIT_STRIDE);
     s_commandUnitsWritten = true;
@@ -5202,6 +5219,7 @@ static void PresentHandOver()
     const char* error = PhRun(data, (unsigned)length, feed, &frames);
     feed->close(feed->state);
     free(feed);
+    free(data);
     if (error != nullptr) {
         char msg[400];
         sprintf(msg, "testpresent: frame %u: %s\n", frames + 1, error);

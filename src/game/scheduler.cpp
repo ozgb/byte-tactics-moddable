@@ -5,6 +5,7 @@
 #include "../../interfaces/services.h"
 #include "../util/engine_services.h"
 #include "../network/player.h"
+#include "../../interfaces/ai.h"
 #include "../../interfaces/economy.h"
 #include "../../interfaces/features.h"
 #include "../../interfaces/pathfinding.h"
@@ -126,6 +127,12 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     }
 }
 
+static int IsAiEffect(int kind)
+{
+    return kind == AI_EFFECT_ADD_ORDER || kind == AI_EFFECT_QUEUE_BUILD || kind == AI_EFFECT_STOP || kind == AI_EFFECT_ACTIVATE
+           || kind == AI_EFFECT_SET_STATES;
+}
+
 void __stdcall EmitFrom(int outbox, const void* effect, unsigned int size)
 {
     ReplayImport call(RI_EMIT);
@@ -135,6 +142,8 @@ void __stdcall EmitFrom(int outbox, const void* effect, unsigned int size)
         HarnessWindMeteorsEvent(effect, size);
     else if (outbox == SCHED_TARGETING)
         HarnessTargetingEvent(static_cast<const TargetingEventHeader*>(effect), size, 1);
+    else if (outbox == SCHED_AI && IsAiEffect(*static_cast<const int*>(effect)))
+        HarnessAiEvent(static_cast<const AiEventHeader*>(effect), size, 1);
     SchedPublish(outbox, effect, size);
 }
 

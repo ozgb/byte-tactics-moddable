@@ -108,6 +108,9 @@
       "recording": "skirmish2.txt",
       "expect": 76,
       "field": "SquadManager#1.countdown"
+    },
+    "wasm": {
+      "module": "ai"
     }
   },
   "los_radar": {

@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import coupling
+import renumber_orders
 import replay
 import tracediff
 
@@ -149,6 +150,17 @@ class Freed(unittest.TestCase):
         self.assertTrue(replay.first_difference(stored, played).startswith("line 15:"))
         self.assertEqual(replay.divergence(stored, played)["tick"], 2)
         self.assertTrue(replay.first_difference(stored, stored + "call 3 Scan\n").startswith("line 13:"))
+
+
+class Recordings(unittest.TestCase):
+    def test_a_derived_recording_is_not_a_scenario(self):
+        derived = {p.resolve() for p in renumber_orders.DERIVED}
+        self.assertTrue(derived)
+        self.assertFalse(derived & {p.resolve() for p in replay.scenario_recordings("orders")})
+
+    def test_every_recorded_name_has_a_scenario(self):
+        for name in replay.recorded_names(replay.default_subsystems()):
+            self.assertTrue(replay.scenario_path(name).is_file(), name)
 
 
 class Subsystems(unittest.TestCase):

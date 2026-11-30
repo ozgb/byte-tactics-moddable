@@ -1121,7 +1121,7 @@ call 1 SetCob
 ```
 
 A load line is `load <load kind> <holder> "<file name>" [<size>]`: the file is the one the loader was given (the name as the game wrote it, with C escapes), `size` is its
-length in bytes. The lines `  x <offset>:<hex>` that follow carry the bytes of the file as it was read, before the loader relocated it in place, in chunks of at most 512 bytes,
+length in bytes. The lines `  x <offset>:<hex>` that follow carry the bytes of the file as it was read, before the loader relocated it in place (and, for a model, before it was mirrored: the x and z of the box of each node, and of each vertex, are the file's, the opposite of what the game holds once loaded), in chunks of at most 512 bytes,
 each at its offset in the file. A chunk of 512 bytes that is all zero is left out (as an all-zero run of a region is), so a byte that no line names is 0. A file that the
 lines of no call named is not listed. A holder holds one file in a recording: a unit type whose script was reloaded to a file with other bytes fails the recording.
 

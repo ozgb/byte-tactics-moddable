@@ -540,7 +540,7 @@ one byte of the record's layout; it is not an argument kind.
 
   | Part | Layout (byte offsets) |
   | --- | --- |
-  | a node, 52 bytes | the state byte (0); the number of vertices (4), of faces (8) and the index of the first face, -1 for none (12), 32-bit signed; the box (16, 20, 24) of three signed 32-bit offsets of the node; the name (28), a pointer to a zero-terminated string; the vertices (36), the faces (40), the sibling (44) and the child (48), pointers that are 0 for none (the sibling and the child are nodes) |
+  | a node, 52 bytes | the state byte (0); the number of vertices (4), of faces (8) and the index of the first face, -1 for none (12), 32-bit signed; the box (16, 20, 24) of three signed 32-bit offsets of the node, mirrored as the vertices are (x and z negated, so the box in the game's copy has the opposite x and z of the file's bytes); the name (28), a pointer to a zero-terminated string; the vertices (36), the faces (40), the sibling (44) and the child (48), pointers that are 0 for none (the sibling and the child are nodes) |
   | a vertex, 12 bytes | three signed 32-bit coordinates x, y and z, as the game holds them once loaded (x and z mirrored) |
   | a face, 32 bytes | the fill colour (0); the number of vertices (4); the pointer to its 16-bit vertex indices (12); the flags word (28), whose bit 0 says the face is textured, bit 1 that it takes its picture from a sequence and bit 2 that it is shaded; the picture word (16), the number of the face's sequence (its index and duration) when bit 1 is set, else 0 or a pointer to a frame of load data (a texture) or to a string of the model; the sequence (24), a pointer to a frame table when bit 1 is set; the texture kind (20), whose low byte is the kind of the sequence |
 

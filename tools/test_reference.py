@@ -1918,6 +1918,22 @@ class BothModesTest(unittest.TestCase):
                 self.assertEqual(reference.DISPLAY_LISTS["s [native]"], "list\n")
                 self.assertIn("s [native]", reference.FUEL)
 
+    def test_the_load_windows_fuel_is_parsed_and_reported_as_load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fuel.txt"
+            path.write_text("bt-fuel 1\nai\t4502830\t0\nwind_meteors\t30\t-1\nmap\t35281\t7\n")
+            fuel = reference.parse_fuel(path)
+        self.assertEqual(fuel, {"ai": (4502830, 0), "wind_meteors": (30, -1), "map": (35281, 7)})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), mock.patch.object(reference.playtest, "runs_wasm_modules", lambda exe: True):
+            result = reference.report_fuel(Path("x.exe"), {"s": Path("s.txt")}, {"s": fuel}, False)
+        self.assertEqual(result, 0)
+        text = out.getvalue()
+        self.assertIn("fuel s: ai 4502830 at load\n", text)
+        self.assertIn("fuel s: wind_meteors 30 at load\n", text)
+        self.assertIn("fuel s: map 35281 at tick 7\n", text)
+        self.assertIn("fuel max: ai 4502830 per window (s, load) over 1 scenarios", text)
+
     def play(self, modes, loads=None, differ=None):
         calls, lock = [], threading.Lock()
         loads = loads or {}

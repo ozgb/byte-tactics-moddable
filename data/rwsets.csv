@@ -49455,11 +49455,17 @@ address,function,file,kind,target
 ,FreedIndex,src/harness/replay.cpp,function,
 ,FreedIndex,src/harness/replay.cpp,global_read,s_freed
 ,FreedIndex,src/harness/replay.cpp,global_read,s_freedCount
+,FuelBegin,src/wasm/module_glue.cpp,call,FuelLeft
 ,FuelBegin,src/wasm/module_glue.cpp,call,FuelSet
 ,FuelBegin,src/wasm/module_glue.cpp,field_read,Game::ticks
 ,FuelBegin,src/wasm/module_glue.cpp,field_read,GlueModule::fuelBudget
+,FuelBegin,src/wasm/module_glue.cpp,field_read,GlueModule::fuelLoadPending
+,FuelBegin,src/wasm/module_glue.cpp,field_read,GlueModule::fuelLoadUsed
 ,FuelBegin,src/wasm/module_glue.cpp,field_read,GlueModule::fuelOpen
 ,FuelBegin,src/wasm/module_glue.cpp,field_read,GlueModule::fuelTick
+,FuelBegin,src/wasm/module_glue.cpp,field_write,GlueModule::fuelLoadPending
+,FuelBegin,src/wasm/module_glue.cpp,field_write,GlueModule::fuelLoadTick
+,FuelBegin,src/wasm/module_glue.cpp,field_write,GlueModule::fuelLoadUsed
 ,FuelBegin,src/wasm/module_glue.cpp,field_write,GlueModule::fuelOpen
 ,FuelBegin,src/wasm/module_glue.cpp,field_write,GlueModule::fuelTick
 ,FuelBegin,src/wasm/module_glue.cpp,function,
@@ -50121,6 +50127,7 @@ address,function,file,kind,target
 ,GlueBind,src/wasm/module_glue.cpp,field_read,GlueModuleDef::slots
 ,GlueBind,src/wasm/module_glue.cpp,field_write,GlueModule::bound
 ,GlueBind,src/wasm/module_glue.cpp,field_write,GlueModule::fuelBudget
+,GlueBind,src/wasm/module_glue.cpp,field_write,GlueModule::fuelLoadPending
 ,GlueBind,src/wasm/module_glue.cpp,field_write,GlueModule::fuelOpen
 ,GlueBind,src/wasm/module_glue.cpp,field_write,GlueModule::loader
 ,GlueBind,src/wasm/module_glue.cpp,field_write,GlueModule::module
@@ -50539,6 +50546,13 @@ address,function,file,kind,target
 ,GlueFuelClose,src/wasm/module_glue.cpp,field_read,GlueModule::fuelOpen
 ,GlueFuelClose,src/wasm/module_glue.cpp,field_write,GlueModule::fuelOpen
 ,GlueFuelClose,src/wasm/module_glue.cpp,function,
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,deref_write,*int
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,deref_write,*unsigned int
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,field_read,GlueModule::fuelLoadPending
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,field_read,GlueModule::fuelLoadTick
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,field_read,GlueModule::fuelLoadUsed
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,field_write,GlueModule::fuelLoadPending
+,GlueFuelTakeLoad,src/wasm/module_glue.cpp,function,
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,ActiveName
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,ModulesFatal
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,RecordFatal
@@ -60138,6 +60152,7 @@ address,function,file,kind,target
 ,ModelState::OwnerView,src/graphics/model_types.h,function,
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,CheckStatics
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueFuelClose
+,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueFuelTakeLoad
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,LoadDataCheck
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,ModulesFatal
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,TimingTick

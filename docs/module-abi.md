@@ -1043,8 +1043,10 @@ A module's budget belongs to that build.
 ### 11.3 Budgets
 
 - `fuel_budget` is an integer from 1 to 2147483647. The game manifest's value is ten times the
-  most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum);
-  the reference's `statics` run checks its stubbed run against the same budget.
+  most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum). The
+  maximum includes the load window: the slot calls before tick 1 (a module's load-time work, such as the
+  creation of the players) are metered as one window under the same budget, and the record names it
+  `load`. The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
 
 ## 12. No hidden state

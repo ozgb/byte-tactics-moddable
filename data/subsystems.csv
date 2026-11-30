@@ -3884,6 +3884,7 @@ GlueFeaturesUpdateFeatureSpot,src/wasm/glue_tables.cpp,platform,folder:src/wasm/
 GlueFeaturesUpdateFeatures,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueFind,src/wasm/module_glue.cpp,platform,folder:src/wasm/,
 GlueFuelClose,src/wasm/module_glue.cpp,platform,folder:src/wasm/,
+GlueFuelTakeLoad,src/wasm/module_glue.cpp,platform,folder:src/wasm/,
 GlueHandleOf,src/wasm/module_glue.cpp,platform,folder:src/wasm/,
 GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueImportAiUpdateSquads,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,

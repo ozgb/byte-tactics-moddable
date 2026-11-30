@@ -478,7 +478,10 @@ def should_retry(message: str) -> bool:
 
 
 def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
-    """The most fuel one tick burned in a run, by module: {module: (fuel, tick)}; empty when the run wrote no fuel.txt (native modules)."""
+    """The most fuel one window burned in a run, by module: {module: (fuel, tick)}; empty when the run wrote no fuel.txt (native modules).
+
+    The window of the load, before tick 1, is recorded under tick 0 (-1 when the game was not yet made).
+    """
     if not path.is_file():
         return {}
     lines = path.read_text().splitlines()
@@ -491,9 +494,14 @@ def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
     return found
 
 
+def fuel_at(tick: int) -> str:
+    """Where a fuel window was: "load" for the window before tick 1, else "tick N"."""
+    return "load" if tick < 1 else f"tick {tick}"
+
+
 def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, dict[str, tuple[int, int]]] | None = None,
                 native: bool | None = None, label: str = "") -> int:
-    """Print the most fuel one tick burned, per scenario and module, and the largest per module; 1 if a WASM run reported none.
+    """Print the most fuel one window (a tick, or the load) burned, per scenario and module, and the largest per module; 1 if a WASM run reported none.
 
     `fuel_by_name` is the fuel of the runs to report by scenario name (default: FUEL), `native` whether they ran as native code (default: BT_NATIVE_MODULES).
     """
@@ -504,7 +512,7 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
     missing = [name for name in scenarios if not fuel.get(name)]
     for name in scenarios:
         for module, (burned, tick) in sorted(fuel.get(name, {}).items()):
-            print(f"{label}fuel {name}: {module} {burned} at tick {tick}")
+            print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
     for name in missing:
         print(f"{label}fuel {name}: no {FUEL_FILE}: the run counted no fuel")
     largest: dict[str, tuple[int, str, int]] = {}
@@ -513,7 +521,7 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
             if module not in largest or burned > largest[module][0]:
                 largest[module] = (burned, name, tick)
     for module, (burned, name, tick) in sorted(largest.items()):
-        print(f"{label}fuel max: {module} {burned} per tick ({name}, tick {tick}) over {len(scenarios) - len(missing)} scenarios")
+        print(f"{label}fuel max: {module} {burned} per window ({name}, {fuel_at(tick)}) over {len(scenarios) - len(missing)} scenarios")
     return 1 if missing else 0
 
 

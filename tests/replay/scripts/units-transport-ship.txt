@@ -1447,7 +1447,7 @@ call 89 RunScripts
   r ModelState#2.cacheDrawCount 7
   a script CobScript#2
   a elapsed 1
-  i services.SchedPublish 13 20
+  i services.Emit (357,Unit#1,Unit#2,5,0) 20
   w CobScript#2.pieces 76:01 108:0000 120:d1feffff 152:01 180:0000 192:4affffff 228:01 240:00000000 253:8002 304:01 316:00000000 329:8002 388:01 390:d8ff 760:01 788:0000 800:b6 836:01 848:00000000 861:8002 912:01 924:00000000 937:8002
   w CobScript#2.changed 1
   w CobScript#2.activeCount 4
@@ -3681,7 +3681,7 @@ call 121 RunScripts
   r Unit#1.posZ 154555455
   a script CobScript#2
   a elapsed 1
-  i services.SchedPublish 13 16
+  i services.Emit (386,Unit#2,6,1) 16
   w CobScript#2.activeCount 6
   w CobScript#2.channels[1].delay 38
   w CobScript#2.channels[3].state 41943040

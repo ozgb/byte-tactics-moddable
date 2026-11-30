@@ -102,22 +102,22 @@ scenario, so "the menus read these rows" below is the view's own classification,
 
 ### `battle`
 
-No left-out row is read by a function that draws only the battle view. One is read by `DrawBattleFrame`, which draws the
+No left-out row is read by a function that draws only the battle view. One is read by the battle frame's drawing, which draws the
 battle and the interface of a frame:
 
 | Row | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44` | `DrawBattleFrame` in `display-debug-overlay` and `ui-debug-keys` | Read to decide whether debug mode is on, which the recording carries as input events (F11 and the keys); the overlay's items are in these two recordings, and nothing of the row is needed to draw them. |
+| `bits_2a44` | the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Read to decide whether debug mode is on, which the recording carries as input events (F11 and the keys); the overlay's items are in these two recordings, and nothing of the row is needed to draw them. |
 | `AiSearchGoal::active`, `AiSearchGoal::count` | None: the access data has no reader. Judgement: the debug overlay masks 0x1 and 0x2 of `endGameFlags` draw them over the battle view. | No stored scenario turns those masks on (`display-debug-overlay` picks the occupancy overlay with its two `m` keys), so the battle comparison never reaches them. A module that draws them is not judged on them. |
-| `Unit::f_1f`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data has presentation readers only for `Unit::f_1f` (`DrawUnitInfoPanel`, interface, below). Judgement: the other debug rows are drawn by the same overlays. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
+| `Unit::f_1f`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data has presentation readers only for `Unit::f_1f` (the unit information panel, interface, below). Judgement: the other debug rows are drawn by the same overlays. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
 
 ### `interface`
 
 | Row | Function and scenarios | Handled |
 | --- | --- | --- |
-| `Unit::f_1f` | `DrawUnitInfoPanel` in `ui-antinuke-range` | Judgement: the panel reads it for its debug text only, so with the debug masks clear no display depends on it and the comparison never reaches it. |
-| `bits_2a44` | `OpenOptionsPanel`, `OpenOptionsLayout`, `HandleOptionsPanelClick`, `HandleInGameOptionsClick` in `ui-dialogs`; `DrawBattleFrame` in `display-debug-overlay` and `ui-debug-keys` | Network state that picks the options panel's lines; the panel is in the `ui-dialogs` recording, where it draws the same items whatever the row holds (the human game is not a network game). |
-| `block` | `OpenOptionsPanel` in `ui-dialogs` | The options the panel may restore. The recording carries the clicks that change them; the panel's items are in `ui-dialogs`. |
+| `Unit::f_1f` | the unit information panel in `ui-antinuke-range` | Judgement: the panel reads it for its debug text only, so with the debug masks clear no display depends on it and the comparison never reaches it. |
+| `bits_2a44` | the options panel's opening, layout and click handling in `ui-dialogs`; the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Network state that picks the options panel's lines; the panel is in the `ui-dialogs` recording, where it draws the same items whatever the row holds (the human game is not a network game). |
+| `block` | the options panel's opening in `ui-dialogs` | The options the panel may restore. The recording carries the clicks that change them; the panel's items are in `ui-dialogs`. |
 | `g_emptyText` | The `StringRef` constructor, in scenarios with menus and dialogs (`ui-dialogs`, `ui-build-menu`, `ui-share-chat`, `display-tab-menu`, `display-chat-dither`, `ui-scroll-groups`) | A constant, the empty string. No handling needed. |
 | `BroadcastToggleFlags::b0` | No reader in the access data | A key's toggle bit, presentation state of the input: it comes from the input events of the recording. |
 | `AiSearchGoal::*`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data names no presentation reader (`Unit::list2` is read by the orders, `Unit::f_3b` by the weapons) | Debug overlays, not turned on by any scenario, as for `battle`. |
@@ -142,7 +142,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | `UpdateCdCategoryByActivity`, in all 104 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 104 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -187,7 +187,7 @@ nothing of this runs.
 
 What the host puts in the module's memory:
 
-- **The view.** The frame's `PlayerView`, whole, at the `view` region's base (`view_base` of the manifest's layout), when it differs
+- **The view.** The frame's `PlayerView`, whole, at the `view` region's base (the base the manifest's layout gives it), when it differs
   from what the region holds; the frame input's `view` is that address, or 0 while no match is loaded. The region keeps the last view
   across a frame with no view.
 - **The frame input.** `PresentationFrameInput`, then the `inputs` array, then the `events` array, one after the other from the base

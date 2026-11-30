@@ -1932,6 +1932,14 @@ void AddFreeName(ReplayText& t, const void* p, int size)
         t.AddUnsigned((unsigned)size);
     }
     g_objects.ForgetRange(p, (unsigned)size);
+    unsigned kept = 0;
+    for (unsigned i = 0; i < g_rootCount; i++) {
+        if (g_rootObjects[i] == p)
+            continue;
+        g_rootKinds[kept] = g_rootKinds[i];
+        g_rootObjects[kept++] = g_rootObjects[i];
+    }
+    g_rootCount = kept;
 }
 
 void* AllocAnswer(const char* result, unsigned size)
@@ -6333,6 +6341,58 @@ void FreeForgetsSelfTest()
     Check(g_diffs == 0 && g_importIndex == 4, "and the replay is equal");
 }
 
+void FreedThenAllocatedAgainSelfTest()
+{
+    printf("services: a block freed and allocated again\n");
+    const char* body =
+        "  i services.SimAlloc 4 = alloc#2\n"
+        "  i services.SimFree alloc#2\n"
+        "  i services.SimAlloc 64 = alloc#9\n"
+        "  i services.SimAlloc 4 = alloc#10\n"
+        "  i services.SimFree alloc#9\n"
+        "  i services.SimFree alloc#10\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    void* first = SimAlloc(4);
+    SimFree(first);
+    void* second = SimAlloc(64);
+    void* third = SimAlloc(4);
+    Check(g_objects.Pointer(ROK_ALLOC, 9) == second && g_objects.Pointer(ROK_ALLOC, 10) == third, "the new blocks have the recording's names, wherever the heap put them");
+    Check(g_objects.Find(ROK_ALLOC, first) != 2, "the freed block's name does not outlive the free");
+    SimFree(second);
+    SimFree(third);
+    ReplayAnswerHook() = nullptr;
+    CompareSnapshots();
+    Check(g_diffs == 0 && g_importIndex == 6, "a free followed by an allocation of the same size replays as equal");
+}
+
+void FreedRootSelfTest()
+{
+    printf("services: a root that an import frees\n");
+    const char* body =
+        "  i services.SimAlloc 64 = alloc#1\n"
+        "  i services.SimAlloc 64 = alloc#2\n"
+        "  i services.SimFree alloc#1\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    char* freed = (char*)SimAlloc(64);
+    char* kept = (char*)SimAlloc(64);
+    g_rootCount = 0;
+    g_rootKinds[0] = ROK_PATHORDER;
+    g_rootObjects[0] = freed;
+    g_rootKinds[1] = ROK_PATHORDER;
+    g_rootObjects[1] = kept;
+    g_rootKinds[2] = ROK_PATHORDER;
+    g_rootObjects[2] = freed + 16;
+    g_rootCount = 3;
+    SimFree(freed);
+    Check(g_rootCount == 2 && g_rootObjects[0] == kept, "the freed block is no root of the walk that follows, as in the recording");
+    Check(g_rootObjects[1] == freed + 16, "a root at an inner offset of the block stays, as in the recorder");
+    ReplayAnswerHook() = nullptr;
+    g_rootCount = 0;
+    SimFree(kept);
+}
+
 void ResetLimitSelfTest()
 {
     printf("a block reset many times\n");
@@ -10263,6 +10323,8 @@ int SelfTest(const char* file)
     FilesSelfTest();
     CommandsSelfTest();
     FreeForgetsSelfTest();
+    FreedThenAllocatedAgainSelfTest();
+    FreedRootSelfTest();
     ResetLimitSelfTest();
     SimPlumbingSelfTest();
     LoadReadsSelfTest();

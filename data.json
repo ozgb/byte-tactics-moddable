@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-29T23:05:04+00:00",
+ "generated": "2026-11-30T00:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 73,
-   "total": 82
+   "done": 75,
+   "total": 83
   },
   "180": {
    "done": 45,
@@ -556,7 +556,7 @@
     "number": 1197,
     "title": "Spec: Write the scripts spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1197",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [

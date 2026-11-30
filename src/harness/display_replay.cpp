@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <setjmp.h>
 
 #include "display_replay.h"
 #include "display_log.h"
@@ -99,8 +100,16 @@ static int s_skippedCount;
 static unsigned char s_palette[1024];
 static char s_paletteHash[20];
 
+jmp_buf* g_ddRefuse;
+char g_ddRefusal[600];
+
 [[noreturn]] static void ReplayFail(const char* what, const char* detail)
 {
+    if (g_ddRefuse != nullptr) {
+        _snprintf(g_ddRefusal, sizeof g_ddRefusal - 1, "%s%s", what, detail != nullptr ? detail : "");
+        g_ddRefusal[sizeof g_ddRefusal - 1] = '\0';
+        longjmp(*g_ddRefuse, 1);
+    }
     char msg[600];
     sprintf(msg, "testreplay: %s%s\n", what, detail != nullptr ? detail : "");
     host_log(msg);
@@ -356,10 +365,10 @@ static void SurfaceFor(Target* t, Surface* s, int x0, int y0, int x1, int y1)
     s->height = t->height;
     s->pitch = t->width;
     s->pixels = t->pixels;
-    s->clip.left = x0;
-    s->clip.top = y0;
-    s->clip.right = x1 - 1;
-    s->clip.bottom = y1 - 1;
+    s->clip.left = x0 > 0 ? x0 : 0;
+    s->clip.top = y0 > 0 ? y0 : 0;
+    s->clip.right = (x1 < t->width ? x1 : t->width) - 1;
+    s->clip.bottom = (y1 < t->height ? y1 : t->height) - 1;
     s->flag0 = 1;
 }
 
@@ -1310,6 +1319,8 @@ void DdCopy(const char* source, int sx0, int sy0, int sx1, int sy1, int x, int y
         Skip("copy");
         return;
     }
+    if (sx0 < 0 || sy0 < 0 || sx1 < sx0 || sy1 < sy0 || sx1 >= from->width || sy1 >= from->height)
+        ReplayFail("a copy whose source rectangle is outside its source: ", source);
     Surface src;
     SurfaceFor(from, &src, 0, 0, from->width, from->height);
     Rect r;
@@ -1462,7 +1473,8 @@ void DdPixels(int x0, int y0, const char* picture)
     GafFrame* f = Picture(picture);
     if (s_cur == nullptr || f == nullptr)
         return;
-    if (x0 < 0 || y0 < 0 || x0 + f->width > s_cur->width || y0 + f->height > s_cur->height)
+    if (x0 < 0 || y0 < 0 || f->width > s_cur->width || f->height > s_cur->height || x0 > s_cur->width - f->width
+        || y0 > s_cur->height - f->height)
         ReplayFail("a pixels item whose picture does not fit its target: ", picture);
     if (s_record != 0) {
         DlPixelsItem(s_cur, x0, y0, f->width, f->height, f->pixelsOrLayers);
@@ -1481,6 +1493,10 @@ void DdTerrain(const char* map, int sx, int sy, int x0, int y0, int x1, int y1)
     Unescape(map, name, sizeof name);
     if (strcmp(name, HarnessMapName()) != 0)
         ReplayFail("the list draws another map: ", name);
+    long long mapWidth = (long long)(g_game->width / 2) * 32;
+    long long mapHeight = (long long)(g_game->height / 2) * 32;
+    if (sx < 0 || sy < 0 || x1 <= x0 || y1 <= y0 || (long long)sx + (x1 - x0) > mapWidth || (long long)sy + (y1 - y0) > mapHeight)
+        ReplayFail("a terrain item whose scroll and size are outside the map: ", name);
     int left = g_game->rect.left, top = g_game->rect.top;
     int vw = g_game->viewWidth, vh = g_game->viewHeight;
     int oldX = g_game->scrollX, oldY = g_game->scrollY;

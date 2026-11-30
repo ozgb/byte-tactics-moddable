@@ -42,6 +42,15 @@ REFUSALS = {
     "send_pair_past_kind": PAST,
     "send_pair_kind_size": KIND,
     "refuse_target_pointer": "import Target: pointer argument 0 is outside the module memory",
+    "refuse_targetcreate_size": "import TargetCreate: the size is outside 1 to 16384",
+    "refuse_targetcreate_name": "import TargetCreate: the name is longer than 127 bytes",
+    "refuse_targets_many": "import TargetCreate: too many targets",
+    "refuse_model_names_long": "import Model: the type and model names are longer than the host's line allows",
+    "refuse_cargo_without_model": "import Cargo: a cargo item without its model",
+    "refuse_pixels_overflow": "import Pixels: a pixels item whose picture does not fit its target: p",
+    "refuse_pixels_undefined": "import Pixels: no such picture nope",
+    "refuse_copy_source": "import Copy: a copy whose source rectangle is outside its source: src",
+    "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
 }
 for kind in ("cancel", "compact_ranks", "leave_game", "forget_attacker"):
     REFUSALS[f"send_size_{kind}_larger"] = SIZE
@@ -95,6 +104,13 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def test_a_clip_past_the_target_draws_inside_it(self):
+        run = play("clip_past_target")
+        try:
+            self.assertTrue((run / "display.txt").is_file())
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_frame_returning_one_ends_the_run(self):
         run = play("calls")
         try:
@@ -128,7 +144,7 @@ class Hosted(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "trap_unreachable", "fuel_loop"]:
+        for name in list(REFUSALS) + ["calls", "clip_past_target", "trap_unreachable", "fuel_loop"]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

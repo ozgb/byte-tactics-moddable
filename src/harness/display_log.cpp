@@ -1239,8 +1239,8 @@ void DlPixelsItem(const void* block, int x0, int y0, int width, int height, cons
     if (r < 0 || width <= 0 || height <= 0)
         return;
     Region* region = &s_regions[r];
-    if (region->surface == 0 || region->pixels == nullptr || x0 < 0 || y0 < 0 || x0 + width > region->width
-        || y0 + height > region->height)
+    if (region->surface == 0 || region->pixels == nullptr || x0 < 0 || y0 < 0 || width > region->width
+        || height > region->height || x0 > region->width - width || y0 > region->height - height)
         return;
     CheckPixels();
     s_inPixels = 1;

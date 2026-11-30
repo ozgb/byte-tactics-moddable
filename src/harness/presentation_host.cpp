@@ -665,7 +665,7 @@ static const char* FeedFinish(void* state)
         if (sscanf(row, "tail %u", &sounds) == 1)
             return FeedSounds(f, sounds, NULL);
     }
-    return NULL;
+    return "scopes.txt has no tail row";
 }
 
 static void FeedClose(void* state)
@@ -696,21 +696,31 @@ static FILE* OpenIn(const char* directory, const char* name, const char** error,
 
 PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
 {
+    static char openError[700];
     FeedLines* f = (FeedLines*)calloc(1, sizeof(FeedLines));
     PhFeed* feed = (PhFeed*)calloc(1, sizeof(PhFeed));
-    f->line = (char*)malloc(FEED_LINE);
-    f->uiLine = (char*)malloc(FEED_SMALL);
-    f->commandLine = (char*)malloc(FEED_SMALL);
+    if (f != NULL && feed != NULL) {
+        f->line = (char*)malloc(FEED_LINE);
+        f->uiLine = (char*)malloc(FEED_SMALL);
+        f->commandLine = (char*)malloc(FEED_SMALL);
+    }
+    if (f == NULL || feed == NULL || f->line == NULL || f->uiLine == NULL || f->commandLine == NULL) {
+        if (f != NULL)
+            FeedClose(f);
+        free(feed);
+        *error = "no memory for the native feed";
+        return NULL;
+    }
     feed->state = f;
     feed->begin = FeedBegin;
     feed->end = FeedEnd;
     feed->finish = FeedFinish;
     feed->close = FeedClose;
-    f->display = OpenIn(directory, "displaylist.txt", error, f->error);
-    f->sound = f->display != NULL ? OpenIn(directory, "sound.txt", error, f->error) : NULL;
-    f->ui = f->sound != NULL ? OpenIn(directory, "ui.txt", error, f->error) : NULL;
-    f->commands = f->ui != NULL ? OpenIn(directory, "commands.txt", error, f->error) : NULL;
-    f->scopes = f->commands != NULL ? OpenIn(directory, "scopes.txt", error, f->error) : NULL;
+    f->display = OpenIn(directory, "displaylist.txt", error, openError);
+    f->sound = f->display != NULL ? OpenIn(directory, "sound.txt", error, openError) : NULL;
+    f->ui = f->sound != NULL ? OpenIn(directory, "ui.txt", error, openError) : NULL;
+    f->commands = f->ui != NULL ? OpenIn(directory, "commands.txt", error, openError) : NULL;
+    f->scopes = f->commands != NULL ? OpenIn(directory, "scopes.txt", error, openError) : NULL;
     if (f->scopes == NULL) {
         FeedClose(f);
         free(feed);

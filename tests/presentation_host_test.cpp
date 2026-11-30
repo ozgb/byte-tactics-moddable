@@ -206,6 +206,6 @@ int main()
     TestCalls();
     TestReader();
     if (!s_failed)
-        printf("presentation_host_test: ok\n");
+        printf("presentation_host_test: all passed\n");
     return s_failed;
 }

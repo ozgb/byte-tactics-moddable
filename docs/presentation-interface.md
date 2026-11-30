@@ -96,6 +96,16 @@ The item calls carry the fields of the kind's row in that table, in its order. S
 area and which have it from their fields. A draw whose area would be empty may be made or left out. A model is a
 `DisplayModelItem` with its pieces.
 
+**What the host refuses.** A display call that cannot be drawn ends the run with an import refusal (`import <name>: ...`), not with
+a crash, and the gate reports it as the module's error: `TargetCreate` with a width or height outside 1 to 16384
+(`the size is outside 1 to 16384`) or a name longer than 127 bytes (`the name is longer than 127 bytes`); `Model` or `Cargo` with a
+type and model name too long for the host's line (`the type and model names are longer than the host's line allows`);
+`Pixels` whose picture is not defined or does not fit its target; `Copy` whose source rectangle is not inside its source
+surface; `Terrain` of another map than the scenario's, or whose scroll and size are not inside the map; a picture, model, font or
+surface that was never made or that exceeds the host's tables (64 surfaces); `Cargo` with no model before it. The refusal text
+after the import's name names the fault. A `Clip` is not refused: the host cuts it to the target's surface, so a clip larger than the
+target draws as the whole target.
+
 The calls pass plain data, never a line of a log: the host writes the log text from the values. A model's `cache` is a
 `DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`), and its `key` is a `DisplayModelKey` and a
 number. A `Shard`'s face is a picture name, or a colour when the picture is null. A float (`build`, `light`) is the IEEE 754

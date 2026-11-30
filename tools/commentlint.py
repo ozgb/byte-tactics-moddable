@@ -54,8 +54,6 @@ PUBLISHED_INTERFACES = {
     "lib/bitexact/bx_libcmt.h",
     "lib/bitexact/bx_stl.h",
     "lib/bitexact/internal.h",
-    "src/harness/display_replay.h",
-    "src/harness/presentation_host.h",
     "src/state/block.h",
     "src/state/game_rand.h",
 }

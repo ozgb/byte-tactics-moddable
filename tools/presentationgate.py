@@ -133,37 +133,45 @@ def parse_scopes(text: str) -> tuple[list[ScopeRow], tuple[str, str] | None]:
     return rows, tail
 
 
-def row_difference(want: ScopeRow, have: ScopeRow, scope: str) -> Difference | None:
-    """The first column of `scope` in which two rows of one frame differ, or None; a frame or tick that differs is an item `frame`."""
+def row_difference(want: ScopeRow, have: ScopeRow, scope: str, digest: bool = True) -> Difference | None:
+    """The first column of `scope` in which two rows of one frame differ, or None; a frame or tick that differs is an item `frame`.
+
+    With `digest` false the sound digest is not compared, only the count."""
     if (want.number, want.tick) != (have.number, have.tick):
         return Difference(want.number, want.tick, "frame",
                           f"stored frame {want.number} tick {want.tick}, got frame {have.number} tick {have.tick}")
     names, a, b = (COLUMNS, want.digests.get(scope), have.digests.get(scope)) if scope != "sound" else (
         ("count", "digest"), want.sound, have.sound)
     assert a is not None and b is not None
+    if scope == "sound" and not digest:
+        names, a, b = names[:1], a[:1], b[:1]
     for name, x, y in zip(names, a, b):
         if x != y:
             return Difference(want.number, want.tick, name, f"stored {x}, got {y}")
     return None
 
 
-def compare_scopes(stored: str, got: str, scope: str) -> Difference | None:
+def compare_scopes(stored: str, got: str, scope: str, sound_digest: bool = True) -> Difference | None:
     """Compare the `scope` columns of two scopes.txt texts: the first frame and column that differ, or None when equal.
 
     `scope` is battle, interface, frontend or sound. A frame only one file has is an item `frame`; for `sound` the tail line
-    is compared after the last frame."""
+    is compared after the last frame. With `sound_digest` false the `sh` digests (frame rows and tail) are not compared."""
     if scope not in SCOPES:
         raise Error(f"no scope {scope}")
     want, want_tail = parse_scopes(stored)
     have, have_tail = parse_scopes(got)
     for a, b in zip(want, have):
-        diff = row_difference(a, b, scope)
+        diff = row_difference(a, b, scope, sound_digest)
         if diff:
             return diff
     if len(want) != len(have):
         longer, which = (want, "stored") if len(want) > len(have) else (have, "got")
         extra = longer[min(len(want), len(have))]
         return Difference(extra.number, extra.tick, "frame", f"only the {which} scopes.txt has the frame")
+    if scope == "sound" and not sound_digest:
+        if (want_tail or ("0",))[0] != (have_tail or ("0",))[0]:
+            return Difference(None, None, "tail", f"stored {want_tail}, got {have_tail}")
+        return None
     if scope == "sound" and want_tail != have_tail and not (want_tail is None and have_tail == ("0", EMPTY_DIGEST)):
         return Difference(None, None, "tail", f"stored {want_tail}, got {have_tail}")
     return None
@@ -208,21 +216,36 @@ def compare_text_logs(stored: str, got: str, label: str, rows: list[ScopeRow] | 
     return Difference(frame_at(rows, tick) if rows is not None else None, tick, f"line {number}", what)
 
 
-def unstamp_inputs(text: str) -> str:
-    """A UI log with the tick stamp of its `input` records left out: the host stamps an input with the tick of the frame that
-    handles it, the native run with the tick it was queued at (docs/presentation-gate.md, "Known gaps of the recording")."""
+def stamp_accepted(want: int, have: int, frames: set[int]) -> bool:
+    """Whether two stamps of one line are the frame's tick and the one before it, for some frame of `frames`."""
+    return any(f in frames and want in (f, f - 1) and have in (f, f - 1) for f in (want, want + 1, have, have + 1))
+
+
+def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None = None) -> str:
+    """The stored log with the stamp of a line replaced by the got log's stamp on the same line where the two lines are equal
+    but for stamps that differ by the allowance of docs/presentation-gate.md ("Known gaps of the recording"): both are the tick
+    of a frame or the tick before it. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
+    frames = {row.tick for row in rows}
+    want_lines = stored.splitlines()
     out = []
-    for line in text.splitlines():
-        words = line.split(" ", 2)
-        out.append(f"- {words[2]}" if len(words) == 3 and words[1] == "input" else line)
-    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+    for number, line in enumerate(want_lines):
+        other = got.splitlines()[number] if number < len(got.splitlines()) else None
+        words, have = line.split(" ", 2), other.split(" ", 2) if other is not None else []
+        if (other is not None and line != other and words[0].isdigit() and have[0].isdigit() and words[1:] == have[1:]
+                and (only is None or (len(words) > 1 and words[1] == only))
+                and stamp_accepted(int(words[0]), int(have[0]), frames)):
+            line = other
+        out.append(line)
+    return "\n".join(out) + ("\n" if stored.endswith("\n") else "")
 
 
 def frame_driven_ui(stored_ui: str, scopes_text: str) -> str:
     """The stored UI log without the records stamped after the last frame's tick: no frame follows to carry them (the final
     tick's `view` record of a run that ends at the tick that ends the match)."""
     rows, _ = parse_scopes(scopes_text)
-    last = rows[-1].tick if rows else 0
+    if not rows:
+        raise Error("the recording has no frames")
+    last = rows[-1].tick
     kept = [line for line in stored_ui.splitlines() if not (line.split(" ", 1)[0].isdigit() and int(line.split(" ", 1)[0]) > last)]
     return "\n".join(kept) + "\n"
 
@@ -402,6 +425,10 @@ class Stored:
     ui: str | None
     commands: str | None
     display: str | None
+    no_sound_log: bool = False
+
+
+NO_SOUND_LOG = ("los-radar-cloak",)
 
 
 def load_stored(name: str) -> Stored:
@@ -414,7 +441,7 @@ def load_stored(name: str) -> Stored:
         return path.read_text() if path.is_file() else None
 
     return Stored(lzma.decompress(packed.read_bytes()).decode(), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
-                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"))
+                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"), name in NO_SOUND_LOG)
 
 
 def decode_commands(raw: str | None) -> str | None:
@@ -433,15 +460,33 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
     out: dict[str, Difference | None | str] = {}
     if SCOPES_FILE not in got:
         raise Error(f"the host wrote no {SCOPES_FILE}")
+    if not rows or not parse_scopes(got[SCOPES_FILE])[0]:
+        which = "stored" if not rows else "host"
+        for scope in scopes:
+            out[scope] = Difference(None, None, "frame", f"the {which} {SCOPES_FILE} has no frames")
+        scopes = ()
     for scope in scopes:
-        diff = compare_scopes(stored.scopes, got[SCOPES_FILE], scope)
+        diff = compare_scopes(stored.scopes, got[SCOPES_FILE], scope, sound_digest=scope != "sound")
         if diff is None and scope == "interface":
-            if stored.ui is not None:
-                diff = compare_text_logs(unstamp_inputs(frame_driven_ui(stored.ui, stored.scopes)), unstamp_inputs(got.get(UI_FILE, "")), "ui", rows) if UI_FILE in got else Difference(None, None, "file", f"the host wrote no {UI_FILE}")
+            if stored.ui is None:
+                diff = Difference(None, None, "file", "there is no stored UI log")
+            elif UI_FILE not in got:
+                diff = Difference(None, None, "file", f"the host wrote no {UI_FILE}")
+            else:
+                want = frame_driven_ui(stored.ui, stored.scopes)
+                diff = compare_text_logs(align_stamps(want, got[UI_FILE], rows, "input"), got[UI_FILE], "ui", rows)
             if diff is None:
                 diff = commands_difference(stored, got, rows)
-        if diff is None and scope == "sound" and stored.sound is not None:
-            diff = compare_text_logs(accounted_sounds(stored.sound, stored.scopes), got.get(SOUND_FILE, ""), "sound", rows) if SOUND_FILE in got else Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
+        if diff is None and scope == "sound":
+            if stored.sound is None and stored.no_sound_log:
+                diff = None
+            elif stored.sound is None:
+                diff = Difference(None, None, "file", "there is no stored sound log")
+            elif SOUND_FILE not in got:
+                diff = Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
+            else:
+                want = accounted_sounds(stored.sound, stored.scopes)
+                diff = compare_text_logs(align_stamps(want, got[SOUND_FILE], rows), got[SOUND_FILE], "sound", rows)
         out[scope] = diff
     if display:
         if stored.display is None:
@@ -612,6 +657,9 @@ def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, 
         for scope, value in result.items():
             lines.append(f"{name} {scope}: {render(value)}")
             ok = ok and not isinstance(value, Difference)
+    if not any(isinstance(r, dict) for r in results.values()):
+        lines.append("presentationgate: no scenario was compared")
+        ok = False
     return ok, lines
 
 

@@ -174,8 +174,10 @@ IMPORT(DisplayTargetCreate)
 {
     FLUSH();
     TEXT("TargetCreate", 0, name);
-    if (a[1].i32 < 1 || a[2].i32 < 1)
-        return GlueImportError("TargetCreate", "the size is below 1");
+    if (a[1].i32 < 1 || a[2].i32 < 1 || a[1].i32 > 16384 || a[2].i32 > 16384)
+        return GlueImportError("TargetCreate", "the size is outside 1 to 16384");
+    if (strlen(name) > 127)
+        return GlueImportError("TargetCreate", "the name is longer than 127 bytes");
     DdTargetCreate(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -464,6 +466,8 @@ const char* ModelLine(const char* import, const char* kind, wasmtime_val_raw_t* 
         error = Spelled(import, model);
     if (error != nullptr)
         return error;
+    if (strlen(type) + strlen(model) + 640 > cap)
+        return GlueImportError(import, "the type and model names are longer than the host's line allows");
     if (item.pieceCount < 0 || item.pieceCount > kMaxPieces)
         return GlueImportError(import, "the piece count is outside 0 to 512");
     if (item.pieceCount > 0) {
@@ -996,7 +1000,16 @@ const unsigned kImportCount = sizeof kImports / sizeof kImports[0];
 
 const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
 {
-    return kImports[(size_t)user].function(a);
+    const GlueImport& import = kImports[(size_t)user];
+    jmp_buf refuse;
+    g_ddRefuse = &refuse;
+    if (setjmp(refuse) != 0) {
+        g_ddRefuse = nullptr;
+        return GlueImportError(import.name, g_ddRefusal);
+    }
+    const char* error = import.function(a);
+    g_ddRefuse = nullptr;
+    return error;
 }
 
 char s_error[400];

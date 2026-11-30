@@ -182,6 +182,68 @@ class Comparison(unittest.TestCase):
         self.assertTrue(gate.render(result["interface"]).startswith("differs: "))
 
 
+class Stamps(unittest.TestCase):
+    def setUp(self) -> None:
+        self.scopes = gate.scopes_from_list(SYNTHETIC.replace("frame 2 1 1 aa", "frame 2 10 1 aa"), VIEWS)
+
+    def got(self, ui_stamp: int | None = None, sound_stamp: int | None = None) -> dict[str, str]:
+        ui = "bt-ui 2\n" + (f"{ui_stamp} input mouse move 1 2\n" if ui_stamp is not None else "")
+        sound = "bt-sound 1\n" + (f"{sound_stamp} play A 0 - - -\n" if sound_stamp is not None else "")
+        return {gate.SCOPES_FILE: self.scopes, gate.UI_FILE: ui, gate.SOUND_FILE: sound}
+
+    def judged(self, stored_stamp: int, got_stamp: int, scope: str) -> gate.Difference | None | str:
+        sounds = scope == "sound"
+        scopes = gate.scopes_from_list(SYNTHETIC.replace("frame 2 1 1 aa", "frame 2 10 1 aa"), VIEWS,
+                                       {2: ("1", "00000000000000ff" if stored_stamp else "00000000000000fe")} if sounds else None)
+        stored = gate.Stored(scopes, f"bt-sound 1\n{stored_stamp} play A 0 - - -\n" if sounds else None,
+                             f"bt-ui 2\n{stored_stamp} input mouse move 1 2\n" if not sounds else None, None, None)
+        got = {gate.SCOPES_FILE: scopes}
+        if sounds:
+            got[gate.SOUND_FILE] = f"bt-sound 1\n{got_stamp} play A 0 - - -\n"
+        else:
+            got[gate.UI_FILE] = f"bt-ui 2\n{got_stamp} input mouse move 1 2\n"
+        return gate.judge(stored, got, (scope,), display=False)[scope]
+
+    def test_input_stamp_is_the_frame_tick_or_the_one_before(self) -> None:
+        for stored, got in ((10, 10), (9, 10), (10, 9), (0, 0)):
+            self.assertIsNone(self.judged(stored, got, "interface"), (stored, got))
+        for stored, got in ((10, 60), (60, 10), (8, 10), (10, 11), (5, 6)):
+            self.assertIsInstance(self.judged(stored, got, "interface"), gate.Difference, (stored, got))
+
+    def test_sound_stamp_is_the_frame_tick_or_the_one_before_and_sh_is_not_compared(self) -> None:
+        for stored, got in ((10, 10), (9, 10)):
+            self.assertIsNone(self.judged(stored, got, "sound"), (stored, got))
+        for stored, got in ((10, 60), (8, 10)):
+            self.assertIsInstance(self.judged(stored, got, "sound"), gate.Difference, (stored, got))
+
+    def test_sound_count_still_compared(self) -> None:
+        stored = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("1", "00000000000000ff")})
+        got = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("2", "00000000000000ff")})
+        diff = gate.compare_scopes(stored, got, "sound", sound_digest=False)
+        assert diff is not None
+        self.assertEqual(diff.item, "count")
+
+    def test_a_missing_stored_log_is_a_difference(self) -> None:
+        got = self.got()
+        for scope, stored in (("interface", gate.Stored(self.scopes, "bt-sound 1\n", None, None, None)),
+                              ("sound", gate.Stored(self.scopes, None, "bt-ui 2\n", None, None))):
+            result = gate.judge(stored, got, (scope,), display=False)[scope]
+            self.assertIsInstance(result, gate.Difference, scope)
+
+    def test_a_recording_with_no_frames_is_a_difference(self) -> None:
+        empty = f"{gate.SCOPES_HEADER}\ntail 0 {gate.EMPTY_DIGEST}\n"
+        stored = gate.Stored(empty, "bt-sound 1\n", "bt-ui 2\n1 view 1\n", None, None)
+        got = {gate.SCOPES_FILE: empty, gate.UI_FILE: "bt-ui 2\n", gate.SOUND_FILE: "bt-sound 1\n"}
+        result = gate.judge(stored, got, display=False)
+        for scope in gate.SCOPES:
+            self.assertIsInstance(result[scope], gate.Difference, scope)
+
+    def test_an_empty_run_fails(self) -> None:
+        ok, lines = gate.check(Path("TotalA.exe"), None, [], gate.SCOPES, True, None)
+        self.assertFalse(ok)
+        self.assertIn("no scenario was compared", lines[-1])
+
+
 class StoredData(unittest.TestCase):
     def test_every_recording_has_scopes_and_lists_its_scopes(self) -> None:
         names = gate.recorded()

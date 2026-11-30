@@ -54,10 +54,10 @@ other, so the four together are the whole of it:
 | `battle` | The items of the battle view: terrain, units, features, projectiles, explosions, fog, selection boxes, drawn on `screen` inside `128 32 640 448`. | The `bc bo bs` columns of `scopes.txt`, against the stored `scopes.txt`. |
 | `interface` | The panels, minimap, menus and dialogs drawn over a battle, the items on other targets, the frame line and the cursor line of a frame with a view; the UI log; the commands the interface sends. | The `ic io is` columns; `ui.txt` against `reference/ui`; `commands.txt`, decoded by `tools/interfacelog.py`, against `reference/commands`. |
 | `frontend` | The items of the frames with no view: the loading screens before every match and the frontend's menus; the frame and cursor lines of those frames. | The `fc fo fs` columns. |
-| `sound` | The sound requests of each frame and of the tail. | The `sc sh` columns; `sound.txt` against `reference/sounds`. |
+| `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
-file the reference has none of (one scenario has no sound log) is not compared, and the line says so.
+stored UI or sound log that is missing is a difference (one scenario, `los-radar-cloak`, has none: the reference run wrote an empty sound log, so its sound scope is judged by the `sc` column and the tail's count alone).
 
 `display` is not a scope but a cross-check that is always run: the host's `display.txt` as a whole against
 `reference/display`, one digest for each frame whatever its scope. It catches an item that is in no scope's column but
@@ -221,9 +221,11 @@ real presentation.
 
 The recording holds a frame's inputs and nothing else, so a frame-driven module cannot reproduce four details of the stored logs. The gate leaves each out of the comparison, and no stored data changes:
 
-- **The stamp of an `input` record** of the UI log. The host stamps an input with the tick of the frame that handles it. The native run stamps an `input T.F` event with the tick it was queued at, the frame before. The gate compares `input` records without their tick (`unstamp_inputs`).
+- **The stamp of an `input` record** of the UI log. The host stamps an input with the tick of the frame that handles it. The native run stamps an `input T.F` event with the tick it was queued at, the frame before. The gate accepts an `input` record whose two stamps are the frame's tick or the tick before it, and compares the stamp as any other field otherwise: an input delivered later than that differs.
 - **Sounds asked after the last frame** that the `tail` row of `scopes.txt` does not count (`ui-dialogs` has three at tick 61). The gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`).
 - **UI records after the last frame.** A run ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).
 - **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
 - **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.
-- **Sound stamps (open).** A native sound asked by a mouse selection is stamped one tick before the frame's tick, and a module's `Play` carries no tick, so the host stamps with the frame's tick. The native feeder replays the native stamp, which hides this. The `sh` column of `scopes.txt` digests those stamps, so a real module can differ from the stored `sh` in such frames until the recording holds a per-sound tick (#1331 comments).
+- **Sound stamps.** A native sound asked by a mouse selection is stamped one tick before the frame's tick, and a module's `Play` carries no tick, so the host stamps with the frame's tick. In the `sound` scope the gate accepts a sound line whose two stamps are the frame's tick or the tick before it, and compares the stamp otherwise. Because the `sh` digest of `scopes.txt` covers the stamps, the `sound` scope compares the `sc` count and the sound log lines and not `sh`, so a stamp one tick off does not fail a correct module.
+- **A recording with no frames** is a difference in every scope: with no frame there is no tick to relate a log line to.
+- **A missing stored UI or sound log** is a difference in its scope. A run in which no scenario is compared fails.

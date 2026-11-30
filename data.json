@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-30T08:54:25+00:00",
+ "generated": "2026-11-30T09:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 85,
-   "total": 87
+   "total": 88
   },
   "180": {
    "done": 46,
@@ -614,7 +614,7 @@
    "spec": "done",
    "spec_pin": 84,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1199,
     "title": "Spec: Write the orders spec for btm",
@@ -623,6 +623,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 90,
+     "title": "Update: Pin the orders spec to interfaces-v109",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/90",
+     "live": true
+    },
     {
      "number": 80,
      "title": "Implementer: impl/orders-v84",
@@ -642,13 +649,6 @@
      "title": "Implementer: impl/orders",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/72",
-     "live": false
-    },
-    {
-     "number": 61,
-     "title": "Add: Specify the orders subsystem",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/61",
      "live": false
     }
    ]

@@ -236,5 +236,103 @@
   ],
   "results": [
    ["replay", [["o result 18"]]]
+  ]},
+ {"name": "send_pointer",
+  "calls": [
+   ["presentation", "host/presentation_send_pointer.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: pointer argument 0 is outside the module memory"}]
+  ]},
+ {"name": "send_past",
+  "calls": [
+   ["presentation", "host/presentation_send_past.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the event runs past the module memory"}]
+  ]},
+ {"name": "send_kind",
+  "calls": [
+   ["presentation", "host/presentation_send_kind.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the kind is not a PresentationCommandKind"}]
+  ]},
+ {"name": "send_size_cancel_larger",
+  "calls": [
+   ["presentation", "host/presentation_send_size_cancel_larger.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_cancel_smaller",
+  "calls": [
+   ["presentation", "host/presentation_send_size_cancel_smaller.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_leave_game_larger",
+  "calls": [
+   ["presentation", "host/presentation_send_size_leave_game_larger.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_leave_game_smaller",
+  "calls": [
+   ["presentation", "host/presentation_send_size_leave_game_smaller.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_compact_ranks_larger",
+  "calls": [
+   ["presentation", "host/presentation_send_size_compact_ranks_larger.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_compact_ranks_smaller",
+  "calls": [
+   ["presentation", "host/presentation_send_size_compact_ranks_smaller.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_forget_attacker_larger",
+  "calls": [
+   ["presentation", "host/presentation_send_size_forget_attacker_larger.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_size_forget_attacker_smaller",
+  "calls": [
+   ["presentation", "host/presentation_send_size_forget_attacker_smaller.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the size is not the payload's size of its kind"}]
+  ]},
+ {"name": "send_pair_pointer_past",
+  "calls": [
+   ["presentation", "host/presentation_send_pair_pointer_past.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: pointer argument 0 is outside the module memory"}]
+  ]},
+ {"name": "send_pair_past_kind",
+  "calls": [
+   ["presentation", "host/presentation_send_pair_past_kind.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the event runs past the module memory"}]
+  ]},
+ {"name": "send_pair_kind_size",
+  "calls": [
+   ["presentation", "host/presentation_send_pair_kind_size.wasm"]
+  ],
+  "results": [
+   ["presentation", {"error": "import", "modules": ["presentation"], "message": "import Send: the kind is not a PresentationCommandKind"}]
   ]}
 ]}

@@ -51,7 +51,7 @@ the wrong call, or a missing one, is `differs`.
 | `commands` | the delivery of the commands of a tick (`docs/commands.md`, sections 1 and 2): their order and the tick each precedes |
 | `loader` | the manifest and module checks of `docs/module-abi.md`, section 5.2, and the start-up errors and traps of section 13 |
 | `fuel` | the fuel of section 11: the budget set for each tick, the fuel left, and the call at which a module runs out |
-| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, and the class word table of section 7.1 on fixtures of players and movement |
+| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, and the order of `Send`'s refusals (section 17) on fixtures of the presentation module |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
@@ -314,6 +314,7 @@ The gate makes no `call` or `fuel` call that names a module not loaded, and no `
 
 | Call | Arguments | Value |
 | --- | --- | --- |
+| `presentation` | module | runs a presentation module (section 17 of `docs/module-abi.md`) through one `Load` and one `Frame` with an empty frame input, and then `Shutdown`: `null`, or the error that ends the run (the presentation vectors, below) |
 | `replay` | recording, module | a list with one entry for each `call` line of the recording, in order: the list of the `i` lines of the imports the module calls once the recording's import lines for that call have run out (an import that differs from the next recorded line is a mismatch instead, which the list does not show), then the `w` lines, then the closing `o` lines (`docs/replay-format.md`, "Lines"), that the core's replay of that call gives, each a string without its indentation, as `"w SimGlobals.g_meteorScheduleGap 1800"` |
 
 The recording, in `reference/core/host/`, is a file of `tests/replay/wind_meteors/` with what the core must produce taken
@@ -381,6 +382,33 @@ holds the same word, or -1:
 | `class_word_condition` | players `Apply`: the word at 0 of `victory[0]` of `Game.list_391ed`, a `VictoryKillAllMobileUnits` | `o result 35`, that class's entry, after the `w` lines of every field of the write set the call reaches, none of which it changed |
 | `class_word_condition_base` | as `class_word_condition`, the word at 12, the class's `UnitScanVisitor` base | `o result 36`, the entry of that base of the class |
 | `class_word_goal` | movement `HasNetState`: the word at 0 of `obj` of the argument's `motion`, a `LiteGoal` | `o result 18`, that class's entry |
+
+**The presentation vectors** (section 17 of `docs/module-abi.md`, "`Send`'s size rule"). Each is one `presentation` call
+of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the fuel pass. A fixture is shaped
+as the presentation entry of the game manifest: it imports the memory, the table and `commands` `Send`, and exports
+`Load`, `Frame` and `Shutdown`. `Load` returns 0, and `Frame` stores a kind at an address (or none) and calls `Send` with
+an address and a size. The core runs it as its host runs the presentation module: the manifest is the `modules.json` of
+the inputs directory, the `Load` record's view seed is 0 and its screen 640 by 480, and the frame input has frame 0, tick
+0, no inputs, no events and no view. The value of a refusal is `{"error": "import", "modules": ["presentation"],
+"message": TEXT}`, TEXT as section 13 gives it from `import ` to the end of its line; a trap or running out of fuel ends
+the run with an error of the loader classes and the modules `["presentation"]`, and a module that `Send` does not refuse
+gives `null`. The memory is 345178112 bytes (5267 pages), and 688192 is an address inside it:
+
+| Vector | `Frame` stores, then calls `Send` with | Value: `import Send:` and |
+| --- | --- | --- |
+| `send_pointer` | nothing; address 0xF0000000, size 12 | `pointer argument 0 is outside the module memory` |
+| `send_past` | kind 296 (`ORDERS_CANCEL`) at 345178108, the last word; that address, size 12 | `the event runs past the module memory` |
+| `send_kind` | kind 999 at 688192; that address, size 12 | `the kind is not a PresentationCommandKind` |
+| `send_size_cancel_larger`, `send_size_cancel_smaller` | kind 296 (`ORDERS_CANCEL`, an `OrdersCancel` of 12 bytes) at 688192; that address, size 16 and 8 | `the size is not the payload's size of its kind` |
+| `send_size_leave_game_larger`, `send_size_leave_game_smaller` | kind 202 (`PLAYERS_LEAVE_GAME`, a `PlayersEventHeader` of 8 bytes) at 688192; that address, size 12 and 4 | `the size is not the payload's size of its kind` |
+| `send_size_compact_ranks_larger`, `send_size_compact_ranks_smaller` | kind 205 (`PLAYERS_COMPACT_RANKS`, a `PlayersEventHeader`) at 688192; that address, size 12 and 4 | `the size is not the payload's size of its kind` |
+| `send_size_forget_attacker_larger`, `send_size_forget_attacker_smaller` | kind 398 (`UNITS_FORGET_ATTACKER`, a `UnitsEventHeader` of 8 bytes) at 688192; that address, size 12 and 4 | `the size is not the payload's size of its kind` |
+| `send_pair_pointer_past` | nothing; address 0xF0000000, size 100000: outside the memory, and past it | `pointer argument 0 is outside the module memory` |
+| `send_pair_past_kind` | kind 999 at 345178108; that address, size 12: past the memory, and not a kind | `the event runs past the module memory` |
+| `send_pair_kind_size` | kind 999 at 688192; that address, size 13: not a kind, and no kind's size | `the kind is not a PresentationCommandKind` |
+
+The last three are the adjacent pairs of the order, each refused by the earlier check, so a host that makes any two
+adjacent checks in the other order fails one of them (`tools/test_coregate.py` checks it).
 
 The gate never gives the core the in-repo engine's wind_meteors module. The module is the one that comes with the
 core's submission (below): the clean room's own, which the module gate has judged.

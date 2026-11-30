@@ -497,7 +497,18 @@ add_custom_command(
           $<TARGET_OBJECTS:core_wasm_adapter_objects> $<TARGET_FILE:wasmloader> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
   DEPENDS core_wasm_adapter_objects wasmloader $<TARGET_OBJECTS:core_wasm_adapter_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
   VERBATIM COMMAND_EXPAND_LISTS)
-add_custom_target(core_wasm_adapter DEPENDS "${CMAKE_BINARY_DIR}/core_wasm_adapter.exe")
+add_library(core_presentation_adapter_objects OBJECT src/host/win32/library.cpp src/wasm/presentation_glue.cpp src/wasm/module_glue.cpp src/harness/presentation_host.cpp src/harness/view_block.cpp tests/core_presentation_adapter.cpp)
+target_include_directories(core_presentation_adapter_objects PRIVATE "${CMAKE_SOURCE_DIR}/include")
+target_include_directories(core_presentation_adapter_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}" "${CMAKE_SOURCE_DIR}/lib/wasmloader" "${CMAKE_SOURCE_DIR}/third_party/wasmtime/include")
+target_compile_options(core_presentation_adapter_objects PRIVATE ${GAME_COMPILE_OPTIONS})
+add_custom_command(
+  OUTPUT "${CMAKE_BINARY_DIR}/core_presentation_adapter.exe"
+  COMMAND "${LLD_LINK}" /nologo /machine:x86 /subsystem:console /out:${CMAKE_BINARY_DIR}/core_presentation_adapter.exe /libpath:${CMAKE_BINARY_DIR}/lib /incremental:no /safeseh:no /opt:ref /force:unresolved
+          $<TARGET_OBJECTS:core_presentation_adapter_objects> $<TARGET_FILE:wasmloader> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
+  DEPENDS core_presentation_adapter_objects wasmloader $<TARGET_OBJECTS:core_presentation_adapter_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
+  VERBATIM COMMAND_EXPAND_LISTS)
+add_custom_target(core_presentation_adapter DEPENDS "${CMAKE_BINARY_DIR}/core_presentation_adapter.exe")
+add_custom_target(core_wasm_adapter DEPENDS "${CMAKE_BINARY_DIR}/core_wasm_adapter.exe" "${CMAKE_BINARY_DIR}/core_presentation_adapter.exe")
 
 add_library(ref_test_objects OBJECT src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp tests/ref_test.cpp)
 target_include_directories(ref_test_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")

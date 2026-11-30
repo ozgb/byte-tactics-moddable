@@ -837,7 +837,7 @@ field behind"): the position is `(x,z)` or `null` (the cell now holds 0), and th
 native caller's does. The call does not deliver economy's inbox first, so it is answered as of economy's last run. The
 check is made only in a test-mode run, and it is a fatal error only when a RESET or LOAD of the asking unit is pending in
 economy's inbox (`RequestGranted: a RESET or LOAD of the asking unit is pending in economy's inbox`); any other pending
-event leaves the call answered as of economy's last run (`docs/economy-interface.md`, sections 4 and 8). The engine's
+event leaves the call answered as of economy's last run. The engine's
 call that delivers units' inbox at once has no import: only units' handling of the unit states the network receives
 makes it, and that stays in the engine, so no module makes it and no slot matches it.
 

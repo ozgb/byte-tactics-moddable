@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -1143,6 +1144,22 @@ class ExportCacheTest(unittest.TestCase):
             warm = self.export(root, Path(out) / "b", cache)
             self.assertEqual((warm.hits, warm.misses), (cold.misses - 2, 2))
             self.assertEqual(kit_bytes(Path(out) / "a"), kit_bytes(Path(out) / "b"))
+
+    def test_an_entry_unused_for_the_cache_days_is_pruned_and_a_hit_renews_one(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, CACHE_SOURCE)
+            cache = Path(out) / "cache"
+            cold = self.export(root, Path(out) / "a", cache)
+            old = time.time() - (oraclekit.CACHE_DAYS + 1) * 86400
+            entries = sorted(cache.rglob("*.json"))
+            for entry in entries:
+                os.utime(entry, (old, old))
+            parts = oraclekit.Parts(cache)
+            parts.part("source", (root / "src" / "other.cpp").read_bytes(), lambda: [])
+            self.assertEqual(parts.hits, 1)
+            self.assertEqual(parts.prune(), cold.misses - 1)
+            self.assertEqual(len(list(cache.rglob("*.json"))), 1)
+            self.assertEqual(oraclekit.Parts(None).prune(), 0)
 
     def test_the_index_from_parts_is_speclints_index(self):
         with tempfile.TemporaryDirectory() as tmp:

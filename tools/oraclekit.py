@@ -42,7 +42,7 @@ in a key or a string of the schema is a hit, with its path in the schema.
 
 The export caches each file's own part of its indexes in $BT_ORACLEKIT_CACHE, else ~/.cache/bt-oraclekit/ (`Parts`): a source
 file's identifiers, code tokens, literals and defined functions and types, and a kit file's identifiers, each kept by the SHA-256
-of the file's bytes and of this tool and tools/speclint.py. Only parts are kept. Every run lists the source files and the kit's
+of the file's bytes and of this tool and tools/speclint.py, and removed after CACHE_DAYS days unused. Only parts are kept. Every run lists the source files and the kit's
 files afresh, reads each, and builds every index as the union of their parts, so a changed, added or removed file changes the
 index by construction; the leak check then judges every kit file against those indexes, and its verdict is never kept. A warm
 export writes the same bytes as a cold one.
@@ -112,6 +112,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import speclint
@@ -1084,6 +1085,7 @@ def structured_text(files: dict[str, bytes]) -> str:
 
 
 CACHE_ENV = "BT_ORACLEKIT_CACHE"
+CACHE_DAYS = 14
 TOOL_CODE = ("oraclekit.py", "speclint.py")
 
 
@@ -1128,6 +1130,7 @@ class Parts:
                 if entry.get("key") == key and "value" in entry:
                     value = entry["value"]
                     self.hits += 1
+                    os.utime(path)
             except (OSError, ValueError, AttributeError):
                 value = None
         if value is None:
@@ -1143,6 +1146,21 @@ class Parts:
                     pass
         self.memo[key] = value
         return value
+
+    def prune(self, days: float = CACHE_DAYS) -> int:
+        """Remove the entries no export has used for `days` days (a hit renews an entry); returns how many."""
+        if self.directory is None or not self.directory.is_dir():
+            return 0
+        cutoff = time.time() - days * 86400
+        removed = 0
+        for path in self.directory.glob("*/*/*"):
+            try:
+                if path.is_file() and path.stat().st_mtime < cutoff:
+                    path.unlink()
+                    removed += 1
+            except OSError:
+                continue
+        return removed
 
 
 def file_identifiers(data: bytes, parts: Parts) -> list[str]:
@@ -1502,7 +1520,8 @@ def main() -> None:
         sys.exit("oraclekit: the export does not match its manifest:\n" + "\n".join(problems))
     print(renames(counts))
     if parts.directory is not None:
-        print("oraclekit: %d parts from the cache, %d computed, in %s" % (parts.hits, parts.misses, parts.directory))
+        print("oraclekit: %d parts from the cache, %d computed, %d unused for %d days removed, in %s" % (
+            parts.hits, parts.misses, parts.prune(), CACHE_DAYS, parts.directory))
     print("oraclekit: wrote %d files and %s to %s (version %s)" % (
         len(manifest["files"]), MANIFEST, args.dir, manifest["version"]))
 

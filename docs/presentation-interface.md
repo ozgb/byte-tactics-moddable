@@ -101,10 +101,10 @@ a crash, and the gate reports it as the module's error: `TargetCreate` with a wi
 (`the size is outside 1 to 16384`) or a name longer than 127 bytes (`the name is longer than 127 bytes`); `Model` or `Cargo` with a
 type and model name too long for the host's line (`the type and model names are longer than the host's line allows`);
 `Pixels` whose picture is not defined or does not fit its target; `Copy` whose source rectangle is not inside its source
-surface; `Terrain` of another map than the scenario's, or whose scroll and size are not inside the map; a picture, model, font or
+surface or whose destination is not inside the clip; `Terrain` of another map than the scenario's, or whose scroll and size are not inside the map; a picture, model, font or
 surface that was never made or that exceeds the host's tables (64 surfaces); `Cargo` with no model before it. The refusal text
 after the import's name names the fault. A `Clip` is not refused: the host cuts it to the target's surface, so a clip larger than the
-target draws as the whole target.
+target draws as the whole target, for every item including `Blit` and `Text`, and a clip with nothing left inside the target draws nothing.
 
 The calls pass plain data, never a line of a log: the host writes the log text from the values. A model's `cache` is a
 `DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`), and its `key` is a `DisplayModelKey` and a

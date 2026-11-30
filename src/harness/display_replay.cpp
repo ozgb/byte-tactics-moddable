@@ -1190,11 +1190,19 @@ void DdClip(int x0, int y0, int x1, int y1)
     s_clipY1 = y1;
 }
 
+static int s_useX0, s_useY0, s_useX1, s_useY1;
+
 static int CurrentSurface(Surface* s)
 {
-    if (s_cur == nullptr || s_clipX0 >= s_clipX1 || s_clipY0 >= s_clipY1)
+    if (s_cur == nullptr)
         return 0;
-    SurfaceFor(s_cur, s, s_clipX0, s_clipY0, s_clipX1, s_clipY1);
+    s_useX0 = s_clipX0 > 0 ? s_clipX0 : 0;
+    s_useY0 = s_clipY0 > 0 ? s_clipY0 : 0;
+    s_useX1 = s_clipX1 < s_cur->width ? s_clipX1 : s_cur->width;
+    s_useY1 = s_clipY1 < s_cur->height ? s_clipY1 : s_cur->height;
+    if (s_useX0 >= s_useX1 || s_useY0 >= s_useY1)
+        return 0;
+    SurfaceFor(s_cur, s, s_useX0, s_useY0, s_useX1, s_useY1);
     return 1;
 }
 
@@ -1310,16 +1318,16 @@ void DdBlit(const char* source, int x, int y)
         src.height = s_sourceHeight;
     }
     Surface inside = s;
-    inside.pixels = s.pixels + (size_t)s_clipY0 * s.pitch + s_clipX0;
-    inside.width = s_clipX1 - s_clipX0;
-    inside.height = s_clipY1 - s_clipY0;
+    inside.pixels = s.pixels + (size_t)s_useY0 * s.pitch + s_useX0;
+    inside.width = s_useX1 - s_useX0;
+    inside.height = s_useY1 - s_useY0;
     if (s_record != 0) {
         inside.clip.left = 0;
         inside.clip.top = 0;
         inside.clip.right = inside.width - 1;
         inside.clip.bottom = inside.height - 1;
     }
-    DrawSurface(&inside, &src, x - s_clipX0, y - s_clipY0);
+    DrawSurface(&inside, &src, x - s_useX0, y - s_useY0);
 }
 
 void DdCopy(const char* source, int sx0, int sy0, int sx1, int sy1, int x, int y)
@@ -1334,6 +1342,8 @@ void DdCopy(const char* source, int sx0, int sy0, int sx1, int sy1, int x, int y
     }
     if (sx0 < 0 || sy0 < 0 || sx1 < sx0 || sy1 < sy0 || sx1 >= from->width || sy1 >= from->height)
         ReplayFail("a copy whose source rectangle is outside its source: ", source);
+    if (x < s.clip.left || y < s.clip.top || (long long)x + (sx1 - sx0) > s.clip.right || (long long)y + (sy1 - sy0) > s.clip.bottom)
+        ReplayFail("a copy whose destination is outside the clip: ", source);
     Surface src;
     SurfaceFor(from, &src, 0, 0, from->width, from->height);
     Rect r;
@@ -1472,8 +1482,8 @@ void DdText(const char* font, int fore, int back, int key, int x, int y, const c
     d->foreColor = fore;
     d->backColor = back;
     d->keyColor = key;
-    s.clip.right = s_clipX1;
-    s.clip.bottom = s_clipY1;
+    s.clip.right = s_useX1;
+    s.clip.bottom = s_useY1;
     DrawString(&s, (unsigned char*)text, x, y, -1);
     d->font = oldFont;
     d->foreColor = oldFore;

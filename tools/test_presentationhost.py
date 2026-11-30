@@ -50,6 +50,7 @@ REFUSALS = {
     "refuse_pixels_overflow": "import Pixels: a pixels item whose picture does not fit its target: p",
     "refuse_pixels_undefined": "import Pixels: a picture name without its frame: nope",
     "refuse_copy_source": "import Copy: a copy whose source rectangle is outside its source: src",
+    "refuse_copy_destination": "import Copy: a copy whose destination is outside the clip: src",
     "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
 }
 for kind in ("cancel", "compact_ranks", "leave_game", "forget_attacker"):
@@ -105,11 +106,12 @@ class Hosted(unittest.TestCase):
             shutil.rmtree(run.parent, ignore_errors=True)
 
     def test_a_clip_past_the_target_draws_inside_it(self):
-        run = play("clip_past_target")
-        try:
-            self.assertTrue((run / "display.txt").is_file())
-        finally:
-            shutil.rmtree(run.parent, ignore_errors=True)
+        for name in ("clip_past_target", "clip_past_target_blit_text"):
+            run = play(name)
+            try:
+                self.assertTrue((run / "display.txt").is_file(), name)
+            finally:
+                shutil.rmtree(run.parent, ignore_errors=True)
 
     def test_frame_returning_one_ends_the_run(self):
         run = play("calls")
@@ -144,7 +146,7 @@ class Hosted(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "clip_past_target", "trap_unreachable", "fuel_loop"]:
+        for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "trap_unreachable", "fuel_loop"]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

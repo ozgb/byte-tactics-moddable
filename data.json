@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T03:05:05+00:00",
+ "generated": "2026-11-30T04:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 87
   },
   "180": {
-   "done": 45,
+   "done": 46,
    "total": 56
   }
  },
@@ -548,31 +548,31 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 4,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 103,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1197,
     "title": "Spec: Write the scripts spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1197",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 75,
      "title": "Implementer: impl/scripts",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/75",
-     "live": true
+     "live": false
     },
     {
      "number": 68,
      "title": "Docs: Add the scripts spec",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/68",
-     "live": true
+     "live": false
     }
    ]
   },

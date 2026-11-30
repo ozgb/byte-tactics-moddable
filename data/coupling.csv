@@ -1726,12 +1726,12 @@ harness,game,call,ApplySlotsToGamePlayers,1
 harness,game,call,ExecuteCommandLine,1
 harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
-harness,game,call,LoadAddress,1
+harness,game,call,LoadAddress,2
 harness,game,call,LoadAddressIfLoadData,2
-harness,game,call,LoadDataAttached,1
+harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
-harness,game,call,LoadNative,6
+harness,game,call,LoadNative,7
 harness,game,call,LoadNativeIfLoadData,7
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
@@ -5684,6 +5684,7 @@ presentation,harness,call,HarnessEventText,1
 presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessMenuTicks,2
+presentation,harness,call,HarnessNoteModel,1
 presentation,harness,call,HarnessSimEventOtherThread,1
 presentation,harness,call,HarnessSimEventPhase,1
 presentation,harness,call,HarnessSoundEvent,6
@@ -7630,6 +7631,7 @@ units,game,shared_write,UnitTypeSet::bits,2
 units,game,shared_write,Vec3::x,4
 units,game,shared_write,Vec3::y,2
 units,game,shared_write,Vec3::z,4
+units,harness,shared_write,Game::defs,1
 units,harness,shared_write,Game::poolCount,1
 units,harness,shared_write,Game::types,1
 units,harness,shared_write,Game::unitDefCount,1
@@ -7644,6 +7646,7 @@ units,harness,shared_write,Unit::selected,2
 units,harness,shared_write,Unit::state,1
 units,harness,shared_write,Unit::unitDefIndex,3
 units,harness,shared_write,UnitDef::flags1,2
+units,harness,shared_write,UnitDef::objectname,1
 units,harness,shared_write,UnitDef::unitname,3
 units,harness,shared_write,Vec3::x,9
 units,harness,shared_write,Vec3::y,6

@@ -41236,6 +41236,7 @@ address,function,file,kind,target
 0x4cb4c0,RelocateObject,src/graphics/pcx.cpp,function,
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,DisplayLog3do
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,HAPI_LoadFile
+0x4cb560,Load3do,src/graphics/pcx.cpp,call,HarnessNoteModel
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,LoadDataRegisterModel
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,RelocateObject
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,ReplayImport::Answered
@@ -44979,17 +44980,23 @@ address,function,file,kind,target
 ,CheckLoadData,src/harness/harness.cpp,call,BlockVector::Size
 ,CheckLoadData,src/harness/harness.cpp,call,CheckModelAddress
 ,CheckLoadData,src/harness/harness.cpp,call,FailLoadData
+,CheckLoadData,src/harness/harness.cpp,call,LoadAddress
 ,CheckLoadData,src/harness/harness.cpp,call,LoadDataAttached
+,CheckLoadData,src/harness/harness.cpp,call,LoadNative
 ,CheckLoadData,src/harness/harness.cpp,call,NativeOrderNamed
 ,CheckLoadData,src/harness/harness.cpp,call,OrderTypeName
 ,CheckLoadData,src/harness/harness.cpp,call,OrderTypeValue
 ,CheckLoadData,src/harness/harness.cpp,call,get
 ,CheckLoadData,src/harness/harness.cpp,call,operator Feature *
+,CheckLoadData,src/harness/harness.cpp,call,operator UnitDef *
 ,CheckLoadData,src/harness/harness.cpp,call,operator[]
 ,CheckLoadData,src/harness/harness.cpp,call,strcmp
 ,CheckLoadData,src/harness/harness.cpp,deref_read,*void
+,CheckLoadData,src/harness/harness.cpp,field_escape,UnitDef::objectname
+,CheckLoadData,src/harness/harness.cpp,field_escape,WeaponDef::modelName
 ,CheckLoadData,src/harness/harness.cpp,field_read,Feature::noobject
 ,CheckLoadData,src/harness/harness.cpp,field_read,Feature::object
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::defs
 ,CheckLoadData,src/harness/harness.cpp,field_read,Game::featureCount
 ,CheckLoadData,src/harness/harness.cpp,field_read,Game::features
 ,CheckLoadData,src/harness/harness.cpp,field_read,Game::poolCount
@@ -45031,9 +45038,9 @@ address,function,file,kind,target
 ,CheckManifest,src/wasm/modules.cpp,call,strcmp
 ,CheckManifest,src/wasm/modules.cpp,function,
 ,CheckModelAddress,src/harness/harness.cpp,call,FailLoadData
+,CheckModelAddress,src/harness/harness.cpp,call,IsLoadedModelNamed
 ,CheckModelAddress,src/harness/harness.cpp,call,LoadAddress
 ,CheckModelAddress,src/harness/harness.cpp,call,LoadNative
-,CheckModelAddress,src/harness/harness.cpp,field_read,Object3do::vertexCount
 ,CheckModelAddress,src/harness/harness.cpp,function,
 ,CheckOnlineVersion,src/host/win32/net.cpp,call,GetProcAddress
 ,CheckOnlineVersion,src/host/win32/net.cpp,function,
@@ -56188,6 +56195,13 @@ address,function,file,kind,target
 ,HarnessMenuTicks,src/harness/harness.cpp,global_read,s_frameClockMs@src/harness/harness.cpp
 ,HarnessMovementEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessMovementEvent,src/harness/harness.cpp,function,
+,HarnessNoteModel,src/harness/harness.cpp,call,LoadDataAttached
+,HarnessNoteModel,src/harness/harness.cpp,deref_read,*char
+,HarnessNoteModel,src/harness/harness.cpp,function,
+,HarnessNoteModel,src/harness/harness.cpp,global_read,s_modelCount@src/harness/harness.cpp
+,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelCount@src/harness/harness.cpp
+,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelPointers@src/harness/harness.cpp
+,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelStems@src/harness/harness.cpp
 ,HarnessOrdersEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessOrdersEvent,src/harness/harness.cpp,function,
 ,HarnessPathEvent,src/harness/harness.cpp,call,HarnessTestMode
@@ -59302,6 +59316,11 @@ address,function,file,kind,target
 ,IsLiveInRebuildAllyList,src/frontend/multi.cpp,function,
 ,IsLiveTypeInRebuildAllyList,src/frontend/multi.cpp,field_read,Player::type
 ,IsLiveTypeInRebuildAllyList,src/frontend/multi.cpp,function,
+,IsLoadedModelNamed,src/harness/harness.cpp,call,_stricmp
+,IsLoadedModelNamed,src/harness/harness.cpp,function,
+,IsLoadedModelNamed,src/harness/harness.cpp,global_escape,s_modelStems@src/harness/harness.cpp
+,IsLoadedModelNamed,src/harness/harness.cpp,global_read,s_modelCount@src/harness/harness.cpp
+,IsLoadedModelNamed,src/harness/harness.cpp,global_read,s_modelPointers@src/harness/harness.cpp
 ,IsLocalAiInRefreshBattleRoomRows,src/frontend/multi.cpp,field_read,Player::active
 ,IsLocalAiInRefreshBattleRoomRows,src/frontend/multi.cpp,field_read,Player::type
 ,IsLocalAiInRefreshBattleRoomRows,src/frontend/multi.cpp,function,

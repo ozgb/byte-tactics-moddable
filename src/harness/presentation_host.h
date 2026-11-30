@@ -150,7 +150,7 @@ extern int (*g_phDisplayLine)(const char* line);
 extern void (*g_phDisplayScan)(const char* line);
 
 // The display layer's third hook: a feed that replays a native run calls it before each frame's lines with the number of items the native run counted in the battle scope for the frame (scopes.txt), which the lines alone do not give; null when the layer has none.
-extern void (*g_phDisplayBattle)(int count);
+extern void (*g_phDisplayBattle)(int);
 
 // Opens the native feeder: plays the output of a native run, the files displaylist.txt, sound.txt, ui.txt, commands.txt and scopes.txt of directory, as the calls of a stand-in module; returns null with the reason in *error on failure.
 PhFeed* PhNativeFeedOpen(const char* directory, const char** error);

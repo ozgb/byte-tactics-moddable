@@ -16,7 +16,7 @@ const char PhFeedDone[] = "done";
 
 int (*g_phDisplayLine)(const char* line) = NULL;
 void (*g_phDisplayScan)(const char* line) = NULL;
-void (*g_phDisplayBattle)(int count) = NULL;
+void (*g_phDisplayBattle)(int);
 
 static const char* ErrorText(const char* format, unsigned a, unsigned b)
 {

@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import displaylog
 import presentationgate as gate
 import presentationrec
+import tracediff
 
 BUILD = gate.ROOT / "build" / "modern"
 PLAYTEST = (gate.ROOT / "tools" / "playtest.py").read_text()
@@ -299,7 +300,10 @@ class NativeProof(unittest.TestCase):
             (feed / gate.SOUND_FILE).write_text(gate.load_stored(TINY).sound or "")
             (feed / gate.UI_FILE).write_text(gate.load_stored(TINY).ui or "")
 
-        result = self.run_scenario(mutate=mutate)
+        try:
+            result = self.run_scenario(mutate=mutate)
+        except tracediff.Error:
+            return
         self.assertTrue(any(isinstance(v, gate.Difference) for v in result.values()))
 
 

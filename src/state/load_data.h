@@ -15,6 +15,8 @@ void __cdecl LoadDataRegisterModel(const void* model, unsigned size);
 
 void __cdecl LoadDataRegisterCob(const void* script, unsigned size);
 
+void __cdecl LoadDataRegisterBytes(const void* bytes, unsigned size);
+
 void __cdecl LoadDataUnregister(const void* buffer);
 
 void __cdecl LoadDataStoreByte(unsigned char* native, unsigned char value);

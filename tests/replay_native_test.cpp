@@ -458,6 +458,7 @@ void ForgetLoadObjects()
     }
     g_loadObjects.clear();
     g_countedTables.clear();
+    ReplayForgetLoadTexts();
 }
 
 char* g_text;
@@ -8726,6 +8727,11 @@ BlockVector<OrderTableEntry>& OrderEntriesOf()
 
 #pragma pop_macro("g_missionOrderTableVec")
 
+const char* LoadText(const char* word)
+{
+    return (const char*)LoadNativeIfLoadData((unsigned)word);
+}
+
 int RestoreBlockText(const char* text)
 {
     char* copy = (char*)malloc(strlen(text) + 1);
@@ -8795,7 +8801,7 @@ void SimVectorSelfTest()
     RestoreBlockText(two);
     Check(lines >= 20 && LosTablesOf().Size() == 4 && LosTablesOf()[3].Size() == 6 && LosTablesOf()[3][5].Size() == 2, "the replayer rebuilds the vectors in the globals");
     Check(LosTablesOf()[3][5][0].a == 1 && LosTablesOf()[3][5][1].a == 3 && LosTablesOf()[3][5][1].b == 9, "and their elements");
-    Check(OrderEntriesOf().Size() == 1 && strcmp(OrderEntriesOf()[0].value, "stop") == 0 && OrderEntriesOf()[0].name == nullptr && OrderEntriesOf()[0].drawMask == 5, "with the strings");
+    Check(OrderEntriesOf().Size() == 1 && strcmp(LoadText(OrderEntriesOf()[0].value), "stop") == 0 && OrderEntriesOf()[0].name == nullptr && OrderEntriesOf()[0].drawMask == 5, "with the strings");
     BeginCompare();
     CompareBlockVector(tables);
     CompareBlockVector(orders);
@@ -8813,6 +8819,74 @@ void SimVectorSelfTest()
     out.Free();
     scratch.Free();
     delete table;
+}
+
+char* ReadWholeFile(const char* file, unsigned* size);
+
+void OrderNameSelfTest(const char* file)
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("the names of the order table in the module memory\n");
+    char path[512];
+    const char* last = strrchr(file, '/');
+    const char* prior = last;
+    while (prior != nullptr && prior > file && *--prior != '/') {
+    }
+    unsigned stem = prior == nullptr || *prior != '/' ? 0u : (unsigned)(prior + 1 - file);
+    Check(stem + 40 < sizeof path, "the recordings directory has a short path");
+    memcpy(path, file, stem);
+    strcpy(path + stem, "orders/mission-passes-z.txt");
+    unsigned size = 0;
+    char* text = ReadWholeFile(path, &size);
+    Check(text != nullptr, "the stored orders recording is read");
+    if (text == nullptr)
+        return;
+    ReplayText lines;
+    const char* prefix = "  r SimGlobals.g_missionOrderTableVec";
+    for (const char* p = strstr(text, prefix); p != nullptr && strncmp(p, prefix, strlen(prefix)) == 0; p = strchr(p, '\n') + 1) {
+        for (const char* c = p; c <= strchr(p, '\n'); c++)
+            lines.AddChar(*c);
+    }
+    ResetBlock();
+    ReplayClearFailure();
+    Check(RestoreBlockText(lines.Data()) > 100, "the recording's order table restores");
+    const ReplayField& orders = kReplayFields[RF_SIMGLOBALS_G_MISSIONORDERTABLEVEC];
+    unsigned checked = 0;
+    unsigned inRegion = 0;
+    for (unsigned i = 0; i < OrderEntriesOf().Size(); i++) {
+        char key[96];
+        sprintf(key, "%s[%u].name \"", prefix, i);
+        const char* line = strstr(lines.Data(), key);
+        if (line == nullptr)
+            continue;
+        const char* recorded = line + strlen(key);
+        unsigned length = (unsigned)(strchr(recorded, '"') - recorded);
+        unsigned word = (unsigned)OrderEntriesOf()[i].name;
+        if (word >= ReplayWasmLoadDataBase() && LoadNative(word) != nullptr)
+            inRegion++;
+        const char* read = (const char*)ReplayWasmLinear(word);
+        if (word != 0 && strncmp(read, recorded, length) == 0 && read[length] == '\0')
+            checked++;
+    }
+    printf("%u of %u names read through the module memory, %u in the load data region\n", checked, OrderEntriesOf().Size(), inRegion);
+    Check(OrderEntriesOf().Size() == 68 && checked == 68, "each entry's name word is an address of the module memory that holds the recorded text");
+    Check(inRegion == 68, "in the load data region");
+    ReplayKnown known;
+    ReplayText out;
+    ReplayText scratch;
+    ReplayObjectTable* table = new ReplayObjectTable;
+    ReplayEmitField(out, known, *table, 'r', orders.name, ReplayFieldView(orders), BlockBase(orders), scratch);
+    Check(strcmp(out.Data(), lines.Data()) == 0, "and the table records back as the recording holds it");
+    BeginCompare();
+    CompareBlockVector(orders);
+    Check(g_diffs == 0, "and compares equal");
+    delete table;
+    out.Free();
+    scratch.Free();
+    lines.Free();
+    free(text);
+    ResetBlock();
 }
 
 void GameWriteSelfTest()
@@ -10095,6 +10169,7 @@ int SelfTest(const char* file)
     UnreadArgumentSelfTest();
     if (file == nullptr)
         return 0;
+    OrderNameSelfTest(file);
     if (strstr(file, "los_radar") != nullptr) {
         GafQuerySelfTest(file);
         return 0;

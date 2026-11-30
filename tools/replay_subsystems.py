@@ -1,4 +1,4 @@
-"""Reads tests/replay_subsystems.json for tools/ci_replays.sh and checks it against tests/replay/.
+"""Reads tests/replay_subsystems.json for tools/ci_replays.sh and checks it against tests/replay/, and the renumbered orders recording against its source.
 
     uv run tools/replay_subsystems.py check
     uv run tools/replay_subsystems.py list inject|self|wasm|wasm-self|wasm-inject|native
@@ -7,6 +7,8 @@
 import json
 import sys
 from pathlib import Path
+
+import renumber_orders
 
 ROOT = Path(__file__).resolve().parent.parent
 LIST = ROOT / "tests" / "replay_subsystems.json"
@@ -74,6 +76,8 @@ def rows(entries, kind):
 def main(argv):
     if argv[:1] == ["check"]:
         errors = check(load())
+        if renumber_orders.TARGET.read_text() != renumber_orders.renumber(renumber_orders.SOURCE.read_text()):
+            errors.append(f"{renumber_orders.TARGET.relative_to(ROOT)} is out of date; run uv run tools/renumber_orders.py")
         for e in errors:
             print(f"replay_subsystems: {e}", file=sys.stderr)
         return 1 if errors else 0

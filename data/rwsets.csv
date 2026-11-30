@@ -56734,24 +56734,24 @@ address,function,file,kind,target
 ,ImportOutUnitBuffer,src/harness/replay.cpp,call,push_back
 ,ImportOutUnitBuffer,src/harness/replay.cpp,deref_read,*Ref<Unit>
 ,ImportOutUnitBuffer,src/harness/replay.cpp,function,
+,ImportOutUnitIds,src/harness/replay.cpp,call,ImportReachLines
+,ImportOutUnitIds,src/harness/replay.cpp,call,operator Unit *
+,ImportOutUnitIds,src/harness/replay.cpp,call,push_back
+,ImportOutUnitIds,src/harness/replay.cpp,deref_escape,*Unit
+,ImportOutUnitIds,src/harness/replay.cpp,deref_read,*unsigned short
+,ImportOutUnitIds,src/harness/replay.cpp,field_read,Game::units
+,ImportOutUnitIds,src/harness/replay.cpp,function,
+,ImportOutUnitIds,src/harness/replay.cpp,global_read,g_game
+,ImportOutUnitIds,src/harness/replay.cpp,global_read,s_sub
+,ImportOutUnits,src/harness/replay.cpp,call,ImportReachLines
 ,ImportOutUnits,src/harness/replay.cpp,call,ReplayAddObjectName
-,ImportOutUnits,src/harness/replay.cpp,call,ReplayCaptureObjects
 ,ImportOutUnits,src/harness/replay.cpp,call,ReplayText::Add
 ,ImportOutUnits,src/harness/replay.cpp,call,ReplayText::AddChar
-,ImportOutUnits,src/harness/replay.cpp,call,ReplayText::Data
-,ImportOutUnits,src/harness/replay.cpp,call,ReplayText::Free
-,ImportOutUnits,src/harness/replay.cpp,call,ReplayText::Size
-,ImportOutUnits,src/harness/replay.cpp,call,ReplayWalk
 ,ImportOutUnits,src/harness/replay.cpp,call,Table
 ,ImportOutUnits,src/harness/replay.cpp,call,operator[]
 ,ImportOutUnits,src/harness/replay.cpp,call,size
-,ImportOutUnits,src/harness/replay.cpp,deref_read,*char
 ,ImportOutUnits,src/harness/replay.cpp,deref_read,*std::vector<Unit >
-,ImportOutUnits,src/harness/replay.cpp,field_read,Recording::known
 ,ImportOutUnits,src/harness/replay.cpp,function,
-,ImportOutUnits,src/harness/replay.cpp,global_read,s_reach
-,ImportOutUnits,src/harness/replay.cpp,global_read,s_rec
-,ImportOutUnits,src/harness/replay.cpp,global_read,s_sub
 ,ImportOutVec3,src/harness/replay.cpp,call,ReplayText::Add
 ,ImportOutVec3,src/harness/replay.cpp,call,ReplayText::AddChar
 ,ImportOutVec3,src/harness/replay.cpp,call,ReplayValue
@@ -56759,6 +56759,21 @@ address,function,file,kind,target
 ,ImportOutVec3,src/harness/replay.cpp,function,
 ,ImportPending,src/harness/replay.cpp,call,ReplayText::Add
 ,ImportPending,src/harness/replay.cpp,function,
+,ImportReachLines,src/harness/replay.cpp,call,ReplayCaptureObjects
+,ImportReachLines,src/harness/replay.cpp,call,ReplayText::AddChar
+,ImportReachLines,src/harness/replay.cpp,call,ReplayText::Data
+,ImportReachLines,src/harness/replay.cpp,call,ReplayText::Free
+,ImportReachLines,src/harness/replay.cpp,call,ReplayText::Size
+,ImportReachLines,src/harness/replay.cpp,call,ReplayWalk
+,ImportReachLines,src/harness/replay.cpp,call,Table
+,ImportReachLines,src/harness/replay.cpp,call,operator[]
+,ImportReachLines,src/harness/replay.cpp,call,size
+,ImportReachLines,src/harness/replay.cpp,deref_read,*char
+,ImportReachLines,src/harness/replay.cpp,field_read,Recording::known
+,ImportReachLines,src/harness/replay.cpp,function,
+,ImportReachLines,src/harness/replay.cpp,global_read,s_reach
+,ImportReachLines,src/harness/replay.cpp,global_read,s_rec
+,ImportReachLines,src/harness/replay.cpp,global_read,s_sub
 ,ImportResultLoad,src/harness/replay.cpp,call,ReplayAddLoadName
 ,ImportResultLoad,src/harness/replay.cpp,call,ReplayText::Add
 ,ImportResultLoad,src/harness/replay.cpp,call,Table
@@ -65215,6 +65230,7 @@ address,function,file,kind,target
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,ArgValueStruct
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,FinishImport
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,ImportOutBytes
+,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,ImportOutUnitIds
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,ImportPending
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,ImportResult
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,ImportValue
@@ -65225,6 +65241,7 @@ address,function,file,kind,target
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,field_read,MapSeam::UnitsInRange
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,function,
+,RecMapUnitsInRange,src/harness/replay_hooks.inc,global_escape,kReplayReachFields@src/harness/replay_schema.h
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,global_read,s_call
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,global_read,s_inner_map
 ,RecMapUnitsInRange,src/harness/replay_hooks.inc,global_read,s_tail
@@ -74539,6 +74556,7 @@ address,function,file,kind,target
 ,Visit,src/harness/replay_objects.cpp,call,ReplayIsEmbedded
 ,Visit,src/harness/replay_objects.cpp,call,ReplayObjectTable::Name
 ,Visit,src/harness/replay_objects.cpp,call,sprintf
+,Visit,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::insideCount
 ,Visit,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::name
 ,Visit,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::scope
 ,Visit,src/harness/replay_objects.cpp,field_read,ReplayReach::count

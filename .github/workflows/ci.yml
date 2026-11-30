@@ -40,6 +40,11 @@ jobs:
           python3 tools/commentlint.py --all
           python3 tools/commentlint.py --data
 
+      - name: Refuse conflict markers
+        run: |
+          python3 tools/conflictlint.py
+          python3 tools/test_conflictlint.py
+
       - name: Test the comment lint and strip tool
         run: |
           python3 tools/test_commentlint.py

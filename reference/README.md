@@ -264,6 +264,8 @@ seeds) and runs deterministically: two runs give identical traces.
 | --- | --- | ---: | ---: | --- |
 | ai-antinuke-intercept | The Pass | 2 | 5960 | A computer player's anti-nuke silo with a stockpiled missile intercepts a nuke a human silo launches into its coverage (`ai 1` hands slot 1 to the computer after its `qbuild MAKEANTI`), so the squad manager's retargeting of an interceptor finds a projectile and aims at it |
 | ai-antinuke-pair | The Pass | 2 | 5960 | Three computer-player anti-nuke silos side by side, each with a stockpiled missile, intercept three nukes that three human silos launch together: one missile's detonation sweeps another interceptor missile, whose own detonation sweeps a third in turn, so the interceptor sweep nests two levels deep |
+| ai-react | The Pass | 2 | 600 | Spawned light infantry attack the Core commander beside a Core factory, a fusion plant and four metal makers, so its computer player reacts to the attack and its build timer queues a build (`SIM_EVENT_BUILD_QUEUE_SOUND`); the console dumps the weights (`printweights`) and runs `plan`, `weight` and `limit` |
+| ai-squads | The Pass | 3 | 2400 | With the map shown and line of sight off, control groups 2, 3, 6, 7, 8 and 9 of the human slot 0 become the squads of a computer player when `ai 0` hands the slot over (the assault, escort, squad scout and spatial timers, and the rebalance of the assault squads, then a gun tower and a factory in its squads), and a block of 80 idle Core units of the human slot 2 appears where the spatial timer's next probe lands, so that the probe sees more than 64 units |
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
@@ -348,6 +350,8 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
 | ai-antinuke-pair | judged | - |
+| ai-react | left out | types `printweights`, which writes a file, and `plan`, `weight` and `limit`, which the core spec does not take |
+| ai-squads | left out | has `input` lines: it needs the presentation |
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |

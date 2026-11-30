@@ -1527,6 +1527,7 @@ the split lies in.
 | orders | movement | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
 | units | ai | players, each entity | split | `units.Apply` (step 3) | `ai.UpdateSquads` (step 4) |  | by item | 2 | 2 |
 | units | los_radar | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 2 | 2 |
+| units | orders | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 1 |
 | units | orders | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 1 | 0 |
 | units | targeting | players, each entity | split | `units.Apply` (step 3) | `ai.UpdateSquads` (step 4) |  | by item | 1 | 1 |
 | weapons | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 2 | 2 |
@@ -1563,8 +1564,8 @@ it writes and reads, and how many of its edges fall inside one entity's update.
 | weapons | 0 / 2 | 10 / 5 | 0 / 2 | 11 / 5 | 19 | 47 | 66 |
 | targeting | 1 / 0 | 3 / 4 | 0 / 0 | 2 / 7 | 3 | 28 | 31 |
 | los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 22 | 32 |
-| orders | 3 / 0 | 21 / 2 | 1 / 3 | 30 / 6 | 8 | 47 | 55 |
-| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 18 | 130 | 22 | 152 |
+| orders | 3 / 0 | 21 / 2 | 1 / 3 | 30 / 6 | 8 | 48 | 56 |
+| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 18 | 131 | 22 | 153 |
 | players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 1 | 12 | 11 |
 | map | 0 / 1 | 3 / 15 | 0 / 2 | 1 / 8 | 16 | 25 | 41 |
 | scripts | 0 / 0 | 1 / 9 | 0 / 7 | 0 / 15 | 14 | 15 | 29 |

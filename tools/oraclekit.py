@@ -52,7 +52,7 @@ export writes the same bytes as a cold one.
 are not records of the state block. After the files are written, `leak_check` runs tools/speclint.py's address,
 identifier and token-run rules over every text file of the kit and the export fails on a hit. The fenced-block rule
 is not applied: the kit documents use `sh` and `json` fences for commands and schema examples, and neither is the token-run
-rule to a run of only numbers and punctuation in a recording, which is game state the run wrote. Two more rules apply to every
+rule to a run of only numbers and punctuation in a recording or a UI log, which is game state the run wrote. Two more rules apply to every
 text file: one that names a source file (SOURCE_FILE: a path under a source directory, or a `.cpp`, `.c`, `.h`, `.hpp` or `.inc`
 file other than an interface header of the kit and a `<system.h>` include; in a Python file only the directories and `.cpp`,
 `.hpp` and `.inc`) is a hit, and so is one that names a function the source defines and no interface header, `layout.json`,
@@ -222,6 +222,7 @@ CONTENTS = [
     ("file", "tools/filesfixtures.py", "builds the fixture game directories of the files gate, standard library only"),
     ("dir", "reference/files", "the files gate's vectors and the digests of its fixtures"),
     ("file", "docs/core-gate.md", "the core gate: the calls an engine core answers in each group, and how a core is judged"),
+    ("file", "docs/presentation-gate.md", "the presentation gate: the frames and sounds a presentation layer must reproduce, and how it is judged"),
     ("file", "docs/view.md", "the view: what a presentation reads of the simulation for one player, and the rule of visibility of each fact"),
     ("file", "tools/corefixtures.py", "builds the WebAssembly fixtures of the core gate's loader and fuel groups, standard library and wasm-tools only"),
     ("dir", "reference/core", "the core gate's vectors and their inputs"),
@@ -1220,6 +1221,7 @@ FUNCTION_DEFINITION = re.compile(r"\b([A-Za-z_]\w*)\s*\((?:[^()]|\([^()]*\))*\)\
 TYPE_DEFINITION = re.compile(r"\b(?:struct|class|union|enum)\s+(\w+)|\btypedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\])?;")
 DECLARING = (LAYOUT, MODULES)
 DECLARING_DIRS = ("tests/replay/",)
+GAME_OUTPUT_DIRS = ("tests/replay/", "reference/ui/")
 FROZEN_DIRS: tuple[str, ...] = ()
 
 
@@ -1416,7 +1418,7 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
         for number, message in speclint.lint(text, source_ids, allowed, source_runs, run, literals, within, words):
             if message.startswith("fenced block"):
                 continue
-            if path.startswith(DECLARING_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
+            if path.startswith(GAME_OUTPUT_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
                 continue
             if path.startswith(DECLARED_DIRS) and path not in GENERATED and not message.startswith("address or marker"):
                 continue

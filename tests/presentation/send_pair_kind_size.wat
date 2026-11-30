@@ -1,0 +1,10 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (import "commands" "Send" (func $Send (param i32 i32)))
+  (func (export "Load") (param i32) (result i32) (i32.const 0))
+  (func (export "Shutdown"))
+  (func (export "Frame") (param i32) (result i32)
+    (i32.store (i32.const 688192) (i32.const 999))
+    (call $Send (i32.const 688192) (i32.const 13))
+    (i32.const 0)))

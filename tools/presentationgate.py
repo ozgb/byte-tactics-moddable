@@ -218,6 +218,15 @@ def unstamp_inputs(text: str) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
+def frame_driven_ui(stored_ui: str, scopes_text: str) -> str:
+    """The stored UI log without the records stamped after the last frame's tick: no frame follows to carry them (the final
+    tick's `view` record of a run that ends at the tick that ends the match)."""
+    rows, _ = parse_scopes(scopes_text)
+    last = rows[-1].tick if rows else 0
+    kept = [line for line in stored_ui.splitlines() if not (line.split(" ", 1)[0].isdigit() and int(line.split(" ", 1)[0]) > last)]
+    return "\n".join(kept) + "\n"
+
+
 def accounted_sounds(stored_sound: str, scopes_text: str) -> str:
     """The stored sound log cut to the requests its scopes.txt counts: the lines asked after the last frame and not in the
     tail are out of a frame-driven module's reach (docs/presentation-gate.md, "Known gaps of the recording")."""
@@ -428,7 +437,7 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
         diff = compare_scopes(stored.scopes, got[SCOPES_FILE], scope)
         if diff is None and scope == "interface":
             if stored.ui is not None:
-                diff = compare_text_logs(unstamp_inputs(stored.ui), unstamp_inputs(got.get(UI_FILE, "")), "ui", rows) if UI_FILE in got else Difference(None, None, "file", f"the host wrote no {UI_FILE}")
+                diff = compare_text_logs(unstamp_inputs(frame_driven_ui(stored.ui, stored.scopes)), unstamp_inputs(got.get(UI_FILE, "")), "ui", rows) if UI_FILE in got else Difference(None, None, "file", f"the host wrote no {UI_FILE}")
             if diff is None:
                 diff = commands_difference(stored, got, rows)
         if diff is None and scope == "sound" and stored.sound is not None:

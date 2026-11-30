@@ -892,20 +892,25 @@ static void DrawPendingModel()
     ModelSlot* slot = slots[0];
     const ModelFields* m = &fields[0];
     ModelState* state = slot->state;
-    if (m->cache == 'n') {
-        state->bitmap = nullptr;
-        state->shadow = nullptr;
-        state->cacheDrawCount = 0;
-    } else if (m->cache == 'k') {
-        if (slot->picture == nullptr)
-            ReplayFail("a kept picture that was never made: ", m->key);
-        RestorePicture(slot->picture, slot->pictureSize, &state->bitmap);
-        RestorePicture(slot->shadow, slot->shadowSize, &state->shadow);
-        state->cacheDrawCount = 1;
-    } else {
-        state->bitmap = nullptr;
-        state->shadow = nullptr;
-        state->cacheDrawCount = 1;
+    for (int i = 0; i < count; i++) {
+        ModelSlot* each = slots[i];
+        const ModelFields* f = &fields[i];
+        ModelState* st = each->state;
+        if (f->cache == 'n') {
+            st->bitmap = nullptr;
+            st->shadow = nullptr;
+            st->cacheDrawCount = 0;
+        } else if (f->cache == 'k') {
+            if (each->picture == nullptr)
+                ReplayFail("a kept picture that was never made: ", f->key);
+            RestorePicture(each->picture, each->pictureSize, &st->bitmap);
+            RestorePicture(each->shadow, each->shadowSize, &st->shadow);
+            st->cacheDrawCount = 1;
+        } else {
+            st->bitmap = nullptr;
+            st->shadow = nullptr;
+            st->cacheDrawCount = 1;
+        }
     }
     info->color = (unsigned char)m->colour;
     g_game->ticks = (int)s_tick;
@@ -929,10 +934,13 @@ static void DrawPendingModel()
     ((CMemoryCache*)g_game->unitTable)->DrawObjectState(state, &s);
     if (feature)
         DisplayLogFeatureType(nullptr, -1);
-    SavePicture(state->bitmap, &slot->picture, &slot->pictureSize);
-    SavePicture(state->shadow, &slot->shadow, &slot->shadowSize);
-    state->bitmap = nullptr;
-    state->shadow = nullptr;
+    for (int i = 0; i < count; i++) {
+        ModelState* st = slots[i]->state;
+        SavePicture(st->bitmap, &slots[i]->picture, &slots[i]->pictureSize);
+        SavePicture(st->shadow, &slots[i]->shadow, &slots[i]->shadowSize);
+        st->bitmap = nullptr;
+        st->shadow = nullptr;
+    }
     info->color = oldColour;
     g_game->ticks = (int)oldTicks;
     g_game->scrollX = oldScrollX;

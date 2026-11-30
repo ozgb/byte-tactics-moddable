@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import lzma
 import os
+import re
 import struct
 import shutil
 import subprocess
@@ -28,7 +29,7 @@ import test_oraclekit
 BUILD = coregate.ROOT / "build" / "modern"
 ENGINE = all((BUILD / n).exists() for n in ("core_state_adapter.exe", "core_wasm_adapter.exe", "core_console_adapter.exe",
                                             "core_runtime_adapter.exe", "replay_native_test.exe", "files_adapter.exe",
-                                            "wind_meteors.wasm"))
+                                            "core_presentation_adapter.exe", "wind_meteors.wasm"))
 FAKE = """
 import json, os, sys
 sys.path.insert(0, %(tools)r)
@@ -246,6 +247,9 @@ group, calls_path, out_path = sys.argv[1:4]
 closing = ("o params.", "o result ")
 with open(out_path, "w") as out:
     for call in [l.rstrip("\\n").split("\\t") for l in open(calls_path, newline="")]:
+        if call[0] != "replay":
+            out.write(call[0] + "\\tnull\\n")
+            continue
         entries = []
         for line in open(call[1]).read().split("\\n"):
             if line.startswith("call "):
@@ -264,7 +268,7 @@ class Echo(unittest.TestCase):
             script, calls, out = Path(tmp) / "echo.py", Path(tmp) / "calls", Path(tmp) / "out"
             script.write_text(ECHO)
             for v in coregate.stored(["host"])["host"]["vectors"]:
-                if v["calls"][0][2] != "module.wasm":
+                if v["calls"][0][-1] != "module.wasm":
                     continue
                 full = coregate.ROOT / "tests" / "replay" / "wind_meteors" / Path(v["calls"][0][1]).name
                 calls.write_text(coregate.calls_text([["replay", str(full), "module.wasm"]]))
@@ -278,9 +282,81 @@ class Echo(unittest.TestCase):
             result = coregate.judge(lambda inputs: [sys.executable, str(script)], coregate.ROOT / "tools" / "coregate.py",
                                     ("host",))
         self.assertEqual(result["groups"]["host"]["status"], "differs")
-        recorded = {"host/" + v["name"] for v in coregate.stored(["host"])["host"]["vectors"] if v["calls"][0][2] == "module.wasm"}
+        recorded = {"host/" + v["name"] for v in coregate.stored(["host"])["host"]["vectors"] if v["calls"][0][-1] == "module.wasm"}
         self.assertTrue(recorded)
         self.assertTrue(all(result["vectors"][name]["status"] == "differs" for name in recorded))
+
+
+SEND_CHECKS = ("pointer", "past", "kind", "size")
+SEND_TEXTS = {
+    "pointer": "import Send: pointer argument 0 is outside the module memory",
+    "past": "import Send: the event runs past the module memory",
+    "kind": "import Send: the kind is not a PresentationCommandKind",
+    "size": "import Send: the size is not the payload's size of its kind",
+}
+SEND_PAYLOAD_SIZES = {296: 12, 202: 8, 205: 8, 398: 8}
+
+
+def send_fixture(path: Path) -> tuple[int, int, int | None]:
+    """The address and size a fixture's Frame passes to Send, and the kind it stores there first (None when none)."""
+    text = path.read_text()
+    store = re.search(r"\(i32\.store \(i32\.const (-?\d+)\) \(i32\.const (-?\d+)\)\)", text)
+    send = re.search(r"\(call \$Send \(i32\.const (-?\d+)\) \(i32\.const (-?\d+)\)\)", text)
+    address, size = int(send[1]) & 0xFFFFFFFF, int(send[2]) & 0xFFFFFFFF
+    kind = int(store[2]) if store and int(store[1]) & 0xFFFFFFFF == address else None
+    return address, size, kind
+
+
+def send_refusal(order: tuple[str, ...], address: int, size: int, kind: int | None, memory: int) -> str | None:
+    """A host that makes the four checks of Send in this order: the first that refuses."""
+    refuses = {
+        "pointer": address >= memory,
+        "past": address + size > memory,
+        "kind": size < 4 or kind not in SEND_PAYLOAD_SIZES,
+        "size": SEND_PAYLOAD_SIZES.get(kind) != size,
+    }
+    return next((SEND_TEXTS[check] for check in order if refuses[check]), None)
+
+
+class SendOrder(unittest.TestCase):
+    """The `presentation` vectors judge the order of Send's refusals: a host that swaps two adjacent checks fails one."""
+
+    def vectors(self) -> list[tuple[str, tuple[int, int, int | None], object]]:
+        found = []
+        for v in coregate.stored(["host"])["host"]["vectors"]:
+            if v["calls"][0][0] == "presentation":
+                wat = coregate.VECTORS / Path(v["calls"][0][1]).with_suffix(".wat")
+                found.append((v["name"], send_fixture(wat), v["results"][0][1]))
+        return found
+
+    def memory(self) -> int:
+        return json.loads((coregate.ROOT / "wasm" / "modules.json").read_text())["memory_pages"] * 65536
+
+    def answers(self, order: tuple[str, ...]) -> dict[str, object]:
+        def value(text):
+            return None if text is None else {"error": "import", "modules": ["presentation"], "message": text}
+        return {name: value(send_refusal(order, *fixture, self.memory())) for name, fixture, _ in self.vectors()}
+
+    def test_the_vectors_reach_each_refusal_and_pair(self) -> None:
+        names = {name for name, _, _ in self.vectors()}
+        self.assertTrue({"send_pointer", "send_past", "send_kind", "send_pair_pointer_past", "send_pair_past_kind",
+                         "send_pair_kind_size"} <= names)
+        for kind in ("cancel", "leave_game", "compact_ranks", "forget_attacker"):
+            self.assertIn("send_size_%s_larger" % kind, names)
+            self.assertIn("send_size_%s_smaller" % kind, names)
+
+    def test_the_stated_order_gives_the_stored_values(self) -> None:
+        stored = {name: want for name, _, want in self.vectors()}
+        self.assertEqual(self.answers(SEND_CHECKS), stored)
+
+    def test_a_host_that_swaps_two_adjacent_checks_fails_a_vector(self) -> None:
+        stored = {name: want for name, _, want in self.vectors()}
+        for i in range(len(SEND_CHECKS) - 1):
+            order = list(SEND_CHECKS)
+            order[i], order[i + 1] = order[i + 1], order[i]
+            with self.subTest(order=order):
+                got = self.answers(tuple(order))
+                self.assertTrue([name for name in stored if got[name] != stored[name]])
 
 
 @unittest.skipUnless(ENGINE and shutil.which("wine"), "needs the modern build's adapters and wine")

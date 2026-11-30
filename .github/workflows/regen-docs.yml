@@ -33,7 +33,8 @@ jobs:
 
       - name: Install uv
         run: |
-          curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/uv-install.sh" "https://astral.sh/uv/$UV_VERSION/install.sh"
+          sh "$RUNNER_TEMP/uv-install.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Regenerate docs/subsystems.md and docs/state.md

@@ -65,10 +65,7 @@ struct ModelPiece {
 };
 #pragma pack(pop)
 
-inline Object3do* PieceObject(const ModelPiece* piece)
-{
-    return (Object3do*)LoadNative((unsigned)piece->object);
-}
+#define PieceObject(piece) ((Object3do*)LoadNative((unsigned)(piece)->object))
 
 struct Unit;
 struct UnitDef;

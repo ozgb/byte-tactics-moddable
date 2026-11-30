@@ -17688,11 +17688,12 @@ address,function,file,kind,target
 0x4581c0,UnitTable::Destroy,src/graphics/model_render.cpp,call,GameFreeThunk
 0x4581c0,UnitTable::Destroy,src/graphics/model_render.cpp,field_read,CMemoryCache::ptr
 0x4581c0,UnitTable::Destroy,src/graphics/model_render.cpp,function,
-0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,call,PieceObject
+0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,call,LoadNative
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,call,operator Vec3 *
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,deref_write,*int
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,<anon>::visible
+0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,ModelState::count
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,Object3do::vertexCount
@@ -17701,7 +17702,7 @@ address,function,file,kind,target
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,Vec3::z
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,function,
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
-0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,call,PieceObject
+0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,call,LoadNative
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,call,operator Vec3 *
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,deref_read,*int
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,deref_write,*int
@@ -17710,6 +17711,7 @@ address,function,file,kind,target
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,ModelBoundsOrigin::x
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,ModelBoundsOrigin::y
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,ModelBoundsOrigin::z
+0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,ModelState::count
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,field_read,Object3do::vertexCount
@@ -17720,14 +17722,15 @@ address,function,file,kind,target
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,CMemoryCache::DrawObjectPicture
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,CMemoryCache::DrawPiece
+0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,LoadNative
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,ModelState::OwnerView
-0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,PieceObject
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,operator Vec3 *
+0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,<anon>::visible
+0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelState::bitmap
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelState::count
-0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelState::pieces
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,UnitDrawView::playerIndex
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,function,
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
@@ -17886,8 +17889,8 @@ address,function,file,kind,target
 0x458dd0,CMemoryCache::ShadeByIntensity,src/graphics/model_render.cpp,function,
 0x458dd0,CMemoryCache::ShadeByIntensity,src/graphics/model_render.cpp,global_read,g_game
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,DrawPolygonEdges
+0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,LoadNative
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,ModelState::OwnerView
-0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,PieceObject
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,get
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,operator=
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,shade_bias
@@ -17897,6 +17900,7 @@ address,function,file,kind,target
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,GafFrame::yOffset
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,ModelFace::count
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,ModelFace::indices
+0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,ModelPieceFlags::word
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,field_read,ModelState::count
@@ -17936,8 +17940,8 @@ address,function,file,kind,target
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,DrawFrameBlended
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,DrawFrameDepth
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,GetGroundHeight
+0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,LoadNative
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,ModelState::OwnerView
-0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,PieceObject
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,TintFrameBelow
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,UnitTable::BuildObjectPicture
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,UnitTable::DrawPieces
@@ -17961,11 +17965,11 @@ address,function,file,kind,target
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,Game::debugMode
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,Game::playerIndex
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,Game::seaLevel
+0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelPieceFlags::word
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelState::bitmap
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelState::count
-0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelState::pieces
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,ModelState::shadow
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,UnitDef::flags1
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,field_read,UnitDrawView::activateFlags
@@ -17994,8 +17998,8 @@ address,function,file,kind,target
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,FillFlatPolygon
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,GetGafFrame
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,GetGafSequenceFrame
+0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,LoadNative
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,ModelState::OwnerView
-0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,PieceObject
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,get
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,memset
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,operator Vec3 *
@@ -18006,6 +18010,7 @@ address,function,file,kind,target
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,deref_read,*unsigned short
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,deref_write,*unsigned char
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_escape,Game::flags_37f06
+0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_maybe_written,ModelFace::pic
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,<anon>::antiAlias
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,<anon>::colored
@@ -18026,9 +18031,9 @@ address,function,file,kind,target
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelFace::indices
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelFace::pic
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelFace::unknown_0
+0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelState::count
-0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,ModelState::pieces
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,Object3do::faceCount
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,Object3do::faces
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,Object3do::firstFace
@@ -18060,9 +18065,9 @@ address,function,file,kind,target
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,FillShadedPolygon
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,GetGafFrame
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,GetGafSequenceFrame
+0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,LoadNative
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,ModelState::OwnerView
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,NormalizeVector
-0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,PieceObject
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,VectorFromToInt
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,bx_ftol
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,get
@@ -18075,6 +18080,7 @@ address,function,file,kind,target
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,deref_read,*unsigned short
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,deref_write,*unsigned char
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_escape,Game::flags_37f06
+0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_maybe_written,ModelFace::pic
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,<anon>::antiAlias
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,<anon>::colored
@@ -18095,9 +18101,9 @@ address,function,file,kind,target
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelFace::indices
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelFace::pic
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelFace::unknown_0
+0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelState::count
-0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,ModelState::pieces
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,Object3do::faceCount
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,Object3do::faces
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,Object3do::firstFace
@@ -18152,11 +18158,12 @@ address,function,file,kind,target
 0x45a470,CMemoryCache::MakeSilhouette,src/graphics/model_render.cpp,field_write,GafFrame::xOffset
 0x45a470,CMemoryCache::MakeSilhouette,src/graphics/model_render.cpp,field_write,GafFrame::yOffset
 0x45a470,CMemoryCache::MakeSilhouette,src/graphics/model_render.cpp,function,
-0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,call,PieceObject
+0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,call,LoadNative
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,call,operator Vec3 *
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,deref_write,*int
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_read,<anon>::visible
+0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_read,ModelState::count
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_read,Object3do::vertexCount
@@ -18166,7 +18173,7 @@ address,function,file,kind,target
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,function,
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,FillFlatPolygon
-0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,PieceObject
+0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,LoadNative
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,operator Vec3 *
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,operator=
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,deref_read,*unsigned short
@@ -18175,6 +18182,7 @@ address,function,file,kind,target
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,GafFrame::yOffset
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,ModelFace::count
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,ModelFace::indices
+0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,ModelPiece::points
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,ModelPieceFlags::word
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,field_read,ModelState::count
@@ -18219,14 +18227,16 @@ address,function,file,kind,target
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,AddStateEntries
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,CountObjects
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,LinkStateEntries
-0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,PieceObject
+0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,LoadNative
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,SimAllocTagged
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,_strcmpi
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,memset
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,operator=
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,deref_read,*char
+0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_escape,ModelState::pieces
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelBuildList::count
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelBuildList::names
+0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelPiece::object
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelState::count
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelState::pieces
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,Object3do::child
@@ -18305,18 +18315,18 @@ address,function,file,kind,target
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,function,
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,mask_field,ModelPieceFlags::word 0x7
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,LinkStateEntries
-0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,PieceObject
+0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,LoadNative
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,operator=
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_escape,ModelState::pieces
+0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_read,ModelPiece::object
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_read,ModelState::count
-0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_read,ModelState::pieces
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_read,Object3do::child
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_read,Object3do::sibling
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_write,ModelPiece::child
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_write,ModelPiece::parent
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_write,ModelPiece::sibling
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,function,
-0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,PieceObject
+0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,LoadNative
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,RestorePieceVertices
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,memcpy
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,operator ModelPiece *
@@ -18324,6 +18334,7 @@ address,function,file,kind,target
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,operator bool
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_read,ModelPiece::child
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_read,ModelPiece::modified
+0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_read,ModelPiece::object
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_read,ModelPiece::points
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_read,ModelPiece::sibling
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_read,Object3do::vertexCount
@@ -18333,12 +18344,13 @@ address,function,file,kind,target
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_write,Vec3::y
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_write,Vec3::z
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,function,
-0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,PieceObject
+0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,LoadNative
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,PoseModel
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,TransformPieces
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,operator ModelPiece *
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,operator bool
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_read,ModelPiece::child
+0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_read,ModelPiece::object
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_read,ModelPiece::rot_x
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_read,ModelPiece::rot_y
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_read,ModelPiece::rot_z
@@ -18359,7 +18371,7 @@ address,function,file,kind,target
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_write,Vector3s::y
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_write,Vector3s::z
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,function,
-0x45b150,TransformPieces,src/scripts/object_state.cpp,call,PieceObject
+0x45b150,TransformPieces,src/scripts/object_state.cpp,call,LoadNative
 0x45b150,TransformPieces,src/scripts/object_state.cpp,call,RotateByAngles
 0x45b150,TransformPieces,src/scripts/object_state.cpp,call,TransformPieces
 0x45b150,TransformPieces,src/scripts/object_state.cpp,call,operator ModelPiece *
@@ -18370,6 +18382,7 @@ address,function,file,kind,target
 0x45b150,TransformPieces,src/scripts/object_state.cpp,field_escape,ModelPiece::offset
 0x45b150,TransformPieces,src/scripts/object_state.cpp,field_read,ModelPiece::child
 0x45b150,TransformPieces,src/scripts/object_state.cpp,field_read,ModelPiece::modified
+0x45b150,TransformPieces,src/scripts/object_state.cpp,field_read,ModelPiece::object
 0x45b150,TransformPieces,src/scripts/object_state.cpp,field_read,ModelPiece::points
 0x45b150,TransformPieces,src/scripts/object_state.cpp,field_read,ModelPiece::sibling
 0x45b150,TransformPieces,src/scripts/object_state.cpp,field_read,Object3do::vertexCount
@@ -60121,7 +60134,7 @@ address,function,file,kind,target
 ,ModelItem,src/harness/display_game.cpp,call,DlModelName
 ,ModelItem,src/harness/display_game.cpp,call,DlPutName
 ,ModelItem,src/harness/display_game.cpp,call,DlPutRaw
-,ModelItem,src/harness/display_game.cpp,call,PieceObject
+,ModelItem,src/harness/display_game.cpp,call,LoadNative
 ,ModelItem,src/harness/display_game.cpp,call,PutHexFloat
 ,ModelItem,src/harness/display_game.cpp,call,PutInt
 ,ModelItem,src/harness/display_game.cpp,call,PutPieces
@@ -60143,6 +60156,7 @@ address,function,file,kind,target
 ,ModelItem,src/harness/display_game.cpp,field_read,Game::playerIndex
 ,ModelItem,src/harness/display_game.cpp,field_read,Game::scrollX
 ,ModelItem,src/harness/display_game.cpp,field_read,Game::scrollY
+,ModelItem,src/harness/display_game.cpp,field_read,ModelPiece::object
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelState::bitmap
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelState::cacheDrawCount
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelState::root
@@ -62585,9 +62599,6 @@ address,function,file,kind,target
 ,PieceNamed,src/harness/display_replay.cpp,call,strncpy
 ,PieceNamed,src/harness/display_replay.cpp,deref_write,*char
 ,PieceNamed,src/harness/display_replay.cpp,function,
-,PieceObject,src/graphics/model_types.h,call,LoadNative
-,PieceObject,src/graphics/model_types.h,field_read,ModelPiece::object
-,PieceObject,src/graphics/model_types.h,function,
 ,PixelKey,src/harness/display_log.cpp,deref_write,*void
 ,PixelKey,src/harness/display_log.cpp,field_read,Region::live
 ,PixelKey,src/harness/display_log.cpp,field_read,Region::pixels
@@ -63413,9 +63424,10 @@ address,function,file,kind,target
 ,PutPieces,src/harness/display_game.cpp,call,DlPutInt
 ,PutPieces,src/harness/display_game.cpp,call,DlPutName
 ,PutPieces,src/harness/display_game.cpp,call,DlPutRaw
-,PutPieces,src/harness/display_game.cpp,call,PieceObject
+,PutPieces,src/harness/display_game.cpp,call,LoadNative
 ,PutPieces,src/harness/display_game.cpp,call,strlen
 ,PutPieces,src/harness/display_game.cpp,field_escape,ModelState::pieces
+,PutPieces,src/harness/display_game.cpp,field_read,ModelPiece::object
 ,PutPieces,src/harness/display_game.cpp,field_read,ModelPiece::rot_x
 ,PutPieces,src/harness/display_game.cpp,field_read,ModelPiece::rot_y
 ,PutPieces,src/harness/display_game.cpp,field_read,ModelPiece::rot_z
@@ -71477,8 +71489,8 @@ address,function,file,kind,target
 ,SetUpLoadedGame,src/harness/harness.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [MissionSeam::LoadMissionByName]
 ,SetUpLoadedGame,src/harness/harness.cpp,indirect_call,indirect via void (*)(const char *) __attribute__((stdcall)) [MissionSeam::LoadCampaign]
 ,SetUpModel,src/harness/display_replay.cpp,call,HasAttr
+,SetUpModel,src/harness/display_replay.cpp,call,LoadNative
 ,SetUpModel,src/harness/display_replay.cpp,call,PieceName
-,SetUpModel,src/harness/display_replay.cpp,call,PieceObject
 ,SetUpModel,src/harness/display_replay.cpp,call,PoseModel
 ,SetUpModel,src/harness/display_replay.cpp,call,ReplayFail
 ,SetUpModel,src/harness/display_replay.cpp,call,RestorePieceVertices
@@ -71503,6 +71515,7 @@ address,function,file,kind,target
 ,SetUpModel,src/harness/display_replay.cpp,field_read,ModelFields::wx
 ,SetUpModel,src/harness/display_replay.cpp,field_read,ModelFields::wy
 ,SetUpModel,src/harness/display_replay.cpp,field_read,ModelFields::wz
+,SetUpModel,src/harness/display_replay.cpp,field_read,ModelPiece::object
 ,SetUpModel,src/harness/display_replay.cpp,field_read,ModelPieceFlags::word
 ,SetUpModel,src/harness/display_replay.cpp,field_read,ModelSlot::state
 ,SetUpModel,src/harness/display_replay.cpp,field_read,ModelSlot::unit

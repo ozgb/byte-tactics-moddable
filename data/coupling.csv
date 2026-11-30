@@ -1722,7 +1722,7 @@ harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
 harness,game,call,LoadAddressIfLoadData,1
 harness,game,call,LoadNative,3
-harness,game,call,LoadNativeIfLoadData,2
+harness,game,call,LoadNativeIfLoadData,3
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1

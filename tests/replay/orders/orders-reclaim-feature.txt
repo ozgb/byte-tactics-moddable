@@ -14985,7 +14985,7 @@ call 243 RunOrders
   r Spot#2046.rot x:000000000000
   r Spot#2047.rot x:000000000000
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i features.FindFeatureAtPos (41943040,65536,17039360) = 1
   o cell (40,16)
   o size (1,1)
@@ -15086,28 +15086,29 @@ call 244 RunSecondaryOrders
   a unit Unit#251
 call 245 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i features.FindFeatureAtPos (41943040,65536,17039360) = 1
   o cell (40,16)
   o size (1,1)
-  i services.SchedPublish 3 20
+  i services.Emit (35,Unit#1,41943040,65536,17039360) 20
   i scripts.FindScript CobScript#1 "StopBuilding" = 19
-  i services.SchedPublish 3 76
+  i services.Emit (311,Unit#1,2,19,"",0,0,0,0,0,0,0) 76
   i network.SendScriptCall Unit#1 19 0 0 0 0 0 = 0
   i movement.UnitTarget Unit#1 = null
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SimFree alloc#?
+  m PointMarker#1 PlainOrderFx#1
+  i services.Emit (327,Unit#1,PlainOrderFx#1) 12
+  i services.Emit (259,Unit#1,3) 12
+  i services.Emit (310,null,Order#1.link) 12
+  i services.SimFree Order#1 size 86
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#3
-  o Order#3.link.owner null
-  o Order#3.link.next null
-  o Order#3.link.value Order#3
+  m Order#3.link.owner null
+  m Order#3.link.next null
+  m Order#3.link.value Order#3
   i units.UnitRefSetUnit Order#3.link null
   w Unit#1.list Order#3
   w Order#3.state 0
@@ -15140,8 +15141,8 @@ call 246 RunOrders
   r Unit#1.netDirtyFlags 4
   r Unit#1.cobStateFlags 0
   a unit Unit#1
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
+  i services.Emit (259,Unit#1,3) 12
   w Order#3.state 1
   w Order#3.flags 65537
   w Order#3.wakeFrame 247
@@ -15156,7 +15157,7 @@ call 246 RunSecondaryOrders
   a unit Unit#251
 call 247 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 13
   w rng.seed 0x32b672b1

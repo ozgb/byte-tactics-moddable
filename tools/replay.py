@@ -265,7 +265,7 @@ def check_form(text: str, subsystem: str = "wind_meteors") -> list[str]:
             caching = True
         elif not inside and caching and line.startswith("  block "):
             pass
-        elif not (inside and len(line) > 4 and (nested or (line.startswith("  ") and line[2] in "rabciowd" and line[3] == " "))):
+        elif not (inside and len(line) > 4 and (nested or (line.startswith("  ") and line[2] in "rabciowdm" and line[3] == " "))):
             problems.append(f"line {n} is neither a call nor a line of one: {line!r}")
     return problems
 

@@ -2862,22 +2862,22 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "pos2", offsetof(OrdersGroupCommand, pos[2]), sizeof(((OrdersGroupCommand*)nullptr)->pos[2]), ROK_ORDERSGROUPCOMMAND, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "params0", offsetof(OrdersGroupCommand, params[0]), sizeof(((OrdersGroupCommand*)nullptr)->params[0]), ROK_ORDERSGROUPCOMMAND, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "params1", offsetof(OrdersGroupCommand, params[1]), sizeof(((OrdersGroupCommand*)nullptr)->params[1]), ROK_ORDERSGROUPCOMMAND, RK_I32, 0, 0, 0, {}, 0, 0 },
-    { "units0", offsetof(OrdersGroupCommand, units[0]), sizeof(((OrdersGroupCommand*)nullptr)->units[0]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units1", offsetof(OrdersGroupCommand, units[1]), sizeof(((OrdersGroupCommand*)nullptr)->units[1]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units2", offsetof(OrdersGroupCommand, units[2]), sizeof(((OrdersGroupCommand*)nullptr)->units[2]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units3", offsetof(OrdersGroupCommand, units[3]), sizeof(((OrdersGroupCommand*)nullptr)->units[3]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units4", offsetof(OrdersGroupCommand, units[4]), sizeof(((OrdersGroupCommand*)nullptr)->units[4]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units5", offsetof(OrdersGroupCommand, units[5]), sizeof(((OrdersGroupCommand*)nullptr)->units[5]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units6", offsetof(OrdersGroupCommand, units[6]), sizeof(((OrdersGroupCommand*)nullptr)->units[6]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units7", offsetof(OrdersGroupCommand, units[7]), sizeof(((OrdersGroupCommand*)nullptr)->units[7]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units8", offsetof(OrdersGroupCommand, units[8]), sizeof(((OrdersGroupCommand*)nullptr)->units[8]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units9", offsetof(OrdersGroupCommand, units[9]), sizeof(((OrdersGroupCommand*)nullptr)->units[9]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units10", offsetof(OrdersGroupCommand, units[10]), sizeof(((OrdersGroupCommand*)nullptr)->units[10]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units11", offsetof(OrdersGroupCommand, units[11]), sizeof(((OrdersGroupCommand*)nullptr)->units[11]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units12", offsetof(OrdersGroupCommand, units[12]), sizeof(((OrdersGroupCommand*)nullptr)->units[12]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units13", offsetof(OrdersGroupCommand, units[13]), sizeof(((OrdersGroupCommand*)nullptr)->units[13]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units14", offsetof(OrdersGroupCommand, units[14]), sizeof(((OrdersGroupCommand*)nullptr)->units[14]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "units15", offsetof(OrdersGroupCommand, units[15]), sizeof(((OrdersGroupCommand*)nullptr)->units[15]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0 },
+    { "units0", offsetof(OrdersGroupCommand, units[0]), sizeof(((OrdersGroupCommand*)nullptr)->units[0]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 0 },
+    { "units1", offsetof(OrdersGroupCommand, units[1]), sizeof(((OrdersGroupCommand*)nullptr)->units[1]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 1 },
+    { "units2", offsetof(OrdersGroupCommand, units[2]), sizeof(((OrdersGroupCommand*)nullptr)->units[2]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 2 },
+    { "units3", offsetof(OrdersGroupCommand, units[3]), sizeof(((OrdersGroupCommand*)nullptr)->units[3]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 3 },
+    { "units4", offsetof(OrdersGroupCommand, units[4]), sizeof(((OrdersGroupCommand*)nullptr)->units[4]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 4 },
+    { "units5", offsetof(OrdersGroupCommand, units[5]), sizeof(((OrdersGroupCommand*)nullptr)->units[5]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 5 },
+    { "units6", offsetof(OrdersGroupCommand, units[6]), sizeof(((OrdersGroupCommand*)nullptr)->units[6]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 6 },
+    { "units7", offsetof(OrdersGroupCommand, units[7]), sizeof(((OrdersGroupCommand*)nullptr)->units[7]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 7 },
+    { "units8", offsetof(OrdersGroupCommand, units[8]), sizeof(((OrdersGroupCommand*)nullptr)->units[8]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 8 },
+    { "units9", offsetof(OrdersGroupCommand, units[9]), sizeof(((OrdersGroupCommand*)nullptr)->units[9]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 9 },
+    { "units10", offsetof(OrdersGroupCommand, units[10]), sizeof(((OrdersGroupCommand*)nullptr)->units[10]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 10 },
+    { "units11", offsetof(OrdersGroupCommand, units[11]), sizeof(((OrdersGroupCommand*)nullptr)->units[11]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 11 },
+    { "units12", offsetof(OrdersGroupCommand, units[12]), sizeof(((OrdersGroupCommand*)nullptr)->units[12]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 12 },
+    { "units13", offsetof(OrdersGroupCommand, units[13]), sizeof(((OrdersGroupCommand*)nullptr)->units[13]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 13 },
+    { "units14", offsetof(OrdersGroupCommand, units[14]), sizeof(((OrdersGroupCommand*)nullptr)->units[14]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 14 },
+    { "units15", offsetof(OrdersGroupCommand, units[15]), sizeof(((OrdersGroupCommand*)nullptr)->units[15]), ROK_ORDERSGROUPCOMMAND, RK_U32, 0, 0, 0, {}, 0, 0, 0, offsetof(OrdersGroupCommand, h.unit), 15 },
     { "kind", offsetof(OrdersSetStateBits, h.kind), sizeof(((OrdersSetStateBits*)nullptr)->h.kind), ROK_ORDERSSETSTATEBITS, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(OrdersSetStateBits, h.unit), sizeof(((OrdersSetStateBits*)nullptr)->h.unit), ROK_ORDERSSETSTATEBITS, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
     { "mask", offsetof(OrdersSetStateBits, mask), sizeof(((OrdersSetStateBits*)nullptr)->mask), ROK_ORDERSSETSTATEBITS, RK_I32, 0, 0, 0, {}, 0, 0 },
@@ -2905,7 +2905,7 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "amount", offsetof(OrdersRepair, amount), sizeof(((OrdersRepair*)nullptr)->amount), ROK_ORDERSREPAIR, RK_F32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(OrdersUnlink, h.kind), sizeof(((OrdersUnlink*)nullptr)->h.kind), ROK_ORDERSUNLINK, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(OrdersUnlink, h.unit), sizeof(((OrdersUnlink*)nullptr)->h.unit), ROK_ORDERSUNLINK, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
-    { "ref", offsetof(OrdersUnlink, ref), sizeof(((OrdersUnlink*)nullptr)->ref), ROK_ORDERSUNLINK, RK_U32, 0, 0, 0, {}, 0, 0 },
+    { "ref", offsetof(OrdersUnlink, ref), sizeof(((OrdersUnlink*)nullptr)->ref), ROK_ORDERSUNLINK, RK_REF, ROK_PATHORDERATTACH, 0, 0, {}, 0, 0 },
     { "kind", offsetof(OrdersStartScript, h.kind), sizeof(((OrdersStartScript*)nullptr)->h.kind), ROK_ORDERSSTARTSCRIPT, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(OrdersStartScript, h.unit), sizeof(((OrdersStartScript*)nullptr)->h.unit), ROK_ORDERSSTARTSCRIPT, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
     { "form", offsetof(OrdersStartScript, form), sizeof(((OrdersStartScript*)nullptr)->form), ROK_ORDERSSTARTSCRIPT, RK_I32, 0, 0, 0, {}, 0, 0 },
@@ -3050,7 +3050,7 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "value", offsetof(MovementTargetValue, value), sizeof(((MovementTargetValue*)nullptr)->value), ROK_MOVEMENTTARGETVALUE, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(MovementOrderFlags, h.kind), sizeof(((MovementOrderFlags*)nullptr)->h.kind), ROK_MOVEMENTORDERFLAGS, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(MovementOrderFlags, h.unit), sizeof(((MovementOrderFlags*)nullptr)->h.unit), ROK_MOVEMENTORDERFLAGS, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
-    { "order", offsetof(MovementOrderFlags, order), sizeof(((MovementOrderFlags*)nullptr)->order), ROK_MOVEMENTORDERFLAGS, RK_U32, 0, 0, 0, {}, 0, 0 },
+    { "order", offsetof(MovementOrderFlags, order), sizeof(((MovementOrderFlags*)nullptr)->order), ROK_MOVEMENTORDERFLAGS, RK_REF, ROK_ORDER, 0, 0, {}, 0, 0 },
     { "flags", offsetof(MovementOrderFlags, flags), sizeof(((MovementOrderFlags*)nullptr)->flags), ROK_MOVEMENTORDERFLAGS, RK_U32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(MovementTurn, h.kind), sizeof(((MovementTurn*)nullptr)->h.kind), ROK_MOVEMENTTURN, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "unit", offsetof(MovementTurn, h.unit), sizeof(((MovementTurn*)nullptr)->h.unit), ROK_MOVEMENTTURN, RK_REF, ROK_UNIT, 0, 0, {}, 0, 0 },
@@ -3393,7 +3393,7 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "pos2", offsetof(FeaturesAreaDamage, pos[2]), sizeof(((FeaturesAreaDamage*)nullptr)->pos[2]), ROK_FEATURESAREADAMAGE, RK_I32, 0, 0, 0, {}, 0, 0 },
 };
 static const unsigned kReplayObjectFieldCount = 1778;
-static const unsigned kReplayWalkableFieldCount = 298;
+static const unsigned kReplayWalkableFieldCount = 300;
 
 static const unsigned short kReplayReachFields[] = { 53, 108, 287, 288, 289, 1021, 481, 489, 1022, 97, 106, 0, 22, 108, 290, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 45, 48, 49, 50, 52, 54, 74, 97, 103, 105, 106, 107, 109, 110, 111, 112, 113, 66, 145, 150, 160, 164, 174, 188, 175, 176, 159, 177, 0, 22, 97, 105, 45, 53, 109, 111, 150, 97, 103, 104, 77, 78, 105, 106, 164, 150, 35 };
 
@@ -5880,7 +5880,7 @@ static const unsigned short kReplayOrdersGetOrderTypeObjReads[] = { 25, 27, 28, 
 static const unsigned short kReplayOrdersGetOrderTypeObjWrites[] = { 97 };
 static const unsigned short kReplayOrdersExpandGroupCommandAllOf[] = { ROK_FEATURE };
 static const unsigned char kReplayOrdersExpandGroupCommandReads[] = { 1, 2, 17, 19, 20, 22, 23, 24, 29, 44, 45, 83 };
-static const unsigned short kReplayOrdersExpandGroupCommandObjReads[] = { 25, 27, 28, 29, 35, 96, 97, 99, 103, 104, 105, 106, 107, 108, 110, 112, 113, 114, 150, 154, 159, 164, 165, 169, 209, 269, 270, 271, 418, 488 };
+static const unsigned short kReplayOrdersExpandGroupCommandObjReads[] = { 25, 27, 28, 29, 35, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 150, 154, 159, 164, 165, 169, 209, 269, 270, 271, 418, 488 };
 static const unsigned short kReplayOrdersExpandGroupCommandObjWrites[] = { 97 };
 static const unsigned short kReplayUnitsApplyAllOf[] = { ROK_PLAYER, ROK_CELL, ROK_SIDEDEF };
 static const unsigned char kReplayUnitsApplyReads[] = { 0, 1, 2, 17, 21, 22, 29, 33, 55, 87, 88, 89 };
@@ -6213,7 +6213,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "GetOrderFlags", SUB_ORDERS, nullptr, 0, nullptr, 0, kReplayOrdersGetOrderFlagsObjReads, 2, nullptr, 0, nullptr, 0 },
     { "GetOrderType", SUB_ORDERS, kReplayOrdersGetOrderTypeReads, 10, nullptr, 0, kReplayOrdersGetOrderTypeObjReads, 29, kReplayOrdersGetOrderTypeObjWrites, 1, kReplayOrdersGetOrderTypeAllOf, 1 },
     { "MissionTypeFromName", SUB_ORDERS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
-    { "ExpandGroupCommand", SUB_ORDERS, kReplayOrdersExpandGroupCommandReads, 12, nullptr, 0, kReplayOrdersExpandGroupCommandObjReads, 30, kReplayOrdersExpandGroupCommandObjWrites, 1, kReplayOrdersExpandGroupCommandAllOf, 1 },
+    { "ExpandGroupCommand", SUB_ORDERS, kReplayOrdersExpandGroupCommandReads, 12, nullptr, 0, kReplayOrdersExpandGroupCommandObjReads, 32, kReplayOrdersExpandGroupCommandObjWrites, 1, kReplayOrdersExpandGroupCommandAllOf, 1 },
     { "Apply", SUB_UNITS, kReplayUnitsApplyReads, 12, kReplayUnitsApplyWrites, 4, kReplayUnitsApplyObjReads, 97, kReplayUnitsApplyObjWrites, 52, kReplayUnitsApplyAllOf, 3 },
     { "UpdateAllUnits", SUB_UNITS, kReplayUnitsUpdateAllUnitsReads, 17, kReplayUnitsUpdateAllUnitsWrites, 5, kReplayUnitsUpdateAllUnitsObjReads, 99, kReplayUnitsUpdateAllUnitsObjWrites, 52, kReplayUnitsUpdateAllUnitsAllOf, 3 },
     { "KillUnit", SUB_UNITS, kReplayUnitsKillUnitReads, 6, nullptr, 0, kReplayUnitsKillUnitObjReads, 57, kReplayUnitsKillUnitObjWrites, 22, kReplayUnitsKillUnitAllOf, 2 },
@@ -6435,25 +6435,25 @@ static const ReplayKindSets kReplayKindSets[] = {
 static const unsigned kReplayKindSetCount = 1;
 
 static const ReplaySubsystem kReplaySubsystems[] = {
-    { "wind_meteors", 3, 1, 1, 0, 8, RET_WIND_METEORS, 0, 0 },
-    { "economy", 5, 0, 1, 8, 11, RET_ECONOMY, 0, 0 },
-    { "features", 5, 1, 1, 19, 11, RET_FEATURES, 0, 0 },
-    { "ai", 6, 1, 1, 30, 11, RET_AI, 0, 0 },
-    { "pathfinding", 4, 1, 1, 41, 8, RET_COUNT, 0, 0 },
-    { "weapons", 4, 0, 1, 49, 9, RET_WEAPONS, 0, 0 },
-    { "targeting", 4, 0, 1, 58, 7, RET_TARGETING, 0, 0 },
-    { "los_radar", 5, 1, 1, 65, 22, RET_LOS_RADAR, 0, 0 },
-    { "orders", 6, 2, 1, 87, 7, RET_ORDERS, 1, 1 },
-    { "units", 7, 2, 1, 94, 23, RET_UNITS, 1, 0 },
-    { "players", 5, 4, 1, 117, 11, RET_PLAYERS, 0, 0 },
-    { "map", 9, 2, 1, 128, 14, RET_MAP, 0, 0 },
-    { "scripts", 3, 0, 1, 142, 13, RET_SCRIPTS, 0, 0 },
-    { "movement", 5, 0, 1, 155, 13, RET_MOVEMENT, 1, 0 },
-    { "mission", 2, 0, 1, 168, 12, RET_COUNT, 0, 0 },
-    { "files", 3, 0, 0, 180, 58, RET_COUNT, 0, 0 },
-    { "network", 2, 0, 0, 238, 22, RET_COUNT, 0, 0 },
-    { "econworld", 5, 0, 1, 260, 0, RET_COUNT, 0, 0 },
-    { "pathworld", 4, 1, 1, 260, 0, RET_COUNT, 0, 0 },
+    { "wind_meteors", 3, 1, 1, 0, 8, RET_WIND_METEORS, 0, 0, nullptr },
+    { "economy", 5, 0, 1, 8, 11, RET_ECONOMY, 0, 0, nullptr },
+    { "features", 5, 1, 1, 19, 11, RET_FEATURES, 0, 0, nullptr },
+    { "ai", 6, 1, 1, 30, 11, RET_AI, 0, 0, nullptr },
+    { "pathfinding", 4, 1, 1, 41, 8, RET_COUNT, 0, 0, nullptr },
+    { "weapons", 4, 0, 1, 49, 9, RET_WEAPONS, 1, 0, "Unit.health " },
+    { "targeting", 4, 0, 1, 58, 7, RET_TARGETING, 0, 0, nullptr },
+    { "los_radar", 5, 1, 1, 65, 22, RET_LOS_RADAR, 0, 0, nullptr },
+    { "orders", 6, 2, 1, 87, 7, RET_ORDERS, 1, 1, nullptr },
+    { "units", 7, 2, 1, 94, 23, RET_UNITS, 1, 0, nullptr },
+    { "players", 5, 4, 1, 117, 11, RET_PLAYERS, 0, 0, nullptr },
+    { "map", 9, 2, 1, 128, 14, RET_MAP, 0, 0, nullptr },
+    { "scripts", 3, 0, 1, 142, 13, RET_SCRIPTS, 0, 0, nullptr },
+    { "movement", 5, 0, 1, 155, 13, RET_MOVEMENT, 1, 1, nullptr },
+    { "mission", 2, 0, 1, 168, 12, RET_COUNT, 0, 0, nullptr },
+    { "files", 3, 0, 0, 180, 58, RET_COUNT, 0, 0, nullptr },
+    { "network", 2, 0, 0, 238, 22, RET_COUNT, 0, 0, nullptr },
+    { "econworld", 5, 0, 1, 260, 0, RET_COUNT, 0, 0, nullptr },
+    { "pathworld", 4, 1, 1, 260, 0, RET_COUNT, 0, 0, nullptr },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

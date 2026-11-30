@@ -141,7 +141,7 @@
       "define": "BT_REPLAY_INJECT_SPEED_DIVISOR=0x6c0000",
       "recording": "orders-build-patrol.txt",
       "expect": 1,
-      "field": "UnitMotion#2.velocityX"
+      "field": "import 0 services.Emit"
     }
   },
   "orders": {

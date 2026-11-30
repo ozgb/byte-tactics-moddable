@@ -56,7 +56,7 @@ call 899 UpdateMotion
   r AiSearchGoal#1.repathClaimTick 0
   r AiSearchGoal#1.flags 8
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 899 UpdateMotion
   r Unit#251.cell (206,83)
   r Unit#251.footprint (2,2)
@@ -113,27 +113,27 @@ call 899 UpdateMotion
   r PointMarker#1.y1 76
   r PointMarker#1.y2 81
   a unit Unit#251
-  i services.SchedPublish 14 12
-  o Unit#251.heading 8297
-  o Unit#251.flags 0x90e50025
-  i services.SchedPublish 14 20
-  o Unit#251.posX 217000351
-  o Unit#251.posZ 88005849
-  i services.SchedPublish 14 8
+  i services.Emit (337,Unit#251,-1) 12
+  m Unit#251.heading 8297
+  m Unit#251.flags 0x90e50025
+  i services.Emit (340,Unit#251,217000351,65536,88005849) 20
+  m Unit#251.posX 217000351
+  m Unit#251.posZ 88005849
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#2.lastMoveTick 899
 call 900 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 900 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 12
-  o Unit#251.heading 8296
-  o Unit#251.flags 0x90e50025
-  i services.SchedPublish 14 20
-  o Unit#251.posX 216950164
-  o Unit#251.posZ 87956878
-  i services.SchedPublish 14 8
+  i services.Emit (337,Unit#251,-1) 12
+  m Unit#251.heading 8296
+  m Unit#251.flags 0x90e50025
+  i services.Emit (340,Unit#251,216950164,65536,87956878) 20
+  m Unit#251.posX 216950164
+  m Unit#251.posZ 87956878
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#2.lastMoveTick 900
 call 900 TargetType
   a target PointMarker#2
@@ -143,29 +143,29 @@ call 900 TargetType
   o result 6
 call 901 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 901 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 12
-  o Unit#251.heading 8295
-  o Unit#251.flags 0x90e50025
-  i services.SchedPublish 14 20
-  o Unit#251.posX 216899977
-  o Unit#251.posZ 87907907
-  i services.SchedPublish 14 8
+  i services.Emit (337,Unit#251,-1) 12
+  m Unit#251.heading 8295
+  m Unit#251.flags 0x90e50025
+  i services.Emit (340,Unit#251,216899977,65536,87907907) 20
+  m Unit#251.posX 216899977
+  m Unit#251.posZ 87907907
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#2.lastMoveTick 901
 call 902 UpdateMotion
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 902 UpdateMotion
   r Unit#251.flags 0x90e40025
   a unit Unit#251
-  i services.SchedPublish 14 12
-  o Unit#251.heading 8294
-  o Unit#251.flags 0x90e50025
-  i services.SchedPublish 14 20
-  o Unit#251.posX 216849790
-  o Unit#251.posZ 87858936
-  i services.SchedPublish 14 8
+  i services.Emit (337,Unit#251,-1) 12
+  m Unit#251.heading 8294
+  m Unit#251.flags 0x90e50025
+  i services.Emit (340,Unit#251,216849790,65536,87858936) 20
+  m Unit#251.posX 216849790
+  m Unit#251.posZ 87858936
+  i services.Emit (346,Unit#251) 8
   w UnitMotion#2.lastMoveTick 902

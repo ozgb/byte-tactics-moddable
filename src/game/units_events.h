@@ -30,7 +30,7 @@ inline void UnitsPublishScriptValue(int outbox, U* unit, int which, int value)
     event.h = UnitsHeaderOf(UNITS_SCRIPT_VALUE, unit);
     event.which = which;
     event.value = value;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -41,7 +41,7 @@ inline void UnitsPublishAttachToPiece(int outbox, U* unit, U* target, int piece,
     event.target = Ref<U>(target).offset;
     event.piece = piece;
     event.mode = mode;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void UnitsPublishCreate(int outbox, int player, int type, const int* pos)
@@ -54,20 +54,20 @@ inline void UnitsPublishCreate(int outbox, int player, int type, const int* pos)
     event.pos[0] = pos[0];
     event.pos[1] = pos[1];
     event.pos[2] = pos[2];
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void UnitsPublishKillAll(int outbox)
 {
     UnitsEventHeader event = UnitsHeaderOf(UNITS_KILL_ALL);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
 inline void UnitsPublishForgetAttacker(int outbox, U* unit)
 {
     UnitsEventHeader event = UnitsHeaderOf(UNITS_FORGET_ATTACKER, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void UnitsPublishReloadType(int outbox, int type)
@@ -76,7 +76,7 @@ inline void UnitsPublishReloadType(int outbox, int type)
     memset(&event, 0, sizeof(event));
     event.h = UnitsHeaderOf(UNITS_RELOAD_TYPE);
     event.type = type;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -87,7 +87,7 @@ inline void UnitsPublishSetFlags(int outbox, U* unit, unsigned int clear, unsign
     event.h = UnitsHeaderOf(UNITS_SET_FLAGS, unit);
     event.clear = clear;
     event.set = set;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 #endif

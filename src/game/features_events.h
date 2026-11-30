@@ -32,7 +32,7 @@ inline void FeaturesPublishPlace(int outbox, int cellIndex, int width, int featu
 {
     FeaturesPlace event = FeaturesPlaceOf(cellIndex, width);
     event.feature = feature;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void FeaturesPublishRemove(int outbox, int cellIndex, int width)
@@ -42,7 +42,7 @@ inline void FeaturesPublishRemove(int outbox, int cellIndex, int width)
     event.x = cellIndex % width;
     event.z = cellIndex / width;
     event.force = 0;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void FeaturesPublishPlaceAt(int outbox, int x, int z, int feature)
@@ -54,7 +54,7 @@ inline void FeaturesPublishPlaceAt(int outbox, int x, int z, int feature)
     event.z = z;
     event.feature = feature;
     event.owner = 10;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void FeaturesPublishRemoveAt(int outbox, int x, int z, int force)
@@ -65,13 +65,13 @@ inline void FeaturesPublishRemoveAt(int outbox, int x, int z, int force)
     event.x = x;
     event.z = z;
     event.force = force;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void FeaturesPublishRemoveAll(int outbox)
 {
     FeaturesEventHeader event = FeaturesHeaderOf(FEATURES_REMOVE_ALL);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void FeaturesPublishDamage(int outbox, int x, int z, int weapon)
@@ -81,7 +81,7 @@ inline void FeaturesPublishDamage(int outbox, int x, int z, int weapon)
     event.x = x;
     event.z = z;
     event.weapon = weapon;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U, class V>
@@ -93,7 +93,7 @@ inline void FeaturesPublishReclaim(int outbox, U* unit, const V* pos)
     event.pos[0] = pos->x;
     event.pos[1] = pos->y;
     event.pos[2] = pos->z;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 #endif

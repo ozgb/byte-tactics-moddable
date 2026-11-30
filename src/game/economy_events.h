@@ -28,7 +28,7 @@ inline void EconPublish(int outbox, int kind, int player, EconUnit unit, unsigne
 {
     if (kind == ECONOMY_RESET) {
         EconomyEventHeader event = EconHeader(kind, player, unit);
-        SchedPublish(outbox, &event, sizeof(event));
+        EmitFrom(outbox, &event, sizeof(event));
         return;
     }
     EconomyIncome event;
@@ -36,7 +36,7 @@ inline void EconPublish(int outbox, int kind, int player, EconUnit unit, unsigne
     event.resources = resources;
     event.energy = energy;
     event.metal = metal;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void EconEmitIncome(int outbox, int player, EconUnit unit, unsigned int resources, float energy, float metal)
@@ -54,7 +54,7 @@ inline void EconPublishLoad(int outbox, int player, EconUnit unit, const EconAcc
     EconomyLoad event;
     event.h = EconHeader(ECONOMY_LOAD, player, unit);
     event.account = account;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline int EconSpend(int player, EconUnit unit, unsigned int resources, float energy, float metal)
@@ -76,7 +76,7 @@ inline int EconRequest(int outbox, U* unit, unsigned int resources, float energy
     event.resources = resources;
     event.energy = energy;
     event.metal = metal;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
     return granted;
 }
 

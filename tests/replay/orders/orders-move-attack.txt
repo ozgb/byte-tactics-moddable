@@ -15078,6 +15078,8 @@ call 99 RunSecondaryOrders
   a unit Unit#251
 call 100 ExpandGroupCommand
   r Unit#1.flags 0x90e00335
+  r Unit#1.posX 42241708
+  r Unit#1.posZ 19069231
   a command.kind 297
   a command.unit Unit#1
   a command.mode 3
@@ -15107,14 +15109,12 @@ call 100 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#1,6,0,Unit#251,1,221249536,65536,92274688,0,0) 44
   o result 1
 call 100 RunOrders
   r Unit#1.heading -25248
   r Unit#1.list Order#3
   r Unit#1.flags 0x90e00325
-  r Unit#1.posX 42241708
-  r Unit#1.posZ 19069231
   r Order#3.state 0
   r Order#3.attached null
   r Order#3.next null
@@ -15137,18 +15137,18 @@ call 100 RunOrders
   r Order#3.link.next null
   r Order#3.link.value Order#3
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i services.RecordSimEvent 1 0 [1,5,0] 3
   i targeting.ChooseWeapon Unit#1 = 0
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i weapons.WeaponCanReachUnit Unit#1 Unit#251 0 = 0
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,0) 12
   i weapons.GetWeaponRange Unit#1 0 = 200
   i movement.NewApproachRadius Order#3 221249536 92274688 200 = ApproachRadius#1
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#1,ApproachRadius#1) 12
+  i services.Emit (314,Unit#1,0) 12
   i weapons.WeaponCanReachUnit Unit#1 Unit#251 0 = 0
-  i services.SchedPublish 3 12
+  i services.Emit (259,Unit#1,3) 12
   w Order#3.state 3
   w Order#3.attached ApproachRadius#1
   w Order#3.flags_42 4737

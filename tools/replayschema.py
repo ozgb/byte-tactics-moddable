@@ -226,6 +226,7 @@ def with_events(ann: dict) -> dict:
         ann["events"][sub] = {"header": spec["header"], "kinds": {str(k): v or spec["header"] for k, v in sorted(spec["kinds"].items())},
                               "names": dict(spec["names"])}
     mark_event_weapons(ann)
+    mark_event_groups(ann)
     return ann
 
 
@@ -251,6 +252,40 @@ def mark_event_weapons(ann: dict) -> None:
                     for f in ann["objects"].get(struct, {}).get("fields", []) if ann["objects"].get(struct, {}).get("generated") == "event" else []:
                         if f["name"] == member and f["kind"] == "i32":
                             f["tableIndex"] = kind
+
+
+def mark_event_groups(ann: dict) -> None:
+    """Marks the words of the unit bitmask that the `groups` of an event argument name (`Struct.mask` to `Struct.first`) with the member that holds the first unit (`group_first`) and their index (`group_word`)."""
+    for spec in ann.get("subsystems", {}).values():
+        for note in spec.get("slots", {}).values():
+            for arg in note.get("args", {}).values():
+                if arg.get("mode") != "event" or not isinstance(arg.get("groups"), dict):
+                    continue
+                for mask, first in arg["groups"].items():
+                    struct, _, member = str(mask).partition(".")
+                    obj = ann["objects"].get(struct, {})
+                    for f in obj.get("fields", []) if obj.get("generated") == "event" else []:
+                        word = re.fullmatch(re.escape(member) + r"\[(\d+)\]", f.get("member", ""))
+                        if word and f["kind"] == "u32":
+                            f["group_first"] = str(first).partition(".")[2]
+                            f["group_word"] = int(word.group(1))
+
+
+def check_event_groups(where: str, label: str, a: dict, ann: dict) -> list[str]:
+    """Errors for the `groups` of an event argument: each maps an array of unsigned ints of a struct of the module's interface (a bitmask of units) to a unit ref of the same struct (the first unit, which bit 0 names)."""
+    groups = a.get("groups", {})
+    if not isinstance(groups, dict):
+        return ["%s: `groups` of %s maps the payload members (`Struct.mask`) that hold a bitmask of units to the member (`Struct.first`) that holds the first unit" % (where, label)]
+    errors = []
+    structs = interface_structs(a["events"])
+    for mask, first in groups.items():
+        struct, _, member = str(mask).partition(".")
+        fstruct, _, fmember = str(first).partition(".")
+        if next((c for c, m, n in structs.get(struct, []) if m == member and n is not None), None) != "unsigned int":
+            errors.append("%s: `groups` of %s names %s, which is no array of unsigned int of a struct of interfaces/%s.h" % (where, label, mask, a["events"]))
+        elif fstruct != struct or not any(f["name"] == fmember and f["kind"] == "ref" and f.get("target") == "Unit" for f in ann["objects"].get(struct, {}).get("fields", [])):
+            errors.append("%s: `groups` of %s maps %s to %s, which is no unit ref of the same struct" % (where, label, mask, first))
+    return errors
 
 
 def check_event_weapons(where: str, label: str, a: dict) -> list[str]:
@@ -1806,6 +1841,7 @@ def check_forms(where: str, args: list[dict], result: dict | None, ann: dict) ->
                 errors += check_event_extras(where, label, a, table, kinds)
                 errors += check_event_weapons(where, label, a)
                 errors += check_event_tables(where, label, a, ann)
+                errors += check_event_groups(where, label, a, ann)
         elif a["mode"] == "effect":
             table = ann.get("events", {}).get(a.get("events"))
             size = a.get("size")
@@ -2460,6 +2496,18 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             if not isinstance(spec["import_objects"], str) or not spec["import_objects"]:
                 errors.append("%s: import_objects needs a reason" % sub)
             subsystems[sub]["importObjects"] = spec["import_objects"]
+            if "import_fields" in spec:
+                names = spec["import_fields"]
+                if not isinstance(names, list) or not names or not all(isinstance(n, str) and "." in n for n in names):
+                    errors.append("%s: import_fields lists the fields (`Kind.field`) that the walks after imports record" % sub)
+                else:
+                    for n in names:
+                        kind, _, field = n.partition(".")
+                        if field not in [f["name"] for f in ann["objects"].get(kind, {}).get("fields", [])]:
+                            errors.append("%s: import_fields names %s, which is no field of an object kind" % (sub, n))
+                    subsystems[sub]["import_fields_list"] = list(names)
+        elif "import_fields" in spec:
+            errors.append("%s: import_fields names the fields of the import lines, and the subsystem has no import_objects" % sub)
         if "fresh_allocations" in spec:
             if not isinstance(spec["fresh_allocations"], str) or not spec["fresh_allocations"]:
                 errors.append("%s: fresh_allocations needs a reason" % sub)
@@ -2876,6 +2924,9 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         if f.get("tableIndex"):
             target = kind_id[f["tableIndex"]]
         extra = ", %d" % (f.get("array") or f.get("vector") or f.get("elems") or f.get("selfspec")) if f.get("array") or f.get("vector") or f.get("elems") or f.get("selfspec") else ""
+        if f.get("group_first"):
+            first = ofields[position[(f["object"], f["group_first"])]]
+            extra = ", 0, offsetof(%s, %s), %d" % (t, first.get("member", first["name"]), f["group_word"])
         when = "{ %d, %d, %s, %du, %d }" % (f["condField"], f.get("condVia", 0), kind_id[f["condKind"]], f.get("condMask", 0xFFFFFFFF), f["condValue"]) if f.get("condField") else "{}"
         L.append('    { "%s", %s, %s, %s, RK_%s, %s, %d, %d, %s, %d, %d%s },' % (
             f["name"], "0" if derived else "offsetof(%s, %s)" % (t, member), size_text, kind_id[f["object"]], FIELD_KINDS[field_kind(f)], target, range_end.get(i, 0), range_begin.get(i, 0),
@@ -3001,8 +3052,9 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
     first = 0
     for sub, spec in subsystems.items():
         n = len(spec["slots"])
-        L.append('    { "%s", %d, %d, %d, %d, %d, %s, %d, %d },' % (sub, spec["version"][0], spec["version"][1], int(spec["status"] == "complete"), first, n, "RET_" + upper(sub) if sub in events else "RET_COUNT", int("importObjects" in spec),
-                                                         int("freshAllocations" in spec)))
+        fields = '"%s "' % " ".join(spec["import_fields_list"]) if spec.get("import_fields_list") else "nullptr"
+        L.append('    { "%s", %d, %d, %d, %d, %d, %s, %d, %d, %s },' % (sub, spec["version"][0], spec["version"][1], int(spec["status"] == "complete"), first, n, "RET_" + upper(sub) if sub in events else "RET_COUNT", int("importObjects" in spec),
+                                                         int("freshAllocations" in spec), fields))
         first += n
     L += ["};", "static const unsigned kReplaySubsystemCount = SUB_COUNT;", "", "#endif", ""]
     return "\n".join(L)
@@ -4123,7 +4175,7 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
     return "\n".join(L)
 
 
-SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "textn", "commandargs", "value", "effect", "load"}
+SERVICE_ARG_MODES = {"stream", "int", "double", "text", "handle", "skip", "bytes", "object", "ints", "allocated", "freed", "textn", "commandargs", "value", "effect", "load"}
 SERVICE_RESULTS = {"int", "double", "text", "snapshot", "handle", "object", "alloc", "realloc", "arg"}
 HANDLE_KINDS = ("file", "rec", "bank")
 
@@ -4297,6 +4349,8 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
             L.append("ReplayAddWords(t, (const unsigned*)%s, (unsigned)%s);" % (v, service_param_expr(s, a["count"], ctx)))
         elif m == "allocated":
             L.append("AddAllocName(t, %s);" % v)
+        elif m == "freed":
+            L.append("AddFreeName(t, %s, %s);" % (v, v.replace(".p", ".i").replace("[%d]" % i, "[%d]" % (i + 1))))
         elif m == "load":
             L.append("ReplayAddLoadName(t, g_objects, RL_%s, %s, false);" % (upper(a["load"]), v))
         elif m == "textn":
@@ -4316,7 +4370,7 @@ def render_service_end(services: list[dict]) -> str:
     L = [GENERATED, "", "// included by replay.cpp after the helpers of the import lines", "",
          "void ReplayImportEnd(ReplayImport& c)", "{",
          "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;",
-         '    t.Add("  i ");', "    t.Add(kReplayImportNames[c.id]);", "    switch (c.id) {"]
+         "    unsigned lineStart = t.Size();", '    t.Add("  i ");', "    t.Add(kReplayImportNames[c.id]);", "    switch (c.id) {"]
     for s in services:
         L.append("    case %s:" % s["id"])
         L.append("    {")
@@ -4344,6 +4398,8 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        ReplayAddWords(t, (const unsigned*)a[%d].v.p, (unsigned)a[%d].v.i);" % (i, index[a["count"]]))
             elif m == "allocated":
                 L.append("        AddAllocName(t, a[%d].v.p);" % i)
+            elif m == "freed":
+                L.append("        AddFreeName(t, a[%d].v.p, a[%d].v.i);" % (i, i + 1))
             elif m == "load":
                 L.append("        ReplayAddLoadName(t, Table(), RL_%s, a[%d].v.p);" % (upper(a["load"]), i))
             elif m == "textn":
@@ -4416,7 +4472,7 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        t.AddString((const char*)a[%d].v.p);" % index[o["text"]])
         L.append("        break;")
         L.append("    }")
-    L += ["    }", "    ImportRng(t, c.id);", "    t.AddChar('\\n');", "    ImportServiceObjects(t, c);", "    ReplayCalls() = 1;", "}", ""]
+    L += ["    }", "    ReplayText classChanges;", "    FlushClassChanges(classChanges);", "    t.Insert(lineStart, classChanges);", "    classChanges.Free();", "    ImportRng(t, c.id);", "    t.AddChar('\\n');", "    ImportServiceObjects(t, c);", "    ReplayCalls() = 1;", "}", ""]
     return "\n".join(L)
 
 

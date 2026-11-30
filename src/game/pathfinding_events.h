@@ -14,7 +14,7 @@ inline void PathfindingPublishSetSearch(int outbox, unsigned int steps, int hasS
     event.steps = steps;
     event.hasScale = hasScale;
     event.scale = scale;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 #endif

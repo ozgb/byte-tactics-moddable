@@ -25,6 +25,22 @@ void (*s_trapHook)(const char* errorClass, const char* text);
 unsigned s_classWordsBytes;
 unsigned s_classWordsHash;
 
+void* s_library;
+char s_libraryPath[360];
+
+void* HOST_CALL KeepLibraryOpen(const char* path)
+{
+    if (s_library == nullptr || strcmp(s_libraryPath, path) != 0) {
+        s_library = host_lib_open(path);
+        strncpy(s_libraryPath, path, sizeof s_libraryPath - 1);
+    }
+    return s_library;
+}
+
+void HOST_CALL KeepLibraryClose(void*)
+{
+}
+
 }
 
 const char* ReplayWasmRefusal(const char* text)
@@ -212,9 +228,9 @@ void ReplayWasmReload()
     wl_config config;
     memset(&config, 0, sizeof config);
     config.dll_path = dll;
-    config.open = host_lib_open;
+    config.open = KeepLibraryOpen;
     config.symbol = host_lib_symbol;
-    config.close = host_lib_close;
+    config.close = KeepLibraryClose;
     config.on_trap = OnTrap;
     s_loader = wl_create(&config, error, sizeof error);
     if (s_loader == nullptr)

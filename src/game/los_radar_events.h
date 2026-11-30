@@ -23,28 +23,28 @@ template <class U>
 inline void LosRadarPublishUpdateUnit(int outbox, U* unit)
 {
     LosRadarUnit event = LosRadarUnitEventOf(LOS_RADAR_UPDATE_UNIT, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
 inline void LosRadarPublishRemoveUnit(int outbox, U* unit)
 {
     LosRadarUnit event = LosRadarUnitEventOf(LOS_RADAR_REMOVE_UNIT, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
 inline void LosRadarPublishRevealUnit(int outbox, U* unit)
 {
     LosRadarUnit event = LosRadarUnitEventOf(LOS_RADAR_REVEAL_UNIT, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
 inline void LosRadarPublishSightReset(int outbox, U* unit)
 {
     LosRadarUnit event = LosRadarUnitEventOf(LOS_RADAR_SIGHT_RESET, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -56,7 +56,7 @@ inline void LosRadarPublishSightLoad(int outbox, U* unit, int cell, unsigned cha
     event.unit = Ref<U>(unit).offset;
     event.cell = cell;
     event.frameIdx = frameIdx;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class P>
@@ -71,7 +71,7 @@ inline void LosRadarPublishAddEyeball(int outbox, const P* pos, int sightDistanc
     event.sightDistance = sightDistance;
     event.eyeHeight = eyeHeight;
     event.lifetime = lifetime;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class C, class S>
@@ -84,7 +84,7 @@ inline void LosRadarPublishCellHeights(int outbox, C cell, S size)
     event.cell[1] = cell.y;
     event.size[0] = size.x;
     event.size[1] = size.y;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void LosRadarPublishRecalculate(int outbox, int value)
@@ -93,7 +93,7 @@ inline void LosRadarPublishRecalculate(int outbox, int value)
     memset(&event, 0, sizeof(event));
     event.h.kind = LOS_RADAR_RECALCULATE;
     event.reset = value;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void LosRadarPublishSetMode(int outbox, unsigned int clear, unsigned int set)
@@ -103,7 +103,7 @@ inline void LosRadarPublishSetMode(int outbox, unsigned int clear, unsigned int 
     event.h.kind = LOS_RADAR_SET_MODE;
     event.clear = clear;
     event.set = set;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void LosRadarPublishShareMapping(int outbox, int player)
@@ -112,7 +112,7 @@ inline void LosRadarPublishShareMapping(int outbox, int player)
     memset(&event, 0, sizeof(event));
     event.h.kind = LOS_RADAR_SHARE_MAPPING;
     event.player = player;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void LosRadarPublishShareRadar(int outbox, int player)
@@ -121,7 +121,7 @@ inline void LosRadarPublishShareRadar(int outbox, int player)
     memset(&event, 0, sizeof(event));
     event.h.kind = LOS_RADAR_SHARE_RADAR;
     event.player = player;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void LosRadarPublishShareMap(int outbox, int from, int to)
@@ -131,7 +131,7 @@ inline void LosRadarPublishShareMap(int outbox, int from, int to)
     event.h.kind = LOS_RADAR_SHARE_MAP;
     event.from = from;
     event.to = to;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 #endif

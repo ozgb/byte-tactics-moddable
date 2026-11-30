@@ -15058,7 +15058,7 @@ call 614 RunOrders
   r Order#2.link.next null
   r Order#2.link.value Order#2
   a unit Unit#3
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,1) 12
   i features.FindFeatureAtPos (41943040,65536,17039360) = 204
   o cell (38,14)
   o size (4,4)
@@ -15066,7 +15066,7 @@ call 614 RunOrders
   o out (40521017,1567548,18749054)
   i map.GetGroundHeight pos=(39845888,14680064) = 1
   i services.RecordSimEvent 3 0 [40521017,1567548,18749054,39845888,65536,14680064,44040192,1376256,18874368,6] 10
-  i services.SchedPublish 3 12
+  i services.Emit (312,Unit#3,914) 12
   w Order#2.wakeFrame 615
   w Order#2.radius 0
 call 614 RunSecondaryOrders
@@ -15298,122 +15298,123 @@ call 615 RunSecondaryOrders
   a unit Unit#1
 call 615 RunOrders
   a unit Unit#3
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,1) 12
   i features.FindFeatureAtPos (41943040,65536,17039360) = 204
   o cell (38,14)
   o size (4,4)
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
   i features.FindFeatureAtPos (41943040,65536,17039360) = 204
   o cell (38,14)
   o size (4,4)
   i units.CreateUnit 0 246 (41943040,65536,17039360) 0 1 0 = Unit#2
-  o Player#0.explored 130:0403030302 240:040304030403030301 351:0304060405050503030301 463:0605060606050404030302 574:050709090d0706070704030301 686:05060b060a0b0b070403040302 798:06070c10100f06090706030302 910:04080b0a070e09090403040302 1022:0707070f0b0b09060605030202 1135:0409060806080304030202 1247:0605050705030604030202 1360:040503040304030202 1474:0304030202
+  m Player#0.explored 130:0403030302 240:040304030403030301 351:0304060405050503030301 463:0605060606050404030302 574:050709090d0706070704030301 686:05060b060a0b0b070403040302 798:06070c10100f06090706030302 910:04080b0a070e09090403040302 1022:0707070f0b0b09060605030202 1135:0409060806080304030202 1247:0605050705030604030202 1360:040503040304030202 1474:0304030202
   i units.UnitRefSetUnit Order#2.link Unit#2
-  o Order#2.link.owner Unit#2
-  o Unit#2.activateFlags 0
-  o Unit#2.cell (38,14)
-  o Unit#2.footprint (5,5)
-  o Unit#2.script CobScript#6
-  o Unit#2.id 2
-  o Unit#2.unitDefIndex 246
-  o Unit#2.killCount 0
-  o Unit#2.netDirtyFlags 0
-  o Unit#2.weapon0TargetX 0
-  o Unit#2.weapon0TargetZ -32768
-  o Unit#2.weapon0Flags 16
-  o Unit#2.weapon1TargetX 0
-  o Unit#2.weapon1TargetZ -32768
-  o Unit#2.weapon2TargetX 0
-  o Unit#2.weapon2TargetZ -32768
-  o Unit#2.weapon2Def weapondef#0
-  o Unit#2.weapon2Flags 24
-  o Unit#2.cobStateFlags 0
-  o Unit#2.cargo null
-  o Unit#2.spatialBucket SpatialBucket#61
-  o Unit#2.heading 25865
-  o Unit#2.attacker null
-  o Unit#2.lastAttackerSlot 10
-  o Unit#2.lastDamageType 1
-  o Unit#2.weapon0Stockpile 0
-  o Unit#2.weapon1Stockpile 0
-  o Unit#2.weapon2Stockpile 0
-  o Unit#2.postTransferHoldoff 0
-  o Unit#2.carrier null
-  o Unit#2.health 0
-  o Unit#2.buildLeft f32:0x3f800000
-  o Unit#2.def UnitDef#246
-  o Unit#2.player Player#0
-  o Unit#2.playerIndex 0
-  o Unit#2.motion null
-  o Unit#2.posX 41943040
-  o Unit#2.posY 65536
-  o Unit#2.posZ 17039360
-  o Unit#2.weapon0Def weapondef#0
-  o Unit#2.weapon1Def weapondef#0
-  o Unit#2.weapon1Flags 20
-  o Unit#2.group 0
-  o Unit#2.list null
-  o Unit#2.flags 0x30280021
-  o Unit#2.list2 null
+  m Order#2.link.owner Unit#2
+  m Unit#2.activateFlags 0
+  m Unit#2.cell (38,14)
+  m Unit#2.footprint (5,5)
+  m Unit#2.script CobScript#6
+  m Unit#2.id 2
+  m Unit#2.unitDefIndex 246
+  m Unit#2.killCount 0
+  m Unit#2.netDirtyFlags 0
+  m Unit#2.weapon0TargetX 0
+  m Unit#2.weapon0TargetZ -32768
+  m Unit#2.weapon0Flags 16
+  m Unit#2.weapon1TargetX 0
+  m Unit#2.weapon1TargetZ -32768
+  m Unit#2.weapon2TargetX 0
+  m Unit#2.weapon2TargetZ -32768
+  m Unit#2.weapon2Def weapondef#0
+  m Unit#2.weapon2Flags 24
+  m Unit#2.cobStateFlags 0
+  m Unit#2.cargo null
+  m Unit#2.spatialBucket SpatialBucket#61
+  m Unit#2.heading 25865
+  m Unit#2.attacker null
+  m Unit#2.lastAttackerSlot 10
+  m Unit#2.lastDamageType 1
+  m Unit#2.weapon0Stockpile 0
+  m Unit#2.weapon1Stockpile 0
+  m Unit#2.weapon2Stockpile 0
+  m Unit#2.postTransferHoldoff 0
+  m Unit#2.carrier null
+  m Unit#2.health 0
+  m Unit#2.buildLeft f32:0x3f800000
+  m Unit#2.def UnitDef#246
+  m Unit#2.player Player#0
+  m Unit#2.playerIndex 0
+  m Unit#2.motion null
+  m Unit#2.posX 41943040
+  m Unit#2.posY 65536
+  m Unit#2.posZ 17039360
+  m Unit#2.weapon0Def weapondef#0
+  m Unit#2.weapon1Def weapondef#0
+  m Unit#2.weapon1Flags 20
+  m Unit#2.group 0
+  m Unit#2.list null
+  m Unit#2.flags 0x30280021
+  m Unit#2.list2 null
   i los_radar.GetOriginCellAtPosition pos=(41943040,65536,17039360) = Cell#3174
   i features.GetCellFeature Cell#3174 = 204
-  i services.SchedPublish 3 20
+  i services.Emit (316,Unit#2,0,39649,0) 20
   o rng.seed 0x12a31248
-  o Unit#2.heading -25887
+  m Unit#2.heading -25887
   i los_radar.GetMapCellAtPosition pos=(41943040,65536,17039360) = Cell#3624
-  i services.SchedPublish 3 16
-  o Cell#3174.feature 65535
-  o Cell#3175.feature 65535
-  o Cell#3176.feature 65535
-  o Cell#3177.feature 65535
-  o Cell#3398.feature 65535
-  o Cell#3399.feature 65535
-  o Cell#3400.feature 65535
-  o Cell#3401.feature 65535
-  o Cell#3622.feature 65535
-  o Cell#3623.feature 65535
-  o Cell#3624.feature 65535
-  o Cell#3625.feature 65535
-  o Cell#3846.feature 65535
-  o Cell#3847.feature 65535
-  o Cell#3848.feature 65535
-  o Cell#3849.feature 65535
+  i services.Emit (33,40,16,0) 16
+  m Cell#3174.feature 65535
+  m Cell#3175.feature 65535
+  m Cell#3176.feature 65535
+  m Cell#3177.feature 65535
+  m Cell#3398.feature 65535
+  m Cell#3399.feature 65535
+  m Cell#3400.feature 65535
+  m Cell#3401.feature 65535
+  m Cell#3622.feature 65535
+  m Cell#3623.feature 65535
+  m Cell#3624.feature 65535
+  m Cell#3625.feature 65535
+  m Cell#3846.feature 65535
+  m Cell#3847.feature 65535
+  m Cell#3848.feature 65535
+  m Cell#3849.feature 65535
   i mission.GetGameType = 2
-  i services.SchedPublish 3 16
-  o Unit#2.health 1
-  o Unit#2.buildLeft f32:0x00000000
+  i services.Emit (317,Unit#2,f32:0x00000000,1) 16
+  m Unit#2.health 1
+  m Unit#2.buildLeft f32:0x00000000
   i services.RecordSimEvent 15 0 [3] 1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
   i services.RecordSimEvent 1 0 [3,8,28] 3
   i units.CanRepair Unit#3 Unit#2 = 1
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 Unit#2 null
-  o PathOrderAttach#1.owner Unit#2
-  o PathOrderAttach#1.next Order#2.link
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner Unit#2
+  m PathOrderAttach#1.next Order#2.link
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#6
-  o Order#6.link.owner Unit#2
-  o Order#6.link.next Order#2.link
-  o Order#6.link.value Order#6
+  m Order#6.link.owner Unit#2
+  m Order#6.link.next Order#2.link
+  m Order#6.link.value Order#6
   i scripts.FindScript CobScript#2 "StopBuilding" = 14
-  i services.SchedPublish 3 76
+  i services.Emit (311,Unit#3,2,14,"",0,0,0,0,0,0,0) 76
   i network.SendScriptCall Unit#3 14 0 0 0 0 0 = 0
   i movement.UnitTarget Unit#3 = null
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  o Order#6.link.next null
-  i services.SimFree alloc#?
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  m PointMarker#1 PlainOrderFx#1
+  i services.Emit (327,Unit#3,PlainOrderFx#1) 12
+  i services.Emit (310,Unit#2,Order#2.link) 12
+  m Order#6.link.next null
+  i services.SimFree Order#2 size 86
+  i services.Emit (314,Unit#3,0) 12
+  i services.Emit (314,Unit#3,0) 12
+  i services.Emit (260,Unit#3,3) 12
   i scripts.FindScript CobScript#2 "StartBuilding" = 13
-  i services.SchedPublish 3 76
+  i services.Emit (311,Unit#3,2,13,"",0,0,1,7296,0,0,0) 76
   i network.SendScriptCall Unit#3 13 1 7296 0 0 0 = 0
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
+  i services.Emit (314,Unit#3,0) 12
+  i services.Emit (312,Unit#3,765) 12
   i units.AddRepairProgress Unit#3 Unit#2 f32:0x40a00000 = 1
-  o Unit#2.health 2
+  m Unit#2.health 2
   i scripts.GetNanoPiecePosition Unit#3
   o out (40521017,1567548,18749054)
   i services.RecordSimEvent 3 0 [40521017,1567548,18749054,39321600,65536,14417920,44564480,941801,19660800,6] 10

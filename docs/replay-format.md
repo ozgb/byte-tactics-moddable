@@ -79,7 +79,9 @@ call and has no line of its own. The lines of a call, indented by two spaces, in
 | `i <import> <arguments> = <result>` | one import call, in call order; its index is its position among the `i` lines of the call |
 | `c <handle>#<n>.<Method> <arguments> [= <result>]` | indented by four spaces, right after an `i` line and before its `o` lines: one call the import made on a callback object it was given, in call order (see Callbacks) |
 | `c <handle>#<n>.<Method> <arguments> [= <result>]` | indented by two spaces, after the `i` lines and before the closing `o` lines: one call the module made during the slot on a callback object it holds or was given, in call order (see Callbacks, "A callback held in state") |
-| `o <name> <value>` | right after an `i` line: a value the import wrote through a pointer argument (`o dst "text"`, `o dst x:0102`) or reached through its result (`o weapondef#17.flags 0x00000001`, `o Cell#1.metal 12`) |
+| `o <name> <value>` | right after an `i` line: a value the import wrote through a pointer argument (`o dst "text"`, `o dst x:0102`) or reached through its result (`o weapondef#17.flags 0x00000001`, `o Cell#1.metal 12`): the import's own outs, in every subsystem, whatever the object, so the outs of `services.InitGafSequence` (`o Debris#0.ref1.src FrameTable#6`) and the answer of `los_radar.GetMapCell` (`o Cell#1825.metal 3`) keep the tag even in a subsystem whose walk records `m` lines |
+| `m <name> <value>` | right after an `i` line (and after its `b` lines): a field of an object that the import changed behind the slot, found by the walk after the import (see An object field that an import changes). Only the subsystems with `import_objects` have them (movement, orders, units and weapons). An `m` line is never an out of the import: the replayer stores its value in the field, checking the field against the slot's read and write sets, and an `o` line is never stored that way |
+| `m <old name> <new name>` | a class change (`m PathOrder#1 PlainOrderFx#1`), a name with no field: the address that the module holds as `PathOrder#1` now holds a `PlainOrderFx`, as the import that follows (or the writes at the end of the call) names it. It comes before the `i` line whose payload or result uses the new name, or before the `w` lines. The recorder writes it when a polymorphic kind (`OrderFx`) is named at an address that its table holds under another concrete kind of the same family, except for the result of an import, which is a new object; the replayer renames the address and names it by that binding from then on, not by its class word, which would still be the old class in the replayed module. An address that is freed and reused for another class has no other mark in the recording |
 | `b <name> <value>` | right after an `i` line, before that import's `o` line of the same name: the value a field of the slot's write set had before the import, when the slot wrote it earlier in the call and the import then changed it (see An object field that an import changes) |
 | `w <field> <value>` | a field of the slot's write set that differs from the last known value after the call |
 | `d cache <size> <cursor>`, then `d block <offset> <size> <owner>` | a call of `weapons` that changed the debris cache: its cursor after the call, and each block whose header the call wrote (see The start state of the debris cache) |
@@ -713,6 +715,14 @@ and resolved as the concrete kind its vtable says (`a event.target ApproachRadiu
 number outside the table, such as the -1 of a spawn with no weapon, adds no root). The check fails for a member that is no `int`
 of a struct of the module's interface header, and for one named twice.
 
+`"groups"` maps a payload member (`Struct.mask`, an array of `unsigned int`) to the member of the same struct that holds the first unit (`Struct.first`, a unit ref):
+`{"OrdersGroupCommand.units": "OrdersGroupCommand.unit"}`. The array is a bitmask of units: bit `b` of word `w` names the unit `w * 32 + b` places after the first unit in the unit pool (`Unit#N` is
+the first, so the bit names `Unit#(N + w * 32 + b)`), as a group command reads it. The lines keep the words (`a event.units0 9`). The recorder makes every unit that a set bit names a root of the
+call, so the slot's reads of it are `r` lines (`ExpandGroupCommand` reads the position of each unit of the group, not only the first), and only the units that a set bit names: a bit
+clear adds no root. A replayer needs no rule of its own for the roots, since the `r` lines name the units; it refuses a recording whose set
+bit names a unit past the pool (`N + w * 32 + b` at or beyond `Game.poolCount`) with `event.units past the unit pool`, as it refuses any event field it cannot restore, and does not walk it.
+The check fails for a mask that is no array of `unsigned int` of a struct of the module's interface header, and for a first that is no unit ref of the same struct.
+
 The `Emit` service, which a module calls to publish an effect, is one `value` followed by the `size` as an `int`
 (`i services.Emit (80,227,136162080,88473600,172703296,-139810,-983040,139810,1) 36`). The value is the payload as the
 value of the payload struct of the effect's kind, chosen by the kind (the effect's first `int`) in the event table that holds it:
@@ -1304,13 +1314,13 @@ which the replayer's answer stores through the pointer. `ScheduleMapPickReclaima
 
 ### A random draw inside an import
 
-An import can draw from the random streams although the module made no draw: `SchedPublish` runs the handlers of a synchronous route
+An import can draw from the random streams although the module made no draw: an `Emit` runs the handlers of a synchronous route
 before it returns, and the attacked effect of a shot that hits a computer player's unit draws its next action (`RandomInt`) in ai's
 handler. The imports made inside an import are not recorded, so the recorder writes an `o` line after the import for each stream word
 (`rng.main`, `rng.load`, `rng.seed`) that changed during it, and the replayer sets the word from it before the module goes on:
 
 ```
-  i services.SchedPublish 6 16
+  i services.Emit (272,Unit#251,Unit#2,8) 16
   o rng.seed 0x53116dcd
 ```
 
@@ -1319,30 +1329,30 @@ players' `console-units` and `mission-capture` have one such line each.
 
 ### An object field that an import changes
 
-An import can change a field of an object that the slot reads but does not write: movement's `SchedPublish` of a TURN or a MOVE runs units' handler on a synchronous
+An import can change a field of an object that the slot reads but does not write: movement's `Emit` of a TURN or a MOVE runs units' handler on a synchronous
 route, which sets the unit's heading and position before the import returns, and units' `UnitRefInit` and `UnitRefUnlink` link and unlink the reference that a `PathOrder`
 embeds (`PathOrder.ref`, `PathOrderAttach.owner`). After each import of a subsystem that asks for it (below), the recorder walks the slot's roots, the live objects of the call and, for an import of a seam, the
-objects the import's arguments name (an argument that the slot takes as a number and the import names as an object among them), and writes an `o` line for each field of the slot's read set and not of its write set whose value differs from what the recording
-last gave:
+objects the import's arguments name (an argument that the slot takes as a number and the import names as an object among them), and writes an `m` line for each field of the slot's read set and not of its write set whose value differs from what the recording
+last gave (the `m` tag is what tells the replayer a line is the walk's: an import's own outs have the `o` tag):
 
 ```
-  i services.SchedPublish 14 12
-  o Unit#251.heading 8310
+  i services.Emit (337,Unit#251,-1) 12
+  m Unit#251.heading 8310
   i units.UnitRefInit PathOrderAttach#1 Unit#2 null
-  o PathOrderAttach#1.owner Unit#2
-  o PathOrderAttach#1.next PathOrder#1.ref
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner Unit#2
+  m PathOrderAttach#1.next PathOrder#1.ref
+  m PathOrderAttach#1.value null
 ```
 
 The replayer's answer to the import stores the value in the field before the module goes on, as for the fields of a service (`A service that leaves a block field behind`).
 An import can change a field of the write set too: orders' `RunOrders` calls `movement.NewApproachRadius`, whose MOVEMENT_EFFECT_ORDER_FLAGS runs orders' own `Apply` on a
 synchronous route and sets the order's `subFlags` inside the import, and the unit that `units.CreateUnit` makes has its `flags` before orders writes them. Before each import the
 recorder saves the bytes of every field of the write set of every object reached from the same roots as the walk after it (the slot's roots and the objects the import's
-arguments name), and after the import it writes an `o` line for each such field whose bytes changed:
+arguments name), and after the import it writes an `m` line for each such field whose bytes changed:
 
 ```
   i movement.NewApproachRadius Order#4 45878325 19689825 16 = ApproachRadius#1
-  o Order#4.subFlags 128
+  m Order#4.subFlags 128
 ```
 
 A field of the write set that the import left alone has no `o` line, so what the slot wrote stays for its `w` lines to compare. The one exception is a field the recording has
@@ -1358,20 +1368,19 @@ value. For a field with no `b` line the replayer compares the module's value wit
 ```
   i scripts.GetPiecePosition Unit#1 -1 = (39226580,65536,21393069)
   b PathOrder#4.posY 5963776
-  o PathOrder#4.posY 65536
+  m PathOrder#4.posY 65536
 ```
 
 The line is also what the recording knows of the field, so the slot's `w` lines compare what it writes after the import, and a field the slot computes is never set from the
 recording unless an import changed it. The replayer stops with an error on a line of this form that it cannot place (one that names no field of a known kind, or a field the
 slot neither reads nor writes), so a recording that broke that rule fails rather than going uncompared. An object the import frees (`services.SimFree`) is not walked until `services.SimAlloc` hands its address out again; the list of freed
-addresses has no limit. The walk runs after every import, so a subsystem has the lines only when its annotation asks for them with a reason, `"import_objects": "<reason>"` (movement and orders have it); `replayschema.py --check` fails for one with no reason.
+addresses has no limit. The walk runs after every import, so a subsystem has the lines only when its annotation asks for them with a reason, `"import_objects": "<reason>"` (movement, orders and weapons have it); `"import_fields": ["Kind.field"]` limits the walk to those fields (weapons records `Unit.health` only: units' handler of a HEALTH effect changes the health that the next shot of the same call reads, and the walk of every other field would name the pieces and debris of its own calls differently); the schema carries the list of a subsystem as its `import_fields_list`; `replayschema.py --check` fails for one with no reason.
 A slot that frees the object an argument names has `"frees": "<argument>"` (scripts' `DeleteScript` and `FreeObjectState`): after the import of such a slot, the walks of the
 call skip that object until `services.SimAlloc` hands its address out again, as they skip a block of `services.SimFree`, so a unit whose `script` still holds the freed script
 until units clears it records no line of that script (its vtable is its base's once the destructor has run). `replayschema.py --check` fails for a name that is no object argument of the slot.
 A subsystem that frees an object and allocates the next at the same address also gives `"fresh_allocations": "<reason>"` (orders has it): the recorder forgets the names other
 objects held at the block's first address before it names the block of `services.SimAlloc`, and the replayer forgets them before it binds the block, so a new order is
-`Order#5`, not the name of the order freed there. Only the first address is forgotten: a `PathOrderAttach` named on its own at an offset inside the freed block (as
-`units.UnitRefInit`'s argument) keeps its name, in the recorder and the replayer alike. `replayschema.py --check` fails for one with no reason or on a subsystem with no `import_objects`. The other subsystems record as before: their slots read such fields again from the `r` lines of their next call, and a slot whose read set has none has no lines. The self-test replays the
+`Order#5`, not the name of the order freed there. The names inside a freed block are forgotten by the free itself ("Services"). `replayschema.py --check` fails for one with no reason or on a subsystem with no `import_objects`. The other subsystems record as before: their slots read such fields again from the `r` lines of their next call, and a slot whose read set has none has no lines. The self-test replays the
 form on a fixture (`an object field that an import changes`).
 
 ## The schema and its annotations
@@ -1552,11 +1561,11 @@ nestable when its annotation says `"nested": true` (the `Cmd` slots of the comma
 ```
 
 The services a delivered event makes, such as
-`services.SchedPublish`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
+`services.Emit`, are ordinary `i` lines before the delivery's line, and what the handlers write shows in the `w` lines of the driver.
 A delivery to a subsystem that is not recorded (weapons, scripts, orders, movement) is an `i` line with no `c` line.
 
 A publish that the engine delivers at once to the publisher's own inbox (orders' COMMAND, outside the tick: `data/routes.csv`) is the
-same form: the `i services.SchedPublish <outbox> <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
+same form: the `i services.Emit (<effect value>) <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
 lines of the events it ran through the recorded subsystem's own `Apply` (the queue the inbox held, then the event itself), and the
 replayer calls `Apply` through the seam with each and compares the result at `<import>.c[<k>]`, as above. A WASM module's `Apply`
 runs inside its `Emit` import for this (`docs/module-abi.md`, section 9.3, "The nesting rule"). A publish with no such delivery has no `c` line,
@@ -1694,6 +1703,16 @@ saved game that a module calls are the imports `services.HapiBank_OpenAccount`, 
 `services.HapiBank_GetIntegerItem` (the bank as a `handle`, `docs/module-abi.md` section 9.3), and the other slots of the `files` seam,
 the box reads and seeks, are recorded as `files.<Slot>` imports, as any import is. A hook records only for the thread that opened the slot, so
 the calls of the loading thread or the drawing code that overlap a slot are not its calls.
+
+The block that `SimFree` frees is written by the name the recording holds for its address: `alloc#N` or the object of the tag's kind for a block of the window's `SimAlloc`, and otherwise the name of the object the address holds
+(`services.SimFree PointMarker#2 size 20`, an order freed by `Apply`), whatever its kind, followed by `size` and the size of the block in bytes. The size is the one the allocator holds for the block: for a block of the window, the size that
+`SimAlloc` was asked for (the replayer holds it, and the line carries no `size`); for a block named only as an object, the size in the block's own chunk header, which the recorder writes. A free of a named object whose line has no `size`
+differs at its import from the replayed one, which writes it. `alloc#?` is written only for a block that is neither an allocation of the window nor a named object. The size is never the size of the object's kind: an object may sit in a
+larger block (an array, a header). The old block of `SimRealloc` is written as the name of a block of the window only.
+
+A free forgets every name bound to an address in `[base, base + size)` of the block, on both sides, once the line is written: nothing inside a freed block is alive, so no name (the object at the base, one named at an offset inside it such as the
+`PathOrderAttach` that `units.UnitRefInit` names inside a path order, or the `alloc#N` of the block) outlives it. An allocation that gets any address of the block afterwards is a new object, named by a new number, and the line that class-changes an
+address (`m <old> <new>`) is written only for an address that was not freed. The self-test `a free forgets the names inside the block` frees a block that holds an object named at an inner offset, allocates at the same address and replays equal.
 
 A service whose definition is in a source that the replayer links (`SimAlloc`, the tagged allocation, `SimFree` and `SimRealloc`, which the block source defines) is not
 defined by the replayer. The hook in the real function asks `call.Answered()`, which is true only while the replayer runs a slot, and the
@@ -1874,11 +1893,11 @@ scripts:
 - `ObjectStateSize`: `record: false`, only features calls it, and features' recordings hold it as an import with the model as an `Object3do` object (`Feature.object`, which no holder of the load kinds names), so its argument is not the `model` load form. In a WASM replay the replayer copies the `Object3do` into the `load_data` region, as it does a frame table, and `Feature.object` holds the copy's address: a module passes the 32 bits of the field, and the import names the object the recording names (`i scripts.ObjectStateSize Object3do#22 = 88`).
 - `GetAimFromPosition`, `GetNanoPiecePosition` and `GetSweetSpot`: `record: false`. Their out `Vec3` is written in the import form (`o out (x,y,z)`) by the recordings of weapons, targeting and orders, which a slot form would change; weapons' and targeting's recordings hold the first and the third as imports, and their results are checked there.
 - `Apply` of FREE_STATE and INIT_STATE: unrecorded (`unrecorded` of the slot). They free and build the model state of a feature spot from `Feature.object`, the model of a feature type, which no holder of the load kinds names, so the pointer could not be written.
-- `Apply` of DETACH_PIECE: no window can hold it as a call. A piece explodes only through the explode command of a script, which publishes EXPLODE_PIECE (the `i services.SchedPublish 13 16` of a `RunScripts` call, in the death of a unit at tick 857 of `combat-deaths`), and weapons answers inside that import: its detach event reaches `Apply` before the import returns, so it is part of the `RunScripts` call and never a call of its own. The answer clears bit 0 of the flags of the exploded pieces in the model state (`ModelState#2.pieces[1].flags` goes from 7 to 6), which no line of the recording says, so a window with that tick replays with the flags unchanged and differs at the next call that reads them (recorded 6, replayed 7). The recordings avoid that tick, as they avoid the factory's (see below).
+- `Apply` of DETACH_PIECE: no window can hold it as a call. A piece explodes only through the explode command of a script, which publishes EXPLODE_PIECE (the `i services.Emit` of kind 264 and size 16 in a `RunScripts` call, in the death of a unit at tick 857 of `combat-deaths`), and weapons answers inside that import: its detach event reaches `Apply` before the import returns, so it is part of the `RunScripts` call and never a call of its own. The answer clears bit 0 of the flags of the exploded pieces in the model state (`ModelState#2.pieces[1].flags` goes from 7 to 6), which no line of the recording says, so a window with that tick replays with the flags unchanged and differs at the next call that reads them (recorded 6, replayed 7). The recordings avoid that tick, as they avoid the factory's (see below).
 - `CreateObjectState` is a recorded slot that no committed recording calls: it builds the model state of a unit type that has no script, and every unit type that the scenarios checked (`orders-factory`, `orders-air`, `mission-victory`, `console-units`) create has one.
 - `UpdateObjectState` runs inside the effect command (a smoke or thrust effect poses the unit's model before it emits, at the unit's angles), so the recordings that hold an effect carry its reads and writes under `RunScripts` and `QueryScript` (`ModelState.posX`, `ModelState.posY`, `ModelState.posZ`, the angles of the unit, the offsets and the point lists of the pieces), as `Apply` carries them for a start. The slot itself is called only by the renderer.
 - A script that sets a unit value and reads it back in the same call (the factory's opcode pair on value 18, the yard): the scheduler runs the handler of the event before it returns, and the handler writes `Unit.cobStateFlags`, which the script then reads, so the replay would take the other branch. No form records a block field that a handler of an import wrote, so no recorded window holds such a call: the recordings avoid the tick at which `orders-factory` finishes a unit (793). An import line that names a block field its handler wrote is the form that would record it.
-- The paths of a script that the stored windows reach are in the table of "The recordings of scripts": the thrust, white smoke and black smoke effects (`services.RecordSimEvent` kinds 6, 28 and 29, each after a `los_radar.IsUnitVisibleToPlayer` answer of 1), the attach and the drop of a transport (`services.ScheduleMapCanPlaceUnitFootprint`), the ground height case of a unit value read (`map.GetGroundHeight`), the explode command (the `SchedPublish` above) and the starts that carry a weapon's aim callback. The paths that stay unreached, each with its reason:
+- The paths of a script that the stored windows reach are in the table of "The recordings of scripts": the thrust, white smoke and black smoke effects (`services.RecordSimEvent` kinds 6, 28 and 29, each after a `los_radar.IsUnitVisibleToPlayer` answer of 1), the attach and the drop of a transport (`services.ScheduleMapCanPlaceUnitFootprint`), the ground height case of a unit value read (`map.GetGroundHeight`), the explode command (the `services.Emit` above) and the starts that carry a weapon's aim callback. The paths that stay unreached, each with its reason:
   - The wake and bubble effects (`services.RecordSimEvent` kinds 7 and 8, the effect command's kinds 2 to 5 and 0x103): no scenario has a ship or a submarine whose script emits them while the local player sees it (the ship of `units-transport-ship` moves and its script emits no effect). The effect command also returns before it emits when `los_radar.IsUnitVisibleToPlayer` answers 0, which no window holds.
   - The angle and distance cases of a unit value read, the unit values 9 to 11 (of the unit an id names), the write of value 5, and a unit of an id above `Game.poolCount` or of index 0 (the attach, the drop and the values 9 to 11): the recordings carry no line that tells one unit value from another, so these are unreached in the sense that no window was found that is known to hold them, not that none does.
   - A model with a second top-level piece (the offset takes the unit's angles for it and the pose does not pose it), and a script run with no model state: no window was found with either.
@@ -1992,7 +2011,7 @@ The recordings of players, every one with `RegionSize` and `Init` first and then
 | Recording | Window | Calls | Reaches |
 |---|---|---|---|
 | `skirmish2` | 29 to 32 | Head 40, Body 8, Finish 4, Tail 2 | a skirmish (game type 2): the first period of each player's `UpdatePlayerBody` at tick 30, the victory and defeat checks of the skirmish |
-| `console-units` | 145 to 175 | Head 310, Body 62, Finish 31, `Apply` 9 (KILL_UNITS 3, UNIT_DIED 5, UNIT_CREATED 1), `DeactivateConditions` 2 | `+kill 1` and `+kill`: the kill of a player's units and its `SchedPublish` of the kill effects, the conditions told of the deaths |
+| `console-units` | 145 to 175 | Head 310, Body 62, Finish 31, `Apply` 9 (KILL_UNITS 3, UNIT_DIED 5, UNIT_CREATED 1), `DeactivateConditions` 2 | `+kill 1` and `+kill`: the kill of a player's units and its `Emit` of the kill effects, the conditions told of the deaths |
 | `mission-capture` | 495 to 502 | Head 80, Body 16, Finish 8, `Apply` 3 (GIVE_UNIT, UNIT_CREATED, UNIT_DIED) | a capture (game type 1): the gift of a unit, the capture condition told of the capture, the all-units-of-a-type defeat told of the death with `units.FindUnitTypeId` and the scan of the units |
 | `mission-kill-of-type` | 180 to 190 | Head 110, Body 22, Finish 11, `Apply` 55 (UNIT_DIED) | `VictoryKillAllOfType` and `VictoryKillUnitType` counting the deaths, `units.FindUnitTypeId` 2 |
 | `mission-defeat-all-units` | 335 to 362 | Head 260, Body 52, Finish 26, Tail 2 | the end of a lost mission: the all-units-killed defeat scans the units, the countdown ends at tick 360 and sets `Game.endGameFlags` |
@@ -2098,12 +2117,12 @@ wine build/modern/replay_inject_test.exe --expect 8 Projectile#0.spawnTick tests
 
 The recordings of weapons, which the modern build runs as native code in every mode (it has no WASM module yet), in a window of ticks (a window cannot start at tick 0) but `console-ilose`, a whole run. They hold every slot of weapons, and the `Apply` of every kind ("Not recorded" says what of EXPLODE_PIECE is left out): the damage, claims, releases, slot set-ups, aim answers, detonations, area damage, spawns and removals that reach weapons as events. `UpdateProjectiles` and the detonation and area damage reach every cell of the map (`all-of` over `Game.cells`, a table recorded as changed elements), so each file starts with a first record of every cell, written as runs: 102,400 cells in about 86 KB for `mission-timer`, and 262,144 cells in about 1 MB of the 2 MB of `long-greenhaven-8p`. The nine files are about 10 MB, and none is over 2.3 MB. An aim answer names the callback by its site, `a event.callback Unit#2.weapons[0].aimCob`, and writes its `nAimCobDone`:
 
-- `orders-guard-attacked`, ticks 1 to 250 (`Apply`: 23 DAMAGE, 33 RELEASE, 140 CLAIM, 4 INIT_SLOTS and 39 AIM_DONE): two walkers (turret weapons) and a fighter (a line-of-sight weapon) guard and are attacked; `UpdateUnitWeapons` aims through the script (weapons' START_SCRIPT effect `AimPrimary` through `services.SchedPublish`, `scripts.GetAimFromPosition`, `network.SendScriptCallByName`), fires (`services.RandomInt` for the spread, the reload timer set and counted down), and `WeaponCanReachUnit` (167 calls) and `GetWeaponRange` (32) are called.
+- `orders-guard-attacked`, ticks 1 to 250 (`Apply`: 23 DAMAGE, 33 RELEASE, 140 CLAIM, 4 INIT_SLOTS and 39 AIM_DONE): two walkers (turret weapons) and a fighter (a line-of-sight weapon) guard and are attacked; `UpdateUnitWeapons` aims through the script (weapons' START_SCRIPT effect `AimPrimary` through `services.Emit`, `scripts.GetAimFromPosition`, `network.SendScriptCallByName`), fires (`services.RandomInt` for the spread, the reload timer set and counted down), and `WeaponCanReachUnit` (167 calls) and `GetWeaponRange` (32) are called.
 - `console-ilose`, the whole run of 100 ticks (1,930 calls; `Apply`: 1 DAMAGE, 9 RELEASE, 2 INIT_SLOTS, 1 DETONATE and 1 REMOVE_PROJECTILES): the load-time `FindWeaponByName` (1,790 calls: the first call names every weapon of the array, `r WeaponName#N.name "..."`, and each returns its weapon, `o result weapondef#N` with `o weapondef#N.flags`, or null), a few `UpdateUnitWeapons` and `GetWeaponRange`.
 - `orders-air-fights`, ticks 100 to 260 (`Apply`: 5 RELEASE, 9 CLAIM, 1 INIT_SLOTS and 22 AIM_DONE): fighters shoot at each other (the line-of-sight handler, `WeaponCanReachUnit`).
 - `orders-weapon-build`, ticks 700 to 780 (`Apply`: 3 RELEASE, 2 CLAIM and 1 INIT_SLOTS): an anti-nuke silo with an interceptor weapon, `FindTargetableProjectile` (3 calls, null) and the walk of the projectile table, and `UpdateUnitWeapons` of the units that have no target.
 - `combat-deaths`, ticks 850 to 1000 (`Apply`: 7 DAMAGE, 7 RELEASE, 1 DETONATE and 2 REMOVE_PROJECTILES): a solar plant and a laser tower self-destruct (the DETONATE of the self-destruct weapon, and the REMOVE_PROJECTILES of a dead unit's shots); the window holds the `UpdateUnitWeapons` of the units around them. It also holds the 151 `UpdateExplosions` calls of the window, which are the ones that show the explosions: the explosion array `Game.debris` (`r Debris#4.velY 237482`, every one of the 300 elements named by its index, not only those up to `Game.count_1491b`: the slot moves the elements after one it removes down by one, so an effect it added past the count in the same call, which keeps the velocity and spin its element held before, ends below the count, with `Debris#N.ref1` and `ref2` the animation cursors that `services.InitGafSequence` starts and `services.StepGafSequence` steps), the pieces the units threw (`r ExplodedSlot#0.piece ExplodedPiece#1`, a ref of `g_explodedPieces`, and `PieceRec#1` behind it), the animation sources the module passes to the service (`r GafSrc1#0.ptr FrameTable#7`, a pointer that the replayer stores as the address of its own empty copy), and the height under each piece and each debris (`i map.GetCellMeanHeight pos=(x,z)`, 2,542 calls).
-- `mission-radius`, ticks 1640 to 1650 (`Apply`: 4 RELEASE, 10 CLAIM and 11 AIM_DONE): a missile ship fires its vertical-launch weapon at tick 1644 (`Unit#269`, `weapondef#130`, whose `WeaponFire#130.fire` is `weaponFire[1]`). The shot reads its target (`targeting.GetWeaponTargetPos`, `targeting.GetWeaponTargetUnit`), queries the fire script (`scripts.QueryScript` `QueryPrimary`, `scripts.GetPieceOffset`) and starts it and the unit's rock script as START_SCRIPT effects (`services.SchedPublish`), records the sound and smoke events, pays (`economy.SpendEnergyAndMetal`) and writes the new `Projectile#4`. The window also holds a turret shot and a line-of-sight shot.
+- `mission-radius`, ticks 1640 to 1650 (`Apply`: 4 RELEASE, 10 CLAIM and 11 AIM_DONE): a missile ship fires its vertical-launch weapon at tick 1644 (`Unit#269`, `weapondef#130`, whose `WeaponFire#130.fire` is `weaponFire[1]`). The shot reads its target (`targeting.GetWeaponTargetPos`, `targeting.GetWeaponTargetUnit`), queries the fire script (`scripts.QueryScript` `QueryPrimary`, `scripts.GetPieceOffset`) and starts it and the unit's rock script as START_SCRIPT effects (`services.Emit`), records the sound and smoke events, pays (`economy.SpendEnergyAndMetal`) and writes the new `Projectile#4`. The window also holds a turret shot and a line-of-sight shot.
 - `long-greenhaven-8p`, tick 30518 only: a bomber drops a bomb (`Unit#1783`, `weapondef#5`, whose `WeaponFire#5.fire` is `weaponFire[3]`), the first dropped shot of the suite: it reads its target and the weapon piece, records the sound event, pays and writes `Projectile#2` with the bomber's heading. One tick of the eight-player match is 287 calls.
 - `mission-timer`, ticks 261 and 262 (`Apply`: 2 AREA_DAMAGE): a burning feature spreads its fire (features' area-damage effect, `a event.weapon 245`), and the area damage reads `weapondef#245` (a root of the call, "Event arguments"), the cells around the point and the units on them by id.
 - `console-features`, ticks 69 to 86 (`Apply`: 2 SPAWN): two meteors (wind_meteors' spawn), each a projectile started at the point with the velocity of the event and the weapon its number names (`a event.weapon 225`, `weapondef#225` a root).
@@ -2120,7 +2139,7 @@ The recordings of units (7.0), which the modern build runs as native code in eve
 - `mission-victory` (the whole run): 1828 calls of each update slot, 1563 `Apply`, `CreateUnit` 7 calls, and the load-time `FindUnitType` (7 calls) and `FindUnitTypeId` (6 calls) with the names of all 178 unit types (`r UnitDef#N.unitname`), the only run with `FindUnitType` that is short; a window cannot start at tick 0.
 - `orders-factory`, ticks 19 to 22 only: a factory finishes a unit, `CreateUnit` (its `typeId` a root, `UnitDef#N`) and the new unit's script and model state.
 - `orders-build-patrol`, ticks 148 to 162 only: `AddBuildProgress` 11 calls, and `Apply` of MOVE.
-- `orders-air-repair`, ticks 848 to 853 only: `AddRepairProgress` 4 calls (a unit repairing itself, with `services.ScheduleEconomyRequestGranted` and `services.SchedPublish`) and `CanRepair` 2 calls.
+- `orders-air-repair`, ticks 848 to 853 only: `AddRepairProgress` 4 calls (a unit repairing itself, with `services.ScheduleEconomyRequestGranted` and `services.Emit`) and `CanRepair` 2 calls.
 - `orders-guard-reclaim`, ticks 250 to 262 only: `CanReclaim` 6 calls and `UnitRefGet` 18.
 - `units-transport`, ticks 4098 to 4101 only: `CanLoad` 1 call, and `Apply` of SCRIPT_VALUE.
 - `orders-guard-attacked`, ticks 28 to 32 only: the health percentage at tick 30.
@@ -2152,8 +2171,8 @@ pieces of its unit at its first record. A recording carries the files of the uni
 | `orders-guard-attacked` | 158 to 160 | `RunScripts` 18, `Apply` 9 (START), `QueryScript` 2, `GetPieceOffset` 2, `FindScript` 2 | the black smoke effect of a damaged unit (`services.RecordSimEvent 29`, after its visibility answer) with the random delay of the smoke script (`services.RandomInt 66`), and the start of `AimPrimary` with the aim callback of a weapon (`a event.callback Unit#3.weapons[0].aimCob`) |
 | `orders-tier2-core` | 159 to 161 | `RunScripts` 18, `QueryScript` 2, `Apply` 2, `GetPieceOffset` 1 | the white smoke effect (`services.RecordSimEvent 28`) of a unit of the second player (`los_radar.IsUnitVisibleToPlayer Player#1`) |
 | `mission-build-unit` | 150 | `RunScripts` 138, `QueryScript` 2, `Apply` 2, `GetPieceOffset` 1 | one tick of 138 scripts of many unit types: 10 smoke effects (4 white, 6 black) of 10 visible units, 10 random delays and the scripts of the units that fight |
-| `units-transport` | 4479 to 4482 | `RunScripts` 40, `GetPiecePosition` 3, `GetPieceAngles` 3 | the drop of the cargo of a hover transport: `services.ScheduleMapCanPlaceUnitFootprint UnitDef#34 1 (41,28) 1 = 1`, then the detach event (`services.SchedPublish 13 20`) |
-| `units-transport-ship` | 88 to 121 | `RunScripts` 102, `GetPiecePosition` 32, `GetPieceAngles` 32, `Apply` 4 (START) | the attach of the cargo to a transport ship (`services.SchedPublish 13 20`, tick 89), and the start of `TransportDrop` at tick 120, which reads the ground height of the cargo's cell (`map.GetGroundHeight`) |
+| `units-transport` | 4479 to 4482 | `RunScripts` 40, `GetPiecePosition` 3, `GetPieceAngles` 3 | the drop of the cargo of a hover transport: `services.ScheduleMapCanPlaceUnitFootprint UnitDef#34 1 (41,28) 1 = 1`, then the detach event (`services.Emit (357,Unit#1,null,-1,1) 20`) |
+| `units-transport-ship` | 88 to 121 | `RunScripts` 102, `GetPiecePosition` 32, `GetPieceAngles` 32, `Apply` 4 (START) | the attach of the cargo to a transport ship (`services.Emit (357,Unit#1,Unit#2,5,0) 20`, tick 89), and the start of `TransportDrop` at tick 120, which reads the ground height of the cargo's cell (`map.GetGroundHeight`) |
 
 A script's `Channel.callback` is a ref to the aim callback of a weapon, named by its site as the `callback` of a START event is (`r CobScript#128.channels[3].callback Unit#341.weapons[0].aimCob`), and `null` for a thread that no weapon started. A held handle (`callback#1`) would be rebuilt by the replayer for each call, and a field that a later call leaves unchanged would then differ from the recorded name at the end of the call. `RunScripts` and `QueryScript` carry the reads and writes of the posing of the model that the effect command makes (see "Not recorded"), as `Apply` does.
 
@@ -2167,10 +2186,10 @@ The injected change of scripts is the turn step of a piece animation scaled by 2
 wine build/modern/replay_inject_test.exe --expect 22 "ModelState#5.pieces[1].short_12" tests/replay/scripts/orders-air.txt
 ```
 
-The recordings of movement 5.0, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of a few ticks to a hundred, each of 10 to 80 KB: `orders-guard-attacked` (ticks 8 to 30: `UpdateMotion` 130, `Apply` 6, `UnitTarget` 3, `NewApproachRadius` 2), `orders-air-fights` (ticks 8 to 40: `UpdateMotion` 221, `Apply` 9, `UnitTarget` 4, `NewPathOrderAt` and `NewPointMarker`), `orders-air-repair` (ticks 668 to 760: `UpdateMotion` 279, `Apply` 27, `NewPathOrderToUnitAtAngle` 6, with 182 `scripts.GetPiecePosition` and the links and unlinks of the reference a `PathOrder` embeds), `orders-air` (ticks 4090 to 4102: `UpdateMotion` 78, `NewPathOrderAt` and `NewPathOrderToUnit`, with `scripts.GetPieceAngles`), `units-transport` (ticks 4408 to 4416: `UpdateMotion` 27 and a `NewPointMarker`) and `orders-build-patrol` (ticks 148 to 162: `UpdateMotion` 30, `NewApproachRadius` and `NewRingApproach`, with `pathfinding.Submit` and `Cancel`). Seven more recordings cover what the first six did not (#1248): `mission-capture` (ticks 122 to 124, a campaign mission: 216 `UpdateMotion`; the units' `pitch` is -217, 217, 2960 and 3356, so the slope table of the speed of a ground unit is read at its indexes -1, 0 and 1, and the steering of an aircraft rounds its steps through a float, where the same steps in double end one unit of 16.16 lower: the recorded z step of the velocity is 4971 and the double's 4970, so only an implementation that rounds the steps as the reference does replays equal), `console-ilose` (ticks 29 to 31: `Apply` of DESTROY, which frees the unit's motion and its goal), `load-targets` (ticks 150 and 151: `Apply` of LOAD for two units of the loaded game), `save-midgame` (ticks 899 to 902: `TargetType`, called while the game is saved), `units-transport-ship` (ticks 91 to 98: `UpdateMotion` of a ship, whose speed is capped to half its range under the sea), `mission-build-unit` (ticks 71 to 83: 1,214 `UpdateMotion`, with a unit held by a blocked cell: the cell is clamped and the move is published, not a change of cell). The `Apply` of SET_TARGET of an AI search goal writes the two points of its route, `w AiSearchGoal#3.points x:...` in `orders-guard-attacked` and `mission-build-unit`. The new orders are the object result form (`o result ApproachRadius#1`), a target in an event is its offset (`a event.target ApproachRadius#1`), and most imports are the `services.SchedPublish` of an effect, after which the fields that units' handlers change are `o` lines (`An object field that an import changes`). `replay_inject_test.exe` is also built with the speed-divisor injection of 0x6c0000 (the 0x640000 that divides the speed range of a unit when its velocity is set from its heading), and the divergence is reported at call 1 of `orders-build-patrol` and at `UnitMotion#2.velocityX` (recorded -50187, replayed -46469):
+The recordings of movement 5.0, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of a few ticks to a hundred, each of 10 to 80 KB: `orders-guard-attacked` (ticks 8 to 30: `UpdateMotion` 130, `Apply` 6, `UnitTarget` 3, `NewApproachRadius` 2), `orders-air-fights` (ticks 8 to 40: `UpdateMotion` 221, `Apply` 9, `UnitTarget` 4, `NewPathOrderAt` and `NewPointMarker`), `orders-air-repair` (ticks 668 to 760: `UpdateMotion` 279, `Apply` 27, `NewPathOrderToUnitAtAngle` 6, with 182 `scripts.GetPiecePosition` and the links and unlinks of the reference a `PathOrder` embeds), `orders-air` (ticks 4090 to 4102: `UpdateMotion` 78, `NewPathOrderAt` and `NewPathOrderToUnit`, with `scripts.GetPieceAngles`), `units-transport` (ticks 4408 to 4416: `UpdateMotion` 27 and a `NewPointMarker`) and `orders-build-patrol` (ticks 148 to 162: `UpdateMotion` 30, `NewApproachRadius` and `NewRingApproach`, with `pathfinding.Submit` and `Cancel`). Seven more recordings cover what the first six did not (#1248): `mission-capture` (ticks 122 to 124, a campaign mission: 216 `UpdateMotion`; the units' `pitch` is -217, 217, 2960 and 3356, so the slope table of the speed of a ground unit is read at its indexes -1, 0 and 1, and the steering of an aircraft rounds its steps through a float, where the same steps in double end one unit of 16.16 lower: the recorded z step of the velocity is 4971 and the double's 4970, so only an implementation that rounds the steps as the reference does replays equal), `console-ilose` (ticks 29 to 31: `Apply` of DESTROY, which frees the unit's motion and its goal), `load-targets` (ticks 150 and 151: `Apply` of LOAD for two units of the loaded game), `save-midgame` (ticks 899 to 902: `TargetType`, called while the game is saved), `units-transport-ship` (ticks 91 to 98: `UpdateMotion` of a ship, whose speed is capped to half its range under the sea), `mission-build-unit` (ticks 71 to 83: 1,214 `UpdateMotion`, with a unit held by a blocked cell: the cell is clamped and the move is published, not a change of cell). The `Apply` of SET_TARGET of an AI search goal writes the two points of its route, `w AiSearchGoal#3.points x:...` in `orders-guard-attacked` and `mission-build-unit`. The new orders are the object result form (`o result ApproachRadius#1`), a target in an event is its offset (`a event.target ApproachRadius#1`), and most imports are the `services.Emit` of an effect, after which the fields that units' handlers change are `o` lines (`An object field that an import changes`). `replay_inject_test.exe` is also built with the speed-divisor injection of 0x6c0000 (the 0x640000 that divides the speed range of a unit when its velocity is set from its heading), and the divergence is reported at call 1 of `orders-build-patrol` and at `UnitMotion#2.velocityX` (recorded -50187, replayed -46469):
 
 ```sh
-wine build/modern/replay_inject_test.exe --expect 1 UnitMotion#2.velocityX tests/replay/movement/orders-build-patrol.txt
+wine build/modern/replay_inject_test.exe --expect 1 "import 0 services.Emit" tests/replay/movement/orders-build-patrol.txt
 ```
 
 The recordings of orders 6.2, which the modern build runs as native code in every mode (it has no WASM module yet), are windows of 6 to 23 ticks, each of 570 to 970 KB (the first call of every recording of orders holds the tables that the reclaim and resurrect orders read, below):
@@ -2232,8 +2251,7 @@ as the replayer's block, and the slots are called through the seam the subsystem
 for every entry of the manifest (`tools/wasm_glue.py`, `docs/module-abi.md`, section 7.2); the module file's name selects
 the entry (`economy.wasm`, or `wind_meteors_inject.wasm` for wind_meteors), the file is loaded as that entry's module, and
 the recording's subsystem must be the same one. The engine slots of the entry (`engine`) are the native ones. A module's `Emit` is compared with the
-recording's `services.Emit` or `services.SchedPublish` line, whichever the subsystem's native default makes: an `Emit`
-line by the effect's fields and its size, a `SchedPublish` line by the outbox and the size, since it carries no payload. Each replay of a file loads the module afresh, so the two
+recording's `services.Emit` line, by the effect's fields and its size: every publish of every subsystem carries its payload, and a payload that differs in one byte is a difference. The size-only publish line of earlier recordings is gone: no recording has one. Each replay of a file loads the module afresh, so the two
 runs of a file start from the same state. A trap or a fuel overrun stops the run with `FAIL: <module file>: ` and
 `<module> trapped: <engine text>` or `<module> ran out of fuel: it burned more than its fuel_budget of <budget> in one tick`.
 `wind_meteors_inject.wasm` is the module built with the gap-scale injection of 31.0 (`wasm_modules.py build-variant`),

@@ -92,6 +92,11 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     s_events.push_back(e);
 }
 
+void __stdcall EmitFrom(int outbox, const void* event, unsigned int size)
+{
+    SchedPublish(outbox, event, size);
+}
+
 static std::vector<char*> Fields(char* line)
 {
     std::vector<char*> out;

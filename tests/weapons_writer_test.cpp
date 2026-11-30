@@ -122,6 +122,11 @@ void __stdcall SchedPublish(int outbox, const void* data, unsigned int size)
         }
 }
 
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
+
 static Unit* UnitOfOffset(unsigned int offset)
 {
     Ref<Unit> ref;

@@ -17816,8 +17816,8 @@ call 720 Apply
   a event.unit Unit#251
   a event.weapon 3
   a size 12
-  i services.SchedPublish 6 12
-  i services.SchedPublish 6 12
+  i services.Emit (98,Unit#251,0) 12
+  i services.Emit (98,Unit#251,2) 12
   w Unit#251.weapon0Flags 2
   w Unit#251.weapon2Flags 10
   o result 1
@@ -18005,7 +18005,7 @@ call 720 Apply
   i scripts.GetPieceOffset Unit#252 0 = (0,0,0)
   i scripts.GetAimFromPosition Unit#252 2
   o out (195559424,65536,83361792)
-  i services.SchedPublish 6 44
+  i services.Emit (278,Unit#252,8,null,0,1,1,0,0,0,0) 44
   w Unit#252.weapon0Flags 16
   w Unit#252.weapon2Def weapondef#0
   w Unit#252.weapon2Flags 24

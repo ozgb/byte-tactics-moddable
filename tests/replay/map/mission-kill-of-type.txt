@@ -40787,7 +40787,7 @@ call 128 Apply
   a event.kind 161
   a event.unit Unit#304
   a size 8
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,37,11,42,16,32,2) 32
   w UnitMotion#94.pathLockStamp 128
   w Cell#2561.unit2 0
   w Cell#2562.unit2 0

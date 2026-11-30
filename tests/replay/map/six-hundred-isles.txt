@@ -14097,11 +14097,11 @@ call 91 RefreshMovedUnits
   r UnitMotion#6.pathLockStamp 0
   a moveClass 2
   a unit Unit#1251
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,50,142,54,146,4,2) 32
+  i services.Emit (176,null,326,97,330,101,4,2) 32
+  i services.Emit (176,null,185,346,189,350,4,2) 32
+  i services.Emit (176,null,183,21,187,25,4,2) 32
+  i services.Emit (176,null,325,278,329,282,4,2) 32
   w PassMap#2.cells 575:ff57f5ffff07f4ffff07f4ffff07f4ffff57f5ff 2678:57f5ffff07f4ffff07f4ffff07f4ffff57f5ffff 3186:ffffff5fffffff1fffffff1fffffff1fffffff5f 3578:d5ffffffd0ffffffd0ffffffd0ffffffd5ffffff 6989:ff5fd5ffff1fd0ffff1fd0ffff1fd0ffff5fd5ff 8417:ffff5fd5ffff1fd0ffff1fd0ffff1fd0ffff5fd5
   w PassMap#2.lastTick 61
 call 91 PassMapInBounds
@@ -14507,12 +14507,12 @@ call 91 PassMapGet
 call 91 RefreshUnitIfStale
   a moveClass 2
   a unit Unit#1251
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,53,273,57,277,4,2) 32
   w PassMap#2.cells 6717:57f5ffff07f4ffff07f4ffff07f4ffff57f5ffff
 call 91 RefreshMovedUnits
   a moveClass 2
   a unit Unit#501
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,185,346,189,350,4,2) 32
   w PassMap#2.cells 8417:ffffffffffffffffffffffffffffffffffffffff
 call 91 PassMapInBounds
   a moveClass 2
@@ -14967,7 +14967,7 @@ call 91 PassMapGet
 call 91 RefreshUnitIfStale
   a moveClass 2
   a unit Unit#501
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,185,346,189,350,4,2) 32
   w PassMap#2.cells 8417:ffff5fd5ffff1fd0ffff1fd0ffff1fd0ffff5fd5
 call 91 GetGroundHeight
   a pos (0,8388608)

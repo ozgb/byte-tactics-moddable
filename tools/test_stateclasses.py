@@ -3,6 +3,7 @@
     uv run tools/test_stateclasses.py
 """
 
+import io
 import os
 import shutil
 import sys
@@ -652,6 +653,24 @@ class DataTest(unittest.TestCase):
         self.assertIn("| heap | 1 | 0 | 0 | 0 | 0 | 1 |", new)
         self.assertTrue(new.endswith("\n\n## Next\n\ntext\n"))
         self.assertEqual(sc.counts_doc(new, rows), new)
+
+
+class ConflictMarkerTest(unittest.TestCase):
+    def test_the_counts_flags_refuse_a_doc_with_markers(self):
+        import contextlib
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Path(tmp) / "state.md"
+            marked = "# T\n\n" + "<" * 7 + " HEAD\n"
+            for flag in ("--counts-check", "--counts-write"):
+                doc.write_text(marked)
+                with mock.patch.object(sc, "STATE_DOC", doc), mock.patch.object(sc, "read_rows", return_value=[]), \
+                        mock.patch.object(sys, "argv", ["stateclasses.py", flag]), contextlib.redirect_stdout(io.StringIO()):
+                    with self.assertRaises(SystemExit) as cm:
+                        sc.main()
+                self.assertIn("conflict marker", str(cm.exception), flag)
+                self.assertEqual(doc.read_text(), marked, flag)
 
 
 class PresentationWritesTest(unittest.TestCase):

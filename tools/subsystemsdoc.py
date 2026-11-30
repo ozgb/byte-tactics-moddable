@@ -29,6 +29,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import conflictlint
 import coupling
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "subsystems.md"
@@ -532,6 +533,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.check == args.write:
         sys.exit("subsystemsdoc: pass exactly one of --check and --write")
+    conflictlint.refuse_markers(args.doc)
     counts, total, cover = load_counts()
     text_ = args.doc.read_text()
     new, problems = process(text_, counts, total, cover)

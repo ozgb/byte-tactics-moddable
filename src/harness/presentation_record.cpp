@@ -12,6 +12,9 @@ enum {
     PR_MODE_DELTA = 2,
     PR_MODE_SAME = 3,
     PR_MATCH_LOADED = 1,
+    PR_VERSION = 2,
+    PR_MAP_BYTES = 256,
+    PR_FROM_SAVE_AT = 20,
     PR_MAX_INPUTS = 256,
     PR_MAX_EVENTS = 16 * VIEW_MAX_MESSAGES,
     PR_RUN_GAP = 8
@@ -80,7 +83,7 @@ static void Put32(unsigned v)
     fwrite(b, 1, 4, s_bin);
 }
 
-void PrOpen(unsigned viewSeed)
+void PrOpen(unsigned viewSeed, unsigned crtSeed)
 {
     s_bin = fopen("presentation.bin", "wb");
     s_scopes = fopen("scopes.txt", "wb");
@@ -91,13 +94,38 @@ void PrOpen(unsigned viewSeed)
     setvbuf(s_bin, s_binBuffer, _IOFBF, sizeof s_binBuffer);
     setvbuf(s_scopes, s_scopesBuffer, _IOFBF, sizeof s_scopesBuffer);
     fwrite("BTPR", 1, 4, s_bin);
-    Put16(1);
+    Put16(PR_VERSION);
     Put16(0);
     Put32(viewSeed);
     Put16(640);
     Put16(480);
+    Put32(crtSeed);
+    Put32(0);
+    Put32(0);
+    Put32(0);
+    for (int i = 0; i < PR_MAP_BYTES; i++)
+        fputc(0, s_bin);
     fputs("bt-presentation-scopes 1\n", s_scopes);
     DlScopesOn();
+}
+
+void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ)
+{
+    if (s_bin == NULL)
+        return;
+    char name[PR_MAP_BYTES];
+    memset(name, 0, sizeof name);
+    strncpy(name, map, sizeof name - 1);
+    if (fseek(s_bin, PR_FROM_SAVE_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    Put32((unsigned)fromSave);
+    Put32((unsigned)cameraX);
+    Put32((unsigned)cameraZ);
+    fwrite(name, 1, sizeof name, s_bin);
+    if (fseek(s_bin, 0, SEEK_END) != 0)
+        Fail("testmode: cannot update the header of presentation.bin\n");
 }
 
 static void PutHash(unsigned __int64 h)

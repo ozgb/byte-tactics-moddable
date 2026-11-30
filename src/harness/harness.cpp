@@ -1821,6 +1821,8 @@ void HarnessLoadBegins()
 
 void HarnessLoadEnded()
 {
+    if (HarnessTestMode() && !s_frontend)
+        PrMatchLoaded(s_loadLine != 0 ? ((Table_0047ae60*)ScenarioTable())->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
     if (s_loadEnded != NULL)
         SetEvent(s_loadEnded);
 }
@@ -5580,7 +5582,7 @@ static void OpenTrace(unsigned controlWord)
     fprintf(s_iface, "bt-interface 1\n");
     DlOpen(s_displayAll);
     if (s_record != 0)
-        PrOpen(s_viewSeed);
+        PrOpen(s_viewSeed, s_crtSeed);
     s_events = fopen("events.txt", "wb");
     if (s_events == NULL)
         Fail("testmode: cannot write events.txt\n");

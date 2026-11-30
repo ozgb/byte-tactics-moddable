@@ -57,8 +57,8 @@ any module is loaded. Modules do not create or grow them.
 
 ### 2.1 The memory
 
-- The module imports it as `env.memory`. Its size is `memory_pages` of the manifest (5136 pages of
-  65536 bytes in the game manifest, 336592896 bytes: the 1 MiB below the block, the block up to its ceiling, and the 64 MiB of load data above it). Its minimum and maximum are both
+- The module imports it as `env.memory`. Its size is `memory_pages` of the manifest (5267 pages of
+  65536 bytes in the game manifest, 345178112 bytes: the 1 MiB below the block, the block up to its ceiling, the 64 MiB of load data above it, and the 131 pages of the view above that). Its minimum and maximum are both
   `memory_pages`, so it never grows and never moves, and an address stays valid for the whole run.
 - A module declares its own minimum in its import. It must be at most `memory_pages`. It must not
   declare a maximum smaller than `memory_pages`. Linking with `--import-memory` and no
@@ -72,17 +72,22 @@ any module is loaded. Modules do not create or grow them.
   | scratch area, 65536 bytes | 0xF0000 (983040) | `scratch` = `[base, size]` |
   | the state block, 32 MiB to 256 MiB | 0x100000 (1048576) | `block_base`, `block_size`, `block_max` |
   | load data, 64 MiB | 0x10100000 (269484032), the block's ceiling | `load_data` = `[base, size]` |
+  | the view, 131 pages (8585216 bytes) | 0x14100000 (336592896), the end of the load data | `view` = `[base, size]` |
 
-  The load data region starts at the block's ceiling, `block_base + block_max`, and ends at the memory's end:
-  `load_data` base plus size equals `memory_pages * 65536`. Its bytes are read-only: the class word table at its
-  start, then the load data (section 7.1).
+  The load data region starts at the block's ceiling, `block_base + block_max`. The view region, when the manifest has
+  one, starts where the region below it ends, and the last region ends the memory: its base plus its size equals
+  `memory_pages * 65536`. The load data's bytes are read-only: the class word table at its
+  start, then the load data (section 7.1). The view region is where the host puts the `PlayerView` of a frame
+  for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 8542344 bytes,
+  which the 131 pages hold, with or without a state block (and so with or without a core: its place does not depend on
+  `block_base`). The host writes it before each frame, and a module reads it and never writes it.
   The block itself is as large as the match needs (`block_size` to `block_max`, a multiple of 65536):
   it starts at `block_base`, the engine tells modules
   only addresses inside it, and the bytes after its end are never read or written. A module must not
   assume the block ends at the end of the memory. A manifest without `block_max` has a block of
   `block_size` bytes only.
 - Windows sit below the scratch area. The loader refuses a window that reaches the scratch base,
-  the block base or the load data base (section 5).
+  the block base, the load data base or the view base (section 5).
 - **The state block** holds the whole simulation state. The engine allocates and owns it; modules
   read and write it through the addresses the engine gives them. A module keeps nothing between
   ticks outside the block (section 12).
@@ -93,9 +98,9 @@ any module is loaded. Modules do not create or grow them.
 ### 2.2 A module's window
 
 A **window** is the `window` bytes (32768 in the game manifest) starting at the module's
-`data_base`. The game manifest has an entry for each of the 15 modules, wind_meteors first and then the
-14 subsystems in the manifest's order: entry *i* has its window at `0x30000 + i * 0x8000`
-and its table range at `48 + i * 32`, so the windows fill `0x30000..0xA8000`, below the scratch area, and the
+`data_base`. The game manifest has an entry for each of the 16 modules, wind_meteors first, then the
+14 subsystems in the manifest's order, then the presentation module (section 17): entry *i* has its window at `0x30000 + i * 0x8000`
+and its table range at `48 + i * 32`, so the windows fill `0x30000..0xB0000`, below the scratch area, and the
 ranges fill the table. A module's data, bss and stack must lie entirely inside its window:
 
 - `data_base` is the address wasm-ld is told to start the module's data at (`--global-base`, section 3).
@@ -112,7 +117,7 @@ ranges fill the table. A module's data, bss and stack must lie entirely inside i
 ### 2.3 The table
 
 - The module imports it as `env.__indirect_function_table`. Its size is `table_size` of the manifest
-  (528 entries in the game manifest, 64 in the fixture manifest), minimum equal to maximum, every entry
+  (560 entries in the game manifest, 64 in the fixture manifest), minimum equal to maximum, every entry
   empty (null) when the first module loads. A module declares a minimum of at most `table_size` and no
   maximum.
 - Each module owns the range `[table_base, table_base + table_slots)` (`table_slots` is 32 in the
@@ -278,6 +283,7 @@ manifest per run.
 | `block_base`, `block_size`, `block_max` | the state block: `block_base` needs `block_size` (a `block_size` without `block_base` is ignored, and there is no block); `block_max`, optional, at least `block_size` (the default), is the most the block can grow to | loader |
 | `scratch` | `[base, size]` of the scratch area | loader |
 | `load_data` | `[base, size]` of the load data region, optional: its size is above 0, it starts at or above the block's ceiling and the scratch area's end, and fits the memory | loader |
+| `view` | `[base, size]` of the view region (section 2.1), optional: its size is above 0, it starts at or above the block's ceiling, the scratch area's end and the load data's end, and fits the memory | loader |
 | `majors`, `signatures`, `adapters` | section 10 | loader |
 | `modules` | a non-empty list of module entries | loader, required |
 | `tools` | the pinned tool versions: `clang`, `wasm-tools` (game manifest); `clang`, `rustc`, `wasmtime` (fixture manifest) | checks |
@@ -295,7 +301,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `data_base`, `table_base` | the module's window and table range (section 2) | loader, required |
 | `exports` | the slot names, in the interface's slot order, without the engine slots | loader; checks |
 | `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them | host; checks |
-| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` and no budgets yet, the host runs the native default for every slot, and the gate judges no fuel or size for a module of it until the entry's budgets are set | build and checks; host; gate |
+| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` and no budgets yet, the host runs the native default for every slot, and the gate judges no fuel or size for a module of it until the entry's budgets are set (the `presentation` entry is blocked in the same way, for the reason section 17 gives) | build and checks; host; gate |
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
 | `majors` | the major of each interface it uses, section 10 | loader |
@@ -350,14 +356,15 @@ them at start-up (section 13). When a manifest has more than one fault, the load
 - A manifest that is not valid JSON (a number with a fraction or an exponent included, section 4.1) or not an
   object; a required field missing; a value that is not a non-negative integer (`stack_size`, and a module's
   `fuel_budget` and `size_budget`, included); `memory_pages` or `window` zero, or `memory_pages` over 65536; a
-  `fuel_budget` of 0 (section 11.3); a `scratch` or a `load_data` that is not `[base, size]`, or a `load_data` of size 0.
+  `fuel_budget` of 0 (section 11.3); a `scratch`, a `load_data` or a `view` that is not `[base, size]`, or a `load_data` or a `view` of size 0.
 - A block that does not fit the memory; a scratch area that does not fit the memory or that passes
   the block base; a load data region that does not fit the memory or that starts below the block's
-  ceiling or the scratch area's end.
+  ceiling or the scratch area's end; a view region that does not fit the memory or that starts below the block's
+  ceiling, the scratch area's end or the load data region's end.
 - No modules, a module without a name, a duplicate name, a missing `data_base` or `table_base`,
   `exports` or `data` that is not a list of names.
 - A module whose window does not fit the memory, or whose table range does not fit the table.
-- A window that reaches the block base, the scratch base or the load data base.
+- A window that reaches the block base, the scratch base, the load data base or the view base.
 - Two windows that overlap, or two table ranges that overlap.
 - A module not in the manifest, loaded twice, or loaded before the memory exists.
 - A module that does not compile, or does not instantiate: an import the host did not define, an
@@ -1259,19 +1266,21 @@ The values below are read from the files named; they are copied here for orienta
 
 | Name | Game manifest | Fixture manifest |
 | --- | --- | --- |
-| `memory_pages` | 5136 | 4 |
-| `table_size` | 528 | 64 |
+| `memory_pages` | 5267 | 4 |
+| `table_size` | 560 | 64 |
 | `window` | 32768 | 65536 |
 | `table_slots` | 32 | 16 |
 | `stack_size` | 4096 | 4096 |
 | `block_base`, `block_size`, `block_max` | 1048576 (0x100000), 33554432, 268435456 | none |
 | `scratch` | `[983040, 65536]` (0xF0000) | none |
 | `load_data` | `[269484032, 67108864]` (0x10100000) | none |
+| `view` | `[336592896, 8585216]` (0x14100000) | none |
 | `build_flags` | `-mno-nontrapping-fptoint` | none |
 | `fuel` | version 1 | none |
 | `majors` | one per interface header, as `wasm/modules.json` records them; they move with the headers | none |
 | module `wind_meteors` | `data_base` 196608 (0x30000), `table_base` 48, `fuel_budget` 250, `size_budget` 13100 | |
 | the 14 subsystems | entry *i* (1 to 14, section 2.1): `data_base` 0x30000 + *i* * 0x8000, `table_base` 48 + *i* * 32 | |
+| module `presentation` | entry 15: `data_base` 0xA8000 (688128), `table_base` 528, `blocked`, no budgets | |
 | module `rust` | | `data_base` 65536, `table_base` 16 |
 | module `c` | | `data_base` 131072, `table_base` 32 |
 
@@ -1283,7 +1292,10 @@ entry may hold.
 
 **The entry.** It is named `presentation` and its `interface` is `presentation`. Its `exports` are the slots of
 `PresentationEntries` in the header's order, with these kinds (all are `linear` for a pointer to a record of the module's memory,
-`int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, `view` and `files`.
+`int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, the
+four groups that are structs of its header (`display`, `sound`, `interface` and `commands`, each with the header's major, as `econworld`
+has the major of `economy.h`), `files` and `view`, the interface of the view it reads (section 2.1); `signatures` has a table for each group.
+Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
 
 **What it may import.** Five groups, and nothing else:
 
@@ -1293,16 +1305,45 @@ entry may hold.
 | `sound` | `SoundCalls` | all 8 calls |
 | `interface` | `InterfaceCalls` | all 8 calls; `StartMatch` is `[linear] -> int` |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
-| `files` | `FilesSeam` | the calls the module's spec names |
+| `files` | `FilesSeam` | 13 calls, below |
+
+**The `files` calls.** The module reads game data and never writes a file, so it imports the read half of `FilesSeam`, by name and with the
+header's signature, and nothing else of it:
+
+| Import | Signature (kinds) | What the module uses it for |
+| --- | --- | --- |
+| `OpenRead` | `[linear] -> handle` | opens a game file, loose or in an archive; the handle is the host's (section 8.1) |
+| `Close` | `[handle] -> int` | closes it |
+| `Seek`, `Tell` | `[handle, int] -> int`, `[handle] -> int` | the read position |
+| `Read` | `[handle, linear, int] -> int` | reads into a buffer of the module's memory |
+| `Length` | `[handle] -> int` | the size of an open file |
+| `LengthByName` | `[linear] -> int` | the size of a named file, or 0 |
+| `ReadAt` | `[linear, linear, int, int] -> linear` | reads part of a named file into a buffer of the module's memory, and returns that buffer or 0 |
+| `MatchWildcard` | `[linear, linear] -> int` | a name against a `*` and `?` pattern |
+| `FindFirst`, `FindNext`, `FindClose` | `[linear, linear, int, int] -> int`, `[int, linear] -> int`, `[int] -> int` | a search of a directory, for the lists of maps, saved games and campaigns |
+| `CountDirectoryEntries` | `[linear, int] -> int` | the entries matching a path |
+
+Every other call of `FilesSeam` is not allowed: the calls that write, create, rename or remove a file (`Create`, `OpenAppend`, `Write`,
+`WriteBuffer`, `Remove`, `Rename`) and the banks of the account files; the calls that hand back a buffer the host allocated
+(`Load`, `LoadOpenFile`: a host buffer is not an address of the module's memory) and a list in the engine's own types
+(`ListDirectory`, `FindFilesRecursive`: a `FileNameList`); the archive calls (`IsInArchive`, `AddArchive`, `CloseArchive`,
+`DropMissingArchives`, `ResolveShadowedFiles`, the compression calls); and the drive and directory calls (`ChangeDrive`,
+`ChangeDirectory`, `GetCurrentDriveLetter`, `GetDriveDirectory`, `MakeDirectoryPath`, `SaveStartDirectory`, `GetStartDirectory`). Each
+import does what the engine's call of the same name does (`interfaces/files.h`), and the host refuses, as an import error, an address
+outside the module's memory (section 7.2).
 
 It has no `services` import of the sim (no `Emit`, no allocation in the block, no random draw of the game's streams, no sim
 event recorder), no import of another subsystem's slots, no `publishes` table, and none of the loader's data words: `data`
-is empty, since it has no access to the state block. The `blocked` field does not apply, and the host has no native default to
-fall back on in a re-implementation.
+is empty, since it has no access to the state block. The host has no native default to fall back on in a re-implementation, and the
+repository builds no module of this entry (the native presentation is behind no seam), so the entry carries `blocked` with that reason
+(the kit's manifest has `true`) and no `fuel_budget` and no `size_budget`: the tools that build and run the manifest's modules skip it,
+and `check-module FILE.wasm --name presentation` judges a module's window, table range, imports, exports, kinds and metering surface
+against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
+It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.
 
-**The memory it reads.** The `view` of a frame input is a `linear` address of a `PlayerView` that the host places outside the
-state block and outside every window, and the module reads it and never writes it, as it reads the `inputs` and `events`
-arrays. Like every record it is valid for the call alone. What the module keeps between frames is in memory of its own that the entry's window and size budget give it,
+**The memory it reads.** The `view` of a frame input is a `linear` address of a `PlayerView` that the host places in the manifest's `view`
+region (section 2.1), outside the state block and outside every window, at the region's base, and the module reads it and never writes it, as it reads the `inputs` and `events`
+arrays. The host places it there for each frame with or without a core, so the module's place for it never depends on `block_base`. Like every record it is valid for the call alone. What the module keeps between frames is in memory of its own that the entry's window and size budget give it,
 and its fuel (section 11) is a budget for a frame, not for a tick.
 
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
@@ -1311,3 +1352,12 @@ sound log, the UI log and the commands log record it (`docs/display-log.md`, `do
 with the tick of the frame unless the call carries its own. `Pause`, `Console` and `StartMatch` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
 command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
 traps as section 7.2 says.
+
+**`Send`'s size rule.** The payload of `Send(event, size)` is the event struct of its kind, and the size is that struct's `sizeof`: the
+payload struct the owning interface's header names for the kind (`AiSetSquad`, `LosRadarShareMap`, `OrdersCancel`, `OrdersQueueBuild`,
+`OrdersGroupCommand` for both `ORDERS_GROUP_COMMAND` and `ORDERS_GROUP_BUILD`, `PlayersGiveUnit`, `PlayersSetStore`,
+`PlayersTransfer`), or the interface's event header alone for a kind that has no payload struct (`PLAYERS_COMPACT_RANKS`,
+`PLAYERS_LEAVE_GAME`, `UNITS_FORGET_ATTACKER`: `PlayersEventHeader`, `UnitsEventHeader`). The host refuses a size other than that
+one, larger or smaller, as an import error, `the size is not the payload's size of its kind`, the text section 9.3 gives `Emit` for the
+same refusal. It comes last: the host refuses first a pointer outside the module's memory, then an event that runs past it, then a kind that is not a
+`PresentationCommandKind`. No hook runs for a kind, and no table in the entry lists the kinds: the enum of the header is the list.

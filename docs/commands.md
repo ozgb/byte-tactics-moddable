@@ -510,6 +510,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | Scenario | Verdict | Reason |
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
+| ai-antinuke-pair | judged | - |
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |

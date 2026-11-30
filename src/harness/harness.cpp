@@ -53,6 +53,8 @@ extern "C" void __cdecl __llvm_profile_initialize_file(void);
 #include "harness.h"
 #include "display_log.h"
 #include "display_replay.h"
+#include "presentation_host.h"
+#include "../wasm/presentation_glue.h"
 #include "replay.h"
 #include "../ai/pathfind_hpa.h"
 #include "../ai/ai_idle.h"
@@ -1666,27 +1668,42 @@ static void ParseTestDisplay(char* cmdLine)
 }
 
 static char s_replayPath[260];
+static char s_presentPath[260];
+static char s_feedPath[260];
+static char s_modulePath[260];
 static int s_record = 0;
 
-static void ParseTestReplay(char* cmdLine)
+static void ParsePathSwitch(char* cmdLine, const char* name, char* out, size_t cap, const char* needs)
 {
+    size_t length = strlen(name);
     for (char* p = cmdLine; *p != '\0'; p++) {
-        if ((p[0] == '-' || p[0] == '/') && _strnicmp(p + 1, "testreplay", 10) == 0
-            && (p[11] == '\0' || isspace((unsigned char)p[11])) && (p == cmdLine || isspace((unsigned char)p[-1]))) {
-            char* q = p + 11;
+        if ((p[0] == '-' || p[0] == '/') && _strnicmp(p + 1, name, length) == 0
+            && (p[length + 1] == '\0' || isspace((unsigned char)p[length + 1])) && (p == cmdLine || isspace((unsigned char)p[-1]))) {
+            char* q = p + length + 1;
             while (*q == ' ' || *q == '\t')
                 q++;
             char* start = q;
             while (*q != '\0' && !isspace((unsigned char)*q))
                 q++;
-            if (q == start || q - start >= (int)sizeof s_replayPath)
-                Fail("testmode: -testreplay needs a display list\n");
-            memcpy(s_replayPath, start, (size_t)(q - start));
-            s_replayPath[q - start] = '\0';
+            if (q == start || q - start >= (int)cap) {
+                char msg[100];
+                sprintf(msg, "testmode: -%s needs %s\n", name, needs);
+                Fail(msg);
+            }
+            memcpy(out, start, (size_t)(q - start));
+            out[q - start] = '\0';
             memset(p, ' ', (size_t)(q - p));
             return;
         }
     }
+}
+
+static void ParseTestReplay(char* cmdLine)
+{
+    ParsePathSwitch(cmdLine, "testreplay", s_replayPath, sizeof s_replayPath, "a display list");
+    ParsePathSwitch(cmdLine, "testpresent", s_presentPath, sizeof s_presentPath, "a presentation recording");
+    ParsePathSwitch(cmdLine, "testfeed", s_feedPath, sizeof s_feedPath, "a directory");
+    ParsePathSwitch(cmdLine, "testmodule", s_modulePath, sizeof s_modulePath, "a module file");
 }
 
 enum { REPLAY_LINE_BYTES = 1 << 22 };
@@ -1974,6 +1991,12 @@ void HarnessInit(char* cmdLine)
     ParseTestReplay(cmdLine);
     s_record = PrParseSwitch(cmdLine);
     ParseTestCommands(cmdLine);
+    if (s_presentPath[0] != '\0' && (s_replayPath[0] != '\0' || s_record != 0 || s_replay != nullptr))
+        Fail("testmode: -testpresent cannot be given with -testreplay, -testrecord or -testcommands\n");
+    if ((s_feedPath[0] != '\0' || s_modulePath[0] != '\0') && s_presentPath[0] == '\0')
+        Fail("testmode: -testfeed and -testmodule need -testpresent\n");
+    if (s_feedPath[0] != '\0' && s_modulePath[0] != '\0')
+        Fail("testmode: -testfeed and -testmodule cannot be given together\n");
 
     char* q = flag + 9;
     while (*q == ' ' || *q == '\t')
@@ -4512,6 +4535,13 @@ static unsigned CommandEventText(char* out, unsigned room, const void* event, un
     return length;
 }
 
+static void CommandInterfaceLine(unsigned stamp, const void* event, unsigned size)
+{
+    static char text[4096];
+    CommandEventText(text, sizeof text, event, size);
+    fprintf(s_commands, "%u interface - 1%s\n", stamp, text);
+}
+
 void __stdcall HarnessCommandEvent(const void* event, unsigned int size)
 {
     if (s_commandOpen) {
@@ -4521,9 +4551,7 @@ void __stdcall HarnessCommandEvent(const void* event, unsigned int size)
     }
     if (!s_interfaceOpen || s_commands == nullptr)
         return;
-    static char text[4096];
-    CommandEventText(text, sizeof text, event, size);
-    fprintf(s_commands, "%u interface - 1%s\n", GameU32(GAME_TICK) + 1, text);
+    CommandInterfaceLine(GameU32(GAME_TICK) + 1, event, size);
 }
 
 static void CommandBegin()
@@ -4743,9 +4771,14 @@ static int UiLive()
     return HarnessTestMode() && s_ui != nullptr && !s_uiMute;
 }
 
+static void UiLineStartAt(unsigned tick, const char* what)
+{
+    fprintf(s_ui, "%u %s", tick, what);
+}
+
 static void UiLineStart(const char* what)
 {
-    fprintf(s_ui, "%u %s", GameU32(GAME_TICK), what);
+    UiLineStartAt(GameU32(GAME_TICK), what);
 }
 
 static void UiListUnits(int group, int selectedOnly)
@@ -4775,11 +4808,11 @@ void __stdcall HarnessUiGroup(const char* what, int group)
     UiListUnits(group, 0);
 }
 
-static void UiLogInput(const ScriptedInput* in)
+static void UiLogInputAt(unsigned tick, const ScriptedInput* in)
 {
     if (s_ui == nullptr)
         return;
-    UiLineStart("input");
+    UiLineStartAt(tick, "input");
     switch (in->type) {
     case HOST_EVENT_KEY_DOWN:
     case HOST_EVENT_KEY_UP:
@@ -4798,6 +4831,11 @@ static void UiLogInput(const ScriptedInput* in)
         break;
     }
     }
+}
+
+static void UiLogInput(const ScriptedInput* in)
+{
+    UiLogInputAt(GameU32(GAME_TICK), in);
 }
 
 static void UiEndOfTick()
@@ -4875,6 +4913,22 @@ void HarnessEventText(const char* text)
         fputs(text, s_events);
 }
 
+static void SoundLine(unsigned tick, const char* kind, const char* name, const int* volume, const int* position)
+{
+    char line[512];
+    int n = sprintf(line, "%u %s %s ", tick, kind, name);
+    if (volume != nullptr)
+        n += sprintf(line + n, "%d ", *volume);
+    else
+        n += sprintf(line + n, "- ");
+    if (position != nullptr)
+        sprintf(line + n, "%d %d %d\n", position[0], position[1], position[2]);
+    else
+        sprintf(line + n, "- - -\n");
+    fputs(line, s_sound);
+    PrSound(line);
+}
+
 void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position)
 {
     if (!HarnessTestMode() || s_sound == nullptr)
@@ -4900,18 +4954,7 @@ void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, 
     }
     if (name == nullptr || name[0] == '\0')
         name = "-";
-    char line[512];
-    int n = sprintf(line, "%u %s %s ", GameU32(GAME_TICK), kind, name);
-    if (volume != nullptr)
-        n += sprintf(line + n, "%d ", *volume);
-    else
-        n += sprintf(line + n, "- ");
-    if (position != nullptr)
-        sprintf(line + n, "%d %d %d\n", position[0], position[1], position[2]);
-    else
-        sprintf(line + n, "- - -\n");
-    fputs(line, s_sound);
-    PrSound(line);
+    SoundLine(GameU32(GAME_TICK), kind, name, volume, position);
 }
 
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const tagPALETTEENTRY* entries)
@@ -4979,12 +5022,231 @@ unsigned int HarnessFrameClockElapsedMs()
     return elapsed;
 }
 
+static const unsigned char s_presentBlankPalette[1024] = { 0 };
+static unsigned s_presentLastTick = 0;
+
+static void PresentFail(const char* text)
+{
+    Fail(text);
+}
+
+static void PresentSound(unsigned tick, const char* kind, const char* name, const int* volume, const int* position)
+{
+    SoundLine(tick, kind, name, volume, position);
+}
+
+static void PresentUiInput(unsigned tick, int kind, int a, int b)
+{
+    static const unsigned types[9] = { 0, HOST_EVENT_KEY_DOWN, HOST_EVENT_KEY_UP, HOST_EVENT_CHAR, HOST_EVENT_MOUSE_MOVE,
+                                       HOST_EVENT_LBUTTON_DOWN, HOST_EVENT_LBUTTON_UP, HOST_EVENT_RBUTTON_DOWN,
+                                       HOST_EVENT_RBUTTON_UP };
+    if (kind < 1 || kind > 8) {
+        Fail("testpresent: an input event of a kind the recording does not define\n");
+        return;
+    }
+    ScriptedInput in;
+    memset(&in, 0, sizeof in);
+    in.type = types[kind];
+    in.mouse = kind >= 4;
+    in.a = (unsigned)a;
+    in.x = a;
+    in.y = b;
+    UiLogInputAt(tick, &in);
+}
+
+static void PresentUiScroll(unsigned tick, int x, int z)
+{
+    UiLineStartAt(tick, "scroll");
+    fprintf(s_ui, " %d %d\n", x, z);
+}
+
+static void PresentUiView(unsigned tick, unsigned draws)
+{
+    UiLineStartAt(tick, "view");
+    fprintf(s_ui, " %u\n", draws);
+}
+
+static void PresentUiUnits(unsigned tick, const char* kind, int group, unsigned count, const int* units)
+{
+    UiLineStartAt(tick, kind);
+    if (group >= 0)
+        fprintf(s_ui, " %d", group);
+    if (count == 0)
+        fprintf(s_ui, " -");
+    for (unsigned i = 0; i < count; i++)
+        fprintf(s_ui, "%s%d", i != 0 ? "," : " ", units[i]);
+    fprintf(s_ui, "\n");
+}
+
+static void PresentCommand(unsigned stamp, const void* event, unsigned size)
+{
+    CommandInterfaceLine(stamp, event, size);
+}
+
+static void PresentLog(const char* text)
+{
+    host_log(text);
+}
+
+static void PresentFrameBegin(const PhFrameRecord* record)
+{
+    DlSetMatch(record->view != nullptr);
+    for (unsigned i = 0; i < record->inputCount; i++) {
+        static const unsigned types[9] = { 0, 0x100, 0x101, 0x102, 0x200, 0x201, 0x202, 0x204, 0x205 };
+        int kind = record->inputs[i].kind;
+        if (kind >= 1 && kind <= 8)
+            PrInput(types[kind], record->inputs[i].a, kind >= 4 ? record->inputs[i].b : 0);
+    }
+    if (record->view == nullptr)
+        return;
+    static ViewMessage messages[VIEW_MAX_MESSAGES];
+    unsigned i = 0;
+    if (record->eventCount == 0)
+        PrTick((unsigned)record->tick, record->view, record->viewSize, nullptr, 0);
+    while (i < record->eventCount) {
+        unsigned n = 0;
+        int tick = record->events[i].tick;
+        while (i < record->eventCount && record->events[i].tick == tick && n < VIEW_MAX_MESSAGES)
+            messages[n++] = record->events[i++].message;
+        PrTick((unsigned)tick, record->view, record->viewSize, messages, n);
+    }
+}
+
+static void PresentFrameEnd(const PhFrameRecord* record)
+{
+    PrFrame((unsigned)record->frame, (unsigned)record->tick, (unsigned)record->steps);
+    if (!PhHasDisplayLine())
+        DlFrameEnd((unsigned)record->frame, (unsigned)record->tick, (unsigned)record->steps, s_presentBlankPalette, s_displayAll,
+                   nullptr, 0, 0);
+    PrScopes((unsigned)record->frame, (unsigned)record->tick);
+    s_presentLastTick = (unsigned)record->tick;
+}
+
+static void PresentReopen(FILE** file, char* buffer, size_t bufferSize, const char* name, const char* header)
+{
+    if (*file != nullptr)
+        fclose(*file);
+    *file = fopen(name, "wb");
+    if (*file == nullptr) {
+        char msg[100];
+        sprintf(msg, "testmode: cannot write %s\n", name);
+        Fail(msg);
+        return;
+    }
+    setvbuf(*file, buffer, _IOFBF, bufferSize);
+    fputs(header, *file);
+}
+
+static void PresentHandOver()
+{
+    FILE* in = fopen(s_presentPath, "rb");
+    if (in == nullptr) {
+        Fail("testpresent: cannot open the recording\n");
+        return;
+    }
+    fseek(in, 0, SEEK_END);
+    long length = ftell(in);
+    fseek(in, 0, SEEK_SET);
+    unsigned char* data = length >= 16 ? (unsigned char*)malloc((size_t)length + 1) : nullptr;
+    if (data == nullptr || fread(data, 1, (size_t)length, in) != (size_t)length) {
+        free(data);
+        fclose(in);
+        Fail("testpresent: cannot read the recording\n");
+        return;
+    }
+    fclose(in);
+    static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
+                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
+    PhFeed* feed = nullptr;
+    PhSetDisplayScan(DdScanLine);
+    PhSetDisplayBattle(DdBattleItems);
+    if (s_feedPath[0] != '\0') {
+        const char* error = nullptr;
+        feed = PhNativeFeedOpen(s_feedPath, &error);
+        if (feed == nullptr) {
+            char msg[400];
+            sprintf(msg, "testpresent: -testfeed: %s\n", error);
+            Fail(msg);
+            free(data);
+            return;
+        }
+    } else if (s_modulePath[0] != '\0') {
+        const char* error = nullptr;
+        PhHeader header;
+        header.viewSeed = (unsigned)data[8] | ((unsigned)data[9] << 8) | ((unsigned)data[10] << 16) | ((unsigned)data[11] << 24);
+        header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
+        header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+        feed = PresentationModuleFeedOpen(s_modulePath, &header, &error);
+        if (feed == nullptr) {
+            char msg[400];
+            sprintf(msg, "testpresent: -testmodule: %s\n", error);
+            Fail(msg);
+            free(data);
+            return;
+        }
+    } else {
+        Fail("testpresent: no feed: give -testfeed or -testmodule\n");
+        free(data);
+        return;
+    }
+    DlFrameEnd(0, 0, 0, s_presentBlankPalette, 0, nullptr, 0, 0);
+    DlClose();
+    DlOpen(s_displayAll);
+    DlRestart();
+    DdHostOpen(s_displayAll);
+    PhSetDisplayLine(DdFeedLine);
+    PresentReopen(&s_sound, s_soundBuffer, sizeof s_soundBuffer, "sound.txt", "bt-sound 1\n");
+    PresentReopen(&s_ui, s_uiBuffer, sizeof s_uiBuffer, "ui.txt", "bt-ui 2\n");
+    if (s_commands != nullptr)
+        fclose(s_commands);
+    s_commands = fopen("commands.txt", "wb");
+    if (s_commands == nullptr) {
+        Fail("testmode: cannot write commands.txt\n");
+        feed->close(feed->state);
+        free(feed);
+        free(data);
+        return;
+    }
+    fputs("bt-commands 3\n", s_commands);
+    fprintf(s_commands, "units %u %u\n", Ref<Unit>((Unit*)GameRef(GAME_UNITS)).offset, (unsigned)UNIT_STRIDE);
+    s_commandUnitsWritten = true;
+    unsigned seed = (unsigned)data[8] | ((unsigned)data[9] << 8) | ((unsigned)data[10] << 16) | ((unsigned)data[11] << 24);
+    PrOpen(seed);
+    PrLoadBegins();
+    DlSetMatch(0);
+    PhSetSinks(&sinks);
+    unsigned frames = 0;
+    const char* error = PhRun(data, (unsigned)length, feed, &frames);
+    feed->close(feed->state);
+    free(feed);
+    free(data);
+    if (error != nullptr) {
+        char msg[400];
+        sprintf(msg, "testpresent: frame %u: %s\n", frames + 1, error);
+        Fail(msg);
+    }
+    s_lastTick = s_presentLastTick;
+    CloseCommands();
+    fclose(s_sound);
+    s_sound = nullptr;
+    fclose(s_ui);
+    s_ui = nullptr;
+    DlClose();
+    PrClose();
+    char msg[80];
+    sprintf(msg, "testpresent: %u frames run\n", frames);
+    host_log(msg);
+    host_exit(0);
+}
+
 void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY)
 {
     if (!HarnessTestMode())
         return;
     s_frameClockMs += kFrameClockStepMs;
     unsigned tick = GameU32(GAME_TICK);
+    if (DlIsOn() != 0 && s_presentPath[0] != '\0' && tick >= 1)
+        PresentHandOver();
     if (DlIsOn() != 0 && s_replayPath[0] != '\0' && tick >= 1)
         DisplayReplayRun(s_replayPath, s_frameTicks, s_frameCount);
     if (DlIsOn() != 0)

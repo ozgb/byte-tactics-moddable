@@ -208,7 +208,7 @@ def find_definitions(masked):
         if masked.startswith(":", i) and not masked.startswith("::", i):
             depth = 0
             j = i
-            while j < len(masked) and not (masked[j] == "{" and depth == 0):
+            while j < len(masked) and not (masked[j] in "{;" and depth == 0):
                 depth += (masked[j] == "(") - (masked[j] == ")")
                 j += 1
             i = j
@@ -216,6 +216,8 @@ def find_definitions(masked):
             continue
         end = close_of(masked, i, "{", "}")
         if end >= 0:
+            if name == "IMPORT":
+                name = masked[open_paren + 1 : close_paren].strip()
             found.append(Definition(name, match.start(), open_paren, close_paren, i, end))
             initialisers_end = i
     return found

@@ -56,7 +56,6 @@
 /alternatename:?GetDesiredHeading@AirManeuverOrder@@YGXXZ=?GetDesiredHeading@AirManeuverOrder@@UAEHPAG@Z
 /alternatename:?GetDesiredHeading@PathOrder@@YGXXZ=?GetDesiredHeading@PathOrder@@UAEHPAG@Z
 /alternatename:?GetGroundHeight@@YGHPAUFixedWorldPos@@@Z=?GetGroundHeight@@YGHPAUVec3@@@Z
-/alternatename:?GetObjectHeight@@YGHPAX@Z=?GetObjectHeight@@YGHPAUObject3do@@@Z
 /alternatename:?GetType@AirManeuverOrder@@YGXXZ=?GetType@AirManeuverOrder@@UAEHXZ
 /alternatename:?GetType@ApproachRadius@@YGXXZ=?GetType@ApproachRadius@@UAEHXZ
 /alternatename:?GetType@OrderFx@@YGXXZ=?GetType@OrderFx@@UAEHXZ

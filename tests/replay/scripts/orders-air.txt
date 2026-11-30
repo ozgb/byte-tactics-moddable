@@ -1428,7 +1428,7 @@ call 1025 RunScripts
   r UnitDef#14.maxHealth 1850
   a script CobScript#2
   a elapsed 1
-  i services.SchedPublish 13 16
+  i services.Emit (386,Unit#2,5,1) 16
   w CobScript#2.statics 12:00
   w CobScript#2.activeCount 1
   w CobScript#2.channels[0].state 0
@@ -9977,7 +9977,7 @@ call 1095 RunScripts
   r ModelState#1.pieces[10].points 0:7cfe 4:e11f19 8:8121 12:094f 16:c8 20:1390 24:8ba2 28:0fd8 32:68db 36:3d0408 40:651a12 44:c408 48:bc29 52:bcf3 56:b81e 60:d370 64:4a0117 68:e605 72:54c4 76:927d 80:3951 84:7c2f08 88:41ee 92:fb05 96:933d 100:b81d19 104:a86f 108:3f37 112:6e57 116:ea0c 120:685c 124:2449 128:8fa6 132:5af1 136:0d0417 140:b42b 144:fc5a 148:c7ad 152:5430 156:54080c 160:9874 164:38e2 168:6373 172:b0b9 176:155d 180:a954 184:7ee7 188:94cd 192:0a74 196:e60119 200:2ab7
   a script CobScript#1
   a elapsed 1
-  i services.SchedPublish 13 16
+  i services.Emit (386,Unit#1,5,1) 16
   w CobScript#1.activeCount 1
   w CobScript#1.channels[1].delay 2
   w CobScript#1.channels[2].state 0
@@ -11458,7 +11458,7 @@ call 1116 GetPieceAngles
 call 1116 RunScripts
   a script CobScript#4
   a elapsed 1
-  i services.SchedPublish 13 16
+  i services.Emit (386,Unit#251,5,0) 16
   w CobScript#4.pieces 0:01 32:0000 44:defdffff
   w CobScript#4.changed 1
   w CobScript#4.activeCount 4
@@ -37783,7 +37783,7 @@ call 1502 Apply
   a event.args2 0
   a event.args3 0
   a size 76
-  i services.SchedPublish 13 16
+  i services.Emit (386,Unit#1,5,0) 16
   w CobScript#1.statics 0:01
   w CobScript#1.pieces 0:01 32:0000 44:2202 76:01 104:0000 116:1101 152:01 180:0000 192:1101
   w CobScript#1.changed 1

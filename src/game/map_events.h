@@ -16,7 +16,7 @@ inline void MapPublishUnit(int outbox, int kind, U* unit)
     memset(&event, 0, sizeof(event));
     event.kind = kind;
     event.unit = Ref<U>(unit).offset;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -27,7 +27,7 @@ inline void MapPublishSetYard(int outbox, U* unit, int open)
     event.h.kind = MAP_SET_YARD;
     event.h.unit = Ref<U>(unit).offset;
     event.open = open;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -38,7 +38,7 @@ inline void MapPublishPathLockStamp(int outbox, U* unit, int stamp)
     event.h.kind = MAP_LOAD_PATH_LOCK_STAMP;
     event.h.unit = Ref<U>(unit).offset;
     event.stamp = stamp;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MapPublishSetSeaLevel(int outbox, int level)
@@ -47,7 +47,7 @@ inline void MapPublishSetSeaLevel(int outbox, int level)
     memset(&event, 0, sizeof(event));
     event.h.kind = MAP_SET_SEA_LEVEL;
     event.level = level;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MapPublishSetEdge(int outbox, int x, int z)
@@ -57,7 +57,7 @@ inline void MapPublishSetEdge(int outbox, int x, int z)
     event.h.kind = MAP_SET_EDGE;
     event.x = x;
     event.z = z;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class C, class S>
@@ -77,7 +77,7 @@ template <class C, class S>
 inline void MapPublishPassMaps(int outbox, C cell, S size)
 {
     MapPassMaps event = MapPassMapsOf(cell, size);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MapPublishCellsChanged(int left, int top, int right, int bottom, unsigned int classes, int cause)
@@ -92,7 +92,7 @@ inline void MapPublishCellsChanged(int left, int top, int right, int bottom, uns
     event.classes = classes;
     event.cause = cause;
     HarnessMapEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_MAP, &event, sizeof(event));
+    EmitFrom(SCHED_MAP, &event, sizeof(event));
 }
 
 #endif

@@ -16,6 +16,16 @@ for candidate in python3 python; do
 done
 [ -n "$py" ] || { echo "ci_replays.sh: no python3 or python on PATH" >&2; exit 1; }
 "$py" tools/replay_subsystems.py check
+"$py" tools/test_renumber_orders.py
+
+if [ "$(basename "${runner:-none}")" = wine ]; then
+  "$py" tools/test_wineserver.py
+  wineserver=${WINESERVER:-wineserver}
+  mkdir -p "${WINEPREFIX:-$HOME/.wine}"
+  if "$wineserver" -p; then
+    trap '"$wineserver" -k || true; "$wineserver" -w || true' EXIT
+  fi
+fi
 
 run() {
   local log=$1 want=$2
@@ -56,6 +66,27 @@ while IFS=$'\t' read -r log name variant expect field file; do
 done < <(rows wasm-inject)
 cp tests/wasm/fixtures/mission_pointer_fields.wasm "$bindir/"
 run replay_wasm_pointer_fields replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/mission_pointer_fields.wasm" --no-budgets tests/wasm/fixtures/mission_pointer_fields.txt
+# a recording without its class change must not replay: the replayed module holds the old class
+sed '/^  m PathOrder#1 PlainOrderFx#1$/d' "$rec/orders/orders-air.txt" > "$logs/orders-air-without-class-change.txt"
+if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-without-class-change.txt" >/dev/null 2>&1; then
+  echo "ci_replays.sh: orders-air replays without its class change line" >&2
+  exit 1
+fi
+# a moved unit of a group command must not replay: the payload depends on the position of every unit of the group
+"$py" - "$rec/orders/orders-air.txt" "$logs/orders-air-moved-unit.txt" <<'PY'
+import sys
+lines = open(sys.argv[1]).read().split("\n")
+calls = [i for i, l in enumerate(lines) if l.startswith("call ")]
+start = calls[262]
+assert lines[start].endswith(" ExpandGroupCommand")
+at = next(i for i in range(start, calls[263]) if lines[i].startswith("  r Unit#5.posX "))
+lines[at] = lines[at].rsplit(" ", 1)[0] + " " + str(int(lines[at].rsplit(" ", 1)[1]) + 65536)
+open(sys.argv[2], "w").write("\n".join(lines))
+PY
+if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-moved-unit.txt" >/dev/null 2>&1; then
+  echo "ci_replays.sh: orders-air replays with a moved unit of its group command" >&2
+  exit 1
+fi
 cp tests/wasm/fixtures/features_load_pointers.wasm "$bindir/"
 run replay_wasm_load_pointers replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/features_load_pointers.wasm" --no-budgets tests/wasm/fixtures/features_model_pointer.txt tests/wasm/fixtures/features_smoke_cursor.txt
 cp tests/wasm/fixtures/orders_self_publish.wasm "$bindir/"
@@ -64,3 +95,9 @@ cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"
 # shellcheck disable=SC2086
 $runner "$bindir/replay_native_test.exe" --wasm "$bindir/orders_nested_refused.wasm" --no-budgets tests/wasm/fixtures/orders_nested_refused.txt </dev/null | tee "$logs/replay_wasm_nested_refused.log" || true
 grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_nested_refused.log"
+cp tests/wasm/fixtures/units_pass_deliver.wasm "$bindir/"
+run replay_wasm_pass_deliver replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/units_pass_deliver.wasm" --no-budgets tests/wasm/fixtures/units_pass_deliver.txt
+cp tests/wasm/fixtures/units_pass_nested_refused.wasm "$bindir/"
+# shellcheck disable=SC2086
+$runner "$bindir/replay_native_test.exe" --wasm "$bindir/units_pass_nested_refused.wasm" --no-budgets tests/wasm/fixtures/units_pass_nested_refused.txt </dev/null | tee "$logs/replay_wasm_pass_nested_refused.log" || true
+grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_pass_nested_refused.log"

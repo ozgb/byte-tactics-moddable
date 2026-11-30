@@ -29110,7 +29110,7 @@ call 40 Apply
   a event.announce 1
   a size 28
   i services.ScheduleEconomySpend = 1
-  i services.SchedPublish 4 24
+  i services.Emit (4,1,null,2,f32:0x00000000,f32:0x424c0000) 24
   i network.SendShareEnergy 0 1 f32:0x424c0000
   o result 1
 call 40 UpdatePlayerHead
@@ -29524,7 +29524,7 @@ call 50 Apply
   a event.announce 1
   a size 28
   i services.ScheduleEconomySpend = 1
-  i services.SchedPublish 4 24
+  i services.Emit (4,1,null,1,f32:0x42c80000,f32:0x00000000) 24
   i network.SendShareMetal 0 1 f32:0x42c80000
   o result 1
 call 50 UpdatePlayerHead
@@ -31598,7 +31598,7 @@ call 100 Apply
   a event.announce 1
   a size 28
   i services.ScheduleEconomySpend = 1
-  i services.SchedPublish 4 24
+  i services.Emit (4,0,null,2,f32:0x00000000,f32:0x42c80000) 24
   i network.SendShareEnergy 1 0 f32:0x42c80000
   o result 1
 call 100 UpdatePlayerHead

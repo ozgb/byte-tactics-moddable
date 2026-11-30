@@ -162,6 +162,11 @@ void __stdcall SchedPublish(int outbox, const void* data, unsigned int size)
             routes[i].handler(data, size);
 }
 
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
+
 static int IndexOf(Unit* unit)
 {
     return (int)(unit - s_units);

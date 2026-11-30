@@ -4949,6 +4949,7 @@ int __stdcall RecMapUnitsInRange(const Vec3* a0, int a1, int a2, unsigned short*
     if (scope.Import()) {
         ImportResult(line, result);
         ImportOutBytes(line, "ids", a3, (int)result * 2, (a4 * 2));
+        ImportOutUnitIds(line, a3, (int)result, a4, SUB_ORDERS, kReplayReachFields + 80, 10);
         FinishImport(line, roots);
     }
     if (scope.Open()) {

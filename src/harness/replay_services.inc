@@ -7,6 +7,7 @@ void ReplayImportEnd(ReplayImport& c)
     ReplayText& t = s_call;
     const ReplayArg* a = c.args;
     s_importCount++;
+    unsigned lineStart = t.Size();
     t.Add("  i ");
     t.Add(kReplayImportNames[c.id]);
     switch (c.id) {
@@ -317,7 +318,7 @@ void ReplayImportEnd(ReplayImport& c)
     case RI_SIM_FREE:
     {
         AddSpace(t);
-        AddAllocName(t, a[0].v.p);
+        AddFreeName(t, a[0].v.p, a[1].v.i);
         break;
     }
     case RI_SIM_REALLOC:
@@ -380,6 +381,8 @@ void ReplayImportEnd(ReplayImport& c)
         ReplayAddEffect(t, kReplaySubsystems[s_sub].events, a[0].v.p, (unsigned)a[1].v.i, Table());
         AddSpace(t);
         t.AddInt(a[1].v.i);
+        t.AddText(s_nested);
+        s_nested.Clear();
         break;
     }
     case RI_SCHEDULE_FEATURES_PLACE:
@@ -606,6 +609,10 @@ void ReplayImportEnd(ReplayImport& c)
         break;
     }
     }
+    ReplayText classChanges;
+    FlushClassChanges(classChanges);
+    t.Insert(lineStart, classChanges);
+    classChanges.Free();
     ImportRng(t, c.id);
     t.AddChar('\n');
     ImportServiceObjects(t, c);

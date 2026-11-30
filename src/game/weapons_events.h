@@ -29,7 +29,7 @@ inline WeaponsEventHeader WeaponsHeaderOf(int kind, U* unit)
 inline void WeaponsPublishEffect(const void* effect, unsigned int size)
 {
     HarnessWeaponsEvent(static_cast<const WeaponsEventHeader*>(effect), size, 1);
-    SchedPublish(SCHED_WEAPONS, effect, size);
+    EmitFrom(SCHED_WEAPONS, effect, size);
 }
 
 inline void WeaponsPublishDamage(int outbox, Unit* source, Unit* victim, int amount, int type, unsigned short direction)
@@ -40,7 +40,7 @@ inline void WeaponsPublishDamage(int outbox, Unit* source, Unit* victim, int amo
     event.amount = amount;
     event.damageKind = type;
     event.direction = direction;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishRemoteDamage(int outbox, Unit* victim, Unit* attacker, int amount, int kind, unsigned char heading)
@@ -51,7 +51,7 @@ inline void WeaponsPublishRemoteDamage(int outbox, Unit* victim, Unit* attacker,
     event.amount = amount;
     event.damageKind = kind;
     event.direction = heading << 8;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishDetonate(int outbox, Unit* unit, int selfDestruct)
@@ -59,7 +59,7 @@ inline void WeaponsPublishDetonate(int outbox, Unit* unit, int selfDestruct)
     WeaponsDetonate event;
     event.h = WeaponsHeaderOf(WEAPONS_DETONATE, unit);
     event.selfDestruct = selfDestruct;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishRelease(int outbox, Unit* unit, int index)
@@ -67,7 +67,7 @@ inline void WeaponsPublishRelease(int outbox, Unit* unit, int index)
     WeaponsRelease event;
     event.h = WeaponsHeaderOf(WEAPONS_RELEASE, unit);
     event.weapon = index;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishClaim(int outbox, Unit* unit, int index)
@@ -75,19 +75,19 @@ inline void WeaponsPublishClaim(int outbox, Unit* unit, int index)
     WeaponsClaim event;
     event.h = WeaponsHeaderOf(WEAPONS_CLAIM, unit);
     event.weapon = index;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishInitSlots(int outbox, Unit* unit)
 {
     WeaponsEventHeader event = WeaponsHeaderOf(WEAPONS_INIT_SLOTS, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishRemoveProjectiles(int outbox, Unit* unit)
 {
     WeaponsEventHeader event = WeaponsHeaderOf(WEAPONS_REMOVE_PROJECTILES, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class C>
@@ -97,7 +97,7 @@ inline void WeaponsPublishAimDone(int outbox, C* callback, int result)
     event.h = WeaponsHeaderOf(WEAPONS_AIM_DONE);
     event.callback = Ref<C>(callback).offset;
     event.result = result;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -107,7 +107,7 @@ inline void WeaponsPublishExplodePiece(int outbox, U* unit, int piece, unsigned 
     event.h = WeaponsHeaderOf(WEAPONS_EXPLODE_PIECE, unit);
     event.piece = piece;
     event.flags = flags;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishSetStockpiles(int outbox, Unit* unit, int first, int second, int third)
@@ -117,7 +117,7 @@ inline void WeaponsPublishSetStockpiles(int outbox, Unit* unit, int first, int s
     event.stockpiles[0] = first;
     event.stockpiles[1] = second;
     event.stockpiles[2] = third;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void WeaponsPublishAddStockpile(int outbox, Unit* unit, int slot)
@@ -125,7 +125,7 @@ inline void WeaponsPublishAddStockpile(int outbox, Unit* unit, int slot)
     WeaponsAddStockpile event;
     event.h = WeaponsHeaderOf(WEAPONS_ADD_STOCKPILE, unit);
     event.weapon = slot;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>

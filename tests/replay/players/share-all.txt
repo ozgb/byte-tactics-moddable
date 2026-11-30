@@ -27945,7 +27945,7 @@ call 900 Apply
   a event.announce 1
   a size 28
   i services.ScheduleEconomySpend = 1
-  i services.SchedPublish 4 24
+  i services.Emit (4,1,null,2,f32:0x00000000,f32:0x42e81fa7) 24
   i network.SendShareEnergy 0 1 f32:0x42e81fa7
   o result 1
 call 900 Apply
@@ -27959,7 +27959,7 @@ call 900 Apply
   a event.announce 1
   a size 28
   i services.ScheduleEconomySpend = 1
-  i services.SchedPublish 4 24
+  i services.Emit (4,1,null,1,f32:0x42542ec0,f32:0x00000000) 24
   i network.SendShareMetal 0 1 f32:0x42542ec0
   o result 1
 call 901 UpdatePlayerHead

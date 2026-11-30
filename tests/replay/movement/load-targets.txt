@@ -146,7 +146,7 @@ call 151 UpdateMotion
   r UnitDef#34.moverate2 157286
   r UnitMotion#1.lastMoveTick 0
   a unit Unit#1
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#1) 8
 call 151 UpdateMotion
   r Unit#251.id 251
   r Unit#251.transportPiece 255
@@ -164,4 +164,4 @@ call 151 UpdateMotion
   r UnitDef#167.moverate2 140246
   r UnitMotion#2.lastMoveTick 0
   a unit Unit#251
-  i services.SchedPublish 14 8
+  i services.Emit (346,Unit#251) 8

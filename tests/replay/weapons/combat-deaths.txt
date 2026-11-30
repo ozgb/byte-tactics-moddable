@@ -17600,15 +17600,15 @@ call 857 Apply
   a event.damageKind 3
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 8
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 16
+  i services.Emit (274,Unit#2) 8
+  i services.Emit (272,Unit#2,Unit#2,30000) 16
+  i services.Emit (275,Unit#2,3,Unit#2) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#2,-29930,1) 16
+  m Unit#2.health -29930
   o result 1
 call 857 Apply
   r Unit#2.flags 0x30286321
-  r Unit#2.health -29930
   a event.kind 264
   a event.unit Unit#2
   a event.piece 1
@@ -17620,7 +17620,7 @@ call 857 Apply
   i services.RandomInt 40 = 23
   i services.RandomInt 10 = 3
   i services.RandomInt 40 = 16
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#2,1,1) 16
   i scripts.GetPiecePosition Unit#2 1 = (42342683,336891,16334469)
   i services.InitGafSequence Debris#0.ref1 FrameTable#6 0
   o Debris#0.ref1.index 0
@@ -17675,7 +17675,7 @@ call 857 Apply
   i services.RandomInt 40 = 31
   i services.RandomInt 10 = 7
   i services.RandomInt 40 = 20
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#2,2,1) 16
   i scripts.GetPiecePosition Unit#2 2 = (42631068,348541,18392328)
   i services.InitGafSequence Debris#1.ref1 FrameTable#7 0
   o Debris#1.ref1.index 0
@@ -17730,7 +17730,7 @@ call 857 Apply
   i services.RandomInt 40 = 10
   i services.RandomInt 10 = 2
   i services.RandomInt 40 = 33
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#2,3,1) 16
   i scripts.GetPiecePosition Unit#2 3 = (41452152,335879,17503761)
   i services.InitGafSequence Debris#2.ref1 FrameTable#8 0
   o Debris#2.ref1.index 0
@@ -17785,7 +17785,7 @@ call 857 Apply
   i services.RandomInt 40 = 33
   i services.RandomInt 10 = 1
   i services.RandomInt 40 = 30
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#2,4,1) 16
   i scripts.GetPiecePosition Unit#2 4 = (43528323,340216,17229483)
   i services.InitGafSequence Debris#3.ref1 FrameTable#9 0
   o Debris#3.ref1.index 0
@@ -17840,7 +17840,7 @@ call 857 Apply
   i services.RandomInt 40 = 29
   i services.RandomInt 10 = 0
   i services.RandomInt 40 = 2
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#2,0,1) 16
   i services.RandomInt 160 = 155
   i services.RandomInt 160 = 71
   i services.RandomInt 160 = 94
@@ -35114,8 +35114,8 @@ call 933 Apply
   a event.unit Unit#1
   a event.weapon 3
   a size 12
-  i services.SchedPublish 6 12
-  i services.SchedPublish 6 12
+  i services.Emit (98,Unit#1,0) 12
+  i services.Emit (98,Unit#1,2) 12
   w Unit#1.weapon0Flags 18
   w Unit#1.weapon2Flags 26
   o result 1
@@ -35220,7 +35220,7 @@ call 933 Apply
   a event.unit Unit#3
   a event.weapon 3
   a size 12
-  i services.SchedPublish 6 12
+  i services.Emit (98,Unit#3,0) 12
   w Unit#3.weapon0Flags 18
   o result 1
 call 933 UpdateUnitWeapons
@@ -40521,15 +40521,15 @@ call 964 Apply
   a event.damageKind 3
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 8
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 16
+  i services.Emit (274,Unit#3) 8
+  i services.Emit (272,Unit#3,Unit#3,30000) 16
+  i services.Emit (275,Unit#3,3,Unit#3) 16
   i services.RecordSimEvent 12 0 [1,0,0] 3
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#3,-29250,1) 16
+  m Unit#3.health -29250
   o result 1
 call 964 Apply
   r Unit#3.flags 0xb0286321
-  r Unit#3.health -29250
   a event.kind 264
   a event.unit Unit#3
   a event.piece 4
@@ -40541,7 +40541,7 @@ call 964 Apply
   i services.RandomInt 40 = 5
   i services.RandomInt 10 = 1
   i services.RandomInt 40 = 34
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#3,4,1) 16
   i scripts.GetPiecePosition Unit#3 4 = (46075254,2736128,20871185)
   i services.InitGafSequence Debris#14.ref1 FrameTable#6 0
   o Debris#14.ref1.index 0
@@ -40620,7 +40620,7 @@ call 964 Apply
   i services.RandomInt 40 = 11
   i services.RandomInt 10 = 5
   i services.RandomInt 40 = 33
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#3,1,1) 16
   i scripts.GetPiecePosition Unit#3 1 = (46046542,2739896,21327233)
   i services.InitGafSequence Debris#16.ref1 FrameTable#8 0
   o Debris#16.ref1.index 0
@@ -40675,7 +40675,7 @@ call 964 Apply
   i services.RandomInt 40 = 19
   i services.RandomInt 10 = 8
   i services.RandomInt 40 = 16
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#3,3,1) 16
   i services.RandomInt 160 = 85
   i services.RandomInt 160 = 14
   i services.RandomInt 160 = 128
@@ -42008,7 +42008,7 @@ call 964 Apply
   i services.RandomInt 40 = 30
   i services.RandomInt 10 = 6
   i services.RandomInt 40 = 33
-  i services.SchedPublish 6 16
+  i services.Emit (279,Unit#3,2,1) 16
   i scripts.GetPiecePosition Unit#3 2 = (46137344,1712128,19922944)
   i services.InitGafSequence Debris#35.ref1 FrameTable#10 0
   o Debris#35.ref1.index 0
@@ -42105,7 +42105,7 @@ call 964 Apply
   i los_radar.GetMapCell 33 14 = Cell#3169
   o Cell#3169.metal 3
   i features.GetFootprintCentre (43,14) Feature#1 = (45613056,65536,15204352)
-  i services.SchedPublish 6 16
+  i services.Emit (34,43,14,201) 16
   i los_radar.GetMapCell 33 15 = Cell#3393
   o Cell#3393.metal 3
   i los_radar.GetMapCell 33 16 = Cell#3617
@@ -42113,15 +42113,15 @@ call 964 Apply
   i los_radar.GetMapCell 33 17 = Cell#3841
   o Cell#3841.metal 3
   i features.GetFootprintCentre (53,17) Feature#6 = (56098816,65536,18350080)
-  i services.SchedPublish 6 16
+  i services.Emit (34,53,17,201) 16
   i los_radar.GetMapCell 33 18 = Cell#4065
   o Cell#4065.metal 3
   i features.GetFootprintCentre (47,18) Feature#3 = (49807360,65536,19398656)
-  i services.SchedPublish 6 16
+  i services.Emit (34,47,18,201) 16
   i los_radar.GetMapCell 33 19 = Cell#4289
   o Cell#4289.metal 223
   i features.GetFootprintCentre (33,19) Feature#0 = (36175872,65536,21495808)
-  i services.SchedPublish 6 16
+  i services.Emit (34,33,19,201) 16
   i los_radar.GetMapCell 33 19 = Cell#4289
   o Cell#4289.metal 223
   i features.GetFootprintCentre (34,19) Feature#0 = (37224448,65536,21495808)
@@ -42139,12 +42139,13 @@ call 964 Apply
   i los_radar.GetMapCell 33 19 = Cell#4289
   o Cell#4289.metal 223
   i features.GetFootprintCentre (35,20) Feature#0 = (38273024,65536,22544384)
-  i services.SchedPublish 6 8
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 16
-  i services.SchedPublish 6 44
-  i services.SchedPublish 6 44
+  i services.Emit (274,Unit#1) 8
+  i services.Emit (272,Unit#1,null,972) 16
+  i services.Emit (275,Unit#1,1,null) 16
+  i services.Emit (276,Unit#1,2028,0) 16
+  m Unit#1.health 2028
+  i services.Emit (278,Unit#1,9,null,0,1,2,-309,-254,0,0) 44
+  i services.Emit (278,Unit#1,10,null,0,1,1,67,0,0,0) 44
   i los_radar.GetMapCell 33 21 = Cell#4737
   o Cell#4737.metal 223
   i los_radar.GetMapCell 33 19 = Cell#4289
@@ -42161,7 +42162,7 @@ call 964 Apply
   i los_radar.GetMapCell 33 23 = Cell#5185
   o Cell#5185.metal 3
   i features.GetFootprintCentre (47,23) Feature#2 = (49807360,65536,24641536)
-  i services.SchedPublish 6 16
+  i services.Emit (34,47,23,201) 16
   i los_radar.GetMapCell 33 24 = Cell#5409
   o Cell#5409.metal 3
   i features.GetFootprintCentre (53,24) Feature#1 = (56098816,65536,25690112)
@@ -42195,7 +42196,6 @@ call 964 UpdateUnitWeapons
 call 964 UpdateUnitWeapons
   a unit Unit#252
 call 964 UpdateProjectiles
-  r Unit#1.health 2028
   r Unit#251.heading -8097
   r Unit#251.posX 201084256
   r Unit#251.posZ 83123959
@@ -43914,7 +43914,8 @@ call 968 Apply
   a event.damageKind 10
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#1,2029,0) 16
+  m Unit#1.health 2029
   o result 1
 call 968 UpdateUnitWeapons
   a unit Unit#251
@@ -43929,7 +43930,6 @@ call 968 UpdateUnitWeapons
 call 968 UpdateUnitWeapons
   a unit Unit#252
 call 968 UpdateProjectiles
-  r Unit#1.health 2029
   r Unit#251.heading -8097
   r Unit#251.posX 201280757
   r Unit#251.posZ 82923810
@@ -47632,7 +47632,8 @@ call 976 Apply
   a event.damageKind 10
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#1,2030,0) 16
+  m Unit#1.health 2030
   o result 1
 call 976 UpdateUnitWeapons
   a unit Unit#251
@@ -47647,7 +47648,6 @@ call 976 UpdateUnitWeapons
 call 976 UpdateUnitWeapons
   a unit Unit#252
 call 976 UpdateProjectiles
-  r Unit#1.health 2030
   r Unit#251.heading -8097
   r Unit#251.posX 201673759
   r Unit#251.posZ 82523512
@@ -51291,7 +51291,8 @@ call 984 Apply
   a event.damageKind 10
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#1,2031,0) 16
+  m Unit#1.health 2031
   o result 1
 call 984 UpdateUnitWeapons
   a unit Unit#251
@@ -51306,7 +51307,6 @@ call 984 UpdateUnitWeapons
 call 984 UpdateUnitWeapons
   a unit Unit#252
 call 984 UpdateProjectiles
-  r Unit#1.health 2031
   r Unit#251.heading -8097
   r Unit#251.posX 202066761
   r Unit#251.posZ 82123214
@@ -54588,7 +54588,8 @@ call 992 Apply
   a event.damageKind 10
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#1,2032,0) 16
+  m Unit#1.health 2032
   o result 1
 call 992 UpdateUnitWeapons
   a unit Unit#251
@@ -54603,7 +54604,6 @@ call 992 UpdateUnitWeapons
 call 992 UpdateUnitWeapons
   a unit Unit#252
 call 992 UpdateProjectiles
-  r Unit#1.health 2032
   r Unit#251.heading -8097
   r Unit#251.posX 202459763
   r Unit#251.posZ 81722916
@@ -57166,7 +57166,8 @@ call 1000 Apply
   a event.damageKind 10
   a event.direction 0
   a size 24
-  i services.SchedPublish 6 16
+  i services.Emit (276,Unit#1,2033,0) 16
+  m Unit#1.health 2033
   o result 1
 call 1000 UpdateUnitWeapons
   a unit Unit#251
@@ -57181,7 +57182,6 @@ call 1000 UpdateUnitWeapons
 call 1000 UpdateUnitWeapons
   a unit Unit#252
 call 1000 UpdateProjectiles
-  r Unit#1.health 2033
   r Unit#251.heading -8098
   r Unit#251.posX 202852765
   r Unit#251.posZ 81322618

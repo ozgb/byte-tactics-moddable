@@ -32,7 +32,7 @@ enum HandleKind { OBJ_FILE, OBJ_RECORD, OBJ_BANK, OBJ_CALLBACK };
 static_assert(OBJ_CALLBACK == REPLAY_HANDLE_CALLBACK, "the callback handles are numbered as the object fields number them");
 
 struct Recording {
-    Recording() : on(true), windowed(false), phase(false), first(0), last(0) {}
+    Recording() : on(true), windowed(false), phase(false), first(0), last(0) { table.tracksClassChanges = true; }
     bool on;
     bool windowed;
     bool phase;
@@ -371,6 +371,21 @@ bool WrittenFieldSaved(const ReplayObjectField& f)
     return f.kind != RK_EMBED && f.kind != RK_EMBEDS && f.kind != RK_UNITID && f.kind != RK_SELF;
 }
 
+bool ImportFieldWanted(const ReplayObjectField& f)
+{
+    const char* list = kReplaySubsystems[s_sub].importFields;
+    if (list == nullptr)
+        return true;
+    char key[96];
+    _snprintf(key, sizeof key, "%s.%s ", kReplayObjectKinds[f.object].name, f.name);
+    key[sizeof key - 1] = '\0';
+    for (const char* at = strstr(list, key); at != nullptr; at = strstr(at + 1, key)) {
+        if (at == list || at[-1] == ' ')
+            return true;
+    }
+    return false;
+}
+
 enum { BLOCK_BEFORE_FIELDS = 256, BLOCK_BEFORE_BYTES = 4096, BLOCK_BEFORE_LARGEST = 256 };
 
 struct BlockBeforeEntry {
@@ -419,7 +434,7 @@ void ImportBlockChanges(ReplayText& t)
 void ImportBefore(const ReplayRoots* extra)
 {
     s_beforeTaken = false;
-    if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges)
+    if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges || kReplaySubsystems[s_sub].importFields != nullptr)
         return;
     Recording& r = *s_rec[s_sub];
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
@@ -536,7 +551,7 @@ void KnowObjectLines(ReplayKnown& known, const ReplayText& lines)
         size_t length = end == nullptr ? strlen(at) : (size_t)(end - at);
         line.assign(at, at + length);
         line.push_back('\0');
-        char* space = length > 4 && line[2] == 'o' ? strchr(&line[0] + 4, ' ') : nullptr;
+        char* space = length > 4 && (line[2] == 'o' || line[2] == 'm') ? strchr(&line[0] + 4, ' ') : nullptr;
         if (space != nullptr) {
             char* name = &line[0] + 4;
             *space = '\0';
@@ -569,7 +584,7 @@ void ImportWrittenObjects(ReplayText& t, Recording& r, const ReplaySlotSets& set
                 if (stated || InCallBlock(object))
                     continue;
             }
-            ReplayEmitField(lines, s_beforeKnown, r.table, 'o', key.Data(), f, object, value);
+            ReplayEmitField(lines, s_beforeKnown, r.table, 'm', key.Data(), f, object, value);
         }
     }
     KnowObjectLines(r.known, lines);
@@ -591,7 +606,7 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
         bool written = false;
         for (unsigned j = 0; j < sets.objWriteCount && !written; j++)
             written = sets.objWrites[j] == sets.objReads[i];
-        if (!written)
+        if (!written && ImportFieldWanted(kReplayObjectFields[sets.objReads[i]]))
             s_importChanged[n++] = sets.objReads[i];
     }
     if (n == 0 && !s_beforeTaken)
@@ -600,11 +615,15 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
     AddLiveRoots(roots, s_roots);
     if (extra != nullptr)
         AddLiveRoots(roots, *extra);
+    unsigned named[REPLAY_OBJECT_KINDS];
+    r.table.Counts(named);
+    unsigned from = t.Size();
     ReplayWalk(s_importReach, r.table, true, sets, roots.kind, roots.object, roots.count);
     if (n != 0)
-        ReplayCaptureObjects(t, r.known, r.table, s_importReach, s_importChanged, n, 'o');
+        ReplayCaptureObjects(t, r.known, r.table, s_importReach, s_importChanged, n, 'm');
     if (s_beforeTaken)
         ImportWrittenObjects(t, r, sets);
+    r.table.DropUnprinted(named, t.Data() + from);
 }
 
 void ImportServiceObjects(ReplayText& t, const ReplayImport& c)
@@ -680,6 +699,8 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     ReplayCalls() = 1;
 }
 
+void FlushClassChanges(ReplayText& t);
+
 void SlotLeave()
 {
     s_open = false;
@@ -688,8 +709,13 @@ void SlotLeave()
     Recording& r = *s_rec[s_sub];
     ReplayCalls() = 0;
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
+    unsigned writesStart = s_call.Size();
     CaptureSet(sets.writes, sets.writeCount, 'w');
     CaptureObjectSet(sets, false);
+    ReplayText classChanges;
+    FlushClassChanges(classChanges);
+    s_call.Insert(writesStart, classChanges);
+    classChanges.Free();
     if (strcmp(kReplaySubsystems[s_sub].name, "weapons") == 0) {
         ReplayCacheStart after;
         ReplayCaptureDebrisCache(after);
@@ -840,6 +866,13 @@ void EventRoots(ReplayRoots& roots, unsigned table, const void* p, unsigned size
     memset(copy, 0, sizeof copy);
     memcpy(copy, p, size < sizeof copy ? size : sizeof copy);
     unsigned object = ReplayEventObject(table, *(int*)copy);
+    void* group[REPLAY_GROUP_MAX];
+    unsigned past;
+    unsigned members = ReplayEventGroup(object, copy, group, REPLAY_GROUP_MAX, &past);
+    if (past != 0)
+        ReplayFail("a bit of the unit bitmask of an event names a unit past the unit pool");
+    for (unsigned i = 0; i < members; i++)
+        roots.Add(ROK_UNIT, group[i]);
     for (unsigned i = 0; i < kReplayObjectFieldCount; i++) {
         const ReplayObjectField& f = kReplayObjectFields[i];
         if (f.object == object && f.kind == RK_I32 && f.target == ROK_WEAPONDEF) {
@@ -1188,7 +1221,9 @@ template <class T> void ImportResult(ReplayText& t, T value)
 void ImportResultObject(ReplayText& t, unsigned kind, const void* p)
 {
     t.Add(" = ");
+    Table().newObject = true;
     ReplayAddObjectName(t, Table(), kind, p, true);
+    Table().newObject = false;
 }
 
 void ArgWeaponResult(ReplayText& t, const void* p, unsigned count, ...)
@@ -1290,6 +1325,25 @@ void ImportOutVec3(ReplayText& t, const char* name, const Vec3* v)
     ReplayValue(t, *v);
 }
 
+void ImportReachLines(ReplayText& t, std::vector<void*>& objects, const unsigned short* limit, unsigned limitCount, char tag)
+{
+    unsigned n = (unsigned)objects.size();
+    if (n == 0)
+        return;
+    std::vector<unsigned short> kinds(n, (unsigned short)ROK_UNIT);
+    ReplaySlotSets none = {};
+    ReplayWalk(s_reach, Table(), true, none, &kinds[0], &objects[0], n, limit, limitCount);
+    ReplayText lines;
+    ReplayCaptureObjects(lines, s_rec[s_sub]->known, Table(), s_reach, limit, limitCount, tag);
+    if (lines.Size() != 0) {
+        t.AddChar('\n');
+        const char* data = lines.Data();
+        for (unsigned i = 0; i + 1 < lines.Size(); i++)
+            t.AddChar(data[i]);
+    }
+    lines.Free();
+}
+
 void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, std::allocator<Unit*> >* units, const unsigned short* limit, unsigned limitCount)
 {
     t.Add("\n  o ");
@@ -1302,23 +1356,21 @@ void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, st
         ReplayAddObjectName(t, Table(), ROK_UNIT, (*units)[i], true);
     }
     t.AddChar(']');
-    if (n == 0)
-        return;
-    std::vector<unsigned short> kinds(n, (unsigned short)ROK_UNIT);
     std::vector<void*> objects(n);
     for (unsigned i = 0; i < n; i++)
         objects[i] = (*units)[i];
-    ReplaySlotSets none = {};
-    ReplayWalk(s_reach, Table(), true, none, &kinds[0], &objects[0], n, limit, limitCount);
-    ReplayText lines;
-    ReplayCaptureObjects(lines, s_rec[s_sub]->known, Table(), s_reach, limit, limitCount, 'o');
-    if (lines.Size() != 0) {
-        t.AddChar('\n');
-        const char* data = lines.Data();
-        for (unsigned i = 0; i + 1 < lines.Size(); i++)
-            t.AddChar(data[i]);
-    }
-    lines.Free();
+    ImportReachLines(t, objects, limit, limitCount, 'o');
+}
+
+void ImportOutUnitIds(ReplayText& t, const unsigned short* ids, int result, int capacity, unsigned importer, const unsigned short* limit, unsigned limitCount)
+{
+    if (s_sub != importer || ids == nullptr)
+        return;
+    int held = result < capacity ? result : capacity;
+    std::vector<void*> objects;
+    for (int i = 0; i < held; i++)
+        objects.push_back(&g_game->units[ids[i]]);
+    ImportReachLines(t, objects, limit, limitCount, 'm');
 }
 
 unsigned s_listAt = 0;
@@ -1438,9 +1490,29 @@ void FinishNested(ReplayText& line)
     line.Free();
 }
 
+void FlushClassChanges(ReplayText& t)
+{
+    std::vector<unsigned>& changes = Table().classChanges;
+    for (unsigned i = 0; i + 3 < changes.size(); i += 4) {
+        t.Add("  m ");
+        for (unsigned part = 0; part < 2; part++) {
+            unsigned kind = changes[i + part * 2];
+            unsigned ordinal = changes[i + part * 2 + 1];
+            t.Add(kReplayObjectKinds[kind].name);
+            t.AddChar('#');
+            t.AddUnsigned(kReplayObjectKinds[kind].table == RT_ORDER ? ordinal : ordinal - 1);
+            if (part == 0)
+                t.AddChar(' ');
+        }
+        t.AddChar('\n');
+    }
+    changes.clear();
+}
+
 void FinishImport(ReplayText& line, const ReplayRoots& roots)
 {
     s_importCount++;
+    FlushClassChanges(s_call);
     s_call.AddText(line);
     s_call.AddChar('\n');
     line.Free();
@@ -1491,6 +1563,33 @@ void AddAllocName(ReplayText& t, const void* p)
         }
     }
     t.Add("alloc#?");
+}
+
+void AddFreeName(ReplayText& t, const void* p, int size)
+{
+    if (p == nullptr) {
+        t.Add("null");
+        return;
+    }
+    unsigned kind;
+    unsigned ordinal;
+    if (Table().Find(ROK_ALLOC, p) != 0 || Table().NameOf(p, &kind, &ordinal) == false) {
+        AddAllocName(t, p);
+    } else {
+        bool tagged = false;
+        for (unsigned i = 0; i < kReplayAllocTagCount; i++)
+            tagged = tagged || Table().Find(kReplayAllocTags[i].kind, p) != 0;
+        if (tagged) {
+            AddAllocName(t, p);
+        } else {
+            t.Add(kReplayObjectKinds[kind].name);
+            t.AddChar('#');
+            t.AddUnsigned(ordinal);
+            t.Add(" size ");
+            t.AddUnsigned((unsigned)size);
+        }
+    }
+    Table().ForgetRange(p, (unsigned)size);
 }
 
 void AddAlloc(ReplayText& t, const void* p, const char* tag)

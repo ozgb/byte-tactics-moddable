@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import filesfixtures
+import wineserver
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "reference" / "files"
@@ -407,6 +408,12 @@ def main() -> None:
     rt.add_argument("--reference", default=DEFAULT_LOADER)
     args = parser.parse_args()
     os.environ.setdefault("WINEDEBUG", "-all")
+    loaders = [loader_command(args.loader)] + ([loader_command(args.reference)] if args.command == "retail" else [])
+    with wineserver.persistent(next((l for l in loaders if wineserver.is_wine(l)), [])):
+        run_command(args)
+
+
+def run_command(args) -> None:
     if args.command == "record":
         record(loader_command(args.loader))
     elif args.command == "retail":

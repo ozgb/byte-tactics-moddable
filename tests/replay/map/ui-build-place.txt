@@ -9350,48 +9350,48 @@ call 0 BuildAllPassMaps
   i services.SimAlloc 6272 = alloc#1
   i services.SimAlloc 229 = alloc#2
   i services.SimFree alloc#2
-  i services.SimAlloc 6272 = alloc#2
-  i services.SimAlloc 229 = alloc#3
-  i services.SimFree alloc#3
   i services.SimAlloc 6272 = alloc#3
   i services.SimAlloc 229 = alloc#4
   i services.SimFree alloc#4
-  i services.SimAlloc 6272 = alloc#4
-  i services.SimAlloc 230 = alloc#5
-  i services.SimFree alloc#5
   i services.SimAlloc 6272 = alloc#5
-  i services.SimAlloc 230 = alloc#6
+  i services.SimAlloc 229 = alloc#6
   i services.SimFree alloc#6
-  i services.SimAlloc 6272 = alloc#6
-  i services.SimAlloc 229 = alloc#7
-  i services.SimFree alloc#7
   i services.SimAlloc 6272 = alloc#7
   i services.SimAlloc 230 = alloc#8
   i services.SimFree alloc#8
-  i services.SimAlloc 6272 = alloc#8
-  i services.SimAlloc 232 = alloc#9
-  i services.SimFree alloc#9
   i services.SimAlloc 6272 = alloc#9
-  i services.SimAlloc 233 = alloc#10
+  i services.SimAlloc 230 = alloc#10
   i services.SimFree alloc#10
   i services.SimAlloc 6272 = alloc#11
-  i services.SimAlloc 231 = alloc#10
-  i services.SimFree alloc#10
-  i services.SimAlloc 6272 = alloc#12
-  i services.SimAlloc 233 = alloc#10
-  i services.SimFree alloc#10
+  i services.SimAlloc 229 = alloc#12
+  i services.SimFree alloc#12
   i services.SimAlloc 6272 = alloc#13
-  i services.SimAlloc 230 = alloc#10
-  i services.SimFree alloc#10
-  i services.SimAlloc 6272 = alloc#14
-  i services.SimAlloc 230 = alloc#10
-  i services.SimFree alloc#10
+  i services.SimAlloc 230 = alloc#14
+  i services.SimFree alloc#14
   i services.SimAlloc 6272 = alloc#15
-  i services.SimAlloc 231 = alloc#10
-  i services.SimFree alloc#10
-  i services.SimAlloc 6272 = alloc#16
-  i services.SimAlloc 230 = alloc#10
-  i services.SimFree alloc#10
+  i services.SimAlloc 232 = alloc#16
+  i services.SimFree alloc#16
+  i services.SimAlloc 6272 = alloc#17
+  i services.SimAlloc 233 = alloc#18
+  i services.SimFree alloc#18
+  i services.SimAlloc 6272 = alloc#19
+  i services.SimAlloc 231 = alloc#20
+  i services.SimFree alloc#20
+  i services.SimAlloc 6272 = alloc#21
+  i services.SimAlloc 233 = alloc#22
+  i services.SimFree alloc#22
+  i services.SimAlloc 6272 = alloc#23
+  i services.SimAlloc 230 = alloc#24
+  i services.SimFree alloc#24
+  i services.SimAlloc 6272 = alloc#25
+  i services.SimAlloc 230 = alloc#26
+  i services.SimFree alloc#26
+  i services.SimAlloc 6272 = alloc#27
+  i services.SimAlloc 231 = alloc#28
+  i services.SimFree alloc#28
+  i services.SimAlloc 6272 = alloc#29
+  i services.SimAlloc 230 = alloc#30
+  i services.SimFree alloc#30
   w Game.progress_38d73 100
   w PassMap#0.footprintX 2
   w PassMap#0.footprintZ 2
@@ -49295,7 +49295,7 @@ call 60 RefreshMovedUnits
   r Unit#1.flags 0x90e00375
   a moveClass 2
   a unit Unit#1
-  i services.SchedPublish 7 32
+  i services.Emit (176,null,208,85,212,89,4,2) 32
   w PassMap#2.cells 1328:ff17f401ff07f401ff07f401ff07f401ff57f501
   w PassMap#2.lastTick 30
 call 60 PassMapInBounds
@@ -55245,22 +55245,22 @@ call 138 Apply
   a event.kind 160
   a event.unit Unit#2
   a size 8
-  i services.SchedPublish 7 20
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
-  i services.SchedPublish 7 32
+  i services.Emit (132,37,21,6,6) 20
+  i services.Emit (176,null,36,20,42,26,1,2) 32
+  i services.Emit (176,null,36,20,42,26,2,2) 32
+  i services.Emit (176,null,36,20,42,26,4,2) 32
+  i services.Emit (176,null,35,19,42,26,8,2) 32
+  i services.Emit (176,null,35,19,42,26,16,2) 32
+  i services.Emit (176,null,36,20,42,26,32,2) 32
+  i services.Emit (176,null,35,19,42,26,64,2) 32
+  i services.Emit (176,null,33,17,42,26,128,2) 32
+  i services.Emit (176,null,32,16,42,26,256,2) 32
+  i services.Emit (176,null,34,18,42,26,512,2) 32
+  i services.Emit (176,null,32,16,42,26,1024,2) 32
+  i services.Emit (176,null,35,19,42,26,2048,2) 32
+  i services.Emit (176,null,35,19,42,26,4096,2) 32
+  i services.Emit (176,null,34,18,42,26,8192,2) 32
+  i services.Emit (176,null,35,19,42,26,16384,2) 32
   w Unit#2.spatialBucket SpatialBucket#89
   w PassMap#0.cells 260:ff55d5ffff01d0ffff01d0ffff01d0ffff01d0ffff01d0ffff55d5ff
   w PassMap#1.cells 260:ff55d5ffff01d0ffff01d0ffff01d0ffff01d0ffff01d0ffff55d5ff

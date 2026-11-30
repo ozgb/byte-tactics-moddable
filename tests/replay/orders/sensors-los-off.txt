@@ -15776,6 +15776,10 @@ call 6999 RunOrders
 call 6999 RunSecondaryOrders
   a unit Unit#255
 call 7000 ExpandGroupCommand
+  r Unit#8.flags 0x10242336
+  r Unit#8.posX 44638235
+  r Unit#8.posY 6225920
+  r Unit#8.posZ 30113802
   a command.kind 297
   a command.unit Unit#1
   a command.mode 2
@@ -15806,9 +15810,8 @@ call 7000 ExpandGroupCommand
   a command.units15 0
   a size 112
   i units.CanRepair Unit#8 Unit#6 = 0
-  o Unit#8.posY 6225920
   i units.CanRepair Unit#8 Unit#6 = 0
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#8,53,0,Unit#6,1,30408704,65536,22020096,0,0) 44
   o result 1
 call 7000 RunOrders
   a unit Unit#1
@@ -15821,8 +15824,7 @@ call 7000 RunSecondaryOrders
 call 7000 RunOrders
   r Unit#8.heading -31104
   r Unit#8.list Order#10
-  r Unit#8.posX 44638235
-  r Unit#8.posZ 30113802
+  r Unit#8.flags 0x10242326
   r Unit#1.posX 52895172
   r Unit#1.posZ 23652143
   r Order#10.state 0
@@ -15874,12 +15876,12 @@ call 7000 RunSecondaryOrders
   a unit Unit#7
 call 7000 RunOrders
   a unit Unit#8
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#8,0) 12
   i services.RecordSimEvent 1 0 [8,5,12] 3
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
+  i services.Emit (260,Unit#8,3) 12
+  i services.Emit (304,Unit#8,1,1) 16
   i services.RandomInt 65536 = 10737
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#8,0) 12
   i scripts.QueryScript CobScript#8 "QueryLandingPad" (-1) (-1) (-1) (-1) = 1
   o arg0 (1)
   o arg1 (1)
@@ -15887,10 +15889,10 @@ call 7000 RunOrders
   o arg3 (-1)
   i map.IsPadSlotFree Unit#6 1 = 1
   i map.IsPadSlotFree Unit#6 1 = 1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#8,0) 12
   i movement.NewPathOrderToUnitAtAngle Order#10 Unit#6 -1 = PathOrder#1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i services.Emit (330,Unit#8,PathOrder#1,160) 16
+  i services.Emit (326,Unit#8,PathOrder#1) 12
   w rng.seed 0x232529f1
   w Order#10.state 3
   w Order#10.attached PathOrder#1

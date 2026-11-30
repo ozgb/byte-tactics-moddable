@@ -113258,9 +113258,9 @@ call 848 AddRepairProgress
   a unit Unit#4
   a amount f32:0x40c00000
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
-  i services.SchedPublish 2 24
-  i services.SchedPublish 2 24
-  o Unit#4.health 277
+  i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
+  i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
+  m Unit#4.health 277
   o result 1
 call 848 Apply
   r Unit#4.workTime 998
@@ -113413,9 +113413,9 @@ call 849 AddRepairProgress
   a unit Unit#4
   a amount f32:0x40c00000
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
-  i services.SchedPublish 2 24
-  i services.SchedPublish 2 24
-  o Unit#4.health 278
+  i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
+  i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
+  m Unit#4.health 278
   o result 1
 call 849 Apply
   r Unit#4.workTime 999
@@ -113516,9 +113516,9 @@ call 850 AddRepairProgress
   a unit Unit#4
   a amount f32:0x40c00000
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
-  i services.SchedPublish 2 24
-  i services.SchedPublish 2 24
-  o Unit#4.health 279
+  i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
+  i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
+  m Unit#4.health 279
   o result 1
 call 850 Apply
   r Unit#4.workTime 1000
@@ -113619,9 +113619,9 @@ call 851 AddRepairProgress
   a unit Unit#4
   a amount f32:0x40c00000
   i services.ScheduleEconomyRequestGranted Unit#2 1 = 1
-  i services.SchedPublish 2 24
-  i services.SchedPublish 2 24
-  o Unit#4.health 280
+  i services.Emit (2,0,Unit#2,1,f32:0x3f800000,f32:0x00000000) 24
+  i services.Emit (256,Unit#4,Unit#2,1,10,0) 24
+  m Unit#4.health 280
   o result 1
 call 851 Apply
   r Unit#4.workTime 1001
@@ -113748,13 +113748,13 @@ call 852 Apply
   a size 16
   o result 1
 call 852 UnitRefInit
-  r PathOrderAttach#2.owner null
-  r PathOrderAttach#2.next null
-  a ref PathOrderAttach#2
+  r PathOrderAttach#1.owner null
+  r PathOrderAttach#1.next null
+  a ref PathOrderAttach#1
   a unit Unit#1
   a value null
-  w PathOrderAttach#2.owner Unit#1
-  w Unit#1.head PathOrderAttach#2
+  w PathOrderAttach#1.owner Unit#1
+  w Unit#1.head PathOrderAttach#1
 call 852 UnitRefSetValue
   a ref Order#2.link
   a value Order#2
@@ -113778,9 +113778,9 @@ call 852 Apply
   a event.mode 2
   a size 20
   i network.SendAttach Unit#4 null -1 2
-  i services.SchedPublish 2 8
-  o Unit#4.cargoNext Unit#2
-  i services.SchedPublish 2 12
+  i services.Emit (166,Unit#4) 8
+  m Unit#4.cargoNext Unit#2
+  i services.Emit (323,Unit#4,2) 12
   i services.RecordSimEvent 17 0 [4] 1
   w Unit#4.transportPiece 255
   w Unit#4.carrier null
@@ -113821,9 +113821,9 @@ call 852 CanRepair
   a target null
   o result 0
 call 852 UnitRefInit
-  r PathOrderAttach#3.owner null
-  r PathOrderAttach#3.next null
-  a ref PathOrderAttach#3
+  r PathOrderAttach#2.owner null
+  r PathOrderAttach#2.next null
+  a ref PathOrderAttach#2
   a unit null
   a value null
 call 852 Apply
@@ -113879,7 +113879,7 @@ call 852 Apply
   a event.kind 385
   a event.unit Unit#4
   a size 8
-  i services.SchedPublish 2 76
+  i services.Emit (416,Unit#4,1,0,"setSFXoccupy",null,1,1,4,0,0,0) 76
   w Unit#4.sfxOccupy 4
   o result 1
 call 852 UpdateUnitTail

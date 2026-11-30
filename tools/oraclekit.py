@@ -3,6 +3,7 @@
     uv run tools/oraclekit.py export DIR                    # the kit, MANIFEST.json and layout.json into DIR
     uv run tools/oraclekit.py export DIR --untagged         # the same without the interface and trace tags (CI, trials)
     uv run tools/oraclekit.py export DIR --build-dir D      # read the types from D/compile_commands.json (default build/modern)
+    uv run tools/oraclekit.py export DIR --no-cache         # compute every file's part afresh and keep none (a tag's verification)
     uv run tools/test_oraclekit.py                          # tests
 
 The kit is the files of CONTENTS (the table below) in their own paths, `layout.json` (the state block
@@ -38,6 +39,14 @@ recording declares is left out too: no recording of the kit calls it, and so is 
 kept service's declaration names a pointer to an undeclared type as `void*`, which its argument's `mode` describes. The schema then may name only what those files declare
 (`schema_hits`): a field named by its member path (`velY` for `vel.y`) counts as declared by it, and any other source identifier
 in a key or a string of the schema is a hit, with its path in the schema.
+
+The export caches each file's own part of its indexes in $BT_ORACLEKIT_CACHE, else ~/.cache/bt-oraclekit/ (`Parts`): a source
+file's identifiers, code tokens, literals and defined functions and types, and a kit file's identifiers and the names in it that have the form of a source file, each kept by the SHA-256
+of the file's bytes and of this tool and tools/speclint.py, and removed after CACHE_DAYS days unused. The answers to whether a quoted span is kit text are kept by the digest of the kit's whole structured
+text. Only parts are kept. Every run lists the source files and the kit's
+files afresh, reads each, and builds every index as the union of their parts, so a changed, added or removed file changes the
+index by construction; the leak check then judges every kit file against those indexes, and its verdict is never kept. A warm
+export writes the same bytes as a cold one.
 
 `layout.json` carries no `layout_refs`: they name the decompilation's functions, files and globals, and the globals
 are not records of the state block. After the files are written, `leak_check` runs tools/speclint.py's address,
@@ -99,10 +108,12 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import speclint
@@ -1065,44 +1076,203 @@ def structured(path: str) -> bool:
     return path not in GENERATED and (path.endswith(".json") or path.startswith(STRUCTURED_DIRS))
 
 
-def structured_text(files: dict[str, bytes]) -> str:
+def structured_texts(files: dict[str, bytes]) -> dict[str, str]:
+    """{path: text} of the kit's text files that define names, in path order."""
+    return {path: text for path in sorted(files) if structured(path) and (text := text_of(files[path])) is not None}
+
+
+def structured_text(files: dict[str, bytes], texts: dict[str, str] | None = None) -> str:
     """The text of the kit's files that define names, and the kit's own file names."""
-    parts = [path.replace("/", " ") for path in files]
-    for path in sorted(files):
-        if structured(path) and (text := text_of(files[path])) is not None:
-            parts.append(text)
-    return "\n".join(parts)
+    texts = structured_texts(files) if texts is None else texts
+    return "\n".join([path.replace("/", " ") for path in files] + list(texts.values()))
 
 
-def allowed_identifiers(files: dict[str, bytes]) -> set[str]:
+CACHE_ENV = "BT_ORACLEKIT_CACHE"
+CACHE_DAYS = 14
+TOOL_CODE = ("oraclekit.py", "speclint.py")
+
+
+def cache_dir() -> Path:
+    """The directory of the export's cached parts, shared by every worktree on the machine: $BT_ORACLEKIT_CACHE, else ~/.cache/bt-oraclekit."""
+    return Path(os.environ.get(CACHE_ENV) or Path.home() / ".cache/bt-oraclekit")
+
+
+def tool_digest() -> str:
+    """The SHA-256 of the code that computes the parts: this tool and speclint.py."""
+    h = hashlib.sha256()
+    for name in TOOL_CODE:
+        data = (Path(__file__).resolve().parent / name).read_bytes()
+        h.update(b"%s\0%d\0" % (name.encode(), len(data)) + data)
+    return h.hexdigest()
+
+
+def is_strings(value) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+SHAPES = {
+    "source": lambda v: isinstance(v, dict) and set(v) == {"ids", "tokens", "literals", "functions", "types"}
+    and all(is_strings(x) for x in v.values()),
+    "identifiers": is_strings,
+    "source-names": lambda v: isinstance(v, list) and all(
+        isinstance(x, list) and len(x) == 2 and type(x[0]) is int and isinstance(x[1], str) for x in v),
+    "spans": lambda v: isinstance(v, dict) and all(isinstance(k, str) and type(x) is bool for k, x in v.items()),
+}
+SHAPES["source-names-py"] = SHAPES["source-names"]
+
+
+class Parts:
+    """Each file's own part of an index (its identifiers, its tokens, its literals), computed from its content alone and kept by
+    the digest of that content and of the tool code under `directory`, or in memory only when `directory` is None. A part is an
+    input: every index is the union of the parts of the full current set of files, and every verdict is computed afresh."""
+
+    def __init__(self, directory: Path | None = None, tool: str | None = None):
+        self.directory = directory
+        self.tool = tool if tool is not None else tool_digest()
+        self.hits = 0
+        self.misses = 0
+        self.memo: dict[str, object] = {}
+
+    def key(self, kind: str, data: bytes) -> str:
+        """The key of what this code computes of `data`."""
+        h = hashlib.sha256(b"%s\0%s\0" % (kind.encode(), self.tool.encode()))
+        h.update(data)
+        return h.hexdigest()
+
+    def path(self, kind: str, key: str) -> Path | None:
+        return self.directory / kind / key[:2] / (key + ".json") if self.directory is not None else None
+
+    def load(self, kind: str, key: str):
+        """The value kept under a key, None when there is none."""
+        path = self.path(kind, key)
+        if path is None:
+            return None
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if entry.get("key") != key or "value" not in entry or not SHAPES[kind](entry["value"]):
+                return None
+            os.utime(path)
+        except (OSError, ValueError, AttributeError):
+            return None
+        self.hits += 1
+        return entry["value"]
+
+    def store(self, kind: str, key: str, value) -> None:
+        """Keep a value under a key; a cache that cannot be written is left as it is."""
+        self.misses += 1
+        path = self.path(kind, key)
+        if path is None:
+            return
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+            temporary.write_text(json.dumps({"key": key, "value": value}), encoding="utf-8")
+            os.replace(temporary, path)
+        except OSError:
+            pass
+
+    def part(self, kind: str, data: bytes, compute):
+        """The part `compute` makes of `data` (JSON values only), read from the cache when it holds one for the same content and code."""
+        key = self.key(kind, data)
+        if key in self.memo:
+            return self.memo[key]
+        value = self.load(kind, key)
+        if value is None:
+            value = json.loads(json.dumps(compute()))
+            self.store(kind, key, value)
+        self.memo[key] = value
+        return value
+
+    def prune(self, days: float = CACHE_DAYS) -> int:
+        """Remove the entries (and left temporary files) of this tool's kinds that no export has used for `days` days (a hit
+        renews an entry); returns how many. Nothing else under the directory is touched."""
+        if self.directory is None or not self.directory.is_dir():
+            return 0
+        cutoff = time.time() - days * 86400
+        removed = 0
+        for path in (p for kind in SHAPES for pattern in ("*/*.json", "*/*.tmp") for p in (self.directory / kind).glob(pattern)):
+            try:
+                if path.is_file() and path.stat().st_mtime < cutoff:
+                    path.unlink()
+                    removed += 1
+            except OSError:
+                continue
+        return removed
+
+
+def file_identifiers(data: bytes, parts: Parts) -> list[str]:
+    """The identifiers of one kit file's text (none for a binary file), as its part."""
+    return parts.part("identifiers", data, lambda: sorted(speclint.identifiers(text_of(data) or "")))
+
+
+def allowed_identifiers(files: dict[str, bytes], parts: Parts | None = None) -> set[str]:
     """The identifiers the kit defines: layout.json record and field names, the trace schema's field names, the manifest's names,
     the interface headers' names, the replay and scenario names, and the kit's file names; not the names in a kit document."""
-    return speclint.identifiers(structured_text(files))
+    parts = parts if parts is not None else Parts()
+    names = speclint.identifiers("\n".join(path.replace("/", " ") for path in files))
+    for path in sorted(files):
+        if structured(path):
+            names.update(file_identifiers(files[path], parts))
+    return names
 
 
 FUNCTION_DEFINITION = re.compile(r"\b([A-Za-z_]\w*)\s*\((?:[^()]|\([^()]*\))*\)\s*(?:const\s*)?\{")
 TYPE_DEFINITION = re.compile(r"\b(?:struct|class|union|enum)\s+(\w+)|\btypedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\])?;")
 DECLARING = (LAYOUT, MODULES)
-DECLARING_DIRS = ("tests/replay/", "reference/ui/")
+DECLARING_DIRS = ("tests/replay/",)
+GAME_OUTPUT_DIRS = ("tests/replay/", "reference/ui/")
 FROZEN_DIRS: tuple[str, ...] = ()
 
 
-def source_functions(root: Path) -> set[str]:
+def source_text(data: bytes) -> str:
+    """A source file's text as Path.read_text(encoding="utf-8", errors="replace") gives it, newlines translated."""
+    return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def source_part(data: bytes) -> dict[str, list[str]]:
+    """One source file's own part: speclint's identifiers, code tokens and literals, and the functions and types it defines."""
+    raw = source_text(data)
+    ids, toks, literals = speclint.source_part(raw)
+    text = speclint.code_only(raw)
+    functions = {m.group(1) for m in FUNCTION_DEFINITION.finditer(text) if speclint.is_identifier_like(m.group(1))}
+    types = {m.group(1) or m.group(2) for m in TYPE_DEFINITION.finditer(text)}
+    return {"ids": ids, "tokens": toks, "literals": literals, "functions": sorted(functions), "types": sorted(types)}
+
+
+def source_parts(root: Path, parts: Parts | None = None) -> list[dict[str, list[str]]]:
+    """The part of every source file the working tree holds now (speclint.source_files), each read afresh and looked up by its content."""
+    parts = parts if parts is not None else Parts()
+    out = []
+    for path in speclint.source_files(root):
+        data = path.read_bytes()
+        out.append(parts.part("source", data, lambda: source_part(data)))
+    return out
+
+
+def source_index(sources: list[dict[str, list[str]]], run: int = speclint.DEFAULT_RUN) -> tuple[set[str], set[int], set[str]]:
+    """speclint.source_index of the source files whose parts are given."""
+    return speclint.index_of(((p["ids"], p["tokens"], p["literals"]) for p in sources), run)
+
+
+def source_functions(root: Path, sources: list[dict[str, list[str]]] | None = None) -> set[str]:
     """The identifier-like names of the functions the source files define, not counting the constructors of a type."""
+    sources = sources if sources is not None else source_parts(root)
     names: set[str] = set()
     types: set[str] = set()
-    for path in speclint.source_files(root):
-        text = speclint.code_only(path.read_text(encoding="utf-8", errors="replace"))
-        names |= {m.group(1) for m in FUNCTION_DEFINITION.finditer(text) if speclint.is_identifier_like(m.group(1))}
-        types |= {m.group(1) or m.group(2) for m in TYPE_DEFINITION.finditer(text)}
+    for p in sources:
+        names.update(p["functions"])
+        types.update(p["types"])
     return names - types
 
 
-def declared_names(files: dict[str, bytes]) -> set[str]:
+def declared_names(files: dict[str, bytes], parts: Parts | None = None) -> set[str]:
     """The names the kit publishes: those of the interface headers, `layout.json`, the module manifest and the recordings."""
-    parts = [text_of(data) or "" for path, data in files.items()
-             if (path.startswith(DECLARED_DIRS) and path.endswith(".h")) or path in DECLARING or path.startswith(DECLARING_DIRS)]
-    return speclint.identifiers("\n".join(parts))
+    parts = parts if parts is not None else Parts()
+    names: set[str] = set()
+    for path, data in files.items():
+        if (path.startswith(DECLARED_DIRS) and path.endswith(".h")) or path in DECLARING or path.startswith(DECLARING_DIRS):
+            names.update(file_identifiers(data, parts))
+    return names
 
 
 MEMBER_PART = re.compile(r"[.\[\]]+")
@@ -1148,22 +1318,28 @@ def schema_hits(data: bytes, undeclared: set[str]) -> list[str]:
     return hits
 
 
-def source_file_hits(path: str, text: str, headers: set[str]) -> list[str]:
-    """One line per source directory or source file a kit file names; an interface header of the kit by its name is no hit."""
+def source_names(path: str, text: str) -> list[list]:
+    """Every [line number, name] of a kit file that has the form of a source directory or source file."""
     pattern = SOURCE_FILE_PY if path.endswith(".py") else SOURCE_FILE
-    hits = []
-    for number, line in enumerate(text.splitlines(), 1):
-        for m in pattern.finditer(line):
-            name = m.group(0)
-            if name.removeprefix(DECLARED_DIRS[0]) in headers:
-                continue
-            hits.append("%s:%d: names the source file %r" % (path, number, name))
-    return hits
+    if not pattern.search(text):
+        return []
+    return [[number, m.group(0)] for number, line in enumerate(text.splitlines(), 1) for m in pattern.finditer(line)]
 
 
-def function_hits(path: str, text: str, undeclared: set[str], literals: set[str]) -> list[str]:
-    """One line per function of the source that a kit file names and the kit does not declare; a quoted source string is data."""
+def source_file_hits(path: str, text: str, headers: set[str], names: list[list] | None = None) -> list[str]:
+    """One line per source directory or source file a kit file names; an interface header of the kit by its name is no hit.
+    `names` is source_names(path, text) when the caller has it."""
+    return ["%s:%d: names the source file %r" % (path, number, name)
+            for number, name in (source_names(path, text) if names is None else names)
+            if name.removeprefix(DECLARED_DIRS[0]) not in headers]
+
+
+def function_hits(path: str, text: str, undeclared: set[str], literals: set[str], words: set[str] | None = None) -> list[str]:
+    """One line per function of the source that a kit file names and the kit does not declare; a quoted source string is data.
+    `words` is the text's identifiers when the caller has them."""
     hits = []
+    if not (speclint.identifiers(text) if words is None else words) & undeclared:
+        return hits
     for number, line in enumerate(text.splitlines(), 1):
         data = speclint.QUOTED.sub(lambda m: " " if m.group(0)[1:-1] in literals else " " + m.group(0)[1:-1] + " ", line)
         for word in sorted(speclint.identifiers(data) & undeclared):
@@ -1171,16 +1347,51 @@ def function_hits(path: str, text: str, undeclared: set[str], literals: set[str]
     return hits
 
 
-def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_RUN, index=None, imported=None) -> list[str]:
+class KitSpans:
+    """The kit's structured text as speclint asks it whether a quoted span is kit text, each span searched for once. The answers
+    are kept by the digest of the whole text, so they hold for that text alone."""
+
+    def __init__(self, text: str, parts: Parts | None = None):
+        self.text = text
+        self.parts = parts if parts is not None else Parts()
+        self.key = self.parts.key("spans", text.encode("utf-8"))
+        kept = self.parts.load("spans", self.key)
+        self.found: dict[str, bool] = dict(kept) if isinstance(kept, dict) else {}
+        self.asked = False
+
+    def __contains__(self, span: str) -> bool:
+        if span not in self.found:
+            self.found[span] = span in self.text
+            self.asked = True
+        return self.found[span]
+
+    def save(self) -> None:
+        """Keep the answers when a span was searched for."""
+        if self.asked:
+            self.parts.store("spans", self.key, self.found)
+
+
+class OwnText:
+    """The answer for a structured file's own quoted spans: its text is part of the kit's structured text, so each span is in it."""
+
+    def __contains__(self, span: str) -> bool:
+        return True
+
+
+def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_RUN, index=None, imported=None,
+               parts: Parts | None = None) -> list[str]:
     """One line per hit of speclint's address, identifier and token-run rules over every text file of the export, and of the
     source file and function rules. The imported files (`imported`, by default IMPORTED) are judged by provenance: only the address
     rule and the source file rule apply to them, and their headers are kit headers."""
     imported = IMPORTED if imported is None else imported
-    source_ids, source_runs, literals = index if index is not None else speclint.source_index(root, run)
-    kit = structured_text(files)
-    allowed = speclint.identifiers(kit)
-    declared = declared_names(files)
-    undeclared = source_functions(root) - declared
+    parts = parts if parts is not None else Parts()
+    sources = source_parts(root, parts)
+    source_ids, source_runs, literals = index if index is not None else source_index(sources, run)
+    allowed = allowed_identifiers(files, parts)
+    texts = structured_texts(files)
+    spans = KitSpans(structured_text(files, texts), parts)
+    declared = declared_names(files, parts)
+    undeclared = source_functions(root, sources) - declared
     headers = {Path(p).name for p in files if p.startswith(DECLARED_DIRS) and p.endswith(".h")}
     headers |= {Path(p).name for p in imported if p.endswith(".h")}
     hits: list[str] = schema_hits(files[SCHEMA], source_ids - declared) if SCHEMA in files else []
@@ -1188,21 +1399,30 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
         text = text_of(files[path])
         if text is None:
             continue
-        hits += source_file_hits(path, text, headers)
+        kind = "source-names-py" if path.endswith(".py") else "source-names"
+        hits += source_file_hits(path, text, headers, parts.part(kind, files[path], lambda: source_names(path, text)))
+        if structured(path):
+            if texts.get(path) != text:
+                raise RuntimeError("leak_check: %s is structured but its text is not part of the kit's structured text" % path)
+            within = OwnText()
+        else:
+            within = spans
+        words = set(file_identifiers(files[path], parts))
         if path in imported:
             hits += ["%s:%d: %s" % (path, number, message) for number, message in
-                     speclint.lint(text, source_ids, allowed, source_runs, run, literals, kit) if message.startswith("address or marker")]
+                     speclint.lint(text, source_ids, allowed, source_runs, run, literals, within, words) if message.startswith("address or marker")]
             continue
         if not path.startswith(DECLARED_DIRS + FROZEN_DIRS):
-            hits += function_hits(path, text, undeclared, literals)
-        for number, message in speclint.lint(text, source_ids, allowed, source_runs, run, literals, kit):
+            hits += function_hits(path, text, undeclared, literals, words)
+        for number, message in speclint.lint(text, source_ids, allowed, source_runs, run, literals, within, words):
             if message.startswith("fenced block"):
                 continue
-            if path.startswith(DECLARING_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
+            if path.startswith(GAME_OUTPUT_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
                 continue
             if path.startswith(DECLARED_DIRS) and path not in GENERATED and not message.startswith("address or marker"):
                 continue
             hits.append("%s:%d: %s" % (path, number, message))
+    spans.save()
     return hits
 
 
@@ -1274,9 +1494,11 @@ def source_paths(root: Path, contents=None, imports=None, lister=tracked) -> lis
     return sorted(paths)
 
 
-def export(root: Path, out: Path, untagged: bool, layout: dict, contents=None, lister=tracked, leaks=None, counts=None, imports=None) -> dict:
+def export(root: Path, out: Path, untagged: bool, layout: dict, contents=None, lister=tracked, leaks=None, counts=None, imports=None,
+           parts: Parts | None = None) -> dict:
     """Write the kit to `out` and return its manifest. Nothing is written when the export is refused or leaks (`leaks` replaces leak_check in tests). `imports` is RUNTIME_IMPORTS unless the contents are injected, then none."""
     imports = imports if imports is not None else (RUNTIME_IMPORTS if contents is None else {})
+    parts = parts if parts is not None else Parts()
     paths = select(root, contents, lister)
     extra = runtime_files(root, imports, lister)
     tags = version_tags(root)
@@ -1302,10 +1524,10 @@ def export(root: Path, out: Path, untagged: bool, layout: dict, contents=None, l
             names = code_table_names(explicit(root, CODE_TABLES_SOURCE))
         except subprocess.CalledProcessError:
             raise Refusal("refused: %s has no tracked file" % CODE_TABLES_SOURCE)
-        index = speclint.source_index(root, speclint.DEFAULT_RUN)
+        index = source_index(source_parts(root, parts), speclint.DEFAULT_RUN)
         if SERVICES_HEADER not in files:
             raise Refusal("refused: %s has no tracked file" % SERVICES_HEADER)
-        files[SCHEMA] = kit_schema(files[SCHEMA], names, index[0] - declared_names(files),
+        files[SCHEMA] = kit_schema(files[SCHEMA], names, index[0] - declared_names(files, parts),
                                    text_of(files[SERVICES_HEADER]) or "")
     if SIM_EVENTS_PAGE in files and listed(SIM_EVENTS_PAGE, contents):
         page = files[SIM_EVENTS_PAGE].decode()
@@ -1315,12 +1537,12 @@ def export(root: Path, out: Path, untagged: bool, layout: dict, contents=None, l
             raise Refusal("refused: %s has no tracked file" % TERMS_SOURCE)
         files[SIM_EVENTS_TABLE] = kinds_table(files[SIM_EVENTS_HEADER].decode(), page)
         files[SIM_EVENTS_PAGE] = kit_page(page, rows)
-    names = Names(allowed_identifiers(files), interface_slots(root), state_classes(explicit(root, STATE_CLASSES)))
+    names = Names(allowed_identifiers(files, parts), interface_slots(root), state_classes(explicit(root, STATE_CLASSES)))
     files.update(coupling_files(lambda path: explicit(root, path), names))
     if counts is not None:
         counts.update(names.counts)
     files[README] = explicit(root, README_SOURCE)
-    hits = leaks(files, root) if leaks else leak_check(files, root, index=index, imported=frozenset(extra) - {p for p in extra if p.startswith(VECTORS_DIR + "/")})
+    hits = leaks(files, root) if leaks else leak_check(files, root, index=index, parts=parts, imported=frozenset(extra) - {p for p in extra if p.startswith(VECTORS_DIR + "/")})
     if hits:
         raise Refusal("refused: the kit leaks the decompilation:\n" + "\n".join(hits))
     manifest = manifest_of(files, git(root, "rev-parse", "HEAD").strip(), tags, version, tag_commits(root, tags))
@@ -1340,19 +1562,24 @@ def main() -> None:
     ex.add_argument("dir", type=Path)
     ex.add_argument("--untagged", action="store_true", help="write the kit without the version tags (version: null)")
     ex.add_argument("--build-dir", type=Path, default=ROOT / "build" / "modern")
+    ex.add_argument("--no-cache", action="store_true", help="compute every part afresh and keep none (the cache is %s)" % cache_dir())
     args = parser.parse_args()
     try:
         check_target(args.dir)
         select(ROOT)
         check_tags(version_tags(ROOT), args.untagged)
         counts: dict[str, int] = {}
-        manifest = export(ROOT, args.dir, args.untagged, generate_layout(ROOT, args.build_dir), counts=counts)
+        parts = Parts(None if args.no_cache else cache_dir())
+        manifest = export(ROOT, args.dir, args.untagged, generate_layout(ROOT, args.build_dir), counts=counts, parts=parts)
     except Refusal as e:
         sys.exit("oraclekit: " + str(e))
     problems = verify(args.dir)
     if problems:
         sys.exit("oraclekit: the export does not match its manifest:\n" + "\n".join(problems))
     print(renames(counts))
+    if parts.directory is not None:
+        print("oraclekit: %d parts from the cache, %d computed, %d unused for %d days removed, in %s" % (
+            parts.hits, parts.misses, parts.prune(), CACHE_DAYS, parts.directory))
     print("oraclekit: wrote %d files and %s to %s (version %s)" % (
         len(manifest["files"]), MANIFEST, args.dir, manifest["version"]))
 

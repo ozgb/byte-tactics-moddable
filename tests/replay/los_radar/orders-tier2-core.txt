@@ -85309,7 +85309,7 @@ call 59 GetMapCell
   o result Cell#15422
 call 60 RefreshUnitIndex
   a player 0
-  i services.SimAlloc 8 = alloc#4
+  i services.SimAlloc 8 = alloc#7
   i services.SimFree alloc#2
   w LosUnitIndex#1.players[0].lastTick 60
   w LosUnitIndex#1.players[0].known [2/2] Unit#251,Unit#252
@@ -85324,11 +85324,11 @@ call 60 UpdateUnitLineOfSight
   a unit Unit#4
 call 60 RefreshUnitIndex
   a player 1
-  i services.SimAlloc 4 = alloc#2
-  i services.SimAlloc 8 = alloc#5
-  i services.SimFree alloc#2
-  i services.SimAlloc 16 = alloc#7
-  i services.SimFree alloc#5
+  i services.SimAlloc 4 = alloc#8
+  i services.SimAlloc 8 = alloc#9
+  i services.SimFree alloc#8
+  i services.SimAlloc 16 = alloc#10
+  i services.SimFree alloc#9
   w LosUnitIndex#1.players[1].lastTick 60
   w LosUnitIndex#1.players[1].known [4/4] Unit#1,Unit#2,Unit#3,Unit#4
 call 60 UpdateUnitLineOfSight

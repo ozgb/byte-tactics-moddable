@@ -239,6 +239,22 @@ class Unrecorded(unittest.TestCase):
         _, errors = build([], ann)
         self.assertTrue(any("`tables` of" in e and "UnitsCreate.noSuchMember, which is no int member" in e for e in errors), errors)
 
+    def test_an_event_group_names_an_array_of_unsigned_ints_and_a_unit_ref(self):
+        for mask, first, want in (("OrdersGroupCommand.mode", "OrdersGroupCommand.unit", "no array of unsigned int"),
+                                  ("OrdersGroupCommand.noSuchMember", "OrdersGroupCommand.unit", "no array of unsigned int"),
+                                  ("OrdersGroupCommand.units", "OrdersGroupCommand.mode", "no unit ref of the same struct"),
+                                  ("OrdersGroupCommand.units", "OrdersGroupBuild.unit", "no unit ref of the same struct")):
+            ann = annotations()
+            ann["subsystems"]["orders"]["slots"]["ExpandGroupCommand"]["args"]["command"]["groups"] = {mask: first}
+            _, errors = build([], ann)
+            self.assertTrue(any("`groups` of" in e and want in e for e in errors), (mask, first, errors))
+
+    def test_an_event_group_marks_each_word_of_the_mask_with_the_first_unit(self):
+        ann = rs.with_events(annotations())
+        fields = {f["name"]: f for f in ann["objects"]["OrdersGroupCommand"]["fields"]}
+        self.assertEqual([(fields["units%d" % i].get("group_first"), fields["units%d" % i].get("group_word")) for i in (0, 15)], [("unit", 0), ("unit", 15)])
+        self.assertNotIn("group_first", fields["queue"])
+
     def imported(self):
         ann = annotations()
         ann["subsystems"]["weapons"]["slots"]["FindWeaponByName"].update({"record": False, "reason": "#711"})
@@ -313,7 +329,7 @@ class RecordedImports(unittest.TestCase):
         spec = schema["annotations"]["subsystems"]["map"]
         self.assertEqual(spec["imports"], ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"])
         self.assertNotIn("unrecorded_imports", spec)
-        self.assertEqual(rs.recorded_imports("map") - {"services.SchedPublish", "services.SimAlloc", "services.SimFree", "services.RandomInt"},
+        self.assertEqual(rs.recorded_imports("map") - {"services.Emit", "services.SimAlloc", "services.SimFree", "services.RandomInt"},
                          {"los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"})
 
 
@@ -1751,7 +1767,7 @@ class Services(unittest.TestCase):
         answers = rs.render_service_answers(annotations()["services"], rs.linked_services(annotations()["services"]))
         body = answers[answers.index("case RI_SIM_FREE: {"):]
         body = body[:body.index("    }\n")]
-        self.assertIn("AddAllocName(t, c.args[0].v.p);", body)
+        self.assertIn("AddFreeName(t, c.args[0].v.p, c.args[1].v.i);", body)
         self.assertIn("return false;", body)
 
     def test_an_alloc_is_named_by_its_tag_when_the_annotation_has_one(self):
@@ -2477,6 +2493,18 @@ class ArgumentShapes(unittest.TestCase):
         errors = self.errors(params, {"ids": {"mode": "bytes-out", "length": "capacity", "resultElem": "nope"}}, "int", {"mode": "scalar"})
         self.assertTrue(any("`resultElem` of" in e for e in errors), errors)
 
+    def test_unit_ids_are_for_bytes_out_in_elements_with_an_importer(self):
+        params = [("void*", "ids"), ("int", "capacity")]
+        bad = [
+            {"mode": "bytes-in", "length": "capacity", "idsOf": "Unit", "importer": "orders"},
+            {"mode": "bytes-out", "length": "capacity", "idsOf": "Unit", "importer": "orders"},
+            {"mode": "bytes-out", "length": "capacity", "resultElem": "u16", "idsOf": "Unit"},
+            {"mode": "bytes-out", "length": "capacity", "resultElem": "u16", "idsOf": "Unit", "importer": "nowhere"},
+        ]
+        for note in bad:
+            errors = self.errors(params, {"ids": note}, "int", {"mode": "scalar"})
+            self.assertTrue(any("`idsOf` of" in e for e in errors), (note, errors))
+
     def test_a_slot_records_its_bytes_out_after_the_call(self):
         params = [("void*", "out"), ("unsigned int", "size")]
         args = {"out": {"mode": "bytes-out", "length": "size"}}
@@ -3011,9 +3039,10 @@ class ElementForms(unittest.TestCase):
     def test_import_objects_is_a_reason_and_reaches_the_subsystem_row(self):
         files, errors, _ = self.generated()
         self.assertEqual(errors, [])
-        self.assertRegex(files[rs.SCHEMA_H], r'\{ "movement", \d+, \d+, \d+, \d+, \d+, RET_MOVEMENT, 1, 0 \},')
-        self.assertRegex(files[rs.SCHEMA_H], r'\{ "orders", \d+, \d+, \d+, \d+, \d+, RET_ORDERS, 1, 1 \},')
-        self.assertRegex(files[rs.SCHEMA_H], r'\{ "weapons", \d+, \d+, \d+, \d+, \d+, RET_WEAPONS, 0, 0 \},')
+        self.assertRegex(files[rs.SCHEMA_H], r'\{ "movement", \d+, \d+, \d+, \d+, \d+, RET_MOVEMENT, 1, 1, nullptr \},')
+        self.assertRegex(files[rs.SCHEMA_H], r'\{ "orders", \d+, \d+, \d+, \d+, \d+, RET_ORDERS, 1, 1, nullptr \},')
+        self.assertRegex(files[rs.SCHEMA_H], r'\{ "weapons", \d+, \d+, \d+, \d+, \d+, RET_WEAPONS, 1, 0, "Unit.health " \},')
+        self.assertRegex(files[rs.SCHEMA_H], r'\{ "ai", \d+, \d+, \d+, \d+, \d+, RET_AI, 0, 0, nullptr \},')
         for value in ("", True):
             ann = annotations()
             ann["subsystems"]["weapons"]["import_objects"] = value
@@ -3025,8 +3054,8 @@ class ElementForms(unittest.TestCase):
             ann["subsystems"]["orders"]["fresh_allocations"] = value
             self.has(ann, "orders: fresh_allocations needs a reason")
         ann = annotations()
-        ann["subsystems"]["weapons"]["fresh_allocations"] = "a reason"
-        self.has(ann, "weapons: fresh_allocations names the blocks of the import lines, and the subsystem has no import_objects")
+        ann["subsystems"]["ai"]["fresh_allocations"] = "a reason"
+        self.has(ann, "ai: fresh_allocations names the blocks of the import lines, and the subsystem has no import_objects")
 
     def test_an_embedded_polymorphic_kind_has_a_vtable_and_a_site(self):
         files, errors, _ = self.generated()

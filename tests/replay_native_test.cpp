@@ -458,6 +458,7 @@ void ForgetLoadObjects()
     }
     g_loadObjects.clear();
     g_countedTables.clear();
+    ReplayForgetLoadTexts();
 }
 
 char* g_text;
@@ -479,6 +480,7 @@ char g_firstKey[96];
 ReplayText g_detail;
 const char* g_outNames[MAX_OUTS];
 const char* g_outValues[MAX_OUTS];
+bool g_outWalk[MAX_OUTS];
 const char* g_beforeNames[MAX_OUTS];
 const char* g_beforeValues[MAX_OUTS];
 int g_beforeCount;
@@ -857,6 +859,41 @@ const char* LastResult(const char* line)
     return found == nullptr ? "" : found;
 }
 
+bool ParseObjectName(const char* text, unsigned* kind, unsigned* ordinal)
+{
+    const char* hash = strchr(text, '#');
+    if (hash == nullptr)
+        return false;
+    for (unsigned k = 0; k < kReplayObjectKindCount; k++) {
+        size_t length = strlen(kReplayObjectKinds[k].name);
+        if (length == (size_t)(hash - text) && strncmp(text, kReplayObjectKinds[k].name, length) == 0) {
+            *kind = k;
+            *ordinal = (unsigned)strtoul(hash + 1, nullptr, 10) + (kReplayObjectKinds[k].table == RT_ORDER ? 0 : 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ApplyClassChange(const char* from, const char* to)
+{
+    if (strchr(from, '.') != nullptr)
+        return false;
+    unsigned oldKind;
+    unsigned oldOrdinal;
+    unsigned newKind;
+    unsigned newOrdinal;
+    if (!ParseObjectName(from, &oldKind, &oldOrdinal) || !ParseObjectName(to, &newKind, &newOrdinal))
+        Fatal(g_file, g_callIndex, "a class change of an address that names no objects", from);
+    g_objects.Rename(oldKind, oldOrdinal, newKind, newOrdinal);
+    return true;
+}
+
+bool IsOutOrWalkLine(const char* line)
+{
+    return strncmp(line, "  o ", 4) == 0 || strncmp(line, "  m ", 4) == 0;
+}
+
 bool ClosingLine(const char* line)
 {
     if (strncmp(line + 4, "snapshot#", 9) == 0)
@@ -927,7 +964,7 @@ int SkipQueryLines(int k)
 {
     while (k < g_callEnd && IsQueryLine(g_lines[k])) {
         k++;
-        while (k < g_callEnd && (strncmp(g_lines[k], "    c ", 6) == 0 || strncmp(g_lines[k], "  b ", 4) == 0 || (strncmp(g_lines[k], "  o ", 4) == 0 && !ClosingLine(g_lines[k]))))
+        while (k < g_callEnd && (strncmp(g_lines[k], "    c ", 6) == 0 || strncmp(g_lines[k], "  b ", 4) == 0 || (IsOutOrWalkLine(g_lines[k]) && !ClosingLine(g_lines[k]))))
             k++;
     }
     return k;
@@ -936,7 +973,7 @@ int SkipQueryLines(int k)
 int NextImportLine(int k)
 {
     for (;;) {
-        while (k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0 && strncmp(g_lines[k], "  o ", 4) != 0 && strncmp(g_lines[k], "  w ", 4) != 0)
+        while (k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0 && !IsOutOrWalkLine(g_lines[k]) && strncmp(g_lines[k], "  w ", 4) != 0)
             k++;
         if (k == g_callEnd || !IsQueryLine(g_lines[k]))
             return k;
@@ -1027,13 +1064,14 @@ const char* EnterQuery(const ReplayText& actual)
         g_queryNames[g_outCount][length] = '\0';
         g_outNames[g_outCount] = g_queryNames[g_outCount];
         g_outValues[g_outCount] = space + 1;
+        g_outWalk[g_outCount] = false;
         g_outCount++;
     }
     for (int i = 0; i < g_outCount; i++) {
         const ReplayField* f = RngField(g_outNames[i]);
         if (f != nullptr)
             RestoreField(*f, g_outValues[i]);
-        else
+        else if (g_outWalk[i])
             RestoreImportObject(g_outNames[i], g_outValues[i]);
     }
     g_queryAnswers++;
@@ -1075,7 +1113,7 @@ const char* Enter(const ReplayText& actual)
         g_cbLines[g_cbCount++] = g_lines[g_cursor] + 6;
         g_cursor++;
     }
-    while (g_cursor < g_callEnd && ((strncmp(g_lines[g_cursor], "  o ", 4) == 0 && !ClosingLine(g_lines[g_cursor])) || strncmp(g_lines[g_cursor], "  b ", 4) == 0)) {
+    while (g_cursor < g_callEnd && ((IsOutOrWalkLine(g_lines[g_cursor]) && !ClosingLine(g_lines[g_cursor])) || strncmp(g_lines[g_cursor], "  b ", 4) == 0)) {
         if (g_lines[g_cursor][2] == 'b') {
             char* name = g_lines[g_cursor] + 4;
             char* sp = strchr(name, ' ');
@@ -1088,13 +1126,15 @@ const char* Enter(const ReplayText& actual)
             g_cursor++;
             continue;
         }
-        if (g_outCount < MAX_OUTS) {
-            char* name = g_lines[g_cursor] + 4;
-            char* sp = strchr(name, ' ');
-            if (sp != nullptr) {
-                *sp = '\0';
+        char* name = g_lines[g_cursor] + 4;
+        char* sp = strchr(name, ' ');
+        if (sp != nullptr) {
+            *sp = '\0';
+            bool changed = g_lines[g_cursor][2] == 'm' && ApplyClassChange(name, sp + 1);
+            if (!changed && g_outCount < MAX_OUTS) {
                 g_outNames[g_outCount] = name;
                 g_outValues[g_outCount] = sp + 1;
+                g_outWalk[g_outCount] = g_lines[g_cursor][2] == 'm';
                 g_outCount++;
             }
         }
@@ -1104,7 +1144,7 @@ const char* Enter(const ReplayText& actual)
         const ReplayField* f = ImportOutField(g_outNames[i]);
         if (f != nullptr)
             RestoreField(*f, g_outValues[i]);
-        else
+        else if (g_outWalk[i])
             RestoreImportObject(g_outNames[i], g_outValues[i]);
     }
     unsigned n = (unsigned)strlen(actual.Data());
@@ -1439,7 +1479,16 @@ bool ParseEventFields(const char* name, unsigned table, void* buffer)
             return false;
         }
     }
-    return ParseStructFields(name, ReplayEventObject(table, *(int*)buffer), buffer);
+    if (!ParseStructFields(name, ReplayEventObject(table, *(int*)buffer), buffer))
+        return false;
+    static void* group[REPLAY_GROUP_MAX];
+    unsigned past;
+    ReplayEventGroup(ReplayEventObject(table, *(int*)buffer), buffer, group, REPLAY_GROUP_MAX, &past);
+    if (past != 0) {
+        sprintf(g_refusedKey, "%s.units past the unit pool", name);
+        return false;
+    }
+    return true;
 }
 
 void ParseEvent(const char* name, unsigned table, void* buffer)
@@ -1871,6 +1920,37 @@ void AddAllocName(ReplayText& t, const void* p)
         }
     }
     t.Add("alloc#?");
+}
+
+void AddFreeName(ReplayText& t, const void* p, int size)
+{
+    if (p == nullptr) {
+        t.Add("null");
+        return;
+    }
+    unsigned kind;
+    unsigned ordinal;
+    bool tagged = false;
+    for (unsigned i = 0; i < kReplayAllocTagCount; i++)
+        tagged = tagged || g_objects.Find(kReplayAllocTags[i].kind, p) != 0;
+    if (g_objects.Find(ROK_ALLOC, p) != 0 || tagged || !g_objects.NameOf(p, &kind, &ordinal)) {
+        AddAllocName(t, p);
+    } else {
+        t.Add(kReplayObjectKinds[kind].name);
+        t.AddChar('#');
+        t.AddUnsigned(ordinal);
+        t.Add(" size ");
+        t.AddUnsigned((unsigned)size);
+    }
+    g_objects.ForgetRange(p, (unsigned)size);
+    unsigned kept = 0;
+    for (unsigned i = 0; i < g_rootCount; i++) {
+        if (g_rootObjects[i] == p)
+            continue;
+        g_rootKinds[kept] = g_rootKinds[i];
+        g_rootObjects[kept++] = g_rootObjects[i];
+    }
+    g_rootCount = kept;
 }
 
 void* AllocAnswer(const char* result, unsigned size)
@@ -4241,6 +4321,14 @@ void ReplayCall(const char* file, Outcome& out)
             *space = ' ';
         }
     }
+    for (int k = first; k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0; k++) {
+        char* space = strncmp(g_lines[k], "  m ", 4) == 0 ? strchr(g_lines[k] + 4, ' ') : nullptr;
+        if (space != nullptr) {
+            *space = '\0';
+            ApplyClassChange(g_lines[k] + 4, space + 1);
+            *space = ' ';
+        }
+    }
     g_cursor = first;
     g_hash = 2166136261u;
     g_sets = sets;
@@ -5105,6 +5193,31 @@ void FormSelfTest()
     memset(buffer, 0, sizeof buffer);
     ParseEvent("event", RET_MOVEMENT, buffer);
     Check(targetBack->target == 0, "and null is 0");
+
+    printf("an event that holds a bitmask of units\n");
+    {
+        Unit* outerUnits = g_game->units.get();
+        unsigned outerCount = g_game->poolCount;
+        Unit* pool = (Unit*)SimAlloc(8 * (unsigned)sizeof(Unit));
+        g_game->units = pool;
+        g_game->poolCount = 8;
+        char lines[256];
+        sprintf(lines, "  a event.kind %d\n  a event.unit Unit#2\n  a event.units0 9\n", ORDERS_GROUP_COMMAND);
+        LoadCall(lines);
+        unsigned char group[REPLAY_EVENT_MAX];
+        memset(group, 0, sizeof group);
+        ParseEvent("event", RET_ORDERS, group);
+        void* members[REPLAY_GROUP_MAX];
+        unsigned past = 0;
+        unsigned n = ReplayEventGroup(ROK_ORDERSGROUPCOMMAND, group, members, REPLAY_GROUP_MAX, &past);
+        Check(n == 2 && past == 0 && members[0] == &pool[2] && members[1] == &pool[5], "the units a mask names are the first unit and each set bit past it");
+        sprintf(lines, "  a event.kind %d\n  a event.unit Unit#2\n  a event.units0 64\n", ORDERS_GROUP_COMMAND);
+        LoadCall(lines);
+        memset(group, 0, sizeof group);
+        Check(!ParseEventFields("event", RET_ORDERS, group) && strcmp(g_refusedKey, "event.units past the unit pool") == 0, "a bit past the units the recording holds is refused");
+        g_game->units = outerUnits;
+        g_game->poolCount = outerCount;
+    }
 
     printf("refused values\n");
     LoadCall("  a event.kind 1\n  a event.unit FrameTable#?\n");
@@ -6215,6 +6328,91 @@ void CommandsSelfTest()
     Translate("other");
     Check(g_diffs == 1 && strcmp(g_firstKey, "import 0 services.Translate") == 0, "and so is a changed key");
     free(args);
+}
+
+void FreeForgetsSelfTest()
+{
+    printf("services: a free forgets the names inside the block\n");
+    const char* body =
+        "  i services.SimAlloc 64 = alloc#1\n"
+        "  i services.SimFree alloc#1\n"
+        "  i services.SimAlloc 64 = alloc#2\n"
+        "  i services.SimFree alloc#2\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    char* first = (char*)SimAlloc(64);
+    Check(g_objects.Pointer(ROK_ALLOC, 1) == first, "the block is named as the recording names it");
+    unsigned inner = g_objects.Name(ROK_PATHORDERATTACH, first + 16);
+    Check(inner == 1 && g_objects.Find(ROK_PATHORDERATTACH, first + 16) == 1, "an object is named at an inner offset of the block");
+    SimFree(first);
+    Check(g_objects.Find(ROK_PATHORDERATTACH, first + 16) == 0 && g_objects.Find(ROK_ALLOC, first) == 0, "the free forgets the name inside the block and the name of the block");
+    char* again = (char*)SimAlloc(64);
+    Check(again == first && g_objects.Pointer(ROK_ALLOC, 2) == again, "an allocation that reuses the address is a new block, named alloc#2");
+    Check(g_objects.Name(ROK_PATHORDERATTACH, again + 16) == 2, "and an object at the same inner offset is a new object, not the freed one");
+    SimFree(again);
+    ReplayAnswerHook() = nullptr;
+    CompareSnapshots();
+    Check(g_diffs == 0 && g_importIndex == 4, "and the replay is equal");
+}
+
+void FreedThenAllocatedAgainSelfTest()
+{
+    printf("services: a block freed and allocated again\n");
+    const char* body =
+        "  i services.SimAlloc 4 = alloc#2\n"
+        "  i services.SimFree alloc#2\n"
+        "  i services.SimAlloc 64 = alloc#9\n"
+        "  i services.SimAlloc 4 = alloc#10\n"
+        "  i services.SimFree alloc#9\n"
+        "  i services.SimFree alloc#10\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    void* first = SimAlloc(4);
+    SimFree(first);
+    void* second = SimAlloc(64);
+    void* third = SimAlloc(4);
+    Check(g_objects.Pointer(ROK_ALLOC, 9) == second && g_objects.Pointer(ROK_ALLOC, 10) == third, "the new blocks have the recording's names, wherever the heap put them");
+    Check(g_objects.Find(ROK_ALLOC, first) != 2, "the freed block's name does not outlive the free");
+    SimFree(second);
+    SimFree(third);
+    ReplayAnswerHook() = nullptr;
+    CompareSnapshots();
+    Check(g_diffs == 0 && g_importIndex == 6, "a free followed by an allocation of the same size replays as equal");
+}
+
+void FreedRootSelfTest()
+{
+    printf("services: a root that an import frees\n");
+    const char* body =
+        "  i services.SimAlloc 64 = alloc#1\n"
+        "  i services.SimAlloc 64 = alloc#2\n"
+        "  i services.SimFree alloc#1\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    char* freed = (char*)SimAlloc(64);
+    char* kept = (char*)SimAlloc(64);
+    g_rootCount = 0;
+    g_rootKinds[0] = ROK_PATHORDER;
+    g_rootObjects[0] = freed;
+    g_rootKinds[1] = ROK_PATHORDER;
+    g_rootObjects[1] = kept;
+    g_rootKinds[2] = ROK_PATHORDER;
+    g_rootObjects[2] = freed + 16;
+    g_rootCount = 3;
+    SimFree(freed);
+    Check(g_rootCount == 2 && g_rootObjects[0] == kept, "the freed block is no root of the walk that follows, as in the recording");
+    Check(g_rootObjects[1] == freed + 16, "a root at an inner offset of the block stays, as in the recorder");
+    ReplayAnswerHook() = nullptr;
+    g_rootCount = 0;
+    SimFree(kept);
+}
+
+void ResetLimitSelfTest()
+{
+    printf("a block reset many times\n");
+    for (int i = 0; i < 130; i++)
+        ResetBlock();
+    Check(g_game != nullptr && g_simGlobals != nullptr, "more than a hundred resets leave a usable block");
 }
 
 void SimPlumbingSelfTest()
@@ -7538,7 +7736,7 @@ void GoalSelfTest()
     g_sets = &goalSets;
     bool outerImportChanges = g_importChanges;
     g_importChanges = true;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  o FixtureGoalA#1.ticks 9\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  m FixtureGoalA#1.ticks 9\n");
     BeginImport();
     FixtureGoalA* changed = (FixtureGoalA*)ReplayRefPtr(Imp_fixture_MakeGoal());
     Check(g_diffs == 0 && changed != nullptr && changed->ticks == 9, "the stub sets a field the slot reads from its line after the import");
@@ -7554,22 +7752,22 @@ void GoalSelfTest()
     printf("a written field that an import changes\n");
     g_known.Set("FixtureGoalA#1.heading", "5");
     changed->heading = 5;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  o FixtureGoalA#1.heading 7\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  m FixtureGoalA#1.heading 7\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 0 && changed->heading == 7, "the module's value before the import is the last known one, and the line sets the import's");
     changed->heading = 4;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  o FixtureGoalA#1.heading 9\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  m FixtureGoalA#1.heading 9\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 1 && strcmp(g_firstKey, "FixtureGoalA#1.heading") == 0 && changed->heading == 9, "a wrong write that the import overwrites is a difference");
     changed->heading = 6;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  o FixtureGoalA#1.heading 8\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  m FixtureGoalA#1.heading 8\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 0 && changed->heading == 8, "a b line gives the value the slot wrote in the call before the import");
     changed->heading = 3;
-    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  o FixtureGoalA#1.heading 8\n");
+    LoadCall("  i fixture.MakeGoal = FixtureGoalA#1\n  b FixtureGoalA#1.heading 6\n  m FixtureGoalA#1.heading 8\n");
     BeginImport();
     Imp_fixture_MakeGoal();
     Check(g_diffs == 1 && strcmp(g_firstKey, "FixtureGoalA#1.heading") == 0, "and a module that wrote another value differs from it");
@@ -8740,6 +8938,11 @@ BlockVector<OrderTableEntry>& OrderEntriesOf()
 
 #pragma pop_macro("g_missionOrderTableVec")
 
+const char* LoadText(const char* word)
+{
+    return (const char*)LoadNativeIfLoadData((unsigned)word);
+}
+
 int RestoreBlockText(const char* text)
 {
     char* copy = (char*)malloc(strlen(text) + 1);
@@ -8809,7 +9012,7 @@ void SimVectorSelfTest()
     RestoreBlockText(two);
     Check(lines >= 20 && LosTablesOf().Size() == 4 && LosTablesOf()[3].Size() == 6 && LosTablesOf()[3][5].Size() == 2, "the replayer rebuilds the vectors in the globals");
     Check(LosTablesOf()[3][5][0].a == 1 && LosTablesOf()[3][5][1].a == 3 && LosTablesOf()[3][5][1].b == 9, "and their elements");
-    Check(OrderEntriesOf().Size() == 1 && strcmp(OrderEntriesOf()[0].value, "stop") == 0 && OrderEntriesOf()[0].name == nullptr && OrderEntriesOf()[0].drawMask == 5, "with the strings");
+    Check(OrderEntriesOf().Size() == 1 && strcmp(LoadText(OrderEntriesOf()[0].value), "stop") == 0 && OrderEntriesOf()[0].name == nullptr && OrderEntriesOf()[0].drawMask == 5, "with the strings");
     BeginCompare();
     CompareBlockVector(tables);
     CompareBlockVector(orders);
@@ -8827,6 +9030,74 @@ void SimVectorSelfTest()
     out.Free();
     scratch.Free();
     delete table;
+}
+
+char* ReadWholeFile(const char* file, unsigned* size);
+
+void OrderNameSelfTest(const char* file)
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("the names of the order table in the module memory\n");
+    char path[512];
+    const char* last = strrchr(file, '/');
+    const char* prior = last;
+    while (prior != nullptr && prior > file && *--prior != '/') {
+    }
+    unsigned stem = prior == nullptr || *prior != '/' ? 0u : (unsigned)(prior + 1 - file);
+    Check(stem + 40 < sizeof path, "the recordings directory has a short path");
+    memcpy(path, file, stem);
+    strcpy(path + stem, "orders/mission-passes-z.txt");
+    unsigned size = 0;
+    char* text = ReadWholeFile(path, &size);
+    Check(text != nullptr, "the stored orders recording is read");
+    if (text == nullptr)
+        return;
+    ReplayText lines;
+    const char* prefix = "  r SimGlobals.g_missionOrderTableVec";
+    for (const char* p = strstr(text, prefix); p != nullptr && strncmp(p, prefix, strlen(prefix)) == 0; p = strchr(p, '\n') + 1) {
+        for (const char* c = p; c <= strchr(p, '\n'); c++)
+            lines.AddChar(*c);
+    }
+    ResetBlock();
+    ReplayClearFailure();
+    Check(RestoreBlockText(lines.Data()) > 100, "the recording's order table restores");
+    const ReplayField& orders = kReplayFields[RF_SIMGLOBALS_G_MISSIONORDERTABLEVEC];
+    unsigned checked = 0;
+    unsigned inRegion = 0;
+    for (unsigned i = 0; i < OrderEntriesOf().Size(); i++) {
+        char key[96];
+        sprintf(key, "%s[%u].name \"", prefix, i);
+        const char* line = strstr(lines.Data(), key);
+        if (line == nullptr)
+            continue;
+        const char* recorded = line + strlen(key);
+        unsigned length = (unsigned)(strchr(recorded, '"') - recorded);
+        unsigned word = (unsigned)OrderEntriesOf()[i].name;
+        if (word >= ReplayWasmLoadDataBase() && LoadNative(word) != nullptr)
+            inRegion++;
+        const char* read = (const char*)ReplayWasmLinear(word);
+        if (word != 0 && strncmp(read, recorded, length) == 0 && read[length] == '\0')
+            checked++;
+    }
+    printf("%u of %u names read through the module memory, %u in the load data region\n", checked, OrderEntriesOf().Size(), inRegion);
+    Check(OrderEntriesOf().Size() == 68 && checked == 68, "each entry's name word is an address of the module memory that holds the recorded text");
+    Check(inRegion == 68, "in the load data region");
+    ReplayKnown known;
+    ReplayText out;
+    ReplayText scratch;
+    ReplayObjectTable* table = new ReplayObjectTable;
+    ReplayEmitField(out, known, *table, 'r', orders.name, ReplayFieldView(orders), BlockBase(orders), scratch);
+    Check(strcmp(out.Data(), lines.Data()) == 0, "and the table records back as the recording holds it");
+    BeginCompare();
+    CompareBlockVector(orders);
+    Check(g_diffs == 0, "and compares equal");
+    delete table;
+    out.Free();
+    scratch.Free();
+    lines.Free();
+    free(text);
+    ResetBlock();
 }
 
 void GameWriteSelfTest()
@@ -10065,6 +10336,10 @@ int SelfTest(const char* file)
     StringSelfTest();
     FilesSelfTest();
     CommandsSelfTest();
+    FreeForgetsSelfTest();
+    FreedThenAllocatedAgainSelfTest();
+    FreedRootSelfTest();
+    ResetLimitSelfTest();
     SimPlumbingSelfTest();
     LoadReadsSelfTest();
     GafCursorSelfTest();
@@ -10109,6 +10384,7 @@ int SelfTest(const char* file)
     UnreadArgumentSelfTest();
     if (file == nullptr)
         return 0;
+    OrderNameSelfTest(file);
     if (strstr(file, "los_radar") != nullptr) {
         GafQuerySelfTest(file);
         return 0;

@@ -152,6 +152,11 @@ void __stdcall SchedPublish(int outbox, const void* data, unsigned int size)
         OrdersOnAiStop(&event, sizeof(event));
 }
 
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
+
 static int IndexOf(Unit* unit)
 {
     return (int)(unit - s_units);

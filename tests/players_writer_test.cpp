@@ -132,6 +132,11 @@ void __stdcall SchedPublish(int outbox, const void* data, unsigned int size)
     s_effectCount++;
 }
 
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
+
 static void SetUnit(int i, const char* type, int player)
 {
     Unit* u = &s_units[i];

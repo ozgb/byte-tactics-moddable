@@ -147,6 +147,12 @@ command by `--secret-env` and never written to disk (see Credentials).
   The sandbox checks it apart (an existing directory, no colon, not the repository, the share or a forbidden home path, but
   `~/.ta` itself may be it). Without `--game-dir` the group is `not_judged`. Only `out/result.json` crosses, as `inbox/ID.json` with `"gate": "coregate"`.
   Without `--core-image` a core request is answered with an `error` saying the core gate is not configured.
+  A presentation request is `/srv/outbox/ID/module.wasm`, `/srv/outbox/ID/presentation` (the text `tier` or `all`, empty meaning
+  `tier`) and `ready`, opened and checked the same way; with `core` or `subsystem` as well it is refused. The broker runs
+  `tools/presentationgate.py --check --module MODULE --out DIR [--tier]` (with `--game-dir` when the broker has one) in `SESSION/gate/ID/`
+  and lets only `out/result.json` cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to the verdict, each scope's `equal` or
+  first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one `import NAME: text`
+  line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A review broker answers it with an error.
 
 ## Credentials
 

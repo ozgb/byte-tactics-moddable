@@ -1684,5 +1684,168 @@ class PushTests(unittest.TestCase):
         self.assertFalse((self.session / bk.STATE_NAME).exists())
 
 
+class PresentationRequestTests(unittest.TestCase):
+    DIFFERENCE = {"scenario": "ui-dialogs", "frame": 12, "tick": 40, "scope": "interface", "item": "line 7"}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.session = bk.prepare(Path(self.tmp.name) / "s")
+        self.script = Path(self.tmp.name) / "fake_presentation_gate.py"
+        self.write_script({"format": 1, "verdict": "differs", "gate": "forged", "id": "forged", "scopes": {
+            "battle": "equal", "interface": {**self.DIFFERENCE, "what": "stored STORED-VALUE, got x"}, "sound": "equal"},
+            "log": "STORED-LOG"})
+
+    def write_script(self, result):
+        self.script.write_text(
+            "import json, sys\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out') + 1])\n"
+            "Path(out.parent / 'argv.json').write_text(json.dumps(sys.argv))\n"
+            "(out / 'logs').mkdir()\n(out / 'logs' / 'a.txt').write_text('SECRET-LOG')\n"
+            f"(out / 'result.json').write_text(json.dumps({result!r}))\n"
+            "print('STDOUT-ONLY')\n")
+
+    def request(self, name, mode="tier\n", wasm=b"\0asm\1\0\0\0", extra=()):
+        d = self.session / "outbox" / name
+        d.mkdir()
+        if mode is not None:
+            (d / "presentation").write_text(mode)
+        if wasm is not None:
+            (d / "module.wasm").write_bytes(wasm)
+        for file in extra:
+            (d / file).write_bytes(ELF_HEADER if file == "core" else b"parser\n")
+        (d / "ready").write_text("")
+
+    def gate(self):
+        return bk.make_presentation_gate(self.session, [sys.executable, str(self.script)])
+
+    def answer(self, name, gate=None):
+        bk.process_mailbox(self.session, bk.stub_gate, None, gate or self.gate())
+        return json.loads((self.session / "inbox" / f"{name}.json").read_text())
+
+    def test_a_ready_request_reaches_the_gate_and_only_the_cut_result_crosses(self):
+        self.request("p1", "tier")
+        answer = self.answer("p1")
+        self.assertEqual(sorted(p.name for p in (self.session / "inbox").iterdir()), ["p1.json"])
+        self.assertEqual(answer, {"gate": "presentationgate", "id": "p1", "verdict": "differs", "scopes": {
+            "battle": "equal", "interface": self.DIFFERENCE, "sound": "equal"}})
+        text = (self.session / "inbox" / "p1.json").read_text()
+        for secret in ("STORED-VALUE", "STORED-LOG", "SECRET-LOG", "STDOUT-ONLY", "forged"):
+            self.assertNotIn(secret, text)
+        work = self.session / "gate" / "p1"
+        argv = json.loads((work / "argv.json").read_text())
+        self.assertEqual(argv[1:], ["--check", "--module", str(work / "module.wasm"), "--out", str(work / "out"), "--tier"])
+
+    def test_all_runs_every_recording_and_the_game_dir_is_forwarded(self):
+        self.request("p2", "all\n")
+        gate = bk.make_presentation_gate(self.session, [sys.executable, str(self.script)], game_dir="/g/ta")
+        self.answer("p2", gate)
+        argv = json.loads((self.session / "gate" / "p2" / "argv.json").read_text())
+        self.assertNotIn("--tier", argv)
+        self.assertEqual(argv[-2:], ["--game-dir", "/g/ta"])
+
+    def test_an_empty_mode_is_the_tier(self):
+        self.request("p3", "")
+        self.answer("p3")
+        self.assertIn("--tier", json.loads((self.session / "gate" / "p3" / "argv.json").read_text()))
+
+    def test_an_equal_result_and_a_refused_module(self):
+        self.write_script({"format": 1, "verdict": "equal", "scopes": {"battle": "equal", "display": "equal"}})
+        self.request("e1")
+        self.assertEqual(self.answer("e1"), {"gate": "presentationgate", "id": "e1", "verdict": "equal",
+                                             "scopes": {"battle": "equal", "display": "equal"}})
+        self.write_script({"format": 1, "verdict": "refused", "refusal": "import Send: the kind is not a PresentationCommandKind"})
+        self.request("r1")
+        self.assertEqual(self.answer("r1"), {"gate": "presentationgate", "id": "r1", "verdict": "refused",
+                                             "refusal": "import Send: the kind is not a PresentationCommandKind"})
+
+    def test_a_module_that_runs_out_of_fuel_is_refused(self):
+        self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel"})
+        self.request("f1")
+        self.assertEqual(self.answer("f1"), {"gate": "presentationgate", "id": "f1", "verdict": "refused",
+                                             "refusal": "fuel: the module ran out of fuel"})
+
+    def test_a_refusal_with_other_characters_is_a_fixed_text(self):
+        for i, text in enumerate(("import Send: a \u00e9 b", "import Send: a `b`", "import Send: a\\nb", "fuel: /home/x\tpath", "nope: x")):
+            self.write_script({"format": 1, "verdict": "refused", "refusal": text})
+            self.request(f"c{i}")
+            self.assertEqual(self.answer(f"c{i}")["refusal"], "the module was refused", text)
+
+    def test_a_refusal_is_one_line_of_the_form_or_a_fixed_text(self):
+        self.write_script({"format": 1, "verdict": "refused", "refusal": "import Send: a\nHOST-PATH /home/x"})
+        self.request("r2")
+        answer = self.answer("r2")
+        self.assertEqual(answer["refusal"], "the module was refused")
+        self.assertNotIn("HOST-PATH", json.dumps(answer))
+
+    def test_a_result_of_another_form_is_an_error(self):
+        bad = [
+            {"verdict": "equal", "scopes": {"battle": {"scenario": "x", "frame": 1, "tick": 1, "scope": "battle", "item": "count"}}},
+            {"verdict": "differs", "scopes": {"battle": "equal"}},
+            {"verdict": "differs", "scopes": {"battle": {**self.DIFFERENCE, "item": "stored /home/HOST-PATH"}}},
+            {"verdict": "differs", "scopes": {"battle": {**self.DIFFERENCE, "frame": "1"}}},
+            {"verdict": "differs", "scopes": ["battle"]},
+            {"verdict": "maybe", "scopes": {}},
+            {"scopes": {}},
+        ]
+        for i, result in enumerate(bad):
+            self.write_script(result)
+            self.request(f"b{i}")
+            answer = self.answer(f"b{i}")
+            self.assertEqual(answer["error"], "the gate stopped with an error", result)
+            self.assertNotIn("HOST-PATH", json.dumps(answer))
+
+    def test_a_host_fault_a_timeout_and_no_result_are_errors(self):
+        self.write_script({"error": "wine: /home/HOST-PATH", "reason": "host-runtime"})
+        self.request("h1")
+        answer = self.answer("h1")
+        self.assertEqual((answer["gate"], answer["reason"], answer["error"]), ("presentationgate", "host-runtime", bk.HOST_REASONS["host-runtime"]))
+        self.assertNotIn("HOST-PATH", json.dumps(answer))
+        silent = Path(self.tmp.name) / "silent.py"
+        silent.write_text("import sys\nsys.exit(3)\n")
+        self.request("h2")
+        self.assertEqual(self.answer("h2", bk.make_presentation_gate(self.session, [sys.executable, str(silent)]))["error"],
+                         "the gate wrote no usable result (exit 3)")
+        sleeper = Path(self.tmp.name) / "sleep.py"
+        sleeper.write_text("import time\ntime.sleep(30)\n")
+        self.request("h3")
+        answer = self.answer("h3", bk.make_presentation_gate(self.session, [sys.executable, str(sleeper)], timeout=1))
+        self.assertEqual(answer["reason"], "host-timeout")
+
+    def test_malformed_requests_get_an_error_and_never_reach_the_gate(self):
+        def gate(*args):
+            self.fail("the presentation gate ran")
+
+        self.request("nomodule", wasm=None)
+        self.request("badwasm", wasm=b"nope")
+        self.request("badmode", "everything")
+        self.request("withcore", extra=("core",))
+        self.request("withsub", extra=("subsystem",))
+        self.request("link")
+        mode = self.session / "outbox" / "link" / "presentation"
+        mode.unlink()
+        mode.symlink_to("/etc/hostname")
+        for name in ("nomodule", "badwasm", "badmode", "withcore", "withsub", "link"):
+            self.assertIn("error", self.answer(name, gate), name)
+
+    def test_too_large_module_is_refused(self):
+        self.request("big")
+        with mock.patch.object(bk, "MAX_WASM", 4):
+            self.assertIn("too large", self.answer("big")["error"])
+
+    def test_a_review_broker_answers_with_an_error(self):
+        self.request("rv")
+        bk.process_mailbox(self.session, bk.no_gate, bk.no_gate, bk.no_gate)
+        self.assertEqual(json.loads((self.session / "inbox" / "rv.json").read_text())["error"], bk.NO_GATE)
+
+    def test_module_and_core_requests_still_work(self):
+        d = self.session / "outbox" / "m1"
+        d.mkdir()
+        (d / "module.wasm").write_bytes(b"\0asm\1\0\0\0")
+        (d / "subsystem").write_text("parser\n")
+        (d / "ready").write_text("")
+        self.assertEqual(self.answer("m1")["subsystem"], "parser")
+
+
 if __name__ == "__main__":
     unittest.main()

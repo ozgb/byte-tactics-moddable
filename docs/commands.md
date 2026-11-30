@@ -514,6 +514,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | Scenario | Verdict | Reason |
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
+| ai-antinuke-pair | judged | - |
 | ai-react | left out | types `printweights`, which writes a file, and `plan`, `weight` and `limit`, which the core spec does not take |
 | ai-squads | left out | has `input` lines: it needs the presentation |
 | allied-victory | judged | - |

@@ -263,6 +263,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | Name | Map | Players | Ticks | Covers |
 | --- | --- | ---: | ---: | --- |
 | ai-antinuke-intercept | The Pass | 2 | 5960 | A computer player's anti-nuke silo with a stockpiled missile intercepts a nuke a human silo launches into its coverage (`ai 1` hands slot 1 to the computer after its `qbuild MAKEANTI`), so the squad manager's retargeting of an interceptor finds a projectile and aims at it |
+| ai-antinuke-pair | The Pass | 2 | 5960 | Three computer-player anti-nuke silos side by side, each with a stockpiled missile, intercept three nukes that three human silos launch together: one missile's detonation sweeps another interceptor missile, whose own detonation sweeps a third in turn, so the interceptor sweep nests two levels deep |
 | ai-react | The Pass | 2 | 600 | Spawned light infantry attack the Core commander beside a Core factory, a fusion plant and four metal makers, so its computer player reacts to the attack and its build timer queues a build (`SIM_EVENT_BUILD_QUEUE_SOUND`); the console dumps the weights (`printweights`) and runs `plan`, `weight` and `limit` |
 | ai-squads | The Pass | 3 | 2400 | With the map shown and line of sight off, control groups 2, 3, 6, 7, 8 and 9 of the human slot 0 become the squads of a computer player when `ai 0` hands the slot over (the assault, escort, squad scout and spatial timers, and the rebalance of the assault squads, then a gun tower and a factory in its squads), and a block of 80 idle Core units of the human slot 2 appears where the spatial timer's next probe lands, so that the probe sees more than 64 units |
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
@@ -348,6 +349,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | Scenario | Verdict | Reason |
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
+| ai-antinuke-pair | judged | - |
 | ai-react | left out | types `printweights`, which writes a file, and `plan`, `weight` and `limit`, which the core spec does not take |
 | ai-squads | left out | has `input` lines: it needs the presentation |
 | allied-victory | judged | - |
@@ -720,7 +722,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 45 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,861 ticks of the 384,571 that the suite's 105 scenarios play (10.4%), none longer than 9000.
+`tools/reference.py`, 39,861 ticks of the 381,571 that the suite's 103 scenarios play (10.4%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

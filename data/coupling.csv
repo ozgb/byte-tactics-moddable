@@ -4383,6 +4383,8 @@ platform,harness,call,DdPixels,1
 platform,harness,call,DdPolygon,1
 platform,harness,call,DdProjectile,1
 platform,harness,call,DdQuad,1
+platform,harness,call,DdRefusal,1
+platform,harness,call,DdRefuseSet,1
 platform,harness,call,DdShard,1
 platform,harness,call,DdSprite,1
 platform,harness,call,DdSpriteBlend,1
@@ -4400,6 +4402,7 @@ platform,harness,call,DdText,1
 platform,harness,call,DisplayLogFont,1
 platform,harness,call,DlFree,1
 platform,harness,call,PhCommandSend,1
+platform,harness,call,PhFeedDone,1
 platform,harness,call,PhInterfaceConsole,1
 platform,harness,call,PhInterfaceGroup,1
 platform,harness,call,PhInterfaceGroupsel,1

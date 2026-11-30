@@ -44152,7 +44152,7 @@ address,function,file,kind,target
 ,Begin,src/wasm/presentation_glue.cpp,call,Enter
 ,Begin,src/wasm/presentation_glue.cpp,call,Fail
 ,Begin,src/wasm/presentation_glue.cpp,call,ModulesMemory
-,Begin,src/wasm/presentation_glue.cpp,call,memcmp
+,Begin,src/wasm/presentation_glue.cpp,call,SameBytes
 ,Begin,src/wasm/presentation_glue.cpp,call,memcpy
 ,Begin,src/wasm/presentation_glue.cpp,call,sprintf
 ,Begin,src/wasm/presentation_glue.cpp,field_read,Feed::frame
@@ -45701,6 +45701,7 @@ address,function,file,kind,target
 ,DdCopy,src/harness/display_replay.cpp,call,CopySurfaceRect
 ,DdCopy,src/harness/display_replay.cpp,call,CurrentSurface
 ,DdCopy,src/harness/display_replay.cpp,call,FindTarget
+,DdCopy,src/harness/display_replay.cpp,call,ReplayFail
 ,DdCopy,src/harness/display_replay.cpp,call,Skip
 ,DdCopy,src/harness/display_replay.cpp,call,SurfaceFor
 ,DdCopy,src/harness/display_replay.cpp,field_read,Target::height
@@ -45874,6 +45875,10 @@ address,function,file,kind,target
 ,DdQuad,src/harness/display_replay.cpp,field_write,Point::x
 ,DdQuad,src/harness/display_replay.cpp,field_write,Point::y
 ,DdQuad,src/harness/display_replay.cpp,function,
+,DdRefusal,src/harness/display_replay.cpp,function,
+,DdRefusal,src/harness/display_replay.cpp,global_escape,s_refusal@src/harness/display_replay.cpp
+,DdRefuseSet,src/harness/display_replay.cpp,function,
+,DdRefuseSet,src/harness/display_replay.cpp,global_write,s_refuse@src/harness/display_replay.cpp
 ,DdScanLine,src/harness/display_replay.cpp,call,Known
 ,DdScanLine,src/harness/display_replay.cpp,call,sscanf
 ,DdScanLine,src/harness/display_replay.cpp,call,strcmp
@@ -45971,10 +45976,12 @@ address,function,file,kind,target
 ,DdTerrain,src/harness/display_replay.cpp,call,ReplayFail
 ,DdTerrain,src/harness/display_replay.cpp,call,Unescape
 ,DdTerrain,src/harness/display_replay.cpp,call,strcmp
+,DdTerrain,src/harness/display_replay.cpp,field_read,Game::height
 ,DdTerrain,src/harness/display_replay.cpp,field_read,Game::scrollX
 ,DdTerrain,src/harness/display_replay.cpp,field_read,Game::scrollY
 ,DdTerrain,src/harness/display_replay.cpp,field_read,Game::viewHeight
 ,DdTerrain,src/harness/display_replay.cpp,field_read,Game::viewWidth
+,DdTerrain,src/harness/display_replay.cpp,field_read,Game::width
 ,DdTerrain,src/harness/display_replay.cpp,field_read,Rect::left
 ,DdTerrain,src/harness/display_replay.cpp,field_read,Rect::top
 ,DdTerrain,src/harness/display_replay.cpp,field_write,Game::scrollX
@@ -46795,6 +46802,7 @@ address,function,file,kind,target
 ,DisplayTargetCreate,src/wasm/presentation_glue.cpp,call,DdTargetCreate
 ,DisplayTargetCreate,src/wasm/presentation_glue.cpp,call,GlueImportError
 ,DisplayTargetCreate,src/wasm/presentation_glue.cpp,call,Text
+,DisplayTargetCreate,src/wasm/presentation_glue.cpp,call,strlen
 ,DisplayTargetCreate,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,DisplayTargetCreate,src/wasm/presentation_glue.cpp,function,
 ,DisplayTargetFree,src/wasm/presentation_glue.cpp,call,DdModelFlush
@@ -48156,12 +48164,12 @@ address,function,file,kind,target
 ,EmitVector,src/harness/replay_objects.cpp,global_read,kReplayObjectFieldCount@src/harness/replay_schema.h
 ,EmitVector,src/harness/replay_objects.cpp,global_read,kReplayObjectFields@src/harness/replay_schema.h
 ,EmitVector,src/harness/replay_objects.cpp,global_read,kReplayVectors@src/harness/replay_schema.h
+,End,src/wasm/presentation_glue.cpp,call,PhFeedDone
 ,End,src/wasm/presentation_glue.cpp,call,sprintf
 ,End,src/wasm/presentation_glue.cpp,field_read,Feed::began
 ,End,src/wasm/presentation_glue.cpp,field_read,Feed::done
 ,End,src/wasm/presentation_glue.cpp,field_read,Feed::ended
 ,End,src/wasm/presentation_glue.cpp,function,
-,End,src/wasm/presentation_glue.cpp,global_escape,PhFeedDone
 ,End,src/wasm/presentation_glue.cpp,global_escape,s_error
 ,End,src/wasm/presentation_glue.cpp,global_maybe_written,s_error
 ,End,src/wasm/presentation_glue.cpp,global_read,kName
@@ -48705,8 +48713,8 @@ address,function,file,kind,target
 ,FeedBegin,src/harness/presentation_host.cpp,field_read,PresentationFrameInput::frame
 ,FeedBegin,src/harness/presentation_host.cpp,field_read,PresentationFrameInput::tick
 ,FeedBegin,src/harness/presentation_host.cpp,function,
-,FeedBegin,src/harness/presentation_host.cpp,global_read,g_phDisplayBattle
-,FeedBegin,src/harness/presentation_host.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [g_phDisplayBattle]
+,FeedBegin,src/harness/presentation_host.cpp,global_read,s_displayBattle@src/harness/presentation_host.cpp
+,FeedBegin,src/harness/presentation_host.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [s_displayBattle]
 ,FeedClose,src/harness/presentation_host.cpp,call,fclose
 ,FeedClose,src/harness/presentation_host.cpp,call,free
 ,FeedClose,src/harness/presentation_host.cpp,field_read,FeedLines::commandLine
@@ -48742,8 +48750,8 @@ address,function,file,kind,target
 ,FeedDisplay,src/harness/presentation_host.cpp,field_read,FeedLines::pendingValid
 ,FeedDisplay,src/harness/presentation_host.cpp,field_write,FeedLines::pendingValid
 ,FeedDisplay,src/harness/presentation_host.cpp,function,
-,FeedDisplay,src/harness/presentation_host.cpp,global_read,g_phDisplayLine
-,FeedDisplay,src/harness/presentation_host.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [g_phDisplayLine]
+,FeedDisplay,src/harness/presentation_host.cpp,global_read,s_displayLine@src/harness/presentation_host.cpp
+,FeedDisplay,src/harness/presentation_host.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [s_displayLine]
 ,FeedEnd,src/harness/presentation_host.cpp,function,
 ,FeedFinish,src/harness/presentation_host.cpp,call,FeedSounds
 ,FeedFinish,src/harness/presentation_host.cpp,call,ReadLine
@@ -61145,6 +61153,7 @@ address,function,file,kind,target
 ,ModelLine,src/wasm/presentation_glue.cpp,call,memchr
 ,ModelLine,src/wasm/presentation_glue.cpp,call,memcpy
 ,ModelLine,src/wasm/presentation_glue.cpp,call,sprintf
+,ModelLine,src/wasm/presentation_glue.cpp,call,strlen
 ,ModelLine,src/wasm/presentation_glue.cpp,deref_read,*DisplayModelPiece
 ,ModelLine,src/wasm/presentation_glue.cpp,deref_read,*char
 ,ModelLine,src/wasm/presentation_glue.cpp,field_escape,DisplayModelPiece::name
@@ -63533,6 +63542,10 @@ address,function,file,kind,target
 ,PhCommandSend,src/harness/presentation_host.cpp,global_read,s_frameTick@src/harness/presentation_host.cpp
 ,PhCommandSend,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhCommandSend,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, const void *, unsigned int) __attribute__((stdcall)) [PhSinks::Command]"
+,PhFeedDone,src/harness/presentation_host.cpp,function,
+,PhFeedDone,src/harness/presentation_host.cpp,global_escape,s_feedDone@src/harness/presentation_host.cpp
+,PhHasDisplayLine,src/harness/presentation_host.cpp,function,
+,PhHasDisplayLine,src/harness/presentation_host.cpp,global_read,s_displayLine@src/harness/presentation_host.cpp
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,call,_snprintf
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,field_read,PhSinks::Log
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,function,
@@ -63566,16 +63579,17 @@ address,function,file,kind,target
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,ReadLine
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,calloc
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,free
+,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,fseek
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,malloc
-,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,rewind
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,deref_write,*char
-,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_maybe_written,FeedLines::error
+,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::commandLine
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::commands
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::display
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::line
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::scopes
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::sound
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::ui
+,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_read,FeedLines::uiLine
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_write,FeedLines::commandLine
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_write,FeedLines::commands
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,field_write,FeedLines::display
@@ -63594,8 +63608,9 @@ address,function,file,kind,target
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,fn_ref,FeedEnd
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,fn_ref,FeedFinish
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,function,
-,PhNativeFeedOpen,src/harness/presentation_host.cpp,global_read,g_phDisplayScan
-,PhNativeFeedOpen,src/harness/presentation_host.cpp,indirect_call,indirect via void (*)(const char *) __attribute__((stdcall)) [g_phDisplayScan]
+,PhNativeFeedOpen,src/harness/presentation_host.cpp,global_maybe_written,openError@PhNativeFeedOpen
+,PhNativeFeedOpen,src/harness/presentation_host.cpp,global_read,s_displayScan@src/harness/presentation_host.cpp
+,PhNativeFeedOpen,src/harness/presentation_host.cpp,indirect_call,indirect via void (*)(const char *) __attribute__((stdcall)) [s_displayScan]
 ,PhReaderClose,src/harness/presentation_host.cpp,call,free
 ,PhReaderClose,src/harness/presentation_host.cpp,field_read,PhReader::events
 ,PhReaderClose,src/harness/presentation_host.cpp,field_read,PhReader::view
@@ -63656,6 +63671,8 @@ address,function,file,kind,target
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::size
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::view
 ,PhReaderOpen,src/harness/presentation_host.cpp,function,
+,PhReaderOpen,src/harness/presentation_host.cpp,global_read,kViewBytes@src/harness/presentation_host.cpp
+,PhRun,src/harness/presentation_host.cpp,call,PhFeedDone
 ,PhRun,src/harness/presentation_host.cpp,call,PhReaderClose
 ,PhRun,src/harness/presentation_host.cpp,call,PhReaderNext
 ,PhRun,src/harness/presentation_host.cpp,call,PhReaderOpen
@@ -63694,7 +63711,6 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::tick
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::view
 ,PhRun,src/harness/presentation_host.cpp,function,
-,PhRun,src/harness/presentation_host.cpp,global_escape,PhFeedDone
 ,PhRun,src/harness/presentation_host.cpp,global_escape,record@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_escape,view@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_maybe_written,record@PhRun
@@ -63707,6 +63723,12 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const PhFrameRecord *) __attribute__((stdcall)) [PhSinks::FrameBegin]
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const PhFrameRecord *) __attribute__((stdcall)) [PhSinks::FrameEnd]
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, int, int, int) __attribute__((stdcall)) [PhSinks::UiInput]"
+,PhSetDisplayBattle,src/harness/presentation_host.cpp,function,
+,PhSetDisplayBattle,src/harness/presentation_host.cpp,global_write,s_displayBattle@src/harness/presentation_host.cpp
+,PhSetDisplayLine,src/harness/presentation_host.cpp,function,
+,PhSetDisplayLine,src/harness/presentation_host.cpp,global_write,s_displayLine@src/harness/presentation_host.cpp
+,PhSetDisplayScan,src/harness/presentation_host.cpp,function,
+,PhSetDisplayScan,src/harness/presentation_host.cpp,global_write,s_displayScan@src/harness/presentation_host.cpp
 ,PhSetFrameTick,src/harness/presentation_host.cpp,function,
 ,PhSetFrameTick,src/harness/presentation_host.cpp,global_write,s_frameTick@src/harness/presentation_host.cpp
 ,PhSetSinks,src/harness/presentation_host.cpp,function,
@@ -64521,13 +64543,13 @@ address,function,file,kind,target
 ,PresentFrameBegin,src/harness/harness.cpp,global_read,types@PresentFrameBegin
 ,PresentFrameBegin,src/harness/harness.cpp,global_write,messages@PresentFrameBegin
 ,PresentFrameEnd,src/harness/harness.cpp,call,DlFrameEnd
+,PresentFrameEnd,src/harness/harness.cpp,call,PhHasDisplayLine
 ,PresentFrameEnd,src/harness/harness.cpp,call,PrFrame
 ,PresentFrameEnd,src/harness/harness.cpp,call,PrScopes
 ,PresentFrameEnd,src/harness/harness.cpp,field_read,PhFrameRecord::frame
 ,PresentFrameEnd,src/harness/harness.cpp,field_read,PhFrameRecord::steps
 ,PresentFrameEnd,src/harness/harness.cpp,field_read,PhFrameRecord::tick
 ,PresentFrameEnd,src/harness/harness.cpp,function,
-,PresentFrameEnd,src/harness/harness.cpp,global_read,g_phDisplayLine
 ,PresentFrameEnd,src/harness/harness.cpp,global_read,s_displayAll@src/harness/harness.cpp
 ,PresentFrameEnd,src/harness/harness.cpp,global_read,s_presentBlankPalette@src/harness/harness.cpp
 ,PresentFrameEnd,src/harness/harness.cpp,global_write,s_presentLastTick@src/harness/harness.cpp
@@ -64542,6 +64564,9 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,call,GameRef
 ,PresentHandOver,src/harness/harness.cpp,call,PhNativeFeedOpen
 ,PresentHandOver,src/harness/harness.cpp,call,PhRun
+,PresentHandOver,src/harness/harness.cpp,call,PhSetDisplayBattle
+,PresentHandOver,src/harness/harness.cpp,call,PhSetDisplayLine
+,PresentHandOver,src/harness/harness.cpp,call,PhSetDisplayScan
 ,PresentHandOver,src/harness/harness.cpp,call,PhSetSinks
 ,PresentHandOver,src/harness/harness.cpp,call,PrClose
 ,PresentHandOver,src/harness/harness.cpp,call,PrLoadBegins
@@ -64597,9 +64622,6 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_sound@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,sinks@PresentHandOver
-,PresentHandOver,src/harness/harness.cpp,global_write,g_phDisplayBattle
-,PresentHandOver,src/harness/harness.cpp,global_write,g_phDisplayLine
-,PresentHandOver,src/harness/harness.cpp,global_write,g_phDisplayScan
 ,PresentHandOver,src/harness/harness.cpp,global_write,s_commandUnitsWritten@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_write,s_commands@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_write,s_lastTick@src/harness/harness.cpp
@@ -70469,10 +70491,16 @@ address,function,file,kind,target
 ,ReplayFaceAt,src/harness/replay_objects.cpp,fn_ref,FindFace
 ,ReplayFaceAt,src/harness/replay_objects.cpp,function,
 ,ReplayFail,src/harness/display_replay.cpp,call,__builtin_unreachable
+,ReplayFail,src/harness/display_replay.cpp,call,_snprintf
 ,ReplayFail,src/harness/display_replay.cpp,call,host_exit
 ,ReplayFail,src/harness/display_replay.cpp,call,host_log
+,ReplayFail,src/harness/display_replay.cpp,call,longjmp
 ,ReplayFail,src/harness/display_replay.cpp,call,sprintf
+,ReplayFail,src/harness/display_replay.cpp,deref_read,*int
 ,ReplayFail,src/harness/display_replay.cpp,function,
+,ReplayFail,src/harness/display_replay.cpp,global_maybe_written,s_refusal@src/harness/display_replay.cpp
+,ReplayFail,src/harness/display_replay.cpp,global_read,s_refuse@src/harness/display_replay.cpp
+,ReplayFail,src/harness/display_replay.cpp,global_write,s_refusal@src/harness/display_replay.cpp
 ,ReplayFail,src/harness/replay_text.cpp,call,strncpy
 ,ReplayFail,src/harness/replay_text.cpp,function,
 ,ReplayFail,src/harness/replay_text.cpp,global_maybe_written,s_failure
@@ -71818,7 +71846,12 @@ address,function,file,kind,target
 ,RunImport,src/wasm/module_glue.cpp,global_write,s_importDepth
 ,RunImport,src/wasm/module_glue.cpp,global_write,s_importThread
 ,RunImport,src/wasm/module_glue.cpp,indirect_call,indirect via const char *(*const)(wasmtime_val_raw_t *) __attribute__((cdecl)) [GlueImport::function]
+,RunImport,src/wasm/presentation_glue.cpp,call,DdRefusal
+,RunImport,src/wasm/presentation_glue.cpp,call,DdRefuseSet
+,RunImport,src/wasm/presentation_glue.cpp,call,GlueImportError
+,RunImport,src/wasm/presentation_glue.cpp,call,_setjmp
 ,RunImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::function
+,RunImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::name
 ,RunImport,src/wasm/presentation_glue.cpp,function,
 ,RunImport,src/wasm/presentation_glue.cpp,global_read,kImports
 ,RunImport,src/wasm/presentation_glue.cpp,indirect_call,indirect via const char *(*const)(wasmtime_val_raw_t *) __attribute__((cdecl)) [GlueImport::function]
@@ -72008,6 +72041,8 @@ address,function,file,kind,target
 ,RunStartFlood,src/ai/pathfind_hpa.cpp,field_write,Hdr::phase
 ,RunStartFlood,src/ai/pathfind_hpa.cpp,field_write,Hdr::startCost
 ,RunStartFlood,src/ai/pathfind_hpa.cpp,function,
+,SameBytes,src/wasm/presentation_glue.cpp,deref_read,*unsigned char
+,SameBytes,src/wasm/presentation_glue.cpp,function,
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::globals
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::holder
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::holderTag

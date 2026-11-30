@@ -28,6 +28,14 @@ wind_meteors module) and `outbox/ID/ready` make a core request, opened and check
 `SESSION/gate/ID/` on the host (the core only ever runs inside a microVM that script starts) and lets only
 `out/result.json` cross, with `"gate": "coregate"`. Without `--core-image` a core request is answered with an error.
 
+Presentation requests: `outbox/ID/module.wasm`, `outbox/ID/presentation` (the text `tier` or `all`, empty meaning `tier`)
+and `outbox/ID/ready` make a presentation request, opened and checked the same way; a request with `presentation` and
+`core` or `subsystem` is refused. The broker runs `tools/presentationgate.py --check --module MODULE --out DIR [--tier]
+[--game-dir DIR]` in `SESSION/gate/ID/` on the host (`tier` judges the gate tier, `all` every stored recording) and lets only
+the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to a fixed form: the verdict (`equal`,
+`differs` or `refused`), per scope `equal` or the first difference (scenario, frame, tick, scope and item, never the stored
+value), and for `refused` the one line of the module's refusal (`import NAME: text`).
+
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:
 it opens it as it opens a bundle, requires a regular file of at most 1 MiB in UTF-8, and copies it to
@@ -87,6 +95,13 @@ MANIFEST_NAME = "manifest.txt"
 NULL_SHA = "0" * 40
 ORACLEGATE = ROOT / "tools" / "oraclegate.py"
 COREGATE = ROOT / "tools" / "coregate.py"
+PRESENTATIONGATE = ROOT / "tools" / "presentationgate.py"
+PRESENTATION_MODES = ("tier", "all")
+PRESENTATION_VERDICTS = ("equal", "differs", "refused")
+PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
+ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
+SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
+REFUSAL_RE = re.compile(r"(import [A-Za-z0-9_]{1,64}|trap|fuel): [A-Za-z0-9 _.,:;'()/+=-]{1,400}")
 CORE_NOT_CONFIGURED = "the core gate is not configured: the broker has no --core-image"
 ASKPASS = Path(__file__).resolve().parent / "askpass.sh"
 GATE_TIMEOUT = 4 * 3600
@@ -499,7 +514,7 @@ def open_optional(name, dir_fd):
 
 
 def read_request(outbox_fd, name):
-    """Return ("module", wasm, subsystem) or ("core", core, wasm) for a ready request directory, None if not ready; raise ValueError."""
+    """Return ("module", wasm, subsystem), ("core", core, wasm) or ("presentation", wasm, mode) for a ready request directory, None if not ready; raise ValueError."""
     try:
         dir_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=outbox_fd)
     except OSError:
@@ -513,15 +528,15 @@ def read_request(outbox_fd, name):
         if not ID_RE.match(name):
             raise ValueError("bad id")
         try:
-            for file in ("core", "subsystem", "module.wasm"):
+            for file in ("core", "subsystem", "presentation", "module.wasm"):
                 found = open_optional(file, dir_fd)
                 if found:
                     opened[file] = found
         except ValueError as err:
             raise ValueError(f"missing or not a regular file: {err}") from err
-        if "core" in opened and "subsystem" in opened:
-            raise ValueError("a request has either core or subsystem, not both")
-        kind = "core" if "core" in opened else "module"
+        if len({"core", "subsystem", "presentation"} & set(opened)) > 1:
+            raise ValueError("a request has one of core, subsystem and presentation")
+        kind = "core" if "core" in opened else "presentation" if "presentation" in opened else "module"
         if kind == "module" and "subsystem" not in opened:
             raise ValueError("missing or not a regular file: subsystem")
         if "module.wasm" not in opened:
@@ -546,6 +561,11 @@ def read_request(outbox_fd, name):
         if not taken["core"].startswith(ELF_MAGIC):
             raise ValueError("not an ELF executable")
         return "core", taken["core"], wasm
+    if kind == "presentation":
+        mode = taken["presentation"].decode(errors="replace").strip() or "tier"
+        if mode not in PRESENTATION_MODES:
+            raise ValueError("bad presentation mode: tier or all")
+        return "presentation", wasm, mode
     subsystem = taken["subsystem"].decode(errors="replace").strip()
     if not SUBSYSTEM_RE.match(subsystem):
         raise ValueError("bad subsystem name")
@@ -629,6 +649,88 @@ def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=
     return gate
 
 
+def make_presentation_gate(session, command=None, timeout=GATE_TIMEOUT, game_dir=None):
+    """Return a gate that runs presentationgate on a presentation module and lets only its filtered result.json cross.
+
+    `command` is the argv prefix of the judge (default: this interpreter and tools/presentationgate.py). It runs as
+    `command --check --module MODULE --out DIR [--tier]` in SESSION/gate/ID/ on the host, with `--game-dir GAME_DIR` when set.
+    """
+    prefix = list(command) if command else [sys.executable, str(PRESENTATIONGATE)]
+    extra = ["--game-dir", str(game_dir)] if game_dir else []
+
+    def gate(wasm, mode, request_id):
+        work = Path(session) / "gate" / request_id
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+        module = work / "module.wasm"
+        module.write_bytes(wasm)
+        out = work / "out"
+        out.mkdir()
+        try:
+            run = subprocess.run(
+                [*prefix, "--check", "--module", str(module), "--out", str(out), *(["--tier"] if mode == "tier" else []), *extra],
+                cwd=work, capture_output=True, text=True, timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            return {"gate": "presentationgate", "id": request_id, "error": f"the gate timed out after {timeout}s", "reason": "host-timeout"}
+        (work / "gate.log").write_text(run.stdout + run.stderr)
+        return presentation_result(filter_result(out / "result.json", request_id, run.returncode, "presentationgate"), request_id)
+
+    return gate
+
+
+def first_difference(value):
+    """Return the fixed form of a scope's first difference (scenario, frame, tick, scope, item), or None when it is not one."""
+    if not isinstance(value, dict):
+        return None
+    scenario, scope, item = value.get("scenario"), value.get("scope"), value.get("item")
+    if not (isinstance(scenario, str) and SCENARIO_RE.match(scenario) and scope in PRESENTATION_SCOPES
+            and isinstance(item, str) and ITEM_RE.match(item)):
+        return None
+    numbers = {}
+    for key in ("frame", "tick"):
+        number = value.get(key)
+        if number is not None and not (type(number) is int and 0 <= number < 2**31):
+            return None
+        numbers[key] = number
+    return {"scenario": scenario, "frame": numbers["frame"], "tick": numbers["tick"], "scope": scope, "item": item}
+
+
+def presentation_result(result, request_id):
+    """Cut a presentation gate's result to the verdict, each scope's `equal` or first difference, and a refusal line.
+
+    Anything else in it, the stored values a difference came from included, is dropped; a result of another form is an error."""
+    if "error" in result:
+        return result
+    bad = {"gate": "presentationgate", "id": request_id, "error": "the gate stopped with an error", "reason": "unknown"}
+    verdict = result.get("verdict")
+    if verdict not in PRESENTATION_VERDICTS:
+        return bad
+    kept = {"gate": "presentationgate", "id": request_id, "verdict": verdict}
+    if verdict == "refused":
+        refusal = result.get("refusal")
+        if not (isinstance(refusal, str) and REFUSAL_RE.fullmatch(refusal)):
+            refusal = "the module was refused"
+        kept["refusal"] = refusal
+        return kept
+    scopes = result.get("scopes")
+    if not isinstance(scopes, dict):
+        return bad
+    kept["scopes"] = {}
+    for scope in PRESENTATION_SCOPES:
+        if scope not in scopes:
+            continue
+        value = scopes[scope]
+        if value != "equal":
+            value = first_difference(value)
+            if value is None:
+                return bad
+        kept["scopes"][scope] = value
+    if (verdict == "equal") != all(v == "equal" for v in kept["scopes"].values()):
+        return bad
+    return kept
+
+
 def filter_result(path, request_id, code, gate="oraclegate"):
     """Return the parsed result.json at path (and nothing else of the gate's output), or an error result."""
     try:
@@ -662,11 +764,12 @@ def no_gate(first, second, request_id):
     return {"gate": "none", "id": request_id, "error": NO_GATE}
 
 
-def process_mailbox(session, gate=None, core_gate=None):
+def process_mailbox(session, gate=None, core_gate=None, presentation_gate=None):
     """Answer every ready request that has no result yet; return the ids answered."""
     session = Path(session)
     answered = []
     gate = gate or make_gate(session)
+    presentation_gate = presentation_gate or make_presentation_gate(session)
     outbox_fd = open_outbox(session)
     try:
         for request_id in sorted(os.listdir(outbox_fd)):
@@ -682,6 +785,9 @@ def process_mailbox(session, gate=None, core_gate=None):
                         "gate": "coregate", "id": request_id, "error": CORE_NOT_CONFIGURED,
                     }
                     detail = "core"
+                elif kind == "presentation":
+                    result = presentation_gate(first, second, request_id)
+                    detail = f"presentation {second}"
                 else:
                     result = gate(first, second, request_id)
                     detail = f"subsystem {second}"
@@ -699,25 +805,25 @@ def process_mailbox(session, gate=None, core_gate=None):
     return answered
 
 
-def one_pass(session, push=None, gate=None, core_gate=None, review=False):
+def one_pass(session, push=None, gate=None, core_gate=None, review=False, presentation_gate=None):
     """Sync the bundle (and the review when `review`), push when `push` (a dict of push_branches options) is given, answer the mailbox."""
     sync_refs(session)
     if review:
         take_review(session)
     if push:
         push_branches(session, **push)
-    return process_mailbox(session, gate, core_gate)
+    return process_mailbox(session, gate, core_gate, presentation_gate)
 
 
-def serve(session, interval, push=None, gate=None, core_gate=None, review=False):
+def serve(session, interval, push=None, gate=None, core_gate=None, review=False, presentation_gate=None):
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
     signal.signal(signal.SIGINT, lambda *_: stop.append(1))
     log(session, "broker started")
     while not stop:
-        one_pass(session, push, gate, core_gate, review)
+        one_pass(session, push, gate, core_gate, review, presentation_gate)
         time.sleep(interval)
-    one_pass(session, push, gate, core_gate, review)
+    one_pass(session, push, gate, core_gate, review, presentation_gate)
     log(session, "broker stopped")
     return 0
 
@@ -742,14 +848,15 @@ def main(argv=None):
         "token_file": args.btm_token_file, "remote": args.btm_remote, "repo": args.btm_repo, "api_base": args.api_base,
     }
     if args.review:
-        gate = core_gate = no_gate
+        gate = core_gate = presentation_gate = no_gate
     else:
+        presentation_gate = make_presentation_gate(args.session, timeout=args.gate_timeout, game_dir=args.game_dir)
         gate = make_gate(args.session, timeout=args.gate_timeout, game_dir=args.game_dir)
         core_gate = make_core_gate(args.session, args.core_image, timeout=args.gate_timeout, game_dir=args.game_dir) if args.core_image else None
     if args.cmd == "once":
-        print(json.dumps(one_pass(args.session, push, gate, core_gate, args.review)))
+        print(json.dumps(one_pass(args.session, push, gate, core_gate, args.review, presentation_gate)))
         return 0
-    return serve(args.session, args.interval, push, gate, core_gate, args.review)
+    return serve(args.session, args.interval, push, gate, core_gate, args.review, presentation_gate)
 
 
 if __name__ == "__main__":

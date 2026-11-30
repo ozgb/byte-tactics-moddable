@@ -200,6 +200,7 @@ CONTENTS = [
     ("file", "docs/ui-log.md", "the UI log format"),
     ("file", "docs/events-log.md", "the sim event log format and its digest"),
     ("file", "docs/display-log.md", "the display log format, its orders and its digest"),
+    ("dir", "reference/presentation", "the stored presentation recordings (what a presentation module is driven from) and their scope digests (what it is judged on)"),
     ("file", "docs/presentation-recordings.md", "the presentation recording and its scope digests: what a presentation is driven from, and the digests its output is judged on"),
     ("file", "tools/presentationrec.py", "reads a presentation recording and rebuilds its views, standard library only"),
     ("file", "tools/displaylog.py", "makes the digest of a display list and compares lists and digests, standard library only"),

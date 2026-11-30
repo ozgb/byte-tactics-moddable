@@ -7,7 +7,8 @@
 
 It is the in-repo engine as one program: `hash` is tools/tracerehash.py, `commands` delivers the commands of a script in
 the order the harness delivers them, `rand` and `events` are build/modern/core_state_adapter.exe, `loader` and `fuel`
-build/modern/core_wasm_adapter.exe, `host` the WASM replay of build/modern/replay_native_test.exe, `files`
+build/modern/core_wasm_adapter.exe, `host` the WASM replay of build/modern/replay_native_test.exe (and its
+`presentation` calls the presentation host in build/modern/core_presentation_adapter.exe), `files`
 build/modern/files_adapter.exe, `console` the game's console code in build/modern/core_console_adapter.exe and `runtime`
 lib/bitexact and LIBCMT in build/modern/core_runtime_adapter.exe, each under Wine. The console adapter writes each
 event's kind as a number, and this program names it from data/trace_schema.json; the runtime adapter reads and writes
@@ -115,7 +116,7 @@ def answer_python(group: str, calls_path: str, out_path: str) -> int:
 def beside_modules(calls_path: str, build: Path) -> None:
     """The replayer loads the runtime from beside the module, so put the build's runtime there."""
     for call in read_calls(calls_path):
-        where = Path(call[2]).resolve().parent
+        where = Path(call[-1]).resolve().parent
         for name in ("wasmtime_host.dll", "modules.json"):
             if not (where / name).exists():
                 shutil.copyfile(build / name, where / name)
@@ -249,6 +250,8 @@ def main(argv: list[str]) -> int:
         return wine(build / "core_wasm_adapter.exe", argv)
     if group == "host":
         beside_modules(argv[1], build)
+        if any(call[0] == "presentation" for call in read_calls(argv[1])):
+            return wine(build / "core_presentation_adapter.exe", argv)
         return wine(build / "replay_native_test.exe", ["--core", *argv])
     if group == "console":
         return answer_console(build, argv[1], argv[2])

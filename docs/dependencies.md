@@ -14,7 +14,7 @@ An edge is a writer, a reader, an item and a phase. The class is the first that 
 - **read-only**: the reader reads the item and no run shows anyone writing it in that phase.
 - **unobserved**: an edge of data/coupling.csv that no run enters.
 
-Edges in data/dependencies.csv: 78 ordered, 306 immediate, 16 deferrable, 1200 read-only, 1537 unobserved.
+Edges in data/dependencies.csv: 78 ordered, 306 immediate, 16 deferrable, 1200 read-only, 1536 unobserved.
 
 ## Cutting rule
 
@@ -27,13 +27,13 @@ S can be cut from T when no edge between them, in either direction, is `immediat
 | wind_meteors | 0 | 0 | 0 | 18 | 126 | 14 of 14 |
 | economy | 0 | 42 | 0 | 4 | 85 | 5 of 14 |
 | features | 15 | 16 | 3 | 78 | 207 | 8 of 14 |
-| ai | 13 | 24 | 3 | 101 | 235 | 5 of 14 |
+| ai | 13 | 24 | 3 | 101 | 234 | 5 of 14 |
 | pathfinding | 0 | 0 | 0 | 66 | 57 | 14 of 14 |
 | weapons | 31 | 71 | 3 | 225 | 208 | 4 of 14 |
 | targeting | 11 | 31 | 1 | 36 | 111 | 5 of 14 |
 | los_radar | 6 | 41 | 2 | 128 | 273 | 5 of 14 |
 | orders | 19 | 56 | 9 | 134 | 299 | 4 of 14 |
-| units | 30 | 187 | 6 | 86 | 440 | 3 of 14 |
+| units | 30 | 187 | 6 | 86 | 439 | 3 of 14 |
 | players | 6 | 15 | 1 | 79 | 304 | 9 of 14 |
 | map | 9 | 47 | 2 | 92 | 247 | 4 of 14 |
 | scripts | 16 | 39 | 0 | 28 | 137 | 9 of 14 |
@@ -620,7 +620,7 @@ The 15 groups with the most rows are shown.
 | immediate | 0 | 24 |
 | deferrable | 1 | 2 |
 | read-only | 0 | 101 |
-| unobserved | 74 | 161 |
+| unobserved | 74 | 160 |
 
 **Ordered** (13).
 
@@ -698,7 +698,7 @@ The 15 groups with the most rows are shown.
 | players | 6 | 32 |
 | scripts | 4 | 4 |
 | targeting | 4 | 4 |
-| units | 7 | 44 |
+| units | 7 | 43 |
 | weapons | 5 | 8 |
 | wind_meteors | 5 | 7 |
 
@@ -1658,7 +1658,7 @@ The 15 groups with the most rows are shown.
 | immediate | 163 | 24 |
 | deferrable | 6 | 0 |
 | read-only | 0 | 86 |
-| unobserved | 307 | 133 |
+| unobserved | 306 | 133 |
 
 **Ordered** (30).
 
@@ -1763,7 +1763,7 @@ The 40 rows with the most runs are shown; the other 147 are in data/dependencies
 
 | other | units is writer | units is reader |
 |---|---|---|
-| ai | 44 | 7 |
+| ai | 43 | 7 |
 | economy | 4 | 1 |
 | features | 13 | 7 |
 | los_radar | 29 | 10 |

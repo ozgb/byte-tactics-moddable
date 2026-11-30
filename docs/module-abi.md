@@ -898,6 +898,14 @@ needs the language prefix of the translation table, which no import gives. Map's
 no window or scratch area has to hold one. Map's entry imports no `files.Bank*` service for the same reason: the
 saved-game bank is used only by those slots.
 
+**The load-class slots.** A load-class engine slot loads or frees what a subsystem builds before tick 0, and no
+recording covers it; ozgb/btm#43 tracks moving them into the modules. Ai's are `ResetAIPlayers`, `LoadProfiles`,
+`ParseDownloadableAiWeightScripts` and `ReparseAiWeightScriptsIfLimitNotSticky`: they read the AI script files and run
+the command parser over them, which no import gives. Ai's `Apply` takes `RELOAD_PROFILES` without them: the module resets
+the unit tables of every active computer player and returns 1. The console publishes it outside the tick, where it is
+delivered at once, and then calls `LoadProfiles`. Ai's `DumpPlayerAI` stays in the engine too, as a dump query: it writes its report to a file, and no
+service writes one.
+
 `tools/speclint.py` reads the first two columns of this table from the kit's copy of this page: a spec may name a
 recorded call of the first column (to say which recorded line an import makes) as well as its import.
 
@@ -1043,8 +1051,10 @@ A module's budget belongs to that build.
 ### 11.3 Budgets
 
 - `fuel_budget` is an integer from 1 to 2147483647. The game manifest's value is ten times the
-  most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum);
-  the reference's `statics` run checks its stubbed run against the same budget.
+  most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum). The
+  maximum includes the load window: the slot calls before tick 1 (a module's load-time work, such as the
+  creation of the players) are metered as one window under the same budget, and the record names it
+  `load`. The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
 
 ## 12. No hidden state

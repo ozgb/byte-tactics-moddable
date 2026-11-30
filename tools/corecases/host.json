@@ -338,5 +338,131 @@
     "host/movement_class_word_goal.wasm"
    ]
   ]
+ },
+ {
+  "name": "send_pointer",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_pointer.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_past",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_past.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_kind",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_kind.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_cancel_larger",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_cancel_larger.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_cancel_smaller",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_cancel_smaller.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_leave_game_larger",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_leave_game_larger.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_leave_game_smaller",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_leave_game_smaller.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_compact_ranks_larger",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_compact_ranks_larger.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_compact_ranks_smaller",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_compact_ranks_smaller.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_forget_attacker_larger",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_forget_attacker_larger.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_size_forget_attacker_smaller",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_size_forget_attacker_smaller.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_pair_pointer_past",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_pair_pointer_past.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_pair_past_kind",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_pair_past_kind.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "send_pair_kind_size",
+  "calls": [
+   [
+    "presentation",
+    "host/presentation_send_pair_kind_size.wasm"
+   ]
+  ]
  }
 ]

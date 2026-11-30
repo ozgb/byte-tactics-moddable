@@ -34,6 +34,7 @@ import functools
 import hashlib
 import json
 import lzma
+import re
 import shutil
 import sys
 import tempfile
@@ -638,9 +639,10 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
     return judge(stored, got, scopes)
 
 
-def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
-          jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext) -> tuple[bool, list[str]]:
-    """(whether every compared scope is equal, the report: a line for each scenario and scope)."""
+def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
+                  jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext
+                  ) -> dict[str, dict[str, Difference | None | str] | str]:
+    """The result of each scenario in `names`: each scope's result, or a note that the scenario is left out."""
     results: dict[str, dict[str, Difference | None | str] | str] = {}
 
     def one(name: str) -> tuple[str, dict[str, Difference | None | str] | str]:
@@ -652,6 +654,11 @@ def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, result in pool.map(one, names):
             results[name] = result
+    return results
+
+
+def report(names: list[str], results: dict[str, dict[str, Difference | None | str] | str]) -> tuple[bool, list[str]]:
+    """(whether every compared scope is equal, the report: a line for each scenario and scope)."""
     lines: list[str] = []
     ok = True
     for name in names:
@@ -668,6 +675,57 @@ def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, 
     return ok, lines
 
 
+def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
+          jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext) -> tuple[bool, list[str]]:
+    """(whether every compared scope is equal, the report: a line for each scenario and scope)."""
+    return report(names, check_results(exe, game_dir, names, scopes, native, module, jobs, slot))
+
+
+def result_json(names: list[str], results: dict[str, dict[str, Difference | None | str] | str]) -> dict:
+    """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
+
+    A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it."""
+    scopes: dict[str, str | dict] = {}
+    for name in names:
+        result = results[name]
+        if isinstance(result, str):
+            continue
+        for scope, value in result.items():
+            if isinstance(value, Difference) and not isinstance(scopes.get(scope), dict):
+                scopes[scope] = {"scenario": name, "frame": value.frame, "tick": value.tick, "scope": scope, "item": value.item}
+            else:
+                scopes.setdefault(scope, "equal")
+    verdict = "equal" if all(v == "equal" for v in scopes.values()) and scopes else "differs"
+    return {"format": 1, "verdict": verdict, "scopes": scopes}
+
+
+def refusal_line(error: tracediff.Error) -> str | None:
+    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
+    found = re.search(r"logs and screenshots: (.+)/", str(error))
+    if not found:
+        return None
+    directory = ROOT / found[1]
+    log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
+    shutil.rmtree(directory, ignore_errors=True)
+    return refusal_of(log)
+
+
+def refusal_of(log: str) -> str | None:
+    """The refusal in a run's log: `fuel: ...` when the module ran out of fuel, `import NAME: text` for a refused call,
+    `trap: ...` for a trap, None for another end."""
+    if "presentation ran out of fuel" in log:
+        return "fuel: the module ran out of fuel"
+    line = re.search(r"Caused by:\\n    (import [A-Za-z0-9_]+: [^\\\n]+)\\n", log)
+    if line:
+        return line[1]
+    return "trap: the module trapped" if "presentation trapped" in log else None
+
+
+def write_result(out: Path, result: dict) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "result.json").write_text(json.dumps(result, sort_keys=True) + "\n")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scenarios", nargs="*", help="scenario names (default: every scenario with a stored recording)")
@@ -680,6 +738,7 @@ def main() -> int:
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--module", type=Path, help="a presentation module (.wasm) the host loads")
     group.add_argument("--native", action="store_true", help="the presentation is the engine's own: feed the host a native run's output")
+    ap.add_argument("--out", type=Path, help="write result.json here (with --check --module): the verdict and each scope's first difference")
     ap.add_argument("--jobs", type=int, default=2, help="scenarios hosted at once (default 2)")
     args = ap.parse_args()
     if args.check == args.list:
@@ -702,11 +761,23 @@ def main() -> int:
         if args.module is not None and not args.module.is_file():
             raise Error(f"no module {args.module}")
         import reference
-        ok, lines = check(args.exe, args.game_dir, names, tuple(args.scope or SCOPES), args.native, args.module, args.jobs,
-                          reference.run_slot)
+        if args.out is not None and args.module is None:
+            ap.error("--out needs --module")
+        results = check_results(args.exe, args.game_dir, names, tuple(args.scope or SCOPES), args.native, args.module, args.jobs,
+                                reference.run_slot)
+        ok, lines = report(names, results)
         print("\n".join(lines))
+        if args.out is not None:
+            write_result(args.out, result_json(names, results))
         return 0 if ok else 1
-    except (Error, tracediff.Error, OSError, lzma.LZMAError, ValueError) as e:
+    except tracediff.Error as e:
+        print(f"presentationgate: {e}", file=sys.stderr)
+        if args.out is not None:
+            refusal = refusal_line(e)
+            write_result(args.out, {"format": 1, "verdict": "refused", "refusal": refusal} if refusal and args.module else
+                         {"format": 1, "error": "the gate stopped with an error", "reason": "unknown"})
+        return 2
+    except (Error, OSError, lzma.LZMAError, ValueError) as e:
         print(f"presentationgate: {e}", file=sys.stderr)
         return 2
 

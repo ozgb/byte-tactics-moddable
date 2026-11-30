@@ -62,6 +62,9 @@ struct GlueModule {
     long long fuelBudget;
     int fuelOpen;
     int fuelTick;
+    int fuelLoadPending;
+    unsigned fuelLoadUsed;
+    int fuelLoadTick;
     unsigned words[GLUE_WORD_COUNT];
     void* region;
     const void* world;
@@ -82,6 +85,7 @@ void __stdcall GlueUseSeam(GlueModule* glue);
 int __stdcall GlueDeferFatal(const char* text);
 int __stdcall GlueFatalPending();
 int __stdcall GlueFuelClose(GlueModule* glue, unsigned* used);
+int __stdcall GlueFuelTakeLoad(GlueModule* glue, unsigned* used, int* tick);
 int __stdcall GlueOutOfFuel(unsigned* budget, const char** module);
 void __stdcall GlueDataRanges(GlueModule* glue, unsigned* addresses, unsigned* count);
 void __stdcall GlueTimeNative(GlueModule* glue);

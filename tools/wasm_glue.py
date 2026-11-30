@@ -46,7 +46,6 @@ BLOCKED = {
     "economy": "a static object with a destructor (ConstructedElement) needs __cxa_atexit, and SimBlockTrack has no import",
     "features": "map/features.cpp mixes the load code (std::vector of TdfFile*, insert and std::copy) with the kept slots, "
                 "and the GAF services, which the glue does not give until the frame tables are in the shared memory",
-    "ai": "std::vector in ai_player.cpp and squads.cpp, file output (FilePrintf, sprintf) and the command parser",
     "pathfinding": "the direction and turn tables (g_dirDeltaX, g_dirDeltaZ, g_turnCosts) live in another file, and "
                    "PathGoalDistance, PathGoalCells and PathGoalContains are direct calls with no import",
     "weapons": "about 20 engine calls with no import (AngleOfVector, SolveLaunchAngle, InitProjectile, CalcAimAngles, "
@@ -75,6 +74,7 @@ ENGINE_SLOTS = {
     ("map", "FreePassMaps"): "load class: frees the pass maps when the map is unloaded",
     ("map", "AllocateBuckets"): "load class: allocates the spatial buckets when the map is loaded",
     ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
+    ("ai", "DumpPlayerAI"): "a dump query: writes its report to a file, which no import gives a module",
 }
 
 WRITTEN_UNCONDITIONALLY = {("map", "PickRandomReclaimableResourcesInRadius")}

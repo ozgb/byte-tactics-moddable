@@ -458,8 +458,6 @@ listed under them). Entry points that run no other subsystem's step are left out
 
 1. a draw from the Park-Miller generator (`rng`)
 1. a call into units outside its interface
-1. `mission.GetNameSlot`: query
-1. `units.UnitTypeSetAddTypeOrCategory`: mixed
 
 ### `ai.UpdatePlayerAI`
 
@@ -1194,13 +1192,11 @@ is not listed.
 | caller | entry point | class |
 |---|---|---|
 | ai | `economy.GetEnergyUse` | mixed |
-| ai | `mission.GetNameSlot` | query |
 | ai | `orders.Apply` | mixed |
 | ai | `targeting.Apply` | mixed |
 | ai | `targeting.FindWeaponTarget` | mixed |
 | ai | `targeting.GetWeaponTargetUnit` | query |
 | ai | `units.Apply` | mixed |
-| ai | `units.UnitTypeSetAddTypeOrCategory` | mixed |
 | ai | `weapons.FindTargetableProjectile` | query |
 | economy | `ai.Apply` | mixed |
 | economy | `features.Apply` | mixed |
@@ -1579,18 +1575,18 @@ it writes and reads, and how many of its edges fall inside one entity's update.
 | wind_meteors | 0 / 0 | 0 / 0 | 0 / 2 | 1 / 0 | 0 | 0 | 0 |
 | economy | 0 / 0 | 1 / 1 | 1 / 2 | 9 / 7 | 39 | 3 | 41 |
 | features | 1 / 0 | 6 / 5 | 1 / 0 | 9 / 6 | 13 | 3 | 16 |
-| ai | 0 / 0 | 3 / 0 | 0 / 2 | 6 / 4 | 0 | 24 | 24 |
+| ai | 0 / 0 | 2 / 0 | 0 / 2 | 5 / 4 | 0 | 24 | 24 |
 | pathfinding | 1 / 0 | 1 / 0 | 2 / 3 | 0 / 1 | 0 | 0 | 0 |
 | weapons | 0 / 2 | 10 / 5 | 0 / 2 | 11 / 5 | 19 | 52 | 71 |
 | targeting | 1 / 0 | 3 / 4 | 0 / 0 | 2 / 7 | 3 | 28 | 31 |
 | los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 30 | 40 |
 | orders | 3 / 0 | 21 / 2 | 1 / 3 | 30 / 6 | 8 | 48 | 56 |
-| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 19 | 163 | 24 | 187 |
+| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 18 | 163 | 24 | 187 |
 | players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 2 | 13 | 13 |
 | map | 0 / 1 | 3 / 15 | 0 / 2 | 1 / 8 | 16 | 31 | 47 |
 | scripts | 0 / 0 | 1 / 9 | 0 / 7 | 0 / 15 | 16 | 23 | 39 |
 | movement | 0 / 0 | 3 / 1 | 3 / 2 | 9 / 12 | 16 | 27 | 43 |
-| mission | 0 / 4 | 0 / 1 | 0 / 0 | 0 / 4 | 0 | 0 | 0 |
+| mission | 0 / 4 | 0 / 0 | 0 / 0 | 0 / 4 | 0 | 0 | 0 |
 
 ## Routes
 

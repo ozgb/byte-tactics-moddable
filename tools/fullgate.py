@@ -11,7 +11,7 @@
 The pull request gate plays the tier; the full `reference.py --check` runs on the tip of moddable nightly, when
 a merge since the last run needed a gate (issue #631). The maintainer runs it when `due` exits 1, then comments
 on tracking issue #632: `Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n>
-equal, coverage: <result>, match setup: <n> of 15 ok[, replay: <n> of <n> equal]`. The newest comment of that form names the last full run. The merges counted are the first-parent merge commits `Merge pull request #N`
+equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>[, replay: <n> of <n> equal]`. The newest comment of that form names the last full run. The merges counted are the first-parent merge commits `Merge pull request #N`
 on origin/moddable after that sha whose diff against their first parent touches GATE_PATHS, the paths
 reference/README.md, "Gate", says need a gate (test_fullgate.py checks the two agree).
 
@@ -26,7 +26,10 @@ data/coverage.csv goes stale a periodic run says so (issue #770). The comment's 
 `build failed`, or `failed`, or `not finished`.
 
 Last, on a fresh prefix, `run` plays `tools/test_matchsetup.py` on the exe (issue #1158), whose checks need Wine and so
-run in no pull request's CI. The comment's match setup field is its `<n> of 15 ok` line, or `not finished`.
+run in no pull request's CI. The comment's match setup field is its `<n> of 15 ok` line, or `not finished`. After it
+`run` plays `tools/test_wasm_modules.py LoaderRefusalTests` on the exe (issue #1326), the only test of the exe refusing a
+modules.json from another tree, which CI skips for want of the game's DLLs. The comment's loader refusal field is `ok`,
+`skipped` (counted as a failure, exit 1), `failed` or `not finished`.
 
 With --replay, which the nightly run passes, `run` then plays `tools/replay.py --check` on the exe on a fresh prefix
 (issue #1156): every stored seam call recording recorded again and compared, so that recordings a change made stale show
@@ -76,6 +79,8 @@ EQUAL_LINE = re.compile(r"^(\d+) of (\d+) scenarios equal, total ", re.MULTILINE
 POINTERS_OK = re.compile(r"^(?:\[(\w+)\] )?block pointers: all covered by ", re.MULTILINE)
 COVERAGE_OK = re.compile(r"^coverage: no subsystem fell$", re.MULTILINE)
 MATCH_SETUP_LINE = re.compile(r"^(\d+ of \d+) ok$", re.MULTILINE)
+LOADER_OK = re.compile(r"^OK$", re.MULTILINE)
+LOADER_SKIPPED = re.compile(r"^test_\w+ \(.*\) \.\.\. skipped", re.MULTILINE)
 REPLAY_LINE = re.compile(r"^[\w.-]+(?:/[\w.-]+)+\.txt: (equal|differs)", re.MULTILINE)
 POINTERS_BAD = re.compile(r"^(?:\[(\w+)\] )?(\d+) problems with the pointers out of the block", re.MULTILINE)
 CHECK_COMMAND = ["uv", "run", "tools/reference.py", "--check", "--no-cache"]
@@ -186,6 +191,15 @@ def match_setup_result(output: str) -> str:
     return f"{match.group(1)} ok" if match else "not finished"
 
 
+def loader_refusal_result(code: int, output: str) -> str:
+    """The loader refusal field: `ok`, `skipped` when the tests did not play, `failed`, or `not finished`."""
+    if LOADER_SKIPPED.search(output):
+        return "skipped"
+    if code == 0 and LOADER_OK.search(output):
+        return "ok"
+    return "failed" if output.strip() else "not finished"
+
+
 def replay_result(output: str) -> str:
     """The replay field: `<n> of <n> equal` from the per-recording lines of a replay.py --check run, or `not finished`."""
     verdicts = REPLAY_LINE.findall(output)
@@ -193,8 +207,9 @@ def replay_result(output: str) -> str:
 
 
 def comment_text(sha: str, check: tuple[int, str], roundtrip: tuple[int, str], coverage: tuple[int, str],
-                 matchsetup: tuple[int, str], replay: tuple[int, str] | None = None) -> str:
-    """The comment for issue #632 from the exit status and output of the both-modes run, the round trip run, the coverage check, the match setup test and, when it ran, the replay check."""
+                 matchsetup: tuple[int, str], replay: tuple[int, str] | None = None,
+                 loader: tuple[int, str] | None = None) -> str:
+    """The comment for issue #632 from the exit status and output of the both-modes run, the round trip run, the coverage check, the match setup test, the loader refusal tests and, when it ran, the replay check."""
     (code, output), (trip_code, trip_output), (cov_code, cov_output), (setup_code, setup_output) = check, roundtrip, coverage, matchsetup
     text = (f"Full gate on {sha}: {equal_count(output)} equal (both modes), block pointers: {pointer_result(output)}, "
             f"round trip: {equal_count(trip_output)} equal, coverage: {coverage_result(cov_code, cov_output)}")
@@ -203,6 +218,9 @@ def comment_text(sha: str, check: tuple[int, str], roundtrip: tuple[int, str], c
         text += f" (block pointers: {trip_pointers})"
     text += f", match setup: {match_setup_result(setup_output)}"
     statuses = [("both modes", code), ("round trip", trip_code), ("coverage", cov_code), ("match setup", setup_code)]
+    if loader is not None:
+        text += f", loader refusal: {loader_refusal_result(*loader)}"
+        statuses.append(("loader refusal", loader[0]))
     if replay is not None:
         text += f", replay: {replay_result(replay[1])}"
         statuses.append(("replay", replay[0]))
@@ -217,10 +235,11 @@ def play(args: list[str], log: Path | None, what: str) -> tuple[int, str]:
     return stream(CHECK_COMMAND + args, log, what)
 
 
-def stream(command: list[str], log: Path | None, what: str) -> tuple[int, str]:
+def stream(command: list[str], log: Path | None, what: str, env: dict[str, str] | None = None) -> tuple[int, str]:
     """Run `command` in the repository, copying its output to stderr (and to `log`) as it comes; (exit status, output)."""
     print(f"fullgate: {what}: {' '.join(command)}", file=sys.stderr, flush=True)
-    process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                               env=None if env is None else dict(os.environ, **env))
     lines = []
     for line in process.stdout:
         sys.stderr.write(line)
@@ -249,13 +268,20 @@ def match_setup(exe: list[str], log: Path | None) -> tuple[int, str]:
     return stream(["uv", "run", "tools/test_matchsetup.py", *exe], log, "match setup")
 
 
+def loader_refusal(exe: str, game_dir: str | None, log: Path | None) -> tuple[int, str]:
+    """Play tools/test_wasm_modules.py LoaderRefusalTests on the exe; (exit status, output), a skip counted as exit 1."""
+    env = {"BT_EXE": str(ROOT / exe)} | ({"BT_GAME_DIR": game_dir} if game_dir else {})
+    code, output = stream(["uv", "run", "tools/test_wasm_modules.py", "-v", "LoaderRefusalTests"], log, "loader refusal", env)
+    return (1 if code == 0 and LOADER_SKIPPED.search(output) else code), output
+
+
 def replay_check(exe: list[str], log: Path | None) -> tuple[int, str]:
     """Play tools/replay.py --check on the exe; (exit status, output)."""
     return stream(["uv", "run", "tools/replay.py", "--check", *exe], log, "replay")
 
 
 def run(args: argparse.Namespace) -> int:
-    """Play the both-modes check, the round trip check, the coverage check, the match setup test and with --replay the replay check, and print the comment for issue #632."""
+    """Play the both-modes check, the round trip check, the coverage check, the match setup test, the loader refusal tests and with --replay the replay check, and print the comment for issue #632."""
     sha = args.sha or git("rev-parse", "HEAD").strip()
     exe = ["--exe", args.exe] + (["--game-dir", args.game_dir] if args.game_dir else [])
     log = Path(args.log) if args.log else None
@@ -276,17 +302,18 @@ def run(args: argparse.Namespace) -> int:
     results.append(match_setup(exe, log))
     seconds = int(time.time() - started)
     print(f"fullgate: match setup took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
+    loader = loader_refusal(args.exe, args.game_dir, log)
     if args.replay:
         shutil.rmtree(ROOT / "build/playtest/prefix", ignore_errors=True)
         started = time.time()
         results.append(replay_check(exe, log))
         seconds = int(time.time() - started)
         print(f"fullgate: replay took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
-    text = comment_text(sha, *results)
+    text = comment_text(sha, *results, loader=loader)
     if args.out:
         Path(args.out).write_text(text + "\n")
     print(text)
-    return next((1 if code == BUILD_FAILED else code for code, _ in results if code != 0), 0)
+    return next((1 if code == BUILD_FAILED else code for code, _ in results + [loader] if code != 0), 0)
 
 
 def main() -> int:

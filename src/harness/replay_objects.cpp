@@ -1553,7 +1553,7 @@ void Visit(ReplayReach& reach, ReplayObjectTable& table, bool assign, unsigned s
         return;
     }
     reach.slots[slot] = (short)reach.count;
-    if (assign && kReplayObjectKinds[kind].scope == RS_STATE && !ReplayIsEmbedded(kind, object, table))
+    if (assign && kReplayObjectKinds[kind].scope == RS_STATE && kReplayObjectKinds[kind].insideCount == 0 && !ReplayIsEmbedded(kind, object, table))
         table.Name(kind, object);
     reach.kind[reach.count] = kind;
     reach.object[reach.count] = object;

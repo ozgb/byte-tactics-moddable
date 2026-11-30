@@ -1825,6 +1825,11 @@ def check_forms(where: str, args: list[dict], result: dict | None, ann: dict) ->
                 errors.append("%s: %s needs a `capacity` that names an integer argument" % (where, label))
         elif a["mode"] in ("bytes-in", "bytes-out"):
             check_length(where, a, label, args, errors)
+            if "idsOf" in a:
+                if a["mode"] != "bytes-out" or a.get("resultElem") != "u16" or a["idsOf"] != "Unit":
+                    errors.append("%s: `idsOf` of %s is on a bytes-out argument with `resultElem` u16, and names Unit" % (where, label))
+                if a.get("importer") not in {m[0] for m in seam_members()}:
+                    errors.append("%s: `idsOf` of %s needs an `importer` that is a subsystem" % (where, label))
         elif a["mode"] == "array":
             check_array_arg(where, a, label, args, errors)
         elif a["mode"] == "scratch":
@@ -2368,8 +2373,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             for a in args:
                 if a.get("when") and (a["mode"] != "struct" or a.get("dir") != "out" or not re.fullmatch(r"result != \d+", a["when"]) or s["ret"] == "void"):
                     errors.append("%s.%s(%s): `when` is only `result != N` (N a number), on an out struct of a slot that returns a value" % (sub, s["name"], a["name"]))
-                if a["mode"] == "units" or (a["mode"] == "units-buffer" and "playsAs" not in note):
-                    errors += resolve_reach("%s.%s(%s)" % (sub, s["name"], a["name"]), a, a["kind"], ann, object_fields, object_index, reach_table)
+                if a["mode"] == "units" or (a["mode"] == "units-buffer" and "playsAs" not in note) or (a["mode"] == "bytes-out" and "idsOf" in a):
+                    errors += resolve_reach("%s.%s(%s)" % (sub, s["name"], a["name"]), a, a.get("kind", a.get("idsOf")), ann, object_fields, object_index, reach_table)
             result = classify_result(s["ret"], {"mode": "region"} if region is not None and s["name"] == region["shutdown"] else note.get("result"), ann)
             errors += check_forms("%s.%s" % (sub, s["name"]), args, result, ann)
             if any("import" in x for x in args + [result or {}]):
@@ -3286,6 +3291,8 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
                 L.append('        { %s ImportOutBytes(line, "%s", a%d, %s * %d, %s * %d); }' % (" ".join(decl), a["line"], i, count, size, most, size))
             elif a["mode"] == "bytes-out":
                 L.append('        ImportOutBytes(line, "%s", a%d, (int)result%s, %s);' % (a["line"], i, " * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "", length_parts(a, i)[1]))
+                if "idsOf" in a:
+                    L.append('        ImportOutUnitIds(line, a%d, (int)result, a%d, SUB_%s, kReplayReachFields + %d, %d);' % (i, a["lengthIndex"], upper(a["importer"]), a["reachFirst"], a["reachCount"]))
             elif is_scalar_out(a):
                 L.append('        ImportOutScalar(line, "%s", %s);' % (a["line"], arg_var(a, i)))
             elif a["mode"] == "vec3" and a.get("dir") == "out":

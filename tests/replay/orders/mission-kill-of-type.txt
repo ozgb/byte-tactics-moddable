@@ -21367,13 +21367,13 @@ call 128 RunOrders
   i services.Emit (326,Unit#304,PathOrder#2) 12
   i map.UnitsInRange (41943040,7995392,14680064) 17694720 0 ? 256 = 7
   o ids x:2e013d012f013001160145014401
-  o Unit#317.flags 0x90240001
-  o Unit#317.health 655
-  o Unit#317.buildLeft f32:0x00000000
-  o Unit#317.lastAttackerSlot 10
-  o Unit#317.lastDamageType 0
-  o Unit#317.def UnitDef#135
-  o Unit#317.player Player#1
+  m Unit#317.flags 0x90240001
+  m Unit#317.health 655
+  m Unit#317.buildLeft f32:0x00000000
+  m Unit#317.lastAttackerSlot 10
+  m Unit#317.lastDamageType 0
+  m Unit#317.def UnitDef#135
+  m Unit#317.player Player#1
   i services.ScheduleMapPickReclaimable 15728640 = 1
   o energy (46661632,13107200)
   o energyAmount f32:0x41c80000

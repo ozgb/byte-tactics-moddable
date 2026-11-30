@@ -1315,7 +1315,7 @@ void ImportOutVec3(ReplayText& t, const char* name, const Vec3* v)
     ReplayValue(t, *v);
 }
 
-void ImportReachLines(ReplayText& t, std::vector<void*>& objects, const unsigned short* limit, unsigned limitCount)
+void ImportReachLines(ReplayText& t, std::vector<void*>& objects, const unsigned short* limit, unsigned limitCount, char tag)
 {
     unsigned n = (unsigned)objects.size();
     if (n == 0)
@@ -1324,7 +1324,7 @@ void ImportReachLines(ReplayText& t, std::vector<void*>& objects, const unsigned
     ReplaySlotSets none = {};
     ReplayWalk(s_reach, Table(), true, none, &kinds[0], &objects[0], n, limit, limitCount);
     ReplayText lines;
-    ReplayCaptureObjects(lines, s_rec[s_sub]->known, Table(), s_reach, limit, limitCount, 'o');
+    ReplayCaptureObjects(lines, s_rec[s_sub]->known, Table(), s_reach, limit, limitCount, tag);
     if (lines.Size() != 0) {
         t.AddChar('\n');
         const char* data = lines.Data();
@@ -1349,7 +1349,7 @@ void ImportOutUnits(ReplayText& t, const char* name, const std::vector<Unit*, st
     std::vector<void*> objects(n);
     for (unsigned i = 0; i < n; i++)
         objects[i] = (*units)[i];
-    ImportReachLines(t, objects, limit, limitCount);
+    ImportReachLines(t, objects, limit, limitCount, 'o');
 }
 
 void ImportOutUnitIds(ReplayText& t, const unsigned short* ids, int result, int capacity, unsigned importer, const unsigned short* limit, unsigned limitCount)
@@ -1360,7 +1360,7 @@ void ImportOutUnitIds(ReplayText& t, const unsigned short* ids, int result, int 
     std::vector<void*> objects;
     for (int i = 0; i < held; i++)
         objects.push_back(&g_game->units[ids[i]]);
-    ImportReachLines(t, objects, limit, limitCount);
+    ImportReachLines(t, objects, limit, limitCount, 'm');
 }
 
 void ImportOutUnitBuffer(ReplayText& t, const char* slot, const char* name, const Ref<Unit>* units, int result, int capacity, const unsigned short* limit, unsigned limitCount)

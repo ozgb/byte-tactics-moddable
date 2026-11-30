@@ -99,6 +99,10 @@ void __stdcall DisplayLog3do(const char*, Object3do*)
 {
 }
 
+void HarnessNoteModel(const char*, const void*)
+{
+}
+
 void* __cdecl operator new(unsigned int size);
 void __cdecl operator delete(void* p);
 

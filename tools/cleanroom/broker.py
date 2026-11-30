@@ -101,7 +101,7 @@ PRESENTATION_VERDICTS = ("equal", "differs", "refused")
 PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
 ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
-REFUSAL_RE = re.compile(r"^(import [A-Za-z0-9_]{1,64}|trap): [^\n]{1,400}$")
+REFUSAL_RE = re.compile(r"(import [A-Za-z0-9_]{1,64}|trap|fuel): [A-Za-z0-9 _.,:;'()/+=-]{1,400}")
 CORE_NOT_CONFIGURED = "the core gate is not configured: the broker has no --core-image"
 ASKPASS = Path(__file__).resolve().parent / "askpass.sh"
 GATE_TIMEOUT = 4 * 3600
@@ -709,7 +709,7 @@ def presentation_result(result, request_id):
     kept = {"gate": "presentationgate", "id": request_id, "verdict": verdict}
     if verdict == "refused":
         refusal = result.get("refusal")
-        if not (isinstance(refusal, str) and REFUSAL_RE.match(refusal)):
+        if not (isinstance(refusal, str) and REFUSAL_RE.fullmatch(refusal)):
             refusal = "the module was refused"
         kept["refusal"] = refusal
         return kept

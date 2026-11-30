@@ -700,13 +700,21 @@ def result_json(names: list[str], results: dict[str, dict[str, Difference | None
 
 
 def refusal_line(error: tracediff.Error) -> str | None:
-    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's."""
+    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
     found = re.search(r"logs and screenshots: (.+)/", str(error))
     if not found:
         return None
     directory = ROOT / found[1]
     log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
     shutil.rmtree(directory, ignore_errors=True)
+    return refusal_of(log)
+
+
+def refusal_of(log: str) -> str | None:
+    """The refusal in a run's log: `fuel: ...` when the module ran out of fuel, `import NAME: text` for a refused call,
+    `trap: ...` for a trap, None for another end."""
+    if "presentation ran out of fuel" in log:
+        return "fuel: the module ran out of fuel"
     line = re.search(r"Caused by:\\n    (import [A-Za-z0-9_]+: [^\\\n]+)\\n", log)
     if line:
         return line[1]

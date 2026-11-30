@@ -228,12 +228,12 @@ default when the file is empty) or `all` (every stored recording of `reference/p
 The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the request's `id`:
 
 - `verdict`: `equal` when every compared scope of every scenario is equal, `differs` when one is not, `refused` when the host
-  ended the run because of the module (a refused call or a trap).
+  ended the run because of the module (a refused call, a trap or running out of fuel).
 - `scopes`: for each of `battle`, `interface`, `frontend`, `sound` and `display`, the string `equal` or the first difference over the
   scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
   "The first difference" above names it). It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
-- `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), or `trap: the module trapped`.
+- `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
 
 A fault of the host, not of the module, and the gate's timeout, are answered with an `error` and a `reason` (`host-runtime`,
 `host-replayer` or `host-timeout`, or `unknown`) and no other text.

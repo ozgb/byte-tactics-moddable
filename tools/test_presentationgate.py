@@ -391,5 +391,15 @@ class ResultJson(unittest.TestCase):
         self.assertEqual(got, {"format": 1, "verdict": "equal", "scopes": {"battle": "equal", "display": "equal"}})
 
 
+class RefusalLine(unittest.TestCase):
+    def test_fuel_trap_and_import_refusals(self) -> None:
+        self.assertEqual(gate.refusal_of("x presentation ran out of fuel at tick 3: more than its fuel_budget of 2147483647\n"),
+                         "fuel: the module ran out of fuel")
+        self.assertEqual(gate.refusal_of("presentation trapped at tick 2: unreachable\n"), "trap: the module trapped")
+        self.assertEqual(gate.refusal_of("presentation trapped at tick 2\nCaused by:\\n    import Send: the kind is not a PresentationCommandKind\\n"),
+                         "import Send: the kind is not a PresentationCommandKind")
+        self.assertIsNone(gate.refusal_of("wine: something else\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

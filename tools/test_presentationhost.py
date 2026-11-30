@@ -142,6 +142,7 @@ class Hosted(unittest.TestCase):
         self.assertIn("exited with code 2", report)
         self.assertIn("presentation ran out of fuel at tick", log)
         self.assertIn("fuel_budget of 2147483647", log)
+        self.assertEqual(gate.refusal_of(log), "fuel: the module ran out of fuel")
 
 
 class Fixtures(unittest.TestCase):

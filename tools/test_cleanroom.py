@@ -1759,6 +1759,18 @@ class PresentationRequestTests(unittest.TestCase):
         self.assertEqual(self.answer("r1"), {"gate": "presentationgate", "id": "r1", "verdict": "refused",
                                              "refusal": "import Send: the kind is not a PresentationCommandKind"})
 
+    def test_a_module_that_runs_out_of_fuel_is_refused(self):
+        self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel"})
+        self.request("f1")
+        self.assertEqual(self.answer("f1"), {"gate": "presentationgate", "id": "f1", "verdict": "refused",
+                                             "refusal": "fuel: the module ran out of fuel"})
+
+    def test_a_refusal_with_other_characters_is_a_fixed_text(self):
+        for i, text in enumerate(("import Send: a \u00e9 b", "import Send: a `b`", "import Send: a\\nb", "fuel: /home/x\tpath", "nope: x")):
+            self.write_script({"format": 1, "verdict": "refused", "refusal": text})
+            self.request(f"c{i}")
+            self.assertEqual(self.answer(f"c{i}")["refusal"], "the module was refused", text)
+
     def test_a_refusal_is_one_line_of_the_form_or_a_fixed_text(self):
         self.write_script({"format": 1, "verdict": "refused", "refusal": "import Send: a\nHOST-PATH /home/x"})
         self.request("r2")

@@ -187,7 +187,7 @@ None.
 Each entity:
 
 1. `scripts.QueryScript`: mixed
-1. `scripts.GetPieceOffset`: query
+1. `scripts.GetPieceOffset`: mixed
 1. `los_radar.SoundHeardMask`: query
 1. a sim event is recorded
 1. a draw from the Park-Miller generator (`rng`)
@@ -633,7 +633,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `orders.Apply`: mixed
 1. `units.Apply`: mixed
 1. `scripts.Apply`: mixed
-1. `scripts.GetPiecePosition`: query
+1. `scripts.GetPiecePosition`: mixed
 1. `pathfinding.Submit`: intent
 1. `map.GetGroundHeight`: query
 
@@ -686,7 +686,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 
 ### `movement.UpdateMotion`
 
-1. `scripts.GetPiecePosition`: query
+1. `scripts.GetPiecePosition`: mixed
 1. `scripts.GetPieceAngles`: query
 1. `los_radar.Apply`: mixed
 1. `map.Apply`: mixed
@@ -771,7 +771,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `movement.NewApproachRadius`: mixed
 1. `movement.NewRingApproach`: mixed
 1. `scripts.QueryScript`: mixed
-1. `scripts.GetPiecePosition`: query
+1. `scripts.GetPiecePosition`: mixed
 1. `map.CanPlaceUnitFootprint`: mixed
 1. `units.CreateUnit`: mixed
 1. `units.AddBuildProgress`: mixed
@@ -794,7 +794,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `map.CanPlaceFootprintAt`: query
 1. `map.IsPadSlotFree`: query
 1. `movement.NewPathOrderToUnitAtAngle`: mixed
-1. `scripts.GetPieceOffset`: query
+1. `scripts.GetPieceOffset`: mixed
 
 ### `orders.RunSecondaryOrders`
 
@@ -830,7 +830,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `movement.NewApproachRadius`: mixed
 1. `movement.NewRingApproach`: mixed
 1. `scripts.QueryScript`: mixed
-1. `scripts.GetPiecePosition`: query
+1. `scripts.GetPiecePosition`: mixed
 1. `map.CanPlaceUnitFootprint`: mixed
 1. `units.CreateUnit`: mixed
 1. `units.AddBuildProgress`: mixed
@@ -853,7 +853,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `map.CanPlaceFootprintAt`: query
 1. `map.IsPadSlotFree`: query
 1. `movement.NewPathOrderToUnitAtAngle`: mixed
-1. `scripts.GetPieceOffset`: query
+1. `scripts.GetPieceOffset`: mixed
 
 ### `pathfinding.Step`
 
@@ -1014,7 +1014,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `scripts.DeleteScript`: intent
 1. `scripts.FreeObjectState`: intent
 1. a call into orders outside its interface
-1. `orders.MissionTypeFromName`: query
+1. `orders.MissionTypeFromName`: mixed
 1. `features.FindOrLoadFeatureType`: mixed
 1. `weapons.FindWeaponByName`: query
 1. `orders.GetOrderFlags`: query
@@ -1114,10 +1114,10 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `los_radar.GetMapCell`: query
 1. `features.GetFootprintCentre`: query
 1. `scripts.QueryScript`: mixed
-1. `scripts.GetPieceOffset`: query
+1. `scripts.GetPieceOffset`: mixed
 1. `scripts.GetAimFromPosition`: mixed
 1. a draw from the Park-Miller generator (`rng`)
-1. `scripts.GetPiecePosition`: query
+1. `scripts.GetPiecePosition`: mixed
 
 ### `weapons.UpdateExplosions`
 
@@ -1128,7 +1128,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 ### `weapons.UpdateProjectiles`
 
 1. `scripts.QueryScript`: mixed
-1. `scripts.GetPieceOffset`: query
+1. `scripts.GetPieceOffset`: mixed
 1. `los_radar.SoundHeardMask`: query
 1. a sim event is recorded
 1. a draw from the Park-Miller generator (`rng`)
@@ -1156,7 +1156,7 @@ listed under them). Entry points that run no other subsystem's step are left out
 1. `scripts.FindScript`: query
 1. `targeting.GetWeaponTargetUnit`: query
 1. `scripts.QueryScript`: mixed
-1. `scripts.GetPieceOffset`: query
+1. `scripts.GetPieceOffset`: mixed
 1. `los_radar.SoundHeardMask`: query
 1. a sim event is recorded
 1. a draw from the Park-Miller generator (`rng`)
@@ -1240,7 +1240,7 @@ is not listed.
 | movement | `pathfinding.Submit` | intent |
 | movement | `scripts.Apply` | mixed |
 | movement | `scripts.GetPieceAngles` | query |
-| movement | `scripts.GetPiecePosition` | query |
+| movement | `scripts.GetPiecePosition` | mixed |
 | movement | `units.Apply` | mixed |
 | movement | `units.LoadUnit` | mixed |
 | movement | `units.UnitRefInit` | mixed |
@@ -1276,8 +1276,8 @@ is not listed.
 | orders | `scripts.Apply` | mixed |
 | orders | `scripts.FindScript` | query |
 | orders | `scripts.GetNanoPiecePosition` | mixed |
-| orders | `scripts.GetPieceOffset` | query |
-| orders | `scripts.GetPiecePosition` | query |
+| orders | `scripts.GetPieceOffset` | mixed |
+| orders | `scripts.GetPiecePosition` | mixed |
 | orders | `scripts.QueryScript` | mixed |
 | orders | `targeting.Apply` | mixed |
 | orders | `targeting.ChooseWeapon` | query |
@@ -1354,7 +1354,7 @@ is not listed.
 | units | `orders.Apply` | mixed |
 | units | `orders.GetOrderFlags` | query |
 | units | `orders.LoadOrders` | intent |
-| units | `orders.MissionTypeFromName` | query |
+| units | `orders.MissionTypeFromName` | mixed |
 | units | `orders.RunOrders` | intent |
 | units | `orders.RunSecondaryOrders` | intent |
 | units | `players.Apply` | mixed |
@@ -1388,8 +1388,8 @@ is not listed.
 | weapons | `scripts.Apply` | mixed |
 | weapons | `scripts.FindScript` | query |
 | weapons | `scripts.GetAimFromPosition` | mixed |
-| weapons | `scripts.GetPieceOffset` | query |
-| weapons | `scripts.GetPiecePosition` | query |
+| weapons | `scripts.GetPieceOffset` | mixed |
+| weapons | `scripts.GetPiecePosition` | mixed |
 | weapons | `scripts.QueryScript` | mixed |
 | weapons | `targeting.Apply` | mixed |
 | weapons | `targeting.GetWeaponTargetPos` | mixed |
@@ -1561,15 +1561,15 @@ it writes and reads, and how many of its edges fall inside one entity's update.
 | features | 1 / 0 | 6 / 5 | 1 / 0 | 9 / 6 | 13 | 3 | 16 |
 | ai | 0 / 0 | 2 / 0 | 0 / 2 | 5 / 4 | 0 | 18 | 18 |
 | pathfinding | 1 / 0 | 1 / 0 | 2 / 3 | 0 / 1 | 0 | 0 | 0 |
-| weapons | 0 / 2 | 10 / 5 | 0 / 2 | 11 / 5 | 19 | 47 | 66 |
+| weapons | 0 / 2 | 8 / 5 | 0 / 2 | 13 / 5 | 19 | 47 | 66 |
 | targeting | 1 / 0 | 3 / 4 | 0 / 0 | 2 / 7 | 3 | 28 | 31 |
 | los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 22 | 32 |
-| orders | 3 / 0 | 21 / 2 | 1 / 3 | 30 / 6 | 8 | 48 | 56 |
-| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 18 | 131 | 22 | 153 |
+| orders | 3 / 0 | 19 / 1 | 1 / 3 | 32 / 7 | 8 | 48 | 56 |
+| units | 1 / 1 | 6 / 6 | 14 / 3 | 19 / 18 | 131 | 22 | 153 |
 | players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 1 | 12 | 11 |
 | map | 0 / 1 | 3 / 15 | 0 / 2 | 1 / 8 | 16 | 25 | 41 |
-| scripts | 0 / 0 | 1 / 9 | 0 / 7 | 0 / 15 | 14 | 15 | 29 |
-| movement | 0 / 0 | 3 / 1 | 3 / 2 | 9 / 12 | 14 | 26 | 40 |
+| scripts | 0 / 0 | 1 / 4 | 0 / 7 | 0 / 20 | 14 | 15 | 29 |
+| movement | 0 / 0 | 2 / 1 | 3 / 2 | 10 / 12 | 14 | 26 | 40 |
 | mission | 0 / 4 | 0 / 0 | 0 / 0 | 0 / 4 | 0 | 0 | 0 |
 
 ## Routes

@@ -1,0 +1,405 @@
+"""Tests of tools/presentationgate.py.
+
+    uv run tools/test_presentationgate.py   # the comparison tests, and the native proof when the engine hosts a recording
+
+The comparison tests need no engine: synthetic lists, and the stored data of reference/. The engine tests are the issue's
+native proof: the host fed the native run's own output is equal in every scope, and an echo, a dropped draw and a reordered
+draw each differ.
+"""
+
+from __future__ import annotations
+
+import lzma
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import displaylog
+import presentationgate as gate
+import presentationrec
+import tracediff
+
+BUILD = gate.ROOT / "build" / "modern"
+PLAYTEST = (gate.ROOT / "tools" / "playtest.py").read_text()
+ENGINE = (BUILD / "TotalA.exe").exists() and bool(shutil.which("wine")) and "--testpresent" in PLAYTEST and "--testfeed" in PLAYTEST
+GAME_DIR = str(Path.home() / ".ta")
+TINY = "display-tab-menu"
+CHAT = "ui-click-select"
+
+SYNTHETIC = "\n".join([
+    "bt-display 1.2",
+    "frame 1 0 0 aa",
+    "clear screen 0 0 640 480 0",
+    "cursor - - -",
+    "frame 2 1 1 aa",
+    "fill screen 200 100 300 200 5",
+    "fill screen 250 150 350 250 6",
+    "fill screen 0 40 100 80 7",
+    "cursor - - -",
+    "",
+])
+VIEWS = {1: False, 2: True}
+
+
+def stored_list(name: str) -> str:
+    return lzma.decompress((gate.DISPLAYLISTS / f"{name}.txt.xz").read_bytes()).decode("latin-1")
+
+
+def stored_views(name: str) -> dict[int, bool]:
+    return gate.view_flags(presentationrec.load(gate.PRESENTATIONS / name / "presentation.bin.xz"))
+
+
+def first_frame_with(text: str, scope: str, views: dict[int, bool], minimum: int = 3) -> displaylog.Frame:
+    for frame in displaylog.parse_layered(text):
+        if frame.number > 1 and len(gate.split_scopes(frame, views[frame.number])[scope]) >= minimum:
+            return frame
+    raise AssertionError(f"no frame with {minimum} {scope} items")
+
+
+class ScopeRule(unittest.TestCase):
+    def test_synthetic_split(self) -> None:
+        frames = displaylog.parse_layered(SYNTHETIC)
+        self.assertEqual(len(gate.split_scopes(frames[0], False)["frontend"]), 1)
+        scopes = gate.split_scopes(frames[1], True)
+        self.assertEqual([i.line for i in scopes["battle"]], ["fill screen 200 100 300 200 5", "fill screen 250 150 350 250 6"])
+        self.assertEqual([i.line for i in scopes["interface"]], ["fill screen 0 40 100 80 7"])
+        self.assertEqual(scopes["frontend"], [])
+
+    def test_empty_scope_has_the_empty_digest(self) -> None:
+        digests = gate.scope_digests(displaylog.parse_layered(SYNTHETIC)[1], True)
+        self.assertEqual(digests["frontend"], ("0", gate.EMPTY_DIGEST, gate.EMPTY_DIGEST))
+        self.assertEqual(digests["battle"][0], "2")
+
+    def test_stored_scopes_are_made_from_stored_lists(self) -> None:
+        for name in (TINY, CHAT):
+            text = stored_list(name)
+            made, _ = gate.parse_scopes(gate.scopes_from_list(text, stored_views(name)))
+            stored, _ = gate.parse_scopes(gate.load_stored(name).scopes)
+            by_number = {row.number: row for row in stored}
+            self.assertTrue(made)
+            for row in made:
+                for scope in gate.DIGEST_SCOPES:
+                    self.assertEqual(by_number[row.number].digests[scope], row.digests[scope], f"{name} frame {row.number} {scope}")
+
+
+class Comparison(unittest.TestCase):
+    def scopes(self, text: str = SYNTHETIC) -> str:
+        return gate.scopes_from_list(text, VIEWS)
+
+    def test_equal(self) -> None:
+        for scope in gate.SCOPES:
+            self.assertIsNone(gate.compare_scopes(self.scopes(), self.scopes(), scope))
+
+    def test_dropped_draw_is_a_battle_difference_at_its_frame(self) -> None:
+        got = self.scopes(gate.drop_item(SYNTHETIC, 2, 0))
+        diff = gate.compare_scopes(self.scopes(), got, "battle")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick, diff.item), (2, 1, "count"))
+        self.assertIsNone(gate.compare_scopes(self.scopes(), got, "frontend"))
+        self.assertIsNone(gate.compare_scopes(self.scopes(), got, "sound"))
+        self.assertIn("frame 2, tick 1, item count", str(diff))
+
+    def test_dropped_interface_draw(self) -> None:
+        got = self.scopes(gate.drop_item(SYNTHETIC, 2, 2))
+        self.assertIsNone(gate.compare_scopes(self.scopes(), got, "battle"))
+        diff = gate.compare_scopes(self.scopes(), got, "interface")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.item), (2, "count"))
+
+    def test_reordered_dependent_draws(self) -> None:
+        frame = displaylog.parse_layered(SYNTHETIC)[1]
+        pair = gate.dependent_pair(frame)
+        self.assertEqual(pair, (0, 1))
+        got = self.scopes(gate.swap_items(SYNTHETIC, 2, *pair))
+        diff = gate.compare_scopes(self.scopes(), got, "battle")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.item), (2, "ordered"))
+        self.assertIsNone(gate.compare_scopes(self.scopes(), got, "interface"))
+
+    def test_independent_swap_changes_only_ordered(self) -> None:
+        text = gate.swap_items(SYNTHETIC.replace("fill screen 250 150 350 250 6", "fill screen 400 300 500 400 6"), 2, 0, 1)
+        base = SYNTHETIC.replace("fill screen 250 150 350 250 6", "fill screen 400 300 500 400 6")
+        diff = gate.compare_scopes(self.scopes(base), self.scopes(text), "battle")
+        assert diff is not None
+        self.assertEqual(diff.item, "ordered")
+
+    def test_missing_frame_and_tick(self) -> None:
+        short = "\n".join(self.scopes().splitlines()[:2]) + "\n"
+        diff = gate.compare_scopes(self.scopes(), short, "battle")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.item), (2, "frame"))
+        moved = self.scopes().replace("2 1 ", "2 2 ", 1)
+        diff = gate.compare_scopes(self.scopes(), moved, "interface")
+        assert diff is not None
+        self.assertEqual(diff.item, "frame")
+
+    def test_sound_columns_and_tail(self) -> None:
+        stored = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("1", "00000000000000ff")})
+        got = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("1", "00000000000000fe")})
+        diff = gate.compare_scopes(stored, got, "sound")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.item), (2, "digest"))
+        self.assertIsNone(gate.compare_scopes(stored, got, "battle"))
+        tail = gate.scopes_from_list(SYNTHETIC, VIEWS, tail=("1", "00000000000000ff"))
+        diff = gate.compare_scopes(self.scopes(), tail, "sound")
+        assert diff is not None
+        self.assertEqual(diff.item, "tail")
+
+    def test_text_logs_name_line_tick_and_frame(self) -> None:
+        rows, _ = gate.parse_scopes(self.scopes())
+        stored = "bt-ui 2\n1 view 1\n"
+        self.assertIsNone(gate.compare_text_logs(stored, stored, "ui", rows))
+        diff = gate.compare_text_logs(stored, "bt-ui 2\n1 view 2\n", "ui", rows)
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick, diff.item), (2, 1, "line 2"))
+        diff = gate.compare_text_logs(stored, stored + "5 select 1\n", "ui", rows)
+        assert diff is not None
+        self.assertIn("only the got log has it", diff.what)
+        self.assertEqual(diff.tick, 5)
+
+    def test_display_digest(self) -> None:
+        a = displaylog.digest_text(SYNTHETIC)
+        self.assertIsNone(gate.compare_display(a, a))
+        diff = gate.compare_display(a, displaylog.digest_text(gate.drop_item(SYNTHETIC, 2, 0)))
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick), (2, 1))
+
+    def test_judge_reports_each_scope(self) -> None:
+        stored = gate.Stored(self.scopes(), "bt-sound 1\n", "bt-ui 2\n", None, displaylog.digest_text(SYNTHETIC))
+        got = {gate.SCOPES_FILE: self.scopes(), gate.SOUND_FILE: "bt-sound 1\n", gate.UI_FILE: "bt-ui 2\n",
+               gate.DISPLAY_FILE: displaylog.digest_text(SYNTHETIC)}
+        result = gate.judge(stored, got)
+        self.assertEqual(set(result), {*gate.SCOPES, "display"})
+        self.assertTrue(all(v is None for v in result.values()))
+        got[gate.UI_FILE] = "bt-ui 2\n3 select 1\n"
+        result = gate.judge(stored, got)
+        self.assertIsInstance(result["interface"], gate.Difference)
+        self.assertEqual(gate.render(result["battle"]), "equal")
+        self.assertTrue(gate.render(result["interface"]).startswith("differs: "))
+
+
+class Stamps(unittest.TestCase):
+    def setUp(self) -> None:
+        self.scopes = gate.scopes_from_list(SYNTHETIC.replace("frame 2 1 1 aa", "frame 2 10 1 aa"), VIEWS)
+
+    def got(self, ui_stamp: int | None = None, sound_stamp: int | None = None) -> dict[str, str]:
+        ui = "bt-ui 2\n" + (f"{ui_stamp} input mouse move 1 2\n" if ui_stamp is not None else "")
+        sound = "bt-sound 1\n" + (f"{sound_stamp} play A 0 - - -\n" if sound_stamp is not None else "")
+        return {gate.SCOPES_FILE: self.scopes, gate.UI_FILE: ui, gate.SOUND_FILE: sound}
+
+    def judged(self, stored_stamp: int, got_stamp: int, scope: str) -> gate.Difference | None | str:
+        sounds = scope == "sound"
+        scopes = gate.scopes_from_list(SYNTHETIC.replace("frame 2 1 1 aa", "frame 2 10 1 aa"), VIEWS,
+                                       {2: ("1", "00000000000000ff" if stored_stamp else "00000000000000fe")} if sounds else None)
+        stored = gate.Stored(scopes, f"bt-sound 1\n{stored_stamp} play A 0 - - -\n" if sounds else None,
+                             f"bt-ui 2\n{stored_stamp} input mouse move 1 2\n" if not sounds else None, None, None)
+        got = {gate.SCOPES_FILE: scopes}
+        if sounds:
+            got[gate.SOUND_FILE] = f"bt-sound 1\n{got_stamp} play A 0 - - -\n"
+        else:
+            got[gate.UI_FILE] = f"bt-ui 2\n{got_stamp} input mouse move 1 2\n"
+        return gate.judge(stored, got, (scope,), display=False)[scope]
+
+    def test_input_stamp_is_the_frame_tick_or_the_one_before(self) -> None:
+        for stored, got in ((10, 10), (9, 10), (10, 9), (0, 0)):
+            self.assertIsNone(self.judged(stored, got, "interface"), (stored, got))
+        for stored, got in ((10, 60), (60, 10), (8, 10), (10, 11), (5, 6)):
+            self.assertIsInstance(self.judged(stored, got, "interface"), gate.Difference, (stored, got))
+
+    def test_sound_stamp_is_the_frame_tick_or_the_one_before_and_sh_is_not_compared(self) -> None:
+        for stored, got in ((10, 10), (9, 10)):
+            self.assertIsNone(self.judged(stored, got, "sound"), (stored, got))
+        for stored, got in ((10, 60), (8, 10)):
+            self.assertIsInstance(self.judged(stored, got, "sound"), gate.Difference, (stored, got))
+
+    def test_sound_count_still_compared(self) -> None:
+        stored = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("1", "00000000000000ff")})
+        got = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("2", "00000000000000ff")})
+        diff = gate.compare_scopes(stored, got, "sound", sound_digest=False)
+        assert diff is not None
+        self.assertEqual(diff.item, "count")
+
+    def test_a_missing_stored_log_is_a_difference(self) -> None:
+        got = self.got()
+        for scope, stored in (("interface", gate.Stored(self.scopes, "bt-sound 1\n", None, None, None)),
+                              ("sound", gate.Stored(self.scopes, None, "bt-ui 2\n", None, None))):
+            result = gate.judge(stored, got, (scope,), display=False)[scope]
+            self.assertIsInstance(result, gate.Difference, scope)
+
+    def test_a_recording_with_no_frames_is_a_difference(self) -> None:
+        empty = f"{gate.SCOPES_HEADER}\ntail 0 {gate.EMPTY_DIGEST}\n"
+        stored = gate.Stored(empty, "bt-sound 1\n", "bt-ui 2\n1 view 1\n", None, None)
+        got = {gate.SCOPES_FILE: empty, gate.UI_FILE: "bt-ui 2\n", gate.SOUND_FILE: "bt-sound 1\n"}
+        result = gate.judge(stored, got, display=False)
+        for scope in gate.SCOPES:
+            self.assertIsInstance(result[scope], gate.Difference, scope)
+
+    def test_an_empty_run_fails(self) -> None:
+        ok, lines = gate.check(Path("TotalA.exe"), None, [], gate.SCOPES, True, None)
+        self.assertFalse(ok)
+        self.assertIn("no scenario was compared", lines[-1])
+
+
+class StoredData(unittest.TestCase):
+    def test_every_recording_has_scopes_and_lists_its_scopes(self) -> None:
+        names = gate.recorded()
+        self.assertGreater(len(names), 100)
+        lines = gate.list_scopes([TINY, "frontend-skirmish"])
+        self.assertTrue(lines[0].startswith(f"{TINY}: "))
+        self.assertRegex(lines[1], r"frontend [1-9]")
+
+    def test_stored_outputs_compare_equal_with_themselves(self) -> None:
+        stored = gate.load_stored(CHAT)
+        got = {gate.SCOPES_FILE: stored.scopes, gate.SOUND_FILE: stored.sound or "", gate.UI_FILE: stored.ui or "",
+               gate.DISPLAY_FILE: stored.display or ""}
+        for scope, value in gate.judge(stored, got, ("battle", "frontend", "sound")).items():
+            self.assertIsNone(value, scope)
+
+
+class Echo(unittest.TestCase):
+    def test_echo_of_the_stored_outputs_differs(self) -> None:
+        stored = gate.load_stored(CHAT)
+        text = stored_list(CHAT)
+        rows, _ = gate.parse_scopes(stored.scopes)
+        listed = len(displaylog.parse_list(text))
+        self.assertLess(listed, len(rows))
+        echoed = gate.scopes_from_list(text, stored_views(CHAT))
+        diff = gate.compare_scopes(stored.scopes, echoed, "battle")
+        assert diff is not None
+        self.assertEqual(diff.item, "frame")
+        self.assertEqual(diff.frame, listed + 1)
+        digest = gate.compare_display(stored.display or "", displaylog.digest_text(text))
+        assert digest is not None
+
+    def test_stored_outputs_are_never_put_in_the_host_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            where = Path(scratch)
+            recording = gate.unpack_recording(CHAT, where)
+            self.assertEqual(gate.host_inputs(recording), {gate.RECORDING: recording})
+            self.assertEqual(gate.forbidden_inputs(gate.host_inputs(recording)), [])
+            for stored in (gate.SOUNDS / f"{CHAT}.txt", gate.UI / f"{CHAT}.txt", gate.DISPLAY / f"{CHAT}.txt"):
+                self.assertEqual(gate.forbidden_inputs({"x.txt": stored}), ["x.txt"])
+                copy = where / "copy.txt"
+                copy.write_bytes(stored.read_bytes())
+                self.assertEqual(gate.forbidden_inputs({"x.txt": copy}), ["x.txt"])
+                crlf = where / "crlf.txt"
+                crlf.write_bytes(stored.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+                self.assertEqual(gate.forbidden_inputs({"x.txt": crlf}), ["x.txt"])
+            unpacked = where / "list.txt"
+            unpacked.write_bytes(stored_list(CHAT).encode("latin-1"))
+            self.assertEqual(gate.forbidden_inputs({gate.LIST_FILE: unpacked}), [gate.LIST_FILE])
+            with self.assertRaises(gate.Error):
+                gate.assert_clean(gate.host_inputs(recording), [unpacked])
+
+
+class StoredFaults(unittest.TestCase):
+    def test_dropped_and_reordered_draw_on_stored_data(self) -> None:
+        views = stored_views(TINY)
+        text = stored_list(TINY)
+        want = gate.scopes_from_list(text, views)
+        frame = first_frame_with(text, "battle", views)
+        number = frame.number
+        index = frame.items.index(gate.split_scopes(frame, views[number])["battle"][0])
+        dropped = gate.scopes_from_list(gate.drop_item(text, number, index), views)
+        diff = gate.compare_scopes(want, dropped, "battle")
+        assert diff is not None
+        self.assertEqual(diff.frame, number)
+        pair = gate.dependent_pair(frame)
+        assert pair is not None
+        swapped = gate.scopes_from_list(gate.swap_items(text, number, *pair), views)
+        found = [gate.compare_scopes(want, swapped, scope) for scope in gate.DIGEST_SCOPES]
+        diffs = [d for d in found if d is not None]
+        self.assertTrue(diffs)
+        self.assertTrue(all(d.frame == number and d.item in ("ordered", "set") for d in diffs))
+
+
+@unittest.skipUnless(ENGINE, "needs the modern build, wine and a host with -testpresent and -testfeed")
+class NativeProof(unittest.TestCase):
+    def run_scenario(self, scopes: tuple[str, ...] = gate.SCOPES, mutate=None) -> dict:
+        return gate.check_scenario(BUILD / "TotalA.exe", TINY, GAME_DIR, scopes, True, None, mutate)
+
+    def test_native_output_is_equal_in_every_scope(self) -> None:
+        result = self.run_scenario()
+        self.assertEqual(set(result), {*gate.SCOPES, "display"})
+        for scope, value in result.items():
+            self.assertIsNone(value if not isinstance(value, str) else None, f"{scope}: {value}")
+
+    def test_dropped_draw_differs(self) -> None:
+        def mutate(feed: Path) -> None:
+            path = feed / gate.LIST_FILE
+            text = path.read_text(encoding="latin-1")
+            views = stored_views(TINY)
+            frame = first_frame_with(text, "battle", views)
+            path.write_text(gate.drop_item(text, frame.number, frame.items.index(gate.split_scopes(frame, views[frame.number])["battle"][0])), encoding="latin-1", newline="\n")
+
+        result = self.run_scenario(mutate=mutate)
+        self.assertIsInstance(result["battle"], gate.Difference)
+        self.assertIsInstance(result["display"], gate.Difference)
+
+    def test_reordered_draw_differs(self) -> None:
+        def mutate(feed: Path) -> None:
+            path = feed / gate.LIST_FILE
+            text = path.read_text(encoding="latin-1")
+            for frame in displaylog.parse_layered(text):
+                pair = gate.dependent_pair(frame)
+                if pair:
+                    path.write_text(gate.swap_items(text, frame.number, *pair), encoding="latin-1", newline="\n")
+                    return
+            raise AssertionError("no dependent pair")
+
+        result = self.run_scenario(mutate=mutate)
+        self.assertTrue(any(isinstance(result[s], gate.Difference) for s in gate.DIGEST_SCOPES))
+        self.assertIsInstance(result["display"], gate.Difference)
+
+    def test_echo_differs(self) -> None:
+        def mutate(feed: Path) -> None:
+            for name in feed.iterdir():
+                name.unlink()
+            (feed / "commands.txt").write_text("bt-commands 3\n", newline="\n")
+            (feed / "scopes.txt").write_text("bt-presentation-scopes 1\n", newline="\n")
+            (feed / gate.LIST_FILE).write_text(stored_list(TINY), encoding="latin-1", newline="\n")
+            (feed / gate.SOUND_FILE).write_text(gate.load_stored(TINY).sound or "", newline="\n")
+            (feed / gate.UI_FILE).write_text(gate.load_stored(TINY).ui or "", newline="\n")
+
+        try:
+            result = self.run_scenario(mutate=mutate)
+        except tracediff.Error:
+            return
+        self.assertTrue(any(isinstance(v, gate.Difference) for v in result.values()))
+
+
+class ResultJson(unittest.TestCase):
+    def test_the_first_difference_of_each_scope_without_the_stored_value(self) -> None:
+        results = {
+            "a": {"battle": None, "sound": gate.Difference(3, 9, "line 2", "stored X, got Y"), "display": "no stored display digest"},
+            "b": {"battle": gate.Difference(1, 1, "count", "stored 1, got 2"), "sound": gate.Difference(1, 1, "line 1", "z")},
+            "c": "left out",
+        }
+        got = gate.result_json(["a", "b", "c"], results)
+        self.assertEqual(got["verdict"], "differs")
+        self.assertEqual(got["scopes"]["battle"], {"scenario": "b", "frame": 1, "tick": 1, "scope": "battle", "item": "count"})
+        self.assertEqual(got["scopes"]["sound"], {"scenario": "a", "frame": 3, "tick": 9, "scope": "sound", "item": "line 2"})
+        self.assertEqual(got["scopes"]["display"], "equal")
+        self.assertNotIn("stored", str(got))
+
+    def test_every_scope_equal_is_equal(self) -> None:
+        got = gate.result_json(["a"], {"a": {"battle": None, "display": "no stored display digest"}})
+        self.assertEqual(got, {"format": 1, "verdict": "equal", "scopes": {"battle": "equal", "display": "equal"}})
+
+
+class RefusalLine(unittest.TestCase):
+    def test_fuel_trap_and_import_refusals(self) -> None:
+        self.assertEqual(gate.refusal_of("x presentation ran out of fuel at tick 3: more than its fuel_budget of 2147483647\n"),
+                         "fuel: the module ran out of fuel")
+        self.assertEqual(gate.refusal_of("presentation trapped at tick 2: unreachable\n"), "trap: the module trapped")
+        self.assertEqual(gate.refusal_of("presentation trapped at tick 2\nCaused by:\\n    import Send: the kind is not a PresentationCommandKind\\n"),
+                         "import Send: the kind is not a PresentationCommandKind")
+        self.assertIsNone(gate.refusal_of("wine: something else\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

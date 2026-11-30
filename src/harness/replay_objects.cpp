@@ -482,6 +482,15 @@ void ReplayObjectTable::Bind(unsigned kind, unsigned ordinal, void* p)
             }
         }
     }
+    if (p != nullptr) {
+        for (unsigned j = PointerHash(p); slots[kind][j] != -1; j = (j + 1) % HASH) {
+            int other = slots[kind][j];
+            if (other >= 0 && other != (int)(ordinal - 1) && objects[kind][other] == p) {
+                slots[kind][j] = -2;
+                objects[kind][other] = nullptr;
+            }
+        }
+    }
     objects[kind][ordinal - 1] = p;
     unsigned i = PointerHash(p);
     while (slots[kind][i] >= 0)
@@ -1898,6 +1907,16 @@ void* ReplayTableElement(unsigned kind, unsigned index)
     unsigned count;
     unsigned stride;
     if (index == 0 || !TableSpan(kind, &base, &count, &stride) || index >= count)
+        return nullptr;
+    return base + index * stride;
+}
+
+void* ReplayTableSlot(unsigned kind, unsigned index)
+{
+    unsigned char* base;
+    unsigned count;
+    unsigned stride;
+    if (!TableSpan(kind, &base, &count, &stride) || index >= count)
         return nullptr;
     return base + index * stride;
 }

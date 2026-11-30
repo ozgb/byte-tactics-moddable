@@ -15,6 +15,7 @@
 #include "wasmloader.h"
 #include "modules.h"
 #include "module_glue.h"
+#include "presentation_glue.h"
 
 #pragma init_seg(lib)
 
@@ -64,6 +65,12 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     (void)user;
     if (GlueFatalPending())
         return;
+    if (PresentationGlueOutOfFuel(&budget)) {
+        strcpy(text, "presentation ran out of fuel");
+        WhereText(text);
+        sprintf(text + strlen(text), ": it burned more than its fuel_budget of %u in one call", budget);
+        ModulesFatal(text);
+    }
     if (GlueOutOfFuel(&budget, &starved)) {
         sprintf(text, "%s ran out of fuel", starved);
         WhereText(text);
@@ -374,6 +381,11 @@ void Start(const char* only)
 const ModuleMemory* __stdcall ModulesMemory()
 {
     return &s_memory;
+}
+
+wl_loader* __stdcall ModulesLoader()
+{
+    return s_loader;
 }
 
 void __stdcall ModulesFatal(const char* text)

@@ -1,6 +1,6 @@
 """Build the WebAssembly fixtures of the core gate's loader, fuel and host groups, standard library and wasm-tools only.
 
-    uv run tools/corefixtures.py build     # rebuild every reference/core/{loader,fuel,host}/NAME.wasm and tests/wasm/fixtures/NAME.wasm from its NAME.wat
+    uv run tools/corefixtures.py build     # rebuild every reference/core/{loader,fuel,host}/NAME.wasm, tests/wasm/fixtures/NAME.wasm and tests/presentation/NAME.wasm from its NAME.wat
     uv run tools/corefixtures.py check     # exit 1 when a committed .wasm differs from a rebuild
 
 The fuel and host groups' modules also get the fuel pass of docs/module-abi.md, section 11 (tools/wasm_fuel.py). wasm-tools is
@@ -15,8 +15,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = os.path.join(ROOT, "reference", "core")
 GROUPS = ("loader", "fuel", "host")
-METERED = ("fuel", "host", "fixtures")
+METERED = ("fuel", "host", "fixtures", "presentation")
 TEST_FIXTURES = os.path.join(ROOT, "tests", "wasm", "fixtures")
+PRESENTATION_FIXTURES = os.path.join(ROOT, "tests", "presentation")
 WASM_TOOLS = os.path.join(ROOT, "build", "tools", "bin", "wasm-tools")
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -48,6 +49,9 @@ def fixtures():
     for name in sorted(os.listdir(TEST_FIXTURES)):
         if name.endswith(".wat"):
             yield "fixtures", os.path.join(TEST_FIXTURES, name)
+    for name in sorted(os.listdir(PRESENTATION_FIXTURES)):
+        if name.endswith(".wat"):
+            yield "presentation", os.path.join(PRESENTATION_FIXTURES, name)
 
 
 def main():

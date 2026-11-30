@@ -622,6 +622,12 @@ class Instance:
             args += ["-testdisplay", self.run.testdisplay]
         if self.run.testmode and self.run.testreplay is not None:
             args += ["-testreplay", self.run.testreplay]
+        if self.run.testmode and self.run.testpresent is not None:
+            args += ["-testpresent", self.run.testpresent]
+        if self.run.testmode and self.run.testfeed is not None:
+            args += ["-testfeed", self.run.testfeed]
+        if self.run.testmode and self.run.testmodule is not None:
+            args += ["-testmodule", self.run.testmodule]
         if self.run.testmode and self.run.testcommands:
             args += ["-testcommands", TESTCOMMANDS_FILE]
         if self.run.testmode and self.run.testrecord:
@@ -1088,7 +1094,8 @@ class Run:
                  collect: list[str] | None = None, xserver: bool = False, native_modules: bool = False,
                  framedump: bool = False, blockscan_verify: bool = False, record: str | None = None,
                  testdisplay: str | None = None, testreplay: str | None = None, testcommands: bool = False,
-                 testrecord: bool = False):
+                 testrecord: bool = False, testpresent: str | None = None, testfeed: str | None = None,
+                 testmodule: str | None = None):
         self.number = number
         self.name = name
         self.scenario = scenario
@@ -1105,6 +1112,9 @@ class Run:
         self.testreplay = testreplay
         self.testcommands = testcommands
         self.testrecord = testrecord
+        self.testpresent = testpresent
+        self.testfeed = testfeed
+        self.testmodule = testmodule
         self.poison = poison
         self.blockscan = blockscan
         self.blockscan_verify = blockscan_verify
@@ -1650,6 +1660,15 @@ def main() -> None:
     ap.add_argument("--testreplay", metavar="PATH",
                     help="--testmode: run with -testreplay PATH (a display list in the game copy, placed with --put), which draws "
                          "the list's frames after the load, writes frames/<tick>.bin for the scenario's frames and exits")
+    ap.add_argument("--testpresent", metavar="PATH",
+                    help="--testmode: run with -testpresent PATH (a presentation.bin in the game copy, placed with --put), which hosts a "
+                         "presentation module on the recording after the load instead of playing on, and exits")
+    ap.add_argument("--testfeed", metavar="DIR",
+                    help="--testpresent: run with -testfeed DIR (a directory of the game copy, filled with --put, holding displaylist.txt, "
+                         "sound.txt, ui.txt, commands.txt and scopes.txt of one native run), the native feeder that stands in for a module")
+    ap.add_argument("--testmodule", metavar="NAME",
+                    help="--testpresent: run with -testmodule NAME (a .wasm in the game copy, placed with --put), a presentation module "
+                         "the host loads and calls in place of the native feeder")
     ap.add_argument("--testcommands", metavar="FILE",
                     help="--testmode: play the commands of FILE (a run's commands.txt) instead of the scenario's (-testcommands)")
     ap.add_argument("--testrecord", action="store_true",
@@ -1749,6 +1768,15 @@ def main() -> None:
         ap.error("--testdump takes a tick of 0 or more")
     if args.testreplay is not None and (not args.testmode or Path(args.testreplay).is_absolute() or ".." in Path(args.testreplay).parts):
         ap.error("--testreplay needs --testmode and a path inside the game directory")
+    for flag, value in (("--testpresent", args.testpresent), ("--testfeed", args.testfeed), ("--testmodule", args.testmodule)):
+        if value is not None and (not args.testmode or Path(value).is_absolute() or ".." in Path(value).parts):
+            ap.error(f"{flag} needs --testmode and a path inside the game directory")
+    if (args.testfeed is not None or args.testmodule is not None) and args.testpresent is None:
+        ap.error("--testfeed and --testmodule need --testpresent")
+    if args.testfeed is not None and args.testmodule is not None:
+        ap.error("--testfeed and --testmodule cannot be given together")
+    if args.testpresent is not None and (args.testreplay is not None or args.testrecord or args.testcommands is not None):
+        ap.error("--testpresent cannot be given with --testreplay, --testrecord or --testcommands")
     if args.testdisplay is not None and not args.testmode:
         ap.error("--testdisplay needs --testmode")
     if args.testdisplay is not None and args.testdisplay != "all" and not args.testdisplay.isdigit():
@@ -1821,7 +1849,10 @@ def main() -> None:
                                 args.native_modules, args.framedump, args.blockscan_verify, args.record,
                                 args.testdisplay if sc is testmode else None,
                                 args.testreplay if sc is testmode else None, args.testcommands is not None and sc is testmode,
-                                args.testrecord and sc is testmode))
+                                args.testrecord and sc is testmode,
+                                args.testpresent if sc is testmode else None,
+                                args.testfeed if sc is testmode else None,
+                                args.testmodule if sc is testmode else None))
     parallel = args.parallel or min(3, len(runs))
     template = template_prefix()
     dplay = directplay_prefix() if any(sc.directplay for sc in scenarios) else None

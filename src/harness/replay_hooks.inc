@@ -514,6 +514,7 @@ int __stdcall RecAiApply(const AiEventHeader* a0, unsigned int a1)
 void __stdcall RecAiDumpPlayerAI(int a0, void* a1)
 {
     ReplayRoots roots;
+    roots.Add(ROK_PLAYER, ReplayTableSlot(ROK_PLAYER, (unsigned)a0));
     SlotScope scope(RSL_AI_DUMPPLAYERAI, SUB_AI, roots);
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
@@ -1382,8 +1383,16 @@ int __stdcall RecLosRadarGetVisibleEnemiesInRadius(int a0, const Vec3* a1, int a
         ImportValue(line, a3);
     }
     int result = s_inner_los_radar->GetVisibleEnemiesInRadius(a0, a1, a2, a3, a4, a5);
-    if (scope.Import()) {
-        ImportOutUnitBuffer(line, "los_radar.GetVisibleEnemiesInRadius", "out", a4, result, a5, kReplayReachFields + 73, 7);
+    bool repeatList = scope.Import() && ImportListRepeat(line, a5, (int)result);
+    if (scope.Import() && !repeatList) {
+        std::vector<Ref<Unit> > all;
+        const Ref<Unit>* listed = a4;
+        if (result > a5) {
+            all.resize(result);
+            s_inner_los_radar->GetVisibleEnemiesInRadius(a0, a1, a2, a3, &all[0], (int)result);
+            listed = &all[0];
+        }
+        ImportOutUnitBuffer(line, "los_radar.GetVisibleEnemiesInRadius", "out", listed, result, a5, kReplayReachFields + 73, 7);
         FinishImport(line, roots);
     }
     if (scope.Open()) {
@@ -1453,8 +1462,16 @@ int __stdcall RecLosRadarGetSeenUnitsInRadius(int a0, const Vec3* a1, int a2, Re
         ImportValue(line, a2);
     }
     int result = s_inner_los_radar->GetSeenUnitsInRadius(a0, a1, a2, a3, a4);
-    if (scope.Import()) {
-        ImportOutUnitBuffer(line, "los_radar.GetSeenUnitsInRadius", "out", a3, result, a4, kReplayReachFields + 0, 1);
+    bool repeatList = scope.Import() && ImportListRepeat(line, a4, (int)result);
+    if (scope.Import() && !repeatList) {
+        std::vector<Ref<Unit> > all;
+        const Ref<Unit>* listed = a3;
+        if (result > a4) {
+            all.resize(result);
+            s_inner_los_radar->GetSeenUnitsInRadius(a0, a1, a2, &all[0], (int)result);
+            listed = &all[0];
+        }
+        ImportOutUnitBuffer(line, "los_radar.GetSeenUnitsInRadius", "out", listed, result, a4, kReplayReachFields + 0, 1);
         FinishImport(line, roots);
     }
     if (scope.Open()) {
@@ -2047,8 +2064,16 @@ int __stdcall RecUnitsGetFactoriesInRadius(int a0, const Vec3* a1, int a2, Ref<U
         ImportValue(line, a2);
     }
     int result = s_inner_units->GetFactoriesInRadius(a0, a1, a2, a3, a4);
-    if (scope.Import()) {
-        ImportOutUnitBuffer(line, "units.GetFactoriesInRadius", "out", a3, result, a4, kReplayReachFields + 0, 1);
+    bool repeatList = scope.Import() && ImportListRepeat(line, a4, (int)result);
+    if (scope.Import() && !repeatList) {
+        std::vector<Ref<Unit> > all;
+        const Ref<Unit>* listed = a3;
+        if (result > a4) {
+            all.resize(result);
+            s_inner_units->GetFactoriesInRadius(a0, a1, a2, &all[0], (int)result);
+            listed = &all[0];
+        }
+        ImportOutUnitBuffer(line, "units.GetFactoriesInRadius", "out", listed, result, a4, kReplayReachFields + 0, 1);
         FinishImport(line, roots);
     }
     if (scope.Open()) {

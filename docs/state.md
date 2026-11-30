@@ -57,12 +57,12 @@ Known limits:
 
 ## Counts
 
-As of the last read of `data/state_classes.csv` (2778 rows). `tools/stateclasses.py --counts-write` rewrites this table, and the workflow that regenerates the generated docs runs it after merges (pull requests do not):
+As of the last read of `data/state_classes.csv` (2866 rows). `tools/stateclasses.py --counts-write` rewrites this table, and the workflow that regenerates the generated docs runs it after merges (pull requests do not):
 
 | kind | sim | view | platform | mixed | const | total |
 |---|---|---|---|---|---|---|
 | global | 47 | 353 | 287 | 0 | 61 | 748 |
-| static | 7 | 28 | 851 | 0 | 71 | 957 |
+| static | 7 | 28 | 939 | 0 | 71 | 1045 |
 | game-region | 112 | 491 | 130 | 49 | 0 | 782 |
 | heap | 154 | 48 | 89 | 0 | 0 | 291 |
 

@@ -37,6 +37,16 @@ class DefinitionTest(unittest.TestCase):
         masked = cm.mask_source("void A::B(int x) const { C(x); }\nA::A() : v(1), w(2) { }\nint D(int);\n")
         self.assertEqual([d.name for d in cm.find_definitions(masked)], ["A::B", "A::A"])
 
+    def test_names_a_macro_defined_import_by_its_argument(self):
+        raw = "#define IMPORT(name) const char* name(int* a)\nIMPORT(DisplayPalette)\n{\n    return 0;\n}\nIMPORT(Other) { return 0; }\n"
+        masked = cm.mask_source(raw)
+        self.assertEqual([d.name for d in cm.find_definitions(masked)], ["DisplayPalette", "Other"])
+
+    def test_a_ternary_of_calls_is_not_a_constructor_initialiser(self):
+        raw = "void F(int a)\n{\n    void* p = a ? G(1) : H(2);\n}\n\nstatic void K(int b)\n{\n}\n"
+        masked = cm.mask_source(raw)
+        self.assertEqual([d.name for d in cm.find_definitions(masked)], ["F", "K"])
+
 
 class FlowTest(unittest.TestCase):
     def test_branches_loops_and_order(self):

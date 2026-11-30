@@ -83,7 +83,6 @@ inline void AiPublishAddOrder(U* unit, int kind, int remove, Unit* target, const
     }
     event.params[0] = p6;
     event.params[1] = p7;
-    HarnessAiEvent(&event.h, sizeof(event), 1);
     EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
@@ -94,7 +93,6 @@ inline void AiPublishQueueBuild(U* unit, int type, int count)
     AiFillHeader(&event, AI_EFFECT_QUEUE_BUILD, unit);
     event.type = type;
     event.count = count;
-    HarnessAiEvent(&event.h, sizeof(event), 1);
     EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
@@ -104,7 +102,6 @@ inline void AiPublishStop(U* unit, int all)
     AiStop event;
     AiFillHeader(&event, AI_EFFECT_STOP, unit);
     event.all = all;
-    HarnessAiEvent(&event.h, sizeof(event), 1);
     EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
@@ -115,7 +112,6 @@ inline void AiPublishActivate(U* unit, int bits, int on)
     AiFillHeader(&event, AI_EFFECT_ACTIVATE, unit);
     event.bits = bits;
     event.on = on;
-    HarnessAiEvent(&event.h, sizeof(event), 1);
     EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
@@ -126,7 +122,6 @@ inline void AiPublishSetStates(U* unit, int movement, int firing)
     AiFillHeader(&event, AI_EFFECT_SET_STATES, unit);
     event.movement = movement;
     event.firing = firing;
-    HarnessAiEvent(&event.h, sizeof(event), 1);
     EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 

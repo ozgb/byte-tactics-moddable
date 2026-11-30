@@ -1,0 +1,34 @@
+# Spawned light infantry attack the Core commander next to a Core factory, a fusion plant and metal makers, so its computer player reacts to the attack and queues builds; the console dumps the weights of both players and runs the plan, weight and limit commands; 600 ticks.
+game_seed 1326
+crt_seed 2326
+view_seed 3326
+map The Pass
+start_positions fixed
+ticks 600
+player0.controller human
+player0.side Arm
+player0.metal 5000
+player0.energy 5000
+player1.controller ai
+player1.side Core
+player1.metal 20000
+player1.energy 60000
+console 1 +now Film Chris Include Reload Assert
+console 1 +iface 1
+spawn 2 1 CORLAB 2700 1100
+spawn 2 1 CORFUS 2900 1260
+spawn 2 1 CORMAKR 2600 1220
+spawn 2 1 CORMAKR 2660 1220
+spawn 2 1 CORMAKR 2720 1220
+spawn 2 1 CORMAKR 2780 1220
+spawn 2 0 ARMPW 2780 1000
+spawn 2 0 ARMPW 2800 1020
+spawn 2 0 ARMPW 2820 1000
+order 10 0:ARMPW:1 attack 1:CORCOM:1
+order 10 0:ARMPW:2 attack 1:CORCOM:1
+order 10 0:ARMPW:3 attack 1:CORCOM:1
+console 40 +printweights 1 weights.txt
+console 44 +printweights 0 weights0.txt
+console 80 +plan any
+console 120 +weight CORAK 80
+console 160 +limit CORAK 3

@@ -808,7 +808,7 @@ class GlueManifestTests(unittest.TestCase):
             else:
                 self.assertIn("fuel_budget", entry)
                 self.assertIn("size_budget", entry)
-        self.assertEqual([m["name"] for m in wm.built_modules(self.game)], ["wind_meteors"])
+        self.assertEqual([m["name"] for m in wm.built_modules(self.game)], ["wind_meteors", "ai"])
 
     def test_the_region_modules_have_the_region_word(self):
         with_region = sorted(m["name"] for m in self.game["modules"] if "g_region" in m["data"])
@@ -904,8 +904,8 @@ class GlueManifestTests(unittest.TestCase):
 
     def test_a_sim_effects_helper_alone_brings_the_import(self):
         args = (self.schema, self.seams, self.glue.service_names())
-        self.assertIn("RecordSimEvent", self.glue.module_imports("ai", *args, sim_events={"ai"}).get("services", []))
-        self.assertNotIn("RecordSimEvent", self.glue.module_imports("ai", *args, sim_events=set()).get("services", []))
+        self.assertIn("RecordSimEvent", self.glue.module_imports("pathfinding", *args, sim_events={"pathfinding"}).get("services", []))
+        self.assertNotIn("RecordSimEvent", self.glue.module_imports("pathfinding", *args, sim_events=set()).get("services", []))
 
     def test_the_tables_and_manifest_are_current(self):
         manifest_text, tables_text = self.glue.build()

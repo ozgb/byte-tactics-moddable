@@ -3266,7 +3266,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         elif a["mode"] == "weapon":
             L.append("    roots.Add(ROK_WEAPONDEF, a%d);" % i)
         elif a["mode"] == "scalar" and a.get("root"):
-            L.append("    roots.Add(ROK_%s, ReplayTableElement(ROK_%s, (unsigned)a%d));" % (upper(a["root"]), upper(a["root"]), i))
+            L.append("    roots.Add(ROK_%s, %s(ROK_%s, (unsigned)a%d));" % (upper(a["root"]), "ReplayTableSlot" if a.get("rootFromZero") else "ReplayTableElement", upper(a["root"]), i))
         elif a["mode"] == "struct" and a.get("dir") != "out":
             L += struct_roots(a, i, objects, object_fields)
         elif a["mode"] == "event":
@@ -3329,7 +3329,11 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
     if is_import:
         for i in callback_args:
             L.append("    cb%d.Stop();" % i)
-        L.append("    if (scope.Import()) {")
+        if own is not None:
+            L.append("    bool repeatList = scope.Import() && ImportListRepeat(line, a%d, (int)result);" % own[1])
+            L.append("    if (scope.Import() && !repeatList) {")
+        else:
+            L.append("    if (scope.Import()) {")
         if res is not None and own is None:
             L += ["        " + x for x in result_out(view["result"], objects, "i")]
         for i, a in enumerate(s["args"]):
@@ -3356,7 +3360,15 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
             elif a["mode"] == "units":
                 L.append('        ImportOutUnits(line, "%s", a%d, kReplayReachFields + %d, %d);' % (a["line"], i, a["reachFirst"], a["reachCount"]))
             elif a["mode"] == "units-buffer" and own is not None:
-                L.append('        ImportOutUnitBuffer(line, "%s.%s", "%s", a%d, result, a%d, kReplayReachFields + %d, %d);' % (sub, slot, a["line"], i, own[1], a["reachFirst"], a["reachCount"]))
+                again = ", ".join("&all[0]" if k == i else "(int)result" if k == own[1] else "a%d" % k for k in range(len(s["args"])))
+                L.append("        std::vector<Ref<Unit> > all;")
+                L.append("        const Ref<Unit>* listed = a%d;" % i)
+                L.append("        if (result > a%d) {" % own[1])
+                L.append("            all.resize(result);")
+                L.append("            s_inner_%s->%s(%s);" % (sub, slot, again))
+                L.append("            listed = &all[0];")
+                L.append("        }")
+                L.append('        ImportOutUnitBuffer(line, "%s.%s", "%s", listed, result, a%d, kReplayReachFields + %d, %d);' % (sub, slot, a["line"], own[1], a["reachFirst"], a["reachCount"]))
             elif a["mode"] == "vector":
                 L.append('        ImportOutValues(line, "%s", ROK_%s, a%d);' % (a["line"], upper(a["elem"]["kind"]), i))
             elif a["mode"] == "struct" and a.get("dir") == "inout":
@@ -3842,6 +3854,8 @@ def import_stub(seam: str, slot: str, s: dict) -> list[str]:
         for f in res.get("reach", []):
             L.append('    ApplyReach(w, ROK_WEAPONDEF, ".%s");' % f)
         L.append("    return w;")
+    elif res["mode"] == "text":
+        L.append("    return (%s)ParseTextResult(r);" % s["ret"])
     else:
         L.append("    (void)r;\n    return (%s)0;" % s["ret"])
     L += ["}", ""]
@@ -4369,7 +4383,7 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
 def render_service_end(services: list[dict]) -> str:
     L = [GENERATED, "", "// included by replay.cpp after the helpers of the import lines", "",
          "void ReplayImportEnd(ReplayImport& c)", "{",
-         "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;",
+         "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;", "    s_importCount++;",
          "    unsigned lineStart = t.Size();", '    t.Add("  i ");', "    t.Add(kReplayImportNames[c.id]);", "    switch (c.id) {"]
     for s in services:
         L.append("    case %s:" % s["id"])

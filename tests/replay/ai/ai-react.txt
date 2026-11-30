@@ -65828,7 +65828,7 @@ call 0 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#9
 call 0 UpdatePlayerAI
   r Game.poolCount 2501
@@ -65865,10 +65865,10 @@ call 0 UpdateSquads
   i services.RandomInt 150 = 44
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w rng.seed 0x5ff86ad2
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#259
@@ -66953,7 +66953,7 @@ call 0 RebuildFeatureCells
   o Cell#4032.metal 3
   i los_radar.GetMapCell 0 19 = Cell#4256
   o Cell#4256.metal 3
-  i services.SimAlloc 8 = alloc#43
+  i services.SimAlloc 8 = alloc#46
   i los_radar.GetMapCell 0 20 = Cell#4480
   o Cell#4480.metal 3
   i los_radar.GetMapCell 0 21 = Cell#4704
@@ -66974,8 +66974,8 @@ call 0 RebuildFeatureCells
   o Cell#6272.metal 3
   i los_radar.GetMapCell 0 29 = Cell#6496
   o Cell#6496.metal 3
-  i services.SimAlloc 16 = alloc#44
-  i services.SimFree alloc#43
+  i services.SimAlloc 16 = alloc#47
+  i services.SimFree alloc#46
   i los_radar.GetMapCell 0 30 = Cell#6720
   o Cell#6720.metal 3
   i los_radar.GetMapCell 0 31 = Cell#6944
@@ -67022,8 +67022,8 @@ call 0 RebuildFeatureCells
   o Cell#11424.metal 3
   i los_radar.GetMapCell 0 52 = Cell#11648
   o Cell#11648.metal 3
-  i services.SimAlloc 32 = alloc#46
-  i services.SimFree alloc#44
+  i services.SimAlloc 32 = alloc#48
+  i services.SimFree alloc#47
   i los_radar.GetMapCell 0 53 = Cell#11872
   o Cell#11872.metal 3
   i los_radar.GetMapCell 0 54 = Cell#12096
@@ -67159,7 +67159,7 @@ call 2 Apply
   a event.unit Unit#252
   a event.squad 0
   a size 12
-  i services.SimAlloc 8 = alloc#43
+  i services.SimAlloc 8 = alloc#49
   i services.SimFree alloc#42
   w Unit#252.group 0
   w Player#1.groups[0].items [2/2] Unit#251,Unit#252
@@ -67171,8 +67171,8 @@ call 2 Apply
   a event.unit Unit#253
   a event.squad 0
   a size 12
-  i services.SimAlloc 16 = alloc#47
-  i services.SimFree alloc#43
+  i services.SimAlloc 16 = alloc#50
+  i services.SimFree alloc#49
   w Unit#253.group 0
   w Player#1.groups[0].items [3/4] Unit#251,Unit#252,Unit#253
   o result 1
@@ -67193,8 +67193,8 @@ call 2 Apply
   a event.unit Unit#255
   a event.squad 0
   a size 12
-  i services.SimAlloc 32 = alloc#48
-  i services.SimFree alloc#47
+  i services.SimAlloc 32 = alloc#51
+  i services.SimFree alloc#50
   w Unit#255.group 0
   w Player#1.groups[0].items [5/8] Unit#251,Unit#252,Unit#253,Unit#254,Unit#255
   o result 1
@@ -67225,7 +67225,7 @@ call 2 Apply
   a event.unit Unit#2
   a event.squad 0
   a size 12
-  i services.SimAlloc 8 = alloc#49
+  i services.SimAlloc 8 = alloc#52
   i services.SimFree alloc#41
   w Unit#2.group 0
   w Player#0.groups[0].items [2/2] Unit#1,Unit#2
@@ -67237,8 +67237,8 @@ call 2 Apply
   a event.unit Unit#3
   a event.squad 0
   a size 12
-  i services.SimAlloc 16 = alloc#41
-  i services.SimFree alloc#49
+  i services.SimAlloc 16 = alloc#53
+  i services.SimFree alloc#52
   w Unit#3.group 0
   w Player#0.groups[0].items [3/4] Unit#1,Unit#2,Unit#3
   o result 1
@@ -67795,10 +67795,10 @@ call 27 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   w SquadManager#1.cursor Unit#2
 call 27 UpdatePlayerAI
   a player 0
@@ -67806,10 +67806,10 @@ call 27 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 2
   w SquadManager#2.cursor Unit#252
 call 27 UpdatePlayerAI
@@ -67824,10 +67824,10 @@ call 28 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#11
 call 28 UpdatePlayerAI
   a player 0
@@ -67850,21 +67850,21 @@ call 29 UpdatePlayerAI
   a player 0
 call 29 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SimAlloc 4 = alloc#49
-  i services.SchedPublish 10 16
-  i services.SimAlloc 4 = alloc#50
-  i services.SchedPublish 10 16
-  i services.SimAlloc 8 = alloc#51
-  i services.SimFree alloc#50
-  i services.SchedPublish 10 16
-  i services.SimAlloc 16 = alloc#52
-  i services.SimFree alloc#51
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SimAlloc 32 = alloc#53
-  i services.SimFree alloc#52
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.SimAlloc 4 = alloc#54
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.SimAlloc 4 = alloc#55
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.SimAlloc 8 = alloc#56
+  i services.SimFree alloc#55
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.SimAlloc 16 = alloc#57
+  i services.SimFree alloc#56
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.SimAlloc 32 = alloc#58
+  i services.SimFree alloc#57
+  i services.Emit (246,Unit#257,2,2) 16
   w Unit#251.group 4
   w Unit#252.group 1
   w Unit#253.group 1
@@ -67916,11 +67916,11 @@ call 30 UpdateSquads
   i mission.GetGameType = 2
   i mission.GetGameType = 2
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 0
   w rng.seed 0x0d15e651
   w SquadManager#2.countdown 29
@@ -70063,16 +70063,16 @@ call 55 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#4
 call 55 UpdatePlayerAI
   a player 0
@@ -70080,10 +70080,10 @@ call 55 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 4
   w SquadManager#2.cursor Unit#254
 call 55 UpdatePlayerAI
@@ -70154,13 +70154,13 @@ call 59 UpdatePlayerAI
   a player 0
 call 59 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#290
 call 59 UpdatePlayerAI
@@ -70195,15 +70195,15 @@ call 60 UpdateSquads
   i services.RandomInt 103 = 100
   i mission.GetGameType = 2
   i services.RandomInt 116 = 40
-  i services.SchedPublish 10 16
+  i services.Emit (241,Unit#252,165,1) 16
   i services.RecordSimEvent 23 0 [1,1] 2
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x72487308
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#299
@@ -70631,17 +70631,17 @@ call 83 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
   o rng.seed 0x7e59b8be
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w rng.seed 0x7e59b8be
   w SquadManager#1.cursor Unit#6
 call 83 UpdatePlayerAI
@@ -70652,10 +70652,10 @@ call 83 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 6
   w SquadManager#2.cursor Unit#256
 call 83 UpdatePlayerAI
@@ -70768,13 +70768,13 @@ call 89 UpdatePlayerAI
   a player 0
 call 89 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#310
 call 89 UpdatePlayerAI
@@ -70799,13 +70799,13 @@ call 90 UpdateSquads
   r Unit#255.flags 0x38280021
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   i mission.GetGameType = 2
   i services.RandomInt 16 = 4
   i mission.GetGameType = 2
@@ -70923,7 +70923,7 @@ call 90 UpdateSquads
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#275 0 (201,85) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 147
   i orders.GetOrderType 14 Unit#251 null (214433792,0,92798976) = 25
-  i services.SchedPublish 10 44
+  i services.Emit (240,Unit#251,25,0,null,1,214433792,0,92798976,275,1) 44
   w rng.seed 0x499cafa5
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#319
@@ -71352,18 +71352,18 @@ call 111 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
   o rng.seed 0x5265e403
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
   o rng.seed 0x1f5cab38
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w rng.seed 0x1f5cab38
   w SquadManager#1.cursor Unit#8
 call 111 UpdatePlayerAI
@@ -71374,10 +71374,10 @@ call 111 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 8
   w SquadManager#2.cursor Unit#258
 call 111 UpdatePlayerAI
@@ -71541,13 +71541,13 @@ call 119 UpdatePlayerAI
   a player 0
 call 119 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#330
 call 119 UpdatePlayerAI
@@ -71598,12 +71598,12 @@ call 120 UpdatePlayerAI
 call 120 UpdateSquads
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x61e163d5
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#339
@@ -71983,7 +71983,7 @@ call 138 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#1
 call 138 UpdatePlayerAI
   a player 0
@@ -72007,14 +72007,14 @@ call 139 UpdateSquads
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
   o rng.seed 0x36bcb6cf
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
   o rng.seed 0x1f85ec1c
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w rng.seed 0x1f85ec1c
   w SquadManager#1.cursor Unit#10
 call 139 UpdatePlayerAI
@@ -72201,14 +72201,14 @@ call 149 UpdatePlayerAI
   a player 0
 call 149 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
   w Unit#258.group 1
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#350
@@ -72235,11 +72235,11 @@ call 150 UpdateSquads
   a player 1
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x6ff14e1c
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#359
@@ -72562,13 +72562,13 @@ call 166 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   w SquadManager#1.cursor Unit#3
 call 166 UpdatePlayerAI
   a player 0
@@ -72588,7 +72588,7 @@ call 167 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#12
 call 167 UpdatePlayerAI
   a player 0
@@ -72855,17 +72855,17 @@ call 179 UpdatePlayerAI
   a player 0
 call 179 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SimAlloc 8 = alloc#54
-  i services.SimFree alloc#49
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
+  i services.SimAlloc 8 = alloc#59
+  i services.SimFree alloc#54
   w Unit#259.group 4
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#370
@@ -72893,12 +72893,12 @@ call 180 UpdateSquads
   r Unit#259.flags 0x10e82121
   a player 1
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   i mission.GetGameType = 2
   i services.RandomInt 16 = 6
   i mission.GetGameType = 2
@@ -73416,16 +73416,16 @@ call 194 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#5
 call 194 UpdatePlayerAI
   a player 0
@@ -73728,15 +73728,15 @@ call 209 UpdatePlayerAI
   a player 0
 call 209 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#390
 call 209 UpdatePlayerAI
@@ -73762,12 +73762,12 @@ call 210 UpdateSquads
   r Unit#259.flags 0x10e82021
   a player 1
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x0b7792fc
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#399
@@ -74023,16 +74023,16 @@ call 222 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#7
 call 222 UpdatePlayerAI
   a player 0
@@ -74378,15 +74378,15 @@ call 239 UpdatePlayerAI
   a player 0
 call 239 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#410
 call 239 UpdatePlayerAI
@@ -74414,13 +74414,13 @@ call 240 UpdateSquads
   r Unit#258.flags 0x30e82121
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x2945dbf2
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#419
@@ -74621,16 +74621,16 @@ call 250 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#9
 call 250 UpdatePlayerAI
   a player 0
@@ -75014,15 +75014,15 @@ call 269 UpdatePlayerAI
   a player 0
 call 269 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#430
 call 269 UpdatePlayerAI
@@ -75051,12 +75051,12 @@ call 270 UpdateSquads
   r Unit#257.flags 0x30280021
   a player 1
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   i mission.GetGameType = 2
   i services.RandomInt 12 = 7
   i mission.GetGameType = 2
@@ -75130,7 +75130,7 @@ call 270 UpdateSquads
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#147 0 (184,53) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 126
   i orders.GetOrderType 14 Unit#259 null (196608000,0,58720256) = 25
-  i services.SchedPublish 10 44
+  i services.Emit (240,Unit#259,25,0,null,1,196608000,0,58720256,147,1) 44
   w rng.seed 0x65103b15
   w PlayerAI#2.searchRadius 0
   w SquadManager#2.countdown 29
@@ -75273,10 +75273,10 @@ call 277 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   w SquadManager#1.cursor Unit#2
 call 277 UpdatePlayerAI
   a player 0
@@ -75298,10 +75298,10 @@ call 278 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#4,0) 12
   w SquadManager#1.cursor Unit#11
 call 278 UpdatePlayerAI
   a player 0
@@ -75731,15 +75731,15 @@ call 299 UpdatePlayerAI
   a player 0
 call 299 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#450
 call 299 UpdatePlayerAI
@@ -75763,13 +75763,13 @@ call 300 UpdatePlayerAI
 call 300 UpdateSquads
   a player 1
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x70a1a5e7
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#459
@@ -75873,17 +75873,17 @@ call 305 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#3,0) 12
   i services.ScheduleTargetingTargetUnit Unit#4 0 = null
   i services.ScheduleTargetingFind Unit#4 0 1 = Unit#251
   o rng.seed 0x21b8b070
-  i services.SchedPublish 10 16
+  i services.Emit (96,Unit#4,0,Unit#251) 16
   w rng.seed 0x21b8b070
   w SquadManager#1.cursor Unit#4
 call 305 UpdatePlayerAI
@@ -76375,15 +76375,15 @@ call 329 UpdatePlayerAI
   a player 0
 call 329 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#470
 call 329 UpdatePlayerAI
@@ -76409,12 +76409,12 @@ call 330 UpdateSquads
   r Player#0.energyUsage f32:0x3f19999a
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x79791d9d
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#479
@@ -76474,14 +76474,14 @@ call 333 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#2,0) 12
   i services.ScheduleTargetingTargetUnit Unit#3 0 = null
   i services.ScheduleTargetingFind Unit#3 0 1 = Unit#251
   o rng.seed 0x6370caf9
-  i services.SchedPublish 10 16
+  i services.Emit (96,Unit#3,0,Unit#251) 16
   w rng.seed 0x6370caf9
   w SquadManager#1.cursor Unit#6
 call 333 UpdatePlayerAI
@@ -76988,15 +76988,15 @@ call 359 UpdatePlayerAI
   a player 0
 call 359 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   i services.RandomInt 150 = 20
   w rng.seed 0x4f8f3974
   w SquadManager#2.countdown 30
@@ -77034,13 +77034,13 @@ call 360 UpdateSquads
   r Unit#253.flags 0x30280021
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   i mission.GetGameType = 2
   i services.RandomInt 12 = 10
   i mission.GetGameType = 2
@@ -77108,7 +77108,7 @@ call 360 UpdateSquads
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#232 0 (160,67) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 27
   i orders.GetOrderType 14 Unit#259 null (169345024,0,71827456) = 25
-  i services.SchedPublish 10 44
+  i services.Emit (240,Unit#259,25,0,null,1,169345024,0,71827456,232,1) 44
   w rng.seed 0x7629c927
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#499
@@ -77127,11 +77127,11 @@ call 361 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   i services.ScheduleTargetingTargetUnit Unit#2 0 = null
   i services.ScheduleTargetingFind Unit#2 0 1 = Unit#251
   o rng.seed 0x00bb9c3b
-  i services.SchedPublish 10 16
+  i services.Emit (96,Unit#2,0,Unit#251) 16
   w rng.seed 0x00bb9c3b
   w SquadManager#1.cursor Unit#8
 call 361 UpdatePlayerAI
@@ -77635,7 +77635,7 @@ call 388 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#1
 call 388 UpdatePlayerAI
   a player 0
@@ -77657,15 +77657,15 @@ call 389 UpdatePlayerAI
   a player 0
 call 389 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#260
 call 389 UpdatePlayerAI
@@ -77694,13 +77694,13 @@ call 390 UpdateSquads
   r Player#0.energyUsage f32:0x3e99999a
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x32ac2165
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#269
@@ -78214,7 +78214,7 @@ call 416 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#3
 call 416 UpdatePlayerAI
   a player 0
@@ -78283,15 +78283,15 @@ call 419 UpdatePlayerAI
   a player 0
 call 419 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#280
 call 419 UpdatePlayerAI
@@ -78328,9 +78328,9 @@ call 420 UpdateSquads
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x371c3c54
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#289
@@ -78782,7 +78782,7 @@ call 444 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#5
 call 444 UpdatePlayerAI
   a player 0
@@ -78856,7 +78856,7 @@ call 448 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 29
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x74813d71
   w SquadManager#2.nextAction 507
   o result 1
@@ -78895,15 +78895,15 @@ call 449 UpdatePlayerAI
   a player 0
 call 449 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#300
 call 449 UpdatePlayerAI
@@ -78938,11 +78938,11 @@ call 450 UpdateSquads
   r Player#0.energyUsage f32:0x00000000
   a player 1
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 0
   i mission.GetGameType = 2
   i services.RandomInt 12 = 6
@@ -78999,7 +78999,7 @@ call 450 UpdateSquads
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#273 0 (163,64) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 12
   i orders.GetOrderType 14 Unit#259 null (171966464,0,68157440) = 25
-  i services.SchedPublish 10 44
+  i services.Emit (240,Unit#259,25,0,null,1,171966464,0,68157440,273,1) 44
   w rng.seed 0x4cd43bbf
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#309
@@ -79019,7 +79019,7 @@ call 451 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 291
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x551aa27b
   w SquadManager#2.nextAction 772
   o result 1
@@ -79085,7 +79085,7 @@ call 454 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 86
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x1bfbdd8e
   w SquadManager#2.nextAction 570
   o result 1
@@ -79201,7 +79201,7 @@ call 460 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 215
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x7a7eb943
   w SquadManager#2.nextAction 705
   o result 1
@@ -79242,7 +79242,7 @@ call 462 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 49
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x25647181
   w SquadManager#2.nextAction 541
   o result 1
@@ -79305,7 +79305,7 @@ call 465 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 158
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x4ddedf92
   w SquadManager#2.nextAction 653
   o result 1
@@ -79448,7 +79448,7 @@ call 472 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 132
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x47d882f0
   w SquadManager#2.nextAction 634
   o result 1
@@ -79467,7 +79467,7 @@ call 472 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#7
 call 472 UpdatePlayerAI
   a player 0
@@ -79476,11 +79476,11 @@ call 472 UpdateSquads
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = Unit#4
   o rng.seed 0x37c2fb52
-  i services.SchedPublish 10 16
+  i services.Emit (96,Unit#251,0,Unit#4) 16
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = Unit#2
   o rng.seed 0x33127bbd
-  i services.SchedPublish 10 16
+  i services.Emit (96,Unit#251,2,Unit#2) 16
   w rng.seed 0x33127bbd
   w SquadManager#2.countdown 7
   w SquadManager#2.cursor Unit#257
@@ -79537,7 +79537,7 @@ call 475 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 59
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x30800567
   w SquadManager#2.nextAction 564
   o result 1
@@ -79599,7 +79599,7 @@ call 478 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 48
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x335352fc
   w SquadManager#2.nextAction 556
   o result 1
@@ -79629,15 +79629,15 @@ call 479 UpdatePlayerAI
   a player 0
 call 479 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#320
 call 479 UpdatePlayerAI
@@ -79670,11 +79670,11 @@ call 480 UpdatePlayerAI
 call 480 UpdateSquads
   a player 1
   i services.RandomInt 5 = 3
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 0
   w rng.seed 0x60db04dd
   w SquadManager#2.countdown 29
@@ -79743,7 +79743,7 @@ call 484 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 23
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x15996c83
   w SquadManager#2.nextAction 537
   o result 1
@@ -79806,7 +79806,7 @@ call 487 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 213
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x25ec0ef1
   w SquadManager#2.nextAction 730
   o result 1
@@ -79862,7 +79862,7 @@ call 490 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 227
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x053759b7
   w SquadManager#2.nextAction 747
   o result 1
@@ -79985,7 +79985,7 @@ call 496 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 293
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x2d352d2d
   w SquadManager#2.nextAction 819
   o result 1
@@ -80062,7 +80062,7 @@ call 499 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 229
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x59c14819
   w SquadManager#2.nextAction 758
   o result 1
@@ -80090,7 +80090,7 @@ call 500 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#9
 call 500 UpdatePlayerAI
   a player 0
@@ -80128,7 +80128,7 @@ call 502 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 177
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x15ee889d
   w SquadManager#2.nextAction 709
   o result 1
@@ -80253,7 +80253,7 @@ call 508 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 126
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x26cd9306
   w SquadManager#2.nextAction 664
   o result 1
@@ -80283,15 +80283,15 @@ call 509 UpdatePlayerAI
   a player 0
 call 509 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#340
 call 509 UpdatePlayerAI
@@ -80318,13 +80318,13 @@ call 510 UpdatePlayerAI
 call 510 UpdateSquads
   a player 1
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x5cd8a38c
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#349
@@ -80341,7 +80341,7 @@ call 511 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 120
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x003e2830
   w SquadManager#2.nextAction 661
   o result 1
@@ -80386,7 +80386,7 @@ call 513 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 93
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x67c6e23d
   w SquadManager#2.nextAction 636
   o result 1
@@ -80521,7 +80521,7 @@ call 520 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 59
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x30fc32db
   w SquadManager#2.nextAction 609
   o result 1
@@ -80606,7 +80606,7 @@ call 523 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 49
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x7a7500b9
   w SquadManager#2.nextAction 602
   o result 1
@@ -80681,7 +80681,7 @@ call 527 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#2
 call 527 UpdatePlayerAI
   a player 0
@@ -80787,7 +80787,7 @@ call 533 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 22
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x75005686
   w SquadManager#2.nextAction 585
   o result 1
@@ -80859,7 +80859,7 @@ call 536 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 63
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x7c53ad67
   w SquadManager#2.nextAction 629
   o result 1
@@ -80900,7 +80900,7 @@ call 538 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 4
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x7ab40b9c
   w SquadManager#2.nextAction 572
   o result 1
@@ -80936,15 +80936,15 @@ call 539 UpdatePlayerAI
   a player 0
 call 539 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#258,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#360
 call 539 UpdatePlayerAI
@@ -80971,10 +80971,10 @@ call 540 UpdateSquads
   a player 1
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 2
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   i mission.GetGameType = 2
   i services.RandomInt 20 = 1
   i mission.GetGameType = 2
@@ -81309,7 +81309,7 @@ call 546 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 172
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x41b40674
   w SquadManager#2.nextAction 748
   o result 1
@@ -81380,7 +81380,7 @@ call 549 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 14
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x518cd33e
   w SquadManager#2.nextAction 593
   o result 1
@@ -81441,7 +81441,7 @@ call 552 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 47
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x073eb8c7
   w SquadManager#2.nextAction 629
   o result 1
@@ -81518,7 +81518,7 @@ call 555 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#4
 call 555 UpdatePlayerAI
   a player 0
@@ -81590,7 +81590,7 @@ call 559 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 298
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x2d27ccfa
   w SquadManager#2.nextAction 887
   o result 1
@@ -81647,7 +81647,7 @@ call 562 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 2
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x1da57bd2
   w SquadManager#2.nextAction 594
   o result 1
@@ -81701,7 +81701,7 @@ call 565 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 229
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x4c071361
   w SquadManager#2.nextAction 824
   o result 1
@@ -81743,7 +81743,7 @@ call 566 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 22
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x7cc4ee9a
   w SquadManager#2.nextAction 618
   o result 1
@@ -81810,14 +81810,14 @@ call 569 UpdatePlayerAI
   a player 0
 call 569 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#380
 call 569 UpdatePlayerAI
@@ -81829,7 +81829,7 @@ call 570 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 171
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x419a7587
   w SquadManager#2.nextAction 771
   o result 1
@@ -81850,12 +81850,12 @@ call 570 UpdateSquads
   r Player#0.energyIncome f32:0x41cccccc
   a player 1
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#254,1,1) 16
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 4
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x383db92c
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#389
@@ -81889,7 +81889,7 @@ call 572 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 69
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x003d22a9
   w SquadManager#2.nextAction 671
   o result 1
@@ -81915,7 +81915,7 @@ call 573 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 76
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x1cb5f5c0
   w SquadManager#2.nextAction 679
   o result 1
@@ -81926,7 +81926,7 @@ call 573 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 189
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x6e191ef9
   w SquadManager#2.nextAction 792
   o result 1
@@ -81966,7 +81966,7 @@ call 575 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 274
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x594bfafa
   w SquadManager#2.nextAction 879
   o result 1
@@ -81991,7 +81991,7 @@ call 576 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 147
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x401edcdf
   w SquadManager#2.nextAction 753
   o result 1
@@ -82029,7 +82029,7 @@ call 578 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 178
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x75f1a0aa
   w SquadManager#2.nextAction 786
   o result 1
@@ -82097,7 +82097,7 @@ call 582 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 266
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x4467df52
   w SquadManager#2.nextAction 878
   o result 1
@@ -82124,7 +82124,7 @@ call 583 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#6
 call 583 UpdatePlayerAI
   a player 0
@@ -82141,7 +82141,7 @@ call 584 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 255
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x7f76a393
   w SquadManager#2.nextAction 869
   o result 1
@@ -82167,7 +82167,7 @@ call 585 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 144
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x5d6574e0
   w SquadManager#2.nextAction 759
   o result 1
@@ -82206,7 +82206,7 @@ call 587 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 281
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x2886c61d
   w SquadManager#2.nextAction 898
   o result 1
@@ -82232,7 +82232,7 @@ call 588 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 53
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x2155c00d
   w SquadManager#2.nextAction 671
   o result 1
@@ -82271,7 +82271,7 @@ call 590 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 165
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x2e7d40f5
   w SquadManager#2.nextAction 785
   o result 1
@@ -82339,7 +82339,7 @@ call 594 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 107
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x0214523f
   w SquadManager#2.nextAction 731
   o result 1
@@ -82380,7 +82380,7 @@ call 596 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 218
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x0423a72a
   w SquadManager#2.nextAction 844
   o result 1
@@ -82406,7 +82406,7 @@ call 597 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 270
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x571744f2
   w SquadManager#2.nextAction 897
   o result 1
@@ -82445,7 +82445,7 @@ call 599 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 94
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x10476772
   w SquadManager#2.nextAction 723
   o result 1
@@ -82460,14 +82460,14 @@ call 599 UpdatePlayerAI
   a player 0
 call 599 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.Emit (246,Unit#252,2,2) 16
+  i services.Emit (246,Unit#253,2,2) 16
+  i services.Emit (246,Unit#254,2,2) 16
+  i services.Emit (246,Unit#255,2,2) 16
+  i services.Emit (246,Unit#256,2,2) 16
+  i services.Emit (246,Unit#257,2,2) 16
+  i services.Emit (246,Unit#259,2,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#400
 call 599 UpdatePlayerAI
@@ -82479,7 +82479,7 @@ call 600 Apply
   a event.damage 8
   a size 16
   i services.RandomInt 300 = 32
-  i services.SchedPublish 10 12
+  i services.Emit (243,Unit#251,0) 12
   w rng.seed 0x1c186220
   w SquadManager#2.nextAction 662
   o result 1
@@ -82498,11 +82498,11 @@ call 600 UpdateSquads
   a player 1
   i services.RandomInt 5 = 0
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#255,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#256,1,1) 16
   i services.RandomInt 5 = 1
-  i services.SchedPublish 10 16
+  i services.Emit (245,Unit#257,1,1) 16
   w rng.seed 0x0982bfa1
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#409

@@ -1,14 +1,14 @@
 {
- "generated": "2026-11-30T11:05:05+00:00",
+ "generated": "2026-11-30T12:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 85,
+   "done": 86,
    "total": 90
   },
   "180": {
-   "done": 47,
+   "done": 48,
    "total": 56
   }
  },
@@ -404,12 +404,12 @@
    "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1193,
     "title": "Spec: Write the players spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1193",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -586,12 +586,12 @@
    "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1198,
     "title": "Spec: Write the movement spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1198",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -663,12 +663,12 @@
    "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1200,
     "title": "Spec: Write the units spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1200",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [

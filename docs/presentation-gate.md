@@ -182,7 +182,7 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 (`presentationgate.host_inputs` does it), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
 on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
-`commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in `src/wasm/presentation_glue.cpp`. Without the switch
+`commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in the host's glue. Without the switch
 nothing of this runs.
 
 What the host puts in the module's memory:

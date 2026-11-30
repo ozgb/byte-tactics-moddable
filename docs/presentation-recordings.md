@@ -123,3 +123,5 @@ stored recording has a second.
 A host given a recording reads the frames in order and ends when the records end. The view of a frame is rebuilt by
 `tools/presentationrec.py`, which also reads the header and the frames and checks a recording's views against the stored views
 of a scenario's `frames` ticks (`reference/views/`).
+
+The judging of a module against these recordings is in `docs/presentation-gate.md`.

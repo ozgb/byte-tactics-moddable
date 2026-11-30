@@ -806,6 +806,11 @@ void DlSetMatch(int loaded)
     s_match = loaded;
 }
 
+int DlMatchLoaded()
+{
+    return s_match;
+}
+
 void DlScopesOn()
 {
     s_scopesOn = 1;
@@ -1135,6 +1140,28 @@ static void PutPictureName(const DlPicture* p)
 static int s_pixelsChecked = 0;
 static int s_inPixels = 0;
 
+static void LogPixels(Region* r, int x0, int y0, int width, int height, const unsigned char* copy)
+{
+    DlSurface d;
+    d.pixels = r->pixels;
+    d.width = r->width;
+    d.height = r->height;
+    d.pitch = r->pitch;
+    d.clipLeft = 0;
+    d.clipTop = 0;
+    d.clipRight = r->width - 1;
+    d.clipBottom = r->height - 1;
+    if (DlBegin("pixels", &d, x0, y0, x0 + width, y0 + height, nullptr) >= 0) {
+        char hash[24];
+        HexHash(hash, HashRun(copy, (unsigned)(width * height)));
+        char text[400];
+        sprintf(text, " @%s:%dx%d:%s", s_nameBytes + r->name, width, height, hash);
+        DlPutRaw(text);
+        AddPictureLine(text + 1, copy, width, height, width, 0, 0, 0);
+    }
+    DlEnd();
+}
+
 static void CheckRegion(Region* r)
 {
     {
@@ -1174,24 +1201,7 @@ static void CheckRegion(Region* r)
             memcpy(copy + (size_t)y * width, r->pixels + (size_t)(y0 + y) * r->pitch + x0, (size_t)width);
             memcpy(r->shadow + (size_t)(y0 + y) * r->width + x0, copy + (size_t)y * width, (size_t)width);
         }
-        DlSurface d;
-        d.pixels = r->pixels;
-        d.width = r->width;
-        d.height = r->height;
-        d.pitch = r->pitch;
-        d.clipLeft = 0;
-        d.clipTop = 0;
-        d.clipRight = r->width - 1;
-        d.clipBottom = r->height - 1;
-        if (DlBegin("pixels", &d, x0, y0, x1 + 1, y1 + 1, nullptr) >= 0) {
-            char hash[24];
-            HexHash(hash, HashRun(copy, (unsigned)(width * height)));
-            char text[400];
-            sprintf(text, " @%s:%dx%d:%s", s_nameBytes + r->name, width, height, hash);
-            DlPutRaw(text);
-            AddPictureLine(text + 1, copy, width, height, width, 0, 0, 0);
-        }
-        DlEnd();
+        LogPixels(r, x0, y0, width, height, copy);
         free(copy);
     }
 }
@@ -1218,6 +1228,50 @@ void DlWritten(const void* block)
     s_inPixels = 1;
     CheckRegion(&s_regions[r]);
     s_inPixels = 0;
+}
+
+void DlPixelsItem(const void* block, int x0, int y0, int width, int height, const unsigned char* pixels)
+{
+    DlLock lock;
+    if (g_dlOn == 0 || s_inPixels != 0)
+        return;
+    int r = FindByBlock(block);
+    if (r < 0 || width <= 0 || height <= 0)
+        return;
+    Region* region = &s_regions[r];
+    if (region->surface == 0 || region->pixels == nullptr || x0 < 0 || y0 < 0 || width > region->width
+        || height > region->height || x0 > region->width - width || y0 > region->height - height)
+        return;
+    CheckPixels();
+    s_inPixels = 1;
+    for (int y = 0; y < height; y++) {
+        unsigned char* dst = const_cast<unsigned char*>(region->pixels) + (size_t)(y0 + y) * region->pitch + x0;
+        memcpy(dst, pixels + (size_t)y * width, (size_t)width);
+        if (region->shadow != nullptr)
+            memcpy(region->shadow + (size_t)(y0 + y) * region->width + x0, pixels + (size_t)y * width, (size_t)width);
+    }
+    LogPixels(region, x0, y0, width, height, pixels);
+    s_inPixels = 0;
+}
+
+void DlRestart()
+{
+    DlLock lock;
+    g_dlDepth = 0;
+    for (int i = 0; i < s_regionCount; i++) {
+        if (s_regions[i].live != 0)
+            RemoveRegion(i);
+    }
+    memset(s_pictureState, 0, sizeof s_pictureState);
+    s_picturePendingCount = 0;
+    s_pictureUsed = 0;
+    s_itemCount = 0;
+    s_textUsed = 0;
+    s_targetCount = 0;
+    s_bucketUsed = 0;
+    s_nodeUsed = 0;
+    s_pixelsChecked = 0;
+    s_dropItem = 0;
 }
 
 static void SnapshotSurfaces()

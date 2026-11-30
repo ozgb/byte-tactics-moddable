@@ -746,11 +746,11 @@ void DisplayLogShard(void* dst, Vec3* offset, DebrisPiece* piece, const short* a
         if (f->nverts == 4) {
             const GafFrame* pic = nullptr;
             if (f->flags.bits.b != 0) {
-                const char* table = (const char*)LoadNative((unsigned)f->tex.src);
+                const char* table = (const char*)LoadNativeIfLoadData((unsigned)f->tex.src);
                 if (table != nullptr)
                     pic = *(const GafFrame* const*)(table + 0x28 + (int)f->tex.index * 8);
             } else {
-                pic = (const GafFrame*)LoadNative((unsigned)f->tex.pic);
+                pic = (const GafFrame*)LoadNativeIfLoadData((unsigned)f->tex.pic);
             }
             if (pic != nullptr) {
                 DlPicture p;

@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-30T19:05:05+00:00",
+ "generated": "2026-11-30T20:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 88,
-   "total": 91
+   "total": 92
   },
   "180": {
    "done": 52,
@@ -714,7 +714,7 @@
    "label": "Battle view",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "gate #1286: 2/4 parts done",
+   "kit_note": "gate #1286: 3/4 parts done",
    "recordings": null,
    "spec": "none",
    "spec_pin": null,
@@ -731,9 +731,9 @@
    "kit_active": true,
    "gate_parts": [
     {
-     "number": 1331,
-     "title": "Add: Host and judge a presentation module",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1331",
+     "number": 1332,
+     "title": "Add: Take presentation requests in the broker",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1332",
      "claimed": true
     }
    ]
@@ -743,7 +743,7 @@
    "label": "In-game interface",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "gate #1286: 2/4 parts done",
+   "kit_note": "gate #1286: 3/4 parts done",
    "recordings": null,
    "spec": "none",
    "spec_pin": null,
@@ -760,9 +760,9 @@
    "kit_active": true,
    "gate_parts": [
     {
-     "number": 1331,
-     "title": "Add: Host and judge a presentation module",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1331",
+     "number": 1332,
+     "title": "Add: Take presentation requests in the broker",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1332",
      "claimed": true
     }
    ]
@@ -772,7 +772,7 @@
    "label": "Frontend & dialogs",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "gate #1286: 2/4 parts done",
+   "kit_note": "gate #1286: 3/4 parts done",
    "recordings": null,
    "spec": "none",
    "spec_pin": null,
@@ -789,9 +789,9 @@
    "kit_active": true,
    "gate_parts": [
     {
-     "number": 1331,
-     "title": "Add: Host and judge a presentation module",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1331",
+     "number": 1332,
+     "title": "Add: Take presentation requests in the broker",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1332",
      "claimed": true
     }
    ]
@@ -801,7 +801,7 @@
    "label": "Sound & music",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "gate #1286: 2/4 parts done",
+   "kit_note": "gate #1286: 3/4 parts done",
    "recordings": null,
    "spec": "none",
    "spec_pin": null,
@@ -818,9 +818,9 @@
    "kit_active": true,
    "gate_parts": [
     {
-     "number": 1331,
-     "title": "Add: Host and judge a presentation module",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1331",
+     "number": 1332,
+     "title": "Add: Take presentation requests in the broker",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1332",
      "claimed": true
     }
    ]

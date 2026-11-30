@@ -60,16 +60,20 @@ C_LITERALS = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\
 FENCE = re.compile(r"^\s*(```+|~~~+)\s*(\S*)")
 
 
+LOWER_UPPER = re.compile(r"[a-z][A-Z]")
+LETTER_DIGIT = re.compile(r"[A-Za-z]\d")
+
+
 def is_identifier_like(word: str) -> bool:
     """True for a name that reads as code: an underscore, a capital after a lower-case letter, or a digit."""
     if len(word) < 4:
         return False
-    return "_" in word.strip("_") or bool(re.search(r"[a-z][A-Z]", word)) or bool(re.search(r"[A-Za-z]\d", word))
+    return "_" in word.strip("_") or bool(LOWER_UPPER.search(word)) or bool(LETTER_DIGIT.search(word))
 
 
 def identifiers(text: str) -> set[str]:
     """Every identifier-like word of a text, numbers such as 0x4000 left whole."""
-    return {w for w in TOKEN.findall(text) if IDENTIFIER.fullmatch(w) and is_identifier_like(w)}
+    return {w for w in set(TOKEN.findall(text)) if IDENTIFIER.fullmatch(w) and is_identifier_like(w)}
 
 
 def code_only(text: str) -> str:
@@ -107,6 +111,9 @@ def kit_text(kit: Path) -> str:
 
 def unquoted(line: str, literals: set[str], kit: str) -> str:
     """A line with its double-quoted spans blanked out when they are source literals or kit text, else only their quotes."""
+    if '"' not in line:
+        return line
+
     def blank(m: re.Match) -> str:
         inner = m.group(0)[1:-1]
         if inner in literals or (inner and inner in kit):
@@ -116,15 +123,18 @@ def unquoted(line: str, literals: set[str], kit: str) -> str:
 
 
 def lint(spec: str, source_ids: set[str], kit_ids: set[str], source_runs: set[int], run: int,
-         literals: set[str], kit: str) -> list[tuple[int, str]]:
-    """The problems of a spec's text, as (line number, message)."""
+         literals: set[str], kit: str, spec_ids: set[str] | None = None) -> list[tuple[int, str]]:
+    """The problems of a spec's text, as (line number, message); `spec_ids` is identifiers(spec) when the caller has it."""
     problems: list[tuple[int, str]] = []
     lines = spec.splitlines()
+    clear = [unquoted(line, literals, kit) for line in lines]
+    named = ((identifiers(spec) if spec_ids is None else spec_ids) & source_ids) - kit_ids
     for number, line in enumerate(lines, 1):
         for m in ADDRESS.finditer(line):
             problems.append((number, f"address or marker {m.group(0)!r}"))
-        for word in sorted((identifiers(unquoted(line, literals, kit)) & source_ids) - kit_ids):
-            problems.append((number, f"identifier {word!r} is in the source but not in the kit"))
+        if named:
+            for word in sorted((identifiers(clear[number - 1]) & source_ids) - kit_ids):
+                problems.append((number, f"identifier {word!r} is in the source but not in the kit"))
     in_fence = None
     for number, line in enumerate(lines, 1):
         m = FENCE.match(line)
@@ -138,8 +148,8 @@ def lint(spec: str, source_ids: set[str], kit_ids: set[str], source_runs: set[in
             in_fence = None
     spec_tokens = []
     token_lines = []
-    for number, line in enumerate(lines, 1):
-        for t in tokens(unquoted(line, literals, kit)):
+    for number, line in enumerate(clear, 1):
+        for t in tokens(line):
             spec_tokens.append(t)
             token_lines.append(number)
     stretches: list[list[int]] = []
@@ -327,15 +337,25 @@ def interface_problems(spec: str, headers: dict[str, str], signatures: dict[str,
 
 def source_index(root: Path, run: int) -> tuple[set[str], set[int], set[str]]:
     """The identifiers of the source files, the hashes of their runs of run + 1 tokens, and their string literals."""
+    return index_of([source_part(path.read_text(encoding="utf-8", errors="replace")) for path in source_files(root)], run)
+
+
+def source_part(raw: str) -> tuple[list[str], list[str], list[str]]:
+    """One source file's own part of the index: its identifiers, the tokens of its code and its string literals."""
+    literals = {m.group(0)[1:-1] for m in C_LITERALS.finditer(raw) if m.group(0)[0] == '"' and len(m.group(0)) > 2}
+    text = code_only(raw)
+    return sorted(identifiers(text)), tokens(text), sorted(literals)
+
+
+def index_of(parts, run: int) -> tuple[set[str], set[int], set[str]]:
+    """The index of the source files whose parts are given: the union of their identifiers, run hashes and literals."""
     ids: set[str] = set()
     hashes: set[int] = set()
     literals: set[str] = set()
-    for path in source_files(root):
-        raw = path.read_text(encoding="utf-8", errors="replace")
-        literals |= {m.group(0)[1:-1] for m in C_LITERALS.finditer(raw) if m.group(0)[0] == '"' and len(m.group(0)) > 2}
-        text = code_only(raw)
-        ids |= identifiers(text)
-        hashes |= runs(tokens(text), run + 1)
+    for part_ids, part_tokens, part_literals in parts:
+        ids.update(part_ids)
+        hashes |= runs(part_tokens, run + 1)
+        literals.update(part_literals)
     return ids, hashes, literals
 
 

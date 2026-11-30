@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 
 import oraclekit
+import speclint
 import wasm_fuel
 
 ROOT = oraclekit.ROOT
@@ -1061,6 +1062,107 @@ SCHEMA_CONTENTS = CONTENTS + [("file", oraclekit.SCHEMA, ""), ("file", oraclekit
 def schema_repo(tmp: str, doc: str = "alpha\n", tables: str = CODE_TABLES_TEXT, services: bool = True) -> Path:
     extra = {oraclekit.SERVICES_HEADER: "int GameRand(int s);\n"} if services else {}
     return repo(tmp, {"docs/a.md": doc, oraclekit.SCHEMA: SCHEMA_TEXT, oraclekit.CODE_TABLES_SOURCE: tables, "src/o.cpp": SCHEMA_SOURCE, **extra})
+
+
+
+CACHE_SOURCE = {"src/meteors.cpp": LEAK_SOURCE, "src/other.cpp": "int OtherUnit(int a) { return a; }\n"}
+
+
+def kit_bytes(kit: Path) -> dict[str, bytes]:
+    return {p.relative_to(kit).as_posix(): p.read_bytes() for p in sorted(kit.rglob("*")) if p.is_file()}
+
+
+class ExportCacheTest(unittest.TestCase):
+    def export(self, root: Path, out: Path, cache: Path | None, tool: str | None = None) -> oraclekit.Parts:
+        parts = oraclekit.Parts(cache, tool)
+        oraclekit.export(root, out, True, {"records": {}}, CONTENTS, parts=parts)
+        return parts
+
+    def test_a_second_export_takes_every_part_from_the_cache(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, CACHE_SOURCE)
+            cold = self.export(root, Path(out) / "a", Path(out) / "cache")
+            self.assertEqual(cold.hits, 0)
+            self.assertGreater(cold.misses, 0)
+            warm = self.export(root, Path(out) / "b", Path(out) / "cache")
+            self.assertEqual((warm.hits, warm.misses), (cold.misses, 0))
+
+    def test_a_changed_source_file_is_computed_again_and_no_other(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, CACHE_SOURCE)
+            cold = self.export(root, Path(out) / "a", Path(out) / "cache")
+            (root / "src" / "other.cpp").write_text("int OtherUnit(int b) { return b; }\n")
+            warm = self.export(root, Path(out) / "b", Path(out) / "cache")
+            self.assertEqual((warm.hits, warm.misses), (cold.misses - 1, 1))
+
+    def test_other_tool_code_computes_every_part_again(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, CACHE_SOURCE)
+            cold = self.export(root, Path(out) / "a", Path(out) / "cache")
+            other = self.export(root, Path(out) / "b", Path(out) / "cache", tool="0" * 64)
+            self.assertEqual((other.hits, other.misses), (0, cold.misses))
+            self.assertEqual(oraclekit.Parts().tool, oraclekit.tool_digest())
+            self.assertEqual(set(oraclekit.TOOL_CODE), {"oraclekit.py", "speclint.py"})
+
+    def test_a_leak_is_refused_on_a_warm_cache(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, {**CACHE_SOURCE, "data/y/n.txt": "It calls NewUnit.\n"})
+            cache = Path(out) / "cache"
+            self.export(root, Path(out) / "a", cache)
+            (root / "docs" / "a.md").write_text("Use `g_meteorNextStrike`.\n")
+            git(root, "commit", "-q", "-am", "leak")
+            with self.assertRaises(oraclekit.Refusal) as e:
+                self.export(root, Path(out) / "b", cache)
+            self.assertIn("docs/a.md:1: identifier 'g_meteorNextStrike'", str(e.exception))
+            self.assertFalse((Path(out) / "b").exists())
+            (root / "docs" / "a.md").write_text("alpha\n")
+            git(root, "commit", "-q", "-am", "clean")
+            (root / "src" / "new.cpp").write_text("int NewUnit(int a) { return a; }\n")
+            with self.assertRaises(oraclekit.Refusal) as e:
+                self.export(root, Path(out) / "c", cache)
+            self.assertIn("data/y/n.txt:1: function 'NewUnit' is declared by no interface header", str(e.exception))
+
+    def test_a_warm_export_is_byte_identical_to_a_cold_one(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, CACHE_SOURCE)
+            self.export(root, Path(out) / "cold", None)
+            self.export(root, Path(out) / "fill", Path(out) / "cache")
+            warm = self.export(root, Path(out) / "warm", Path(out) / "cache")
+            self.assertEqual(warm.misses, 0)
+            self.assertEqual(kit_bytes(Path(out) / "cold"), kit_bytes(Path(out) / "warm"))
+            self.assertIn(oraclekit.MANIFEST, kit_bytes(Path(out) / "warm"))
+
+    def test_a_damaged_entry_is_computed_again(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, CACHE_SOURCE)
+            cache = Path(out) / "cache"
+            cold = self.export(root, Path(out) / "a", cache)
+            entries = sorted(cache.rglob("*.json"))
+            entries[0].write_text("{")
+            entries[1].write_text(json.dumps({"key": "other", "value": []}))
+            warm = self.export(root, Path(out) / "b", cache)
+            self.assertEqual((warm.hits, warm.misses), (cold.misses - 2, 2))
+            self.assertEqual(kit_bytes(Path(out) / "a"), kit_bytes(Path(out) / "b"))
+
+    def test_the_index_from_parts_is_speclints_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src" / "meteors.cpp").write_bytes(LEAK_SOURCE.replace("\n", "\r\n").encode() + b"\xff\"lit\"\r")
+            (root / "include").mkdir()
+            (root / "include" / "b.h").write_text("struct UnitBucket { UnitBucket() { } };\nint FirstUnit(int a) { return a; }\n")
+            sources = oraclekit.source_parts(root)
+            self.assertEqual(oraclekit.source_index(sources), speclint.source_index(root, speclint.DEFAULT_RUN))
+            self.assertEqual(oraclekit.source_functions(root, sources), {"FirstUnit", "UpdateMeteorShower"})
+
+    def test_a_quoted_span_is_data_only_when_it_is_kit_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "src").mkdir()
+            (Path(tmp) / "src" / "meteors.cpp").write_text(LEAK_SOURCE)
+            files = {**leak_files('Set "g_meteorNextStrike first".\n'), "data/x.json": b'{"k": "g_meteorNextStrike first"}\n'}
+            self.assertEqual(oraclekit.leak_check(files, Path(tmp)), [])
+            files["data/x.json"] = b'{"k": "other"}\n'
+            self.assertEqual(len(oraclekit.leak_check(files, Path(tmp))), 1)
 
 
 class ReplaySchemaKitTest(unittest.TestCase):

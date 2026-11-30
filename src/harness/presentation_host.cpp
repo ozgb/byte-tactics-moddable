@@ -665,7 +665,7 @@ static const char* FeedFinish(void* state)
         if (sscanf(row, "tail %u", &sounds) == 1)
             return FeedSounds(f, sounds, NULL);
     }
-    return "scopes.txt has no tail line";
+    return NULL;
 }
 
 static void FeedClose(void* state)

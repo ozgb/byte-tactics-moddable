@@ -164,7 +164,7 @@ def compare_scopes(stored: str, got: str, scope: str) -> Difference | None:
         longer, which = (want, "stored") if len(want) > len(have) else (have, "got")
         extra = longer[min(len(want), len(have))]
         return Difference(extra.number, extra.tick, "frame", f"only the {which} scopes.txt has the frame")
-    if scope == "sound" and want_tail != have_tail:
+    if scope == "sound" and want_tail != have_tail and not (want_tail is None and have_tail == ("0", EMPTY_DIGEST)):
         return Difference(None, None, "tail", f"stored {want_tail}, got {have_tail}")
     return None
 
@@ -206,6 +206,25 @@ def compare_text_logs(stored: str, got: str, label: str, rows: list[ScopeRow] | 
     lines = stored.splitlines() if number <= len(stored.splitlines()) else got.splitlines()
     tick = line_tick(lines[number - 1])
     return Difference(frame_at(rows, tick) if rows is not None else None, tick, f"line {number}", what)
+
+
+def unstamp_inputs(text: str) -> str:
+    """A UI log with the tick stamp of its `input` records left out: the host stamps an input with the tick of the frame that
+    handles it, the native run with the tick it was queued at (docs/presentation-gate.md, "Known gaps of the recording")."""
+    out = []
+    for line in text.splitlines():
+        words = line.split(" ", 2)
+        out.append(f"- {words[2]}" if len(words) == 3 and words[1] == "input" else line)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def accounted_sounds(stored_sound: str, scopes_text: str) -> str:
+    """The stored sound log cut to the requests its scopes.txt counts: the lines asked after the last frame and not in the
+    tail are out of a frame-driven module's reach (docs/presentation-gate.md, "Known gaps of the recording")."""
+    rows, tail = parse_scopes(scopes_text)
+    count = sum(int(row.sound[0]) for row in rows) + (int(tail[0]) if tail is not None else 0)
+    lines = stored_sound.splitlines()
+    return "\n".join(lines[:count + 1]) + "\n"
 
 
 def compare_display(stored: str, got: str, rows: list[ScopeRow] | None = None) -> Difference | None:
@@ -409,11 +428,11 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
         diff = compare_scopes(stored.scopes, got[SCOPES_FILE], scope)
         if diff is None and scope == "interface":
             if stored.ui is not None:
-                diff = compare_text_logs(stored.ui, got.get(UI_FILE, ""), "ui", rows) if UI_FILE in got else Difference(None, None, "file", f"the host wrote no {UI_FILE}")
+                diff = compare_text_logs(unstamp_inputs(stored.ui), unstamp_inputs(got.get(UI_FILE, "")), "ui", rows) if UI_FILE in got else Difference(None, None, "file", f"the host wrote no {UI_FILE}")
             if diff is None:
                 diff = commands_difference(stored, got, rows)
         if diff is None and scope == "sound" and stored.sound is not None:
-            diff = compare_text_logs(stored.sound, got.get(SOUND_FILE, ""), "sound", rows) if SOUND_FILE in got else Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
+            diff = compare_text_logs(accounted_sounds(stored.sound, stored.scopes), got.get(SOUND_FILE, ""), "sound", rows) if SOUND_FILE in got else Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
         out[scope] = diff
     if display:
         if stored.display is None:

@@ -216,3 +216,13 @@ of `Send` (a pointer, an event past the memory, a kind, and a larger and a small
 header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts the earlier refusal; `trap_unreachable`, `fuel_loop`
 and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call. A fixture is not equal to a
 real presentation.
+
+## Known gaps of the recording
+
+The recording holds a frame's inputs and nothing else, so a frame-driven module cannot reproduce four details of the stored logs. The gate leaves each out of the comparison, and no stored data changes:
+
+- **The stamp of an `input` record** of the UI log. The host stamps an input with the tick of the frame that handles it. The native run stamps an `input T.F` event with the tick it was queued at, the frame before. The gate compares `input` records without their tick (`unstamp_inputs`).
+- **Sounds asked after the last frame** that the `tail` row of `scopes.txt` does not count (`ui-dialogs` has three at tick 61). The gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`).
+- **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
+- **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.
+- **Sound stamps (open).** A native sound asked by a mouse selection is stamped one tick before the frame's tick, and a module's `Play` carries no tick, so the host stamps with the frame's tick. The native feeder replays the native stamp, which hides this. The `sh` column of `scopes.txt` digests those stamps, so a real module can differ from the stored `sh` in such frames until the recording holds a per-sound tick (#1331 comments).

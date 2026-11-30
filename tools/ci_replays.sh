@@ -16,6 +16,8 @@ for candidate in python3 python; do
 done
 [ -n "$py" ] || { echo "ci_replays.sh: no python3 or python on PATH" >&2; exit 1; }
 "$py" tools/replay_subsystems.py check
+"$py" tools/test_presentationgate.py
+"$py" tools/test_presentationhost.py
 
 run() {
   local log=$1 want=$2

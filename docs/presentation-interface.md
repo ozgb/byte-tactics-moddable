@@ -121,7 +121,8 @@ publishes as the interface's events, so the module never parses it. A chat line 
 and the module does not send it.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
-events of `docs/commands.md`, section 8, and the host refuses any other kind. A click on the ground with a selection sends
+events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's
+payload struct (`docs/module-abi.md`, section 17). A click on the ground with a selection sends
 one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
 the event is delivered at once, as that section's rule of delivery says.
 
@@ -144,7 +145,8 @@ again with `view` null, in the same session (no `Shutdown`, no `Load`); in a tes
 other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
 
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
-pictures, the models, the fonts, the sounds, the menu layouts) through the files service (`interfaces/files.h`), and the
+pictures, the models, the fonts, the sounds, the menu layouts) through the 13 read calls of the files service (`interfaces/files.h`,
+`docs/module-abi.md`, section 17), and the
 loaded definitions of units, weapons and features by the indices the view gives (`docs/view.md`, "Loaded data").
 
 ## 5. What the interface does not say

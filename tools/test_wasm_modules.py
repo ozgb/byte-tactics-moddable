@@ -267,6 +267,30 @@ class LayoutTests(unittest.TestCase):
         problems = wm.check_layout(dict(self.LOAD, load_data=[269484033, 67108863]), self.RANGES)
         self.assertTrue(any("not at the block's ceiling" in p for p in problems))
 
+    VIEWED = dict(LOAD, view=[336592896, 8585216], memory_pages=5267)
+
+    def test_a_view_ending_the_memory_passes(self):
+        self.assertEqual(wm.check_layout(self.VIEWED, self.RANGES), [])
+
+    def test_pages_must_end_at_the_view(self):
+        problems = wm.check_layout(dict(self.VIEWED, memory_pages=5136), self.RANGES)
+        self.assertTrue(any("does not end at the view" in p for p in problems), problems)
+
+    def test_the_view_must_start_where_the_load_data_ends(self):
+        problems = wm.check_layout(dict(self.VIEWED, view=[336592897, 8585215]), self.RANGES)
+        self.assertTrue(any("view starts at" in p for p in problems), problems)
+        problems = wm.check_layout(dict(self.VIEWED, view=[336592896 + 65536, 8585216 - 65536]), self.RANGES)
+        self.assertTrue(any("view starts at" in p for p in problems), problems)
+
+    def test_a_view_above_the_block_with_no_load_data_ends_the_memory(self):
+        pins = dict(self.PINS, memory_pages=4112 + 131, view=[269484032, 8585216])
+        self.assertEqual(wm.check_layout(pins, self.RANGES), [])
+        self.assertTrue(any("view starts at" in p for p in wm.check_layout(dict(pins, view=[269484032 + 65536, 8585216 - 65536]), self.RANGES)))
+
+    def test_a_module_reaching_the_view_fails(self):
+        problems = wm.check_layout(self.VIEWED, self.RANGES + [("c", 336592000, 336592897)])
+        self.assertTrue(any("reaches the view at 0x14100000" in p for p in problems), problems)
+
 
 class Budgets(unittest.TestCase):
     def test_a_module_over_its_size_budget_fails(self):
@@ -759,7 +783,7 @@ class GlueManifestTests(unittest.TestCase):
         cls.tables = open(wasm_glue.TABLES).read()
 
     def test_every_subsystem_has_an_entry(self):
-        self.assertEqual([m["name"] for m in self.game["modules"]], self.glue.MODULES)
+        self.assertEqual([m["name"] for m in self.game["modules"]], self.glue.MODULES + [self.glue.PRESENTATION])
 
     def test_the_windows_and_table_ranges_do_not_meet(self):
         ranges = [(m["name"], m["data_base"], m["data_base"] + self.game["window"], m["table_base"], m["table_base"] + self.game["table_slots"])
@@ -770,7 +794,7 @@ class GlueManifestTests(unittest.TestCase):
         self.assertLessEqual(tables[-1][1], self.game["table_size"])
 
     def test_exports_and_engine_slots_are_the_header_in_order(self):
-        for entry in self.game["modules"]:
+        for entry in self.game["modules"][:-1]:
             header = [s.name for s in self.seams[entry["name"]]]
             self.assertEqual(entry["exports"], [n for n in header if n not in entry.get("engine", {})], entry["name"])
             self.assertTrue(set(entry.get("engine", {})) <= set(header), entry["name"])
@@ -878,6 +902,129 @@ class GlueManifestTests(unittest.TestCase):
         manifest_text, tables_text = self.glue.build()
         self.assertEqual(manifest_text, open(wm.GAME_MODULES).read())
         self.assertEqual(tables_text, self.tables)
+
+
+def presentation_wat(entry, extra_imports="", extra_exports="", skip=None):
+    """The text of a module that imports and exports exactly what a presentation entry lists, each function with the entry's signature."""
+    def signature(kinds, result):
+        params = "".join(f" (param {wm.kind_wasm(k)})" for k in kinds)
+        return params + ("" if result == "void" else f" (result {wm.kind_wasm(result)})")
+
+    lines = ["(module", '  (import "env" "memory" (memory 1))', '  (import "env" "__indirect_function_table" (table 0 funcref))']
+    for group, calls in entry["imports"].items():
+        for name, (kinds, result) in calls.items():
+            if (group, name) != skip:
+                lines.append(f'  (import "{group}" "{name}" (func{signature(kinds, result)}))')
+    lines.append(extra_imports)
+    lines.append(f'  (global (mut i32) (i32.const {entry["data_base"] + 4096}))')
+    lines.append(f'  (data (i32.const {entry["data_base"]}) "\\00")')
+    for name, (kinds, result) in entry["slots"].items():
+        body = "" if result == "void" else " (i32.const 0)"
+        lines.append(f'  (func (export "{name}"){signature(kinds, result)}{body})')
+    lines.append(extra_exports)
+    return "\n".join(lines) + "\n)\n"
+
+
+class PresentationRowTests(unittest.TestCase):
+    """The presentation entry of the game manifest (docs/module-abi.md, section 17) and what check-module judges against it."""
+
+    @classmethod
+    def setUpClass(cls):
+        import wasm_glue
+        cls.glue = wasm_glue
+        cls.game = wm.game_manifest()
+        cls.entry = next(m for m in cls.game["modules"] if m["name"] == "presentation")
+
+    def test_the_row_is_the_sixteenth_window_and_table_range(self):
+        self.assertEqual(self.entry["data_base"], 0x30000 + 15 * self.game["window"])
+        self.assertEqual(self.entry["table_base"], 48 + 15 * self.game["table_slots"])
+        self.assertEqual(self.game["table_size"], self.entry["table_base"] + self.game["table_slots"])
+
+    def test_the_entry_exports_the_entries_of_the_header_with_their_kinds(self):
+        self.assertEqual(self.entry["exports"], ["Load", "Frame", "Shutdown"])
+        self.assertEqual(self.entry["slots"], {"Load": [["linear"], "int"], "Frame": [["linear"], "int"], "Shutdown": [[], "void"]})
+        self.assertEqual(self.entry["data"], [])
+
+    def test_the_entry_has_no_sim_seam_outbox_services_or_budgets(self):
+        self.assertTrue(wm.is_blocked(self.entry))
+        for key in ("publishes", "engine", "fuel_budget", "size_budget"):
+            self.assertNotIn(key, self.entry)
+        self.assertNotIn("services", self.entry["imports"])
+        self.assertNotIn("presentation", [m["name"] for m in wm.built_modules(self.game)])
+        tables = open(self.glue.TABLES).read()
+        self.assertNotIn("Presentation", tables)
+        self.assertNotIn("SCHED_PRESENTATION", tables)
+
+    def test_the_imports_are_every_call_of_the_four_structs_and_the_read_calls_of_the_files_seam(self):
+        imports = self.entry["imports"]
+        self.assertEqual(list(imports), ["display", "sound", "interface", "commands", "files"])
+        for group, struct in self.glue.PRESENTATION_GROUPS.items():
+            self.assertEqual(list(imports[group]), [s[0] for s in self.glue.seam_slots("presentation.h", struct)], group)
+        self.assertEqual((len(imports["display"]), len(imports["sound"]), len(imports["interface"])), (40, 8, 8))
+        self.assertEqual(imports["commands"], {"Send": [["linear", "int"], "void"]})
+        self.assertEqual(imports["interface"]["StartMatch"], [["linear"], "int"])
+        files = [s[0] for s in self.glue.seam_slots("files.h", "FilesSeam")]
+        self.assertEqual(list(imports["files"]), [n for n in files if n in self.glue.PRESENTATION_FILES])
+        self.assertEqual(len(imports["files"]), 13)
+        for written in ("Create", "OpenAppend", "Write", "WriteBuffer", "Remove", "Rename", "Load", "LoadOpenFile", "AddArchive"):
+            self.assertNotIn(written, imports["files"])
+        self.assertEqual(imports["files"]["OpenRead"], [["linear"], "handle"])
+        self.assertEqual(imports["files"]["Read"], [["handle", "linear", "int"], "int"])
+
+    def test_the_majors_are_the_headers_and_name_the_view_it_reads(self):
+        majors = wm.header_majors()
+        self.assertEqual(self.entry["majors"], {name: majors[name] for name in
+                                                ["presentation", "display", "sound", "interface", "commands", "files", "view"]})
+        self.assertEqual(wm.check_majors(self.game, majors), [])
+
+    def imports_and_exports(self, entry):
+        imports = [("env", "memory"), ("env", "__indirect_function_table")]
+        imports += [(group, name) for group, calls in entry["imports"].items() for name in calls]
+        return imports, entry["exports"] + entry["data"] + list(wm.wasm_fuel.EXPORTS)
+
+    def test_exactly_the_listed_imports_and_exports_pass(self):
+        imports, exports = self.imports_and_exports(self.entry)
+        self.assertEqual(wm.check_interface("presentation", imports, exports, wm.interface_spec(self.entry)), [])
+
+    def test_anything_else_is_refused(self):
+        imports, exports = self.imports_and_exports(self.entry)
+        spec = wm.interface_spec(self.entry)
+        for extra in (("services", "Emit"), ("files", "Write"), ("files", "Load"), ("display", "Flip"), ("env", "now")):
+            problems = wm.check_interface("presentation", imports + [extra], exports, spec)
+            self.assertEqual(len(problems), 1, extra)
+            self.assertIn("%s.%s, which its manifest does not list" % extra, problems[0])
+        for gone in (("display", "Shard"), ("files", "OpenRead"), ("commands", "Send"), ("interface", "Console")):
+            problems = wm.check_interface("presentation", [i for i in imports if i != gone], exports, spec)
+            self.assertEqual(len(problems), 1, gone)
+            self.assertIn("lists %s.%s, which the module does not import" % gone, problems[0])
+        self.assertTrue(wm.check_interface("presentation", imports, exports + ["Update"], spec))
+        self.assertTrue(wm.check_interface("presentation", imports, exports[1:], spec))
+
+    def test_check_module_judges_a_built_module_against_the_row(self):
+        try:
+            wasm_tools = wm.find_wasm_tools(self.game["tools"]["wasm-tools"])
+        except SystemExit:
+            self.skipTest("needs wasm-tools")
+
+        def judge(**kwargs):
+            wat = presentation_wat(self.entry, **kwargs)
+            built = subprocess.run([wasm_tools, "parse", "-"], input=wat.encode(), capture_output=True, check=True).stdout
+            with tempfile.TemporaryDirectory() as directory:
+                path = os.path.join(directory, "presentation.wasm")
+                with open(path, "wb") as f:
+                    f.write(wm.wasm_fuel.instrument(built, wasm_tools))
+                return wm.check_module_file(self.game, self.entry, path, wasm_tools)
+
+        self.assertEqual(judge(), [])
+        problems = judge(extra_imports='  (import "services" "ClockNow" (func (result i32)))')
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("imports services.ClockNow, which its manifest does not list", problems[0])
+        problems = judge(extra_imports='  (import "files" "Write" (func (param i32 i32 i32) (result i32)))')
+        self.assertTrue(any("imports files.Write" in p for p in problems), problems)
+        problems = judge(skip=("files", "Seek"))
+        self.assertTrue(any("lists files.Seek, which the module does not import" in p for p in problems), problems)
+        problems = judge(extra_exports='  (func (export "Update"))')
+        self.assertTrue(any("exports differ from the manifest" in p for p in problems), problems)
 
 
 if __name__ == "__main__":

@@ -111,7 +111,8 @@ const char* ClassOfLoaderError(const char* text, Names* names)
         return "instantiate";
     if (Has(text, "no function export") || Has(text, "no global export") || Has(text, "is not an i32 address"))
         return "export";
-    if (Has(text, "reaches the block") || Has(text, "reaches the scratch") || Has(text, "reaches the load data"))
+    if (Has(text, "reaches the block") || Has(text, "reaches the scratch") || Has(text, "reaches the load data")
+        || Has(text, "reaches the view"))
         return "window_reaches";
     if (Has(text, "does not fit the memory or table") || Has(text, "is outside the memory"))
         return "window";

@@ -7,7 +7,7 @@
 // Major version of the services interface, changed when a declaration is removed or its signature changes.
 #define SERVICES_VERSION_MAJOR 4
 // Minor version of the services interface, changed when a declaration is added.
-#define SERVICES_VERSION_MINOR 4
+#define SERVICES_VERSION_MINOR 6
 
 // Advances the named random stream of the game logic (LIBCMT rand) and returns the next value, 0 to 0x7fff; the stream's state is in the block.
 int __cdecl GameRand(RandStream stream);
@@ -86,11 +86,18 @@ int __stdcall StepGafSequence(Handle* player);
 // Returns the frame a sequence shows, the entry's frame at the cursor's index, or null when the cursor has no entry.
 GafFrame* __stdcall GetGafSequenceFrame(Handle* player);
 
+// The compiled script of a unit type: load data the host maps into the shared memory outside the block, which a module reads and never writes.
+struct ScriptTable;
+// Returns the checksum of the file a compiled script was loaded from, which the unit's script keeps to tell scripts apart; a query (its result depends on its argument alone and it changes nothing).
+int __stdcall GetCobChecksum(ScriptTable* table);
+
 // Returns the network id of a player slot, or -1 when the slot is 10 or holds no player.
 int __stdcall GetSlotDpid(unsigned char index);
 // Returns the player slot whose network id is id, or 10 when none has it or id is -1.
 unsigned char __stdcall FindSlotByDpid(int id);
 
+// Runs the events queued in the inbox of a scheduler module (the id of its outbox: units 2), in the order they were published, each through the module's Apply, before a driver goes on to its next slot; a module id outside the table does nothing.
+void __stdcall SchedPassDeliver(int module);
 // Publishes an effect, its payload of size bytes, to the calling module's outbox, from which the engine's router copies it to each subscriber of its kind; a kind outside the caller's publishes table, or a size other than its payload's, is refused.
 void __stdcall Emit(const void* effect, unsigned int size);
 

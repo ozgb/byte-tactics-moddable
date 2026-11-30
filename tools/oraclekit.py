@@ -18,6 +18,12 @@ neither check applies and it writes `"version": null`.
 Any path under FORBIDDEN, and any file the table does not list, is refused with its path named, and so is a
 generated file or the fuel pass that still names a source (SOURCE_NAME).
 
+The kit holds no stored frame of the scenarios of data/raster_heldout.csv (`HELD_OUT`, one scenario a line under a `scenario`
+header): their `reference/frames/<scenario>/` files are left out, and so are their vectors of `reference/core/raster.json`,
+whose hashes would stand for the frames. The core gate's raster group judges them all, so a core that stores the kit's
+frames has none of these to answer from. Every other path is exported as it is, the views of the held-out frames
+included. `export` refuses a held-out name that no stored frame has, and a repository with stored frames and no list.
+
 `data/replay_schema.json` is exported without the fields that name the source: the `includes`, each slot's `functions` and
 `through`, the `header` of each code table and callback, and the `header`, `pre` and `effect`
 (the replayer's own code) of each service, and the `loader` of each load kind. The entries of a code table are functions of the source, so each becomes its
@@ -179,9 +185,12 @@ CONTENTS = [
     ("dir", "reference/setup", "the stored setup logs of the scenarios that start at the main menu"),
     ("file", "docs/sound-log.md", "the sound log format"),
     ("file", "docs/frame-dump.md", "the frame dump format"),
+    ("file", "data/raster_heldout.csv", "the scenarios whose frames the kit leaves out, which the core gate's raster group judges"),
     ("file", "docs/ui-log.md", "the UI log format"),
     ("file", "docs/events-log.md", "the sim event log format and its digest"),
     ("file", "docs/display-log.md", "the display log format, its orders and its digest"),
+    ("file", "docs/presentation-recordings.md", "the presentation recording and its scope digests: what a presentation is driven from, and the digests its output is judged on"),
+    ("file", "tools/presentationrec.py", "reads a presentation recording and rebuilds its views, standard library only"),
     ("file", "tools/displaylog.py", "makes the digest of a display list and compares lists and digests, standard library only"),
     ("file", "tools/eventdigest.py", "makes the digest of a sim event log and compares it with a stored one, standard library only (needs tools/tracerehash.py and docs/sim-events.md)"),
     ("file", "docs/reference-traces.md", "how the reference traces are made"),
@@ -205,6 +214,8 @@ CONTENTS = [
     ("file", "docs/view.md", "the view: what a presentation reads of the simulation for one player, and the rule of visibility of each fact"),
     ("file", "tools/corefixtures.py", "builds the WebAssembly fixtures of the core gate's loader and fuel groups, standard library and wasm-tools only"),
     ("dir", "reference/core", "the core gate's vectors and their inputs"),
+    ("file", "tools/rastermade.py", "builds the game directory and the display lists of the core gate's raster-made group, standard library and tools/filesfixtures.py only"),
+    ("dir", "reference/rastermade", "the raster-made group's stored frames and the digests of its game directory"),
 ]
 
 ROLES = {
@@ -1215,7 +1226,10 @@ def check_target(out: Path) -> None:
 
 
 STATE_CLASSES = "data/state_classes.csv"
-EXPLICIT_SOURCES = frozenset({MODULES, CODE_TABLES_SOURCE, README_SOURCE, TERMS_SOURCE, CLASS_WORDS, REPLAY_SCHEMA, STATE_CLASSES,
+HELD_OUT = "data/raster_heldout.csv"
+FRAMES_DIR = "reference/frames/"
+RASTER_VECTORS = "reference/core/raster.json"
+EXPLICIT_SOURCES = frozenset({HELD_OUT, MODULES, CODE_TABLES_SOURCE, README_SOURCE, TERMS_SOURCE, CLASS_WORDS, REPLAY_SCHEMA, STATE_CLASSES,
                               *("data/%s.csv" % name for name in COUPLING)})
 
 
@@ -1224,6 +1238,29 @@ def explicit(root: Path, path: str) -> bytes:
     if path not in EXPLICIT_SOURCES:
         raise ValueError("%s is read by the export but not in EXPLICIT_SOURCES" % path)
     return blob(root, path)
+
+
+def held_out(text: str) -> list[str]:
+    """The scenarios of data/raster_heldout.csv (a `scenario` header, then one name a line)."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines[:1] != ["scenario"] or len(set(lines)) != len(lines):
+        raise Refusal("refused: %s must start with the line `scenario` and name each scenario once" % HELD_OUT)
+    return lines[1:]
+
+
+def without_held_out(files: dict[str, bytes], names: list[str]) -> dict[str, bytes]:
+    """The kit's files without the stored frames of the held-out scenarios and their vectors of reference/core/raster.json."""
+    for name in names:
+        if not any(p.startswith(FRAMES_DIR + name + "/") for p in files):
+            raise Refusal("refused: %s names %s, which has no stored frame" % (HELD_OUT, name))
+    kept = {p: d for p, d in files.items() if not any(p.startswith(FRAMES_DIR + n + "/") for n in names)}
+    if RASTER_VECTORS in kept:
+        body = json.loads(kept[RASTER_VECTORS])
+        body["vectors"] = [v for v in body["vectors"] if v["name"] not in names]
+        import coregate
+
+        kept[RASTER_VECTORS] = coregate.dump(body).encode()
+    return kept
 
 
 def source_paths(root: Path, contents=None, imports=None, lister=tracked) -> list[str]:
@@ -1246,6 +1283,12 @@ def export(root: Path, out: Path, untagged: bool, layout: dict, contents=None, l
     version = check_tags(tags, untagged)
     check_traces(root, tags, untagged)
     files = {p: strip_markers(p, blob(root, p)) for p in paths}
+    if any(p.startswith(FRAMES_DIR) for p in files):
+        try:
+            names = held_out(explicit(root, HELD_OUT).decode())
+        except subprocess.CalledProcessError:
+            raise Refusal("refused: %s has no tracked file" % HELD_OUT)
+        files = without_held_out(files, names)
     files.update(extra)
     files[LAYOUT] = (json.dumps(layout, indent=1, sort_keys=False) + "\n").encode()
     try:

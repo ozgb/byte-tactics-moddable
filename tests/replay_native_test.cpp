@@ -9,7 +9,9 @@
 #include <vector>
 #include <algorithm>
 
+#include <wasmtime.h>
 #include "../src/harness/replay_schema.h"
+#include "../src/wasm/module_glue.h"
 #include "../src/state/load_data.h"
 #include "../src/files/files_bank.h"
 #include "../src/util/commands.h"
@@ -222,6 +224,7 @@ void __cdecl RotatePoint2D(short angle, int* xz)
 #pragma comment(linker, "/alternatename:?AddExplosionEffect@@YGXPAUVec3@@PAXHH@Z=?AddExplosionEffect@@YGXPAUVec3@@PAUGafSequence@@HH@Z")
 #pragma comment(linker, "/alternatename:?AddExplosionEffect@@YGXPAX0HH@Z=?AddExplosionEffect@@YGXPAUVec3@@PAUGafSequence@@HH@Z")
 #pragma comment(linker, "/alternatename:?GetGafFrame@@YGPAXPAUGafSequence@@H@Z=?GetGafFrame@@YGPAUGafFrame@@PAUFrameTable@@H@Z")
+#pragma comment(linker, "/alternatename:?GetCobChecksum@@YGHPAUScriptTable@@@Z=?GetCobChecksum@@YGHH@Z")
 #pragma comment(linker, "/alternatename:?CalcAimAngles@@YGHPAUUnit@@PAUWeaponDef@@PAF2EPAUVec3@@@Z=?CalcAimAngles@@YGHPAUUnit@@0PAF1HPAUVec3@@@Z")
 #pragma comment(linker, "/alternatename:?CalcAimAngles@@YGHPAUUnit@@PAUWeaponDef@@PAG2EPAUVec3@@@Z=?CalcAimAngles@@YGHPAUUnit@@0PAF1HPAUVec3@@@Z")
 #pragma comment(linker, "/alternatename:?FindTargetableProjectile@@YGPAHPAUUnit@@E@Z=?FindTargetableProjectile@@YGPAUProjectile@@PAUInterceptorUnitView@@H@Z")
@@ -365,6 +368,7 @@ struct LoadObject {
 };
 
 std::vector<LoadObject> g_loadObjects;
+std::vector<const void*> g_loadedFiles;
 std::vector<const void*> g_countedTables;
 
 void NoteLoadField(const ReplayObjectField& f, const void* object)
@@ -442,6 +446,9 @@ void SyncLoadObjects()
 
 void ForgetLoadObjects()
 {
+    for (size_t i = 0; i < g_loadedFiles.size(); i++)
+        LoadDataUnregister(g_loadedFiles[i]);
+    g_loadedFiles.clear();
     for (size_t i = 0; i < g_loadObjects.size(); i++) {
         LoadDataUnregister(g_loadObjects[i].native);
         if (g_loadObjects[i].pixels != nullptr) {
@@ -871,7 +878,21 @@ const ReplayField* RngField(const char* name)
 
 void RestoreImportObject(const char* name, const char* value);
 
-const char* const kQueryImports[] = { "services.GetGafFrame" };
+const ReplayField* ImportOutField(const char* name)
+{
+    if (strchr(name, '#') != nullptr)
+        return nullptr;
+    if (const ReplayField* rng = RngField(name))
+        return rng;
+    for (unsigned i = 0; i < kReplayFieldCount; i++) {
+        const ReplayField& f = kReplayFields[i];
+        if ((f.base == RB_GAME || f.base == RB_SIM) && f.kind != RK_ARRAY && f.kind != RK_VECTOR && strcmp(f.name, name) == 0)
+            return &f;
+    }
+    return nullptr;
+}
+
+const char* const kQueryImports[] = { "services.GetGafFrame", "services.GetCobChecksum" };
 
 struct UnreadArgument {
     const char* import;
@@ -1078,7 +1099,7 @@ const char* Enter(const ReplayText& actual)
         g_cursor++;
     }
     for (int i = 0; i < g_outCount; i++) {
-        const ReplayField* f = RngField(g_outNames[i]);
+        const ReplayField* f = ImportOutField(g_outNames[i]);
         if (f != nullptr)
             RestoreField(*f, g_outValues[i]);
         else
@@ -1266,6 +1287,16 @@ void ParseScalar(const char* v, Vec3& out)
     if (sscanf(v, "(%d,%d,%d)", &out.x, &out.y, &out.z) == 2) {
         out.z = out.y;
         out.y = 0;
+    }
+}
+void ParseOutPtrXz(const char* v, Vec3** pointer)
+{
+    int x, z;
+    if (sscanf(v, "(%d,%d)", &x, &z) == 2 && *pointer != nullptr) {
+        (*pointer)->x = x;
+        (*pointer)->z = z;
+    } else {
+        *pointer = nullptr;
     }
 }
 
@@ -2079,6 +2110,14 @@ void CallbackText(const char** args, char* out, unsigned size)
     *args = ParseQuoted(*args, out, size);
 }
 
+void CallbackEffect(const char** args, unsigned table, void* out)
+{
+    char token[2048];
+    CallbackToken(args, token, sizeof token);
+    int kind = token[0] == '(' ? atoi(token + 1) : 0;
+    ReplayParseValue(ReplayEffectObject(table, kind), token, out, g_objects, nullptr);
+}
+
 void* CallbackObject(const char** args, unsigned kind)
 {
     char token[96];
@@ -2774,12 +2813,74 @@ void __stdcall RefreshUnitIfStaleSlot(int moveClass, Unit* unit)
     PassMapEntries()[moveClass].RefreshUnitIfStale((UnitPassMapView*)unit);
 }
 
-void __stdcall UpdatePlayersSlot()
+void PlayPlayersPhase(RandStream stream)
 {
+    g_seams.pathfinding->Step();
+    PathfindingFinished event;
+    PathPoint waypoints[64];
+    for (;;) {
+        memset(&event, 0, sizeof event);
+        int size = g_seams.pathfinding->Poll(&event.h, sizeof event, waypoints, 64);
+        if (size < (int)sizeof(PathfindingEventHeader))
+            break;
+        unsigned int got = (unsigned int)size < sizeof event ? (unsigned int)size : sizeof event;
+        g_seams.movement->ApplyPathEvent(&event.h, got, waypoints);
+    }
+    for (int player = 0; player < 10; player++) {
+        SchedPassDeliver(SCHED_PLAYERS);
+        if (UpdatePlayerHead(player) == 0)
+            continue;
+        SchedPassDeliver(SCHED_AI);
+        g_seams.ai->UpdateSquads(player);
+        SchedPassDeliver(SCHED_LOS_RADAR);
+        g_seams.los_radar->RefreshUnitIndex(player);
+        SchedPassDeliver(SCHED_UNITS);
+        g_seams.units->RefreshFactoryIndex(player);
+        SchedPassDeliver(SCHED_AI);
+        g_seams.ai->UpdatePlayerAI((unsigned char)player);
+        Player* owner = &g_game->players[player];
+        Unit* first = owner->unitsBegin;
+        if (first != nullptr) {
+            for (Unit* u = first; u <= owner->unitsEnd; u++) {
+                if (u->flags & 0x10000000) {
+                    SchedPassDeliver(SCHED_LOS_RADAR);
+                    g_seams.los_radar->UpdateUnitLineOfSight(u);
+                }
+            }
+        }
+        if ((unsigned char)player == g_game->playerIndex) {
+            SchedPassDeliver(SCHED_LOS_RADAR);
+            g_seams.los_radar->RecordRadarUnits();
+        }
+        SchedPassDeliver(SCHED_PLAYERS);
+        int step = UpdatePlayerBody(player, stream);
+        if (step == 0)
+            continue;
+        if (step == 2) {
+            SchedPassDeliver(SCHED_ECONOMY);
+            g_seams.economy->UpdatePlayerEconomy(player);
+        }
+        if ((unsigned char)player == g_game->playerIndex) {
+            SchedPassDeliver(SCHED_LOS_RADAR);
+            g_seams.los_radar->UpdateSensorRadarAndCloak();
+            SchedPassDeliver(SCHED_LOS_RADAR);
+            g_seams.los_radar->RecordRadarMapped();
+        }
+        SchedPassDeliver(SCHED_PLAYERS);
+        UpdatePlayerTail(player);
+    }
+    SchedPassDeliver(SCHED_PLAYERS);
+    UpdatePlayersFinish();
 }
 
-void __stdcall UpdatePlayersOnStreamSlot(RandStream)
+void __stdcall UpdatePlayersSlot()
 {
+    PlayPlayersPhase(RAND_STREAM_MAIN);
+}
+
+void __stdcall UpdatePlayersOnStreamSlot(RandStream stream)
+{
+    PlayPlayersPhase(stream);
 }
 
 
@@ -2903,6 +3004,51 @@ int __stdcall UnitsNative_Apply(const UnitsEventHeader* event, unsigned int size
 
 void __stdcall UnitsNative_UpdateAllUnits()
 {
+    g_game->f14353 = 0;
+    for (int i = 0; i < 10; i++) {
+        Player* p = &g_game->players[i];
+        if (p->active == 0)
+            continue;
+        unsigned char k = p->type;
+        if (k != 1 && k != 2 && k != 3)
+            continue;
+        if (p->index == 0xa)
+            continue;
+        Unit* last = p->unitsEnd;
+        for (Unit* u = p->unitsBegin; u <= last; u = (Unit*)((char*)u + 0x118)) {
+            if (u->unitDefIndex == 0)
+                continue;
+            SchedPassDeliver(SCHED_UNITS);
+            UpdateUnitHead(u);
+            if (u->player->active != 0) {
+                unsigned char weaponsKind = u->player->type;
+                if (weaponsKind == 1 || weaponsKind == 2) {
+                    SchedPassDeliver(SCHED_WEAPONS);
+                    g_seams.weapons->UpdateUnitWeapons(u);
+                }
+            }
+            SchedPassDeliver(SCHED_UNITS);
+            if (u->script != 0) {
+                SchedPassDeliver(SCHED_SCRIPTS);
+                g_seams.scripts->RunScripts((CobScript*)u->script.get(), 1);
+            }
+            SchedPassDeliver(SCHED_UNITS);
+            int moved = 0;
+            if (UpdateUnitBody(u)) {
+                SchedPassDeliver(SCHED_ORDERS);
+                g_seams.orders->RunOrders(u);
+                SchedPassDeliver(SCHED_ORDERS);
+                g_seams.orders->RunSecondaryOrders(u);
+                if (u->motion != 0) {
+                    SchedPassDeliver(SCHED_MOVEMENT);
+                    g_seams.movement->UpdateMotion(u);
+                    moved = 1;
+                }
+            }
+            SchedPassDeliver(SCHED_UNITS);
+            UpdateUnitTail(u, moved);
+        }
+    }
 }
 
 void __stdcall UnitsNative_UnitTypeSetAddTypeOrCategory(UnitTypeSet* self, const char* text, int* out)
@@ -3200,6 +3346,7 @@ void BindModelFaces(const char* file, void* base, unsigned size, const std::vect
             if (target == nullptr)
                 Fatal(file, 0, "a bind line names an object it cannot make", binds[i].src);
             face->color = (unsigned short*)target;
+            MapLoadObject(target, ROK_FRAMETABLE);
         }
         if (binds[i].tex[0] == '=') {
             unsigned word = 0;
@@ -3217,6 +3364,7 @@ void BindModelFaces(const char* file, void* base, unsigned size, const std::vect
             if (target == nullptr || kind != ROK_GAFFRAME)
                 Fatal(file, 0, "a bind line names a picture it cannot make", binds[i].tex);
             face->ptr_10 = (int)(size_t)target;
+            MapLoadObject(target, ROK_GAFFRAME);
         }
     }
 }
@@ -3302,7 +3450,7 @@ void StoreGameHolder(const char* file, const char* line, unsigned load, unsigned
             memset(array, 0, room * sizeof(void*));
             *ref = (unsigned)((unsigned char*)array - (unsigned char*)SimBlockBase());
         }
-        ((void**)((unsigned char*)SimBlockBase() + *ref))[index] = base;
+        ((void**)((unsigned char*)SimBlockBase() + *ref))[index] = load == RL_MODEL ? (void*)LoadAddressIfLoadData(base) : base;
     }
 }
 
@@ -3385,6 +3533,8 @@ void LoadInputs(const char* file, int end)
             Fatal(file, 0, "the loader refused the file of a load line", line);
         if (load == RL_MODEL)
             BindModelFaces(file, base, size, binds);
+        if (load == RL_MODEL || load == RL_COB)
+            g_loadedFiles.push_back(base);
         ReplayLoadAdopt(load, (unsigned)kind, index, base, size);
         StoreGameHolder(file, line, load, (unsigned)kind, index, base);
     }
@@ -6086,6 +6236,19 @@ void SimPlumbingSelfTest()
         snapshot[i] = (unsigned char)(i + 1);
     CompareSnapshots();
     Check(g_diffs == 0 && g_importIndex == 8, "nothing differs, the free and the event included");
+    {
+        const GlueImport* deliver = GlueServiceImport("SchedPassDeliver");
+        Check(deliver != nullptr, "the glue gives modules the delivery service");
+        int before = g_importsTotal;
+        const int outside[] = { -1, SCHED_MODULE_COUNT, 1000, 0x7fffffff, (int)0x80000000 };
+        for (unsigned i = 0; deliver != nullptr && i < sizeof outside / sizeof outside[0]; i++) {
+            wasmtime_val_raw_t a[1];
+            a[0].i64 = 0;
+            a[0].i32 = outside[i];
+            Check(deliver->function(a) == nullptr, "a delivery to a module id outside the table is no import error");
+        }
+        Check(g_importsTotal == before, "and it delivers nothing");
+    }
 
     BeginServices(body);
     ReplayAnswerHook() = ReplayAnswerImport;
@@ -9528,17 +9691,17 @@ void LoadByteFlipSelfTest(const char* file)
     char want[80];
     sprintf(want, "\nload cob %s ", holder);
     char* load = holder[0] == '\0' ? nullptr : strstr(text, want);
-    char* chunk = load == nullptr ? nullptr : strstr(load, "\n  x ");
-    char* end = chunk == nullptr ? nullptr : strchr(chunk + 1, '\n');
-    if (end == nullptr)
+    char* chunk = load == nullptr ? nullptr : strstr(load, "\n  x 0:");
+    if (chunk == nullptr)
         Fatal(file, 0, "a scripts recording with a SetCob call and the load of its script", "load cob");
     Outcome same;
     ReplayFile(file, same);
     Check(!same.diverged, "the recording replays equal");
-    end[-1] = end[-1] == '0' ? '1' : '0';
+    char* pieceCount = chunk + 7 + 17;
+    pieceCount[0] = pieceCount[0] == '0' ? '1' : '0';
     Outcome changed;
     ReplayChangedText(text, size, changed);
-    Check(changed.diverged && strstr(changed.key, "checksum") != nullptr, "a changed byte of a loaded file is reported at the field the script's load computes from it");
+    Check(changed.diverged && strstr(changed.key, "SimRealloc") != nullptr, "a changed piece count of a loaded file is reported at the reallocation SetCob sizes from it");
     free(text);
 }
 
@@ -9657,6 +9820,111 @@ void TeamColourSourceSelfTest(const char* file)
     Check(out.diverged && out.call == CallOfLine(text, line) && strcmp(out.key, key) == 0, "a team colour face whose sequence is not copied is reported at the face");
     free(changed);
     free(text);
+}
+
+void LoadDataModelSelfTest()
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("a loaded model in the module memory\n");
+    const char* file = "tests/replay/weapons/combat-deaths.txt";
+    unsigned size = 0;
+    char* text = ReadWholeFile(file, &size);
+    char* firstCall = strstr(text, "\ncall ");
+    if (firstCall == nullptr)
+        Fatal(file, 0, "a recording with a call", "call");
+    firstCall[1] = '\0';
+    free(g_text);
+    g_text = text;
+    SplitLines();
+    g_callIndex = 0;
+    LoadInputs(file, g_lineCount);
+    Check(RestoreObjectLine("ModelState#1.count", "5", file, nullptr, "  r ModelState#1.count 5"), "a model state restores");
+    Check(RestoreObjectLine("ModelState#1.pieces[1].object", "UnitDef#112+1073", file, nullptr, "  r ModelState#1.pieces[1].object UnitDef#112+1073"), "and so does a piece's node of a loaded model");
+    const unsigned char* state = (const unsigned char*)g_objects.Pointer(ROK_MODELSTATE, 1);
+    Check(state != nullptr, "the state is an object of the replay");
+    unsigned field = *(const unsigned*)(state + 88);
+    const unsigned regionBase = ReplayWasmLoadDataBase();
+    Check(field >= regionBase && field < regionBase + 64u * 1024 * 1024 && (const unsigned char*)LoadNative(field) == (const unsigned char*)LoadNative(field - 1073) + 1073, "the field holds an address of the load data region, not the replayer's");
+    const unsigned char* node = ReplayWasmLinear(field);
+    Check(node[0] == 1 && *(const int*)(node + 4) == 9 && *(const int*)(node + 8) == 6 && *(const int*)(node + 12) == -1, "where the module finds the node: state 1, 9 vertices, 6 faces, no first face");
+    unsigned file0 = field - 1073;
+    const Object3do* native = (const Object3do*)LoadNative(field);
+    Check(*(const unsigned*)(node + 28) == file0 + 1473 && memcmp(ReplayWasmLinear(file0 + 1473), "dish1", 6) == 0, "its name is a string of the copy");
+    Check(*(const unsigned*)(node + 36) == file0 + 1173 && *(const int*)ReplayWasmLinear(file0 + 1173) == native->vertices[0].x, "its vertices are the copy's, as the engine holds them (mirrored)");
+    Check(*(const unsigned*)(node + 40) == file0 + 1281 && *(const unsigned*)(node + 44) == file0 + 1479 && *(const unsigned*)(node + 48) == 0, "and its faces, its sibling and its child");
+    const unsigned char* faces = ReplayWasmLinear(*(const unsigned*)(node + 40));
+    bool ok = true;
+    for (int i = 0; i < 6; i++) {
+        const unsigned char* face = faces + 32 * i;
+        unsigned indices = *(const unsigned*)(face + 12);
+        unsigned picture = *(const unsigned*)(face + 16);
+        bool frame = false;
+        for (unsigned n = 2; n <= 7; n++)
+            frame = frame || (picture >= regionBase && LoadNative(picture) == g_objects.Pointer(ROK_GAFFRAME, n));
+        ok = ok && indices >= file0 && indices < file0 + 2697 && *(const int*)(face + 4) == 4 && frame;
+    }
+    Check(ok, "each face has its indices in the copy and its texture, a frame in the load data region");
+    const unsigned* types = (const unsigned*)g_game->types.get();
+    Check(types[112] == file0, "Game.types holds the model's address, the start of the copy");
+    LoadDataCheck(1);
+    ForgetLoadObjects();
+    ForgetLoads();
+}
+
+void LoadDataCobSelfTest()
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("a loaded script in the module memory\n");
+    const char* file = "tests/replay/scripts/orders-factory.txt";
+    unsigned size = 0;
+    char* text = ReadWholeFile(file, &size);
+    char* firstCall = strstr(text, "\ncall ");
+    if (firstCall == nullptr)
+        Fatal(file, 0, "a recording with a call", "call");
+    firstCall[1] = '\0';
+    free(g_text);
+    g_text = text;
+    SplitLines();
+    g_callIndex = 0;
+    LoadInputs(file, g_lineCount);
+    Check(RestoreObjectLine("CobScript#1.scale", "30", file, nullptr, "  r CobScript#1.scale 30"), "a script restores");
+    Check(RestoreObjectLine("CobScript#1.table", "UnitDef#68", file, nullptr, "  r CobScript#1.table UnitDef#68"), "and so does its table, a loaded script");
+    const unsigned char* script = (const unsigned char*)g_objects.Pointer(ROK_COBSCRIPT, 1);
+    Check(script != nullptr, "the script is an object of the replay");
+    unsigned field = *(const unsigned*)(script + offsetof(UnitScript, table));
+    const unsigned regionBase = ReplayWasmLoadDataBase();
+    Check(field >= regionBase && field < regionBase + 64u * 1024 * 1024, "the field holds an address of the load data region, not the replayer's");
+    const LoadFileBytes* raw = FindLoadFile("scripts\\ARMLAB.COB");
+    Check(raw != nullptr && raw->bytes.size() > 0x2c, "the recording holds the file of the script");
+    const unsigned* file0 = (const unsigned*)&raw->bytes[0];
+    const unsigned* header = (const unsigned*)ReplayWasmLinear(field);
+    Check(header[1] == 19 && header[2] == 16 && header[4] == 4 && header[5] == 0 && header[1] == file0[1] && header[2] == file0[2] && header[4] == file0[4], "where the module finds the header: the script, piece, static and pair counts of the file");
+    bool inside = true;
+    for (int word = 6; word <= 10; word++)
+        inside = inside && header[word] == field + file0[word];
+    Check(inside, "and its entries, names, piece names, code and pairs, addresses of the copy");
+    const unsigned* names = (const unsigned*)ReplayWasmLinear(header[7]);
+    const unsigned* pieces = (const unsigned*)ReplayWasmLinear(header[8]);
+    const unsigned char* fileBytes = &raw->bytes[0];
+    Check(file0[1] > 0 && names[0] == field + *(const unsigned*)(fileBytes + file0[7]) && strcmp((const char*)ReplayWasmLinear(names[0]), (const char*)(fileBytes + *(const unsigned*)(fileBytes + file0[7]))) == 0, "a script's name is a string of the copy");
+    Check(file0[2] > 0 && pieces[0] == field + *(const unsigned*)(fileBytes + file0[8]), "so is a piece's");
+    Check(*(const unsigned*)ReplayWasmLinear(header[6]) == *(const unsigned*)(fileBytes + file0[6]), "the entries and the code are the file's words");
+    g_loading = true;
+    int checksum = ComputeChecksum((unsigned char*)fileBytes, (int)raw->bytes.size());
+    g_loading = false;
+    Check(GetCobChecksum((ScriptTable*)LoadNative(field)) == checksum, "the checksum of the table is the file's, which the module asks the host for");
+    const ReplayObjectField* staticsField = ReplayFindObjectField(ROK_COBSCRIPT, "statics");
+    const ReplayObjectField* piecesField = ReplayFindObjectField(ROK_COBSCRIPT, "pieces");
+    Check(staticsField != nullptr && staticsField->array != 0 && piecesField != nullptr && piecesField->array != 0, "the script has the arrays statics and pieces");
+    if (staticsField != nullptr && staticsField->array != 0 && piecesField != nullptr && piecesField->array != 0) {
+        Check(ReplayLengthOf(kReplayArrays[staticsField->array - 1].length, script) == file0[4] * 4, "the length of statics is the file's static count, read from the table in the load data");
+        Check(ReplayLengthOf(kReplayArrays[piecesField->array - 1].length, script) == file0[2] * 76, "the length of pieces is the file's piece count, read from the table in the load data");
+    }
+    LoadDataCheck(1);
+    ForgetLoadObjects();
+    ForgetLoads();
 }
 
 void UnreadArgumentSelfTest()
@@ -9820,6 +10088,8 @@ int SelfTest(const char* file)
     GameWriteSelfTest();
     RegionSelfTest();
     LoadDataMapSelfTest();
+    LoadDataModelSelfTest();
+    LoadDataCobSelfTest();
     LoadDataReclaimSelfTest();
     LoadDataClassWordsSelfTest();
     UnreadArgumentSelfTest();

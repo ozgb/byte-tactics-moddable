@@ -131,7 +131,6 @@ void __stdcall OrderSquad(Player*, int, unsigned char, int, Unit*, Vec3*, int, i
 #include "squad_timer.h"
 
 #include "../graphics/movies.h"
-int GetCobChecksum(int);
 
 void RegisterUnitOrders(void);
 #include "../ingame/control_panel.h"
@@ -866,8 +865,9 @@ void SpatialTimer::OnTimer()
         step = Offset(angle, 0x1400000);
     }
     probe += step;
-    if (IsVisible((Player*)group->player, (Vec3Words*)&probe)) {
-        int r = SumUnitRatingsInRange(player, &probe, 0xa0);
+    Vec3 here = probe;
+    if (IsVisible((Player*)group->player, (Vec3Words*)&here)) {
+        int r = SumUnitRatingsInRange(player, &here, 0xa0);
         if (RandomInt(r) > RandomInt(bestRating)) {
             bestRating = r;
             best = probe;

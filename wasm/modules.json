@@ -7,8 +7,9 @@
   "block_max": 268435456,
   "scratch": [983040, 65536],
   "load_data": [269484032, 67108864],
-  "memory_pages": 5136,
-  "table_size": 528,
+  "view": [336592896, 8585216],
+  "memory_pages": 5267,
+  "table_size": 560,
   "stack_size": 4096,
   "window": 32768,
   "table_slots": 32,
@@ -40,7 +41,11 @@
     "weapons": 4,
     "wind_meteors": 3,
     "econworld": 5,
-    "pathworld": 4
+    "pathworld": 4,
+    "display": 1,
+    "sound": 1,
+    "interface": 1,
+    "commands": 1
   },
   "signatures": {
     "ai": {
@@ -55,6 +60,51 @@
       "UpdateSquads": [["int"], "void"],
       "CreateSquadManager": [["block"], "void"],
       "FreeSquadManager": [["block"], "void"]
+    },
+    "commands": {
+      "Send": [["linear", "int"], "void"]
+    },
+    "display": {
+      "FrameBegin": [["int", "int", "int"], "void"],
+      "FrameEnd": [[], "void"],
+      "Palette": [["linear"], "void"],
+      "TargetCreate": [["linear", "int", "int"], "void"],
+      "TargetFree": [["linear"], "void"],
+      "Target": [["linear"], "void"],
+      "Clip": [["int", "int", "int", "int"], "void"],
+      "Picture": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+      "Cursor": [["linear", "int", "int"], "void"],
+      "Sprite": [["linear", "int", "int"], "void"],
+      "SpriteOpaque": [["linear", "int", "int"], "void"],
+      "SpriteBlend": [["linear", "int", "int"], "void"],
+      "SpriteGray": [["linear", "int", "int"], "void"],
+      "SpriteShadow": [["linear", "int", "int"], "void"],
+      "SpriteLit": [["linear", "int", "int", "int"], "void"],
+      "SpriteErase": [["linear", "int", "int", "int"], "void"],
+      "Lens": [["linear", "int", "int"], "void"],
+      "Quad": [["linear", "linear", "linear"], "void"],
+      "Blit": [["linear", "int", "int"], "void"],
+      "Copy": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+      "Clear": [["int"], "void"],
+      "Fill": [["int", "int", "int", "int", "int"], "void"],
+      "Fade": [["int", "int", "int", "int", "int"], "void"],
+      "Gray": [["int", "int", "int", "int"], "void"],
+      "Dither": [["int", "int", "int", "int", "int"], "void"],
+      "Outline": [["int", "int", "int", "int", "int"], "void"],
+      "OutlineLit": [["int", "int", "int", "int", "int"], "void"],
+      "Line": [["int", "int", "int", "int", "int"], "void"],
+      "Pixel": [["int", "int", "int"], "void"],
+      "Circle": [["int", "int", "int", "int"], "void"],
+      "CircleDashed": [["int", "int", "int", "int", "int", "int"], "void"],
+      "Polygon": [["int", "linear", "int"], "void"],
+      "Text": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+      "Pixels": [["int", "int", "linear"], "void"],
+      "Terrain": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+      "Model": [["linear"], "void"],
+      "Cargo": [["linear"], "void"],
+      "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+      "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+      "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
     },
     "economy": {
       "RegionSize": [["linear"], "int"],
@@ -98,6 +148,31 @@
       "FirstFeatureSpot": [[], "int"],
       "UpdateFeatureSpot": [["int"], "int"],
       "FindFeatureAtPos": [["linear", "linear", "linear"], "int"]
+    },
+    "files": {
+      "OpenRead": [["linear"], "handle"],
+      "Close": [["handle"], "int"],
+      "Seek": [["handle", "int"], "int"],
+      "Tell": [["handle"], "int"],
+      "Read": [["handle", "linear", "int"], "int"],
+      "Length": [["handle"], "int"],
+      "LengthByName": [["linear"], "int"],
+      "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+      "MatchWildcard": [["linear", "linear"], "int"],
+      "FindFirst": [["linear", "linear", "int", "int"], "int"],
+      "FindNext": [["int", "linear"], "int"],
+      "FindClose": [["int"], "int"],
+      "CountDirectoryEntries": [["linear", "int"], "int"]
+    },
+    "interface": {
+      "Scroll": [["int", "int", "int"], "void"],
+      "View": [["int", "int"], "void"],
+      "Select": [["int", "linear"], "void"],
+      "Group": [["int", "int", "linear"], "void"],
+      "Groupsel": [["int", "int", "linear"], "void"],
+      "Pause": [["int"], "void"],
+      "Console": [["linear"], "void"],
+      "StartMatch": [["linear"], "int"]
     },
     "los_radar": {
       "GetMapCell": [["int", "int"], "block"],
@@ -177,8 +252,8 @@
       "SendFeatureBurning": [["int", "int"], "void"],
       "SendFeatureReclaimed": [["block", "int", "int"], "void"],
       "SendUnitDamage": [["block", "block", "int", "int", "int"], "void"],
-      "SendWeaponFire": [["block", "block", "block", "block", "block"], "void"],
-      "SendWeaponFireAt": [["int", "block", "block"], "void"],
+      "SendWeaponFire": [["block", "block", "block", "linear", "linear"], "void"],
+      "SendWeaponFireAt": [["int", "linear", "linear"], "void"],
       "SendProjectileDetonated": [["block", "block"], "void"],
       "SendScriptCallByName": [["block", "linear", "int", "int", "int", "int", "int"], "int"],
       "BroadcastPlayerInfo": [[], "void"],
@@ -191,7 +266,8 @@
       "SendActivateFlags": [["block"], "void"],
       "SendShareMetal": [["int", "int", "f32"], "void"],
       "SendShareEnergy": [["int", "int", "f32"], "void"],
-      "BroadcastPlayerEconomy": [["block"], "void"]
+      "BroadcastPlayerEconomy": [["block"], "void"],
+      "SendUnitStates": [["block"], "void"]
     },
     "orders": {
       "GetOrderType": [["int", "block", "block", "linear"], "int"],
@@ -245,6 +321,11 @@
       "Init": [["linear", "block", "int"], "void"],
       "Shutdown": [[], "block"]
     },
+    "presentation": {
+      "Load": [["linear"], "int"],
+      "Frame": [["linear"], "int"],
+      "Shutdown": [[], "void"]
+    },
     "scripts": {
       "ObjectStateSize": [["linear"], "int"],
       "QueryScript": [["block", "linear", "linear", "linear", "linear", "linear"], "int"],
@@ -254,11 +335,11 @@
       "GetSweetSpot": [["linear", "linear"], "void"],
       "FindScript": [["block", "linear"], "int"],
       "GetNanoPiecePosition": [["linear", "linear"], "void"],
-      "CreateObjectState": [["block"], "block"],
+      "CreateObjectState": [["linear"], "block"],
       "FreeObjectState": [["block"], "void"],
       "NewUnitScript": [["block"], "void"],
-      "SetCob": [["block", "block"], "void"],
-      "CreatePlayerObjectState": [["block", "block", "block"], "block"],
+      "SetCob": [["block", "linear"], "void"],
+      "CreatePlayerObjectState": [["linear", "linear", "block"], "block"],
       "SetObjectState": [["block", "block"], "void"],
       "DeleteScript": [["linear"], "void"],
       "Apply": [["linear", "int"], "int"],
@@ -293,9 +374,21 @@
       "InitGafSequence": [["linear", "linear", "int"], "void"],
       "StepGafSequence": [["linear"], "int"],
       "GetGafSequenceFrame": [["linear"], "linear"],
+      "GetCobChecksum": [["linear"], "int"],
       "GetSlotDpid": [["int"], "int"],
       "FindSlotByDpid": [["int"], "int"],
+      "SchedPassDeliver": [["int"], "void"],
       "Emit": [["linear", "int"], "void"]
+    },
+    "sound": {
+      "Play": [["linear", "int", "int", "int", "int", "int"], "void"],
+      "Loop": [["linear", "int", "int", "int", "int", "int"], "void"],
+      "PlayFile": [["linear", "int"], "void"],
+      "Wav": [["linear"], "void"],
+      "WavLoop": [["linear"], "void"],
+      "WavFile": [["linear"], "void"],
+      "StopAll": [[], "void"],
+      "StopStream": [[], "void"]
     },
     "targeting": {
       "GetWeaponTargetUnit": [["block", "int"], "block"],
@@ -665,7 +758,7 @@
       },
       "data_base": 360448,
       "table_base": 208,
-      "blocked": "about 20 engine calls with no import (AngleOfVector, SolveLaunchAngle, InitProjectile, CalcAimAngles, AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data",
+      "blocked": "about 20 engine calls with no import (AngleOfVector, SolveLaunchAngle, InitProjectile, CalcAimAngles, AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
       "exports": ["Apply", "UpdateProjectiles", "UpdateExplosions", "UpdateUnitWeapons", "FindWeaponByName", "GetWeaponRange",
                   "WeaponCanReachUnit", "FindTargetableProjectile", "WeaponCanReachPos"],
       "data": ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"],
@@ -699,8 +792,8 @@
         },
         "network": {
           "SendUnitDamage": [["block", "block", "int", "int", "int"], "void"],
-          "SendWeaponFire": [["block", "block", "block", "block", "block"], "void"],
-          "SendWeaponFireAt": [["int", "block", "block"], "void"],
+          "SendWeaponFire": [["block", "block", "block", "linear", "linear"], "void"],
+          "SendWeaponFireAt": [["int", "linear", "linear"], "void"],
           "SendProjectileDetonated": [["block", "block"], "void"],
           "SendScriptCallByName": [["block", "linear", "int", "int", "int", "int", "int"], "int"]
         },
@@ -912,6 +1005,7 @@
           "SnapWorldPosToFootprint": [["block", "linear"], "void"],
           "CanPlaceFootprintAt": [["block", "linear"], "int"],
           "IsPadSlotFree": [["block", "int"], "int"],
+          "PickRandomReclaimableResourcesInRadius": [["linear", "int", "linear", "linear", "linear", "linear"], "int"],
           "GetGroundHeight": [["linear"], "int"]
         },
         "network": {
@@ -961,13 +1055,15 @@
         "network": 2,
         "orders": 6,
         "scripts": 3,
+        "movement": 5,
+        "weapons": 4,
         "economy": 5,
         "features": 5,
         "services": 4
       },
       "data_base": 491520,
       "table_base": 336,
-      "blocked": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, and UI code in its files",
+      "blocked": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, and UI code in its files. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
       "exports": ["Apply", "UpdateAllUnits", "KillUnit", "CreateUnit", "FindUnitType", "FindUnitTypeId", "AddBuildProgress",
                   "AddRepairProgress", "CanLoad", "CanReclaim", "CanRepair", "UnitRefUnlink", "UpdateUnitHead", "UpdateUnitBody",
                   "UpdateUnitTail", "GetFactoriesInRadius", "CreateFactoryIndex", "FreeFactoryIndex", "RefreshFactoryIndex",
@@ -1016,20 +1112,30 @@
           "SendUnitKilled": [["block", "int", "int", "int"], "void"],
           "SendAttach": [["block", "block", "int", "int"], "void"],
           "SendOwnershipTransfer": [["block", "block"], "void"],
-          "SendActivateFlags": [["block"], "void"]
+          "SendActivateFlags": [["block"], "void"],
+          "SendUnitStates": [["block"], "void"]
         },
         "orders": {
+          "RunOrders": [["block"], "void"],
+          "RunSecondaryOrders": [["block"], "void"],
           "GetOrderFlags": [["block"], "int"]
         },
         "scripts": {
           "QueryScript": [["block", "linear", "linear", "linear", "linear", "linear"], "int"],
-          "CreateObjectState": [["block"], "block"],
+          "CreateObjectState": [["linear"], "block"],
           "FreeObjectState": [["block"], "void"],
           "NewUnitScript": [["block"], "void"],
-          "SetCob": [["block", "block"], "void"],
-          "CreatePlayerObjectState": [["block", "block", "block"], "block"],
+          "SetCob": [["block", "linear"], "void"],
+          "CreatePlayerObjectState": [["linear", "linear", "block"], "block"],
           "SetObjectState": [["block", "block"], "void"],
+          "RunScripts": [["block", "int"], "void"],
           "DeleteScript": [["linear"], "void"]
+        },
+        "movement": {
+          "UpdateMotion": [["block"], "void"]
+        },
+        "weapons": {
+          "UpdateUnitWeapons": [["block"], "void"]
         },
         "economy": {
           "UpdateMetalExtraction": [["int"], "void"],
@@ -1045,6 +1151,7 @@
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetSlotDpid": [["int"], "int"],
           "FindSlotByDpid": [["int"], "int"],
+          "SchedPassDeliver": [["int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },
@@ -1061,6 +1168,9 @@
         "features": 5,
         "network": 2,
         "los_radar": 5,
+        "pathfinding": 4,
+        "movement": 5,
+        "ai": 6,
         "economy": 5,
         "services": 4
       },
@@ -1091,7 +1201,8 @@
         },
         "units": {
           "CreateUnit": [["int", "int", "linear", "int", "int", "int"], "block"],
-          "FindUnitTypeId": [["linear"], "int"]
+          "FindUnitTypeId": [["linear"], "int"],
+          "RefreshFactoryIndex": [["int"], "void"]
         },
         "map": {
           "UnitsInRange": [["linear", "int", "int", "linear", "int"], "int"],
@@ -1108,15 +1219,33 @@
           "BroadcastPlayerEconomy": [["block"], "void"]
         },
         "los_radar": {
-          "ClampWorldPosToTerrain": [["int", "int", "linear"], "void"]
+          "ClampWorldPosToTerrain": [["int", "int", "linear"], "void"],
+          "UpdateUnitLineOfSight": [["block"], "void"],
+          "RecordRadarUnits": [[], "void"],
+          "UpdateSensorRadarAndCloak": [[], "void"],
+          "RecordRadarMapped": [[], "void"],
+          "RefreshUnitIndex": [["int"], "void"]
+        },
+        "pathfinding": {
+          "Step": [[], "void"],
+          "Poll": [["linear", "int", "linear", "int"], "int"]
+        },
+        "movement": {
+          "ApplyPathEvent": [["linear", "int", "linear"], "void"]
+        },
+        "ai": {
+          "UpdatePlayerAI": [["int"], "void"],
+          "UpdateSquads": [["int"], "void"]
         },
         "economy": {
-          "Spend": [["linear"], "int"]
+          "Spend": [["linear"], "int"],
+          "UpdatePlayerEconomy": [["int"], "void"]
         },
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
+          "SchedPassDeliver": [["int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
       },
@@ -1184,7 +1313,7 @@
       },
       "data_base": 589824,
       "table_base": 432,
-      "blocked": "std::string in unit_script.cpp and ReleaseUnitPictures in its files",
+      "blocked": "std::string in unit_script.cpp and ReleaseUnitPictures in its files. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
       "exports": ["Apply", "StartScriptWithArgsByIndex", "QueryScript", "FindScript", "GetPieceOffset", "GetPiecePosition",
                   "GetPieceAngles", "GetNanoPiecePosition", "GetAimFromPosition", "GetSweetSpot", "PoseUnitModel",
                   "CreateObjectState", "FreeObjectState", "UpdateObjectState", "ObjectStateSize", "NewUnitScript", "SetCob",
@@ -1203,13 +1332,13 @@
         "GetAimFromPosition": [["linear", "linear", "int"], "void"],
         "GetSweetSpot": [["linear", "linear"], "void"],
         "PoseUnitModel": [["linear"], "void"],
-        "CreateObjectState": [["block"], "block"],
+        "CreateObjectState": [["linear"], "block"],
         "FreeObjectState": [["block"], "void"],
         "UpdateObjectState": [["linear"], "void"],
         "ObjectStateSize": [["linear"], "int"],
         "NewUnitScript": [["block"], "void"],
-        "SetCob": [["block", "block"], "void"],
-        "CreatePlayerObjectState": [["block", "block", "block"], "block"],
+        "SetCob": [["block", "linear"], "void"],
+        "CreatePlayerObjectState": [["linear", "linear", "block"], "block"],
         "SetObjectState": [["block", "block"], "void"],
         "RunScripts": [["block", "int"], "void"],
         "DeleteScript": [["linear"], "void"]
@@ -1229,6 +1358,7 @@
           "SimFree": [["linear"], "void"],
           "SimRealloc": [["linear", "int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
+          "GetCobChecksum": [["linear"], "int"],
           "Emit": [["linear", "int"], "void"]
         }
       },
@@ -1325,6 +1455,111 @@
       },
       "imports": {
 
+      }
+    },
+    {
+      "name": "presentation",
+      "interface": "presentation",
+      "majors": {
+        "presentation": 1,
+        "display": 1,
+        "sound": 1,
+        "interface": 1,
+        "commands": 1,
+        "files": 3,
+        "view": 2
+      },
+      "data_base": 688128,
+      "table_base": 528,
+      "blocked": "a clean-room module only: the native presentation is behind no seam, so the repository builds no module of it",
+      "exports": ["Load", "Frame", "Shutdown"],
+      "data": [],
+      "slots": {
+        "Load": [["linear"], "int"],
+        "Frame": [["linear"], "int"],
+        "Shutdown": [[], "void"]
+      },
+      "imports": {
+        "display": {
+          "FrameBegin": [["int", "int", "int"], "void"],
+          "FrameEnd": [[], "void"],
+          "Palette": [["linear"], "void"],
+          "TargetCreate": [["linear", "int", "int"], "void"],
+          "TargetFree": [["linear"], "void"],
+          "Target": [["linear"], "void"],
+          "Clip": [["int", "int", "int", "int"], "void"],
+          "Picture": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+          "Cursor": [["linear", "int", "int"], "void"],
+          "Sprite": [["linear", "int", "int"], "void"],
+          "SpriteOpaque": [["linear", "int", "int"], "void"],
+          "SpriteBlend": [["linear", "int", "int"], "void"],
+          "SpriteGray": [["linear", "int", "int"], "void"],
+          "SpriteShadow": [["linear", "int", "int"], "void"],
+          "SpriteLit": [["linear", "int", "int", "int"], "void"],
+          "SpriteErase": [["linear", "int", "int", "int"], "void"],
+          "Lens": [["linear", "int", "int"], "void"],
+          "Quad": [["linear", "linear", "linear"], "void"],
+          "Blit": [["linear", "int", "int"], "void"],
+          "Copy": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+          "Clear": [["int"], "void"],
+          "Fill": [["int", "int", "int", "int", "int"], "void"],
+          "Fade": [["int", "int", "int", "int", "int"], "void"],
+          "Gray": [["int", "int", "int", "int"], "void"],
+          "Dither": [["int", "int", "int", "int", "int"], "void"],
+          "Outline": [["int", "int", "int", "int", "int"], "void"],
+          "OutlineLit": [["int", "int", "int", "int", "int"], "void"],
+          "Line": [["int", "int", "int", "int", "int"], "void"],
+          "Pixel": [["int", "int", "int"], "void"],
+          "Circle": [["int", "int", "int", "int"], "void"],
+          "CircleDashed": [["int", "int", "int", "int", "int", "int"], "void"],
+          "Polygon": [["int", "linear", "int"], "void"],
+          "Text": [["linear", "int", "int", "int", "int", "int", "linear"], "void"],
+          "Pixels": [["int", "int", "linear"], "void"],
+          "Terrain": [["linear", "int", "int", "int", "int", "int", "int"], "void"],
+          "Model": [["linear"], "void"],
+          "Cargo": [["linear"], "void"],
+          "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+          "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
+          "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
+        },
+        "sound": {
+          "Play": [["linear", "int", "int", "int", "int", "int"], "void"],
+          "Loop": [["linear", "int", "int", "int", "int", "int"], "void"],
+          "PlayFile": [["linear", "int"], "void"],
+          "Wav": [["linear"], "void"],
+          "WavLoop": [["linear"], "void"],
+          "WavFile": [["linear"], "void"],
+          "StopAll": [[], "void"],
+          "StopStream": [[], "void"]
+        },
+        "interface": {
+          "Scroll": [["int", "int", "int"], "void"],
+          "View": [["int", "int"], "void"],
+          "Select": [["int", "linear"], "void"],
+          "Group": [["int", "int", "linear"], "void"],
+          "Groupsel": [["int", "int", "linear"], "void"],
+          "Pause": [["int"], "void"],
+          "Console": [["linear"], "void"],
+          "StartMatch": [["linear"], "int"]
+        },
+        "commands": {
+          "Send": [["linear", "int"], "void"]
+        },
+        "files": {
+          "OpenRead": [["linear"], "handle"],
+          "Close": [["handle"], "int"],
+          "Seek": [["handle", "int"], "int"],
+          "Tell": [["handle"], "int"],
+          "Read": [["handle", "linear", "int"], "int"],
+          "Length": [["handle"], "int"],
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "MatchWildcard": [["linear", "linear"], "int"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"],
+          "CountDirectoryEntries": [["linear", "int"], "int"]
+        }
       }
     }
   ]

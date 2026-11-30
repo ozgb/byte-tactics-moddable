@@ -86,7 +86,8 @@ lowercase hexadecimal digits each. It comes before the first item of the list th
 picture, once for each name and offsets; a picture whose name a frame not in the list named
 first is given again where the list first names it. A `picture` line is not an item: it has
 no area and no layer, and the digest leaves it out. With the game's data files and the
-`picture` lines, a list holds every pixel it draws.
+`picture` lines, a list holds every pixel it draws, except a `lens` item, whose displacement
+map is not in the list.
 
 The cursor line closes the frame. It names the picture the display shows as the mouse
 cursor and the position of the mouse when the frame ends, which is where the picture's
@@ -136,13 +137,18 @@ replaced by `%` and two uppercase hexadecimal digits (a space is `%20`). An empt
 
 ### The area
 
-`x0 y0 x1 y1` is the item's **area**: the smallest rectangle of the target that holds every
-pixel the item can change, with `x0` and `y0` included and `x1` and `y1` not, in the target's
-pixels from its top left corner, cut to the target's clip rectangle at the time of the
-item. An item whose area is empty changes no pixel and is not in the log ("Draws that change
-no pixel" below). The area is what orders the
+`x0 y0 x1 y1` is the item's **area**: a rectangle of the target that holds every pixel the item
+draws, with `x0` and `y0` included and `x1` and `y1` not, in the target's pixels from its top
+left corner, cut to the target's clip rectangle at the time of the item. For the kinds whose
+area follows from their fields (below) it is the box those fields give, which for `polygon`,
+`quad` and `line` can be larger than the pixels drawn. An item whose area is empty changes no
+pixel and is not in the log ("Draws that change no pixel" below). The area is what orders the
 items (below), and it is also the clip of the item: a rasteriser that draws the item clipped
 to its area draws what the game drew.
+Two kinds can draw outside the area: `dither`, which depending on where the area's right edge
+falls also changes up to two pixels just past that edge, and `text`, whose cell starts above
+the box (its first row, for the fonts `console` and `comix`, which is blank in every stored
+list). No stored list holds such an item.
 
 ### Kinds
 
@@ -175,7 +181,7 @@ The positions of an item are in the target's pixels. A colour is a palette index
 | `polygon` | `<colour> <p1> ... <pn>` | A filled polygon of the corners `p1` to `pn`, each `x,y`. |
 | `text` | `<font> <fore> <back> <key> <x> <y> <text>` | A string in the font with its top left corner at `x y`, glyph pixels in `fore` and their outline in `back`, and pixels of the colour `key` left out. A string the game cut to a width is the cut string. The area is the string's box; a string whose box is not inside the clip rectangle is not drawn, and is not an item. |
 | `pixels` | `<picture>` | The pixels of the area set to those of the picture, its top left corner at `x0 y0`: the game wrote them into the target without a drawing item (below). |
-| `terrain` | `<map> <sx> <sy>` | The map's tiles, with the map position `sx sy` (the camera's scroll, in pixels of the map) at the top left corner of the area. `map` is the map's name, as the scenario's `map` key gives it. |
+| `terrain` | `<map> <sx> <sy>` | The map's tiles, with the map position `sx sy` (the camera's scroll, in pixels of the map) at the top left corner of the view of the map (the area, when the area is the whole view). `map` is the map's name, as the scenario's `map` key gives it. |
 | `model` | `<type> <model> <x> <y> <wx> <wy> <wz> <ax> <ay> <az> <colour> <build> <cloak> <light> <key> <cache> <draw> <pieces>` | A unit or a feature drawn from its 3D model, below. |
 | `cargo` | the fields of `model` | A unit a transport carries, drawn with the transport, right after it. |
 | `projectile` | `<piece> <ox> <oy> <oz> <ax> <ay> <az>` | A projectile drawn from a piece of a 3D model (for a whole model, its root piece). |
@@ -203,11 +209,15 @@ The fields of a `model`:
 - `draw`: letters for how the model is drawn, `-` for none: `s` a structure (drawn from
   its kept picture, with its own shadow), `m` moving (or a structure that is active), `t`
   drawn as the viewing player's own, `z` drawn against the ground's depth, `u` its shadow
-  drawn below the sea's level too, `n` no shadow, `h` its shadow cut at the water's level,
-  `v` no outline shadow.
-- `pieces`: one field for each piece, in the order of the model's script (the order the
-  game draws pieces in, the last first): `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:
-  the piece's name, its state (1 shown, 2 drawn in the player's colour, 4 lit), its turn
+  drawn below the sea's level too, `n` no shadow, `h` its shadow is the model's
+  silhouette: on a model with `z` every pixel of depth byte 125 or less is made the key (a
+  cut by the depth byte, not by the sea's level), and on a model without `z` and with
+  `build` `00000000` it is the whole silhouette, uncut; `v` no outline shadow, which stops
+  the `h` shadow.
+- `pieces`: one field for each piece, in the order of the model's script, then the pieces
+  the script does not name; the game draws them last first:
+  `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:
+  the piece's name, its state (1 shown, 2 part of the model's kept picture and not drawn with the live pieces, 4 lit), its turn
   about the three axes in units of 65536 to the full turn, and its move from its place in
   the model (fixed point, as `wx`), both as the script set them.
 
@@ -219,8 +229,10 @@ whatever the memory holds) has `- - -` for its turn.
 The area of an item is the clip rectangle for `model`, `cargo`, `projectile`, `debris` and `shard`
 (their pixels are the rasteriser's to find), the view of the map for `terrain`, and the
 target's whole surface for `clear`. For the others it follows from the fields: the picture's
-rectangle for the sprites and the `lens`, the bounding box of the corners for `quad` and
-`polygon`, of the ends for `line`, of the circle for the circles, the rectangle for the
+rectangle for the sprites and the `lens`, for `quad` and `polygon` the box of the corner
+pixels (from the least `x` and `y` of the corners to one more than the greatest, so corners
+`132,5` to `152,25` give `132 5 153 26`) and the same box of the ends for `line`, of the circle
+for the circles, the rectangle for the
 rectangle kinds, the copied rectangle for `blit` and `copy`, and the string's box for
 `text`, all cut to the clip rectangle.
 
@@ -235,7 +247,7 @@ every kind, the ones that read what is under them (`sprite_blend`, `sprite_gray`
 | Kinds | The area is empty when |
 | --- | --- |
 | the sprites, `lens` | the picture's rectangle, all its layers together, lies outside the clip rectangle: the smoke, the trees and the rocks outside the view, which the game still draws |
-| `quad`, `polygon` | the bounding box of the corners lies outside the clip rectangle, or a `polygon` has no corners |
+| `quad`, `polygon` | the box of the corners (above) lies outside the clip rectangle, or a `polygon` has no corners |
 | `blit`, `copy` | the copied rectangle lies outside the clip rectangle |
 | `fill`, `fade`, `gray`, `dither`, `outline`, `outline_lit` | the rectangle lies outside the clip rectangle, or its right edge is left of its left edge or its bottom edge above its top |
 | `line`, `pixel`, `circle`, `circle_dashed` | the bounding box of the ends, the pixel, or the circle's box lies outside the clip rectangle |
@@ -312,7 +324,7 @@ The stored lists hold every pixel the frames draw: the reference's replay has th
 data files, the `picture` lines and its own drawing items (the default software rasteriser
 at 640x480 and 256 colours), and checks that every frame it draws at a `frames` tick equals
 the stored frame dump (`reference/frames/<scenario>/<tick>.bin`) byte for byte, and that it
-drew every item. A frame that differs is a hole in the log, something the game drew that
+drew every item. (The data kit holds the frames of the scenarios that the repository's `data/raster_heldout.csv` does not list, and the lists of all of them: `docs/frame-dump.md`, "In the data kit".) A frame that differs is a hole in the log, something the game drew that
 the list does not say, and is fixed in the log. The reference's check runs the replay
 after the scenarios, and fails when a frame differs.
 

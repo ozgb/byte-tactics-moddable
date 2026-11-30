@@ -346,6 +346,16 @@ void ReplayImportEnd(ReplayImport& c)
         t.AddInt(a[0].v.i);
         AddSpace(t);
         t.AddInt(a[2].v.i);
+        t.AddText(s_nested);
+        s_nested.Clear();
+        break;
+    }
+    case RI_SCHED_PASS_DELIVER:
+    {
+        AddSpace(t);
+        t.AddInt(a[0].v.i);
+        t.AddText(s_nested);
+        s_nested.Clear();
         break;
     }
     case RI_SCHEDULE_ECONOMY_SPEND:
@@ -423,6 +433,14 @@ void ReplayImportEnd(ReplayImport& c)
         AddSpace(t);
         t.AddInt(a[1].v.i);
         AddResult(t, c.result);
+        t.Add("\n  o energy ");
+        AddOutPtrXz(t, *(const Vec3* const*)a[2].v.p);
+        t.Add("\n  o energyAmount ");
+        AddFloatBits(t, *(const float*)a[3].v.p);
+        t.Add("\n  o metal ");
+        AddOutPtrXz(t, *(const Vec3* const*)a[4].v.p);
+        t.Add("\n  o metalAmount ");
+        AddFloatBits(t, *(const float*)a[5].v.p);
         break;
     }
     case RI_SIM_CAPTURE_ALLOC:
@@ -522,6 +540,13 @@ void ReplayImportEnd(ReplayImport& c)
     {
         AddSpace(t);
         ReplayAddObjectName(t, Table(), ROK_OBJECT3DO, a[0].v.p, true);
+        AddResult(t, c.result);
+        break;
+    }
+    case RI_GET_COB_CHECKSUM:
+    {
+        AddSpace(t);
+        ReplayAddLoadName(t, Table(), RL_COB, a[0].v.p);
         AddResult(t, c.result);
         break;
     }

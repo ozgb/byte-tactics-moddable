@@ -1,0 +1,142 @@
+{"format": 1, "group": "raster-made", "vectors": [
+ {"name": "dither-wide",
+  "calls": [
+   ["draw", "raster-made/dither-wide.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "b91dd4c47faa45929a15344e76389f15b2a3896321f20c209a8137172b9fbb3c"]]
+  ]},
+ {"name": "model-archive-order",
+  "calls": [
+   ["draw", "raster-made/model-archive-order.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "54545416f2d2708b2892cf6037379429b690c49cbf384756f3e9417a5a3b4b78"]]
+  ]},
+ {"name": "model-disk-order",
+  "calls": [
+   ["draw", "raster-made/model-disk-order.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "b3bcfa984fe0c8492d2cfad815d45dc73ad377e19fe8d0710340e552f1583e9a"]]
+  ]},
+ {"name": "model-high-byte-name",
+  "calls": [
+   ["draw", "raster-made/model-high-byte-name.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "6751fca1b8a4275eed40ce78a93bbf18c1a97dee21736081a1feadff57efc088"]]
+  ]},
+ {"name": "model-noz-animated",
+  "calls": [
+   ["draw", "raster-made/model-noz-animated.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "37159b4a82e519cfa8192d5e4d434b4a8810b5d120fbdda0838fd587710cedb2"]]
+  ]},
+ {"name": "model-noz-cache",
+  "calls": [
+   ["draw", "raster-made/model-noz-cache.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "aeeb60a7133b2a2ce22385591e802739317dca59054eb9b4f26ef91e2a770747"]]
+  ]},
+ {"name": "model-noz-cargo",
+  "calls": [
+   ["draw", "raster-made/model-noz-cargo.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "8798b7ed3be2654ed60eafd0a7f0dc1a70652db57be785acc34cb4f4b9513462"]]
+  ]},
+ {"name": "model-noz-cloak",
+  "calls": [
+   ["draw", "raster-made/model-noz-cloak.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "c92351a5d844d89271e24170ea50730a422461210c96def78a8d5d43c6281466"]]
+  ]},
+ {"name": "model-noz-lit-rows",
+  "calls": [
+   ["draw", "raster-made/model-noz-lit-rows.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "ba5d7208d0c7d15d0a3197dd36fb5c81ba84e77db94b8f49e861fa12852ba746"]]
+  ]},
+ {"name": "model-noz-lit-textured",
+  "calls": [
+   ["draw", "raster-made/model-noz-lit-textured.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "bb5764fa0a666da9993b2fd980c25af7b8b17fbb12f3dc70195d5f88cd34e589"]]
+  ]},
+ {"name": "model-noz-moving",
+  "calls": [
+   ["draw", "raster-made/model-noz-moving.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "ebcc4e790a31489572722a6bbb05f9b61ca3307edf2929a17f1700896415f5c2"]]
+  ]},
+ {"name": "model-noz-structure-h",
+  "calls": [
+   ["draw", "raster-made/model-noz-structure-h.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d9d4d4430462fd7ea3d9cb571d4355cbbf30d99e993db84f7ce8b6067659e6b0"]]
+  ]},
+ {"name": "model-noz-structure-hv",
+  "calls": [
+   ["draw", "raster-made/model-noz-structure-hv.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "5cae65e943f2ab7443e005241f75096789eef1bc0525569fb19596729a1d704f"]]
+  ]},
+ {"name": "model-noz-structure",
+  "calls": [
+   ["draw", "raster-made/model-noz-structure.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "86b7d331f6ebcd65762e1a42de5ee300c7e633a9e60012b2d6820efed82e13c7"]]
+  ]},
+ {"name": "model-noz-unit",
+  "calls": [
+   ["draw", "raster-made/model-noz-unit.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "3a18511ecc70a7221f0e773337496e18b2715ac93e015b01a25183532da45165"]]
+  ]},
+ {"name": "model-noz-wide",
+  "calls": [
+   ["draw", "raster-made/model-noz-wide.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "81c3b6a2453d857f9045d8b1d37c7041b1a11b6e63c8a80526b383b93b1778d8"]]
+  ]},
+ {"name": "wrap-circle",
+  "calls": [
+   ["draw", "raster-made/wrap-circle.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "cda24630b156f61ca76a0a83a10ad652dcfc8de8c7594c564a04f6504c892f7b"]]
+  ]},
+ {"name": "wrap-line",
+  "calls": [
+   ["draw", "raster-made/wrap-line.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d1b04f67a1009df9924be0eff7504d54f571b6bf978c370186e576eb114b227b"]]
+  ]},
+ {"name": "wrap-polygon-outside",
+  "calls": [
+   ["draw", "raster-made/wrap-polygon-outside.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "f782d6cffb15588c3d9b383bb7f86a01e314724f13a288d85d4663e0baf16c75"]]
+  ]},
+ {"name": "wrap-polygon",
+  "calls": [
+   ["draw", "raster-made/wrap-polygon.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "8e3bb6f01cc93aab3781e7ea03211124a52de63b252a2ea9d57976aabbd3fafa"]]
+  ]}
+]}

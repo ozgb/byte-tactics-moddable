@@ -179,6 +179,16 @@ build of the stored traces and the exe with `-testdisplay <tick>` and names the 
 counted. `--traces` copies the files the reference branch wrote into `reference/display/` and, compressed with xz,
 `reference/displaylists/`.
 
+## Presentation recordings
+
+`--check` plays each scenario that has a stored recording with `-testrecord` and compares the run's `presentation.bin` and
+`scopes.txt` byte for byte with the unpacked `reference/presentation/<scenario>/presentation.bin.xz` and `scopes.txt.xz`,
+naming the frame (or the line) that differs; the report line is `presentation recordings: K of M equal, ...`. A stored
+recording with no scenario fails, and a scenario with none stored is only counted. `--traces` plays every scenario with
+`-testrecord` on the reference branch, and copies the two files into `reference/presentation/`, xz compressed
+(preset 9 extreme). Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
+`tools/presentationrec.py` reads a recording.
+
 ## Traces
 
 In test mode the exe writes `trace.txt` in its working directory: a hash of the
@@ -253,6 +263,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | Name | Map | Players | Ticks | Covers |
 | --- | --- | ---: | ---: | --- |
 | ai-antinuke-intercept | The Pass | 2 | 5960 | A computer player's anti-nuke silo with a stockpiled missile intercepts a nuke a human silo launches into its coverage (`ai 1` hands slot 1 to the computer after its `qbuild MAKEANTI`), so the squad manager's retargeting of an interceptor finds a projectile and aims at it |
+| ai-antinuke-pair | The Pass | 2 | 5960 | Three computer-player anti-nuke silos side by side, each with a stockpiled missile, intercept three nukes that three human silos launch together: one missile's detonation sweeps another interceptor missile, whose own detonation sweeps a third in turn, so the interceptor sweep nests two levels deep |
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
@@ -276,6 +287,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
 | long-greenhaven-8p | Greenhaven | 8 | 54000 | Eight players on Greenhaven in two allied teams of four for 54000 ticks (thirty minutes), a long run |
+| los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
 | mission-build-unit | Ice Base Baryn | 2 | 400 | Game type 1 on Easy: a finished advanced kbot lab is spawned beside the human lab, so the victory condition `BuildUnitType` ends the run early |
 | mission-capture | Kaki Island Assault | 2 | 1000 | Game type 1 on Easy: the human commander captures a spawned enemy geothermal plant (`capture`), so the victory condition `CaptureUnitType` ends the run early |
 | mission-defeat | Sub Hunting | 2 | 2400 | Game type 1, the Arm Very Short campaign on Easy: the human sonar buoy self-destructs, so a defeat condition ends the run early |
@@ -335,6 +347,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | Scenario | Verdict | Reason |
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
+| ai-antinuke-pair | judged | - |
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |
@@ -366,6 +379,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | long-great-divide-2p | judged | - |
 | long-greenhaven-8p | judged | - |
 | los-off-mapped-ai | judged | - |
+| los-radar-cloak | left out | has `input` lines: it needs the presentation |
 | meteors-earthquake | judged | - |
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
@@ -578,7 +592,7 @@ works with `--tier`, `--steps-per-frame` and `--parallel`, and not with `--poiso
 The gate of a pull request is the tier (`--tier`), for every change the gate applies to, the state block
 layout, the host interface and platform code included. The full `--check` stays the gate only of a pull
 request that regenerates the stored reference data: `reference/` traces, sounds, UI logs, frames, views,
-saves, display logs or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
+saves, display logs, presentation recordings or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
 produced for every scenario anyway. The body says which tier it ran.
 
 The play-tests (`tools/playtest.py` smoke, full, mp and music) are not part of a pull request's gate.
@@ -601,18 +615,19 @@ restores it and carries on, so that state outside the block shows as a divergenc
 round trip run scans and checks block pointers as the full run does. Last it builds the coverage exe
 (`build/coverage`) and plays `tools/coverage.py --check` on it, so a coverage link that breaks or a stale
 `data/coverage.csv` shows at the next periodic run. Then, each on a fresh prefix, it plays `tools/test_matchsetup.py`
-(whose checks need Wine) and, with `--replay`, `tools/replay.py --check`, which records every stored seam call
+(whose checks need Wine), then `tools/test_wasm_modules.py LoaderRefusalTests` (the exe refusing a `modules.json`
+from another tree, which CI skips for want of the game's DLLs; a skip fails the run) and, with `--replay`, `tools/replay.py --check`, which records every stored seam call
 recording again and compares it, so that recordings a change made stale show too (pull request CI replays only the
 stored files). The replay check takes about 37 minutes, so it is a flag; the nightly run passes it, and without it the
 comment has no replay field. `run` prints the comment text and posts nothing:
 
 ```
-Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n> equal, coverage: <result>, match setup: <n> of 15 ok, replay: <n> of <n> equal
+Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n> equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, replay: <n> of <n> equal
 ```
 
 The maintainer posts it on #632 and adds the play-tests (`tools/playtest.py` smoke, full, mp and music) and their results.
-A run that fails appends `, both modes exit <n>`, `, round trip exit <n>`, `, coverage exit <n>`, `, match setup exit <n>` or
-`, replay exit <n>`, and names round trip block pointer
+A run that fails appends `, both modes exit <n>`, `, round trip exit <n>`, `, coverage exit <n>`, `, match setup exit <n>`,
+`, loader refusal exit <n>` or `, replay exit <n>`, and names round trip block pointer
 problems in parentheses after the round trip count.
 
 **A periodic failure is fixed afterwards, not by freezing merges.** The maintainer files it at once
@@ -703,8 +718,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 44 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,161 ticks of the 380,871 that the suite's 102 scenarios play (10.3%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 45 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 39,861 ticks of the 381,571 that the suite's 103 scenarios play (10.4%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -730,6 +745,8 @@ the five that draw extra numbers from the view random stream before tick 1 joine
 
 `share-all` (#953) is in the tier by hand: it is the only scenario of the tier that shares resources with an ally, so
 without it the tier would never enter the resource sharing of a network game.
+
+`los-radar-cloak` (#1275) is in it by hand, 700 ticks: on the coverage build it adds to the tier's other scenarios 3 functions and 3.2 points of lines of ai (the spatial timer, reached through a control group handed to the computer player), and `GetSeenUnitsInRadius` of los_radar, which no other tier scenario enters. Its cloak pass writes `workTime` twice, where the rest of the tier writes it once.
 
 `save-targets` and `load-targets` (#1029) are in it by hand too: theirs is the only save of the suite in which a weapon
 holds a target (one a unit, one a ground point), so they are what catches a target saved or loaded wrongly.

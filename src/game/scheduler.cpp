@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "../../interfaces/seams.h"
+#include "../../interfaces/services.h"
 #include "../util/engine_services.h"
 #include "../network/player.h"
 #include "../../interfaces/economy.h"
@@ -52,6 +53,16 @@ void __stdcall SchedDeliver(int module)
     }
 }
 
+void __stdcall SchedPassDeliver(int module)
+{
+    if ((unsigned)module >= (unsigned)SCHED_MODULE_COUNT)
+        return;
+    ReplayImport call(RI_SCHED_PASS_DELIVER);
+    call.Int(module);
+    call.Nested();
+    SchedDeliver(module);
+}
+
 int __stdcall SchedInboxHolds(int module, int kind, unsigned int word, unsigned int value)
 {
     Inbox* inbox = &s_inboxes[module];
@@ -97,6 +108,8 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
         if (route->outbox != outbox || route->kind != kind)
             continue;
         if (route->synchronous || !s_inTick) {
+            if (route->subscriber == outbox && !call.nested)
+                call.Nested();
             SchedDeliver(route->subscriber);
             route->handler(event, size);
             continue;
@@ -142,7 +155,7 @@ void SchedPhaseBoundary()
 {
     while (SchedPending())
         for (int module = 0; module < SCHED_MODULE_COUNT; module++)
-            SchedDeliver(module);
+            SchedPassDeliver(module);
 }
 
 void SchedEndTick()
@@ -183,34 +196,34 @@ void SchedUnitsPhase()
 #if BT_ACCESS_LOG
                         AccessLogEntity();
 #endif
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         g_seams.units->UpdateUnitHead(u);
                         if (u->player->active != 0) {
                             unsigned char weaponsKind = u->player->type;
                             if (weaponsKind == 1 || weaponsKind == 2) {
-                                SchedDeliver(SCHED_WEAPONS);
+                                SchedPassDeliver(SCHED_WEAPONS);
                                 g_seams.weapons->UpdateUnitWeapons(u);
                             }
                         }
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         if (u->script != 0) {
-                            SchedDeliver(SCHED_SCRIPTS);
+                            SchedPassDeliver(SCHED_SCRIPTS);
                             g_seams.scripts->RunScripts((CobScript*)u->script.get(), 1);
                         }
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         int moved = 0;
                         if (g_seams.units->UpdateUnitBody(u)) {
-                            SchedDeliver(SCHED_ORDERS);
+                            SchedPassDeliver(SCHED_ORDERS);
                             g_seams.orders->RunOrders(u);
-                            SchedDeliver(SCHED_ORDERS);
+                            SchedPassDeliver(SCHED_ORDERS);
                             g_seams.orders->RunSecondaryOrders(u);
                             if (u->motion != 0) {
-                                SchedDeliver(SCHED_MOVEMENT);
+                                SchedPassDeliver(SCHED_MOVEMENT);
                                 g_seams.movement->UpdateMotion(u);
                                 moved = 1;
                             }
                         }
-                        SchedDeliver(SCHED_UNITS);
+                        SchedPassDeliver(SCHED_UNITS);
                         g_seams.units->UpdateUnitTail(u, moved);
                     }
                     u = (Unit*)((char*)u + 0x118);
@@ -296,16 +309,16 @@ void SchedPlayersPhase(RandStream stream)
         g_seams.movement->ApplyPathEvent(&event.h, got, waypoints);
     }
     for (int player = 0; player < 10; player++) {
-        SchedDeliver(SCHED_PLAYERS);
+        SchedPassDeliver(SCHED_PLAYERS);
         if (g_seams.players->UpdatePlayerHead(player) == 0)
             continue;
-        SchedDeliver(SCHED_AI);
+        SchedPassDeliver(SCHED_AI);
         g_seams.ai->UpdateSquads(player);
-        SchedDeliver(SCHED_LOS_RADAR);
+        SchedPassDeliver(SCHED_LOS_RADAR);
         g_seams.los_radar->RefreshUnitIndex(player);
-        SchedDeliver(SCHED_UNITS);
+        SchedPassDeliver(SCHED_UNITS);
         g_seams.units->RefreshFactoryIndex(player);
-        SchedDeliver(SCHED_AI);
+        SchedPassDeliver(SCHED_AI);
         g_seams.ai->UpdatePlayerAI((unsigned char)player);
         {
             Player* owner = &g_game->players[player];
@@ -319,34 +332,34 @@ void SchedPlayersPhase(RandStream stream)
                     AccessLogEntity();
 #endif
                     if (u->flags & 0x10000000) {
-                        SchedDeliver(SCHED_LOS_RADAR);
+                        SchedPassDeliver(SCHED_LOS_RADAR);
                         g_seams.los_radar->UpdateUnitLineOfSight(u);
                     }
                 }
             }
         }
         if ((unsigned char)player == g_game->playerIndex) {
-            SchedDeliver(SCHED_LOS_RADAR);
+            SchedPassDeliver(SCHED_LOS_RADAR);
             g_seams.los_radar->RecordRadarUnits();
         }
-        SchedDeliver(SCHED_PLAYERS);
+        SchedPassDeliver(SCHED_PLAYERS);
         int step = g_seams.players->UpdatePlayerBody(player, stream);
         if (step == 0)
             continue;
         if (step == 2) {
-            SchedDeliver(SCHED_ECONOMY);
+            SchedPassDeliver(SCHED_ECONOMY);
             g_seams.economy->UpdatePlayerEconomy(player);
         }
         if ((unsigned char)player == g_game->playerIndex) {
-            SchedDeliver(SCHED_LOS_RADAR);
+            SchedPassDeliver(SCHED_LOS_RADAR);
             g_seams.los_radar->UpdateSensorRadarAndCloak();
-            SchedDeliver(SCHED_LOS_RADAR);
+            SchedPassDeliver(SCHED_LOS_RADAR);
             g_seams.los_radar->RecordRadarMapped();
         }
-        SchedDeliver(SCHED_PLAYERS);
+        SchedPassDeliver(SCHED_PLAYERS);
         g_seams.players->UpdatePlayerTail(player);
     }
-    SchedDeliver(SCHED_PLAYERS);
+    SchedPassDeliver(SCHED_PLAYERS);
     g_seams.players->UpdatePlayersFinish();
 }
 

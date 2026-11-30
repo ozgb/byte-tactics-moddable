@@ -1222,6 +1222,17 @@ class CoreGateTests(unittest.TestCase):
         self.assertEqual(argv[1:], [str(work / "core"), "--module", str(work / "module.wasm"), "--sandbox", "/img.smolmachine", "--out", str(work / "out")])
         self.assertEqual((work / "core").read_bytes(), ELF_HEADER)
 
+    def test_game_dir_is_forwarded_to_the_core_gate(self):
+        d = self.session / "outbox" / "c2"
+        d.mkdir()
+        (d / "core").write_bytes(ELF_HEADER)
+        (d / "module.wasm").write_bytes(b"\0asm\1\0\0\0")
+        (d / "ready").write_text("")
+        gate = bk.make_core_gate(self.session, "/i", [sys.executable, str(self.script)], game_dir="/g/ta")
+        bk.process_mailbox(self.session, None, gate)
+        argv = json.loads((self.session / "gate" / "c2" / "argv.json").read_text())
+        self.assertEqual(argv[-2:], ["--game-dir", "/g/ta"])
+
     def test_missing_result_and_timeout_are_errors(self):
         silent = Path(self.tmp.name) / "silent.py"
         silent.write_text("import sys\nsys.exit(3)\n")
@@ -1339,6 +1350,66 @@ class CoreSandboxTests(unittest.TestCase):
                 cs.check_argv(good + extra, "/s")
         with self.assertRaises(cs.SandboxRefused):
             cs.check_argv(good[:-2], "/s")
+
+
+class CoreGameMountTests(unittest.TestCase):
+    """The raster group's game directory: one more mount, read-only, checked apart."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name).resolve()
+        self.share = self.dir / "share"
+        self.share.mkdir()
+        self.game = self.dir / "game"
+        self.game.mkdir()
+        self.image = self.dir / "img.smolmachine"
+        self.image.write_text("x")
+
+    def test_game_is_mounted_read_only_at_its_own_path_and_nothing_else(self):
+        fake = FakeSmolvm()
+        with cs.Sandbox(self.image, self.share, runner=fake, game_dir=self.game) as box:
+            self.assertEqual(box.game_dir, self.game)
+        create = fake.calls[0]
+        mounts = [create[i + 1] for i, a in enumerate(create) if a == "-v"]
+        self.assertEqual(mounts, [f"{self.share}:{self.share}", f"{self.game}:{self.game}:ro"])
+
+    def test_without_a_game_dir_there_is_one_mount(self):
+        argv = cs.create_argv("n", "/i", "/s")
+        self.assertEqual([a for a in argv if a == "-v"], ["-v"])
+        with self.assertRaises(cs.SandboxRefused):
+            cs.check_argv(cs.create_argv("n", "/i", "/s", game_dir="/g"), "/s")
+
+    def test_check_argv_wants_the_game_mount_read_only(self):
+        good = cs.create_argv("n", "/i", "/s", game_dir="/g")
+        cs.check_argv(good, "/s", "/g")
+        rw = [a.removesuffix(":ro") for a in good]
+        for bad in (rw, good + ["-v", "/etc:/etc:ro"], good[:-2]):
+            with self.assertRaises(cs.SandboxRefused):
+                cs.check_argv(bad, "/s", "/g")
+
+    def test_refused_game_directories(self):
+        home = Path.home()
+        inside = self.share / "game"
+        inside.mkdir()
+        file = self.dir / "file"
+        file.write_text("x")
+        colon = self.dir / "a:b"
+        colon.mkdir()
+        for bad in (ln.REPO, ln.REPO / "tools", ln.REPO.parent, home, home / ".ssh", home / ".config" / "bt-cleanroom",
+                    self.dir, self.share, inside, file, colon, self.dir / "missing"):
+            fake = FakeSmolvm()
+            with self.assertRaises(cs.SandboxRefused, msg=str(bad)):
+                cs.Sandbox(self.image, self.share, runner=fake, game_dir=bad).__enter__()
+            self.assertEqual(fake.calls, [], str(bad))
+
+    def test_the_game_dir_may_be_the_ta_directory_but_not_hold_it(self):
+        home = Path.home()
+        check = cs.Sandbox(self.image, self.share, runner=FakeSmolvm(), game_dir=home / ".ta")
+        with mock.patch.object(Path, "is_dir", return_value=True), mock.patch.object(Path, "resolve", lambda self_: self_):
+            self.assertEqual(check.check_game(self.share), home / ".ta")
+            with self.assertRaises(cs.SandboxRefused):
+                cs.Sandbox(self.image, self.share, runner=FakeSmolvm(), game_dir=home).check_game(self.share)
 
 
 class CoreExecutableTests(unittest.TestCase):

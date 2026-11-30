@@ -926,7 +926,7 @@ class Phase(unittest.TestCase):
         self.assertNotIn("UpdateFeatures", model["subsystems"]["features"]["unrecorded"])
         hooks = files[rs.HOOKS_H]
         self.assertIn("SlotScope scope(RSL_FEATURES_UPDATEFEATURES, SUB_FEATURES, roots, RecordsPhase(SUB_FEATURES));", hooks)
-        self.assertIn("bool HasPhaseSlot(unsigned sub)\n{\n    return sub == SUB_FEATURES;\n}", hooks)
+        self.assertIn("bool HasPhaseSlot(unsigned sub)\n{\n    return sub == SUB_FEATURES || sub == SUB_UNITS || sub == SUB_PLAYERS;\n}", hooks)
 
     def test_a_phase_names_other_recorded_slots(self):
         ann = annotations()
@@ -940,10 +940,14 @@ class Phase(unittest.TestCase):
         _, errors = build(read_rows(), ann)
         self.assertIn("features.UpdateFeatures: `phase` lists the slots the phase driver calls", errors)
 
-    def test_a_phase_driver_takes_no_argument(self):
+    def test_a_phase_driver_returns_nothing(self):
         slot = {"name": "Apply", "params": [{"name": "event"}], "ret": "int"}
         self.assertEqual(rs.check_phase("x.Apply", ["Update"], slot, ["Apply", "Update"], {}),
-                         ["x.Apply: a phase driver takes no argument and returns nothing"])
+                         ["x.Apply: a phase driver returns nothing"])
+
+    def test_a_phase_driver_may_take_an_argument(self):
+        slot = {"name": "UpdateOnStream", "params": [{"name": "stream"}], "ret": "void"}
+        self.assertEqual(rs.check_phase("x.UpdateOnStream", ["Update"], slot, ["UpdateOnStream", "Update"], {}), [])
 
 
 class ProductCounts(unittest.TestCase):
@@ -1762,6 +1766,20 @@ class Services(unittest.TestCase):
         self.spec("RecordSimEvent", ann)["args"][2]["count"] = "nowhere"
         self.assertTrue(any("service RecordSimEvent: the argument args needs a `count`" in e for e in self.errors(ann)))
 
+    def test_a_loaded_script_is_named_as_its_holder_in_an_import_line(self):
+        spec = self.spec("GetCobChecksum")
+        self.assertIn("ReplayAddLoadName(t, Table(), RL_COB, a[0].v.p);", rs.render_service_end([spec]))
+        answers = rs.render_service_answers(annotations()["services"], rs.linked_services(annotations()["services"]))
+        body = answers[answers.index("case RI_GET_COB_CHECKSUM: {"):]
+        body = body[:body.index("    }\n")]
+        self.assertIn("ReplayAddLoadName(t, g_objects, RL_COB, c.args[0].v.p, false);", body)
+        self.assertIn("c.Return(atoi(result));", body)
+
+    def test_a_load_argument_names_a_load_of_the_schema(self):
+        ann = annotations()
+        self.spec("GetCobChecksum", ann)["args"][0]["load"] = "nowhere"
+        self.assertTrue(any("service GetCobChecksum: the argument table needs a `load` that is an entry of `loads`" in e for e in self.errors(ann)))
+
     def test_a_realloc_is_answered_by_a_real_reallocation_of_its_old_block(self):
         ann = annotations()
         self.assertFalse([e for e in self.errors(ann) if "service SimRealloc" in e])
@@ -1873,6 +1891,12 @@ class ReentrantServices(unittest.TestCase):
             with mock.patch.object(rs, "INTERFACES", Path(d)):
                 return self.generated(ann)
 
+    def test_a_slot_annotated_nested_is_nestable_with_an_event_argument(self):
+        slot = {"nested": True, "args": [{"mode": "event"}, {"mode": "scalar"}], "result": {"mode": "scalar"}}
+        self.assertTrue(rs.nestable("Apply", slot))
+        self.assertFalse(rs.nestable("Apply", dict(slot, nested=False)))
+        self.assertFalse(rs.nestable("Apply", dict(slot, args=[{"mode": "struct"}])))
+
     def test_a_command_slot_is_nested_and_a_slot_that_is_not_a_command_is_not(self):
         files, errors, model = self.nested_generated()
         self.assertEqual(errors, [])
@@ -1885,7 +1909,8 @@ class ReentrantServices(unittest.TestCase):
         self.assertIn('line.Add("\\n    c orders.CmdPlan");', body)
         self.assertIn("ImportArgv(line, a0);", body)
         self.assertIn("FinishNested(line);", body)
-        self.assertIn("bool IsNestedSlot(unsigned slot)\n{\n    switch (slot) {\n    case RSL_ORDERS_CMDPLAN:", hooks)
+        nested = hooks[hooks.index("bool IsNestedSlot(unsigned owner, unsigned slot)"):]
+        self.assertIn("    case RSL_ORDERS_CMDPLAN:\n        return true;", nested[:nested.index("\n}\n")])
         self.assertIn("if (on[SUB_ORDERS] || any)\n        s_rec_orders.CmdPlan = RecOrdersCmdPlan;", hooks)
 
     def test_the_replayer_makes_the_nested_calls_through_the_seam_table(self):
@@ -2473,6 +2498,66 @@ class ArgumentShapes(unittest.TestCase):
         self.assertTrue(any("needs a `capacity`" in e for e in errors), errors)
         errors = self.errors([("void*", "points"), ("int", "capacity")], {"points": {"mode": "scratch", "capacity": "capacity"}})
         self.assertTrue(any("not void*" in e for e in errors), errors)
+
+    COUNT = {"PATH_EVENT_PROGRESS": "PathfindingProgress.count", "PATH_EVENT_FINISHED": "PathfindingFinished.count"}
+    POLL = [("PathfindingEventHeader*", "out"), ("unsigned int", "size"), ("PathPoint*", "points"), ("int", "capacity")]
+
+    def array(self, **extra):
+        out = {"mode": "array", "dir": "out", "interface": "pathfinding", "elem": "PathPoint", "from": "out", "size": "result",
+               "capacity": "capacity", "kinds": "PathEventKind", "count": self.COUNT}
+        out.update(extra)
+        return out
+
+    def poll_notes(self, **extra):
+        return {"out": {"mode": "bytes-out", "length": "size"}, "points": {"mode": "scratch", "capacity": "capacity", "import": self.array(**extra)}}
+
+    def test_an_array_import_is_the_points_that_follow_the_event_the_import_returned(self):
+        notes = self.poll_notes()
+        self.assertEqual(self.errors(self.POLL, notes, "int", {"mode": "scalar"}), [])
+        s, _ = self.slot(self.POLL, notes, "int", {"mode": "scalar"})
+        wrapper = "\n".join(rs.wrapper("pathfinding", {}, "Poll", s, {}, True))
+        self.assertIn("static const ReplayCountRule rules[] = { { 1, 20 }, { 2, 24 } };", wrapper)
+        self.assertIn('ImportOutBytes(line, "points", a2, ReplayArrayCount(a0, (unsigned)result, rules, 2, (int)a3) * 4, (int)a3 * 4);', wrapper)
+        self.assertEqual(wrapper.count("ImportPending(line);"), 2)
+        stub = "\n".join(rs.import_stub("pathfinding", "Poll", rs.import_view(s)))
+        self.assertIn('ApplyBytes(a2, ReplayArrayCount(a0, (unsigned)ParseResult<int>(r), rules, 2, (int)a3) * 4, "points");', stub)
+
+    def test_an_array_that_goes_in_is_the_bytes_of_as_many_elements_as_the_event_says(self):
+        params = [("const PathfindingEventHeader*", "event"), ("unsigned int", "size"), ("const PathPoint*", "waypoints")]
+        notes = {"event": {"mode": "bytes-in", "length": "size"}, "waypoints": self.array(dir="in", size="size", max=64, **{"from": "event"})}
+        notes["waypoints"].pop("capacity")
+        self.assertEqual(self.errors(params, notes), [])
+        s, _ = self.slot(params, notes)
+        wrapper = "\n".join(rs.wrapper("movement", {}, "ApplyPathEvent", s, {}, True))
+        self.assertIn("ImportBytes(line, a2, ReplayArrayCount(a0, (unsigned)a1, rules, 2, 64) * 4);", wrapper)
+        stub = "\n".join(rs.import_stub("movement", "ApplyPathEvent", s))
+        self.assertIn("AddBytes(t, a2, ReplayArrayCount(a0, (unsigned)a1, rules, 2, 64) * 4);", stub)
+
+    def test_an_array_names_its_event_its_elements_and_its_counts(self):
+        notes = self.poll_notes(elem="Nowhere")
+        self.assertTrue(any("`elem` of the argument points names a struct" in e for e in self.errors(self.POLL, notes, "int", {"mode": "scalar"})))
+        notes = self.poll_notes(**{"from": "points"})
+        self.assertTrue(any("`from` of the argument points names the argument that holds the event" in e for e in self.errors(self.POLL, notes, "int", {"mode": "scalar"})))
+        notes = self.poll_notes(count={"PATH_EVENT_FINISHED": "PathfindingFinished.nowhere"})
+        self.assertTrue(any("which is no member of a struct" in e for e in self.errors(self.POLL, notes, "int", {"mode": "scalar"})))
+        notes = self.poll_notes(count={"PATH_EVENT_NOWHERE": "PathfindingFinished.count"})
+        self.assertTrue(any("which is no enumerator of PathEventKind" in e for e in self.errors(self.POLL, notes, "int", {"mode": "scalar"})))
+        notes = self.poll_notes(max=64)
+        self.assertTrue(any("a `capacity` (an integer argument) or a `max`" in e for e in self.errors(self.POLL, notes, "int", {"mode": "scalar"})))
+
+    def test_an_array_of_a_recorded_slot_is_refused(self):
+        ann = annotations()
+        ann["subsystems"]["pathworld"]["slots"]["SeenSize"] = {"args": {"width": {"mode": "array", "dir": "out", "interface": "pathfinding", "elem": "PathPoint", "from": "height",
+                                                                                   "size": "result", "max": 4, "kinds": "PathEventKind", "count": self.COUNT},
+                                                                          "height": {"mode": "scalar", "dir": "out"}}, "functions": ["WorldTick"]}
+        _, errors, _ = self.generated(ann)
+        self.assertTrue(any("an array is for an import" in e for e in errors), errors)
+
+    def test_the_layout_of_an_event_is_the_compilers(self):
+        self.assertEqual(rs.struct_layout("pathfinding", "PathfindingFinished")[0], 28)
+        self.assertEqual(rs.struct_layout("pathfinding", "PathfindingFinished")[2]["count"], 24)
+        self.assertEqual(rs.struct_layout("pathfinding", "PathfindingProgress")[2]["count"], 20)
+        self.assertEqual(rs.struct_layout("pathfinding", "PathPoint")[0], 4)
 
     def test_a_scalar_out_is_written_after_the_import_line_and_written_back_by_the_stub(self):
         params = [("int*", "width"), ("int*", "height")]

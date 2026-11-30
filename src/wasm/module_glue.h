@@ -71,8 +71,10 @@ struct GlueModule {
 GlueModule* const* GlueModules(unsigned* count);
 const GlueImport* GlueInterfaceImports(unsigned* count);
 const GlueRoute* GlueRoutes(unsigned* count);
+const char* GlueManifestDigest();
 const GlueEffectHook* GlueEffectHooks(unsigned* count);
 
+const GlueImport* GlueServiceImport(const char* name);
 GlueModule* __stdcall GlueFind(const char* name);
 int __stdcall GlueInstall(wl_loader* loader, int timing);
 int __stdcall GlueBind(GlueModule* glue, wl_loader* loader, wl_module* module, unsigned fuelBudget);
@@ -105,6 +107,7 @@ GlueModule* GlueActive();
 int GlueInMemory(unsigned address);
 void* GlueLinear(unsigned address);
 const char* GlueImportError(const char* import, const char* what);
+const char* GlueRangeError(const char* import, const char* what, unsigned address, unsigned size);
 const char* GlueNativeOf(const char* import, unsigned handle, void** native);
 const char* GlueLiveOf(const char* import, unsigned handle, void** native);
 const char* GlueAddressOf(const char* import, const void* native, int inBlock, unsigned* address, const char* noun);

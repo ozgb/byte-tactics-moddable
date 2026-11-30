@@ -432,7 +432,19 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     t.AddInt((int)outbox);
     Space(t);
     t.AddInt((int)(unsigned int)size);
-    const char* r = Enter(t);
+    const char* r = EnterNested(t);
+    PlayNestedCalls("services.SchedPublish");
+    (void)r;
+}
+
+void __stdcall SchedPassDeliver(int module)
+{
+    ReplayText t;
+    StartImport(t, RI_SCHED_PASS_DELIVER);
+    Space(t);
+    t.AddInt((int)module);
+    const char* r = EnterNested(t);
+    PlayNestedCalls("services.SchedPassDeliver");
     (void)r;
 }
 
@@ -552,6 +564,18 @@ int __stdcall ScheduleMapPickReclaimable(Vec3* pos, int range, Vec3** energy, fl
     Space(t);
     t.AddInt((int)range);
     const char* result = Enter(t);
+    const char* energyText = OutValue("energy");
+    if (energyText != nullptr && energy != nullptr)
+        ParseOutPtrXz(energyText, energy);
+    const char* energyAmountText = OutValue("energyAmount");
+    if (energyAmountText != nullptr && energyAmount != nullptr)
+        ParseScalar(energyAmountText, *energyAmount);
+    const char* metalText = OutValue("metal");
+    if (metalText != nullptr && metal != nullptr)
+        ParseOutPtrXz(metalText, metal);
+    const char* metalAmountText = OutValue("metalAmount");
+    if (metalAmountText != nullptr && metalAmount != nullptr)
+        ParseScalar(metalAmountText, *metalAmount);
     return atoi(result);
 }
 
@@ -833,6 +857,15 @@ bool ReplayAnswerImport(ReplayImport& c)
         StartImport(t, RI_GET_OBJECT_HEIGHT);
         Space(t);
         ReplayAddObjectName(t, g_objects, ROK_OBJECT3DO, c.args[0].v.p, false);
+        const char* result = Enter(t);
+        c.Return(atoi(result));
+        return true;
+    }
+    case RI_GET_COB_CHECKSUM: {
+        ReplayText t;
+        StartImport(t, RI_GET_COB_CHECKSUM);
+        Space(t);
+        ReplayAddLoadName(t, g_objects, RL_COB, c.args[0].v.p, false);
         const char* result = Enter(t);
         c.Return(atoi(result));
         return true;

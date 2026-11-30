@@ -2,6 +2,8 @@
 
     uv run tools/coreadapter.py GROUP CALLS OUT
     uv run tools/coreadapter.py files --game DIR CALLS OUT
+    uv run tools/coreadapter.py raster --game DIR CALLS OUT
+    uv run tools/coreadapter.py raster-made --game DIR CALLS OUT
 
 It is the in-repo engine as one program: `hash` is tools/tracerehash.py, `commands` delivers the commands of a script in
 the order the harness delivers them, `rand` and `events` are build/modern/core_state_adapter.exe, `loader` and `fuel`
@@ -11,6 +13,11 @@ lib/bitexact and LIBCMT in build/modern/core_runtime_adapter.exe, each under Win
 event's kind as a number, and this program names it from data/trace_schema.json; the runtime adapter reads and writes
 binary records, and this program turns the calls into them and the results back. BT_CORE_BUILD names another build
 directory, and BT_FILES_ADAPTER another files adapter.
+
+The `raster` group is answered from the stored frames (reference/frames/), which are the oracle: the adapter draws
+nothing and reads neither the display list nor the game directory, so a trusted run of the group is trivial, and
+tools/displayreplay.py is what shows that the stored lists draw the stored frames. The `raster-made` group is answered
+the same way from reference/rastermade/frames/, which `coregate.py record raster-made` makes by running the engine.
 
 BT_CORE_FAULT injects one fault for the negative tests of tools/test_coregate.py: `hash_step` (the word step of the hash
 multiplies by another prime), `commands_swap` (the first two deliveries of a tick change places), and the faults of the
@@ -210,6 +217,23 @@ def answer_runtime(build: Path, calls_path: str, out_path: str) -> int:
     return 0
 
 
+def answer_raster(calls_path: str, out_path: str, made: bool = False) -> int:
+    """`draw` and `frame-dump` from the stored frame of the list's scenario (or, for the made lists, of the list) at the call's tick."""
+    with open(out_path, "w", encoding="latin-1", newline="\n") as out:
+        for call in read_calls(calls_path):
+            if call[0] not in ("draw", "frame-dump") or len(call) != 3:
+                print("coreadapter: no call %s in group raster" % call[0], file=sys.stderr)
+                return 2
+            group = coregate.MADE if made else "raster"
+            data = coregate.stored_frame(group, Path(call[1]).stem, int(call[2]))
+            if data is None:
+                print("coreadapter: no stored frame %s" % Path(call[1]).stem, file=sys.stderr)
+                return 2
+            value = coregate.frame_hashes(data) if call[0] == "draw" else data.hex()
+            out.write("%s\t%s\n" % (call[0], json.dumps(value)))
+    return 0
+
+
 def main(argv: list[str]) -> int:
     os.environ.setdefault("WINEDEBUG", "-all")
     if len(argv) < 3:
@@ -230,6 +254,8 @@ def main(argv: list[str]) -> int:
         return answer_console(build, argv[1], argv[2])
     if group == "runtime":
         return answer_runtime(build, argv[1], argv[2])
+    if group in ("raster", coregate.MADE):
+        return answer_raster(argv[-2], argv[-1], group == coregate.MADE)
     if group == "files":
         adapter = Path(os.environ.get("BT_FILES_ADAPTER", build / "files_adapter.exe"))
         return wine(adapter, argv)

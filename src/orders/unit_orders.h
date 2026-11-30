@@ -1,6 +1,8 @@
 #ifndef UNIT_ORDERS_H
 #define UNIT_ORDERS_H
 #include "../util/engine_services.h"
+struct OrderTableEntry;
+
 struct Order;
 struct Unit;
 
@@ -54,5 +56,9 @@ int __stdcall RepairPatrolOrder(Unit* unit, Order* order, int flags);
 int __stdcall FollowGroundOrder(Unit* unit, Order* order, int flags);
 int __stdcall TeleportOrder(Unit* unit, Order* order, int unused);
 int __stdcall GroundPickupOrder(Unit* unit, Order* order, unsigned char flags);
+
+extern const OrderTableEntry g_unitOrders[23];
+extern const OrderTableEntry g_groundOrders[22];
+extern const OrderTableEntry g_vtolOrders[22];
 
 #endif

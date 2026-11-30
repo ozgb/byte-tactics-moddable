@@ -14,6 +14,7 @@
 #include "../game/game.h"
 #include "../mission/mission.h"
 #include "../orders/order_type_entry.h"
+#include "../orders/unit_orders.h"
 #include "../state/load_data.h"
 #include "../graphics/model_types.h"
 #include "../map/feature.h"
@@ -2259,9 +2260,6 @@ static void FinishRun(bool early, const char* last)
 }
 
 extern const OrderTableEntry g_readyOrder[1];
-extern const OrderTableEntry g_unitOrders[23];
-extern const OrderTableEntry g_groundOrders[22];
-extern const OrderTableEntry g_vtolOrders[22];
 
 static void FailLoadData(const char* what, unsigned index)
 {

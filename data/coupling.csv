@@ -670,7 +670,7 @@ game,harness,call,HarnessWeaponsEvent,1
 game,harness,call,HarnessWindMeteorsEvent,1
 game,harness,call,ReplayImport::Answered,6
 game,harness,call,ReplayImport::AnsweredPointer,4
-game,harness,call,ReplayImport::Int,9
+game,harness,call,ReplayImport::Int,10
 game,harness,call,ReplayImport::Nested,2
 game,harness,call,ReplayImport::Ptr,8
 game,harness,call,ReplayImport::Result,2
@@ -2947,8 +2947,8 @@ map,files,call,HapiBank::OpenAccount,4
 map,files,call,HapiBank::OpenNamedBox,4
 map,files,call,HapiBank::ReadBox,2
 map,files,call,HapiBank::WriteBox,2
+map,game,call,EmitFrom,1
 map,game,call,MapEventSize,1
-map,game,call,SchedPublish,1
 map,game,call,SimAlloc,3
 map,game,shared_write,Game::mapHeight,3
 map,game,shared_write,Game::mapWidth,4
@@ -7455,6 +7455,7 @@ units,files,call,ListDirectory,3
 units,game,call,EconHandleOf,7
 units,game,call,EconPublish,3
 units,game,call,EconPublishLoad,1
+units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
@@ -7475,7 +7476,6 @@ units,game,call,RecordSelectionOrdersDirty,1
 units,game,call,RecordSimEvent,2
 units,game,call,RecordSmoke,1
 units,game,call,RecordUnitSpeech,2
-units,game,call,SchedPublish,1
 units,game,call,SchedUnitsPhase,1
 units,game,call,ScheduleUnitsDeliver,1
 units,game,call,SimAllocTagged,6

@@ -39,6 +39,9 @@ void* __cdecl SimAllocAt(unsigned int offset, unsigned int size);
 // True when p lies inside the sim block.
 int __cdecl SimOwns(const void* p);
 
+// The size in bytes that was asked of SimAlloc for the live chunk that p is the payload of, from the chunk's own header; 0 when p is not the payload of a live chunk of the block.
+unsigned int __cdecl SimPayloadSize(const void* p);
+
 // The peak bytes of the block in use since start-up, headers included.
 unsigned int __cdecl SimHighWater();
 

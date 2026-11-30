@@ -81,6 +81,11 @@ SimGlobals& __stdcall SimCreate()
     return *(SimGlobals*)storage;
 }
 void __stdcall SchedPublish(int, const void*, unsigned int) {}
+
+void __stdcall EmitFrom(int outbox, const void* data, unsigned int size)
+{
+    SchedPublish(outbox, data, size);
+}
 void __stdcall RecordSimEvent(SimEventKind, unsigned int, const unsigned int*, unsigned int) {}
 int __stdcall RandomInt(int n)
 {

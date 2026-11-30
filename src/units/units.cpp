@@ -584,7 +584,7 @@ void __stdcall CreateUnitCorpse(Unit* unit, int depth, int flag)
                     flag = 0;
             } else {
                 FeaturesPlace place = CorpseEvent(target, id, pos, unit);
-                SchedPublish(SCHED_UNITS, &place, sizeof(place));
+                EmitFrom(SCHED_UNITS, &place, sizeof(place));
             }
             if (flag) {
                 RecordSmoke(Vec3{pos->x.value, pos->y.value, pos->z.value}, 0xf, 900, 9);

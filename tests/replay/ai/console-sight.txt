@@ -65820,7 +65820,7 @@ call 0 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#9
 call 0 UpdatePlayerAI
   r Game.poolCount 2501
@@ -65857,10 +65857,10 @@ call 0 UpdateSquads
   i services.RandomInt 150 = 13
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w rng.seed 0x0a06effd
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#259
@@ -66945,7 +66945,7 @@ call 0 RebuildFeatureCells
   o Cell#4032.metal 3
   i los_radar.GetMapCell 0 19 = Cell#4256
   o Cell#4256.metal 3
-  i services.SimAlloc 8 = alloc#43
+  i services.SimAlloc 8 = alloc#46
   i los_radar.GetMapCell 0 20 = Cell#4480
   o Cell#4480.metal 3
   i los_radar.GetMapCell 0 21 = Cell#4704
@@ -66966,8 +66966,8 @@ call 0 RebuildFeatureCells
   o Cell#6272.metal 3
   i los_radar.GetMapCell 0 29 = Cell#6496
   o Cell#6496.metal 3
-  i services.SimAlloc 16 = alloc#44
-  i services.SimFree alloc#43
+  i services.SimAlloc 16 = alloc#47
+  i services.SimFree alloc#46
   i los_radar.GetMapCell 0 30 = Cell#6720
   o Cell#6720.metal 3
   i los_radar.GetMapCell 0 31 = Cell#6944
@@ -67014,8 +67014,8 @@ call 0 RebuildFeatureCells
   o Cell#11424.metal 3
   i los_radar.GetMapCell 0 52 = Cell#11648
   o Cell#11648.metal 3
-  i services.SimAlloc 32 = alloc#46
-  i services.SimFree alloc#44
+  i services.SimAlloc 32 = alloc#48
+  i services.SimFree alloc#47
   i los_radar.GetMapCell 0 53 = Cell#11872
   o Cell#11872.metal 3
   i los_radar.GetMapCell 0 54 = Cell#12096
@@ -67475,7 +67475,7 @@ call 27 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#2
 call 27 UpdatePlayerAI
   a player 0
@@ -67483,10 +67483,10 @@ call 27 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 2
   w SquadManager#2.cursor Unit#252
 call 27 UpdatePlayerAI
@@ -67509,8 +67509,8 @@ call 29 UpdatePlayerAI
   a player 0
 call 29 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
-  i services.SimAlloc 4 = alloc#43
+  i services.Emit (246,Unit#251,1,2) 16
+  i services.SimAlloc 4 = alloc#49
   w Unit#251.group 4
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#270
@@ -67830,7 +67830,7 @@ call 55 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#4
 call 55 UpdatePlayerAI
   a player 0
@@ -67838,10 +67838,10 @@ call 55 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 4
   w SquadManager#2.cursor Unit#254
 call 55 UpdatePlayerAI
@@ -67886,7 +67886,7 @@ call 59 UpdatePlayerAI
   a player 0
 call 59 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#290
 call 59 UpdatePlayerAI
@@ -68158,7 +68158,7 @@ call 83 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#6
 call 83 UpdatePlayerAI
   a player 0
@@ -68166,10 +68166,10 @@ call 83 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   i services.ScheduleTargetingTargetUnit Unit#251 2 = null
   i services.ScheduleTargetingFind Unit#251 2 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,2) 12
   w SquadManager#2.countdown 6
   w SquadManager#2.cursor Unit#256
 call 83 UpdatePlayerAI
@@ -68236,7 +68236,7 @@ call 89 UpdatePlayerAI
   a player 0
 call 89 UpdateSquads
   a player 1
-  i services.SchedPublish 10 16
+  i services.Emit (246,Unit#251,1,2) 16
   w SquadManager#2.countdown 30
   w SquadManager#2.cursor Unit#310
 call 89 UpdatePlayerAI
@@ -68303,7 +68303,7 @@ call 90 UpdateSquads
   i services.ScheduleMapCanBuildAt UnitDef#208 (185,78) 0 null = 1
   o SimGlobals.g_lastPlaceMetalSum 2007
   i orders.GetOrderType 14 Unit#251 null (195559424,0,83361792) = 25
-  i services.SchedPublish 10 44
+  i services.Emit (240,Unit#251,25,0,null,1,195559424,0,83361792,208,1) 44
   w rng.seed 0x7711b124
   w SquadManager#2.countdown 29
   w SquadManager#2.cursor Unit#319
@@ -70173,7 +70173,7 @@ call 111 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#8
 call 111 UpdatePlayerAI
   a player 0
@@ -70181,7 +70181,7 @@ call 111 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   w SquadManager#2.cursor Unit#258
 call 111 UpdatePlayerAI
   a player 1
@@ -70515,7 +70515,7 @@ call 138 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#1
 call 138 UpdatePlayerAI
   a player 0
@@ -70523,7 +70523,7 @@ call 138 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   w SquadManager#2.cursor Unit#251
 call 138 UpdatePlayerAI
   a player 1
@@ -70874,7 +70874,7 @@ call 166 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#3
 call 166 UpdatePlayerAI
   a player 0
@@ -70882,7 +70882,7 @@ call 166 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   w SquadManager#2.cursor Unit#253
 call 166 UpdatePlayerAI
   a player 1
@@ -71229,7 +71229,7 @@ call 194 UpdateSquads
   a player 0
   i services.ScheduleTargetingTargetUnit Unit#1 0 = null
   i services.ScheduleTargetingFind Unit#1 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#1,0) 12
   w SquadManager#1.cursor Unit#5
 call 194 UpdatePlayerAI
   a player 0
@@ -71237,7 +71237,7 @@ call 194 UpdateSquads
   a player 1
   i services.ScheduleTargetingTargetUnit Unit#251 0 = null
   i services.ScheduleTargetingFind Unit#251 0 1 = null
-  i services.SchedPublish 10 12
+  i services.Emit (98,Unit#251,0) 12
   w SquadManager#2.cursor Unit#255
 call 194 UpdatePlayerAI
   a player 1

@@ -634,10 +634,7 @@ behaviour is the contract the existing module was built against.
   and a pointer to a record a scratch copy of the record, copied back unless it is only read. Each pointer field of a copied record (a member of pointer type in the interface header's struct) is turned from a native pointer into a linear address on the way in and back into a native pointer on the way out, with 0 staying 0, and an address outside the memory is refused. An interface import's
   pointer argument is checked to lie in the memory, a `handle` one to be live, and an argument the callee writes a pointer
   through has that pointer turned back into an address.
-- **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native default publishes the same kind:
-  wind_meteors, targeting and features as an effect (their recordings' `services.Emit` lines), every other module as a publish of
-  its outbox (their recordings' `services.SchedPublish` lines, with the outbox and the size), so a replay compares a
-  module's `Emit` with the line its recording has.
+- **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native code publishes the same kind, as an effect: every module's recording has `services.Emit` lines that carry the payload, so a replay compares a module's `Emit` with the line its recording has, byte for byte.
 
 ### 7.3 A buffer the caller supplies
 
@@ -775,7 +772,7 @@ signatures are below.
 | `GetSlotDpid` | `[int] -> int` | returns the network id of the player in a slot of the game record, or -1 when the slot is below 0 or above 10 (none) or its player's type is 0 (empty) |
 | `FindSlotByDpid` | `[int] -> int` | returns the lowest slot, 0 to 9, whose network id (as `GetSlotDpid` gives it) is the argument, or 10 when none is or the argument is -1 |
 | `SchedPassDeliver` | `[int] -> void` | runs the events queued for the scheduler module the argument names (its id: units 2, orders 3, players 4, weapons 6, ai 10, los_radar 11, scripts 13, movement 14), each through that module's `Apply` in the order they were published, and returns when the queue is empty; a driver (units' `UpdateAllUnits`) makes it before each slot that reads what the events change; an id outside the table, or of a module with no events, does nothing |
-| `Emit` | `[linear, int] -> void` | publishes an effect (a payload that starts with its interface's event header; the second argument is its size in bytes) to the calling module's outbox, the one of its entry's `interface`, never one an argument names; `Emit` takes any kind a route carries from that outbox, the same set the native `SchedPublish` delivers; the host refuses, as an import error and in this order, a pointer outside the module memory, a size outside 4 to 128 bytes (an effect holds at least its kind, and at most an inbox entry), an effect that runs past the module memory, a kind not in the entry's `publishes` table, a kind of that table that no route takes from the module's outbox (the checks refuse such a manifest, so only one edited by hand gets this far), and a size other than that kind's; a per-kind hook then runs (wind_meteors' SPAWN, a `WindMeteorsSpawn`: the weapon slot must be in the table of weapons); the engine delivers the effect exactly as `SchedPublish` does, as `docs/schedule.md`, "Routes", states (at once on a synchronous route or outside the tick, otherwise from the subscriber's inbox), and the recordings carry the effect's fields as the import's argument |
+| `Emit` | `[linear, int] -> void` | publishes an effect (a payload that starts with its interface's event header; the second argument is its size in bytes) to the calling module's outbox, the one of its entry's `interface`, never one an argument names; `Emit` takes any kind a route carries from that outbox, the same set the native publish delivers; the host refuses, as an import error and in this order, a pointer outside the module memory, a size outside 4 to 128 bytes (an effect holds at least its kind, and at most an inbox entry), an effect that runs past the module memory, a kind not in the entry's `publishes` table, a kind of that table that no route takes from the module's outbox (the checks refuse such a manifest, so only one edited by hand gets this far), and a size other than that kind's; a per-kind hook then runs (wind_meteors' SPAWN, a `WindMeteorsSpawn`: the weapon slot must be in the table of weapons); the engine delivers the effect as the native publish does, as `docs/schedule.md`, "Routes", states (at once on a synchronous route or outside the tick, otherwise from the subscriber's inbox), and the recordings carry the effect's fields as the import's argument |
 
 **A malformed argument changes nothing and does not trap, except as below** (ozgb/btm#25). The default modules never pass one, so no
 recording shows what it does, and this is the contract: an address the import does not trap on (section 7.2) that is not
@@ -801,7 +798,7 @@ memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `In
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
 subsystem. No module imports these names. A module makes the call through the import of the table below, and a spec
 names that import, never the recorded name. The import takes the arguments of the slot it names, in the slot's order. The
-recorded line shows the ones the recording keeps: an argument it leaves out (the event of `SchedPublish`, the position
+recorded line shows the ones the recording keeps: an argument it leaves out (the event of `Emit`, the position
 buffer of `GetWeaponTargetPos`, the record of `Spend`) is not in the line, and a cell the line gives by value (`(x,y)`)
 is passed as the address of a `Point16` holding it. The engine delivers the
 callee's pending inbox before the call when the slot's header says so, and records a synchronous call into a module in
@@ -809,7 +806,6 @@ the dump as section "Who records the dump's events" states.
 
 | Recorded call | Import | What the module does |
 | --- | --- | --- |
-| `services.SchedPublish` | `services.Emit` | publishes through `Emit` any kind its outbox's routes carry (its own effect kinds and other modules' inbox kinds, `data/routes.csv`) to its own outbox; the recorded outbox (the first argument) is always the module's own, the interface of its entry, and the recorded size is `Emit`'s second argument |
 | `services.ScheduleTargetingTargetUnit` | `targeting.GetWeaponTargetUnit` | asks for the unit a weapon aims at |
 | `services.ScheduleTargetingTargetPos` | `targeting.GetWeaponTargetPos` | asks for the position a weapon aims at, into a `Vec3` of its own; the recording's `x`, `y` and `z` outputs are the three words the callee wrote |
 | `services.ScheduleTargetingFind` | `targeting.FindWeaponTarget` | picks the best enemy for a weapon |
@@ -877,7 +873,7 @@ The nesting rule of this call:
 - **Other modules.** What an `Emit` delivers at once to another subsystem's module, or to the module's own through another subsystem's
   handler, still ends in the refusal above: only a publish whose route leads to the publisher's own inbox is exempt.
 - **A trap** in the nested `Apply`, or a fuel overrun, ends the game as a trap of a single call does.
-- **Recording.** The nested call is a `c orders.Apply` line under the `i services.SchedPublish` line of the publish
+- **Recording.** The nested call is a `c orders.Apply` line under the `i services.Emit` line of the publish
   (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
 
 The `SchedPassDeliver` import of a phase driver, which also runs the module's own `Apply` inside an import, is not exempt yet: it comes

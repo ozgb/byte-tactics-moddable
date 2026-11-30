@@ -3810,7 +3810,7 @@ call 4481 RunScripts
   a elapsed 1
   i services.ScheduleMapCanPlaceUnitFootprint UnitDef#34 1 (41,28) 1 = 1
   o SimGlobals.g_lastPlaceMetalSum 75
-  i services.SchedPublish 13 20
+  i services.Emit (357,Unit#1,null,-1,1) 20
   w CobScript#3.pieces 1140:01 1168:0000 1180:b6 1216:01 1244:0000 1256:4affffff
   w CobScript#3.changed 1
   w CobScript#3.activeCount 5

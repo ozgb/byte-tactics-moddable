@@ -30,6 +30,6 @@ call - ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,null,0,0,null,0,0,0,0,0,0) 44
     c orders.Apply (295,null,0,0,null,0,0,0,0,0,0) 44 = 1
   o result 1

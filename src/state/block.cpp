@@ -388,6 +388,8 @@ void __cdecl SimFree(void* p)
         return;
     ReplayImport call(RI_SIM_FREE);
     call.Ptr(p);
+    if (call.active || call.answering)
+        call.Int((int)SimPayloadSize(p));
     if (call.Answered())
         return;
     Guard guard;
@@ -414,6 +416,18 @@ void __cdecl SimBlockForEach(void(__cdecl* fn)(void* payload, unsigned int size,
 int __cdecl SimOwns(const void* p)
 {
     return g_base != 0 && (unsigned int)((const char*)p - g_base) < Size() ? 1 : 0;
+}
+
+unsigned int __cdecl SimPayloadSize(const void* p)
+{
+    if (p == nullptr || !SimOwns(p))
+        return 0;
+    Guard guard;
+    unsigned int off = (unsigned int)((const char*)p - g_base);
+    if (off < kFirstChunk + kChunkHeader || off >= Size())
+        return 0;
+    const BlockChunk* c = At(off - kChunkHeader);
+    return (c->size & kFreeBit) == 0 && c->aux <= (c->size & ~kFreeBit) - kChunkHeader ? c->aux : 0;
 }
 
 unsigned int __cdecl SimHighWater()

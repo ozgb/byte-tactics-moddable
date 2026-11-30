@@ -191,6 +191,16 @@ MATCH_SETUP = """ok   block-large: a 128 MiB block plays the stored trace of con
 ok   net-setup: game_type 3 plays the block size and the limit from the host's PlayerInfo
 15 of 15 ok
 """
+LOADER = """test_the_exe_names_an_empty_manifest_empty (__main__.LoaderRefusalTests.test_the_exe_names_an_empty_manifest_empty) ... ok
+test_the_exe_refuses_a_changed_manifest (__main__.LoaderRefusalTests.test_the_exe_refuses_a_changed_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.1s
+
+OK
+"""
+LOADER_SKIPPED = LOADER.replace("... ok", "... skipped 'needs build/modern/TotalA.exe'").replace("\nOK\n", "\nOK (skipped=2)\n")
+LOADER_FAILED = LOADER.replace("refuses_a_changed_manifest) ... ok", "refuses_a_changed_manifest) ... FAIL").replace("\nOK\n", "\nFAILED (failures=1)\n")
 REPLAY = "".join(f"economy/r{i}.txt: equal\n" for i in range(92))
 REPLAY_BAD = """economy/console-economy.txt: differs, line 1201: 'call 30 UnitAccount' / 'call 30 Apply'
 economy/load-midgame.txt: equal
@@ -272,6 +282,7 @@ class CommentTextTest(unittest.TestCase):
     def test_run_plays_every_check_and_prints_the_comment(self):
         played = []
         setup = []
+        loader = []
         replayed = []
 
         def fake_play(args, log, what):
@@ -285,6 +296,7 @@ class CommentTextTest(unittest.TestCase):
             with unittest.mock.patch.object(fullgate, "play", fake_play), unittest.mock.patch.object(
                     fullgate, "coverage_check", lambda game_dir, log: (0, COVERAGE)), unittest.mock.patch.object(
                     fullgate, "match_setup", lambda exe, log: setup.append(exe) or (0, MATCH_SETUP)), unittest.mock.patch.object(
+                    fullgate, "loader_refusal", lambda exe, game_dir, log: loader.append(exe) or (0, LOADER)), unittest.mock.patch.object(
                     fullgate, "replay_check", lambda exe, log: replayed.append(exe) or (0, REPLAY)), unittest.mock.patch.object(
                     fullgate.shutil, "rmtree"), contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
                 code = fullgate.main()
@@ -295,8 +307,9 @@ class CommentTextTest(unittest.TestCase):
         self.assertEqual(played[0][1], ["--exe", "x.exe", "--both-modes"])
         self.assertEqual(played[1][1], ["--exe", "x.exe", "--roundtrip", "auto"])
         self.assertEqual(setup, [["--exe", "x.exe"]])
+        self.assertEqual(loader, ["x.exe"])
         self.assertEqual(replayed, [["--exe", "x.exe"]])
-        self.assertIn("round trip: 73 of 73 equal, coverage: no subsystem fell, match setup: 15 of 15 ok, replay: 92 of 92 equal",
+        self.assertIn("round trip: 73 of 73 equal, coverage: no subsystem fell, match setup: 15 of 15 ok, loader refusal: ok, replay: 92 of 92 equal",
                       out.getvalue())
 
     def test_match_setup_plays_the_test_on_the_exe(self):
@@ -314,6 +327,7 @@ class CommentTextTest(unittest.TestCase):
             with unittest.mock.patch.object(fullgate, "play", lambda args, log, what: (0, BOTH_MODES)), unittest.mock.patch.object(
                     fullgate, "coverage_check", lambda game_dir, log: (0, COVERAGE)), unittest.mock.patch.object(
                     fullgate, "match_setup", lambda exe, log: (0, MATCH_SETUP)), unittest.mock.patch.object(
+                    fullgate, "loader_refusal", lambda exe, game_dir, log: (0, LOADER)), unittest.mock.patch.object(
                     fullgate, "replay_check", lambda exe, log: replayed.append(exe) or (1, REPLAY_BAD)), unittest.mock.patch.object(
                     fullgate.shutil, "rmtree"), contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
                 code = fullgate.main()
@@ -321,7 +335,25 @@ class CommentTextTest(unittest.TestCase):
             sys.argv = old
         self.assertEqual(code, 0)
         self.assertEqual(replayed, [])
-        self.assertTrue(out.getvalue().rstrip().endswith("match setup: 15 of 15 ok"))
+        self.assertTrue(out.getvalue().rstrip().endswith("match setup: 15 of 15 ok, loader refusal: ok"))
+
+    def test_loader_refusal_plays_the_tests_on_the_exe(self):
+        calls = []
+        with unittest.mock.patch.object(fullgate, "stream", lambda command, log, what, env: calls.append((command, env)) or (0, LOADER)):
+            self.assertEqual(fullgate.loader_refusal("x.exe", "g", None), (0, LOADER))
+        self.assertEqual(calls, [(["uv", "run", "tools/test_wasm_modules.py", "-v", "LoaderRefusalTests"],
+                                  {"BT_EXE": str(fullgate.ROOT / "x.exe"), "BT_GAME_DIR": "g"})])
+
+    def test_a_skipped_loader_refusal_fails(self):
+        with unittest.mock.patch.object(fullgate, "stream", lambda command, log, what, env: (0, LOADER_SKIPPED)):
+            code, output = fullgate.loader_refusal("x.exe", None, None)
+        self.assertEqual(code, 1)
+        text = fullgate.comment_text("abc1234", (0, BOTH_MODES), (0, ROUND_TRIP), (0, COVERAGE), (0, MATCH_SETUP), loader=(code, output))
+        self.assertTrue(text.endswith("match setup: 15 of 15 ok, loader refusal: skipped, loader refusal exit 1"))
+
+    def test_loader_refusal_failure_and_no_output(self):
+        self.assertEqual(fullgate.loader_refusal_result(1, LOADER_FAILED), "failed")
+        self.assertEqual(fullgate.loader_refusal_result(1, ""), "not finished")
 
     def test_replay_check_plays_replay_on_the_exe(self):
         calls = []

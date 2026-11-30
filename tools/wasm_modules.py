@@ -136,7 +136,9 @@ LOADER = os.path.join(ROOT, "lib", "wasmloader")
 WASMTIME_INCLUDE = os.path.join(ROOT, "third_party", "wasmtime", "include")
 GUARD = "WASM_MODULES_UNDER_WASMTIME"
 HOST_NAMED = {"services"}
-WORLD_VIEWS = {"econworld": "economy", "pathworld": "pathfinding"}
+GROUP_OWNERS = {"econworld": "economy", "pathworld": "pathfinding", "display": "presentation", "sound": "presentation",
+                "interface": "presentation", "commands": "presentation"}
+PRESENTATION_READS = ["view"]
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 
 
@@ -260,15 +262,16 @@ def header_majors():
                 if prefix != stem.upper():
                     sys.exit(f"interfaces/{name}: the version macro prefix {prefix} is not {stem.upper()}")
                 found[stem] = int(major)
-    for view, owner in WORLD_VIEWS.items():
+    for view, owner in GROUP_OWNERS.items():
         if owner in found:
             found[view] = found[owner]
     return found
 
 
 def module_interfaces(entry):
-    """The interfaces a game module uses: the one its slots belong to, then the import groups."""
-    return [entry["interface"], *entry["imports"]]
+    """The interfaces a game module uses: the one its slots belong to, the import groups, and for the presentation module the view it reads."""
+    reads = PRESENTATION_READS if entry["interface"] == "presentation" else []
+    return [entry["interface"], *entry["imports"], *reads]
 
 
 def with_majors(game, majors):
@@ -300,7 +303,7 @@ def header_declares(interface, name):
 
 @functools.cache
 def header_text(interface):
-    path = os.path.join(INTERFACES, WORLD_VIEWS.get(interface, interface) + ".h")
+    path = os.path.join(INTERFACES, GROUP_OWNERS.get(interface, interface) + ".h")
     if not os.path.exists(path):
         return ""
     with open(path) as f:
@@ -381,6 +384,54 @@ def dump_manifest(value, path=(), indent=0, key=None):
 
 def manifest_text(game):
     return dump_manifest(game) + "\n"
+
+
+MANIFEST_DIGEST_MARK = b"bt-manifest-digest "
+RUNTIME_FIX = "cmake --build build/modern --target wasm_runtime"
+
+
+def manifest_digest(data):
+    """The FNV-1a 64 of a manifest's bytes with every carriage return left out, as 16 hex digits: the digest src/wasm/glue_tables.cpp embeds and the loader checks."""
+    h = 0xcbf29ce484222325
+    for byte in data:
+        if byte == 0x0d:
+            continue
+        h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
+    return f"{h:016x}"
+
+
+def exe_manifest_digest(exe_bytes):
+    """The manifest digest an exe was built with, or None when it embeds none."""
+    at = exe_bytes.find(MANIFEST_DIGEST_MARK)
+    if at < 0:
+        return None
+    digest = exe_bytes[at + len(MANIFEST_DIGEST_MARK):at + len(MANIFEST_DIGEST_MARK) + 16]
+    if not re.fullmatch(rb"[0-9a-f]{16}", digest):
+        return None
+    return digest.decode()
+
+
+def runtime_mismatch(exe):
+    """The loader's refusal when the modules.json beside exe is not the manifest exe's glue was generated from, else None."""
+    exe = os.path.abspath(exe)
+    manifest = os.path.join(os.path.dirname(exe), "modules.json")
+    with open(exe, "rb") as f:
+        built = exe_manifest_digest(f.read())
+    if built is None or not os.path.isfile(manifest):
+        return None
+    with open(manifest, "rb") as f:
+        data = f.read()
+    if not data:
+        return f"{manifest} is empty: rebuild the runtime ({RUNTIME_FIX}), or run with -modules=native"
+    found = manifest_digest(data)
+    if found == built:
+        return None
+    return mismatch_text(manifest, exe, found, built)
+
+
+def mismatch_text(manifest, exe, found, built):
+    return (f"{manifest} (digest {found}) is not the manifest {exe} was built from (digest {built}): "
+            f"the runtime and the exe come from different trees; rebuild the runtime ({RUNTIME_FIX})")
 
 
 def write_game_manifest(game):
@@ -598,17 +649,27 @@ def check_layout(pins, ranges):
             if low < other_high and other_low < high:
                 problems.append(f"{name}: {low:#x}..{high:#x} overlaps {other_name}'s {other_low:#x}..{other_high:#x}")
     load_data = pins.get("load_data")
+    view = pins.get("view")
+    end = base + size
     if load_data:
         load_low, load_size = load_data
         for name, low, high in named:
             if high > load_low:
                 problems.append(f"{name}: {low:#x}..{high:#x} reaches the load data at {load_low:#x}")
-        if load_low != base + size:
-            problems.append(f"load_data starts at {load_low:#x}, not at the block's ceiling {base + size:#x}")
-        if pins["memory_pages"] * 65536 != load_low + load_size:
-            problems.append(f"memory_pages {pins['memory_pages']} does not end at the load data: {load_low + load_size:#x} bytes needed")
-    elif pins["memory_pages"] * 65536 != base + size:
-        problems.append(f"memory_pages {pins['memory_pages']} does not hold the block: {base + size:#x} bytes needed")
+        if load_low != end:
+            problems.append(f"load_data starts at {load_low:#x}, not at the block's ceiling {end:#x}")
+        end = load_low + load_size
+    if view:
+        view_low, view_size = view
+        for name, low, high in named:
+            if high > view_low:
+                problems.append(f"{name}: {low:#x}..{high:#x} reaches the view at {view_low:#x}")
+        if view_low != end:
+            problems.append(f"view starts at {view_low:#x}, not at the end of the region below it, {end:#x}")
+        end = view_low + view_size
+    if pins["memory_pages"] * 65536 != end:
+        last = "view" if view else "load data" if load_data else "block"
+        problems.append(f"memory_pages {pins['memory_pages']} does not end at the {last}: {end:#x} bytes needed")
     return problems
 
 

@@ -207,6 +207,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import astcache
+import conflictlint
 import hazards
 import rwsets
 from rwsets import ROOT, Analyzer, Walker, is_pointer, record_name, strip, type_text
@@ -1314,6 +1315,7 @@ def main() -> None:
     sys.setrecursionlimit(100000)
     old = read_rows()
     if args.counts_check or args.counts_write:
+        conflictlint.refuse_markers(STATE_DOC)
         text = STATE_DOC.read_text()
         new = counts_doc(text, old)
         if args.counts_write:

@@ -289,5 +289,17 @@ class SubsystemsDocTest(unittest.TestCase):
         self.assertEqual(run_main(self.path, "--write")[0], 1)
 
 
+class ConflictMarkerTest(unittest.TestCase):
+    def test_check_and_write_refuse_a_doc_with_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "subsystems.md"
+            marked = DOC + "<" * 7 + " HEAD\n"
+            for flag in ("--check", "--write"):
+                path.write_text(marked)
+                code, _ = run_main(path, flag)
+                self.assertNotEqual(code, 0, flag)
+                self.assertEqual(path.read_text(), marked, flag)
+
+
 if __name__ == "__main__":
     unittest.main()

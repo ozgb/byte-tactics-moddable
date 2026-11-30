@@ -1117,6 +1117,11 @@ static int EventReaches(const ViewRawEvent* e)
     return ViewIsMessageKind(e->kind);
 }
 
+int ViewFrameEventReaches(const ViewRawEvent* e)
+{
+    return ViewIsMessageKind(e->kind) ? EventReaches(e) : 1;
+}
+
 static void FillMessages(PlayerView* v)
 {
     const ViewRawEvent* events;

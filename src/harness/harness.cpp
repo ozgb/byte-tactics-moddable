@@ -4946,6 +4946,7 @@ static int EventOpen()
 }
 
 static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count);
+static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size);
 
 static void EventHead(int kind, unsigned flags)
 {
@@ -5100,6 +5101,7 @@ void __stdcall HarnessEventRadar(int kind, const unsigned char* bytes, int size)
     int i;
     if (!EventOpen())
         return;
+    ViewCaptureRadar(kind, bytes, size);
     EventHead(kind, 0);
     fputc(' ', s_events);
     for (i = 0; i < size; i++) {
@@ -5350,8 +5352,12 @@ static void WriteTickRow()
 }
 
 static ViewWeaponsReport s_viewReport;
-static ViewRawEvent s_viewEvents[4096];
+static ViewRawEvent s_viewEvents[16384];
+static unsigned char s_viewEventLoad[16384];
 static unsigned s_viewEventCount;
+static unsigned char* s_viewRadar;
+static unsigned s_viewRadarUsed;
+static unsigned s_viewRadarCapacity;
 static PlayerView s_view;
 static unsigned char s_viewBytes[sizeof(PlayerView)];
 
@@ -5485,12 +5491,11 @@ void ViewHostFail(const char* message)
 
 static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count)
 {
-    if (!ViewIsMessageKind(kind))
-        return;
     if (s_viewEventCount >= sizeof s_viewEvents / sizeof s_viewEvents[0] || count > VIEW_REPORT_EVENT_ARGS) {
         Fail("testmode: more sim events than the view's event buffer holds\n");
         return;
     }
+    s_viewEventLoad[s_viewEventCount] = (unsigned char)(g_game->ticks == 0);
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5500,16 +5505,81 @@ static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args
         e->args[i] = args[i];
 }
 
+static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
+{
+    if (!PrRecording() || size < 0)
+        return;
+    if (s_viewEventCount >= sizeof s_viewEvents / sizeof s_viewEvents[0]) {
+        Fail("testmode: more sim events than the view's event buffer holds\n");
+        return;
+    }
+    if (s_viewRadarUsed + (unsigned)size > s_viewRadarCapacity) {
+        unsigned next = s_viewRadarCapacity != 0 ? s_viewRadarCapacity : 1u << 16;
+        while (next < s_viewRadarUsed + (unsigned)size)
+            next *= 2;
+        unsigned char* grown = (unsigned char*)realloc(s_viewRadar, next);
+        if (grown == NULL) {
+            Fail("testmode: out of memory for the radar snapshots of the view\n");
+            return;
+        }
+        s_viewRadar = grown;
+        s_viewRadarCapacity = next;
+    }
+    memcpy(s_viewRadar + s_viewRadarUsed, bytes, (unsigned)size);
+    s_viewEventLoad[s_viewEventCount] = (unsigned char)(g_game->ticks == 0);
+    ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
+    memset(e, 0, sizeof *e);
+    e->kind = (unsigned short)kind;
+    e->count = 1;
+    e->args[0] = s_viewRadarUsed;
+    e->args[1] = (unsigned)size;
+    s_viewRadarUsed += (unsigned)size;
+}
+
+static void RecordFrameEvents(unsigned count, unsigned tick)
+{
+    unsigned i;
+    unsigned a;
+    for (i = 0; i < count; i++) {
+        const ViewRawEvent* e = &s_viewEvents[i];
+        if (!ViewFrameEventReaches(e))
+            continue;
+        int at = s_viewEventLoad[i] ? 0 : (int)tick;
+        ViewMessage m;
+        memset(&m, 0, sizeof m);
+        m.kind = e->kind;
+        m.flags = e->flags;
+        if (e->kind == HEV_RADAR_UNITS || e->kind == HEV_RADAR_MAPPED) {
+            m.args[0] = PrRadar(at, e->kind, s_viewRadar + e->args[0], e->args[1]);
+            PrEvent(at, &m);
+            continue;
+        }
+        for (a = 0; a < 6; a++)
+            m.args[a] = e->args[a];
+        PrEvent(at, &m);
+        if (e->count > 6) {
+            m.flags = 0x8000;
+            for (a = 0; a < 6; a++)
+                m.args[a] = e->args[6 + a];
+            PrEvent(at, &m);
+        }
+    }
+    s_viewRadarUsed = 0;
+}
+
 static void WriteViewRow()
 {
     unsigned* displayTimer = (unsigned*)(PlayerAt(*GameAt(GAME_PLAYER_INDEX)) + 0xf8);
     unsigned heldDisplayTimer = *displayTimer;
     if (*displayTimer < GameU32(GAME_TICK))
         *displayTimer += 0x1e;
+    unsigned raw = s_viewEventCount;
     ViewFill(&s_view);
     *displayTimer = heldDisplayTimer;
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
-    PrTick(s_view.tick, s_viewBytes, size, s_view.messages, s_view.messageCount);
+    PrView(s_viewBytes, size);
+    if (PrRecording())
+        RecordFrameEvents(raw, s_view.tick);
     DlSetMatch(1);
     unsigned tick = s_view.tick;
     s_hashLo = 0x84222325;

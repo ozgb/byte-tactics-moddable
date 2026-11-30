@@ -14620,7 +14620,7 @@ call 128 RunOrders
   r Order#48.link.next null
   r Order#48.link.value Order#48
   a unit Unit#48
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#48,1) 12
   i services.ScheduleTargetingFireAtWill Unit#48 = null
   i services.RandomInt 30 = 6
   w rng.seed 0x0cf91374
@@ -17208,8 +17208,8 @@ call 128 RunOrders
   r Order#95.link.next null
   r Order#95.link.value Order#95
   a unit Unit#259
-  i services.SchedPublish 3 12
-  o Unit#259.netDirtyFlags 0
+  i services.Emit (314,Unit#259,32768) 12
+  m Unit#259.netDirtyFlags 0
   w Order#91.wakeFrame 158
 call 128 RunSecondaryOrders
   a unit Unit#259
@@ -17656,8 +17656,8 @@ call 128 RunOrders
   r Order#107.link.next null
   r Order#107.link.value Order#107
   a unit Unit#260
-  i services.SchedPublish 3 12
-  o Unit#260.netDirtyFlags 0
+  i services.Emit (314,Unit#260,32768) 12
+  m Unit#260.netDirtyFlags 0
   w Order#96.wakeFrame 158
 call 128 RunSecondaryOrders
   a unit Unit#260
@@ -18368,8 +18368,8 @@ call 128 RunOrders
   r Order#127.link.next null
   r Order#127.link.value Order#127
   a unit Unit#261
-  i services.SchedPublish 3 12
-  o Unit#261.netDirtyFlags 0
+  i services.Emit (314,Unit#261,32768) 12
+  m Unit#261.netDirtyFlags 0
   w Order#108.wakeFrame 158
 call 128 RunSecondaryOrders
   a unit Unit#261
@@ -18594,8 +18594,8 @@ call 128 RunOrders
   r Order#133.link.next null
   r Order#133.link.value Order#133
   a unit Unit#262
-  i services.SchedPublish 3 12
-  o Unit#262.netDirtyFlags 0
+  i services.Emit (314,Unit#262,32768) 12
+  m Unit#262.netDirtyFlags 0
   w Order#128.wakeFrame 158
 call 128 RunSecondaryOrders
   a unit Unit#262
@@ -20443,7 +20443,7 @@ call 128 RunOrders
   r Order#175.link.next null
   r Order#175.link.value Order#175
   a unit Unit#293
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#293,1) 12
   i services.ScheduleTargetingFireAtWill Unit#293 = null
   i services.RandomInt 30 = 1
   w rng.seed 0x346c2b53
@@ -20976,10 +20976,10 @@ call 128 RunSecondaryOrders
 call 128 RunOrders
   r Unit#260.heading -29129
   a unit Unit#298
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#298,1) 12
   i units.AddBuildProgress Unit#298 Unit#260 f32:0x40c00000 = 1
-  o Unit#260.netDirtyFlags -32768
-  o Unit#260.buildLeft f32:0x3f7cb332
+  m Unit#260.netDirtyFlags -32768
+  m Unit#260.buildLeft f32:0x3f7cb332
   i scripts.GetNanoPiecePosition Unit#298
   o out (169856154,7720427,60126301)
   i services.RecordSimEvent 3 0 [169856154,7720427,60126301,168080873,5610026,61302038,170178025,7707177,63399190,6] 10
@@ -20989,11 +20989,11 @@ call 128 RunSecondaryOrders
 call 128 RunOrders
   r Unit#262.heading -28582
   a unit Unit#299
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#299,1) 12
   i units.AddBuildProgress Unit#299 Unit#262 f32:0x40400000 = 1
-  o Unit#262.netDirtyFlags -32768
-  o Unit#262.health 17
-  o Unit#262.buildLeft f32:0x3f795e86
+  m Unit#262.netDirtyFlags -32768
+  m Unit#262.health 17
+  m Unit#262.buildLeft f32:0x3f795e86
   i scripts.GetNanoPiecePosition Unit#299
   o out (73220336,6765984,32695020)
   i services.RecordSimEvent 3 0 [73220336,6765984,32695020,73411718,5573836,31538403,75508870,7274132,33635555,6] 10
@@ -21003,10 +21003,10 @@ call 128 RunSecondaryOrders
 call 128 RunOrders
   r Unit#259.heading -24214
   a unit Unit#300
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#300,1) 12
   i units.AddBuildProgress Unit#300 Unit#259 f32:0x40400000 = 1
-  o Unit#259.netDirtyFlags -32768
-  o Unit#259.buildLeft f32:0x3f721b89
+  m Unit#259.netDirtyFlags -32768
+  m Unit#259.buildLeft f32:0x3f721b89
   i scripts.GetNanoPiecePosition Unit#300
   o out (106325983,6230259,19235880)
   i services.RecordSimEvent 3 0 [106325983,6230259,19235880,105676589,5723664,20546116,107773741,6586210,22643268,6] 10
@@ -21357,14 +21357,14 @@ call 128 RunOrders
   r Order#197.link.next null
   r Order#197.link.value Order#197
   a unit Unit#304
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#304,160) 12
+  i services.Emit (314,Unit#304,0) 12
+  i services.Emit (260,Unit#304,3) 12
+  i services.Emit (304,Unit#304,1,1) 16
+  i services.Emit (314,Unit#304,0) 12
   i movement.NewPathOrderAt Order#197 (41943040,5570560,14680064) = PathOrder#2
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i services.Emit (329,Unit#304,PathOrder#2,75) 16
+  i services.Emit (326,Unit#304,PathOrder#2) 12
   i map.UnitsInRange (41943040,7995392,14680064) 17694720 0 ? 256 = 7
   o ids x:2e013d012f013001160145014401
   o Unit#317.flags 0x90240001
@@ -21380,32 +21380,33 @@ call 128 RunOrders
   o metal (46661632,9961472)
   o metalAmount f32:0x42480000
   o rng.seed 0x5cbdd749
-  i services.SchedPublish 3 12
-  o Order#197.subFlags 128
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#304,null) 12
+  m Order#197.subFlags 128
+  m PathOrder#2 PlainOrderFx#1
+  i services.Emit (327,Unit#304,PlainOrderFx#1) 12
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#198
-  o Order#198.link.owner null
-  o Order#198.link.next null
-  o Order#198.link.value Order#198
+  m Order#198.link.owner null
+  m Order#198.link.next null
+  m Order#198.link.value Order#198
   i units.UnitRefSetUnit Order#198.link null
   i services.RandomInt 15 = 14
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#304,0) 12
   i features.FindFeatureAtPos (46661632,0,9961472) = 22
   o cell (44,8)
   o size (2,2)
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i services.Emit (260,Unit#304,3) 12
+  i services.Emit (304,Unit#304,1,1) 16
+  i services.Emit (314,Unit#304,0) 12
   i features.FindFeatureAtPos (46661632,0,9961472) = 22
   o cell (44,8)
   o size (2,2)
   i movement.NewPathOrderAt Order#198 (46661632,0,9961472) = PathOrder#3
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#304,PathOrder#3) 12
   w rng.seed 0x33812930
   w Unit#304.list Order#198
   w Order#198.state 2
@@ -22069,11 +22070,11 @@ call 128 RunSecondaryOrders
 call 128 RunOrders
   r Unit#261.heading -25488
   a unit Unit#314
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#314,1) 12
   i units.AddBuildProgress Unit#314 Unit#261 f32:0x40c00000 = 1
-  o Unit#261.netDirtyFlags -32768
-  o Unit#261.health 34
-  o Unit#261.buildLeft f32:0x3f73b638
+  m Unit#261.netDirtyFlags -32768
+  m Unit#261.health 34
+  m Unit#261.buildLeft f32:0x3f73b638
   i scripts.GetNanoPiecePosition Unit#314
   o out (9156820,7720427,41118792)
   i services.RecordSimEvent 3 0 [9156820,7720427,41118792,8186150,5610026,42408934,10283302,7483810,44506086,6] 10
@@ -23704,7 +23705,7 @@ call 129 RunSecondaryOrders
   a unit Unit#24
 call 129 RunOrders
   a unit Unit#25
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#25,1) 12
   i services.ScheduleTargetingFireAtWill Unit#25 = null
   i services.RandomInt 30 = 20
   w rng.seed 0x34d2fefe
@@ -23809,7 +23810,7 @@ call 129 RunSecondaryOrders
   a unit Unit#49
 call 129 RunOrders
   a unit Unit#50
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#50,1) 12
   i services.ScheduleTargetingFireAtWill Unit#50 = null
   i services.RandomInt 30 = 8
   w rng.seed 0x0862f0ca
@@ -23866,7 +23867,7 @@ call 129 RunSecondaryOrders
   a unit Unit#62
 call 129 RunOrders
   a unit Unit#63
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#63,1) 12
   i services.ScheduleTargetingFireAtWill Unit#63 = null
   i services.RandomInt 30 = 29
   w rng.seed 0x17ae6213
@@ -23947,30 +23948,30 @@ call 129 RunSecondaryOrders
   a unit Unit#258
 call 129 RunOrders
   a unit Unit#259
-  i services.SchedPublish 3 12
-  o Unit#259.netDirtyFlags 0
+  i services.Emit (314,Unit#259,32768) 12
+  m Unit#259.netDirtyFlags 0
   w Order#91.wakeFrame 159
 call 129 RunSecondaryOrders
   a unit Unit#259
 call 129 RunOrders
   a unit Unit#260
-  i services.SchedPublish 3 12
-  o Unit#260.netDirtyFlags 0
+  i services.Emit (314,Unit#260,32768) 12
+  m Unit#260.netDirtyFlags 0
   w Order#96.wakeFrame 159
 call 129 RunSecondaryOrders
   a unit Unit#260
 call 129 RunOrders
   r rng.seed 0x39a8d98a
   a unit Unit#261
-  i services.SchedPublish 3 12
-  o Unit#261.netDirtyFlags 0
+  i services.Emit (314,Unit#261,32768) 12
+  m Unit#261.netDirtyFlags 0
   w Order#108.wakeFrame 159
 call 129 RunSecondaryOrders
   a unit Unit#261
 call 129 RunOrders
   a unit Unit#262
-  i services.SchedPublish 3 12
-  o Unit#262.netDirtyFlags 0
+  i services.Emit (314,Unit#262,32768) 12
+  m Unit#262.netDirtyFlags 0
   w Order#128.wakeFrame 159
 call 129 RunSecondaryOrders
   a unit Unit#262
@@ -24043,7 +24044,7 @@ call 129 RunSecondaryOrders
   a unit Unit#290
 call 129 RunOrders
   a unit Unit#291
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#291,1) 12
   i services.ScheduleTargetingFireAtWill Unit#291 = null
   i services.RandomInt 30 = 0
   w rng.seed 0x7c621098
@@ -24081,11 +24082,11 @@ call 129 RunSecondaryOrders
 call 129 RunOrders
   r Unit#260.heading -28947
   a unit Unit#298
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#298,1) 12
   i units.AddBuildProgress Unit#298 Unit#260 f32:0x40c00000 = 1
-  o Unit#260.netDirtyFlags -32768
-  o Unit#260.health 15
-  o Unit#260.buildLeft f32:0x3f7c9709
+  m Unit#260.netDirtyFlags -32768
+  m Unit#260.health 15
+  m Unit#260.buildLeft f32:0x3f7c9709
   i scripts.GetNanoPiecePosition Unit#298
   o out (169044993,7712105,60007136)
   i services.RecordSimEvent 3 0 [169044993,7712105,60007136,168080873,5610026,61302038,170178025,7707177,63399190,6] 10
@@ -24095,11 +24096,11 @@ call 129 RunSecondaryOrders
 call 129 RunOrders
   r Unit#262.heading -28400
   a unit Unit#299
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#299,1) 12
   i units.AddBuildProgress Unit#299 Unit#262 f32:0x40400000 = 1
-  o Unit#262.netDirtyFlags -32768
-  o Unit#262.health 18
-  o Unit#262.buildLeft f32:0x3f78faac
+  m Unit#262.netDirtyFlags -32768
+  m Unit#262.health 18
+  m Unit#262.buildLeft f32:0x3f78faac
   i scripts.GetNanoPiecePosition Unit#299
   o out (75690128,6765985,32347999)
   i services.RecordSimEvent 3 0 [75690128,6765985,32347999,73411718,5573836,31538403,75508870,7274132,33635555,6] 10
@@ -24109,11 +24110,11 @@ call 129 RunSecondaryOrders
 call 129 RunOrders
   r Unit#259.heading -24032
   a unit Unit#300
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#300,1) 12
   i units.AddBuildProgress Unit#300 Unit#259 f32:0x40400000 = 1
-  o Unit#259.netDirtyFlags -32768
-  o Unit#259.health 6
-  o Unit#259.buildLeft f32:0x3f71c058
+  m Unit#259.netDirtyFlags -32768
+  m Unit#259.health 6
+  m Unit#259.buildLeft f32:0x3f71c058
   i scripts.GetNanoPiecePosition Unit#300
   o out (104743454,6230259,20127711)
   i services.RecordSimEvent 3 0 [104743454,6230259,20127711,105676589,5723664,20546116,107773741,6586210,22643268,6] 10
@@ -24182,11 +24183,11 @@ call 129 RunSecondaryOrders
 call 129 RunOrders
   r Unit#261.heading -25306
   a unit Unit#314
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#314,1) 12
   i units.AddBuildProgress Unit#314 Unit#261 f32:0x40c00000 = 1
-  o Unit#261.netDirtyFlags -32768
-  o Unit#261.health 35
-  o Unit#261.buildLeft f32:0x3f734d5c
+  m Unit#261.netDirtyFlags -32768
+  m Unit#261.health 35
+  m Unit#261.buildLeft f32:0x3f734d5c
   i scripts.GetNanoPiecePosition Unit#314
   o out (8353823,7712105,41284256)
   i services.RecordSimEvent 3 0 [8353823,7712105,41284256,8186150,5610026,42408934,10283302,7483810,44506086,6] 10

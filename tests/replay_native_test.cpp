@@ -6333,6 +6333,31 @@ void FreeForgetsSelfTest()
     Check(g_diffs == 0 && g_importIndex == 4, "and the replay is equal");
 }
 
+void FreedThenAllocatedAgainSelfTest()
+{
+    printf("services: a block freed and allocated again\n");
+    const char* body =
+        "  i services.SimAlloc 4 = alloc#2\n"
+        "  i services.SimFree alloc#2\n"
+        "  i services.SimAlloc 64 = alloc#9\n"
+        "  i services.SimAlloc 4 = alloc#10\n"
+        "  i services.SimFree alloc#9\n"
+        "  i services.SimFree alloc#10\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    void* first = SimAlloc(4);
+    SimFree(first);
+    void* second = SimAlloc(64);
+    void* third = SimAlloc(4);
+    Check(g_objects.Pointer(ROK_ALLOC, 9) == second && g_objects.Pointer(ROK_ALLOC, 10) == third, "the new blocks have the recording's names, wherever the heap put them");
+    Check(g_objects.Find(ROK_ALLOC, first) != 2, "the freed block's name does not outlive the free");
+    SimFree(second);
+    SimFree(third);
+    ReplayAnswerHook() = nullptr;
+    CompareSnapshots();
+    Check(g_diffs == 0 && g_importIndex == 6, "a free followed by an allocation of the same size replays as equal");
+}
+
 void ResetLimitSelfTest()
 {
     printf("a block reset many times\n");
@@ -10263,6 +10288,7 @@ int SelfTest(const char* file)
     FilesSelfTest();
     CommandsSelfTest();
     FreeForgetsSelfTest();
+    FreedThenAllocatedAgainSelfTest();
     ResetLimitSelfTest();
     SimPlumbingSelfTest();
     LoadReadsSelfTest();

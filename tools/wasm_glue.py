@@ -29,6 +29,11 @@ REPLAY = os.path.join(ROOT, "tests", "replay")
 
 MODULES = ["wind_meteors", "economy", "features", "ai", "pathfinding", "weapons", "targeting", "los_radar", "orders",
            "units", "players", "map", "scripts", "movement", "mission"]
+PRESENTATION = "presentation"
+PRESENTATION_GROUPS = {"display": "DisplayCalls", "sound": "SoundCalls", "interface": "InterfaceCalls", "commands": "CommandCalls"}
+PRESENTATION_FILES = ["OpenRead", "Close", "Seek", "Tell", "Read", "Length", "LengthByName", "ReadAt", "FindFirst", "FindNext",
+                      "FindClose", "CountDirectoryEntries", "MatchWildcard"]
+PRESENTATION_BLOCKED = "a clean-room module only: the native presentation is behind no seam, so the repository builds no module of it"
 FIRST_DATA_BASE = 0x30000
 FIRST_TABLE_BASE = 48
 WINDOW = 0x8000
@@ -359,6 +364,47 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
     return out
 
 
+def call_kind(ctype):
+    """The manifest kind of an argument or result of a presentation import or entry: a file handle is a handle, any other pointer a linear address."""
+    if ctype.replace("const ", "").replace(" ", "") == "FileHandle*":
+        return "handle"
+    if ctype == "void":
+        return "void"
+    if pointer(ctype):
+        return "linear"
+    return {"f64": "f64", "f32": "f32"}.get(scalar_field(ctype), "int")
+
+
+def call_signature(slot):
+    return [[call_kind(t) for t, _ in slot.params], call_kind(slot.ret)]
+
+
+def presentation_calls():
+    """{group: [Slot]} of the presentation module's imports, in the order of section 17: the four call structs of presentation.h, then the read calls of FilesSeam."""
+    schema = Schema()
+    out = {group: [Slot(group, *s, schema) for s in seam_slots("presentation.h", struct)] for group, struct in PRESENTATION_GROUPS.items()}
+    files = {s[0]: Slot("files", *s, schema) for s in seam_slots("files.h", "FilesSeam")}
+    missing = [name for name in PRESENTATION_FILES if name not in files]
+    if missing:
+        sys.exit(f"interfaces/files.h: no slot {missing}, which the presentation module imports")
+    out["files"] = [files[name] for name in sorted(PRESENTATION_FILES, key=list(files).index)]
+    return out
+
+
+def presentation_entry(index):
+    """The manifest entry of the presentation module (docs/module-abi.md, section 17): no sim seam, no outbox, no data words, and no budgets or build in this repository."""
+    entries = {s[0]: Slot(PRESENTATION, *s, Schema()) for s in seam_slots("presentation.h", "PresentationEntries")}
+    entry = {"name": PRESENTATION, "interface": PRESENTATION}
+    entry["data_base"] = FIRST_DATA_BASE + index * WINDOW
+    entry["table_base"] = FIRST_TABLE_BASE + index * TABLE_SLOTS
+    entry["blocked"] = PRESENTATION_BLOCKED
+    entry["exports"] = list(entries)
+    entry["data"] = []
+    entry["slots"] = {name: call_signature(slot) for name, slot in entries.items()}
+    entry["imports"] = {group: {s.name: call_signature(s) for s in slots} for group, slots in presentation_calls().items()}
+    return entry
+
+
 def entries(schema, all_seams, game):
     old = {m["name"]: m for m in game["modules"]}
     services = service_names()
@@ -400,6 +446,7 @@ def entries(schema, all_seams, game):
         if publishes:
             entry["publishes"] = publishes
         out.append(entry)
+    out.append(presentation_entry(len(MODULES)))
     return out
 
 
@@ -411,7 +458,7 @@ def updated_manifest(schema, all_seams):
         if key == "window":
             value = WINDOW
         elif key == "table_size":
-            value = FIRST_TABLE_BASE + len(MODULES) * TABLE_SLOTS
+            value = FIRST_TABLE_BASE + (len(MODULES) + 1) * TABLE_SLOTS
         elif key == "modules":
             value = modules
         out[key] = value
@@ -688,7 +735,8 @@ def tables(manifest, all_seams, digest):
     w("}")
     w()
     defs = []
-    for entry in manifest["modules"]:
+    simulated = [entry for entry in manifest["modules"] if entry["name"] in MODULES]
+    for entry in simulated:
         subsystem = entry["name"]
         p = pascal(subsystem)
         seam_type = next(s for s in re.findall(r"^struct (\w+Seam) {", read(os.path.join(INTERFACES, subsystem + ".h")), re.M))
@@ -741,7 +789,7 @@ def tables(manifest, all_seams, digest):
         w()
         defs.append(glue)
     imports = {}
-    for entry in manifest["modules"]:
+    for entry in simulated:
         for group, names in entry["imports"].items():
             if group == "services":
                 continue

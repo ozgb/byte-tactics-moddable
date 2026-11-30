@@ -18,6 +18,15 @@ done
 "$py" tools/replay_subsystems.py check
 "$py" tools/test_renumber_orders.py
 
+if [ "$(basename "${runner:-none}")" = wine ]; then
+  "$py" tools/test_wineserver.py
+  wineserver=${WINESERVER:-wineserver}
+  mkdir -p "${WINEPREFIX:-$HOME/.wine}"
+  if "$wineserver" -p; then
+    trap '"$wineserver" -k || true; "$wineserver" -w || true' EXIT
+  fi
+fi
+
 run() {
   local log=$1 want=$2
   shift 2

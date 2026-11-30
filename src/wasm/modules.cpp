@@ -197,6 +197,49 @@ unsigned char* ReadFile(const char* path, size_t* size)
     return data;
 }
 
+void ManifestDigest(const unsigned char* data, size_t size, char* hex)
+{
+    unsigned lo = 0x84222325;
+    unsigned hi = 0xcbf29ce4;
+    for (size_t at = 0; at < size; at++) {
+        if (data[at] == '\r')
+            continue;
+        lo ^= data[at];
+        unsigned long long product = (unsigned long long)lo * 0x1b3u;
+        hi = hi * 0x1b3u + (lo << 8) + (unsigned)(product >> 32);
+        lo = (unsigned)product;
+    }
+    sprintf(hex, "%08x%08x", hi, lo);
+}
+
+void CheckManifest(const char* manifest)
+{
+    char text[900];
+    char found[17];
+    char exe[300];
+    size_t size = 0;
+    unsigned char* data = ReadFile(manifest, &size);
+    if (data == nullptr) {
+        FILE* file = fopen(manifest, "rb");
+        if (file != nullptr) {
+            fclose(file);
+            sprintf(text, "%s is empty: rebuild the runtime (cmake --build build/modern --target wasm_runtime), or run with -modules=native", manifest);
+        } else {
+            sprintf(text, "%s is missing: build the wasm_runtime target (cmake --build build/modern --target wasm_runtime), or run with -modules=native", manifest);
+        }
+        ModulesFatal(text);
+    }
+    ManifestDigest(data, size, found);
+    free(data);
+    if (strcmp(found, GlueManifestDigest()) == 0)
+        return;
+    unsigned length = host_file_exe_path(exe, sizeof exe - 1);
+    exe[length] = '\0';
+    sprintf(text, "%s (digest %s) is not the manifest %s was built from (digest %s): the runtime and the exe come from different trees; rebuild the runtime (cmake --build build/modern --target wasm_runtime)",
+            manifest, found, exe, GlueManifestDigest());
+    ModulesFatal(text);
+}
+
 void LoadModule(const char* exe, GlueModule* glue)
 {
     char wasm[320];
@@ -244,6 +287,7 @@ void Start(const char* only)
     exe[length] = '\0';
     sprintf(dll, "%swasmtime_host.dll", exe);
     sprintf(manifest, "%smodules.json", exe);
+    CheckManifest(manifest);
     if (SimBlockBase() != nullptr)
         ModulesFatal("the sim block was reserved before the module loader started");
 

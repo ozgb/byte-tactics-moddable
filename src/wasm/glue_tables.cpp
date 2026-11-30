@@ -6877,6 +6877,13 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
+const char kGlueManifestDigest[] = "bt-manifest-digest ef8d9fdf2f27565a";
+
+const char* GlueManifestDigest()
+{
+    return kGlueManifestDigest + sizeof "bt-manifest-digest " - 1;
+}
+
 GlueModule* const* GlueModules(unsigned* count)
 {
     *count = sizeof kGlueModules / sizeof kGlueModules[0];

@@ -15,11 +15,21 @@ enum PhViewMode {
     PH_VIEW_SAME = 3
 };
 
+#define PH_HEADER_BYTES 288
+#define PH_MAP_NAME 256
+
 struct PhHeader {
     unsigned viewSeed;
     unsigned width;
     unsigned height;
+    unsigned crtSeed;
+    unsigned fromSave;
+    int cameraX;
+    int cameraZ;
+    char map[PH_MAP_NAME];
 };
+
+void PhReadHeader(const unsigned char* data, PhHeader* header);
 
 struct PhFrameRecord {
     int frame;

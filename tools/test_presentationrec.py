@@ -8,7 +8,7 @@ import unittest
 
 import presentationrec as rec
 
-HEADER = b"BTPR" + struct.pack("<HHIHH", 1, 0, 7, 640, 480)
+HEADER = b"BTPR" + struct.pack("<HHIHHIIii", 2, 0, 7, 640, 480, 9, 1, -3, 4) + b"Coast to Coast".ljust(256, b"\0")
 
 
 def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0) -> bytes:
@@ -34,7 +34,13 @@ def delta(size: int, runs) -> bytes:
 class Recording(unittest.TestCase):
     def test_header(self) -> None:
         head = rec.header(HEADER)
+        self.assertEqual(len(HEADER), 288)
         self.assertEqual((head.view_seed, head.width, head.height), (7, 640, 480))
+        self.assertEqual((head.crt_seed, head.from_save, head.camera_x, head.camera_z, head.map), (9, 1, -3, 4, "Coast to Coast"))
+        with self.assertRaises(rec.Error):
+            rec.header(HEADER[:4] + struct.pack("<H", 1) + HEADER[6:])
+        with self.assertRaises(rec.Error):
+            rec.header(HEADER[:287])
         with self.assertRaises(rec.Error):
             rec.header(b"BTPX" + HEADER[4:])
 

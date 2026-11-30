@@ -2161,6 +2161,8 @@ void HarnessLoadBegins()
 
 void HarnessLoadEnded()
 {
+    if (HarnessTestMode() && !s_frontend)
+        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
     if (s_loadEnded != nullptr)
         host_event_set(s_loadEnded);
 }
@@ -5254,7 +5256,7 @@ static void PresentHandOver()
     fseek(in, 0, SEEK_END);
     long length = ftell(in);
     fseek(in, 0, SEEK_SET);
-    unsigned char* data = length >= 16 ? (unsigned char*)malloc((size_t)length + 1) : nullptr;
+    unsigned char* data = length >= PH_HEADER_BYTES ? (unsigned char*)malloc((size_t)length + 1) : nullptr;
     if (data == nullptr || fread(data, 1, (size_t)length, in) != (size_t)length) {
         free(data);
         fclose(in);
@@ -5280,9 +5282,7 @@ static void PresentHandOver()
     } else if (s_modulePath[0] != '\0') {
         const char* error = nullptr;
         PhHeader header;
-        header.viewSeed = (unsigned)data[8] | ((unsigned)data[9] << 8) | ((unsigned)data[10] << 16) | ((unsigned)data[11] << 24);
-        header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
-        header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+        PhReadHeader(data, &header);
         feed = PresentationModuleFeedOpen(s_modulePath, &header, &error);
         if (feed == nullptr) {
             char msg[400];
@@ -5317,8 +5317,9 @@ static void PresentHandOver()
     fputs("bt-commands 3\n", s_commands);
     fprintf(s_commands, "units %u %u\n", Ref<Unit>((Unit*)GameRef(GAME_UNITS)).offset, (unsigned)UNIT_STRIDE);
     s_commandUnitsWritten = true;
-    unsigned seed = (unsigned)data[8] | ((unsigned)data[9] << 8) | ((unsigned)data[10] << 16) | ((unsigned)data[11] << 24);
-    PrOpen(seed);
+    PhHeader recorded;
+    PhReadHeader(data, &recorded);
+    PrOpen(recorded.viewSeed, recorded.crtSeed);
     PrLoadBegins();
     DlSetMatch(0);
     PhSetSinks(&sinks);
@@ -5724,7 +5725,7 @@ static void OpenTrace(unsigned controlWord)
     fprintf(s_ui, "bt-ui 2\n");
     DlOpen(s_displayAll);
     if (s_record != 0 && s_replay == nullptr && s_replayPath[0] == '\0')
-        PrOpen(s_viewSeed);
+        PrOpen(s_viewSeed, s_crtSeed);
     fprintf(s_trace, "bt-trace %d\ncommit %s\nscenario %s\ngame_seed %u\ncrt_seed %u\nview_seed %u\n"
                      "fpu_control_word 0x%05X\n",
             TRACE_FORMAT, commit, s_scenarioPath, s_gameSeed, s_crtSeed, s_viewSeed, controlWord);

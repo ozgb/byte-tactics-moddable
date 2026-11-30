@@ -7,6 +7,9 @@
 
 enum {
     GAME_PLAYERS = 0x1b63,
+    GAME_BASE_X = 0x14223,
+    GAME_BASE_Y = 0x14227,
+    GAME_INTERFACE_TYPE = 0x37efa,
     GAME_WEAPONS = 0x2cf3,
     GAME_LOCAL_PLAYER = 0x2a42,
     GAME_PLAYER_INDEX = 0x2a43,
@@ -46,6 +49,11 @@ enum {
 enum {
     PLAYER_STRIDE = 0x14b,
     PLAYER_INFO = 0x27,
+    PLAYER_NAME = 0x2b,
+    PLAYER_NAME_BYTES = 0x1e,
+    PLAYER_FIRST_INDEX = 0x6f,
+    PLAYER_LAST_INDEX = 0x71,
+    PLAYER_UNITS_BEGIN = 0x67,
     PLAYER_TYPE = 0x73,
     PLAYER_EXPLORED = 0x7c,
     PLAYER_EXPLORED_WIDTH = 0x80,
@@ -86,7 +94,16 @@ enum {
     UNIT_WEAPONS = 0x4,
     UNIT_WEAPON_STRIDE = 0x1c,
     UNIT_WEAPON_DEF = 0xc,
+    UNIT_SLOT_RELOAD = 0x14,
+    UNIT_SLOT_STOCKPILE = 0x1a,
+    UNIT_SLOT_FLAGS = 0x1b,
     UNIT_STOCKPILE = 0x1e,
+    UNIT_MOTION = 0x0,
+    MOTION_MOVING = 0x20,
+    UNIT_BANK = 0x64,
+    UNIT_CARGO_NEXT = 0x8e,
+    UNIT_STATE = 0x9e,
+    STATE_POS = 0x18,
     UNIT_LIST = 0x5c,
     UNIT_LIST2 = 0x60,
     UNIT_HEADING = 0x66,
@@ -131,6 +148,7 @@ enum {
     ORDER_Y = 0x26,
     ORDER_Z = 0x2a,
     ORDER_ID = 0x36,
+    ORDER_COUNT = 0x3a,
     ORDER_PROGRESS = 0x3e,
     ORDER_FLAGS = 0x42,
     ORDER_CREATED = 0x46,
@@ -152,6 +170,7 @@ enum {
 
 enum {
     CELL_STRIDE = 13,
+    CELL_UNIT = 0,
     CELL_HEIGHT = 4,
     CELL_FEATURE = 8,
     CELL_SPOT = 10,
@@ -167,6 +186,9 @@ enum {
     SPOT_CAPACITY = 0x800,
     SPOT_ANIM_FRAME = 0x4,
     SPOT_SHADOW_FRAME = 0x10,
+    SPOT_FLAGS = 0x2f,
+    SPOT_FLAG_BURN = 1,
+    SPOT_FLAG_RECLAIMED = 2,
     SPOT_X = 0x8,
     SPOT_Y = 0xc,
     SPOT_Z = 0x10,
@@ -180,6 +202,7 @@ enum {
     PROJECTILE_X = 0x4,
     PROJECTILE_FLAGS = 0x69,
     PROJECTILE_OWNER = 0x66,
+    PROJECTILE_ATTACKER = 0x52,
     DEBRIS_STRIDE = 0x54,
     DEBRIS_LIMIT = 300,
     PIECE_RECORD_STRIDE = 0x34,
@@ -417,11 +440,15 @@ static void FillWorld(PlayerView* v)
     v->windX = RI32(s_game, GAME_WIND_X);
     v->windZ = RI32(s_game, GAME_WIND_Z);
     v->gravity = RI32(s_game, GAME_GRAVITY);
+    v->interfaceType = (unsigned char)R32(s_game, GAME_INTERFACE_TYPE);
+    v->baseWidth = R32(s_game, GAME_BASE_X);
+    v->baseHeight = R32(s_game, GAME_BASE_Y);
 }
 
 static void FillPlayers(PlayerView* v)
 {
     unsigned i;
+    unsigned n;
     const unsigned char* viewer = s_viewer < VIEW_MAX_PLAYERS ? PlayerAt(s_viewer) : 0;
     for (i = 0; i < VIEW_MAX_PLAYERS; i++) {
         const unsigned char* p = PlayerAt(i);
@@ -442,6 +469,16 @@ static void FillPlayers(PlayerView* v)
         out->commanderLosses = R16(p, PLAYER_COMMANDER_LOSSES);
         out->unitsCreated = R32(p, PLAYER_UNITS_CREATED);
         out->unitCount = R16(p, PLAYER_UNIT_COUNT);
+        out->metalCapacity = RF32(p, PLAYER_METAL_CAPACITY);
+        out->energyCapacity = RF32(p, PLAYER_ENERGY_CAPACITY);
+        if (R32(p, PLAYER_UNITS_BEGIN) != 0) {
+            unsigned first = R16(p, PLAYER_FIRST_INDEX);
+            unsigned last = R16(p, PLAYER_LAST_INDEX);
+            out->firstUnit = (unsigned short)first;
+            out->unitSlots = last >= first ? last - first + 1 : 0;
+        }
+        for (n = 0; n < PLAYER_NAME_BYTES && n < VIEW_PLAYER_NAME - 1 && p[PLAYER_NAME + n] != 0; n++)
+            v->playerNames[i].name[n] = (char)p[PLAYER_NAME + n];
         memcpy(&out->totalMetalProduced, p + PLAYER_METAL_PRODUCED, 8);
         memcpy(&out->totalEnergyProduced, p + PLAYER_ENERGY_PRODUCED, 8);
         memcpy(&out->metalWasted, p + PLAYER_METAL_WASTED, 8);
@@ -450,8 +487,6 @@ static void FillPlayers(PlayerView* v)
             continue;
         out->metal = RF32(p, PLAYER_METAL);
         out->energy = RF32(p, PLAYER_ENERGY);
-        out->metalCapacity = RF32(p, PLAYER_METAL_CAPACITY);
-        out->energyCapacity = RF32(p, PLAYER_ENERGY_CAPACITY);
         out->metalIncome = RF32(p, PLAYER_METAL_INCOME);
         out->metalUsage = RF32(p, PLAYER_METAL_USAGE);
         out->energyIncome = RF32(p, PLAYER_ENERGY_INCOME);
@@ -489,6 +524,7 @@ static void FillPieces(PlayerView* v, ViewUnit* out, const unsigned char* unit)
         pieces[q].rotY = RS16(t, 0x12);
         pieces[q].rotZ = RS16(t, 0x14);
         pieces[q].shown = (R16(t, 0x28) & 1) != 0;
+        pieces[q].cacheFlags = (unsigned char)(R16(t, 0x28) & 6);
     }
 }
 
@@ -502,26 +538,39 @@ static unsigned ChainLength(const unsigned char* order)
     return n;
 }
 
-static void FillOrders(PlayerView* v, ViewUnit* out, const unsigned char* first)
+static void FillOrderRows(ViewOrder* rows, unsigned* flagRows, const unsigned char* order, unsigned count)
 {
-    unsigned count = ChainLength(first);
     unsigned n;
-    ViewOrder* rows;
-    const unsigned char* order = first;
-    if (ViewAddOrders(v, out, count) == 0)
-        return;
-    rows = &v->orders[out->firstOrder];
     for (n = 0; n < count; n++) {
         rows[n].kind = order[ORDER_KIND];
         if ((ViewHostOrderDrawMask(order[ORDER_KIND]) & 1) != 0)
             rows[n].buildDefIndex = R16(order, ORDER_ID);
         rows[n].target = (unsigned short)UnitIdPlusOne(UnitOf(RRef(order, ORDER_TARGET)));
+        rows[n].count = (unsigned short)R32(order, ORDER_COUNT);
         rows[n].created = R32(order, ORDER_CREATED);
         rows[n].x = RI32(order, ORDER_X);
         rows[n].y = ViewHostOrderPosYUnset(order) != 0 ? 0 : RI32(order, ORDER_Y);
         rows[n].z = RI32(order, ORDER_Z);
+        flagRows[n] = R32(order, ORDER_FLAGS);
         order = RRef(order, ORDER_NEXT);
     }
+}
+
+static void FillOrders(PlayerView* v, ViewUnit* out, const unsigned char* first)
+{
+    unsigned count = ChainLength(first);
+    if (ViewAddOrders(v, out, count) == 0)
+        return;
+    FillOrderRows(&v->orders[out->firstOrder], &v->orderFlags[out->firstOrder], first, count);
+}
+
+static void FillOrders2(PlayerView* v, ViewUnit* out, const unsigned char* first)
+{
+    unsigned count = ChainLength(first);
+    ViewUnitMore* more = ViewUnitMoreOf(v, out);
+    if (ViewAddOrders2(v, out, count) == 0)
+        return;
+    FillOrderRows(&v->orders[more->firstOrder2], &v->orderFlags[more->firstOrder2], first, count);
 }
 
 static unsigned WeaponBuildPercent(const unsigned char* unit)
@@ -552,6 +601,25 @@ static unsigned WeaponBuildPercent(const unsigned char* unit)
     return 0;
 }
 
+static void FillUnitMore(ViewUnitMore* more, const unsigned char* unit, int own)
+{
+    const unsigned char* state = RRef(unit, UNIT_STATE);
+    unsigned k;
+    for (k = 0; k < VIEW_WEAPON_SLOTS; k++) {
+        const unsigned char* slot = unit + UNIT_WEAPONS + k * UNIT_WEAPON_STRIDE;
+        more->weapons[k].reload = R16(slot, UNIT_SLOT_RELOAD);
+        more->weapons[k].flags = slot[UNIT_SLOT_FLAGS];
+        if (own)
+            more->weapons[k].stockpile = slot[UNIT_SLOT_STOCKPILE];
+    }
+    more->nextCargo = (unsigned short)UnitIdPlusOne(UnitOf(RRef(unit, UNIT_CARGO_NEXT)));
+    if (state != 0) {
+        more->poseX = RS16(state, STATE_POS);
+        more->poseY = RS16(state, STATE_POS + 2);
+        more->poseZ = RS16(state, STATE_POS + 4);
+    }
+}
+
 static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
 {
     unsigned owner = unit[UNIT_OWNER];
@@ -576,7 +644,7 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
         relation |= VIEW_RELATION_SELECTABLE;
     out->relation = (unsigned char)relation;
     out->ground = (flags & 3) == 1;
-    flags &= ~(unsigned)(UNIT_FLAGS_SELECTION | UNIT_FLAGS_VISIT | UNIT_FLAGS_MENU);
+    flags &= ~(unsigned)(UNIT_FLAGS_SELECTION | UNIT_FLAGS_VISIT);
     if (!own)
         flags &= UNIT_FLAGS_SONAR | UNIT_FLAG_ALIVE;
     out->flags = flags;
@@ -591,30 +659,39 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
     out->health = RS16(unit, UNIT_HEALTH);
     out->buildLeft = build;
     out->carrier = (unsigned short)UnitIdPlusOne(carrier);
-    if (own) {
-        unsigned raw = R32(unit, UNIT_FLAGS);
+    out->bank = RS16(unit, UNIT_BANK);
+    out->killCount = R16(unit, UNIT_KILLS);
+    if (first != 0)
+        out->orderKind = first[ORDER_KIND];
+    {
         float account[4];
-        out->group = (unsigned char)R32(unit, UNIT_GROUP);
-        out->killCount = R16(unit, UNIT_KILLS);
-        out->weaponBuild = (unsigned char)WeaponBuildPercent(unit);
-        out->stockpile = unit[UNIT_STOCKPILE];
-        if (first != 0) {
-            out->orderKind = first[ORDER_KIND];
-            if ((R32(first, ORDER_FLAGS) & ORDER_TARGET_SHOWN) != 0)
-                out->orderTarget = (unsigned short)UnitIdPlusOne(UnitOf(RRef(first, ORDER_TARGET)));
-        }
-        out->moveOrder = (unsigned char)((raw >> 18) & 3);
-        out->fireOrder = (unsigned char)((raw >> 20) & 3);
-        out->cloakOrder = (unsigned char)((raw >> 11) & 1);
         ViewHostUnitAccount(unit, account);
         out->metalMake = account[0];
         out->metalUse = account[1];
         out->energyMake = account[2];
         out->energyUse = account[3];
     }
+    if ((R32(unit, UNIT_FLAGS) & UNIT_FLAG_IMMOBILE) == 0) {
+        const unsigned char* motion = RRef(unit, UNIT_MOTION);
+        out->moved = motion != 0 && R32(motion, MOTION_MOVING) != 0;
+    }
+    FillUnitMore(ViewUnitMoreOf(v, out), unit, own);
+    if (own) {
+        unsigned raw = R32(unit, UNIT_FLAGS);
+        out->group = (unsigned char)R32(unit, UNIT_GROUP);
+        out->weaponBuild = (unsigned char)WeaponBuildPercent(unit);
+        out->stockpile = unit[UNIT_STOCKPILE];
+        if (first != 0 && (R32(first, ORDER_FLAGS) & ORDER_TARGET_SHOWN) != 0)
+            out->orderTarget = (unsigned short)UnitIdPlusOne(UnitOf(RRef(first, ORDER_TARGET)));
+        out->moveOrder = (unsigned char)((raw >> 18) & 3);
+        out->fireOrder = (unsigned char)((raw >> 20) & 3);
+        out->cloakOrder = (unsigned char)((raw >> 11) & 1);
+    }
     FillPieces(v, out, unit);
-    if (owner == s_controller)
+    if (owner == s_controller) {
         FillOrders(v, out, first);
+        FillOrders2(v, out, RRef(unit, UNIT_LIST2));
+    }
 }
 
 static void FillBlip(PlayerView* v, const unsigned char* unit, int radarEnabled)
@@ -681,6 +758,22 @@ static int FootprintSighted(unsigned cellX, unsigned cellZ, int footprintX, int 
     return InSight(x, height, z);
 }
 
+static unsigned short FeatureSpotCode(const unsigned char* spots, const unsigned char* def, unsigned spot)
+{
+    unsigned flags;
+    unsigned kind = VIEW_SPOT_DIE;
+    if (spots == 0 || spot >= SPOT_CAPACITY)
+        return 0;
+    flags = spots[spot * SPOT_STRIDE + SPOT_FLAGS];
+    if ((R16(def, FEATURE_FLAGS) & 1) == 0)
+        kind = VIEW_SPOT_NONE;
+    else if ((flags & SPOT_FLAG_BURN) != 0)
+        kind = VIEW_SPOT_BURN;
+    else if ((flags & SPOT_FLAG_RECLAIMED) != 0)
+        kind = VIEW_SPOT_RECLAMATE;
+    return (unsigned short)(spot | VIEW_SPOT_PRESENT | (kind << VIEW_SPOT_KIND_SHIFT));
+}
+
 static void FillFeatureSpot(ViewFeature* out, const unsigned char* spots, const unsigned char* def, unsigned spot)
 {
     const unsigned char* s;
@@ -734,6 +827,7 @@ static void FillFeatures(PlayerView* v)
                 out->drawn = 0;
             } else if ((cellFlags & 1) != 0) {
                 FillFeatureSpot(out, spots, def, R16(c, CELL_SPOT));
+                out->spot = FeatureSpotCode(spots, def, R16(c, CELL_SPOT));
             }
         }
         if (++x == width) {
@@ -997,6 +1091,12 @@ static void FillProjectiles(PlayerView* v, const ViewWeaponsReport* report)
         if (weapon != 0 && weapon >= s_game + GAME_WEAPONS)
             out->weaponIndex = (unsigned short)((unsigned)(weapon - (s_game + GAME_WEAPONS)) / WEAPON_STRIDE);
         out->owner = p[PROJECTILE_OWNER];
+        out->attackerOwner = VIEW_MAX_PLAYERS;
+        {
+            const unsigned char* attacker = UnitOf(RRef(p, PROJECTILE_ATTACKER));
+            if (attacker != 0)
+                out->attackerOwner = attacker[UNIT_OWNER];
+        }
         out->x = x;
         out->y = y;
         out->z = z;
@@ -1075,9 +1175,12 @@ static void FillExplodedPieces(PlayerView* v, const ViewWeaponsReport* report)
         }
         ViewFillExplodedGeometry(v, out, (const unsigned char*)LoadNativeIfLoadData(e->desc), teamColour);
         if ((e->flags & 2) != 0)
-            out->trail = 1;
-        else if ((e->flags & 1) != 0)
-            out->trail = 2;
+            out->trail |= VIEW_TRAIL_SMOKE;
+        if ((e->flags & 1) != 0)
+            out->trail |= VIEW_TRAIL_FIRE;
+        out->piece = (unsigned short)e->index;
+        if (unit != 0)
+            out->unitDefIndex = R16(unit, UNIT_DEF_INDEX);
         out->x = e->x;
         out->y = e->y;
         out->z = e->z;
@@ -1181,6 +1284,21 @@ static void FillSight(PlayerView* v)
     }
 }
 
+static void FillCells(PlayerView* v)
+{
+    const unsigned char* cells = RRef(s_game, GAME_CELLS);
+    unsigned k;
+    ViewSetCells(v, R32(s_game, GAME_MAP_WIDTH), R32(s_game, GAME_MAP_HEIGHT));
+    if (cells == 0) {
+        v->cellCount = 0;
+        return;
+    }
+    for (k = 0; k < v->cellCount; k++) {
+        const unsigned char* c = cells + k * CELL_STRIDE;
+        v->cells[k] = (unsigned short)((R16(c, CELL_UNIT) & VIEW_CELL_UNIT_MASK) | ((c[CELL_FLAGS] & 2) != 0 ? VIEW_CELL_FLAG : 0));
+    }
+}
+
 void ViewFill(PlayerView* v)
 {
     const ViewWeaponsReport* report = ViewHostWeaponsReport();
@@ -1229,4 +1347,5 @@ void ViewFill(PlayerView* v)
     FillExplodedPieces(v, report);
     FillMessages(v);
     FillSight(v);
+    FillCells(v);
 }

@@ -1194,6 +1194,11 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.viewSeed = (int)header->viewSeed;
     s_feed.loadRecord.width = (int)header->width;
     s_feed.loadRecord.height = (int)header->height;
+    s_feed.loadRecord.crtSeed = (int)header->crtSeed;
+    s_feed.loadRecord.fromSave = (int)header->fromSave;
+    s_feed.loadRecord.cameraX = header->cameraX;
+    s_feed.loadRecord.cameraZ = header->cameraZ;
+    memcpy(s_feed.loadRecord.map, header->map, sizeof s_feed.loadRecord.map);
     memset(&s_phFeed, 0, sizeof s_phFeed);
     s_phFeed.begin = Begin;
     s_phFeed.end = End;

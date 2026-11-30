@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added.
-#define PRESENTATION_VERSION_MINOR 1
+#define PRESENTATION_VERSION_MINOR 2
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -63,6 +63,8 @@ enum PresentationCommandKind {
 
 // The most player slots a match has, the skirmish menu's ten.
 #define PRESENTATION_MAX_PLAYERS 10
+// The bytes of PresentationLoad.map, the null padding included.
+#define PRESENTATION_MAP_NAME 256
 
 // The game type of a match (the game_type key of docs/scenario-format.md, section 3.1).
 enum PresentationGameType {
@@ -154,6 +156,16 @@ struct PresentationLoad {
     int width;
     // The height of the display in pixels.
     int height;
+    // The seed of the C runtime's load stream, the scenario's crt_seed, from which the explosions' shadow pictures are drawn.
+    int crtSeed;
+    // 1 when the session starts in a match loaded from a saved game, which gives cameraX and cameraZ; otherwise 0.
+    int fromSave;
+    // The camera scroll x in pixels of the map that the saved game holds; 0 when fromSave is 0.
+    int cameraX;
+    // The camera scroll z in pixels of the map that the saved game holds; 0 when fromSave is 0.
+    int cameraZ;
+    // The map's name, as the scenario's map key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus.
+    char map[PRESENTATION_MAP_NAME];
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.

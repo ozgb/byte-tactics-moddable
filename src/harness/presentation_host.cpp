@@ -61,10 +61,23 @@ static unsigned Read32(const unsigned char* p)
     return (unsigned)p[0] | ((unsigned)p[1] << 8) | ((unsigned)p[2] << 16) | ((unsigned)p[3] << 24);
 }
 
+void PhReadHeader(const unsigned char* data, PhHeader* header)
+{
+    header->viewSeed = Read32(data + 8);
+    header->width = (unsigned)data[12] | ((unsigned)data[13] << 8);
+    header->height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+    header->crtSeed = Read32(data + 16);
+    header->fromSave = Read32(data + 20);
+    header->cameraX = (int)Read32(data + 24);
+    header->cameraZ = (int)Read32(data + 28);
+    memcpy(header->map, data + 32, PH_MAP_NAME);
+    header->map[PH_MAP_NAME - 1] = '\0';
+}
+
 int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error)
 {
     memset(reader, 0, sizeof *reader);
-    if (size < 16) {
+    if (size < PH_HEADER_BYTES) {
         *error = "the file is shorter than its header";
         return 0;
     }
@@ -72,8 +85,8 @@ int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, con
         *error = "the file does not start with BTPR";
         return 0;
     }
-    if (data[4] != 1 || data[5] != 0) {
-        *error = "the version is not 1";
+    if (data[4] != 2 || data[5] != 0) {
+        *error = "the version is not 2";
         return 0;
     }
     if (data[6] != 0 || data[7] != 0) {
@@ -82,11 +95,9 @@ int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, con
     }
     reader->data = data;
     reader->size = size;
-    reader->at = 16;
+    reader->at = PH_HEADER_BYTES;
     reader->expect = 1;
-    reader->header.viewSeed = Read32(data + 8);
-    reader->header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
-    reader->header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+    PhReadHeader(data, &reader->header);
     reader->view = (unsigned char*)malloc(kViewBytes);
     reader->events = (PresentationEvent*)malloc(PH_MAX_EVENTS * sizeof(PresentationEvent));
     if (reader->view == NULL || reader->events == NULL) {
@@ -235,6 +246,18 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
         *error = "a count of the view is above its table's capacity";
         return 0;
     }
+    unsigned tail = ViewTailHeaderBytes();
+    unsigned more = out->unitCount * (unsigned)sizeof(ViewUnitMore) + out->orderCount * (unsigned)sizeof(unsigned int);
+    unsigned without = ViewSerializedSize(out);
+    if (size < without) {
+        *error = "the view's length is not the one its counts give";
+        return 0;
+    }
+    memcpy(&out->interfaceType, s + (without - tail - more), tail);
+    if (out->cellCount > VIEW_MAX_CELLS) {
+        *error = "a count of the view is above its table's capacity";
+        return 0;
+    }
     if (ViewSerializedSize(out) != size) {
         *error = "the view's length is not the one its counts give";
         return 0;
@@ -254,7 +277,11 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
     at = Take(at, out->debrisIndices, out->debrisIndexCount * (unsigned)sizeof(unsigned short));
     at = Take(at, out->textures, out->textureCount * (unsigned)sizeof(ViewTexture));
     at = Take(at, out->messages, out->messageCount * (unsigned)sizeof(ViewMessage));
-    Take(at, out->sight, ViewSightCells(out));
+    at = Take(at, out->sight, ViewSightCells(out));
+    at += tail;
+    at = Take(at, out->unitsMore, out->unitCount * (unsigned)sizeof(ViewUnitMore));
+    at = Take(at, out->orderFlags, out->orderCount * (unsigned)sizeof(unsigned int));
+    Take(at, out->cells, out->cellCount * (unsigned)sizeof(unsigned short));
     return 1;
 }
 

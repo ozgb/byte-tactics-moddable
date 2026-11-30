@@ -1161,6 +1161,34 @@ class ExportCacheTest(unittest.TestCase):
             self.assertEqual(len(list(cache.rglob("*.json"))), 1)
             self.assertEqual(oraclekit.Parts(None).prune(), 0)
 
+    def test_pruning_leaves_what_is_not_an_entry_of_its_kinds(self):
+        with tempfile.TemporaryDirectory() as out:
+            cache = Path(out)
+            old = time.time() - (oraclekit.CACHE_DAYS + 1) * 86400
+            kept = [cache / "other" / "aa" / "x.json", cache / "source" / "aa" / "notes.txt", cache / "source" / "x.json",
+                    cache / "top.json"]
+            gone = [cache / "source" / "aa" / "x.json", cache / "spans" / "bb" / "y.json.12.tmp"]
+            for path in kept + gone:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{}")
+                os.utime(path, (old, old))
+            self.assertEqual(oraclekit.Parts(cache, "t").prune(), len(gone))
+            self.assertEqual(sorted(p for p in kept + gone if p.exists()), sorted(kept))
+
+    def test_an_entry_of_the_wrong_shape_is_computed_again(self):
+        with tempfile.TemporaryDirectory() as out:
+            parts = oraclekit.Parts(Path(out), "t")
+            data = b"int A_b;\n"
+            key = parts.key("identifiers", data)
+            for value in ({"a": 1}, [1, 2], "A_b", [["A_b"]]):
+                parts.store("identifiers", key, value)
+                fresh = oraclekit.Parts(Path(out), "t")
+                self.assertEqual(fresh.part("identifiers", data, lambda: ["A_b"]), ["A_b"])
+                self.assertEqual((fresh.hits, fresh.misses), (0, 1))
+            for kind, value in (("source", {"ids": [], "tokens": [1]}), ("source-names", [[1]]), ("spans", {"a": 1})):
+                parts.store(kind, parts.key(kind, data), value)
+                self.assertIsNone(oraclekit.Parts(Path(out), "t").load(kind, parts.key(kind, data)))
+
     def test_the_index_from_parts_is_speclints_index(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1181,6 +1209,195 @@ class ExportCacheTest(unittest.TestCase):
             files["data/x.json"] = b'{"k": "other"}\n'
             self.assertEqual(len(oraclekit.leak_check(files, Path(tmp))), 1)
 
+
+
+def original_identifiers(text: str) -> set[str]:
+    """speclint.identifiers as it was before the cache (39abb4f)."""
+    def like(word: str) -> bool:
+        if len(word) < 4:
+            return False
+        return "_" in word.strip("_") or bool(re.search(r"[a-z][A-Z]", word)) or bool(re.search(r"[A-Za-z]\d", word))
+    return {w for w in speclint.TOKEN.findall(text) if speclint.IDENTIFIER.fullmatch(w) and like(w)}
+
+
+def original_unquoted(line: str, literals: set[str], kit: str) -> str:
+    """speclint.unquoted as it was before the cache, `kit` the structured text as one string."""
+    def blank(m: re.Match) -> str:
+        inner = m.group(0)[1:-1]
+        if inner in literals or (inner and inner in kit):
+            return " " * len(m.group(0))
+        return " " + inner + " "
+    return speclint.QUOTED.sub(blank, line)
+
+
+def original_lint(spec: str, source_ids: set[str], kit_ids: set[str], source_runs: set[int], run: int,
+                  literals: set[str], kit: str) -> list[tuple[int, str]]:
+    """speclint.lint as it was before the cache: each line unquoted against the whole string, twice, and no prefilter."""
+    problems: list[tuple[int, str]] = []
+    lines = spec.splitlines()
+    for number, line in enumerate(lines, 1):
+        for m in speclint.ADDRESS.finditer(line):
+            problems.append((number, f"address or marker {m.group(0)!r}"))
+        for word in sorted((original_identifiers(original_unquoted(line, literals, kit)) & source_ids) - kit_ids):
+            problems.append((number, f"identifier {word!r} is in the source but not in the kit"))
+    in_fence = None
+    for number, line in enumerate(lines, 1):
+        m = speclint.FENCE.match(line)
+        if not m:
+            continue
+        if in_fence is None:
+            in_fence = m.group(1)[0]
+            if m.group(2) != "text":
+                problems.append((number, f"fenced block {m.group(2) or '(no info string)'!r}: only `text` is allowed"))
+        elif m.group(1)[0] == in_fence:
+            in_fence = None
+    spec_tokens = []
+    token_lines = []
+    for number, line in enumerate(lines, 1):
+        for t in speclint.tokens(original_unquoted(line, literals, kit)):
+            spec_tokens.append(t)
+            token_lines.append(number)
+    stretches: list[list[int]] = []
+    for i in range(len(spec_tokens) - run):
+        if hash(tuple(spec_tokens[i:i + run + 1])) in source_runs:
+            if stretches and i <= stretches[-1][1]:
+                stretches[-1][1] = i + run
+            else:
+                stretches.append([i, i + run])
+    for start, end in stretches:
+        if len({t for t in spec_tokens[start:end + 1] if speclint.IDENTIFIER.fullmatch(t) or t.isdigit()}) < speclint.MIN_RUN_WORDS:
+            continue
+        problems.append((token_lines[start], f"a run of {end - start + 1} tokens matches the source: "
+                         f"{' '.join(spec_tokens[start:end + 1])!r}"))
+    return sorted(problems)
+
+
+def original_leak_check(files: dict[str, bytes], root: Path, imported: frozenset = frozenset()) -> list[str]:
+    """oraclekit.leak_check as it was before the cache, on the original speclint functions above."""
+    run = speclint.DEFAULT_RUN
+    ids: set[str] = set()
+    source_runs: set[int] = set()
+    literals: set[str] = set()
+    names: set[str] = set()
+    types: set[str] = set()
+    for path in speclint.source_files(root):
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        literals |= {m.group(0)[1:-1] for m in speclint.C_LITERALS.finditer(raw) if m.group(0)[0] == '"' and len(m.group(0)) > 2}
+        text = speclint.code_only(raw)
+        ids |= original_identifiers(text)
+        source_runs |= speclint.runs(speclint.tokens(text), run + 1)
+        names |= {m.group(1) for m in oraclekit.FUNCTION_DEFINITION.finditer(text) if speclint.is_identifier_like(m.group(1))}
+        types |= {m.group(1) or m.group(2) for m in oraclekit.TYPE_DEFINITION.finditer(text)}
+    parts = [path.replace("/", " ") for path in files]
+    for path in sorted(files):
+        if oraclekit.structured(path) and (text := oraclekit.text_of(files[path])) is not None:
+            parts.append(text)
+    kit = "\n".join(parts)
+    allowed = original_identifiers(kit)
+    declared = original_identifiers("\n".join(
+        oraclekit.text_of(data) or "" for path, data in files.items()
+        if (path.startswith(oraclekit.DECLARED_DIRS) and path.endswith(".h")) or path in oraclekit.DECLARING
+        or path.startswith(oraclekit.DECLARING_DIRS)))
+    undeclared = (names - types) - declared
+    headers = {Path(p).name for p in files if p.startswith(oraclekit.DECLARED_DIRS) and p.endswith(".h")}
+    headers |= {Path(p).name for p in imported if p.endswith(".h")}
+    hits: list[str] = oraclekit.schema_hits(files[oraclekit.SCHEMA], ids - declared) if oraclekit.SCHEMA in files else []
+    for path in sorted(files):
+        text = oraclekit.text_of(files[path])
+        if text is None:
+            continue
+        pattern = oraclekit.SOURCE_FILE_PY if path.endswith(".py") else oraclekit.SOURCE_FILE
+        for number, line in enumerate(text.splitlines(), 1):
+            for m in pattern.finditer(line):
+                if m.group(0).removeprefix(oraclekit.DECLARED_DIRS[0]) not in headers:
+                    hits.append("%s:%d: names the source file %r" % (path, number, m.group(0)))
+        if path in imported:
+            hits += ["%s:%d: %s" % (path, number, message) for number, message in
+                     original_lint(text, ids, allowed, source_runs, run, literals, kit) if message.startswith("address or marker")]
+            continue
+        if not path.startswith(oraclekit.DECLARED_DIRS + oraclekit.FROZEN_DIRS):
+            for number, line in enumerate(text.splitlines(), 1):
+                data = speclint.QUOTED.sub(lambda m: " " if m.group(0)[1:-1] in literals else " " + m.group(0)[1:-1] + " ", line)
+                for word in sorted(original_identifiers(data) & undeclared):
+                    hits.append("%s:%d: function %r is declared by no interface header" % (path, number, word))
+        for number, message in original_lint(text, ids, allowed, source_runs, run, literals, kit):
+            if message.startswith("fenced block"):
+                continue
+            if path.startswith(oraclekit.DECLARING_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
+                continue
+            if path.startswith(oraclekit.DECLARED_DIRS) and path not in oraclekit.GENERATED and not message.startswith("address or marker"):
+                continue
+            hits.append("%s:%d: %s" % (path, number, message))
+    return hits
+
+
+PLANTED = {
+    "layout.json": LEAK_LAYOUT.encode(),
+    "data/x.json": b'{"k": "first second", "s": "UpdateMeteorShower", "n": 1}\n',
+    "docs/a.md": ('# a\n\nUse `g_meteorNextStrike` and `meteorTimer`; the strike is at 0x437de0.\n'
+                  'Set "first second", not "g_meteorNextStrike last", nor "localTargetZ".\n'
+                  'Call `UpdateMeteorShower` each tick, see src/map/meteors.h and `weapons.cpp:1529`.\n'
+                  'Call StartScript(script, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0) now.\n'
+                  '```sh\nuv run tools/x.py\n```\nIt starts the script "RockUnit" and "".\n').encode(),
+    "docs/b.md": b'Quote "tickCount <= g_meteorNextStrike" and "first".\n',
+    "reference/scenarios/s.txt": b'# takes the UpdateMeteorShower path, "first second" and "second"\n',
+    "tests/replay/m/a.txt": b"tick 1 2 3 4 5 6 7 8 9 10 11\nCall StartScript(script, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)\n",
+    "interfaces/m.h": b"void OtherCall(int tickCount);\n// FUNCTION: 0x437de0\n",
+    "runtime/sqrt.c": b"/* at 0x437de0 */\nint localTargetZ;\n#include \"meteors.h\"\n",
+    "tools/t.py": b"# from src/game/meteors.cpp\nx = 'localTargetZ'\n",
+    "reference/frames/f.bin": b"\xff\xfe0x437de0",
+}
+
+
+class OriginalLeakCheckTest(unittest.TestCase):
+    def source(self, root: Path) -> None:
+        (root / "src").mkdir()
+        (root / "src" / "meteors.cpp").write_text(LEAK_SOURCE + 'void Fire(void) { StartScript("RockUnit"); }\n')
+
+    def test_planted_leaks_give_the_same_hits_as_the_original_check(self):
+        imported = frozenset({"runtime/sqrt.c"})
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = Path(tmp)
+            self.source(root)
+            expected = original_leak_check(PLANTED, root, imported)
+            self.assertGreaterEqual(len(expected), 18, expected)
+            self.assertTrue(any("identifier 'localTargetZ'" in h for h in expected), expected)
+            self.assertEqual(oraclekit.leak_check(PLANTED, root, imported=imported), expected)
+            for _ in range(2):
+                parts = oraclekit.Parts(Path(out) / "cache")
+                self.assertEqual(oraclekit.leak_check(PLANTED, root, imported=imported, parts=parts), expected)
+            self.assertEqual(parts.misses, 0)
+
+    def test_speclint_lint_gives_the_original_problems_with_and_without_the_shortcuts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.source(root)
+            ids, runs, literals = speclint.source_index(root, speclint.DEFAULT_RUN)
+            kit = oraclekit.structured_text(PLANTED)
+            for path, data in PLANTED.items():
+                text = oraclekit.text_of(data)
+                if text is None:
+                    continue
+                expected = original_lint(text, ids, set(), runs, speclint.DEFAULT_RUN, literals, kit)
+                self.assertEqual(speclint.lint(text, ids, set(), runs, speclint.DEFAULT_RUN, literals, kit), expected, path)
+                within = oraclekit.OwnText() if oraclekit.structured(path) else oraclekit.KitSpans(kit)
+                self.assertEqual(speclint.lint(text, ids, set(), runs, speclint.DEFAULT_RUN, literals, within,
+                                               speclint.identifiers(text)), expected, path)
+
+    def test_a_structured_file_missing_from_the_structured_text_stops_the_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.source(root)
+            texts = oraclekit.structured_texts(PLANTED)
+            self.assertIn("data/x.json", texts)
+            original = oraclekit.structured_texts
+            try:
+                oraclekit.structured_texts = lambda files: {p: t for p, t in original(files).items() if p != "data/x.json"}
+                with self.assertRaises(RuntimeError) as e:
+                    oraclekit.leak_check(PLANTED, root)
+                self.assertIn("data/x.json", str(e.exception))
+            finally:
+                oraclekit.structured_texts = original
 
 class ReplaySchemaKitTest(unittest.TestCase):
     def test_the_kit_schema_drops_the_source_fields_and_renames_the_code_tables(self):

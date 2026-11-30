@@ -1076,13 +1076,15 @@ def structured(path: str) -> bool:
     return path not in GENERATED and (path.endswith(".json") or path.startswith(STRUCTURED_DIRS))
 
 
-def structured_text(files: dict[str, bytes]) -> str:
+def structured_texts(files: dict[str, bytes]) -> dict[str, str]:
+    """{path: text} of the kit's text files that define names, in path order."""
+    return {path: text for path in sorted(files) if structured(path) and (text := text_of(files[path])) is not None}
+
+
+def structured_text(files: dict[str, bytes], texts: dict[str, str] | None = None) -> str:
     """The text of the kit's files that define names, and the kit's own file names."""
-    parts = [path.replace("/", " ") for path in files]
-    for path in sorted(files):
-        if structured(path) and (text := text_of(files[path])) is not None:
-            parts.append(text)
-    return "\n".join(parts)
+    texts = structured_texts(files) if texts is None else texts
+    return "\n".join([path.replace("/", " ") for path in files] + list(texts.values()))
 
 
 CACHE_ENV = "BT_ORACLEKIT_CACHE"
@@ -1102,6 +1104,21 @@ def tool_digest() -> str:
         data = (Path(__file__).resolve().parent / name).read_bytes()
         h.update(b"%s\0%d\0" % (name.encode(), len(data)) + data)
     return h.hexdigest()
+
+
+def is_strings(value) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+SHAPES = {
+    "source": lambda v: isinstance(v, dict) and set(v) == {"ids", "tokens", "literals", "functions", "types"}
+    and all(is_strings(x) for x in v.values()),
+    "identifiers": is_strings,
+    "source-names": lambda v: isinstance(v, list) and all(
+        isinstance(x, list) and len(x) == 2 and type(x[0]) is int and isinstance(x[1], str) for x in v),
+    "spans": lambda v: isinstance(v, dict) and all(isinstance(k, str) and type(x) is bool for k, x in v.items()),
+}
+SHAPES["source-names-py"] = SHAPES["source-names"]
 
 
 class Parts:
@@ -1132,7 +1149,7 @@ class Parts:
             return None
         try:
             entry = json.loads(path.read_text(encoding="utf-8"))
-            if entry.get("key") != key or "value" not in entry:
+            if entry.get("key") != key or "value" not in entry or not SHAPES[kind](entry["value"]):
                 return None
             os.utime(path)
         except (OSError, ValueError, AttributeError):
@@ -1167,12 +1184,13 @@ class Parts:
         return value
 
     def prune(self, days: float = CACHE_DAYS) -> int:
-        """Remove the entries no export has used for `days` days (a hit renews an entry); returns how many."""
+        """Remove the entries (and left temporary files) of this tool's kinds that no export has used for `days` days (a hit
+        renews an entry); returns how many. Nothing else under the directory is touched."""
         if self.directory is None or not self.directory.is_dir():
             return 0
         cutoff = time.time() - days * 86400
         removed = 0
-        for path in self.directory.glob("*/*/*"):
+        for path in (p for kind in SHAPES for pattern in ("*/*.json", "*/*.tmp") for p in (self.directory / kind).glob(pattern)):
             try:
                 if path.is_file() and path.stat().st_mtime < cutoff:
                     path.unlink()
@@ -1369,7 +1387,8 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
     sources = source_parts(root, parts)
     source_ids, source_runs, literals = index if index is not None else source_index(sources, run)
     allowed = allowed_identifiers(files, parts)
-    spans = KitSpans(structured_text(files), parts)
+    texts = structured_texts(files)
+    spans = KitSpans(structured_text(files, texts), parts)
     declared = declared_names(files, parts)
     undeclared = source_functions(root, sources) - declared
     headers = {Path(p).name for p in files if p.startswith(DECLARED_DIRS) and p.endswith(".h")}
@@ -1381,7 +1400,12 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
             continue
         kind = "source-names-py" if path.endswith(".py") else "source-names"
         hits += source_file_hits(path, text, headers, parts.part(kind, files[path], lambda: source_names(path, text)))
-        within = OwnText() if structured(path) else spans
+        if structured(path):
+            if texts.get(path) != text:
+                raise RuntimeError("leak_check: %s is structured but its text is not part of the kit's structured text" % path)
+            within = OwnText()
+        else:
+            within = spans
         words = set(file_identifiers(files[path], parts))
         if path in imported:
             hits += ["%s:%d: %s" % (path, number, message) for number, message in

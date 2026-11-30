@@ -1,0 +1,231 @@
+# The presentation gate
+
+`tools/presentationgate.py` judges a presentation by what it draws, plays and sends for a stored recording, and by nothing
+else. It is the gate of a presentation module (`docs/presentation-interface.md`), as `tools/coregate.py` is the gate of a core.
+The inputs are the recordings of `reference/presentation/` (`docs/presentation-recordings.md`), and the outputs are compared
+with the stored logs of the same runs.
+
+    uv run tools/presentationgate.py --check --tier --native --game-dir ~/.ta              # the native proof, the gate tier
+    uv run tools/presentationgate.py --check SCENARIO ... --scope interface --native       # some scenarios, one scope
+    uv run tools/presentationgate.py --check --module MODULE.wasm --game-dir ~/.ta         # a presentation module
+    uv run tools/presentationgate.py --list                                                 # the frames each scope is non-empty in
+
+Each scenario and scope prints one line, `equal` or `differs: <first difference>`. The exit status is 0 when every compared
+scope is equal, 1 when one differs and 2 on an error. `--jobs N` hosts N scenarios at once, each holding one of the machine's
+run slots.
+
+## How it works
+
+The **host** is the exe in test mode. Given `-testpresent presentation.bin` it does not run the simulation: it reads the
+recording frame by frame and, for each frame, gives the presentation the frame's input (`PresentationFrameInput`: the input
+events, the sim events, the steps and the view in the module's `view` region). What the presentation draws, plays, and sends
+through `display`, `sound`, `interface` and `commands` goes to the engine's own recorders, which write, in the run directory,
+`display.txt`, `scopes.txt`, `sound.txt`, `ui.txt` and `commands.txt` in the formats of a native test-mode run. Areas and log
+text come from the code that wrote the stored data, so no second copy of those rules exists.
+
+What a presentation is **given** is the recording and the game's data files, and nothing of what it is judged on. The stored
+outputs (`reference/sounds`, `ui`, `commands`, `display`, `displaylists` and the `scopes.txt` of a recording) are never put in
+the host's game copy. The gate checks it in code: `host_inputs` lists what is put there (the recording unpacked into a
+scratch directory, and a module), and `forbidden_inputs` refuses a file under `reference/` or one whose bytes are those of a
+stored output, whatever its name.
+
+What a presentation is **judged on** is the comparison below, per scope, with the stored data of the same scenario.
+
+**The presentations behind the host.**
+
+- `--module` loads a WASM presentation module (the one the clean-room engine builds) through its `wasm/modules.json` row.
+  The host's module switch is `testmodule`; a gate run against a host without it stops with exit status 2.
+- `--native` is the proof of the host and the comparison, not of a presentation. The scenario is first played natively with
+  `-testrecord` and `-testdisplay all`; that run's own `displaylist.txt`, `sound.txt`, `ui.txt`, `commands.txt` and
+  `scopes.txt` are the feeder's files (`-testfeed`), and the host replays them through the same recorders. The host's
+  outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must say `equal` in every scope,
+  and it must say `differs` for the three faults below. A scenario that loads a save (`load-midgame`, `load-targets`) is left
+  out of the native proof and printed as `left out`.
+
+## The four scopes
+
+A frame's items are in exactly one of `battle`, `interface` and `frontend` (`docs/presentation-recordings.md`, "The rule"):
+a frame with no view is all `frontend`; in a frame with a view an item on `screen` inside the battle view `128 32 640 448`
+is `battle` and every other item is `interface`. The sounds are the fourth scope. The comparison is this partition and no
+other, so the four together are the whole of it:
+
+| Scope | Holds | Compared with |
+| --- | --- | --- |
+| `battle` | The items of the battle view: terrain, units, features, projectiles, explosions, fog, selection boxes, drawn on `screen` inside `128 32 640 448`. | The `bc bo bs` columns of `scopes.txt`, against the stored `scopes.txt`. |
+| `interface` | The panels, minimap, menus and dialogs drawn over a battle, the items on other targets, the frame line and the cursor line of a frame with a view; the UI log; the commands the interface sends. | The `ic io is` columns; `ui.txt` against `reference/ui`; `commands.txt`, decoded by `tools/interfacelog.py`, against `reference/commands`. |
+| `frontend` | The items of the frames with no view: the loading screens before every match and the frontend's menus; the frame and cursor lines of those frames. | The `fc fo fs` columns. |
+| `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
+
+A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
+stored UI or sound log that is missing is a difference (one scenario, `los-radar-cloak`, has none: the reference run wrote an empty sound log, so its sound scope is judged by the `sc` column and the tail's count alone).
+
+`display` is not a scope but a cross-check that is always run: the host's `display.txt` as a whole against
+`reference/display`, one digest for each frame whatever its scope. It catches an item that is in no scope's column but
+changes the frame, and names the same frame as the scope that differs.
+
+**The first difference** is named as `frame F, tick T, item I`, as `tools/displaylog.py` names it. For the digest columns the
+item is the column that differs: `count`, `ordered` or `set` (and `digest` for the sound pair, `tail` for the tail line),
+`frame` when the files do not hold the same frames, and `digest line N` for `display`. For `ui`, `sound` and `commands` the
+item is the line (`line N`), the tick is the one the line starts with, and the frame is the first frame drawn at or after
+that tick. A digest says that a frame differs, not which item: when the host also writes `displaylist.txt`, run
+`tools/displaylog.py compare` on it and the stored list of `reference/displaylists/` for the item.
+
+### Which scenarios exercise each scope
+
+`--list` prints, for each of the 104 stored recordings, its frames and the number of them in which each scope is non-empty:
+
+- `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
+  104. `frontend-skirmish` (`frontend 1`) is the one that plays the menus: 275 of its frames have no view, from the main menu
+  through Single, Skirmish and Select Map to Start.
+- `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
+  non-empty in the same frames, as many as the scenario has frames with a view. The scenarios that open the interface's
+  own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`, `ui-share-chat`,
+  `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`, `ui-scroll-groups`,
+  `ui-antinuke-range`, `display-tab-menu`, `display-chat-dither` and `display-debug-overlay`. Only these and
+  `frontend-skirmish` and `los-radar-cloak` have stored interface commands.
+- `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
+  combat scenarios: `long-great-divide-2p` and `long-greenhaven-8p` (over 2,400 frames with sounds each), `skirmish4-long`,
+  `orders-guard-attacked`, `edges-targeting-lead`, `mission-radius`, `edges-economy-targeting`, `save-targets`, `load-targets`,
+  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish` carries the menus' sounds.
+
+## The known gaps of the view
+
+25 rows of `docs/view.md` ("The reads") are `Left out:`, 11 read only by the menus and setup screens, 6 only by the debug
+overlays, 5 network state for the music's mood, and 3 others. A row is left out of the view because no display, sound or
+command of the play depends on it, so a module that never sees it can still be equal. This section says, for each scope,
+which rows a function that scope runs reads, by `data/access_presentation/<scenario>.csv` (the reads of the reference
+scenarios) and, where the access data is silent, by judgement, which it says. A function belongs to the scope of what it
+draws.
+
+The access data covers the ticks of a match. It shows no read of a menu function, in `frontend-skirmish` or any other
+scenario, so "the menus read these rows" below is the view's own classification, not a read this repository logged.
+
+### `battle`
+
+No left-out row is read by a function that draws only the battle view. One is read by the battle frame's drawing, which draws the
+battle and the interface of a frame:
+
+| Row | Function and scenarios | Handled |
+| --- | --- | --- |
+| `bits_2a44` | the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Read to decide whether debug mode is on, which the recording carries as input events (F11 and the keys); the overlay's items are in these two recordings, and nothing of the row is needed to draw them. |
+| `AiSearchGoal::active`, `AiSearchGoal::count` | None: the access data has no reader. Judgement: the debug overlay masks 0x1 and 0x2 of `endGameFlags` draw them over the battle view. | No stored scenario turns those masks on (`display-debug-overlay` picks the occupancy overlay with its two `m` keys), so the battle comparison never reaches them. A module that draws them is not judged on them. |
+| `Unit::f_1f`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data has presentation readers only for `Unit::f_1f` (the unit information panel, interface, below). Judgement: the other debug rows are drawn by the same overlays. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
+
+### `interface`
+
+| Row | Function and scenarios | Handled |
+| --- | --- | --- |
+| `Unit::f_1f` | the unit information panel in `ui-antinuke-range` | Judgement: the panel reads it for its debug text only, so with the debug masks clear no display depends on it and the comparison never reaches it. |
+| `bits_2a44` | the options panel's opening, layout and click handling in `ui-dialogs`; the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Network state that picks the options panel's lines; the panel is in the `ui-dialogs` recording, where it draws the same items whatever the row holds (the human game is not a network game). |
+| `block` | the options panel's opening in `ui-dialogs` | The options the panel may restore. The recording carries the clicks that change them; the panel's items are in `ui-dialogs`. |
+| `g_emptyText` | The `StringRef` constructor, in scenarios with menus and dialogs (`ui-dialogs`, `ui-build-menu`, `ui-share-chat`, `display-tab-menu`, `display-chat-dither`, `ui-scroll-groups`) | A constant, the empty string. No handling needed. |
+| `BroadcastToggleFlags::b0` | No reader in the access data | A key's toggle bit, presentation state of the input: it comes from the input events of the recording. |
+| `AiSearchGoal::*`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data names no presentation reader (`Unit::list2` is read by the orders, `Unit::f_3b` by the weapons) | Debug overlays, not turned on by any scenario, as for `battle`. |
+
+### `frontend`
+
+The 11 menu rows are the ones that matter here: `Player::alliedBy`, `Player::id`, `Player::joinTime`, `Player::ping`,
+`Player::rejectReason`, `PlayerInfoEntry::info`, `UnitDef::fbiChecksum`, `UnitDef::norestrict`, `difficulty`, `g_quirks` and
+`sides`. The view says that they are read only by the menus and setup screens, and that the match setup supplies them. The
+`frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, and the 275 menu
+frames of `frontend-skirmish`.
+
+| Rows | Reached by `frontend`? | Handled |
+| --- | --- | --- |
+| `difficulty`, `sides`, `g_quirks` | Judgement: the skirmish setup screens `frontend-skirmish` passes through (Single, Skirmish, Select Map, the player slots) draw the side and the difficulty. The access data cannot confirm it. | The items are in the stored recording `frontend-skirmish`, which holds those frames: what the module draws for them is compared there. The values the screens read are the match setup's, which the host gives the module with the setup, not in a frame's view. |
+| `Player::alliedBy`, `Player::id`, `Player::joinTime`, `Player::ping`, `Player::rejectReason`, `PlayerInfoEntry::info` | No. They are the multiplayer lobby's (the player list, the join messages, the ping column, the reject message). No scenario enters the multiplayer menus. | The comparison never reaches them: no recording holds a lobby frame. A module's lobby is not judged. |
+| `UnitDef::fbiChecksum`, `UnitDef::norestrict` | No. The checksum is read when a game is set up for a network, and the restriction by the setup's unit list. `frontend-skirmish` sets neither. | Never reached, as above. |
+
+The loading frames draw from the data files only, with the 3 frames' items in every scenario's `frontend` columns.
+
+### `sound`
+
+| Rows | Function and scenarios | Handled |
+| --- | --- | --- |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 104 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
+
+A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
+at another time is.
+
+### The three others
+
+`BroadcastToggleFlags::b0`, `g_emptyText` and `block` are in the `interface` table: an input toggle, a constant and the
+options panel's copy.
+
+## The faults the gate must catch
+
+`tools/test_presentationgate.py` holds three cases, at the comparison level on synthetic and stored data, and, when the
+engine hosts a recording, on the native proof with the fault made in the feeder's files before the host runs:
+
+- **An echo.** A feed built from the stored outputs (the stored sound, UI and command logs and the stored display lists,
+  which exist only for the ticks of a scenario's `frames` line) cannot hold the frames after the list, so the scopes differ
+  at the first frame the list lacks, and `forbidden_inputs` refuses to put the stored files in the host's copy at all.
+- **A dropped draw.** One item line removed from a frame's display list changes the `count` of the scope that holds it, at
+  that frame.
+- **A reordered draw.** Two dependent items (one target, overlapping areas) swapped change the `ordered` and, because their
+  layers swap, the `set` digest of their scope, at that frame.
+
+## What the native proof does not show
+
+- The scope of an item is that of the recorders that saw its clip rectangle. The Python function that builds a scopes.txt from
+  a display list (the one the unit tests use) takes the item's area for its clip, which is exact for `display-tab-menu` and
+  `ui-click-select` and not for every frame of `ui-dialogs`, where an interface item has an area inside the battle view.
+  Judging a module never uses it: the module is compared with the stored `scopes.txt`.
+- A native run has the engine's own presentation behind the recorders, not a module behind the interface, so a gap of the
+  view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
+
+## Running a module
+
+`-testpresent presentation.bin -testmodule NAME` (and `--testpresent` with `--testmodule` of `tools/playtest.py`, `testmodule=` of
+`tracediff.play`) hosts a presentation module in place of the native feeder: `NAME` is a `.wasm` in the game copy, placed with `put`
+(`presentationgate.host_inputs` does it), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
+WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
+on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
+`commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in the host's glue. Without the switch
+nothing of this runs.
+
+What the host puts in the module's memory:
+
+- **The view.** The frame's `PlayerView`, whole, at the `view` region's base (the base the manifest's layout gives it), when it differs
+  from what the region holds; the frame input's `view` is that address, or 0 while no match is loaded. The region keeps the last view
+  across a frame with no view.
+- **The frame input.** `PresentationFrameInput`, then the `inputs` array, then the `events` array, one after the other from the base
+  of the scratch area (65536 bytes, `scratch` of the manifest). The scratch area is where the ABI already puts the copy of a
+  slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
+  than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
+  with `frame N: the input arrays take X bytes and the scratch area holds Y`.
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width` and `height`, passed to `Load`
+  once, before the first frame is hosted.
+
+`Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The
+fuel counter is set before each call to the row's `fuel_budget`, or 2147483647 when the row has none (it has none). A frame must make
+one display `FrameBegin` and one `FrameEnd`, and starts on `screen` with its whole surface as the clip; `Target` refuses a name no
+`TargetCreate` made. A trap, an import refusal or running out of fuel ends the run with exit status 2 and the loader's message
+(`presentation trapped at tick N: ...`, `presentation ran out of fuel at tick N: ...`).
+
+`Send` refuses in this order, and the first fault is the one reported: a pointer outside the module's memory
+(`pointer argument 0 is outside the module memory`), an event that runs past it (`the event runs past the module memory`), a kind that
+is not a `PresentationCommandKind` (`the kind is not a PresentationCommandKind`), then a size other than the kind's payload's
+(`the size is not the payload's size of its kind`), each prefixed `import Send: `.
+
+The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
+and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls
+and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault
+of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three
+header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts the earlier refusal; `trap_unreachable`, `fuel_loop`
+and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call. A fixture is not equal to a
+real presentation.
+
+## Known gaps of the recording
+
+The recording holds a frame's inputs and nothing else, so a frame-driven module cannot reproduce four details of the stored logs. The gate leaves each out of the comparison, and no stored data changes:
+
+- **The stamp of an `input` record** of the UI log. The host stamps an input with the tick of the frame that handles it. The native run stamps an `input T.F` event with the tick it was queued at, the frame before. The gate accepts an `input` record whose two stamps are the frame's tick or the tick before it, and compares the stamp as any other field otherwise: an input delivered later than that differs.
+- **Sounds asked after the last frame** that the `tail` row of `scopes.txt` does not count (`ui-dialogs` has three at tick 61). The gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`).
+- **UI records after the last frame.** A run ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).
+- **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
+- **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.
+- **Sound stamps.** A native sound asked by a mouse selection is stamped one tick before the frame's tick, and a module's `Play` carries no tick, so the host stamps with the frame's tick. In the `sound` scope the gate accepts a sound line whose two stamps are the frame's tick or the tick before it, and compares the stamp otherwise. Because the `sh` digest of `scopes.txt` covers the stamps, the `sound` scope compares the `sc` count and the sound log lines and not `sh`, so a stamp one tick off does not fail a correct module.
+- **A recording with no frames** is a difference in every scope: with no frame there is no tick to relate a log line to.
+- **A missing stored UI or sound log** is a difference in its scope. A run in which no scenario is compared fails.

@@ -447,7 +447,8 @@ def play(exe: Path, scenario: Path, game_dir: str | None, dump: int | None, time
          put: dict[str, Path] | None = None, collect: tuple[str, ...] = (), xserver: bool = False,
          blockscan_verify: bool = False, testdisplay: str | None = None,
          started: Callable[[subprocess.Popen], None] | None = None, testreplay: str | None = None,
-         testcommands: Path | None = None, testrecord: bool = False) -> Path:
+         testcommands: Path | None = None, testrecord: bool = False, testpresent: str | None = None,
+         testfeed: str | None = None, testmodule: str | None = None) -> Path:
     """Run the exe on the scenario with playtest.py, in `env` (default: this process's); the run's directory.
 
     `put` maps a path in the run's game copy to a file placed there before the exe starts, and each path of
@@ -458,6 +459,9 @@ def play(exe: Path, scenario: Path, game_dir: str | None, dump: int | None, time
     `testreplay` (a path in the run's game copy, placed there with `put`) makes the exe draw that display list instead of playing on.
     `testcommands` (a run's commands.txt) plays the file's commands instead of the scenario's (docs/commands.md, section 2.2).
     `testrecord` runs with -testrecord, which writes presentation.bin and scopes.txt (docs/presentation-recordings.md).
+    `testpresent` (a presentation.bin in the run's game copy, placed there with `put`) hosts a presentation module on that recording
+    instead of playing on, and `testfeed` (a directory of the game copy, filled with `put`) is the native feeder that stands in for the module;
+    `testmodule` (a .wasm in the game copy, placed with `put`) is a presentation module the host loads in its place (one of the two).
     """
     cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario)]
     for dest, src in (put or {}).items():
@@ -476,6 +480,12 @@ def play(exe: Path, scenario: Path, game_dir: str | None, dump: int | None, time
         cmd += ["--testcommands", str(testcommands)]
     if testrecord:
         cmd.append("--testrecord")
+    if testpresent is not None:
+        cmd += ["--testpresent", testpresent]
+    if testfeed is not None:
+        cmd += ["--testfeed", testfeed]
+    if testmodule is not None:
+        cmd += ["--testmodule", testmodule]
     if timeout is not None:
         cmd += ["--testmode-timeout", f"{timeout:g}"]
     if poison:

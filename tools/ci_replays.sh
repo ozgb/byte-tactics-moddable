@@ -16,6 +16,8 @@ for candidate in python3 python; do
 done
 [ -n "$py" ] || { echo "ci_replays.sh: no python3 or python on PATH" >&2; exit 1; }
 "$py" tools/replay_subsystems.py check
+"$py" tools/test_presentationgate.py
+"$py" tools/test_presentationhost.py
 "$py" tools/test_renumber_orders.py
 
 if [ "$(basename "${runner:-none}")" = wine ]; then
@@ -42,6 +44,7 @@ rows() {
 for t in block_test ref_test pathfinding_writer_test economy_writer_test features_writer_test targeting_writer_test los_radar_writer_test map_writer_test players_writer_test ai_writer_test units_writer_test weapons_writer_test orders_writer_test movement_writer_test scripts_writer_test units_hash_test request_guard_test view_block_test replay_test; do
   run "$t" "$t" "$bindir/$t.exe"
 done
+run presentation_host_test presentation_host_test "$bindir/presentation_host_test.exe"
 while IFS=$'\t' read -r log name; do
   run "$log" replay_native_test "$bindir/replay_native_test.exe" "$rec/$name"/*.txt
 done < <(rows native)

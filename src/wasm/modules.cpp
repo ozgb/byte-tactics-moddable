@@ -31,7 +31,7 @@ struct Loaded {
     unsigned baselineLow;
     unsigned baselineHigh;
     unsigned fuelMax;
-    unsigned fuelMaxTick;
+    int fuelMaxTick;
     int haveFuel;
 };
 
@@ -533,10 +533,17 @@ void __stdcall ModulesCheckStatics(unsigned tick)
     for (unsigned i = 0; i < s_loadedCount; i++) {
         Loaded& loaded = s_loaded[i];
         unsigned used;
+        int loadTick;
+        if (GlueFuelTakeLoad(loaded.glue, &used, &loadTick) && (!loaded.haveFuel || used > loaded.fuelMax)) {
+            loaded.haveFuel = 1;
+            loaded.fuelMax = used;
+            loaded.fuelMaxTick = loadTick;
+            fuelChanged = 1;
+        }
         if (GlueFuelClose(loaded.glue, &used) && (!loaded.haveFuel || used > loaded.fuelMax)) {
             loaded.haveFuel = 1;
             loaded.fuelMax = used;
-            loaded.fuelMaxTick = tick;
+            loaded.fuelMaxTick = (int)tick;
             fuelChanged = 1;
         }
     }
@@ -546,7 +553,7 @@ void __stdcall ModulesCheckStatics(unsigned tick)
             fprintf(file, "bt-fuel 1\n");
             for (unsigned i = 0; i < s_loadedCount; i++)
                 if (s_loaded[i].haveFuel)
-                    fprintf(file, "%s\t%u\t%u\n", s_loaded[i].glue->def->name, s_loaded[i].fuelMax, s_loaded[i].fuelMaxTick);
+                    fprintf(file, "%s\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].fuelMax, s_loaded[i].fuelMaxTick);
             fclose(file);
         } else {
             ModulesFatal("testmode: cannot write fuel.txt");

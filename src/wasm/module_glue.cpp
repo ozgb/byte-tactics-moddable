@@ -620,6 +620,14 @@ void FuelBegin(GlueModule* glue)
     int tick = g_game != nullptr ? g_game->ticks : -1;
     if (glue->fuelOpen && glue->fuelTick == tick)
         return;
+    if (glue->fuelOpen) {
+        unsigned used = (unsigned)(glue->fuelBudget - FuelLeft(glue));
+        if (!glue->fuelLoadPending || used > glue->fuelLoadUsed) {
+            glue->fuelLoadPending = 1;
+            glue->fuelLoadUsed = used;
+            glue->fuelLoadTick = glue->fuelTick;
+        }
+    }
     FuelSet(glue, glue->fuelBudget);
     glue->fuelOpen = 1;
     glue->fuelTick = tick;
@@ -976,6 +984,7 @@ int __stdcall GlueBind(GlueModule* glue, wl_loader* loader, wl_module* module, u
     glue->module = module;
     glue->fuelBudget = fuelBudget;
     glue->fuelOpen = 0;
+    glue->fuelLoadPending = 0;
     glue->region = nullptr;
     glue->world = nullptr;
     const char* interfaceName = wl_module_text(loader, wl_module_name(module), "interface");
@@ -1036,6 +1045,16 @@ int __stdcall GlueFuelClose(GlueModule* glue, unsigned* used)
         return 0;
     glue->fuelOpen = 0;
     *used = (unsigned)(glue->fuelBudget - FuelLeft(glue));
+    return 1;
+}
+
+int __stdcall GlueFuelTakeLoad(GlueModule* glue, unsigned* used, int* tick)
+{
+    if (!glue->fuelLoadPending)
+        return 0;
+    glue->fuelLoadPending = 0;
+    *used = glue->fuelLoadUsed;
+    *tick = glue->fuelLoadTick;
     return 1;
 }
 

@@ -372,5 +372,24 @@ class NativeProof(unittest.TestCase):
         self.assertTrue(any(isinstance(v, gate.Difference) for v in result.values()))
 
 
+class ResultJson(unittest.TestCase):
+    def test_the_first_difference_of_each_scope_without_the_stored_value(self) -> None:
+        results = {
+            "a": {"battle": None, "sound": gate.Difference(3, 9, "line 2", "stored X, got Y"), "display": "no stored display digest"},
+            "b": {"battle": gate.Difference(1, 1, "count", "stored 1, got 2"), "sound": gate.Difference(1, 1, "line 1", "z")},
+            "c": "left out",
+        }
+        got = gate.result_json(["a", "b", "c"], results)
+        self.assertEqual(got["verdict"], "differs")
+        self.assertEqual(got["scopes"]["battle"], {"scenario": "b", "frame": 1, "tick": 1, "scope": "battle", "item": "count"})
+        self.assertEqual(got["scopes"]["sound"], {"scenario": "a", "frame": 3, "tick": 9, "scope": "sound", "item": "line 2"})
+        self.assertEqual(got["scopes"]["display"], "equal")
+        self.assertNotIn("stored", str(got))
+
+    def test_every_scope_equal_is_equal(self) -> None:
+        got = gate.result_json(["a"], {"a": {"battle": None, "display": "no stored display digest"}})
+        self.assertEqual(got, {"format": 1, "verdict": "equal", "scopes": {"battle": "equal", "display": "equal"}})
+
+
 if __name__ == "__main__":
     unittest.main()

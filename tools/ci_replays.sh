@@ -18,6 +18,7 @@ done
 "$py" tools/replay_subsystems.py check
 "$py" tools/test_presentationgate.py
 "$py" tools/test_presentationhost.py
+"$py" tools/test_renumber_orders.py
 
 run() {
   local log=$1 want=$2

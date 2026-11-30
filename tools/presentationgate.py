@@ -374,16 +374,21 @@ def swap_items(text: str, frame: int, first: int, second: int) -> str:
 
 
 @functools.cache
+def lf_digest(data: bytes) -> str:
+    """The sha256 of `data` with CRLF read as LF, so a copy written in text mode on Windows is still the stored output."""
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def stored_digests() -> dict[str, str]:
     """The sha256 of each stored output file (sounds, ui, commands, display, displaylists and scopes.txt, unpacked), by path."""
     found: dict[str, str] = {}
     for directory in (SOUNDS, UI, COMMANDS, DISPLAY):
         for path in sorted(directory.glob("*.txt")):
-            found[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+            found[str(path)] = lf_digest(path.read_bytes())
     for path in sorted(DISPLAYLISTS.glob("*.txt.xz")):
-        found[str(path)] = hashlib.sha256(lzma.decompress(path.read_bytes())).hexdigest()
+        found[str(path)] = lf_digest(lzma.decompress(path.read_bytes()))
     for path in sorted(PRESENTATIONS.glob(f"*/{SCOPES_FILE}.xz")):
-        found[str(path)] = hashlib.sha256(lzma.decompress(path.read_bytes())).hexdigest()
+        found[str(path)] = lf_digest(lzma.decompress(path.read_bytes()))
     return found
 
 
@@ -394,7 +399,7 @@ def forbidden_inputs(files: dict[str, Path], stored: dict[str, str] | None = Non
     known = set(stored.values())
     bad = []
     for dest, source in sorted(files.items()):
-        if REFERENCE in source.resolve().parents or hashlib.sha256(source.read_bytes()).hexdigest() in known:
+        if REFERENCE in source.resolve().parents or lf_digest(source.read_bytes()) in known:
             bad.append(dest)
     return bad
 

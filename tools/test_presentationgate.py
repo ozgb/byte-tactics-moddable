@@ -286,8 +286,11 @@ class Echo(unittest.TestCase):
                 copy = where / "copy.txt"
                 copy.write_bytes(stored.read_bytes())
                 self.assertEqual(gate.forbidden_inputs({"x.txt": copy}), ["x.txt"])
+                crlf = where / "crlf.txt"
+                crlf.write_bytes(stored.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+                self.assertEqual(gate.forbidden_inputs({"x.txt": crlf}), ["x.txt"])
             unpacked = where / "list.txt"
-            unpacked.write_text(stored_list(CHAT), encoding="latin-1")
+            unpacked.write_bytes(stored_list(CHAT).encode("latin-1"))
             self.assertEqual(gate.forbidden_inputs({gate.LIST_FILE: unpacked}), [gate.LIST_FILE])
             with self.assertRaises(gate.Error):
                 gate.assert_clean(gate.host_inputs(recording), [unpacked])
@@ -331,7 +334,7 @@ class NativeProof(unittest.TestCase):
             text = path.read_text(encoding="latin-1")
             views = stored_views(TINY)
             frame = first_frame_with(text, "battle", views)
-            path.write_text(gate.drop_item(text, frame.number, frame.items.index(gate.split_scopes(frame, views[frame.number])["battle"][0])), encoding="latin-1")
+            path.write_text(gate.drop_item(text, frame.number, frame.items.index(gate.split_scopes(frame, views[frame.number])["battle"][0])), encoding="latin-1", newline="\n")
 
         result = self.run_scenario(mutate=mutate)
         self.assertIsInstance(result["battle"], gate.Difference)
@@ -344,7 +347,7 @@ class NativeProof(unittest.TestCase):
             for frame in displaylog.parse_layered(text):
                 pair = gate.dependent_pair(frame)
                 if pair:
-                    path.write_text(gate.swap_items(text, frame.number, *pair), encoding="latin-1")
+                    path.write_text(gate.swap_items(text, frame.number, *pair), encoding="latin-1", newline="\n")
                     return
             raise AssertionError("no dependent pair")
 
@@ -356,11 +359,11 @@ class NativeProof(unittest.TestCase):
         def mutate(feed: Path) -> None:
             for name in feed.iterdir():
                 name.unlink()
-            (feed / "commands.txt").write_text("bt-commands 3\n")
-            (feed / "scopes.txt").write_text("bt-presentation-scopes 1\n")
-            (feed / gate.LIST_FILE).write_text(stored_list(TINY), encoding="latin-1")
-            (feed / gate.SOUND_FILE).write_text(gate.load_stored(TINY).sound or "")
-            (feed / gate.UI_FILE).write_text(gate.load_stored(TINY).ui or "")
+            (feed / "commands.txt").write_text("bt-commands 3\n", newline="\n")
+            (feed / "scopes.txt").write_text("bt-presentation-scopes 1\n", newline="\n")
+            (feed / gate.LIST_FILE).write_text(stored_list(TINY), encoding="latin-1", newline="\n")
+            (feed / gate.SOUND_FILE).write_text(gate.load_stored(TINY).sound or "", newline="\n")
+            (feed / gate.UI_FILE).write_text(gate.load_stored(TINY).ui or "", newline="\n")
 
         try:
             result = self.run_scenario(mutate=mutate)

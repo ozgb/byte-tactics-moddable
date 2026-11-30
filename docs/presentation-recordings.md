@@ -24,11 +24,20 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
-| 4 | 2 | Version, 1 |
+| 4 | 2 | Version, 2 |
 | 6 | 2 | Reserved, 0 |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
 | 12 | 2 | The display's width in pixels, 640 |
 | 14 | 2 | The display's height in pixels, 480 |
+| 16 | 4 | The seed of the C runtime's load stream: the scenario's `crt_seed` (`PresentationLoad.crtSeed`) |
+| 20 | 4 | `fromSave`: 1 when the match was loaded from a saved game, else 0 |
+| 24 | 4 | `cameraX`, a 32-bit signed integer: the saved game's camera scroll x in pixels, 0 unless `fromSave` is 1 |
+| 28 | 4 | `cameraZ`, a 32-bit signed integer: the saved game's camera scroll z in pixels, 0 unless `fromSave` is 1 |
+| 32 | 256 | The map's name, null padded (`PresentationLoad.map`) |
+
+The header is 288 bytes, and the frame records follow it. The seeds and the display size are written when the file is opened.
+`fromSave`, the camera and the map are written when the match has loaded, and a run that starts at the menus leaves them 0 and
+empty. For a `load` scenario the map is the saved game's, and the camera is the saved game's scroll.
 
 A **frame record** follows for each frame the run draws, in order, the first with frame number 1:
 

@@ -90,7 +90,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ## The known gaps of the view
 
-25 rows of `docs/view.md` ("The reads") are `Left out:`, 11 read only by the menus and setup screens, 6 only by the debug
+24 rows of `docs/view.md` ("The reads") are `Left out:`, 11 read only by the menus and setup screens, 5 only by the debug
 overlays, 5 network state for the music's mood, and 3 others. A row is left out of the view because no display, sound or
 command of the play depends on it, so a module that never sees it can still be equal. This section says, for each scope,
 which rows a function that scope runs reads, by `data/access_presentation/<scenario>.csv` (the reads of the reference
@@ -109,7 +109,7 @@ battle and the interface of a frame:
 | --- | --- | --- |
 | `bits_2a44` | the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Read to decide whether debug mode is on, which the recording carries as input events (F11 and the keys); the overlay's items are in these two recordings, and nothing of the row is needed to draw them. |
 | `AiSearchGoal::active`, `AiSearchGoal::count` | None: the access data has no reader. Judgement: the debug overlay masks 0x1 and 0x2 of `endGameFlags` draw them over the battle view. | No stored scenario turns those masks on (`display-debug-overlay` picks the occupancy overlay with its two `m` keys), so the battle comparison never reaches them. A module that draws them is not judged on them. |
-| `Unit::f_1f`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data has presentation readers only for `Unit::f_1f` (the unit information panel, interface, below). Judgement: the other debug rows are drawn by the same overlays. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
+| `Unit::f_1f`, `Unit::f_3b`, `Player::messages` | The access data has presentation readers only for `Unit::f_1f` (the unit information panel, interface, below). Judgement: the other debug rows are drawn by the same overlays. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
 
 ### `interface`
 
@@ -120,7 +120,7 @@ battle and the interface of a frame:
 | `block` | the options panel's opening in `ui-dialogs` | The options the panel may restore. The recording carries the clicks that change them; the panel's items are in `ui-dialogs`. |
 | `g_emptyText` | The `StringRef` constructor, in scenarios with menus and dialogs (`ui-dialogs`, `ui-build-menu`, `ui-share-chat`, `display-tab-menu`, `display-chat-dither`, `ui-scroll-groups`) | A constant, the empty string. No handling needed. |
 | `BroadcastToggleFlags::b0` | No reader in the access data | A key's toggle bit, presentation state of the input: it comes from the input events of the recording. |
-| `AiSearchGoal::*`, `Unit::f_3b`, `Unit::list2`, `Player::messages` | The access data names no presentation reader (`Unit::list2` is read by the orders, `Unit::f_3b` by the weapons) | Debug overlays, not turned on by any scenario, as for `battle`. |
+| `AiSearchGoal::*`, `Unit::f_3b`, `Player::messages` | The access data names no presentation reader (`Unit::f_3b` is read by the weapons) | Debug overlays, not turned on by any scenario, as for `battle`. |
 
 ### `frontend`
 
@@ -195,7 +195,7 @@ What the host puts in the module's memory:
   slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
   than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
-- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width` and `height`, passed to `Load`
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ` and `map`, passed to `Load`
   once, before the first frame is hosted.
 
 `Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The

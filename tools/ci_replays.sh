@@ -17,6 +17,13 @@ done
 [ -n "$py" ] || { echo "ci_replays.sh: no python3 or python on PATH" >&2; exit 1; }
 "$py" tools/replay_subsystems.py check
 
+if [ "$(basename "${runner:-none}")" = wine ]; then
+  wineserver=${WINESERVER:-wineserver}
+  mkdir -p "${WINEPREFIX:-$HOME/.wine}"
+  "$wineserver" -p
+  trap '"$wineserver" -k || true; "$wineserver" -w || true' EXIT
+fi
+
 run() {
   local log=$1 want=$2
   shift 2

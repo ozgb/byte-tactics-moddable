@@ -35,6 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import reference
+import renumber_orders
 import tracediff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,7 +97,8 @@ def stored_files(directory: Path) -> list[Path]:
 def scenario_recordings(subsystem: str) -> list[Path]:
     """The stored recordings of the subsystem that a scenario of reference/scenarios/ makes, long/ included."""
     skipped = playtest_recordings()
-    return [p for p in stored_files(RECORDINGS / subsystem) if recording_name(p) not in skipped]
+    derived = {p.resolve() for p in renumber_orders.DERIVED}
+    return [p for p in stored_files(RECORDINGS / subsystem) if recording_name(p) not in skipped and p.resolve() not in derived]
 
 
 def stored_recording(subsystem: str, scenario: str) -> Path:

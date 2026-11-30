@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "tests" / "replay" / "orders" / "mission-passes-z.txt"
 TARGET = ROOT / "tests" / "replay" / "orders" / "mission-passes-z-renumbered.txt"
+DERIVED = [TARGET]
 
 ENTRY = re.compile(r"^(  r SimGlobals\.g_missionOrderTableVec\[)(\d+)(\]\..*)$")
 BRACKET = re.compile(r"^  r SimGlobals\.g_missionOrderTableVec \[(\d+)/(\d+)\]$")

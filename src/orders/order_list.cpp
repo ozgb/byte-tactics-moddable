@@ -1011,6 +1011,8 @@ static int s_orderTextCount;
 
 static unsigned OrderTextAddress(const char* text)
 {
+    if (text == nullptr)
+        return 0;
     unsigned size = (unsigned)strlen(text) + 1;
     char* copy = (char*)malloc(size);
     if (copy == nullptr)

@@ -2290,12 +2290,12 @@ static const OrderTableEntry* NativeOrderNamed(const char* name)
 
 static void CheckLoadData()
 {
-    static bool s_modelsChecked;
-    static bool s_pieceChecked;
+    static bool modelsChecked;
+    static bool pieceChecked;
     if (!LoadDataAttached())
         return;
-    if (!s_modelsChecked) {
-        s_modelsChecked = true;
+    if (!modelsChecked) {
+        modelsChecked = true;
         for (unsigned u = 1; u < g_game->unitDefCount; u++)
             CheckModelAddress("unit model", u, (unsigned)((void**)g_game->types.get())[u]);
         for (int f = 0; f < g_game->featureCount; f++)
@@ -2312,15 +2312,15 @@ static void CheckLoadData()
                 FailLoadData("order type", i);
         }
     }
-    if (!s_pieceChecked) {
+    if (!pieceChecked) {
         Unit* units = g_game->units.get();
-        for (unsigned i = 0; units != nullptr && i < g_game->poolCount && !s_pieceChecked; i++) {
+        for (unsigned i = 0; units != nullptr && i < g_game->poolCount && !pieceChecked; i++) {
             ModelState* state = units[i].unitDefIndex != 0 ? (ModelState*)units[i].state.get() : nullptr;
             if (state == nullptr || state->count <= 0)
                 continue;
             for (int p = 0; p < state->count; p++)
                 CheckModelAddress("piece object", (unsigned)p, (unsigned)state->pieces[p].object);
-            s_pieceChecked = true;
+            pieceChecked = true;
         }
     }
 }

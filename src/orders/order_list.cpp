@@ -1006,19 +1006,19 @@ struct OrderEntryTextView {
 };
 #pragma pack(pop)
 
-static char** s_orderTexts;
+static char* s_orderTexts[1024];
 static int s_orderTextCount;
 
 static unsigned OrderTextAddress(const char* text)
 {
     unsigned size = (unsigned)strlen(text) + 1;
     char* copy = (char*)malloc(size);
+    if (copy == nullptr)
+        abort();
     memcpy(copy, text, size);
     LoadDataRegisterBytes(copy, size);
-    char** grown = (char**)realloc(s_orderTexts, (s_orderTextCount + 1) * sizeof(char*));
-    if (grown == nullptr)
+    if (s_orderTextCount >= 1024)
         abort();
-    s_orderTexts = grown;
     s_orderTexts[s_orderTextCount++] = copy;
     return LoadAddress(copy);
 }

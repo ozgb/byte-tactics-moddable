@@ -282,6 +282,7 @@ void MarkFreed(const void* p)
 const void** s_importFreed;
 unsigned s_importFreedCount;
 bool s_listValid = false;
+unsigned s_outsideTable[SUB_COUNT];
 unsigned s_importCount = 0;
 unsigned s_importFreedCapacity;
 
@@ -644,8 +645,10 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     s_tick = g_game == nullptr ? -1 : g_game->ticks;
     s_recording = !r.windowed || RecordsAlways(slot) || (s_tick >= 0 && (unsigned)s_tick >= r.first && (unsigned)s_tick <= r.last);
     for (unsigned i = 0; s_recording && i < roots.count; i++) {
-        if (roots.kind[i] < kReplayObjectKindCount && kReplayObjectKinds[roots.kind[i]].table != RT_ORDER && Table().Find(roots.kind[i], roots.object[i]) == 0)
+        if (roots.kind[i] < kReplayObjectKindCount && kReplayObjectKinds[roots.kind[i]].table != RT_ORDER && Table().Find(roots.kind[i], roots.object[i]) == 0) {
             s_recording = false;
+            s_outsideTable[sub]++;
+        }
     }
     if (!s_recording)
         return;
@@ -1643,6 +1646,8 @@ int ReplayWrite(char* error, int size)
         loads.Free();
         if (fclose(file) != 0 || !written)
             ok = 0;
+        if (s_outsideTable[i] != 0)
+            fprintf(stderr, "replay %s: %u calls that name an object outside its table are left out\n", kReplaySubsystems[i].name, s_outsideTable[i]);
     }
     return ok;
 }

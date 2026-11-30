@@ -3539,6 +3539,7 @@ void LoadInputs(const char* file, int end)
             binds.push_back(b);
         }
         g_loadFiles.push_back(f);
+        g_list.valid = false;
         g_loading = true;
         void* base = LoadByKind(load, f->name);
         g_loading = false;

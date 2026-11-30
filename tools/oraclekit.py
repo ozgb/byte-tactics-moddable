@@ -43,7 +43,7 @@ in a key or a string of the schema is a hit, with its path in the schema.
 are not records of the state block. After the files are written, `leak_check` runs tools/speclint.py's address,
 identifier and token-run rules over every text file of the kit and the export fails on a hit. The fenced-block rule
 is not applied: the kit documents use `sh` and `json` fences for commands and schema examples, and neither is the token-run
-rule to a run of only numbers and punctuation in a recording, which is game state the run wrote. Two more rules apply to every
+rule to a run of only numbers and punctuation in a recording or a UI log, which is game state the run wrote. Two more rules apply to every
 text file: one that names a source file (SOURCE_FILE: a path under a source directory, or a `.cpp`, `.c`, `.h`, `.hpp` or `.inc`
 file other than an interface header of the kit and a `<system.h>` include; in a Python file only the directories and `.cpp`,
 `.hpp` and `.inc`) is a hit, and so is one that names a function the source defines and no interface header, `layout.json`,
@@ -1083,7 +1083,7 @@ def allowed_identifiers(files: dict[str, bytes]) -> set[str]:
 FUNCTION_DEFINITION = re.compile(r"\b([A-Za-z_]\w*)\s*\((?:[^()]|\([^()]*\))*\)\s*(?:const\s*)?\{")
 TYPE_DEFINITION = re.compile(r"\b(?:struct|class|union|enum)\s+(\w+)|\btypedef\b[^;]*?\b(\w+)\s*(?:\[[^\]]*\])?;")
 DECLARING = (LAYOUT, MODULES)
-DECLARING_DIRS = ("tests/replay/",)
+DECLARING_DIRS = ("tests/replay/", "reference/ui/")
 FROZEN_DIRS: tuple[str, ...] = ()
 
 

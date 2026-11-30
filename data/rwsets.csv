@@ -49993,6 +49993,7 @@ address,function,file,kind,target
 ,RunScriptedConsole,src/harness/harness.cpp,call,GetCellFeature
 ,RunScriptedConsole,src/harness/harness.cpp,call,GetMapCell
 ,RunScriptedConsole,src/harness/harness.cpp,call,WorldPosition
+,RunScriptedConsole,src/harness/harness.cpp,call,_stricmp
 ,RunScriptedConsole,src/harness/harness.cpp,call,memcpy
 ,RunScriptedConsole,src/harness/harness.cpp,call,sprintf
 ,RunScriptedConsole,src/harness/harness.cpp,call,strcpy

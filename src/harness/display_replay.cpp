@@ -735,7 +735,7 @@ static void SetUpModel(ModelSlot* slot, const ModelFields* m, int player)
         ModelPiece* piece = &state->pieces[i];
         char name[64];
         PieceName(field, name, sizeof name);
-        if (_stricmp(name, PieceObject(piece)->name) != 0)
+        if (_stricmp(name, PIECE_OBJECT(piece)->name) != 0)
             ReplayFail("a piece in another order in ", m->model);
         piece->flags.word = (unsigned short)((piece->flags.word & ~7) | (v[0] & 7));
         piece->short_10 = (short)v[1];

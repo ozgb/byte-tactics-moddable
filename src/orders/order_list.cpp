@@ -1015,7 +1015,10 @@ static unsigned OrderTextAddress(const char* text)
     char* copy = (char*)malloc(size);
     memcpy(copy, text, size);
     LoadDataRegisterBytes(copy, size);
-    s_orderTexts = (char**)realloc(s_orderTexts, (s_orderTextCount + 1) * sizeof(char*));
+    char** grown = (char**)realloc(s_orderTexts, (s_orderTextCount + 1) * sizeof(char*));
+    if (grown == nullptr)
+        abort();
+    s_orderTexts = grown;
     s_orderTexts[s_orderTextCount++] = copy;
     return LoadAddress(copy);
 }

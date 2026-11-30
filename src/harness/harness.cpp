@@ -14,6 +14,9 @@
 #include "../game/game.h"
 #include "../mission/mission.h"
 #include "../orders/order_type_entry.h"
+#include "../state/load_data.h"
+#include "../graphics/model_types.h"
+#include "../map/feature.h"
 #include "../units/unit.h"
 #include "../network/player_info.h"
 #include "../game/game_load.h"
@@ -2255,6 +2258,73 @@ static void FinishRun(bool early, const char* last)
     host_exit(0);
 }
 
+extern const OrderTableEntry g_readyOrder[1];
+extern const OrderTableEntry g_unitOrders[23];
+extern const OrderTableEntry g_groundOrders[22];
+extern const OrderTableEntry g_vtolOrders[22];
+
+static void FailLoadData(const char* what, unsigned index)
+{
+    char msg[120];
+    sprintf(msg, "testmode: load data: %s %u does not resolve to its native copy\n", what, index);
+    Fail(msg);
+}
+
+static void CheckModelAddress(const char* what, unsigned index, unsigned address)
+{
+    void* native = LoadNative(address);
+    if (native == nullptr || LoadAddress(native) != address || ((const Object3do*)native)->vertexCount < 0)
+        FailLoadData(what, index);
+}
+
+static const OrderTableEntry* NativeOrderNamed(const char* name)
+{
+    const OrderTableEntry* tables[4] = { g_readyOrder, g_unitOrders, g_groundOrders, g_vtolOrders };
+    const unsigned counts[4] = { 1, 23, 22, 22 };
+    for (int t = 0; t < 4; t++)
+        for (unsigned i = 0; i < counts[t]; i++)
+            if (_strcmpi(tables[t][i].name, name) == 0)
+                return &tables[t][i];
+    return nullptr;
+}
+
+static void CheckLoadData()
+{
+    static bool s_modelsChecked;
+    static bool s_pieceChecked;
+    if (!LoadDataAttached())
+        return;
+    if (!s_modelsChecked) {
+        s_modelsChecked = true;
+        for (unsigned u = 1; u < g_game->unitDefCount; u++)
+            CheckModelAddress("unit model", u, (unsigned)((void**)g_game->types.get())[u]);
+        for (int f = 0; f < g_game->featureCount; f++)
+            if (!g_game->features[f].noobject)
+                CheckModelAddress("feature model", (unsigned)f, (unsigned)g_game->features[f].object);
+        for (unsigned w = 0; w < 256; w++)
+            if (g_game->weapons[w].modelName[0] != 0)
+                CheckModelAddress("weapon model", w, (unsigned)g_game->weapons[w].model);
+        unsigned count = (unsigned)g_missionOrderTableVec.Size();
+        for (unsigned i = 0; i < count; i++) {
+            const OrderTableEntry& entry = g_missionOrderTableVec[i];
+            const OrderTableEntry* native = NativeOrderNamed(OrderTypeName(entry));
+            if (native == nullptr || strcmp(native->name, OrderTypeName(entry)) != 0 || strcmp(native->value, OrderTypeValue(entry)) != 0)
+                FailLoadData("order type", i);
+        }
+    }
+    if (!s_pieceChecked) {
+        Unit* units = g_game->units.get();
+        for (unsigned i = 0; units != nullptr && i < g_game->poolCount && !s_pieceChecked; i++) {
+            ModelState* state = units[i].unitDefIndex != 0 ? (ModelState*)units[i].state.get() : nullptr;
+            if (state == nullptr || state->count <= 0)
+                continue;
+            for (int p = 0; p < state->count; p++)
+                CheckModelAddress("piece object", (unsigned)p, (unsigned)state->pieces[p].object);
+            s_pieceChecked = true;
+        }
+    }
+}
+
 void HarnessAfterStep()
 {
     s_recordPhase = -1;
@@ -2296,6 +2366,7 @@ void HarnessAfterStep()
     if (!HarnessTestMode())
         return;
     ModulesCheckStatics((unsigned)g_game->ticks);
+    CheckLoadData();
     UiEndOfTick();
     int gameOver = (g_game->endGameFlags & 4) != 0 || g_game->endGameVictory != 0;
     if (!gameOver && (unsigned)g_game->ticks < s_ticks) {

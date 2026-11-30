@@ -902,8 +902,8 @@ saved-game bank is used only by those slots.
 recording covers it; ozgb/btm#43 tracks moving them into the modules. Ai's are `ResetAIPlayers`, `LoadProfiles`,
 `ParseDownloadableAiWeightScripts` and `ReparseAiWeightScriptsIfLimitNotSticky`: they read the AI script files and run
 the command parser over them, which no import gives. Ai's `Apply` takes `RELOAD_PROFILES` without them: the module resets
-the unit tables of every active computer player and returns 1, and the engine then calls `LoadProfiles` before it
-records the event. Ai's `DumpPlayerAI` stays in the engine too, as a dump query: it writes its report to a file, and no
+the unit tables of every active computer player and returns 1. The console publishes it outside the tick, where it is
+delivered at once, and then calls `LoadProfiles`. Ai's `DumpPlayerAI` stays in the engine too, as a dump query: it writes its report to a file, and no
 service writes one.
 
 `tools/speclint.py` reads the first two columns of this table from the kit's copy of this page: a spec may name a

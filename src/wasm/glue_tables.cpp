@@ -6855,7 +6855,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 2e740bab170888ed";
+const char kGlueManifestDigest[] = "bt-manifest-digest 5756ebc1a7ad8b06";
 
 const char* GlueManifestDigest()
 {

@@ -1234,30 +1234,6 @@ typedef BlockVector<Ref<Unit> > UnitPtrVectorInsert;
 typedef void (UnitPtrVectorInsert::*UnitPtrInsertFn)(
     UnitPtrVectorInsert::iterator, UnitPtrVectorInsert::size_type, const Ref<Unit>&);
 
-void __stdcall AiUpdateSquads(int player)
-{
-    SquadManager* manager = g_game->players[player].ai.get();
-    if (manager == nullptr)
-        return;
-    manager->TickIfActive();
-}
-
-void __stdcall AiFreeSquadManager(Player* player)
-{
-    SquadManager* manager = player->ai.get();
-    if (manager == nullptr)
-        return;
-    manager->DeleteTimers();
-    delete manager;
-    player->ai = nullptr;
-}
-
-const unsigned int kSquadManagerUnpackedBytes = 64;
-
-void __stdcall AiCreateSquadManager(Player* player)
-{
-    player->ai = new (SimAlloc(kSquadManagerUnpackedBytes)) SquadManager(player);
-}
 
 void __stdcall ReserveUnitPtrVector(UnitPtrVectorInsert* units, int extra)
 {

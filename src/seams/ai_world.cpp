@@ -11,10 +11,7 @@
 void AiInbox(const void* event, unsigned int size)
 {
     const AiEventHeader* e = static_cast<const AiEventHeader*>(event);
-    int outcome = g_seams.ai->Apply(e, size);
-    if (e->kind == AI_RELOAD_PROFILES && outcome != 0)
-        g_seams.ai->LoadProfiles();
-    HarnessAiEvent(e, size, outcome);
+    HarnessAiEvent(e, size, g_seams.ai->Apply(e, size));
 }
 
 void AiOnWeaponsAttacked(const void* event, unsigned int size)

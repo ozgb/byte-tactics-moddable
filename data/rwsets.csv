@@ -1862,8 +1862,9 @@ address,function,file,kind,target
 0x4089a0,SquadManager::RetargetWeapons,src/ai/ai_player.cpp,function,
 0x4089a0,SquadManager::RetargetWeapons,src/ai/ai_player.cpp,global_read,g_game
 0x4089a0,SquadManager::RetargetWeapons,src/ai/ai_player.cpp,global_read,kZeroFloatAi@src/ai/ai_player.cpp
+0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,call,RunTimer
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,call,SquadManager::AssignSquads
-0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,call,SquadTimer::OnTimer
+0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,call,operator SquadTimer *
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,call,operator!=
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,call,operator->
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,field_read,Game::ticks
@@ -1873,9 +1874,10 @@ address,function,file,kind,target
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,field_write,SquadManager::countdown
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,function,
 0x408bf0,SquadManager::TickTimers,src/ai/ai_player.cpp,global_read,g_game
+0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,RunTimer
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,SquadManager::AssignSquads
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,SquadManager::RetargetWeapons
-0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,SquadTimer::OnTimer
+0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,operator SquadTimer *
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,operator!=
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,call,operator->
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,field_read,Game::ticks
@@ -1888,6 +1890,7 @@ address,function,file,kind,target
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,field_write,SquadManager::countdown
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,function,
 0x408c40,SquadManager::TickIfActive,src/ai/ai_player.cpp,global_read,g_game
+0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,call,StampTimer
 0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,call,operator Group *
 0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,call,operator new
 0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,call,operator->
@@ -1905,13 +1908,11 @@ address,function,file,kind,target
 0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,field_write,SquadManager::unused_9
 0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,function,
 0x408cb0,SquadManager::SquadManager,src/ai/ai_player.cpp,global_read,kSim
-0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,call,SquadTimer::~SquadTimer
+0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,call,DeleteTimer
 0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,call,operator SquadTimer *
-0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,call,operator delete
 0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,call,operator!=
 0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,field_read,SquadManager::timers
 0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,function,
-0x408f10,SquadManager::DeleteTimers,src/ai/ai_player.cpp,indirect_call,virtual SquadTimer::~SquadTimer
 0x409160,PlayerAI::PlayerAI,src/ai/ai_player.cpp,call,BlockVector::Resize
 0x409160,PlayerAI::PlayerAI,src/ai/ai_player.cpp,call,PlayerAI::InitPlacementGrid
 0x409160,PlayerAI::PlayerAI,src/ai/ai_player.cpp,call,PlayerAI::InitUnitTables
@@ -2086,13 +2087,8 @@ address,function,file,kind,target
 0x40a040,ReparseAiWeightScriptsIfLimitNotSticky,src/ai/ai_player.cpp,global_read,g_game
 0x40a040,ReparseAiWeightScriptsIfLimitNotSticky,src/ai/ai_player.cpp,global_read,g_playerAI
 0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,call,LoadAIProfiles
-0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,call,PlayerAI::InitUnitTables
-0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,call,operator->
-0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,field_read,Player::active
-0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,field_read,Player::type
+0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,call,ResetAIUnitTables
 0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,function,
-0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,global_read,g_game
-0x40a100,ResetAIPlayers,src/ai/ai_player.cpp,global_read,g_playerAI
 0x40a150,PlayerAI::InitPlacementGrid,src/ai/ai_player.cpp,call,RandomInt
 0x40a150,PlayerAI::InitPlacementGrid,src/ai/ai_player.cpp,field_read,PlayerAI::margin0
 0x40a150,PlayerAI::InitPlacementGrid,src/ai/ai_player.cpp,field_read,PlayerAI::margin1
@@ -4719,7 +4715,11 @@ address,function,file,kind,target
 0x417490,CmdReload,src/game/console_commands.cpp,global_read,g_seams
 0x417490,CmdReload,src/game/console_commands.cpp,indirect_call,indirect via unsigned short (*)(const char *) __attribute__((stdcall)) [UnitsSeam::FindUnitTypeId]
 0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,call,AiPublishReloadProfiles
+0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,field_read,AiSeam::LoadProfiles
+0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,field_read,Seams::ai
 0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,function,
+0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,global_read,g_seams
+0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [AiSeam::LoadProfiles]
 0x4174e0,CmdBigBrother,src/game/console_commands.cpp,call,ClearCameraFollowState
 0x4174e0,CmdBigBrother,src/game/console_commands.cpp,field_read,Game::autoFollow
 0x4174e0,CmdBigBrother,src/game/console_commands.cpp,field_write,Game::autoFollow
@@ -43380,7 +43380,7 @@ address,function,file,kind,target
 ,AiApply,src/ai/ai_player.cpp,call,AiEventSize
 ,AiApply,src/ai/ai_player.cpp,call,AiUnitOf
 ,AiApply,src/ai/ai_player.cpp,call,ReactToAttack
-,AiApply,src/ai/ai_player.cpp,call,ResetAIPlayers
+,AiApply,src/ai/ai_player.cpp,call,ResetAIUnitTables
 ,AiApply,src/ai/ai_player.cpp,call,ScaleWeights
 ,AiApply,src/ai/ai_player.cpp,call,SetAiCommandsEnabled
 ,AiApply,src/ai/ai_player.cpp,call,SetLimits
@@ -43458,7 +43458,6 @@ address,function,file,kind,target
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::CreateSquadManager
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::CreateSquads
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::DestroyPlayerAI
-,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::DumpPlayerAI
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquadManager
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquads
 ,AiTimeNative,src/wasm/glue_tables.cpp,field_write,AiSeam::RebuildFeatureCells
@@ -43470,7 +43469,6 @@ address,function,file,kind,target
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedCreateSquadManager
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedCreateSquads
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedDestroyPlayerAI
-,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedDumpPlayerAI
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedFreeSquadManager
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedFreeSquads
 ,AiTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueAiTimedRebuildFeatureCells
@@ -43494,7 +43492,6 @@ address,function,file,kind,target
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::CreateSquadManager
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::CreateSquads
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::DestroyPlayerAI
-,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::DumpPlayerAI
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquadManager
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::FreeSquads
 ,AiUseSeam,src/wasm/glue_tables.cpp,field_write,AiSeam::RebuildFeatureCells
@@ -43506,7 +43503,6 @@ address,function,file,kind,target
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiCreateSquadManager
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiCreateSquads
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiDestroyPlayerAI
-,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiDumpPlayerAI
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiFreeSquadManager
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiFreeSquads
 ,AiUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueAiRebuildFeatureCells
@@ -45672,6 +45668,10 @@ address,function,file,kind,target
 ,DeleteScriptNative,src/seams/native.cpp,call,operator delete
 ,DeleteScriptNative,src/seams/native.cpp,function,
 ,DeleteScriptNative,src/seams/native.cpp,indirect_call,virtual CobScript::~CobScript
+,DeleteTimer,src/ai/ai_player.cpp,call,SquadTimer::~SquadTimer
+,DeleteTimer,src/ai/ai_player.cpp,call,operator delete
+,DeleteTimer,src/ai/ai_player.cpp,function,
+,DeleteTimer,src/ai/ai_player.cpp,indirect_call,virtual SquadTimer::~SquadTimer
 ,DeliverScriptedInput,src/harness/harness.cpp,call,PrInput
 ,DeliverScriptedInput,src/harness/harness.cpp,call,UiLogInput
 ,DeliverScriptedInput,src/harness/harness.cpp,call,host_inject_event
@@ -47406,12 +47406,15 @@ address,function,file,kind,target
 ,EmitExtractor,src/game/economy.cpp,function,
 ,EmitExtractor,src/game/economy.cpp,global_read,s_world@src/game/economy.cpp
 ,EmitExtractor,src/game/economy.cpp,indirect_call,"indirect via void (*const)(const EconomyEventHeader *, unsigned int) __attribute__((stdcall)) [EconomyWorldView::Emit]"
+,EmitFrom,src/game/scheduler.cpp,call,HarnessAiEvent
 ,EmitFrom,src/game/scheduler.cpp,call,HarnessTargetingEvent
 ,EmitFrom,src/game/scheduler.cpp,call,HarnessWindMeteorsEvent
+,EmitFrom,src/game/scheduler.cpp,call,IsAiEffect
 ,EmitFrom,src/game/scheduler.cpp,call,ReplayImport::Int
 ,EmitFrom,src/game/scheduler.cpp,call,ReplayImport::Ptr
 ,EmitFrom,src/game/scheduler.cpp,call,ReplayImport::~ReplayImport
 ,EmitFrom,src/game/scheduler.cpp,call,SchedPublish
+,EmitFrom,src/game/scheduler.cpp,deref_read,*int
 ,EmitFrom,src/game/scheduler.cpp,function,
 ,EmitImport,src/wasm/module_glue.cpp,call,EmitFrom
 ,EmitImport,src/wasm/module_glue.cpp,call,GlueEffectHooks
@@ -49978,14 +49981,6 @@ address,function,file,kind,target
 ,GlueAiDestroyPlayerAI,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueAiDestroyPlayerAI,src/wasm/glue_tables.cpp,function,
 ,GlueAiDestroyPlayerAI,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,call,GlueCall
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,call,GlueHandleOf
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,call,GlueScratchMark
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,call,GlueScratchRelease
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,function,
-,GlueAiDumpPlayerAI,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
 ,GlueAiFreeSquadManager,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueAiFreeSquadManager,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueAiFreeSquadManager,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -50044,13 +50039,6 @@ address,function,file,kind,target
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::DestroyPlayerAI]
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,call,host_time_counter
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::DumpPlayerAI
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,function,
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,global_read,s_aiNative
-,GlueAiTimedDumpPlayerAI,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, void *) __attribute__((stdcall)) [AiSeam::DumpPlayerAI]"
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,call,host_time_counter
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,field_read,AiSeam::FreeSquadManager
@@ -58108,6 +58096,7 @@ address,function,file,kind,target
 ,IsAhead,src/orders/vtol_orders.cpp,field_read,Vec3Words::zWhole
 ,IsAhead,src/orders/vtol_orders.cpp,field_write,Fixed::value
 ,IsAhead,src/orders/vtol_orders.cpp,function,
+,IsAiEffect,src/game/scheduler.cpp,function,
 ,IsAllyInRebuildAllyList,src/frontend/multi.cpp,call,IsLiveTypeInRebuildAllyList
 ,IsAllyInRebuildAllyList,src/frontend/multi.cpp,call,operator->
 ,IsAllyInRebuildAllyList,src/frontend/multi.cpp,field_read,Player::active
@@ -69882,6 +69871,13 @@ address,function,file,kind,target
 ,Reset,src/network/packets.cpp,field_write,PacketChannel::nextSendTick
 ,Reset,src/network/packets.cpp,field_write,PacketChannel::packetIndex
 ,Reset,src/network/packets.cpp,function,
+,ResetAIUnitTables,src/ai/ai_player.cpp,call,PlayerAI::InitUnitTables
+,ResetAIUnitTables,src/ai/ai_player.cpp,call,operator->
+,ResetAIUnitTables,src/ai/ai_player.cpp,field_read,Player::active
+,ResetAIUnitTables,src/ai/ai_player.cpp,field_read,Player::type
+,ResetAIUnitTables,src/ai/ai_player.cpp,function,
+,ResetAIUnitTables,src/ai/ai_player.cpp,global_read,g_game
+,ResetAIUnitTables,src/ai/ai_player.cpp,global_read,g_playerAI
 ,ResetSearchState,src/ai/pathfind_hpa.cpp,field_write,Hdr::aHeapN
 ,ResetSearchState,src/ai/pathfind_hpa.cpp,field_write,Hdr::aInit
 ,ResetSearchState,src/ai/pathfind_hpa.cpp,field_write,Hdr::directCost
@@ -70363,6 +70359,8 @@ address,function,file,kind,target
 ,RunStartFlood,src/ai/pathfind_hpa.cpp,field_write,Hdr::phase
 ,RunStartFlood,src/ai/pathfind_hpa.cpp,field_write,Hdr::startCost
 ,RunStartFlood,src/ai/pathfind_hpa.cpp,function,
+,RunTimer,src/ai/ai_player.cpp,call,SquadTimer::OnTimer
+,RunTimer,src/ai/ai_player.cpp,function,
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::globals
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::holder
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::holderTag

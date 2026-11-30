@@ -168,9 +168,6 @@ void __stdcall RebuildFeatureCells(int player);
 void __stdcall CreateSquads(Player* owner);
 void __stdcall FreeSquads(Player* owner);
 int __stdcall AiApply(const AiEventHeader* event, unsigned int size);
-void __stdcall AiUpdateSquads(int player);
-void __stdcall AiCreateSquadManager(Player* player);
-void __stdcall AiFreeSquadManager(Player* player);
 
 Game* g_game;
 SimGlobals* g_simGlobals;
@@ -193,6 +190,31 @@ Seams g_seams = {
     .orders = &s_orders,
     .mission = &s_mission,
 };
+
+static const unsigned int kSquadManagerUnpackedBytes = 64;
+
+static void AiUpdateSquads(int player)
+{
+    SquadManager* manager = g_game->players[player].ai.get();
+    if (manager == nullptr)
+        return;
+    manager->TickIfActive();
+}
+
+static void AiFreeSquadManager(Player* player)
+{
+    SquadManager* manager = player->ai.get();
+    if (manager == nullptr)
+        return;
+    manager->DeleteTimers();
+    service_SimFree(manager);
+    player->ai = nullptr;
+}
+
+static void AiCreateSquadManager(Player* player)
+{
+    player->ai = new (service_SimAlloc(kSquadManagerUnpackedBytes)) SquadManager(player);
+}
 
 extern "C" {
 EXPORT("Apply") int export_Apply(const AiEventHeader* event, unsigned int size) { return AiApply(event, size); }

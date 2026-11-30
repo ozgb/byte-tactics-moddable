@@ -372,7 +372,8 @@ AI = Pilot(
     rowless_calls=("AiWriteRawVector", "BlockVector::Size", "operator[]", "sprintf"),
     setup=("DumpPlayerAI", "ResetAIPlayers", "CreatePlayerAI", "DestroyPlayerAI", "RebuildFeatureCells", "ParseDownloadableAiWeightScripts",
            "ReparseAiWeightScriptsIfLimitNotSticky", "CreateSquads", "FreeSquads", "CreateSquadManager", "FreeSquadManager", "LoadProfiles"),
-    setup_callers=(("CmdPrintWeights", "src/game/console_commands.cpp"), ("FreePlayers", "src/game/players.cpp"),
+    setup_callers=(("CmdPrintWeights", "src/game/console_commands.cpp"), ("CmdReloadAIProfiles", "src/game/console_commands.cpp"),
+                   ("FreePlayers", "src/game/players.cpp"),
                    ("InitPlayerSlot", "src/game/players.cpp"), ("InitPlayers", "src/game/players.cpp"),
                    ("LoadDefaultAIScript", "src/game/players.cpp"), ("RebuildAIFeatureCells", "src/game/players.cpp")))
 WEAPONS = Pilot(

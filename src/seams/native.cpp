@@ -148,6 +148,29 @@ static int __stdcall QueryScriptNative(CobScript* script, const char* name, int*
     return script->QueryScript(name, arg0, arg1, arg2, arg3);
 }
 
+static void __stdcall UpdateSquadsNative(int player)
+{
+    SquadManager* manager = g_game->players[player].ai.get();
+    if (manager == nullptr)
+        return;
+    manager->TickIfActive();
+}
+
+static void __stdcall FreeSquadManagerNative(Player* player)
+{
+    SquadManager* manager = player->ai.get();
+    if (manager == nullptr)
+        return;
+    manager->DeleteTimers();
+    delete manager;
+    player->ai = nullptr;
+}
+
+static void __stdcall CreateSquadManagerNative(Player* player)
+{
+    player->ai = new (kSim) SquadManager(player);
+}
+
 static void __stdcall UnitTypeSetAddTypeOrCategoryNative(UnitTypeSet* self, const char* text, int* out)
 {
     self->AddTypeOrCategory(text, out);
@@ -757,9 +780,9 @@ void InstallNativeSeams()
     s_ai.ReparseAiWeightScriptsIfLimitNotSticky = ReparseAiWeightScriptsIfLimitNotSticky;
     s_ai.CreateSquads = CreateSquads;
     s_ai.FreeSquads = FreeSquads;
-    s_ai.UpdateSquads = AiUpdateSquads;
-    s_ai.FreeSquadManager = AiFreeSquadManager;
-    s_ai.CreateSquadManager = AiCreateSquadManager;
+    s_ai.UpdateSquads = UpdateSquadsNative;
+    s_ai.FreeSquadManager = FreeSquadManagerNative;
+    s_ai.CreateSquadManager = CreateSquadManagerNative;
     s_mission.GetGameType = GetGameTypeNative;
     s_mission.GetNameSlot = GetNameSlotNative;
     s_mission.SetMissionType = SetMissionType;

@@ -1527,12 +1527,28 @@ the split lies in.
 | los_radar | targeting | players.los, each entity | split | `los_radar.Apply` (step 2) | `units.Apply` (step 3) |  | by subsystem | 1 | 1 |
 | los_radar | units | players, each entity | split | `los_radar.UpdateSensorRadarAndCloak` (step 19) | `units.Apply` again, after step 19 |  | by item | 1 | 1 |
 | map | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 1 | 0 |
+| movement | map | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
+| movement | units | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
 | orders | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 2 | 2 |
 | orders | movement | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
-| units | ai | players, each entity | split | `units.Apply` (step 3) | `ai.UpdateSquads` (step 4) |  | by item | 2 | 2 |
-| units | los_radar | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 2 | 2 |
+| players | los_radar | players.los, each entity | write before calling | the caller, before the first step | `los_radar.Apply` (step 2) |  | by subsystem | 1 | 1 |
+| scripts | units | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
+| scripts | weapons | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 1 | 0 |
+| units | ai | players, each entity | split | `units.Apply` (step 3) | `ai.UpdateSquads` (step 4) |  | by item | 3 | 3 |
+| units | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 1 |
+| units | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 4 | 4 |
+| units | los_radar | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 6 | 4 |
+| units | los_radar | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 3 | 3 |
+| units | map | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 4 | 0 |
+| units | map | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 1 | 0 |
+| units | movement | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
 | units | orders | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 1 | 0 |
+| units | players | players.los, each entity | apply before continuing | `units.Apply` (step 3) | the caller | `units.Apply` | by subsystem | 1 | 1 |
+| units | scripts | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 2 | 0 |
+| units | scripts | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 6 | 0 |
 | units | targeting | players, each entity | split | `units.Apply` (step 3) | `ai.UpdateSquads` (step 4) |  | by item | 1 | 1 |
+| units | weapons | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 2 | 0 |
+| units | weapons | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 2 | 0 |
 | weapons | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 2 | 2 |
 
 ### Phase features
@@ -1562,17 +1578,17 @@ it writes and reads, and how many of its edges fall inside one entity's update.
 | wind_meteors | 0 / 0 | 0 / 0 | 0 / 2 | 1 / 0 | 0 | 0 | 0 |
 | economy | 0 / 0 | 1 / 1 | 1 / 2 | 9 / 7 | 39 | 3 | 41 |
 | features | 1 / 0 | 6 / 5 | 1 / 0 | 9 / 6 | 13 | 3 | 16 |
-| ai | 0 / 0 | 3 / 0 | 0 / 2 | 6 / 4 | 0 | 18 | 18 |
+| ai | 0 / 0 | 3 / 0 | 0 / 2 | 6 / 4 | 0 | 24 | 24 |
 | pathfinding | 1 / 0 | 1 / 0 | 2 / 3 | 0 / 1 | 0 | 0 | 0 |
-| weapons | 0 / 2 | 10 / 5 | 0 / 2 | 11 / 5 | 19 | 47 | 66 |
+| weapons | 0 / 2 | 10 / 5 | 0 / 2 | 11 / 5 | 19 | 52 | 71 |
 | targeting | 1 / 0 | 3 / 4 | 0 / 0 | 2 / 7 | 3 | 28 | 31 |
-| los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 22 | 32 |
+| los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 30 | 40 |
 | orders | 3 / 0 | 21 / 2 | 1 / 3 | 30 / 6 | 8 | 47 | 55 |
-| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 19 | 130 | 22 | 152 |
-| players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 1 | 12 | 11 |
-| map | 0 / 1 | 3 / 15 | 0 / 2 | 1 / 8 | 16 | 25 | 41 |
-| scripts | 0 / 0 | 1 / 9 | 0 / 7 | 0 / 15 | 14 | 15 | 29 |
-| movement | 0 / 0 | 3 / 1 | 3 / 2 | 9 / 12 | 14 | 26 | 40 |
+| units | 1 / 1 | 7 / 6 | 14 / 3 | 18 / 19 | 162 | 24 | 186 |
+| players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 2 | 13 | 13 |
+| map | 0 / 1 | 3 / 15 | 0 / 2 | 1 / 8 | 16 | 31 | 47 |
+| scripts | 0 / 0 | 1 / 9 | 0 / 7 | 0 / 15 | 16 | 23 | 39 |
+| movement | 0 / 0 | 3 / 1 | 3 / 2 | 9 / 12 | 16 | 27 | 43 |
 | mission | 0 / 4 | 0 / 1 | 0 / 0 | 0 / 4 | 0 | 0 | 0 |
 
 ## Routes

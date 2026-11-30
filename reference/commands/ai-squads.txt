@@ -1,0 +1,14 @@
+bt-interface 1
+19 AI_SET_SQUAD unit 2 squad 6
+19 AI_SET_SQUAD unit 3 squad 6
+19 AI_SET_SQUAD unit 4 squad 6
+29 AI_SET_SQUAD unit 5 squad 3
+41 AI_SET_SQUAD unit 6 squad 2
+41 AI_SET_SQUAD unit 7 squad 2
+51 AI_SET_SQUAD unit 8 squad 7
+63 AI_SET_SQUAD unit 9 squad 8
+63 AI_SET_SQUAD unit 10 squad 8
+63 AI_SET_SQUAD unit 11 squad 8
+63 AI_SET_SQUAD unit 12 squad 8
+63 AI_SET_SQUAD unit 13 squad 8
+73 AI_SET_SQUAD unit 14 squad 9

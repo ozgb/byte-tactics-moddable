@@ -59298,7 +59298,11 @@ call 250 UpdateSquads
   r SpatialTimer#1.bestY 0
   r SpatialTimer#1.bestZ 53477376
   r SpatialTimer#1.probeX 117440512
+  r SpatialTimer#1.probeY 0
+  r SpatialTimer#1.probeZ 53477376
   r SpatialTimer#1.stepX 117440512
+  r SpatialTimer#1.stepY 0
+  r SpatialTimer#1.stepZ 53477376
   r SpatialTimer#1.bestRating 0
   r weapondef#23.flags 0x04480a09
   r Order#3.flags_42 147456
@@ -59355,7 +59359,11 @@ call 250 UpdateSquads
   r SpatialTimer#2.bestY 0
   r SpatialTimer#2.bestZ 53477376
   r SpatialTimer#2.probeX 117440512
+  r SpatialTimer#2.probeY 0
+  r SpatialTimer#2.probeZ 53477376
   r SpatialTimer#2.stepX 117440512
+  r SpatialTimer#2.stepY 0
+  r SpatialTimer#2.stepZ 53477376
   r SpatialTimer#2.bestRating 0
   r Player#0.groups[1].owner Player#0
   r Player#0.groups[1].index 1

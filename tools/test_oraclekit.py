@@ -933,6 +933,32 @@ class LeakCheckTest(unittest.TestCase):
                 (src / "meteors.cpp").write_text(LEAK_SOURCE)
                 self.assertEqual(oraclekit.leak_check(files, Path(tmp)), [], declaring)
 
+    def test_a_ui_log_spares_a_run_of_numbers_and_nothing_else(self):
+        table = "static const int kRows[] = {9, 10, 11, 12, 13, 14};\n"
+        ui = {"reference/ui/s.txt": b"58 select 9,10,11,12,13\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            src.mkdir()
+            (src / "meteors.cpp").write_text(LEAK_SOURCE + table)
+            self.assertEqual(oraclekit.leak_check({**leak_files("a\n"), **ui}, Path(tmp)), [])
+            doc = oraclekit.leak_check(leak_files("The rows are 9, 10, 11, 12, 13.\n"), Path(tmp))
+            self.assertEqual(len(doc), 1)
+            self.assertTrue(doc[0].startswith("docs/a.md:1: a run of") and "9 , 10 , 11 , 12 , 13" in doc[0], doc)
+            named = {"reference/ui/s.txt": b"58 select 9,10,11,12,13 meteors.cpp\n"}
+            hits = oraclekit.leak_check({**leak_files("a\n"), **named}, Path(tmp))
+            self.assertIn("reference/ui/s.txt:1: names the source file 'meteors.cpp'", hits)
+
+    def test_a_ui_log_does_not_declare_a_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            src.mkdir()
+            (src / "meteors.cpp").write_text(LEAK_SOURCE)
+            named = {"reference/ui/s.txt": b"58 gadget UpdateMeteorShower\n"}
+            hits = oraclekit.leak_check({**leak_files("a\n"), **named}, Path(tmp))
+            self.assertTrue(any(h.startswith("reference/ui/s.txt:1:") and "UpdateMeteorShower" in h for h in hits), hits)
+            hits = oraclekit.leak_check({**leak_files("It calls UpdateMeteorShower.\n"), **named}, Path(tmp))
+            self.assertTrue(any(h.startswith("docs/a.md:1:") and "UpdateMeteorShower" in h for h in hits), hits)
+
     def test_a_source_file_is_a_hit_in_every_text_file(self):
         files = {**leak_files("Set at `weapons.cpp:1529`, see src/map/meteors.h.\n"), "data/x.json": b'{"includes": ["../map/cell.h"]}\n',
                  "tests/replay/m/a.txt": b"# from meteors.c\n"}
@@ -1323,7 +1349,7 @@ def original_leak_check(files: dict[str, bytes], root: Path, imported: frozenset
         for number, message in original_lint(text, ids, allowed, source_runs, run, literals, kit):
             if message.startswith("fenced block"):
                 continue
-            if path.startswith(oraclekit.DECLARING_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
+            if path.startswith(oraclekit.GAME_OUTPUT_DIRS) and message.startswith("a run of") and not re.search(r"[A-Za-z_]", message.split(": ", 1)[1]):
                 continue
             if path.startswith(oraclekit.DECLARED_DIRS) and path not in oraclekit.GENERATED and not message.startswith("address or marker"):
                 continue

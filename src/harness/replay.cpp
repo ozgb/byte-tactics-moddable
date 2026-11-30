@@ -281,6 +281,9 @@ void MarkFreed(const void* p)
 
 const void** s_importFreed;
 unsigned s_importFreedCount;
+bool s_listValid = false;
+unsigned s_outsideTable[SUB_COUNT];
+unsigned s_importCount = 0;
 unsigned s_importFreedCapacity;
 
 bool ImportFreedHas(const void* p)
@@ -660,6 +663,12 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     s_sub = sub;
     s_tick = g_game == nullptr ? -1 : g_game->ticks;
     s_recording = !r.windowed || RecordsAlways(slot) || (s_tick >= 0 && (unsigned)s_tick >= r.first && (unsigned)s_tick <= r.last);
+    for (unsigned i = 0; s_recording && i < roots.count; i++) {
+        if (roots.kind[i] < kReplayObjectKindCount && kReplayObjectKinds[roots.kind[i]].table != RT_ORDER && Table().Find(roots.kind[i], roots.object[i]) == 0) {
+            s_recording = false;
+            s_outsideTable[sub]++;
+        }
+    }
     if (!s_recording)
         return;
     if (strcmp(kReplaySubsystems[sub].name, "weapons") == 0) {
@@ -675,6 +684,7 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     s_roots = roots;
     s_freedCount = 0;
     s_importFreedCount = 0;
+    s_listValid = false;
     s_callBlockCount = 0;
     if (s_tick >= 0) {
         s_field.Clear();
@@ -1363,15 +1373,29 @@ void ImportOutUnitIds(ReplayText& t, const unsigned short* ids, int result, int 
     ImportReachLines(t, objects, limit, limitCount, 'm');
 }
 
+unsigned s_listAt = 0;
+char s_listKey[192];
+int s_listCapacity = 0;
+bool s_listOver = false;
+
+bool ImportListRepeat(const ReplayText& line, int capacity, int result)
+{
+    bool fits = line.Size() < sizeof s_listKey;
+    bool repeat = s_listValid && s_listAt + 1 == s_importCount && s_listOver && capacity > s_listCapacity && fits && strcmp(s_listKey, line.Data()) == 0;
+    s_listValid = fits;
+    if (!repeat)
+        s_listAt = s_importCount;
+    if (fits)
+        strcpy(s_listKey, line.Data());
+    s_listCapacity = capacity;
+    s_listOver = result > capacity;
+    return repeat;
+}
+
 void ImportOutUnitBuffer(ReplayText& t, const char* slot, const char* name, const Ref<Unit>* units, int result, int capacity, const unsigned short* limit, unsigned limitCount)
 {
-    if (result > capacity) {
-        char message[200];
-        _snprintf(message, sizeof message, "%s returned %d units for a buffer of %d: a recording would lose units", slot, result, capacity);
-        message[sizeof message - 1] = '\0';
-        ReplayFail(message);
-        return;
-    }
+    (void)slot;
+    (void)capacity;
     std::vector<Unit*, std::allocator<Unit*> > list;
     for (int i = 0; i < result; i++)
         list.push_back(units[i].get());
@@ -1487,6 +1511,7 @@ void FlushClassChanges(ReplayText& t)
 
 void FinishImport(ReplayText& line, const ReplayRoots& roots)
 {
+    s_importCount++;
     FlushClassChanges(s_call);
     s_call.AddText(line);
     s_call.AddChar('\n');
@@ -1720,6 +1745,8 @@ int ReplayWrite(char* error, int size)
         loads.Free();
         if (fclose(file) != 0 || !written)
             ok = 0;
+        if (s_outsideTable[i] != 0)
+            fprintf(stderr, "replay %s: %u calls that name an object outside its table are left out\n", kReplaySubsystems[i].name, s_outsideTable[i]);
     }
     return ok;
 }

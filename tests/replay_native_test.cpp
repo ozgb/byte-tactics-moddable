@@ -483,6 +483,7 @@ int g_callFirst;
 int g_callEnd;
 int g_cursor;
 int g_importIndex;
+unsigned g_enterSerial;
 int g_diffs;
 char g_firstKey[96];
 ReplayText g_detail;
@@ -1090,6 +1091,7 @@ const char* Enter(const ReplayText& actual)
 {
     if (g_loading)
         return "";
+    g_enterSerial++;
     if (IsQueryName(actual.Data()))
         return EnterQuery(actual);
     int index = g_importIndex++;
@@ -1208,6 +1210,15 @@ void Space(ReplayText& t)
 template <class T> T ParseResult(const char* text)
 {
     return (T)atoi(text);
+}
+
+const char* ParseTextResult(const char* text)
+{
+    static char ring[4][512];
+    static unsigned next;
+    char* out = ring[next++ % 4];
+    ParseQuoted(text, out, sizeof ring[0]);
+    return out;
 }
 
 template <> float ParseResult<float>(const char* text)
@@ -2444,19 +2455,21 @@ struct ListAnswer {
     bool valid;
     bool over;
     int capacity;
+    unsigned at;
     char key[192];
     std::vector<Unit*, std::allocator<Unit*> > units;
 } g_list;
 
 int EnterList(ReplayText& t, Ref<Unit>* out, int capacity)
 {
-    bool repeat = g_list.valid && g_list.over && capacity > g_list.capacity && strcmp(g_list.key, t.Data()) == 0;
+    bool repeat = g_list.valid && g_list.at == g_enterSerial && g_list.over && capacity > g_list.capacity && strcmp(g_list.key, t.Data()) == 0;
     if (!repeat) {
         int before = g_diffs;
         g_list.valid = false;
         g_list.units.clear();
         Enter(t);
         ApplyUnits(&g_list.units, "out");
+        g_list.at = g_enterSerial;
         g_list.valid = g_diffs == before && strlen(t.Data()) < sizeof g_list.key;
         if (g_list.valid)
             strcpy(g_list.key, t.Data());
@@ -3615,6 +3628,7 @@ void LoadInputs(const char* file, int end)
             binds.push_back(b);
         }
         g_loadFiles.push_back(f);
+        g_list.valid = false;
         g_loading = true;
         void* base = LoadByKind(load, f->name);
         g_loading = false;

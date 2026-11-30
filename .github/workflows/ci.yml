@@ -337,9 +337,9 @@ jobs:
           uv run tools/test_tidy.py
           uv run tools/tidy.py "origin/$BASE_REF...HEAD"
 
-      - name: Compile the game, data, bitexact, block_test, ref_test, pathfinding_writer_test, economy_writer_test, features_writer_test, targeting_writer_test, los_radar_writer_test, map_writer_test, players_writer_test, ai_writer_test, units_writer_test, weapons_writer_test, orders_writer_test, movement_writer_test, scripts_writer_test, units_hash_test, request_guard_test, view_block_test, replay_test and replay_native_test
+      - name: Compile the game, data, bitexact, block_test, ref_test, pathfinding_writer_test, economy_writer_test, features_writer_test, targeting_writer_test, los_radar_writer_test, map_writer_test, players_writer_test, ai_writer_test, units_writer_test, weapons_writer_test, orders_writer_test, movement_writer_test, scripts_writer_test, units_hash_test, request_guard_test, view_block_test, replay_test, replay_native_test and presentation_host_test
         if: steps.changed.outputs.run == 'true'
-        run: cmake --build build/modern --target game data bitexact block_test ref_test pathfinding_writer_test economy_writer_test features_writer_test targeting_writer_test los_radar_writer_test map_writer_test players_writer_test ai_writer_test units_writer_test weapons_writer_test orders_writer_test movement_writer_test scripts_writer_test units_hash_test request_guard_test view_block_test replay_test replay_native_test
+        run: cmake --build build/modern --target game data bitexact block_test ref_test pathfinding_writer_test economy_writer_test features_writer_test targeting_writer_test los_radar_writer_test map_writer_test players_writer_test ai_writer_test units_writer_test weapons_writer_test orders_writer_test movement_writer_test scripts_writer_test units_hash_test request_guard_test view_block_test replay_test replay_native_test presentation_host_test
 
       - name: Check the vtable aliases of the replay link
         if: steps.changed.outputs.run == 'true'

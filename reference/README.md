@@ -179,6 +179,16 @@ build of the stored traces and the exe with `-testdisplay <tick>` and names the 
 counted. `--traces` copies the files the reference branch wrote into `reference/display/` and, compressed with xz,
 `reference/displaylists/`.
 
+## Presentation recordings
+
+`--check` plays each scenario that has a stored recording with `-testrecord` and compares the run's `presentation.bin` and
+`scopes.txt` byte for byte with the unpacked `reference/presentation/<scenario>/presentation.bin.xz` and `scopes.txt.xz`,
+naming the frame (or the line) that differs; the report line is `presentation recordings: K of M equal, ...`. A stored
+recording with no scenario fails, and a scenario with none stored is only counted. `--traces` plays every scenario with
+`-testrecord` on the reference branch, and copies the two files into `reference/presentation/`, xz compressed
+(preset 9 extreme). Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
+`tools/presentationrec.py` reads a recording.
+
 ## Traces
 
 In test mode the exe writes `trace.txt` in its working directory: a hash of the
@@ -253,6 +263,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | Name | Map | Players | Ticks | Covers |
 | --- | --- | ---: | ---: | --- |
 | ai-antinuke-intercept | The Pass | 2 | 5960 | A computer player's anti-nuke silo with a stockpiled missile intercepts a nuke a human silo launches into its coverage (`ai 1` hands slot 1 to the computer after its `qbuild MAKEANTI`), so the squad manager's retargeting of an interceptor finds a projectile and aims at it |
+| ai-antinuke-pair | The Pass | 2 | 5960 | Three computer-player anti-nuke silos side by side, each with a stockpiled missile, intercept three nukes that three human silos launch together: one missile's detonation sweeps another interceptor missile, whose own detonation sweeps a third in turn, so the interceptor sweep nests two levels deep |
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
@@ -336,6 +347,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | Scenario | Verdict | Reason |
 | --- | --- | --- |
 | ai-antinuke-intercept | judged | - |
+| ai-antinuke-pair | judged | - |
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |
@@ -580,7 +592,7 @@ works with `--tier`, `--steps-per-frame` and `--parallel`, and not with `--poiso
 The gate of a pull request is the tier (`--tier`), for every change the gate applies to, the state block
 layout, the host interface and platform code included. The full `--check` stays the gate only of a pull
 request that regenerates the stored reference data: `reference/` traces, sounds, UI logs, frames, views,
-saves, display logs or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
+saves, display logs, presentation recordings or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
 produced for every scenario anyway. The body says which tier it ran.
 
 The play-tests (`tools/playtest.py` smoke, full, mp and music) are not part of a pull request's gate.

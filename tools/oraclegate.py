@@ -22,7 +22,7 @@ A module of a subsystem whose manifest entry is `blocked` (its default does not 
 a scenario), or any module with `--recordings-only`, takes the recordings route instead: after the same check-module, it
 replays every recording below tests/replay/NAME/, long/ included, against the module (`replay_native_test.exe --wasm`, one run per recording,
 under Wine) and judges it on those alone. Its result has `scope: recordings` and `scenarios: not_judged`, and names the
-replay rules it was judged under in `rules`: the imports answered as pure queries (`services.GetGafFrame`: by its arguments,
+replay rules it was judged under in `rules`: the imports answered as pure queries (`services.GetGafFrame` and `services.GetCobChecksum`: by their arguments,
 whenever the module asks, in any count or order) and the arguments no callee reads (the `y` of the position the reclaim
 scan passes to `los_radar.GetMapCellAtPosition`, which the scan leaves unset). The scenario route's result has `scope: scenarios`.
 
@@ -63,7 +63,7 @@ REPLAYER = "replay_native_test.exe"
 MANIFEST = ROOT / "wasm/modules.json"
 RECORDINGS = ROOT / "tests/replay"
 REPLAY_TIMEOUT = 3600
-RULES = {"queries": ["services.GetGafFrame"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]}
+RULES = {"queries": ["services.GetGafFrame", "services.GetCobChecksum"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]}
 RUNTIME_FILES = ("TotalA.exe", "TotalA.map", "CMakeCache.txt", "wasmtime_host.dll", "modules.json")
 OBJECT_LIST = "objs/objects.rsp"
 PROBE = "game_seed 1\ncrt_seed 2\nview_seed 3\nmap The Pass\nstart_positions fixed\nticks 10\nplayer0.controller human\nplayer0.side Arm\nplayer1.controller ai\nplayer1.side Core\n"

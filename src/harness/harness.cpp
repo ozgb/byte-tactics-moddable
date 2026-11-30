@@ -1048,7 +1048,7 @@ static void ReadKey(int lineNo, const char* key, char* value)
     } else if (strcmp(key, "difficulty") == 0)
         s_difficulty = ParseRange(lineNo, key, value, 2);
     else if (strcmp(key, "commander_death") == 0) {
-        s_commanderDeath = ParseRange(lineNo, key, value, 1);
+        s_commanderDeath = ParseRange(lineNo, key, value, 2);
         s_commanderDeathLine = lineNo;
     } else if (strcmp(key, "mapping") == 0) {
         s_mapping = ParseRange(lineNo, key, value, 1);

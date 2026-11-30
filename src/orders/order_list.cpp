@@ -1016,7 +1016,7 @@ static unsigned OrderTextAddress(const char* text)
     unsigned size = (unsigned)strlen(text) + 1;
     char* copy = (char*)malloc(size);
     if (copy == nullptr)
-        abort();
+        return 0;
     memcpy(copy, text, size);
     LoadDataRegisterBytes(copy, size);
     if (s_orderTextCount >= 1024)

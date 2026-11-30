@@ -41,8 +41,9 @@ kept service's declaration names a pointer to an undeclared type as `void*`, whi
 in a key or a string of the schema is a hit, with its path in the schema.
 
 The export caches each file's own part of its indexes in $BT_ORACLEKIT_CACHE, else ~/.cache/bt-oraclekit/ (`Parts`): a source
-file's identifiers, code tokens, literals and defined functions and types, and a kit file's identifiers, each kept by the SHA-256
-of the file's bytes and of this tool and tools/speclint.py, and removed after CACHE_DAYS days unused. Only parts are kept. Every run lists the source files and the kit's
+file's identifiers, code tokens, literals and defined functions and types, and a kit file's identifiers and the names in it that have the form of a source file, each kept by the SHA-256
+of the file's bytes and of this tool and tools/speclint.py, and removed after CACHE_DAYS days unused. The answers to whether a quoted span is kit text are kept by the digest of the kit's whole structured
+text. Only parts are kept. Every run lists the source files and the kit's
 files afresh, reads each, and builds every index as the union of their parts, so a changed, added or removed file changes the
 index by construction; the leak check then judges every kit file against those indexes, and its verdict is never kept. A warm
 export writes the same bytes as a cold one.
@@ -1115,35 +1116,53 @@ class Parts:
         self.misses = 0
         self.memo: dict[str, object] = {}
 
-    def part(self, kind: str, data: bytes, compute):
-        """The part `compute` makes of `data` (JSON values only), read from the cache when it holds one for the same content and code."""
+    def key(self, kind: str, data: bytes) -> str:
+        """The key of what this code computes of `data`."""
         h = hashlib.sha256(b"%s\0%s\0" % (kind.encode(), self.tool.encode()))
         h.update(data)
-        key = h.hexdigest()
+        return h.hexdigest()
+
+    def path(self, kind: str, key: str) -> Path | None:
+        return self.directory / kind / key[:2] / (key + ".json") if self.directory is not None else None
+
+    def load(self, kind: str, key: str):
+        """The value kept under a key, None when there is none."""
+        path = self.path(kind, key)
+        if path is None:
+            return None
+        try:
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if entry.get("key") != key or "value" not in entry:
+                return None
+            os.utime(path)
+        except (OSError, ValueError, AttributeError):
+            return None
+        self.hits += 1
+        return entry["value"]
+
+    def store(self, kind: str, key: str, value) -> None:
+        """Keep a value under a key; a cache that cannot be written is left as it is."""
+        self.misses += 1
+        path = self.path(kind, key)
+        if path is None:
+            return
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+            temporary.write_text(json.dumps({"key": key, "value": value}), encoding="utf-8")
+            os.replace(temporary, path)
+        except OSError:
+            pass
+
+    def part(self, kind: str, data: bytes, compute):
+        """The part `compute` makes of `data` (JSON values only), read from the cache when it holds one for the same content and code."""
+        key = self.key(kind, data)
         if key in self.memo:
             return self.memo[key]
-        path = self.directory / kind / key[:2] / (key + ".json") if self.directory is not None else None
-        value = None
-        if path is not None:
-            try:
-                entry = json.loads(path.read_text(encoding="utf-8"))
-                if entry.get("key") == key and "value" in entry:
-                    value = entry["value"]
-                    self.hits += 1
-                    os.utime(path)
-            except (OSError, ValueError, AttributeError):
-                value = None
+        value = self.load(kind, key)
         if value is None:
             value = json.loads(json.dumps(compute()))
-            self.misses += 1
-            if path is not None:
-                try:
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    temporary = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
-                    temporary.write_text(json.dumps({"key": key, "value": value}), encoding="utf-8")
-                    os.replace(temporary, path)
-                except OSError:
-                    pass
+            self.store(kind, key, value)
         self.memo[key] = value
         return value
 
@@ -1280,19 +1299,20 @@ def schema_hits(data: bytes, undeclared: set[str]) -> list[str]:
     return hits
 
 
-def source_file_hits(path: str, text: str, headers: set[str]) -> list[str]:
-    """One line per source directory or source file a kit file names; an interface header of the kit by its name is no hit."""
+def source_names(path: str, text: str) -> list[list]:
+    """Every [line number, name] of a kit file that has the form of a source directory or source file."""
     pattern = SOURCE_FILE_PY if path.endswith(".py") else SOURCE_FILE
-    hits = []
     if not pattern.search(text):
-        return hits
-    for number, line in enumerate(text.splitlines(), 1):
-        for m in pattern.finditer(line):
-            name = m.group(0)
-            if name.removeprefix(DECLARED_DIRS[0]) in headers:
-                continue
-            hits.append("%s:%d: names the source file %r" % (path, number, name))
-    return hits
+        return []
+    return [[number, m.group(0)] for number, line in enumerate(text.splitlines(), 1) for m in pattern.finditer(line)]
+
+
+def source_file_hits(path: str, text: str, headers: set[str], names: list[list] | None = None) -> list[str]:
+    """One line per source directory or source file a kit file names; an interface header of the kit by its name is no hit.
+    `names` is source_names(path, text) when the caller has it."""
+    return ["%s:%d: names the source file %r" % (path, number, name)
+            for number, name in (source_names(path, text) if names is None else names)
+            if name.removeprefix(DECLARED_DIRS[0]) not in headers]
 
 
 def function_hits(path: str, text: str, undeclared: set[str], literals: set[str], words: set[str] | None = None) -> list[str]:
@@ -1309,16 +1329,27 @@ def function_hits(path: str, text: str, undeclared: set[str], literals: set[str]
 
 
 class KitSpans:
-    """The kit's structured text as speclint asks it whether a quoted span is kit text, each span searched for once."""
+    """The kit's structured text as speclint asks it whether a quoted span is kit text, each span searched for once. The answers
+    are kept by the digest of the whole text, so they hold for that text alone."""
 
-    def __init__(self, text: str):
+    def __init__(self, text: str, parts: Parts | None = None):
         self.text = text
-        self.found: dict[str, bool] = {}
+        self.parts = parts if parts is not None else Parts()
+        self.key = self.parts.key("spans", text.encode("utf-8"))
+        kept = self.parts.load("spans", self.key)
+        self.found: dict[str, bool] = dict(kept) if isinstance(kept, dict) else {}
+        self.asked = False
 
     def __contains__(self, span: str) -> bool:
         if span not in self.found:
             self.found[span] = span in self.text
+            self.asked = True
         return self.found[span]
+
+    def save(self) -> None:
+        """Keep the answers when a span was searched for."""
+        if self.asked:
+            self.parts.store("spans", self.key, self.found)
 
 
 class OwnText:
@@ -1338,7 +1369,7 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
     sources = source_parts(root, parts)
     source_ids, source_runs, literals = index if index is not None else source_index(sources, run)
     allowed = allowed_identifiers(files, parts)
-    spans = KitSpans(structured_text(files))
+    spans = KitSpans(structured_text(files), parts)
     declared = declared_names(files, parts)
     undeclared = source_functions(root, sources) - declared
     headers = {Path(p).name for p in files if p.startswith(DECLARED_DIRS) and p.endswith(".h")}
@@ -1348,7 +1379,8 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
         text = text_of(files[path])
         if text is None:
             continue
-        hits += source_file_hits(path, text, headers)
+        kind = "source-names-py" if path.endswith(".py") else "source-names"
+        hits += source_file_hits(path, text, headers, parts.part(kind, files[path], lambda: source_names(path, text)))
         within = OwnText() if structured(path) else spans
         words = set(file_identifiers(files[path], parts))
         if path in imported:
@@ -1365,6 +1397,7 @@ def leak_check(files: dict[str, bytes], root: Path, run: int = speclint.DEFAULT_
             if path.startswith(DECLARED_DIRS) and path not in GENERATED and not message.startswith("address or marker"):
                 continue
             hits.append("%s:%d: %s" % (path, number, message))
+    spans.save()
     return hits
 
 

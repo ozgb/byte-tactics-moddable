@@ -805,7 +805,6 @@ GlueModule s_featuresGlue = {&kFeaturesDef};
 
 const char* const kAiSlots[] = {
     "Apply",
-    "DumpPlayerAI",
     "CreatePlayerAI",
     "DestroyPlayerAI",
     "UpdatePlayerAI",
@@ -816,8 +815,8 @@ const char* const kAiSlots[] = {
     "CreateSquadManager",
     "FreeSquadManager",
 };
-wasmtime_func_t s_aiFuncs[11];
-GlueTiming s_aiTiming[11];
+wasmtime_func_t s_aiFuncs[10];
+GlueTiming s_aiTiming[10];
 extern GlueModule s_aiGlue;
 const AiSeam* s_aiNative;
 AiSeam s_aiSeam;
@@ -837,18 +836,6 @@ int __stdcall GlueAiApply(const AiEventHeader* event, unsigned int size)
     return (int)slotArgs[0].i32;
 }
 
-void __stdcall GlueAiDumpPlayerAI(int player, void* file)
-{
-    GlueModule* glue = &s_aiGlue;
-    unsigned mark = GlueScratchMark();
-    wasmtime_val_raw_t slotArgs[2];
-    slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)player;
-    slotArgs[1].i32 = (int)GlueHandleOf((void*)file);
-    GlueCall(glue, 1, slotArgs, 2);
-    GlueScratchRelease(mark);
-}
-
 void __stdcall GlueAiCreatePlayerAI(int player)
 {
     GlueModule* glue = &s_aiGlue;
@@ -856,7 +843,7 @@ void __stdcall GlueAiCreatePlayerAI(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 2, slotArgs, 1);
+    GlueCall(glue, 1, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -867,7 +854,7 @@ void __stdcall GlueAiDestroyPlayerAI(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 3, slotArgs, 1);
+    GlueCall(glue, 2, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -878,7 +865,7 @@ void __stdcall GlueAiUpdatePlayerAI(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 4, slotArgs, 1);
+    GlueCall(glue, 3, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -889,11 +876,22 @@ void __stdcall GlueAiRebuildFeatureCells(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 5, slotArgs, 1);
+    GlueCall(glue, 4, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
 void __stdcall GlueAiCreateSquads(Player* player)
+{
+    GlueModule* glue = &s_aiGlue;
+    unsigned mark = GlueScratchMark();
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    slotArgs[0].i32 = (int)GlueObject(glue, 5, player);
+    GlueCall(glue, 5, slotArgs, 1);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueAiFreeSquads(Player* player)
 {
     GlueModule* glue = &s_aiGlue;
     unsigned mark = GlueScratchMark();
@@ -904,17 +902,6 @@ void __stdcall GlueAiCreateSquads(Player* player)
     GlueScratchRelease(mark);
 }
 
-void __stdcall GlueAiFreeSquads(Player* player)
-{
-    GlueModule* glue = &s_aiGlue;
-    unsigned mark = GlueScratchMark();
-    wasmtime_val_raw_t slotArgs[1];
-    slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 7, player);
-    GlueCall(glue, 7, slotArgs, 1);
-    GlueScratchRelease(mark);
-}
-
 void __stdcall GlueAiUpdateSquads(int player)
 {
     GlueModule* glue = &s_aiGlue;
@@ -922,7 +909,7 @@ void __stdcall GlueAiUpdateSquads(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 8, slotArgs, 1);
+    GlueCall(glue, 7, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -932,8 +919,8 @@ void __stdcall GlueAiCreateSquadManager(Player* player)
     unsigned mark = GlueScratchMark();
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 9, player);
-    GlueCall(glue, 9, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 8, player);
+    GlueCall(glue, 8, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -943,8 +930,8 @@ void __stdcall GlueAiFreeSquadManager(Player* player)
     unsigned mark = GlueScratchMark();
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 10, player);
-    GlueCall(glue, 10, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 9, player);
+    GlueCall(glue, 9, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -956,74 +943,67 @@ int __stdcall GlueAiTimedApply(const AiEventHeader* event, unsigned int size)
     return result;
 }
 
-void __stdcall GlueAiTimedDumpPlayerAI(int player, void* file)
-{
-    unsigned long long start = host_time_counter();
-    s_aiNative->DumpPlayerAI(player, file);
-    GlueTimed(&s_aiGlue, 1, start);
-}
-
 void __stdcall GlueAiTimedCreatePlayerAI(int player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->CreatePlayerAI(player);
-    GlueTimed(&s_aiGlue, 2, start);
+    GlueTimed(&s_aiGlue, 1, start);
 }
 
 void __stdcall GlueAiTimedDestroyPlayerAI(int player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->DestroyPlayerAI(player);
-    GlueTimed(&s_aiGlue, 3, start);
+    GlueTimed(&s_aiGlue, 2, start);
 }
 
 void __stdcall GlueAiTimedUpdatePlayerAI(int player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->UpdatePlayerAI(player);
-    GlueTimed(&s_aiGlue, 4, start);
+    GlueTimed(&s_aiGlue, 3, start);
 }
 
 void __stdcall GlueAiTimedRebuildFeatureCells(int player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->RebuildFeatureCells(player);
-    GlueTimed(&s_aiGlue, 5, start);
+    GlueTimed(&s_aiGlue, 4, start);
 }
 
 void __stdcall GlueAiTimedCreateSquads(Player* player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->CreateSquads(player);
-    GlueTimed(&s_aiGlue, 6, start);
+    GlueTimed(&s_aiGlue, 5, start);
 }
 
 void __stdcall GlueAiTimedFreeSquads(Player* player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->FreeSquads(player);
-    GlueTimed(&s_aiGlue, 7, start);
+    GlueTimed(&s_aiGlue, 6, start);
 }
 
 void __stdcall GlueAiTimedUpdateSquads(int player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->UpdateSquads(player);
-    GlueTimed(&s_aiGlue, 8, start);
+    GlueTimed(&s_aiGlue, 7, start);
 }
 
 void __stdcall GlueAiTimedCreateSquadManager(Player* player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->CreateSquadManager(player);
-    GlueTimed(&s_aiGlue, 9, start);
+    GlueTimed(&s_aiGlue, 8, start);
 }
 
 void __stdcall GlueAiTimedFreeSquadManager(Player* player)
 {
     unsigned long long start = host_time_counter();
     s_aiNative->FreeSquadManager(player);
-    GlueTimed(&s_aiGlue, 10, start);
+    GlueTimed(&s_aiGlue, 9, start);
 }
 
 void AiUseSeam(GlueModule* glue)
@@ -1034,7 +1014,6 @@ void AiUseSeam(GlueModule* glue)
     s_aiNative = g_seams.ai;
     s_aiSeam = *s_aiNative;
     s_aiSeam.Apply = GlueAiApply;
-    s_aiSeam.DumpPlayerAI = GlueAiDumpPlayerAI;
     s_aiSeam.CreatePlayerAI = GlueAiCreatePlayerAI;
     s_aiSeam.DestroyPlayerAI = GlueAiDestroyPlayerAI;
     s_aiSeam.UpdatePlayerAI = GlueAiUpdatePlayerAI;
@@ -1052,7 +1031,6 @@ void AiTimeNative()
     s_aiNative = g_seams.ai;
     s_aiTimed = *s_aiNative;
     s_aiTimed.Apply = GlueAiTimedApply;
-    s_aiTimed.DumpPlayerAI = GlueAiTimedDumpPlayerAI;
     s_aiTimed.CreatePlayerAI = GlueAiTimedCreatePlayerAI;
     s_aiTimed.DestroyPlayerAI = GlueAiTimedDestroyPlayerAI;
     s_aiTimed.UpdatePlayerAI = GlueAiTimedUpdatePlayerAI;
@@ -1065,7 +1043,7 @@ void AiTimeNative()
     g_seams.ai = &s_aiTimed;
 }
 
-const GlueModuleDef kAiDef = {"ai", SCHED_AI, kAiSlots, 11, s_aiFuncs, s_aiTiming, AiUseSeam, AiTimeNative, 1, 0};
+const GlueModuleDef kAiDef = {"ai", SCHED_AI, kAiSlots, 10, s_aiFuncs, s_aiTiming, AiUseSeam, AiTimeNative, 0, 0};
 GlueModule s_aiGlue = {&kAiDef};
 
 const char* const kPathfindingSlots[] = {
@@ -6877,7 +6855,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest ef8d9fdf2f27565a";
+const char kGlueManifestDigest[] = "bt-manifest-digest 5756ebc1a7ad8b06";
 
 const char* GlueManifestDigest()
 {

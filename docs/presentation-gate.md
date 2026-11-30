@@ -217,6 +217,27 @@ header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts th
 and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call. A fixture is not equal to a
 real presentation.
 
+## Submitting a module
+
+A session that has no copy of the gate submits a presentation module through its mailbox: it makes the directory `/srv/outbox/ID/`
+(`ID` is letters, digits, `_`, `.` and `-`, at most 64, starting with a letter or digit), writes in it `module.wasm` (at most 64 MiB, the
+WebAssembly magic) and `presentation`, and last the empty file `ready`. `presentation` holds `tier` (the scenarios of the gate tier, the
+default when the file is empty) or `all` (every stored recording of `reference/presentation/`). A request that also holds `core` or
+`subsystem`, a `presentation` of any other text, or a file that is not a regular file is answered with an `error`.
+
+The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the request's `id`:
+
+- `verdict`: `equal` when every compared scope of every scenario is equal, `differs` when one is not, `refused` when the host
+  ended the run because of the module (a refused call, a trap or running out of fuel).
+- `scopes`: for each of `battle`, `interface`, `frontend`, `sound` and `display`, the string `equal` or the first difference over the
+  scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
+  "The first difference" above names it). It holds no stored value: to see what differs, run the scenario's recording against the
+  module's own output.
+- `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
+
+A fault of the host, not of the module, and the gate's timeout, are answered with an `error` and a `reason` (`host-runtime`,
+`host-replayer` or `host-timeout`, or `unknown`) and no other text.
+
 ## Known gaps of the recording
 
 The recording holds a frame's inputs and nothing else, so a frame-driven module cannot reproduce four details of the stored logs. The gate leaves each out of the comparison, and no stored data changes:

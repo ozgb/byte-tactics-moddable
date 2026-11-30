@@ -726,6 +726,7 @@ void __stdcall CmdReload(CommandArgs* args)
 void __stdcall CmdReloadAIProfiles(int arg1)
 {
     AiPublishReloadProfiles(SCHED_ENGINE);
+    g_seams.ai->LoadProfiles();
 }
 
 // FUNCTION: 0x4174e0

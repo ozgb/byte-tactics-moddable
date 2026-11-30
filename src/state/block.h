@@ -16,6 +16,9 @@ const unsigned int kSimBlockPage = 65536;
 enum : unsigned int { SIM_TICKS_PER_SECOND = 30 };
 
 // Allocates like SimAlloc; the tag names the site for the analysis tools and the block ignores it.
+#if defined(__wasm32__)
+void* __cdecl SimAllocTagged(const char* tag, unsigned int size);
+#else
 __declspec(noinline) inline void* __cdecl SimAllocTagged(const char* tag, unsigned int size)
 {
     ReplayImport call(RI_SIM_ALLOC_TAGGED);
@@ -26,6 +29,7 @@ __declspec(noinline) inline void* __cdecl SimAllocTagged(const char* tag, unsign
     AllocSite site(_ReturnAddress(), tag);
     return call.Result(SimAlloc(size));
 }
+#endif
 
 // Allocates the region of a module's private state, whose size the module asked for; the tag names the site for the analysis tools.
 void* __cdecl SimAllocRegion(const char* tag, unsigned int size);

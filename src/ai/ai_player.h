@@ -29,6 +29,7 @@ int __stdcall IsUnderLimit(int player, unsigned short index, int value);
 void __stdcall ParseDownloadableAiWeightScripts(int player);
 void __stdcall ReparseAiWeightScriptsIfLimitNotSticky(int player);
 void __stdcall ResetAIPlayers();
+void __stdcall ResetAIUnitTables();
 void __stdcall LoadAIProfiles();
 void __stdcall ProbeUnitDefEnergyRate(int unused1, int unused2, int);
 void __stdcall UpdatePlayerAI(int player);
@@ -37,6 +38,9 @@ void __stdcall RebuildFeatureCells(int);
 void __stdcall DestroyPlayerAI(int player);
 int __stdcall GetUnitCount(int, unsigned int);
 void __stdcall DumpPlayerAI(int player, void* file);
+void __stdcall AiUpdateSquads(int player);
+void __stdcall AiFreeSquadManager(Player* player);
+void __stdcall AiCreateSquadManager(Player* player);
 
 int __stdcall GetBuildRating(int player, unsigned short type);
 unsigned short __stdcall ChooseBuildOption(unsigned int player, Unit* unit);

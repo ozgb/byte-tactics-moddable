@@ -1,0 +1,22 @@
+#ifndef WASM_ALGORITHM
+#define WASM_ALGORITHM
+
+namespace std {
+template <class I, class T>
+I find(I first, I last, const T& value)
+{
+    for (; first != last; ++first)
+        if (*first == value)
+            break;
+    return first;
+}
+
+template <class I, class T>
+void fill(I first, I last, const T& value)
+{
+    for (; first != last; ++first)
+        *first = value;
+}
+}
+
+#endif

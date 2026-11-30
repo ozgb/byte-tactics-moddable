@@ -47784,6 +47784,7 @@ address,function,file,kind,target
 ,FUN_row,src/graphics/pcx.cpp,call,memset
 ,FUN_row,src/graphics/pcx.cpp,deref_write,*unsigned char
 ,FUN_row,src/graphics/pcx.cpp,function,
+,FactorValue,src/harness/replay_objects.cpp,call,LoadNativeIfLoadData
 ,FactorValue,src/harness/replay_objects.cpp,deref_read,*unsigned char
 ,FactorValue,src/harness/replay_objects.cpp,deref_read,*unsigned int
 ,FactorValue,src/harness/replay_objects.cpp,deref_read,*unsigned short

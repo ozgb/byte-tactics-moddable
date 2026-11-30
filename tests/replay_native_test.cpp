@@ -9929,6 +9929,13 @@ void LoadDataCobSelfTest()
     int checksum = ComputeChecksum((unsigned char*)fileBytes, (int)raw->bytes.size());
     g_loading = false;
     Check(GetCobChecksum((ScriptTable*)LoadNative(field)) == checksum, "the checksum of the table is the file's, which the module asks the host for");
+    const ReplayObjectField* staticsField = ReplayFindObjectField(ROK_COBSCRIPT, "statics");
+    const ReplayObjectField* piecesField = ReplayFindObjectField(ROK_COBSCRIPT, "pieces");
+    Check(staticsField != nullptr && staticsField->array != 0 && piecesField != nullptr && piecesField->array != 0, "the script has the arrays statics and pieces");
+    if (staticsField != nullptr && staticsField->array != 0 && piecesField != nullptr && piecesField->array != 0) {
+        Check(ReplayLengthOf(kReplayArrays[staticsField->array - 1].length, script) == file0[4] * 4, "the length of statics is the file's static count, read from the table in the load data");
+        Check(ReplayLengthOf(kReplayArrays[piecesField->array - 1].length, script) == file0[2] * 76, "the length of pieces is the file's piece count, read from the table in the load data");
+    }
     LoadDataCheck(1);
     ForgetLoadObjects();
     ForgetLoads();

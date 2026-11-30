@@ -69662,6 +69662,7 @@ address,function,file,kind,target
 ,ReplayWrite,src/harness/replay.cpp,call,_snprintf
 ,ReplayWrite,src/harness/replay.cpp,call,fclose
 ,ReplayWrite,src/harness/replay.cpp,call,fopen
+,ReplayWrite,src/harness/replay.cpp,call,fprintf
 ,ReplayWrite,src/harness/replay.cpp,call,fputs
 ,ReplayWrite,src/harness/replay.cpp,call,fwrite
 ,ReplayWrite,src/harness/replay.cpp,call,sprintf
@@ -69673,7 +69674,9 @@ address,function,file,kind,target
 ,ReplayWrite,src/harness/replay.cpp,field_read,ReplaySubsystem::minor
 ,ReplayWrite,src/harness/replay.cpp,field_read,ReplaySubsystem::name
 ,ReplayWrite,src/harness/replay.cpp,function,
+,ReplayWrite,src/harness/replay.cpp,global_maybe_written,_iob
 ,ReplayWrite,src/harness/replay.cpp,global_read,kReplaySubsystems@src/harness/replay_schema.h
+,ReplayWrite,src/harness/replay.cpp,global_read,s_outsideTable
 ,ReplayWrite,src/harness/replay.cpp,global_read,s_rec
 ,ReportTopHolders,src/harness/block_scan.cpp,call,CleanTag
 ,ReportTopHolders,src/harness/block_scan.cpp,call,calloc
@@ -71828,6 +71831,7 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,SlotEnter,src/harness/replay.cpp,global_read,kReplaySubsystems@src/harness/replay_schema.h
 ,SlotEnter,src/harness/replay.cpp,global_read,s_field
+,SlotEnter,src/harness/replay.cpp,global_read,s_outsideTable
 ,SlotEnter,src/harness/replay.cpp,global_read,s_rec
 ,SlotEnter,src/harness/replay.cpp,global_read,s_recording
 ,SlotEnter,src/harness/replay.cpp,global_read,s_tick
@@ -71836,6 +71840,7 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,global_write,s_importFreedCount
 ,SlotEnter,src/harness/replay.cpp,global_write,s_kind
 ,SlotEnter,src/harness/replay.cpp,global_write,s_listValid
+,SlotEnter,src/harness/replay.cpp,global_write,s_outsideTable
 ,SlotEnter,src/harness/replay.cpp,global_write,s_recording
 ,SlotEnter,src/harness/replay.cpp,global_write,s_roots
 ,SlotEnter,src/harness/replay.cpp,global_write,s_slot

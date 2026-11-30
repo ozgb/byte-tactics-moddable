@@ -38,7 +38,7 @@ import re
 import shutil
 import sys
 import tempfile
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -406,7 +406,8 @@ def forbidden_inputs(files: dict[str, Path], stored: dict[str, str] | None = Non
 
 
 def host_inputs(recording: Path, module: Path | None = None) -> dict[str, Path]:
-    """What is put in the host's game copy: the unpacked recording and, for a module run, the module. Nothing else."""
+    """What is put in the host's game copy: the unpacked recording and, for a module run, the module. Nothing else (a scenario
+    that loads a save gets the save its saver wrote, added by check_scenario: it is no stored output)."""
     files = {RECORDING: recording}
     if module is not None:
         files[module.name] = module
@@ -562,20 +563,27 @@ def unpack_recording(name: str, where: Path) -> Path:
     return path
 
 
+@contextlib.contextmanager
+def saved_put(exe: Path, scenario: Path, game_dir: str | None) -> Iterator[dict[str, Path]]:
+    """The `put` map of the save `scenario` loads, made by playing its saver (empty when it loads none), valid in the block."""
+    saver = tracediff.scenario_load(scenario)
+    if saver is None:
+        yield {}
+        return
+    with tempfile.TemporaryDirectory(prefix="save-", dir=scratch_root()) as save_dir:
+        run = tracediff.play(exe, scenario.parent / f"{saver}.txt", game_dir, None, SECONDS, collect=tracediff.SAVE_FILES)
+        try:
+            tracediff.copy_save(run, Path(save_dir))
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+        yield tracediff.save_put(Path(save_dir), scenario.stem, saver)
+
+
 def native_run(exe: Path, scenario: Path, game_dir: str | None, feed: Path) -> dict[str, Path]:
     """Play `scenario` natively with a recording and every frame's display list, and keep its outputs in the directory
     `feed`: the files the host is fed in a native proof (a scenario that loads a save plays its saver first)."""
     collect = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
-    saver = tracediff.scenario_load(scenario)
-    put: dict[str, Path] = {}
-    with tempfile.TemporaryDirectory(prefix="save-", dir=scratch_root()) as save_dir:
-        if saver is not None:
-            run = tracediff.play(exe, scenario.parent / f"{saver}.txt", game_dir, None, SECONDS, collect=tracediff.SAVE_FILES)
-            try:
-                tracediff.copy_save(run, Path(save_dir))
-            finally:
-                shutil.rmtree(run.parent, ignore_errors=True)
-            put = tracediff.save_put(Path(save_dir), scenario.stem, saver)
+    with saved_put(exe, scenario, game_dir) as put:
         run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=put, collect=collect, testdisplay="all", testrecord=True)
         try:
             kept = {}
@@ -635,7 +643,8 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
             if mutate is not None:
                 mutate(where / "feed")
             feed = where / "feed"
-        got = host_run(exe, scenario, game_dir, files, feed, module)
+        with saved_put(exe, scenario, game_dir) as put:
+            got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
     return judge(stored, got, scopes)
 
 

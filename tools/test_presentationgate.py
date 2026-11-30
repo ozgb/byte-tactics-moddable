@@ -295,6 +295,37 @@ class Echo(unittest.TestCase):
             with self.assertRaises(gate.Error):
                 gate.assert_clean(gate.host_inputs(recording), [unpacked])
 
+    def test_a_scenario_that_loads_a_save_gets_its_save_in_the_host_copy(self) -> None:
+        put: dict[str, Path] = {}
+
+        def played(exe, scenario, game_dir, dump, timeout=None, **kw):
+            if kw.get("collect") == tracediff.SAVE_FILES:
+                run = Path(tempfile.mkdtemp(prefix="saver-", dir=gate.scratch_root())) / "run"
+                for name in tracediff.SAVE_FILES:
+                    (run / name).parent.mkdir(parents=True, exist_ok=True)
+                    (run / name).write_bytes(b"save " + name.encode())
+                return run
+            raise AssertionError("the host run is replaced")
+
+        def host(exe, scenario, game_dir, files, feed=None, module=None):
+            put.update({name: path.read_bytes() for name, path in files.items() if name.startswith("savegame/")})
+            gate.assert_clean(files)
+            return {}
+
+        def unpacked(name, where):
+            (where / gate.RECORDING).write_bytes(b"recording")
+            return where / gate.RECORDING
+
+        stored = gate.Stored(scopes="", sound=None, ui=None, commands=None, display=None)
+        with mock.patch.object(tracediff, "play", played), mock.patch.object(gate, "host_run", host), \
+                mock.patch.object(gate, "load_stored", lambda name: stored), \
+                mock.patch.object(gate, "judge", lambda *args, **kw: {}), \
+                mock.patch.object(gate, "unpack_recording", unpacked), tempfile.TemporaryDirectory() as scratch:
+            module = Path(scratch) / "m.wasm"
+            module.write_bytes(b"\0asm module")
+            gate.check_scenario(Path("TotalA.exe"), "load-midgame", None, gate.SCOPES, False, module)
+        self.assertEqual(sorted(put), sorted(tracediff.SAVE_FILES))
+
 
 class StoredFaults(unittest.TestCase):
     def test_dropped_and_reordered_draw_on_stored_data(self) -> None:

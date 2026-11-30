@@ -710,7 +710,7 @@ def letters(signature):
     return "".join(code[k] for k in args) + ">" + ("" if ret == "void" else code[ret])
 
 
-def tables(manifest, all_seams):
+def tables(manifest, all_seams, digest):
     import routes
 
     w = Writer()
@@ -820,6 +820,13 @@ def tables(manifest, all_seams):
     w()
     w("}")
     w()
+    w(f"const char kGlueManifestDigest[] = \"{wasm_modules.MANIFEST_DIGEST_MARK.decode()}{digest}\";")
+    w()
+    w("const char* GlueManifestDigest()")
+    w("{")
+    w("    return kGlueManifestDigest + sizeof \"" + wasm_modules.MANIFEST_DIGEST_MARK.decode() + "\" - 1;")
+    w("}")
+    w()
     for function, kind, table in (("GlueModules", "GlueModule* const", "kGlueModules"),
                                   ("GlueInterfaceImports", "const GlueImport", "kGlueInterfaceImports"),
                                   ("GlueRoutes", "const GlueRoute", "kGlueRoutes")):
@@ -836,7 +843,8 @@ def build():
     schema = Schema()
     all_seams = seams(schema)
     manifest = updated_manifest(schema, all_seams)
-    return wasm_modules.manifest_text(manifest), tables(manifest, all_seams)
+    text = wasm_modules.manifest_text(manifest)
+    return text, tables(manifest, all_seams, wasm_modules.manifest_digest(text.encode()))
 
 
 def main():

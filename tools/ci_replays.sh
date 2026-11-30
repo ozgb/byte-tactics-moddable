@@ -20,8 +20,9 @@ done
 if [ "$(basename "${runner:-none}")" = wine ]; then
   wineserver=${WINESERVER:-wineserver}
   mkdir -p "${WINEPREFIX:-$HOME/.wine}"
-  "$wineserver" -p
-  trap '"$wineserver" -k || true; "$wineserver" -w || true' EXIT
+  if "$wineserver" -p; then
+    trap '"$wineserver" -k || true; "$wineserver" -w || true' EXIT
+  fi
 fi
 
 run() {

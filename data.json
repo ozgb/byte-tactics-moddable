@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T09:05:05+00:00",
+ "generated": "2026-11-30T10:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 88
   },
   "180": {
-   "done": 46,
+   "done": 47,
    "total": 56
   }
  },
@@ -612,9 +612,9 @@
    "kit_note": "recordings gate",
    "recordings": 8,
    "spec": "done",
-   "spec_pin": 84,
+   "spec_pin": 109,
    "impl": "built",
-   "active": true,
+   "active": false,
    "issue": {
     "number": 1199,
     "title": "Spec: Write the orders spec for btm",
@@ -624,11 +624,18 @@
    },
    "prs": [
     {
+     "number": 91,
+     "title": "Implementer: impl/orders-v109",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/91",
+     "live": false
+    },
+    {
      "number": 90,
      "title": "Update: Pin the orders spec to interfaces-v109",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/90",
-     "live": true
+     "live": false
     },
     {
      "number": 80,
@@ -642,13 +649,6 @@
      "title": "Update: Pin the orders spec to interfaces-v84",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/79",
-     "live": false
-    },
-    {
-     "number": 72,
-     "title": "Implementer: impl/orders",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/72",
      "live": false
     }
    ]

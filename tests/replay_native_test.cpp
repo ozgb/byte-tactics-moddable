@@ -1932,6 +1932,15 @@ void AddFreeName(ReplayText& t, const void* p, int size)
         t.AddUnsigned((unsigned)size);
     }
     g_objects.ForgetRange(p, (unsigned)size);
+    unsigned kept = 0;
+    for (unsigned i = 0; i < g_rootCount; i++) {
+        const char* root = (const char*)g_rootObjects[i];
+        if (root >= (const char*)p && root < (const char*)p + (size > 0 ? size : 1))
+            continue;
+        g_rootKinds[kept] = g_rootKinds[i];
+        g_rootObjects[kept++] = g_rootObjects[i];
+    }
+    g_rootCount = kept;
 }
 
 void* AllocAnswer(const char* result, unsigned size)
@@ -6358,6 +6367,30 @@ void FreedThenAllocatedAgainSelfTest()
     Check(g_diffs == 0 && g_importIndex == 6, "a free followed by an allocation of the same size replays as equal");
 }
 
+void FreedRootSelfTest()
+{
+    printf("services: a root that an import frees\n");
+    const char* body =
+        "  i services.SimAlloc 64 = alloc#1\n"
+        "  i services.SimAlloc 64 = alloc#2\n"
+        "  i services.SimFree alloc#1\n";
+    BeginServices(body);
+    ReplayAnswerHook() = ReplayAnswerImport;
+    char* freed = (char*)SimAlloc(64);
+    char* kept = (char*)SimAlloc(64);
+    g_rootCount = 0;
+    g_rootKinds[0] = ROK_PATHORDER;
+    g_rootObjects[0] = freed;
+    g_rootKinds[1] = ROK_PATHORDER;
+    g_rootObjects[1] = kept;
+    g_rootCount = 2;
+    SimFree(freed);
+    Check(g_rootCount == 1 && g_rootObjects[0] == kept, "the freed block is no root of the walk that follows, as in the recording");
+    ReplayAnswerHook() = nullptr;
+    g_rootCount = 0;
+    SimFree(kept);
+}
+
 void ResetLimitSelfTest()
 {
     printf("a block reset many times\n");
@@ -10289,6 +10322,7 @@ int SelfTest(const char* file)
     CommandsSelfTest();
     FreeForgetsSelfTest();
     FreedThenAllocatedAgainSelfTest();
+    FreedRootSelfTest();
     ResetLimitSelfTest();
     SimPlumbingSelfTest();
     LoadReadsSelfTest();

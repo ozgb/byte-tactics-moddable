@@ -29,13 +29,13 @@ inline MovementEventHeader MovementHeaderOf(int kind, U* unit)
 inline void MovementPublishEffect(const void* effect, unsigned int size)
 {
     HarnessMovementEvent(static_cast<const MovementEventHeader*>(effect), size, 1);
-    SchedPublish(SCHED_MOVEMENT, effect, size);
+    EmitFrom(SCHED_MOVEMENT, effect, size);
 }
 
 inline void MovementPublishUnit(int outbox, int kind, Unit* unit)
 {
     MovementEventHeader event = MovementHeaderOf(kind, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MovementPublishLoad(int outbox, Unit* unit, const MovementSavedState* state)
@@ -43,7 +43,7 @@ inline void MovementPublishLoad(int outbox, Unit* unit, const MovementSavedState
     MovementLoadState event;
     event.h = MovementHeaderOf(MOVEMENT_LOAD, unit);
     event.state = *state;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MovementPublishSetMode(int outbox, int kind, Unit* unit, int mode)
@@ -51,7 +51,7 @@ inline void MovementPublishSetMode(int outbox, int kind, Unit* unit, int mode)
     MovementSetMode event;
     event.h = MovementHeaderOf(kind, unit);
     event.mode = mode;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MovementPublishSetSpeed(int outbox, Unit* unit, int speed)
@@ -59,7 +59,7 @@ inline void MovementPublishSetSpeed(int outbox, Unit* unit, int speed)
     MovementSetSpeed event;
     event.h = MovementHeaderOf(MOVEMENT_SET_SPEED, unit);
     event.speed = speed;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MovementPublishTarget(int outbox, int kind, Unit* unit, unsigned int target)
@@ -67,7 +67,7 @@ inline void MovementPublishTarget(int outbox, int kind, Unit* unit, unsigned int
     MovementTarget event;
     event.h = MovementHeaderOf(kind, unit);
     event.target = target;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MovementPublishTargetValue(int outbox, int kind, Unit* unit, unsigned int target, int value)
@@ -76,7 +76,7 @@ inline void MovementPublishTargetValue(int outbox, int kind, Unit* unit, unsigne
     event.h = MovementHeaderOf(kind, unit);
     event.target = target;
     event.value = value;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void MovementPublishOrderFlags(unsigned int order, unsigned int unit, unsigned int flags)

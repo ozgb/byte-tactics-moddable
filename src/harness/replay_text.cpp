@@ -147,6 +147,17 @@ void ReplayText::AddText(const ReplayText& other)
     buffer[used] = '\0';
 }
 
+void ReplayText::Insert(unsigned at, const ReplayText& other)
+{
+    if (other.used == 0 || at > used)
+        return;
+    Reserve(other.used);
+    memmove(buffer + at + other.used, buffer + at, used - at);
+    memcpy(buffer + at, other.buffer, other.used);
+    used += other.used;
+    buffer[used] = '\0';
+}
+
 const char* ReplayText::Data() const
 {
     return buffer == nullptr ? "" : buffer;

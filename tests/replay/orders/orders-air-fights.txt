@@ -15131,36 +15131,36 @@ call 927 RunOrders
   r Order#3.link.next null
   r Order#3.link.value Order#3
   a unit Unit#3
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,1) 12
   i services.ScheduleTargetingFireAtWill Unit#3 = null
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,0) 12
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#4
-  o Order#4.link.owner null
-  o Order#4.link.next null
-  o Order#4.link.value Order#4
+  m Order#4.link.owner null
+  m Order#4.link.next null
+  m Order#4.link.value Order#4
   i units.UnitRefSetUnit Order#4.link null
   i movement.UnitTarget Unit#3 = null
-  i services.SchedPublish 3 12
-  i services.SimFree alloc#?
-  i services.SchedPublish 3 12
+  i services.Emit (310,null,Order#3.link) 12
+  i services.SimFree Order#3 size 86
+  i services.Emit (314,Unit#3,0) 12
   i services.RandomInt 65536 = 3383
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i services.Emit (260,Unit#3,3) 12
+  i services.Emit (304,Unit#3,1,1) 16
+  i services.Emit (314,Unit#3,0) 12
   i map.CanPlaceFootprintAt Unit#3 (41949186,19868120,19924743) = 1
-  i services.SchedPublish 3 76
+  i services.Emit (311,Unit#3,0,0,"EndTransport",0,1,0,0,0,0,0) 76
   i movement.NewPathOrderAt Order#4 (41949186,19868120,19924743) = PathOrder#2
   i map.GetGroundHeight pos=(41949186,19924743) = 1
   i map.GetGroundHeight pos=(41949186,19924743) = 1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#3.activateFlags 0
+  i services.Emit (329,Unit#3,PathOrder#2,0) 16
+  i services.Emit (326,Unit#3,PathOrder#2) 12
+  i services.Emit (304,Unit#3,1,0) 16
+  m Unit#3.activateFlags 0
   w rng.seed 0x48ee0d37
   w Unit#3.list Order#4
   w Order#4.state 2
@@ -15478,7 +15478,7 @@ call 927 RunOrders
   r Order#8.link.next null
   r Order#8.link.value Order#8
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 9
   w rng.seed 0x04a5bb49
@@ -15558,15 +15558,16 @@ call 929 RunOrders
   r UnitMotion#4.velocityX 528124
   r UnitMotion#4.speed 544346
   a unit Unit#4
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,1) 12
+  i services.Emit (259,Unit#4,3) 12
   i services.ScheduleTargetingFireAtWill Unit#4 = null
   i movement.NewPathOrderAt Order#5 (215518207,28266470,5192529) = PathOrder#5
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#5.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (330,Unit#4,PathOrder#5,128) 16
+  i services.Emit (326,Unit#4,null) 12
+  m Order#5.subFlags 128
+  m PathOrder#3 PlainOrderFx#1
+  i services.Emit (327,Unit#4,PlainOrderFx#1) 12
+  i services.Emit (326,Unit#4,PathOrder#5) 12
   i services.RandomInt 30 = 23
   w rng.seed 0x1caab801
   w Order#5.attached PathOrder#5
@@ -16228,44 +16229,45 @@ call 944 RunOrders
   r UnitMotion#2.velocityX 64106
   r UnitMotion#2.speed 653445
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i map.UnitsInRange (64733682,22413312,14786328) 22937600 0 ? 256 = 3
   o ids x:050002000100
-  i services.SchedPublish 3 12
-  o Order#2.subFlags 128
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#2,null) 12
+  m Order#2.subFlags 128
+  m PathOrder#1 PlainOrderFx#2
+  i services.Emit (327,Unit#2,PlainOrderFx#2) 12
   i services.SimAlloc 86 = alloc#2
   i units.UnitRefInit PathOrderAttach#2 Unit#1 null
-  o PathOrderAttach#2.owner Unit#1
-  o PathOrderAttach#2.next Order#6.link
-  o PathOrderAttach#2.value null
-  o Unit#5.heading -16813
-  o Unit#5.posX 45945927
-  o Unit#5.posZ 14628118
-  o UnitMotion#5.velocityX 50543
-  o UnitMotion#5.speed 101092
+  m PathOrderAttach#2.owner Unit#1
+  m PathOrderAttach#2.next Order#6.link
+  m PathOrderAttach#2.value null
+  m Unit#5.heading -16813
+  m Unit#5.posX 45945927
+  m Unit#5.posZ 14628118
+  m UnitMotion#5.velocityX 50543
+  m UnitMotion#5.speed 101092
   i units.UnitRefSetValue PathOrderAttach#2 Order#9
-  o Order#9.link.owner Unit#1
-  o Order#9.link.next Order#6.link
-  o Order#9.link.value Order#9
+  m Order#9.link.owner Unit#1
+  m Order#9.link.next Order#6.link
+  m Order#9.link.value Order#9
   i services.RandomInt 15 = 4
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  o Unit#2.weapon0Flags 2
-  i services.SchedPublish 3 16
+  i services.Emit (314,Unit#2,0) 12
+  i services.Emit (260,Unit#2,3) 12
+  m Unit#2.weapon0Flags 2
+  i services.Emit (304,Unit#2,1,1) 16
   i services.RandomInt 65536 = 9132
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  o Unit#2.weapon0Flags 18
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,0) 12
+  i services.Emit (259,Unit#2,3) 12
+  m Unit#2.weapon0Flags 18
+  i services.Emit (314,Unit#2,0) 12
   i units.CanRepair Unit#2 Unit#1 = 0
-  i movement.NewPathOrderAt Order#9 (12139718,65536,-9807054) = PathOrder#1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i movement.NewPathOrderAt Order#9 (12139718,65536,-9807054) = PathOrder#6
+  i services.Emit (330,Unit#2,PathOrder#6,128) 16
+  i services.Emit (326,Unit#2,PathOrder#6) 12
   w rng.seed 0x147d23ac
   w Unit#2.list Order#9
   w Order#9.state 2
-  w Order#9.attached PathOrder#1
+  w Order#9.attached PathOrder#6
   w Order#9.next Order#2
   w Order#9.kind 49
   w Order#9.ticks 9132
@@ -16492,7 +16494,7 @@ call 948 RunSecondaryOrders
 call 949 RunOrders
   r Player#0.explored 15:01 20:03050405 28:04 127:01 130:0305030504060404 140:04 238:01 241:05040605050607050706 253:08 349:01 355:05 360:06 366:04 461:01 464:04 467:0a0a0f0a0b08 475:07 478:04 573:01 578:07 580:060d0609 585:07 590:02 685:02 688:04 691:0c0b110b0c07 699:05 702:02 797:02 803:07 808:06 814:02 910:02 913:05060809050908060504 925:03 1023:02 1026:0407090909070405 1036:03 1135:02 1140:05070506 1148:02 1248:02 1259:02 1362:03 1369:02 1475:02 1480:02
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 14
   w rng.seed 0x23b0fbb6
@@ -17256,7 +17258,7 @@ call 966 RunSecondaryOrders
   a unit Unit#5
 call 966 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 6
   w rng.seed 0x087beb1e
@@ -17578,15 +17580,16 @@ call 974 RunOrders
   r UnitMotion#5.velocityX -30336
   r UnitMotion#5.speed 96501
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.CanRepair Unit#2 Unit#1 = 0
-  i movement.NewPathOrderAt Order#9 (12139718,65536,-9807054) = PathOrder#3
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#9.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#9.attached PathOrder#3
+  i movement.NewPathOrderAt Order#9 (12139718,65536,-9807054) = PathOrder#7
+  i services.Emit (330,Unit#2,PathOrder#7,128) 16
+  i services.Emit (326,Unit#2,null) 12
+  m Order#9.subFlags 128
+  m PathOrder#6 PlainOrderFx#3
+  i services.Emit (327,Unit#2,PlainOrderFx#3) 12
+  i services.Emit (326,Unit#2,PathOrder#7) 12
+  w Order#9.attached PathOrder#7
   w Order#9.wakeFrame 1004
   w Order#9.subFlags 0
 call 974 RunSecondaryOrders
@@ -17935,18 +17938,19 @@ call 982 RunOrders
   r UnitMotion#4.velocityX 544544
   r UnitMotion#4.speed 559878
   a unit Unit#4
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,1) 12
+  i services.Emit (259,Unit#4,3) 12
   i services.ScheduleTargetingFireAtWill Unit#4 = null
-  i movement.NewPathOrderAt Order#5 (215518207,28266470,5192529) = PathOrder#1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#5.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i movement.NewPathOrderAt Order#5 (215518207,28266470,5192529) = PathOrder#8
+  i services.Emit (330,Unit#4,PathOrder#8,128) 16
+  i services.Emit (326,Unit#4,null) 12
+  m Order#5.subFlags 128
+  m PathOrder#5 PlainOrderFx#4
+  i services.Emit (327,Unit#4,PlainOrderFx#4) 12
+  i services.Emit (326,Unit#4,PathOrder#8) 12
   i services.RandomInt 30 = 15
   w rng.seed 0x4bdd9163
-  w Order#5.attached PathOrder#1
+  w Order#5.attached PathOrder#8
   w Order#5.wakeFrame 1027
   w Order#5.subFlags 0
 call 982 RunSecondaryOrders
@@ -18398,9 +18402,9 @@ call 992 RunSecondaryOrders
 call 992 RunOrders
   r Unit#3.posY 15542744
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2766
+  i services.Emit (314,Unit#5,160) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2766
   i scripts.GetNanoPiecePosition Unit#5
   o out (45733826,4653056,18507913)
   i services.RecordSimEvent 3 0 [45733826,4653056,18507913,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18415,7 +18419,7 @@ call 992 RunSecondaryOrders
   a unit Unit#251
 call 993 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 28
   w rng.seed 0x31cfc618
@@ -18453,9 +18457,9 @@ call 993 RunSecondaryOrders
 call 993 RunOrders
   r Unit#3.posY 15477208
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2767
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2767
   i scripts.GetNanoPiecePosition Unit#5
   o out (45714844,4653056,18527866)
   i services.RecordSimEvent 3 0 [45714844,4653056,18527866,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18502,9 +18506,9 @@ call 994 RunSecondaryOrders
 call 994 RunOrders
   r Unit#3.posY 15411672
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2768
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2768
   i scripts.GetNanoPiecePosition Unit#5
   o out (45698421,4653056,18544528)
   i services.RecordSimEvent 3 0 [45698421,4653056,18544528,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18551,9 +18555,9 @@ call 995 RunOrders
   r Player#0.explored 81:00 84:01 87:020307050703 95:02 98:01 193:00 198:01 200:03050105 205:03 210:01 305:00 308:01 311:020307050703 319:02 322:01 417:00 423:01 428:03 434:01 530:00 533:01020301020302010302 545:01 643:00 646:0102010201020102 656:01 755:00 760:01020102 768:01 868:00 879:01 982:00 989:01 1095:00 1100:01
   r Unit#3.posY 15346136
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2769
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2769
   i scripts.GetNanoPiecePosition Unit#5
   o out (45684565,4653056,18557951)
   i services.RecordSimEvent 3 0 [45684565,4653056,18557951,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18601,9 +18605,9 @@ call 996 RunSecondaryOrders
 call 996 RunOrders
   r Unit#3.posY 15280600
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2770
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2770
   i scripts.GetNanoPiecePosition Unit#5
   o out (45673283,4653056,18568186)
   i services.RecordSimEvent 3 0 [45673283,4653056,18568186,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18649,9 +18653,9 @@ call 997 RunSecondaryOrders
 call 997 RunOrders
   r Unit#3.posY 15215064
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2771
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2771
   i scripts.GetNanoPiecePosition Unit#5
   o out (45664580,4653056,18575283)
   i services.RecordSimEvent 3 0 [45664580,4653056,18575283,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18699,9 +18703,9 @@ call 998 RunSecondaryOrders
 call 998 RunOrders
   r Unit#3.posY 15149528
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2772
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2772
   i scripts.GetNanoPiecePosition Unit#5
   o out (45658463,4653056,18579293)
   i services.RecordSimEvent 3 0 [45658463,4653056,18579293,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18749,9 +18753,9 @@ call 999 RunOrders
   r Player#0.explored 82:00 85:01 88:020307050703 96:02 99:01 194:00 199:01 201:03050105 206:03 211:01 306:00 309:01 312:020307050703 320:02 323:01 418:00 424:01 429:03 435:01 531:00 534:01020301020302010302 546:01 644:00 647:0102010201020102 657:01 756:00 761:01020102 769:01 869:00 880:01 983:00 990:01 1096:00 1101:01
   r Unit#3.posY 15083992
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2773
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2773
   i scripts.GetNanoPiecePosition Unit#5
   o out (45654941,4653056,18580269)
   i services.RecordSimEvent 3 0 [45654941,4653056,18580269,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18765,7 +18769,13 @@ call 999 RunSecondaryOrders
 call 1000 ExpandGroupCommand
   r Game.playerIndex 0
   r Game.localPlayer 0
+  r Unit#4.flags 0x90040036
+  r Unit#4.posX 190851081
+  r Unit#4.posY 28262976
+  r Unit#4.posZ 11293735
+  r Unit#2.posX 43206340
   r Unit#2.posY 20837398
+  r Unit#2.posZ -1107300
   a command.kind 297
   a command.unit Unit#1
   a command.mode 3
@@ -18795,7 +18805,7 @@ call 1000 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#4,2,0,Unit#2,1,43188224,0,-1114112,0,0) 44
   o result 1
 call 1000 RunOrders
   r Game.playerIndex 1
@@ -18806,8 +18816,6 @@ call 1000 RunSecondaryOrders
   a unit Unit#1
 call 1000 RunOrders
   r Unit#2.cell (40,-2)
-  r Unit#2.posX 43206340
-  r Unit#2.posZ -1107300
   r UnitMotion#2.velocityX -574109
   r UnitMotion#2.speed 604012
   r Unit#5.heading -21853
@@ -18825,9 +18833,7 @@ call 1000 RunSecondaryOrders
 call 1000 RunOrders
   r Unit#4.cell (181,9)
   r Unit#4.list Order#10
-  r Unit#4.posX 190851081
-  r Unit#4.posY 28262976
-  r Unit#4.posZ 11293735
+  r Unit#4.flags 0x90040026
   r Order#10.state 0
   r Order#10.attached null
   r Order#10.next null
@@ -18859,24 +18865,24 @@ call 1000 RunOrders
   r UnitMotion#2.speed 605506
   r Unit#3.posY 15018456
   a unit Unit#4
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,0) 12
   i services.RecordSimEvent 1 0 [4,5,1] 3
-  i services.SchedPublish 3 12
-  o Unit#4.weapon0Flags 2
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  o Unit#4.weapon0Flags 18
-  i services.SchedPublish 3 12
-  o Unit#4.weapon0Flags 2
-  i services.SchedPublish 3 12
+  i services.Emit (260,Unit#4,3) 12
+  m Unit#4.weapon0Flags 2
+  i services.Emit (304,Unit#4,1,1) 16
+  i services.Emit (314,Unit#4,0) 12
+  i services.Emit (259,Unit#4,3) 12
+  m Unit#4.weapon0Flags 18
+  i services.Emit (260,Unit#4,0) 12
+  m Unit#4.weapon0Flags 2
+  i services.Emit (314,Unit#4,0) 12
   i services.RandomInt 16384 = 11060
-  i movement.NewPathOrderAt Order#10 (117727932,28262976,24903320) = PathOrder#1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i movement.NewPathOrderAt Order#10 (117727932,28262976,24903320) = PathOrder#8
+  i services.Emit (330,Unit#4,PathOrder#8,480) 16
+  i services.Emit (326,Unit#4,PathOrder#8) 12
   w rng.seed 0x3fd66b34
   w Order#10.state 3
-  w Order#10.attached PathOrder#1
+  w Order#10.attached PathOrder#8
   w Order#10.flags_42 5633
   w Order#10.flags 65768
   w Order#10.posX 42630225
@@ -18886,9 +18892,9 @@ call 1000 RunSecondaryOrders
   a unit Unit#4
 call 1000 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2775
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2775
   i scripts.GetNanoPiecePosition Unit#5
   o out (45654025,4653056,18578266)
   i services.RecordSimEvent 3 0 [45654025,4653056,18578266,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18936,9 +18942,9 @@ call 1001 RunSecondaryOrders
   a unit Unit#4
 call 1001 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2776
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2776
   i scripts.GetNanoPiecePosition Unit#5
   o out (45655733,4653056,18573346)
   i services.RecordSimEvent 3 0 [45655733,4653056,18573346,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18986,9 +18992,9 @@ call 1002 RunSecondaryOrders
   a unit Unit#4
 call 1002 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2777
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2777
   i scripts.GetNanoPiecePosition Unit#5
   o out (45660098,4653056,18565584)
   i services.RecordSimEvent 3 0 [45660098,4653056,18565584,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -18997,7 +19003,7 @@ call 1002 RunSecondaryOrders
   a unit Unit#5
 call 1002 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 19
   w rng.seed 0x1302593b
@@ -19041,9 +19047,9 @@ call 1003 RunSecondaryOrders
   a unit Unit#4
 call 1003 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2778
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2778
   i scripts.GetNanoPiecePosition Unit#5
   o out (45667191,4653056,18555096)
   i services.RecordSimEvent 3 0 [45667191,4653056,18555096,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19065,14 +19071,15 @@ call 1004 RunOrders
   r UnitMotion#5.velocityX 8451
   r UnitMotion#5.speed 14232
   a unit Unit#2
-  i services.SchedPublish 3 12
-  i movement.NewPathOrderAt Order#9 (84123124,20473660,27905715) = PathOrder#6
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#9.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#9.attached PathOrder#6
+  i services.Emit (314,Unit#2,1) 12
+  i movement.NewPathOrderAt Order#9 (84123124,20473660,27905715) = PathOrder#9
+  i services.Emit (330,Unit#2,PathOrder#9,128) 16
+  i services.Emit (326,Unit#2,null) 12
+  m Order#9.subFlags 128
+  m PathOrder#7 PlainOrderFx#5
+  i services.Emit (327,Unit#2,PlainOrderFx#5) 12
+  i services.Emit (326,Unit#2,PathOrder#9) 12
+  w Order#9.attached PathOrder#9
   w Order#9.flags 224
   w Order#9.wakeFrame 4294967295
   w Order#9.subFlags 0
@@ -19104,9 +19111,9 @@ call 1004 RunOrders
   r Game.visibilityMask 100:0100 212:0100 324:0100 436:0100 547:0100 658:0100 770:0100 881:0100 991:0100 1102:0100
   r Player#0.explored 83:00 86:01 89:020307050703 97:02 100:01 195:00 200:01 202:03050105 207:03 212:01 307:00 310:01 313:020307050703 321:02 324:01 419:00 425:01 430:03 436:01 532:00 535:01020301020302010302 547:01 645:00 648:0102010201020102 658:01 757:00 762:01020102 770:01 870:00 881:01 984:00 991:01 1097:00 1102:01
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2779
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2779
   i scripts.GetNanoPiecePosition Unit#5
   o out (45675642,4653056,18543644)
   i services.RecordSimEvent 3 0 [45675642,4653056,18543644,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19156,9 +19163,9 @@ call 1005 RunSecondaryOrders
 call 1005 RunOrders
   r Player#0.explored 87:010103 91:050105 95:030101 199:020202 203:070507 207:020202 311:010101 315:030303 319:010101 420:00 424:02030102 429:02010302 436:00 533:00 536:0102 540:01 543:0201 547:00 649:01 655:01 758:00 763:01 765:01 770:00 871:0000 880:0000 985:00 991:00 1098:0000000000
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2780
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2780
   i scripts.GetNanoPiecePosition Unit#5
   o out (45683059,4653056,18533594)
   i services.RecordSimEvent 3 0 [45683059,4653056,18533594,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19208,9 +19215,9 @@ call 1006 RunSecondaryOrders
   a unit Unit#4
 call 1006 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2781
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2781
   i scripts.GetNanoPiecePosition Unit#5
   o out (45689568,4653056,18524775)
   i services.RecordSimEvent 3 0 [45689568,4653056,18524775,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19259,9 +19266,9 @@ call 1007 RunSecondaryOrders
   a unit Unit#4
 call 1007 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2782
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2782
   i scripts.GetNanoPiecePosition Unit#5
   o out (45695279,4653056,18517036)
   i services.RecordSimEvent 3 0 [45695279,4653056,18517036,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19309,9 +19316,9 @@ call 1008 RunSecondaryOrders
   a unit Unit#4
 call 1008 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2784
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2784
   i scripts.GetNanoPiecePosition Unit#5
   o out (45700291,4653056,18510244)
   i services.RecordSimEvent 3 0 [45700291,4653056,18510244,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19361,9 +19368,9 @@ call 1009 RunOrders
   r Game.visibilityMask 101:0100 213:0100 325:0100 659:0100
   r Player#0.explored 84:00 89:01 91:03050105 96:03 101:01 196:00 199:01 202:020307050703 210:02 213:01 308:00 314:01 319:03 325:01 421:00 424:01020301020302010302 436:01 534:00 537:0102010201020102 547:01 646:00 651:01020102 659:01 759:00 770:01 873:00 880:01 986:00 991:01
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2785
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2785
   i scripts.GetNanoPiecePosition Unit#5
   o out (45704689,4653056,18504284)
   i services.RecordSimEvent 3 0 [45704689,4653056,18504284,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19411,9 +19418,9 @@ call 1010 RunSecondaryOrders
   a unit Unit#4
 call 1010 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2786
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2786
   i scripts.GetNanoPiecePosition Unit#5
   o out (45708548,4653056,18499054)
   i services.RecordSimEvent 3 0 [45708548,4653056,18499054,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19461,9 +19468,9 @@ call 1011 RunSecondaryOrders
   a unit Unit#4
 call 1011 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2787
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2787
   i scripts.GetNanoPiecePosition Unit#5
   o out (45711935,4653056,18494465)
   i services.RecordSimEvent 3 0 [45711935,4653056,18494465,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19510,9 +19517,9 @@ call 1012 RunSecondaryOrders
   a unit Unit#4
 call 1012 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2788
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2788
   i scripts.GetNanoPiecePosition Unit#5
   o out (45714907,4653056,18490438)
   i services.RecordSimEvent 3 0 [45714907,4653056,18490438,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19561,9 +19568,9 @@ call 1013 RunSecondaryOrders
   a unit Unit#4
 call 1013 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2789
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2789
   i scripts.GetNanoPiecePosition Unit#5
   o out (45717515,4653056,18486904)
   i services.RecordSimEvent 3 0 [45717515,4653056,18486904,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19611,9 +19618,9 @@ call 1014 RunSecondaryOrders
 call 1014 RunOrders
   r Player#0.explored 85:0000000000000000000000000000000000 197:0000000000000000000000000000000000 309:0000000000000000000000000000000000 422:000000000000000000000000000000 535:00000000000000000000000000 647:00000000000000000000000000 760:0000000000000000000000 874:00000000000000 987:0000000000
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2790
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2790
   i scripts.GetNanoPiecePosition Unit#5
   o out (45719804,4653056,18483803)
   i services.RecordSimEvent 3 0 [45719804,4653056,18483803,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19663,9 +19670,9 @@ call 1015 RunSecondaryOrders
   a unit Unit#4
 call 1015 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2791
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2791
   i scripts.GetNanoPiecePosition Unit#5
   o out (45721812,4653056,18481082)
   i services.RecordSimEvent 3 0 [45721812,4653056,18481082,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19713,9 +19720,9 @@ call 1016 RunSecondaryOrders
   a unit Unit#4
 call 1016 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2793
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2793
   i scripts.GetNanoPiecePosition Unit#5
   o out (45723574,4653056,18478694)
   i services.RecordSimEvent 3 0 [45723574,4653056,18478694,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19764,9 +19771,9 @@ call 1017 RunSecondaryOrders
   a unit Unit#4
 call 1017 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2794
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2794
   i scripts.GetNanoPiecePosition Unit#5
   o out (45725121,4653056,18476598)
   i services.RecordSimEvent 3 0 [45725121,4653056,18476598,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19813,9 +19820,9 @@ call 1018 RunSecondaryOrders
   a unit Unit#4
 call 1018 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2795
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2795
   i scripts.GetNanoPiecePosition Unit#5
   o out (45726478,4653056,18474759)
   i services.RecordSimEvent 3 0 [45726478,4653056,18474759,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19863,9 +19870,9 @@ call 1019 RunSecondaryOrders
   a unit Unit#4
 call 1019 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2796
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2796
   i scripts.GetNanoPiecePosition Unit#5
   o out (45727669,4653056,18473145)
   i services.RecordSimEvent 3 0 [45727669,4653056,18473145,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19913,9 +19920,9 @@ call 1020 RunSecondaryOrders
   a unit Unit#4
 call 1020 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2797
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2797
   i scripts.GetNanoPiecePosition Unit#5
   o out (45728714,4653056,18471729)
   i services.RecordSimEvent 3 0 [45728714,4653056,18471729,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -19965,9 +19972,9 @@ call 1021 RunSecondaryOrders
   a unit Unit#4
 call 1021 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2798
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2798
   i scripts.GetNanoPiecePosition Unit#5
   o out (45729631,4653056,18470486)
   i services.RecordSimEvent 3 0 [45729631,4653056,18470486,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20014,9 +20021,9 @@ call 1022 RunSecondaryOrders
   a unit Unit#4
 call 1022 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2799
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2799
   i scripts.GetNanoPiecePosition Unit#5
   o out (45730436,4653056,18469395)
   i services.RecordSimEvent 3 0 [45730436,4653056,18469395,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20064,9 +20071,9 @@ call 1023 RunSecondaryOrders
   a unit Unit#4
 call 1023 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2800
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2800
   i scripts.GetNanoPiecePosition Unit#5
   o out (45731142,4653056,18468438)
   i services.RecordSimEvent 3 0 [45731142,4653056,18468438,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20114,9 +20121,9 @@ call 1024 RunSecondaryOrders
   a unit Unit#4
 call 1024 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2802
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2802
   i scripts.GetNanoPiecePosition Unit#5
   o out (45731762,4653056,18467598)
   i services.RecordSimEvent 3 0 [45731762,4653056,18467598,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20163,9 +20170,9 @@ call 1025 RunSecondaryOrders
   a unit Unit#4
 call 1025 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2803
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2803
   i scripts.GetNanoPiecePosition Unit#5
   o out (45732306,4653056,18466861)
   i services.RecordSimEvent 3 0 [45732306,4653056,18466861,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20213,9 +20220,9 @@ call 1026 RunSecondaryOrders
   a unit Unit#4
 call 1026 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2804
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2804
   i scripts.GetNanoPiecePosition Unit#5
   o out (45732783,4653056,18466214)
   i services.RecordSimEvent 3 0 [45732783,4653056,18466214,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20264,9 +20271,9 @@ call 1027 RunSecondaryOrders
   a unit Unit#4
 call 1027 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2805
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2805
   i scripts.GetNanoPiecePosition Unit#5
   o out (45733202,4653056,18465647)
   i services.RecordSimEvent 3 0 [45733202,4653056,18465647,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20313,9 +20320,9 @@ call 1028 RunSecondaryOrders
   a unit Unit#4
 call 1028 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2806
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2806
   i scripts.GetNanoPiecePosition Unit#5
   o out (45733569,4653056,18465149)
   i services.RecordSimEvent 3 0 [45733569,4653056,18465149,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20363,9 +20370,9 @@ call 1029 RunSecondaryOrders
   a unit Unit#4
 call 1029 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2807
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2807
   i scripts.GetNanoPiecePosition Unit#5
   o out (45733891,4653056,18464712)
   i services.RecordSimEvent 3 0 [45733891,4653056,18464712,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20412,9 +20419,9 @@ call 1030 RunSecondaryOrders
   a unit Unit#4
 call 1030 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2808
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2808
   i scripts.GetNanoPiecePosition Unit#5
   o out (45734174,4653056,18464329)
   i services.RecordSimEvent 3 0 [45734174,4653056,18464329,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20462,9 +20469,9 @@ call 1031 RunSecondaryOrders
   a unit Unit#4
 call 1031 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2809
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2809
   i scripts.GetNanoPiecePosition Unit#5
   o out (45734422,4653056,18463993)
   i services.RecordSimEvent 3 0 [45734422,4653056,18463993,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20512,9 +20519,9 @@ call 1032 RunSecondaryOrders
   a unit Unit#4
 call 1032 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2811
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2811
   i scripts.GetNanoPiecePosition Unit#5
   o out (45734640,4653056,18463698)
   i services.RecordSimEvent 3 0 [45734640,4653056,18463698,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20561,9 +20568,9 @@ call 1033 RunSecondaryOrders
   a unit Unit#4
 call 1033 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2812
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2812
   i scripts.GetNanoPiecePosition Unit#5
   o out (45734831,4653056,18463439)
   i services.RecordSimEvent 3 0 [45734831,4653056,18463439,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20611,9 +20618,9 @@ call 1034 RunSecondaryOrders
   a unit Unit#4
 call 1034 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2813
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2813
   i scripts.GetNanoPiecePosition Unit#5
   o out (45734999,4653056,18463212)
   i services.RecordSimEvent 3 0 [45734999,4653056,18463212,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20661,9 +20668,9 @@ call 1035 RunSecondaryOrders
   a unit Unit#4
 call 1035 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2814
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2814
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735146,4653056,18463012)
   i services.RecordSimEvent 3 0 [45735146,4653056,18463012,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20710,9 +20717,9 @@ call 1036 RunSecondaryOrders
   a unit Unit#4
 call 1036 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2815
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2815
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735275,4653056,18462837)
   i services.RecordSimEvent 3 0 [45735275,4653056,18462837,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20759,9 +20766,9 @@ call 1037 RunSecondaryOrders
   a unit Unit#4
 call 1037 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2816
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2816
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735389,4653056,18462683)
   i services.RecordSimEvent 3 0 [45735389,4653056,18462683,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20808,9 +20815,9 @@ call 1038 RunSecondaryOrders
   a unit Unit#4
 call 1038 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2817
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2817
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735489,4653056,18462548)
   i services.RecordSimEvent 3 0 [45735489,4653056,18462548,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20858,9 +20865,9 @@ call 1039 RunSecondaryOrders
   a unit Unit#4
 call 1039 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2818
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2818
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735576,4653056,18462430)
   i services.RecordSimEvent 3 0 [45735576,4653056,18462430,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20911,9 +20918,9 @@ call 1040 RunSecondaryOrders
   a unit Unit#4
 call 1040 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2820
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2820
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735653,4653056,18462326)
   i services.RecordSimEvent 3 0 [45735653,4653056,18462326,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -20961,9 +20968,9 @@ call 1041 RunSecondaryOrders
   a unit Unit#4
 call 1041 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2821
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2821
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735720,4653056,18462235)
   i services.RecordSimEvent 3 0 [45735720,4653056,18462235,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21010,9 +21017,9 @@ call 1042 RunSecondaryOrders
   a unit Unit#4
 call 1042 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2822
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2822
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735779,4653056,18462155)
   i services.RecordSimEvent 3 0 [45735779,4653056,18462155,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21060,9 +21067,9 @@ call 1043 RunSecondaryOrders
   a unit Unit#4
 call 1043 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2823
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2823
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735831,4653056,18462085)
   i services.RecordSimEvent 3 0 [45735831,4653056,18462085,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21109,9 +21116,9 @@ call 1044 RunSecondaryOrders
   a unit Unit#4
 call 1044 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2824
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2824
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735876,4653056,18462023)
   i services.RecordSimEvent 3 0 [45735876,4653056,18462023,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21162,9 +21169,9 @@ call 1045 RunSecondaryOrders
   a unit Unit#4
 call 1045 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2825
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2825
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735916,4653056,18461969)
   i services.RecordSimEvent 3 0 [45735916,4653056,18461969,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21213,9 +21220,9 @@ call 1046 RunSecondaryOrders
   a unit Unit#4
 call 1046 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2826
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2826
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735951,4653056,18461922)
   i services.RecordSimEvent 3 0 [45735951,4653056,18461922,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21262,9 +21269,9 @@ call 1047 RunSecondaryOrders
   a unit Unit#4
 call 1047 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2827
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2827
   i scripts.GetNanoPiecePosition Unit#5
   o out (45735982,4653056,18461880)
   i services.RecordSimEvent 3 0 [45735982,4653056,18461880,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21312,9 +21319,9 @@ call 1048 RunSecondaryOrders
   a unit Unit#4
 call 1048 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2829
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2829
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736009,4653056,18461843)
   i services.RecordSimEvent 3 0 [45736009,4653056,18461843,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21362,9 +21369,9 @@ call 1049 RunSecondaryOrders
   a unit Unit#4
 call 1049 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2830
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2830
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736033,4653056,18461811)
   i services.RecordSimEvent 3 0 [45736033,4653056,18461811,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21412,9 +21419,9 @@ call 1050 RunSecondaryOrders
   a unit Unit#4
 call 1050 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2831
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2831
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736054,4653056,18461783)
   i services.RecordSimEvent 3 0 [45736054,4653056,18461783,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21429,7 +21436,7 @@ call 1051 RunOrders
   r rng.seed 0x79e9e0de
   r Player#0.metal f32:0x46e991f2
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 21
   w rng.seed 0x69aa4d59
@@ -21468,9 +21475,9 @@ call 1051 RunSecondaryOrders
   a unit Unit#4
 call 1051 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2832
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2832
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736072,4653056,18461758)
   i services.RecordSimEvent 3 0 [45736072,4653056,18461758,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21479,7 +21486,7 @@ call 1051 RunSecondaryOrders
   a unit Unit#5
 call 1051 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 19
   w rng.seed 0x2bbc4441
@@ -21525,9 +21532,9 @@ call 1052 RunSecondaryOrders
   a unit Unit#4
 call 1052 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2833
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2833
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736088,4653056,18461736)
   i services.RecordSimEvent 3 0 [45736088,4653056,18461736,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21574,9 +21581,9 @@ call 1053 RunSecondaryOrders
   a unit Unit#4
 call 1053 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2834
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2834
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736102,4653056,18461717)
   i services.RecordSimEvent 3 0 [45736102,4653056,18461717,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21624,9 +21631,9 @@ call 1054 RunSecondaryOrders
   a unit Unit#4
 call 1054 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2835
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2835
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736114,4653056,18461700)
   i services.RecordSimEvent 3 0 [45736114,4653056,18461700,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21674,9 +21681,9 @@ call 1055 RunSecondaryOrders
   a unit Unit#4
 call 1055 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2836
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2836
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736125,4653056,18461686)
   i services.RecordSimEvent 3 0 [45736125,4653056,18461686,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21724,9 +21731,9 @@ call 1056 RunSecondaryOrders
   a unit Unit#4
 call 1056 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2838
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2838
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736134,4653056,18461673)
   i services.RecordSimEvent 3 0 [45736134,4653056,18461673,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21775,9 +21782,9 @@ call 1057 RunSecondaryOrders
   a unit Unit#4
 call 1057 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2839
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2839
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736142,4653056,18461662)
   i services.RecordSimEvent 3 0 [45736142,4653056,18461662,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21825,9 +21832,9 @@ call 1058 RunSecondaryOrders
   a unit Unit#4
 call 1058 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2840
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2840
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736149,4653056,18461652)
   i services.RecordSimEvent 3 0 [45736149,4653056,18461652,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21874,9 +21881,9 @@ call 1059 RunSecondaryOrders
   a unit Unit#4
 call 1059 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2841
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2841
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736155,4653056,18461643)
   i services.RecordSimEvent 3 0 [45736155,4653056,18461643,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21923,9 +21930,9 @@ call 1060 RunSecondaryOrders
   a unit Unit#4
 call 1060 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2842
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2842
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736160,4653056,18461636)
   i services.RecordSimEvent 3 0 [45736160,4653056,18461636,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -21972,9 +21979,9 @@ call 1061 RunSecondaryOrders
   a unit Unit#4
 call 1061 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2843
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2843
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736164,4653056,18461629)
   i services.RecordSimEvent 3 0 [45736164,4653056,18461629,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22021,9 +22028,9 @@ call 1062 RunSecondaryOrders
   a unit Unit#4
 call 1062 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2844
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2844
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736168,4653056,18461623)
   i services.RecordSimEvent 3 0 [45736168,4653056,18461623,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22071,9 +22078,9 @@ call 1063 RunSecondaryOrders
   a unit Unit#4
 call 1063 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2845
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2845
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736171,4653056,18461618)
   i services.RecordSimEvent 3 0 [45736171,4653056,18461618,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22120,9 +22127,9 @@ call 1064 RunSecondaryOrders
   a unit Unit#4
 call 1064 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2847
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2847
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736174,4653056,18461614)
   i services.RecordSimEvent 3 0 [45736174,4653056,18461614,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22171,9 +22178,9 @@ call 1065 RunSecondaryOrders
   a unit Unit#4
 call 1065 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2848
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2848
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736176,4653056,18461610)
   i services.RecordSimEvent 3 0 [45736176,4653056,18461610,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22222,9 +22229,9 @@ call 1066 RunSecondaryOrders
   a unit Unit#4
 call 1066 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2849
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2849
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736178,4653056,18461607)
   i services.RecordSimEvent 3 0 [45736178,4653056,18461607,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22269,9 +22276,9 @@ call 1067 RunSecondaryOrders
   a unit Unit#4
 call 1067 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2850
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2850
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736180,4653056,18461604)
   i services.RecordSimEvent 3 0 [45736180,4653056,18461604,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22317,9 +22324,9 @@ call 1068 RunSecondaryOrders
   a unit Unit#4
 call 1068 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2851
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2851
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736182,4653056,18461601)
   i services.RecordSimEvent 3 0 [45736182,4653056,18461601,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22366,9 +22373,9 @@ call 1069 RunSecondaryOrders
   a unit Unit#4
 call 1069 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2852
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2852
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736183,4653056,18461599)
   i services.RecordSimEvent 3 0 [45736183,4653056,18461599,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22414,9 +22421,9 @@ call 1070 RunSecondaryOrders
   a unit Unit#4
 call 1070 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2853
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2853
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736184,4653056,18461597)
   i services.RecordSimEvent 3 0 [45736184,4653056,18461597,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22463,9 +22470,9 @@ call 1071 RunSecondaryOrders
   a unit Unit#4
 call 1071 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2854
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2854
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736185,4653056,18461595)
   i services.RecordSimEvent 3 0 [45736185,4653056,18461595,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22513,9 +22520,9 @@ call 1072 RunSecondaryOrders
   a unit Unit#4
 call 1072 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2856
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2856
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736186,4653056,18461593)
   i services.RecordSimEvent 3 0 [45736186,4653056,18461593,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22562,9 +22569,9 @@ call 1073 RunSecondaryOrders
   a unit Unit#4
 call 1073 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2857
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2857
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736187,4653056,18461592)
   i services.RecordSimEvent 3 0 [45736187,4653056,18461592,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22609,9 +22616,9 @@ call 1074 RunSecondaryOrders
   a unit Unit#4
 call 1074 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2858
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2858
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736188,4653056,18461591)
   i services.RecordSimEvent 3 0 [45736188,4653056,18461591,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22656,9 +22663,9 @@ call 1075 RunSecondaryOrders
   a unit Unit#4
 call 1075 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2859
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2859
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736189,4653056,18461590)
   i services.RecordSimEvent 3 0 [45736189,4653056,18461590,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22706,9 +22713,9 @@ call 1076 RunSecondaryOrders
   a unit Unit#4
 call 1076 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2860
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2860
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461589)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461589,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22753,9 +22760,9 @@ call 1077 RunSecondaryOrders
   a unit Unit#4
 call 1077 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2861
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2861
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461588)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461588,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22799,9 +22806,9 @@ call 1078 RunSecondaryOrders
   a unit Unit#4
 call 1078 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2862
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2862
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461587)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461587,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22846,9 +22853,9 @@ call 1079 RunSecondaryOrders
   a unit Unit#4
 call 1079 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2863
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2863
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22894,9 +22901,9 @@ call 1080 RunSecondaryOrders
   a unit Unit#4
 call 1080 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2865
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2865
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22940,9 +22947,9 @@ call 1081 RunSecondaryOrders
   a unit Unit#4
 call 1081 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2866
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2866
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -22986,9 +22993,9 @@ call 1082 RunSecondaryOrders
   a unit Unit#4
 call 1082 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2867
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2867
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23030,9 +23037,9 @@ call 1083 RunSecondaryOrders
   a unit Unit#4
 call 1083 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2868
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2868
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23075,9 +23082,9 @@ call 1084 RunSecondaryOrders
   a unit Unit#4
 call 1084 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2869
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2869
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23119,9 +23126,9 @@ call 1085 RunSecondaryOrders
   a unit Unit#4
 call 1085 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2870
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2870
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23165,9 +23172,9 @@ call 1086 RunSecondaryOrders
   a unit Unit#4
 call 1086 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2871
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2871
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23211,9 +23218,9 @@ call 1087 RunSecondaryOrders
   a unit Unit#4
 call 1087 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2872
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2872
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23257,9 +23264,9 @@ call 1088 RunSecondaryOrders
   a unit Unit#4
 call 1088 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2874
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2874
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23301,9 +23308,9 @@ call 1089 RunSecondaryOrders
   a unit Unit#4
 call 1089 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2875
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2875
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23348,9 +23355,9 @@ call 1090 RunSecondaryOrders
   a unit Unit#4
 call 1090 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2876
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2876
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23393,9 +23400,9 @@ call 1091 RunSecondaryOrders
   a unit Unit#4
 call 1091 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2877
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2877
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23439,9 +23446,9 @@ call 1092 RunSecondaryOrders
   a unit Unit#4
 call 1092 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2878
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2878
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23483,9 +23490,9 @@ call 1093 RunSecondaryOrders
   a unit Unit#4
 call 1093 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2879
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2879
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23528,9 +23535,9 @@ call 1094 RunSecondaryOrders
   a unit Unit#4
 call 1094 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2880
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2880
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23572,9 +23579,9 @@ call 1095 RunSecondaryOrders
   a unit Unit#4
 call 1095 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2881
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2881
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23618,9 +23625,9 @@ call 1096 RunSecondaryOrders
   a unit Unit#4
 call 1096 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2883
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2883
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23661,9 +23668,9 @@ call 1097 RunSecondaryOrders
   a unit Unit#4
 call 1097 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2884
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2884
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23705,9 +23712,9 @@ call 1098 RunSecondaryOrders
   a unit Unit#4
 call 1098 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2885
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2885
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23747,9 +23754,9 @@ call 1099 RunSecondaryOrders
   a unit Unit#4
 call 1099 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2886
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2886
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23792,9 +23799,9 @@ call 1100 RunSecondaryOrders
   a unit Unit#4
 call 1100 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2887
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2887
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23803,7 +23810,7 @@ call 1100 RunSecondaryOrders
   a unit Unit#5
 call 1100 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 12
   w rng.seed 0x3623210a
@@ -23843,9 +23850,9 @@ call 1101 RunSecondaryOrders
   a unit Unit#4
 call 1101 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2888
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2888
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23858,7 +23865,7 @@ call 1101 RunSecondaryOrders
   a unit Unit#251
 call 1102 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 8
   w rng.seed 0x3c4e334a
@@ -23891,9 +23898,9 @@ call 1102 RunSecondaryOrders
   a unit Unit#4
 call 1102 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2889
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2889
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23934,9 +23941,9 @@ call 1103 RunSecondaryOrders
   a unit Unit#4
 call 1103 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2890
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2890
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -23978,9 +23985,9 @@ call 1104 RunSecondaryOrders
   a unit Unit#4
 call 1104 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2892
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2892
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24024,9 +24031,9 @@ call 1105 RunSecondaryOrders
   a unit Unit#4
 call 1105 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2893
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2893
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24069,9 +24076,9 @@ call 1106 RunSecondaryOrders
   a unit Unit#4
 call 1106 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2894
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2894
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24111,9 +24118,9 @@ call 1107 RunSecondaryOrders
   a unit Unit#4
 call 1107 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2895
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2895
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24154,9 +24161,9 @@ call 1108 RunSecondaryOrders
   a unit Unit#4
 call 1108 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2896
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2896
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24199,9 +24206,9 @@ call 1109 RunSecondaryOrders
   a unit Unit#4
 call 1109 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2897
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2897
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24241,9 +24248,9 @@ call 1110 RunSecondaryOrders
   a unit Unit#4
 call 1110 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2898
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2898
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24287,9 +24294,9 @@ call 1111 RunSecondaryOrders
   a unit Unit#4
 call 1111 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2899
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2899
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24332,9 +24339,9 @@ call 1112 RunSecondaryOrders
   a unit Unit#4
 call 1112 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2901
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2901
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24378,9 +24385,9 @@ call 1113 RunSecondaryOrders
   a unit Unit#4
 call 1113 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2902
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2902
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24420,9 +24427,9 @@ call 1114 RunSecondaryOrders
   a unit Unit#4
 call 1114 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2903
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2903
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24463,9 +24470,9 @@ call 1115 RunSecondaryOrders
   a unit Unit#4
 call 1115 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2904
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2904
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24506,9 +24513,9 @@ call 1116 RunSecondaryOrders
   a unit Unit#4
 call 1116 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2905
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2905
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24551,9 +24558,9 @@ call 1117 RunSecondaryOrders
   a unit Unit#4
 call 1117 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2906
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2906
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24595,9 +24602,9 @@ call 1118 RunSecondaryOrders
   a unit Unit#4
 call 1118 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2907
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2907
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24638,9 +24645,9 @@ call 1119 RunSecondaryOrders
   a unit Unit#4
 call 1119 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2908
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2908
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24682,9 +24689,9 @@ call 1120 RunSecondaryOrders
   a unit Unit#4
 call 1120 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2910
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2910
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24727,9 +24734,9 @@ call 1121 RunSecondaryOrders
   a unit Unit#4
 call 1121 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2911
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2911
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24770,9 +24777,9 @@ call 1122 RunSecondaryOrders
   a unit Unit#4
 call 1122 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2912
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2912
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24829,9 +24836,9 @@ call 1123 RunSecondaryOrders
   a unit Unit#4
 call 1123 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2913
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2913
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24849,16 +24856,17 @@ call 1124 RunSecondaryOrders
 call 1124 RunOrders
   r Unit#5.heading 32523
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,160) 12
   i units.CanRepair Unit#2 Unit#1 = 0
   i services.RandomInt 8192 = 366
-  i movement.NewPathOrderAt Order#9 (75221558,65536,-14073614) = PathOrder#7
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i movement.NewPathOrderAt Order#9 (75221558,65536,-14073614) = PathOrder#10
+  i services.Emit (330,Unit#2,PathOrder#10,128) 16
+  i services.Emit (326,Unit#2,null) 12
+  m PathOrder#9 PlainOrderFx#6
+  i services.Emit (327,Unit#2,PlainOrderFx#6) 12
+  i services.Emit (326,Unit#2,PathOrder#10) 12
   w rng.seed 0x4036616e
-  w Order#9.attached PathOrder#7
+  w Order#9.attached PathOrder#10
   w Order#9.ticks -7618
   w Order#9.flags 249
   w Order#9.wakeFrame 1154
@@ -24888,9 +24896,9 @@ call 1124 RunSecondaryOrders
   a unit Unit#4
 call 1124 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2914
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2914
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24933,9 +24941,9 @@ call 1125 RunSecondaryOrders
   a unit Unit#4
 call 1125 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2915
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2915
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -24979,9 +24987,9 @@ call 1126 RunSecondaryOrders
   a unit Unit#4
 call 1126 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2916
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2916
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25024,9 +25032,9 @@ call 1127 RunSecondaryOrders
   a unit Unit#4
 call 1127 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2917
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2917
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25068,9 +25076,9 @@ call 1128 RunSecondaryOrders
   a unit Unit#4
 call 1128 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2919
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2919
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25112,9 +25120,9 @@ call 1129 RunSecondaryOrders
   a unit Unit#4
 call 1129 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2920
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2920
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25158,9 +25166,9 @@ call 1130 RunSecondaryOrders
   a unit Unit#4
 call 1130 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2921
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2921
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25202,9 +25210,9 @@ call 1131 RunSecondaryOrders
   a unit Unit#4
 call 1131 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2922
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2922
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25245,9 +25253,9 @@ call 1132 RunSecondaryOrders
   a unit Unit#4
 call 1132 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2923
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2923
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25289,9 +25297,9 @@ call 1133 RunSecondaryOrders
   a unit Unit#4
 call 1133 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2924
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2924
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25333,9 +25341,9 @@ call 1134 RunSecondaryOrders
   a unit Unit#4
 call 1134 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2925
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2925
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25380,9 +25388,9 @@ call 1135 RunSecondaryOrders
   a unit Unit#4
 call 1135 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2926
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2926
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25425,9 +25433,9 @@ call 1136 RunSecondaryOrders
   a unit Unit#4
 call 1136 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2928
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2928
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25469,9 +25477,9 @@ call 1137 RunSecondaryOrders
   a unit Unit#4
 call 1137 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2929
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2929
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25512,9 +25520,9 @@ call 1138 RunSecondaryOrders
   a unit Unit#4
 call 1138 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2930
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2930
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25555,9 +25563,9 @@ call 1139 RunSecondaryOrders
   a unit Unit#4
 call 1139 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2931
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2931
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25570,7 +25578,7 @@ call 1139 RunSecondaryOrders
   a unit Unit#251
 call 1140 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 3
   w rng.seed 0x32369db1
@@ -25605,9 +25613,9 @@ call 1140 RunSecondaryOrders
   a unit Unit#4
 call 1140 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2932
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2932
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25653,9 +25661,9 @@ call 1141 RunSecondaryOrders
   a unit Unit#4
 call 1141 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2933
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2933
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25696,9 +25704,9 @@ call 1142 RunSecondaryOrders
   a unit Unit#4
 call 1142 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2934
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2934
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25707,7 +25715,7 @@ call 1142 RunSecondaryOrders
   a unit Unit#5
 call 1142 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 28
   w rng.seed 0x01b69b32
@@ -25747,9 +25755,9 @@ call 1143 RunSecondaryOrders
   a unit Unit#4
 call 1143 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2935
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2935
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25792,9 +25800,9 @@ call 1144 RunSecondaryOrders
   a unit Unit#4
 call 1144 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2937
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2937
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25835,9 +25843,9 @@ call 1145 RunSecondaryOrders
   a unit Unit#4
 call 1145 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2938
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2938
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25880,9 +25888,9 @@ call 1146 RunSecondaryOrders
   a unit Unit#4
 call 1146 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2939
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2939
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25923,9 +25931,9 @@ call 1147 RunSecondaryOrders
   a unit Unit#4
 call 1147 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2940
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2940
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -25969,9 +25977,9 @@ call 1148 RunSecondaryOrders
   a unit Unit#4
 call 1148 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2941
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2941
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26015,9 +26023,9 @@ call 1149 RunSecondaryOrders
   a unit Unit#4
 call 1149 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2942
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2942
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26061,9 +26069,9 @@ call 1150 RunSecondaryOrders
   a unit Unit#4
 call 1150 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2943
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2943
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26106,9 +26114,9 @@ call 1151 RunSecondaryOrders
   a unit Unit#4
 call 1151 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2944
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2944
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26154,9 +26162,9 @@ call 1152 RunSecondaryOrders
   a unit Unit#4
 call 1152 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2946
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2946
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26198,9 +26206,9 @@ call 1153 RunSecondaryOrders
   a unit Unit#4
 call 1153 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2947
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2947
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26218,15 +26226,16 @@ call 1154 RunSecondaryOrders
 call 1154 RunOrders
   r Unit#5.heading 29823
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.CanRepair Unit#2 Unit#1 = 0
-  i movement.NewPathOrderAt Order#9 (75221558,65536,-14073614) = PathOrder#6
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#9.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#9.attached PathOrder#6
+  i movement.NewPathOrderAt Order#9 (75221558,65536,-14073614) = PathOrder#11
+  i services.Emit (330,Unit#2,PathOrder#11,128) 16
+  i services.Emit (326,Unit#2,null) 12
+  m Order#9.subFlags 128
+  m PathOrder#10 PlainOrderFx#7
+  i services.Emit (327,Unit#2,PlainOrderFx#7) 12
+  i services.Emit (326,Unit#2,PathOrder#11) 12
+  w Order#9.attached PathOrder#11
   w Order#9.wakeFrame 1184
   w Order#9.subFlags 0
 call 1154 RunSecondaryOrders
@@ -26253,9 +26262,9 @@ call 1154 RunSecondaryOrders
   a unit Unit#4
 call 1154 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2948
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2948
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26299,9 +26308,9 @@ call 1155 RunSecondaryOrders
   a unit Unit#4
 call 1155 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2949
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2949
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26344,9 +26353,9 @@ call 1156 RunSecondaryOrders
   a unit Unit#4
 call 1156 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2950
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2950
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26388,9 +26397,9 @@ call 1157 RunSecondaryOrders
   a unit Unit#4
 call 1157 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2951
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2951
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26435,9 +26444,9 @@ call 1158 RunSecondaryOrders
   a unit Unit#4
 call 1158 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2952
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2952
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26481,9 +26490,9 @@ call 1159 RunSecondaryOrders
   a unit Unit#4
 call 1159 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2953
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2953
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26525,9 +26534,9 @@ call 1160 RunSecondaryOrders
   a unit Unit#4
 call 1160 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2955
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2955
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26570,9 +26579,9 @@ call 1161 RunSecondaryOrders
   a unit Unit#4
 call 1161 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2956
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2956
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26613,9 +26622,9 @@ call 1162 RunSecondaryOrders
   a unit Unit#4
 call 1162 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2957
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2957
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26657,9 +26666,9 @@ call 1163 RunSecondaryOrders
   a unit Unit#4
 call 1163 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2958
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2958
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26703,9 +26712,9 @@ call 1164 RunSecondaryOrders
   a unit Unit#4
 call 1164 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2959
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2959
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26747,9 +26756,9 @@ call 1165 RunSecondaryOrders
   a unit Unit#4
 call 1165 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2960
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2960
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26792,9 +26801,9 @@ call 1166 RunSecondaryOrders
   a unit Unit#4
 call 1166 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2961
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2961
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26836,9 +26845,9 @@ call 1167 RunSecondaryOrders
   a unit Unit#4
 call 1167 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2962
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2962
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26881,9 +26890,9 @@ call 1168 RunSecondaryOrders
   a unit Unit#4
 call 1168 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2964
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2964
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26928,9 +26937,9 @@ call 1169 RunSecondaryOrders
   a unit Unit#4
 call 1169 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2965
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2965
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -26972,9 +26981,9 @@ call 1170 RunSecondaryOrders
   a unit Unit#4
 call 1170 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2966
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2966
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27020,9 +27029,9 @@ call 1171 RunSecondaryOrders
   a unit Unit#4
 call 1171 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2967
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2967
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27066,9 +27075,9 @@ call 1172 RunSecondaryOrders
   a unit Unit#4
 call 1172 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2968
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2968
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27082,7 +27091,7 @@ call 1172 RunSecondaryOrders
 call 1173 RunOrders
   r Player#0.explored 31:0101 36:01 38:0303 41:03 43:0101 143:01 146:02020203070507 154:020202 160:00 255:01 259:0103030501 265:03 267:010101 272:00 367:01 370:020202 374:07 376:0703020202 479:01 483:010103 487:03030301010101 595:0203 598:0203 601:00 603:02 607:00 709:0102010100 715:0101 718:0000 817:01 821:010201 825:000001 830:00 935:01 937:0000 941:0000 1043:00 1051:000000 1162:0000 1270:0000000000
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 9
   w rng.seed 0x56188f29
@@ -27118,9 +27127,9 @@ call 1173 RunSecondaryOrders
   a unit Unit#4
 call 1173 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2969
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2969
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27164,9 +27173,9 @@ call 1174 RunSecondaryOrders
   a unit Unit#4
 call 1174 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2970
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2970
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27209,9 +27218,9 @@ call 1175 RunSecondaryOrders
   a unit Unit#4
 call 1175 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2971
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2971
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27256,9 +27265,9 @@ call 1176 RunSecondaryOrders
   a unit Unit#4
 call 1176 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2973
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2973
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27303,9 +27312,9 @@ call 1177 RunSecondaryOrders
   a unit Unit#4
 call 1177 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2974
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2974
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27347,9 +27356,9 @@ call 1178 RunSecondaryOrders
   a unit Unit#4
 call 1178 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2975
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2975
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27391,9 +27400,9 @@ call 1179 RunSecondaryOrders
   a unit Unit#4
 call 1179 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2976
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2976
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27436,9 +27445,9 @@ call 1180 RunSecondaryOrders
   a unit Unit#4
 call 1180 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2977
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2977
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27481,9 +27490,9 @@ call 1181 RunSecondaryOrders
   a unit Unit#4
 call 1181 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2978
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2978
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27526,9 +27535,9 @@ call 1182 RunSecondaryOrders
   a unit Unit#4
 call 1182 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2979
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2979
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27573,9 +27582,9 @@ call 1183 RunSecondaryOrders
   a unit Unit#4
 call 1183 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2980
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2980
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27594,15 +27603,16 @@ call 1184 RunSecondaryOrders
 call 1184 RunOrders
   r Unit#5.heading 27123
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.CanRepair Unit#2 Unit#1 = 0
-  i movement.NewPathOrderAt Order#9 (75221558,65536,-14073614) = PathOrder#7
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#9.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#9.attached PathOrder#7
+  i movement.NewPathOrderAt Order#9 (75221558,65536,-14073614) = PathOrder#12
+  i services.Emit (330,Unit#2,PathOrder#12,128) 16
+  i services.Emit (326,Unit#2,null) 12
+  m Order#9.subFlags 128
+  m PathOrder#11 PlainOrderFx#8
+  i services.Emit (327,Unit#2,PlainOrderFx#8) 12
+  i services.Emit (326,Unit#2,PathOrder#12) 12
+  w Order#9.attached PathOrder#12
   w Order#9.wakeFrame 1214
   w Order#9.subFlags 0
 call 1184 RunSecondaryOrders
@@ -27629,9 +27639,9 @@ call 1184 RunSecondaryOrders
   a unit Unit#4
 call 1184 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2982
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2982
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27674,9 +27684,9 @@ call 1185 RunSecondaryOrders
   a unit Unit#4
 call 1185 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2983
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2983
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27720,9 +27730,9 @@ call 1186 RunSecondaryOrders
   a unit Unit#4
 call 1186 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2984
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2984
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27765,9 +27775,9 @@ call 1187 RunSecondaryOrders
 call 1187 RunOrders
   r Player#0.explored 68:01010101010303050105030301010101 180:010101020202030705070302020201 292:010101010101030303030301010101 405:01010101030102030201030201 518:0101 521:0201020102010201 630:010101010102010201010101 743:0101 747:010101010101 860:01010101 970:0101010101
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2985
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2985
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27812,9 +27822,9 @@ call 1188 RunSecondaryOrders
   a unit Unit#4
 call 1188 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2986
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2986
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27856,9 +27866,9 @@ call 1189 RunSecondaryOrders
   a unit Unit#4
 call 1189 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2987
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2987
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27901,9 +27911,9 @@ call 1190 RunSecondaryOrders
   a unit Unit#4
 call 1190 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2988
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2988
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27946,9 +27956,9 @@ call 1191 RunSecondaryOrders
   a unit Unit#4
 call 1191 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2989
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2989
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -27992,9 +28002,9 @@ call 1192 RunSecondaryOrders
 call 1192 RunOrders
   r Player#0.explored 67:01 72:03 74:05010503 79:01 179:01 182:02 185:030705070302 193:01 291:01 297:03 302:01 306:00 404:01 407:0203010203020103020100 517:01 520:0101020102010201 629:01 634:02010201 742:01 745:0101 856:010101 863:00 969:01 974:00
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2991
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2991
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28038,9 +28048,9 @@ call 1193 RunSecondaryOrders
   a unit Unit#4
 call 1193 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2992
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2992
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28083,9 +28093,9 @@ call 1194 RunSecondaryOrders
   a unit Unit#4
 call 1194 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2993
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2993
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28127,9 +28137,9 @@ call 1195 RunSecondaryOrders
   a unit Unit#4
 call 1195 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2994
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2994
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28171,9 +28181,9 @@ call 1196 RunSecondaryOrders
   a unit Unit#4
 call 1196 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2995
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2995
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28215,9 +28225,9 @@ call 1197 RunSecondaryOrders
 call 1197 RunOrders
   r Player#0.explored 66:01 71:03 73:05010503 78:01 83:00 178:01 181:02 184:030705070302 192:000000 290:01 296:03 301:01 305:00 403:01 406:02030102030201030201 516:01 519:02 521:020102010201 628:01 633:02010201 641:00 741:01 752:00 855:01 862:00 968:01 973:00
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2996
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2996
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28260,9 +28270,9 @@ call 1198 RunSecondaryOrders
   a unit Unit#4
 call 1198 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2997
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2997
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28303,9 +28313,9 @@ call 1199 RunSecondaryOrders
   a unit Unit#4
 call 1199 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 2998
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 2998
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28351,9 +28361,9 @@ call 1200 RunSecondaryOrders
 call 1200 RunOrders
   r Player#0.explored 69:020202 73:070507 77:020202 181:010103 185:050105 189:030101 293:020202 297:070507 301:020202 305:01 402:01 406:01010303 411:03030101 515:01 518:0203 522:03 525:0302 529:01 631:02 637:02 740:01 745:02 747:02 752:01 853:0101 859:01 862:0101 967:01 973:01 1080:0101010101
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 16
-  o Unit#1.health 3000
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (309,Unit#1,Unit#5,f32:0x3f800000) 16
+  m Unit#1.health 3000
   i scripts.GetNanoPiecePosition Unit#5
   o out (45736190,4653056,18461586)
   i services.RecordSimEvent 3 0 [45736190,4653056,18461586,44687622,65536,17413010,46784774,2686975,19510162,6] 10
@@ -28362,7 +28372,7 @@ call 1200 RunSecondaryOrders
   a unit Unit#5
 call 1200 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,1) 12
   i services.ScheduleTargetingFireAtWill Unit#251 = null
   i services.RandomInt 30 = 9
   w rng.seed 0x3f867eb5
@@ -28402,22 +28412,23 @@ call 1201 RunSecondaryOrders
   a unit Unit#4
 call 1201 RunOrders
   a unit Unit#5
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#5,1) 12
+  i services.Emit (314,Unit#5,0) 12
   i services.RecordSimEvent 1 0 [5,10,40] 3
   i movement.UnitTarget Unit#5 = null
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SimFree alloc#?
-  i services.SchedPublish 3 12
+  m PathOrder#4 PlainOrderFx#9
+  i services.Emit (327,Unit#5,PlainOrderFx#9) 12
+  i services.Emit (259,Unit#5,3) 12
+  i services.Emit (310,Unit#1,Order#6.link) 12
+  i services.SimFree Order#6 size 86
+  i services.Emit (314,Unit#5,1) 12
   i units.CanRepair Unit#5 Unit#1 = 0
   i units.CanRepair Unit#5 null = 0
-  i movement.NewPathOrderAt Order#7 (51081478,65536,-1816174) = PathOrder#8
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i movement.NewPathOrderAt Order#7 (51081478,65536,-1816174) = PathOrder#13
+  i services.Emit (330,Unit#5,PathOrder#13,128) 16
+  i services.Emit (326,Unit#5,PathOrder#13) 12
   w Unit#5.list Order#7
-  w Order#7.attached PathOrder#8
+  w Order#7.attached PathOrder#13
   w Order#7.flags 249
   w Order#7.wakeFrame 1231
   w Order#7.subFlags 0
@@ -28866,7 +28877,7 @@ call 1211 RunSecondaryOrders
   a unit Unit#251
 call 1212 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i services.ScheduleTargetingFireAtWill Unit#1 = null
   i services.RandomInt 30 = 16
   w rng.seed 0x6f1d1154
@@ -28942,13 +28953,14 @@ call 1213 RunOrders
   r UnitMotion#5.velocityX 11461
   r UnitMotion#5.speed 79495
   a unit Unit#2
-  i services.SchedPublish 3 12
-  i movement.NewPathOrderAt Order#9 (107165169,22413312,36485738) = PathOrder#9
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#9.attached PathOrder#9
+  i services.Emit (314,Unit#2,160) 12
+  i movement.NewPathOrderAt Order#9 (107165169,22413312,36485738) = PathOrder#14
+  i services.Emit (330,Unit#2,PathOrder#14,128) 16
+  i services.Emit (326,Unit#2,null) 12
+  m PathOrder#12 PlainOrderFx#10
+  i services.Emit (327,Unit#2,PlainOrderFx#10) 12
+  i services.Emit (326,Unit#2,PathOrder#14) 12
+  w Order#9.attached PathOrder#14
   w Order#9.flags 224
   w Order#9.subFlags 0
 call 1213 RunSecondaryOrders
@@ -29385,16 +29397,17 @@ call 1222 RunOrders
   r UnitMotion#2.speed 241075
   r Unit#3.posY 469464
   a unit Unit#4
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,160) 12
+  i services.Emit (314,Unit#4,0) 12
   i mission.GetMissionParams = (3,100,3000,112,f32:0x00000000,0,0,0,0,f32:0x42480000,f32:0x00000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000)
-  i movement.NewPathOrderToUnit Order#10 Unit#2 = PathOrder#10
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i movement.NewPathOrderToUnit Order#10 Unit#2 = PathOrder#15
+  i services.Emit (330,Unit#4,PathOrder#15,517) 16
+  i services.Emit (326,Unit#4,null) 12
+  m PathOrder#8 PlainOrderFx#11
+  i services.Emit (327,Unit#4,PlainOrderFx#11) 12
+  i services.Emit (326,Unit#4,PathOrder#15) 12
   w Order#10.state 4
-  w Order#10.attached PathOrder#10
+  w Order#10.attached PathOrder#15
   w Order#10.flags 65769
   w Order#10.wakeFrame 1223
   w Order#10.posX 76754287
@@ -29444,15 +29457,16 @@ call 1223 RunOrders
   r UnitMotion#2.speed 212402
   r Unit#3.posY 403928
   a unit Unit#4
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,1) 12
   i mission.GetMissionParams = (3,100,3000,112,f32:0x00000000,0,0,0,0,f32:0x42480000,f32:0x00000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000)
-  i movement.NewPathOrderToUnit Order#10 Unit#2 = PathOrder#1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#10.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#10.attached PathOrder#1
+  i movement.NewPathOrderToUnit Order#10 Unit#2 = PathOrder#16
+  i services.Emit (330,Unit#4,PathOrder#16,517) 16
+  i services.Emit (326,Unit#4,null) 12
+  m Order#10.subFlags 128
+  m PathOrder#15 PlainOrderFx#12
+  i services.Emit (327,Unit#4,PlainOrderFx#12) 12
+  i services.Emit (326,Unit#4,PathOrder#16) 12
+  w Order#10.attached PathOrder#16
   w Order#10.wakeFrame 1224
   w Order#10.posX 76755708
   w Order#10.posZ -10819475
@@ -29500,15 +29514,16 @@ call 1224 RunOrders
   r UnitMotion#2.speed 185356
   r Unit#3.posY 338392
   a unit Unit#4
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#4,1) 12
   i mission.GetMissionParams = (3,100,3000,112,f32:0x00000000,0,0,0,0,f32:0x42480000,f32:0x00000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000)
-  i movement.NewPathOrderToUnit Order#10 Unit#2 = PathOrder#10
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Order#10.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  w Order#10.attached PathOrder#10
+  i movement.NewPathOrderToUnit Order#10 Unit#2 = PathOrder#17
+  i services.Emit (330,Unit#4,PathOrder#17,517) 16
+  i services.Emit (326,Unit#4,null) 12
+  m Order#10.subFlags 128
+  m PathOrder#16 PlainOrderFx#13
+  i services.Emit (327,Unit#4,PlainOrderFx#13) 12
+  i services.Emit (326,Unit#4,PathOrder#17) 12
+  w Order#10.attached PathOrder#17
   w Order#10.wakeFrame 1225
   w Order#10.posX 76768244
   w Order#10.posZ -11004407

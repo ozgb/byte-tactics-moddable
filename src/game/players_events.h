@@ -31,7 +31,7 @@ inline void PlayersPublishUnit(int outbox, int kind, U* unit)
     memset(&event, 0, sizeof(event));
     event.kind = kind;
     event.unit = Ref<U>(unit).offset;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishKillUnits(int outbox, int player)
@@ -40,7 +40,7 @@ inline void PlayersPublishKillUnits(int outbox, int player)
     memset(&event, 0, sizeof(event));
     event.h.kind = PLAYERS_KILL_UNITS;
     event.player = player;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishSetStore(int outbox, int player, int resource, int add, float amount)
@@ -52,7 +52,7 @@ inline void PlayersPublishSetStore(int outbox, int player, int resource, int add
     event.resource = resource;
     event.add = add;
     event.amount = amount;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishSetType(int outbox, int player, int type)
@@ -62,7 +62,7 @@ inline void PlayersPublishSetType(int outbox, int player, int type)
     event.h.kind = PLAYERS_SET_TYPE;
     event.player = player;
     event.type = type;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishSetControl(int outbox, int player)
@@ -71,7 +71,7 @@ inline void PlayersPublishSetControl(int outbox, int player)
     memset(&event, 0, sizeof(event));
     event.h.kind = PLAYERS_SET_CONTROL;
     event.player = player;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishSetView(int outbox, int player)
@@ -80,7 +80,7 @@ inline void PlayersPublishSetView(int outbox, int player)
     memset(&event, 0, sizeof(event));
     event.h.kind = PLAYERS_SET_VIEW;
     event.player = player;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishEndGame(int outbox, int victory)
@@ -89,7 +89,7 @@ inline void PlayersPublishEndGame(int outbox, int victory)
     memset(&event, 0, sizeof(event));
     event.h.kind = PLAYERS_END_GAME;
     event.victory = victory;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishDeactivateConditions(int outbox)
@@ -97,7 +97,7 @@ inline void PlayersPublishDeactivateConditions(int outbox)
     PlayersEventHeader event;
     memset(&event, 0, sizeof(event));
     event.kind = PLAYERS_DEACTIVATE_CONDITIONS;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishSetCheats(int outbox, unsigned int clear, unsigned int set)
@@ -107,7 +107,7 @@ inline void PlayersPublishSetCheats(int outbox, unsigned int clear, unsigned int
     event.h.kind = PLAYERS_SET_CHEATS;
     event.clear = clear;
     event.set = set;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishLeaveGame(int outbox)
@@ -115,7 +115,7 @@ inline void PlayersPublishLeaveGame(int outbox)
     PlayersEventHeader event;
     memset(&event, 0, sizeof(event));
     event.kind = PLAYERS_LEAVE_GAME;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishCompactRanks(int outbox)
@@ -123,7 +123,7 @@ inline void PlayersPublishCompactRanks(int outbox)
     PlayersEventHeader event;
     memset(&event, 0, sizeof(event));
     event.kind = PLAYERS_COMPACT_RANKS;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -143,7 +143,7 @@ inline void PlayersPublishGiveUnit(int outbox, U* unit, int player, const Owners
         event.record.stockpiles[1] = record->stockpile1;
         event.record.stockpiles[2] = record->stockpile2;
     }
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void PlayersPublishTransfer(int outbox, int from, int to, int resource, float amount, int announce)
@@ -156,7 +156,7 @@ inline void PlayersPublishTransfer(int outbox, int from, int to, int resource, f
     event.resource = resource;
     event.amount = amount;
     event.announce = announce;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -166,7 +166,7 @@ inline void PlayersPublishKillUnit(U* unit, int how)
     PlayersFillHeader(&event, PLAYERS_EFFECT_KILL_UNIT, unit);
     event.selfDestruct = how;
     HarnessPlayersEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_PLAYERS, &event, sizeof(event));
+    EmitFrom(SCHED_PLAYERS, &event, sizeof(event));
 }
 
 template <class U>
@@ -176,7 +176,7 @@ inline void PlayersPublishSendUnit(U* unit, int player)
     PlayersFillHeader(&event, PLAYERS_EFFECT_SEND_UNIT, unit);
     event.player = player;
     HarnessPlayersEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_PLAYERS, &event, sizeof(event));
+    EmitFrom(SCHED_PLAYERS, &event, sizeof(event));
 }
 
 template <class U>
@@ -187,7 +187,7 @@ inline void PlayersPublishCaptureUnit(U* unit, int player, const PlayersGiveUnit
     event.player = player;
     event.record = give->record;
     HarnessPlayersEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_PLAYERS, &event, sizeof(event));
+    EmitFrom(SCHED_PLAYERS, &event, sizeof(event));
 }
 
 #endif

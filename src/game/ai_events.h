@@ -30,7 +30,7 @@ inline void AiPublishSetSquad(int outbox, U* unit, int squad)
     AiSetSquad event;
     AiFillHeader(&event, AI_SET_SQUAD, unit);
     event.squad = squad;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void AiPublishPlan(int outbox, int bits)
@@ -38,7 +38,7 @@ inline void AiPublishPlan(int outbox, int bits)
     AiPlan event;
     AiFillHeader(&event, AI_PLAN);
     event.difficulties = bits;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void AiPublishWeight(int outbox, const unsigned int* types, float scale, int lock)
@@ -48,7 +48,7 @@ inline void AiPublishWeight(int outbox, const unsigned int* types, float scale, 
     memcpy(event.types, types, sizeof(event.types));
     event.scale = scale;
     event.fix = lock;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void AiPublishLimit(int outbox, const unsigned int* types, int limit, int lock)
@@ -58,7 +58,7 @@ inline void AiPublishLimit(int outbox, const unsigned int* types, int limit, int
     memcpy(event.types, types, sizeof(event.types));
     event.limit = limit;
     event.fix = lock;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void AiPublishReloadProfiles(int outbox)
@@ -66,7 +66,7 @@ inline void AiPublishReloadProfiles(int outbox)
     AiEventHeader event;
     memset(&event, 0, sizeof(event));
     event.kind = AI_RELOAD_PROFILES;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -84,7 +84,7 @@ inline void AiPublishAddOrder(U* unit, int kind, int remove, Unit* target, const
     event.params[0] = p6;
     event.params[1] = p7;
     HarnessAiEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_AI, &event, sizeof(event));
+    EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
 template <class U>
@@ -95,7 +95,7 @@ inline void AiPublishQueueBuild(U* unit, int type, int count)
     event.type = type;
     event.count = count;
     HarnessAiEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_AI, &event, sizeof(event));
+    EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
 template <class U>
@@ -105,7 +105,7 @@ inline void AiPublishStop(U* unit, int all)
     AiFillHeader(&event, AI_EFFECT_STOP, unit);
     event.all = all;
     HarnessAiEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_AI, &event, sizeof(event));
+    EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
 template <class U>
@@ -116,7 +116,7 @@ inline void AiPublishActivate(U* unit, int bits, int on)
     event.bits = bits;
     event.on = on;
     HarnessAiEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_AI, &event, sizeof(event));
+    EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
 template <class U>
@@ -127,7 +127,7 @@ inline void AiPublishSetStates(U* unit, int movement, int firing)
     event.movement = movement;
     event.firing = firing;
     HarnessAiEvent(&event.h, sizeof(event), 1);
-    SchedPublish(SCHED_AI, &event, sizeof(event));
+    EmitFrom(SCHED_AI, &event, sizeof(event));
 }
 
 #endif

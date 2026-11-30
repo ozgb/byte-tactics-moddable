@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <string.h>
+#include <ctype.h>
 #include <vector>
 #include <map>
 
@@ -492,6 +493,68 @@ void ReplayObjectTable::Bind(unsigned kind, unsigned ordinal, void* p)
         Rebuild(kind);
 }
 
+bool ReplayObjectTable::NameOf(const void* p, unsigned* kind, unsigned* ordinal) const
+{
+    for (unsigned k = 0; k < KINDS; k++) {
+        if (count[k] == 0 || k >= kReplayObjectKindCount || kReplayObjectKinds[k].table != RT_ORDER)
+            continue;
+        unsigned found = Find(k, p);
+        if (found != 0) {
+            *kind = k;
+            *ordinal = found;
+            return true;
+        }
+    }
+    return false;
+}
+
+void ReplayObjectTable::Counts(unsigned* out) const
+{
+    for (unsigned k = 0; k < KINDS; k++)
+        out[k] = count[k];
+}
+
+void ReplayObjectTable::DropUnprinted(const unsigned* before, const char* text)
+{
+    for (unsigned k = 0; k < KINDS && k < kReplayObjectKindCount; k++) {
+        if (kReplayObjectKinds[k].table != RT_ORDER)
+            continue;
+        while (count[k] > before[k]) {
+            char name[96];
+            sprintf(name, "%s#%u", kReplayObjectKinds[k].name, count[k]);
+            size_t length = strlen(name);
+            bool printed = false;
+            for (const char* at = strstr(text, name); at != nullptr && !printed; at = strstr(at + 1, name))
+                printed = (at[length] < '0' || at[length] > '9') && (at == text || !(isalnum((unsigned char)at[-1]) || at[-1] == '_'));
+            if (printed)
+                break;
+            void* p = objects[k][count[k] - 1];
+            if (p != nullptr)
+                Unbind(k, p);
+            count[k]--;
+        }
+    }
+}
+
+void ReplayObjectTable::ForgetRange(const void* p, unsigned size)
+{
+    const unsigned char* low = (const unsigned char*)p;
+    for (unsigned k = 0; k < KINDS && k < kReplayObjectKindCount; k++) {
+        if (count[k] == 0 || kReplayObjectKinds[k].table != RT_ORDER)
+            continue;
+        bool forgot = false;
+        for (unsigned at = 0; at < count[k]; at++) {
+            const unsigned char* q = (const unsigned char*)objects[k][at];
+            if (q != nullptr && q >= low && q < low + (size == 0 ? 1 : size)) {
+                objects[k][at] = nullptr;
+                forgot = true;
+            }
+        }
+        if (forgot)
+            Rebuild(k);
+    }
+}
+
 void ReplayObjectTable::Forget(const void* p)
 {
     for (unsigned k = 0; k < KINDS; k++) {
@@ -505,6 +568,38 @@ void ReplayObjectTable::Forget(const void* p)
         if (forgot)
             Rebuild(k);
     }
+}
+
+void ReplayObjectTable::Unbind(unsigned kind, const void* p)
+{
+    if (kind >= KINDS)
+        return;
+    bool found = false;
+    for (unsigned at = 0; at < count[kind]; at++) {
+        if (objects[kind][at] == p) {
+            objects[kind][at] = nullptr;
+            found = true;
+        }
+    }
+    if (found)
+        Rebuild(kind);
+}
+
+void ReplayObjectTable::Rename(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal)
+{
+    void* p = Pointer(oldKind, oldOrdinal);
+    if (p == nullptr)
+        return;
+    Unbind(oldKind, p);
+    Bind(newKind, newOrdinal, p);
+}
+
+void ReplayObjectTable::NoteClassChange(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal)
+{
+    classChanges.push_back(oldKind);
+    classChanges.push_back(oldOrdinal);
+    classChanges.push_back(newKind);
+    classChanges.push_back(newOrdinal);
 }
 
 void ReplayObjectTable::Rebuild(unsigned kind)
@@ -929,6 +1024,26 @@ unsigned ReplayLengthOf(const ReplayLength& length, const void* object)
     return n > MAX_ARRAY_ELEMENTS ? MAX_ARRAY_ELEMENTS : (unsigned)n;
 }
 
+namespace {
+
+unsigned PolyFamilyOf(unsigned kind)
+{
+    static unsigned family[REPLAY_OBJECT_KINDS];
+    static bool made = false;
+    if (!made) {
+        for (unsigned k = 0; k < REPLAY_OBJECT_KINDS; k++)
+            family[k] = kReplayObjectKindCount;
+        for (unsigned b = 0; b < kReplayObjectKindCount; b++) {
+            for (unsigned i = 0; i < kReplayObjectKinds[b].polyCount; i++)
+                family[kReplayPolyKinds[kReplayObjectKinds[b].polyFirst + i]] = b;
+        }
+        made = true;
+    }
+    return kind < REPLAY_OBJECT_KINDS ? family[kind] : kReplayObjectKindCount;
+}
+
+}
+
 void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind, const void* p, bool assign)
 {
     p = LoadSideNative(kind, p);
@@ -946,6 +1061,15 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         t.Add("#?");
         return;
     }
+    unsigned declared = kind;
+    if (!table.tracksClassChanges && kReplayObjectKinds[declared].polyCount != 0) {
+        const ReplayObjectKind& base = kReplayObjectKinds[declared];
+        for (unsigned i = 0; i < base.polyCount; i++) {
+            unsigned held = kReplayPolyKinds[base.polyFirst + i];
+            if (held != actual && table.Find(held, p) != 0)
+                actual = held;
+        }
+    }
     kind = actual;
     unsigned site;
     unsigned ordinal;
@@ -959,7 +1083,32 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         AddSiteMember(t, s, index);
         return;
     }
+    unsigned heldKind = kReplayObjectKindCount;
+    unsigned heldOrdinal = 0;
+    if (table.tracksClassChanges) {
+        unsigned family = PolyFamilyOf(kind);
+        if (family != kReplayObjectKindCount) {
+            const ReplayObjectKind& base = kReplayObjectKinds[family];
+            for (unsigned i = 0; i < base.polyCount && heldOrdinal == 0; i++) {
+                unsigned other = kReplayPolyKinds[base.polyFirst + i];
+                if (other != kind && table.Find(other, p) != 0) {
+                    heldKind = other;
+                    heldOrdinal = table.Find(other, p);
+                }
+            }
+        }
+    }
     ordinal = assign ? table.Name(kind, p) : table.Find(kind, p);
+    if (heldOrdinal != 0 && ordinal != 0) {
+        if (!table.newObject)
+            table.NoteClassChange(heldKind, heldOrdinal, kind, ordinal);
+        table.Unbind(heldKind, p);
+        const ReplayObjectKind& base = kReplayObjectKinds[PolyFamilyOf(kind)];
+        for (unsigned i = 0; i < base.polyCount; i++) {
+            if (kReplayPolyKinds[base.polyFirst + i] != kind)
+                table.Unbind(kReplayPolyKinds[base.polyFirst + i], p);
+        }
+    }
     t.Add(kReplayObjectKinds[kind].name);
     if (ordinal == 0) {
         t.Add("#?");
@@ -1553,7 +1702,7 @@ void Visit(ReplayReach& reach, ReplayObjectTable& table, bool assign, unsigned s
         return;
     }
     reach.slots[slot] = (short)reach.count;
-    if (assign && kReplayObjectKinds[kind].scope == RS_STATE && !ReplayIsEmbedded(kind, object, table))
+    if (assign && kReplayObjectKinds[kind].scope == RS_STATE && kReplayObjectKinds[kind].insideCount == 0 && !ReplayIsEmbedded(kind, object, table))
         table.Name(kind, object);
     reach.kind[reach.count] = kind;
     reach.object[reach.count] = object;
@@ -1751,6 +1900,37 @@ void* ReplayTableElement(unsigned kind, unsigned index)
     if (index == 0 || !TableSpan(kind, &base, &count, &stride) || index >= count)
         return nullptr;
     return base + index * stride;
+}
+
+unsigned ReplayEventGroup(unsigned object, const void* event, void** units, unsigned max, unsigned* past)
+{
+    unsigned n = 0;
+    *past = 0;
+    unsigned char* base;
+    unsigned count;
+    unsigned stride;
+    if (!TableSpan(ROK_UNIT, &base, &count, &stride))
+        return 0;
+    for (unsigned i = 0; i < kReplayObjectFieldCount; i++) {
+        const ReplayObjectField& f = kReplayObjectFields[i];
+        if (f.object != object || f.groupFirst == 0)
+            continue;
+        unsigned word = *(const unsigned*)((const unsigned char*)event + f.offset);
+        unsigned char* first = BlockAt(*(const unsigned*)((const unsigned char*)event + f.groupFirst));
+        if (word == 0 || first == nullptr)
+            continue;
+        unsigned from = first >= base ? (unsigned)(first - base) / stride : count;
+        for (unsigned bit = 0; bit < 32; bit++) {
+            if (!((word >> bit) & 1))
+                continue;
+            unsigned index = from + f.groupWord * 32 + bit;
+            if (index >= count)
+                (*past)++;
+            else if (n < max)
+                units[n++] = base + index * stride;
+        }
+    }
+    return n;
 }
 
 void ReplaySetWalkSkip(ReplayWalkSkipFn skip)

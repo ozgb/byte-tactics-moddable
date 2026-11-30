@@ -15051,10 +15051,10 @@ call 4090 RunOrders
   r Spot#2046.rot x:000000000000
   r Spot#2047.rot x:000000000000
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4390) 12
   w Order#1.wakeFrame 4091
 call 4090 RunSecondaryOrders
   a unit Unit#1
@@ -15311,9 +15311,9 @@ call 4090 RunOrders
   r Order#7.link.next null
   r Order#7.link.value Order#7
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4091
 call 4090 RunSecondaryOrders
   a unit Unit#2
@@ -15538,15 +15538,15 @@ call 4090 RunSecondaryOrders
   a unit Unit#5
 call 4090 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4120
 call 4090 RunSecondaryOrders
   a unit Unit#6
 call 4090 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4120
 call 4090 RunSecondaryOrders
   a unit Unit#7
@@ -15802,10 +15802,10 @@ call 4090 RunSecondaryOrders
 call 4091 RunOrders
   r Player#0.explored 25:00 30:01 32:01 37:00 140:01 146:01 248:03 251:0202 255:01 258:0201 262:00 359:05 363:03040102 368:02010302 375:00 474:050402 478:030303 482:010101 586:080604 590:070507 594:020202 698:050607 702:060105 706:030101 810:080806 814:090507 818:020202010101 919:10 923:05060705 928:03030101 935:01 1032:0c 1035:0907 1039:04 1042:03 1046:01 1148:07 1154:02 1257:0d 1261:0403 1264:0201 1370:0705 1484:03 1597:03
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4391) 12
   w Order#1.wakeFrame 4092
 call 4091 RunSecondaryOrders
   a unit Unit#1
@@ -15814,9 +15814,9 @@ call 4091 RunOrders
   r Unit#251.posX 193951640
   r Unit#251.posZ 69171221
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4092
 call 4091 RunSecondaryOrders
   a unit Unit#2
@@ -15845,15 +15845,15 @@ call 4091 RunSecondaryOrders
   a unit Unit#5
 call 4091 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4121
 call 4091 RunSecondaryOrders
   a unit Unit#6
 call 4091 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4121
 call 4091 RunSecondaryOrders
   a unit Unit#7
@@ -15883,10 +15883,10 @@ call 4091 RunSecondaryOrders
   a unit Unit#256
 call 4092 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4392) 12
   w Order#1.wakeFrame 4093
 call 4092 RunSecondaryOrders
   a unit Unit#1
@@ -15895,9 +15895,9 @@ call 4092 RunOrders
   r Unit#251.posX 194001228
   r Unit#251.posZ 69220809
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4093
 call 4092 RunSecondaryOrders
   a unit Unit#2
@@ -15927,15 +15927,15 @@ call 4092 RunSecondaryOrders
   a unit Unit#5
 call 4092 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4122
 call 4092 RunSecondaryOrders
   a unit Unit#6
 call 4092 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4122
 call 4092 RunSecondaryOrders
   a unit Unit#7
@@ -15966,10 +15966,10 @@ call 4092 RunSecondaryOrders
 call 4093 RunOrders
   r rng.seed 0x470e449b
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4393) 12
   w Order#1.wakeFrame 4094
 call 4093 RunSecondaryOrders
   a unit Unit#1
@@ -15978,9 +15978,9 @@ call 4093 RunOrders
   r Unit#251.posX 194050816
   r Unit#251.posZ 69270397
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4094
 call 4093 RunSecondaryOrders
   a unit Unit#2
@@ -16011,15 +16011,15 @@ call 4093 RunSecondaryOrders
   a unit Unit#5
 call 4093 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4123
 call 4093 RunSecondaryOrders
   a unit Unit#6
 call 4093 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4123
 call 4093 RunSecondaryOrders
   a unit Unit#7
@@ -16049,10 +16049,10 @@ call 4093 RunSecondaryOrders
   a unit Unit#256
 call 4094 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4394) 12
   w Order#1.wakeFrame 4095
 call 4094 RunSecondaryOrders
   a unit Unit#1
@@ -16061,9 +16061,9 @@ call 4094 RunOrders
   r Unit#251.posX 194100404
   r Unit#251.posZ 69319985
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4095
 call 4094 RunSecondaryOrders
   a unit Unit#2
@@ -16110,15 +16110,15 @@ call 4094 RunSecondaryOrders
   a unit Unit#5
 call 4094 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4124
 call 4094 RunSecondaryOrders
   a unit Unit#6
 call 4094 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4124
 call 4094 RunSecondaryOrders
   a unit Unit#7
@@ -16150,10 +16150,10 @@ call 4095 RunOrders
   r Game.visibilityMask 1047:0100 1488:0100
   r Player#0.explored 19:01 25:010000 35:0000 129:0303 137:010202 142:01 144:01 149:00 240:03 245:06 247:04 258:01 355:06 360:0405 363:0203 367:01 370:0201 374:00 463:06 466:0709 470:0a06 473:070605040202 480:02010302 487:00 574:04 578:070a0a0b 583:0b0906060503 590:040303 594:010101 689:0c100b 693:140e0f 697:08070806 702:080507 706:020202 801:080c10 805:110e10 809:0a060607 814:070105 818:030101 913:111213 917:121712 921:080b0707 926:090507 930:0202 933:01 1025:0d0910 1029:10140f 1033:090807050605 1040:030301 1047:01 1134:05 1138:0e13110e 1143:110d0f0a0608 1150:0304 1154:0301 1158:01 1247:04 1250:090d 1254:0a 1257:0c09 1260:0502 1266:02 1363:07 1374:030202 1472:04 1477:08 1479:07 1482:07060201 1488:01 1585:0404 1594:040203 1699:04 1705:03 1710:02 1812:0304020202
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4395) 12
   w Order#1.wakeFrame 4096
 call 4095 RunSecondaryOrders
   a unit Unit#1
@@ -16162,9 +16162,9 @@ call 4095 RunOrders
   r Unit#251.posX 194149992
   r Unit#251.posZ 69369573
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4096
 call 4095 RunSecondaryOrders
   a unit Unit#2
@@ -16176,13 +16176,14 @@ call 4095 RunOrders
   r UnitMotion#5.velocityX -265964
   r UnitMotion#5.speed 566401
   a unit Unit#3
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#3,160) 12
   i movement.NewPathOrderToUnit Order#8 Unit#1 = PathOrder#4
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (329,Unit#3,PathOrder#4,90) 16
+  i services.Emit (330,Unit#3,PathOrder#4,48) 16
+  i services.Emit (326,Unit#3,null) 12
+  m PathOrder#1 PlainOrderFx#1
+  i services.Emit (327,Unit#3,PlainOrderFx#1) 12
+  i services.Emit (326,Unit#3,PathOrder#4) 12
   w Order#8.state 2
   w Order#8.attached PathOrder#4
   w Order#8.flags 65768
@@ -16205,15 +16206,15 @@ call 4095 RunSecondaryOrders
   a unit Unit#5
 call 4095 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4125
 call 4095 RunSecondaryOrders
   a unit Unit#6
 call 4095 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4125
 call 4095 RunSecondaryOrders
   a unit Unit#7
@@ -16243,10 +16244,10 @@ call 4095 RunSecondaryOrders
   a unit Unit#256
 call 4096 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4396) 12
   w Order#1.wakeFrame 4097
 call 4096 RunSecondaryOrders
   a unit Unit#1
@@ -16255,9 +16256,9 @@ call 4096 RunOrders
   r Unit#251.posX 194199580
   r Unit#251.posZ 69419161
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4097
 call 4096 RunSecondaryOrders
   a unit Unit#2
@@ -16292,15 +16293,15 @@ call 4096 RunSecondaryOrders
   a unit Unit#5
 call 4096 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4126
 call 4096 RunSecondaryOrders
   a unit Unit#6
 call 4096 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4126
 call 4096 RunSecondaryOrders
   a unit Unit#7
@@ -16330,10 +16331,10 @@ call 4096 RunSecondaryOrders
   a unit Unit#256
 call 4097 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4397) 12
   w Order#1.wakeFrame 4098
 call 4097 RunSecondaryOrders
   a unit Unit#1
@@ -16342,9 +16343,9 @@ call 4097 RunOrders
   r Unit#251.posX 194249168
   r Unit#251.posZ 69468749
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4098
 call 4097 RunSecondaryOrders
   a unit Unit#2
@@ -16380,15 +16381,15 @@ call 4097 RunSecondaryOrders
   a unit Unit#5
 call 4097 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4127
 call 4097 RunSecondaryOrders
   a unit Unit#6
 call 4097 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4127
 call 4097 RunSecondaryOrders
   a unit Unit#7
@@ -16419,10 +16420,10 @@ call 4097 RunSecondaryOrders
 call 4098 RunOrders
   r Player#0.explored 27:01 34:00 137:02 148:00 248:04 253:02010201 261:00 360:05 363:0302020102010201 373:00 471:07 474:07060203030201030201 486:00 582:0a 588:05 593:01 598:00 694:0f 697:09 700:070906070302 708:01 710:0000 806:0f 811:08 813:08030503 818:01 823:00 918:18 921:09 924:080b07070302 932:00000000 1030:15 1036:07 1041:01 1043:00 1046:0000 1143:12 1146:0b070605040301030200 1158:00 1256:06 1259:0804030203010201 1368:0d 1373:03020301 1481:07 1485:02 1488:00 1595:03 1708:0202
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4398) 12
   w Order#1.wakeFrame 4099
 call 4098 RunSecondaryOrders
   a unit Unit#1
@@ -16431,9 +16432,9 @@ call 4098 RunOrders
   r Unit#251.posX 194298756
   r Unit#251.posZ 69518337
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4099
 call 4098 RunSecondaryOrders
   a unit Unit#2
@@ -16468,15 +16469,15 @@ call 4098 RunSecondaryOrders
   a unit Unit#5
 call 4098 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4128
 call 4098 RunSecondaryOrders
   a unit Unit#6
 call 4098 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4128
 call 4098 RunSecondaryOrders
   a unit Unit#7
@@ -16506,10 +16507,10 @@ call 4098 RunSecondaryOrders
   a unit Unit#256
 call 4099 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4399) 12
   w Order#1.wakeFrame 4100
 call 4099 RunSecondaryOrders
   a unit Unit#1
@@ -16518,9 +16519,9 @@ call 4099 RunOrders
   r Unit#251.posX 194348344
   r Unit#251.posZ 69567925
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4100
 call 4099 RunSecondaryOrders
   a unit Unit#2
@@ -16558,15 +16559,15 @@ call 4099 RunOrders
   r Game.visibilityMask 1377:0100 1489:0100 1822:0100
   r Player#0.explored 27:00 33:00 137:0101 146:0000 248:03 253:01 255:01 260:00 363:02 369:01 471:06 474:0605 478:01 481:0201 485:00 582:09 586:07070303 591:02010302 697:080607 701:050403 705:010101 710:01 809:0b0707 813:0a0707 817:020202 921:080a08 925:090305 929:030101 1033:0a0908 1037:0a0708 1041:0202 1142:14 1146:0a050806 1151:04030101 1255:0f 1258:0a09 1261:0404 1265:0302 1371:06 1377:01 1480:0a 1485:03 1487:02 1489:01 1593:0505 1596:02 1707:03 1820:020201
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4129
 call 4099 RunSecondaryOrders
   a unit Unit#6
 call 4099 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4129
 call 4099 RunSecondaryOrders
   a unit Unit#7
@@ -16595,6 +16596,9 @@ call 4099 RunOrders
 call 4099 RunSecondaryOrders
   a unit Unit#256
 call 4100 ExpandGroupCommand
+  r Unit#5.flags 0x9024233a
+  r Unit#5.posX 64257579
+  r Unit#5.posZ 25607439
   a command.kind 297
   a command.unit Unit#1
   a command.mode 9
@@ -16624,14 +16628,14 @@ call 4100 ExpandGroupCommand
   a command.units14 0
   a command.units15 0
   a size 112
-  i services.SchedPublish 3 44
+  i services.Emit (295,Unit#5,56,0,null,1,45907499,65536,26262799,0,0) 44
   o result 1
 call 4100 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4400) 12
   w Order#1.wakeFrame 4101
 call 4100 RunSecondaryOrders
   a unit Unit#1
@@ -16640,9 +16644,9 @@ call 4100 RunOrders
   r Unit#251.posX 194397932
   r Unit#251.posZ 69617513
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4101
 call 4100 RunSecondaryOrders
   a unit Unit#2
@@ -16671,8 +16675,7 @@ call 4100 RunOrders
   r Unit#5.cell (60,23)
   r Unit#5.spatialBucket SpatialBucket#91
   r Unit#5.list Order#11
-  r Unit#5.posX 64257579
-  r Unit#5.posZ 25607439
+  r Unit#5.flags 0x9024232a
   r Order#11.state 0
   r Order#11.attached null
   r Order#11.next null
@@ -16697,31 +16700,31 @@ call 4100 RunOrders
   r Order#11.link.next null
   r Order#11.link.value Order#11
   a unit Unit#5
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#5,0) 12
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#12
-  o Order#12.link.owner null
-  o Order#12.link.next null
-  o Order#12.link.value Order#12
+  m Order#12.link.owner null
+  m Order#12.link.next null
+  m Order#12.link.value Order#12
   i units.UnitRefSetUnit Order#12.link null
   i services.RecordSimEvent 1 0 [5,5,19] 3
-  i services.SchedPublish 3 12
-  o Unit#5.weapon0Flags 2
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
-  o Unit#5.weapon0Flags 18
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
-  i movement.NewPathOrderAt Order#11 (24951339,65536,27035919) = PathOrder#1
-  i services.SchedPublish 3 16
-  i services.SchedPublish 3 12
+  i services.Emit (260,Unit#5,3) 12
+  m Unit#5.weapon0Flags 2
+  i services.Emit (304,Unit#5,1,1) 16
+  i services.Emit (259,Unit#5,3) 12
+  m Unit#5.weapon0Flags 18
+  i services.Emit (314,Unit#5,0) 12
+  i services.Emit (314,Unit#5,0) 12
+  i movement.NewPathOrderAt Order#11 (24951339,65536,27035919) = PathOrder#5
+  i services.Emit (330,Unit#5,PathOrder#5,336) 16
+  i services.Emit (326,Unit#5,PathOrder#5) 12
   i services.ScheduleTargetingFireAtWill Unit#5 = null
   w Order#11.state 2
-  w Order#11.attached PathOrder#1
+  w Order#11.attached PathOrder#5
   w Order#11.next Order#12
   w Order#11.flags_42 37907
   w Order#11.flags 225
@@ -16748,15 +16751,15 @@ call 4100 RunSecondaryOrders
   a unit Unit#5
 call 4100 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4130
 call 4100 RunSecondaryOrders
   a unit Unit#6
 call 4100 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4130
 call 4100 RunSecondaryOrders
   a unit Unit#7
@@ -16787,10 +16790,10 @@ call 4100 RunSecondaryOrders
 call 4101 RunOrders
   r Player#0.explored 18:01 25:00 128:03 139:01 239:03 244:06050403 252:01 351:03 354:0805060506040604 364:01 462:03 465:09080708070905090605 477:02 573:03 579:0c 584:07 590:03 685:04 688:0a 691:0c0f12110b0b 699:06 702:03 797:04 802:0e 804:160d130e 809:09 814:06 909:06 912:0d 915:1419101a0e0c 923:07 926:02 1021:04 1027:12 1032:0a 1038:06 1134:06 1137:100f11120f13110f0e09 1149:05 1247:05 1250:0a0c0b0c0b0e070b 1260:03 1359:07 1364:0a0a0b0b 1372:04 1472:05 1483:05 1586:05 1593:04 1699:05 1704:02
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4401) 12
   w Order#1.wakeFrame 4102
 call 4101 RunSecondaryOrders
   a unit Unit#1
@@ -16799,9 +16802,9 @@ call 4101 RunOrders
   r Unit#251.posX 194447520
   r Unit#251.posZ 69667101
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4102
 call 4101 RunSecondaryOrders
   a unit Unit#2
@@ -16837,15 +16840,15 @@ call 4101 RunSecondaryOrders
   a unit Unit#5
 call 4101 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4131
 call 4101 RunSecondaryOrders
   a unit Unit#6
 call 4101 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4131
 call 4101 RunSecondaryOrders
   a unit Unit#7
@@ -16875,10 +16878,10 @@ call 4101 RunSecondaryOrders
   a unit Unit#256
 call 4102 RunOrders
   a unit Unit#1
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#1,1) 12
   i units.AddBuildProgress Unit#1 Unit#7 f32:0x41200000 = 0
-  o Unit#7.netDirtyFlags -32768
-  i services.SchedPublish 3 12
+  m Unit#7.netDirtyFlags -32768
+  i services.Emit (312,Unit#1,4402) 12
   w Order#1.wakeFrame 4103
 call 4102 RunSecondaryOrders
   a unit Unit#1
@@ -16887,9 +16890,9 @@ call 4102 RunOrders
   r Unit#251.posX 194497108
   r Unit#251.posZ 69716689
   a unit Unit#2
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#2,1) 12
   i units.AddBuildProgress Unit#2 Unit#6 f32:0x40400000 = 0
-  o Unit#6.netDirtyFlags -32768
+  m Unit#6.netDirtyFlags -32768
   w Order#3.wakeFrame 4103
 call 4102 RunSecondaryOrders
   a unit Unit#2
@@ -16924,15 +16927,15 @@ call 4102 RunSecondaryOrders
   a unit Unit#5
 call 4102 RunOrders
   a unit Unit#6
-  i services.SchedPublish 3 12
-  o Unit#6.netDirtyFlags 0
+  i services.Emit (314,Unit#6,32768) 12
+  m Unit#6.netDirtyFlags 0
   w Order#4.wakeFrame 4132
 call 4102 RunSecondaryOrders
   a unit Unit#6
 call 4102 RunOrders
   a unit Unit#7
-  i services.SchedPublish 3 12
-  o Unit#7.netDirtyFlags 0
+  i services.Emit (314,Unit#7,32768) 12
+  m Unit#7.netDirtyFlags 0
   w Order#2.wakeFrame 4132
 call 4102 RunSecondaryOrders
   a unit Unit#7

@@ -16874,13 +16874,13 @@ call 30 Apply
   i units.FindUnitTypeId "CORACK" = 87
   i services.SimAlloc 86 = alloc#1
   i units.UnitRefInit PathOrderAttach#1 null null
-  o PathOrderAttach#1.owner null
-  o PathOrderAttach#1.next null
-  o PathOrderAttach#1.value null
+  m PathOrderAttach#1.owner null
+  m PathOrderAttach#1.next null
+  m PathOrderAttach#1.value null
   i units.UnitRefSetValue PathOrderAttach#1 Order#130
-  o Order#130.link.owner null
-  o Order#130.link.next null
-  o Order#130.link.value Order#130
+  m Order#130.link.owner null
+  m Order#130.link.next null
+  m Order#130.link.value Order#130
   i units.UnitRefSetUnit Order#130.link null
   w Unit#251.list Order#130
   w Order#130.state 0
@@ -17004,11 +17004,11 @@ call 31 RunSecondaryOrders
   a unit Unit#17
 call 31 RunOrders
   a unit Unit#251
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#251,0) 12
   i units.UnitRefSetUnit Order#130.link null
-  i services.SchedPublish 3 16
-  o Unit#251.activateFlags 1
-  i services.SchedPublish 3 12
+  i services.Emit (304,Unit#251,1,1) 16
+  m Unit#251.activateFlags 1
+  i services.Emit (314,Unit#251,0) 12
   w Order#130.state 1
   w Order#130.flags 6
 call 31 RunSecondaryOrders
@@ -17160,12 +17160,13 @@ call 31 RunOrders
   r Unit#287.heading -16331
   r Unit#287.posX 123459729
   a unit Unit#287
-  i services.SchedPublish 3 12
+  i services.Emit (314,Unit#287,1) 12
   i movement.NewApproachRadius Order#85 139812352 6760448 88 = ApproachRadius#9
-  i services.SchedPublish 3 12
-  o Order#85.subFlags 128
-  i services.SchedPublish 3 12
-  i services.SchedPublish 3 12
+  i services.Emit (326,Unit#287,null) 12
+  m Order#85.subFlags 128
+  m ApproachRadius#8 PlainOrderFx#1
+  i services.Emit (327,Unit#287,PlainOrderFx#1) 12
+  i services.Emit (326,Unit#287,ApproachRadius#9) 12
   w Order#85.attached ApproachRadius#9
   w Order#85.wakeFrame 61
   w Order#85.subFlags 0

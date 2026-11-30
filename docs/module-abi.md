@@ -595,8 +595,9 @@ one byte of the record's layout; it is not an argument kind.
   appended, and a class that is gone keeps its entry, with `removed` set and no `offset`, and its
   word is 0. The words are opaque: a module compares an object's word with an entry to learn its class, and copies an entry
   into an object it makes so that the engine's slots recognise it; it never computes with a word or
-  calls through it, and never writes the table. The host hashes the table with the load data, so a
-  write to it ends the game (section 13). A replay writes the table of the build that replays, so a
+  calls through it, and never writes the table. The host hashes the table with the load data and
+  checks those hashes after each tick of a test-mode run, so a write to it ends the game at the end of that tick,
+  with `load_data: the load data changed at tick <tick>` (section 13), rather than where the write is made. A replay writes the table of the build that replays, so a
   recording, which names an object by its class, stays the same from build to build, and a call
   that writes the table fails the replay.
 - In Milestone 2 every module is WASM and every object the simulation uses is already in the shared
@@ -633,10 +634,7 @@ behaviour is the contract the existing module was built against.
   and a pointer to a record a scratch copy of the record, copied back unless it is only read. Each pointer field of a copied record (a member of pointer type in the interface header's struct) is turned from a native pointer into a linear address on the way in and back into a native pointer on the way out, with 0 staying 0, and an address outside the memory is refused. An interface import's
   pointer argument is checked to lie in the memory, a `handle` one to be live, and an argument the callee writes a pointer
   through has that pointer turned back into an address.
-- **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native default publishes the same kind:
-  wind_meteors, targeting and features as an effect (their recordings' `services.Emit` lines), every other module as a publish of
-  its outbox (their recordings' `services.SchedPublish` lines, with the outbox and the size), so a replay compares a
-  module's `Emit` with the line its recording has.
+- **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native code publishes the same kind, as an effect: every module's recording has `services.Emit` lines that carry the payload, so a replay compares a module's `Emit` with the line its recording has, byte for byte.
 
 ### 7.3 A buffer the caller supplies
 
@@ -664,7 +662,7 @@ a TDF record, a bank of saved-game items (`HapiBank`).
   and a later call may give the same number to something else.
 - Within one outermost call, the same engine object always has the same handle. The table holds 32
   handles; more than 32 live at once in one call is a fatal error. `TdfFile_Destruct` releases the
-  handles of the file's records, and the host gives a released handle's number to the next new object,
+  handles of the file's records, and the host gives the lowest free number to the next new object,
   so a slot may load and destroy any number of files one after another. A walk over more than 32
   records of one file in one call still runs out, since every record it selects keeps its handle until the
   file is destroyed. Mission's `CountMissions` and `MissionExists`, which make such a walk on a campaign of
@@ -771,10 +769,10 @@ signatures are below.
 | `StepGafSequence` | `[linear] -> int` | advances a sequence cursor by a tick: a cursor with no animation stays and returns 0; one with two or more ticks left loses one and returns 0; otherwise it moves to the next frame and its duration and returns 1, and past the last frame it goes back to the first when the animation loops, and when it does not, it drops the animation (address 0) and returns 1 |
 | `GetGafSequenceFrame` | `[linear] -> linear` | returns the frame a sequence cursor shows: the frame of the cursor's animation (its address at offset 8, a frame table of load data, section 7.1) at the cursor's frame index, or 0 when the cursor has no animation or its index is not below the animation's frame count (a replay's copy of a frame table whose count its recording does not give has 65535 frames, so the bound never refuses a cursor the recording shows, section 15); the result is an address outside the block that the module reads and never writes; it reads the cursor, which `InitGafSequence` and `StepGafSequence` change, so it is not a pure query of its arguments and a replay compares it in the recorded order |
 | `GetCobChecksum` | `[linear] -> int` | returns the checksum of the file a compiled script was loaded from, which `scripts.SetCob` stores in the unit's script; the argument is the address `CobScript.table` would hold, a loaded compiled script of load data (section 7.1), and a null table answers 0; it is a pure query (its result depends on its argument alone and it changes nothing), so a module may call it as often as it likes and in any order: a replay answers each call by its argument, and does not compare how many calls there are or where they fall among the other imports (section 15), and an import line names the script as the recording does (`i services.GetCobChecksum UnitDef#68 = -938591297`) |
-| `GetSlotDpid` | `[int] -> int` | returns the network id of the player in a slot of the game record, or -1 when the slot is 10 (none) or its player's type is 0 (empty) |
+| `GetSlotDpid` | `[int] -> int` | returns the network id of the player in a slot of the game record, or -1 when the slot is below 0 or above 10 (none) or its player's type is 0 (empty) |
 | `FindSlotByDpid` | `[int] -> int` | returns the lowest slot, 0 to 9, whose network id (as `GetSlotDpid` gives it) is the argument, or 10 when none is or the argument is -1 |
 | `SchedPassDeliver` | `[int] -> void` | runs the events queued for the scheduler module the argument names (its id: units 2, orders 3, players 4, weapons 6, ai 10, los_radar 11, scripts 13, movement 14), each through that module's `Apply` in the order they were published, and returns when the queue is empty; a driver (units' `UpdateAllUnits`) makes it before each slot that reads what the events change; an id outside the table, or of a module with no events, does nothing |
-| `Emit` | `[linear, int] -> void` | publishes an effect (a payload that starts with its interface's event header; the second argument is its size in bytes) to the calling module's outbox, the one of its entry's `interface`, never one an argument names; `Emit` takes any kind a route carries from that outbox, the same set the native `SchedPublish` delivers; the host refuses, as an import error and in this order, a pointer outside the module memory, a size outside 4 to 128 bytes (an effect holds at least its kind, and at most an inbox entry), an effect that runs past the module memory, a kind not in the entry's `publishes` table, a kind of that table that no route takes from the module's outbox (the checks refuse such a manifest, so only one edited by hand gets this far), and a size other than that kind's; a per-kind hook then runs (wind_meteors' SPAWN, a `WindMeteorsSpawn`: the weapon slot must be in the table of weapons); the engine delivers the effect exactly as `SchedPublish` does, as `docs/schedule.md`, "Routes", states (at once on a synchronous route or outside the tick, otherwise from the subscriber's inbox), and the recordings carry the effect's fields as the import's argument |
+| `Emit` | `[linear, int] -> void` | publishes an effect (a payload that starts with its interface's event header; the second argument is its size in bytes) to the calling module's outbox, the one of its entry's `interface`, never one an argument names; `Emit` takes any kind a route carries from that outbox, the same set the native publish delivers; the host refuses, as an import error and in this order, a pointer outside the module memory, a size outside 4 to 128 bytes (an effect holds at least its kind, and at most an inbox entry), an effect that runs past the module memory, a kind not in the entry's `publishes` table, a kind of that table that no route takes from the module's outbox (the checks refuse such a manifest, so only one edited by hand gets this far), and a size other than that kind's; a per-kind hook then runs (wind_meteors' SPAWN, a `WindMeteorsSpawn`: the weapon slot must be in the table of weapons); the engine delivers the effect as the native publish does, as `docs/schedule.md`, "Routes", states (at once on a synchronous route or outside the tick, otherwise from the subscriber's inbox), and the recordings carry the effect's fields as the import's argument |
 
 **A malformed argument changes nothing and does not trap, except as below** (ozgb/btm#25). The default modules never pass one, so no
 recording shows what it does, and this is the contract: an address the import does not trap on (section 7.2) that is not
@@ -784,21 +782,23 @@ what the argument must be, or a number outside its range, makes the call return 
 returned); `SimRealloc` of such an address, which returns null; `RecordSimEvent` with a kind that is not
 a kind of `interfaces/sim_events.h`, or with a null array and a count above 0; `SimCaptureAlloc` with a null offset
 address; `GetGafFrame` with a null table; `InitGafSequence` with a null cursor or animation, or a negative index;
-`StepGafSequence` with a null cursor; `GetGafSequenceFrame` with a null cursor; `GetSlotDpid` with a slot above 10. `GetCobChecksum` of a null table is not malformed: it answers 0 and leaves no import line. `SimAllocTagged` takes any tag, null
+`StepGafSequence` with a null cursor; `GetGafSequenceFrame` with a null cursor; `GetSlotDpid` with a slot below 0 or above 10. `GetCobChecksum` of a null table is not malformed: it answers 0 and leaves no import line. `SimAllocTagged` takes any tag, null
 included, since the tag changes nothing. `FindSlotByDpid` of `-1` is not malformed: it answers 10 without reading a
 slot, as the engine's lookup does, and leaves an import line (`i services.FindSlotByDpid -1 = 10`) like any other
-argument; `GetSlotDpid` above 10 leaves none.
+argument; `GetSlotDpid` below 0 or above 10 leaves none.
 
 **The GAF services take load data.** The table of `GetGafFrame`, the animation of `InitGafSequence` and the animation a cursor holds for `GetGafSequenceFrame` and `StepGafSequence` are addresses
 of the `load_data` region (sections 2.1 and 7.1), and a cursor's animation is one too. An address of the memory that is
 not a copy the host made ends the game as a load data error (section 13), not as an import trap; one outside the
-memory is the pointer trap of section 7.2. The table of `GetCobChecksum` is such an address too: a loaded compiled script (section 7.1).
+memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `InitGafSequence`, `StepGafSequence` and
+`GetGafSequenceFrame` take first) that starts inside the memory but whose 12 bytes reach past its end is refused with
+`import <service>: the cursor runs past the module memory` (section 13). The table of `GetCobChecksum` is such an address too: a loaded compiled script (section 7.1).
 
 **Routes in the recordings.** A recording carries some calls a module makes to the engine under the engine's own
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
 subsystem. No module imports these names. A module makes the call through the import of the table below, and a spec
 names that import, never the recorded name. The import takes the arguments of the slot it names, in the slot's order. The
-recorded line shows the ones the recording keeps: an argument it leaves out (the event of `SchedPublish`, the position
+recorded line shows the ones the recording keeps: an argument it leaves out (the event of `Emit`, the position
 buffer of `GetWeaponTargetPos`, the record of `Spend`) is not in the line, and a cell the line gives by value (`(x,y)`)
 is passed as the address of a `Point16` holding it. The engine delivers the
 callee's pending inbox before the call when the slot's header says so, and records a synchronous call into a module in
@@ -806,7 +806,6 @@ the dump as section "Who records the dump's events" states.
 
 | Recorded call | Import | What the module does |
 | --- | --- | --- |
-| `services.SchedPublish` | `services.Emit` | publishes through `Emit` any kind its outbox's routes carry (its own effect kinds and other modules' inbox kinds, `data/routes.csv`) to its own outbox; the recorded outbox (the first argument) is always the module's own, the interface of its entry, and the recorded size is `Emit`'s second argument |
 | `services.ScheduleTargetingTargetUnit` | `targeting.GetWeaponTargetUnit` | asks for the unit a weapon aims at |
 | `services.ScheduleTargetingTargetPos` | `targeting.GetWeaponTargetPos` | asks for the position a weapon aims at, into a `Vec3` of its own; the recording's `x`, `y` and `z` outputs are the three words the callee wrote |
 | `services.ScheduleTargetingFind` | `targeting.FindWeaponTarget` | picks the best enemy for a weapon |
@@ -831,7 +830,10 @@ either kind was found, else 0. The recording's import line holds the radius and 
 field behind"): the position is `(x,z)` or `null` (the cell now holds 0), and the amount is a float's bits.
 
 `economy.RequestGranted` reaches the engine's `ScheduleEconomyRequestGranted`, so a module's call gets the same check a
-native caller's does: a call made while economy's inbox has events not yet delivered is a fatal error. The engine's
+native caller's does. The call does not deliver economy's inbox first, so it is answered as of economy's last run. The
+check is made only in a test-mode run, and it is a fatal error only when a RESET or LOAD of the asking unit is pending in
+economy's inbox (`RequestGranted: a RESET or LOAD of the asking unit is pending in economy's inbox`); any other pending
+event leaves the call answered as of economy's last run. The engine's
 call that delivers units' inbox at once has no import: only units' handling of the unit states the network receives
 makes it, and that stays in the engine, so no module makes it and no slot matches it.
 
@@ -871,11 +873,19 @@ The nesting rule of this call:
 - **Other modules.** What an `Emit` delivers at once to another subsystem's module, or to the module's own through another subsystem's
   handler, still ends in the refusal above: only a publish whose route leads to the publisher's own inbox is exempt.
 - **A trap** in the nested `Apply`, or a fuel overrun, ends the game as a trap of a single call does.
-- **Recording.** The nested call is a `c orders.Apply` line under the `i services.SchedPublish` line of the publish
+- **Recording.** The nested call is a `c orders.Apply` line under the `i services.Emit` line of the publish
   (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
 
-The `SchedPassDeliver` import of a phase driver, which also runs the module's own `Apply` inside an import, is not exempt yet: it comes
-with the first module that builds as a driver (the units pass).
+**A phase driver's delivery to its own inbox.** The `SchedPassDeliver` import (the table above) whose argument is the module's own
+subsystem (the units pass delivers `SchedPassDeliver(2)` between its slots) runs the events queued in the module's own inbox through
+the module's own `Apply`, each in its own nested call inside the import, in the order they were published, and returns when the
+inbox is empty. It is the second exemption to the refusal above, and the nesting rule above holds for it: the same fuel, the same
+handles, one level (a `SchedPassDeliver` of its own subsystem, or an `Emit` that delivers to its own inbox at once, made by the nested
+`Apply` is refused with the same `slot Apply: called inside the Apply of a publish to its own inbox`), and a trap or fuel overrun ends
+the game. The exemption holds only for the module's `Apply` while its own delivery runs. A delivery to the inbox of another
+subsystem whose module is built to WASM is a call into another module during an import, and is refused. The recording is a
+`c units.Apply` line under the `i services.SchedPassDeliver` line (`docs/replay-format.md`, "The phase driver"), and a replay
+compares its event, its size and its result.
 
 **What stays in the engine.** A slot of an entry's `engine` (section 6) is not a module's, and nothing a module imports
 reaches its state. `WriteState`, the dump's writer of a subsystem's state, is one: it is called by the test harness
@@ -1074,9 +1084,15 @@ Every error or trap ends the game, in this version. There is no recovery and no 
 - **Out of fuel.** `<module> ran out of fuel at tick <tick>: it burned more than its fuel_budget
   of <budget> in one tick`.
 - **Hidden state.** `<module> kept state between ticks: its statics changed at tick <tick>`.
+- **The sim block runs out.** An allocation the block cannot hold ends the process where it is made:
+  `sim block: out of memory, the match setup's block size is too small (size <bytes>, ceiling <bytes>)`,
+  written to the error output, then an abort. Unlike the errors above, it writes no log line and shows no dialog, and the
+  exit is the abort's, not 2. A module's `SimAlloc` or `SimRealloc` of such a size ends the process this way, without a
+  trap (section 9.3).
 - **An import's refusal** is a trap whose text begins `import <name>: ` and names the cause:
   `pointer argument <n> is outside the module memory`, `the buffer size is below 1`,
-  `the buffer runs past the module memory`, `unknown handle <n>`, `null handle`,
+  `the buffer runs past the module memory`, `the cursor runs past the module memory` (a GAF service's cursor
+  does not fit before the memory's end), `unknown handle <n>`, `null handle`,
   `returned a buffer other than the one it was given`, `returned a weapon outside the sim block` (or an `object`, a
   `region` or a `pointer`, by the result's mode), `returned a pointer outside the module memory`, `the world view is not
   set`; `SimFree` and `SimRealloc` add `the pointer is outside the sim block`; `Emit` adds `the size is outside an effect`, `the effect runs past the module memory`, `the kind is not in the module's publishes table`, `the kind is not routed from the module's outbox` and `the size is not the payload's size of its kind`, and a per-kind hook adds its own (wind_meteors' SPAWN: `the weapon slot is outside the table of weapons`).
@@ -1097,7 +1113,9 @@ Every error or trap ends the game, in this version. There is no recovery and no 
 - **A service that ends the game on purpose.** `FatalError(message)` does not end the process inside
   the call. The import returns an error carrying the message, so the call unwinds as a trap does, and
   the game ends with the message itself (not a trap text) once the call has returned: logged, then
-  exit code 2 in test mode, otherwise the fatal-error dialog titled `Byte Tactics`. A fatal of the
+  exit code 2 in test mode, otherwise the fatal-error dialog titled `Byte Tactics`. The message is the module's
+  first 699 bytes up to its NUL byte; a line break in it is kept, not cut. The `host` group of the core gate, unlike a
+  game run, also cuts at the first line break (`docs/core-gate.md`). A fatal of the
   game's own code reached inside an import (a parse error of a TDF file) ends the game the same way.
 
 A conformance run uses these as pass/fail: a module that traps or runs out of fuel in a scenario

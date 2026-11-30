@@ -1387,7 +1387,7 @@ for k in 0 .. n-1, in application order, by the kind of the record:
 The events and effects of map in this tick (`interfaces/map.h`). No row hashes them (section 6): a dump
 holds their lines, after those of section 39, as a diagnostic. The reference build does not record them, so
 its dumps have no `map.*` lines. An event is recorded when map consumes it from its inbox, right after
-`Apply` returns, with the outcome `Apply` gave; an effect is recorded when map publishes it, just before `SchedPublish`, with outcome 1.
+`Apply` returns, with the outcome `Apply` gave; an effect is recorded when map publishes it, just before it is delivered, with outcome 1.
 So the records are in the order map finished consuming and published them: an effect that `Apply` publishes
 (the CELLS_CHANGED of a building's ADD_UNIT, of a SET_YARD or of a PASS_MAPS) comes before the event that caused it,
 which is recorded only once `Apply` has returned its outcome. A reader at a divergence takes the event after a run of

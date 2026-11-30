@@ -47,14 +47,14 @@ template <class U>
 inline void ScriptsPublishStart(int outbox, U* unit, const char* name, int update)
 {
     ScriptsStart event = ScriptsStartOf(unit, SCRIPTS_START_BY_NAME, name, 0, 0, update, 0, 0, 0, 0, 0);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
 inline void ScriptsPublishStartWithArgs(int outbox, U* unit, const char* name, int update, int count, int a, int b, int c, int d)
 {
     ScriptsStart event = ScriptsStartOf(unit, SCRIPTS_START_BY_NAME_WITH_ARGS, name, 0, 0, update, count, a, b, c, d);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 #endif

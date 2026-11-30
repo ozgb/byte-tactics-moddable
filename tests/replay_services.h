@@ -482,7 +482,8 @@ void __stdcall Emit(const void* effect, unsigned int size)
     ReplayAddEffect(t, ReplaySubsystemEvents(g_subsystem), effect, (unsigned int)size, g_objects);
     Space(t);
     t.AddInt((int)(unsigned int)size);
-    const char* r = Enter(t);
+    const char* r = EnterNested(t);
+    PlayNestedCalls("services.Emit");
     (void)r;
 }
 
@@ -822,7 +823,7 @@ bool ReplayAnswerImport(ReplayImport& c)
         ReplayText t;
         StartImport(t, RI_SIM_FREE);
         Space(t);
-        AddAllocName(t, c.args[0].v.p);
+        AddFreeName(t, c.args[0].v.p, c.args[1].v.i);
         const char* r = Enter(t);
         (void)r;
         return false;

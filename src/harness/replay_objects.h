@@ -71,10 +71,20 @@ public:
     std::vector<ReplayLoadUse*>& LoadUses() { return loadUses; }
     const std::vector<ReplayLoadUse*>& LoadUses() const { return loadUses; }
     unsigned Find(unsigned kind, const void* p) const;
+    bool NameOf(const void* p, unsigned* kind, unsigned* ordinal) const;
+    void ForgetRange(const void* p, unsigned size);
+    void DropUnprinted(const unsigned* before, const char* text);
+    void Counts(unsigned* out) const;
     unsigned Name(unsigned kind, const void* p);
     void* Pointer(unsigned kind, unsigned ordinal) const;
     void Bind(unsigned kind, unsigned ordinal, void* p);
     void Forget(const void* p);
+    void Unbind(unsigned kind, const void* p);
+    void Rename(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal);
+    void NoteClassChange(unsigned oldKind, unsigned oldOrdinal, unsigned newKind, unsigned newOrdinal);
+    bool tracksClassChanges = false;
+    bool newObject = false;
+    std::vector<unsigned> classChanges;
     unsigned Count(unsigned kind) const { return count[kind]; }
 
 private:
@@ -249,6 +259,7 @@ void ReplayWalk(ReplayReach& reach, ReplayObjectTable& table, bool assign, const
                 const unsigned short* rootLimit = nullptr, unsigned rootLimitCount = 0);
 void ReplaySetWalkSkip(ReplayWalkSkipFn skip);
 void* ReplayTableElement(unsigned kind, unsigned index);
+unsigned ReplayEventGroup(unsigned object, const void* event, void** units, unsigned max, unsigned* past);
 bool ReplayInReach(const ReplayReach& reach, unsigned at, unsigned fieldIndex);
 unsigned ReplayDeltaCount(const ReplayReach& reach);
 bool ReplayDeltaTable(const ReplayReach& reach, unsigned index, unsigned* kind, unsigned char** base, unsigned* count, unsigned* stride);

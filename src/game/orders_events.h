@@ -29,7 +29,7 @@ inline OrdersEventHeader OrdersHeaderOf(int kind, U* unit)
 inline void OrdersPublishEffect(const void* effect, unsigned int size)
 {
     HarnessOrdersEvent(static_cast<const OrdersEventHeader*>(effect), size, 1);
-    SchedPublish(SCHED_ORDERS, effect, size);
+    EmitFrom(SCHED_ORDERS, effect, size);
 }
 
 template <class V>
@@ -46,7 +46,7 @@ inline void OrdersPublishAdd(int outbox, int kind, Unit* unit, int type, int que
     event.pos[2] = pos ? pos->z : 0;
     event.params[0] = param0;
     event.params[1] = param1;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class U>
@@ -56,7 +56,7 @@ inline void OrdersPublishCancel(int outbox, U* unit, int type)
     memset(&event, 0, sizeof(event));
     event.h = OrdersHeaderOf(ORDERS_CANCEL, unit);
     event.type = type;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void OrdersPublishQueueBuild(int outbox, Unit* unit, const char* name, int count)
@@ -66,7 +66,7 @@ inline void OrdersPublishQueueBuild(int outbox, Unit* unit, const char* name, in
     event.count = count;
     memset(event.name, 0, sizeof(event.name));
     strncpy(event.name, name, sizeof(event.name) - 1);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void OrdersPublishStop(int outbox, Unit* unit, int all)
@@ -74,13 +74,13 @@ inline void OrdersPublishStop(int outbox, Unit* unit, int all)
     OrdersStop event;
     event.h = OrdersHeaderOf(ORDERS_STOP, unit);
     event.all = all;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void OrdersPublishBeCarried(int outbox, Unit* unit)
 {
     OrdersEventHeader event = OrdersHeaderOf(ORDERS_BE_CARRIED, unit);
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 template <class O>
@@ -90,7 +90,7 @@ inline void OrdersPublishStatusFlags(int outbox, Unit* unit, O* order, unsigned 
     event.h = OrdersHeaderOf(ORDERS_STATUS_FLAGS, unit);
     event.order = Ref<O>(order).offset;
     event.flags = flags;
-    SchedPublish(outbox, &event, sizeof(event));
+    EmitFrom(outbox, &event, sizeof(event));
 }
 
 inline void OrdersPublishSetStateBits(Unit* unit, int mask, int set)

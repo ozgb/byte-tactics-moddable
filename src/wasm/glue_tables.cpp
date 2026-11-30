@@ -1065,7 +1065,7 @@ void AiTimeNative()
     g_seams.ai = &s_aiTimed;
 }
 
-const GlueModuleDef kAiDef = {"ai", SCHED_AI, kAiSlots, 11, s_aiFuncs, s_aiTiming, AiUseSeam, AiTimeNative, 1, 1};
+const GlueModuleDef kAiDef = {"ai", SCHED_AI, kAiSlots, 11, s_aiFuncs, s_aiTiming, AiUseSeam, AiTimeNative, 1, 0};
 GlueModule s_aiGlue = {&kAiDef};
 
 const char* const kPathfindingSlots[] = {
@@ -1523,7 +1523,7 @@ void WeaponsTimeNative()
     g_seams.weapons = &s_weaponsTimed;
 }
 
-const GlueModuleDef kWeaponsDef = {"weapons", SCHED_WEAPONS, kWeaponsSlots, 9, s_weaponsFuncs, s_weaponsTiming, WeaponsUseSeam, WeaponsTimeNative, 1, 1};
+const GlueModuleDef kWeaponsDef = {"weapons", SCHED_WEAPONS, kWeaponsSlots, 9, s_weaponsFuncs, s_weaponsTiming, WeaponsUseSeam, WeaponsTimeNative, 1, 0};
 GlueModule s_weaponsGlue = {&kWeaponsDef};
 
 const char* const kTargetingSlots[] = {
@@ -2463,7 +2463,7 @@ void OrdersTimeNative()
     g_seams.orders = &s_ordersTimed;
 }
 
-const GlueModuleDef kOrdersDef = {"orders", SCHED_ORDERS, kOrdersSlots, 7, s_ordersFuncs, s_ordersTiming, OrdersUseSeam, OrdersTimeNative, 1, 1};
+const GlueModuleDef kOrdersDef = {"orders", SCHED_ORDERS, kOrdersSlots, 7, s_ordersFuncs, s_ordersTiming, OrdersUseSeam, OrdersTimeNative, 1, 0};
 GlueModule s_ordersGlue = {&kOrdersDef};
 
 const char* const kUnitsSlots[] = {
@@ -3026,7 +3026,7 @@ void UnitsTimeNative()
     g_seams.units = &s_unitsTimed;
 }
 
-const GlueModuleDef kUnitsDef = {"units", SCHED_UNITS, kUnitsSlots, 23, s_unitsFuncs, s_unitsTiming, UnitsUseSeam, UnitsTimeNative, 1, 1};
+const GlueModuleDef kUnitsDef = {"units", SCHED_UNITS, kUnitsSlots, 23, s_unitsFuncs, s_unitsTiming, UnitsUseSeam, UnitsTimeNative, 1, 0};
 GlueModule s_unitsGlue = {&kUnitsDef};
 
 const char* const kPlayersSlots[] = {
@@ -3301,7 +3301,7 @@ void PlayersTimeNative()
     g_seams.players = &s_playersTimed;
 }
 
-const GlueModuleDef kPlayersDef = {"players", SCHED_PLAYERS, kPlayersSlots, 11, s_playersFuncs, s_playersTiming, PlayersUseSeam, PlayersTimeNative, 1, 1};
+const GlueModuleDef kPlayersDef = {"players", SCHED_PLAYERS, kPlayersSlots, 11, s_playersFuncs, s_playersTiming, PlayersUseSeam, PlayersTimeNative, 1, 0};
 GlueModule s_playersGlue = {&kPlayersDef};
 
 const char* const kMapSlots[] = {
@@ -3717,7 +3717,7 @@ void MapTimeNative()
     g_seams.map = &s_mapTimed;
 }
 
-const GlueModuleDef kMapDef = {"map", SCHED_MAP, kMapSlots, 15, s_mapFuncs, s_mapTiming, MapUseSeam, MapTimeNative, 1, 1};
+const GlueModuleDef kMapDef = {"map", SCHED_MAP, kMapSlots, 15, s_mapFuncs, s_mapTiming, MapUseSeam, MapTimeNative, 1, 0};
 GlueModule s_mapGlue = {&kMapDef};
 
 const char* const kScriptsSlots[] = {
@@ -4252,7 +4252,7 @@ void ScriptsTimeNative()
     g_seams.scripts = &s_scriptsTimed;
 }
 
-const GlueModuleDef kScriptsDef = {"scripts", SCHED_SCRIPTS, kScriptsSlots, 21, s_scriptsFuncs, s_scriptsTiming, ScriptsUseSeam, ScriptsTimeNative, 1, 1};
+const GlueModuleDef kScriptsDef = {"scripts", SCHED_SCRIPTS, kScriptsSlots, 21, s_scriptsFuncs, s_scriptsTiming, ScriptsUseSeam, ScriptsTimeNative, 1, 0};
 GlueModule s_scriptsGlue = {&kScriptsDef};
 
 const char* const kMovementSlots[] = {
@@ -4628,7 +4628,7 @@ void MovementTimeNative()
     g_seams.movement = &s_movementTimed;
 }
 
-const GlueModuleDef kMovementDef = {"movement", SCHED_MOVEMENT, kMovementSlots, 14, s_movementFuncs, s_movementTiming, MovementUseSeam, MovementTimeNative, 1, 1};
+const GlueModuleDef kMovementDef = {"movement", SCHED_MOVEMENT, kMovementSlots, 14, s_movementFuncs, s_movementTiming, MovementUseSeam, MovementTimeNative, 1, 0};
 GlueModule s_movementGlue = {&kMovementDef};
 
 const char* const kMissionSlots[] = {

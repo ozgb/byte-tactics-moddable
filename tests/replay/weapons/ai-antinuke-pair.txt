@@ -18742,7 +18742,7 @@ call 5926 UpdateProjectiles
   i los_radar.GetMapCell 87 49 = Cell#11063
   o Cell#11063.metal 3
   i features.GetFootprintCentre (95,49) Feature#4 = (100139008,12976128,51904512)
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#2,0,0) 16
   i network.SendProjectileDetonated Unit#252 Projectile#0
   i network.SendProjectileDetonated Unit#252 Projectile#3
   i los_radar.GetMapCellAtPosition pos=(113884837,47238371,35795730) = Cell#7724
@@ -18862,7 +18862,7 @@ call 5926 UpdateProjectiles
   i los_radar.GetMapCell 91 50 = Cell#11291
   o Cell#11291.metal 3
   i features.GetFootprintCentre (98,50) Feature#4 = (103284736,13697024,52953088)
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#3,0,0) 16
   i network.SendProjectileDetonated Unit#252 Projectile#1
   i network.SendProjectileDetonated Unit#252 Projectile#3
   i los_radar.GetMapCellAtPosition pos=(117744641,47184786,36502564) = Cell#7728
@@ -18992,7 +18992,7 @@ call 5926 UpdateProjectiles
   o Cell#11295.metal 3
   i features.GetFootprintCentre (98,50) Feature#4 = (103284736,13697024,52953088)
   i features.GetFootprintCentre (125,50) Feature#5 = (131596288,11796480,52953088)
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#4,0,0) 16
   i network.SendProjectileDetonated Unit#252 Projectile#2
   i network.SendProjectileDetonated Unit#252 Projectile#3
   i los_radar.GetMapCellAtPosition pos=(119918341,45634301,38528053) = Cell#8178
@@ -19062,13 +19062,13 @@ call 5926 UpdateProjectiles
   i features.GetFootprintCentre (121,39) Feature#6 = (127401984,12976128,41418752)
   i los_radar.GetMapCell 115 40 = Cell#9075
   o Cell#9075.metal 3
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#254,0,0) 16
   i network.SendProjectileDetonated Unit#253 Projectile#5
   i network.SendProjectileDetonated Unit#253 Projectile#4
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#253,0,0) 16
   i network.SendProjectileDetonated Unit#252 Projectile#4
   i network.SendProjectileDetonated Unit#252 Projectile#3
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#252,0,0) 16
   i los_radar.GetMapCellAtPosition pos=(119032169,45878404,38122208) = Cell#8177
   i los_radar.GetMapCellAtPosition pos=(119032169,45878404,38122208) = Cell#8177
   i mission.GetMissionParams = (3,100,3000,112,f32:0x00000000,0,0,0,0,f32:0x42480000,f32:0x00000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000,x:00007a4400007a440000000000000000000000000000000000000000000000000000000000000000)
@@ -19102,7 +19102,7 @@ call 5926 UpdateProjectiles
   o Cell#8621.metal 3
   i los_radar.GetMapCell 109 39 = Cell#8845
   o Cell#8845.metal 3
-  i services.SchedPublish 6 16
+  i services.Emit (273,Unit#253,0,0) 16
   i los_radar.GetMapCellAtPosition pos=(123942442,45718813,38927611) = Cell#8406
   w Game.projectileCount 0
   w Game.count_1491b 7

@@ -35,6 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import reference
+import renumber_orders
 import tracediff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -96,7 +97,8 @@ def stored_files(directory: Path) -> list[Path]:
 def scenario_recordings(subsystem: str) -> list[Path]:
     """The stored recordings of the subsystem that a scenario of reference/scenarios/ makes, long/ included."""
     skipped = playtest_recordings()
-    return [p for p in stored_files(RECORDINGS / subsystem) if recording_name(p) not in skipped]
+    derived = {p.resolve() for p in renumber_orders.DERIVED}
+    return [p for p in stored_files(RECORDINGS / subsystem) if recording_name(p) not in skipped and p.resolve() not in derived]
 
 
 def stored_recording(subsystem: str, scenario: str) -> Path:
@@ -265,7 +267,7 @@ def check_form(text: str, subsystem: str = "wind_meteors") -> list[str]:
             caching = True
         elif not inside and caching and line.startswith("  block "):
             pass
-        elif not (inside and len(line) > 4 and (nested or (line.startswith("  ") and line[2] in "rabciowd" and line[3] == " "))):
+        elif not (inside and len(line) > 4 and (nested or (line.startswith("  ") and line[2] in "rabciowdm" and line[3] == " "))):
             problems.append(f"line {n} is neither a call nor a line of one: {line!r}")
     return problems
 

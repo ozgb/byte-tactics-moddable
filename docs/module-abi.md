@@ -301,15 +301,15 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `data_base`, `table_base` | the module's window and table range (section 2) | loader, required |
 | `exports` | the slot names, in the interface's slot order, without the engine slots | loader; checks |
 | `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them | host; checks |
-| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` and no budgets yet, the host runs the native default for every slot, and the gate judges no fuel or size for a module of it until the entry's budgets are set (the `presentation` entry is blocked in the same way, for the reason section 17 gives) | build and checks; host; gate |
+| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` of the repository's own build, and the host runs the native default for every slot, unless a clean-room `NAME.wasm` of the entry is beside the exe (section 5.1), which the host then loads as it loads any module and runs on the entry's budgets; the gate judges no fuel or size for a module of an entry that has none (the `presentation` entry is blocked in the same way, for the reason section 17 gives, and is never loaded this way) | build and checks; host; gate |
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
 | `majors` | the major of each interface it uses, section 10 | loader |
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
 | `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
-| `fuel_budget` | fuel per tick, section 11; required unless `blocked` | host; loader (its range, 11.3); checks |
-| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked` | checks; loader (a non-negative integer) |
+| `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry's is measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
+| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked`; a blocked entry's is 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
 | `cxx`, `c` | source files of the module in the reference repository | the reference build only; the kit's manifest leaves them out |
 
 A kind is one of `int`, `f32`, `f64`, `void` (a result only), `linear`, `block`, `scratch`, `handle`
@@ -340,9 +340,12 @@ check uses (section 14).
    imports; instantiate it (this runs the start function); look up each name of `exports` as a
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
-   The game loads every manifest entry that is not `blocked`, in manifest order, or with
+   The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
+   (the `presentation` excepted) that has a clean-room `NAME.wasm` beside the exe, or with
    `-modules=<name>[,<name>...]` only the entries named; the others run their native defaults. A name
-   that is not in the manifest, that is `blocked` or that is given twice ends the game at start-up. Before
+   that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
+   `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
+   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules. Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
    tick the host sets the fuel counter (section 11).
@@ -1052,9 +1055,11 @@ A module's budget belongs to that build.
 
 - `fuel_budget` is an integer from 1 to 2147483647. The game manifest's value is ten times the
   most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum). The
-  maximum includes the load window: the slot calls before tick 1 (a module's load-time work, such as the
-  creation of the players) are metered as one window under the same budget, and the record names it
-  `load`. The reference's `statics` run checks its stubbed run against the same budget.
+  load window, the slot calls before tick 1 (a module's load-time work, such as the creation of the players),
+  is metered as one window under the same budget, and `fuel.txt` records it as an entry of its own, apart from
+  the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two.
+  A blocked entry has them too: ten times the larger window (and 1.3 times the size) of the clean-room module the game ran in the tier,
+  provisional where that run stopped early. The oracle gate does not judge them (above). The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
 
 ## 12. No hidden state
@@ -1189,12 +1194,12 @@ below it. Mission's `long/mission-build-unit` is one: CI does not replay it for 
 `GetMissionFeature`, so the gate judges it beside `console-ilose`. A recording is named by its path below `tests/replay/`
 without `.txt`: `mission/console-ilose`, `mission/long/mission-build-unit`.
 
-**A blocked entry is judged without budgets.** It has no `size_budget` or `fuel_budget` (section 4.2), so check-module does
-not judge the module's size, and the replayer runs it with the largest fuel budget of section 11.3, 2147483647 a tick
-(`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of step 1 is checked as for any module. The
-result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module that is equal there has met its
-contract on its recordings, and its fuel and size are judged once the entry has budgets. Every other result has
-`budgets: judged`.
+**A blocked entry is judged without budgets.** Its `size_budget` and `fuel_budget` (section 11.3) are measured from the clean-room
+module the game runs, are provisional where that run stopped early (three are the maximum, 2147483647), and mean nothing to the broker,
+since they come from the module under judgement. So check-module does not judge the module's size, and the replayer runs it with the
+largest fuel budget of section 11.3, 2147483647 a tick (`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of
+step 1 is checked as for any module. The result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module
+that is equal there has met its contract on its recordings. Every other result has `budgets: judged`.
 
 The recordings route names the replay rules it judged under in `rules`:
 

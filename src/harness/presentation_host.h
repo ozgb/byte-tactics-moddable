@@ -30,9 +30,11 @@ struct PhFrameRecord {
     unsigned inputCount;
     unsigned eventCount;
     unsigned radarCount;
+    unsigned poseCount;
     PresentationInputEvent inputs[PH_MAX_INPUTS];
     PresentationEvent* events;
     PresentationRadar* radar;
+    PresentationPose* poses;
     const unsigned char* view;
     unsigned viewSize;
 };
@@ -49,6 +51,8 @@ struct PhReader {
     PresentationEvent* events;
     PresentationRadar* radar;
     unsigned radarCapacity;
+    PresentationPose* poses;
+    unsigned poseCapacity;
 };
 
 int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error);

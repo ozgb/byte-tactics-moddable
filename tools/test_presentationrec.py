@@ -11,14 +11,16 @@ import presentationrec as rec
 HEADER = b"BTPR" + struct.pack("<HHIHH", 2, 0, 7, 640, 480)
 
 
-def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0, radar=()) -> bytes:
-    out = b"F" + bytes([match, mode, 0]) + struct.pack("<IIIIII", number, tick, 1, len(inputs), len(events), len(radar))
+def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0, radar=(), poses=()) -> bytes:
+    out = b"F" + bytes([match, mode, 0]) + struct.pack("<IIIIIII", number, tick, 1, len(inputs), len(events), len(radar), len(poses))
     for item in inputs:
         out += struct.pack("<iii", *item)
     for tick_of, message in events:
         out += struct.pack("<i", tick_of) + message
     for tick_of, kind, snapshot in radar:
         out += struct.pack("<iHHI", tick_of, kind, 0, len(snapshot)) + snapshot
+    for pose in poses:
+        out += struct.pack("<iIhhhH", *pose)
     return out + view
 
 
@@ -71,6 +73,14 @@ class Recording(unittest.TestCase):
         self.assertEqual(first.view, b"ab")
         with self.assertRaises(rec.Error):
             list(rec.frames(data[:-9]))
+
+    def test_poses_are_read(self) -> None:
+        data = HEADER + frame(1, 1, 1, whole(b"ab"), poses=[(1, 7, -3, 16384, 5, 1)], match=1)
+        first = list(rec.frames(data))[0]
+        self.assertEqual(first.poses, [(1, 7, -3, 16384, 5, 1)])
+        self.assertEqual(first.view, b"ab")
+        with self.assertRaises(rec.Error):
+            list(rec.frames(data[:-10]))
 
     def test_extension_is_zero_filled(self) -> None:
         data = HEADER + frame(1, 1, 1, whole(b"ab")) + frame(2, 2, 2, delta(5, [(4, b"z")]))

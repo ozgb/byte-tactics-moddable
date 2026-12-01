@@ -186,6 +186,22 @@ struct PresentationRadar {
     const unsigned char* bytes;
 };
 
+// The pose a tick left a unit's model in: the turn it was posed at inside the tick (the sweet-spot query, a piece blown off, a script's effect), which the next draw compares with the unit's turn.
+struct PresentationPose {
+    // The tick that posed it.
+    int tick;
+    // The unit's index in the unit table, as the view gives it.
+    int unit;
+    // The turn the model was posed at: the unit's bank, heading and pitch at that moment, 16-bit angles.
+    short bank;
+    // The heading the model was posed at.
+    short heading;
+    // The pitch the model was posed at.
+    short pitch;
+    // 1 when the tick also dropped the model's kept picture, so the next draw makes it anew; otherwise 0.
+    short dropped;
+};
+
 // Everything a frame is a function of: the view at the end of the frame's last tick, the sim events and the raw input since the last frame, and the frame time.
 struct PresentationFrameInput {
     // The frame's number, from 1 for the first frame the run draws.
@@ -210,6 +226,10 @@ struct PresentationFrameInput {
     int radarCount;
     // The radar snapshots of the radar events, in the order of those events; read-only.
     const PresentationRadar* radar;
+    // The number of poses.
+    int poseCount;
+    // The poses the ticks since the last frame left, at most one for each unit and tick, in tick order and then unit order; read-only.
+    const PresentationPose* poses;
 };
 
 // How a model is drawn from its kept picture (the cache field of the display log's model item).

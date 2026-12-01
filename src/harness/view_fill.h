@@ -95,9 +95,11 @@ int ViewHostOrderPosYUnset(const unsigned char* order);
 const ViewWeaponsReport* ViewHostWeaponsReport(void);
 unsigned ViewHostTakeEvents(const ViewRawEvent** events);
 void ViewHostFail(const char* message);
+void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped);
 
 int ViewIsMessageKind(unsigned kind);
 int ViewIsRadarKind(unsigned kind);
+void ViewScanPoses(int tick, int record);
 int ViewFrameEventReaches(const ViewRawEvent* e);
 int ViewLoadEventReaches(const ViewRawEvent* e);
 

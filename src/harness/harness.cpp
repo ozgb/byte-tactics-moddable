@@ -5211,6 +5211,10 @@ static void PresentFrameBegin(const PhFrameRecord* record)
         PrEvent(record->events[i].tick, &record->events[i].message);
     for (unsigned i = 0; i < record->radarCount; i++)
         PrRadar(record->radar[i].tick, (unsigned)record->radar[i].kind, record->radar[i].bytes, (unsigned)record->radar[i].size);
+    for (unsigned i = 0; i < record->poseCount; i++) {
+        const PresentationPose* p = &record->poses[i];
+        PrPose(p->tick, (unsigned)p->unit, p->bank, p->heading, p->pitch, p->dropped);
+    }
 }
 
 static void PresentFrameEnd(const PhFrameRecord* record)
@@ -5350,8 +5354,11 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         PresentHandOver();
     if (DlIsOn() != 0 && s_replayPath[0] != '\0' && tick >= 1)
         DisplayReplayRun(s_replayPath, s_frameTicks, s_frameCount);
-    if (DlIsOn() != 0)
+    if (DlIsOn() != 0) {
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
+        if (PrRecording() && PrHasView())
+            ViewScanPoses((int)tick, 0);
+    }
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;
@@ -5625,6 +5632,11 @@ void ViewHostFail(const char* message)
     Fail(message);
 }
 
+void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped)
+{
+    PrPose(tick, unit, bank, heading, pitch, dropped);
+}
+
 static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags)
 {
     if (!HarnessTestMode() || s_trace == nullptr)
@@ -5730,8 +5742,10 @@ static void WriteViewRow()
     ViewFill(&s_view);
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
     PrView(s_viewBytes, size);
-    if (PrRecording())
+    if (PrRecording()) {
         RecordFrameEvents(raw, s_view.tick);
+        ViewScanPoses((int)s_view.tick, 1);
+    }
     DlSetMatch(1);
     s_hash = kHashOffset;
     HashBuf(s_viewBytes, size);

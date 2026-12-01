@@ -168,6 +168,7 @@ static void TestReader()
         Put32(&p, 1);
         Put32(&p, 0);
         Put32(&p, frame == 2 ? 1 : 0);
+        Put32(&p, frame == 3 ? 1 : 0);
         Put32(&p, 4);
         Put32(&p, 10);
         Put32(&p, 11);
@@ -177,6 +178,12 @@ static void TestReader()
             Put32(&p, 8);
             Put32(&p, 5);
             Put32(&p, 6);
+        }
+        if (frame == 3) {
+            Put32(&p, 3);
+            Put32(&p, 9);
+            Put32(&p, 0x4000fffd);
+            Put32(&p, 0x00010005);
         }
         if (frame == 1) {
             Put32(&p, size);
@@ -206,6 +213,9 @@ static void TestReader()
               && record.radar[0].bytes[0] == 5 && record.radar[0].bytes[4] == 6,
           "frame 2 has its radar snapshot");
     Check(PhReaderNext(&reader, &record, &error) == 1 && record.view[200] == 0xaa && record.radarCount == 0, "frame 3 is the same");
+    Check(record.poseCount == 1 && record.poses[0].tick == 3 && record.poses[0].unit == 9 && record.poses[0].bank == -3
+              && record.poses[0].heading == 0x4000 && record.poses[0].pitch == 5 && record.poses[0].dropped == 1,
+          "frame 3 has its pose");
     Check(PhReaderNext(&reader, &record, &error) == 0, "the file ends");
     PhReaderClose(&reader);
     file[4] = 1;

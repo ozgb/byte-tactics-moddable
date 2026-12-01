@@ -44,6 +44,7 @@ The input of a frame:
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
 | `events` | the sim events raised since the last frame that reach the viewer, every kind, each with its tick; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
 | `radar` | the snapshots of the radar events among `events`, in their order; a radar event's argument 0 is its snapshot's index here | `docs/sim-events.md`, `SIM_EVENT_RADAR_UNITS` and `SIM_EVENT_RADAR_MAPPED` |
+| `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
 
@@ -66,6 +67,12 @@ minimap more than once, and a snapshot is taken mid-tick, so it differs from the
 new unit a tick before the view's blips do, the viewer's own shots out of sight, shots with `active` not 0 and nuclear
 shots by the attacker's player. Each `SIM_EVENT_RADAR_UNITS` draws the picture of its snapshot and each
 `SIM_EVENT_RADAR_MAPPED` marks the cells of its own, in the order of `events`.
+
+**The poses.** The simulation poses a unit's model inside the tick (the sweet-spot query that aims at it, a piece blown
+off, a script's effect), and the draw decides from the turn the model was last posed at whether it makes the picture
+anew. That turn is not a fact of the view, which gives the unit's turn at the end of the tick, so `poses` gives it: for
+each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
+module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
 The raw input is the eight events of the UI log: `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480

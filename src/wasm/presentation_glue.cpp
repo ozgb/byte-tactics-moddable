@@ -1072,7 +1072,8 @@ const char* Begin(void*, const PresentationFrameInput* input)
         radarBytes += (unsigned)input->radar[i].size;
     unsigned long long need = sizeof(PresentationFrameInput) + (unsigned long long)input->inputCount * sizeof(PresentationInputEvent)
         + (unsigned long long)input->eventCount * sizeof(PresentationEvent)
-        + (unsigned long long)input->radarCount * sizeof(PresentationRadar) + radarBytes;
+        + (unsigned long long)input->radarCount * sizeof(PresentationRadar) + radarBytes
+        + (unsigned long long)input->poseCount * sizeof(PresentationPose);
     if (need > memory->scratchSize) {
         sprintf(s_error, "%s: frame %d: the input arrays take %I64u bytes and the scratch area holds %u", kName, input->frame, need, memory->scratchSize);
         return s_error;
@@ -1081,7 +1082,9 @@ const char* Begin(void*, const PresentationFrameInput* input)
     unsigned inputsAt = at + (unsigned)sizeof(PresentationFrameInput);
     unsigned eventsAt = inputsAt + (unsigned)input->inputCount * (unsigned)sizeof(PresentationInputEvent);
     unsigned radarAt = eventsAt + (unsigned)input->eventCount * (unsigned)sizeof(PresentationEvent);
-    unsigned bytesAt = radarAt + (unsigned)input->radarCount * (unsigned)sizeof(PresentationRadar);
+    unsigned posesAt = radarAt + (unsigned)input->radarCount * (unsigned)sizeof(PresentationRadar);
+    unsigned bytesAt = posesAt + (unsigned)input->poseCount * (unsigned)sizeof(PresentationPose);
+    memcpy(memory->base + posesAt, input->poses, (size_t)input->poseCount * sizeof(PresentationPose));
     memcpy(memory->base + inputsAt, input->inputs, (size_t)input->inputCount * sizeof(PresentationInputEvent));
     memcpy(memory->base + eventsAt, input->events, (size_t)input->eventCount * sizeof(PresentationEvent));
     for (int i = 0; i < input->radarCount; i++) {
@@ -1091,9 +1094,10 @@ const char* Begin(void*, const PresentationFrameInput* input)
         memcpy(memory->base + bytesAt, r->bytes, (size_t)r->size);
         bytesAt += (unsigned)r->size;
     }
-    int record[11] = { input->frame, input->tick, input->steps, input->inputCount, (int)inputsAt, input->eventCount, (int)eventsAt, 0,
-                       input->matchEvent, input->radarCount, (int)radarAt };
-    static_assert(sizeof record == sizeof(PresentationFrameInput) && sizeof(PresentationRadar) == 16, "the module's frame input layout");
+    int record[13] = { input->frame, input->tick, input->steps, input->inputCount, (int)inputsAt, input->eventCount, (int)eventsAt, 0,
+                       input->matchEvent, input->radarCount, (int)radarAt, input->poseCount, (int)posesAt };
+    static_assert(sizeof record == sizeof(PresentationFrameInput) && sizeof(PresentationRadar) == 16 && sizeof(PresentationPose) == 16,
+                  "the module's frame input layout");
     if (input->view != nullptr) {
         unsigned char* region = memory->base + s_feed.viewBase;
         if (!SameBytes(region, reinterpret_cast<const unsigned char*>(input->view), sizeof(PlayerView)))

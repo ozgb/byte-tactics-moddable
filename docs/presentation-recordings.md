@@ -44,9 +44,11 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | 16 | 4 | The number of input events, `n` |
 | 20 | 4 | The number of sim events, `m` |
 | 24 | 4 | The number of radar snapshots, `k` |
-| 28 | 12 n | The input events, in the order they were queued: `kind`, `a`, `b`, each a 32-bit signed integer (`PresentationInputEvent`) |
-| 28 + 12 n | 32 m | The sim events, in the order the ticks raised them: the tick as a 32-bit signed integer, then the 28 bytes of the event as a `ViewMessage` record (`docs/view.md`, "The recorded view") |
-| 28 + 12 n + 32 m | | The `k` radar snapshots, in the order of their events (below) |
+| 28 | 4 | The number of poses, `p` |
+| 32 | 12 n | The input events, in the order they were queued: `kind`, `a`, `b`, each a 32-bit signed integer (`PresentationInputEvent`) |
+| 32 + 12 n | 32 m | The sim events, in the order the ticks raised them: the tick as a 32-bit signed integer, then the 28 bytes of the event as a `ViewMessage` record (`docs/view.md`, "The recorded view") |
+| 32 + 12 n + 32 m | | The `k` radar snapshots, in the order of their events (below) |
+| then | 16 p | The `p` poses, in tick order and then unit order (below) |
 | then | | The view, by the mode (below) |
 
 A **radar snapshot** is a 12-byte head and the snapshot's bytes, with no padding between snapshots:
@@ -58,6 +60,28 @@ A **radar snapshot** is a 12-byte head and the snapshot's bytes, with no padding
 | 6 | 2 | Reserved, 0 |
 | 8 | 4 | The number of bytes of the snapshot, `s` |
 | 12 | s | The snapshot: the record `docs/sim-events.md` gives for the kind (a units snapshot is its 8-byte head, its 48-byte unit records and its 12-byte projectile records; a mapped snapshot is its 12-byte head and one byte for each cell) |
+
+A **pose** is 16 bytes, a `PresentationPose`:
+
+| Offset | Size | Content |
+| --- | --- | --- |
+| 0 | 4 | The tick, a 32-bit signed integer |
+| 4 | 4 | The unit's index in the unit table |
+| 8 | 2 | The bank the unit's model was left posed at, a 16-bit angle |
+| 10 | 2 | The heading it was left posed at |
+| 12 | 2 | The pitch it was left posed at |
+| 14 | 2 | 1 when the tick dropped the model's kept picture, otherwise 0 |
+
+**The poses** are what the ticks did to the models' kept pose. The simulation poses a unit's model inside a tick: the
+sweet-spot query that aims a shot at it (`GetSweetSpot`), a piece blown off it (`StartExplodePiece`), and a script's
+effect (`EmitSfx`). The draw compares the turn the model was last posed at with the unit's turn, and makes the model's
+picture anew when they differ by 8 or more about an axis (and drops the kept picture of a coloured model), so a pose in
+the tick decides whether the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
+unit whose model the tick left posed at another turn than the frame before left it, or whose kept picture the tick
+dropped, the frame has one pose: the turn at the end of the tick and whether the picture was dropped. A model the tick
+made has no turn before it, so a pose of it is one at another turn than 0. In `ui-dialogs` frames 73 to 92 the
+commander's letters alternate between `n` and `k` with `dropped`, and its turn equals the pose's, while the view's
+turns alone would give `n` in every frame.
 
 A reader refuses a file whose version is not 2: version 1 had no snapshot count, and its frames do not read as version 2
 frames. `tools/presentationrec.py` and `tools/presentationgate.py` stop with `version 1, not 2`, and the host's reader with

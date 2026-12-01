@@ -102,6 +102,9 @@ void PhReaderClose(PhReader* reader)
     free(reader->view);
     free(reader->events);
     free(reader->radar);
+    free(reader->poses);
+    reader->poses = NULL;
+    reader->poseCapacity = 0;
     reader->view = NULL;
     reader->events = NULL;
     reader->radar = NULL;
@@ -114,7 +117,7 @@ int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
     unsigned at = reader->at;
     if (at >= reader->size)
         return 0;
-    if (reader->size - at < 28) {
+    if (reader->size - at < 32) {
         *error = ErrorText("offset %u: a frame record is cut (frame %u)", at, (unsigned)reader->expect);
         return -1;
     }
@@ -131,7 +134,8 @@ int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
     unsigned n = Read32(d + at + 16);
     unsigned m = Read32(d + at + 20);
     unsigned k = Read32(d + at + 24);
-    at += 28;
+    unsigned p = Read32(d + at + 28);
+    at += 32;
     if (n > PH_MAX_INPUTS || m > PH_MAX_EVENTS || (reader->size - at) / 12 < n || (reader->size - at - n * 12) / 32 < m) {
         *error = ErrorText("frame %u: the inputs and events run past the end of the file or past the host's buffers", (unsigned)out->frame, 0);
         return -1;
@@ -177,6 +181,30 @@ int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
     }
     out->radarCount = k;
     out->radar = reader->radar;
+    if (p > PH_MAX_EVENTS || (reader->size - at) / 16 < p) {
+        *error = ErrorText("frame %u: the poses run past the end of the file or past the host's buffers", (unsigned)out->frame, 0);
+        return -1;
+    }
+    if (p > reader->poseCapacity) {
+        PresentationPose* grown = (PresentationPose*)realloc(reader->poses, p * sizeof(PresentationPose));
+        if (grown == NULL) {
+            *error = ErrorText("frame %u: no memory for the poses", (unsigned)out->frame, 0);
+            return -1;
+        }
+        reader->poses = grown;
+        reader->poseCapacity = p;
+    }
+    for (unsigned i = 0; i < p; i++) {
+        reader->poses[i].tick = (int)Read32(d + at);
+        reader->poses[i].unit = (int)Read32(d + at + 4);
+        reader->poses[i].bank = (short)((unsigned)d[at + 8] | ((unsigned)d[at + 9] << 8));
+        reader->poses[i].heading = (short)((unsigned)d[at + 10] | ((unsigned)d[at + 11] << 8));
+        reader->poses[i].pitch = (short)((unsigned)d[at + 12] | ((unsigned)d[at + 13] << 8));
+        reader->poses[i].dropped = (short)((unsigned)d[at + 14] | ((unsigned)d[at + 15] << 8));
+        at += 16;
+    }
+    out->poseCount = p;
+    out->poses = reader->poses;
     if (mode == PH_VIEW_NONE) {
         reader->hasView = 0;
     } else if (mode == PH_VIEW_WHOLE) {
@@ -846,6 +874,8 @@ const char* PhRun(const unsigned char* data, unsigned size, PhFeed* feed, unsign
         input.matchEvent = record.matchEvent;
         input.radarCount = (int)record.radarCount;
         input.radar = record.radar;
+        input.poseCount = (int)record.poseCount;
+        input.poses = record.poses;
         error = feed->begin(feed->state, &input);
         if (error != NULL)
             break;

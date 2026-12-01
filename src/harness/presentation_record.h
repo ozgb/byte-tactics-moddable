@@ -14,6 +14,7 @@ void PrInput(unsigned hostEventType, int a, int b);
 void PrView(const unsigned char* view, unsigned size);
 void PrEvent(int tick, const ViewMessage* message);
 unsigned PrRadar(int tick, unsigned kind, const unsigned char* bytes, unsigned size);
+void PrPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped);
 void PrLoadBegins();
 int PrHasView();
 void PrSound(const char* line);

@@ -91,6 +91,9 @@ LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model"), ("scripts", "CreateOb
                   ("scripts", "CreatePlayerObjectState", "model"), ("scripts", "CreatePlayerObjectState", "data"),
                   ("scripts", "SetCob", "data")}
 LOAD_DATA_KINDS = {"model", "cob"}
+LOAD_DATA_RECORDED_AS_OBJECT = {
+    ("scripts", "ObjectStateSize", "model"): "features' recordings name the model of a feature, which no holder of the load kinds names, as an Object3do object (docs/replay-format.md), so the schema keeps the object form and the glue passes its address",
+}
 
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
@@ -255,11 +258,16 @@ class Slot:
         self.subsystem, self.name, self.conv, self.ret, self.params = subsystem, name, conv, ret, params
         args, result = schema.slot(subsystem, name)
         self.specs = []
+        self.schema_specs = []
         for i, (ctype, pname) in enumerate(params):
             spec = args.get(pname)
             if spec is None:
                 spec = next((a for a in args.values() if a.get("index") == i), None)
-            self.specs.append(spec or {})
+            spec = spec or {}
+            self.schema_specs.append(spec)
+            if (subsystem, name, pname) in LOAD_DATA_RECORDED_AS_OBJECT:
+                spec = {"mode": "load", "load": "model"}
+            self.specs.append(spec)
         self.result = result or {}
 
     def signature(self, imported=False):
@@ -898,12 +906,33 @@ def build():
     return text, tables(manifest, all_seams, wasm_modules.manifest_digest(text.encode()))
 
 
+def load_data_mismatches(all_seams):
+    """The slot arguments of LOAD_DATA_ARGS that the schema does not annotate as load data, except the listed ones.
+
+    A slot the host calls takes its argument through LoadAddress only when the schema says mode load;
+    the import side reads LOAD_DATA_ARGS alone, so a slot missing from the schema would pass a block object.
+    """
+    found = []
+    for subsystem, slots in all_seams.items():
+        for slot in slots:
+            for (ctype, pname), spec in zip(slot.params, slot.schema_specs):
+                key = (subsystem, slot.name, pname)
+                if key in LOAD_DATA_ARGS and key not in LOAD_DATA_RECORDED_AS_OBJECT and spec.get("mode") != "load":
+                    found.append(key)
+    return sorted(found)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    bad = load_data_mismatches(seams(Schema()))
+    if bad:
+        for subsystem, slot, arg in bad:
+            print(f"{subsystem}.{slot}: argument {arg} is in LOAD_DATA_ARGS but the schema does not annotate it mode load")
+        return 1
     manifest_text, tables_text = build()
     targets = [(wasm_modules.GAME_MODULES, manifest_text), (TABLES, tables_text)]
     stale = []

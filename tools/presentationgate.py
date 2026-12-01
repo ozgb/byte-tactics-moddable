@@ -264,6 +264,82 @@ def accounted_sounds(stored_sound: str, scopes_text: str) -> str:
     return "\n".join(lines[:count + 1]) + "\n"
 
 
+QBUILD_ORDER = re.compile(r"^order (\d+) \S+ qbuild\b", re.M)
+MENUS_RUN = re.compile(r"^frontend 1$", re.M)
+STOP_ALL = re.compile(r"0 stop_all\b")
+
+
+def sound_groups(scopes_text: str, sound_text: str) -> tuple[list[list[str]], list[str]] | None:
+    """The lines of a sound log by the frame that counts them (its scopes.txt `sc` column) and the tail's, or None when the
+    log holds a different number of requests than the scopes count."""
+    rows, tail = parse_scopes(scopes_text)
+    lines = sound_text.splitlines()[1:]
+    counts = [int(row.sound[0]) for row in rows]
+    tail_count = int(tail[0]) if tail is not None else 0
+    if sum(counts) + tail_count != len(lines):
+        return None
+    groups, at = [], 0
+    for count in counts:
+        groups.append(lines[at:at + count])
+        at += count
+    return groups, lines[at:]
+
+
+def regroup(scopes_text: str, sound_text: str, groups: list[list[str]]) -> tuple[str, str]:
+    """The scopes.txt and sound log of a run whose frames hold `groups` of requests and whose tail holds none."""
+    out, number = [], 0
+    for line in scopes_text.splitlines():
+        words = line.split(" ")
+        if words[0] == "tail":
+            words[1], words[2] = "0", EMPTY_DIGEST
+        elif len(words) == 13:
+            words[11] = str(len(groups[number]))
+            number += 1
+        out.append(" ".join(words))
+    lines = sound_text.splitlines()
+    return "\n".join(out) + "\n", "\n".join([lines[0] if lines else "", *(line for group in groups for line in group)]) + "\n"
+
+
+def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, str, str]:
+    """The stored and the host's scopes.txt and sound log without the requests a frame-driven module cannot make, and the
+    note of how many were left out (empty when none): docs/presentation-gate.md, "Known gaps of the recording".
+
+    - the tail: the requests of the run's last tick, which no frame carries, on both sides;
+    - scripted qbuild: of the `play ADDBUILD` lines stamped at the tick of a scenario's `order ... qbuild`, as many as the
+      stored log has beyond the host's, up to the number of such orders at that tick, so a sound the host makes is compared;
+    - the harness's StopAll: the `stop_all` of tick 0 in frame 2 of a run that starts in the menus (`frontend 1`), where the
+      scenario's start is the harness's and the game's own is at the match load."""
+    found = [sound_groups(a, b) for a, b in ((stored.scopes, stored.sound or ""), (got[SCOPES_FILE], got[SOUND_FILE]))]
+    if found[0] is None or found[1] is None:
+        return stored.scopes, stored.sound or "", got[SCOPES_FILE], got[SOUND_FILE], ""
+    (want, want_tail), (have, _) = found
+    numbers = [row.number for row in parse_scopes(stored.scopes)[0]]
+    counts = {"tail": len(want_tail), "qbuild": 0, "harness": 0}
+    if MENUS_RUN.search(stored.scenario) and 2 in numbers:
+        index = numbers.index(2)
+        for groups in (want, have):
+            kept = [line for line in groups[index] if not STOP_ALL.match(line)]
+            counts["harness"] = max(counts["harness"], len(groups[index]) - len(kept))
+            groups[index] = kept
+    orders: dict[int, int] = {}
+    for tick in QBUILD_ORDER.findall(stored.scenario):
+        orders[int(tick)] = orders.get(int(tick), 0) + 1
+    for tick, scripted in sorted(orders.items()):
+        prefix = f"{tick} play ADDBUILD "
+        missing = min(scripted, max(0, sum(line.startswith(prefix) for group in want for line in group)
+                                    - sum(line.startswith(prefix) for group in have for line in group)))
+        for group in want:
+            while missing and any(line.startswith(prefix) for line in group):
+                group.remove(next(line for line in group if line.startswith(prefix)))
+                missing -= 1
+                counts["qbuild"] += 1
+    want_scopes, want_sound = regroup(stored.scopes, stored.sound or "", want)
+    have_scopes, have_sound = regroup(got[SCOPES_FILE], got[SOUND_FILE], have)
+    names = {"tail": "tail request", "qbuild": "scripted qbuild request", "harness": "harness-made request"}
+    note = ", ".join(f"{n} {names[k]}{'' if n == 1 else 's'} left out" for k, n in counts.items() if n)
+    return want_scopes, want_sound, have_scopes, have_sound, note
+
+
 def compare_display(stored: str, got: str, rows: list[ScopeRow] | None = None) -> Difference | None:
     """Compare two display digests (display.txt) as a whole: the first frame line that differs, or None when equal."""
     found = displaylog.first_digest_difference(stored, got)
@@ -437,6 +513,7 @@ class Stored:
     commands: str | None
     display: str | None
     no_sound_log: bool = False
+    scenario: str = ""
 
 
 NO_SOUND_LOG = ("los-radar-cloak",)
@@ -452,7 +529,8 @@ def load_stored(name: str) -> Stored:
         return path.read_text() if path.is_file() else None
 
     return Stored(lzma.decompress(packed.read_bytes()).decode(), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
-                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"), name in NO_SOUND_LOG)
+                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"), name in NO_SOUND_LOG,
+                  text(SCENARIOS / f"{name}.txt") or "")
 
 
 def decode_commands(raw: str | None) -> str | None:
@@ -477,7 +555,12 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
             out[scope] = Difference(None, None, "frame", f"the {which} {SCOPES_FILE} has no frames")
         scopes = ()
     for scope in scopes:
-        diff = compare_scopes(stored.scopes, got[SCOPES_FILE], scope, sound_digest=scope != "sound")
+        note = ""
+        want_scopes, have_scopes = stored.scopes, got[SCOPES_FILE]
+        if scope == "sound" and stored.sound is not None and SOUND_FILE in got:
+            want_scopes, want_sound, have_scopes, have_sound, note = left_out_sound(
+                Stored(stored.scopes, accounted_sounds(stored.sound, stored.scopes), None, None, None, scenario=stored.scenario), got)
+        diff = compare_scopes(want_scopes, have_scopes, scope, sound_digest=scope != "sound")
         if diff is None and scope == "interface":
             if stored.ui is None:
                 diff = Difference(None, None, "file", "there is no stored UI log")
@@ -496,9 +579,8 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
             elif SOUND_FILE not in got:
                 diff = Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
             else:
-                want = accounted_sounds(stored.sound, stored.scopes)
-                diff = compare_text_logs(align_stamps(want, got[SOUND_FILE], rows), got[SOUND_FILE], "sound", rows)
-        out[scope] = diff
+                diff = compare_text_logs(align_stamps(want_sound, have_sound, rows), have_sound, "sound", rows)
+        out[scope] = diff if diff is not None or not note else note
     if display:
         if stored.display is None:
             out["display"] = "no stored display digest"

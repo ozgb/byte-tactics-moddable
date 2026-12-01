@@ -5234,8 +5234,11 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         return;
     s_frameClockMs += kFrameClockStepMs;
     unsigned tick = GameU32(GAME_TICK);
-    if (DlIsOn() != 0)
+    if (DlIsOn() != 0) {
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
+        if (PrRecording() && PrHasView())
+            ViewScanPoses((int)tick, 0);
+    }
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;
@@ -5489,6 +5492,11 @@ void ViewHostFail(const char* message)
     Fail(message);
 }
 
+void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped)
+{
+    PrPose(tick, unit, bank, heading, pitch, dropped);
+}
+
 static void RecordFrameEvent(const ViewRawEvent* e, int tick, const unsigned char* radar)
 {
     unsigned a;
@@ -5601,8 +5609,10 @@ static void WriteViewRow()
     *displayTimer = heldDisplayTimer;
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
     PrView(s_viewBytes, size);
-    if (PrRecording())
+    if (PrRecording()) {
         RecordFrameEvents(raw, s_view.tick);
+        ViewScanPoses((int)s_view.tick, 1);
+    }
     DlSetMatch(1);
     unsigned tick = s_view.tick;
     s_hashLo = 0x84222325;

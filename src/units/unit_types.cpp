@@ -769,10 +769,10 @@ void __stdcall ReloadUnitType(unsigned short index)
     BuildDataPath(path, "units", type->unitname, "FBI");
     if (HAPI_FileLengthByName(path)) {
         LoadUnitFbi(path, type);
-        FreeCobScript(type->data);
+        FreeCobScript((CobScriptHeader*)LoadNative((unsigned)type->data));
         BuildDataPath(path, "scripts", type->unitname, "COB");
         void* cob = LoadCobScript(path);
-        type->data = cob;
+        type->data = (void*)LoadAddress(cob);
         ProtectBlockReadOnly(g_game->defs);
     } else {
         ProtectBlockReadOnly(g_game->defs);
@@ -931,7 +931,7 @@ void LoadUnitTypes() {
             type->buildMenuPageCount = 0;
 
         BuildDataPath(path, "scripts", type->unitname, "COB");
-        type->data = LoadCobScript(path);
+        type->data = (void*)LoadAddress(LoadCobScript(path));
     }
 
     ProtectBlockReadOnly(g_game->types.get());
@@ -1002,7 +1002,7 @@ void FreeUnitTypes()
             type->yardmap = 0;
         }
         if (type->data != 0) {
-            FreeCobScript(type->data);
+            FreeCobScript((CobScriptHeader*)LoadNative((unsigned)type->data));
             type->data = 0;
         }
         if (type->ids != 0) {

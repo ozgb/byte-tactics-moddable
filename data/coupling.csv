@@ -7537,8 +7537,8 @@ units,game,call,EconPublish,3
 units,game,call,EconPublishLoad,1
 units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
-units,game,call,LoadAddress,1
-units,game,call,LoadNative,3
+units,game,call,LoadAddress,2
+units,game,call,LoadNative,4
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
 units,game,call,MovementPublishSetSpeed,1

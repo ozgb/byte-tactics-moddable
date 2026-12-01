@@ -51197,6 +51197,7 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueTiming::slotTime
 ,GlueCall,src/wasm/module_glue.cpp,field_write,CallFrame::glue
 ,GlueCall,src/wasm/module_glue.cpp,field_write,CallFrame::slot
+,GlueCall,src/wasm/module_glue.cpp,field_write,CallFrame::table
 ,GlueCall,src/wasm/module_glue.cpp,field_write,GlueTiming::callTime
 ,GlueCall,src/wasm/module_glue.cpp,field_write,GlueTiming::calls
 ,GlueCall,src/wasm/module_glue.cpp,field_write,GlueTiming::slotTime
@@ -64755,6 +64756,7 @@ address,function,file,kind,target
 ,PrepareSpans,src/harness/block_scan.cpp,global_write,g_dirty
 ,PrepareSpans,src/harness/block_scan.cpp,global_write,g_spanBase
 ,PrepareTable,src/wasm/module_glue.cpp,field_read,CallFrame::glue
+,PrepareTable,src/wasm/module_glue.cpp,field_read,CallFrame::table
 ,PrepareTable,src/wasm/module_glue.cpp,field_write,HandleTable::count
 ,PrepareTable,src/wasm/module_glue.cpp,function,
 ,PrepareTable,src/wasm/module_glue.cpp,global_escape,s_tables

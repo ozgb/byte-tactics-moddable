@@ -188,11 +188,16 @@ unsigned int __stdcall EconomyRegionSize(const EconMapInfo* map)
     return (unsigned int)map->unitSlots * sizeof(EconAccount);
 }
 
-void __stdcall EconomyInit(const EconMapInfo*, const EconomyWorldView* world, void* region, unsigned int)
+void __stdcall EconomyAttach(const EconomyWorldView* world, void* region)
 {
     s_world = world;
     s_region = static_cast<EconAccount*>(region);
     SimBlockTrack(reinterpret_cast<void**>(&s_region));
+}
+
+void __stdcall EconomyInit(const EconMapInfo*, const EconomyWorldView* world, void* region, unsigned int)
+{
+    EconomyAttach(world, region);
 }
 
 void* __stdcall EconomyShutdown()

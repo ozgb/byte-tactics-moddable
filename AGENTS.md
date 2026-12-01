@@ -161,7 +161,11 @@ Pull requests do not regenerate `docs/subsystems.md` or the count table of
 `docs/state.md`, and CI does not check them there. After each push to
 `moddable`, the `Regenerate docs` workflow regenerates both
 (`tools/subsystemsdoc.py --write`, `tools/stateclasses.py --counts-write`) and
-opens or updates one pull request, `bot/regen-docs`, that carries them.
+opens or updates one pull request, `bot/regen-docs`, that carries them. A
+pull request that changes the reasons of `data/coverage.csv` still edits the
+reason lists of `docs/subsystems.md` to match, since the bot cannot write them,
+and CI checks those lists on every pull request
+(`tools/subsystemsdoc.py --check-names`).
 
 A passing `--check` is cached in `~/.cache/bt-gate/`, keyed on the exe, the runtime files, `reference/` and the gate tools; a
 repeat on the same inputs reports `cached pass from <date> at <commit>` and counts as a gate run (write "cached" in the pull

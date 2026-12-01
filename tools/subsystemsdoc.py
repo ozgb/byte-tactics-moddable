@@ -2,6 +2,7 @@
 
     uv run tools/subsystemsdoc.py --check     # fail on any number of the doc that differs from the tools
     uv run tools/subsystemsdoc.py --write     # rewrite those numbers in place, and nothing else
+    uv run tools/subsystemsdoc.py --check-names   # fail only on what --write cannot rewrite: the reason lists, names and order
     uv run tools/test_subsystemsdoc.py        # tests, on a fixture doc and hand-written counts
 
 The coupling counts come from `coupling.subsystem_counts`, the functions `uv run tools/coupling.py --summary` uses.
@@ -97,11 +98,17 @@ REASON_CODES = {
     "Unreachable": "unreachable", "Menu and cursor only": "menu-cursor", "Share dialog or network only": "share-dialog",
     "Network game only": "network-game", "Cursor only": "cursor",
     "Template instances no entered function uses": "unused-instance",
-    "Native modules switch only": "wasm",
+    "WASM modules only": "wasm",
 }
 UNWRITABLE = ("none", "missing", "unlisted")
-UNWRITABLE_KINDS = ("names", "names listed", "in order", "sim item names")
+UNWRITABLE_KINDS = ("names", "names listed", "in order", "sim item names", "in all")
 Problem = tuple[str, str, str, str]
+
+
+def unwritable(problem: Problem) -> bool:
+    """Whether the problem is one --write cannot fix: a name, a list or an order, not a number."""
+    _, what, have, _ = problem
+    return have in UNWRITABLE or what.endswith(UNWRITABLE_KINDS) or have.startswith("extra: ")
 
 
 def expected(counts: dict, key: str):
@@ -529,22 +536,32 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail on any number that differs from the tools")
     parser.add_argument("--write", action="store_true", help="rewrite the numbers that differ")
+    parser.add_argument("--check-names", action="store_true",
+                        help="fail only on the problems --write cannot rewrite (reason lists, names, order), not on numbers")
     parser.add_argument("--doc", type=Path, default=DOC, help="the doc to read (default docs/subsystems.md)")
     args = parser.parse_args()
-    if args.check == args.write:
-        sys.exit("subsystemsdoc: pass exactly one of --check and --write")
+    if args.check + args.write + args.check_names != 1:
+        sys.exit("subsystemsdoc: pass exactly one of --check, --check-names and --write")
     conflictlint.refuse_markers(args.doc)
     counts, total, cover = load_counts()
     text_ = args.doc.read_text()
     new, problems = process(text_, counts, total, cover)
+    unfixable = [p for p in problems if unwritable(p)]
+    if args.check_names:
+        problems = unfixable
     for section, what, have, want in problems:
         print("subsystemsdoc: %s, %s: doc has %s, tool has %s" % (section, what, have, want))
-    unwritable = [p for p in problems if p[2] in UNWRITABLE or p[1].endswith(UNWRITABLE_KINDS) or p[2].startswith("extra: ")]
+    if args.check_names:
+        if problems:
+            print("subsystemsdoc: %s has lists --write cannot rewrite; edit them by hand to match data/coverage.csv" % args.doc.name)
+            sys.exit(1)
+        print("subsystemsdoc: %s has the lists and names of the tools; the numbers are left to the Regenerate docs bot" % args.doc.name)
+        return
     if args.write:
         if new != text_:
             args.doc.write_text(new)
-        print("subsystemsdoc: rewrote %d numbers in %s" % (len(problems) - len(unwritable), args.doc.name))
-    if problems and (args.check or unwritable):
+        print("subsystemsdoc: rewrote %d numbers in %s" % (len(problems) - len(unfixable), args.doc.name))
+    if problems and (args.check or unfixable):
         if args.check:
             print("subsystemsdoc: %s is out of date; run `uv run tools/subsystemsdoc.py --write` and commit the result" % args.doc.name)
         sys.exit(1)

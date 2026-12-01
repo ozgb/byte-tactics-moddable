@@ -190,7 +190,7 @@ game,LoadAddressIfLoadData,src/state/load_data.cpp,0,0,0,0,0,0,?LoadAddressIfLoa
 game,LoadCampaignRegistryName,src/game/settings_campaign.cpp,0,0,0,0,0,0,?LoadCampaignRegistryName@@YGXHPAD@Z,1,
 game,LoadCdLists,src/game/game_state.cpp,0,0,0,0,0,0,?LoadCdLists@@YGXXZ,1,
 game,LoadDataAttach,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataAttach@@YAXPAEIIP6GXPBD@Z@Z,0,wasm
-game,LoadDataRegisterBytes,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataRegisterBytes@@YAXPBXI@Z,0,
+game,LoadDataRegisterBytes,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataRegisterBytes@@YAXPBXI@Z,0,wasm
 game,LoadDataWriteClassWords,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataWriteClassWords@@YAXPBII@Z,0,wasm
 game,LoadGameScreenHandler,src/game/savegame.cpp,1,0,0,0,0,0,?LoadGameScreenHandler@@YGXPAUGui@@@Z,0,save-load
 game,LosRadarPublishShareMapping,src/game/los_radar_events.h,1,0,0,0,0,0,?LosRadarPublishShareMapping@@YGXHH@Z,0,console
@@ -694,7 +694,7 @@ orders,OrderKindFromSavedIndex,src/orders/order_queue.cpp,1,0,0,0,0,0,?OrderKind
 orders,OrderTableEntry::operator?8,src/orders/order_type_entry.h,0,0,0,0,0,0,??8OrderTableEntry@@QBEHABU0@@Z,1,
 orders,OrderTableEntry::operator?9,src/orders/order_type_entry.h,0,0,0,0,0,0,??9OrderTableEntry@@QBEHABU0@@Z,1,
 orders,OrderTableEntry::operator?M,src/orders/order_type_entry.h,0,0,0,0,0,0,??MOrderTableEntry@@QBEHABU0@@Z,1,
-orders,OrderTextAddress,src/orders/order_list.cpp,1,0,0,0,0,0,?OrderTextAddress@@YGIPBD@Z,0,
+orders,OrderTextAddress,src/orders/order_list.cpp,1,0,0,0,0,0,?OrderTextAddress@@YGIPBD@Z,0,wasm
 orders,OrdersWriteState,src/orders/orders_slots.cpp,1,0,0,0,0,0,?OrdersWriteState@@YGXPBUStateWriter@@@Z,0,test-only
 orders,Point16FromShorts::Point16FromShorts,src/orders/order_list.cpp,0,0,0,0,0,0,??0Point16FromShorts@@QAE@XZ,1,
 orders,ReadyOrder,src/orders/order_list.cpp,1,0,0,0,0,0,?ReadyOrder@@YGHHHH@Z,0,no-caller

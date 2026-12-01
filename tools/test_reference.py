@@ -1570,6 +1570,11 @@ class GateTierTest(unittest.TestCase):
         self.assertIn("gate tier passed: 26 scenarios equal at 0123456789ab", text)
         self.assertNotIn("not the gate", text)
 
+    def test_the_pass_message_names_the_modules_of_a_modules_run(self):
+        text = reference.tier_message(26, "0123456789ab", "features")
+        self.assertIn("gate tier passed: 26 scenarios equal at 0123456789ab (modules: features);", text)
+        self.assertNotIn("modules", reference.tier_message(26, "0123456789ab"))
+
     def test_block_pointers_are_checked_on_the_tier(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), mock.patch.object(reference.blockpointers, "check_scans", return_value=[]) as check:
@@ -2422,6 +2427,51 @@ class GateCacheTest(unittest.TestCase):
         self.run_main(lambda *a: played.append(a), "--no-cache")
         self.run_main(lambda *a: played.append(a), "--tier")
         self.assertEqual(len(played), 3)
+
+    def test_a_modules_run_is_never_cached_nor_answered_from_the_cache(self):
+        played = []
+
+        def check(*args):
+            played.append(args)
+            print("ok a\n1 of 1 equal")
+
+        with mock.patch.dict(os.environ, {}, clear=False):
+            self.run_main(check)
+            self.assertEqual(len(played), 1)
+            code, out = self.run_main(check, "--modules", "features")
+            self.assertEqual((code, len(played), os.environ.get("BT_MODULES")), (0, 2, "features"))
+            self.assertNotIn("cached pass", out)
+            code, out = self.run_main(check, "--modules", "features")
+            self.assertEqual((code, len(played)), (0, 3))
+            self.assertEqual(len(list(self.cache.glob("*.txt"))), 1)
+            self.assertEqual(played[1][-1], "features")
+            code, out = self.run_main(check)
+            self.assertTrue(out.startswith("cached pass from "))
+            self.assertEqual(len(played), 3)
+            self.assertNotIn("BT_MODULES", os.environ)
+
+    def test_modules_is_refused_with_native_modules_and_without_check(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code, _ = self.run_main(lambda *a: None, "--modules", "features", "--native-modules")
+        self.assertEqual(code, 2)
+        self.assertIn("cannot be combined with --native-modules", err.getvalue())
+        with mock.patch.object(sys, "argv", ["reference.py", "--traces", "--modules", "features"]), \
+                contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as raised:
+            reference.main()
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("--modules needs --check", err.getvalue())
+
+    def test_modules_takes_names_joined_by_commas(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code, _ = self.run_main(lambda *a: None, "--modules", "a b")
+        self.assertEqual(code, 2)
+        self.assertIn("--modules takes module names", err.getvalue())
+
+    def test_both_modes_accepts_modules(self):
+        played = []
+        with mock.patch.dict(os.environ, {}):
+            code, _ = self.run_main(lambda *a: played.append(a), "--both-modes", "--modules", "features")
+        self.assertEqual((code, len(played)), (0, 1))
 
     def test_main_stores_nothing_for_a_failing_run(self):
         def check(*args):

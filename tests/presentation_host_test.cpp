@@ -144,11 +144,11 @@ static void TestReader()
 {
     Fill();
     unsigned size = ViewSerialize(&s_view, s_bytes);
-    unsigned char* file = (unsigned char*)malloc(size + 4096);
+    unsigned char* file = (unsigned char*)calloc(size + PH_HEADER_BYTES + 4096, 1);
     unsigned char* p = file;
     memcpy(p, "BTPR", 4);
     p += 4;
-    *p++ = 1;
+    *p++ = 2;
     *p++ = 0;
     *p++ = 0;
     *p++ = 0;
@@ -157,6 +157,7 @@ static void TestReader()
     *p++ = 2;
     *p++ = 0xe0;
     *p++ = 1;
+    p = file + PH_HEADER_BYTES;
     for (int frame = 1; frame <= 3; frame++) {
         *p++ = 'F';
         *p++ = frame == 1 ? 1 : 0;
@@ -187,8 +188,11 @@ static void TestReader()
     PhReader reader;
     PhFrameRecord record;
     const char* error = "";
-    FILE* stream = tmpfile();
+    FILE* stream = fopen("presentation_host_test.bin", "w+b");
     Check(stream != NULL && fwrite(file, 1, (size_t)(p - file), stream) == (size_t)(p - file), "the recording is written");
+    if (stream == NULL)
+        return;
+    rewind(stream);
     Check(PhReaderOpen(&reader, stream, (unsigned)(p - file), &error) && reader.header.viewSeed == 77, "a header is read");
     Check(PhReaderNext(&reader, &record, &error) == 1 && record.matchEvent == 1 && record.viewSize == size && record.inputCount == 1
               && record.inputs[0].a == 10 && record.eventCount == 0,
@@ -200,6 +204,7 @@ static void TestReader()
     Check(PhReaderNext(&reader, &record, &error) == 0, "the file ends");
     PhReaderClose(&reader);
     fclose(stream);
+    remove("presentation_host_test.bin");
     free(file);
 }
 

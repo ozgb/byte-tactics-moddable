@@ -918,7 +918,7 @@ game,platform,call,GetMilliseconds,2
 game,platform,call,GetTickRate,1
 game,platform,call,GetTicks,9
 game,platform,call,GetWindowsUserName,1
-game,platform,call,HarnessTestMode,3
+game,platform,call,HarnessTestMode,4
 game,platform,call,InitDebugSupport,1
 game,platform,call,InitEnvironment,1
 game,platform,call,InitTimers,1
@@ -977,7 +977,7 @@ game,platform,call,host_file_exe_path,3
 game,platform,call,host_file_open_append,1
 game,platform,call,host_file_write,1
 game,platform,call,host_instance_running,1
-game,platform,call,host_log,1
+game,platform,call,host_log,2
 game,platform,call,host_mem_commit,2
 game,platform,call,host_mem_release,2
 game,platform,call,host_mem_reserve,1
@@ -6236,6 +6236,7 @@ scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
 scripts,game,call,LoadAddress,1
 scripts,game,call,LoadNative,8
+scripts,game,call,LoadNativeIfLoadData,2
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
 scripts,game,call,RecordThrustParticles,1

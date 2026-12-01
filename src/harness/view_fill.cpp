@@ -1278,11 +1278,11 @@ static void FillCells(PlayerView* v)
 {
     const unsigned char* cells = RRef(s_game, GAME_CELLS);
     unsigned k;
-    ViewSetCells(v, R32(s_game, GAME_MAP_WIDTH), R32(s_game, GAME_MAP_HEIGHT));
     if (cells == 0) {
         v->cellCount = 0;
         return;
     }
+    ViewSetCells(v, R32(s_game, GAME_MAP_WIDTH), R32(s_game, GAME_MAP_HEIGHT));
     for (k = 0; k < v->cellCount; k++) {
         const unsigned char* c = cells + k * CELL_STRIDE;
         v->cells[k] = (unsigned short)((R16(c, CELL_UNIT) & VIEW_CELL_UNIT_MASK) | ((c[CELL_FLAGS] & 2) != 0 ? VIEW_CELL_FLAG : 0));

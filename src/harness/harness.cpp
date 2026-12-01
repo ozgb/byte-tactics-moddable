@@ -5266,9 +5266,12 @@ static void PresentHandOver()
         Fail("testpresent: cannot open the recording\n");
         return;
     }
-    fseek(in, 0, SEEK_END);
-    long length = ftell(in);
+    long length = fseek(in, 0, SEEK_END) == 0 ? ftell(in) : -1;
     fclose(in);
+    if (length < 0) {
+        Fail("testpresent: the recording is 2 GiB or larger, which the host cannot read\n");
+        return;
+    }
     static unsigned char data[PH_HEADER_BYTES];
     in = fopen(s_presentPath, "rb");
     if (in == nullptr || length < PH_HEADER_BYTES || fread(data, 1, PH_HEADER_BYTES, in) != PH_HEADER_BYTES) {

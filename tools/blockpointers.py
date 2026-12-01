@@ -64,7 +64,8 @@ row's offsets or target, and no other column takes it. A wildcard row has scenar
 target_offsets `-`, and a note; regeneration keeps it as written and builds the pair rows as before.
 Wildcard rows are keyed by (holder, class) where pair rows are keyed by (holder, target), and sort
 with the rest: holder, then wildcard rows first, by class. `--check` fails on a holder with pair rows
-that lacks a wildcard row for one of their classes or for not-a-pointer.
+that lacks a wildcard row for one of their classes or for not-a-pointer (without the map, a BlockVector member needs only
+the not-a-pointer one, since whether its element has pointer fields is not known).
 Every allocating member function of a `BlockVector<T>` in the linker map needs a wildcard row: `--check` with a map (beside
 the exe, or `--map`) fails on a holder without it, and on a holder whose T has no layout to judge it by. Bytes of plain data
 can look like a heap address on one run and not on the next. The rule holds both ways. A T with no pointer, `Ref` or vtable
@@ -614,10 +615,14 @@ def differences(have: list[dict], want: list[dict]) -> list[str]:
                                      lineterm="", n=0))
 
 
-def check_rows(text: str, judged: set[str] | frozenset[str] = frozenset()) -> list[str]:
+VECTOR_HOLDER = "?$BlockVector@"
+
+
+def check_rows(text: str, judged: set[str] | frozenset[str] = frozenset(), vectors_known: bool = True) -> list[str]:
     """What is wrong with the text of data/block_pointers.csv: columns, values, classes, notes, order.
 
-    The wildcard row of a `judged` holder (see judged_holders) is not-a-pointer, and its other classes need none."""
+    The wildcard row of a `judged` holder (see judged_holders) is not-a-pointer, and its other classes need none. Without
+    the map (`vectors_known` False) a BlockVector member is not known to be judged or not, so its other classes need none."""
     reader = csv.reader(io.StringIO(text))
     table = list(reader)
     if not table or table[0] != COLUMNS:
@@ -665,7 +670,7 @@ def check_rows(text: str, judged: set[str] | frozenset[str] = frozenset()) -> li
             classes.add(row["class"])
     for holder, classes in sorted(pairs.items()):
         for cls in sorted(classes | {"not-a-pointer"}):
-            if holder in judged and cls != "not-a-pointer":
+            if cls != "not-a-pointer" and (holder in judged or (not vectors_known and VECTOR_HOLDER in holder)):
                 continue
             if cls not in wilds.get(holder, set()):
                 problems.append("%s: no `*` row of class %s for its pair rows" % (holder, cls))
@@ -967,7 +972,7 @@ def main() -> None:
             problems += unlisted_vector_holders(namer, rows, layouts)
             problems += vectors_without_layout(namer, rows, layouts)
         else:
-            problems = check_rows(text) if text is not None else ["%s does not exist" % OUT]
+            problems = check_rows(text, vectors_known=False) if text is not None else ["%s does not exist" % OUT]
             print("blockpointers: no linker map beside the exe; the block vector holders are not checked")
         for p in problems[:40]:
             print(p)

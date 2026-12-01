@@ -6842,6 +6842,7 @@ address,function,file,kind,target
 0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,FillPolygon
 0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,GetGafFrame
 0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,GetGafSequenceFrame
+0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,LoadNative
 0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,PointInRect
 0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,operator Player *
 0x4211d0,DrawExplodedPieceFaces,src/weapons/explosions.cpp,call,operator Vec3 *
@@ -6936,6 +6937,7 @@ address,function,file,kind,target
 0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,DrawExplodedPieceFaces
 0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,EmitJitteredThrustParticles
 0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,EmitWhiteSmoke
+0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,LoadNative
 0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,PointInRect
 0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,RotateByAngles
 0x421550,DrawExplodedPiece,src/weapons/explosions.cpp,call,get
@@ -6967,6 +6969,7 @@ address,function,file,kind,target
 0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,AllocHandle
 0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,BreakPieceIntoDebris
 0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,FindFreeExplodedPieceSlot
+0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,LoadNative
 0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,WeaponsPublishDetachPiece
 0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,get
 0x421620,StartExplodePiece,src/weapons/explosions.cpp,call,operator Unit *
@@ -7001,6 +7004,7 @@ address,function,file,kind,target
 0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,CrossProduct
 0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,LoadAddress
 0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,LoadGetGafFrame
+0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,LoadNative
 0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,NormalizeVector
 0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,PosPlus
 0x421700,BreakPieceIntoDebris,src/weapons/explosions.cpp,call,RandomInt
@@ -7176,6 +7180,7 @@ address,function,file,kind,target
 0x422040,StampFeatureMetal,src/map/features.cpp,indirect_call,"indirect via Cell *(*)(int, int) __attribute__((stdcall)) [LosRadarSeam::GetMapCell]"
 0x422170,FreeFeaturePool,src/map/features.cpp,call,FreeState
 0x422170,FreeFeaturePool,src/map/features.cpp,call,GameFreeThunk
+0x422170,FreeFeaturePool,src/map/features.cpp,call,LoadNative
 0x422170,FreeFeaturePool,src/map/features.cpp,call,get
 0x422170,FreeFeaturePool,src/map/features.cpp,call,operator Feature *
 0x422170,FreeFeaturePool,src/map/features.cpp,call,operator Spot *
@@ -7235,6 +7240,7 @@ address,function,file,kind,target
 0x4224b0,LoadFeatureType,src/map/features.cpp,call,BuildDataPath
 0x4224b0,LoadFeatureType,src/map/features.cpp,call,FatalError
 0x4224b0,LoadFeatureType,src/map/features.cpp,call,FindFeatureFile
+0x4224b0,LoadFeatureType,src/map/features.cpp,call,LoadAddress
 0x4224b0,LoadFeatureType,src/map/features.cpp,call,LoadFeatureSeq
 0x4224b0,LoadFeatureType,src/map/features.cpp,call,LoadFeatureSeqOnce
 0x4224b0,LoadFeatureType,src/map/features.cpp,call,LoadGaf
@@ -7564,6 +7570,7 @@ address,function,file,kind,target
 0x423c50,PlaceFeature,src/map/features.cpp,call,AllocFeatureSpot
 0x423c50,PlaceFeature,src/map/features.cpp,call,FeaturesHeaderOf
 0x423c50,PlaceFeature,src/map/features.cpp,call,GetFootprintCentre
+0x423c50,PlaceFeature,src/map/features.cpp,call,LoadNative
 0x423c50,PlaceFeature,src/map/features.cpp,call,PublishEffect
 0x423c50,PlaceFeature,src/map/features.cpp,call,RecordTimedSubParticles
 0x423c50,PlaceFeature,src/map/features.cpp,call,RefreshPassMaps
@@ -9356,6 +9363,7 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,InitUnitPictureCache
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,InsertionSortUnitTypes
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,Load3do
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,LoadAddress
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,LoadCobScript
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,LoadUnitFbi
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,MirrorObject
@@ -9382,7 +9390,6 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,strncpy
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,deref_escape,*UnitDef
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,deref_read,*UnitDef
-0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,deref_read,*void
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,deref_write,*UnitDef
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,deref_write,*short
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,deref_write,*void
@@ -9426,6 +9433,7 @@ address,function,file,kind,target
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,FreeCobScript
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,FreeUnitPictureCache
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,GameFreeThunk
+0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,LoadNative
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,ProtectBlockReadWrite
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,get
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,operator UnitDef *
@@ -9673,6 +9681,7 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,indirect_call,indirect via void (*)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,DamageTable::~DamageTable
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,GameFreeThunk
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadNative
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator DamageTable *
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator bool
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator delete
@@ -11117,8 +11126,9 @@ address,function,file,kind,target
 0x438730,WaitIfCobBusy,src/orders/order_queue.cpp,function,
 0x438760,MissionType::MissionType,src/orders/order_queue.cpp,call,BlockVector::Begin
 0x438760,MissionType::MissionType,src/orders/order_queue.cpp,call,BlockVector::End
+0x438760,MissionType::MissionType,src/orders/order_queue.cpp,call,OrderTypeName
 0x438760,MissionType::MissionType,src/orders/order_queue.cpp,call,_strcmpi
-0x438760,MissionType::MissionType,src/orders/order_queue.cpp,field_read,OrderTableEntry::name
+0x438760,MissionType::MissionType,src/orders/order_queue.cpp,deref_read,*OrderTableEntry
 0x438760,MissionType::MissionType,src/orders/order_queue.cpp,field_write,MissionType::index
 0x438760,MissionType::MissionType,src/orders/order_queue.cpp,function,
 0x438760,MissionType::MissionType,src/orders/order_queue.cpp,global_maybe_written,g_missionOrderTableVec
@@ -11459,11 +11469,11 @@ address,function,file,kind,target
 0x439dd0,GetOrderTarget,src/orders/order_list.cpp,field_read,Order::target
 0x439dd0,GetOrderTarget,src/orders/order_list.cpp,field_read,Unit::list
 0x439dd0,GetOrderTarget,src/orders/order_list.cpp,function,
+0x439df0,GetOrderName,src/orders/order_list.cpp,call,OrderTypeValue
 0x439df0,GetOrderName,src/orders/order_list.cpp,call,operator bool
 0x439df0,GetOrderName,src/orders/order_list.cpp,call,operator->
 0x439df0,GetOrderName,src/orders/order_list.cpp,call,operator[]
 0x439df0,GetOrderName,src/orders/order_list.cpp,field_read,MissionType::index
-0x439df0,GetOrderName,src/orders/order_list.cpp,field_read,OrderTableEntry::value
 0x439df0,GetOrderName,src/orders/order_list.cpp,field_read,Unit::list
 0x439df0,GetOrderName,src/orders/order_list.cpp,function,
 0x439df0,GetOrderName,src/orders/order_list.cpp,global_read,g_missionOrderTableVec@src/orders/order_list.cpp
@@ -11630,6 +11640,7 @@ address,function,file,kind,target
 0x43a420,Order::Order,src/orders/order_queue.cpp,call,HapiBank::SeekBox
 0x43a420,Order::Order,src/orders/order_queue.cpp,call,OrderKindFromName
 0x43a420,Order::Order,src/orders/order_queue.cpp,call,OrderKindFromSavedIndex
+0x43a420,Order::Order,src/orders/order_queue.cpp,call,OrderTypeName
 0x43a420,Order::Order,src/orders/order_queue.cpp,call,ResolveUnitTypeKey
 0x43a420,Order::Order,src/orders/order_queue.cpp,call,operator Unit *
 0x43a420,Order::Order,src/orders/order_queue.cpp,call,operator=
@@ -11659,7 +11670,6 @@ address,function,file,kind,target
 0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,OrderSaveRecord::subFlags
 0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,OrderSaveRecord::targetType
 0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,OrderSaveRecord::unitType
-0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,OrderTableEntry::name
 0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,Ref<Order>::offset
 0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,Seams::movement
 0x43a420,Order::Order,src/orders/order_queue.cpp,field_read,Seams::units
@@ -11694,14 +11704,16 @@ address,function,file,kind,target
 0x43a420,Order::Order,src/orders/order_queue.cpp,indirect_call,"indirect via void (*)(UnitRef *, OrderBase *) __attribute__((stdcall)) [UnitsSeam::UnitRefSetValue]"
 0x43a420,Order::Order,src/orders/order_queue.cpp,indirect_call,"indirect via void (*)(UnitRef *, Unit *) __attribute__((stdcall)) [UnitsSeam::UnitRefSetUnit]"
 0x43a420,Order::Order,src/orders/order_queue.cpp,indirect_call,"indirect via void (*)(UnitRef *, Unit *, OrderBase *) __attribute__((stdcall)) [UnitsSeam::UnitRefInit]"
+0x43a940,OrderTypeNameLess,src/orders/order_list.cpp,call,LoadNative
 0x43a940,OrderTypeNameLess,src/orders/order_list.cpp,call,_strcmpi
-0x43a940,OrderTypeNameLess,src/orders/order_list.cpp,deref_read,*char
+0x43a940,OrderTypeNameLess,src/orders/order_list.cpp,deref_read,*unsigned int
 0x43a940,OrderTypeNameLess,src/orders/order_list.cpp,function,
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,HapiBank::HasItem
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,HapiBank::OpenNamedBox
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,HapiBank::SeekBox
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,HapiBank::SetStringItem
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,HapiBank::WriteBox
+0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,OrderTypeName
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,get
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,operator Unit *
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,call,operator bool
@@ -11734,7 +11746,6 @@ address,function,file,kind,target
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,Order::unitType
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,Order::wakeFrame
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,OrderSaveRecord::targetType
-0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,OrderTableEntry::name
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,PathOrderAttach::owner
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,Ref<Order>::offset
 0x43a970,Order::SerializeToSave,src/orders/order_queue.cpp,field_read,Ref<OrderFx>::offset
@@ -11980,14 +11991,20 @@ address,function,file,kind,target
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,call,BlockVector::PushBack
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,call,BlockVector::Reserve
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,call,BlockVector::Size
+0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,call,LoadDataAttached
+0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,call,OrderTextAddress
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,call,SortOrderTableEntries
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,deref_read,*OrderTableEntry
+0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,field_read,OrderTableEntry::name
+0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,field_read,OrderTableEntry::value
+0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,field_write,OrderEntryTextView::name
+0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,field_write,OrderEntryTextView::value
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,fn_ref,CompareOrderTypeNames
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,function,
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,global_maybe_written,g_missionOrderTableVec@src/orders/order_list.cpp
 0x43bc90,RegisterOrderTypes,src/orders/order_list.cpp,global_read,g_missionOrderTableVec@src/orders/order_list.cpp
+0x43c020,CompareOrderTypeNames,src/orders/order_list.cpp,call,OrderTypeName
 0x43c020,CompareOrderTypeNames,src/orders/order_list.cpp,call,_strcmpi
-0x43c020,CompareOrderTypeNames,src/orders/order_list.cpp,field_read,OrderTableEntry::name
 0x43c020,CompareOrderTypeNames,src/orders/order_list.cpp,function,
 0x43c050,RegisterAllOrderTypes,src/orders/order_list.cpp,call,RegisterGroundOrders
 0x43c050,RegisterAllOrderTypes,src/orders/order_list.cpp,call,RegisterOrderTypes
@@ -11996,8 +12013,13 @@ address,function,file,kind,target
 0x43c050,RegisterAllOrderTypes,src/orders/order_list.cpp,function,
 0x43c050,RegisterAllOrderTypes,src/orders/order_list.cpp,global_maybe_written,g_readyOrder
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,BlockVector::Clear
+0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,LoadDataUnregister
+0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,free
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,function,
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,global_maybe_written,g_missionOrderTableVec@src/orders/order_list.cpp
+0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,global_read,s_orderTextCount@src/orders/order_list.cpp
+0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,global_read,s_orderTexts@src/orders/order_list.cpp
+0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,global_write,s_orderTextCount@src/orders/order_list.cpp
 0x43c6b0,LowerBoundOrderTypes,src/orders/order_list.cpp,deref_read,*OrderTableEntry
 0x43c6b0,LowerBoundOrderTypes,src/orders/order_list.cpp,function,
 0x43c6b0,LowerBoundOrderTypes,src/orders/order_list.cpp,indirect_call,"indirect via int (*)(const OrderTableEntry &, const char *) __attribute__((stdcall)) [pred]"
@@ -12322,6 +12344,7 @@ address,function,file,kind,target
 0x43de30,LoadMotionState,src/movement/movement_apply.cpp,field_write,Vec3::y
 0x43de30,LoadMotionState,src/movement/movement_apply.cpp,field_write,Vec3::z
 0x43de30,LoadMotionState,src/movement/movement_apply.cpp,function,
+0x43def0,GetPieceOffset,src/scripts/piece_queries.cpp,call,LoadNative
 0x43def0,GetPieceOffset,src/scripts/piece_queries.cpp,call,RotateByAngles
 0x43def0,GetPieceOffset,src/scripts/piece_queries.cpp,call,operator PieceRecord *
 0x43def0,GetPieceOffset,src/scripts/piece_queries.cpp,call,operator PieceTable *
@@ -12354,6 +12377,7 @@ address,function,file,kind,target
 0x43e060,GetPiecePosition,src/scripts/piece_queries.cpp,call,operator+
 0x43e060,GetPiecePosition,src/scripts/piece_queries.cpp,field_read,Object::pos
 0x43e060,GetPiecePosition,src/scripts/piece_queries.cpp,function,
+0x43e0b0,GetPieceCenter,src/scripts/piece_queries.cpp,call,LoadNative
 0x43e0b0,GetPieceCenter,src/scripts/piece_queries.cpp,call,operator Vec3 *
 0x43e0b0,GetPieceCenter,src/scripts/piece_queries.cpp,call,operator char *
 0x43e0b0,GetPieceCenter,src/scripts/piece_queries.cpp,field_read,PieceCenterObjectView::table
@@ -17663,6 +17687,7 @@ address,function,file,kind,target
 0x4581c0,UnitTable::Destroy,src/graphics/model_render.cpp,call,GameFreeThunk
 0x4581c0,UnitTable::Destroy,src/graphics/model_render.cpp,field_read,CMemoryCache::ptr
 0x4581c0,UnitTable::Destroy,src/graphics/model_render.cpp,function,
+0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,call,LoadNative
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,call,operator Vec3 *
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,deref_write,*int
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_escape,ModelState::pieces
@@ -17676,6 +17701,7 @@ address,function,file,kind,target
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,field_read,Vec3::z
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,function,
 0x4581e0,UnitTable::MeasureModel,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
+0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,call,LoadNative
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,call,operator Vec3 *
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,deref_read,*int
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,deref_write,*int
@@ -17695,8 +17721,10 @@ address,function,file,kind,target
 0x458310,CMemoryCache::AddModelBounds,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,CMemoryCache::DrawObjectPicture
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,CMemoryCache::DrawPiece
+0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,LoadNative
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,ModelState::OwnerView
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,call,operator Vec3 *
+0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,<anon>::visible
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelPiece::object
 0x458430,CMemoryCache::DrawObjectPieces,src/graphics/model_render.cpp,field_read,ModelPiece::points
@@ -17860,6 +17888,7 @@ address,function,file,kind,target
 0x458dd0,CMemoryCache::ShadeByIntensity,src/graphics/model_render.cpp,function,
 0x458dd0,CMemoryCache::ShadeByIntensity,src/graphics/model_render.cpp,global_read,g_game
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,DrawPolygonEdges
+0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,LoadNative
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,ModelState::OwnerView
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,get
 0x458fa0,CMemoryCache::DrawPieceEdges,src/graphics/model_render.cpp,call,operator=
@@ -17910,6 +17939,7 @@ address,function,file,kind,target
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,DrawFrameBlended
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,DrawFrameDepth
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,GetGroundHeight
+0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,LoadNative
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,ModelState::OwnerView
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,TintFrameBelow
 0x459200,CMemoryCache::DrawObjectPicture,src/graphics/model_render.cpp,call,UnitTable::BuildObjectPicture
@@ -17967,6 +17997,7 @@ address,function,file,kind,target
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,FillFlatPolygon
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,GetGafFrame
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,GetGafSequenceFrame
+0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,LoadNative
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,ModelState::OwnerView
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,get
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,call,memset
@@ -17978,6 +18009,7 @@ address,function,file,kind,target
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,deref_read,*unsigned short
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,deref_write,*unsigned char
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_escape,Game::flags_37f06
+0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_maybe_written,ModelFace::pic
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,<anon>::antiAlias
 0x459830,UnitTable::DrawPieces,src/graphics/model_render.cpp,field_read,<anon>::colored
@@ -18032,6 +18064,7 @@ address,function,file,kind,target
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,FillShadedPolygon
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,GetGafFrame
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,GetGafSequenceFrame
+0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,LoadNative
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,ModelState::OwnerView
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,NormalizeVector
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,call,VectorFromToInt
@@ -18046,6 +18079,7 @@ address,function,file,kind,target
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,deref_read,*unsigned short
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,deref_write,*unsigned char
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_escape,Game::flags_37f06
+0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_escape,ModelState::pieces
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_maybe_written,ModelFace::pic
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,<anon>::antiAlias
 0x459c70,UnitTable::DrawLitPieces,src/graphics/model_render.cpp,field_read,<anon>::colored
@@ -18123,6 +18157,7 @@ address,function,file,kind,target
 0x45a470,CMemoryCache::MakeSilhouette,src/graphics/model_render.cpp,field_write,GafFrame::xOffset
 0x45a470,CMemoryCache::MakeSilhouette,src/graphics/model_render.cpp,field_write,GafFrame::yOffset
 0x45a470,CMemoryCache::MakeSilhouette,src/graphics/model_render.cpp,function,
+0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,call,LoadNative
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,call,operator Vec3 *
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,deref_write,*int
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,field_escape,ModelState::pieces
@@ -18137,6 +18172,7 @@ address,function,file,kind,target
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,function,
 0x45a510,CMemoryCache::MeasureShadow,src/graphics/model_render.cpp,member_read,ModelPieceFlags::bits
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,FillFlatPolygon
+0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,LoadNative
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,operator Vec3 *
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,call,operator=
 0x45a610,CMemoryCache::DrawShadowShape,src/graphics/model_render.cpp,deref_read,*unsigned short
@@ -18190,11 +18226,13 @@ address,function,file,kind,target
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,AddStateEntries
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,CountObjects
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,LinkStateEntries
+0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,LoadNative
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,SimAllocTagged
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,_strcmpi
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,memset
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,call,operator=
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,deref_read,*char
+0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_escape,ModelState::pieces
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelBuildList::count
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelBuildList::names
 0x45a950,CreatePlayerObjectState,src/scripts/object_state.cpp,field_read,ModelPiece::object
@@ -18252,6 +18290,7 @@ address,function,file,kind,target
 0x45ae80,CountObjects,src/scripts/object_state.cpp,field_read,Object3do::sibling
 0x45ae80,CountObjects,src/scripts/object_state.cpp,function,
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,call,AddStateEntries
+0x45aec0,AddStateEntries,src/scripts/object_state.cpp,call,LoadAddress
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,call,SimAllocTagged
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,call,memcpy
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,call,operator Vec3 *
@@ -18275,6 +18314,7 @@ address,function,file,kind,target
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,function,
 0x45aec0,AddStateEntries,src/scripts/object_state.cpp,mask_field,ModelPieceFlags::word 0x7
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,LinkStateEntries
+0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,LoadNative
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,call,operator=
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_escape,ModelState::pieces
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_read,ModelPiece::object
@@ -18285,6 +18325,7 @@ address,function,file,kind,target
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_write,ModelPiece::parent
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,field_write,ModelPiece::sibling
 0x45af90,LinkStateEntries,src/scripts/object_state.cpp,function,
+0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,LoadNative
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,RestorePieceVertices
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,memcpy
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,call,operator ModelPiece *
@@ -18302,6 +18343,7 @@ address,function,file,kind,target
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_write,Vec3::y
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,field_write,Vec3::z
 0x45b030,RestorePieceVertices,src/scripts/object_state.cpp,function,
+0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,LoadNative
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,PoseModel
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,TransformPieces
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,call,operator ModelPiece *
@@ -18328,6 +18370,7 @@ address,function,file,kind,target
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_write,Vector3s::y
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,field_write,Vector3s::z
 0x45b0a0,PoseModel,src/scripts/object_state.cpp,function,
+0x45b150,TransformPieces,src/scripts/object_state.cpp,call,LoadNative
 0x45b150,TransformPieces,src/scripts/object_state.cpp,call,RotateByAngles
 0x45b150,TransformPieces,src/scripts/object_state.cpp,call,TransformPieces
 0x45b150,TransformPieces,src/scripts/object_state.cpp,call,operator ModelPiece *
@@ -21259,6 +21302,7 @@ address,function,file,kind,target
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,GetFontHeight
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,GetTextKeyColor
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,MissionType::GetTableEntry
+0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,OrderTypeName
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,SetFont
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,SetTextColors
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,get
@@ -21267,6 +21311,7 @@ address,function,file,kind,target
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,operator!=
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,operator->
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,call,sprintf
+0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,deref_read,*OrderTableEntry
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,deref_read,*int
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,deref_read,*unsigned char
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_escape,Game::colors
@@ -21277,7 +21322,6 @@ address,function,file,kind,target
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,OrderQueueNode::next
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,OrderQueueNode::state
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,OrderQueueNode::target
-0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,OrderTableEntry::name
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,Rect::bottom
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,Rect::right
 0x467e50,DrawUnitStateProbe,src/ingame/info_panel.cpp,field_read,Unit::buildLeft
@@ -21622,8 +21666,9 @@ address,function,file,kind,target
 0x46a430,DrawHitPointBar,src/ingame/info_panel.cpp,global_read,g_game
 0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,call,DrawRotatedQuadOutline
 0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,call,GetObjectBounds
+0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,call,LoadNative
 0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,call,get
-0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,deref_read,*Object3do
+0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,deref_read,*void
 0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,field_escape,Unit::angles
 0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,field_read,Game::scrollX
 0x46a530,DrawSelectionBox,src/ingame/info_panel.cpp,field_read,Game::scrollY
@@ -26772,11 +26817,12 @@ address,function,file,kind,target
 0x485a40,InitUnitFromType,src/units/units.cpp,function,
 0x485a40,InitUnitFromType,src/units/units.cpp,global_read,g_game
 0x485a40,InitUnitFromType,src/units/units.cpp,member_read,TypeFlags::bits
+0x485d40,InitUnitScript,src/units/units.cpp,call,LoadNative
 0x485d40,InitUnitScript,src/units/units.cpp,call,ScriptsPublishStart
 0x485d40,InitUnitScript,src/units/units.cpp,call,get
 0x485d40,InitUnitScript,src/units/units.cpp,call,operator->
 0x485d40,InitUnitScript,src/units/units.cpp,call,operator=
-0x485d40,InitUnitScript,src/units/units.cpp,deref_read,*Object3do
+0x485d40,InitUnitScript,src/units/units.cpp,deref_read,*void
 0x485d40,InitUnitScript,src/units/units.cpp,field_read,Game::types
 0x485d40,InitUnitScript,src/units/units.cpp,field_read,ScriptsSeam::CreateObjectState
 0x485d40,InitUnitScript,src/units/units.cpp,field_read,ScriptsSeam::CreatePlayerObjectState
@@ -27902,15 +27948,16 @@ address,function,file,kind,target
 0x48a440,IsTargetingUnit,src/units/unit_targets.cpp,field_read,UnitWeaponSlot::aimTargetZOrUnitSentinel
 0x48a440,IsTargetingUnit,src/units/unit_targets.cpp,function,
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,AngleOfVector
+0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,LoadNative
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,RotatePoint2D
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,ScaledCos
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,abs
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,get
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,host_time_ms
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,call,operator->
-0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,deref_read,*ModelGroundView
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,deref_read,*unsigned char
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,deref_read,*unsigned short
+0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,deref_read,*void
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,field_read,Angles16::heading
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,field_read,CornerHeightSample::h
 0x48a490,AlignUnitToGround,src/units/unit_targets.cpp,field_read,Game::cells
@@ -28442,6 +28489,7 @@ address,function,file,kind,target
 0x48c390,SelectUnitsInBox,src/ingame/selection.cpp,mask_field,Orders_37ebe::byte 0x10
 0x48c390,SelectUnitsInBox,src/ingame/selection.cpp,mask_field,Unit::flags 0xd0
 0x48c6a0,HitTestUnitScreenHull,src/ingame/selection.cpp,call,GetObjectBounds
+0x48c6a0,HitTestUnitScreenHull,src/ingame/selection.cpp,call,LoadNative
 0x48c6a0,HitTestUnitScreenHull,src/ingame/selection.cpp,call,PointInPolygon
 0x48c6a0,HitTestUnitScreenHull,src/ingame/selection.cpp,call,RotateByAngles
 0x48c6a0,HitTestUnitScreenHull,src/ingame/selection.cpp,call,get
@@ -32535,6 +32583,7 @@ address,function,file,kind,target
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrame
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrameCount
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,HarnessViewRand
+0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,LoadNative
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,PointInRect
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,abs
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,bx_ftol
@@ -41187,6 +41236,7 @@ address,function,file,kind,target
 0x4cb4c0,RelocateObject,src/graphics/pcx.cpp,function,
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,DisplayLog3do
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,HAPI_LoadFile
+0x4cb560,Load3do,src/graphics/pcx.cpp,call,HarnessNoteModel
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,LoadDataRegisterModel
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,RelocateObject
 0x4cb560,Load3do,src/graphics/pcx.cpp,call,ReplayImport::Answered
@@ -44923,6 +44973,47 @@ address,function,file,kind,target
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputs@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
+,CheckLoadData,src/harness/harness.cpp,call,BlockVector::Size
+,CheckLoadData,src/harness/harness.cpp,call,CheckModelAddress
+,CheckLoadData,src/harness/harness.cpp,call,FailLoadData
+,CheckLoadData,src/harness/harness.cpp,call,LoadAddress
+,CheckLoadData,src/harness/harness.cpp,call,LoadDataAttached
+,CheckLoadData,src/harness/harness.cpp,call,LoadNative
+,CheckLoadData,src/harness/harness.cpp,call,NativeOrderNamed
+,CheckLoadData,src/harness/harness.cpp,call,OrderTypeName
+,CheckLoadData,src/harness/harness.cpp,call,OrderTypeValue
+,CheckLoadData,src/harness/harness.cpp,call,get
+,CheckLoadData,src/harness/harness.cpp,call,operator Feature *
+,CheckLoadData,src/harness/harness.cpp,call,operator UnitDef *
+,CheckLoadData,src/harness/harness.cpp,call,operator[]
+,CheckLoadData,src/harness/harness.cpp,call,strcmp
+,CheckLoadData,src/harness/harness.cpp,deref_read,*void
+,CheckLoadData,src/harness/harness.cpp,field_escape,UnitDef::objectname
+,CheckLoadData,src/harness/harness.cpp,field_escape,WeaponDef::modelName
+,CheckLoadData,src/harness/harness.cpp,field_read,Feature::noobject
+,CheckLoadData,src/harness/harness.cpp,field_read,Feature::object
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::defs
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::featureCount
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::features
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::poolCount
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::types
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::unitDefCount
+,CheckLoadData,src/harness/harness.cpp,field_read,Game::units
+,CheckLoadData,src/harness/harness.cpp,field_read,ModelPiece::object
+,CheckLoadData,src/harness/harness.cpp,field_read,ModelState::count
+,CheckLoadData,src/harness/harness.cpp,field_read,OrderTableEntry::name
+,CheckLoadData,src/harness/harness.cpp,field_read,OrderTableEntry::value
+,CheckLoadData,src/harness/harness.cpp,field_read,Unit::state
+,CheckLoadData,src/harness/harness.cpp,field_read,Unit::unitDefIndex
+,CheckLoadData,src/harness/harness.cpp,field_read,WeaponDef::model
+,CheckLoadData,src/harness/harness.cpp,field_read,WeaponDef::modelName
+,CheckLoadData,src/harness/harness.cpp,function,
+,CheckLoadData,src/harness/harness.cpp,global_read,g_game
+,CheckLoadData,src/harness/harness.cpp,global_read,g_missionOrderTableVec
+,CheckLoadData,src/harness/harness.cpp,global_read,modelsChecked@CheckLoadData
+,CheckLoadData,src/harness/harness.cpp,global_read,pieceChecked@CheckLoadData
+,CheckLoadData,src/harness/harness.cpp,global_write,modelsChecked@CheckLoadData
+,CheckLoadData,src/harness/harness.cpp,global_write,pieceChecked@CheckLoadData
 ,CheckLoadScenario,src/harness/harness.cpp,call,Fail
 ,CheckLoadScenario,src/harness/harness.cpp,call,FailLine
 ,CheckLoadScenario,src/harness/harness.cpp,call,sprintf
@@ -44942,6 +45033,11 @@ address,function,file,kind,target
 ,CheckManifest,src/wasm/modules.cpp,call,sprintf
 ,CheckManifest,src/wasm/modules.cpp,call,strcmp
 ,CheckManifest,src/wasm/modules.cpp,function,
+,CheckModelAddress,src/harness/harness.cpp,call,FailLoadData
+,CheckModelAddress,src/harness/harness.cpp,call,IsLoadedModelNamed
+,CheckModelAddress,src/harness/harness.cpp,call,LoadAddress
+,CheckModelAddress,src/harness/harness.cpp,call,LoadNative
+,CheckModelAddress,src/harness/harness.cpp,function,
 ,CheckOnlineVersion,src/host/win32/net.cpp,call,GetProcAddress
 ,CheckOnlineVersion,src/host/win32/net.cpp,function,
 ,CheckOnlineVersion,src/host/win32/net.cpp,global_read,g_onlineDll@src/host/win32/net.cpp
@@ -48543,6 +48639,9 @@ address,function,file,kind,target
 ,FailLoad,src/harness/harness.cpp,function,
 ,FailLoad,src/harness/harness.cpp,global_maybe_written,s_loadName@src/harness/harness.cpp
 ,FailLoad,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
+,FailLoadData,src/harness/harness.cpp,call,Fail
+,FailLoadData,src/harness/harness.cpp,call,sprintf
+,FailLoadData,src/harness/harness.cpp,function,
 ,FailReadScenario,src/harness/harness.cpp,call,Fail
 ,FailReadScenario,src/harness/harness.cpp,call,sprintf
 ,FailReadScenario,src/harness/harness.cpp,function,
@@ -49056,7 +49155,7 @@ address,function,file,kind,target
 ,FillEntry,src/host/win32/files.cpp,field_write,host_dir_entry::size
 ,FillEntry,src/host/win32/files.cpp,field_write,host_dir_entry::time_write
 ,FillEntry,src/host/win32/files.cpp,function,
-,FillExplodedPieces,src/harness/view_fill.cpp,call,Plain
+,FillExplodedPieces,src/harness/view_fill.cpp,call,LoadNativeIfLoadData
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,PlayerAt
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,RRef
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,ViewAddExplodedPiece
@@ -55800,6 +55899,7 @@ address,function,file,kind,target
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,function,
 ,HarnessAfterStep,src/harness/harness.cpp,call,BlockScanTick
+,HarnessAfterStep,src/harness/harness.cpp,call,CheckLoadData
 ,HarnessAfterStep,src/harness/harness.cpp,call,Fail
 ,HarnessAfterStep,src/harness/harness.cpp,call,FinishRun
 ,HarnessAfterStep,src/harness/harness.cpp,call,HarnessTestMode
@@ -56097,6 +56197,13 @@ address,function,file,kind,target
 ,HarnessMenuTicks,src/harness/harness.cpp,global_read,s_frameClockMs@src/harness/harness.cpp
 ,HarnessMovementEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessMovementEvent,src/harness/harness.cpp,function,
+,HarnessNoteModel,src/harness/harness.cpp,call,LoadDataAttached
+,HarnessNoteModel,src/harness/harness.cpp,deref_read,*char
+,HarnessNoteModel,src/harness/harness.cpp,function,
+,HarnessNoteModel,src/harness/harness.cpp,global_read,s_modelCount@src/harness/harness.cpp
+,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelCount@src/harness/harness.cpp
+,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelPointers@src/harness/harness.cpp
+,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelStems@src/harness/harness.cpp
 ,HarnessOrdersEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessOrdersEvent,src/harness/harness.cpp,function,
 ,HarnessPathEvent,src/harness/harness.cpp,call,HarnessTestMode
@@ -59209,6 +59316,11 @@ address,function,file,kind,target
 ,IsLiveInRebuildAllyList,src/frontend/multi.cpp,function,
 ,IsLiveTypeInRebuildAllyList,src/frontend/multi.cpp,field_read,Player::type
 ,IsLiveTypeInRebuildAllyList,src/frontend/multi.cpp,function,
+,IsLoadedModelNamed,src/harness/harness.cpp,call,_stricmp
+,IsLoadedModelNamed,src/harness/harness.cpp,function,
+,IsLoadedModelNamed,src/harness/harness.cpp,global_escape,s_modelStems@src/harness/harness.cpp
+,IsLoadedModelNamed,src/harness/harness.cpp,global_read,s_modelCount@src/harness/harness.cpp
+,IsLoadedModelNamed,src/harness/harness.cpp,global_read,s_modelPointers@src/harness/harness.cpp
 ,IsLocalAiInRefreshBattleRoomRows,src/frontend/multi.cpp,field_read,Player::active
 ,IsLocalAiInRefreshBattleRoomRows,src/frontend/multi.cpp,field_read,Player::type
 ,IsLocalAiInRefreshBattleRoomRows,src/frontend/multi.cpp,function,
@@ -59769,6 +59881,8 @@ address,function,file,kind,target
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_fatal
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_region
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_size
+,LoadDataAttached,src/state/load_data.cpp,function,
+,LoadDataAttached,src/state/load_data.cpp,global_read,s_region
 ,LoadDataCheck,src/state/load_data.cpp,call,Fatal
 ,LoadDataCheck,src/state/load_data.cpp,call,HashBytes
 ,LoadDataCheck,src/state/load_data.cpp,call,Locked::~Locked
@@ -61122,6 +61236,7 @@ address,function,file,kind,target
 ,ModelItem,src/harness/display_game.cpp,call,DlModelName
 ,ModelItem,src/harness/display_game.cpp,call,DlPutName
 ,ModelItem,src/harness/display_game.cpp,call,DlPutRaw
+,ModelItem,src/harness/display_game.cpp,call,LoadNative
 ,ModelItem,src/harness/display_game.cpp,call,PutHexFloat
 ,ModelItem,src/harness/display_game.cpp,call,PutInt
 ,ModelItem,src/harness/display_game.cpp,call,PutPieces
@@ -61627,6 +61742,14 @@ address,function,file,kind,target
 ,NanoParticles::NanoParticles,src/graphics/particles.cpp,function,
 ,NativeEconomyWorld,src/seams/economy_world.cpp,function,
 ,NativeEconomyWorld,src/seams/economy_world.cpp,global_escape,s_world@src/seams/economy_world.cpp
+,NativeOrderNamed,src/harness/harness.cpp,call,_strcmpi
+,NativeOrderNamed,src/harness/harness.cpp,deref_escape,*OrderTableEntry
+,NativeOrderNamed,src/harness/harness.cpp,field_read,OrderTableEntry::name
+,NativeOrderNamed,src/harness/harness.cpp,function,
+,NativeOrderNamed,src/harness/harness.cpp,global_escape,g_groundOrders
+,NativeOrderNamed,src/harness/harness.cpp,global_escape,g_readyOrder
+,NativeOrderNamed,src/harness/harness.cpp,global_escape,g_unitOrders
+,NativeOrderNamed,src/harness/harness.cpp,global_escape,g_vtolOrders
 ,NativePathWorld,src/seams/pathfinding_world.cpp,function,
 ,NativePathWorld,src/seams/pathfinding_world.cpp,global_escape,s_world@src/seams/pathfinding_world.cpp
 ,Ne,src/util/tdf.cpp,call,operator==
@@ -62367,8 +62490,9 @@ address,function,file,kind,target
 ,OrderKindFromName,src/orders/order_queue.cpp,call,BlockVector::Begin
 ,OrderKindFromName,src/orders/order_queue.cpp,call,BlockVector::End
 ,OrderKindFromName,src/orders/order_queue.cpp,call,LowerBoundOrderTypes
+,OrderKindFromName,src/orders/order_queue.cpp,call,OrderTypeName
 ,OrderKindFromName,src/orders/order_queue.cpp,call,_strcmpi
-,OrderKindFromName,src/orders/order_queue.cpp,field_read,OrderTableEntry::name
+,OrderKindFromName,src/orders/order_queue.cpp,deref_read,*OrderTableEntry
 ,OrderKindFromName,src/orders/order_queue.cpp,fn_ref,OrderTypeNameLess
 ,OrderKindFromName,src/orders/order_queue.cpp,function,
 ,OrderKindFromName,src/orders/order_queue.cpp,global_maybe_written,g_missionOrderTableVec
@@ -62378,6 +62502,7 @@ address,function,file,kind,target
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,function,
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,global_maybe_written,g_missionOrderTableVec
 ,OrderKindName,src/harness/harness.cpp,call,BlockVector::Begin
+,OrderKindName,src/harness/harness.cpp,call,LoadNativeIfLoadData
 ,OrderKindName,src/harness/harness.cpp,call,ReadU32At
 ,OrderKindName,src/harness/harness.cpp,deref_read,*unsigned char
 ,OrderKindName,src/harness/harness.cpp,function,
@@ -62396,6 +62521,22 @@ address,function,file,kind,target
 ,OrderTarget,src/orders/vtol_orders.cpp,call,operator Unit *
 ,OrderTarget,src/orders/vtol_orders.cpp,field_read,Order::target
 ,OrderTarget,src/orders/vtol_orders.cpp,function,
+,OrderTextAddress,src/orders/order_list.cpp,call,LoadAddress
+,OrderTextAddress,src/orders/order_list.cpp,call,LoadDataRegisterBytes
+,OrderTextAddress,src/orders/order_list.cpp,call,abort
+,OrderTextAddress,src/orders/order_list.cpp,call,malloc
+,OrderTextAddress,src/orders/order_list.cpp,call,memcpy
+,OrderTextAddress,src/orders/order_list.cpp,call,strlen
+,OrderTextAddress,src/orders/order_list.cpp,function,
+,OrderTextAddress,src/orders/order_list.cpp,global_read,s_orderTextCount@src/orders/order_list.cpp
+,OrderTextAddress,src/orders/order_list.cpp,global_write,s_orderTextCount@src/orders/order_list.cpp
+,OrderTextAddress,src/orders/order_list.cpp,global_write,s_orderTexts@src/orders/order_list.cpp
+,OrderTypeName,src/orders/order_type_entry.h,call,LoadNative
+,OrderTypeName,src/orders/order_type_entry.h,field_read,OrderTableEntry::name
+,OrderTypeName,src/orders/order_type_entry.h,function,
+,OrderTypeValue,src/orders/order_type_entry.h,call,LoadNative
+,OrderTypeValue,src/orders/order_type_entry.h,field_read,OrderTableEntry::value
+,OrderTypeValue,src/orders/order_type_entry.h,function,
 ,OrderVec3,src/movement/motion.cpp,field_write,Vec3::x
 ,OrderVec3,src/movement/motion.cpp,field_write,Vec3::y
 ,OrderVec3,src/movement/motion.cpp,field_write,Vec3::z
@@ -64961,6 +65102,7 @@ address,function,file,kind,target
 ,PutPieces,src/harness/display_game.cpp,call,DlPutInt
 ,PutPieces,src/harness/display_game.cpp,call,DlPutName
 ,PutPieces,src/harness/display_game.cpp,call,DlPutRaw
+,PutPieces,src/harness/display_game.cpp,call,LoadNative
 ,PutPieces,src/harness/display_game.cpp,call,strlen
 ,PutPieces,src/harness/display_game.cpp,field_escape,ModelState::pieces
 ,PutPieces,src/harness/display_game.cpp,field_read,ModelPiece::object
@@ -72606,6 +72748,7 @@ address,function,file,kind,target
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,FreeObjectState
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,InitObjectState
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,KnownKind
+,ScriptsApply,src/scripts/scripts_apply.cpp,call,LoadNative
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,PoseUnitModel
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,ScriptsApplyStart
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,ScriptsEventSize
@@ -73160,6 +73303,7 @@ address,function,file,kind,target
 ,SetUpLoadedGame,src/harness/harness.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [MissionSeam::LoadMissionByName]
 ,SetUpLoadedGame,src/harness/harness.cpp,indirect_call,indirect via void (*)(const char *) __attribute__((stdcall)) [MissionSeam::LoadCampaign]
 ,SetUpModel,src/harness/display_replay.cpp,call,HasAttr
+,SetUpModel,src/harness/display_replay.cpp,call,LoadNative
 ,SetUpModel,src/harness/display_replay.cpp,call,PieceName
 ,SetUpModel,src/harness/display_replay.cpp,call,PoseModel
 ,SetUpModel,src/harness/display_replay.cpp,call,ReplayFail

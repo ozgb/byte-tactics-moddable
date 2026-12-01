@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include "../state/load_data.h"
 #include <string.h>
 
 #pragma pack(push, 1)
@@ -93,7 +94,7 @@ int __stdcall ScriptsApply(const ScriptsEventHeader* e, unsigned int size)
             FreeObjectState(state);
             return 1;
         }
-        InitObjectState(state, (Object3do*)g_game->features[p->feature].object);
+        InitObjectState(state, (Object3do*)LoadNative((unsigned)g_game->features[p->feature].object));
         return 1;
     }
     Unit* unit = UnitOfOffset(e->unit);

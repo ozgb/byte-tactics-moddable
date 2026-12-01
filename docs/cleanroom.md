@@ -24,7 +24,9 @@ tools/cleanroom/build-image.sh build/scratch/cleanroom-image
 ```
 
 `Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.87.0 with its wasm32 targets (`rust-wasm`),
-wasm-tools 1.262.0 (a release tarball checked against its sha256) and Claude Code 2.1.311 (npm).
+wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8 and Claude Code 2.1.311 (npm).
+`wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`, with `lld22-libs` and `llvm22-libs`
+installed beside the `lld20` that `rust-wasm` needs; each apk is checked against its sha256, since edge drops old revisions.
 The build is the only step with network, and it runs in a throwaway build machine whose network is
 opened by `--net` on the command line, not by the Smolfile: smolvm bakes a machine's network setting
 into the packed image, and `launch.py` switches it off again for every session. The result is
@@ -248,7 +250,7 @@ the host check of `oraclegate.py` such a prefix is now an `error` with `reason: 
 The real gate needs `--game-dir` when the game is not in a Steam or GOG default place; without it the gate fails with
 "no Total Annihilation install found". `launch.py` forwards it to `broker.py --game-dir`.
 
-1. Builds the image: Rust, wasm-tools and Claude Code, with network, once.
+1. Builds the image: Rust, wasm-tools, wasm-ld and Claude Code, with network, once.
 2. `oraclekit.py export` writes the data kit the agent reads at `/data`; the clone is the agent's `/work`. On a commit
    without an `interfaces-v*` and `reference-traces-v*` tag it refuses; `--untagged` writes a kit without a version.
 3. `launch.py` runs the canary checks (it stops before the agent on any failure), then COMMAND as the unprivileged

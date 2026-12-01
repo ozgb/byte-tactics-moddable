@@ -5,6 +5,7 @@
 #include "../../interfaces/ref.h"
 #include "gaf_frame.h"
 #include "object3do.h"
+#include "../state/load_data.h"
 
 struct Vector3s {
     short x;
@@ -63,6 +64,8 @@ struct ModelPiece {
     Ref<ModelPiece> parent;
 };
 #pragma pack(pop)
+
+#define PIECE_OBJECT(piece) ((Object3do*)LoadNative((unsigned)(piece)->object))
 
 struct Unit;
 struct UnitDef;

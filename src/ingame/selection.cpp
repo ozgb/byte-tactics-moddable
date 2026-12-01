@@ -1,4 +1,5 @@
 #include "../game/orders_events.h"
+#include "../state/load_data.h"
 #include "../../interfaces/orders.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -373,7 +374,7 @@ int __stdcall HitTestUnitScreenHull(Unit* obj, Point* p)
     Vec3 o;
     Vec3 lo;
     Vec3 hi;
-    GetObjectBounds(models[(unsigned short)obj->unitDefIndex], &lo, &hi, 0);
+    GetObjectBounds(LoadNative((unsigned)models[(unsigned short)obj->unitDefIndex]), &lo, &hi, 0);
     corners[0].x = lo.x;
     corners[0].y = lo.y;
     corners[0].z = lo.z;

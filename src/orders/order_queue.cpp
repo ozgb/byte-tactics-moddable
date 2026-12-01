@@ -186,13 +186,13 @@ MissionType::MissionType(const char* name)
         int n2 = n / 2;
         OrderTableEntry* m = first;
         m += n2;
-        int less = _strcmpi(m->name, name) < 0;
+        int less = _strcmpi(OrderTypeName(*m), name) < 0;
         if (less)
             first = ++m, n -= n2 + 1;
         else
             n = n2;
     }
-    if (first != g_missionOrderTableVec.End() && _strcmpi(first->name, name) == 0) {
+    if (first != g_missionOrderTableVec.End() && _strcmpi(OrderTypeName(*first), name) == 0) {
         index = (unsigned char)(first - g_missionOrderTableVec.Begin());
         return;
     }
@@ -389,7 +389,7 @@ Order::~Order()
 static unsigned char OrderKindFromName(const char* s)
 {
     OrderTableEntry* e = LowerBoundOrderTypes(g_missionOrderTableVec.Begin(), g_missionOrderTableVec.End(), s, OrderTypeNameLess, 0);
-    if (e == g_missionOrderTableVec.End() || _strcmpi(e->name, s) != 0)
+    if (e == g_missionOrderTableVec.End() || _strcmpi(OrderTypeName(*e), s) != 0)
         return 0;
     return (unsigned char)(e - g_missionOrderTableVec.Begin());
 }
@@ -466,7 +466,7 @@ Order::Order(Unit* punit, HapiBank* file, char* name)
     flags_42 = desc.flags;
     subFlags = desc.subFlags;
 
-    char* sname = g_missionOrderTableVec[desc.kind].name;
+    const char* sname = OrderTypeName(g_missionOrderTableVec[desc.kind]);
     if (strcmp(sname, "MobileBuild") == 0 || strcmp(sname, "VTOL_MobileBuild") == 0 ||
         strcmp(sname, "BuildingBuild") == 0) {
         unitType = (unsigned short)ResolveUnitTypeKey(file, (unsigned short)unitType);
@@ -530,9 +530,9 @@ int Order::SerializeToSave(Unit* punit, HapiBank* file, char* name)
 
     char buf1[0x80];
     sprintf(buf1, "%s%s", name, "_name");
-    file->SetStringItem(buf1, g_missionOrderTableVec[kind.index].name);
+    file->SetStringItem(buf1, OrderTypeName(g_missionOrderTableVec[kind.index]));
 
-    char* s = g_missionOrderTableVec[kind.index].name;
+    const char* s = OrderTypeName(g_missionOrderTableVec[kind.index]);
     if (strcmp(s, "MobileBuild") == 0 || strcmp(s, "VTOL_MobileBuild") == 0 ||
         strcmp(s, "BuildingBuild") == 0) {
         unsigned short id = unitType;

@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "../state/load_data.h"
 #include "../state/block.h"
 #include "unit_type_set.h"
 #include <stdlib.h>
@@ -895,9 +896,9 @@ void LoadUnitTypes() {
             FatalError(objpath);
         MirrorObject(model);
         BindModelTextures(model, namebuf);
-        ((void **)g_game->types.get())[u] = model;
+        ((void **)g_game->types.get())[u] = (void*)LoadAddress(model);
         type->modelMinY = 0;
-        type->modelMaxY = GetObjectHeight(((void **)g_game->types.get())[u]);
+        type->modelMaxY = GetObjectHeight((Object3do*)model);
         type->modelSizeY = type->modelMaxY - type->modelMinY;
 
         strcpy(namebuf, type->unitname);
@@ -991,7 +992,7 @@ void FreeUnitTypes()
 
     for (unsigned short i = 1; i < g_game->unitDefCount; i++) {
         UnitDef* type = &g_game->defs[i];
-        void* p = ((void **)g_game->types.get())[i];
+        void* p = LoadNative((unsigned)((void **)g_game->types.get())[i]);
         if (p != 0) {
             GameFreeThunk(p);
             ((void **)g_game->types.get())[i] = 0;

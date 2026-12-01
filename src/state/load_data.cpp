@@ -386,6 +386,11 @@ void __cdecl LoadDataStoreByte(unsigned char* native, unsigned char value)
     m.hash = HashBytes(copy, (m.size + 7) & ~7u);
 }
 
+int __cdecl LoadDataAttached(void)
+{
+    return s_region != nullptr;
+}
+
 unsigned __cdecl LoadAddress(const void* native)
 {
     if (s_region == nullptr)

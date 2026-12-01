@@ -268,6 +268,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ai-squads | The Pass | 3 | 2400 | With the map shown and line of sight off, control groups 2, 3, 6, 7, 8 and 9 of the human slot 0 become the squads of a computer player when `ai 0` hands the slot over (the assault, escort, squad scout and spatial timers, and the rebalance of the assault squads, then a gun tower and a factory in its squads), and a block of 80 idle Core units of the human slot 2 appears where the spatial timer's next probe lands, so that the probe sees more than 64 units |
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
+| commander-respawn | Lava Highground | 2 | 600 | Game type 3 with `commander_death 2`: the first human Arm commander self-destructs and a new one is placed on a lava map, so the respawn runs its height check |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
 | console-edge | The Pass | 2 | 1500 | Console: `edge` cuts the playable width and height in at tick 2, so the computer players' build range is smaller from tick 990, and puts them back with its defaults at tick 1200 |
 | console-features | The Pass | 2 | 300 | Console: `feature`, `burnone`, `burnall`, `treedeath`, `meteor` (a shower, meteors on and off) and `sealevel` |
@@ -355,6 +356,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | allied-victory | judged | - |
 | combat-deaths | judged | - |
 | commander-death | judged | - |
+| commander-respawn | judged | - |
 | conditions-dark-side | judged | - |
 | conditions-shore-to-shore | judged | - |
 | console-economy | judged | - |

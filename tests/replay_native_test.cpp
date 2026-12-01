@@ -147,6 +147,15 @@ void __stdcall HarnessPlayersEvent(const PlayersEventHeader*, unsigned int, int)
 {
 }
 
+unsigned char FindHostSlot()
+{
+    for (unsigned char i = 0; i < 10; i++) {
+        if (g_game->players[i].type != 0 && (g_game->players[i].info->flags_97 & 1))
+            return i;
+    }
+    return 10;
+}
+
 void __stdcall HarnessWeaponsEvent(const WeaponsEventHeader*, unsigned int, int)
 {
 }

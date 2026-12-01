@@ -83,7 +83,7 @@ starts at the main menu instead, and its `input` lines set up the match through 
 | `campaign` | the rest of the line | none | Game type 1 only, and required there: the campaign file (`camps/<name>.tdf`, without the extension; names have spaces). |
 | `map` | the rest of the line | required | The map's name. Under game type 1, the mission's name in the campaign. A name the game data does not hold exits with status 2. |
 | `difficulty` | 0 to 2 | 1 | The computer players' difficulty, one value for all of them. |
-| `commander_death` | 0 or 1 | 1 | 1: the match ends when a commander dies. |
+| `commander_death` | 0, 1 or 2 | 1 | 1: the match ends when a commander dies. 2: the local player's commander is replaced where it dies and the match goes on; only game type 3 has a host whose start resources the replacement takes, so a scenario of game type 2 must not set it. |
 | `mapping` | 0 or 1 | 1 | 1: the terrain is blacked out until explored (the skirmish menu's "Terrain is blacked out until explored"). 0: the whole map is shown. |
 | `line_of_sight` | 0 or 1 | 1 | 1: line of sight is on. |
 | `los_type` | 0 or 1 | 1 | The line of sight type. |

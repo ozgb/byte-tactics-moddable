@@ -57746,7 +57746,6 @@ address,function,file,kind,target
 ,ImportBlockBefore,src/harness/replay.cpp,call,SetsOfKind
 ,ImportBlockBefore,src/harness/replay.cpp,call,memcpy
 ,ImportBlockBefore,src/harness/replay.cpp,deref_read,*unsigned char
-,ImportBlockBefore,src/harness/replay.cpp,field_read,Recording::phase
 ,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplayField::base
 ,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplayField::offset
 ,ImportBlockBefore,src/harness/replay.cpp,field_read,ReplayField::size
@@ -57759,10 +57758,8 @@ address,function,file,kind,target
 ,ImportBlockBefore,src/harness/replay.cpp,global_read,kReplayFields@src/harness/replay_schema.h
 ,ImportBlockBefore,src/harness/replay.cpp,global_read,s_blockBeforeCount
 ,ImportBlockBefore,src/harness/replay.cpp,global_read,s_kind
-,ImportBlockBefore,src/harness/replay.cpp,global_read,s_rec
 ,ImportBlockBefore,src/harness/replay.cpp,global_read,s_recording
 ,ImportBlockBefore,src/harness/replay.cpp,global_read,s_slot
-,ImportBlockBefore,src/harness/replay.cpp,global_read,s_sub
 ,ImportBlockBefore,src/harness/replay.cpp,global_write,s_blockBefore
 ,ImportBlockBefore,src/harness/replay.cpp,global_write,s_blockBeforeCount
 ,ImportBlockChanges,src/harness/replay.cpp,call,BlockBase

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T09:05:05+00:00",
+ "generated": "2026-12-01T10:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -173,7 +173,7 @@
    "spec": "done",
    "spec_pin": 72,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1201,
     "title": "Spec: Move the economy spec and implement it",
@@ -182,6 +182,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 104,
+     "title": "Update: Move economy to interfaces-v124",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/104",
+     "live": true
+    },
     {
      "number": 64,
      "title": "Implementer: impl/economy",
@@ -437,9 +444,9 @@
    "kit_note": "recordings gate",
    "recordings": 4,
    "spec": "done",
-   "spec_pin": 81,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 123,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1194,
     "title": "Spec: Write the features spec for btm",
@@ -451,16 +458,16 @@
     {
      "number": 101,
      "title": "Implementer: impl/features-publish-order",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/101",
-     "live": true
+     "live": false
     },
     {
      "number": 100,
      "title": "Fix: Order features' writes and its publishes",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/100",
-     "live": true
+     "live": false
     },
     {
      "number": 70,
@@ -487,7 +494,7 @@
    "recordings": 2,
    "spec": "done",
    "spec_pin": 85,
-   "impl": "built",
+   "impl": "building",
    "active": true,
    "issue": {
     "number": 1195,
@@ -497,6 +504,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 103,
+     "title": "Implementer: impl/ai-1423",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/103",
+     "live": true
+    },
     {
      "number": 102,
      "title": "Spec: Fix ai for the game, pin v123",
@@ -819,31 +833,31 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 122,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1290,
     "title": "Spec: Write the sound and music spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1290",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 98,
      "title": "Implementer: impl/presentation-sound",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/98",
-     "live": true
+     "live": false
     },
     {
      "number": 97,
      "title": "Docs: Sound spec for the presentation module",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/97",
-     "live": true
+     "live": false
     }
    ],
    "kit_active": false,

@@ -1122,6 +1122,16 @@ int ViewFrameEventReaches(const ViewRawEvent* e)
     return ViewIsMessageKind(e->kind) ? EventReaches(e) : 1;
 }
 
+int ViewLoadEventReaches(const ViewRawEvent* e)
+{
+    s_game = ViewHostGame();
+    s_viewer = s_game[GAME_PLAYER_INDEX];
+    s_controller = s_game[GAME_LOCAL_PLAYER];
+    s_units = RRef(s_game, GAME_UNITS);
+    s_poolCount = R16(s_game, GAME_POOL_COUNT);
+    return ViewFrameEventReaches(e);
+}
+
 static void FillMessages(PlayerView* v)
 {
     const ViewRawEvent* events;

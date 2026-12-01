@@ -5489,8 +5489,33 @@ void ViewHostFail(const char* message)
     Fail(message);
 }
 
+static void RecordFrameEvent(const ViewRawEvent* e, int tick, const unsigned char* radar)
+{
+    unsigned a;
+    ViewMessage m;
+    memset(&m, 0, sizeof m);
+    m.kind = e->kind;
+    m.flags = e->flags;
+    if (e->kind == HEV_RADAR_UNITS || e->kind == HEV_RADAR_MAPPED) {
+        m.args[0] = PrRadar(tick, e->kind, radar, e->args[1]);
+        PrEvent(tick, &m);
+        return;
+    }
+    for (a = 0; a < 6; a++)
+        m.args[a] = e->args[a];
+    PrEvent(tick, &m);
+    if (e->count > 6) {
+        m.flags = 0x8000;
+        for (a = 0; a < 6; a++)
+            m.args[a] = e->args[6 + a];
+        PrEvent(tick, &m);
+    }
+}
+
 static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count)
 {
+    if (!PrRecording() && !ViewIsMessageKind(kind))
+        return;
     if (s_viewEventCount >= sizeof s_viewEvents / sizeof s_viewEvents[0] || count > VIEW_REPORT_EVENT_ARGS) {
         Fail("testmode: more sim events than the view's event buffer holds\n");
         return;
@@ -5503,12 +5528,23 @@ static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args
     e->count = count;
     for (unsigned i = 0; i < count; i++)
         e->args[i] = args[i];
+    if (g_game->ticks == 0 && PrRecording() && ViewLoadEventReaches(e))
+        RecordFrameEvent(e, 0, NULL);
 }
 
 static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
 {
     if (!PrRecording() || size < 0)
         return;
+    if (g_game->ticks == 0) {
+        ViewRawEvent load;
+        memset(&load, 0, sizeof load);
+        load.kind = (unsigned short)kind;
+        load.count = 1;
+        load.args[1] = (unsigned)size;
+        RecordFrameEvent(&load, 0, bytes);
+        return;
+    }
     if (s_viewEventCount >= sizeof s_viewEvents / sizeof s_viewEvents[0]) {
         Fail("testmode: more sim events than the view's event buffer holds\n");
         return;
@@ -5526,7 +5562,7 @@ static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
         s_viewRadarCapacity = next;
     }
     memcpy(s_viewRadar + s_viewRadarUsed, bytes, (unsigned)size);
-    s_viewEventLoad[s_viewEventCount] = (unsigned char)(g_game->ticks == 0);
+    s_viewEventLoad[s_viewEventCount] = 0;
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5539,33 +5575,20 @@ static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
 static void RecordFrameEvents(unsigned count, unsigned tick)
 {
     unsigned i;
-    unsigned a;
     for (i = 0; i < count; i++) {
         const ViewRawEvent* e = &s_viewEvents[i];
-        if (!ViewFrameEventReaches(e))
+        if (s_viewEventLoad[i] || !ViewFrameEventReaches(e))
             continue;
-        int at = s_viewEventLoad[i] ? 0 : (int)tick;
-        ViewMessage m;
-        memset(&m, 0, sizeof m);
-        m.kind = e->kind;
-        m.flags = e->flags;
-        if (e->kind == HEV_RADAR_UNITS || e->kind == HEV_RADAR_MAPPED) {
-            m.args[0] = PrRadar(at, e->kind, s_viewRadar + e->args[0], e->args[1]);
-            PrEvent(at, &m);
-            continue;
-        }
-        for (a = 0; a < 6; a++)
-            m.args[a] = e->args[a];
-        PrEvent(at, &m);
-        if (e->count > 6) {
-            m.flags = 0x8000;
-            for (a = 0; a < 6; a++)
-                m.args[a] = e->args[6 + a];
-            PrEvent(at, &m);
-        }
+        if (e->kind == HEV_RADAR_UNITS || e->kind == HEV_RADAR_MAPPED)
+            RecordFrameEvent(e, (int)tick, s_viewRadar + e->args[0]);
+        else
+            RecordFrameEvent(e, (int)tick, NULL);
     }
     s_viewRadarUsed = 0;
 }
+
+
+
 
 static void WriteViewRow()
 {

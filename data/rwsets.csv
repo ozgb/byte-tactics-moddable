@@ -69497,6 +69497,7 @@ address,function,file,kind,target
 ,RecordForcesDestroyed,src/state/sim_effects.h,function,
 ,RecordFrameEvent,src/harness/harness.cpp,call,PrEvent
 ,RecordFrameEvent,src/harness/harness.cpp,call,PrRadar
+,RecordFrameEvent,src/harness/harness.cpp,call,ViewIsRadarKind
 ,RecordFrameEvent,src/harness/harness.cpp,call,memset
 ,RecordFrameEvent,src/harness/harness.cpp,field_read,ViewRawEvent::args
 ,RecordFrameEvent,src/harness/harness.cpp,field_read,ViewRawEvent::count
@@ -69508,6 +69509,7 @@ address,function,file,kind,target
 ,RecordFrameEvent,src/harness/harness.cpp,function,
 ,RecordFrameEvents,src/harness/harness.cpp,call,RecordFrameEvent
 ,RecordFrameEvents,src/harness/harness.cpp,call,ViewFrameEventReaches
+,RecordFrameEvents,src/harness/harness.cpp,call,ViewIsRadarKind
 ,RecordFrameEvents,src/harness/harness.cpp,field_read,ViewRawEvent::args
 ,RecordFrameEvents,src/harness/harness.cpp,field_read,ViewRawEvent::kind
 ,RecordFrameEvents,src/harness/harness.cpp,function,
@@ -77008,6 +77010,7 @@ address,function,file,kind,target
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_write,s_viewCaptureKind@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,indirect_call,indirect via void (*)(const StateWriter *) __attribute__((stdcall)) [WeaponsSeam::WriteState]
 ,ViewIsMessageKind,src/harness/view_fill.cpp,function,
+,ViewIsRadarKind,src/harness/view_fill.cpp,function,
 ,ViewLoadEventReaches,src/harness/view_fill.cpp,call,R16
 ,ViewLoadEventReaches,src/harness/view_fill.cpp,call,RRef
 ,ViewLoadEventReaches,src/harness/view_fill.cpp,call,ViewFrameEventReaches

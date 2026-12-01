@@ -97,6 +97,7 @@ unsigned ViewHostTakeEvents(const ViewRawEvent** events);
 void ViewHostFail(const char* message);
 
 int ViewIsMessageKind(unsigned kind);
+int ViewIsRadarKind(unsigned kind);
 int ViewFrameEventReaches(const ViewRawEvent* e);
 int ViewLoadEventReaches(const ViewRawEvent* e);
 

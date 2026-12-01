@@ -1108,6 +1108,11 @@ int ViewIsMessageKind(unsigned kind)
     return 0;
 }
 
+int ViewIsRadarKind(unsigned kind)
+{
+    return kind == 34 || kind == 35;
+}
+
 static int EventReaches(const ViewRawEvent* e)
 {
     const unsigned char* unit;

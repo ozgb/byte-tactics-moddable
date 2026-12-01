@@ -5647,7 +5647,7 @@ static void RecordFrameEvent(const ViewRawEvent* e, int tick, const unsigned cha
     memset(&m, 0, sizeof m);
     m.kind = e->kind;
     m.flags = e->flags;
-    if (e->kind == SIM_EVENT_RADAR_UNITS || e->kind == SIM_EVENT_RADAR_MAPPED) {
+    if (ViewIsRadarKind(e->kind)) {
         m.args[0] = PrRadar(tick, e->kind, radar, e->args[1]);
         PrEvent(tick, &m);
         return;
@@ -5718,7 +5718,7 @@ static void RecordFrameEvents(unsigned count, unsigned tick)
         const ViewRawEvent* e = &s_viewEvents[i];
         if (s_viewEventLoad[i] || !ViewFrameEventReaches(e))
             continue;
-        bool radar = e->kind == SIM_EVENT_RADAR_UNITS || e->kind == SIM_EVENT_RADAR_MAPPED;
+        bool radar = ViewIsRadarKind(e->kind) != 0;
         RecordFrameEvent(e, (int)tick, radar ? s_viewRadar + e->args[0] : nullptr);
     }
     s_viewRadarUsed = 0;

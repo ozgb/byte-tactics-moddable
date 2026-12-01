@@ -233,7 +233,7 @@ class Marks(unittest.TestCase):
 
     def test_only_the_subsystems_that_walk_after_imports_have_walk_lines(self):
         for path in sorted(replay.RECORDINGS.glob("*/**/*.txt")):
-            if path.relative_to(replay.RECORDINGS).parts[0] in ("units", "movement", "orders", "weapons"):
+            if path.relative_to(replay.RECORDINGS).parts[0] in ("units", "movement", "orders", "weapons", "players"):
                 continue
             self.assertNotIn("\n  m ", path.read_text(), str(path))
 

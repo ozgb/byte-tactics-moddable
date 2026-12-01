@@ -202,6 +202,11 @@ call 9 UpdatePlayerBody
   r Player#9.allied x:0000000000000000000100
   r Player#9.alliedBy x:0000000000000000000100
   r Player#9.rejectReason 0
+  r SideDef#0.commander "ARMCOM"
+  r SideDef#1.commander "CORCOM"
+  r SideDef#2.commander ""
+  r SideDef#3.commander ""
+  r SideDef#4.commander ""
   r VictoryDestroyAllUnits#1.satisfied 0
   r VictoryDestroyAllUnits#1.celebrated 0
   r DefeatAllUnitsKilled#1.satisfied 0
@@ -25337,11 +25342,6 @@ call 10 Apply
   r Player#8.metal f32:0x00000000
   r Player#9.energy f32:0x00000000
   r Player#9.metal f32:0x00000000
-  r SideDef#0.commander "ARMCOM"
-  r SideDef#1.commander "CORCOM"
-  r SideDef#2.commander ""
-  r SideDef#3.commander ""
-  r SideDef#4.commander ""
   r Unit#1.player Player#0
   r Unit#2.player Player#0
   r Unit#3.player Player#0

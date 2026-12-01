@@ -1,6 +1,6 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6d7e2ba2e5581daa5021390911d7d97e2a06f388
+commit 819bc762996dc560be5c7b1d3822b307738b8fe8
 scenario reference/scenarios/console-units.txt
 game_seed 453
 crt_seed 1453

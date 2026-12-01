@@ -826,6 +826,23 @@ class GlueManifestTests(unittest.TestCase):
     def test_every_subsystem_has_an_entry(self):
         self.assertEqual([m["name"] for m in self.game["modules"]], self.glue.MODULES + [self.glue.PRESENTATION])
 
+    def test_every_load_data_slot_argument_is_annotated_or_listed(self):
+        self.assertEqual(self.glue.load_data_mismatches(self.seams), [])
+
+    def test_an_unannotated_load_data_slot_argument_is_refused(self):
+        slot = next(s for s in self.seams["scripts"] if s.name == "CreateObjectState")
+        saved = slot.schema_specs
+        slot.schema_specs = [{"mode": "object", "kind": "Object3do"}]
+        try:
+            self.assertEqual(self.glue.load_data_mismatches(self.seams), [("scripts", "CreateObjectState", "model")])
+        finally:
+            slot.schema_specs = saved
+
+    def test_a_listed_object_form_argument_is_passed_as_load_data(self):
+        slot = next(s for s in self.seams["scripts"] if s.name == "ObjectStateSize")
+        self.assertEqual(slot.specs[0], {"mode": "load", "load": "model"})
+        self.assertIn("LoadAddress(model)", self.tables.split("GlueScriptsObjectStateSize(")[1].split("GlueCall")[0])
+
     def test_the_windows_and_table_ranges_do_not_meet(self):
         ranges = [(m["name"], m["data_base"], m["data_base"] + self.game["window"], m["table_base"], m["table_base"] + self.game["table_slots"])
                   for m in self.game["modules"]] + wm.fixture_ranges()

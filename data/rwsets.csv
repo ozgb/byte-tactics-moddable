@@ -54576,9 +54576,9 @@ address,function,file,kind,target
 ,GlueScriptsNewUnitScript,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsNewUnitScript,src/wasm/glue_tables.cpp,global_escape,s_scriptsGlue
 ,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueCall
-,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadAddress
 ,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64

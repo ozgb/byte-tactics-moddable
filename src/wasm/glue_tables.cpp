@@ -3950,7 +3950,7 @@ unsigned int __stdcall GlueScriptsObjectStateSize(Object3do* model)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 14, model);
+    slotArgs[0].i32 = (int)LoadAddress(model);
     GlueCall(glue, 14, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned int)slotArgs[0].i32;

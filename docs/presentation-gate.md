@@ -195,7 +195,7 @@ What the host puts in the module's memory:
   slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
   than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
-- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ` and `map`, passed to `Load`
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType` and the page bits (`pageBitCount` and `pageBits`), passed to `Load`
   once, before the first frame is hosted.
 
 `Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The

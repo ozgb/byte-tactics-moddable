@@ -126,7 +126,7 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
 6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order.
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
-that is `reserved` is zero and is part of S. S is 1480 bytes (104, ten players and the 336 of the tail header) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
+that is `reserved` is zero and is part of S. S is 1476 bytes (104, ten players and the 332 of the tail header) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
 
 **The `view` row.** `<tick> view <16 hex>` follows the `tick` row of the same tick, and is the trace hash
 (`docs/trace-format.md`, section 3) from the offset basis of S taken as one run: 8-byte little-endian words with the word step
@@ -188,7 +188,7 @@ ally's unit not at all. Radar does not put a unit in `units`; it makes a blip.
 | `id`, `unitDefIndex`, `owner` | `units[i].id`, `unitDefIndex`, `playerIndex` | every unit in the table |
 | `relation` | the owner against `viewer`, `controller` and `players[viewer].allied`; `VIEW_RELATION_SELECTABLE` when bit 0x20 of `units[i].flags` is set, `buildLeft` is 0, `postTransferHoldoff` is 0 and the unit is carried by none or by a carrier with bit 0x40000000 set | every unit |
 | `x`, `y`, `z`, `heading`, `pitch` | `units[i].pos.x`, `pos.y`, `pos.z`, `heading`, `pitch` | every unit |
-| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits stay (version 2.2); for a unit not own, only bits 0x200 (sonar has it) and 0x10000000 (alive) | as said |
+| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits (bits 22 to 25) are cleared too, the presentation derives them ("What is not sim"); for a unit not own, only bits 0x200 (sonar has it) and 0x10000000 (alive) | as said |
 | `activateFlags`, `immobile` | `units[i].activateFlags`, and the unit's mobility | every unit |
 | `ground` | 1 when the unit's mode is 1: it draws in the first pass, under projectiles | every unit |
 | `health` | `units[i].health` | every unit; the bar of a unit not the viewer's is drawn only when its definition allows it |
@@ -426,7 +426,8 @@ presentation state.
 Presentation reads these and owns them; they are presentation state, not facts of the view:
 
 - the selection: bit 0x10 of `Unit.flags`, taken out of the judged state by #1050, and the selection state bits 6 and
-  7 (`selectState`), taken out by #1132; the view clears all three from `ViewUnit.flags` (version 2.1). The build menu's page bits of `Unit.flags` are not cleared (version 2.2);
+  7 (`selectState`), taken out by #1132; the view clears all three from `ViewUnit.flags` (version 2.1);
+- the build menu's page bits, bits 22 to 25 of `Unit.flags`: the view clears them. The module derives page 1 for a unit whose type has more than one page from loaded data, and a loaded save's bits are `PresentationLoad.pageBits`;
 - the camera, its position and the screen shake's offset;
 - the unit and the feature under the cursor (the hover unit), and the hot spots of the radar picture's blips;
 - the order mode the cursor is in, and the build placement's height;
@@ -521,7 +522,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `ModelState::count` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `ModelState::owner` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `ModelState::pieces` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
-| `ModelState::pos` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in; `ViewUnitMore.poseX`, `poseY` and `poseZ` (More of a unit) are the pose it was last made at. |
+| `ModelState::pos` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `ModelState::root` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `ModelState::shadow` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `Order::created` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
@@ -611,7 +612,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Unit::field_18` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::field_1e` | `ViewUnit.stockpile` (Units) and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::fireOrder` | `ViewUnit.fireOrder` (Units). |
-| `Unit::flags` | `ViewUnit.flags` (Units), cut by its rule; bit 0x10 and bits 6 and 7 (`selectState`) are presentation state, and the build menu's page bits are in the view. |
+| `Unit::flags` | `ViewUnit.flags` (Units), cut by its rule; bit 0x10 and bits 6 and 7 (`selectState`) and the build menu's page bits are presentation state. |
 | `Unit::group` | `ViewUnit.group` (Units). |
 | `Unit::health` | `ViewUnit.health` (Units). |
 | `Unit::id` | `ViewUnit.id` (Units). |
@@ -631,7 +632,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Unit::selectable` | `ViewUnit.relation`, bit `VIEW_RELATION_SELECTABLE` (Units). |
 | `Unit::selected` | Presentation state: the selection ("What is not sim"). |
 | `Unit::speed` | `ViewUnit.buildLeft` (Units): the same four bytes, read as the build progress. |
-| `Unit::state` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in; `ViewUnitMore.poseX`, `poseY` and `poseZ` (More of a unit) are the pose it was last made at. |
+| `Unit::state` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `Unit::unitDefIndex` | `ViewUnit.unitDefIndex` (Units). |
 | `Unit::unknown_4c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::weapon` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |

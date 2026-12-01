@@ -536,6 +536,7 @@ one byte of the record's layout; it is not an argument kind.
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
   | weapons | `DebrisFace.texPic` | a frame of that table, which weapons writes from `GetGafFrame`'s result |
   | weapons | `GafSrc1.ptr` to `GafSrc3.ptr`, `GafSources.ptr` | sequences of the fx GAF (`Game.src1` to `Game.src3`, `Game.sources`) |
+  | weapons | `DamageTableEntry.name` (`WeaponDef.table`'s entries) | the name of a damage table entry, a zero-terminated string in load data that a module reads and never writes; the host copies each name into the `load_data` region when it loads the weapon types and the field holds the copy's address, never a block offset (the native build keeps its native pointers) |
   | weapons | `GafLists.ptr` | the three explosions of `Game.lists`, frame tables the engine makes at load rather than reads from a GAF |
 
   A module gets these addresses from such fields, from the GAF services (section 9.3) and from the
@@ -558,7 +559,12 @@ one byte of the record's layout; it is not an argument kind.
   | a face, 32 bytes | the fill colour (0); the number of vertices (4); the pointer to its 16-bit vertex indices (12); the flags word (28), whose bit 0 says the face is textured, bit 1 that it takes its picture from a sequence and bit 2 that it is shaded; the picture word (16), the number of the face's sequence (its index and duration) when bit 1 is set, else 0 or a pointer to a frame of load data (a texture) or to a string of the model; the sequence (24), a pointer to a frame table when bit 1 is set; the texture kind (20), whose low byte is the kind of the sequence |
 
   The faces of a node are in the order the game holds them once loaded, which is not the order of the file (the loader
-  sorts them): a module reads that order from the copy and never computes it. A pointer field of a model that is not in
+  sorts them): a module reads that order from the copy and never computes it. The host writes the picture word (16, the
+  sequence's index and duration, 4 bytes) of each face whose bit 1 is set, and sets the sequence (24) to 0 when the game's
+  sequence ends, once per tick: after the game steps its sequences, which is after phase 5 (features) and before the wind
+  phase, so a module that reads a face after the wind phase reads the word the game holds. The host writes it into every copy it made of a model with such
+  a face, from the game's own model, so that the copy always shows what native code reads; a module never writes these
+  words, and the host writes no other word of a copy after it made it. A pointer field of a model that is not in
   the list above is not one a module may follow.
 
   A loaded compiled script (a unit type's `.cob` file) is load data in the same way: the host copies the whole file, as

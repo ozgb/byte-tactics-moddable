@@ -1017,7 +1017,7 @@ bool ReplayLoadSideKind(unsigned kind)
 
 bool ReplayLoadSideText(unsigned kind)
 {
-    return kind == ROK_ORDERENTRY;
+    return kind == ROK_ORDERENTRY || kind == ROK_DAMAGETABLEENTRY;
 }
 
 void ReplayForgetLoadTexts()

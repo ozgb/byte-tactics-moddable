@@ -1,4 +1,5 @@
 struct,field,holder,offset,words,issue,kind,note
+,,?Reserve@?$BlockVector@UOrderTableEntry@@@@QAEXI@Z,0x0+0x19*k,2,#353,,"Mission order table entries' value and name strings with WASM modules: load data addresses (#1391), loaded at start, so the strings stay outside the block"
 ,,CMemoryCache CCH,0x12+0x67*k,2992,,load,PieceRec.desc of an exploded piece (chunk +0x38): the loaded 3DO piece; other words are vertex bytes
 ,,FEATURE ANIM DATA #1,0x1+0x600*k,51,,load,"FeatureAnim.src (0xc, stride 0x30): animation frames from the loaded GAF (its offsets fall under rows of more than one class: not-a-pointer, outside; classed outside because some offset is a pointer field)"
 ,,LoadFeatureType,0xa8+0x100*k,229,,load,"Feature.object (0x98), anims (0xa8), animTable (0xac), shadowTable (0xb0), seqburn (0xb4), seqburnshad (0xb8), seqdie (0xbc), seqreclamate (0xc4), anim.src (0xd4): loaded with the feature types; target names change with the heap layout"

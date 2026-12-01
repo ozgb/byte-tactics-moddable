@@ -63979,14 +63979,13 @@ address,function,file,kind,target
 ,PhReaderClose,src/harness/presentation_host.cpp,function,
 ,PhReaderNext,src/harness/presentation_host.cpp,call,ErrorText
 ,PhReaderNext,src/harness/presentation_host.cpp,call,Read32
+,PhReaderNext,src/harness/presentation_host.cpp,call,ReadBytes
 ,PhReaderNext,src/harness/presentation_host.cpp,call,memcpy
 ,PhReaderNext,src/harness/presentation_host.cpp,call,memset
-,PhReaderNext,src/harness/presentation_host.cpp,deref_read,*unsigned char
 ,PhReaderNext,src/harness/presentation_host.cpp,deref_write,*char
 ,PhReaderNext,src/harness/presentation_host.cpp,field_maybe_written,PresentationEvent::message
 ,PhReaderNext,src/harness/presentation_host.cpp,field_read,PhFrameRecord::frame
 ,PhReaderNext,src/harness/presentation_host.cpp,field_read,PhReader::at
-,PhReaderNext,src/harness/presentation_host.cpp,field_read,PhReader::data
 ,PhReaderNext,src/harness/presentation_host.cpp,field_read,PhReader::events
 ,PhReaderNext,src/harness/presentation_host.cpp,field_read,PhReader::expect
 ,PhReaderNext,src/harness/presentation_host.cpp,field_read,PhReader::hasView
@@ -64003,7 +64002,6 @@ address,function,file,kind,target
 ,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhFrameRecord::tick
 ,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhFrameRecord::view
 ,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhFrameRecord::viewSize
-,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhReader::at
 ,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhReader::expect
 ,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhReader::hasView
 ,PhReaderNext,src/harness/presentation_host.cpp,field_write,PhReader::viewSize
@@ -64014,18 +64012,19 @@ address,function,file,kind,target
 ,PhReaderNext,src/harness/presentation_host.cpp,function,
 ,PhReaderOpen,src/harness/presentation_host.cpp,call,PhReadHeader
 ,PhReaderOpen,src/harness/presentation_host.cpp,call,PhReaderClose
+,PhReaderOpen,src/harness/presentation_host.cpp,call,fread
 ,PhReaderOpen,src/harness/presentation_host.cpp,call,malloc
 ,PhReaderOpen,src/harness/presentation_host.cpp,call,memcmp
 ,PhReaderOpen,src/harness/presentation_host.cpp,call,memset
-,PhReaderOpen,src/harness/presentation_host.cpp,deref_read,*unsigned char
 ,PhReaderOpen,src/harness/presentation_host.cpp,deref_write,*char
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_maybe_written,PhReader::header
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_read,PhReader::events
+,PhReaderOpen,src/harness/presentation_host.cpp,field_read,PhReader::size
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_read,PhReader::view
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::at
-,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::data
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::events
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::expect
+,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::file
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::size
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::view
 ,PhReaderOpen,src/harness/presentation_host.cpp,function,
@@ -64996,7 +64995,6 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,call,ftell
 ,PresentHandOver,src/harness/harness.cpp,call,host_exit
 ,PresentHandOver,src/harness/harness.cpp,call,host_log
-,PresentHandOver,src/harness/harness.cpp,call,malloc
 ,PresentHandOver,src/harness/harness.cpp,call,sprintf
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhFeed::close
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhFeed::state
@@ -65024,6 +65022,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentUiView
 ,PresentHandOver,src/harness/harness.cpp,function,
 ,PresentHandOver,src/harness/harness.cpp,global_escape,bits@PresentHandOver
+,PresentHandOver,src/harness/harness.cpp,global_escape,data@PresentHandOver
 ,PresentHandOver,src/harness/harness.cpp,global_escape,s_feedPath@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_escape,s_modulePath@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_escape,s_presentPath@src/harness/harness.cpp
@@ -65594,6 +65593,11 @@ address,function,file,kind,target
 ,ReadBoxInto,src/scripts/cob.cpp,call,HapiBank::ReadBox
 ,ReadBoxInto,src/scripts/cob.cpp,call,memcpy
 ,ReadBoxInto,src/scripts/cob.cpp,function,
+,ReadBytes,src/harness/presentation_host.cpp,call,fread
+,ReadBytes,src/harness/presentation_host.cpp,field_read,PhReader::at
+,ReadBytes,src/harness/presentation_host.cpp,field_read,PhReader::file
+,ReadBytes,src/harness/presentation_host.cpp,field_write,PhReader::at
+,ReadBytes,src/harness/presentation_host.cpp,function,
 ,ReadCommandLine,src/game/match_setup.cpp,call,Fatal
 ,ReadCommandLine,src/game/match_setup.cpp,call,MatchSetupBlockBytesValid
 ,ReadCommandLine,src/game/match_setup.cpp,call,MatchSetupSearchStepsValid

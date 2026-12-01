@@ -3,7 +3,7 @@
 
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 2
-// Minor version of the view, changed when a field is added in space the block left unused or a field drops bits.
+// Minor version of the view, changed when a field is added in space the block left unused or after its last member, or a field drops bits.
 #define VIEW_VERSION_MINOR 2
 
 // The players a match can have; index 10, no player, never has a row.

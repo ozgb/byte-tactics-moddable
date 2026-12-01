@@ -315,6 +315,27 @@ def test_every_x_client_goes_through_xwrap() -> None:
     assert lines[start + 1].strip().startswith("self.xwrap(cmd)")
 
 
+def test_modules_switches() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        built = Path(tmp) / "build"
+        built.mkdir()
+        (built / "CMakeCache.txt").write_text("")
+        exe = built / "TotalA.exe"
+        assert playtest.modules_switches(exe, False, None) == []
+        assert playtest.modules_switches(exe, False, "features") == ["-modules=features"]
+        assert playtest.modules_switches(exe, False, "features,players") == ["-modules=features,players"]
+        assert playtest.modules_switches(exe, True, None) == ["-modules=native"]
+        assert playtest.modules_switches(exe, True, "features") == ["-modules=native"]
+        assert playtest.modules_switches(Path(tmp) / "orig" / "TotalA.exe", False, "features") == []
+
+
+def test_check_modules() -> None:
+    assert playtest.check_modules("features") is None
+    assert playtest.check_modules("features,players") is None
+    for bad in ("", "a,,b", "a b", "-modules=a", "native,native"):
+        assert playtest.check_modules(bad) is not None, bad
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -33,6 +33,8 @@ difference does not fail an end-of-tick check: the state stays the verdict.
 The sim event digests (`bt-event-digest 2`) are then compared on their `tick` lines alone, and the first differing record is named under the same rule (tools/tracediff.py `--events --end-of-tick`).
 The display digests and lists are compared on frame numbers, ticks, counts and `set`, and on items as sorted `<layer> <item>` lines (tools/displaylog.py `--end-of-tick`).
 
+`--check --modules NAME[,NAME...]` plays every scenario with `-modules=NAME[,NAME...]`: only the named modules run in WASM and the rest as native code, the isolated check of one clean-room module (#1437). It is never a gate pass: the cache neither stores nor answers it, and the result line names the modules. With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
+
 `--check --both-modes` plays every scenario once in WASM and once with `-modules=native` in one pool (each line names its
 mode, the sound logs and block pointer scans are kept apart per mode) and passes only when both modes equal the stored traces.
 An exe with accesslog.attr beside it (an access-log build, tools/accesslog.py) is played without the block pointer scan, and
@@ -479,24 +481,26 @@ def should_retry(message: str) -> bool:
 
 
 LOAD_WINDOW = " load"
+NESTING = "nesting"
 
 
 def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
     """The most fuel one window burned in a run, by module: {module: (fuel, tick)} for its ticks and {module + LOAD_WINDOW: (fuel, tick)} for the load; empty when the run wrote no fuel.txt (native modules).
 
-    The window of the load, before tick 1, is its own entry (tick 0, or -1 when the game was not yet made).
+    The window of the load, before tick 1, is its own entry (tick 0, or -1 when the game was not yet made). The deepest call stack of modules
+    the run made is the entry NESTING: (depth, tick).
     """
     if not path.is_file():
         return {}
     lines = path.read_text().splitlines()
-    if not lines or lines[0] != "bt-fuel 2":
-        raise tracediff.Error(f"{path}: not a bt-fuel 2 file")
+    if not lines or lines[0] != "bt-fuel 3":
+        raise tracediff.Error(f"{path}: not a bt-fuel 3 file")
     found = {}
     for line in lines[1:]:
         module, window, fuel, tick = line.split("\t")
-        if window not in ("tick", "load"):
-            raise tracediff.Error(f"{path}: window {window!r} is neither tick nor load")
-        found[module + (LOAD_WINDOW if window == "load" else "")] = (int(fuel), int(tick))
+        if window not in ("tick", "load", NESTING):
+            raise tracediff.Error(f"{path}: window {window!r} is neither tick, load nor {NESTING}")
+        found[NESTING if window == NESTING else module + (LOAD_WINDOW if window == "load" else "")] = (int(fuel), int(tick))
     return found
 
 
@@ -518,7 +522,8 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
     missing = [name for name in scenarios if not fuel.get(name)]
     for name in scenarios:
         for module, (burned, tick) in sorted(fuel.get(name, {}).items()):
-            print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
+            if module != NESTING:
+                print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
     for name in missing:
         print(f"{label}fuel {name}: no {FUEL_FILE}: the run counted no fuel")
     largest: dict[str, tuple[int, str, int]] = {}
@@ -526,8 +531,13 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
         for module, (burned, tick) in fuel.get(name, {}).items():
             if module not in largest or burned > largest[module][0]:
                 largest[module] = (burned, name, tick)
+    ran = len(scenarios) - len(missing)
     for module, (burned, name, tick) in sorted(largest.items()):
-        print(f"{label}fuel max: {module} {burned} per {"load" if module.endswith(LOAD_WINDOW) else "tick"} ({name}, {fuel_at(tick)}) over {len(scenarios) - len(missing)} scenarios")
+        if module != NESTING:
+            print(f"{label}fuel max: {module} {burned} per {"load" if module.endswith(LOAD_WINDOW) else "tick"} ({name}, {fuel_at(tick)}) over {ran} scenarios")
+    if NESTING in largest:
+        depth, name, tick = largest[NESTING]
+        print(f"{label}nesting max: {depth} module calls on the stack ({name}, {fuel_at(tick)}) over {ran} scenarios")
     return 1 if missing else 0
 
 
@@ -1970,8 +1980,10 @@ def report_cleanroom(exe: Path) -> None:
 def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = False, poison: bool = False,
                  steps_per_frame: int | None = None, quirks: str | None = None,
                  save_blockptrs: Path | None = None, roundtrip: str | None = None, both_modes: bool = False,
-                 end_of_tick: bool = False, keep_going: bool = False) -> None:
+                 end_of_tick: bool = False, keep_going: bool = False, modules: str | None = None) -> None:
     report_cleanroom(exe)
+    if modules:
+        print(f"modules: {modules} run in WASM and the rest as native code{', and the native half runs every module native' if both_modes else ''}: not a gate pass", flush=True)
     scenarios = scenario_files()
     column = STATE if end_of_tick else DIGEST
     modes = default_modes(both_modes)
@@ -2157,7 +2169,9 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
         if pointers or sound_bad or ui_bad or events_bad or display_bad or frame_bad or view_bad or presentation_bad or save_bad or setup_bad or display_replay_bad:
             sys.exit(1)
         if tier:
-            print(tier_message(len(scenarios), head_commit()))
+            print(tier_message(len(scenarios), head_commit(), modules))
+        elif modules:
+            print(f"all scenarios equal at {head_commit()}{modules_note(modules)}")
         return
 
     if mode_of(bad[0]) == "native":
@@ -2252,9 +2266,14 @@ def head_commit() -> str:
     return sha[:12] if sha else "unknown"
 
 
-def tier_message(count: int, sha: str) -> str:
-    """The line a passing --tier run ends with: the tier and the commit, and that the full suite is a separate run."""
-    return (f"gate tier passed: {count} scenarios equal at {sha}; the full --check is the gate of the changes "
+def modules_note(modules: str | None) -> str:
+    """The suffix of a result line that names the modules a --modules run loaded as WASM (empty without --modules)."""
+    return f" (modules: {modules})" if modules else ""
+
+
+def tier_message(count: int, sha: str, modules: str | None = None) -> str:
+    """The line a passing --tier run ends with: the tier and the commit, and that the full suite is a separate run (the modules of a --modules run)."""
+    return (f"gate tier passed: {count} scenarios equal at {sha}{modules_note(modules)}; the full --check is the gate of the changes "
             f"that reference/README.md, \"Gate\", lists")
 
 
@@ -2583,6 +2602,8 @@ def main() -> None:
                     help="--check: play only GATE_TIER, the pull request gate (not the gate of the changes that need the full suite)")
     ap.add_argument("--native-modules", action="store_true",
                     help="--check: play every scenario with -modules=native, so that the modules run as native code (the default runs them in WASM; sets BT_NATIVE_MODULES=1 for tools/playtest.py)")
+    ap.add_argument("--modules", metavar="NAME[,NAME...]",
+                    help="--check: play every scenario with -modules=NAME[,NAME...], so that only the named modules run in WASM and the rest as native code (the isolated check of a clean-room module); never a gate pass: not cached, and the result line names the modules; with --both-modes the native half runs every module native; not with --native-modules")
     ap.add_argument("--both-modes", action="store_true",
                     help="--check: play every scenario twice in one pool, once with the modules in WASM and once with -modules=native, and pass only when both modes equal the stored traces (the gate)")
     ap.add_argument("--no-lock", action="store_true",
@@ -2625,6 +2646,12 @@ def main() -> None:
         ap.error("--poison needs --check")
     if args.native_modules and not args.check:
         ap.error("--native-modules needs --check")
+    if args.modules is not None and not args.check:
+        ap.error("--modules needs --check")
+    if args.modules is not None and args.native_modules:
+        ap.error("--modules cannot be combined with --native-modules: the modules run native there already")
+    if args.modules is not None and (why := playtest.check_modules(args.modules)):
+        ap.error(f"--modules {why}")
     if args.both_modes and (not args.check or args.native_modules or args.quirks is not None):
         ap.error("--both-modes needs --check, and cannot be combined with --native-modules or --quirks")
     if args.no_lock and not args.check:
@@ -2633,6 +2660,10 @@ def main() -> None:
         ap.error("--no-cache needs --check")
     if args.native_modules:
         os.environ["BT_NATIVE_MODULES"] = "1"
+    if args.modules is not None:
+        os.environ["BT_MODULES"] = args.modules
+    else:
+        os.environ.pop("BT_MODULES", None)
     if args.save_blockptrs and (not args.check or args.quirks is not None):
         ap.error("--save-blockptrs needs --check, and cannot be combined with --quirks")
     if args.tier and not args.check:
@@ -2674,7 +2705,7 @@ def main() -> None:
         if mismatch is not None:
             sys.exit(f"FAIL: {mismatch}")
     key = None
-    if not args.no_cache and not args.save_blockptrs:
+    if not args.no_cache and not args.save_blockptrs and args.modules is None:
         key = gate_key(exe, {"tier": args.tier, "mode": "both" if args.both_modes else "native" if args.native_modules else "wasm",
                              "steps_per_frame": args.steps_per_frame, "quirks": args.quirks, "roundtrip": args.roundtrip,
                              "poison": args.poison, "end_of_tick": args.end_of_tick}, ROOT)
@@ -2694,7 +2725,7 @@ def main() -> None:
         sys.stdout = tee
         try:
             check_traces(exe, args.game_dir, args.parallel, args.tier, args.poison, args.steps_per_frame,
-                         args.quirks, args.save_blockptrs, args.roundtrip, args.both_modes, args.end_of_tick, args.keep_going)
+                         args.quirks, args.save_blockptrs, args.roundtrip, args.both_modes, args.end_of_tick, args.keep_going, args.modules)
         finally:
             sys.stdout = tee.stream
         if key is not None:

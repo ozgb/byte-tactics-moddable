@@ -95,6 +95,7 @@ uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/test
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.ignore-null-death-record.txt --game-dir ~/.ta
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-ai.patrol-null-enemy-skip.txt --game-dir ~/.ta
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.skip-empty-yardmap.txt --game-dir ~/.ta
+uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.initial-order-missing-field-zero.txt --game-dir ~/.ta
 ```
 
 Each runs to the last tick. With the `quirks` line removed, the exe faults at the guard's tick, as 3.1c does, and
@@ -496,6 +497,7 @@ pool plays every scenario once in WASM and once native (each line ends its name 
 the sound logs, frames, saves, block pointer scans and fuel are judged per mode and their lines start with the mode),
 and it exits 0 only when both modes do. The first difference in either mode stops every run of the pool, and its `DIFF`
 line names the mode. `--tier` is still one mode, unless it is given `--both-modes` too.
+`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 45 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
 Every game run of a `--check` holds one of the machine's run slots for its whole run: `bt-gate-slot-<i>` files in `$XDG_RUNTIME_DIR`
 (`/tmp` without it), each taken with `flock`, so that a slot is free again when its holder dies. There are half the CPUs of them, at most
 `GATE_SLOTS` (10, beside `MAX_PARALLEL`; `BT_GATE_SLOTS` overrides), and all the gates on the machine together play at most that

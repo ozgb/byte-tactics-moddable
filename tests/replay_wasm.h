@@ -8,6 +8,7 @@ bool ReplayWasmActive();
 const char* ReplayWasmSubsystem();
 void ReplayWasmReload();
 void ReplayWasmUseSeam();
+void ReplayWasmReloadPair(const char* directory, const char* first, const char* second);
 void ReplayWasmNoBudgets();
 unsigned char* ReplayWasmLinear(unsigned address);
 unsigned ReplayWasmLoadDataBase();

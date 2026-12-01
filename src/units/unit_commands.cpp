@@ -31,6 +31,9 @@ struct UnitDefMaxHealthView {
 #include "../orders/mission_type.h"
 
 #include "unit_commands.h"
+#include "../../interfaces/quirks.h"
+#include "../state/sim_globals.h"
+#include "../../link/globals.h"
 #include "../util/ftol.h"
 
 union MissionSlot {
@@ -44,7 +47,7 @@ struct Outs_t {
 };
 
 // FUNCTION: 0x487bf0
-void __stdcall RunInitialMission(Unit* unit, char* text, const Ref<Unit>* units, int unitCount)
+void __stdcall RunInitialMission(Unit* unit, char* text, const Ref<Unit>* units, int unitCount, InitialMissionCarry* carry)
 {
     int count;
     struct { float f1, f2; int n; Vec3 pos; int move; } L;
@@ -52,6 +55,9 @@ void __stdcall RunInitialMission(Unit* unit, char* text, const Ref<Unit>* units,
     char buf[256];
     int processed = 0, selected = 0;
     struct { float wf; float pf; int fire; } M2;
+
+    L.f1 = g_quirks.initialOrderMissingFieldZero ? 0.0f : carry->f1;
+    L.f2 = g_quirks.initialOrderMissingFieldZero ? 0.0f : carry->f2;
 
     while (*text != 0) {
         if (isspace(*text)) {
@@ -206,6 +212,8 @@ void __stdcall RunInitialMission(Unit* unit, char* text, const Ref<Unit>* units,
         }
         }
     }
+    carry->f1 = L.f1;
+    carry->f2 = L.f2;
     if (processed) {
         unit->flags &= ~0x20u;
         if (selected == 0)
@@ -274,12 +282,13 @@ void __cdecl CreateMissionUnits()
         }
     }
     const Ref<Unit>* table = n > 0 ? &units[0] : nullptr;
+    InitialMissionCarry carry = {0.0f, 0.0f};
     for (int j = 0; j < n; j++) {
         MissionUnitInfo info;
         MissionUnitInfo* e = &info;
         g_seams.mission->GetMissionUnit(j, e);
         if (e->initialMission && units[j])
-            RunInitialMission(units[j], e->initialMission, table, n);
+            RunInitialMission(units[j], e->initialMission, table, n, &carry);
     }
     if (n <= 0)
         g_seams.players->DeactivateConditions(g_game->list_391ed);

@@ -97,10 +97,17 @@ run replay_wasm_self_publish replay_native_test "$bindir/replay_native_test.exe"
 cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"
 # shellcheck disable=SC2086
 $runner "$bindir/replay_native_test.exe" --wasm "$bindir/orders_nested_refused.wasm" --no-budgets tests/wasm/fixtures/orders_nested_refused.txt </dev/null | tee "$logs/replay_wasm_nested_refused.log" || true
-grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_nested_refused.log"
+grep -q "slot Apply: called past the cap of [0-9]* module calls on the stack" "$logs/replay_wasm_nested_refused.log"
+cp tests/wasm/fixtures/units_nesting.wasm tests/wasm/fixtures/players_nesting.wasm "$bindir/"
+# shellcheck disable=SC2086
+$runner "$bindir/replay_native_test.exe" --nesting "$bindir" </dev/null | tee "$logs/replay_wasm_nesting.log"
+grep -q "^PASS: a call past the cap is refused" "$logs/replay_wasm_nesting.log"
+if grep -q "^FAIL" "$logs/replay_wasm_nesting.log"; then
+  exit 1
+fi
 cp tests/wasm/fixtures/units_pass_deliver.wasm "$bindir/"
 run replay_wasm_pass_deliver replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/units_pass_deliver.wasm" --no-budgets tests/wasm/fixtures/units_pass_deliver.txt
 cp tests/wasm/fixtures/units_pass_nested_refused.wasm "$bindir/"
 # shellcheck disable=SC2086
 $runner "$bindir/replay_native_test.exe" --wasm "$bindir/units_pass_nested_refused.wasm" --no-budgets tests/wasm/fixtures/units_pass_nested_refused.txt </dev/null | tee "$logs/replay_wasm_pass_nested_refused.log" || true
-grep -q "slot Apply: called inside the Apply of a publish to its own inbox" "$logs/replay_wasm_pass_nested_refused.log"
+grep -q "slot Apply: called past the cap of [0-9]* module calls on the stack" "$logs/replay_wasm_pass_nested_refused.log"

@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v68` is the fixed target for anyone writing a new
+The git tag `reference-traces-v69` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v68`**.
+code as a base. This page names the current tag: **`reference-traces-v69`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v68`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v68
+git checkout reference-traces-v69
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -139,7 +139,7 @@ dumps with `tools/tracediff.py`:
 
 ```sh
 export WINEARCH=win64
-git checkout reference-traces-v68
+git checkout reference-traces-v69
 uv run tools/reference.py HEAD                                # build build/reference/HEAD/TotalA.exe
 uv run tools/tracediff.py --traces ref/trace.txt mine/trace.txt   # first tick and phase that differ
 uv run tools/tracediff.py --dumps ref/dump.txt mine/dump.txt --at <tick> <phase>
@@ -213,7 +213,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v68`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v69`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -221,7 +221,7 @@ the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `re
 `reference-traces-v54`, and the kit at `interfaces-v66`, on the commit of `reference-traces-v55`, pairs with it, as do the kits at `interfaces-v67` and
 `interfaces-v68`, the kit at `interfaces-v69`, on the commit of `reference-traces-v56`, pairs with it, as does the kit at `interfaces-v70`,
 and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs with it, as do the kits at `interfaces-v72` and
-`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kits from `interfaces-v90` to `interfaces-v92`, on the commit of `reference-traces-v60`, pair with it, the kits from `interfaces-v93` to `interfaces-v96`, on the commit of `reference-traces-v61`, pair with it, the kits from `interfaces-v97` to `interfaces-v98`, on the commit of `reference-traces-v62`, pair with it, the kits from `interfaces-v99` to `interfaces-v101`, on the commit of `reference-traces-v63`, pair with it, and the kit `interfaces-v102`, on the commit of `reference-traces-v64`, pairs with it, the kits from `interfaces-v103` to `interfaces-v113`, on the commit of `reference-traces-v65`, pair with it, the kits from `interfaces-v114` to `interfaces-v116`, on the commit of `reference-traces-v66`, pair with it, the kits from `interfaces-v117` to `interfaces-v118`, on the commit of `reference-traces-v67`, pair with it, and the kits from the next `interfaces` tag after those (v119 or later) on, on the commit of `reference-traces-v68`, pair with it, until the next `reference-traces` tag.
+`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kits from `interfaces-v90` to `interfaces-v92`, on the commit of `reference-traces-v60`, pair with it, the kits from `interfaces-v93` to `interfaces-v96`, on the commit of `reference-traces-v61`, pair with it, the kits from `interfaces-v97` to `interfaces-v98`, on the commit of `reference-traces-v62`, pair with it, the kits from `interfaces-v99` to `interfaces-v101`, on the commit of `reference-traces-v63`, pair with it, and the kit `interfaces-v102`, on the commit of `reference-traces-v64`, pairs with it, the kits from `interfaces-v103` to `interfaces-v113`, on the commit of `reference-traces-v65`, pair with it, the kits from `interfaces-v114` to `interfaces-v116`, on the commit of `reference-traces-v66`, pair with it, the kits from `interfaces-v117` to `interfaces-v118`, on the commit of `reference-traces-v67`, pair with it, the kits from the next `interfaces` tag after v118 (v119 or later), on the commit of `reference-traces-v68`, pair with it, and the kits from the next `interfaces` tag after those on, on the commit of `reference-traces-v69`, pair with it, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -542,6 +542,7 @@ and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs 
 - `reference-traces-v66` (#1325): the 106 scenarios, the 104 of v64 and two for the computer player, `ai-squads` (control groups of a human slot become a computer player's squads, so the assault, escort, squad scout and spatial timers and the rebalance run, and the spatial timer's probe sees 80 units) and `ai-react` (an attacked computer commander, a factory that queues a build, and the `printweights`, `plan`, `weight` and `limit` console commands), each with its digests, display digest and UI log, `ai-squads` also with its interface commands, and no stored sound log; the other scenarios' files are those of v65. Its kits are `interfaces-v114` to `interfaces-v116`.
 - `reference-traces-v67` (#1393): the 106 scenarios of v66 with their digests, sounds, UI logs, events, frames, views, saves and recordings unchanged, and the core gate's vectors of v66 with new ones added and none changed (`docs/core-gate.md`): the host group's 14 `presentation` vectors of the order of `Send`'s refusals, in `reference/core/host.json`, and their fixtures, `reference/core/host/presentation_send_*`. Its kits are `interfaces-v117` and `interfaces-v118`.
 - `reference-traces-v68` (#1382): the 107 scenarios, the 106 of v67 and `commander-respawn` (game type 3 with `commander_death 2` on a lava map: the first human commander self-destructs and a new one is placed at tick 360), with its digests, display digest, UI log, sound log, events and presentation recording; the other scenarios' files are those of v67 except the `commit` line of each stored trace, and the core gate's vectors are those of v67. Its kit is the next `interfaces` tag after v118 (v119 or later).
+- `reference-traces-v69` (#1397, with #1402): the 107 scenarios of v68 with their sounds, UI logs, events, frames, display digests, saves and scope digests unchanged; every stored trace has new digest and `view` columns and the same `state` column, and every stored view and presentation recording is new: they hold view 2.2 (`docs/view.md`: the reserved fields put to use, the fields given for every unit and player, and the tables after the sight grid) and the recording header's version 2 with the load record of `PresentationLoad` 1.2. The core gate's vectors are those of v68. Its kit is the next `interfaces` tag after v68's kits, which the maintainer names at the merge.
   gate's vectors of v64 with new ones added and three moved (`docs/core-gate.md`): in `loader`, the `view` region's refusals and
   order (`manifest_view_*`, `manifest_layout_view_*`, `manifest_reaches_view`, `manifest_order_scratch_view` and
   `manifest_order_load_data_view`, 12 vectors); in `host`, the memory grows to 5267 pages for the view region, so

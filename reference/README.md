@@ -289,6 +289,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-full-moon | Full Moon | 8 | 9000 | Eight players on Full Moon, alternating sides, five minutes |
 | eight-greenhaven | Greenhaven | 8 | 5400 | Eight Arm players on Greenhaven, random start positions, three minutes |
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
+| features-forest-fire | Cavedog Links CC | 2 | 7100 | Eight silos spawned on Cavedog Links CC launch nukes at its forests, timed to land in one tick, so 1,411 trees burn together (the pool of 2,048 spots is two thirds full), up to 31 of them spread their fire in one tick and all 1,411 burn out in one tick: the features module's worst tick for fire, whose fuel `tools/reference.py` reports as "fuel max" |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
 | long-greenhaven-8p | Greenhaven | 8 | 54000 | Eight players on Greenhaven in two allied teams of four for 54000 ticks (thirty minutes), a long run |
 | los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
@@ -379,6 +380,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | eight-full-moon | judged | - |
 | eight-greenhaven | judged | - |
 | eight-pincushion-teams | judged | - |
+| features-forest-fire | judged | - |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |

@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.1). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.2). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -42,9 +42,25 @@ The input of a frame:
 | --- | --- | --- |
 | `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
-| `events` | the sim events of the ticks since the last frame, each with its tick; the last tick's are the view's messages | `docs/sim-events.md` |
+| `events` | the sim events of the ticks since the last frame that reach the viewer, every kind, each with its tick; in the first frame of a match, the load's events first, with tick 0 | `docs/sim-events.md`, `docs/presentation-recordings.md` |
+| `radar` | the snapshots of the radar events among `events`, in their order; a radar event's argument 0 is its snapshot's index here | `docs/sim-events.md`, `SIM_EVENT_RADAR_UNITS` and `SIM_EVENT_RADAR_MAPPED` |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
+
+**The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
+shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
+kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
+frame's last tick of the kinds that table lists. The events of the match load (tick 0, before the first tick) are in
+the input of the match's first frame, the one with `PRESENTATION_MATCH_LOADED`, ahead of the first tick's, and not in
+`PresentationLoad`: `Load` is once a session, before the menus, and a match started with `StartMatch` loads after it. The
+load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
+number from the view stream.
+
+**The minimap** draws from the radar snapshots, not from the view's `blips`, `sight` or `projectiles`. A tick can compose the
+minimap more than once, and a snapshot is taken mid-tick, so it differs from the view at the end of the tick: it shows a
+new unit a tick before the view's blips do, the viewer's own shots out of sight, shots with `active` not 0 and nuclear
+shots by the attacker's player. Each `SIM_EVENT_RADAR_UNITS` draws the picture of its snapshot and each
+`SIM_EVENT_RADAR_MAPPED` marks the cells of its own, in the order of `events`.
 
 The raw input is the eight events of the UI log: `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480

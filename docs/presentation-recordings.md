@@ -24,7 +24,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
-| 4 | 2 | Version, 1 |
+| 4 | 2 | Version, 2 |
 | 6 | 2 | Reserved, 0 |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
 | 12 | 2 | The display's width in pixels, 640 |
@@ -43,9 +43,25 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | 12 | 4 | `steps`, the game ticks run since the frame before |
 | 16 | 4 | The number of input events, `n` |
 | 20 | 4 | The number of sim events, `m` |
-| 24 | 12 n | The input events, in the order they were queued: `kind`, `a`, `b`, each a 32-bit signed integer (`PresentationInputEvent`) |
-| 24 + 12 n | 32 m | The sim events, in the order the ticks ran: the tick as a 32-bit signed integer, then the 28 bytes of the event as a `ViewMessage` record (`docs/view.md`, "The recorded view") |
+| 24 | 4 | The number of radar snapshots, `k` |
+| 28 | 12 n | The input events, in the order they were queued: `kind`, `a`, `b`, each a 32-bit signed integer (`PresentationInputEvent`) |
+| 28 + 12 n | 32 m | The sim events, in the order the ticks raised them: the tick as a 32-bit signed integer, then the 28 bytes of the event as a `ViewMessage` record (`docs/view.md`, "The recorded view") |
+| 28 + 12 n + 32 m | | The `k` radar snapshots, in the order of their events (below) |
 | then | | The view, by the mode (below) |
+
+A **radar snapshot** is a 12-byte head and the snapshot's bytes, with no padding between snapshots:
+
+| Offset | Size | Content |
+| --- | --- | --- |
+| 0 | 4 | The tick of its event, a 32-bit signed integer |
+| 4 | 2 | The kind of its event: 34 (`SIM_EVENT_RADAR_UNITS`) or 35 (`SIM_EVENT_RADAR_MAPPED`) |
+| 6 | 2 | Reserved, 0 |
+| 8 | 4 | The number of bytes of the snapshot, `s` |
+| 12 | s | The snapshot: the record `docs/sim-events.md` gives for the kind (a units snapshot is its 8-byte head, its 48-byte unit records and its 12-byte projectile records; a mapped snapshot is its 12-byte head and one byte for each cell) |
+
+A reader refuses a file whose version is not 2: version 1 had no snapshot count, and its frames do not read as version 2
+frames. `tools/presentationrec.py` and `tools/presentationgate.py` stop with `version 1, not 2`, and the host's reader with
+`the version is not 2`.
 
 **The view.** The view of a frame is the serialisation S of the `PlayerView` at the end of the frame's last tick
 (`docs/view.md`, "The recorded view"). Its mode says how the record holds it:
@@ -66,8 +82,22 @@ after the match's first tick, not the last frame of tick 0, since the view of ti
 the loading screen). A run ends at the tick that ends the match and draws no frame after it, so no frame has
 `PRESENTATION_MATCH_ENDED`.
 
-**The sim events** of a frame are the messages of the view (`messages`) of every tick run since the frame before, each with
-the tick that raised it. A frame with no tick has none. The last tick's messages are also in the frame's view.
+**The sim events** of a frame are the sim events of every tick run since the frame before that reach the viewer, each with
+its tick, in the order the ticks raised them. They are every kind of `docs/sim-events.md`: the particles, smoke, shake and
+radar kinds, the interface kinds and the kinds of the view's messages. A kind that carries a player or a unit is kept only
+when it reaches the viewer, by the rule of `docs/view.md`, "Messages"; the others are all kept. So the events of a kind of
+that table are the view's `messages`, and the last tick's are also in the frame's view. An event of more than six
+arguments takes two records, as in `messages`: the second has flag bit 15 set and carries arguments 6 to 11. A frame with no
+tick has none.
+
+The events of the match load (raised at tick 0, before the first tick) come first in the match's first frame, the one with
+`matchEvent` 1, with the tick 0. Those of a kind of the view's messages are also in the view of tick 1, the first view
+written.
+
+A radar event (`SIM_EVENT_RADAR_UNITS`, `SIM_EVENT_RADAR_MAPPED`) has in argument 0, in place of the arena offset, the index
+from 0 of its snapshot among the frame's radar snapshots; its other arguments are 0. Every radar event is kept,
+since the logic takes its snapshot for the viewed player. The events of the tick that ends the match are in no frame, as
+no frame is drawn after it.
 
 **The input events** of a frame are the scripted input the run queued since the frame before (`docs/ui-log.md`, "Scripted
 input"), in the order it was queued, which the frame handles: the events of `input <tick>` lines come with the first frame

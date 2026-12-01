@@ -213,6 +213,9 @@ above water) or 0x200 (sonar) of `units[i].flags` set, and each of the viewer's 
 the owner, whose colour it is drawn in, and never the unit's type. 3.1c's quirk: it gives the owner of every blip, an
 unseen enemy's included.
 
+The minimap is not drawn from `blips`: it draws each radar snapshot of the frame input (`docs/presentation-interface.md`,
+"The minimap"), which is taken mid-tick and so differs from `blips` at the end of the tick.
+
 The simulation decides the radar bits; jamming clears them, and an ally's jammer jams too.
 
 ## Orders
@@ -371,9 +374,13 @@ runs the same pass on its ranks.
 | `SIM_EVENT_WATCH_PROMPT`, `SIM_EVENT_WATCH_MODE_NOTICE` | its player is the controller |
 | `SIM_EVENT_MESSAGE`, `SIM_EVENT_SOUND`, `SIM_EVENT_SCORE_FLASH`, `SIM_EVENT_FORCES_DESTROYED`, `SIM_EVENT_PLAYER_TOOK_LEAD`, `SIM_EVENT_PLAYER_LEFT` | always |
 
-The particle, shake, radar and interface kinds stay in the sim event queue: they carry no player, and what is drawn of
+The particle, smoke, shake, radar and interface kinds are not in `messages`: they carry no player, and what is drawn of
 them follows from `sight` (a particle is drawn when its position is in sight, a timed plume always) or applies to every
-player (the screen shakes for every impact, wherever it is). The message log itself, its chat and its ageing, is
+player (the screen shakes for every impact, wherever it is). A presentation gets them, with the message kinds and the
+match load's events, in the `events` of its frame input (`docs/presentation-interface.md`). The radar kinds come with their
+snapshots there, and the minimap draws from those snapshots, not from `blips`, `sight` or `projectiles`: a snapshot is
+taken mid-tick, for the viewed player, and holds what the end-of-tick view does not (a unit made in the tick, the
+viewer's own shots out of sight, shots with `active` not 0, nuclear shots by the attacker's player). The message log itself, its chat and its ageing, is
 presentation state.
 
 ## What is not sim

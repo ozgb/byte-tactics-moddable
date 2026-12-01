@@ -10,6 +10,7 @@
 #include "../util/engine_services.h"
 #include "../../interfaces/economy.h"
 #include "../../interfaces/orders.h"
+#include "../../interfaces/presentation.h"
 
 #include "../game/game.h"
 #include "../mission/mission.h"

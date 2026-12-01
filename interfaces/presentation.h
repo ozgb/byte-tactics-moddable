@@ -30,7 +30,9 @@ enum PresentationInputKind {
     // The right button goes down at the window position a, b.
     PRESENTATION_INPUT_MOUSE_RIGHT_DOWN = 7,
     // The right button goes up at the window position a, b.
-    PRESENTATION_INPUT_MOUSE_RIGHT_UP = 8
+    PRESENTATION_INPUT_MOUSE_RIGHT_UP = 8,
+    // A host event, not raw input: a scenario's +iface console line set the interface type to a (0 left click, 1 right click).
+    PRESENTATION_INPUT_INTERFACE_TYPE = 9
 };
 
 // The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.
@@ -148,6 +150,14 @@ struct PresentationMatch {
     PresentationPlayer players[PRESENTATION_MAX_PLAYERS];
 };
 
+// The build menu page bits of a unit that a loaded saved game restores.
+struct PresentationPageBits {
+    // The unit's index, ViewUnit.id.
+    int unit;
+    // The unit's build menu page bits, bits 22 to 25 of its flags shifted down to bit 0.
+    int bits;
+};
+
 // What the module is loaded with, for a session of the menus and the matches it starts.
 struct PresentationLoad {
     // The seed of the presentation random stream, the scenario's view_seed; the module draws the view stream from it, and nothing else in its state is random.
@@ -166,6 +176,12 @@ struct PresentationLoad {
     int cameraZ;
     // The map's name, as the scenario's map key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus.
     char map[PRESENTATION_MAP_NAME];
+    // The interface type the session starts with, the game's setting: 0 left click, 1 right click.
+    int interfaceType;
+    // The number of entries of pageBits: the live units of the saved game when fromSave is 1, otherwise 0.
+    int pageBitCount;
+    // The build menu page bits of each live unit of the saved game, in unit order; read-only, and null when pageBitCount is 0.
+    const PresentationPageBits* pageBits;
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.

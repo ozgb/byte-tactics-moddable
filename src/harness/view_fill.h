@@ -96,6 +96,13 @@ const ViewWeaponsReport* ViewHostWeaponsReport(void);
 unsigned ViewHostTakeEvents(const ViewRawEvent** events);
 void ViewHostFail(const char* message);
 
+struct ViewPageBit {
+    unsigned short unit;
+    unsigned short bits;
+};
+
+unsigned ViewPageBits(ViewPageBit* out, unsigned max);
+
 int ViewIsMessageKind(unsigned kind);
 
 int ViewFillDebrisGeometry(PlayerView* v, ViewDebris* out, const ViewReportPiece* piece);

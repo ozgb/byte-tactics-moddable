@@ -34,9 +34,12 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | 24 | 4 | `cameraX`, a 32-bit signed integer: the saved game's camera scroll x in pixels, 0 unless `fromSave` is 1 |
 | 28 | 4 | `cameraZ`, a 32-bit signed integer: the saved game's camera scroll z in pixels, 0 unless `fromSave` is 1 |
 | 32 | 256 | The map's name, null padded (`PresentationLoad.map`) |
+| 288 | 4 | `interfaceType`: the interface type the session starts with (`PresentationLoad.interfaceType`), written when the first frame record is written |
+| 292 | 4 | `pageBitCount`: the entries of the page bits list in use (`PresentationLoad.pageBitCount`), 0 unless `fromSave` is 1 |
+| 296 | 20004 | 5001 entries of a 16-bit unit index (`ViewUnit.id`) and a 16-bit page bits value (`PresentationPageBits`), the first `pageBitCount` used and the rest zero |
 
-The header is 288 bytes, and the frame records follow it. The seeds and the display size are written when the file is opened.
-`fromSave`, the camera and the map are written when the match has loaded, and a run that starts at the menus leaves them 0 and
+The header is 20300 bytes, and the frame records follow it. The seeds and the display size are written when the file is opened.
+`fromSave`, the camera, the map and the page bits are written when the match has loaded, and a run that starts at the menus leaves them 0 and
 empty. For a `load` scenario the map is the saved game's, and the camera is the saved game's scroll.
 
 A **frame record** follows for each frame the run draws, in order, the first with frame number 1:

@@ -15,7 +15,8 @@ enum PhViewMode {
     PH_VIEW_SAME = 3
 };
 
-#define PH_HEADER_BYTES 288
+#define PH_HEADER_BYTES 20300
+#define PH_PAGE_BITS_MAX 5001
 #define PH_MAP_NAME 256
 
 struct PhHeader {
@@ -27,6 +28,9 @@ struct PhHeader {
     int cameraX;
     int cameraZ;
     char map[PH_MAP_NAME];
+    unsigned interfaceType;
+    unsigned pageBitCount;
+    PresentationPageBits pageBits[PH_PAGE_BITS_MAX];
 };
 
 void PhReadHeader(const unsigned char* data, PhHeader* header);

@@ -72,6 +72,15 @@ void PhReadHeader(const unsigned char* data, PhHeader* header)
     header->cameraZ = (int)Read32(data + 28);
     memcpy(header->map, data + 32, PH_MAP_NAME);
     header->map[PH_MAP_NAME - 1] = '\0';
+    header->interfaceType = Read32(data + 288);
+    header->pageBitCount = Read32(data + 292);
+    if (header->pageBitCount > PH_PAGE_BITS_MAX)
+        header->pageBitCount = PH_PAGE_BITS_MAX;
+    for (unsigned i = 0; i < PH_PAGE_BITS_MAX; i++) {
+        const unsigned char* e = data + 296 + i * 4;
+        header->pageBits[i].unit = (int)((unsigned)e[0] | ((unsigned)e[1] << 8));
+        header->pageBits[i].bits = (int)((unsigned)e[2] | ((unsigned)e[3] << 8));
+    }
 }
 
 int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error)
@@ -253,7 +262,7 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
         *error = "the view's length is not the one its counts give";
         return 0;
     }
-    memcpy(&out->interfaceType, s + (without - tail - more), tail);
+    memcpy(&out->baseWidth, s + (without - tail - more), tail);
     if (out->cellCount > VIEW_MAX_CELLS) {
         *error = "a count of the view is above its table's capacity";
         return 0;

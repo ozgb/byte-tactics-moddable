@@ -16,12 +16,12 @@ UNIT = "<HHBBBBI" + "8B" + "3i" + "hhhH" + "fHH" + "4I" + "4f" + "BBH"
 FACE = "<IHBBIHH"
 BLIP = "<HBB3i"
 MESSAGE = "<HH6I"
-TAIL = "<BBHII" + "320s" + "I"
-UNIT_MORE = "<" + "IBBH" * 3 + "H3h2I"
+TAIL = "<II" + "320s" + "I"
+UNIT_MORE = "<" + "IBBH" * 3 + "4H2I"
 
 
-def tail(cells=0, iface=0):
-    return struct.pack(TAIL, iface, 0, 0, 64, 48, b"".join(f"p{i}".encode().ljust(32, b"\0") for i in range(10)), cells)
+def tail(cells=0, width=64):
+    return struct.pack(TAIL, width, 48, b"".join(f"p{i}".encode().ljust(32, b"\0") for i in range(10)), cells)
 
 
 def unit_more(n):
@@ -79,15 +79,15 @@ class DecodeTest(unittest.TestCase):
     def test_order_is_serialisation_order(self):
         paths = [p for p, _ in vb.decode(self.block(sight=b"\x00\x02"))]
         self.assertLess(paths.index("players[9].metal"), paths.index("units[0].id"))
-        self.assertEqual(paths.index("sight[1]") + 1, paths.index("interfaceType"))
+        self.assertEqual(paths.index("sight[1]") + 1, paths.index("baseWidth"))
         self.assertEqual(paths[-1], "unitsMore[0].orderCount2")
 
     def test_the_tail_and_the_tables_after_it(self):
         counts = (2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         data = (header(counts=counts) + players() + unit(1) + unit(2) + b"\0" * 3 * vb.element_size("orders")
-                + tail(cells=2, iface=1) + unit_more(11) + unit_more(12) + struct.pack("<3I", 0x100, 0, 5) + struct.pack("<2H", 0x8001, 7))
+                + tail(cells=2) + unit_more(11) + unit_more(12) + struct.pack("<3I", 0x100, 0, 5) + struct.pack("<2H", 0x8001, 7))
         got = dict(vb.decode(data))
-        self.assertEqual((got["interfaceType"], got["baseWidth"], got["cellCount"]), (1, 64, 2))
+        self.assertEqual((got["baseWidth"], got["baseHeight"], got["cellCount"]), (64, 48, 2))
         self.assertEqual(got["playerNames[3].name[1]"], ord("3"))
         self.assertEqual((got["unitsMore[1].nextCargo"], got["orderFlags[2]"], got["cells[0]"]), (12, 5, 0x8001))
         self.assertNotIn("unitsMore[2].nextCargo", got)
@@ -148,8 +148,8 @@ class DiffTest(unittest.TestCase):
         order = b"\0" * vb.element_size("orders")
         base = header(counts=counts) + players() + unit(1) + order
         a = base + tail(cells=1) + unit_more(1) + struct.pack("<IH", 0, 3)
-        self.assertEqual(vb.first_difference(a, base + tail(cells=1, iface=1) + unit_more(2) + struct.pack("<IH", 0, 3)),
-                         ("interfaceType", "0", "1"))
+        self.assertEqual(vb.first_difference(a, base + tail(cells=1, width=65) + unit_more(2) + struct.pack("<IH", 0, 3)),
+                         ("baseWidth", "64", "65"))
         self.assertEqual(vb.first_difference(a, base + tail(cells=1) + unit_more(2) + struct.pack("<IH", 1, 4)),
                          ("unitsMore[0].nextCargo", "1", "2"))
         self.assertEqual(vb.first_difference(a, base + tail(cells=1) + unit_more(1) + struct.pack("<IH", 1, 4)), ("orderFlags[0]", "0", "1"))

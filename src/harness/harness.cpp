@@ -2163,6 +2163,11 @@ void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
         PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
+    if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
+        static ViewPageBit bits[5002];
+        unsigned count = ViewPageBits(bits, 5001);
+        PrSetPageBits(bits, count > 5001 ? 5002 : count);
+    }
     if (s_loadEnded != nullptr)
         host_event_set(s_loadEnded);
 }
@@ -4855,6 +4860,8 @@ void HarnessBeforeStep()
             continue;
         CommandBegin();
         RunScriptedConsole(&s_consoles[i]);
+        if (_stricmp(s_consoles[i].word, "iface") == 0)
+            PrInterfaceEvent(g_game->interfaceType);
         CommandEnd(tick, "console", s_consoles[i].lineNo);
     }
     for (int i = 0; i < s_inputCount; i++) {
@@ -5149,6 +5156,10 @@ static void PresentUiInput(unsigned tick, int kind, int a, int b)
     static const unsigned types[9] = { 0, HOST_EVENT_KEY_DOWN, HOST_EVENT_KEY_UP, HOST_EVENT_CHAR, HOST_EVENT_MOUSE_MOVE,
                                        HOST_EVENT_LBUTTON_DOWN, HOST_EVENT_LBUTTON_UP, HOST_EVENT_RBUTTON_DOWN,
                                        HOST_EVENT_RBUTTON_UP };
+    if (kind == 9) {
+        g_game->interfaceType = a;
+        return;
+    }
     if (kind < 1 || kind > 8) {
         Fail("testpresent: an input event of a kind the recording does not define\n");
         return;
@@ -5205,6 +5216,8 @@ static void PresentFrameBegin(const PhFrameRecord* record)
         int kind = record->inputs[i].kind;
         if (kind >= 1 && kind <= 8)
             PrInput(types[kind], record->inputs[i].a, kind >= 4 ? record->inputs[i].b : 0);
+        else if (kind == 9)
+            PrInterfaceEvent(record->inputs[i].a);
     }
     if (record->view == nullptr)
         return;
@@ -5320,6 +5333,15 @@ static void PresentHandOver()
     PhHeader recorded;
     PhReadHeader(data, &recorded);
     PrOpen(recorded.viewSeed, recorded.crtSeed);
+    PrSetInterfaceType((int)recorded.interfaceType);
+    {
+        static ViewPageBit bits[5001];
+        for (unsigned i = 0; i < recorded.pageBitCount; i++) {
+            bits[i].unit = (unsigned short)recorded.pageBits[i].unit;
+            bits[i].bits = (unsigned short)recorded.pageBits[i].bits;
+        }
+        PrSetPageBits(bits, recorded.pageBitCount);
+    }
     PrLoadBegins();
     DlSetMatch(0);
     PhSetSinks(&sinks);
@@ -5357,8 +5379,14 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         PresentHandOver();
     if (DlIsOn() != 0 && s_replayPath[0] != '\0' && tick >= 1)
         DisplayReplayRun(s_replayPath, s_frameTicks, s_frameCount);
-    if (DlIsOn() != 0)
+    if (DlIsOn() != 0) {
+        static bool interfaceStamped = false;
+        if (!interfaceStamped) {
+            interfaceStamped = true;
+            PrSetInterfaceType(g_game->interfaceType);
+        }
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
+    }
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;

@@ -9,7 +9,6 @@ enum {
     GAME_PLAYERS = 0x1b63,
     GAME_BASE_X = 0x14223,
     GAME_BASE_Y = 0x14227,
-    GAME_INTERFACE_TYPE = 0x37efa,
     GAME_WEAPONS = 0x2cf3,
     GAME_LOCAL_PLAYER = 0x2a42,
     GAME_PLAYER_INDEX = 0x2a43,
@@ -102,8 +101,6 @@ enum {
     MOTION_MOVING = 0x20,
     UNIT_BANK = 0x64,
     UNIT_CARGO_NEXT = 0x8e,
-    UNIT_STATE = 0x9e,
-    STATE_POS = 0x18,
     UNIT_LIST = 0x5c,
     UNIT_LIST2 = 0x60,
     UNIT_HEADING = 0x66,
@@ -440,7 +437,6 @@ static void FillWorld(PlayerView* v)
     v->windX = RI32(s_game, GAME_WIND_X);
     v->windZ = RI32(s_game, GAME_WIND_Z);
     v->gravity = RI32(s_game, GAME_GRAVITY);
-    v->interfaceType = (unsigned char)R32(s_game, GAME_INTERFACE_TYPE);
     v->baseWidth = R32(s_game, GAME_BASE_X);
     v->baseHeight = R32(s_game, GAME_BASE_Y);
 }
@@ -603,7 +599,6 @@ static unsigned WeaponBuildPercent(const unsigned char* unit)
 
 static void FillUnitMore(ViewUnitMore* more, const unsigned char* unit, int own)
 {
-    const unsigned char* state = RRef(unit, UNIT_STATE);
     unsigned k;
     for (k = 0; k < VIEW_WEAPON_SLOTS; k++) {
         const unsigned char* slot = unit + UNIT_WEAPONS + k * UNIT_WEAPON_STRIDE;
@@ -613,11 +608,6 @@ static void FillUnitMore(ViewUnitMore* more, const unsigned char* unit, int own)
             more->weapons[k].stockpile = slot[UNIT_SLOT_STOCKPILE];
     }
     more->nextCargo = (unsigned short)UnitIdPlusOne(UnitOf(RRef(unit, UNIT_CARGO_NEXT)));
-    if (state != 0) {
-        more->poseX = RS16(state, STATE_POS);
-        more->poseY = RS16(state, STATE_POS + 2);
-        more->poseZ = RS16(state, STATE_POS + 4);
-    }
 }
 
 static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
@@ -644,7 +634,7 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
         relation |= VIEW_RELATION_SELECTABLE;
     out->relation = (unsigned char)relation;
     out->ground = (flags & 3) == 1;
-    flags &= ~(unsigned)(UNIT_FLAGS_SELECTION | UNIT_FLAGS_VISIT);
+    flags &= ~(unsigned)(UNIT_FLAGS_SELECTION | UNIT_FLAGS_VISIT | UNIT_FLAGS_MENU);
     if (!own)
         flags &= UNIT_FLAGS_SONAR | UNIT_FLAG_ALIVE;
     out->flags = flags;
@@ -1297,6 +1287,26 @@ static void FillCells(PlayerView* v)
         const unsigned char* c = cells + k * CELL_STRIDE;
         v->cells[k] = (unsigned short)((R16(c, CELL_UNIT) & VIEW_CELL_UNIT_MASK) | ((c[CELL_FLAGS] & 2) != 0 ? VIEW_CELL_FLAG : 0));
     }
+}
+
+unsigned ViewPageBits(ViewPageBit* out, unsigned max)
+{
+    unsigned i;
+    unsigned n = 0;
+    const unsigned char* game = ViewHostGame();
+    const unsigned char* units = RRef(game, GAME_UNITS);
+    unsigned count = R16(game, GAME_POOL_COUNT);
+    for (i = 0; units != 0 && i < count; i++) {
+        const unsigned char* unit = units + i * UNIT_STRIDE;
+        if (R16(unit, UNIT_DEF_INDEX) == 0)
+            continue;
+        if (n >= max)
+            return max + 1;
+        out[n].unit = (unsigned short)R16(unit, UNIT_ID);
+        out[n].bits = (unsigned short)((R32(unit, UNIT_FLAGS) >> 22) & 0xf);
+        n++;
+    }
+    return n;
 }
 
 void ViewFill(PlayerView* v)

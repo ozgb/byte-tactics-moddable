@@ -52,7 +52,6 @@ input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` 
 | `tick` | the tick counter, `game.ticks` (the u32 that every phase row hashes first) | all |
 | `mapWidth`, `mapHeight` | the map's size in cells, the u32 at the game record's `width` and `height` (section 8.2) | all |
 | `baseWidth`, `baseHeight` | the map's full size in cells of 16 pixels, the game record's base size; the `+edge` console command cuts `mapWidth` and `mapHeight` from them | all |
-| `interfaceType` | the interface type the `+iface` console command sets: 0 left click, 1 right click | all |
 | `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
@@ -110,8 +109,8 @@ between members and at the end of a struct are zero. The sizes in bytes: `ViewPl
 `ViewDebrisVertex` 12, `ViewDebrisFace` 16, `ViewTexture` 32, `ViewWeaponSlot` 8, `ViewUnitMore` 40, `ViewPlayerName` 32,
 `ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393472.
 The fields of `PlayerView` before `players`, its header, take 104 bytes (`versionMajor` at 0, `tick` at 4, `mapWidth` at 20,
-`unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `interfaceType` up to `unitsMore`, the tail header, take 336 bytes
-(`interfaceType`, two reserved fields, `baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). `tools/viewblock.py` reads the layout from the header file and decodes any block.
+`unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `baseWidth` up to `unitsMore`, the tail header, take 332 bytes
+(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
 **S.** The serialisation of a filled block is the concatenation of
 
@@ -123,7 +122,7 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
    `debrisIndices[0..debrisIndexCount)`, `textures[0..textureCount)`, `messages[0..messageCount)`;
 4. `sight[0..n)` with `n` the smaller of `gridWidth * gridHeight` and `VIEW_MAX_GRID_CELLS` (a grid cut at its capacity is
    written cut, "Capacities");
-5. the tail header: the 336 bytes of `PlayerView` from `interfaceType` up to the `unitsMore` member;
+5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
 6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order.
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
@@ -221,14 +220,8 @@ of the controller (`docs/commands.md`).
 | `weapons[k].reload`, `weapons[k].flags` | the reload timer and the flags byte of the unit's weapon slot `k` (0 to 2); bit 0x2 of the flags is the one the unit panel tests | every unit |
 | `weapons[k].stockpile` | the shots the slot has stockpiled | the viewer's own units; 0 for the rest |
 | `nextCargo` | the id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried | every unit |
-| `poseX`, `poseY`, `poseZ` | the turn about each axis the unit's model was last posed at (the model state's pose), 16-bit angles | every unit |
+| `reserved`, `reserved2`, `reserved3` | unused, zero | every unit |
 | `firstOrder2`, `orderCount2` | the unit's second order list (`Unit::list2`), rows of `orders` like `firstOrder` and `orderCount`; `firstOrder2` is 0 when the count is 0 | the controller's units; 0 for the rest |
-
-The pose is in the view because of a rule of the draw: a model's kept picture is made anew when its pose differs from the
-unit's turn (`bank`, `heading` and `pitch`, against `poseX`, `poseY` and `poseZ`) by 8 or more on an axis and the root
-piece is cached (`VIEW_PIECE_CACHED`). The simulation poses a model inside a tick, when a weapon aims at the unit, so the pose
-can differ from the unit's turn at the end of the tick, and a draw that does not read it cannot tell when the picture is
-remade.
 
 ### Pieces
 
@@ -433,7 +426,7 @@ presentation state.
 Presentation reads these and owns them; they are presentation state, not facts of the view:
 
 - the selection: bit 0x10 of `Unit.flags`, taken out of the judged state by #1050, and the selection state bits 6 and
-  7 (`selectState`), taken out by #1132; the view clears all three from `ViewUnit.flags` (version 2.1). The build menu's page bits of `Unit.flags` are not cleared (version 2.2), and `interfaceType` is in the view;
+  7 (`selectState`), taken out by #1132; the view clears all three from `ViewUnit.flags` (version 2.1). The build menu's page bits of `Unit.flags` are not cleared (version 2.2);
 - the camera, its position and the screen shake's offset;
 - the unit and the feature under the cursor (the hover unit), and the hot spots of the radar picture's blips;
 - the order mode the cursor is in, and the build placement's height;

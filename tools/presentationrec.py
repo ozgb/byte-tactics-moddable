@@ -19,7 +19,8 @@ from typing import Iterator
 MAGIC = b"BTPR"
 VERSION = 2
 MAP_NAME = 256
-HEADER = struct.Struct(f"<4sHHIHHIIii{MAP_NAME}s")
+PAGE_BITS_MAX = 5001
+HEADER = struct.Struct(f"<4sHHIHHIIii{MAP_NAME}sII{PAGE_BITS_MAX}I")
 FRAME = struct.Struct("<ccBBIIIII")
 MODE_NONE, MODE_WHOLE, MODE_DELTA, MODE_SAME = 0, 1, 2, 3
 INPUT_BYTES = 12
@@ -40,6 +41,9 @@ class Header:
     camera_x: int
     camera_z: int
     map: str
+    interface_type: int
+    page_bit_count: int
+    page_bits: list[tuple[int, int]]
 
 
 @dataclass
@@ -64,14 +68,21 @@ def load(path: Path) -> bytes:
 def header(data: bytes) -> Header:
     if len(data) < HEADER.size:
         raise Error("the file is shorter than its header")
-    magic, version, reserved, seed, width, height, crt_seed, from_save, camera_x, camera_z, name = HEADER.unpack_from(data)
+    magic, version, reserved, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
+        HEADER.unpack_from(data))
     if magic != MAGIC:
         raise Error("the file does not start with BTPR")
     if version != VERSION:
         raise Error(f"version {version}, not {VERSION}")
     if reserved != 0:
         raise Error("the header's reserved field is not 0")
-    return Header(seed, width, height, crt_seed, from_save, camera_x, camera_z, name.rstrip(b"\0").decode("latin-1"))
+    if count > PAGE_BITS_MAX:
+        raise Error(f"{count} page bits, more than the header holds")
+    if any(entries[count:]):
+        raise Error("the header's page bits after the count are not zero")
+    bits = [(e & 0xffff, e >> 16) for e in entries[:count]]
+    return Header(seed, width, height, crt_seed, from_save, camera_x, camera_z, name.rstrip(b"\0").decode("latin-1"),
+                  interface_type, count, bits)
 
 
 def frames(data: bytes) -> Iterator[Frame]:
@@ -155,7 +166,10 @@ def main() -> None:
     data = load(args.file)
     head = header(data)
     print(f"view seed {head.view_seed}, crt seed {head.crt_seed}, {head.width}x{head.height}, map {head.map!r},"
-          f" from save {head.from_save}, camera {head.camera_x},{head.camera_z}")
+          f" from save {head.from_save}, camera {head.camera_x},{head.camera_z}, interface type {head.interface_type},"
+          f" page bits {head.page_bit_count}")
+    for unit, bits in head.page_bits:
+        print(f"  unit {unit} page bits {bits}")
     if args.views is not None:
         seen, diff = check_views(data, args.views)
         print(f"{seen} views equal" if diff is None else f"{seen} views equal, then: {diff}")

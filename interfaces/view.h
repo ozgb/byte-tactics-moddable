@@ -531,12 +531,12 @@ struct ViewUnitMore {
     ViewWeaponSlot weapons[VIEW_WEAPON_SLOTS];
     // The id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried.
     unsigned short nextCargo;
-    // The turn about x the model was last posed at (its model state), a 16-bit angle.
-    short poseX;
-    // The turn about y the model was last posed at.
-    short poseY;
-    // The turn about z the model was last posed at.
-    short poseZ;
+    // Unused, zero.
+    unsigned short reserved;
+    // Unused, zero.
+    unsigned short reserved2;
+    // Unused, zero.
+    unsigned short reserved3;
     // The first of the unit's second order list in PlayerView.orders; zero for a unit not the controller's.
     unsigned int firstOrder2;
     // The number of orders in the unit's second order list; zero for a unit not the controller's.
@@ -655,12 +655,6 @@ struct PlayerView {
     ViewMessage messages[VIEW_MAX_MESSAGES];
     // The viewer's sight of each grid cell, a ViewSight, row by row over gridWidth.
     unsigned char sight[VIEW_MAX_GRID_CELLS];
-    // The interface type the +iface console command sets: 0 left click, 1 right click.
-    unsigned char interfaceType;
-    // Unused, zero.
-    unsigned char reserved4;
-    // Unused, zero.
-    unsigned short reserved5;
     // The map's full width in cells of 16 pixels; the +edge console command cuts mapWidth from it.
     unsigned int baseWidth;
     // The map's full height in cells of 16 pixels; the +edge console command cuts mapHeight from it.

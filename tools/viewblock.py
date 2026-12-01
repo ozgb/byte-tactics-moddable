@@ -33,7 +33,7 @@ TABLES = (("units", "unitCount"), ("pieces", "pieceCount"), ("orders", "orderCou
           ("explodedPieces", "explodedPieceCount"), ("debrisVertices", "debrisVertexCount"), ("debrisFaces", "debrisFaceCount"),
           ("debrisIndices", "debrisIndexCount"), ("textures", "textureCount"), ("messages", "messageCount"))
 SIGHT = "sight"
-TAIL_START = "interfaceType"
+TAIL_START = "baseWidth"
 TAIL_END = "unitsMore"
 TAIL = "tail"
 AFTER_TABLES = (("unitsMore", "unitCount"), ("orderFlags", "orderCount"), ("cells", "cellCount"))

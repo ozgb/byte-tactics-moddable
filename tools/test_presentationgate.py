@@ -271,32 +271,45 @@ class LeftOut(unittest.TestCase):
         got_scopes = self.scopes([(0, 0), (5, 0)])
         self.assertIsInstance(self.judged(stored, got_scopes, self.sound()), gate.Difference)
 
-    def test_a_scripted_qbuild_sound_the_module_does_not_make_is_left_out(self) -> None:
+    def test_a_scripted_stockpile_qbuild_sound_is_left_out(self) -> None:
         scenario = "order 20 0:ARMSILO:1 qbuild MAKENUKE 1\n"
         stored = gate.Stored(self.scopes([(0, 0), (20, 2)]), self.sound("20 play ADDBUILD -585", "20 play OTHER"), None, None, None,
                              scenario=scenario)
         result = self.judged(stored, self.scopes([(0, 0), (20, 1)]), self.sound("20 play OTHER"))
         self.assertEqual(result, "1 scripted qbuild request left out")
 
+    def test_a_qbuild_of_another_player_is_left_out_and_the_viewers_is_not(self) -> None:
+        scenario = "local_player 0\norder 20 0:ARMLAB:1 qbuild ARMCK\norder 20 1:CORLAB:1 qbuild CORCK\n"
+        stored = gate.Stored(self.scopes([(0, 0), (20, 2)]), self.sound("20 play ADDBUILD -585", "20 play ADDBUILD -585"), None, None,
+                             None, scenario=scenario)
+        self.assertEqual(self.judged(stored, self.scopes([(0, 0), (20, 1)]), self.sound("20 play ADDBUILD -585")),
+                         "1 scripted qbuild request left out")
+        self.assertIsInstance(self.judged(stored, self.scopes([(0, 0), (20, 0)]), self.sound()), gate.Difference)
+
     def test_only_as_many_as_the_orders_and_only_the_ordered_tick(self) -> None:
         scenario = "order 20 0:ARMSILO:1 qbuild MAKENUKE 1\n"
         stored = gate.Stored(self.scopes([(0, 0), (20, 2), (30, 1)]), self.sound(
             "20 play ADDBUILD -585", "20 play ADDBUILD -585", "30 play ADDBUILD -585"), None, None, None, scenario=scenario)
         two = self.judged(stored, self.scopes([(0, 0), (20, 0), (30, 0)]), self.sound())
-        self.assertIsInstance(two, gate.Difference)
         assert isinstance(two, gate.Difference)
         self.assertEqual(two.tick, 20)
-        no_order = gate.Stored(stored.scopes, stored.sound, None, None, None, scenario="order 21 0:ARMSILO:1 qbuild MAKENUKE 1\n")
-        self.assertIsInstance(self.judged(no_order, self.scopes([(0, 0), (20, 0), (30, 0)]), self.sound()), gate.Difference)
 
-    def test_a_qbuild_sound_the_module_makes_is_compared_and_leaves_nothing_out(self) -> None:
-        scenario = "order 20 0:ARMLAB:1 qbuild ARMPW 2\n"
-        lines = self.sound("20 play ADDBUILD -585")
-        stored = gate.Stored(self.scopes([(0, 0), (20, 1)]), lines, None, None, None, scenario=scenario)
-        self.assertIsNone(self.judged(stored, self.scopes([(0, 0), (20, 1)]), lines))
-        self.assertIsInstance(self.judged(stored, self.scopes([(0, 0), (20, 1)]), self.sound("20 play WRONG -585")), gate.Difference)
-        self.assertIsInstance(self.judged(stored, self.scopes([(0, 0), (20, 2)]), self.sound("20 play ADDBUILD -585", "20 play ADDBUILD -585")),
-                              gate.Difference)
+    def test_a_viewers_unit_qbuild_sound_missing_from_the_host_differs(self) -> None:
+        scenario = "order 610 0:ARMLAB:1 qbuild ARMPW 2\n"
+        lines = self.sound("610 play ADDBUILD -585")
+        stored = gate.Stored(self.scopes([(0, 0), (610, 1)]), lines, None, None, None, scenario=scenario)
+        self.assertIsNone(self.judged(stored, stored.scopes, lines))
+        self.assertIsInstance(self.judged(stored, self.scopes([(0, 0), (610, 0)]), self.sound()), gate.Difference)
+
+    def test_orders_factory_without_its_add_build_differs(self) -> None:
+        stored = gate.load_stored("orders-factory")
+        rows, _ = gate.parse_scopes(stored.scopes)
+        groups, _ = gate.sound_groups(stored.scopes, gate.accounted_sounds(stored.sound or "", stored.scopes)) or ([], [])
+        groups = [[line for line in group if not line.startswith("610 play ADDBUILD")] for group in groups]
+        scopes, sound = gate.regroup(stored.scopes, stored.sound or "", groups)
+        self.assertEqual(len(rows), len(groups))
+        result = gate.judge(stored, {gate.SCOPES_FILE: scopes, gate.SOUND_FILE: sound}, ("sound",), display=False)["sound"]
+        self.assertIsInstance(result, gate.Difference)
 
     def test_the_harness_stop_all_of_a_menus_run_is_left_out(self) -> None:
         stored = gate.Stored(self.scopes([(0, 0), (0, 0), (0, 0)]), self.sound(), None, None, None, scenario="frontend 1\n")

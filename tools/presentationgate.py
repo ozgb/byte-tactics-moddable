@@ -264,7 +264,9 @@ def accounted_sounds(stored_sound: str, scopes_text: str) -> str:
     return "\n".join(lines[:count + 1]) + "\n"
 
 
-QBUILD_ORDER = re.compile(r"^order (\d+) \S+ qbuild\b", re.M)
+QBUILD_ORDER = re.compile(r"^order (\d+) (\d+):\S+ qbuild (\S+)", re.M)
+LOCAL_PLAYER = re.compile(r"^local_player (\d+)$", re.M)
+STOCKPILE_BUILDS = ("MAKENUKE", "MAKEANTI")
 MENUS_RUN = re.compile(r"^frontend 1$", re.M)
 STOP_ALL = re.compile(r"0 stop_all\b")
 
@@ -305,8 +307,9 @@ def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, 
     note of how many were left out (empty when none): docs/presentation-gate.md, "Known gaps of the recording".
 
     - the tail: the requests of the run's last tick, which no frame carries, on both sides;
-    - scripted qbuild: of the `play ADDBUILD` lines stamped at the tick of a scenario's `order ... qbuild`, as many as the
-      stored log has beyond the host's, up to the number of such orders at that tick, so a sound the host makes is compared;
+    - scripted qbuild: of the `play ADDBUILD` lines stamped at the tick of a scenario's `order ... qbuild` that no input or
+      view of the viewer announces (the order is a stockpile weapon's, or its unit is not the local player's), as many as
+      there are such orders at that tick, and the host's lines beyond what is then left of the stored ones;
     - the harness's StopAll: the `stop_all` of tick 0 in frame 2 of a run that starts in the menus (`frontend 1`), where the
       scenario's start is the harness's and the game's own is at the match load."""
     found = [sound_groups(a, b) for a, b in ((stored.scopes, stored.sound or ""), (got[SCOPES_FILE], got[SOUND_FILE]))]
@@ -321,18 +324,28 @@ def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, 
             kept = [line for line in groups[index] if not STOP_ALL.match(line)]
             counts["harness"] = max(counts["harness"], len(groups[index]) - len(kept))
             groups[index] = kept
+    local = LOCAL_PLAYER.search(stored.scenario)
+    viewer = int(local.group(1)) if local else 0
     orders: dict[int, int] = {}
-    for tick in QBUILD_ORDER.findall(stored.scenario):
-        orders[int(tick)] = orders.get(int(tick), 0) + 1
+    for tick, player, name in QBUILD_ORDER.findall(stored.scenario):
+        if int(player) != viewer or name in STOCKPILE_BUILDS:
+            orders[int(tick)] = orders.get(int(tick), 0) + 1
     for tick, scripted in sorted(orders.items()):
         prefix = f"{tick} play ADDBUILD "
-        missing = min(scripted, max(0, sum(line.startswith(prefix) for group in want for line in group)
-                                    - sum(line.startswith(prefix) for group in have for line in group)))
-        for group in want:
-            while missing and any(line.startswith(prefix) for line in group):
-                group.remove(next(line for line in group if line.startswith(prefix)))
-                missing -= 1
-                counts["qbuild"] += 1
+        def total(groups: list[list[str]]) -> int:
+            return sum(line.startswith(prefix) for group in groups for line in group)
+
+        def drop(groups: list[list[str]], missing: int) -> int:
+            done = 0
+            for group in groups:
+                while missing > done and any(line.startswith(prefix) for line in group):
+                    group.remove(next(line for line in group if line.startswith(prefix)))
+                    done += 1
+            return done
+
+        kept = total(want) - min(scripted, total(want))
+        counts["qbuild"] += drop(want, scripted)
+        drop(have, max(0, total(have) - kept))
     want_scopes, want_sound = regroup(stored.scopes, stored.sound or "", want)
     have_scopes, have_sound = regroup(got[SCOPES_FILE], got[SOUND_FILE], have)
     names = {"tail": "tail request", "qbuild": "scripted qbuild request", "harness": "harness-made request"}

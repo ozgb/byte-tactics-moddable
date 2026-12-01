@@ -269,6 +269,7 @@ unsigned int __stdcall GlueEconomyRegionSize(const EconMapInfo* map)
 void __stdcall GlueEconomyInit(const EconMapInfo* map, const EconomyWorldView* world, void* region, unsigned int size)
 {
     GlueModule* glue = &s_economyGlue;
+    EconomyAttach(world, region);
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[4];
     slotArgs[0].i64 = 0;
@@ -290,6 +291,7 @@ void* __stdcall GlueEconomyShutdown()
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     GlueCall(glue, 2, slotArgs, 1);
+    EconomyShutdown();
     GlueScratchRelease(mark);
     return (void*)GlueResult(glue, 2, (unsigned)slotArgs[0].i32, 1);
 }
@@ -1997,6 +1999,7 @@ unsigned int __stdcall GlueLosRadarRegionSize(const LosRadarMapInfo* map)
 void __stdcall GlueLosRadarInit(const LosRadarMapInfo* map, void* region, unsigned int size)
 {
     GlueModule* glue = &s_losRadarGlue;
+    LosRadarAttach(region);
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
@@ -2016,6 +2019,7 @@ void* __stdcall GlueLosRadarShutdown()
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     GlueCall(glue, 21, slotArgs, 1);
+    LosRadarShutdown();
     GlueScratchRelease(mark);
     return (void*)GlueResult(glue, 21, (unsigned)slotArgs[0].i32, 1);
 }
@@ -3135,6 +3139,7 @@ unsigned int __stdcall GluePlayersRegionSize(const PlayersMapInfo* info)
 void __stdcall GluePlayersInit(const PlayersMapInfo* info, void* region, unsigned int size)
 {
     GlueModule* glue = &s_playersGlue;
+    PlayersAttach(region);
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
@@ -3154,6 +3159,7 @@ void* __stdcall GluePlayersShutdown()
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     GlueCall(glue, 10, slotArgs, 1);
+    PlayersShutdown();
     GlueScratchRelease(mark);
     return (void*)GlueResult(glue, 10, (unsigned)slotArgs[0].i32, 1);
 }
@@ -4290,7 +4296,14 @@ void __stdcall GlueMovementApplyPathEvent(const PathfindingEventHeader* event, u
     unsigned eventAt = GlueIn(glue, 2, event, (unsigned)(size) * 1, 1);
     slotArgs[0].i32 = (int)eventAt;
     slotArgs[1].i32 = (int)size;
-    unsigned waypointsAt = GlueIn(glue, 2, waypoints, sizeof(PathPoint), 1);
+    unsigned waypointsCount = 0;
+    if (event->kind == PATH_EVENT_FINISHED)
+        waypointsCount = (unsigned)((const PathfindingFinished*)event)->count;
+    else if (event->kind == PATH_EVENT_PROGRESS)
+        waypointsCount = (unsigned)((const PathfindingProgress*)event)->count;
+    if (waypointsCount > 64u)
+        waypointsCount = 64u;
+    unsigned waypointsAt = GlueIn(glue, 2, waypoints, waypointsCount * sizeof(PathPoint), 1);
     slotArgs[2].i32 = (int)waypointsAt;
     GlueCall(glue, 2, slotArgs, 3);
     GlueScratchRelease(mark);

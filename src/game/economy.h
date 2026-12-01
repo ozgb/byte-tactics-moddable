@@ -4,6 +4,7 @@
 #include "../../interfaces/economy.h"
 
 unsigned int __stdcall EconomyRegionSize(const EconMapInfo* map);
+void __stdcall EconomyAttach(const EconomyWorldView* world, void* region);
 void __stdcall EconomyInit(const EconMapInfo* map, const EconomyWorldView* world, void* region, unsigned int size);
 void* __stdcall EconomyShutdown();
 int __stdcall EconomyApply(const EconomyEventHeader* event, unsigned int size);

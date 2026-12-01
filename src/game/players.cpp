@@ -75,10 +75,15 @@ unsigned int __stdcall PlayersRegionSize(const PlayersMapInfo*)
     return sizeof(PlayersRegion);
 }
 
-void __stdcall PlayersInit(const PlayersMapInfo*, void* region, unsigned int)
+void __stdcall PlayersAttach(void* region)
 {
     s_region = static_cast<PlayersRegion*>(region);
     SimBlockTrack(reinterpret_cast<void**>(&s_region));
+}
+
+void __stdcall PlayersInit(const PlayersMapInfo*, void* region, unsigned int)
+{
+    PlayersAttach(region);
     s_region->endGameCountdown = (short)0xffff;
 }
 

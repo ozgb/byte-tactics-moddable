@@ -3528,6 +3528,7 @@ EconPublish,src/game/economy_events.h,game,file:src/game/economy,game
 EconPublishLoad,src/game/economy_events.h,game,file:src/game/economy,game
 EconSpend,src/game/economy_events.h,game,file:src/game/economy,game
 EconomyApply,src/game/economy.cpp,economy,file:src/game/economy,
+EconomyAttach,src/game/economy.cpp,economy,file:src/game/economy,
 EconomyInbox,src/seams/economy_world.cpp,seams,folder:src/seams/,
 EconomyInit,src/game/economy.cpp,economy,file:src/game/economy,
 EconomyRegionSize,src/game/economy.cpp,economy,file:src/game/economy,
@@ -4993,6 +4994,7 @@ LogPixels,src/harness/display_log.cpp,harness,folder:src/harness/,
 LogStateChange,src/frontend/frontend.cpp,presentation,presentation,
 Lookup,src/orders/order_dispatch.cpp,orders,file:src/orders/,
 Lookup,src/state/block.cpp,game,default,
+LosRadarAttach,src/map/line_of_sight.cpp,los_radar,file:src/map/line_of_sight,
 LosRadarEventSize,src/game/los_radar_event_size.h,game,name:Radar,game
 LosRadarInbox,src/seams/los_radar_world.cpp,seams,folder:src/seams/,
 LosRadarInit,src/map/line_of_sight.cpp,los_radar,file:src/map/line_of_sight,
@@ -5452,6 +5454,7 @@ PlayerRecordAt,src/game/game_load.cpp,game,name:Player,game
 PlayerSlotOf,src/game/players.cpp,players,file:src/game/players,
 Player_Get,src/map/radar_capture.cpp,los_radar,file:src/map/radar,
 PlayersApply,src/game/players_events.cpp,players,file:src/game/players,
+PlayersAttach,src/game/players.cpp,players,file:src/game/players,
 PlayersEventSize,src/game/players_event_size.h,game,file:src/game/players,game
 PlayersInbox,src/seams/players_world.cpp,seams,folder:src/seams/,
 PlayersInit,src/game/players.cpp,players,file:src/game/players,

@@ -98,6 +98,7 @@ void ViewHostFail(const char* message);
 
 int ViewIsMessageKind(unsigned kind);
 int ViewFrameEventReaches(const ViewRawEvent* e);
+int ViewLoadEventReaches(const ViewRawEvent* e);
 
 int ViewFillDebrisGeometry(PlayerView* v, ViewDebris* out, const ViewReportPiece* piece);
 int ViewFillExplodedGeometry(PlayerView* v, ViewExplodedPiece* out, const unsigned char* desc, int teamColour);

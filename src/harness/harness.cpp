@@ -5641,20 +5641,55 @@ static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags)
     return e;
 }
 
+static void RecordFrameEvent(const ViewRawEvent* e, int tick, const unsigned char* radar)
+{
+    ViewMessage m;
+    memset(&m, 0, sizeof m);
+    m.kind = e->kind;
+    m.flags = e->flags;
+    if (e->kind == SIM_EVENT_RADAR_UNITS || e->kind == SIM_EVENT_RADAR_MAPPED) {
+        m.args[0] = PrRadar(tick, e->kind, radar, e->args[1]);
+        PrEvent(tick, &m);
+        return;
+    }
+    for (unsigned a = 0; a < 6; a++)
+        m.args[a] = e->args[a];
+    PrEvent(tick, &m);
+    if (e->count > 6) {
+        m.flags = 0x8000;
+        for (unsigned a = 0; a < 6; a++)
+            m.args[a] = e->args[6 + a];
+        PrEvent(tick, &m);
+    }
+}
+
 void HarnessViewEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count)
 {
+    if (!PrRecording() && !ViewIsMessageKind(kind))
+        return;
     ViewRawEvent* e = AddViewEvent(kind, flags);
     if (e == nullptr)
         return;
     e->count = count;
     for (unsigned i = 0; i < count && i < VIEW_REPORT_EVENT_ARGS; i++)
         e->args[i] = args[i];
+    if (g_game->ticks == 0 && PrRecording() && ViewLoadEventReaches(e))
+        RecordFrameEvent(e, 0, nullptr);
 }
 
 void HarnessViewRadar(unsigned kind, const unsigned char* bytes, unsigned size)
 {
-    if (!PrRecording())
+    if (!PrRecording() || !HarnessTestMode() || s_trace == nullptr)
         return;
+    if (g_game->ticks == 0) {
+        ViewRawEvent load;
+        memset(&load, 0, sizeof load);
+        load.kind = (unsigned short)kind;
+        load.count = 1;
+        load.args[1] = size;
+        RecordFrameEvent(&load, 0, bytes);
+        return;
+    }
     ViewRawEvent* e = AddViewEvent(kind, 0);
     if (e == nullptr)
         return;
@@ -5681,27 +5716,10 @@ static void RecordFrameEvents(unsigned count, unsigned tick)
 {
     for (unsigned i = 0; i < count; i++) {
         const ViewRawEvent* e = &s_viewEvents[i];
-        if (!ViewFrameEventReaches(e))
+        if (s_viewEventLoad[i] || !ViewFrameEventReaches(e))
             continue;
-        int at = s_viewEventLoad[i] ? 0 : (int)tick;
-        ViewMessage m;
-        memset(&m, 0, sizeof m);
-        m.kind = e->kind;
-        m.flags = e->flags;
-        if (e->kind == SIM_EVENT_RADAR_UNITS || e->kind == SIM_EVENT_RADAR_MAPPED) {
-            m.args[0] = PrRadar(at, e->kind, s_viewRadar + e->args[0], e->args[1]);
-            PrEvent(at, &m);
-            continue;
-        }
-        for (unsigned a = 0; a < 6; a++)
-            m.args[a] = e->args[a];
-        PrEvent(at, &m);
-        if (e->count > 6) {
-            m.flags = 0x8000;
-            for (unsigned a = 0; a < 6; a++)
-                m.args[a] = e->args[6 + a];
-            PrEvent(at, &m);
-        }
+        bool radar = e->kind == SIM_EVENT_RADAR_UNITS || e->kind == SIM_EVENT_RADAR_MAPPED;
+        RecordFrameEvent(e, (int)tick, radar ? s_viewRadar + e->args[0] : nullptr);
     }
     s_viewRadarUsed = 0;
 }

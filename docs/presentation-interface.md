@@ -42,7 +42,7 @@ The input of a frame:
 | --- | --- | --- |
 | `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
-| `events` | the sim events of the ticks since the last frame that reach the viewer, every kind, each with its tick; in the first frame of a match, the load's events first, with tick 0 | `docs/sim-events.md`, `docs/presentation-recordings.md` |
+| `events` | the sim events raised since the last frame that reach the viewer, every kind, each with its tick; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
 | `radar` | the snapshots of the radar events among `events`, in their order; a radar event's argument 0 is its snapshot's index here | `docs/sim-events.md`, `SIM_EVENT_RADAR_UNITS` and `SIM_EVENT_RADAR_MAPPED` |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
@@ -50,10 +50,15 @@ The input of a frame:
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
 kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
-frame's last tick of the kinds that table lists. The events of the match load (tick 0, before the first tick) are in
-the input of the match's first frame, the one with `PRESENTATION_MATCH_LOADED`, ahead of the first tick's, and not in
-`PresentationLoad`: `Load` is once a session, before the menus, and a match started with `StartMatch` loads after it. The
-load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
+frame's last tick of the kinds that table lists.
+
+**The load's frame.** The events raised while the tick counter is 0 (the match load's, and any raised between the load and
+the first tick) each come with tick 0 in the input of the first frame drawn after they are raised: the frame that draws what
+they make. A match load runs between two frames, so its events all come with the frame after it. That frame has no view
+yet (`view` null, `matchEvent` `PRESENTATION_MATCH_NONE`), and its display list holds the radar pictures the load's
+snapshots draw. In a test-mode scenario that begins in a match it is frame 2; the frame with `PRESENTATION_MATCH_LOADED`, the
+first with a view, comes later. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
+and a match started with `StartMatch` loads after it. The load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
 number from the view stream.
 
 **The minimap** draws from the radar snapshots, not from the view's `blips`, `sight` or `projectiles`. A tick can compose the

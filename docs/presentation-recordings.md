@@ -88,11 +88,15 @@ radar kinds, the interface kinds and the kinds of the view's messages. A kind th
 when it reaches the viewer, by the rule of `docs/view.md`, "Messages"; the others are all kept. So the events of a kind of
 that table are the view's `messages`, and the last tick's are also in the frame's view. An event of more than six
 arguments takes two records, as in `messages`: the second has flag bit 15 set and carries arguments 6 to 11. A frame with no
-tick has none.
+tick has none, except the load's frame (below).
 
-The events of the match load (raised at tick 0, before the first tick) come first in the match's first frame, the one with
-`matchEvent` 1, with the tick 0. Those of a kind of the view's messages are also in the view of tick 1, the first view
-written.
+**The load's events.** The events raised while the tick counter is 0 (the match load's, and any raised after the load and
+before the first tick) are each in the first frame the run draws after the event is raised, with the tick 0, kept by the
+same rule as the others but judged when they are raised. That is the frame whose display list holds what the load drew of
+them: the radar pictures of the load's snapshots are `pixels` items of it. In every stored scenario that begins in a match it
+is frame 2, the first frame after the load, which has no view (mode 0, `matchEvent` 0); frame 1 is drawn before the load,
+and the first frame with a view (`matchEvent` 1) comes later. Those of a kind of the view's messages are also in the view
+of tick 1, the first view written.
 
 A radar event (`SIM_EVENT_RADAR_UNITS`, `SIM_EVENT_RADAR_MAPPED`) has in argument 0, in place of the arena offset, the index
 from 0 of its snapshot among the frame's radar snapshots; its other arguments are 0. Every radar event is kept,

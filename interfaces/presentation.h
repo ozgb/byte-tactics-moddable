@@ -200,7 +200,7 @@ struct PresentationFrameInput {
     const PresentationInputEvent* inputs;
     // The number of sim events.
     int eventCount;
-    // The sim events of the ticks since the last frame (in the first frame of a match, the load's first, with tick 0), in order, every kind that reaches the viewer; a radar event's first argument is the index of its snapshot in radar; read-only.
+    // The sim events raised since the last frame, in order, every kind that reaches the viewer (the match load's, with tick 0, in the first frame after the load, before any view); a radar event's first argument is the index of its snapshot in radar; read-only.
     const PresentationEvent* events;
     // The view at the end of the frame's last tick, or null while no match is loaded; read-only, and valid only while Frame runs.
     const PlayerView* view;

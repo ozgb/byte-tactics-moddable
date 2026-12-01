@@ -185,7 +185,7 @@ void PrEvent(int tick, const ViewMessage* message)
     s_eventCount++;
 }
 
-static int Grow(void** buffer, unsigned* capacity, unsigned need, unsigned unit)
+static int PrGrow(void** buffer, unsigned* capacity, unsigned need, unsigned unit)
 {
     if (need <= *capacity)
         return 1;
@@ -206,8 +206,8 @@ unsigned PrRadar(int tick, unsigned kind, const unsigned char* bytes, unsigned s
 {
     if (s_bin == NULL)
         return 0;
-    if (!Grow((void**)&s_radar, &s_radarCapacity, s_radarCount + 1, sizeof(PrRadarRecord))
-        || !Grow((void**)&s_radarBytes, &s_radarBytesCapacity, s_radarUsed + size, 1))
+    if (!PrGrow((void**)&s_radar, &s_radarCapacity, s_radarCount + 1, sizeof(PrRadarRecord))
+        || !PrGrow((void**)&s_radarBytes, &s_radarBytesCapacity, s_radarUsed + size, 1))
         return 0;
     PrRadarRecord* r = &s_radar[s_radarCount];
     r->tick = tick;

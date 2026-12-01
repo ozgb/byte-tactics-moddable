@@ -33,6 +33,9 @@ struct Loaded {
     unsigned fuelMax;
     int fuelMaxTick;
     int haveFuel;
+    unsigned loadFuel;
+    int loadFuelTick;
+    int haveLoadFuel;
 };
 
 const unsigned kLoadedCapacity = 16;
@@ -240,6 +243,24 @@ void CheckManifest(const char* manifest)
     ModulesFatal(text);
 }
 
+int HasModuleFile(const char* exe, const GlueModule* glue)
+{
+    char wasm[320];
+    sprintf(wasm, "%s%s.wasm", exe, glue->def->name);
+    FILE* file = fopen(wasm, "rb");
+    if (file == nullptr)
+        return 0;
+    fclose(file);
+    return 1;
+}
+
+int IsLoadable(const char* exe, const GlueModule* glue)
+{
+    if (!glue->def->blocked)
+        return 1;
+    return strcmp(glue->def->name, "presentation") != 0 && HasModuleFile(exe, glue);
+}
+
 void LoadModule(const char* exe, GlueModule* glue)
 {
     char wasm[320];
@@ -357,8 +378,8 @@ void Start(const char* only)
                 sprintf(text, "-modules: no module %s in the manifest", name);
                 LoaderFatal("modules", text);
             }
-            if (modules[at]->def->blocked) {
-                sprintf(text, "-modules names it, but its entry is blocked: its default does not build to WASM");
+            if (!IsLoadable(exe, modules[at])) {
+                sprintf(text, "-modules names it, but its entry is blocked and no clean-room %s.wasm is beside the exe", modules[at]->def->name);
                 LoaderFatal(modules[at]->def->name, text);
             }
             if (selected[at]) {
@@ -372,7 +393,7 @@ void Start(const char* only)
         }
     }
     for (unsigned i = 0; i < moduleCount; i++)
-        if (!modules[i]->def->blocked && (only == nullptr || selected[i]))
+        if (IsLoadable(exe, modules[i]) && (only == nullptr || selected[i]))
             LoadModule(exe, modules[i]);
 }
 
@@ -534,10 +555,10 @@ void __stdcall ModulesCheckStatics(unsigned tick)
         Loaded& loaded = s_loaded[i];
         unsigned used;
         int loadTick;
-        if (GlueFuelTakeLoad(loaded.glue, &used, &loadTick) && (!loaded.haveFuel || used > loaded.fuelMax)) {
-            loaded.haveFuel = 1;
-            loaded.fuelMax = used;
-            loaded.fuelMaxTick = loadTick;
+        if (GlueFuelTakeLoad(loaded.glue, &used, &loadTick) && (!loaded.haveLoadFuel || used > loaded.loadFuel)) {
+            loaded.haveLoadFuel = 1;
+            loaded.loadFuel = used;
+            loaded.loadFuelTick = loadTick;
             fuelChanged = 1;
         }
         if (GlueFuelClose(loaded.glue, &used) && (!loaded.haveFuel || used > loaded.fuelMax)) {
@@ -550,10 +571,13 @@ void __stdcall ModulesCheckStatics(unsigned tick)
     if (fuelChanged) {
         FILE* file = fopen("fuel.txt", "wb");
         if (file != nullptr) {
-            fprintf(file, "bt-fuel 1\n");
-            for (unsigned i = 0; i < s_loadedCount; i++)
+            fprintf(file, "bt-fuel 2\n");
+            for (unsigned i = 0; i < s_loadedCount; i++) {
+                if (s_loaded[i].haveLoadFuel)
+                    fprintf(file, "%s\tload\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].loadFuel, s_loaded[i].loadFuelTick);
                 if (s_loaded[i].haveFuel)
-                    fprintf(file, "%s\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].fuelMax, s_loaded[i].fuelMaxTick);
+                    fprintf(file, "%s\ttick\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].fuelMax, s_loaded[i].fuelMaxTick);
+            }
             fclose(file);
         } else {
             ModulesFatal("testmode: cannot write fuel.txt");

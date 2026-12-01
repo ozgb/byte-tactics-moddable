@@ -233,15 +233,32 @@ def built_modules(game):
     return [entry for entry in game["modules"] if not is_blocked(entry)]
 
 
-def copy_runtime(game, out, dest):
-    """Copy the manifest and the built .wasm of every non-blocked entry into dest; the names of the files missing from out are returned instead when any is."""
-    missing = [f"{entry['name']}.wasm" for entry in built_modules(game) if not os.path.exists(os.path.join(out, f"{entry['name']}.wasm"))]
+def loaded_modules(game, directory):
+    """The entries the game loads from directory: the ones whose default builds, and a blocked one (the presentation excepted) whose clean-room .wasm is there."""
+    return [entry for entry in game["modules"]
+            if not is_blocked(entry) or (entry["name"] != "presentation" and os.path.exists(os.path.join(directory, f"{entry['name']}.wasm")))]
+
+
+def copy_runtime(game, out, dest, cleanroom=None):
+    """Copy the manifest and the .wasm of every entry the game loads into dest; the names of the files missing are returned instead when any is.
+
+    A module is the built one of out, or the one of cleanroom (a directory of NAME.wasm files) when it has one: that is how a blocked entry gets its clean-room module.
+    """
+    def source(entry):
+        for directory in (cleanroom, out):
+            if directory is not None and os.path.exists(os.path.join(directory, f"{entry['name']}.wasm")):
+                return os.path.join(directory, f"{entry['name']}.wasm")
+        return None
+
+    wanted = built_modules(game) + [e for e in game["modules"] if is_blocked(e) and e["name"] != "presentation" and cleanroom is not None
+                                      and os.path.exists(os.path.join(cleanroom, f"{e['name']}.wasm"))]
+    missing = [f"{entry['name']}.wasm" for entry in wanted if source(entry) is None]
     if missing:
         return missing
     os.makedirs(dest, exist_ok=True)
     shutil.copyfile(GAME_MODULES, os.path.join(dest, "modules.json"))
-    for entry in built_modules(game):
-        shutil.copyfile(os.path.join(out, f"{entry['name']}.wasm"), os.path.join(dest, f"{entry['name']}.wasm"))
+    for entry in wanted:
+        shutil.copyfile(source(entry), os.path.join(dest, f"{entry['name']}.wasm"))
     return []
 
 
@@ -758,8 +775,8 @@ def check_tools_game(pins):
 
 
 def check_size(entry, size):
-    """Reasons a module's .wasm of the given size is over its manifest size_budget; none for a blocked entry, which has no budgets to judge."""
-    if is_blocked(entry):
+    """Reasons a module's .wasm of the given size is over its manifest size_budget; none for a blocked entry that has no budget to judge."""
+    if is_blocked(entry) and "size_budget" not in entry:
         return []
     budget = entry.get("size_budget")
     if not isinstance(budget, int) or budget <= 0:
@@ -1535,6 +1552,7 @@ def main():
     parser.add_argument("--name", help="build-variant: the variant's name, build/wasm-modules/NAME.wasm; check-module: the subsystem the file is for")
     parser.add_argument("--game-dir", help="glue-fatal: the game's install (default: Steam's)")
     parser.add_argument("--manifest", help="check-module: the game manifest to check against (default wasm/modules.json)")
+    parser.add_argument("--cleanroom", help="runtime: a directory of clean-room NAME.wasm files, taken in place of the built ones and for the blocked entries")
     args = parser.parse_args()
     if args.command == "glue-fatal":
         return run_glue_fatal(args.exe, args.game_dir)
@@ -1549,7 +1567,7 @@ def main():
         if not args.module:
             print("runtime: needs the directory to copy into", file=sys.stderr)
             return 2
-        missing = copy_runtime(game_manifest(), OUT, args.module)
+        missing = copy_runtime(game_manifest(), OUT, args.module, args.cleanroom)
         if missing:
             print(f"FAIL: {', '.join(missing)} missing from {OUT}: uv run tools/wasm_modules.py build", file=sys.stderr)
             return 1

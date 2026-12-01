@@ -301,7 +301,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `data_base`, `table_base` | the module's window and table range (section 2) | loader, required |
 | `exports` | the slot names, in the interface's slot order, without the engine slots | loader; checks |
 | `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them | host; checks |
-| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` and no budgets yet, the host runs the native default for every slot, and the gate judges no fuel or size for a module of it until the entry's budgets are set (the `presentation` entry is blocked in the same way, for the reason section 17 gives) | build and checks; host; gate |
+| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` of the repository's own build, and the host runs the native default for every slot, unless a clean-room `NAME.wasm` of the entry is beside the exe (section 5.1), which the host then loads as it loads any module and runs on the entry's budgets; the gate judges no fuel or size for a module of an entry that has none (the `presentation` entry is blocked in the same way, for the reason section 17 gives, and is never loaded this way) | build and checks; host; gate |
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
 | `majors` | the major of each interface it uses, section 10 | loader |
@@ -340,9 +340,12 @@ check uses (section 14).
    imports; instantiate it (this runs the start function); look up each name of `exports` as a
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
-   The game loads every manifest entry that is not `blocked`, in manifest order, or with
+   The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
+   (the `presentation` excepted) that has a clean-room `NAME.wasm` beside the exe, or with
    `-modules=<name>[,<name>...]` only the entries named; the others run their native defaults. A name
-   that is not in the manifest, that is `blocked` or that is given twice ends the game at start-up. Before
+   that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
+   `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
+   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules. Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
    tick the host sets the fuel counter (section 11).
@@ -1052,9 +1055,9 @@ A module's budget belongs to that build.
 
 - `fuel_budget` is an integer from 1 to 2147483647. The game manifest's value is ten times the
   most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum). The
-  maximum includes the load window: the slot calls before tick 1 (a module's load-time work, such as the
-  creation of the players) are metered as one window under the same budget, and the record names it
-  `load`. The reference's `statics` run checks its stubbed run against the same budget.
+  load window, the slot calls before tick 1 (a module's load-time work, such as the creation of the players),
+  is metered as one window under the same budget, and `fuel.txt` records it as an entry of its own, apart from
+  the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two. The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
 
 ## 12. No hidden state

@@ -583,6 +583,32 @@ class RuntimeCopyTests(unittest.TestCase):
             self.assertEqual(os.listdir(dest), [])
 
 
+    def test_a_clean_room_directory_replaces_a_built_module_and_gives_a_blocked_entry_its_own(self):
+        with tempfile.TemporaryDirectory() as built, tempfile.TemporaryDirectory() as clean, tempfile.TemporaryDirectory() as dest:
+            for directory, name, text in ((built, "alpha.wasm", b"built"), (clean, "alpha.wasm", b"clean"), (clean, "beta.wasm", b"beta")):
+                with open(os.path.join(directory, name), "wb") as f:
+                    f.write(text)
+            self.assertEqual(wm.copy_runtime(self.GAME, built, dest, clean), [])
+            self.assertEqual(sorted(os.listdir(dest)), ["alpha.wasm", "beta.wasm", "modules.json"])
+            with open(os.path.join(dest, "alpha.wasm"), "rb") as f:
+                self.assertEqual(f.read(), b"clean")
+            self.assertEqual([e["name"] for e in wm.loaded_modules(self.GAME, dest)], ["alpha", "beta"])
+            self.assertEqual([e["name"] for e in wm.loaded_modules(self.GAME, built)], ["alpha"])
+
+    def test_the_presentation_is_never_a_clean_room_module_of_the_runtime(self):
+        game = {"modules": [{"name": "presentation", "blocked": "x"}]}
+        with tempfile.TemporaryDirectory() as clean, tempfile.TemporaryDirectory() as dest:
+            with open(os.path.join(clean, "presentation.wasm"), "wb") as f:
+                f.write(b"x")
+            self.assertEqual(wm.copy_runtime(game, clean, dest, clean), [])
+            self.assertEqual(wm.loaded_modules(game, clean), [])
+
+    def test_a_blocked_entry_with_a_size_budget_is_judged(self):
+        entry = {"name": "m", "blocked": True, "size_budget": 10}
+        self.assertEqual(wm.check_size(entry, 10), [])
+        self.assertEqual(len(wm.check_size(entry, 11)), 1)
+
+
 BUILT = os.path.join(wm.OUT, "wind_meteors.wasm")
 OBJECTS = os.path.join(wm.OUT, "wind_meteors")
 

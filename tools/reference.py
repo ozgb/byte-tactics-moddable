@@ -23,6 +23,7 @@ records, prints tools/tracediff.py's report for that scenario and exits 1. A
 missing or extra trace or scenario exits 1. `--tier` restricts `--check` to the
 scenarios named in GATE_TIER, the pull request gate (tools/coverage.py --tier checks that they cover enough).
 
+`--check --keep-going` plays every scenario to its end and prints a line for each, where the gate stops every run at the first difference: it is for reading the verdict of each scenario (a run with clean-room modules), never a gate.
 `--check --end-of-tick` judges each scenario on the `state` column of the digest files alone, the hash of the `tick` row (the whole
 judged state at the end of the tick), not on the digest of all the rows of the tick. It is the verdict for a re-implementation that keeps the
 end-of-tick contract with its own order inside the tick (#1037). Each scenario's line then ends with ` [digest differs from tick T]` when its
@@ -477,20 +478,25 @@ def should_retry(message: str) -> bool:
     return "still runs after" not in message
 
 
-def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
-    """The most fuel one window burned in a run, by module: {module: (fuel, tick)}; empty when the run wrote no fuel.txt (native modules).
+LOAD_WINDOW = " load"
 
-    The window of the load, before tick 1, is recorded under tick 0 (-1 when the game was not yet made).
+
+def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
+    """The most fuel one window burned in a run, by module: {module: (fuel, tick)} for its ticks and {module + LOAD_WINDOW: (fuel, tick)} for the load; empty when the run wrote no fuel.txt (native modules).
+
+    The window of the load, before tick 1, is its own entry (tick 0, or -1 when the game was not yet made).
     """
     if not path.is_file():
         return {}
     lines = path.read_text().splitlines()
-    if not lines or lines[0] != "bt-fuel 1":
-        raise tracediff.Error(f"{path}: not a bt-fuel 1 file")
+    if not lines or lines[0] != "bt-fuel 2":
+        raise tracediff.Error(f"{path}: not a bt-fuel 2 file")
     found = {}
     for line in lines[1:]:
-        module, fuel, tick = line.split("\t")
-        found[module] = (int(fuel), int(tick))
+        module, window, fuel, tick = line.split("\t")
+        if window not in ("tick", "load"):
+            raise tracediff.Error(f"{path}: window {window!r} is neither tick nor load")
+        found[module + (LOAD_WINDOW if window == "load" else "")] = (int(fuel), int(tick))
     return found
 
 
@@ -501,7 +507,7 @@ def fuel_at(tick: int) -> str:
 
 def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, dict[str, tuple[int, int]]] | None = None,
                 native: bool | None = None, label: str = "") -> int:
-    """Print the most fuel one window (a tick, or the load) burned, per scenario and module, and the largest per module; 1 if a WASM run reported none.
+    """Print the most fuel one window burned, per scenario and module, for the ticks and for the load apart, and the largest of each per module; 1 if a WASM run reported none.
 
     `fuel_by_name` is the fuel of the runs to report by scenario name (default: FUEL), `native` whether they ran as native code (default: BT_NATIVE_MODULES).
     """
@@ -521,7 +527,7 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
             if module not in largest or burned > largest[module][0]:
                 largest[module] = (burned, name, tick)
     for module, (burned, name, tick) in sorted(largest.items()):
-        print(f"{label}fuel max: {module} {burned} per window ({name}, {fuel_at(tick)}) over {len(scenarios) - len(missing)} scenarios")
+        print(f"{label}fuel max: {module} {burned} per {"load" if module.endswith(LOAD_WINDOW) else "tick"} ({name}, {fuel_at(tick)}) over {len(scenarios) - len(missing)} scenarios")
     return 1 if missing else 0
 
 
@@ -1952,7 +1958,7 @@ def check_readbacks(exe: Path, game_dir: str | None, parallel: int, scenarios: d
 def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = False, poison: bool = False,
                  steps_per_frame: int | None = None, quirks: str | None = None,
                  save_blockptrs: Path | None = None, roundtrip: str | None = None, both_modes: bool = False,
-                 end_of_tick: bool = False) -> None:
+                 end_of_tick: bool = False, keep_going: bool = False) -> None:
     scenarios = scenario_files()
     column = STATE if end_of_tick else DIGEST
     modes = default_modes(both_modes)
@@ -1992,7 +1998,7 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
     failed: dict[str, str] = {}
     instrumented = (exe.parent / "accesslog.attr").is_file()
     scans: dict[str, str | None] | None = {} if quirks is None and not instrumented else None
-    watch = Watch(expected, column=column) if quirks is None else None
+    watch = Watch(expected, column=column) if quirks is None and not keep_going else None
     watching = threading.Event()
 
     def monitor() -> None:
@@ -2576,6 +2582,8 @@ def main() -> None:
                     help="--check: play every scenario with `quirks SPEC` added and report which equal the stored traces and which differ, with the first tick and phase (a differing scenario is rerun with all flags off; a difference is not a failure; no reference build); not the gate")
     ap.add_argument("--roundtrip", metavar="T[,T...]|auto",
                     help="--check: play every scenario with a `roundtrip T` line per tick, which copies the sim block at the end of tick T, moves it to another base (or scrambles and restores it in place when the modules run in WASM) and continues; the traces must still equal the stored ones; `auto` picks early, middle and last tick minus one from each scenario's ticks")
+    ap.add_argument("--keep-going", action="store_true",
+                    help="--check: play every scenario to its end and print a line for each, instead of stopping every run at the first difference (the verdict of each scenario, not a gate)")
     ap.add_argument("--end-of-tick", action="store_true",
                     help="--check: judge each scenario on the end-of-tick state alone (the `tick` row), and report the digest of all the rows without failing on it; the verdict for a re-implementation that keeps the end-of-tick contract with its own order inside the tick (#1037)")
     ap.add_argument("--exe", metavar="PATH", help="--check: the exe to check (build/modern/TotalA.exe)")
@@ -2632,6 +2640,8 @@ def main() -> None:
         ap.error("--roundtrip cannot be combined with --quirks, --poison or --save-blockptrs")
     if args.roundtrip is not None:
         roundtrip_ticks(args.roundtrip, 100)
+    if args.keep_going and not args.check:
+        ap.error("--keep-going needs --check")
     if args.end_of_tick and not args.check:
         ap.error("--end-of-tick needs --check; it cannot be used with --traces")
     if args.end_of_tick and args.quirks is not None:
@@ -2671,7 +2681,7 @@ def main() -> None:
         sys.stdout = tee
         try:
             check_traces(exe, args.game_dir, args.parallel, args.tier, args.poison, args.steps_per_frame,
-                         args.quirks, args.save_blockptrs, args.roundtrip, args.both_modes, args.end_of_tick)
+                         args.quirks, args.save_blockptrs, args.roundtrip, args.both_modes, args.end_of_tick, args.keep_going)
         finally:
             sys.stdout = tee.stream
         if key is not None:

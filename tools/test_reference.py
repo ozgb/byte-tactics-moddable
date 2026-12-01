@@ -1918,21 +1918,29 @@ class BothModesTest(unittest.TestCase):
                 self.assertEqual(reference.DISPLAY_LISTS["s [native]"], "list\n")
                 self.assertIn("s [native]", reference.FUEL)
 
-    def test_the_load_windows_fuel_is_parsed_and_reported_as_load(self):
+    def test_the_load_windows_fuel_is_its_own_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fuel.txt"
-            path.write_text("bt-fuel 1\nai\t4502830\t0\nwind_meteors\t30\t-1\nmap\t35281\t7\n")
+            path.write_text("bt-fuel 2\nai\tload\t4502830\t0\nai\ttick\t900\t12\nwind_meteors\tload\t30\t-1\nmap\ttick\t35281\t7\n")
             fuel = reference.parse_fuel(path)
-        self.assertEqual(fuel, {"ai": (4502830, 0), "wind_meteors": (30, -1), "map": (35281, 7)})
+        self.assertEqual(fuel, {"ai load": (4502830, 0), "ai": (900, 12), "wind_meteors load": (30, -1), "map": (35281, 7)})
         out = io.StringIO()
         with contextlib.redirect_stdout(out), mock.patch.object(reference.playtest, "runs_wasm_modules", lambda exe: True):
             result = reference.report_fuel(Path("x.exe"), {"s": Path("s.txt")}, {"s": fuel}, False)
         self.assertEqual(result, 0)
         text = out.getvalue()
-        self.assertIn("fuel s: ai 4502830 at load\n", text)
-        self.assertIn("fuel s: wind_meteors 30 at load\n", text)
+        self.assertIn("fuel s: ai load 4502830 at load\n", text)
+        self.assertIn("fuel s: ai 900 at tick 12\n", text)
         self.assertIn("fuel s: map 35281 at tick 7\n", text)
-        self.assertIn("fuel max: ai 4502830 per window (s, load) over 1 scenarios", text)
+        self.assertIn("fuel max: ai load 4502830 per load (s, load) over 1 scenarios", text)
+        self.assertIn("fuel max: ai 900 per tick (s, tick 12) over 1 scenarios", text)
+
+    def test_a_fuel_file_of_the_old_format_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fuel.txt"
+            path.write_text("bt-fuel 1\nai\t4502830\t0\n")
+            with self.assertRaises(reference.tracediff.Error):
+                reference.parse_fuel(path)
 
     def play(self, modes, loads=None, differ=None):
         calls, lock = [], threading.Lock()

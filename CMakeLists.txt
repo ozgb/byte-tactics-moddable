@@ -704,11 +704,17 @@ else()
   set(WASM_HOST_DIR "${CMAKE_SOURCE_DIR}/build/wasm_host")
 endif()
 
+set(BT_CLEANROOM_MODULES "" CACHE PATH "A directory of clean-room NAME.wasm files (tools/btm_modules.py build) that wasm_runtime copies beside the exe, in place of the built modules and for the blocked entries")
+set(BT_CLEANROOM_ARGS)
+if(BT_CLEANROOM_MODULES)
+  list(APPEND BT_CLEANROOM_ARGS --cleanroom "${BT_CLEANROOM_MODULES}")
+endif()
+
 add_custom_target(wasm_runtime
   COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_host.py" build ${WASM_HOST_ARGS}
   COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_modules.py" build
   COMMAND "${CMAKE_COMMAND}" -E copy "${WASM_HOST_DIR}/wasmtime_host.dll" "${CMAKE_BINARY_DIR}/wasmtime_host.dll"
-  COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_modules.py" runtime "${CMAKE_BINARY_DIR}"
+  COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_modules.py" runtime "${CMAKE_BINARY_DIR}" ${BT_CLEANROOM_ARGS}
   WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
   USES_TERMINAL)
 

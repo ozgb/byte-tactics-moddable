@@ -93,11 +93,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "tools/playtest"
 OUT = ROOT / "build/playtest"
 def wasm_runtime(directory):
-    """The files an exe of directory needs to run its modules in WASM: the runtime, the manifest and every module it builds."""
+    """The files an exe of directory needs to run its modules in WASM: the runtime, the manifest and every module it loads: the ones it builds, and the clean-room .wasm of a blocked entry that has one there."""
     manifest = directory / "modules.json"
     with open(manifest if manifest.is_file() else wasm_modules.GAME_MODULES) as f:
         game = json.load(f)
-    return ["wasmtime_host.dll", "modules.json", *(f"{entry['name']}.wasm" for entry in wasm_modules.built_modules(game))]
+    return ["wasmtime_host.dll", "modules.json", *(f"{entry['name']}.wasm" for entry in wasm_modules.loaded_modules(game, directory))]
 
 
 ACCESS_LOG_FILES = ("accesslog.attr", "accesslog.items", "accesslog.defer")

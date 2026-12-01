@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-01T08:05:05+00:00",
+ "generated": "2026-12-01T09:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 94,
-   "total": 95
+   "total": 96
   },
   "180": {
    "done": 53,
@@ -438,8 +438,8 @@
    "recordings": 4,
    "spec": "done",
    "spec_pin": 81,
-   "impl": "built",
-   "active": false,
+   "impl": "building",
+   "active": true,
    "issue": {
     "number": 1194,
     "title": "Spec: Write the features spec for btm",
@@ -448,6 +448,20 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 101,
+     "title": "Implementer: impl/features-publish-order",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/101",
+     "live": true
+    },
+    {
+     "number": 100,
+     "title": "Fix: Order features' writes and its publishes",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/100",
+     "live": true
+    },
     {
      "number": 70,
      "title": "Implementer: impl/features",
@@ -474,7 +488,7 @@
    "spec": "done",
    "spec_pin": 85,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1195,
     "title": "Spec: Write the AI spec for btm",
@@ -483,6 +497,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 102,
+     "title": "Spec: Fix ai for the game, pin v123",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/102",
+     "live": true
+    },
     {
      "number": 71,
      "title": "Implementer: impl/ai",

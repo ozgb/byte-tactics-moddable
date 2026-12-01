@@ -73,8 +73,8 @@ A **pose** is 16 bytes, a `PresentationPose`:
 | 14 | 2 | 1 when the tick dropped the model's kept picture, otherwise 0 |
 
 **The poses** are what the ticks did to the models' kept pose. The simulation poses a unit's model inside a tick: the
-sweet-spot query that aims a shot at it (`GetSweetSpot`), a piece blown off it (`StartExplodePiece`), and a script's
-effect (`EmitSfx`). The draw compares the turn the model was last posed at with the unit's turn, and makes the model's
+sweet-spot query that aims a shot at it (`GetSweetSpot`), a piece blown off it, and a script that emits an effect
+from the unit. The draw compares the turn the model was last posed at with the unit's turn, and makes the model's
 picture anew when they differ by 8 or more about an axis (and drops the kept picture of a coloured model), so a pose in
 the tick decides whether the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
 unit whose model the tick left posed at another turn than the frame before left it, or whose kept picture the tick

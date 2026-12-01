@@ -919,7 +919,7 @@ game,platform,call,GetMilliseconds,2
 game,platform,call,GetTickRate,1
 game,platform,call,GetTicks,9
 game,platform,call,GetWindowsUserName,1
-game,platform,call,HarnessTestMode,3
+game,platform,call,HarnessTestMode,4
 game,platform,call,InitDebugSupport,1
 game,platform,call,InitEnvironment,1
 game,platform,call,InitTimers,1
@@ -978,7 +978,7 @@ game,platform,call,host_file_exe_path,3
 game,platform,call,host_file_open_append,1
 game,platform,call,host_file_write,1
 game,platform,call,host_instance_running,1
-game,platform,call,host_log,1
+game,platform,call,host_log,2
 game,platform,call,host_mem_commit,2
 game,platform,call,host_mem_release,2
 game,platform,call,host_mem_reserve,1
@@ -1733,7 +1733,7 @@ harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
-harness,game,call,LoadNativeIfLoadData,7
+harness,game,call,LoadNativeIfLoadData,8
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -3825,10 +3825,9 @@ orders,files,call,HapiBank::WriteBox,1
 orders,game,call,EconHandleOf,1
 orders,game,call,EconPublish,1
 orders,game,call,FeaturesPublishRemove,1
-orders,game,call,LoadAddress,1
 orders,game,call,LoadDataAttached,1
-orders,game,call,LoadDataRegisterBytes,1
-orders,game,call,LoadDataUnregister,1
+orders,game,call,LoadDataCopyText,1
+orders,game,call,LoadDataFreeText,1
 orders,game,call,LoadNative,3
 orders,game,call,MovementPublishSetMode,6
 orders,game,call,MovementPublishTarget,6
@@ -4203,7 +4202,7 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,5
+platform,game,call,LoadAddress,6
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataRegisterCob,1
@@ -5051,7 +5050,7 @@ platform,weapons,shared_write,Seams::los_radar,4
 platform,weapons,shared_write,Seams::map,3
 platform,weapons,shared_write,Seams::mission,4
 platform,weapons,shared_write,Seams::scripts,7
-platform,weapons,shared_write,StringRef::ptr,5
+platform,weapons,shared_write,StringRef::ptr,6
 platform,weapons,shared_write,TdfFile::current,1
 platform,weapons,shared_write,TdfFile::flags,1
 platform,weapons,shared_write,Vec3::x,27
@@ -6242,6 +6241,7 @@ scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
 scripts,game,call,LoadAddress,1
 scripts,game,call,LoadNative,8
+scripts,game,call,LoadNativeIfLoadData,2
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
 scripts,game,call,RecordThrustParticles,1
@@ -8220,12 +8220,16 @@ weapons,game,call,EconSpend,1
 weapons,game,call,FeaturesPublishDamage,1
 weapons,game,call,GameRand,1
 weapons,game,call,LoadAddress,3
+weapons,game,call,LoadDataAttached,2
+weapons,game,call,LoadDataCopyText,1
+weapons,game,call,LoadDataFreeText,1
 weapons,game,call,LoadDataRegisterFrame,1
 weapons,game,call,LoadDataRegisterTable,1
 weapons,game,call,LoadDataStoreByte,1
 weapons,game,call,LoadGetGafFrame,1
 weapons,game,call,LoadInitGafSequence,1
-weapons,game,call,LoadNative,4
+weapons,game,call,LoadNative,5
+weapons,game,call,LoadNativeIfLoadData,1
 weapons,game,call,LoadStepGafSequence,1
 weapons,game,call,ReadStateWord,1
 weapons,game,call,RecordBuildMenuUpdate,1
@@ -8366,9 +8370,10 @@ weapons,platform,call,TdfRecord::GetRecordName,1
 weapons,platform,call,UsesDataArchives,1
 weapons,platform,call,VectorFromTo,1
 weapons,platform,call,operator delete,1
-weapons,platform,call,operator new,1
+weapons,platform,call,operator new,2
 weapons,platform,call,operator-,3
 weapons,platform,shared_write,Fixed::value,2
+weapons,platform,shared_write,StringRef::ptr,13
 weapons,platform,shared_write,Vec3::x,22
 weapons,platform,shared_write,Vec3::y,14
 weapons,platform,shared_write,Vec3::z,22
@@ -8384,6 +8389,7 @@ weapons,presentation,call,BuildLensFrame,1
 weapons,presentation,call,FindGafEntry,1
 weapons,presentation,call,Load3do,1
 weapons,presentation,call,MirrorObject,1
+weapons,presentation,call,StringRef::ReleaseRef,1
 weapons,presentation,shared_write,Angles16::bank,1
 weapons,presentation,shared_write,Angles16::heading,1
 weapons,presentation,shared_write,Angles16::pitch,1

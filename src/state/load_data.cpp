@@ -28,6 +28,15 @@ struct Mapped {
     int live;
 };
 
+struct FaceSlot {
+    int mapIndex;
+    unsigned offset;
+};
+
+FaceSlot* s_faces;
+unsigned s_faceCount;
+unsigned s_faceCapacity;
+
 unsigned char* s_region;
 unsigned s_base;
 unsigned s_size;
@@ -187,6 +196,14 @@ unsigned MapPointer(unsigned value)
     return MapRegistered(at) + (value - (unsigned)s_registered[at].native);
 }
 
+void NoteFace(const Registered& r, unsigned offset)
+{
+    Grow((void**)&s_faces, &s_faceCapacity, s_faceCount, sizeof(FaceSlot));
+    s_faces[s_faceCount].mapIndex = r.mapIndex;
+    s_faces[s_faceCount].offset = offset;
+    s_faceCount++;
+}
+
 void RelocateModelNode(unsigned char* copy, const Registered& r, unsigned linear, const Object3do* node)
 {
     for (; node != nullptr; node = node->sibling) {
@@ -217,6 +234,8 @@ void RelocateModelNode(unsigned char* copy, const Registered& r, unsigned linear
                 *(unsigned*)(moved + offsetof(PieceFrame, ptr_10)) = MapPointer(picture);
             else if ((flags & 2) != 0 && sequence != 0)
                 *(unsigned*)(moved + offsetof(PieceFrame, color)) = MapPointer(sequence);
+            if ((flags & 2) != 0)
+                NoteFace(r, faces + i * sizeof(PieceFrame));
         }
         if (node->child != nullptr)
             RelocateModelNode(copy, r, linear, node->child);
@@ -361,6 +380,11 @@ void __cdecl LoadDataUnregister(const void* buffer)
         return;
     int mapIndex = s_registered[at].mapIndex;
     if (mapIndex >= 0) {
+        unsigned kept = 0;
+        for (unsigned i = 0; i < s_faceCount; i++)
+            if (s_faces[i].mapIndex != mapIndex)
+                s_faces[kept++] = s_faces[i];
+        s_faceCount = kept;
         s_mapped[mapIndex].live = 0;
         while (s_mappedCount > 0 && !s_mapped[s_mappedCount - 1].live) {
             s_mappedCount--;
@@ -369,6 +393,55 @@ void __cdecl LoadDataUnregister(const void* buffer)
     }
     memmove(s_registered + at, s_registered + at + 1, (s_registeredCount - at - 1) * sizeof(Registered));
     s_registeredCount--;
+}
+
+unsigned __cdecl LoadDataCopyText(const char* text)
+{
+    if (text == nullptr)
+        return 0;
+    unsigned size = (unsigned)strlen(text) + 1;
+    char* copy = (char*)malloc(size);
+    if (copy == nullptr)
+        abort();
+    memcpy(copy, text, size);
+    LoadDataRegisterBytes(copy, size);
+    return LoadAddress(copy);
+}
+
+void __cdecl LoadDataFreeText(unsigned address)
+{
+    if (address == 0)
+        return;
+    void* copy = LoadNative(address);
+    LoadDataUnregister(copy);
+    free(copy);
+}
+
+void __cdecl LoadDataStepFaces(void)
+{
+    if (s_region == nullptr || s_faceCount == 0)
+        return;
+    Locked locked;
+    bool changed = false;
+    for (unsigned i = 0; i < s_faceCount; i++) {
+        Mapped& m = s_mapped[s_faces[i].mapIndex];
+        const unsigned char* face = m.native + s_faces[i].offset;
+        unsigned char* moved = s_region + (m.linear - s_base) + s_faces[i].offset;
+        unsigned picture = *(const unsigned*)(face + offsetof(PieceFrame, ptr_10));
+        if (*(unsigned*)(moved + offsetof(PieceFrame, ptr_10)) != picture) {
+            *(unsigned*)(moved + offsetof(PieceFrame, ptr_10)) = picture;
+            changed = true;
+        }
+        if (*(const unsigned*)(face + offsetof(PieceFrame, color)) == 0 && *(unsigned*)(moved + offsetof(PieceFrame, color)) != 0) {
+            *(unsigned*)(moved + offsetof(PieceFrame, color)) = 0;
+            changed = true;
+        }
+        bool last = i + 1 == s_faceCount || s_faces[i + 1].mapIndex != s_faces[i].mapIndex;
+        if (changed && last) {
+            m.hash = HashBytes(s_region + (m.linear - s_base), (m.size + 7) & ~7u);
+            changed = false;
+        }
+    }
 }
 
 void __cdecl LoadDataStoreByte(unsigned char* native, unsigned char value)

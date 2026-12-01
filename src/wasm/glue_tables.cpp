@@ -30,6 +30,11 @@
 
 namespace {
 
+unsigned GlueCount(int result, int limit)
+{
+    return result < 0 ? 0u : result > limit ? (unsigned)limit : (unsigned)result;
+}
+
 constexpr unsigned GlueMax(unsigned a, unsigned b)
 {
     return a > b ? a : b;
@@ -1166,7 +1171,7 @@ int __stdcall GluePathfindingPoll(PathfindingEventHeader* out, unsigned int size
     slotArgs[2].i32 = (int)pointsAt;
     slotArgs[3].i32 = (int)capacity;
     GlueCall(glue, 7, slotArgs, 4);
-    GlueOut((void*)out, outAt, (unsigned)(size) * 1);
+    GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, size));
     GlueOut((void*)points, pointsAt, (unsigned)(capacity) * sizeof(PathPoint));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
@@ -1897,7 +1902,7 @@ int __stdcall GlueLosRadarGetVisibleEnemiesInRadius(int player, const Vec3* pos,
     slotArgs[4].i32 = (int)outAt;
     slotArgs[5].i32 = (int)capacity;
     GlueCall(glue, 12, slotArgs, 6);
-    GlueOut((void*)out, outAt, (unsigned)(capacity) * sizeof(Ref<Unit>));
+    GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -1945,7 +1950,7 @@ int __stdcall GlueLosRadarGetSeenUnitsInRadius(int player, const Vec3* pos, int 
     slotArgs[3].i32 = (int)outAt;
     slotArgs[4].i32 = (int)capacity;
     GlueCall(glue, 15, slotArgs, 5);
-    GlueOut((void*)out, outAt, (unsigned)(capacity) * sizeof(Ref<Unit>));
+    GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2685,7 +2690,7 @@ int __stdcall GlueUnitsGetFactoriesInRadius(int player, const Vec3* pos, int rad
     slotArgs[3].i32 = (int)outAt;
     slotArgs[4].i32 = (int)capacity;
     GlueCall(glue, 15, slotArgs, 5);
-    GlueOut((void*)out, outAt, (unsigned)(capacity) * sizeof(Ref<Unit>));
+    GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -3335,11 +3340,11 @@ int __stdcall GlueMapUnitsInRange(const Vec3* pos, int range, int skip, unsigned
     slotArgs[0].i32 = (int)GlueObject(glue, 1, pos);
     slotArgs[1].i32 = (int)range;
     slotArgs[2].i32 = (int)skip;
-    unsigned idsAt = GlueIn(glue, 1, ids, (unsigned)(capacity) * 1, 0);
+    unsigned idsAt = GlueIn(glue, 1, ids, (unsigned)(capacity) * 2, 0);
     slotArgs[3].i32 = (int)idsAt;
     slotArgs[4].i32 = (int)capacity;
     GlueCall(glue, 1, slotArgs, 5);
-    GlueOut((void*)ids, idsAt, (unsigned)(capacity) * 1);
+    GlueOut((void*)ids, idsAt, GlueCount(slotArgs[0].i32, capacity) * 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -3945,7 +3950,7 @@ unsigned int __stdcall GlueScriptsObjectStateSize(Object3do* model)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 14, model);
+    slotArgs[0].i32 = (int)LoadAddress(model);
     GlueCall(glue, 14, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned int)slotArgs[0].i32;
@@ -6868,7 +6873,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 475457674c56d491";
+const char kGlueManifestDigest[] = "bt-manifest-digest c8e94b8d4e494bd4";
 
 const char* GlueManifestDigest()
 {

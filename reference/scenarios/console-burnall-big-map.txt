@@ -1,0 +1,13 @@
+# Console: burnall on Icy Bergs, the largest map the suite plays (774,400 cells), so the features module's REMOVE_ALL is its worst tick; 40 ticks.
+game_seed 1437
+crt_seed 2437
+view_seed 3437
+map Icy Bergs
+start_positions fixed
+ticks 40
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 20 +burnall

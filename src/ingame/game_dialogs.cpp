@@ -9,6 +9,7 @@
 
 
 #include "../sound/sound.h"
+#include "../state/load_data.h"
 
 #include "../../interfaces/seams.h"
 #include "../../interfaces/rand_stream.h"
@@ -1075,6 +1076,7 @@ void __stdcall RunGameSteps(int showStats)
         HarnessPhase(5);
         DrainSimEvents();
         StepAllGafSequences();
+        LoadDataStepFaces();
         SchedWindPhase(RAND_STREAM_MAIN);
         SchedPhaseBoundary();
         HarnessPhase(6);

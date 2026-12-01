@@ -536,6 +536,7 @@ one byte of the record's layout; it is not an argument kind.
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
   | weapons | `DebrisFace.texPic` | a frame of that table, which weapons writes from `GetGafFrame`'s result |
   | weapons | `GafSrc1.ptr` to `GafSrc3.ptr`, `GafSources.ptr` | sequences of the fx GAF (`Game.src1` to `Game.src3`, `Game.sources`) |
+  | weapons | `DamageTableEntry.name` (`WeaponDef.table`'s entries) | the name of a damage table entry, a zero-terminated string in load data that a module reads and never writes; the host copies each name into the `load_data` region when it loads the weapon types and the field holds the copy's address, never a block offset (the native build keeps its native pointers) |
   | weapons | `GafLists.ptr` | the three explosions of `Game.lists`, frame tables the engine makes at load rather than reads from a GAF |
 
   A module gets these addresses from such fields, from the GAF services (section 9.3) and from the
@@ -558,7 +559,12 @@ one byte of the record's layout; it is not an argument kind.
   | a face, 32 bytes | the fill colour (0); the number of vertices (4); the pointer to its 16-bit vertex indices (12); the flags word (28), whose bit 0 says the face is textured, bit 1 that it takes its picture from a sequence and bit 2 that it is shaded; the picture word (16), the number of the face's sequence (its index and duration) when bit 1 is set, else 0 or a pointer to a frame of load data (a texture) or to a string of the model; the sequence (24), a pointer to a frame table when bit 1 is set; the texture kind (20), whose low byte is the kind of the sequence |
 
   The faces of a node are in the order the game holds them once loaded, which is not the order of the file (the loader
-  sorts them): a module reads that order from the copy and never computes it. A pointer field of a model that is not in
+  sorts them): a module reads that order from the copy and never computes it. The host writes the picture word (16, the
+  sequence's index and duration, 4 bytes) of each face whose bit 1 is set, and sets the sequence (24) to 0 when the game's
+  sequence ends, once per tick: after the game steps its sequences, which is after phase 5 (features) and before the wind
+  phase, so a module that reads a face after the wind phase reads the word the game holds. The host writes it into every copy it made of a model with such
+  a face, from the game's own model, so that the copy always shows what native code reads; a module never writes these
+  words, and the host writes no other word of a copy after it made it. A pointer field of a model that is not in
   the list above is not one a module may follow.
 
   A loaded compiled script (a unit type's `.cob` file) is load data in the same way: the host copies the whole file, as
@@ -652,6 +658,12 @@ position, a radius, flags, the output buffer and its capacity in units) is the s
 - It returns the number of units found, which may be above `capacity`.
 - It writes the first `min(count, capacity)` units to `out`, each as a block offset (section 7.1), in
   the order the engine finds them, and writes nothing past `capacity`.
+- The host copies back to the caller's buffer only what the result says the module wrote, at most
+  `capacity` entries: the bytes of `out` after the first `min(count, capacity)` units are not changed,
+  as when a native module is the callee. A module must not rely on the bytes it leaves unwritten
+  being copied back, and a caller may keep its own contents there. The same holds for `map.UnitsInRange`
+  (`ids`, its result is the number of ids written) and for `pathfinding.Poll` (`out`, its result is the
+  payload's size in bytes, at most `size`).
 - A caller sizes the buffer for the most the list can hold: the engine's list of units has each unit
   once, so a buffer of one entry per slot of the unit pool never gets a count above its capacity.
 
@@ -1213,7 +1225,7 @@ below it. Mission's `long/mission-build-unit` is one: CI does not replay it for 
 without `.txt`: `mission/console-ilose`, `mission/long/mission-build-unit`.
 
 **A blocked entry is judged without budgets.** Its `size_budget` and `fuel_budget` (section 11.3) are measured from the clean-room
-module the game runs, are provisional where that run stopped early (three are the maximum, 2147483647), and mean nothing to the broker,
+module the game runs, are provisional where that run stopped early (four are the maximum, 2147483647: pathfinding, players, units and map), and mean nothing to the broker,
 since they come from the module under judgement. So check-module does not judge the module's size, and the replayer runs it with the
 largest fuel budget of section 11.3, 2147483647 a tick (`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of
 step 1 is checked as for any module. The result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module

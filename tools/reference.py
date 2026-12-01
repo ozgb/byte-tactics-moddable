@@ -149,6 +149,7 @@ GATE_TIER = (
     "allied-victory",
     "commander-death",
     "conditions-dark-side",
+    "console-burnall-big-map",
     "console-economy",
     "console-features",
     "console-sight",
@@ -2145,7 +2146,8 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
         presentation_bad += 0 if end_of_tick else len(presentation_names)
         save_bad += len(save_names)
         if scans is not None:
-            pointers += report_block_pointers(exe, mode_view(scans, scenarios, mode), save_blockptrs / mode if save_blockptrs and both_modes else save_blockptrs, label)
+            pointers += report_block_pointers(exe, mode_view(scans, scenarios, mode), save_blockptrs / mode if save_blockptrs and both_modes else save_blockptrs, label,
+                                          (mode == "wasm") if mode else os.environ.get("BT_NATIVE_MODULES") != "1" and playtest.runs_wasm_modules(exe))
         elif instrumented:
             print(f"{label}block pointers: not scanned, access-log build")
         pointers += report_fuel(exe, scenarios, mode_view(FUEL, scenarios, mode), mode == "native" if both_modes else None, label)
@@ -2277,7 +2279,7 @@ def tier_message(count: int, sha: str, modules: str | None = None) -> str:
             f"that reference/README.md, \"Gate\", lists")
 
 
-def report_block_pointers(exe: Path, scans: dict[str, str | None], save: Path | None, label: str = "") -> int:
+def report_block_pointers(exe: Path, scans: dict[str, str | None], save: Path | None, label: str = "", wasm: bool = False) -> int:
     """Print the pointers out of the block that data/block_pointers.csv does not cover; how many there are.
 
     A site is named by its rank among its function's allocator calls in the exe, not by the scans, so the tier's scenarios are named as the full suite's are.
@@ -2288,7 +2290,7 @@ def report_block_pointers(exe: Path, scans: dict[str, str | None], save: Path | 
         for name, text in scans.items():
             if text is not None:
                 (save / f"{name}.txt").write_text(text)
-    problems = blockpointers.check_scans(scans, exe.with_suffix(".map"), blockpointers.default_build_dir())
+    problems = blockpointers.check_scans(scans, exe.with_suffix(".map"), blockpointers.default_build_dir(), wasm=wasm)
     for line in problems:
         print(f"{label}BLOCK POINTER {line}")
     if problems:

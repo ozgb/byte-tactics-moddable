@@ -1,5 +1,6 @@
 #include <string.h>
 #include "../state/block.h"
+#include "../state/load_data.h"
 #include <stdlib.h>
 
 #include "cob_script.h"
@@ -897,6 +898,7 @@ void CobScript::EmitSfx(int, int)
 // FUNCTION: 0x4b1ec0
 void CobScript::SaveScriptState(HapiBank* file)
 {
+    ScriptTable* script = (ScriptTable*)LoadNativeIfLoadData((unsigned)table);
     file->SeekBox(0);
 
     SavedScript big;
@@ -907,9 +909,9 @@ void CobScript::SaveScriptState(HapiBank* file)
     }
     big.activeCount = activeCount;
     file->WriteBox(&big, 0x528);
-    file->WriteBox(statics, table->staticCount * 4);
+    file->WriteBox(statics, script->staticCount * 4);
 
-    for (int i = 0; i < table->pieceCount; i++) {
+    for (int i = 0; i < script->pieceCount; i++) {
         SavedPiece rec;
         rec.visible = IsPieceVisible(i);
         rec.cached = IsPieceCached(i);
@@ -946,8 +948,9 @@ static int ReadBoxInto(HapiBank* file, int* dst, int size)
 // FUNCTION: 0x4b2040
 int CobScript::LoadScriptState(HapiBank* file)
 {
-    int size = table->staticCount * 4;
-    int bytes = table->pieceCount * 0x6c;
+    ScriptTable* script = (ScriptTable*)LoadNativeIfLoadData((unsigned)table);
+    int size = script->staticCount * 4;
+    int bytes = script->pieceCount * 0x6c;
     if (file->GetBoxSize() != bytes + 0x528 + size) {
         return 0;
     }
@@ -971,7 +974,7 @@ int CobScript::LoadScriptState(HapiBank* file)
     if (file->ReadBox(buffer, bytes) != bytes) {
         return 0;
     }
-    for (int i = 0; i < table->pieceCount; i++) {
+    for (int i = 0; i < script->pieceCount; i++) {
         pieces[i].active = 1;
         SetPieceVisible(i, buffer[i].visible);
         SetPieceCached(i, buffer[i].cached);

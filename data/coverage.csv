@@ -125,7 +125,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,459,366,6791,4325,2604,1134,,26,
+game,*,,463,367,6791,4325,2604,1134,,26,
 game,AllocAtLocked,src/state/block.cpp,0,0,0,0,0,0,?AllocAtLocked@?A0x@@YGPAXII@Z,1,
 game,AppendToDebugFile,src/game/main.cpp,0,0,0,0,0,0,?AppendToDebugFile@@YGXPAD@Z,1,
 game,CampaignFileExists,src/game/campaign.cpp,0,0,0,0,0,0,?CampaignFileExists@@YGHPAD@Z,1,
@@ -190,6 +190,8 @@ game,LoadAddressIfLoadData,src/state/load_data.cpp,0,0,0,0,0,0,?LoadAddressIfLoa
 game,LoadCampaignRegistryName,src/game/settings_campaign.cpp,0,0,0,0,0,0,?LoadCampaignRegistryName@@YGXHPAD@Z,1,
 game,LoadCdLists,src/game/game_state.cpp,0,0,0,0,0,0,?LoadCdLists@@YGXXZ,1,
 game,LoadDataAttach,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataAttach@@YAXPAEIIP6GXPBD@Z@Z,0,wasm
+game,LoadDataCopyText,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataCopyText@@YAIPBD@Z,0,wasm
+game,LoadDataFreeText,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataFreeText@@YAXI@Z,0,wasm
 game,LoadDataRegisterBytes,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataRegisterBytes@@YAXPBXI@Z,0,wasm
 game,LoadDataWriteClassWords,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataWriteClassWords@@YAXPBII@Z,0,wasm
 game,LoadGameScreenHandler,src/game/savegame.cpp,1,0,0,0,0,0,?LoadGameScreenHandler@@YGXPAUGui@@@Z,0,save-load
@@ -199,6 +201,7 @@ game,MapPointer,src/state/load_data.cpp,1,0,0,0,0,0,?MapPointer@?A0x@@YGII@Z,0,w
 game,MapRegistered,src/state/load_data.cpp,1,0,0,0,0,0,?MapRegistered@?A0x@@YGII@Z,0,wasm
 game,MinimapCursorToWorldPos,src/game/game_load.cpp,0,0,0,0,0,0,?MinimapCursorToWorldPos@@YGXPAUMinimapWorldPos@@@Z,1,
 game,MovementPublishSetSpeed,src/game/movement_events.h,1,0,0,0,0,0,?MovementPublishSetSpeed@@YGXHPAUUnit@@H@Z,0,network
+game,NoteFace,src/state/load_data.cpp,1,0,0,0,0,0,?NoteFace@?A0x@@YGXABURegistered@?A0x@@I@Z,0,wasm
 game,OffsetWorldPosFromView,src/game/game_load.cpp,0,0,0,0,0,0,?OffsetWorldPosFromView@@YGXPAUPoint@@PAUWorldViewOrigin@@H@Z,1,
 game,OutOfBlock,src/state/block.cpp,1,0,0,0,0,0,?OutOfBlock@?A0x@@YGXXZ,0,error-path
 game,OutOfMemoryHandler,src/game/main.cpp,1,0,0,0,0,0,?OutOfMemoryHandler@@YGXXZ,0,error-path

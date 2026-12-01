@@ -19,6 +19,12 @@ void __cdecl LoadDataRegisterBytes(const void* bytes, unsigned size);
 
 void __cdecl LoadDataUnregister(const void* buffer);
 
+unsigned __cdecl LoadDataCopyText(const char* text);
+
+void __cdecl LoadDataFreeText(unsigned address);
+
+void __cdecl LoadDataStepFaces(void);
+
 void __cdecl LoadDataStoreByte(unsigned char* native, unsigned char value);
 
 int __cdecl LoadDataAttached(void);

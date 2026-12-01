@@ -418,6 +418,13 @@ class MatcherTest(unittest.TestCase):
         rows.append(row(self.NAMED, "U", "0x18"))
         self.assertEqual([m.offset for m in bp.uncovered(words, rows, judged)], [0x18])
 
+    def test_module_slots_are_not_judged(self):
+        judged = self.judged(self.LAYOUTS)
+        words = [resolved(self.NAMED, 0x18 + 4, "T"), resolved(self.NAMED, 0x18, "T")]
+        self.assertEqual(bp.uncovered(words, [wild(self.NAMED)], judged, frozenset({self.NAMED})), [])
+        self.assertEqual(len(bp.uncovered(words, [wild(self.NAMED)], judged, frozenset())), 2)
+        self.assertEqual(len(bp.uncovered(words, [], judged, frozenset({self.NAMED}))), 2)
+
     def test_a_misaligned_word_is_covered_by_the_wildcard(self):
         judged = self.judged(self.LAYOUTS)
         words = [resolved(self.NAMED, 0x12, "T"), resolved(self.NAMED, 0x1b, "T")]

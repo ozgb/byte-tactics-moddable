@@ -25,6 +25,15 @@ static inline bool Less(const char* a, const char* b) {
 
 #include "../map/los_tables.h"
 
+static void RestoreDamageNames(DamageTable* table)
+{
+    for (DamageTableEntry* e = table->v.Begin(); e != table->v.End(); e++) {
+        unsigned address = (unsigned)e->name.ptr;
+        new (&e->name) StringRef((const char*)LoadNative(address));
+        LoadDataFreeText(address);
+    }
+}
+
 inline DamageTableEntry* DamageTable::LowerBound(const char* key) {
     DamageTableEntry* first = v.Begin();
     DamageTableEntry* last = v.End();
@@ -243,6 +252,8 @@ model_done:
     TdfRecord* damage = parser->FindSubRecord("DAMAGE");
     if (damage != 0) {
         w->damage = (unsigned short)damage->GetFieldInt("default", 0);
+        if (w->table && LoadDataAttached())
+            RestoreDamageNames(w->table);
         int index = 0;
         char* key = damage->GetFieldName(index);
         while (key) {
@@ -264,6 +275,14 @@ model_done:
             }
             key = damage->GetFieldName(++index);
         }
+        if (w->table && LoadDataAttached()) {
+            DamageTable* m = w->table;
+            for (DamageTableEntry* e = m->v.Begin(); e != m->v.End(); e++) {
+                unsigned address = LoadDataCopyText(e->name.ptr);
+                e->name.ReleaseRef();
+                e->name.ptr = (char*)address;
+            }
+        }
     } else {
         w->damage = 0;
     }
@@ -282,6 +301,8 @@ void FreeWeaponTypes()
             o->modelName[0] = 0;
         }
         if (o->table) {
+            if (LoadDataAttached())
+                RestoreDamageNames(o->table);
             delete o->table;
             o->table = 0;
         }

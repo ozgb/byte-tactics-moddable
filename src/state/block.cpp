@@ -41,6 +41,12 @@ const unsigned int kChunkHeader = sizeof(BlockChunk);
 const unsigned int kFirstChunk = sizeof(BlockHeader);
 
 char* g_base;
+unsigned int g_failSize;
+unsigned int g_failNeed;
+unsigned int g_failFreeHead;
+unsigned int g_failInUse;
+unsigned int g_failBlock;
+bool g_failed;
 bool g_growable;
 unsigned int g_insideThread;
 void* g_lock = host_mutex_create();
@@ -182,6 +188,12 @@ void* AllocLocked(unsigned int size)
         }
         if (attempt != 0 || g_outOfMemoryHandler == 0)
             OutOfBlock();
+        g_failSize = size;
+        g_failNeed = need;
+        g_failFreeHead = Head()->freeHead;
+        g_failInUse = Head()->inUse;
+        g_failBlock = Size();
+        g_failed = true;
         unsigned int owner = g_insideThread;
         g_insideThread = 0;
         g_outOfMemoryHandler();
@@ -338,6 +350,16 @@ ReplayGate& ReplayGateRef()
 {
     static ReplayGate gate;
     return gate;
+}
+
+int __cdecl SimBlockTakeFailure(char* text, unsigned int bytes)
+{
+    if (!g_failed)
+        return 0;
+    g_failed = false;
+    _snprintf(text, bytes, "the sim block of %u bytes has %u in use and no free chunk of %u bytes for a request of %u bytes (free list head %u)", g_failBlock, g_failInUse, g_failNeed, g_failSize, g_failFreeHead);
+    text[bytes - 1] = '\0';
+    return 1;
 }
 
 __declspec(noinline) void* __cdecl SimAlloc(unsigned int size)

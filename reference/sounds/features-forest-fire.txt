@@ -1,0 +1,22 @@
+bt-sound 1
+0 stop_all - - - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+20 play ADDBUILD -585 - - -
+5457 play_file servroc1.WAV -585 - - -
+5697 play misicbm1 -1585 - - -
+5698 play misicbm1 -1585 - - -
+5715 play misicbm1 -1585 - - -
+5723 play_file servroc1.WAV -585 - - -
+5771 play_file servroc1.WAV -585 - - -
+5817 play_file servroc1.WAV -585 - - -
+5963 play misicbm1 -1585 - - -
+5988 play misicbm1 -1585 - - -
+6011 play misicbm1 -1585 - - -
+6029 play misicbm1 -1585 - - -
+6057 play misicbm1 -1585 - - -

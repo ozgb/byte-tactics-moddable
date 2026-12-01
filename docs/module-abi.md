@@ -57,8 +57,8 @@ any module is loaded. Modules do not create or grow them.
 
 ### 2.1 The memory
 
-- The module imports it as `env.memory`. Its size is `memory_pages` of the manifest (5267 pages of
-  65536 bytes in the game manifest, 345178112 bytes: the 1 MiB below the block, the block up to its ceiling, the 64 MiB of load data above it, and the 131 pages of the view above that). Its minimum and maximum are both
+- The module imports it as `env.memory`. Its size is `memory_pages` of the manifest (5402 pages of
+  65536 bytes in the game manifest, 354025472 bytes: the 1 MiB below the block, the block up to its ceiling, the 64 MiB of load data above it, and the 266 pages of the view above that). Its minimum and maximum are both
   `memory_pages`, so it never grows and never moves, and an address stays valid for the whole run.
 - A module declares its own minimum in its import. It must be at most `memory_pages`. It must not
   declare a maximum smaller than `memory_pages`. Linking with `--import-memory` and no
@@ -72,14 +72,14 @@ any module is loaded. Modules do not create or grow them.
   | scratch area, 65536 bytes | 0xF0000 (983040) | `scratch` = `[base, size]` |
   | the state block, 32 MiB to 256 MiB | 0x100000 (1048576) | `block_base`, `block_size`, `block_max` |
   | load data, 64 MiB | 0x10100000 (269484032), the block's ceiling | `load_data` = `[base, size]` |
-  | the view, 131 pages (8585216 bytes) | 0x14100000 (336592896), the end of the load data | `view` = `[base, size]` |
+  | the view, 266 pages (17432576 bytes) | 0x14100000 (336592896), the end of the load data | `view` = `[base, size]` |
 
   The load data region starts at the block's ceiling, `block_base + block_max`. The view region, when the manifest has
   one, starts where the region below it ends, and the last region ends the memory: its base plus its size equals
   `memory_pages * 65536`. The load data's bytes are read-only: the class word table at its
   start, then the load data (section 7.1). The view region is where the host puts the `PlayerView` of a frame
   for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 8542344 bytes,
-  which the 131 pages hold, with or without a state block (and so with or without a core: its place does not depend on
+  which the 266 pages hold, with or without a state block (and so with or without a core: its place does not depend on
   `block_base`). The host writes it before each frame, and a module reads it and never writes it.
   The block itself is as large as the match needs (`block_size` to `block_max`, a multiple of 65536):
   it starts at `block_base`, the engine tells modules
@@ -1321,7 +1321,7 @@ The values below are read from the files named; they are copied here for orienta
 
 | Name | Game manifest | Fixture manifest |
 | --- | --- | --- |
-| `memory_pages` | 5267 | 4 |
+| `memory_pages` | 5402 | 4 |
 | `table_size` | 560 | 64 |
 | `window` | 32768 | 65536 |
 | `table_slots` | 32 | 16 |
@@ -1329,7 +1329,7 @@ The values below are read from the files named; they are copied here for orienta
 | `block_base`, `block_size`, `block_max` | 1048576 (0x100000), 33554432, 268435456 | none |
 | `scratch` | `[983040, 65536]` (0xF0000) | none |
 | `load_data` | `[269484032, 67108864]` (0x10100000) | none |
-| `view` | `[336592896, 8585216]` (0x14100000) | none |
+| `view` | `[336592896, 17432576]` (0x14100000) | none |
 | `build_flags` | `-mno-nontrapping-fptoint` | none |
 | `fuel` | version 1 | none |
 | `majors` | one per interface header, as `wasm/modules.json` records them; they move with the headers | none |

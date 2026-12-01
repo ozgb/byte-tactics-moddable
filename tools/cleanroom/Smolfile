@@ -4,6 +4,10 @@ memory = 4096
 storage = 20
 init = [
   "apk add --no-cache rust=1.87.0-r1 cargo=1.87.0-r1 rust-wasm=1.87.0-r1 python3 git nodejs npm socat ca-certificates bash",
+  "for p in lld22 lld22-libs llvm22-libs; do wget -q -O /tmp/$p.apk https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/$p-22.1.8-r1.apk; done",
+  "printf '%s\\n' '9416ac99651160880ba351c53e47386d3d8b61f91de67059832f9fb2badd30ea  /tmp/lld22.apk' '809a0bb1a7c69d0617f55909f81382954293be6ee157934179b1ec688fe4a99f  /tmp/lld22-libs.apk' '68b8aaf30be477d3e315a3c678c4d46be222cdf8f055be462278576dfea184e4  /tmp/llvm22-libs.apk' | sha256sum -c -",
+  "apk add --no-cache --allow-untrusted /tmp/lld22-libs.apk /tmp/llvm22-libs.apk",
+  "mkdir /tmp/lld22 && tar -xzf /tmp/lld22.apk -C /tmp/lld22 usr/bin/lld && install -m 0755 /tmp/lld22/usr/bin/lld /usr/local/bin/lld && ln -s lld /usr/local/bin/wasm-ld && rm -rf /tmp/lld22 /tmp/*.apk",
   "wget -q -O /tmp/wasm-tools.tar.gz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.262.0/wasm-tools-1.262.0-x86_64-musl.tar.gz",
   "echo '00de24b559f96f0971b23e45a17896396dddb8109830e8edee11ad55a3ce3517  /tmp/wasm-tools.tar.gz' | sha256sum -c -",
   "tar -xzf /tmp/wasm-tools.tar.gz -C /tmp && install -m 0755 /tmp/wasm-tools-1.262.0-x86_64-musl/wasm-tools /usr/local/bin/wasm-tools && rm -rf /tmp/wasm-tools*",

@@ -8222,7 +8222,7 @@ weapons,game,call,LoadDataRegisterTable,1
 weapons,game,call,LoadDataStoreByte,1
 weapons,game,call,LoadGetGafFrame,1
 weapons,game,call,LoadInitGafSequence,1
-weapons,game,call,LoadNative,4
+weapons,game,call,LoadNative,5
 weapons,game,call,LoadNativeIfLoadData,1
 weapons,game,call,LoadStepGafSequence,1
 weapons,game,call,ReadStateWord,1

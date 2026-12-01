@@ -9577,6 +9577,7 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadSoundByName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,MirrorObject
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,Ne
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,RestoreDamageNames
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,SetWeaponFireHandler
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,StringRef::ReleaseRef
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,StringRef::~StringRef
@@ -9687,24 +9688,18 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,global_read,g_seams
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,global_read,kSim
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,indirect_call,indirect via void (*)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,BlockVector::Begin
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,BlockVector::End
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,DamageTable::~DamageTable
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,GameFreeThunk
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadDataAttached
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadDataFreeText
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadNative
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,RestoreDamageNames
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator DamageTable *
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator bool
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator delete
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator new
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator=
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,strlen
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_escape,DamageTableEntry::name
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_escape,Game::weapons
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_maybe_written,DamageTable::v
-0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_read,StringRef::ptr
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_read,WeaponDef::table
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_write,WeaponDef::model
@@ -71955,6 +71950,15 @@ address,function,file,kind,target
 ,RestoreCode,src/harness/replay_objects.cpp,field_read,ReplayObjectField::target
 ,RestoreCode,src/harness/replay_objects.cpp,function,
 ,RestoreCode,src/harness/replay_objects.cpp,global_read,kReplayCodeTables@src/harness/replay_schema.h
+,RestoreDamageNames,src/weapons/weapon_types.cpp,call,BlockVector::Begin
+,RestoreDamageNames,src/weapons/weapon_types.cpp,call,BlockVector::End
+,RestoreDamageNames,src/weapons/weapon_types.cpp,call,LoadDataFreeText
+,RestoreDamageNames,src/weapons/weapon_types.cpp,call,LoadNative
+,RestoreDamageNames,src/weapons/weapon_types.cpp,call,operator new
+,RestoreDamageNames,src/weapons/weapon_types.cpp,field_escape,DamageTableEntry::name
+,RestoreDamageNames,src/weapons/weapon_types.cpp,field_maybe_written,DamageTable::v
+,RestoreDamageNames,src/weapons/weapon_types.cpp,field_read,StringRef::ptr
+,RestoreDamageNames,src/weapons/weapon_types.cpp,function,
 ,RestoreMouseTrails,src/host/win32/window.cpp,call,SystemParametersInfoA
 ,RestoreMouseTrails,src/host/win32/window.cpp,function,
 ,RestoreMouseTrails,src/host/win32/window.cpp,global_read,g_mouseTrailsSaved

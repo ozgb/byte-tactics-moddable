@@ -1823,6 +1823,11 @@ void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
         PrMatchLoaded(s_loadLine != 0 ? ((Table_0047ae60*)ScenarioTable())->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
+    if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
+        static ViewPageBit bits[5002];
+        unsigned count = ViewPageBits(bits, 5001);
+        PrSetPageBits(bits, count > 5001 ? 5002 : count);
+    }
     if (s_loadEnded != NULL)
         SetEvent(s_loadEnded);
 }
@@ -1993,6 +1998,7 @@ enum {
     GAME_PIECES = 0x1ab9f,
     GAME_VERTICES = 0x1e88f,
     GAME_FACES = 0x2590f,
+    GAME_INTERFACE_TYPE = 0x37efa,
     GAME_TICK = 0x38a47
 };
 
@@ -4549,8 +4555,11 @@ void HarnessBeforeStep()
     }
     s_uiMute = 0;
     for (i = 0; i < s_consoleCount; i++) {
-        if (s_consoles[i].tick == tick)
+        if (s_consoles[i].tick == tick) {
             RunScriptedConsole(&s_consoles[i]);
+            if (_stricmp(s_consoles[i].word, "iface") == 0)
+                PrInterfaceEvent((int)GameU32(GAME_INTERFACE_TYPE));
+        }
     }
     for (i = 0; i < s_inputCount; i++) {
         if (s_inputs[i].tick == tick && s_inputs[i].frame == 0)
@@ -5234,8 +5243,14 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         return;
     s_frameClockMs += kFrameClockStepMs;
     unsigned tick = GameU32(GAME_TICK);
-    if (DlIsOn() != 0)
+    if (DlIsOn() != 0) {
+        static int interfaceStamped = 0;
+        if (!interfaceStamped) {
+            interfaceStamped = 1;
+            PrSetInterfaceType((int)GameU32(GAME_INTERFACE_TYPE));
+        }
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
+    }
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;

@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-01T05:05:05+00:00",
+ "generated": "2026-12-01T06:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 92,
+   "done": 94,
    "total": 95
   },
   "180": {
@@ -754,10 +754,18 @@
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
-   "prs": [],
+   "prs": [
+    {
+     "number": 99,
+     "title": "Add: In-game interface spec for presentation",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/99",
+     "live": true
+    }
+   ],
    "kit_active": false,
    "gate_parts": []
   },

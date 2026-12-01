@@ -1225,7 +1225,7 @@ below it. Mission's `long/mission-build-unit` is one: CI does not replay it for 
 without `.txt`: `mission/console-ilose`, `mission/long/mission-build-unit`.
 
 **A blocked entry is judged without budgets.** Its `size_budget` and `fuel_budget` (section 11.3) are measured from the clean-room
-module the game runs, are provisional where that run stopped early (three are the maximum, 2147483647), and mean nothing to the broker,
+module the game runs, are provisional where that run stopped early (four are the maximum, 2147483647: pathfinding, players, units and map), and mean nothing to the broker,
 since they come from the module under judgement. So check-module does not judge the module's size, and the replayer runs it with the
 largest fuel budget of section 11.3, 2147483647 a tick (`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of
 step 1 is checked as for any module. The result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module

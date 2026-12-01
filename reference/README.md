@@ -694,7 +694,8 @@ on one run and not on the next, because where the heap lies differs from run to 
 field, its wildcard row covers only the misaligned words: a word whose offset in the allocation, modulo sizeof(T), is the
 offset of one of those fields is judged, and the gate fails on it unless a pair row of the holder has its target and an
 offsets entry that holds its offset. The wildcard row of such a holder is `not-a-pointer`, and its pair rows of another class
-need no wildcard row.
+need no wildcard row. In a WASM run the slots of the `OrderTableEntry` and `DamageTableEntry` vectors hold module addresses, which the scan cannot tell from native
+ones (where they land depends on the host's heap), so `check_scans` does not judge those slots there; a native run still does.
 
 ## Zero fill and poison mode
 

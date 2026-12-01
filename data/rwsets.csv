@@ -9338,7 +9338,9 @@ address,function,file,kind,target
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,BuildDataPath
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,FreeCobScript
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,HAPI_FileLengthByName
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadAddress
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadCobScript
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadNative
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadUnitFbi
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ProtectBlockReadOnly
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ProtectBlockReadWrite

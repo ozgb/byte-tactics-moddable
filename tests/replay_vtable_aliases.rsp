@@ -51,7 +51,7 @@
 /alternatename:?FireVLaunchProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@21PAH@Z=?FireVLaunchProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@2HH@Z
 /alternatename:?FireVLaunchProjectile@@YGXPAUUnitWeaponSlot@@PAX1111@Z=?FireVLaunchProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@2HH@Z
 /alternatename:?FireVLaunchWeapon@@YGHPAX000@Z=?FireVLaunchWeapon@@YGHPAUUnit@@PAUUnitWeaponSlot@@0PAUVec3@@@Z
-/alternatename:?FreeCobScript@@YGXPAX@Z=?FreeCobScript@@YGXH@Z
+/alternatename:?FreeCobScript@@YGXPAUCobScriptHeader@@@Z=?FreeCobScript@@YGXH@Z
 /alternatename:?GetCobChecksum@@YGHPAUScriptTable@@@Z=?GetCobChecksum@@YGHH@Z
 /alternatename:?GetDesiredHeading@AirManeuverOrder@@YGXXZ=?GetDesiredHeading@AirManeuverOrder@@UAEHPAG@Z
 /alternatename:?GetDesiredHeading@PathOrder@@YGXXZ=?GetDesiredHeading@PathOrder@@UAEHPAG@Z

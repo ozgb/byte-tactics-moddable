@@ -270,6 +270,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
 | commander-respawn | Lava Highground | 2 | 600 | Game type 3 with `commander_death 2`: the first human Arm commander self-destructs and a new one is placed on a lava map, so the respawn runs its height check |
+| console-burnall-big-map | Icy Bergs | 2 | 40 | Console: `burnall` on the largest map the suite plays (774,400 cells), the features module's worst tick: its fuel is about one for each cell of the map |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
 | console-edge | The Pass | 2 | 1500 | Console: `edge` cuts the playable width and height in at tick 2, so the computer players' build range is smaller from tick 990, and puts them back with its defaults at tick 1200 |
 | console-features | The Pass | 2 | 300 | Console: `feature`, `burnone`, `burnall`, `treedeath`, `meteor` (a shower, meteors on and off) and `sealevel` |
@@ -361,6 +362,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | commander-respawn | judged | - |
 | conditions-dark-side | judged | - |
 | conditions-shore-to-shore | judged | - |
+| console-burnall-big-map | judged | - |
 | console-economy | judged | - |
 | console-edge | judged | - |
 | console-features | judged | - |
@@ -783,6 +785,7 @@ upper bound. Replay parts pick their recordings from it.
 | allied-victory | 4 | 360 |
 | commander-death | 2 | 360 |
 | conditions-dark-side | 2 | 3200 |
+| console-burnall-big-map | 2 | 40 |
 | console-economy | 2 | 200 |
 | console-features | 2 | 300 |
 | console-sight | 2 | 200 |

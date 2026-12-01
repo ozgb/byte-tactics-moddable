@@ -523,6 +523,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | commander-respawn | judged | - |
 | conditions-dark-side | judged | - |
 | conditions-shore-to-shore | judged | - |
+| console-burnall-big-map | judged | - |
 | console-economy | judged | - |
 | console-edge | judged | - |
 | console-features | judged | - |

@@ -149,6 +149,7 @@ GATE_TIER = (
     "allied-victory",
     "commander-death",
     "conditions-dark-side",
+    "console-burnall-big-map",
     "console-economy",
     "console-features",
     "console-sight",

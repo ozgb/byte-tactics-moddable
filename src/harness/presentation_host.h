@@ -1,6 +1,8 @@
 #ifndef PRESENTATION_HOST_H
 #define PRESENTATION_HOST_H
 
+#include <stdio.h>
+
 #include "../../interfaces/presentation.h"
 
 enum {
@@ -50,7 +52,7 @@ struct PhFrameRecord {
 };
 
 struct PhReader {
-    const unsigned char* data;
+    FILE* file;
     unsigned size;
     unsigned at;
     int expect;
@@ -61,7 +63,7 @@ struct PhReader {
     PresentationEvent* events;
 };
 
-int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error);
+int PhReaderOpen(PhReader* reader, FILE* file, unsigned size, const char** error);
 int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error);
 void PhReaderClose(PhReader* reader);
 
@@ -124,6 +126,6 @@ void PhSetDisplayBattle(void (*battle)(int));
 
 PhFeed* PhNativeFeedOpen(const char* directory, const char** error);
 
-const char* PhRun(const unsigned char* data, unsigned size, PhFeed* feed, unsigned* frames);
+const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames);
 
 #endif

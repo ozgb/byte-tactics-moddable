@@ -187,7 +187,9 @@ static void TestReader()
     PhReader reader;
     PhFrameRecord record;
     const char* error = "";
-    Check(PhReaderOpen(&reader, file, (unsigned)(p - file), &error) && reader.header.viewSeed == 77, "a header is read");
+    FILE* stream = tmpfile();
+    Check(stream != NULL && fwrite(file, 1, (size_t)(p - file), stream) == (size_t)(p - file), "the recording is written");
+    Check(PhReaderOpen(&reader, stream, (unsigned)(p - file), &error) && reader.header.viewSeed == 77, "a header is read");
     Check(PhReaderNext(&reader, &record, &error) == 1 && record.matchEvent == 1 && record.viewSize == size && record.inputCount == 1
               && record.inputs[0].a == 10 && record.eventCount == 0,
           "frame 1 is whole");
@@ -197,6 +199,7 @@ static void TestReader()
     Check(PhReaderNext(&reader, &record, &error) == 1 && record.view[200] == 0xaa, "frame 3 is the same");
     Check(PhReaderNext(&reader, &record, &error) == 0, "the file ends");
     PhReaderClose(&reader);
+    fclose(stream);
     free(file);
 }
 

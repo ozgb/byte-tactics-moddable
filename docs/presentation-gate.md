@@ -16,8 +16,8 @@ run slots.
 
 ## How it works
 
-The **host** is the exe in test mode. Given `-testpresent presentation.bin` it does not run the simulation: it reads the
-recording frame by frame and, for each frame, gives the presentation the frame's input (`PresentationFrameInput`: the input
+The **host** is the exe in test mode. Given `-testpresent recording.bin` it does not run the simulation: it streams the
+recording (named `recording.bin`, since the host's own recorder writes `presentation.bin`) frame by frame and, for each frame, gives the presentation the frame's input (`PresentationFrameInput`: the input
 events, the sim events, the steps and the view in the module's `view` region). What the presentation draws, plays, and sends
 through `display`, `sound`, `interface` and `commands` goes to the engine's own recorders, which write, in the run directory,
 `display.txt`, `scopes.txt`, `sound.txt`, `ui.txt` and `commands.txt` in the formats of a native test-mode run. Areas and log
@@ -177,7 +177,7 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 
 ## Running a module
 
-`-testpresent presentation.bin -testmodule NAME` (and `--testpresent` with `--testmodule` of `tools/playtest.py`, `testmodule=` of
+`-testpresent recording.bin -testmodule NAME` (and `--testpresent` with `--testmodule` of `tools/playtest.py`, `testmodule=` of
 `tracediff.play`) hosts a presentation module in place of the native feeder: `NAME` is a `.wasm` in the game copy, placed with `put`
 (`presentationgate.host_inputs` does it), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,

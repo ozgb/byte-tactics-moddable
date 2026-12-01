@@ -5268,15 +5268,21 @@ static void PresentHandOver()
     }
     fseek(in, 0, SEEK_END);
     long length = ftell(in);
-    fseek(in, 0, SEEK_SET);
-    unsigned char* data = length >= PH_HEADER_BYTES ? (unsigned char*)malloc((size_t)length + 1) : nullptr;
-    if (data == nullptr || fread(data, 1, (size_t)length, in) != (size_t)length) {
-        free(data);
-        fclose(in);
+    fclose(in);
+    static unsigned char data[PH_HEADER_BYTES];
+    in = fopen(s_presentPath, "rb");
+    if (in == nullptr || length < PH_HEADER_BYTES || fread(data, 1, PH_HEADER_BYTES, in) != PH_HEADER_BYTES) {
+        if (in != nullptr)
+            fclose(in);
         Fail("testpresent: cannot read the recording\n");
         return;
     }
     fclose(in);
+    in = fopen(s_presentPath, "rb");
+    if (in == nullptr) {
+        Fail("testpresent: cannot open the recording\n");
+        return;
+    }
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
                                    PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
     PhFeed* feed = nullptr;
@@ -5289,7 +5295,7 @@ static void PresentHandOver()
             char msg[400];
             sprintf(msg, "testpresent: -testfeed: %s\n", error);
             Fail(msg);
-            free(data);
+            fclose(in);
             return;
         }
     } else if (s_modulePath[0] != '\0') {
@@ -5301,12 +5307,12 @@ static void PresentHandOver()
             char msg[400];
             sprintf(msg, "testpresent: -testmodule: %s\n", error);
             Fail(msg);
-            free(data);
+            fclose(in);
             return;
         }
     } else {
         Fail("testpresent: no feed: give -testfeed or -testmodule\n");
-        free(data);
+        fclose(in);
         return;
     }
     DlFrameEnd(0, 0, 0, s_presentBlankPalette, 0, nullptr, 0, 0);
@@ -5324,7 +5330,7 @@ static void PresentHandOver()
         Fail("testmode: cannot write commands.txt\n");
         feed->close(feed->state);
         free(feed);
-        free(data);
+        fclose(in);
         return;
     }
     fputs("bt-commands 3\n", s_commands);
@@ -5346,10 +5352,10 @@ static void PresentHandOver()
     DlSetMatch(0);
     PhSetSinks(&sinks);
     unsigned frames = 0;
-    const char* error = PhRun(data, (unsigned)length, feed, &frames);
+    const char* error = PhRun(in, (unsigned)length, feed, &frames);
     feed->close(feed->state);
     free(feed);
-    free(data);
+    fclose(in);
     if (error != nullptr) {
         char msg[400];
         sprintf(msg, "testpresent: frame %u: %s\n", frames + 1, error);

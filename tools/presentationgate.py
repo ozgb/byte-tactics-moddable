@@ -84,6 +84,10 @@ class Error(Exception):
     pass
 
 
+class SaverError(Error):
+    """The saver of a scenario that loads a save failed or wrote no save."""
+
+
 @dataclass
 class Difference:
     """Where a scope's comparison first differs: the frame and tick (None when the log has none), the item and what differs."""
@@ -571,12 +575,16 @@ def saved_put(exe: Path, scenario: Path, game_dir: str | None) -> Iterator[dict[
         yield {}
         return
     with tempfile.TemporaryDirectory(prefix="save-", dir=scratch_root()) as save_dir:
-        run = tracediff.play(exe, scenario.parent / f"{saver}.txt", game_dir, None, SECONDS, collect=tracediff.SAVE_FILES)
         try:
-            tracediff.copy_save(run, Path(save_dir))
-        finally:
-            shutil.rmtree(run.parent, ignore_errors=True)
-        yield tracediff.save_put(Path(save_dir), scenario.stem, saver)
+            run = tracediff.play(exe, scenario.parent / f"{saver}.txt", game_dir, None, SECONDS, collect=tracediff.SAVE_FILES)
+            try:
+                tracediff.copy_save(run, Path(save_dir))
+            finally:
+                shutil.rmtree(run.parent, ignore_errors=True)
+            put = tracediff.save_put(Path(save_dir), scenario.stem, saver)
+        except tracediff.Error as e:
+            raise SaverError(f"{scenario.stem}: load {saver}: {saver} failed: {e}") from None
+        yield put
 
 
 def native_run(exe: Path, scenario: Path, game_dir: str | None, feed: Path) -> dict[str, Path]:
@@ -643,8 +651,12 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
             if mutate is not None:
                 mutate(where / "feed")
             feed = where / "feed"
-        with saved_put(exe, scenario, game_dir) as put:
-            got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
+        try:
+            with saved_put(exe, scenario, game_dir) as put:
+                got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
+        except SaverError as e:
+            failed = Difference(None, None, "saver", str(e))
+            return {scope: failed for scope in (*scopes, "display")}
     return judge(stored, got, scopes)
 
 

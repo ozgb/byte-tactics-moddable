@@ -326,6 +326,37 @@ class Echo(unittest.TestCase):
             gate.check_scenario(Path("TotalA.exe"), "load-midgame", None, gate.SCOPES, False, module)
         self.assertEqual(sorted(put), sorted(tracediff.SAVE_FILES))
 
+    def test_a_failing_saver_fails_its_scenario_and_not_the_request(self) -> None:
+        def played(exe, scenario, game_dir, dump, timeout=None, **kw):
+            raise tracediff.Error("the saver crashed")
+
+        def host(exe, scenario, game_dir, files, feed=None, module=None):
+            return {}
+
+        stored = gate.Stored(scopes="", sound=None, ui=None, commands=None, display=None)
+
+        def unpacked(name, where):
+            (where / gate.RECORDING).write_bytes(b"recording")
+            return where / gate.RECORDING
+
+        with mock.patch.object(tracediff, "play", played), mock.patch.object(gate, "host_run", host), \
+                mock.patch.object(gate, "load_stored", lambda name: stored), \
+                mock.patch.object(gate, "judge", lambda *args, **kw: {"battle": None}), \
+                mock.patch.object(gate, "unpack_recording", unpacked), tempfile.TemporaryDirectory() as scratch:
+            module = Path(scratch) / "m.wasm"
+            module.write_bytes(b"\0asm module")
+            results = gate.check_results(Path("TotalA.exe"), None, ["load-midgame", "combat-deaths"], ("battle",), False, module)
+            ok, lines = gate.report(["load-midgame", "combat-deaths"], results)
+        self.assertEqual(results["combat-deaths"], {"battle": None})
+        failed = results["load-midgame"]
+        assert isinstance(failed, dict)
+        self.assertEqual(sorted(failed), ["battle", "display"])
+        message = str(failed["battle"])
+        for part in ("load-midgame", "save-midgame", "the saver crashed"):
+            self.assertIn(part, message)
+        self.assertFalse(ok)
+        self.assertEqual(gate.result_json(["load-midgame", "combat-deaths"], results)["verdict"], "differs")
+
 
 class StoredFaults(unittest.TestCase):
     def test_dropped_and_reordered_draw_on_stored_data(self) -> None:

@@ -9560,6 +9560,7 @@ address,function,file,kind,target
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,function,
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,global_read,g_game
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BindModelTextures
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BlockVector::Begin
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BlockVector::End
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BlockVector::Insert
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,BuildDataPath
@@ -9570,11 +9571,14 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,Load3do
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadAddress
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadAnimGaf
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataAttached
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataCopyText
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataStoreByte
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadSoundByName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,MirrorObject
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,Ne
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,SetWeaponFireHandler
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,StringRef::ReleaseRef
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,StringRef::~StringRef
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,TdfRecord::FindSubRecord
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldDouble
@@ -9594,6 +9598,7 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_escape,Game::weapons
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,DamageTable::v
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,DamageTableEntry::name
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::description
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::modelName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_maybe_written,WeaponDef::name
@@ -9636,6 +9641,7 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,<anon>::unitsOnly
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,<anon>::vLaunch
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,<anon>::waterWeapon
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,StringRef::ptr
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::acceleration
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::accuracy
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,field_write,WeaponDef::areaOfEffect
@@ -9681,16 +9687,24 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,global_read,g_seams
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,global_read,kSim
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,indirect_call,indirect via void (*)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,BlockVector::Begin
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,BlockVector::End
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,DamageTable::~DamageTable
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,GameFreeThunk
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadDataAttached
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadDataFreeText
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadNative
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator DamageTable *
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator bool
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator delete
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator new
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator=
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,strlen
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_escape,DamageTableEntry::name
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_escape,Game::weapons
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_escape,WeaponDef::modelName
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_maybe_written,DamageTable::v
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_read,StringRef::ptr
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_read,WeaponDef::model
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_read,WeaponDef::table
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,field_write,WeaponDef::model
@@ -12015,8 +12029,7 @@ address,function,file,kind,target
 0x43c050,RegisterAllOrderTypes,src/orders/order_list.cpp,function,
 0x43c050,RegisterAllOrderTypes,src/orders/order_list.cpp,global_maybe_written,g_readyOrder
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,BlockVector::Clear
-0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,LoadDataUnregister
-0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,free
+0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,call,LoadDataFreeText
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,function,
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,global_maybe_written,g_missionOrderTableVec@src/orders/order_list.cpp
 0x43c350,ClearOrderTypeTable,src/orders/order_list.cpp,global_read,s_orderTextCount@src/orders/order_list.cpp
@@ -30916,6 +30929,7 @@ address,function,file,kind,target
 0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,HarnessPhase
 0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,HarnessRecordPhase
 0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,HarnessSharing
+0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,LoadDataStepFaces
 0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,PacketManager::SendAllQueued
 0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,SchedBeginTick
 0x495490,RunGameSteps,src/ingame/game_dialogs.cpp,call,SchedDeliver
@@ -49569,6 +49583,7 @@ address,function,file,kind,target
 ,FindContaining,src/harness/display_log.cpp,global_read,s_regionCount@src/harness/display_log.cpp
 ,FindDamageValue,src/weapons/weapons.cpp,call,BlockVector::Begin
 ,FindDamageValue,src/weapons/weapons.cpp,call,BlockVector::End
+,FindDamageValue,src/weapons/weapons.cpp,call,LoadNativeIfLoadData
 ,FindDamageValue,src/weapons/weapons.cpp,call,operator()
 ,FindDamageValue,src/weapons/weapons.cpp,field_escape,DamageTableEntry::value
 ,FindDamageValue,src/weapons/weapons.cpp,field_maybe_written,DamageTable::v
@@ -59950,6 +59965,17 @@ address,function,file,kind,target
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_mapped
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_mappedCount
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_region
+,LoadDataCopyText,src/state/load_data.cpp,call,LoadAddress
+,LoadDataCopyText,src/state/load_data.cpp,call,LoadDataRegisterBytes
+,LoadDataCopyText,src/state/load_data.cpp,call,abort
+,LoadDataCopyText,src/state/load_data.cpp,call,malloc
+,LoadDataCopyText,src/state/load_data.cpp,call,memcpy
+,LoadDataCopyText,src/state/load_data.cpp,call,strlen
+,LoadDataCopyText,src/state/load_data.cpp,function,
+,LoadDataFreeText,src/state/load_data.cpp,call,LoadDataUnregister
+,LoadDataFreeText,src/state/load_data.cpp,call,LoadNative
+,LoadDataFreeText,src/state/load_data.cpp,call,free
+,LoadDataFreeText,src/state/load_data.cpp,function,
 ,LoadDataRegister,src/state/load_data.cpp,call,Register
 ,LoadDataRegister,src/state/load_data.cpp,function,
 ,LoadDataRegisterBytes,src/state/load_data.cpp,call,Register
@@ -59962,6 +59988,23 @@ address,function,file,kind,target
 ,LoadDataRegisterModel,src/state/load_data.cpp,function,
 ,LoadDataRegisterTable,src/state/load_data.cpp,call,Register
 ,LoadDataRegisterTable,src/state/load_data.cpp,function,
+,LoadDataStepFaces,src/state/load_data.cpp,call,HashBytes
+,LoadDataStepFaces,src/state/load_data.cpp,call,Locked::~Locked
+,LoadDataStepFaces,src/state/load_data.cpp,deref_read,*Mapped
+,LoadDataStepFaces,src/state/load_data.cpp,deref_read,*unsigned int
+,LoadDataStepFaces,src/state/load_data.cpp,deref_write,*unsigned int
+,LoadDataStepFaces,src/state/load_data.cpp,field_read,FaceSlot::mapIndex
+,LoadDataStepFaces,src/state/load_data.cpp,field_read,FaceSlot::offset
+,LoadDataStepFaces,src/state/load_data.cpp,field_read,Mapped::linear
+,LoadDataStepFaces,src/state/load_data.cpp,field_read,Mapped::native
+,LoadDataStepFaces,src/state/load_data.cpp,field_read,Mapped::size
+,LoadDataStepFaces,src/state/load_data.cpp,field_write,Mapped::hash
+,LoadDataStepFaces,src/state/load_data.cpp,function,
+,LoadDataStepFaces,src/state/load_data.cpp,global_read,s_base
+,LoadDataStepFaces,src/state/load_data.cpp,global_read,s_faceCount
+,LoadDataStepFaces,src/state/load_data.cpp,global_read,s_faces
+,LoadDataStepFaces,src/state/load_data.cpp,global_read,s_mapped
+,LoadDataStepFaces,src/state/load_data.cpp,global_read,s_region
 ,LoadDataStoreByte,src/state/load_data.cpp,call,FindRegistered
 ,LoadDataStoreByte,src/state/load_data.cpp,call,HashBytes
 ,LoadDataStoreByte,src/state/load_data.cpp,call,Locked::~Locked
@@ -59980,6 +60023,10 @@ address,function,file,kind,target
 ,LoadDataUnregister,src/state/load_data.cpp,call,FindRegistered
 ,LoadDataUnregister,src/state/load_data.cpp,call,Locked::~Locked
 ,LoadDataUnregister,src/state/load_data.cpp,call,memmove
+,LoadDataUnregister,src/state/load_data.cpp,call,operator=
+,LoadDataUnregister,src/state/load_data.cpp,deref_read,*FaceSlot
+,LoadDataUnregister,src/state/load_data.cpp,deref_write,*FaceSlot
+,LoadDataUnregister,src/state/load_data.cpp,field_read,FaceSlot::mapIndex
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Mapped::linear
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Mapped::live
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Registered::mapIndex
@@ -59987,11 +60034,14 @@ address,function,file,kind,target
 ,LoadDataUnregister,src/state/load_data.cpp,field_write,Mapped::live
 ,LoadDataUnregister,src/state/load_data.cpp,function,
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_base
+,LoadDataUnregister,src/state/load_data.cpp,global_read,s_faceCount
+,LoadDataUnregister,src/state/load_data.cpp,global_read,s_faces
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mapped
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mappedCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_registered
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_registeredCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_bump
+,LoadDataUnregister,src/state/load_data.cpp,global_write,s_faceCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_mappedCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_registeredCount
 ,LoadDataWriteClassWords,src/state/load_data.cpp,call,Fatal
@@ -62181,6 +62231,16 @@ address,function,file,kind,target
 ,Note,src/harness/block_scan.cpp,global_read,kRowSize
 ,Note,src/harness/block_scan.cpp,global_write,g_cursor
 ,Note,src/harness/block_scan.cpp,global_write,g_rowCount
+,NoteFace,src/state/load_data.cpp,call,Grow
+,NoteFace,src/state/load_data.cpp,field_read,Registered::mapIndex
+,NoteFace,src/state/load_data.cpp,field_write,FaceSlot::mapIndex
+,NoteFace,src/state/load_data.cpp,field_write,FaceSlot::offset
+,NoteFace,src/state/load_data.cpp,function,
+,NoteFace,src/state/load_data.cpp,global_escape,s_faces
+,NoteFace,src/state/load_data.cpp,global_maybe_written,s_faceCapacity
+,NoteFace,src/state/load_data.cpp,global_read,s_faceCount
+,NoteFace,src/state/load_data.cpp,global_read,s_faces
+,NoteFace,src/state/load_data.cpp,global_write,s_faceCount
 ,NoteLoadText,src/harness/replay_objects.cpp,call,LoadDataRegisterBytes
 ,NoteLoadText,src/harness/replay_objects.cpp,call,abort
 ,NoteLoadText,src/harness/replay_objects.cpp,call,realloc
@@ -62606,12 +62666,8 @@ address,function,file,kind,target
 ,OrderTarget,src/orders/vtol_orders.cpp,call,operator Unit *
 ,OrderTarget,src/orders/vtol_orders.cpp,field_read,Order::target
 ,OrderTarget,src/orders/vtol_orders.cpp,function,
-,OrderTextAddress,src/orders/order_list.cpp,call,LoadAddress
-,OrderTextAddress,src/orders/order_list.cpp,call,LoadDataRegisterBytes
+,OrderTextAddress,src/orders/order_list.cpp,call,LoadDataCopyText
 ,OrderTextAddress,src/orders/order_list.cpp,call,abort
-,OrderTextAddress,src/orders/order_list.cpp,call,malloc
-,OrderTextAddress,src/orders/order_list.cpp,call,memcpy
-,OrderTextAddress,src/orders/order_list.cpp,call,strlen
 ,OrderTextAddress,src/orders/order_list.cpp,function,
 ,OrderTextAddress,src/orders/order_list.cpp,global_read,s_orderTextCount@src/orders/order_list.cpp
 ,OrderTextAddress,src/orders/order_list.cpp,global_write,s_orderTextCount@src/orders/order_list.cpp
@@ -69971,6 +70027,7 @@ address,function,file,kind,target
 ,RelocateGaf,src/state/load_data.cpp,function,
 ,RelocateModelNode,src/state/load_data.cpp,call,FatalAddress
 ,RelocateModelNode,src/state/load_data.cpp,call,MapPointer
+,RelocateModelNode,src/state/load_data.cpp,call,NoteFace
 ,RelocateModelNode,src/state/load_data.cpp,call,Rebase
 ,RelocateModelNode,src/state/load_data.cpp,call,RelocateModelNode
 ,RelocateModelNode,src/state/load_data.cpp,deref_read,*unsigned int
@@ -77644,6 +77701,7 @@ address,function,file,kind,target
 ,VisitWeaponDefs,src/harness/harness.cpp,global_read,s_dumpNow@src/harness/harness.cpp
 ,VisitWeaponTable,src/harness/harness.cpp,call,FormatPath
 ,VisitWeaponTable,src/harness/harness.cpp,call,HashByte
+,VisitWeaponTable,src/harness/harness.cpp,call,LoadNativeIfLoadData
 ,VisitWeaponTable,src/harness/harness.cpp,call,ReadRefAt
 ,VisitWeaponTable,src/harness/harness.cpp,call,ReadU32At
 ,VisitWeaponTable,src/harness/harness.cpp,call,VisitString

@@ -264,6 +264,14 @@ model_done:
             }
             key = damage->GetFieldName(++index);
         }
+        if (w->table && LoadDataAttached()) {
+            DamageTable* m = w->table;
+            for (DamageTableEntry* e = m->v.Begin(); e != m->v.End(); e++) {
+                unsigned address = LoadDataCopyText(e->name.ptr);
+                e->name.ReleaseRef();
+                e->name.ptr = (char*)address;
+            }
+        }
     } else {
         w->damage = 0;
     }
@@ -282,6 +290,13 @@ void FreeWeaponTypes()
             o->modelName[0] = 0;
         }
         if (o->table) {
+            if (LoadDataAttached()) {
+                DamageTable* m = o->table;
+                for (DamageTableEntry* e = m->v.Begin(); e != m->v.End(); e++) {
+                    LoadDataFreeText((unsigned)e->name.ptr);
+                    new (&e->name) StringRef();
+                }
+            }
             delete o->table;
             o->table = 0;
         }

@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-01T03:05:04+00:00",
+ "generated": "2026-12-01T04:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 92,
-   "total": 94
+   "total": 95
   },
   "180": {
-   "done": 52,
+   "done": 53,
    "total": 57
   }
  },
@@ -22,8 +22,8 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": 64,
-   "impl": "building",
-   "active": true,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1207,
     "title": "Engine core: Run the clean-room implementer",
@@ -37,14 +37,14 @@
      "title": "Implementer: impl/engine-core",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/77",
-     "live": true
+     "live": false
     },
     {
      "number": 76,
      "title": "Update: Move the core specs to interfaces-v82",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/76",
-     "live": true
+     "live": false
     },
     {
      "number": 52,

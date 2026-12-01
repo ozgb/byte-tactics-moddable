@@ -95,10 +95,12 @@ int ViewHostOrderPosYUnset(const unsigned char* order);
 const ViewWeaponsReport* ViewHostWeaponsReport(void);
 unsigned ViewHostTakeEvents(const ViewRawEvent** events);
 void ViewHostFail(const char* message);
+void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped);
 
 int ViewIsMessageKind(unsigned kind);
 int ViewFrameEventReaches(const ViewRawEvent* e);
 int ViewLoadEventReaches(const ViewRawEvent* e);
+void ViewScanPoses(int tick, int record);
 
 int ViewFillDebrisGeometry(PlayerView* v, ViewDebris* out, const ViewReportPiece* piece);
 int ViewFillExplodedGeometry(PlayerView* v, ViewExplodedPiece* out, const unsigned char* desc, int teamColour);

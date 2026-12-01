@@ -302,9 +302,10 @@ def regroup(scopes_text: str, sound_text: str, groups: list[list[str]]) -> tuple
     return "\n".join(out) + "\n", "\n".join([lines[0] if lines else "", *(line for group in groups for line in group)]) + "\n"
 
 
-def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, str, str]:
+def left_out_sound(stored: Stored, got: dict[str, str], native: bool = False) -> tuple[str, str, str, str, str]:
     """The stored and the host's scopes.txt and sound log without the requests a frame-driven module cannot make, and the
     note of how many were left out (empty when none): docs/presentation-gate.md, "Known gaps of the recording".
+    With `native` (the host is fed a native run, which plays the scenario's script) no scripted qbuild request is left out.
 
     - the tail: the requests of the run's last tick, which no frame carries, on both sides;
     - scripted qbuild: of the `play ADDBUILD` lines stamped at the tick of a scenario's `order ... qbuild` that no input or
@@ -327,7 +328,7 @@ def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, 
     local = LOCAL_PLAYER.search(stored.scenario)
     viewer = int(local.group(1)) if local else 0
     orders: dict[int, int] = {}
-    for tick, player, name in QBUILD_ORDER.findall(stored.scenario):
+    for tick, player, name in () if native else QBUILD_ORDER.findall(stored.scenario):
         if int(player) != viewer or name in STOCKPILE_BUILDS:
             orders[int(tick)] = orders.get(int(tick), 0) + 1
     for tick, scripted in sorted(orders.items()):
@@ -548,9 +549,11 @@ def decode_commands(raw: str | None) -> str | None:
     return interfacelog.decode(raw, json.loads(SCHEMA.read_text()))
 
 
-def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, display: bool = True) -> dict[str, Difference | None | str]:
+def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, display: bool = True,
+          native: bool = False) -> dict[str, Difference | None | str]:
     """The result of each scope in `scopes` (and `display`): None when equal, a Difference, or a string for a note that
-    needs no comparison (`equal`, with what is not stored). `got` holds the host's files by name (scopes.txt required).
+    needs no comparison (`equal`, with what is not stored). `got` holds the host's files by name (scopes.txt required);
+    `native` says the host was fed a native run (left_out_sound).
 
     `interface` is the first difference among the scope columns, the UI log and the interface commands, in that order."""
     rows, _ = parse_scopes(stored.scopes)
@@ -567,7 +570,8 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
         want_scopes, have_scopes = stored.scopes, got[SCOPES_FILE]
         if scope == "sound" and stored.sound is not None and SOUND_FILE in got:
             want_scopes, want_sound, have_scopes, have_sound, note = left_out_sound(
-                Stored(stored.scopes, accounted_sounds(stored.sound, stored.scopes), None, None, None, scenario=stored.scenario), got)
+                Stored(stored.scopes, accounted_sounds(stored.sound, stored.scopes), None, None, None, scenario=stored.scenario), got,
+                native)
         diff = compare_scopes(want_scopes, have_scopes, scope, sound_digest=scope != "sound")
         if diff is None and scope == "interface":
             if stored.ui is None:
@@ -747,7 +751,7 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
         except SaverError as e:
             failed = Difference(None, None, "saver", str(e))
             return {scope: failed for scope in (*scopes, "display")}
-    return judge(stored, got, scopes)
+    return judge(stored, got, scopes, native=native)
 
 
 def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,

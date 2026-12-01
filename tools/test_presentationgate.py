@@ -372,7 +372,7 @@ class Echo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             where = Path(scratch)
             recording = gate.unpack_recording(CHAT, where)
-            self.assertEqual(gate.host_inputs(recording), {gate.RECORDING: recording})
+            self.assertEqual(gate.host_inputs(recording), {gate.HOSTED: recording})
             self.assertEqual(gate.forbidden_inputs(gate.host_inputs(recording)), [])
             for stored in (gate.SOUNDS / f"{CHAT}.txt", gate.UI / f"{CHAT}.txt", gate.DISPLAY / f"{CHAT}.txt"):
                 self.assertEqual(gate.forbidden_inputs({"x.txt": stored}), ["x.txt"])

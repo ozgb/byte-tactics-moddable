@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T10:05:05+00:00",
+ "generated": "2026-12-01T11:05:05+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -171,9 +171,9 @@
    "kit_note": "recordings gate",
    "recordings": 6,
    "spec": "done",
-   "spec_pin": 72,
+   "spec_pin": 124,
    "impl": "built",
-   "active": true,
+   "active": false,
    "issue": {
     "number": 1201,
     "title": "Spec: Move the economy spec and implement it",
@@ -183,11 +183,18 @@
    },
    "prs": [
     {
+     "number": 105,
+     "title": "Implementer: impl/economy-1426",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/105",
+     "live": false
+    },
+    {
      "number": 104,
      "title": "Update: Move economy to interfaces-v124",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/104",
-     "live": true
+     "live": false
     },
     {
      "number": 64,
@@ -201,13 +208,6 @@
      "title": "Update: Move economy to interfaces-v72",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/63",
-     "live": false
-    },
-    {
-     "number": 9,
-     "title": "Add: The economy spec",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/9",
      "live": false
     }
    ]
@@ -493,9 +493,9 @@
    "kit_note": "recordings gate",
    "recordings": 2,
    "spec": "done",
-   "spec_pin": 85,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 123,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1195,
     "title": "Spec: Write the AI spec for btm",
@@ -507,16 +507,16 @@
     {
      "number": 103,
      "title": "Implementer: impl/ai-1423",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/103",
-     "live": true
+     "live": false
     },
     {
      "number": 102,
      "title": "Spec: Fix ai for the game, pin v123",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/102",
-     "live": true
+     "live": false
     },
     {
      "number": 71,

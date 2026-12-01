@@ -84,6 +84,7 @@ int __stdcall GlueBind(GlueModule* glue, wl_loader* loader, wl_module* module, u
 void __stdcall GlueUseSeam(GlueModule* glue);
 int __stdcall GlueDeferFatal(const char* text);
 int __stdcall GlueFatalPending();
+int __stdcall GlueNestingMax(int* depth, int* tick);
 int __stdcall GlueFuelClose(GlueModule* glue, unsigned* used);
 int __stdcall GlueFuelTakeLoad(GlueModule* glue, unsigned* used, int* tick);
 int __stdcall GlueOutOfFuel(unsigned* budget, const char** module);
@@ -93,7 +94,7 @@ void __stdcall GlueTimingReport(char* text);
 
 void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t count);
 void GlueStop(GlueModule* glue, unsigned slot, const char* what);
-unsigned GlueScratchMark();
+unsigned GlueScratchMark(GlueModule* glue);
 void GlueScratchRelease(unsigned mark);
 unsigned GlueIn(GlueModule* glue, unsigned slot, const void* native, unsigned size, int copyIn);
 void GlueOut(void* native, unsigned address, unsigned size);
@@ -105,6 +106,7 @@ unsigned GlueObject(GlueModule* glue, unsigned slot, const void* native);
 unsigned GlueText(GlueModule* glue, unsigned slot, const char* native);
 void* GlueResult(GlueModule* glue, unsigned slot, unsigned address, int inBlock);
 unsigned GlueHandleOf(void* native);
+unsigned long long GlueTimedStart();
 void GlueTimed(GlueModule* glue, unsigned slot, unsigned long long start);
 GlueModule* GlueActive();
 

@@ -499,7 +499,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
     w(f"{slot.decl(f'Glue{pascal(subsystem)}{slot.name}')}")
     w("{")
     w(f"    GlueModule* glue = &{glue};")
-    w("    unsigned mark = GlueScratchMark();")
+    w("    unsigned mark = GlueScratchMark(glue);")
     count = max(len(slot.params), 0 if slot.ret == "void" else 1)
     w(f"    wasmtime_val_raw_t slotArgs[{max(count, 1)}];")
     w("    slotArgs[0].i64 = 0;")
@@ -596,7 +596,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
 def timed_native(w, subsystem, index, slot, glue, native):
     w(f"{slot.decl(f'Glue{pascal(subsystem)}Timed{slot.name}')}")
     w("{")
-    w("    unsigned long long start = host_time_counter();")
+    w("    unsigned long long start = GlueTimedStart();")
     call = f"{native}->{slot.name}({', '.join(n for _, n in slot.params)})"
     if slot.ret == "void":
         w(f"    {call};")

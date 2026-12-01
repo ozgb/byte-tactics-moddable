@@ -1921,9 +1921,9 @@ class BothModesTest(unittest.TestCase):
     def test_the_load_windows_fuel_is_its_own_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fuel.txt"
-            path.write_text("bt-fuel 2\nai\tload\t4502830\t0\nai\ttick\t900\t12\nwind_meteors\tload\t30\t-1\nmap\ttick\t35281\t7\n")
+            path.write_text("bt-fuel 3\n-\tnesting\t3\t5\nai\tload\t4502830\t0\nai\ttick\t900\t12\nwind_meteors\tload\t30\t-1\nmap\ttick\t35281\t7\n")
             fuel = reference.parse_fuel(path)
-        self.assertEqual(fuel, {"ai load": (4502830, 0), "ai": (900, 12), "wind_meteors load": (30, -1), "map": (35281, 7)})
+        self.assertEqual(fuel, {"ai load": (4502830, 0), "ai": (900, 12), "wind_meteors load": (30, -1), "map": (35281, 7), "nesting": (3, 5)})
         out = io.StringIO()
         with contextlib.redirect_stdout(out), mock.patch.object(reference.playtest, "runs_wasm_modules", lambda exe: True):
             result = reference.report_fuel(Path("x.exe"), {"s": Path("s.txt")}, {"s": fuel}, False)
@@ -1934,11 +1934,13 @@ class BothModesTest(unittest.TestCase):
         self.assertIn("fuel s: map 35281 at tick 7\n", text)
         self.assertIn("fuel max: ai load 4502830 per load (s, load) over 1 scenarios", text)
         self.assertIn("fuel max: ai 900 per tick (s, tick 12) over 1 scenarios", text)
+        self.assertIn("nesting max: 3 module calls on the stack (s, tick 5) over 1 scenarios", text)
+        self.assertNotIn("fuel s: nesting", text)
 
     def test_a_fuel_file_of_the_old_format_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fuel.txt"
-            path.write_text("bt-fuel 1\nai\t4502830\t0\n")
+            path.write_text("bt-fuel 2\nai\tload\t4502830\t0\n")
             with self.assertRaises(reference.tracediff.Error):
                 reference.parse_fuel(path)
 

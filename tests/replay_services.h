@@ -437,8 +437,14 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     (void)r;
 }
 
+void (*g_deliverHook)(int module);
+
 void __stdcall SchedPassDeliver(int module)
 {
+    if (g_deliverHook != nullptr) {
+        g_deliverHook(module);
+        return;
+    }
     ReplayText t;
     StartImport(t, RI_SCHED_PASS_DELIVER);
     Space(t);

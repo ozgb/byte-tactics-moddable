@@ -1568,7 +1568,7 @@ A publish that the engine delivers at once to the publisher's own inbox (orders'
 same form: the `i services.Emit (<effect value>) <size>` line is followed by the `c orders.Apply (<event value>) <size> = <result>`
 lines of the events it ran through the recorded subsystem's own `Apply` (the queue the inbox held, then the event itself), and the
 replayer calls `Apply` through the seam with each and compares the result at `<import>.c[<k>]`, as above. A WASM module's `Apply`
-runs inside its `Emit` import for this (`docs/module-abi.md`, section 9.3, "The nesting rule"). A publish with no such delivery has no `c` line,
+runs inside its `Emit` import for this (`docs/module-abi.md`, section 9.3, "A slot call made while an import runs"). A publish with no such delivery has no `c` line,
 so every stored recording is unchanged.
 
 Only the recorded subsystem's own `Apply` is nested (a slot is nested only in a recording of its own subsystem): the deliveries of the players pass to units, ai, los_radar

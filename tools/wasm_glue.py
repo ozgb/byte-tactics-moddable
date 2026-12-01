@@ -40,6 +40,14 @@ WINDOW = 0x8000
 TABLE_SLOTS = 32
 WORDS = ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"]
 REGION_WORD = "g_region"
+HOSTED_REGIONS = {
+    "economy": ("EconomyAttach(world, region)", "EconomyShutdown()"),
+    "los_radar": ("LosRadarAttach(region)", "LosRadarShutdown()"),
+    "players": ("PlayersAttach(region)", "PlayersShutdown()"),
+}
+REGION_NOT_STATIC = {
+    "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
+}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
 BLOCKED = {
@@ -498,7 +506,10 @@ def slot_thunk(w, subsystem, index, slot, glue):
     """The native function the seam holds in WASM mode for one module slot."""
     w(f"{slot.decl(f'Glue{pascal(subsystem)}{slot.name}')}")
     w("{")
+    hosted = HOSTED_REGIONS.get(subsystem)
     w(f"    GlueModule* glue = &{glue};")
+    if hosted and slot.name == "Init":
+        w(f"    {hosted[0]};")
     w("    unsigned mark = GlueScratchMark();")
     count = max(len(slot.params), 0 if slot.ret == "void" else 1)
     w(f"    wasmtime_val_raw_t slotArgs[{max(count, 1)}];")
@@ -579,6 +590,8 @@ def slot_thunk(w, subsystem, index, slot, glue):
                 for field, _ in fields:
                     after.append(f"    GlueOutPointer(glue, {index}, (void*){name}, offsetof({base}, {field}));")
     w(f"    GlueCall(glue, {index}, slotArgs, {count});")
+    if hosted and slot.name == "Shutdown":
+        w(f"    {hosted[1]};")
     for line in after:
         w(line)
     w("    GlueScratchRelease(mark);")

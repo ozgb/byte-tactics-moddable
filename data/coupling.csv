@@ -4129,6 +4129,8 @@ platform,ai,shared_write,Vec3::x,15
 platform,ai,shared_write,Vec3::y,12
 platform,ai,shared_write,Vec3::z,15
 platform,ai,shared_write,WeaponsSeam::FindTargetableProjectile,1
+platform,economy,call,EconomyAttach,1
+platform,economy,call,EconomyShutdown,1
 platform,economy,indirect,CmdNoEnergy,1
 platform,economy,indirect,CmdNoMetal,1
 platform,economy,indirect,CmdSetShareEnergy,1
@@ -4583,6 +4585,8 @@ platform,harness,shared_write,WeaponsSeam::UpdateUnitWeapons,2
 platform,harness,shared_write,WeaponsSeam::WeaponCanReachUnit,2
 platform,harness,shared_write,WindMeteorsSeam::Apply,2
 platform,harness,shared_write,g_randomSeed,2
+platform,los_radar,call,LosRadarAttach,1
+platform,los_radar,call,LosRadarShutdown,1
 platform,los_radar,indirect,CmdRadar,1
 platform,los_radar,shared_write,Game::loadProgress,1
 platform,los_radar,shared_write,Game::losTable,1
@@ -4712,6 +4716,8 @@ platform,pathfinding,shared_write,PathfindingSeam::CellsChanged,1
 platform,pathfinding,shared_write,Point16::x,9
 platform,pathfinding,shared_write,Point16::y,9
 platform,pathfinding,shared_write,Seams::pathfinding,2
+platform,players,call,PlayersAttach,1
+platform,players,call,PlayersShutdown,1
 platform,players,shared_write,Display::availPhys,1
 platform,players,shared_write,FeaturesSeam::FindFeatureAtPos,1
 platform,players,shared_write,LosRadarSeam::ClampWorldPosToTerrain,1

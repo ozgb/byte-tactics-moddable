@@ -841,6 +841,25 @@ class GlueManifestTests(unittest.TestCase):
             self.assertTrue(set(entry.get("engine", {})) <= set(header), entry["name"])
             self.assertEqual(list(entry["slots"]), entry["exports"], entry["name"])
 
+    def function_body(self, name):
+        start = self.tables.index(name + "(")
+        return self.tables[start:self.tables.index("\n}\n", start)]
+
+    def test_hosted_init_and_shutdown_hand_the_region_to_the_engine_slots(self):
+        for subsystem, (attach, detach) in self.glue.HOSTED_REGIONS.items():
+            p = self.glue.pascal(subsystem)
+            self.assertIn("    " + attach + ";", self.function_body(f"Glue{p}Init"), subsystem)
+            body = self.function_body(f"Glue{p}Shutdown")
+            self.assertIn("    " + detach + ";", body, subsystem)
+            self.assertLess(body.index("GlueCall("), body.index("    " + detach), subsystem)
+
+    def test_every_entry_with_engine_slots_and_a_region_hands_it_over_or_says_why_not(self):
+        for entry in self.game["modules"][:-1]:
+            if entry.get("engine") and self.glue.REGION_WORD in entry["data"]:
+                name = entry["name"]
+                self.assertTrue(name in self.glue.HOSTED_REGIONS or name in self.glue.REGION_NOT_STATIC, name)
+                self.assertFalse(name in self.glue.HOSTED_REGIONS and name in self.glue.REGION_NOT_STATIC, name)
+
     def test_a_blocked_entry_names_its_reason_and_a_built_one_its_budgets(self):
         for entry in self.game["modules"]:
             if "blocked" in entry:

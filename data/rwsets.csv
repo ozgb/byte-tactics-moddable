@@ -47917,17 +47917,19 @@ address,function,file,kind,target
 ,EconomyApply,src/game/economy.cpp,field_read,EconomyRequest::metal
 ,EconomyApply,src/game/economy.cpp,field_read,EconomyRequest::resources
 ,EconomyApply,src/game/economy.cpp,function,
+,EconomyAttach,src/game/economy.cpp,call,SimBlockTrack
+,EconomyAttach,src/game/economy.cpp,function,
+,EconomyAttach,src/game/economy.cpp,global_escape,s_region@src/game/economy.cpp
+,EconomyAttach,src/game/economy.cpp,global_write,s_region@src/game/economy.cpp
+,EconomyAttach,src/game/economy.cpp,global_write,s_world@src/game/economy.cpp
 ,EconomyInbox,src/seams/economy_world.cpp,call,HarnessEconomyEvent
 ,EconomyInbox,src/seams/economy_world.cpp,field_read,EconomySeam::Apply
 ,EconomyInbox,src/seams/economy_world.cpp,field_read,Seams::economy
 ,EconomyInbox,src/seams/economy_world.cpp,function,
 ,EconomyInbox,src/seams/economy_world.cpp,global_read,g_seams
 ,EconomyInbox,src/seams/economy_world.cpp,indirect_call,"indirect via int (*)(const EconomyEventHeader *, unsigned int) __attribute__((stdcall)) [EconomySeam::Apply]"
-,EconomyInit,src/game/economy.cpp,call,SimBlockTrack
+,EconomyInit,src/game/economy.cpp,call,EconomyAttach
 ,EconomyInit,src/game/economy.cpp,function,
-,EconomyInit,src/game/economy.cpp,global_escape,s_region@src/game/economy.cpp
-,EconomyInit,src/game/economy.cpp,global_write,s_region@src/game/economy.cpp
-,EconomyInit,src/game/economy.cpp,global_write,s_world@src/game/economy.cpp
 ,EconomyRegionSize,src/game/economy.cpp,field_read,EconMapInfo::unitSlots
 ,EconomyRegionSize,src/game/economy.cpp,function,
 ,EconomyRequestGranted,src/game/economy.cpp,call,StallsAllowRequest
@@ -51247,6 +51249,7 @@ address,function,file,kind,target
 ,GlueEconomyGetEnergyUse,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueEconomyGetEnergyUse,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyGetEnergyUse,src/wasm/glue_tables.cpp,global_escape,s_economyGlue
+,GlueEconomyInit,src/wasm/glue_tables.cpp,call,EconomyAttach
 ,GlueEconomyInit,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueEconomyInit,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueEconomyInit,src/wasm/glue_tables.cpp,call,GlueObject
@@ -51275,6 +51278,7 @@ address,function,file,kind,target
 ,GlueEconomyRequestGranted,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueEconomyRequestGranted,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyRequestGranted,src/wasm/glue_tables.cpp,global_escape,s_economyGlue
+,GlueEconomyShutdown,src/wasm/glue_tables.cpp,call,EconomyShutdown
 ,GlueEconomyShutdown,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueEconomyShutdown,src/wasm/glue_tables.cpp,call,GlueResult
 ,GlueEconomyShutdown,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -53055,6 +53059,7 @@ address,function,file,kind,target
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueLosRadarInit,src/wasm/glue_tables.cpp,call,LosRadarAttach
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,field_write,GlueModule::region
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
@@ -53111,6 +53116,7 @@ address,function,file,kind,target
 ,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,call,GlueResult
 ,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,call,LosRadarShutdown
 ,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueLosRadarShutdown,src/wasm/glue_tables.cpp,function,
@@ -54247,6 +54253,7 @@ address,function,file,kind,target
 ,GluePlayersInit,src/wasm/glue_tables.cpp,call,GlueObject
 ,GluePlayersInit,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GluePlayersInit,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersInit,src/wasm/glue_tables.cpp,call,PlayersAttach
 ,GluePlayersInit,src/wasm/glue_tables.cpp,field_write,GlueModule::region
 ,GluePlayersInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GluePlayersInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
@@ -54265,6 +54272,7 @@ address,function,file,kind,target
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,GlueResult
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersShutdown,src/wasm/glue_tables.cpp,call,PlayersShutdown
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,function,
@@ -60339,6 +60347,10 @@ address,function,file,kind,target
 ,Lookup,src/state/block.cpp,global_read,kChunkHeader
 ,Lookup,src/state/block.cpp,global_read,kFirstChunk
 ,Lookup,src/state/block.cpp,global_read,kFreeBit
+,LosRadarAttach,src/map/line_of_sight.cpp,call,SimBlockTrack
+,LosRadarAttach,src/map/line_of_sight.cpp,function,
+,LosRadarAttach,src/map/line_of_sight.cpp,global_escape,s_sight@src/map/line_of_sight.cpp
+,LosRadarAttach,src/map/line_of_sight.cpp,global_write,s_sight@src/map/line_of_sight.cpp
 ,LosRadarEventSize,src/game/los_radar_event_size.h,function,
 ,LosRadarInbox,src/seams/los_radar_world.cpp,call,HarnessLosRadarEvent
 ,LosRadarInbox,src/seams/los_radar_world.cpp,field_read,LosRadarSeam::Apply
@@ -60346,10 +60358,8 @@ address,function,file,kind,target
 ,LosRadarInbox,src/seams/los_radar_world.cpp,function,
 ,LosRadarInbox,src/seams/los_radar_world.cpp,global_read,g_seams
 ,LosRadarInbox,src/seams/los_radar_world.cpp,indirect_call,"indirect via int (*)(const LosRadarEventHeader *, unsigned int) __attribute__((stdcall)) [LosRadarSeam::Apply]"
-,LosRadarInit,src/map/line_of_sight.cpp,call,SimBlockTrack
+,LosRadarInit,src/map/line_of_sight.cpp,call,LosRadarAttach
 ,LosRadarInit,src/map/line_of_sight.cpp,function,
-,LosRadarInit,src/map/line_of_sight.cpp,global_escape,s_sight@src/map/line_of_sight.cpp
-,LosRadarInit,src/map/line_of_sight.cpp,global_write,s_sight@src/map/line_of_sight.cpp
 ,LosRadarPublishRecalculate,src/game/los_radar_events.h,call,EmitFrom
 ,LosRadarPublishRecalculate,src/game/los_radar_events.h,call,memset
 ,LosRadarPublishRecalculate,src/game/los_radar_events.h,field_write,LosRadarEventHeader::kind
@@ -64229,6 +64239,10 @@ address,function,file,kind,target
 ,PlayersApply,src/game/players_events.cpp,global_read,g_quirks
 ,PlayersApply,src/game/players_events.cpp,mask_member,Game::bits 0x64
 ,PlayersApply,src/game/players_events.cpp,member_write,Game::bits
+,PlayersAttach,src/game/players.cpp,call,SimBlockTrack
+,PlayersAttach,src/game/players.cpp,function,
+,PlayersAttach,src/game/players.cpp,global_escape,s_region@src/game/players.cpp
+,PlayersAttach,src/game/players.cpp,global_write,s_region@src/game/players.cpp
 ,PlayersEventSize,src/game/players_event_size.h,function,
 ,PlayersInbox,src/seams/players_world.cpp,call,HarnessPlayersEvent
 ,PlayersInbox,src/seams/players_world.cpp,field_read,PlayersSeam::Apply
@@ -64236,12 +64250,10 @@ address,function,file,kind,target
 ,PlayersInbox,src/seams/players_world.cpp,function,
 ,PlayersInbox,src/seams/players_world.cpp,global_read,g_seams
 ,PlayersInbox,src/seams/players_world.cpp,indirect_call,"indirect via int (*)(const PlayersEventHeader *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Apply]"
-,PlayersInit,src/game/players.cpp,call,SimBlockTrack
+,PlayersInit,src/game/players.cpp,call,PlayersAttach
 ,PlayersInit,src/game/players.cpp,field_write,PlayersRegion::endGameCountdown
 ,PlayersInit,src/game/players.cpp,function,
-,PlayersInit,src/game/players.cpp,global_escape,s_region@src/game/players.cpp
 ,PlayersInit,src/game/players.cpp,global_read,s_region@src/game/players.cpp
-,PlayersInit,src/game/players.cpp,global_write,s_region@src/game/players.cpp
 ,PlayersOnEconomyShare,src/seams/players_world.cpp,call,PlayersInbox
 ,PlayersOnEconomyShare,src/seams/players_world.cpp,call,memset
 ,PlayersOnEconomyShare,src/seams/players_world.cpp,field_read,EconomyEventHeader::player

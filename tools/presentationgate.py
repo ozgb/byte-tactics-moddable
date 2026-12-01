@@ -309,7 +309,7 @@ def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, 
     - the tail: the requests of the run's last tick, which no frame carries, on both sides;
     - scripted qbuild: of the `play ADDBUILD` lines stamped at the tick of a scenario's `order ... qbuild` that no input or
       view of the viewer announces (the order is a stockpile weapon's, or its unit is not the local player's), as many as
-      there are such orders at that tick, and the host's lines beyond what is then left of the stored ones;
+      there are such orders at that tick, from the stored log only (a host line there is a difference);
     - the harness's StopAll: the `stop_all` of tick 0 in frame 2 of a run that starts in the menus (`frontend 1`), where the
       scenario's start is the harness's and the game's own is at the match load."""
     found = [sound_groups(a, b) for a, b in ((stored.scopes, stored.sound or ""), (got[SCOPES_FILE], got[SOUND_FILE]))]
@@ -332,9 +332,6 @@ def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, 
             orders[int(tick)] = orders.get(int(tick), 0) + 1
     for tick, scripted in sorted(orders.items()):
         prefix = f"{tick} play ADDBUILD "
-        def total(groups: list[list[str]]) -> int:
-            return sum(line.startswith(prefix) for group in groups for line in group)
-
         def drop(groups: list[list[str]], missing: int) -> int:
             done = 0
             for group in groups:
@@ -343,9 +340,7 @@ def left_out_sound(stored: Stored, got: dict[str, str]) -> tuple[str, str, str, 
                     done += 1
             return done
 
-        kept = total(want) - min(scripted, total(want))
         counts["qbuild"] += drop(want, scripted)
-        drop(have, max(0, total(have) - kept))
     want_scopes, want_sound = regroup(stored.scopes, stored.sound or "", want)
     have_scopes, have_sound = regroup(got[SCOPES_FILE], got[SOUND_FILE], have)
     names = {"tail": "tail request", "qbuild": "scripted qbuild request", "harness": "harness-made request"}

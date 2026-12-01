@@ -286,6 +286,13 @@ class LeftOut(unittest.TestCase):
                          "1 scripted qbuild request left out")
         self.assertIsInstance(self.judged(stored, self.scopes([(0, 0), (20, 0)]), self.sound()), gate.Difference)
 
+    def test_a_host_sound_at_a_left_out_qbuild_tick_differs(self) -> None:
+        scenario = "order 20 0:ARMSILO:1 qbuild MAKENUKE 1\n"
+        stored = gate.Stored(self.scopes([(0, 0), (20, 1)]), self.sound("20 play ADDBUILD -585"), None, None, None, scenario=scenario)
+        self.assertEqual(self.judged(stored, self.scopes([(0, 0), (20, 0)]), self.sound()), "1 scripted qbuild request left out")
+        extra = self.judged(stored, self.scopes([(0, 0), (20, 1)]), self.sound("20 play ADDBUILD -585"))
+        self.assertIsInstance(extra, gate.Difference)
+
     def test_only_as_many_as_the_orders_and_only_the_ordered_tick(self) -> None:
         scenario = "order 20 0:ARMSILO:1 qbuild MAKENUKE 1\n"
         stored = gate.Stored(self.scopes([(0, 0), (20, 2), (30, 1)]), self.sound(

@@ -95,6 +95,7 @@ uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/test
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.ignore-null-death-record.txt --game-dir ~/.ta
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-ai.patrol-null-enemy-skip.txt --game-dir ~/.ta
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.skip-empty-yardmap.txt --game-dir ~/.ta
+uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.initial-order-missing-field-zero.txt --game-dir ~/.ta
 ```
 
 Each runs to the last tick. With the `quirks` line removed, the exe faults at the guard's tick, as 3.1c does, and

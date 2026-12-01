@@ -1836,7 +1836,7 @@ harness,game,shared_write,Vec3::x,4
 harness,game,shared_write,Vec3::y,2
 harness,game,shared_write,Vec3::z,4
 harness,game,shared_write,WeaponsSeam::UpdateUnitWeapons,1
-harness,game,shared_write,g_quirks,1
+harness,game,shared_write,g_quirks,2
 harness,los_radar,shared_write,GafFrame::height,3
 harness,los_radar,shared_write,GafFrame::pixelsOrLayers,3
 harness,los_radar,shared_write,GafFrame::transparency,3

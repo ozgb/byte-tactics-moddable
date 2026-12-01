@@ -27439,26 +27439,34 @@ address,function,file,kind,target
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,<anon>::n
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,<anon>::pf
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,<anon>::wf
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,InitialMissionCarry::f1
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,InitialMissionCarry::f2
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,MissionType::index
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,OrdersSeam::GetOrderType
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,OrdersSeam::MissionTypeFromName
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,Quirks::initialOrderMissingFieldZero
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,Seams::orders
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,Seams::units
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,Unit::flags
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,Unit::motion
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,UnitsSeam::FindMissionUnit
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_read,UnitsSeam::FindUnitTypeId
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::f1
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::f2
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::fire
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::move
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::n
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::pf
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,<anon>::wf
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,InitialMissionCarry::f1
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,InitialMissionCarry::f2
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,MissionSlot::type
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,Unit::flags
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,Vec3::x
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,Vec3::y
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,field_write,Vec3::z
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,function,
+0x487bf0,RunInitialMission,src/units/unit_commands.cpp,global_read,g_quirks
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,global_read,g_seams
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,indirect_call,"indirect via Unit *(*)(const char *, const Ref<Unit> *, int, Unit *) __attribute__((stdcall)) [UnitsSeam::FindMissionUnit]"
 0x487bf0,RunInitialMission,src/units/unit_commands.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [OrdersSeam::MissionTypeFromName]

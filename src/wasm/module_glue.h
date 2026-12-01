@@ -71,6 +71,14 @@ struct GlueModule {
     int bound;
 };
 
+struct EconomyWorldView;
+void __stdcall EconomyAttach(const EconomyWorldView* world, void* region);
+void* __stdcall EconomyShutdown();
+void __stdcall LosRadarAttach(void* region);
+void* __stdcall LosRadarShutdown();
+void __stdcall PlayersAttach(void* region);
+void* __stdcall PlayersShutdown();
+
 GlueModule* const* GlueModules(unsigned* count);
 const GlueImport* GlueInterfaceImports(unsigned* count);
 const GlueRoute* GlueRoutes(unsigned* count);

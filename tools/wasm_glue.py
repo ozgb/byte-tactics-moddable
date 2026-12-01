@@ -40,6 +40,14 @@ WINDOW = 0x8000
 TABLE_SLOTS = 32
 WORDS = ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"]
 REGION_WORD = "g_region"
+HOSTED_REGIONS = {
+    "economy": ("EconomyAttach(world, region)", "EconomyShutdown()"),
+    "los_radar": ("LosRadarAttach(region)", "LosRadarShutdown()"),
+    "players": ("PlayersAttach(region)", "PlayersShutdown()"),
+}
+REGION_NOT_STATIC = {
+    "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
+}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
 BLOCKED = {
@@ -498,7 +506,10 @@ def slot_thunk(w, subsystem, index, slot, glue):
     """The native function the seam holds in WASM mode for one module slot."""
     w(f"{slot.decl(f'Glue{pascal(subsystem)}{slot.name}')}")
     w("{")
+    hosted = HOSTED_REGIONS.get(subsystem)
     w(f"    GlueModule* glue = &{glue};")
+    if hosted and slot.name == "Init":
+        w(f"    {hosted[0]};")
     w("    unsigned mark = GlueScratchMark();")
     count = max(len(slot.params), 0 if slot.ret == "void" else 1)
     w(f"    wasmtime_val_raw_t slotArgs[{max(count, 1)}];")
@@ -531,6 +542,18 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int)LoadAddress({name});")
         elif mode in ("object", "load", "pending", "weapon"):
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
+        elif mode == "array" and spec.get("dir") == "in":
+            event = spec["from"]
+            kinds = spec["count"]
+            w(f"    unsigned {name}Count = 0;")
+            for j, (kind, member) in enumerate(sorted(kinds.items())):
+                struct, field = member.split(".")
+                w(f"    {'if' if j == 0 else 'else if'} ({event}->kind == {kind})")
+                w(f"        {name}Count = (unsigned)((const {struct}*){event})->{field};")
+            w(f"    if ({name}Count > {spec['max']}u)")
+            w(f"        {name}Count = {spec['max']}u;")
+            w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {name}Count * sizeof({spec['elem']}), 1);")
+            w(f"    slotArgs[{i}].i32 = (int){name}At;")
         elif mode == "region":
             w(f"    glue->region = (void*){name};")
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
@@ -579,6 +602,8 @@ def slot_thunk(w, subsystem, index, slot, glue):
                 for field, _ in fields:
                     after.append(f"    GlueOutPointer(glue, {index}, (void*){name}, offsetof({base}, {field}));")
     w(f"    GlueCall(glue, {index}, slotArgs, {count});")
+    if hosted and slot.name == "Shutdown":
+        w(f"    {hosted[1]};")
     for line in after:
         w(line)
     w("    GlueScratchRelease(mark);")

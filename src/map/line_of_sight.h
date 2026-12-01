@@ -29,6 +29,7 @@ unsigned int __stdcall SoundHeardMask(const Vec3* at);
 Cell* __stdcall GetOriginCellAtPosition(Vec3* pos);
 int __stdcall ApplyLosRadarEvent(const LosRadarEventHeader* event, unsigned int size);
 unsigned int __stdcall LosRadarRegionSize(const LosRadarMapInfo* map);
+void __stdcall LosRadarAttach(void* region);
 void __stdcall LosRadarInit(const LosRadarMapInfo* map, void* region, unsigned int size);
 void* __stdcall LosRadarShutdown();
 void __stdcall LosRadarSightCache(Unit* unit, LosSightCache* out);

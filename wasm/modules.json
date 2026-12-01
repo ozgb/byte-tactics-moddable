@@ -1279,7 +1279,7 @@
         "features": 5,
         "services": 4
       },
-      "fuel_budget": 1071226690,
+      "fuel_budget": 2147483647,
       "size_budget": 21700,
       "data_base": 557056,
       "table_base": 400,
@@ -1398,7 +1398,7 @@
         "pathfinding": 4,
         "services": 4
       },
-      "fuel_budget": 49830,
+      "fuel_budget": 258980,
       "size_budget": 37700,
       "data_base": 622592,
       "table_base": 464,

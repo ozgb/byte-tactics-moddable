@@ -1,5 +1,6 @@
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "../../interfaces/view.h"
@@ -12,7 +13,7 @@ enum {
     PR_MODE_DELTA = 2,
     PR_MODE_SAME = 3,
     PR_MATCH_LOADED = 1,
-    PR_VERSION = 2,
+    PR_VERSION = 3,
     PR_MAP_BYTES = 256,
     PR_FROM_SAVE_AT = 20,
     PR_INTERFACE_AT = 288,
@@ -25,7 +26,7 @@ enum {
     PR_RUN_GAP = 8
 };
 
-struct PrEvent {
+struct PrEventRecord {
     int tick;
     ViewMessage message;
 };
@@ -39,8 +40,35 @@ static int s_inputKind[PR_MAX_INPUTS];
 static int s_inputA[PR_MAX_INPUTS];
 static int s_inputB[PR_MAX_INPUTS];
 static int s_inputCount = 0;
-static PrEvent s_events[PR_MAX_EVENTS];
+static PrEventRecord s_events[PR_MAX_EVENTS];
 static int s_eventCount = 0;
+
+struct PrRadarRecord {
+    int tick;
+    unsigned kind;
+    unsigned at;
+    unsigned size;
+};
+
+static PrRadarRecord* s_radar = NULL;
+static unsigned s_radarCount = 0;
+static unsigned s_radarCapacity = 0;
+static unsigned char* s_radarBytes = NULL;
+static unsigned s_radarUsed = 0;
+static unsigned s_radarBytesCapacity = 0;
+
+struct PrPoseRecord {
+    int tick;
+    unsigned unit;
+    short bank;
+    short heading;
+    short pitch;
+    unsigned short dropped;
+};
+
+static PrPoseRecord* s_poses = NULL;
+static unsigned s_poseCount = 0;
+static unsigned s_poseCapacity = 0;
 
 static const unsigned char* s_cur = NULL;
 static unsigned s_curSize = 0;
@@ -233,23 +261,75 @@ void PrInput(unsigned hostEventType, int a, int b)
     s_inputCount++;
 }
 
-void PrTick(unsigned tick, const unsigned char* view, unsigned size, const ViewMessage* messages, unsigned messageCount)
+void PrView(const unsigned char* view, unsigned size)
 {
     if (s_bin == NULL)
         return;
     s_cur = view;
     s_curSize = size;
     s_hasView = 1;
-    if (s_eventCount + (int)messageCount > PR_MAX_EVENTS) {
+}
+
+void PrEvent(int tick, const ViewMessage* message)
+{
+    if (s_bin == NULL)
+        return;
+    if (s_eventCount >= PR_MAX_EVENTS) {
         Fail("testmode: more sim events since the last frame than the presentation recording holds\n");
         return;
     }
-    unsigned i;
-    for (i = 0; i < messageCount; i++) {
-        s_events[s_eventCount].tick = (int)tick;
-        s_events[s_eventCount].message = messages[i];
-        s_eventCount++;
+    s_events[s_eventCount].tick = tick;
+    s_events[s_eventCount].message = *message;
+    s_eventCount++;
+}
+
+static int PrGrow(void** buffer, unsigned* capacity, unsigned need, unsigned unit)
+{
+    if (need <= *capacity)
+        return 1;
+    unsigned next = *capacity != 0 ? *capacity : 64;
+    while (next < need)
+        next *= 2;
+    void* grown = realloc(*buffer, (size_t)next * unit);
+    if (grown == NULL) {
+        Fail("testmode: out of memory for the radar snapshots of the presentation recording\n");
+        return 0;
     }
+    *buffer = grown;
+    *capacity = next;
+    return 1;
+}
+
+unsigned PrRadar(int tick, unsigned kind, const unsigned char* bytes, unsigned size)
+{
+    if (s_bin == NULL)
+        return 0;
+    if (!PrGrow((void**)&s_radar, &s_radarCapacity, s_radarCount + 1, sizeof(PrRadarRecord))
+        || !PrGrow((void**)&s_radarBytes, &s_radarBytesCapacity, s_radarUsed + size, 1))
+        return 0;
+    PrRadarRecord* r = &s_radar[s_radarCount];
+    r->tick = tick;
+    r->kind = kind;
+    r->at = s_radarUsed;
+    r->size = size;
+    memcpy(s_radarBytes + s_radarUsed, bytes, size);
+    s_radarUsed += size;
+    return s_radarCount++;
+}
+
+void PrPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped)
+{
+    if (s_bin == NULL)
+        return;
+    if (!PrGrow((void**)&s_poses, &s_poseCapacity, s_poseCount + 1, sizeof(PrPoseRecord)))
+        return;
+    PrPoseRecord* r = &s_poses[s_poseCount++];
+    r->tick = tick;
+    r->unit = unit;
+    r->bank = (short)bank;
+    r->heading = (short)heading;
+    r->pitch = (short)pitch;
+    r->dropped = (unsigned short)(dropped != 0);
 }
 
 void PrLoadBegins()
@@ -354,6 +434,8 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
     Put32(steps);
     Put32((unsigned)s_inputCount);
     Put32((unsigned)s_eventCount);
+    Put32(s_radarCount);
+    Put32(s_poseCount);
     for (i = 0; i < s_inputCount; i++) {
         Put32((unsigned)s_inputKind[i]);
         Put32((unsigned)s_inputA[i]);
@@ -362,6 +444,22 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
     for (i = 0; i < s_eventCount; i++) {
         Put32((unsigned)s_events[i].tick);
         fwrite(&s_events[i].message, 1, sizeof(ViewMessage), s_bin);
+    }
+    unsigned r;
+    for (r = 0; r < s_radarCount; r++) {
+        Put32((unsigned)s_radar[r].tick);
+        Put16(s_radar[r].kind);
+        Put16(0);
+        Put32(s_radar[r].size);
+        fwrite(s_radarBytes + s_radar[r].at, 1, s_radar[r].size, s_bin);
+    }
+    for (r = 0; r < s_poseCount; r++) {
+        Put32((unsigned)s_poses[r].tick);
+        Put32(s_poses[r].unit);
+        Put16((unsigned short)s_poses[r].bank);
+        Put16((unsigned short)s_poses[r].heading);
+        Put16((unsigned short)s_poses[r].pitch);
+        Put16(s_poses[r].dropped);
     }
     if (mode == PR_MODE_WHOLE) {
         Put32(s_curSize);
@@ -373,6 +471,9 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
     }
     s_inputCount = 0;
     s_eventCount = 0;
+    s_radarCount = 0;
+    s_radarUsed = 0;
+    s_poseCount = 0;
     s_prevHadView = s_hasView;
     if (s_hasView && mode != PR_MODE_SAME) {
         memcpy(s_prev, s_cur, s_curSize);

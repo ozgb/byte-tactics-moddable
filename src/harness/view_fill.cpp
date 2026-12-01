@@ -1186,6 +1186,69 @@ int ViewIsMessageKind(unsigned kind)
     return 0;
 }
 
+enum {
+    UNIT_STATE = 0x9e,
+    STATE_CACHE_DRAWS = 0x4,
+    STATE_POSE = 0x18
+};
+
+struct ViewPoseSeen {
+    unsigned id;
+    short bank;
+    short heading;
+    short pitch;
+    unsigned char live;
+    unsigned char kept;
+};
+
+static ViewPoseSeen s_poseSeen[VIEW_MAX_UNITS];
+
+void ViewScanPoses(int tick, int record)
+{
+    unsigned count;
+    unsigned i;
+    s_game = ViewHostGame();
+    s_units = RRef(s_game, GAME_UNITS);
+    s_poolCount = R16(s_game, GAME_POOL_COUNT);
+    count = s_units != 0 ? s_poolCount : 0;
+    if (count > VIEW_MAX_UNITS)
+        count = VIEW_MAX_UNITS;
+    for (i = 0; i < count; i++) {
+        const unsigned char* unit = UnitAt(i);
+        const unsigned char* state = R16(unit, UNIT_DEF_INDEX) != 0 ? RRef(unit, UNIT_STATE) : 0;
+        ViewPoseSeen* seen = &s_poseSeen[i];
+        unsigned id;
+        short bank;
+        short heading;
+        short pitch;
+        int kept;
+        int fresh;
+        int wasKept;
+        if (state == 0) {
+            seen->live = 0;
+            continue;
+        }
+        id = R16(unit, UNIT_ID);
+        bank = (short)R16(state, STATE_POSE);
+        heading = (short)R16(state, STATE_POSE + 2);
+        pitch = (short)R16(state, STATE_POSE + 4);
+        kept = R32(state, STATE_CACHE_DRAWS) != 0;
+        fresh = !seen->live || seen->id != id;
+        wasKept = !fresh && seen->kept;
+        if (record && (bank != (fresh ? 0 : seen->bank) || heading != (fresh ? 0 : seen->heading)
+                       || pitch != (fresh ? 0 : seen->pitch) || (wasKept && !kept)))
+            ViewHostPose(tick, i, bank, heading, pitch, wasKept && !kept);
+        seen->id = id;
+        seen->bank = bank;
+        seen->heading = heading;
+        seen->pitch = pitch;
+        seen->live = 1;
+        seen->kept = (unsigned char)kept;
+    }
+    for (; i < VIEW_MAX_UNITS; i++)
+        s_poseSeen[i].live = 0;
+}
+
 static int EventReaches(const ViewRawEvent* e)
 {
     const unsigned char* unit;
@@ -1208,6 +1271,21 @@ static int EventReaches(const ViewRawEvent* e)
         return e->args[0] == s_controller;
     }
     return ViewIsMessageKind(e->kind);
+}
+
+int ViewFrameEventReaches(const ViewRawEvent* e)
+{
+    return ViewIsMessageKind(e->kind) ? EventReaches(e) : 1;
+}
+
+int ViewLoadEventReaches(const ViewRawEvent* e)
+{
+    s_game = ViewHostGame();
+    s_viewer = s_game[GAME_PLAYER_INDEX];
+    s_controller = s_game[GAME_LOCAL_PLAYER];
+    s_units = RRef(s_game, GAME_UNITS);
+    s_poolCount = R16(s_game, GAME_POOL_COUNT);
+    return ViewFrameEventReaches(e);
 }
 
 static void FillMessages(PlayerView* v)

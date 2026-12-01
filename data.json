@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T18:05:04+00:00",
+ "generated": "2026-12-01T19:05:10+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -542,9 +542,9 @@
    "kit_note": "recordings gate",
    "recordings": 9,
    "spec": "done",
-   "spec_pin": 102,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 132,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -556,16 +556,16 @@
     {
      "number": 107,
      "title": "Implementer: impl/weapons-1427",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/107",
-     "live": true
+     "live": false
     },
     {
      "number": 106,
      "title": "Docs: Fix the weapons spec after the damage table and debris findings",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/106",
-     "live": true
+     "live": false
     },
     {
      "number": 89,

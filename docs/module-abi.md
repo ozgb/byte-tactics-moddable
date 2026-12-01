@@ -1373,7 +1373,7 @@ It has no `services` import of the sim (no `Emit`, no allocation in the block, n
 event recorder), no import of another subsystem's slots, no `publishes` table, and none of the loader's data words: `data`
 is empty, since it has no access to the state block. The host has no native default to fall back on in a re-implementation, and the
 repository builds no module of this entry (the native presentation is behind no seam), so the entry carries `blocked` with that reason
-(the kit's manifest has `true`) and no `fuel_budget` and no `size_budget`: the tools that build and run the manifest's modules skip it,
+(the kit's manifest has `true`) and, unlike the blocked entries of the simulation (whose budgets are provisional, measured from the clean-room module the game runs, and not judged by the oracle gate, 11.3), no `fuel_budget` and no `size_budget` yet: the tools that build and run the manifest's modules skip it,
 and `check-module FILE.wasm --name presentation` judges a module's window, table range, imports, exports, kinds and metering surface
 against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
 It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.

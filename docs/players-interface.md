@@ -183,14 +183,14 @@ player as its index, so they are plain data. The three routes are synchronous (s
 each write lands at the publisher's statement, as 3.1c's did: inside units' or orders' update that published the
 GIVE_UNIT or KILL_UNITS, or inside the network packet that did.
 
-**The commander's respawn is synchronous, not split.** In a game whose commander respawns (`UpdatePlayerBody`, game
-type 1), players places a new commander at a random free position and calls units' `CreateUnit`, then, in the same
+**The commander's respawn is synchronous, not split.** In a game whose commander respawns (the commander-death
+setting 2, in any game type), once the host's defeat condition has held for a short countdown, players places a new commander at a random free position and calls units' `CreateUnit`, then, in the same
 statement, gives the new unit's account its starting energy and metal (two INCOMEs to economy, keyed by the unit's
 handle and its `playerIndex`), recalculates line of sight and records the camera's focus. A split into an intent would
 need the unit back before the next statement, so it would be a synchronous route under another name. `CreateUnit` is a
 call into units' seam, which is not on the scheduler, and it stays one; when units is cut (#2), it is a synchronous slot
-of units. The respawn draws its position from the game logic stream (`RandomInt`), only in deathmatch, which no
-scenario plays (section 6).
+of units. The respawn draws its position from the game logic stream (`RandomInt`), only when the commander-death setting is 2; the
+scenario `commander-respawn` plays it (section 6).
 
 **Writes players keeps.** After this change players writes no field of a unit: `tools/rwsets.py` gives it no write of
 `Unit`, `UnitMotion` or `Order`. It writes its own: the `Player` records' fields it owns (section 4), the conditions'
@@ -337,9 +337,9 @@ format's schema changes and the gate of this change is the full suite.
 
 ## 6. Random draws and sim events
 
-Players draws from the game logic stream in one place: the commander's respawn draws a position (`RandomInt`) in
-deathmatch, at its own statement in the players phase. No scenario draws there (`data/draws.csv` has no players row),
-and no event of players draws.
+Players draws from the game logic stream in one place: the commander's respawn draws a position (`RandomInt`) when
+the commander-death setting is 2, at its own statement in the players phase. The scenario `commander-respawn` draws there
+(`data/draws.csv` has its players row), and no event of players draws.
 
 Players records sim events in its events: the victory sound of a condition (`RecordSound`), under UNIT_DIED and
 GIVE_UNIT. The class `ordered` of `data/dependencies.csv` has these `sim-event` edges with players:

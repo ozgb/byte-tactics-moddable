@@ -688,6 +688,7 @@ class PlaySuiteTest(unittest.TestCase):
                  cov.reference.scenario_files, cov.subprocess.run) = saved
                 cov.reference.play_scenario = original_play_scenario
         self.assertEqual(seen["alpha"]["LLVM_PROFILE_FILE"], cov.windows_path(run_dir / "alpha") + "\\cov-%p.profraw")
+        self.assertEqual(seen["alpha"]["BT_NATIVE_MODULES"], "1")
 
 
 class RetryTimeoutTest(unittest.TestCase):

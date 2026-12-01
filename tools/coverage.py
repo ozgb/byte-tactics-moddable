@@ -13,7 +13,7 @@
 
 The exe is the coverage build (clang's -fprofile-instr-generate -fcoverage-mapping -fprofile-update=atomic, #385). Every scenario
 of reference/scenarios/ is played under Wine through tools/reference.py with LLVM_PROFILE_FILE naming
-build/coverage-run/<scenario>/cov-%p.profraw, so parallel runs never share a file. The link leaves out the
+build/coverage-run/<scenario>/cov-%p.profraw, so parallel runs never share a file. The modules run as native code (BT_NATIVE_MODULES=1, as reference.py's native mode), because the profile counts only the code the exe runs itself: a module in WASM would count nothing. The link leaves out the
 profile runtime's initialiser, which would register its own writer, so the exe writes the profile itself: in
 host_exit, the end of a test-mode run, and through the atexit handler HarnessInit registers (WriteCoverageProfile in
 src/harness/harness.cpp), when the game leaves through its exit menu and WinMain returns to the CRT's exit (ui-dialogs).
@@ -639,7 +639,7 @@ def play_suite(exe: Path, game_dir: str | None, parallel: int, names: list[str] 
             for stale in (RUN_DIR / name).glob("*.profraw"):
                 stale.unlink()
             profile = windows_path(RUN_DIR / name) + "\\cov-%p.profraw"
-            kwargs["env"] = {**os.environ, "LLVM_PROFILE_FILE": profile}
+            kwargs["env"] = {**os.environ, "LLVM_PROFILE_FILE": profile, "BT_NATIVE_MODULES": "1"}
             if name in timed_out:
                 args, kwargs = with_retry_timeout(args, kwargs)
         try:

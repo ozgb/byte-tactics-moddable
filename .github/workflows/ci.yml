@@ -286,7 +286,8 @@ jobs:
           sudo apt-get update || echo "::warning::apt-get update failed; installing from the package lists apt already has"
           sudo ci-apt-install ninja-build cmake p7zip-full cabextract curl xz-utils
           sudo chown -R "$(id -u):$(id -g)" "$HOME/apt-archives"
-          curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/uv-install.sh" "https://astral.sh/uv/$UV_VERSION/install.sh"
+          sh "$RUNNER_TEMP/uv-install.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Cache LLVM ${{ env.LLVM_VERSION }}
@@ -304,7 +305,7 @@ jobs:
         run: |
           if [ "$LLVM_CACHE_HIT" != true ]; then
             url="https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.xz"
-            curl -fSL --retry 3 --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/llvm.tar.xz" "$url"
+            curl -fSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/llvm.tar.xz" "$url"
             echo "$LLVM_SHA256  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c -
             mkdir -p "$HOME/llvm"
             tar -xJf "$RUNNER_TEMP/llvm.tar.xz" -C "$HOME/llvm" --strip-components=1 --wildcards '*/bin/*' '*/lib/*'
@@ -390,8 +391,18 @@ jobs:
           key: rust-${{ runner.os }}-${{ env.RUST_VERSION }}-wasm32-i686gnu-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: rust-${{ runner.os }}-${{ env.RUST_VERSION }}-wasm32-i686gnu-
 
+      - name: Cache wasm-tools ${{ env.WASM_TOOLS_VERSION }}
+        if: steps.changed.outputs.run == 'true'
+        id: wasm-tools-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/wasm-tools-cache
+          key: wasm-tools-${{ runner.os }}-${{ env.WASM_TOOLS_VERSION }}-${{ env.WASM_TOOLS_SHA256 }}
+
       - name: Install the WASM toolchain
         if: steps.changed.outputs.run == 'true'
+        env:
+          WASM_TOOLS_CACHE_HIT: ${{ steps.wasm-tools-cache.outputs.cache-hit }}
         run: |
           sudo ci-apt-install gcc-mingw-w64-i686 wabt
           sudo chown -R "$(id -u):$(id -g)" "$HOME/apt-archives"
@@ -406,10 +417,14 @@ jobs:
           [ -n "$installed" ]
           rustup default "$RUST_VERSION"
           url="https://github.com/bytecodealliance/wasm-tools/releases/download/v$WASM_TOOLS_VERSION/wasm-tools-$WASM_TOOLS_VERSION-x86_64-linux.tar.gz"
-          curl -fSL --retry 3 --connect-timeout 30 --max-time 300 -o "$RUNNER_TEMP/wasm-tools.tar.gz" "$url"
-          echo "$WASM_TOOLS_SHA256  $RUNNER_TEMP/wasm-tools.tar.gz" | sha256sum -c -
+          archive="$HOME/wasm-tools-cache/wasm-tools-$WASM_TOOLS_VERSION.tar.gz"
+          if [ "$WASM_TOOLS_CACHE_HIT" != true ]; then
+            mkdir -p "$HOME/wasm-tools-cache"
+            curl -fSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 300 -o "$archive" "$url"
+          fi
+          echo "$WASM_TOOLS_SHA256  $archive" | sha256sum -c -
           mkdir -p build/tools/bin
-          tar -xzf "$RUNNER_TEMP/wasm-tools.tar.gz" -C build/tools/bin --strip-components=1 "wasm-tools-$WASM_TOOLS_VERSION-x86_64-linux/wasm-tools"
+          tar -xzf "$archive" -C build/tools/bin --strip-components=1 "wasm-tools-$WASM_TOOLS_VERSION-x86_64-linux/wasm-tools"
 
       - name: Cache the WASM runtime build
         if: steps.changed.outputs.run == 'true'
@@ -545,7 +560,8 @@ jobs:
           sudo apt-get update || echo "::warning::apt-get update failed; installing from the package lists apt already has"
           sudo ci-apt-install ninja-build cmake p7zip-full cabextract curl xz-utils
           sudo chown -R "$(id -u):$(id -g)" "$HOME/apt-archives"
-          curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/uv-install.sh" "https://astral.sh/uv/$UV_VERSION/install.sh"
+          sh "$RUNNER_TEMP/uv-install.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Cache LLVM ${{ env.LLVM_VERSION }}
@@ -563,7 +579,7 @@ jobs:
         run: |
           if [ "$LLVM_CACHE_HIT" != true ]; then
             url="https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.xz"
-            curl -fSL --retry 3 --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/llvm.tar.xz" "$url"
+            curl -fSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/llvm.tar.xz" "$url"
             echo "$LLVM_SHA256  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c -
             mkdir -p "$HOME/llvm"
             tar -xJf "$RUNNER_TEMP/llvm.tar.xz" -C "$HOME/llvm" --strip-components=1 --wildcards '*/bin/*' '*/lib/*'
@@ -866,7 +882,8 @@ jobs:
 
       - name: Install uv
         run: |
-          curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/uv-install.sh" "https://astral.sh/uv/$UV_VERSION/install.sh"
+          sh "$RUNNER_TEMP/uv-install.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Cache LLVM ${{ env.LLVM_VERSION }}
@@ -882,7 +899,7 @@ jobs:
         run: |
           if [ "$LLVM_CACHE_HIT" != true ]; then
             url="https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/LLVM-$LLVM_VERSION-Linux-X64.tar.xz"
-            curl -fSL --retry 3 --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/llvm.tar.xz" "$url"
+            curl -fSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 600 -o "$RUNNER_TEMP/llvm.tar.xz" "$url"
             echo "$LLVM_SHA256  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c -
             mkdir -p "$HOME/llvm"
             tar -xJf "$RUNNER_TEMP/llvm.tar.xz" -C "$HOME/llvm" --strip-components=1 --wildcards '*/bin/*' '*/lib/*'
@@ -913,13 +930,26 @@ jobs:
           [ -n "$installed" ]
           rustup default "$RUST_VERSION"
 
+      - name: Cache wasm-tools ${{ env.WASM_TOOLS_VERSION }}
+        id: wasm-tools-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/wasm-tools-cache
+          key: wasm-tools-${{ runner.os }}-${{ env.WASM_TOOLS_VERSION }}-${{ env.WASM_TOOLS_SHA256 }}
+
       - name: Install wasm-tools ${{ env.WASM_TOOLS_VERSION }}
+        env:
+          WASM_TOOLS_CACHE_HIT: ${{ steps.wasm-tools-cache.outputs.cache-hit }}
         run: |
           url="https://github.com/bytecodealliance/wasm-tools/releases/download/v$WASM_TOOLS_VERSION/wasm-tools-$WASM_TOOLS_VERSION-x86_64-linux.tar.gz"
-          curl -fSL --retry 3 --connect-timeout 30 --max-time 300 -o "$RUNNER_TEMP/wasm-tools.tar.gz" "$url"
-          echo "$WASM_TOOLS_SHA256  $RUNNER_TEMP/wasm-tools.tar.gz" | sha256sum -c -
+          archive="$HOME/wasm-tools-cache/wasm-tools-$WASM_TOOLS_VERSION.tar.gz"
+          if [ "$WASM_TOOLS_CACHE_HIT" != true ]; then
+            mkdir -p "$HOME/wasm-tools-cache"
+            curl -fSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 300 -o "$archive" "$url"
+          fi
+          echo "$WASM_TOOLS_SHA256  $archive" | sha256sum -c -
           mkdir -p build/tools/bin
-          tar -xzf "$RUNNER_TEMP/wasm-tools.tar.gz" -C build/tools/bin --strip-components=1 "wasm-tools-$WASM_TOOLS_VERSION-x86_64-linux/wasm-tools"
+          tar -xzf "$archive" -C build/tools/bin --strip-components=1 "wasm-tools-$WASM_TOOLS_VERSION-x86_64-linux/wasm-tools"
 
       - name: Build the modules
         run: uv run tools/wasm_modules.py build

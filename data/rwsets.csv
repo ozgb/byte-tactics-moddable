@@ -45822,13 +45822,6 @@ address,function,file,kind,target
 ,Group_00409160::Clear,src/ai/player_ai.h,call,UnitList_00409160::Clear
 ,Group_00409160::Clear,src/ai/player_ai.h,field_maybe_written,Group_00409160::list
 ,Group_00409160::Clear,src/ai/player_ai.h,function,
-,Grow,src/harness/presentation_record.cpp,call,Fail
-,Grow,src/harness/presentation_record.cpp,call,realloc
-,Grow,src/harness/presentation_record.cpp,deref_read,*unsigned int
-,Grow,src/harness/presentation_record.cpp,deref_read,*void
-,Grow,src/harness/presentation_record.cpp,deref_write,*unsigned int
-,Grow,src/harness/presentation_record.cpp,deref_write,*void
-,Grow,src/harness/presentation_record.cpp,function,
 ,Grow,src/util/hpi.cpp,call,GameReallocTagged
 ,Grow,src/util/hpi.cpp,field_read,HapiBuf::buf
 ,Grow,src/util/hpi.cpp,field_read,HapiBuf::size
@@ -49178,6 +49171,13 @@ address,function,file,kind,target
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_prevSize@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_radarCount@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_radarUsed@src/harness/presentation_record.cpp
+,PrGrow,src/harness/presentation_record.cpp,call,Fail
+,PrGrow,src/harness/presentation_record.cpp,call,realloc
+,PrGrow,src/harness/presentation_record.cpp,deref_read,*unsigned int
+,PrGrow,src/harness/presentation_record.cpp,deref_read,*void
+,PrGrow,src/harness/presentation_record.cpp,deref_write,*unsigned int
+,PrGrow,src/harness/presentation_record.cpp,deref_write,*void
+,PrGrow,src/harness/presentation_record.cpp,function,
 ,PrHasView,src/harness/presentation_record.cpp,function,
 ,PrHasView,src/harness/presentation_record.cpp,global_read,s_hasView@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,call,Fail
@@ -49213,7 +49213,7 @@ address,function,file,kind,target
 ,PrParseSwitch,src/harness/presentation_record.cpp,call,memset
 ,PrParseSwitch,src/harness/presentation_record.cpp,deref_read,*char
 ,PrParseSwitch,src/harness/presentation_record.cpp,function,
-,PrRadar,src/harness/presentation_record.cpp,call,Grow
+,PrRadar,src/harness/presentation_record.cpp,call,PrGrow
 ,PrRadar,src/harness/presentation_record.cpp,call,memcpy
 ,PrRadar,src/harness/presentation_record.cpp,deref_escape,*PrRadarRecord
 ,PrRadar,src/harness/presentation_record.cpp,field_write,PrRadarRecord::at

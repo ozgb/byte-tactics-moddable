@@ -1210,5 +1210,31 @@ class PresentationRowTests(unittest.TestCase):
         self.assertTrue(any("exports differ from the manifest" in p for p in problems), problems)
 
 
+class CountedOutBufferTests(unittest.TestCase):
+    """A slot that reports how much of an out buffer it wrote must not copy the rest back over the caller's bytes."""
+
+    @classmethod
+    def setUpClass(cls):
+        import wasm_glue
+        cls.tables = wasm_glue.build()[1]
+
+    def thunk(self, name):
+        start = self.tables.index(" " + name + "(")
+        return self.tables[start:self.tables.index("\n}\n", start)]
+
+    def test_unit_lists_copy_back_the_returned_count(self):
+        for name in ("GlueLosRadarGetVisibleEnemiesInRadius", "GlueLosRadarGetSeenUnitsInRadius", "GlueUnitsGetFactoriesInRadius"):
+            body = self.thunk(name)
+            self.assertIn("GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));", body, name)
+            self.assertNotIn("(unsigned)(capacity) * sizeof(Ref<Unit>));\n    GlueScratchRelease", body, name)
+
+    def test_unit_ids_and_poll_payload_copy_back_the_result(self):
+        self.assertIn("GlueOut((void*)ids, idsAt, GlueCount(slotArgs[0].i32, capacity) * 2);", self.thunk("GlueMapUnitsInRange"))
+        self.assertIn("GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, size));", self.thunk("GluePathfindingPoll"))
+
+    def test_count_is_clamped(self):
+        self.assertIn("return result < 0 ? 0u : result > limit ? (unsigned)limit : (unsigned)result;", self.tables)
+
+
 if __name__ == "__main__":
     unittest.main()

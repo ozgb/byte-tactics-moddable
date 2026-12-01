@@ -51234,6 +51234,7 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_table
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_warmCalls
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_warmTime
+,GlueCount,src/wasm/glue_tables.cpp,function,
 ,GlueDataRanges,src/wasm/module_glue.cpp,deref_read,*unsigned int
 ,GlueDataRanges,src/wasm/module_glue.cpp,deref_write,*unsigned int
 ,GlueDataRanges,src/wasm/module_glue.cpp,field_read,GlueModule::words
@@ -53039,6 +53040,7 @@ address,function,file,kind,target
 ,GlueLosRadarGetOriginCellAtPosition,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarGetOriginCellAtPosition,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
 ,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueCount
 ,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueOut
 ,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -53049,6 +53051,7 @@ address,function,file,kind,target
 ,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
 ,GlueLosRadarGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueLosRadarGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueCount
 ,GlueLosRadarGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueLosRadarGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueOut
 ,GlueLosRadarGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -53548,6 +53551,7 @@ address,function,file,kind,target
 ,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const Vec3 *, int, int, unsigned short *, int) __attribute__((stdcall)) [MapSeam::UnitsInRange]"
 ,GlueMapUnitsInRange,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueMapUnitsInRange,src/wasm/glue_tables.cpp,call,GlueCount
 ,GlueMapUnitsInRange,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueMapUnitsInRange,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueMapUnitsInRange,src/wasm/glue_tables.cpp,call,GlueOut
@@ -54155,6 +54159,7 @@ address,function,file,kind,target
 ,GluePathfindingInit,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingInit,src/wasm/glue_tables.cpp,global_escape,s_pathfindingGlue
 ,GluePathfindingPoll,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePathfindingPoll,src/wasm/glue_tables.cpp,call,GlueCount
 ,GluePathfindingPoll,src/wasm/glue_tables.cpp,call,GlueIn
 ,GluePathfindingPoll,src/wasm/glue_tables.cpp,call,GlueOut
 ,GluePathfindingPoll,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -55058,6 +55063,7 @@ address,function,file,kind,target
 ,GlueUnitsFreeFactoryIndex,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsFreeFactoryIndex,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueCount
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueOut
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueScratchMark

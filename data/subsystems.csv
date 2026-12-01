@@ -6422,6 +6422,7 @@ SimBlockInit,src/state/block.cpp,game,default,
 SimBlockNew,src/state/block.cpp,game,default,
 SimBlockReset,src/state/block.cpp,game,default,
 SimBlockSize,src/state/block.cpp,game,default,
+SimBlockTakeFailure,src/state/block.cpp,game,default,
 SimBlockTrack,src/state/block.cpp,game,default,
 SimCapture,src/state/sim_radar.cpp,game,default,
 SimCaptureAlloc,src/state/sim_radar.cpp,game,default,game

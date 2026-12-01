@@ -33295,13 +33295,18 @@ address,function,file,kind,target
 0x49e6f0,InstallOutOfMemoryHandler,src/game/main.cpp,call,SetOutOfMemoryHandler
 0x49e6f0,InstallOutOfMemoryHandler,src/game/main.cpp,fn_ref,OutOfMemoryHandler
 0x49e6f0,InstallOutOfMemoryHandler,src/game/main.cpp,function,
+0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,HarnessTestMode
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,NopAbortHook
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,ReportViaException
+0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,SimBlockTakeFailure
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,host_exit
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,host_file_close
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,host_file_open_append
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,host_file_write
+0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,host_log
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,host_message
+0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,sprintf
+0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,strcpy
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,call,strlen
 0x49e700,OutOfMemoryHandler,src/game/main.cpp,function,
 0x49e830,GameMain,src/game/main.cpp,call,CreateGameObject
@@ -36747,6 +36752,7 @@ address,function,file,kind,target
 0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,CobScript::IsPieceVisible
 0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,HapiBank::SeekBox
 0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,HapiBank::WriteBox
+0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,LoadNativeIfLoadData
 0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,operator Piece *
 0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,operator int *
 0x4b1ec0,CobScript::SaveScriptState,src/scripts/cob.cpp,call,operator=
@@ -36786,6 +36792,7 @@ address,function,file,kind,target
 0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,HapiBank::GetBoxSize
 0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,HapiBank::ReadBox
 0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,HapiBank::SeekBox
+0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,LoadNativeIfLoadData
 0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,ReadBoxInto
 0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,SimAllocTagged
 0x4b2040,CobScript::LoadScriptState,src/scripts/cob.cpp,call,operator Piece *
@@ -43686,10 +43693,12 @@ address,function,file,kind,target
 ,AllocLocked,src/state/block.cpp,call,CountUse
 ,AllocLocked,src/state/block.cpp,call,Head
 ,AllocLocked,src/state/block.cpp,call,OutOfBlock
+,AllocLocked,src/state/block.cpp,call,Size
 ,AllocLocked,src/state/block.cpp,call,memset
 ,AllocLocked,src/state/block.cpp,field_read,BlockChunk::aux
 ,AllocLocked,src/state/block.cpp,field_read,BlockChunk::size
 ,AllocLocked,src/state/block.cpp,field_read,BlockHeader::freeHead
+,AllocLocked,src/state/block.cpp,field_read,BlockHeader::inUse
 ,AllocLocked,src/state/block.cpp,field_write,BlockChunk::aux
 ,AllocLocked,src/state/block.cpp,field_write,BlockChunk::size
 ,AllocLocked,src/state/block.cpp,field_write,BlockHeader::freeHead
@@ -43699,6 +43708,12 @@ address,function,file,kind,target
 ,AllocLocked,src/state/block.cpp,global_read,kChunkHeader
 ,AllocLocked,src/state/block.cpp,global_read,kFreeBit
 ,AllocLocked,src/state/block.cpp,global_read,kMinChunk
+,AllocLocked,src/state/block.cpp,global_write,g_failBlock
+,AllocLocked,src/state/block.cpp,global_write,g_failFreeHead
+,AllocLocked,src/state/block.cpp,global_write,g_failInUse
+,AllocLocked,src/state/block.cpp,global_write,g_failNeed
+,AllocLocked,src/state/block.cpp,global_write,g_failSize
+,AllocLocked,src/state/block.cpp,global_write,g_failed
 ,AllocLocked,src/state/block.cpp,global_write,g_insideThread
 ,AllocLocked,src/state/block.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [g_outOfMemoryHandler]
 ,AllocNode,src/debug/debug_lib.cpp,call,host_mem_alloc
@@ -73808,6 +73823,16 @@ address,function,file,kind,target
 ,SimBlockSize,src/state/block.cpp,call,Guard::~Guard
 ,SimBlockSize,src/state/block.cpp,call,Size
 ,SimBlockSize,src/state/block.cpp,function,
+,SimBlockTakeFailure,src/state/block.cpp,call,_snprintf
+,SimBlockTakeFailure,src/state/block.cpp,deref_write,*char
+,SimBlockTakeFailure,src/state/block.cpp,function,
+,SimBlockTakeFailure,src/state/block.cpp,global_read,g_failBlock
+,SimBlockTakeFailure,src/state/block.cpp,global_read,g_failFreeHead
+,SimBlockTakeFailure,src/state/block.cpp,global_read,g_failInUse
+,SimBlockTakeFailure,src/state/block.cpp,global_read,g_failNeed
+,SimBlockTakeFailure,src/state/block.cpp,global_read,g_failSize
+,SimBlockTakeFailure,src/state/block.cpp,global_read,g_failed
+,SimBlockTakeFailure,src/state/block.cpp,global_write,g_failed
 ,SimBlockTrack,src/state/block.cpp,call,Fatal
 ,SimBlockTrack,src/state/block.cpp,function,
 ,SimBlockTrack,src/state/block.cpp,global_read,g_tracked

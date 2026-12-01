@@ -1253,5 +1253,25 @@ class CountedOutBufferTests(unittest.TestCase):
         self.assertIn("return result < 0 ? 0u : result > limit ? (unsigned)limit : (unsigned)result;", self.tables)
 
 
+class ModuleStoredLoadAddressTests(unittest.TestCase):
+    """A save-class slot runs natively on state a clean-room module wrote, so it converts the load addresses the module stored."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(wm.ROOT, "src", "scripts", "cob.cpp")) as f:
+            cls.source = f.read()
+
+    def function(self, header):
+        start = self.source.index(header)
+        end = self.source.index("\n}\n", start)
+        return self.source[start:end]
+
+    def test_the_save_and_load_of_a_script_read_the_table_through_its_native_address(self):
+        for header in ("void CobScript::SaveScriptState(", "int CobScript::LoadScriptState("):
+            body = self.function(header)
+            self.assertIn("LoadNativeIfLoadData((unsigned)table)", body, header)
+            self.assertNotIn("table->", body, header)
+
+
 if __name__ == "__main__":
     unittest.main()

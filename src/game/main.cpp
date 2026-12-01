@@ -32,6 +32,8 @@ void __stdcall AppendToDebugFile(char* text)
 }
 
 #include "main.h"
+#include "../state/block.h"
+#include "../util/engine_services.h"
 #include "../debug/debug_lib.h"
 
 // FUNCTION: 0x49e680
@@ -61,6 +63,14 @@ void InstallOutOfMemoryHandler()
 // FUNCTION: 0x49e700
 void OutOfMemoryHandler()
 {
+    if (HarnessTestMode()) {
+        char found[300];
+        char text[400];
+        if (!SimBlockTakeFailure(found, sizeof found))
+            strcpy(found, "the heap");
+        sprintf(text, "testmode: Out of memory!: %s\n", found);
+        host_log(text);
+    }
     void* file = host_file_open_append("ErrorLog.txt");
     if (file) {
         host_file_write(file, "Out of memory!\r\nYour hard disk may be full\r\n",

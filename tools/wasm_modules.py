@@ -35,7 +35,7 @@ leave the module's table range.
 
 check-module runs the window and table check, the imports check and the size budget on one .wasm file
 against the game manifest's entry for --name (in wasm/modules.json, or --manifest), prints each problem and exits 1 on any;
-tools/oraclegate.py runs it before it plays a submitted module. A blocked entry has no budgets, so its size is not judged.
+tools/oraclegate.py runs it before it plays a submitted module. A blocked entry's budgets are provisional (measured from the clean-room module the game runs, docs/module-abi.md 11.3) and the broker does not judge them, so its size is not judged.
 
 imports reads each built module's import and export sections with the pinned wasm-tools (found in
 build/tools/bin, install it with `cargo install wasm-tools --version <pin> --locked --root

@@ -32,6 +32,10 @@ unsigned short __stdcall FindUnitTypeId(const char* name);
 UnitTypeSet* __stdcall GetCategoryMask(char* name);
 UnitTypeSet* __stdcall GetLoadCategoryMask(char* name);
 
-void __stdcall RunInitialMission(Unit* unit, char* text, const Ref<Unit>* units, int unitCount);
+struct InitialMissionCarry {
+    float f1, f2;
+};
+
+void __stdcall RunInitialMission(Unit* unit, char* text, const Ref<Unit>* units, int unitCount, InitialMissionCarry* carry);
 
 #endif

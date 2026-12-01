@@ -177,6 +177,24 @@ behaviour, carried from presentation to the simulation by an event, so traces ma
   the next tick, at any number of steps per frame.
 - **Added in:** [#1113](https://github.com/ozgb/byte-tactics-moddable/issues/1113).
 
+## Values the original leaves unset
+
+### `units.initial-order-missing-field-zero`
+
+- **Scope:** sim.
+- **3.1c:** a mission unit's initial order can name fewer numbers than its kind reads, such as a build order with a
+  unit type, a count and an x but no z. The number left out is not set by the order, so it keeps the value an earlier
+  order of any unit of the same mission left (the z of an earlier move or patrol order), and 0 for the first order of a
+  load.
+- **Off (default):** the game does what 3.1c does: the values carry from one order to the next, in the order the
+  mission lists its units, starting at 0 at each load.
+- **On:** a number an order leaves out reads 0.
+- **Reached by:** the mission "Raid on Vetes" (campaign "Battle Tactics - Arm Short"), where a build order for a unit
+  names no z. The test scenario
+  [`quirks-units.initial-order-missing-field-zero.txt`](../reference/tests/quirks-units.initial-order-missing-field-zero.txt)
+  plays it with the flag on.
+- **Added in:** [#1438](https://github.com/ozgb/byte-tactics-moddable/issues/1438).
+
 ## Audits
 
 The compiler-warning audit

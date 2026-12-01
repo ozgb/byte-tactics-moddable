@@ -289,6 +289,76 @@ class SubsystemsDocTest(unittest.TestCase):
         self.assertEqual(run_main(self.path, "--write")[0], 1)
 
 
+MENU_COVER = dict(COVER, beta=dict(COVER["beta"], reasons={"menu": ["SendA", "SendB"]}))
+MENU_DOC = DOC.replace("- Network only (2): `SendA`, `SendB`. Needs other machines.",
+                       "- Menu or front end only (1): `SendA`. The lobby.\n- Menu or dialog click only (1): `SendB`. A dialog.")
+
+
+class CheckNamesTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.path = Path(self.dir.name) / "subsystems.md"
+
+    def check_names(self, doc: str, cover: dict = COVER) -> tuple[int, str]:
+        self.path.write_text(doc)
+        return run_main(self.path, "--check-names", cover=cover)
+
+    def test_a_matching_doc_passes(self):
+        self.assertEqual(self.check_names(DOC)[0], 0)
+
+    def test_a_wrong_number_is_left_to_the_bot(self):
+        code, out = self.check_names(DOC.replace("16 functions. The", "17 functions. The").replace("Network only (2)", "Network only (3)"))
+        self.assertEqual(code, 0)
+        self.assertNotIn("doc has", out)
+
+    def test_a_wrong_name_fails_and_is_printed(self):
+        code, out = self.check_names(DOC.replace("`SendB`.", "`SendC`.").replace("16 functions. The", "17 functions. The"))
+        self.assertEqual(code, 1)
+        self.assertIn("beta, reason network names: doc has extra: SendC, tool has absent: SendB", out)
+        self.assertNotIn("function count", out)
+
+    def test_a_reason_without_a_bullet_fails(self):
+        code, out = self.check_names(DOC, dict(COVER, beta=dict(COVER["beta"], reasons={"network": ["SendA"], "wasm": ["SendB"]})))
+        self.assertEqual(code, 1)
+        self.assertIn("beta, reason wasm: doc has missing, tool has a bullet", out)
+
+    def test_a_bullet_without_a_reason_fails(self):
+        code, out = self.check_names(DOC.replace("Network only (2)", "Unknown reason (2)"))
+        self.assertEqual(code, 1)
+        self.assertIn("beta, reason Unknown reason: doc has unlisted", out)
+
+    def test_counts_split_over_bullets_fail(self):
+        self.assertEqual(self.check_names(MENU_DOC, MENU_COVER)[0], 0)
+        code, out = self.check_names(MENU_DOC.replace("click only (1)", "click only (2)"), MENU_COVER)
+        self.assertEqual(code, 1)
+        self.assertIn("beta, reason menu counts in all: doc has 3, tool has 2", out)
+        self.assertEqual(run_main(self.path, "--write", cover=MENU_COVER)[0], 1)
+
+    def test_the_doc_is_never_written(self):
+        wrong = DOC.replace("`SendB`.", "`SendC`.").replace("16 functions. The", "17 functions. The")
+        self.check_names(wrong)
+        self.assertEqual(self.path.read_text(), wrong)
+
+    def test_only_one_mode_is_taken(self):
+        self.path.write_text(DOC)
+        with mock.patch.object(sys, "argv", ["subsystemsdoc.py", "--check", "--check-names", "--doc", str(self.path)]):
+            with self.assertRaises(SystemExit) as exit:
+                sd.main()
+        self.assertIn("exactly one", str(exit.exception.code))
+
+
+class RepositoryDocTest(unittest.TestCase):
+    def test_the_reason_lists_of_docs_subsystems_md_match_data_coverage_csv(self):
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["subsystemsdoc.py", "--check-names"]), contextlib.redirect_stdout(out):
+            try:
+                sd.main()
+                code = 0
+            except SystemExit as exit:
+                code = exit.code
+        self.assertEqual(code, 0, out.getvalue())
+
 class ConflictMarkerTest(unittest.TestCase):
     def test_check_and_write_refuse_a_doc_with_markers(self):
         with tempfile.TemporaryDirectory() as tmp:

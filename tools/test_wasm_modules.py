@@ -1272,6 +1272,19 @@ class ModuleStoredLoadAddressTests(unittest.TestCase):
             self.assertIn("LoadNativeIfLoadData((unsigned)table)", body, header)
             self.assertNotIn("table->", body, header)
 
+    def test_the_native_readers_of_a_script_table_convert_its_load_address(self):
+        for path, header, raw in (
+            ("src/scripts/scripts_state.cpp", "static void WriteScript(", "script->table;"),
+            ("src/harness/harness.cpp", "static void VisitScript(", "ReadU32At((unsigned)script, SCRIPT_TABLE);"),
+            ("src/harness/view_fill.cpp", "static void FillPieces(", "R32(script, SCRIPT_TABLE);"),
+        ):
+            with open(os.path.join(wm.ROOT, *path.split("/"))) as f:
+                source = f.read()
+            start = source.index(header)
+            body = source[start:source.index("\n}\n", start)]
+            self.assertIn("LoadNativeIfLoadData(", body, path)
+            self.assertNotIn("= " + raw, body, path)
+
 
 if __name__ == "__main__":
     unittest.main()

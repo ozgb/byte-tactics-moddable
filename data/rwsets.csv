@@ -49324,6 +49324,7 @@ address,function,file,kind,target
 ,FillOrders,src/harness/view_fill.cpp,field_write,ViewOrder::y
 ,FillOrders,src/harness/view_fill.cpp,field_write,ViewOrder::z
 ,FillOrders,src/harness/view_fill.cpp,function,
+,FillPieces,src/harness/view_fill.cpp,call,LoadNativeIfLoadData
 ,FillPieces,src/harness/view_fill.cpp,call,R16
 ,FillPieces,src/harness/view_fill.cpp,call,R32
 ,FillPieces,src/harness/view_fill.cpp,call,RI32
@@ -77608,6 +77609,7 @@ address,function,file,kind,target
 ,VisitRaw,src/harness/harness.cpp,function,
 ,VisitRaw,src/harness/harness.cpp,global_read,s_dump@src/harness/harness.cpp
 ,VisitRaw,src/harness/harness.cpp,global_read,s_dumpNow@src/harness/harness.cpp
+,VisitScript,src/harness/harness.cpp,call,LoadNativeIfLoadData
 ,VisitScript,src/harness/harness.cpp,call,ReadRefAt
 ,VisitScript,src/harness/harness.cpp,call,ReadU32At
 ,VisitScript,src/harness/harness.cpp,call,VisitElement
@@ -78922,6 +78924,7 @@ address,function,file,kind,target
 ,WriteRequest,src/ai/pathfind_hpa.cpp,indirect_call,"indirect via void (*const)(const char *, int, const void *, int) __attribute__((stdcall)) [StateWriter::Bytes]"
 ,WriteRequest,src/ai/pathfind_hpa.cpp,indirect_call,"indirect via void (*const)(const char *, int, int, unsigned int) __attribute__((stdcall)) [StateWriter::Handle]"
 ,WriteRequest,src/ai/pathfind_hpa.cpp,indirect_call,"indirect via void (*const)(const char *, int, int, unsigned int) __attribute__((stdcall)) [StateWriter::Int]"
+,WriteScript,src/scripts/scripts_state.cpp,call,LoadNativeIfLoadData
 ,WriteScript,src/scripts/scripts_state.cpp,call,WriteChannel
 ,WriteScript,src/scripts/scripts_state.cpp,call,WriteStateFields
 ,WriteScript,src/scripts/scripts_state.cpp,call,get

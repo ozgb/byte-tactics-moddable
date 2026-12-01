@@ -459,7 +459,7 @@ SCRIPTS = Pilot(
                  ("GetPiecePosition", "GetPieceOffset", "Vec3"), ("GetPieceAngles", "GetPieceAngles", "PieceAngleRecord"),
                  ("GetPieceOffset", "GetPieceOffset", "Vec3"), ("GetPieceAngles", "GetPieceAngles", "Angles16")),
     rowless_calls=("RotatePoint2D", "operator PieceAngleRecord *", "operator PieceRecord *", "operator PieceTable *", "operator+", "strcmp", "sprintf"),
-    services=("LoadNative",),
+    services=("LoadNative", "LoadNativeIfLoadData"),
     slot_callers=SCRIPTS_SLOT_CALLERS + tuple((slot, "units") for slot in ("NewUnitScript", "SetCob", "CreatePlayerObjectState", "SetObjectState",
                                                                              "CreateObjectState", "DeleteScript", "FreeObjectState",
                                                                              "LoadScriptState", "SaveScriptState", "QueryScript", "GetSweetSpot",

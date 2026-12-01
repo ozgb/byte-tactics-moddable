@@ -652,6 +652,12 @@ position, a radius, flags, the output buffer and its capacity in units) is the s
 - It returns the number of units found, which may be above `capacity`.
 - It writes the first `min(count, capacity)` units to `out`, each as a block offset (section 7.1), in
   the order the engine finds them, and writes nothing past `capacity`.
+- The host copies back to the caller's buffer only what the result says the module wrote, at most
+  `capacity` entries: the bytes of `out` after the first `min(count, capacity)` units are not changed,
+  as when a native module is the callee. A module must not rely on the bytes it leaves unwritten
+  being copied back, and a caller may keep its own contents there. The same holds for `map.UnitsInRange`
+  (`ids`, its result is the number of ids written) and for `pathfinding.Poll` (`out`, its result is the
+  payload's size in bytes, at most `size`).
 - A caller sizes the buffer for the most the list can hold: the engine's list of units has each unit
   once, so a buffer of one entry per slot of the unit pool never gets a count above its capacity.
 

@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import replayschema
 import wasm_modules
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -502,6 +503,23 @@ def event_cap(header_type):
     return expr
 
 
+RESULT_IS_BYTES = {("pathfinding", "Poll"): "out"}
+
+
+def counted_size(subsystem, slot, name, mode, spec, base):
+    """The bytes of an out buffer to copy back when the slot's result says how much of it the module wrote, else None."""
+    if slot.ret == "void" or pointer(slot.ret):
+        return None
+    limit = spec.get("length") or spec.get("capacity") or spec.get("count")
+    if mode == "units-buffer":
+        return f"GlueCount(slotArgs[0].i32, {limit}) * sizeof({base})"
+    if mode == "bytes-out" and "resultElem" in spec:
+        return f"GlueCount(slotArgs[0].i32, {limit}) * {replayschema.SIZES[spec['resultElem']]}"
+    if RESULT_IS_BYTES.get((subsystem, slot.name)) == name:
+        return f"GlueCount(slotArgs[0].i32, {limit})"
+    return None
+
+
 def slot_thunk(w, subsystem, index, slot, glue):
     """The native function the seam holds in WASM mode for one module slot."""
     w(f"{slot.decl(f'Glue{pascal(subsystem)}{slot.name}')}")
@@ -566,12 +584,15 @@ def slot_thunk(w, subsystem, index, slot, glue):
         elif mode in ("bytes-in", "bytes-out", "units-buffer", "scratch", "structs"):
             length = spec.get("length") or spec.get("capacity") or spec.get("count")
             unit = "1" if mode in ("bytes-in", "bytes-out") else f"sizeof({base})"
+            if mode == "bytes-out" and "resultElem" in spec:
+                unit = str(replayschema.SIZES[spec["resultElem"]])
             size = f"(unsigned)({length}) * {unit}"
             copy_in = 1 if mode in ("bytes-in", "structs") else 0
             w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {size}, {copy_in});")
             w(f"    slotArgs[{i}].i32 = (int){name}At;")
             if mode != "bytes-in" and not ctype.startswith("const "):
-                after.append(f"    GlueOut((void*){name}, {name}At, {size});")
+                counted = counted_size(subsystem, slot, name, mode, spec, base)
+                after.append(f"    GlueOut((void*){name}, {name}At, {counted or size});")
         elif mode == "outptr":
             kind_base = ctype.replace("const ", "").rstrip("*").strip()
             w(f"    unsigned {name}At = GlueIn(glue, {index}, *{name}, sizeof({kind_base}), 0);")
@@ -753,6 +774,11 @@ def tables(manifest, all_seams, digest):
     w("#include \"module_glue.h\"")
     w()
     w("namespace {")
+    w()
+    w("unsigned GlueCount(int result, int limit)")
+    w("{")
+    w("    return result < 0 ? 0u : result > limit ? (unsigned)limit : (unsigned)result;")
+    w("}")
     w()
     w("constexpr unsigned GlueMax(unsigned a, unsigned b)")
     w("{")

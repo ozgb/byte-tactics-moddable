@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T17:05:05+00:00",
+ "generated": "2026-12-01T18:05:04+00:00",
  "interfaces": 64,
  "core_pin": 64,
  "milestones": {
@@ -543,8 +543,8 @@
    "recordings": 9,
    "spec": "done",
    "spec_pin": 102,
-   "impl": "built",
-   "active": false,
+   "impl": "building",
+   "active": true,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -553,6 +553,20 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 107,
+     "title": "Implementer: impl/weapons-1427",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/107",
+     "live": true
+    },
+    {
+     "number": 106,
+     "title": "Docs: Fix the weapons spec after the damage table and debris findings",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/106",
+     "live": true
+    },
     {
      "number": 89,
      "title": "Implementer: impl/weapons-1338",
@@ -565,20 +579,6 @@
      "title": "Update: State the interceptor sweep limits",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/88",
-     "live": false
-    },
-    {
-     "number": 82,
-     "title": "Implementer: impl/weapons-1328",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/82",
-     "live": false
-    },
-    {
-     "number": 81,
-     "title": "Update: Pin weapons to v92 and pass the points",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/81",
      "live": false
     }
    ]

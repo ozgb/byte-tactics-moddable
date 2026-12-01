@@ -860,6 +860,23 @@ class GlueManifestTests(unittest.TestCase):
                 self.assertTrue(name in self.glue.HOSTED_REGIONS or name in self.glue.REGION_NOT_STATIC, name)
                 self.assertFalse(name in self.glue.HOSTED_REGIONS and name in self.glue.REGION_NOT_STATIC, name)
 
+    def test_an_array_argument_is_copied_by_its_count_capped_at_its_max(self):
+        found = 0
+        for subsystem, slots in self.seams.items():
+            for slot in slots:
+                for (_, name), spec in zip(slot.params, slot.specs):
+                    if spec.get("mode") != "array" or spec.get("dir") != "in":
+                        continue
+                    found += 1
+                    body = self.function_body(f"Glue{self.glue.pascal(subsystem)}{slot.name}")
+                    self.assertIn(f"if ({name}Count > {spec['max']}u)", body)
+                    self.assertIn(f"{name}Count * sizeof({spec['elem']})", body)
+                    self.assertNotIn(f"{name}, sizeof({spec['elem']}), 1)", body)
+                    for member in spec["count"].values():
+                        struct, field = member.split(".")
+                        self.assertIn(f"((const {struct}*){spec['from']})->{field}", body)
+        self.assertGreaterEqual(found, 1)
+
     def test_a_blocked_entry_names_its_reason_and_a_built_one_its_budgets(self):
         for entry in self.game["modules"]:
             if "blocked" in entry:

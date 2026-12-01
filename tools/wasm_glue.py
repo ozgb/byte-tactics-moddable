@@ -542,6 +542,18 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int)LoadAddress({name});")
         elif mode in ("object", "load", "pending", "weapon"):
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
+        elif mode == "array" and spec.get("dir") == "in":
+            event = spec["from"]
+            kinds = spec["count"]
+            w(f"    unsigned {name}Count = 0;")
+            for j, (kind, member) in enumerate(sorted(kinds.items())):
+                struct, field = member.split(".")
+                w(f"    {'if' if j == 0 else 'else if'} ({event}->kind == {kind})")
+                w(f"        {name}Count = (unsigned)((const {struct}*){event})->{field};")
+            w(f"    if ({name}Count > {spec['max']}u)")
+            w(f"        {name}Count = {spec['max']}u;")
+            w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {name}Count * sizeof({spec['elem']}), 1);")
+            w(f"    slotArgs[{i}].i32 = (int){name}At;")
         elif mode == "region":
             w(f"    glue->region = (void*){name};")
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")

@@ -4076,6 +4076,9 @@ pathfinding,platform,call,PathGoalDistance,5
 pathfinding,platform,call,operator new,1
 pathfinding,platform,shared_write,PathPoint::x,4
 pathfinding,platform,shared_write,PathPoint::y,4
+pathfinding,platform,shared_write,PathfindingEventHeader::kind,1
+pathfinding,platform,shared_write,PathfindingFinished::count,1
+pathfinding,platform,shared_write,PathfindingProgress::count,1
 pathfinding,platform,shared_write,Point16::x,7
 pathfinding,platform,shared_write,Point16::y,7
 pathfinding,players,shared_write,Point16::x,3

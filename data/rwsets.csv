@@ -53749,6 +53749,9 @@ address,function,file,kind,target
 ,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,field_read,PathfindingEventHeader::kind
+,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,field_read,PathfindingFinished::count
+,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,field_read,PathfindingProgress::count
 ,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueMovementApplyPathEvent,src/wasm/glue_tables.cpp,function,

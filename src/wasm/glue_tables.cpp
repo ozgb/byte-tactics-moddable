@@ -4296,7 +4296,14 @@ void __stdcall GlueMovementApplyPathEvent(const PathfindingEventHeader* event, u
     unsigned eventAt = GlueIn(glue, 2, event, (unsigned)(size) * 1, 1);
     slotArgs[0].i32 = (int)eventAt;
     slotArgs[1].i32 = (int)size;
-    unsigned waypointsAt = GlueIn(glue, 2, waypoints, sizeof(PathPoint), 1);
+    unsigned waypointsCount = 0;
+    if (event->kind == PATH_EVENT_FINISHED)
+        waypointsCount = (unsigned)((const PathfindingFinished*)event)->count;
+    else if (event->kind == PATH_EVENT_PROGRESS)
+        waypointsCount = (unsigned)((const PathfindingProgress*)event)->count;
+    if (waypointsCount > 64u)
+        waypointsCount = 64u;
+    unsigned waypointsAt = GlueIn(glue, 2, waypoints, waypointsCount * sizeof(PathPoint), 1);
     slotArgs[2].i32 = (int)waypointsAt;
     GlueCall(glue, 2, slotArgs, 3);
     GlueScratchRelease(mark);

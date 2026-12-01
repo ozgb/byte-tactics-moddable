@@ -25,6 +25,7 @@ const char* HarnessSimEventPhase(unsigned slot);
 int HarnessSimEventOtherThread(unsigned slot);
 void HarnessEventText(const char* text);
 void HarnessViewEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count);
+void HarnessViewRadar(unsigned kind, const unsigned char* bytes, unsigned size);
 void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
 void __stdcall HarnessUiGroup(const char* what, int group);
 struct tagPALETTEENTRY;

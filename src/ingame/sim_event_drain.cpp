@@ -336,6 +336,7 @@ static void EventLogRecord(const SimEventQueue& q, const SimEvent& e, unsigned i
         } else {
             size = sizeof(RadarMappedCapture) + ((const RadarMappedCapture*)at)->cells;
         }
+        HarnessViewRadar(e.kind, at, size);
         EventLogPut(" ");
         EventLogRadar(at, size);
         EventLogPut("\n");

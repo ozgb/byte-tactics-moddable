@@ -396,10 +396,11 @@ void* __cdecl operator new(size_t size);
 void __stdcall InitUnitScript(Unit* self)
 {
     Object3do* obj = (Object3do*)LoadNative((unsigned)((void **)g_game->types.get())[self->unitDefIndex]);
+    ScriptTable* cob = (ScriptTable*)LoadNative((unsigned)self->def->data);
     if (self->def->data) {
         g_seams.scripts->NewUnitScript(self);
-        g_seams.scripts->SetCob((CobScript*)self->script.get(), (ScriptTable*)self->def->data);
-        self->state = (SpotState*)g_seams.scripts->CreatePlayerObjectState(obj, (ScriptTable*)self->def->data, self);
+        g_seams.scripts->SetCob((CobScript*)self->script.get(), cob);
+        self->state = (SpotState*)g_seams.scripts->CreatePlayerObjectState(obj, cob, self);
         g_seams.scripts->SetObjectState((UnitScript*)self->script.get(), (ModelState*)self->state.get());
         ScriptsPublishStart(SCHED_UNITS, self, "Create", 1);
     } else {

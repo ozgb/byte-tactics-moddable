@@ -525,6 +525,7 @@ one byte of the record's layout; it is not an argument kind.
   | features | `Feature.object` | the 3D model of the feature type, which features never reads and passes, as the 32 bits the field holds, to `scripts.ObjectStateSize` |
   | scripts, weapons | `ModelPiece.object` | a node of the loaded 3D model of the unit's type, the start of a piece of its model state |
   | units | `UnitModel.model` (`Game.types[N]`) | the first node of the loaded 3D model of unit type N, which units passes to `scripts.CreatePlayerObjectState` |
+| units | `UnitDef.data` | the compiled script of the unit type, which units passes to `scripts.SetCob` and `scripts.CreatePlayerObjectState`; 0 for a type with no script |
   | scripts | the `model` argument of `scripts.CreateObjectState` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | the first node of a loaded 3D model |
   | scripts | `CobScript.table` | the compiled script of the unit's type, as `scripts.SetCob` stored it |
   | scripts | the `data` argument of `scripts.SetCob` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | a loaded compiled script, which `CobScript.table` holds once `SetCob` has run |

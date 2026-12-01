@@ -202,6 +202,11 @@ call 495 UpdatePlayerBody
   r Player#9.allied x:0000000000000000000100
   r Player#9.alliedBy x:0000000000000000000100
   r Player#9.rejectReason 0
+  r SideDef#0.commander "ARMCOM"
+  r SideDef#1.commander "CORCOM"
+  r SideDef#2.commander ""
+  r SideDef#3.commander ""
+  r SideDef#4.commander ""
   r VictoryCaptureUnitType#1.satisfied 0
   r VictoryCaptureUnitType#1.celebrated 0
   r DefeatCommanderKilled#1.satisfied 0
@@ -25523,11 +25528,6 @@ call 499 Apply
   r Player#8.metal f32:0x00000000
   r Player#9.energy f32:0x00000000
   r Player#9.metal f32:0x00000000
-  r SideDef#0.commander "ARMCOM"
-  r SideDef#1.commander "CORCOM"
-  r SideDef#2.commander ""
-  r SideDef#3.commander ""
-  r SideDef#4.commander ""
   r VictoryCaptureUnitType#1.name x:434f5247454f0000000000000000000000000000000000000000000000000000
   r DefeatAllUnitsKilledOfType#1.name x:434f5247454f0000000000000000000000000000000000000000000000000000
   r Unit#1.player Player#0
@@ -28045,6 +28045,7 @@ call 499 Apply
   i services.RecordSimEvent 2 0 [0,0] 2
   i services.Emit (210,Unit#282,0,0,0,0,0,0,0,0,0,0) 48
   o rng.seed 0x4d14befb
+  m Player#0.unitCount 55
   w Game.playerIndex 0
   w VictoryCaptureUnitType#1.satisfied 1
   w VictoryCaptureUnitType#1.celebrated 1
@@ -28055,7 +28056,6 @@ call 499 Apply
   r Unit#55.unitDefIndex 123
   r Unit#55.flags 0x38000221
   r Unit#55.def UnitDef#123
-  r Player#0.unitCount 55
   r Unit#28.cell (184,79)
   r Unit#32.cell (216,15)
   r Unit#33.cell (201,17)

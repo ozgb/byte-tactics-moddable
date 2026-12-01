@@ -44,6 +44,8 @@ Loaded s_loaded[kLoadedCapacity];
 unsigned s_loadedCount;
 
 int s_wasm;
+int s_nestingWritten;
+int s_nestingWrapped;
 int s_testRun;
 wl_loader* s_loader;
 int s_timing;
@@ -485,6 +487,21 @@ void WriteTiming(unsigned tick)
     }
 }
 
+void WrapNativeForNesting()
+{
+    s_nestingWrapped = 1;
+    unsigned count;
+    GlueModule* const* modules = GlueModules(&count);
+    for (unsigned i = 0; i < count; i++) {
+        int isLoaded = 0;
+        for (unsigned j = 0; j < s_loadedCount; j++)
+            isLoaded |= s_loaded[j].glue == modules[i];
+        int timed = s_timing && !modules[i]->def->blocked;
+        if (!isLoaded && !timed)
+            GlueTimeNative(modules[i]);
+    }
+}
+
 void TimingTick(unsigned tick)
 {
     if (!s_timingStarted) {
@@ -550,7 +567,15 @@ void __stdcall ModulesCheckStatics(unsigned tick)
     LoadDataCheck(tick);
     if (!s_wasm)
         return;
+    if (s_testRun && !s_nestingWrapped)
+        WrapNativeForNesting();
     int fuelChanged = 0;
+    int depth;
+    int depthTick;
+    if (GlueNestingMax(&depth, &depthTick) && depth > s_nestingWritten) {
+        s_nestingWritten = depth;
+        fuelChanged = 1;
+    }
     for (unsigned i = 0; i < s_loadedCount; i++) {
         Loaded& loaded = s_loaded[i];
         unsigned used;
@@ -571,7 +596,11 @@ void __stdcall ModulesCheckStatics(unsigned tick)
     if (fuelChanged) {
         FILE* file = fopen("fuel.txt", "wb");
         if (file != nullptr) {
-            fprintf(file, "bt-fuel 2\n");
+            fprintf(file, "bt-fuel 3\n");
+            if (s_nestingWritten > 0) {
+                GlueNestingMax(&depth, &depthTick);
+                fprintf(file, "-\tnesting\t%d\t%d\n", depth, depthTick);
+            }
             for (unsigned i = 0; i < s_loadedCount; i++) {
                 if (s_loaded[i].haveLoadFuel)
                     fprintf(file, "%s\tload\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].loadFuel, s_loaded[i].loadFuelTick);

@@ -48195,7 +48195,6 @@ address,function,file,kind,target
 ,EmitImport,src/wasm/module_glue.cpp,call,ModulesMemory
 ,EmitImport,src/wasm/module_glue.cpp,call,Routed
 ,EmitImport,src/wasm/module_glue.cpp,call,SchedPublish
-,EmitImport,src/wasm/module_glue.cpp,call,SelfRouted
 ,EmitImport,src/wasm/module_glue.cpp,call,memcpy
 ,EmitImport,src/wasm/module_glue.cpp,call,wl_module_publishes
 ,EmitImport,src/wasm/module_glue.cpp,field_read,GlueEffectHook::check
@@ -48210,8 +48209,6 @@ address,function,file,kind,target
 ,EmitImport,src/wasm/module_glue.cpp,function,
 ,EmitImport,src/wasm/module_glue.cpp,global_read,kEffectCapacity
 ,EmitImport,src/wasm/module_glue.cpp,global_read,s_active
-,EmitImport,src/wasm/module_glue.cpp,global_read,s_selfEmit
-,EmitImport,src/wasm/module_glue.cpp,global_write,s_selfEmit
 ,EmitImport,src/wasm/module_glue.cpp,indirect_call,indirect via const char *(*const)(const void *) __attribute__((stdcall)) [GlueEffectHook::check]
 ,EmitLine,src/harness/replay_objects.cpp,call,ReplayText::Add
 ,EmitLine,src/harness/replay_objects.cpp,call,ReplayText::AddChar
@@ -51071,70 +51068,70 @@ address,function,file,kind,target
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,function,
 ,GlueAiRebuildFeatureCells,src/wasm/glue_tables.cpp,global_escape,s_aiGlue
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,field_read,AiSeam::Apply
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const AiEventHeader *, unsigned int) __attribute__((stdcall)) [AiSeam::Apply]"
 ,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::CreatePlayerAI
 ,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedCreatePlayerAI,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::CreatePlayerAI]
 ,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,field_read,AiSeam::CreateSquadManager
 ,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedCreateSquadManager,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::CreateSquadManager]
 ,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,field_read,AiSeam::CreateSquads
 ,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedCreateSquads,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::CreateSquads]
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::DestroyPlayerAI
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedDestroyPlayerAI,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::DestroyPlayerAI]
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,field_read,AiSeam::FreeSquadManager
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedFreeSquadManager,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::FreeSquadManager]
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,field_read,AiSeam::FreeSquads
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedFreeSquads,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::FreeSquads]
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,field_read,AiSeam::RebuildFeatureCells
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedRebuildFeatureCells,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::RebuildFeatureCells]
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::UpdatePlayerAI
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,global_read,s_aiNative
 ,GlueAiTimedUpdatePlayerAI,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::UpdatePlayerAI]
 ,GlueAiTimedUpdateSquads,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueAiTimedUpdateSquads,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueAiTimedUpdateSquads,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueAiTimedUpdateSquads,src/wasm/glue_tables.cpp,field_read,AiSeam::UpdateSquads
 ,GlueAiTimedUpdateSquads,src/wasm/glue_tables.cpp,function,
 ,GlueAiTimedUpdateSquads,src/wasm/glue_tables.cpp,global_maybe_written,s_aiGlue
@@ -51187,16 +51184,16 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,call,FuelBegin
 ,GlueCall,src/wasm/module_glue.cpp,call,GlueStop
 ,GlueCall,src/wasm/module_glue.cpp,call,ModulesFatal
+,GlueCall,src/wasm/module_glue.cpp,call,NestingRefusal
+,GlueCall,src/wasm/module_glue.cpp,call,NoteNesting
 ,GlueCall,src/wasm/module_glue.cpp,call,PrepareCall
-,GlueCall,src/wasm/module_glue.cpp,call,RecordFatal
+,GlueCall,src/wasm/module_glue.cpp,call,PrepareTable
 ,GlueCall,src/wasm/module_glue.cpp,call,host_log
 ,GlueCall,src/wasm/module_glue.cpp,call,host_thread_id
 ,GlueCall,src/wasm/module_glue.cpp,call,host_time_counter
 ,GlueCall,src/wasm/module_glue.cpp,call,sprintf
-,GlueCall,src/wasm/module_glue.cpp,call,strcmp
 ,GlueCall,src/wasm/module_glue.cpp,call,wl_call
 ,GlueCall,src/wasm/module_glue.cpp,deref_read,*GlueTiming
-,GlueCall,src/wasm/module_glue.cpp,deref_read,*char
 ,GlueCall,src/wasm/module_glue.cpp,deref_read,*wasmtime_func
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModule::def
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModule::fuelGet
@@ -51204,32 +51201,37 @@ address,function,file,kind,target
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModule::module
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModuleDef::funcs
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModuleDef::name
-,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModuleDef::slots
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueModuleDef::timing
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueTiming::callTime
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueTiming::calls
 ,GlueCall,src/wasm/module_glue.cpp,field_read,GlueTiming::slotTime
+,GlueCall,src/wasm/module_glue.cpp,field_write,CallFrame::glue
+,GlueCall,src/wasm/module_glue.cpp,field_write,CallFrame::slot
+,GlueCall,src/wasm/module_glue.cpp,field_write,CallFrame::table
 ,GlueCall,src/wasm/module_glue.cpp,field_write,GlueTiming::callTime
 ,GlueCall,src/wasm/module_glue.cpp,field_write,GlueTiming::calls
 ,GlueCall,src/wasm/module_glue.cpp,field_write,GlueTiming::slotTime
+,GlueCall,src/wasm/module_glue.cpp,field_write,HandleTable::count
 ,GlueCall,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i64
 ,GlueCall,src/wasm/module_glue.cpp,function,
 ,GlueCall,src/wasm/module_glue.cpp,global_escape,s_fatalText
+,GlueCall,src/wasm/module_glue.cpp,global_read,kNestingCap
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_active
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_fatalPending
-,GlueCall,src/wasm/module_glue.cpp,global_read,s_importDepth
-,GlueCall,src/wasm/module_glue.cpp,global_read,s_selfApplyDepth
-,GlueCall,src/wasm/module_glue.cpp,global_read,s_selfEmit
+,GlueCall,src/wasm/module_glue.cpp,global_read,s_prepared
+,GlueCall,src/wasm/module_glue.cpp,global_read,s_preparedFresh
+,GlueCall,src/wasm/module_glue.cpp,global_read,s_preparedOuter
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_slotDepth
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_slotOwner
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_timing
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_warmCalls
 ,GlueCall,src/wasm/module_glue.cpp,global_read,s_warmTime
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_active
-,GlueCall,src/wasm/module_glue.cpp,global_write,s_handleCount
-,GlueCall,src/wasm/module_glue.cpp,global_write,s_selfApplyDepth
+,GlueCall,src/wasm/module_glue.cpp,global_write,s_frames
+,GlueCall,src/wasm/module_glue.cpp,global_write,s_prepared
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_slotDepth
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_slotOwner
+,GlueCall,src/wasm/module_glue.cpp,global_write,s_table
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_warmCalls
 ,GlueCall,src/wasm/module_glue.cpp,global_write,s_warmTime
 ,GlueDataRanges,src/wasm/module_glue.cpp,deref_read,*unsigned int
@@ -51307,77 +51309,77 @@ address,function,file,kind,target
 ,GlueEconomySpend,src/wasm/glue_tables.cpp,function,
 ,GlueEconomySpend,src/wasm/glue_tables.cpp,global_escape,s_economyGlue
 ,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,field_read,EconomySeam::Apply
 ,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const EconomyEventHeader *, unsigned int) __attribute__((stdcall)) [EconomySeam::Apply]"
 ,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,field_read,EconomySeam::GetEnergyUse
 ,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedGetEnergyUse,src/wasm/glue_tables.cpp,indirect_call,indirect via double (*const)(EconType) __attribute__((stdcall)) [EconomySeam::GetEnergyUse]
 ,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,field_read,EconomySeam::Init
 ,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const EconMapInfo *, const EconomyWorldView *, void *, unsigned int) __attribute__((stdcall)) [EconomySeam::Init]"
 ,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,field_read,EconomySeam::RegionSize
 ,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedRegionSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const EconMapInfo *) __attribute__((stdcall)) [EconomySeam::RegionSize]
 ,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,field_read,EconomySeam::RequestGranted
 ,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedRequestGranted,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(EconUnit, unsigned int) __attribute__((stdcall)) [EconomySeam::RequestGranted]"
 ,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,field_read,EconomySeam::Shutdown
 ,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedShutdown,src/wasm/glue_tables.cpp,indirect_call,indirect via void *(*const)() __attribute__((stdcall)) [EconomySeam::Shutdown]
 ,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,field_read,EconomySeam::Spend
 ,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedSpend,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const EconomySpend *) __attribute__((stdcall)) [EconomySeam::Spend]
 ,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,field_read,EconomySeam::UnitAccount
 ,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedUnitAccount,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(EconUnit, EconAccount *) __attribute__((stdcall)) [EconomySeam::UnitAccount]"
 ,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,field_read,EconomySeam::UpdateMetalExtraction
 ,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedUpdateMetalExtraction,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(EconUnit) __attribute__((stdcall)) [EconomySeam::UpdateMetalExtraction]
 ,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,field_read,EconomySeam::UpdatePlayerEconomy
 ,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
 ,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,global_read,s_economyNative
 ,GlueEconomyTimedUpdatePlayerEconomy,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [EconomySeam::UpdatePlayerEconomy]
 ,GlueEconomyTimedUpdateResourceSharing,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueEconomyTimedUpdateResourceSharing,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueEconomyTimedUpdateResourceSharing,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueEconomyTimedUpdateResourceSharing,src/wasm/glue_tables.cpp,field_read,EconomySeam::UpdateResourceSharing
 ,GlueEconomyTimedUpdateResourceSharing,src/wasm/glue_tables.cpp,function,
 ,GlueEconomyTimedUpdateResourceSharing,src/wasm/glue_tables.cpp,global_maybe_written,s_economyGlue
@@ -51494,77 +51496,77 @@ address,function,file,kind,target
 ,GlueFeaturesScanFeatureCell,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesScanFeatureCell,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
 ,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::AnimateFeatureType
 ,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [FeaturesSeam::AnimateFeatureType]
 ,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::Apply
 ,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const FeaturesEventHeader *, unsigned int) __attribute__((stdcall)) [FeaturesSeam::Apply]"
 ,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FeatureTypeCount
 ,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [FeaturesSeam::FeatureTypeCount]
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FindFeatureAtPos
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned short (*const)(Vec3 *, Point16 *, Point16 *) __attribute__((stdcall)) [FeaturesSeam::FindFeatureAtPos]"
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FirstFeatureSpot
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [FeaturesSeam::FirstFeatureSpot]
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::GetCellFeature
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned short (*const)(Cell *) __attribute__((stdcall)) [FeaturesSeam::GetCellFeature]
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::GetFootprintCentre
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const Point16 *, Feature *, Vec3 *) __attribute__((stdcall)) [FeaturesSeam::GetFootprintCentre]"
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::Place
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const FeaturesPlace *) __attribute__((stdcall)) [FeaturesSeam::Place]
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::ScanFeatureCell
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::ScanFeatureCell]
 ,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::UpdateFeatureSpot
 ,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(int) __attribute__((stdcall)) [FeaturesSeam::UpdateFeatureSpot]
 ,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::UpdateFeatures
 ,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
@@ -51607,13 +51609,14 @@ address,function,file,kind,target
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,ModulesFatal
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,RecordFatal
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,sprintf
+,GlueHandleOf,src/wasm/module_glue.cpp,field_read,HandleTable::count
+,GlueHandleOf,src/wasm/module_glue.cpp,field_read,HandleTable::handles
+,GlueHandleOf,src/wasm/module_glue.cpp,field_write,HandleTable::count
+,GlueHandleOf,src/wasm/module_glue.cpp,field_write,HandleTable::handles
 ,GlueHandleOf,src/wasm/module_glue.cpp,function,
 ,GlueHandleOf,src/wasm/module_glue.cpp,global_read,kHandleCapacity
-,GlueHandleOf,src/wasm/module_glue.cpp,global_read,s_handleCount
-,GlueHandleOf,src/wasm/module_glue.cpp,global_read,s_handles
 ,GlueHandleOf,src/wasm/module_glue.cpp,global_read,s_importDepth
-,GlueHandleOf,src/wasm/module_glue.cpp,global_write,s_handleCount
-,GlueHandleOf,src/wasm/module_glue.cpp,global_write,s_handles
+,GlueHandleOf,src/wasm/module_glue.cpp,global_read,s_table
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::UpdatePlayerAI
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,Seams::ai
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53141,154 +53144,154 @@ address,function,file,kind,target
 ,GlueLosRadarSoundHeardMask,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarSoundHeardMask,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
 ,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::Apply
 ,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const LosRadarEventHeader *, unsigned int) __attribute__((stdcall)) [LosRadarSeam::Apply]"
 ,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::ClampWorldPosToTerrain
 ,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedClampWorldPosToTerrain,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, int, Vec3 *) __attribute__((stdcall)) [LosRadarSeam::ClampWorldPosToTerrain]"
 ,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::CreateUnitIndex
 ,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedCreateUnitIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [LosRadarSeam::CreateUnitIndex]
 ,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::ExpireEyeballs
 ,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedExpireEyeballs,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::ExpireEyeballs]
 ,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::FreeUnitIndex
 ,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedFreeUnitIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [LosRadarSeam::FreeUnitIndex]
 ,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::GetMapCell
 ,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedGetMapCell,src/wasm/glue_tables.cpp,indirect_call,"indirect via Cell *(*const)(int, int) __attribute__((stdcall)) [LosRadarSeam::GetMapCell]"
 ,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::GetMapCellAtPosition
 ,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedGetMapCellAtPosition,src/wasm/glue_tables.cpp,indirect_call,indirect via Cell *(*const)(Vec3 *) __attribute__((stdcall)) [LosRadarSeam::GetMapCellAtPosition]
 ,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::GetOriginCellAtPosition
 ,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedGetOriginCellAtPosition,src/wasm/glue_tables.cpp,indirect_call,indirect via Cell *(*const)(Vec3 *) __attribute__((stdcall)) [LosRadarSeam::GetOriginCellAtPosition]
 ,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::GetSeenUnitsInRadius
 ,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedGetSeenUnitsInRadius,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, const Vec3 *, int, Ref<Unit> *, int) __attribute__((stdcall)) [LosRadarSeam::GetSeenUnitsInRadius]"
 ,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::GetVisibleEnemiesInRadius
 ,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedGetVisibleEnemiesInRadius,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, const Vec3 *, int, int, Ref<Unit> *, int) __attribute__((stdcall)) [LosRadarSeam::GetVisibleEnemiesInRadius]"
 ,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::HasReadyUnitInRange
 ,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedHasReadyUnitInRange,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, const Vec3 *, int) __attribute__((stdcall)) [LosRadarSeam::HasReadyUnitInRange]"
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::Init
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const LosRadarMapInfo *, void *, unsigned int) __attribute__((stdcall)) [LosRadarSeam::Init]"
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::IsPointVisible
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Player *, Vec3 *) __attribute__((stdcall)) [LosRadarSeam::IsPointVisible]"
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::IsUnitVisibleToPlayer
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Player *, Unit *) __attribute__((stdcall)) [LosRadarSeam::IsUnitVisibleToPlayer]"
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::RecordRadarMapped
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarMapped]
 ,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::RecordRadarUnits
 ,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedRecordRadarUnits,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarUnits]
 ,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::RefreshUnitIndex
 ,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedRefreshUnitIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [LosRadarSeam::RefreshUnitIndex]
 ,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::RegionSize
 ,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedRegionSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const LosRadarMapInfo *) __attribute__((stdcall)) [LosRadarSeam::RegionSize]
 ,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::Shutdown
 ,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedShutdown,src/wasm/glue_tables.cpp,indirect_call,indirect via void *(*const)() __attribute__((stdcall)) [LosRadarSeam::Shutdown]
 ,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::SoundHeardMask
 ,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedSoundHeardMask,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const Vec3 *) __attribute__((stdcall)) [LosRadarSeam::SoundHeardMask]
 ,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::UpdateSensorRadarAndCloak
 ,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::UpdateSensorRadarAndCloak]
 ,GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::UpdateUnitLineOfSight
 ,GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarTimedUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
@@ -53440,105 +53443,105 @@ address,function,file,kind,target
 ,GlueMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,function,
 ,GlueMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,global_escape,s_mapGlue
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,field_read,MapSeam::Apply
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const MapEventHeader *, unsigned int) __attribute__((stdcall)) [MapSeam::Apply]"
 ,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,field_read,MapSeam::BuildAllPassMaps
 ,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedBuildAllPassMaps,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const MapMoveLimits *, int) __attribute__((stdcall)) [MapSeam::BuildAllPassMaps]"
 ,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,field_read,MapSeam::CanBuildAt
 ,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedCanBuildAt,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(UnitDef *, const Point16 *, short, Player *) __attribute__((stdcall)) [MapSeam::CanBuildAt]"
 ,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,field_read,MapSeam::CanPlaceFootprintAt
 ,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedCanPlaceFootprintAt,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Vec3 *) __attribute__((stdcall)) [MapSeam::CanPlaceFootprintAt]"
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,field_read,MapSeam::CanPlaceUnitFootprint
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(UnitDef *, unsigned short, const Point16 *, int) __attribute__((stdcall)) [MapSeam::CanPlaceUnitFootprint]"
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,field_read,MapSeam::GetCellMeanHeight
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedGetCellMeanHeight,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(Vec3 *) __attribute__((stdcall)) [MapSeam::GetCellMeanHeight]
 ,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,field_read,MapSeam::GetGroundHeight
 ,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedGetGroundHeight,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(Vec3 *) __attribute__((stdcall)) [MapSeam::GetGroundHeight]
 ,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,field_read,MapSeam::IsPadSlotFree
 ,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedIsPadSlotFree,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, int) __attribute__((stdcall)) [MapSeam::IsPadSlotFree]"
 ,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,field_read,MapSeam::PassMapGet
 ,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedPassMapGet,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, int, int) __attribute__((stdcall)) [MapSeam::PassMapGet]"
 ,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,field_read,MapSeam::PassMapInBounds
 ,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedPassMapInBounds,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, unsigned int, unsigned int) __attribute__((stdcall)) [MapSeam::PassMapInBounds]"
 ,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,field_read,MapSeam::PickRandomReclaimableResourcesInRadius
 ,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Vec3 *, int, Vec3 **, float *, Vec3 **, float *) __attribute__((stdcall)) [MapSeam::PickRandomReclaimableResourcesInRadius]"
 ,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,field_read,MapSeam::RefreshMovedUnits
 ,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedRefreshMovedUnits,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, Unit *) __attribute__((stdcall)) [MapSeam::RefreshMovedUnits]"
 ,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,field_read,MapSeam::RefreshUnitIfStale
 ,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedRefreshUnitIfStale,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, Unit *) __attribute__((stdcall)) [MapSeam::RefreshUnitIfStale]"
 ,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,field_read,MapSeam::SnapWorldPosToFootprint
 ,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
 ,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,global_read,s_mapNative
 ,GlueMapTimedSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(UnitDef *, Vec3 *) __attribute__((stdcall)) [MapSeam::SnapWorldPosToFootprint]"
 ,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,field_read,MapSeam::UnitsInRange
 ,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,function,
 ,GlueMapTimedUnitsInRange,src/wasm/glue_tables.cpp,global_maybe_written,s_mapGlue
@@ -53659,84 +53662,84 @@ address,function,file,kind,target
 ,GlueMissionHasMissionName,src/wasm/glue_tables.cpp,function,
 ,GlueMissionHasMissionName,src/wasm/glue_tables.cpp,global_escape,s_missionGlue
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,field_read,MissionSeam::CountMissionFeatures
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedCountMissionFeatures,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [MissionSeam::CountMissionFeatures]
 ,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,field_read,MissionSeam::CountMissionUnits
 ,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedCountMissionUnits,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [MissionSeam::CountMissionUnits]
 ,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,field_read,MissionSeam::CountStartPositions
 ,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedCountStartPositions,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [MissionSeam::CountStartPositions]
 ,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetGameType
 ,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetGameType,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [MissionSeam::GetGameType]
 ,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetMissionFeature
 ,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetMissionFeature,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, MissionFeatureInfo *) __attribute__((stdcall)) [MissionSeam::GetMissionFeature]"
 ,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetMissionIndex
 ,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetMissionIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [MissionSeam::GetMissionIndex]
 ,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetMissionName
 ,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetMissionName,src/wasm/glue_tables.cpp,indirect_call,indirect via const char *(*const)() __attribute__((stdcall)) [MissionSeam::GetMissionName]
 ,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetMissionParams
 ,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetMissionParams,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
 ,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetMissionUnit
 ,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetMissionUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, MissionUnitInfo *) __attribute__((stdcall)) [MissionSeam::GetMissionUnit]"
 ,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetNameSlot
 ,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetNameSlot,src/wasm/glue_tables.cpp,indirect_call,indirect via const char *(*const)(int) __attribute__((stdcall)) [MissionSeam::GetNameSlot]
 ,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,field_read,MissionSeam::GetStartPosition
 ,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
 ,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,global_read,s_missionNative
 ,GlueMissionTimedGetStartPosition,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Vec3 *, int) __attribute__((stdcall)) [MissionSeam::GetStartPosition]"
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,field_read,MissionSeam::HasMissionName
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,function,
 ,GlueMissionTimedHasMissionName,src/wasm/glue_tables.cpp,global_maybe_written,s_missionGlue
@@ -53855,98 +53858,98 @@ address,function,file,kind,target
 ,GlueMovementTargetType,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTargetType,src/wasm/glue_tables.cpp,global_escape,s_movementGlue
 ,GlueMovementTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedApply,src/wasm/glue_tables.cpp,field_read,MovementSeam::Apply
 ,GlueMovementTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedApply,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const MovementEventHeader *, unsigned int) __attribute__((stdcall)) [MovementSeam::Apply]"
 ,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,field_read,MovementSeam::ApplyPathEvent
 ,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedApplyPathEvent,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const PathfindingEventHeader *, unsigned int, const PathPoint *) __attribute__((stdcall)) [MovementSeam::ApplyPathEvent]"
 ,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,field_read,MovementSeam::HasNetState
 ,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedHasNetState,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(Unit *) __attribute__((stdcall)) [MovementSeam::HasNetState]
 ,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewAirManeuverOrder
 ,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewAirManeuverOrder,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, const Vec3 *, const Vec3 *) __attribute__((stdcall)) [MovementSeam::NewAirManeuverOrder]"
 ,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewApproachRadius
 ,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewApproachRadius,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, int, int, int) __attribute__((stdcall)) [MovementSeam::NewApproachRadius]"
 ,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewPathOrderAt
 ,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewPathOrderAt,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, const Vec3 *) __attribute__((stdcall)) [MovementSeam::NewPathOrderAt]"
 ,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewPathOrderToUnit
 ,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewPathOrderToUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, Unit *) __attribute__((stdcall)) [MovementSeam::NewPathOrderToUnit]"
 ,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewPathOrderToUnitAt
 ,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewPathOrderToUnitAt,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, Unit *, const Vec3 *) __attribute__((stdcall)) [MovementSeam::NewPathOrderToUnitAt]"
 ,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewPathOrderToUnitAtAngle
 ,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewPathOrderToUnitAtAngle,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, Unit *, short) __attribute__((stdcall)) [MovementSeam::NewPathOrderToUnitAtAngle]"
 ,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewPointMarker
 ,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewPointMarker,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, const Point16 *, const Point16 *) __attribute__((stdcall)) [MovementSeam::NewPointMarker]"
 ,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,field_read,MovementSeam::NewRingApproach
 ,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedNewRingApproach,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned int (*const)(unsigned int, int, int, int, int) __attribute__((stdcall)) [MovementSeam::NewRingApproach]"
 ,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,field_read,MovementSeam::TargetType
 ,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedTargetType,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(unsigned int) __attribute__((stdcall)) [MovementSeam::TargetType]
 ,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,field_read,MovementSeam::UnitTarget
 ,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
 ,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,global_read,s_movementNative
 ,GlueMovementTimedUnitTarget,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(Unit *) __attribute__((stdcall)) [MovementSeam::UnitTarget]
 ,GlueMovementTimedUpdateMotion,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueMovementTimedUpdateMotion,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueMovementTimedUpdateMotion,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueMovementTimedUpdateMotion,src/wasm/glue_tables.cpp,field_read,MovementSeam::UpdateMotion
 ,GlueMovementTimedUpdateMotion,src/wasm/glue_tables.cpp,function,
 ,GlueMovementTimedUpdateMotion,src/wasm/glue_tables.cpp,global_maybe_written,s_movementGlue
@@ -53971,11 +53974,16 @@ address,function,file,kind,target
 ,GlueMovementUpdateMotion,src/wasm/glue_tables.cpp,global_escape,s_movementGlue
 ,GlueNativeOf,src/wasm/module_glue.cpp,call,sprintf
 ,GlueNativeOf,src/wasm/module_glue.cpp,deref_write,*void
+,GlueNativeOf,src/wasm/module_glue.cpp,field_read,HandleTable::count
+,GlueNativeOf,src/wasm/module_glue.cpp,field_read,HandleTable::handles
 ,GlueNativeOf,src/wasm/module_glue.cpp,function,
 ,GlueNativeOf,src/wasm/module_glue.cpp,global_escape,s_error
 ,GlueNativeOf,src/wasm/module_glue.cpp,global_maybe_written,s_error
-,GlueNativeOf,src/wasm/module_glue.cpp,global_read,s_handleCount
-,GlueNativeOf,src/wasm/module_glue.cpp,global_read,s_handles
+,GlueNativeOf,src/wasm/module_glue.cpp,global_read,s_table
+,GlueNestingMax,src/wasm/module_glue.cpp,deref_write,*int
+,GlueNestingMax,src/wasm/module_glue.cpp,function,
+,GlueNestingMax,src/wasm/module_glue.cpp,global_read,s_nestingMax
+,GlueNestingMax,src/wasm/module_glue.cpp,global_read,s_nestingMaxTick
 ,GlueObject,src/wasm/module_glue.cpp,call,GlueStop
 ,GlueObject,src/wasm/module_glue.cpp,call,LinearOffset
 ,GlueObject,src/wasm/module_glue.cpp,call,SimOwns
@@ -54044,49 +54052,49 @@ address,function,file,kind,target
 ,GlueOrdersRunSecondaryOrders,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersRunSecondaryOrders,src/wasm/glue_tables.cpp,global_escape,s_ordersGlue
 ,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,field_read,OrdersSeam::Apply
 ,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const OrdersEventHeader *, unsigned int) __attribute__((stdcall)) [OrdersSeam::Apply]"
 ,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,field_read,OrdersSeam::ExpandGroupCommand
 ,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedExpandGroupCommand,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const OrdersGroupCommand *, unsigned int) __attribute__((stdcall)) [OrdersSeam::ExpandGroupCommand]"
 ,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,field_read,OrdersSeam::GetOrderFlags
 ,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedGetOrderFlags,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(Unit *) __attribute__((stdcall)) [OrdersSeam::GetOrderFlags]
 ,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,field_read,OrdersSeam::GetOrderType
 ,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedGetOrderType,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(unsigned char, Unit *, Unit *, Vec3 *) __attribute__((stdcall)) [OrdersSeam::GetOrderType]"
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,field_read,OrdersSeam::MissionTypeFromName
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [OrdersSeam::MissionTypeFromName]
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,field_read,OrdersSeam::RunOrders
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Unit *) __attribute__((stdcall)) [OrdersSeam::RunOrders]
 ,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,field_read,OrdersSeam::RunSecondaryOrders
 ,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersTimedRunSecondaryOrders,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
@@ -54188,56 +54196,56 @@ address,function,file,kind,target
 ,GluePathfindingSubmit,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingSubmit,src/wasm/glue_tables.cpp,global_escape,s_pathfindingGlue
 ,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Cancel
 ,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedCancel,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(PathHandle) __attribute__((stdcall)) [PathfindingSeam::Cancel]
 ,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::CellsChanged
 ,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedCellsChanged,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(int, int, int, int, unsigned int, int) __attribute__((stdcall)) [PathfindingSeam::CellsChanged]"
 ,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Init
 ,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const PathMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PathfindingSeam::Init]"
 ,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Poll
 ,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedPoll,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(PathfindingEventHeader *, unsigned int, PathPoint *, int) __attribute__((stdcall)) [PathfindingSeam::Poll]"
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::RegionSize
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedRegionSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const PathMapInfo *) __attribute__((stdcall)) [PathfindingSeam::RegionSize]
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Shutdown
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedShutdown,src/wasm/glue_tables.cpp,indirect_call,indirect via void *(*const)() __attribute__((stdcall)) [PathfindingSeam::Shutdown]
 ,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Step
 ,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
 ,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,global_read,s_pathfindingNative
 ,GluePathfindingTimedStep,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PathfindingSeam::Step]
 ,GluePathfindingTimedSubmit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePathfindingTimedSubmit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePathfindingTimedSubmit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePathfindingTimedSubmit,src/wasm/glue_tables.cpp,field_read,PathfindingSeam::Submit
 ,GluePathfindingTimedSubmit,src/wasm/glue_tables.cpp,function,
 ,GluePathfindingTimedSubmit,src/wasm/glue_tables.cpp,global_maybe_written,s_pathfindingGlue
@@ -54291,77 +54299,77 @@ address,function,file,kind,target
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,function,
 ,GluePlayersShutdown,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
 ,GluePlayersTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedApply,src/wasm/glue_tables.cpp,field_read,PlayersSeam::Apply
 ,GluePlayersTimedApply,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedApply,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const PlayersEventHeader *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Apply]"
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,field_read,PlayersSeam::DeactivateConditions
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedDeactivateConditions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(MissionConditions *) __attribute__((stdcall)) [PlayersSeam::DeactivateConditions]
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedInit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedInit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,field_read,PlayersSeam::Init
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const PlayersMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Init]"
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,field_read,PlayersSeam::RegionSize
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(const PlayersMapInfo *) __attribute__((stdcall)) [PlayersSeam::RegionSize]
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,field_read,PlayersSeam::Shutdown
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedShutdown,src/wasm/glue_tables.cpp,indirect_call,indirect via void *(*const)() __attribute__((stdcall)) [PlayersSeam::Shutdown]
 ,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,field_read,PlayersSeam::UpdatePlayerBody
 ,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedUpdatePlayerBody,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, RandStream) __attribute__((stdcall)) [PlayersSeam::UpdatePlayerBody]"
 ,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,field_read,PlayersSeam::UpdatePlayerHead
 ,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedUpdatePlayerHead,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(int) __attribute__((stdcall)) [PlayersSeam::UpdatePlayerHead]
 ,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,field_read,PlayersSeam::UpdatePlayerTail
 ,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedUpdatePlayerTail,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [PlayersSeam::UpdatePlayerTail]
 ,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,field_read,PlayersSeam::UpdatePlayers
 ,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedUpdatePlayers,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::UpdatePlayers]
 ,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,field_read,PlayersSeam::UpdatePlayersFinish
 ,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedUpdatePlayersFinish,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::UpdatePlayersFinish]
 ,GluePlayersTimedUpdatePlayersOnStream,src/wasm/glue_tables.cpp,call,GlueTimed
-,GluePlayersTimedUpdatePlayersOnStream,src/wasm/glue_tables.cpp,call,host_time_counter
+,GluePlayersTimedUpdatePlayersOnStream,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedUpdatePlayersOnStream,src/wasm/glue_tables.cpp,field_read,PlayersSeam::UpdatePlayersOnStream
 ,GluePlayersTimedUpdatePlayersOnStream,src/wasm/glue_tables.cpp,function,
 ,GluePlayersTimedUpdatePlayersOnStream,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
@@ -54422,6 +54430,7 @@ address,function,file,kind,target
 ,GlueRoutes,src/wasm/glue_tables.cpp,deref_write,*unsigned int
 ,GlueRoutes,src/wasm/glue_tables.cpp,function,
 ,GlueRoutes,src/wasm/glue_tables.cpp,global_escape,kGlueRoutes
+,GlueScratchMark,src/wasm/module_glue.cpp,call,PrepareTable
 ,GlueScratchMark,src/wasm/module_glue.cpp,function,
 ,GlueScratchMark,src/wasm/module_glue.cpp,global_read,s_scratchUsed
 ,GlueScratchRelease,src/wasm/module_glue.cpp,function,
@@ -54615,147 +54624,147 @@ address,function,file,kind,target
 ,GlueScriptsStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,global_escape,s_scriptsGlue
 ,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::Apply
 ,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const ScriptsEventHeader *, unsigned int) __attribute__((stdcall)) [ScriptsSeam::Apply]"
 ,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreateObjectState
 ,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,indirect_call,indirect via ModelState *(*const)(Object3do *) __attribute__((stdcall)) [ScriptsSeam::CreateObjectState]
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreatePlayerObjectState
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,indirect_call,"indirect via ModelState *(*const)(Object3do *, ScriptTable *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::DeleteScript
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(CobScript *) __attribute__((stdcall)) [ScriptsSeam::DeleteScript]
 ,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::FindScript
 ,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(CobScript *, const char *) __attribute__((stdcall)) [ScriptsSeam::FindScript]"
 ,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::FreeObjectState
 ,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(ModelState *) __attribute__((stdcall)) [ScriptsSeam::FreeObjectState]
 ,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::GetAimFromPosition
 ,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetAimFromPosition,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, Vec3 *, unsigned char) __attribute__((stdcall)) [ScriptsSeam::GetAimFromPosition]"
 ,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::GetNanoPiecePosition
 ,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetNanoPiecePosition,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetNanoPiecePosition]"
 ,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::GetPieceAngles
 ,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetPieceAngles,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, int, Angles16 *) __attribute__((stdcall)) [ScriptsSeam::GetPieceAngles]"
 ,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::GetPieceOffset
 ,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetPieceOffset,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, int, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetPieceOffset]"
 ,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::GetPiecePosition
 ,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetPiecePosition,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, int, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetPiecePosition]"
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::GetSweetSpot
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetSweetSpot]"
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::NewUnitScript
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 ,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::ObjectStateSize
 ,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned int (*const)(Object3do *) __attribute__((stdcall)) [ScriptsSeam::ObjectStateSize]
 ,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::PoseUnitModel
 ,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Unit *) __attribute__((stdcall)) [ScriptsSeam::PoseUnitModel]
 ,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::QueryScript
 ,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(CobScript *, const char *, int *, int *, int *, int *) __attribute__((stdcall)) [ScriptsSeam::QueryScript]"
 ,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::RunScripts
 ,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(CobScript *, int) __attribute__((stdcall)) [ScriptsSeam::RunScripts]"
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::SetCob
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(CobScript *, ScriptTable *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::SetObjectState
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(UnitScript *, ModelState *) __attribute__((stdcall)) [ScriptsSeam::SetObjectState]"
 ,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::StartScriptWithArgsByIndex
 ,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(CobScript *, int, Callback *, int, int, int, int, int, int) __attribute__((stdcall)) [ScriptsSeam::StartScriptWithArgsByIndex]"
 ,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::UpdateObjectState
 ,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
@@ -54851,49 +54860,49 @@ address,function,file,kind,target
 ,GlueTargetingSavedTargetPair,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingSavedTargetPair,src/wasm/glue_tables.cpp,global_escape,s_targetingGlue
 ,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,field_read,TargetingSeam::Apply
 ,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
 ,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,global_read,s_targetingNative
 ,GlueTargetingTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const TargetingEventHeader *, unsigned int) __attribute__((stdcall)) [TargetingSeam::Apply]"
 ,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,field_read,TargetingSeam::ChooseWeapon
 ,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
 ,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,global_read,s_targetingNative
 ,GlueTargetingTimedChooseWeapon,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned char (*const)(Unit *) __attribute__((stdcall)) [TargetingSeam::ChooseWeapon]
 ,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,field_read,TargetingSeam::FindBestTargetIfFireAtWill
 ,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
 ,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,global_read,s_targetingNative
 ,GlueTargetingTimedFindBestTargetIfFireAtWill,src/wasm/glue_tables.cpp,indirect_call,indirect via Unit *(*const)(Unit *) __attribute__((stdcall)) [TargetingSeam::FindBestTargetIfFireAtWill]
 ,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,field_read,TargetingSeam::FindWeaponTarget
 ,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
 ,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,global_read,s_targetingNative
 ,GlueTargetingTimedFindWeaponTarget,src/wasm/glue_tables.cpp,indirect_call,"indirect via Unit *(*const)(Unit *, unsigned char, int) __attribute__((stdcall)) [TargetingSeam::FindWeaponTarget]"
 ,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,field_read,TargetingSeam::GetWeaponTargetPos
 ,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
 ,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,global_read,s_targetingNative
 ,GlueTargetingTimedGetWeaponTargetPos,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Vec3 *, int) __attribute__((stdcall)) [TargetingSeam::GetWeaponTargetPos]"
 ,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,field_read,TargetingSeam::GetWeaponTargetUnit
 ,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
 ,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,global_read,s_targetingNative
 ,GlueTargetingTimedGetWeaponTargetUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via Unit *(*const)(Unit *, int) __attribute__((stdcall)) [TargetingSeam::GetWeaponTargetUnit]"
 ,GlueTargetingTimedSavedTargetPair,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueTargetingTimedSavedTargetPair,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueTargetingTimedSavedTargetPair,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueTargetingTimedSavedTargetPair,src/wasm/glue_tables.cpp,field_read,TargetingSeam::SavedTargetPair
 ,GlueTargetingTimedSavedTargetPair,src/wasm/glue_tables.cpp,function,
 ,GlueTargetingTimedSavedTargetPair,src/wasm/glue_tables.cpp,global_maybe_written,s_targetingGlue
@@ -54914,6 +54923,15 @@ address,function,file,kind,target
 ,GlueTimed,src/wasm/module_glue.cpp,field_write,GlueTiming::calls
 ,GlueTimed,src/wasm/module_glue.cpp,field_write,GlueTiming::slotTime
 ,GlueTimed,src/wasm/module_glue.cpp,function,
+,GlueTimed,src/wasm/module_glue.cpp,global_read,s_nativeDepth
+,GlueTimed,src/wasm/module_glue.cpp,global_read,s_timing
+,GlueTimed,src/wasm/module_glue.cpp,global_write,s_nativeDepth
+,GlueTimedStart,src/wasm/module_glue.cpp,call,NoteNesting
+,GlueTimedStart,src/wasm/module_glue.cpp,call,host_time_counter
+,GlueTimedStart,src/wasm/module_glue.cpp,function,
+,GlueTimedStart,src/wasm/module_glue.cpp,global_read,s_nativeDepth
+,GlueTimedStart,src/wasm/module_glue.cpp,global_read,s_timing
+,GlueTimedStart,src/wasm/module_glue.cpp,global_write,s_nativeDepth
 ,GlueTimingReport,src/wasm/module_glue.cpp,call,GlueModules
 ,GlueTimingReport,src/wasm/module_glue.cpp,call,ImportAt
 ,GlueTimingReport,src/wasm/module_glue.cpp,call,ImportCount
@@ -55065,161 +55083,161 @@ address,function,file,kind,target
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,field_read,UnitsSeam::AddBuildProgress
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedAddBuildProgress,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Unit *, float) __attribute__((stdcall)) [UnitsSeam::AddBuildProgress]"
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,field_read,UnitsSeam::AddRepairProgress
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Unit *, float) __attribute__((stdcall)) [UnitsSeam::AddRepairProgress]"
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,field_read,UnitsSeam::Apply
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const UnitsEventHeader *, unsigned int) __attribute__((stdcall)) [UnitsSeam::Apply]"
 ,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,field_read,UnitsSeam::CanLoad
 ,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedCanLoad,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Unit *) __attribute__((stdcall)) [UnitsSeam::CanLoad]"
 ,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,field_read,UnitsSeam::CanReclaim
 ,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedCanReclaim,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Unit *) __attribute__((stdcall)) [UnitsSeam::CanReclaim]"
 ,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,field_read,UnitsSeam::CanRepair
 ,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedCanRepair,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Unit *) __attribute__((stdcall)) [UnitsSeam::CanRepair]"
 ,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,field_read,UnitsSeam::CreateFactoryIndex
 ,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedCreateFactoryIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [UnitsSeam::CreateFactoryIndex]
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::CreateUnit
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedCreateUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via Unit *(*const)(unsigned char, unsigned short, const Vec3 *, int, int, int) __attribute__((stdcall)) [UnitsSeam::CreateUnit]"
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,field_read,UnitsSeam::FindUnitType
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedFindUnitType,src/wasm/glue_tables.cpp,indirect_call,indirect via UnitDef *(*const)(const char *) __attribute__((stdcall)) [UnitsSeam::FindUnitType]
 ,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,field_read,UnitsSeam::FindUnitTypeId
 ,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedFindUnitTypeId,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned short (*const)(const char *) __attribute__((stdcall)) [UnitsSeam::FindUnitTypeId]
 ,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,field_read,UnitsSeam::FreeFactoryIndex
 ,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedFreeFactoryIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [UnitsSeam::FreeFactoryIndex]
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,field_read,UnitsSeam::GetFactoriesInRadius
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, const Vec3 *, int, Ref<Unit> *, int) __attribute__((stdcall)) [UnitsSeam::GetFactoriesInRadius]"
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::KillUnit
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::KillUnit]"
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,field_read,UnitsSeam::RefreshFactoryIndex
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [UnitsSeam::RefreshFactoryIndex]
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitRefGet
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUnitRefGet,src/wasm/glue_tables.cpp,indirect_call,indirect via Unit *(*const)(UnitRef *) __attribute__((stdcall)) [UnitsSeam::UnitRefGet]
 ,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitRefInit
 ,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUnitRefInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(UnitRef *, Unit *, OrderBase *) __attribute__((stdcall)) [UnitsSeam::UnitRefInit]"
 ,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitRefSetUnit
 ,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUnitRefSetUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(UnitRef *, Unit *) __attribute__((stdcall)) [UnitsSeam::UnitRefSetUnit]"
 ,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitRefSetValue
 ,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUnitRefSetValue,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(UnitRef *, OrderBase *) __attribute__((stdcall)) [UnitsSeam::UnitRefSetValue]"
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UnitRefUnlink
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUnitRefUnlink,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(UnitRef *) __attribute__((stdcall)) [UnitsSeam::UnitRefUnlink]
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UpdateAllUnits
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUpdateAllUnits,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::UpdateAllUnits]
 ,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UpdateUnitBody
 ,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUpdateUnitBody,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(Unit *) __attribute__((stdcall)) [UnitsSeam::UpdateUnitBody]
 ,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UpdateUnitHead
 ,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedUpdateUnitHead,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Unit *) __attribute__((stdcall)) [UnitsSeam::UpdateUnitHead]
 ,GlueUnitsTimedUpdateUnitTail,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueUnitsTimedUpdateUnitTail,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueUnitsTimedUpdateUnitTail,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedUpdateUnitTail,src/wasm/glue_tables.cpp,field_read,UnitsSeam::UpdateUnitTail
 ,GlueUnitsTimedUpdateUnitTail,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsTimedUpdateUnitTail,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
@@ -55342,63 +55360,63 @@ address,function,file,kind,target
 ,GlueWeaponsGetWeaponRange,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsGetWeaponRange,src/wasm/glue_tables.cpp,global_escape,s_weaponsGlue
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::Apply
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(const WeaponsEventHeader *, unsigned int) __attribute__((stdcall)) [WeaponsSeam::Apply]"
 ,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::FindTargetableProjectile
 ,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedFindTargetableProjectile,src/wasm/glue_tables.cpp,indirect_call,"indirect via Projectile *(*const)(Unit *, unsigned int) __attribute__((stdcall)) [WeaponsSeam::FindTargetableProjectile]"
 ,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::FindWeaponByName
 ,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedFindWeaponByName,src/wasm/glue_tables.cpp,indirect_call,indirect via WeaponDef *(*const)(const char *) __attribute__((stdcall)) [WeaponsSeam::FindWeaponByName]
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::GetWeaponRange
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, unsigned int) __attribute__((stdcall)) [WeaponsSeam::GetWeaponRange]"
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::UpdateExplosions
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::UpdateExplosions]
 ,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::UpdateProjectiles
 ,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedUpdateProjectiles,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::UpdateProjectiles]
 ,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::UpdateUnitWeapons
 ,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedUpdateUnitWeapons,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(Unit *) __attribute__((stdcall)) [WeaponsSeam::UpdateUnitWeapons]
 ,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::WeaponCanReachPos
 ,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedWeaponCanReachPos,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Vec3 *, Vec3 *, int) __attribute__((stdcall)) [WeaponsSeam::WeaponCanReachPos]"
 ,GlueWeaponsTimedWeaponCanReachUnit,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWeaponsTimedWeaponCanReachUnit,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWeaponsTimedWeaponCanReachUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedWeaponCanReachUnit,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::WeaponCanReachUnit
 ,GlueWeaponsTimedWeaponCanReachUnit,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsTimedWeaponCanReachUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
@@ -55490,56 +55508,56 @@ address,function,file,kind,target
 ,GlueWindMeteorsSaveMeteors,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsSaveMeteors,src/wasm/glue_tables.cpp,global_escape,s_windMeteorsGlue
 ,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::Apply
 ,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedApply,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const WindMeteorsEventHeader *, unsigned int) __attribute__((stdcall)) [WindMeteorsSeam::Apply]"
 ,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::EmptyShutdownPreCleanup
 ,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedEmptyShutdownPreCleanup,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WindMeteorsSeam::EmptyShutdownPreCleanup]
 ,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::InitMeteors
 ,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedInitMeteors,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WindMeteorsSeam::InitMeteors]
 ,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::LoadMeteorDefaults
 ,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedLoadMeteorDefaults,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(MeteorShowerParams *) __attribute__((stdcall)) [WindMeteorsSeam::LoadMeteorDefaults]
 ,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::LoadMeteors
 ,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedLoadMeteors,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(HapiBank *) __attribute__((stdcall)) [WindMeteorsSeam::LoadMeteors]
 ,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::SaveMeteors
 ,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedSaveMeteors,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)(HapiBank *) __attribute__((stdcall)) [WindMeteorsSeam::SaveMeteors]
 ,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::UpdateMeteors
 ,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
 ,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,global_read,s_windMeteorsNative
 ,GlueWindMeteorsTimedUpdateMeteors,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WindMeteorsSeam::UpdateMeteors]
 ,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,call,GlueTimed
-,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,call,host_time_counter
+,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,field_read,WindMeteorsSeam::UpdateWind
 ,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,function,
 ,GlueWindMeteorsTimedUpdateWind,src/wasm/glue_tables.cpp,global_maybe_written,s_windMeteorsGlue
@@ -61379,9 +61397,11 @@ address,function,file,kind,target
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,CheckStatics
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueFuelClose
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueFuelTakeLoad
+,ModulesCheckStatics,src/wasm/modules.cpp,call,GlueNestingMax
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,LoadDataCheck
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,ModulesFatal
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,TimingTick
+,ModulesCheckStatics,src/wasm/modules.cpp,call,WrapNativeForNesting
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,fclose
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,fopen
 ,ModulesCheckStatics,src/wasm/modules.cpp,call,fprintf
@@ -61403,8 +61423,12 @@ address,function,file,kind,target
 ,ModulesCheckStatics,src/wasm/modules.cpp,function,
 ,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_loaded
 ,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_loadedCount
+,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_nestingWrapped
+,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_nestingWritten
+,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_testRun
 ,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_timing
 ,ModulesCheckStatics,src/wasm/modules.cpp,global_read,s_wasm
+,ModulesCheckStatics,src/wasm/modules.cpp,global_write,s_nestingWritten
 ,ModulesFatal,src/wasm/modules.cpp,call,host_exit
 ,ModulesFatal,src/wasm/modules.cpp,call,host_fatal
 ,ModulesFatal,src/wasm/modules.cpp,call,host_log
@@ -61797,6 +61821,18 @@ address,function,file,kind,target
 ,Ne,src/util/tdf.cpp,function,
 ,Ne,src/weapons/weapon_types.cpp,call,operator==
 ,Ne,src/weapons/weapon_types.cpp,function,
+,NestingRefusal,src/wasm/module_glue.cpp,call,RecordFatal
+,NestingRefusal,src/wasm/module_glue.cpp,call,sprintf
+,NestingRefusal,src/wasm/module_glue.cpp,deref_read,*char
+,NestingRefusal,src/wasm/module_glue.cpp,field_read,CallFrame::glue
+,NestingRefusal,src/wasm/module_glue.cpp,field_read,CallFrame::slot
+,NestingRefusal,src/wasm/module_glue.cpp,field_read,GlueModule::def
+,NestingRefusal,src/wasm/module_glue.cpp,field_read,GlueModuleDef::name
+,NestingRefusal,src/wasm/module_glue.cpp,field_read,GlueModuleDef::slots
+,NestingRefusal,src/wasm/module_glue.cpp,function,
+,NestingRefusal,src/wasm/module_glue.cpp,global_read,kNestingCap
+,NestingRefusal,src/wasm/module_glue.cpp,global_read,s_frames
+,NestingRefusal,src/wasm/module_glue.cpp,global_read,s_slotDepth
 ,NetBroadcastPlayerEconomy,src/network/net_game.cpp,call,SendPlayerEconomy
 ,NetBroadcastPlayerEconomy,src/network/net_game.cpp,function,
 ,NetSendActivateFlags,src/network/net_game.cpp,call,BroadcastPacket
@@ -62156,6 +62192,14 @@ address,function,file,kind,target
 ,NoteLoadText,src/harness/replay_objects.cpp,global_write,g_loadTextCapacity
 ,NoteLoadText,src/harness/replay_objects.cpp,global_write,g_loadTextCount
 ,NoteLoadText,src/harness/replay_objects.cpp,global_write,g_loadTexts
+,NoteNesting,src/wasm/module_glue.cpp,field_read,Game::ticks
+,NoteNesting,src/wasm/module_glue.cpp,function,
+,NoteNesting,src/wasm/module_glue.cpp,global_read,g_game
+,NoteNesting,src/wasm/module_glue.cpp,global_read,s_nativeDepth
+,NoteNesting,src/wasm/module_glue.cpp,global_read,s_nestingMax
+,NoteNesting,src/wasm/module_glue.cpp,global_read,s_slotDepth
+,NoteNesting,src/wasm/module_glue.cpp,global_write,s_nestingMax
+,NoteNesting,src/wasm/module_glue.cpp,global_write,s_nestingMaxTick
 ,NotePcx,src/harness/display_replay.cpp,call,Unescape
 ,NotePcx,src/harness/display_replay.cpp,call,_stricmp
 ,NotePcx,src/harness/display_replay.cpp,call,strcmp
@@ -64734,6 +64778,19 @@ address,function,file,kind,target
 ,PrepareSpans,src/harness/block_scan.cpp,global_read,g_verify
 ,PrepareSpans,src/harness/block_scan.cpp,global_write,g_dirty
 ,PrepareSpans,src/harness/block_scan.cpp,global_write,g_spanBase
+,PrepareTable,src/wasm/module_glue.cpp,field_read,CallFrame::glue
+,PrepareTable,src/wasm/module_glue.cpp,field_read,CallFrame::table
+,PrepareTable,src/wasm/module_glue.cpp,field_write,HandleTable::count
+,PrepareTable,src/wasm/module_glue.cpp,function,
+,PrepareTable,src/wasm/module_glue.cpp,global_escape,s_tables
+,PrepareTable,src/wasm/module_glue.cpp,global_read,s_frames
+,PrepareTable,src/wasm/module_glue.cpp,global_read,s_preparedFresh
+,PrepareTable,src/wasm/module_glue.cpp,global_read,s_slotDepth
+,PrepareTable,src/wasm/module_glue.cpp,global_read,s_table
+,PrepareTable,src/wasm/module_glue.cpp,global_write,s_prepared
+,PrepareTable,src/wasm/module_glue.cpp,global_write,s_preparedFresh
+,PrepareTable,src/wasm/module_glue.cpp,global_write,s_preparedOuter
+,PrepareTable,src/wasm/module_glue.cpp,global_write,s_table
 ,PresentCommand,src/harness/harness.cpp,call,CommandInterfaceLine
 ,PresentCommand,src/harness/harness.cpp,function,
 ,PresentFail,src/harness/harness.cpp,call,Fail
@@ -69867,11 +69924,13 @@ address,function,file,kind,target
 ,ReleaseFileHandle,src/files/hpi.cpp,field_write,OPENHAPIFILE::count
 ,ReleaseFileHandle,src/files/hpi.cpp,field_write,OPENHAPIFILE::fp
 ,ReleaseFileHandle,src/files/hpi.cpp,function,
+,ReleaseHandle,src/wasm/module_glue.cpp,field_read,HandleTable::count
+,ReleaseHandle,src/wasm/module_glue.cpp,field_read,HandleTable::handles
+,ReleaseHandle,src/wasm/module_glue.cpp,field_write,HandleTable::count
+,ReleaseHandle,src/wasm/module_glue.cpp,field_write,HandleTable::handles
 ,ReleaseHandle,src/wasm/module_glue.cpp,function,
-,ReleaseHandle,src/wasm/module_glue.cpp,global_read,s_handleCount
-,ReleaseHandle,src/wasm/module_glue.cpp,global_read,s_handles
-,ReleaseHandle,src/wasm/module_glue.cpp,global_write,s_handleCount
-,ReleaseHandle,src/wasm/module_glue.cpp,global_write,s_handles
+,ReleaseHandle,src/wasm/module_glue.cpp,global_read,kNestingCap
+,ReleaseHandle,src/wasm/module_glue.cpp,global_read,s_tables
 ,ReleaseRecords,src/wasm/module_glue.cpp,call,ReleaseHandle
 ,ReleaseRecords,src/wasm/module_glue.cpp,call,ReleaseRecords
 ,ReleaseRecords,src/wasm/module_glue.cpp,deref_read,*TdfRecord
@@ -72470,13 +72529,8 @@ address,function,file,kind,target
 ,SchedPassDeliver,src/game/scheduler.cpp,call,SchedDeliver
 ,SchedPassDeliver,src/game/scheduler.cpp,function,
 ,SchedPassDeliverImport,src/wasm/module_glue.cpp,call,SchedPassDeliver
-,SchedPassDeliverImport,src/wasm/module_glue.cpp,field_read,GlueModule::def
-,SchedPassDeliverImport,src/wasm/module_glue.cpp,field_read,GlueModuleDef::outbox
 ,SchedPassDeliverImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,SchedPassDeliverImport,src/wasm/module_glue.cpp,function,
-,SchedPassDeliverImport,src/wasm/module_glue.cpp,global_read,s_active
-,SchedPassDeliverImport,src/wasm/module_glue.cpp,global_read,s_selfEmit
-,SchedPassDeliverImport,src/wasm/module_glue.cpp,global_write,s_selfEmit
 ,SchedPending,src/game/scheduler.cpp,field_read,Inbox::head
 ,SchedPending,src/game/scheduler.cpp,field_read,Inbox::tail
 ,SchedPending,src/game/scheduler.cpp,function,
@@ -73176,11 +73230,6 @@ address,function,file,kind,target
 ,SelectorMatches,src/harness/harness.cpp,field_read,UnitSelector::all
 ,SelectorMatches,src/harness/harness.cpp,field_read,UnitSelector::slot
 ,SelectorMatches,src/harness/harness.cpp,function,
-,SelfRouted,src/wasm/module_glue.cpp,call,SchedRoutes
-,SelfRouted,src/wasm/module_glue.cpp,field_read,SchedRoute::kind
-,SelfRouted,src/wasm/module_glue.cpp,field_read,SchedRoute::outbox
-,SelfRouted,src/wasm/module_glue.cpp,field_read,SchedRoute::subscriber
-,SelfRouted,src/wasm/module_glue.cpp,function,
 ,SelfWord,src/harness/replay_objects.cpp,call,SimBlockBase
 ,SelfWord,src/harness/replay_objects.cpp,function,
 ,SendGroupCommand,src/ingame/selection.cpp,call,FatalError
@@ -78454,6 +78503,17 @@ address,function,file,kind,target
 ,WorldWind,src/seams/economy_world.cpp,field_read,Game::windStrength
 ,WorldWind,src/seams/economy_world.cpp,function,
 ,WorldWind,src/seams/economy_world.cpp,global_read,g_game
+,WrapNativeForNesting,src/wasm/modules.cpp,call,GlueModules
+,WrapNativeForNesting,src/wasm/modules.cpp,call,GlueTimeNative
+,WrapNativeForNesting,src/wasm/modules.cpp,deref_read,*GlueModule
+,WrapNativeForNesting,src/wasm/modules.cpp,field_read,GlueModule::def
+,WrapNativeForNesting,src/wasm/modules.cpp,field_read,GlueModuleDef::blocked
+,WrapNativeForNesting,src/wasm/modules.cpp,field_read,Loaded::glue
+,WrapNativeForNesting,src/wasm/modules.cpp,function,
+,WrapNativeForNesting,src/wasm/modules.cpp,global_read,s_loaded
+,WrapNativeForNesting,src/wasm/modules.cpp,global_read,s_loadedCount
+,WrapNativeForNesting,src/wasm/modules.cpp,global_read,s_timing
+,WrapNativeForNesting,src/wasm/modules.cpp,global_write,s_nestingWrapped
 ,WrapWorldEconworld,src/harness/replay_hooks.inc,call,operator=
 ,WrapWorldEconworld,src/harness/replay_hooks.inc,deref_read,*EconomyWorldView
 ,WrapWorldEconworld,src/harness/replay_hooks.inc,field_write,EconomyWorldView::Allied

@@ -481,24 +481,26 @@ def should_retry(message: str) -> bool:
 
 
 LOAD_WINDOW = " load"
+NESTING = "nesting"
 
 
 def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
     """The most fuel one window burned in a run, by module: {module: (fuel, tick)} for its ticks and {module + LOAD_WINDOW: (fuel, tick)} for the load; empty when the run wrote no fuel.txt (native modules).
 
-    The window of the load, before tick 1, is its own entry (tick 0, or -1 when the game was not yet made).
+    The window of the load, before tick 1, is its own entry (tick 0, or -1 when the game was not yet made). The deepest call stack of modules
+    the run made is the entry NESTING: (depth, tick).
     """
     if not path.is_file():
         return {}
     lines = path.read_text().splitlines()
-    if not lines or lines[0] != "bt-fuel 2":
-        raise tracediff.Error(f"{path}: not a bt-fuel 2 file")
+    if not lines or lines[0] != "bt-fuel 3":
+        raise tracediff.Error(f"{path}: not a bt-fuel 3 file")
     found = {}
     for line in lines[1:]:
         module, window, fuel, tick = line.split("\t")
-        if window not in ("tick", "load"):
-            raise tracediff.Error(f"{path}: window {window!r} is neither tick nor load")
-        found[module + (LOAD_WINDOW if window == "load" else "")] = (int(fuel), int(tick))
+        if window not in ("tick", "load", NESTING):
+            raise tracediff.Error(f"{path}: window {window!r} is neither tick, load nor {NESTING}")
+        found[NESTING if window == NESTING else module + (LOAD_WINDOW if window == "load" else "")] = (int(fuel), int(tick))
     return found
 
 
@@ -520,7 +522,8 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
     missing = [name for name in scenarios if not fuel.get(name)]
     for name in scenarios:
         for module, (burned, tick) in sorted(fuel.get(name, {}).items()):
-            print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
+            if module != NESTING:
+                print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
     for name in missing:
         print(f"{label}fuel {name}: no {FUEL_FILE}: the run counted no fuel")
     largest: dict[str, tuple[int, str, int]] = {}
@@ -528,8 +531,13 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
         for module, (burned, tick) in fuel.get(name, {}).items():
             if module not in largest or burned > largest[module][0]:
                 largest[module] = (burned, name, tick)
+    ran = len(scenarios) - len(missing)
     for module, (burned, name, tick) in sorted(largest.items()):
-        print(f"{label}fuel max: {module} {burned} per {"load" if module.endswith(LOAD_WINDOW) else "tick"} ({name}, {fuel_at(tick)}) over {len(scenarios) - len(missing)} scenarios")
+        if module != NESTING:
+            print(f"{label}fuel max: {module} {burned} per {"load" if module.endswith(LOAD_WINDOW) else "tick"} ({name}, {fuel_at(tick)}) over {ran} scenarios")
+    if NESTING in largest:
+        depth, name, tick = largest[NESTING]
+        print(f"{label}nesting max: {depth} module calls on the stack ({name}, {fuel_at(tick)}) over {ran} scenarios")
     return 1 if missing else 0
 
 

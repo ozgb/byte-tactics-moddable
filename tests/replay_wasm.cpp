@@ -105,9 +105,9 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     Stop(text);
 }
 
-unsigned char* ReadModule(size_t* size)
+unsigned char* ReadModule(const char* path, size_t* size)
 {
-    FILE* file = fopen(s_wasmPath, "rb");
+    FILE* file = fopen(path, "rb");
     if (file == nullptr)
         Stop("cannot read the module; build the wasm_runtime target (and wasm_runtime_inject for the injected one)");
     fseek(file, 0, SEEK_END);
@@ -211,17 +211,17 @@ bool ReplayWasmActive()
     return s_active != 0;
 }
 
-void ReplayWasmReload()
+namespace {
+
+void LoadModules(GlueModule* const* glues, const char* const* paths, unsigned count)
 {
     char dll[360];
     char manifest[360];
     char error[400];
-    size_t size = 0;
     unsigned used;
     if (s_loader == nullptr && SimBlockBase() != nullptr)
         SimBlockReset();
     Release();
-    unsigned char* bytes = ReadModule(&size);
     sprintf(dll, "%swasmtime_host.dll", s_directory);
     sprintf(manifest, "%smodules.json", s_directory);
 
@@ -258,17 +258,45 @@ void ReplayWasmReload()
     s_classWordsHash = ClassWordsHash();
 
     Check(GlueInstall(s_loader, 0));
-    wl_module* module = wl_load_module_bytes(s_loader, s_glue->def->name, bytes, size);
-    Check(module != nullptr);
-    free(bytes);
-    long fuelBudget = 0;
-    if (!wl_module_int(s_loader, s_glue->def->name, "fuel_budget", &fuelBudget) || fuelBudget <= 0) {
-        if (!s_noBudgets)
-            Stop("the manifest has no fuel_budget");
-        fuelBudget = kLargestFuelBudget;
+    for (unsigned i = 0; i < count; i++) {
+        size_t size = 0;
+        unsigned char* bytes = ReadModule(paths[i], &size);
+        wl_module* module = wl_load_module_bytes(s_loader, glues[i]->def->name, bytes, size);
+        Check(module != nullptr);
+        free(bytes);
+        long fuelBudget = 0;
+        if (!wl_module_int(s_loader, glues[i]->def->name, "fuel_budget", &fuelBudget) || fuelBudget <= 0) {
+            if (!s_noBudgets)
+                Stop("the manifest has no fuel_budget");
+            fuelBudget = kLargestFuelBudget;
+        }
+        Check(GlueBind(glues[i], s_loader, module, (unsigned)fuelBudget));
+        GlueFuelClose(glues[i], &used);
     }
-    Check(GlueBind(s_glue, s_loader, module, (unsigned)fuelBudget));
-    GlueFuelClose(s_glue, &used);
+}
+
+}
+
+void ReplayWasmReload()
+{
+    const char* path = s_wasmPath;
+    LoadModules(&s_glue, &path, 1);
+}
+
+void ReplayWasmReloadPair(const char* directory, const char* first, const char* second)
+{
+    char a[360];
+    char b[360];
+    sprintf(s_directory, "%s/", directory);
+    sprintf(a, "%s%s_nesting.wasm", s_directory, first);
+    sprintf(b, "%s%s_nesting.wasm", s_directory, second);
+    strcpy(s_wasmPath, a);
+    s_noBudgets = true;
+    GlueModule* glues[2] = {GlueFind(first), GlueFind(second)};
+    const char* paths[2] = {a, b};
+    if (glues[0] == nullptr || glues[1] == nullptr)
+        Stop("no WASM glue entry for a module of the nesting test");
+    LoadModules(glues, paths, 2);
 }
 
 bool ReplayWasmClassWordsIntact()

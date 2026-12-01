@@ -30,14 +30,32 @@ wl_loader* s_loader;
 char s_error[240];
 
 const unsigned kHandleCapacity = 32;
-void* s_handles[kHandleCapacity];
-unsigned s_handleCount;
+const unsigned kNestingCap = 16;
+
+struct HandleTable {
+    void* handles[kHandleCapacity];
+    unsigned count;
+};
+
+struct CallFrame {
+    GlueModule* glue;
+    unsigned slot;
+    HandleTable* table;
+};
+
+HandleTable s_tables[kNestingCap + 1];
+HandleTable* s_table = &s_tables[0];
+HandleTable* s_prepared;
+HandleTable* s_preparedOuter;
+int s_preparedFresh;
+CallFrame s_frames[kNestingCap];
 int s_slotDepth;
+int s_nativeDepth;
+int s_nestingMax;
+int s_nestingMaxTick;
 unsigned s_slotOwner;
 int s_importDepth;
 unsigned s_importThread;
-GlueModule* s_selfEmit;
-int s_selfApplyDepth;
 int s_fatalPending;
 char s_fatalText[700];
 GlueModule* s_active;
@@ -61,11 +79,14 @@ const char* ActiveName()
 
 void ReleaseHandle(void* native)
 {
-    for (unsigned i = 0; i < s_handleCount; i++)
-        if (s_handles[i] == native)
-            s_handles[i] = nullptr;
-    while (s_handleCount > 0 && s_handles[s_handleCount - 1] == nullptr)
-        s_handleCount--;
+    for (unsigned t = 0; t <= kNestingCap; t++) {
+        HandleTable& table = s_tables[t];
+        for (unsigned i = 0; i < table.count; i++)
+            if (table.handles[i] == native)
+                table.handles[i] = nullptr;
+        while (table.count > 0 && table.handles[table.count - 1] == nullptr)
+            table.count--;
+    }
 }
 
 void ReleaseRecords(TdfRecord* record)
@@ -310,12 +331,7 @@ IMPORT(SchedPassDeliverImport)
 {
     if ((unsigned)a[0].i32 >= (unsigned)SCHED_MODULE_COUNT)
         return nullptr;
-    GlueModule* glue = s_active;
-    GlueModule* outer = s_selfEmit;
-    if (glue != nullptr && glue->def->outbox == a[0].i32)
-        s_selfEmit = glue;
     SchedPassDeliver(a[0].i32);
-    s_selfEmit = outer;
     return nullptr;
 }
 
@@ -449,16 +465,6 @@ IMPORT(StepGafSequenceImport)
 
 const unsigned kEffectCapacity = 128;
 
-int SelfRouted(int outbox, int kind)
-{
-    int count;
-    const SchedRoute* routes = SchedRoutes(&count);
-    for (int i = 0; i < count; i++)
-        if (routes[i].outbox == outbox && routes[i].kind == kind && routes[i].subscriber == outbox)
-            return 1;
-    return 0;
-}
-
 int Routed(int outbox, int kind)
 {
     unsigned count;
@@ -496,14 +502,10 @@ IMPORT(EmitImport)
         if (error != nullptr)
             return error;
     }
-    GlueModule* outer = s_selfEmit;
-    if (SelfRouted(glue->def->outbox, effect[0]))
-        s_selfEmit = glue;
     if (glue->def->schedPublish)
         SchedPublish(glue->def->outbox, effect, size);
     else
         EmitFrom(glue->def->outbox, effect, size);
-    s_selfEmit = outer;
     return nullptr;
 }
 
@@ -709,14 +711,14 @@ unsigned GlueHandleOf(void* native)
     if (native == nullptr)
         return 0;
     unsigned free = kHandleCapacity;
-    for (unsigned i = 0; i < s_handleCount; i++) {
-        if (s_handles[i] == native)
+    for (unsigned i = 0; i < s_table->count; i++) {
+        if (s_table->handles[i] == native)
             return i + 1;
-        if (s_handles[i] == nullptr && free == kHandleCapacity)
+        if (s_table->handles[i] == nullptr && free == kHandleCapacity)
             free = i;
     }
     if (free == kHandleCapacity) {
-        if (s_handleCount == kHandleCapacity) {
+        if (s_table->count == kHandleCapacity) {
             char text[200];
             sprintf(text, "%s: the handle table is full", ActiveName());
             if (s_importDepth == 0)
@@ -724,19 +726,19 @@ unsigned GlueHandleOf(void* native)
             RecordFatal(text);
             return 0;
         }
-        free = s_handleCount++;
+        free = s_table->count++;
     }
-    s_handles[free] = native;
+    s_table->handles[free] = native;
     return free + 1;
 }
 
 const char* GlueNativeOf(const char* import, unsigned handle, void** native)
 {
-    if (handle > s_handleCount || (handle != 0 && s_handles[handle - 1] == nullptr)) {
+    if (handle > s_table->count || (handle != 0 && s_table->handles[handle - 1] == nullptr)) {
         sprintf(s_error, "import %s: unknown handle %u", import, handle);
         return s_error;
     }
-    *native = handle == 0 ? nullptr : s_handles[handle - 1];
+    *native = handle == 0 ? nullptr : s_table->handles[handle - 1];
     return nullptr;
 }
 
@@ -770,8 +772,25 @@ void GlueStop(GlueModule* glue, unsigned slot, const char* what)
     ModulesFatal(text);
 }
 
-unsigned GlueScratchMark()
+void PrepareTable(GlueModule* glue)
 {
+    HandleTable* own = nullptr;
+    for (int i = s_slotDepth - 1; i >= 0 && own == nullptr; i--)
+        if (s_frames[i].glue == glue)
+            own = s_frames[i].table;
+    s_preparedFresh = own == nullptr;
+    if (s_preparedFresh) {
+        own = &s_tables[s_slotDepth];
+        own->count = 0;
+    }
+    s_preparedOuter = s_table;
+    s_prepared = own;
+    s_table = own;
+}
+
+unsigned GlueScratchMark(GlueModule* glue)
+{
+    PrepareTable(glue);
     return s_scratchUsed;
 }
 
@@ -877,30 +896,56 @@ void* GlueResult(GlueModule* glue, unsigned slot, unsigned address, int inBlock)
     return native;
 }
 
+void NoteNesting()
+{
+    int depth = s_slotDepth + s_nativeDepth;
+    if (depth > s_nestingMax) {
+        s_nestingMax = depth;
+        s_nestingMaxTick = g_game != nullptr ? g_game->ticks : -1;
+    }
+}
+
+unsigned long long GlueTimedStart()
+{
+    s_nativeDepth++;
+    NoteNesting();
+    return s_timing ? host_time_counter() : 0;
+}
+
 void GlueTimed(GlueModule* glue, unsigned slot, unsigned long long start)
 {
+    s_nativeDepth--;
+    if (!s_timing)
+        return;
     glue->def->timing[slot].slotTime += host_time_counter() - start;
     glue->def->timing[slot].calls++;
 }
 
+void NestingRefusal(GlueModule* glue, unsigned slot)
+{
+    char text[700];
+    int n = sprintf(text, "slot %s: called past the cap of %u module calls on the stack", glue->def->slots[slot], kNestingCap);
+    for (int i = 0; i < s_slotDepth && n < (int)sizeof text - 80; i++)
+        n += sprintf(text + n, "%s %s.%s", i == 0 ? ":" : " >", s_frames[i].glue->def->name, s_frames[i].glue->def->slots[s_frames[i].slot]);
+    RecordFatal(text);
+}
+
 void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t count)
 {
-    int selfApply = 0;
-    if (s_importDepth > 0) {
-        char text[200];
-        if (s_selfEmit == glue && strcmp(glue->def->slots[slot], "Apply") == 0) {
-            if (s_selfApplyDepth == 0) {
-                selfApply = 1;
-            } else {
-                sprintf(text, "slot %s: called inside the Apply of a publish to its own inbox", glue->def->slots[slot]);
-                RecordFatal(text);
-                return;
-            }
-        } else {
-            sprintf(text, "slot %s: called inside an import", glue->def->slots[slot]);
-            RecordFatal(text);
-            return;
-        }
+    if (s_prepared == nullptr)
+        PrepareTable(glue);
+    HandleTable* own = s_prepared;
+    HandleTable* outerTable = s_preparedOuter;
+    int fresh = s_preparedFresh;
+    s_prepared = nullptr;
+    int tooDeep = s_slotDepth >= (int)kNestingCap;
+    if (tooDeep || (s_slotDepth > 0 && s_fatalPending)) {
+        if (tooDeep)
+            NestingRefusal(glue, slot);
+        if (fresh)
+            own->count = 0;
+        s_table = outerTable;
+        return;
     }
     unsigned long long start = s_timing ? host_time_counter() : 0;
     unsigned thread = host_thread_id();
@@ -912,14 +957,19 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
     FuelBegin(glue);
     GlueModule* outer = s_active;
     s_active = glue;
+    s_frames[s_slotDepth].glue = glue;
+    s_frames[s_slotDepth].slot = slot;
+    s_frames[s_slotDepth].table = own;
     s_slotDepth++;
-    s_selfApplyDepth += selfApply;
+    NoteNesting();
     unsigned long long callStart = s_timing ? host_time_counter() : 0;
     wl_call(glue->loader, glue->module, &glue->def->funcs[slot], a, count);
     unsigned long long callEnd = s_timing ? host_time_counter() : 0;
-    s_selfApplyDepth -= selfApply;
     --s_slotDepth;
     s_active = outer;
+    if (fresh)
+        own->count = 0;
+    s_table = outerTable;
     if (s_fatalPending && s_slotDepth == 0) {
         char text[200];
         sprintf(text, "%s: wl_call returned with a fatal pending\n", glue->def->name);
@@ -927,7 +977,6 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
         ModulesFatal(s_fatalText);
     }
     if (s_slotDepth == 0) {
-        s_handleCount = 0;
         if (s_timing) {
             GlueTiming& timing = glue->def->timing[slot];
             timing.slotTime += host_time_counter() - start;
@@ -1024,6 +1073,13 @@ int __stdcall GlueDeferFatal(const char* text)
         return 0;
     RecordFatal(text);
     return 1;
+}
+
+int __stdcall GlueNestingMax(int* depth, int* tick)
+{
+    *depth = s_nestingMax;
+    *tick = s_nestingMaxTick;
+    return s_nestingMax > 0;
 }
 
 int __stdcall GlueFatalPending()

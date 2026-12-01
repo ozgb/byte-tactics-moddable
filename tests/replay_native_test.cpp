@@ -2064,6 +2064,8 @@ const char* EnterNested(const ReplayText& actual)
 
 }
 
+void (*g_deliverHook)(int module);
+
 #include "replay_services.h"
 
 int CommandArgs::Count() { return count; }

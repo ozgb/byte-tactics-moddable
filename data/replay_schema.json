@@ -21991,6 +21991,12 @@
     "name": "SchedPassDeliver",
     "id": "RI_SCHED_PASS_DELIVER",
     "declaration": "void __stdcall SchedPassDeliver(int module);",
+    "pre": [
+     "if (g_deliverHook != nullptr) {",
+     "    g_deliverHook(module);",
+     "    return;",
+     "}"
+    ],
     "args": [
      {
       "mode": "int",

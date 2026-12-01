@@ -437,8 +437,6 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     (void)r;
 }
 
-void (*g_deliverHook)(int module);
-
 void __stdcall SchedPassDeliver(int module)
 {
     if (g_deliverHook != nullptr) {

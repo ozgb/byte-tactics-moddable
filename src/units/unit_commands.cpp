@@ -31,7 +31,7 @@ struct UnitDefMaxHealthView {
 #include "../orders/mission_type.h"
 
 #include "unit_commands.h"
-#include "../quirks/quirks.h"
+#include "../../interfaces/quirks.h"
 #include "../state/sim_globals.h"
 #include "../../link/globals.h"
 #include "../util/ftol.h"

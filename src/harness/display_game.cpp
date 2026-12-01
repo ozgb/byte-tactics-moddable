@@ -520,7 +520,7 @@ static void PutPieces(const ModelState* state)
     for (int i = 0; i < state->count; i++) {
         const ModelPiece* p = &state->pieces[i];
         DlPutRaw(" ");
-        const char* name = p->object != nullptr && p->object->name != nullptr ? p->object->name : "";
+        const char* name = PIECE_OBJECT(p) != nullptr && PIECE_OBJECT(p)->name != nullptr ? PIECE_OBJECT(p)->name : "";
         DlPutName(name, (int)strlen(name));
         DlPutRaw(",");
         DlPutInt(p->flags.word & 7);
@@ -562,7 +562,7 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
     DlPutName(type, (int)strlen(type));
     ModelPiece* root = state->root.get();
     int known = 0;
-    const char* model = root != nullptr ? DlModelName(root->object, &known) : "-";
+    const char* model = root != nullptr ? DlModelName(PIECE_OBJECT(root), &known) : "-";
     DlPutRaw(" ");
     if (known) {
         DlPutName(model, (int)strlen(model));

@@ -49,16 +49,16 @@ BLOCKED = {
     "pathfinding": "the direction and turn tables (g_dirDeltaX, g_dirDeltaZ, g_turnCosts) live in another file, and "
                    "PathGoalDistance, PathGoalCells and PathGoalContains are direct calls with no import",
     "weapons": "about 20 engine calls with no import (AngleOfVector, SolveLaunchAngle, InitProjectile, CalcAimAngles, "
-               "AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
+               "AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data.",
     "targeting": "unit_query_buffer.h is a std::vector<Ref<Unit>> on the heap",
     "los_radar": "operator new in line_of_sight.cpp, the std::allocator internals of los_tables.cpp and the GAF services, "
                  "which the glue does not give until the frame tables are in the shared memory",
     "orders": "std::list in vtol_orders.cpp, the MSVC STL internals of order_list.cpp and new of sim objects",
     "units": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, "
-             "and UI code in its files. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
+             "and UI code in its files.",
     "players": "ScheduleMapCanPlaceUnitFootprint, FindHostSlot and the four g_*Key string tables have no import",
     "map": "operator new[] and delete[] of the spatial buckets",
-    "scripts": "std::string in unit_script.cpp and ReleaseUnitPictures in its files. The game's own model fields (Game.types, WeaponDef.model, Feature.object, ModelPiece.object) still hold native pointers and must move into load_data before it unblocks.",
+    "scripts": "std::string in unit_script.cpp and ReleaseUnitPictures in its files.",
     "movement": "the MSVC vector internals of order_targets.cpp, new and delete of path orders, and PathGoal::DrawOnSurface (UI)",
     "mission": "its slots read a heap singleton (TheMission) with a std::vector map cache",
 }

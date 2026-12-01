@@ -68,6 +68,7 @@ static inline short PosZWhole(Unit* unit) { return *(short*)((char*)&unit->pos +
 #pragma pack(pop)
 #include "unit_orders.h"
 #include "order_list.h"
+#include "../state/load_data.h"
 
 #include "../../link/globals.h"
 
@@ -185,9 +186,9 @@ int __stdcall GetOrderTarget(int param_1)
 const char* __stdcall GetOrderName(Unit* obj)
 {
     if (obj && obj->list) {
-        return g_missionOrderTableVec[obj->list->kind.index].value;
+        return OrderTypeValue(g_missionOrderTableVec[obj->list->kind.index]);
     }
-    return g_missionOrderTableVec[0].value;
+    return OrderTypeValue(g_missionOrderTableVec[0]);
 }
 
 // FUNCTION: 0x439e30
@@ -380,7 +381,7 @@ short __stdcall ResolveUnitTypeKey(HapiBank* file, unsigned short id)
 // FUNCTION: 0x43a940
 int __stdcall OrderTypeNameLess(int param_1, const char* param_2)
 {
-    int result = _strcmpi(*(char**)(param_1 + 0x15), param_2);
+    int result = _strcmpi((const char*)LoadNative(*(unsigned*)(param_1 + 0x15)), param_2);
     return result < 0;
 }
 
@@ -997,20 +998,57 @@ inline void SortOrderTableEntries(OrderTableEntry* _F, OrderTableEntry* _L, Orde
 }
 
 
+#pragma pack(push, 1)
+struct OrderEntryTextView {
+    unsigned value;
+    unsigned char middle[17];
+    unsigned name;
+};
+#pragma pack(pop)
+
+static char* s_orderTexts[1024];
+static int s_orderTextCount;
+
+static unsigned OrderTextAddress(const char* text)
+{
+    if (text == nullptr)
+        return 0;
+    unsigned size = (unsigned)strlen(text) + 1;
+    char* copy = (char*)malloc(size);
+    if (copy == nullptr)
+        abort();
+    else
+        memcpy(copy, text, size);
+    LoadDataRegisterBytes(copy, size);
+    if (s_orderTextCount >= 1024)
+        abort();
+    s_orderTexts[s_orderTextCount++] = copy;
+    return LoadAddress(copy);
+}
+
 // FUNCTION: 0x43bc90
 void __stdcall RegisterOrderTypes(OrderTableEntry* from, int count)
 {
     int sz = g_missionOrderTableVec.Size();
     g_missionOrderTableVec.Reserve(sz + count);
-    for (int i = 0; i < count; i++)
-        g_missionOrderTableVec.PushBack(from[i]);
+    for (int i = 0; i < count; i++) {
+        OrderTableEntry entry = from[i];
+        if (LoadDataAttached()) {
+            OrderEntryTextView* words = (OrderEntryTextView*)&entry;
+            if (entry.name != nullptr)
+                words->name = OrderTextAddress(entry.name);
+            if (entry.value != nullptr)
+                words->value = OrderTextAddress(entry.value);
+        }
+        g_missionOrderTableVec.PushBack(entry);
+    }
     SortOrderTableEntries(g_missionOrderTableVec.Begin(), g_missionOrderTableVec.End(), CompareOrderTypeNames);
 }
 
 // FUNCTION: 0x43c020
 int __stdcall CompareOrderTypeNames(const OrderTableEntry& a, const OrderTableEntry& b)
 {
-    return _strcmpi(a.name, b.name) < 0 ? 1 : 0;
+    return _strcmpi(OrderTypeName(a), OrderTypeName(b)) < 0 ? 1 : 0;
 }
 
 // FUNCTION: 0x43c050
@@ -1026,6 +1064,11 @@ void RegisterAllOrderTypes()
 void ClearOrderTypeTable()
 {
     g_missionOrderTableVec.Clear();
+    for (int i = 0; i < s_orderTextCount; i++) {
+        LoadDataUnregister(s_orderTexts[i]);
+        free(s_orderTexts[i]);
+    }
+    s_orderTextCount = 0;
 }
 
 template class std::vector<OrderTableEntry>;

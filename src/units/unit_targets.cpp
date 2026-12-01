@@ -1,4 +1,5 @@
 #include "../game/orders_events.h"
+#include "../state/load_data.h"
 #include "unit_type_set.h"
 #include "win_types.h"
 #include "unit_def.h"
@@ -505,7 +506,7 @@ void __cdecl RotatePoint2D(unsigned short deg, XzPoint* p);
 // FUNCTION: 0x48a490
 void __stdcall AlignUnitToGround(Unit* u)
 {
-    ModelGroundView* m = ((ModelGroundView **)g_game->types.get())[u->unitDefIndex];
+    ModelGroundView* m = (ModelGroundView*)LoadNative((unsigned)((void **)g_game->types.get())[u->unitDefIndex]);
     ModelGroundPrimitive* row = m->rows + m->count;
     if (m->count < 0)
         return;

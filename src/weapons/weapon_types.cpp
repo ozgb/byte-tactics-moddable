@@ -190,7 +190,7 @@ void __stdcall LoadWeaponType(TdfRecord* parser) {
             FatalError(path);
         MirrorObject(h);
         BindModelTextures(h, model);
-        g_game->weapons[count].model = h;
+        g_game->weapons[count].model = (void*)LoadAddress(h);
         strcpy(g_game->weapons[count].modelName, model);
     } else {
         w->model = 0;
@@ -277,7 +277,7 @@ void FreeWeaponTypes()
     while (i < 256) {
         WeaponDef* o = &g_game->weapons[i];
         if (strlen(o->modelName) != 0) {
-            GameFreeThunk(o->model);
+            GameFreeThunk(LoadNative((unsigned)o->model));
             o->model = 0;
             o->modelName[0] = 0;
         }

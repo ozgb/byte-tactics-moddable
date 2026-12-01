@@ -291,7 +291,7 @@ void FreeFeaturePool()
             }
         } else {
             if (t->object) {
-                GameFreeThunk(t->object);
+                GameFreeThunk(LoadNative((unsigned)t->object));
                 t->object = 0;
             }
         }
@@ -394,7 +394,7 @@ int __stdcall LoadFeatureType(const char* name)
     ok = entry->current->GetFieldString(file, "object", 0x100, g_emptyText);
     if (ok) {
         def->noobject = 0;
-        def->object = LoadObject3d(file);
+        def->object = (void*)LoadAddress(LoadObject3d(file));
     } else {
         def->noobject = 1;
         entry->current->GetFieldString(file, "filename", 0x100, g_emptyText);
@@ -837,7 +837,7 @@ Spot* __stdcall PlaceFeature(Cell* cell, unsigned short feature,
             spot->rot = *rot;
         else
             memset(&spot->rot, 0, sizeof(spot->rot));
-        unsigned int size = g_seams.scripts->ObjectStateSize((Object3do*)f->object);
+        unsigned int size = g_seams.scripts->ObjectStateSize((Object3do*)LoadNative((unsigned)f->object));
         spot->state = (SpotState*)SimAllocTagged("Object State", size);
         FeaturesInitState init;
         init.h = FeaturesHeaderOf(FEATURES_EFFECT_INIT_STATE);

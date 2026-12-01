@@ -134,6 +134,7 @@ LzssCompress,0x4d0f60,src/files/sqsh.cpp,end-of,g_lzssPresetTree,0,g_lzssPresetW
 LzssCompress,0x4d0f60,src/files/sqsh.cpp,end-of,g_squashThreadLockTicket,0,g_squashThreadLockEvent,,none
 LzssExpand,0x4d1480,src/files/sqsh.cpp,end-of,g_squashThreadLockTicket,0,g_squashThreadLockEvent,,none
 LzssSetPreset,0x4d1670,src/files/sqsh.cpp,end-of,g_lzssPresetTree,0,g_lzssPresetWindow,,none
+HarnessAfterStep,,src/harness/harness.cpp,end-of,g_groundOrders,0,g_unitOrders,,
 MovementWriteState,,src/movement/movement_apply.cpp,end-of,g_liteGoalVtable,0,g_packedGoalVtable,,
 MovementWriteState,,src/movement/movement_apply.cpp,end-of,g_packedPosGoalVtable,0,g_liteGoalVtable,,
 MovementWriteState,,src/movement/movement_apply.cpp,end-of,g_patrolGoalVtable,0,g_aiSearchGoalVtable,,

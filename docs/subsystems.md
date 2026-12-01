@@ -12,7 +12,7 @@ uv run tools/coupling.py --summary [NAME ...] # print entry points, imports and 
 
 To browse the same data with the source beside it (the subsystem map, a flow chart and call graph for each function, and who reads and writes each global and field), run `uv run tools/codemap.py`: it serves an interactive view on 127.0.0.1 and opens it in a browser.
 
-The inputs are `data/rwsets.csv`, `data/hazard_edges.csv` and `data/state_classes.csv` (see `docs/state.md`); the tool's docstring has the rules that assign a function to a subsystem. The 7158 functions of `data/rwsets.csv` are in 22 subsystems, and the sim items are the rows of `data/state_classes.csv` of class `sim` or `mixed`, plus the struct fields classified the same way. A call or a shared item counts functions of the calling subsystem, not call sites.
+The inputs are `data/rwsets.csv`, `data/hazard_edges.csv` and `data/state_classes.csv` (see `docs/state.md`); the tool's docstring has the rules that assign a function to a subsystem. The 7168 functions of `data/rwsets.csv` are in 22 subsystems, and the sim items are the rows of `data/state_classes.csv` of class `sim` or `mixed`, plus the struct fields classified the same way. A call or a shared item counts functions of the calling subsystem, not call sites.
 
 The subsystems and the issue each maps to:
 
@@ -26,7 +26,7 @@ The subsystems and the issue each maps to:
 | [weapons](#weapons) | 119 | #15 |
 | [targeting](#targeting) | 15 | #16 |
 | [los_radar](#los_radar) | 114 | #17 |
-| [orders](#orders) | 250 | #18 |
+| [orders](#orders) | 253 | #18 |
 | [units](#the-remaining-subsystems) | 151 | none yet |
 | [players](#the-remaining-subsystems) | 152 | none yet |
 | [map](#the-remaining-subsystems) | 82 | none yet |
@@ -34,8 +34,8 @@ The subsystems and the issue each maps to:
 | [scripts](#the-remaining-subsystems) | 93 | none yet |
 | [movement](#the-remaining-subsystems) | 173 | none yet |
 | [network](#the-remaining-subsystems) | 342 | none yet |
-| [game](#the-remaining-subsystems) | 445 | none yet |
-| [harness](#the-remaining-subsystems) | 1415 | none yet |
+| [game](#the-remaining-subsystems) | 446 | none yet |
+| [harness](#the-remaining-subsystems) | 1421 | none yet |
 | [presentation](#the-remaining-subsystems) | 1432 | none yet |
 | [platform](#the-remaining-subsystems) | 1519 | none yet |
 | [seams](#the-remaining-subsystems) | 227 | none yet |
@@ -104,7 +104,7 @@ Coverage: 0.0% of functions (0 of 16), 0.0% of lines, 0.0% of branches; 16 live 
 
 Issue #11. 52 functions. Economy is on interface 5.0 behind the scheduler (#937, #1009): the per-unit resource accounts are private to the module, in a region the engine allocates at the size `RegionSize` asks for and hands to `Init`, and every write another subsystem makes to economy's state is an event (an `EconomyEventHeader` and its kind's payload) that the scheduler (`src/game/scheduler.cpp`) applies through `Apply`. Economy reaches the rest of the game through a world view (`src/seams/economy_world.cpp`) and hands its effects (cloak, extractor speed, sharing) back through `Emit`. The module holds the income step `EconomyUpdatePlayer`, metal extraction, resource sharing and the share console commands (`src/game/economy*.cpp`, `share_commands.cpp`).
 
-Coverage: 96.3% of functions (52 of 54), 92.2% of lines, 73.9% of branches; 2 live functions no scenario enters, and 3 more are dead (data/coverage.csv).
+Coverage: 96.3% of functions (52 of 54), 92.2% of lines, 74.2% of branches; 2 live functions no scenario enters, and 3 more are dead (data/coverage.csv).
 
 **Live functions no scenario enters** (2 of 54 after `conditions-dark-side` and `conditions-shore-to-shore` (#420) and `save-midgame` (#422), and `load-midgame` (#442), and the six `console-` scenarios (#445), and `share-metal`, `share-energy` and `share-all` (#953); 52 are entered, 96.3%), by reason:
 
@@ -177,9 +177,9 @@ Coverage: 100.0% of functions (55 of 55), 89.9% of lines, 76.4% of branches; 0 l
 - `CmdFeature` (1 from platform)
 - By calling subsystem (functions called): game 13, los_radar 4, network 3, platform 3, seams 3, orders 2, map 1, players 1, units 1
 
-**Imports.** 58 functions of 10 subsystems, by target, each with the number of functions it calls there:
+**Imports.** 59 functions of 10 subsystems, by target, each with the number of functions it calls there:
 
-- game (19): `EconHandleOf`, `EconPublish`, `FeaturesHeaderOf`, `FeaturesPublishPlaceAt`, `FeaturesPublishRemoveAll`, `FeaturesPublishRemoveAt`, `GameRand`, `LoadAddress`, `LoadDataStoreByte`, `LoadGetGafSequenceFrame`, `LoadInitGafSequence`, `LoadStepGafSequence`, `RecordSoundAtName`, `RecordTimedSubParticles`, `RecordWhiteSmoke`, `SchedFeaturesPhase`, `SchedPublish`, `SimAllocTagged`, `SimRealloc`
+- game (20): `EconHandleOf`, `EconPublish`, `FeaturesHeaderOf`, `FeaturesPublishPlaceAt`, `FeaturesPublishRemoveAll`, `FeaturesPublishRemoveAt`, `GameRand`, `LoadAddress`, `LoadDataStoreByte`, `LoadGetGafSequenceFrame`, `LoadInitGafSequence`, `LoadNative`, `LoadStepGafSequence`, `RecordSoundAtName`, `RecordTimedSubParticles`, `RecordWhiteSmoke`, `SchedFeaturesPhase`, `SchedPublish`, `SimAllocTagged`, `SimRealloc`
 - platform (15): `TdfRecord::GetFieldString`, `RandomInt`, `TdfFile::~TdfFile`, `operator delete`, and 11 more
 - files (9): `HapiBank::GetBoxSize`, `HapiBank::OpenAccount`, `HapiBank::OpenNamedBox`, `HapiBank::SeekBox`, and 5 more
 - seams (5): `GetGameTypeNative`, `GetCellMeanHeightNative`, `FindWeaponByNameNative`, `CountMissionFeaturesNative`, `GetMissionFeatureNative`
@@ -201,7 +201,7 @@ Coverage: 100.0% of functions (55 of 55), 89.9% of lines, 76.4% of branches; 0 l
 **Draft interface.**
 
 - Exports: 28 functions (`UpdateFeatures`, the cell accessor `GetCellFeature`, `PlaceFeature` (los_radar, units), `DamageFeature` (weapons, network), `ReclaimFeature` (orders), and the load, save, pool and file-list calls from game and los_radar).
-- Needs from seams: 58 functions in platform, game, files, network, presentation, seams, harness, los_radar, map, scripts.
+- Needs from seams: 59 functions in platform, game, files, network, presentation, seams, harness, los_radar, map, scripts.
 - Owns: 95 named sim items that only this subsystem writes, for example `Game::features`, `Game::featureCount`, `Pool::entries`, `Cell::spot`, `Spot::feature`.
 - Shares: 5 named sim items that other subsystems also write, for example `Cell::feature`, `Cell::flags`.
 - It imports from presentation (`EmitWhiteSmoke`, `PlaySoundAtByName`, the GAF loaders). Sim code that draws or plays sound has to raise events instead (#22).
@@ -216,14 +216,14 @@ Coverage: 100.0% of functions (55 of 55), 89.9% of lines, 76.4% of branches; 0 l
 
 Issue #13. 138 functions. The computer player: `UpdatePlayerAI`, build ratings, weight scripts and squads (`src/ai/ai_player*.cpp`, `player_ai.cpp`, `ai_profile.cpp`, most of `src/units/squads.cpp`).
 
-Coverage: 83.9% of functions (94 of 112), 77.2% of lines, 74.2% of branches; 18 live functions no scenario enters, and 31 more are dead (data/coverage.csv).
+Coverage: 86.6% of functions (97 of 112), 80.3% of lines, 76.0% of branches; 15 live functions no scenario enters, and 31 more are dead (data/coverage.csv).
 
-**Live functions no scenario enters** (18 of 112 after #420 and `console-sight` (#445); 94 are entered, 83.9%), by reason:
+**Live functions no scenario enters** (15 of 112 after #420 and `console-sight` (#445); 97 are entered, 86.6%), by reason:
 
 - Console command only (1): `DumpPlayerAI` (console `PrintWeights`). It writes the file its second argument names, so the `console` key leaves it out (#445). `console-sight` enters `ResetAIPlayers` (console `ReloadAIProfiles`, through the event RELOAD_PROFILES).
 - Network only (2): `ProtectUnitDefsReadOnly` and `ProtectUnitDefsReadWrite`. Only `UnitSync::ApplyToUnitTypes` calls them.
 - Test only (11): `AiWriteState`, `??$AiWriteRawVector@E@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@E@@I@Z`, `??$AiWriteRawVector@F@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@F@@I@Z`, `??$AiWriteRawVector@UBuildRatingWeights@@@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@UBuildRatingWeights@@@@I@Z`, `??$AiWriteRawVector@UKeyedCell@@@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@UKeyedCell@@@@I@Z`, `??$AiWriteRawVector@UPercentByte@@@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@UPercentByte@@@@I@Z`, `??$AiWriteRawVector@UUnitTypeInt@@@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@UUnitTypeInt@@@@I@Z`, `AiPlayerSlotOf`, `AiWritePlayerAI`, `AiWriteTimer` and `WriteAiRecords`. The seam's `WriteState` and its helpers write ai's report (record 43, `aiState`), which the harness dumps but does not hash, and only at the tick `-testdump` names; the coverage run does not pass it.
-- Needs a case no scenario sets up yet (4): `SumUnitRatingsInRange` (the AI scout probe rating, which `SpatialTimer::OnTimer` calls only when its probe point is visible), `IsExplored`, `IsVisible` and `Offset` (statics in `ai_player.cpp` that only `SpatialTimer::OnTimer` calls). These are not inlined copies of a function that is entered elsewhere: the other `IsExplored`, `IsVisible` and `Offset` statics in the tree take other argument types and are other functions, and coverage counts an inlined body at its source. `OnTimer` returns before them when the spatial group (group 9) holds no unit, so a scenario needs an AI whose script gives that group units.
+- Needs a case no scenario sets up yet (1): `IsExplored` (a static in `ai_player.cpp` that only `SpatialTimer::OnTimer` calls). It is not an inlined copy of a function that is entered elsewhere: the other `IsExplored` statics in the tree take other argument types and are other functions, and coverage counts an inlined body at its source. `OnTimer` returns before it when the spatial group (group 9) holds no unit, so a scenario needs an AI whose script gives that group units.
 - Entered by the shutdown: `DestroyPlayerAI`, `FreeSquads`, `SquadManager::DeleteTimers` and `SquadTimer::~SquadTimer`, all four called from `FreePlayers`, which `ShutdownIngameSystems` calls, by `ui-dialogs` (#1055), which leaves the game through its exit menu, so `ShutdownIngameSystems` runs and the profile is written at the CRT's exit (#1155).
 
 **Entry points.** Phase roots: none. `UpdatePlayerAI` and `UpdateSquads` (3.1c's `SquadManager::TickIfActive`) are run by the scheduler's players phase (`SchedPlayersPhase`), in each player's turn, after ai's inbox is delivered (#968, `docs/ai-interface.md`).
@@ -324,7 +324,7 @@ The HPA* demo of `src/ai/pathfind_hpa.cpp` (#930) is counted apart, with the rea
 
 Issue #15. 119 functions. `UpdateProjectiles`, `UpdateExplosions`, `UpdateUnitWeapons`, ballistics, damage and the weapon definitions (`src/weapons/*.cpp`).
 
-Coverage: 92.2% of functions (107 of 116), 91.8% of lines, 75.9% of branches; 9 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
+Coverage: 92.2% of functions (107 of 116), 91.8% of lines, 76.1% of branches; 9 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
 
 **weapons, functions no scenario enters** (9 of 116 after the scenarios of `reference/scenarios/`; 107 are entered, 92.2%), by reason:
 
@@ -430,11 +430,10 @@ Coverage: 100.0% of functions (21 of 21), 96.2% of lines, 79.1% of branches; 0 l
 
 Issue #17. 114 functions. Line of sight, radar and sonar, the LOS tables, the map cell accessor and the TNT loader (`src/map/line_of_sight*.cpp`, `los_tables*.cpp`, `radar.cpp`, and two `src/game/players_46*.cpp` files).
 
-Coverage: 96.9% of functions (95 of 98), 91.4% of lines, 75.7% of branches; 3 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
+Coverage: 98.0% of functions (96 of 98), 92.1% of lines, 76.2% of branches; 2 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
 
-**Live functions no scenario enters** (3 of 98 after `sensors-los-off`, `los-off-mapped-ai` and `hailstorm-los-off` (#421), `sensors-sonar-jam` and `orders-tier2-core` (#426) and `sensors-floating-teeth` and `sensors-floating-teeth-los-off` (#437), and the six `console-` scenarios (#445); 95 are entered, 96.9%), by reason:
+**Live functions no scenario enters** (2 of 98 after `sensors-los-off`, `los-off-mapped-ai` and `hailstorm-los-off` (#421), `sensors-sonar-jam` and `orders-tier2-core` (#426) and `sensors-floating-teeth` and `sensors-floating-teeth-los-off` (#437), and the six `console-` scenarios (#445); 96 are entered, 98.0%), by reason:
 
-- Needs a case no scenario sets up yet (1): `GetSeenUnitsInRadius`. Its only caller is ai's `SumUnitRatingsInRange`, which no scenario enters (see ai).
 - Network only (2): `CmdShareMapping` and `CmdShareRadar` (the share commands, which los_radar runs from its share events since #978 and which check `netGameFlags & 1`, a network game). Test mode runs a skirmish.
 - Entered by the console: `CmdLOS`, `CmdLOSType` and `CmdRadar`, by `console-sight` (#445).
 - Entered by the shutdown: `FreeMapResources`, `FreeUnitIndex` and the static it calls, `ReleaseUnits`, and `LosRadarShutdown` (`FreeMapResources` and `LosRadarShutdown` from `ShutdownIngameSystems`, `FreeUnitIndex` from `FreePlayers`), by `ui-dialogs` (#1055), which leaves the game through its exit menu, so `ShutdownIngameSystems` runs and the profile is written at the CRT's exit (#1155).
@@ -485,11 +484,11 @@ Coverage: 96.9% of functions (95 of 98), 91.4% of lines, 75.7% of branches; 3 li
 
 ## orders
 
-Issue #18. 250 functions. The order state machines, VTOL orders and order lists (`src/orders/*.cpp`). The unit motion (`UnitMotion`) and the goal objects are movement's since #993: orders makes, steers and frees them through `g_seams.movement`.
+Issue #18. 253 functions. The order state machines, VTOL orders and order lists (`src/orders/*.cpp`). The unit motion (`UnitMotion`) and the goal objects are movement's since #993: orders makes, steers and frees them through `g_seams.movement`.
 
-Coverage: 95.6% of functions (241 of 252), 85.7% of lines, 65.7% of branches; 11 live functions no scenario enters, and 18 more are dead (data/coverage.csv).
+Coverage: 95.7% of functions (244 of 255), 85.8% of lines, 65.7% of branches; 11 live functions no scenario enters, and 18 more are dead (data/coverage.csv).
 
-**Live functions no scenario enters** (11 of 252 after `orders-immediate`, `orders-factory` and `orders-air` (#418), the three scenarios of #419, the three of #421, the ten of #426 and `save-midgame` (#422), `load-midgame` (#442), and `units-transport` and `units-transport-ship` (#428), and `mission-defeat`, `mission-victory` and `mission-radius` (#444); 241 are entered, 95.6%), by reason:
+**Live functions no scenario enters** (11 of 255 after `orders-immediate`, `orders-factory` and `orders-air` (#418), the three scenarios of #419, the three of #421, the ten of #426 and `save-midgame` (#422), `load-midgame` (#442), and `units-transport` and `units-transport-ship` (#428), and `mission-defeat`, `mission-victory` and `mission-radius` (#444); 244 are entered, 95.7%), by reason:
 
 - Save and load only (1): `OrderKindFromSavedIndex`. `save-midgame` enters the save side of `Order`, and `load-midgame` (#442) enters `LowerBoundOrderTypes`, `OrderTypeNameLess`, `OrderKindFromName`, `ResolveUnitTypeKey`, the load constructor of `Order` and `Order::ReattachFxToUnit`. The move targets' save and load are movement's since #993 (see movement).
 - No caller in the game (5): `RepairUnitNoMoveOrder`, `ReadyOrder`, `ClearAllWeaponTargets`, `VtolGetRepairedOrder` and `Sub`. Nothing creates `VtolGetRepairedOrder` (only its definition and table row name it). The `Sub` is the one of `unit_orders.cpp` at about line 1433 (the one at about line 1989 is `TeleportOrder`'s helper and is entered).
@@ -499,17 +498,17 @@ Coverage: 95.6% of functions (241 of 252), 85.7% of lines, 65.7% of branches; 11
 
 **Entry points.** Phase roots: none. The scheduler's units phase (`SchedUnitsPhase`, game) calls `OrdersRunOrders` and `OrdersRunSecondaryOrders` between `UpdateUnitBody` and `UpdateMotion`.
 
-19 functions are called from other subsystems. The most called, with their callers:
+21 functions are called from other subsystems. The most called, with their callers:
 
 - `OrdersGetOrderType` (3 from ai, 1 from game)
 - `CopyDwordIfNonNull` (3 from platform)
 - `OrdersMissionTypeFromName` (1 from game, 1 from presentation, 1 from units)
-- By calling subsystem (functions called): presentation 8, game 6, units 4, harness 2, ai 1, platform 1, seams 1
+- By calling subsystem (functions called): presentation 9, game 6, harness 4, units 4, ai 1, platform 1, seams 1
 
-**Imports.** 123 functions of 13 subsystems, by target, each with the number of functions it calls there:
+**Imports.** 128 functions of 13 subsystems, by target, each with the number of functions it calls there:
 
+- game (33): `EconHandleOf`, `EconPublish`, `FeaturesPublishRemove`, `LoadAddress`, `LoadDataAttached`, `LoadDataRegisterBytes`, `LoadDataUnregister`, `LoadNative`, `MovementPublishSetMode`, `MovementPublishTarget`, `MovementPublishTargetValue`, `OrdersEventSize`, `OrdersPublishAttachToPiece`, `OrdersPublishBuildDecay`, `OrdersPublishBusy`, `OrdersPublishClearNetDirty`, `OrdersPublishFinishConstruction`, `OrdersPublishRepair`, `OrdersPublishSetBuildState`, `OrdersPublishSetFlags`, `OrdersPublishSetStance`, `OrdersPublishSetStateBits`, `OrdersPublishStartScript`, `RecordBuildMenuUpdate`, `RecordNanoParticles`, `RecordReverseNanoParticles`, `RecordSelectionOrdersDirty`, `RecordTeleportParticles`, `RecordUnitSpeech`, `WeaponsPublishAddStockpile`, `WeaponsPublishClaim`, `WeaponsPublishDamage`, `WeaponsPublishRelease`
 - movement (33): `PathGoal::SetPathOrder`, `OrderFx::Destroy`, `OrderFx::GetType`, `SerializeSave`, and 29 more
-- game (28): `EconHandleOf`, `EconPublish`, `FeaturesPublishRemove`, `MovementPublishSetMode`, `MovementPublishTarget`, `MovementPublishTargetValue`, `OrdersEventSize`, `OrdersPublishAttachToPiece`, `OrdersPublishBuildDecay`, `OrdersPublishBusy`, `OrdersPublishClearNetDirty`, `OrdersPublishFinishConstruction`, `OrdersPublishRepair`, `OrdersPublishSetBuildState`, `OrdersPublishSetFlags`, `OrdersPublishSetStance`, `OrdersPublishSetStateBits`, `OrdersPublishStartScript`, `RecordBuildMenuUpdate`, `RecordNanoParticles`, `RecordReverseNanoParticles`, `RecordSelectionOrdersDirty`, `RecordTeleportParticles`, `RecordUnitSpeech`, `WeaponsPublishAddStockpile`, `WeaponsPublishClaim`, `WeaponsPublishDamage`, `WeaponsPublishRelease`
 - seams (20): `ScheduleTargetingTargetUnit`, `GetGameTypeNative`, `QueryScriptNative`, `CreateUnitNative`, and 16 more
 - platform (10): `operator new`, `RandomInt`, `GetHeadingBetween`, `operator==`, and 6 more
 - files (7): `HapiBank::OpenNamedBox`, `HapiBank::SeekBox`, `HapiBank::ReadBox`, `HapiBank::WriteBox`, and 3 more
@@ -528,8 +527,8 @@ Coverage: 95.6% of functions (241 of 252), 85.7% of lines, 65.7% of branches; 11
 
 **Draft interface.**
 
-- Exports: 19 functions (`RunOrders`, `RunSecondaryOrders`, `AddOrder`, `DeleteOrders`, `GetOrderType`, `IssueAttackOrder`, `OrderType::GetTableEntry` (presentation)).
-- Needs from seams: 123 functions in movement, seams, game, platform, units, files, network, los_radar, map, scripts, features, economy, weapons.
+- Exports: 21 functions (`RunOrders`, `RunSecondaryOrders`, `AddOrder`, `DeleteOrders`, `GetOrderType`, `IssueAttackOrder`, `OrderType::GetTableEntry` (presentation)).
+- Needs from seams: 128 functions in movement, seams, game, platform, units, files, network, los_radar, map, scripts, features, economy, weapons.
 - Owns: 38 named sim items that only this subsystem writes, for example `Order::state`, `Order::pos`, `Order::next`, `Order::attached`, `Order::unit`.
 - Shares: 6 named sim items that other subsystems also write, for example `Order::flags`, `Unit::pos`, `Unit::flags`, `Unit::health`, `Unit::buildLeft`.
 - The units imports are the unit lifecycle and its answers: `CreateUnit`, `AddBuildProgress` and `AddRepairProgress`; its writes to a unit (`SET_POSITION`, `SET_STATE_BITS` and the rest) are units' events since #986, and the piece positions are imports from scripts. The weapons imports are mostly the claim and release of weapons, which orders reaches through seams.
@@ -544,7 +543,7 @@ Coverage: 95.6% of functions (241 of 252), 85.7% of lines, 65.7% of branches; 11
 
 Each has no module issue yet. Entry points and couplings come from the same tool (`uv run tools/coupling.py --summary NAME`); the numbers count functions.
 
-**units** (151 functions). Phase root `UpdateAllUnits`; the scheduler's unit loop calls `UpdateUnitWeapons` (weapons), `RunScripts` (scripts), `RunOrders` (orders) and `UpdateMotion` (movement) between units' steps. 52 functions are called from outside; the busiest are `FindUnitTypeId` (17) and `CreateUnit` (1). It is called most by game (25 distinct functions) and seams (9). It imports 139 functions, mostly platform (47), presentation (7), seams (7) and files (16). It holds the unit table and lifecycle code (`CreateUnit`, `Unit::SetStateBits`); the COB scripts and piece queries are scripts' since #993, and it reaches them through `g_seams.scripts` and scripts' START event. It applies most of orders' writes, as units' events (#986). Coverage: 94.3% of functions (115 of 122), 88.9% of lines, 73.1% of branches; 7 live functions no scenario enters, and 28 more are dead (data/coverage.csv). The list of those 7 is under **units, functions no scenario enters** below.
+**units** (151 functions). Phase root `UpdateAllUnits`; the scheduler's unit loop calls `UpdateUnitWeapons` (weapons), `RunScripts` (scripts), `RunOrders` (orders) and `UpdateMotion` (movement) between units' steps. 52 functions are called from outside; the busiest are `FindUnitTypeId` (17) and `CreateUnit` (1). It is called most by game (25 distinct functions) and seams (9). It imports 141 functions, mostly platform (47), presentation (7), seams (7) and files (16). It holds the unit table and lifecycle code (`CreateUnit`, `Unit::SetStateBits`); the COB scripts and piece queries are scripts' since #993, and it reaches them through `g_seams.scripts` and scripts' START event. It applies most of orders' writes, as units' events (#986). Coverage: 94.3% of functions (115 of 122), 88.9% of lines, 73.1% of branches; 7 live functions no scenario enters, and 28 more are dead (data/coverage.csv). The list of those 7 is under **units, functions no scenario enters** below.
 
 **units, functions no scenario enters** (7 of 122 after `combat-deaths`, `meteors-earthquake` and `meteors-hailstorm` (#419) and `save-midgame` (#422), `load-midgame` (#442), and `units-transport` and `units-transport-ship` (#428), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 115 are entered, 94.3%), by reason:
 
@@ -567,7 +566,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - Entered by the console: `TransferEnergy` and `TransferMetal` (console `Give`, `console-economy`, through a TRANSFER event) and `MissionConditions::Deactivate` (console `Kill`, `console-units`) (#445).
 - Entered by the shutdown: `FreePlayers` and `PlayersShutdown` (both called from `ShutdownIngameSystems`), by `ui-dialogs` (#1055), which leaves the game through its exit menu, so `ShutdownIngameSystems` runs and the profile is written at the CRT's exit (#1155).
 
-**map** (82 functions). No phase root. 26 functions are called from outside, by seams (10), game (8), orders (5), presentation (4) and los_radar (4); the busiest are `GetGroundHeight` (22), `SnapWorldPosToFootprint` (4), `IsPadSlotFree` (2) and `CanBuildAt` (2). It imports 16 functions: files 5, platform 4, game 3, los_radar 2, features 1, harness 1. It holds the terrain and the ground height, the pass maps and when they are current, and the footprints (`docs/map-interface.md`). Coverage: 96.1% of functions (73 of 76), 94.7% of lines, 82.8% of branches; 3 live functions no scenario enters, and 9 more are dead (data/coverage.csv).
+**map** (82 functions). No phase root. 26 functions are called from outside, by seams (10), game (8), orders (5), presentation (4) and los_radar (4); the busiest are `GetGroundHeight` (22), `SnapWorldPosToFootprint` (4), `IsPadSlotFree` (2) and `CanBuildAt` (2). It imports 16 functions: files 5, platform 4, game 3, los_radar 2, features 1, harness 1. It holds the terrain and the ground height, the pass maps and when they are current, and the footprints (`docs/map-interface.md`). Coverage: 96.1% of functions (73 of 76), 95.3% of lines, 83.8% of branches; 3 live functions no scenario enters, and 9 more are dead (data/coverage.csv).
 
 **mission** (48 functions). No phase root. The mission, the campaign and the list of maps (`src/mission`, `interfaces/mission.h`, #983). 34 functions are called from outside, by seams (32), game (2), harness (1), network (1) and presentation (1); the busiest are `SetMissionType` (12) and the 25 other slots' functions, each through its filler. It imports 42 functions: platform 25, files 6, seams 0, game 3, presentation 3, wind_meteors 1. Its calls into players (the conditions of a mission) and wind_meteors (`LoadMeteorDefaults`) go through their seams. The inventory is `docs/mission-interface.md`. Coverage: 68.1% of functions (32 of 47), 76.6% of lines, 62.7% of branches; 15 live functions no scenario enters, and 1 more are dead (data/coverage.csv). The list of those 15 is under **mission, functions no scenario enters** below.
 
@@ -585,7 +584,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - Campaign menu, end screen and restart only (5): `Mission::GetBriefing`, `Mission::SelectMission`, `Mission::MissionExists`, `Mission::AdvanceMission` and `Mission::GetMissionIndex`.
 - Entered by the shutdown: `FreeOtaEnumCacheAndMission`, called from `ShutdownIngameSystems`, by `ui-dialogs` (#1055), which leaves the game through its exit menu, so `ShutdownIngameSystems` runs and the profile is written at the CRT's exit (#1155).
 
-**scripts** (93 functions). No phase root: the scheduler's unit loop runs each unit's script through the `RunScripts` slot, between the unit's weapons and its body (#986). The COB interpreter, the unit scripts and the piece state (`src/scripts`, `interfaces/scripts.h`, #993). 21 functions are called from outside, by seams (16), orders (1), movement (0), weapons (0), units (1), features (1) and presentation (1); the busiest are `GetNanoPiecePosition` (15) and `GetPiecePosition` (1). It imports 23 functions: game 9, platform 6, files 4, seams 1, los_radar 1, presentation 1. Its effects on weapons (AIM_DONE, EXPLODE_PIECE), units (SCRIPT_VALUE, ATTACH_TO_PIECE) and map (SET_YARD) are events through the route table, and it reads the ground height through map's seam (`GetGroundHeight`). The inventory is `docs/scripts-interface.md`. Coverage: 74.7% of functions (65 of 87), 86.5% of lines, 78.2% of branches; 22 live functions no scenario enters, and 6 more are dead (data/coverage.csv). The list of those 22 is under **scripts, functions no scenario enters** below.
+**scripts** (93 functions). No phase root: the scheduler's unit loop runs each unit's script through the `RunScripts` slot, between the unit's weapons and its body (#986). The COB interpreter, the unit scripts and the piece state (`src/scripts`, `interfaces/scripts.h`, #993). 21 functions are called from outside, by seams (16), orders (1), movement (0), weapons (0), units (1), features (1) and presentation (1); the busiest are `GetNanoPiecePosition` (15) and `GetPiecePosition` (1). It imports 25 functions: game 11, platform 6, files 4, seams 1, los_radar 1, presentation 1. Its effects on weapons (AIM_DONE, EXPLODE_PIECE), units (SCRIPT_VALUE, ATTACH_TO_PIECE) and map (SET_YARD) are events through the route table, and it reads the ground height through map's seam (`GetGroundHeight`). The inventory is `docs/scripts-interface.md`. Coverage: 74.7% of functions (65 of 87), 86.5% of lines, 78.2% of branches; 22 live functions no scenario enters, and 6 more are dead (data/coverage.csv). The list of those 22 is under **scripts, functions no scenario enters** below.
 
 **scripts, functions no scenario enters** (22 of 87 after the scenarios of `reference/scenarios/`; 65 are entered, 74.7%), by reason:
 
@@ -617,12 +616,12 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - Command-line switch only (2): `Onl_LoadConfigFile`, `SetPacketRate`. Switches a scenario cannot pass (`-blockscan` and the network options).
 - Entered by the console scenarios (#445): `SendShareEnergy`, `SendShareMetal`, `SendPacketToPlayer`, `FindSlotByDpidInSendPacketToPlayer`, `PlayerReady` and `Player::SetType`, which the console commands `Give` and `AI` reach.
 
-**game** (445 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 276 functions are called from outside, by platform (103 distinct functions) and presentation (43); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 632 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 30, files 23 and units 25.
+**game** (446 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 277 functions are called from outside, by platform (103 distinct functions) and presentation (44); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 632 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 30, files 23 and units 25.
 
-**game, functions no scenario enters** (96 of 452 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 358 are entered, 79.2%), by reason:
+**game, functions no scenario enters** (93 of 458 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 365 are entered, 79.7%), by reason:
 
 - Network only (9): `PreBattleFrame`, `RecordMessage`, `UpdateBattleRoom`, `MovementPublishSetSpeed` (movement's SET_SPEED, which `ReadUnitState` publishes from a unit state packet), `WeaponsPublishRemoteDamage` (the remote damage packet's event, which `HandleNetPackets` publishes), `ScheduleUnitsDeliver` (units' inbox, delivered by `ReceiveUnitStates` after each unit's `UpdateMotion`), `FillScoreTables` and `IsReporterDllLoaded` (the score tables of the online score reporter of the lobby and of `UnitSync`), `PlayerRecordAt` (a static of `DrawSyncStatus`, the load-progress strip drawn only for game type 3 while waiting for other machines). Needs other machines or a network session; test mode runs every player on one machine. Covered by the replay recordings, #10 and #389.
-- Needs a case no scenario sets up yet (6): `RecordFocusCommander` (the camera move after a commander is created for a player who starts without one), `RecordTeleportParticles` (the sparks of a teleport order), and `MapPointer`, `RelocateModelNode`, `RelocateCob` and `RelocateCobPointers` (the copy of a loaded model or compiled script into the load data region, which a block field takes only in a replay of a module that reads one; no block field of the game holds the address of a model or a script yet).
+- Needs a case no scenario sets up yet (4): `RecordFocusCommander` (the camera move after a commander is created for a player who starts without one), `RecordTeleportParticles` (the sparks of a teleport order), and `RelocateCob` and `RelocateCobPointers` (the copy of a compiled script into the load data region, which a block field takes only in a replay of a module that reads one; no block field of the game holds the address of a script yet).
 - Menu or front end only (4): `ReturnToMainMenuFrame`, `SaveAllMissionsSetting`, `SetGameMode`, `SaveNumSkirmishPlayers` (called from the skirmish menu). The lobby, menus and dialogs, which test mode skips. Covered by #398's UI log.
 - Save and load only (8): `DeleteHapiBank`, `ListSavedGames`, `LoadGameScreenHandler`, `SaveGameScreenHandler`, `SavedGameSelectHandler`, `ShowLoadGameScreen`, `ShowSaveGameScreen`, `ShowSavedGameInfo`. Test mode saves (the `save` key, `save-midgame`) and loads that save (the `load` key, `load-midgame`, #442), which enters `FreeSummaryBank`, `LoadSavedGameState`, `OpenHapiBank` and `OpenSummaryBank`. The screens and handlers of the save and load menus are never entered.
 - Console command, game logic only (2): `CmdInclude` (it reads `debugdat\include.txt`) and `CmdPrintWeights` (it writes the file its second argument names). The `console` key leaves both out (#445): a scenario reads no file beyond the game data and writes none. The other 29 functions of this group, `ExecuteCommandLine` and `DefaultCommandHandler` among them, are entered by the six `console-` scenarios (#445).
@@ -632,7 +631,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - Shutdown only (1): `DestroySimGlobals`. It is the `atexit` handler `SimCreate` registers, first run from the initialiser `InitMemoryCache`, and it destroys `SimGlobals`. The profile is written by the `atexit` handler `HarnessInit` registers, so an `atexit` handler registered before it (by an initialiser that runs before `WinMain`) runs after the profile is written and is never counted.
 - Game over only (2): `EndGameFrame` and `RunEndGameState`. The end-game screen. A run ends at the end of the step that sets the game over flags (`commander-death` and `allied-victory` end at tick 360), before the frame code switches to `EndGameFrame`, so no scenario steps into it; the stats screen itself is #398's.
 - Error paths only (8): `Fail`, `Fatal`, `Fatal`, `Fatal`, `FatalAddress`, `OutOfBlock`, `OutOfMemoryHandler`, `ReportViaException`. Fatal errors and out-of-memory handlers, which a passing run never reaches. The second `Fatal` is match setup's (`src/game/match_setup.cpp`), for a block size or search step count out of range. The third `Fatal` and `FatalAddress` are the mapped load data's (`src/state/load_data.cpp`), for a region that is out of memory or full, or an address that is not in it.
-- Test only (5): `LoadNativeIfLoadData`, `QuirksFlipFirstSim`, `SimBlockForEach`, `SimBlockSize`, and `SimPayloadSize`. `QuirksFlipFirstSim` is the quirk-freeze check's deliberate failure (`quirks_tamper`), which exits 2 and so has no stored trace. `SimBlockForEach` is called only by the harness's block scan, which `reference.py --check` runs with `-blockscan` and the coverage run does not. `SimBlockSize` is called only by the harness's round trip of the block (`--roundtrip`), which the coverage run does not pass. `SimPayloadSize` is called only by `SimFree` while the replay recorder or the replayer is on, to give the size of a freed block that a named object sat in, which the coverage run does not record. `LoadNativeIfLoadData` is called only by the replay recorder, to name a pointer that may or may not be load data, which the coverage run does not record.
+- Test only (4): `QuirksFlipFirstSim`, `SimBlockForEach`, `SimBlockSize`, and `SimPayloadSize`. `QuirksFlipFirstSim` is the quirk-freeze check's deliberate failure (`quirks_tamper`), which exits 2 and so has no stored trace. `SimBlockForEach` is called only by the harness's block scan, which `reference.py --check` runs with `-blockscan` and the coverage run does not. `SimBlockSize` is called only by the harness's round trip of the block (`--roundtrip`), which the coverage run does not pass. `SimPayloadSize` is called only by `SimFree` while the replay recorder or the replayer is on, to give the size of a freed block that a named object sat in, which the coverage run does not record. `LoadNativeIfLoadData` is called only by the replay recorder, to name a pointer that may or may not be load data, which the coverage run does not record.
 - Moddable-only key (1): `QuirksNormalise`. Entered by a `quirks` line, which the reference harness does not read, so a scenario with one has no stored trace.
 - Native modules switch only (2): `Reserve`, `SimBlockNew`. With WASM modules (#564) the sim block is attached inside the modules' shared memory, so the block reserves its own memory only with `-modules=native`, which the coverage run does not pass. `SimBlockNew` is called by `Reserve` and, with native modules, by the harness's round trip.
 - Command-line switch only (1): `SwitchValue`. It reads the `-blockbytes` and `-searchsteps` switches of match setup; test mode sets the match setup itself (`MatchSetupRequest`), so the command line is never read.
@@ -656,9 +655,9 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 - Template instances no entered function uses (51): `??8@YG_NABU?$Ref@D@@PAD@Z`, `??8@YG_NABU?$Ref@G@@PAG@Z`, `??8@YG_NABU?$Ref@UFrameRing@@@@PAUFrameRing@@@Z`, `??8@YG_NABU?$Ref@VOrderFx@@@@PAVOrderFx@@@Z`, `??8@YG_NABU?$Ref@VPlayerFrameInfo@@@@PAVPlayerFrameInfo@@@Z`, `??9@YG_NABU?$Ref@UWeaponDef@@@@PAUWeaponDef@@@Z`, `??9@YG_NABU?$Ref@VPlayerFrameInfo@@@@PAVPlayerFrameInfo@@@Z`, `BlockVector::Capacity`, `BlockVector::Capacity`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::CopyAssign`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::Erase`, `BlockVector::operator?4`, `BlockVector::operator?4`, `Ref::Ref`, `Ref::Ref`, `Ref::Ref`, `Ref::get`, `Ref::get`, `Ref::get`, `Ref::get`, `Ref::get`, `Ref::get`, `Ref::get`, `Ref::operator?B`, `Ref::operator?B`, `Ref::operator?B`, `Ref::operator?B`, `Ref::operator?B`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?C`, `Ref::operator?D`. These are the `Ref` accessors and comparisons of `interfaces/ref.h` and the `BlockVector` members of `src/state/block_vector.h`, one instance for each type and member. No function a scenario enters calls them.
 - Error paths only (1): `RefOutsideBlock`. The fatal error of a `Ref` whose pointer lies outside the state block, which a passing run never reaches.
 
-**harness** (1415 functions). The test harness of #3 (`src/harness`). No phase root. 152 functions are called from outside; the busiest are `HarnessViewRand` (21), `HarnessCrtSeed` (2). It imports 141 functions (game 35, platform 40).
+**harness** (1421 functions). The test harness of #3 (`src/harness`). No phase root. 153 functions are called from outside; the busiest are `HarnessViewRand` (21), `HarnessCrtSeed` (2). It imports 145 functions (game 37, platform 40).
 
-**presentation** (1432 functions). Rendering, UI and sound (`src/graphics`, `src/gui`, `src/frontend`, `src/ingame`, `src/sound`), except what a phase walk reaches, the main loop and frame handlers (game), and the timer, window and environment code of `src/graphics/display.cpp` (platform). No phase root, and none of its functions calls one (a test checks this). 300 functions are called from outside, mostly by game (220 distinct functions); the busiest are `PlaySoundByName` (7), `GetDisplay` (20), `GetGafFrame` (13). It imports 398 functions: platform 160, network 54, files 32, game 43, map 4. The reverse direction is the one to remove: the nine module subsystems import from presentation, weapons, los_radar and features most of all. Its coverage varies between runs in two functions. `UpdateCdCategoryByActivity` samples the sim's CD-activity counts on a wall-clock timer (`GetTicks`, which reads `host_time_ms`), so which of its branches run depends on how fast the run went. `Lock` (a static copy in each of `src/graphics/palette.cpp`, `pcx.cpp` and `surface.cpp`) waits on the blit-lock event only when another thread holds the lock, so its wait line and branch run in some runs and not others. `data/coverage.csv` marks both, each copy of `Lock` included, with an `unstable:` row and `tools/coverage.py` leaves their lines and branches out of the presentation totals; `FindGafEntry` also read as varying because a lost counter update makes llvm-cov report a saturated count, which the tool now ignores.
+**presentation** (1432 functions). Rendering, UI and sound (`src/graphics`, `src/gui`, `src/frontend`, `src/ingame`, `src/sound`), except what a phase walk reaches, the main loop and frame handlers (game), and the timer, window and environment code of `src/graphics/display.cpp` (platform). No phase root, and none of its functions calls one (a test checks this). 300 functions are called from outside, mostly by game (220 distinct functions); the busiest are `PlaySoundByName` (7), `GetDisplay` (20), `GetGafFrame` (13). It imports 401 functions: platform 160, network 54, files 32, game 44, map 4. The reverse direction is the one to remove: the nine module subsystems import from presentation, weapons, los_radar and features most of all. Its coverage varies between runs in two functions. `UpdateCdCategoryByActivity` samples the sim's CD-activity counts on a wall-clock timer (`GetTicks`, which reads `host_time_ms`), so which of its branches run depends on how fast the run went. `Lock` (a static copy in each of `src/graphics/palette.cpp`, `pcx.cpp` and `surface.cpp`) waits on the blit-lock event only when another thread holds the lock, so its wait line and branch run in some runs and not others. `data/coverage.csv` marks both, each copy of `Lock` included, with an `unstable:` row and `tools/coverage.py` leaves their lines and branches out of the presentation totals; `FindGafEntry` also read as varying because a lost counter update makes llvm-cov report a saturated count, which the tool now ignores.
 
 **platform** (1519 functions). Devices, files, memory, the TDF and `HapiBank` readers, the console and the C library, and the timers (`GetTicks`, `GetMilliseconds`), window and environment code of `src/graphics/display.cpp` (set by `override`). No phase root. 314 functions are called from outside, by presentation (160 distinct functions), game (106), network (52) and units (47); the busiest are `GameFreeThunk` (162), `operator new` (124), `operator delete` (83), then `Translate` (77) and `GameAllocIgnoreTag` (77). It imports 279 functions: game 103, presentation 46.
 
@@ -763,24 +762,24 @@ A live function that the suite cannot enter by design is counted apart, like a d
 | subsystem | entered of live functions | functions | lines | branches | never entered | dead |
 |---|---|---|---|---|---|---|
 | **wind_meteors** | 0 of 16 | 0.0% | 0.0% | 0.0% | 16 | 0 |
-| **economy** | 52 of 54 | 96.3% | 92.2% | 73.9% | 2 | 3 |
+| **economy** | 52 of 54 | 96.3% | 92.2% | 74.2% | 2 | 3 |
 | **features** | 55 of 55 | 100.0% | 89.9% | 76.4% | 0 | 4 |
-| **ai** | 94 of 112 | 83.9% | 77.2% | 74.2% | 18 | 31 |
+| **ai** | 97 of 112 | 86.6% | 80.3% | 76.0% | 15 | 31 |
 | **pathfinding** | 72 of 79 | 91.1% | 83.3% | 69.1% | 7 | 10 |
-| **weapons** | 107 of 116 | 92.2% | 91.8% | 75.9% | 9 | 19 |
+| **weapons** | 107 of 116 | 92.2% | 91.8% | 76.1% | 9 | 19 |
 | **targeting** | 21 of 21 | 100.0% | 96.2% | 79.1% | 0 | 1 |
-| **los_radar** | 95 of 98 | 96.9% | 91.4% | 75.7% | 3 | 22 |
-| **orders** | 241 of 252 | 95.6% | 85.7% | 65.7% | 11 | 18 |
+| **los_radar** | 96 of 98 | 98.0% | 92.1% | 76.2% | 2 | 22 |
+| **orders** | 244 of 255 | 95.7% | 85.8% | 65.7% | 11 | 18 |
 | **units** | 115 of 122 | 94.3% | 88.9% | 73.1% | 7 | 28 |
 | **players** | 113 of 162 | 69.8% | 72.5% | 64.5% | 49 | 10 |
-| **map** | 73 of 76 | 96.1% | 94.7% | 82.8% | 3 | 9 |
+| **map** | 73 of 76 | 96.1% | 95.3% | 83.8% | 3 | 9 |
 | **mission** | 32 of 47 | 68.1% | 76.6% | 62.7% | 15 | 1 |
 | **scripts** | 65 of 87 | 74.7% | 86.5% | 78.2% | 22 | 6 |
 | **movement** | 118 of 177 | 66.7% | 69.4% | 62.2% | 59 | 8 |
 | files | 114 of 142 | 80.3% | 80.5% | 66.1% | 28 | 35 |
-| game | 358 of 452 | 79.2% | 64.9% | 45.2% | 96 | 26 |
+| game | 365 of 458 | 79.7% | 65.4% | 46.1% | 93 | 26 |
 | network | 65 of 297 | 21.9% | 12.5% | 5.1% | 232 | 74 |
-| platform | 443 of 1322 | 33.5% | 28.5% | 29.3% | 879 | 88 |
+| platform | 447 of 1443 | 31.0% | 26.2% | 26.1% | 996 | 89 |
 | presentation | 761 of 1156 | 65.8% | 51.2% | 41.9% | 395 | 295 |
 | seams | 217 of 234 | 92.7% | 94.5% | 59.6% | 17 | 0 |
 | state | 511 of 565 | 90.4% | 74.4% | 51.2% | 54 | 59 |

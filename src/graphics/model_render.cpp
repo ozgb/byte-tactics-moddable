@@ -161,7 +161,7 @@ void UnitTable::MeasureModel(int* width, int* height, int* originX, int* originY
         ModelPiece* piece = &model->pieces[i];
         if (piece->flags.bits.visible) {
             Vec3* v = piece->points;
-            for (int n = 0; n < piece->object->vertexCount; n++) {
+            for (int n = 0, vertexCount = PIECE_OBJECT(piece)->vertexCount; n < vertexCount; n++) {
                 int x;
                 int y;
                 int z;
@@ -255,8 +255,8 @@ void UnitTable::DrawPieces(GafFrame* bitmap, ModelState* list,
         if (list->pieces[p].flags.bits.visible) {
             if (useColor == -1 || useColor == list->pieces[p].flags.bits.colored
                     || list->OwnerView()->buildLeft != 0.0f) {
-                Object3do* info = list->pieces[p].object;
-                int n = list->pieces[p].object->vertexCount;
+                Object3do* info = PIECE_OBJECT(&list->pieces[p]);
+                int n = PIECE_OBJECT(&list->pieces[p])->vertexCount;
                 Vec3* verts = list->pieces[p].points;
                 for (int k = 0; k < n; k++) {
                     int x;
@@ -352,7 +352,7 @@ void CMemoryCache::AddModelBounds(int* minX, int* maxX, int* minY, int* maxY,
         ModelPiece* piece = &model->pieces[i];
         if (piece->flags.bits.visible) {
             Vec3* v = piece->points;
-            for (int n = 0; n < piece->object->vertexCount; n++) {
+            for (int n = 0, vertexCount = PIECE_OBJECT(piece)->vertexCount; n < vertexCount; n++) {
                 int x = (short)((v->x + pos.x) >> 16);
                 int y = (short)((v->y + pos.y) >> 16);
                 int z = (short)((pos.z - v->z) >> 16);
@@ -384,7 +384,7 @@ void CMemoryCache::DrawObjectPieces(int param_1, ModelState* list, Vec3 v, int p
     }
     for (int i = list->count - 1; i >= 0; i--) {
         if (list->pieces[i].flags.bits.visible) {
-            DrawPiece(list, (void*)param_1, &v, list->pieces[i].object,
+            DrawPiece(list, (void*)param_1, &v, PIECE_OBJECT(&list->pieces[i]),
                                                   list->pieces[i].points, list->OwnerView()->playerIndex, param_6);
         }
     }
@@ -626,7 +626,7 @@ void CMemoryCache::MeasureShadow(int* width, int* height, int* originX, int* ori
         ModelPiece* piece = &model->pieces[i];
         if (piece->flags.bits.visible) {
             Vec3* v = piece->points;
-            for (int n = 0; n < piece->object->vertexCount; n++) {
+            for (int n = 0, vertexCount = PIECE_OBJECT(piece)->vertexCount; n < vertexCount; n++) {
                 int x;
                 int y;
                 int z;
@@ -663,7 +663,7 @@ void CMemoryCache::DrawShadowShape(GafFrame* view, ModelState* model)
         while (i >= 0) {
             if (piece->flags.word & 1) {
                 if (piece->flags.word & 2) {
-                    Object3do* info = piece->object;
+                    Object3do* info = PIECE_OBJECT(piece);
                     Vec3* v = piece->points;
                     for (int j = 0; j < info->vertexCount; j++) {
                         int y = (short)(v->y >> 16);
@@ -791,7 +791,7 @@ void CMemoryCache::DrawPieceEdges(GafFrame* view, ModelState* model, int color)
             unsigned char flags = piece->flags.word;
             do {} while (0);
             if (flags & 1) {
-                Object3do* info = piece->object;
+                Object3do* info = PIECE_OBJECT(piece);
                 Vec3* v = (Vec3*)piece->points.get();
                 for (int j = 0; j < info->vertexCount; j++, v++) {
                     int bright = shade_bias(model->OwnerView());
@@ -878,7 +878,7 @@ void CMemoryCache::DrawObjectPicture(int param_2, ModelState* model, FixedVec3Un
             DrawFrameBlended(param_2, bmp, v.p.x.whole + 0x80, z);
         for (int i = model->count - 1; i >= 0; i--) {
             if ((1 & model->pieces[i].flags.word) && !(model->pieces[i].flags.word & 2)) {
-                    DrawPiece(model, (void*)param_2, (Vec3*)&cv, model->pieces[i].object,
+                    DrawPiece(model, (void*)param_2, (Vec3*)&cv, PIECE_OBJECT(&model->pieces[i]),
                                  model->pieces[i].points, model->OwnerView()->playerIndex, useColor);
                 }
         }
@@ -888,7 +888,7 @@ void CMemoryCache::DrawObjectPicture(int param_2, ModelState* model, FixedVec3Un
                 for (int i = unit->state->count - 1; i >= 0; i--) {
                     ModelPiece* piece = &unit->state->pieces[i];
                     if (piece->flags.word & 1) {
-                        DrawPiece(unit->state, (void*)param_2, (Vec3*)&cv, piece->object, piece->points,
+                        DrawPiece(unit->state, (void*)param_2, (Vec3*)&cv, PIECE_OBJECT(piece), piece->points,
                                      unit->state->OwnerView()->playerIndex, useColor);
                     }
                 }
@@ -1013,7 +1013,7 @@ void UnitTable::DrawLitPieces(GafFrame* bitmap, ModelState* list,
                     || list->OwnerView()->buildLeft != 0.0f) {
                 Vec3* verts = list->pieces[p].points;
                 Vec3* v = list->pieces[p].points;
-                info = list->pieces[p].object;
+                info = PIECE_OBJECT(&list->pieces[p]);
                 int k;
                 for (k = 0; k < info->vertexCount; k++, v++) {
                     int x;
@@ -1087,7 +1087,8 @@ void UnitTable::DrawLitPieces(GafFrame* bitmap, ModelState* list,
                     }
                 }
 
-                for (k = 0; k < list->pieces[p].object->vertexCount; k++) {
+                int vertexCount = PIECE_OBJECT(&list->pieces[p])->vertexCount;
+                for (k = 0; k < vertexCount; k++) {
                     if (weight[k] != 0) {
                         accum[k][0] /= weight[k];
                         accum[k][1] /= weight[k];

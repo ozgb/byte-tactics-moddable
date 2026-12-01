@@ -3,6 +3,7 @@
 
 
 void __stdcall HarnessInit(char* cmdLine);
+void HarnessNoteModel(const char* path, const void* model);
 void __stdcall HarnessExit();
 unsigned __stdcall HarnessStepsPerFrame();
 unsigned __stdcall HarnessGameSeed(unsigned live);

@@ -13,6 +13,7 @@ struct PcxImage {
 #include "../harness/replay.h"
 #include "../harness/replay_services.h"
 #include "../harness/display_game.h"
+#include "../harness/harness.h"
 #include "piece_frame.h"
 #include "../debug/debug_lib.h"
 #include "../state/load_data.h"
@@ -472,6 +473,7 @@ void* __stdcall Load3do(char* param)
     RelocateObject((int)result, (Object3do*)result);
     LoadDataRegisterModel(result, (unsigned)size);
     DisplayLog3do(param, (Object3do*)result);
+    HarnessNoteModel(param, result);
     return call.Result(result);
 }
 

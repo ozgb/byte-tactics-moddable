@@ -184,6 +184,7 @@ void DisplayLogClearFrame(GafFrame*, int) {}
 void DisplayLogAllocFrame(GafFrame*, const char*) {}
 void DisplayLogGaf(const char*, void*) {}
 void DisplayLog3do(const char*, Object3do*) {}
+void HarnessNoteModel(const char*, const void*) {}
 
 static void Emit(const char* text)
 {

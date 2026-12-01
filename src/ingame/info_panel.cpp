@@ -622,11 +622,11 @@ int __stdcall DrawUnitStateProbe(void* surface)
                  m = m->next) {
                 if (m->target != 0)
                     sprintf(buf, "    '%s' state: %d  tgt: '%s'\n",
-                            ((MissionType*)((char*)m + 4))->GetTableEntry()->name,
+                            OrderTypeName(*((MissionType*)((char*)m + 4))->GetTableEntry()),
                             m->state, (char*)m->target->def.get());
                 else
                     sprintf(buf, "    '%s' state: %d\n",
-                            ((MissionType*)((char*)m + 4))->GetTableEntry()->name,
+                            OrderTypeName(*((MissionType*)((char*)m + 4))->GetTableEntry()),
                             m->state);
                 DrawString((Surface*)surface, (unsigned char*)buf, 0x86, y, -1);
                 y += lineH;
@@ -639,11 +639,11 @@ int __stdcall DrawUnitStateProbe(void* surface)
                  m = m->next) {
                 if (m->target != 0)
                     sprintf(buf, "    '%s' state: %d  tgt: '%s'\n",
-                            ((MissionType*)((char*)m + 4))->GetTableEntry()->name,
+                            OrderTypeName(*((MissionType*)((char*)m + 4))->GetTableEntry()),
                             m->state, (char*)m->target->def.get());
                 else
                     sprintf(buf, "    '%s' state: %d\n",
-                            ((MissionType*)((char*)m + 4))->GetTableEntry()->name,
+                            OrderTypeName(*((MissionType*)((char*)m + 4))->GetTableEntry()),
                             m->state);
                 DrawString((Surface*)surface, (unsigned char*)buf, 0x86, y, -1);
                 y += lineH;
@@ -1344,7 +1344,7 @@ void __stdcall DrawSelectionBox(Vec3* view, Unit* unit)
     if (f->flag) {
         Vec3 lo;
         Vec3 hi;
-        GetObjectBounds(((Object3do **)g_game->types.get())[unit->unitDefIndex], &lo, &hi, 0);
+        GetObjectBounds((Object3do*)LoadNative((unsigned)((void **)g_game->types.get())[unit->unitDefIndex]), &lo, &hi, 0);
         Vec3 corners[4];
         corners[0].x = lo.x;
         corners[0].y = lo.y;

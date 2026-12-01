@@ -589,11 +589,27 @@ class RuntimeCopyTests(unittest.TestCase):
                 with open(os.path.join(directory, name), "wb") as f:
                     f.write(text)
             self.assertEqual(wm.copy_runtime(self.GAME, built, dest, clean), [])
-            self.assertEqual(sorted(os.listdir(dest)), ["alpha.wasm", "beta.wasm", "modules.json"])
+            self.assertEqual(sorted(os.listdir(dest)), ["alpha.wasm", "beta.wasm", "cleanroom.txt", "modules.json"])
             with open(os.path.join(dest, "alpha.wasm"), "rb") as f:
                 self.assertEqual(f.read(), b"clean")
             self.assertEqual([e["name"] for e in wm.loaded_modules(self.GAME, dest)], ["alpha", "beta"])
             self.assertEqual([e["name"] for e in wm.loaded_modules(self.GAME, built)], ["alpha"])
+
+    def test_a_stale_blocked_module_is_removed_when_no_clean_room_directory_is_given(self):
+        with tempfile.TemporaryDirectory() as built, tempfile.TemporaryDirectory() as clean, tempfile.TemporaryDirectory() as dest:
+            for directory, name in ((built, "alpha.wasm"), (clean, "beta.wasm")):
+                with open(os.path.join(directory, name), "wb") as f:
+                    f.write(b"x")
+            with open(os.path.join(clean, "btm.txt"), "w") as f:
+                f.write("abc123\n")
+            self.assertEqual(wm.copy_runtime(self.GAME, built, dest, clean), [])
+            self.assertTrue(os.path.exists(os.path.join(dest, "beta.wasm")))
+            self.assertEqual(wm.cleanroom_loaded(self.GAME, dest), ["beta"])
+            with open(os.path.join(dest, "cleanroom.txt")) as f:
+                self.assertEqual(f.read(), "beta\nabc123\n")
+            self.assertEqual(wm.copy_runtime(self.GAME, built, dest), [])
+            self.assertEqual(sorted(os.listdir(dest)), ["alpha.wasm", "modules.json"])
+            self.assertEqual(wm.cleanroom_loaded(self.GAME, dest), [])
 
     def test_the_presentation_is_never_a_clean_room_module_of_the_runtime(self):
         game = {"modules": [{"name": "presentation", "blocked": "x"}]}
@@ -603,10 +619,8 @@ class RuntimeCopyTests(unittest.TestCase):
             self.assertEqual(wm.copy_runtime(game, clean, dest, clean), [])
             self.assertEqual(wm.loaded_modules(game, clean), [])
 
-    def test_a_blocked_entry_with_a_size_budget_is_judged(self):
-        entry = {"name": "m", "blocked": True, "size_budget": 10}
-        self.assertEqual(wm.check_size(entry, 10), [])
-        self.assertEqual(len(wm.check_size(entry, 11)), 1)
+    def test_a_blocked_entry_with_a_size_budget_is_still_not_judged_by_size(self):
+        self.assertEqual(wm.check_size({"name": "m", "blocked": True, "size_budget": 10}, 11), [])
 
 
 BUILT = os.path.join(wm.OUT, "wind_meteors.wasm")

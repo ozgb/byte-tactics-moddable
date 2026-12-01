@@ -1,19 +1,19 @@
-"""Build every clean-room module of a checkout of ozgb/btm, for the game to load (docs/module-abi.md, 5.1).
+"""Build every clean-room module of a checkout of ozgb/btm, in the clean-room VM, for the game to load (docs/module-abi.md, 5.1).
 
-    uv run tools/btm_modules.py build BTM_DIR OUT_DIR
+    uv run tools/btm_modules.py build BTM_DIR OUT_DIR --kit KIT --image IMAGE [--game-dir DIR]
 
-Runs each module's own build.sh (the checkout is never edited) with this repository's tools standing in for the sandbox's
-`/data/tools`, and copies its `module.wasm` (players: `players.wasm`) to OUT_DIR/NAME.wasm, with OUT_DIR/btm.txt naming the
-commit. Needs cargo with the wasm32-unknown-unknown target, wasm-ld 22.1.8 and the pinned wasm-tools (build/tools/bin, or
-$WASM_TOOLS). A module whose ld-wrap.sh does not pass `--no-stack-first` (pathfinding's) is linked with wind_meteors's wrapper
-instead: the sandbox's older wasm-ld puts the stack after the data by itself, and the one the manifest pins puts it first.
+BTM_DIR is a clean clone of ozgb/btm (the VM mounts it read-write as /work), KIT a data kit export (`uv run tools/oraclekit.py
+export KIT --untagged --build-dir build/datack`, read-only as /data) and IMAGE the VM image (`tools/cleanroom/build-image.sh`). The
+build is `tools/cleanroom/launch.py` running each module's own `build.sh`, unchanged, as the sandbox's implementer does: the crates'
+build scripts and linker wrappers run in the VM, never on this host. Only the `module.wasm` of each module (players: `players.wasm`)
+and the commit, `btm.txt`, are copied to OUT_DIR as NAME.wasm. A module that does not build is a finding for btm's build files, and is
+named, not worked around.
 
 Then `cmake -DBT_CLEANROOM_MODULES=OUT_DIR build/modern` and `cmake --build build/modern --target wasm_runtime` put the modules
 beside the exe, where the loader finds a blocked entry's module.
 """
 
 import argparse
-import os
 import shutil
 import subprocess
 import sys
@@ -22,10 +22,10 @@ from pathlib import Path
 import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
-TOOLS = ROOT / "tools"
-PINNED_WASM_TOOLS = ROOT / "build" / "tools" / "bin"
-SHARED_WRAPPER = "wind_meteors/ld-wrap.sh"
 OUTPUT = {"players": "players.wasm"}
+MARKER = "btm.txt"
+DONE = "btm_modules: built"
+SCRIPT = 'cd /work && for m in {names}; do if sh "$m/build.sh" > /tmp/$m.log 2>&1; then echo "{done} $m"; else echo "btm_modules: FAILED $m"; tail -15 /tmp/$m.log; fi; done'
 
 
 def module_names() -> list[str]:
@@ -33,51 +33,60 @@ def module_names() -> list[str]:
     return [e["name"] for e in wasm_modules.game_manifest()["modules"] if e["name"] != "presentation"]
 
 
-def build_script(btm: Path, name: str) -> str:
-    """The module's build.sh with its directory fixed and the kit's tools taken from this repository."""
-    text = (btm / name / "build.sh").read_text()
-    text = text.replace('cd "$(dirname "$0")"', f"cd {btm / name}").replace("/data/tools", str(TOOLS))
-    wrapper = btm / name / "ld-wrap.sh"
-    if "no-stack-first" not in wrapper.read_text():
-        text = text.replace('"$PWD/ld-wrap.sh"', str(btm / SHARED_WRAPPER)).replace("$PWD/ld-wrap.sh", str(btm / SHARED_WRAPPER))
-    return text
+def git(btm: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(btm), *args], capture_output=True, text=True, check=True).stdout
 
 
-def build(btm: Path, out: Path) -> int:
-    env = dict(os.environ)
-    tools = os.environ.get("WASM_TOOLS")
-    path = [str(Path(tools).parent)] if tools else [str(PINNED_WASM_TOOLS)]
-    env["PATH"] = os.pathsep.join(path + [env["PATH"]])
-    env.setdefault("WASM_TOOLS", str(Path(path[0]) / "wasm-tools"))
-    head = subprocess.run(["git", "-C", str(btm), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-    dirty = subprocess.run(["git", "-C", str(btm), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, check=True).stdout
-    if dirty.strip():
-        print(f"btm_modules: {btm} has uncommitted changes", file=sys.stderr)
+def prepare_out(out: Path, names: list[str]) -> None:
+    """Make OUT_DIR ready: new, or the directory of an earlier build (it has btm.txt), emptied of the files this tool writes and of nothing else."""
+    if out.exists():
+        if not out.is_dir() or not (out / MARKER).is_file():
+            raise SystemExit(f"btm_modules: {out} exists and holds no {MARKER}, so it is not the output of an earlier build: not touching it")
+        for name in [MARKER, *(f"{n}.wasm" for n in names)]:
+            (out / name).unlink(missing_ok=True)
+    else:
+        out.mkdir(parents=True)
+
+
+def build(btm: Path, out: Path, kit: Path, image: Path, game_dir: str | None) -> int:
+    names = module_names()
+    if git(btm, "status", "--porcelain", "--untracked-files=all").strip():
+        print(f"btm_modules: {btm} has uncommitted or untracked files", file=sys.stderr)
         return 1
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    head = git(btm, "rev-parse", "HEAD").strip()
+    prepare_out(out, names)
+    command = [sys.executable, str(ROOT / "tools/cleanroom/launch.py"), "--tree", str(btm), "--datakit", str(kit), "--image", str(image),
+               *(["--game-dir", game_dir] if game_dir else []), "--", "sh", "-c", SCRIPT.format(names=" ".join(names), done=DONE)]
+    result = subprocess.run(command, capture_output=True, text=True)
+    sys.stdout.write(result.stdout)
     failed = []
-    for name in module_names():
-        result = subprocess.run(["sh", "-c", build_script(btm, name)], env=env, capture_output=True, text=True)
+    for name in names:
         built = btm / name / OUTPUT.get(name, "module.wasm")
-        if result.returncode != 0 or not built.is_file():
+        if f"{DONE} {name}" not in result.stdout or not built.is_file():
             failed.append(name)
-            print(f"{name}: build failed\n{(result.stderr + result.stdout)[-2000:]}", file=sys.stderr)
             continue
         shutil.copyfile(built, out / f"{name}.wasm")
         print(f"{name}: {built.stat().st_size} bytes")
-    (out / "btm.txt").write_text(f"{head}\n")
+    (out / MARKER).write_text(f"{head}\n")
     print(f"btm {head}")
+    if result.returncode != 0 and not failed:
+        print(f"btm_modules: launch.py exited {result.returncode}\n{result.stderr[-1500:]}", file=sys.stderr)
+        return 1
+    if failed:
+        print(f"btm_modules: did not build in the VM: {', '.join(failed)}\n{result.stderr[-1500:]}", file=sys.stderr)
     return 1 if failed else 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=["build"])
-    ap.add_argument("btm", type=Path, help="a checkout of ozgb/btm")
-    ap.add_argument("out", type=Path, help="the directory to write NAME.wasm into (made empty first)")
+    ap.add_argument("btm", type=Path, help="a clean clone of ozgb/btm")
+    ap.add_argument("out", type=Path, help="the directory to write NAME.wasm and btm.txt into (new, or an earlier output of this tool)")
+    ap.add_argument("--kit", type=Path, required=True, help="a data kit export, the VM's /data")
+    ap.add_argument("--image", type=Path, required=True, help="the clean-room VM image (.smolmachine)")
+    ap.add_argument("--game-dir", help="the game directory launch.py's gate plays on")
     args = ap.parse_args()
-    return build(args.btm.resolve(), args.out.resolve())
+    return build(args.btm.resolve(), args.out.resolve(), args.kit.resolve(), args.image.resolve(), args.game_dir)
 
 
 if __name__ == "__main__":

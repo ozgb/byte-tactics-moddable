@@ -308,8 +308,8 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
 | `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
-| `fuel_budget` | fuel per tick, section 11; required unless `blocked` | host; loader (its range, 11.3); checks |
-| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked` | checks; loader (a non-negative integer) |
+| `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry's is measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
+| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked`; a blocked entry's is 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
 | `cxx`, `c` | source files of the module in the reference repository | the reference build only; the kit's manifest leaves them out |
 
 A kind is one of `int`, `f32`, `f64`, `void` (a result only), `linear`, `block`, `scratch`, `handle`
@@ -1057,7 +1057,9 @@ A module's budget belongs to that build.
   most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum). The
   load window, the slot calls before tick 1 (a module's load-time work, such as the creation of the players),
   is metered as one window under the same budget, and `fuel.txt` records it as an entry of its own, apart from
-  the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two. The reference's `statics` run checks its stubbed run against the same budget.
+  the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two.
+  A blocked entry has them too: ten times the larger window (and 1.3 times the size) of the clean-room module the game ran in the tier,
+  provisional where that run stopped early. The oracle gate does not judge them (above). The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
 
 ## 12. No hidden state
@@ -1192,12 +1194,12 @@ below it. Mission's `long/mission-build-unit` is one: CI does not replay it for 
 `GetMissionFeature`, so the gate judges it beside `console-ilose`. A recording is named by its path below `tests/replay/`
 without `.txt`: `mission/console-ilose`, `mission/long/mission-build-unit`.
 
-**A blocked entry is judged without budgets.** It has no `size_budget` or `fuel_budget` (section 4.2), so check-module does
-not judge the module's size, and the replayer runs it with the largest fuel budget of section 11.3, 2147483647 a tick
-(`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of step 1 is checked as for any module. The
-result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module that is equal there has met its
-contract on its recordings, and its fuel and size are judged once the entry has budgets. Every other result has
-`budgets: judged`.
+**A blocked entry is judged without budgets.** Its `size_budget` and `fuel_budget` (section 11.3) are measured from the clean-room
+module the game runs, are provisional where that run stopped early (three are the maximum, 2147483647), and mean nothing to the broker,
+since they come from the module under judgement. So check-module does not judge the module's size, and the replayer runs it with the
+largest fuel budget of section 11.3, 2147483647 a tick (`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of
+step 1 is checked as for any module. The result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module
+that is equal there has met its contract on its recordings. Every other result has `budgets: judged`.
 
 The recordings route names the replay rules it judged under in `rules`:
 

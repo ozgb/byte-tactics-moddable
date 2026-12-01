@@ -1955,10 +1955,23 @@ def check_readbacks(exe: Path, game_dir: str | None, parallel: int, scenarios: d
     return bad
 
 
+def report_cleanroom(exe: Path) -> None:
+    """Say, before a check plays, which modules the exe's directory gives it from clean-room files (none: nothing is printed)."""
+    with open(wasm_modules.GAME_MODULES) as f:
+        names = wasm_modules.cleanroom_loaded(json.load(f), exe.parent)
+    if names:
+        commit = ""
+        marker = exe.parent / wasm_modules.CLEANROOM_MARKER
+        if marker.is_file():
+            commit = " (btm " + (marker.read_text().splitlines() + ["", ""])[1] + ")"
+        print(f"clean-room modules loaded: {', '.join(names)}{commit}: this run judges them, not the repository's own", flush=True)
+
+
 def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = False, poison: bool = False,
                  steps_per_frame: int | None = None, quirks: str | None = None,
                  save_blockptrs: Path | None = None, roundtrip: str | None = None, both_modes: bool = False,
                  end_of_tick: bool = False, keep_going: bool = False) -> None:
+    report_cleanroom(exe)
     scenarios = scenario_files()
     column = STATE if end_of_tick else DIGEST
     modes = default_modes(both_modes)

@@ -971,6 +971,8 @@ jobs:
 
       - name: Test the module tools
         run: uv run tools/test_wasm_modules.py
+      - name: Test the clean-room module builder
+        run: uv run tools/test_btm_modules.py
 
       - name: Test the fuel metering pass
         run: uv run tools/test_wasm_fuel.py

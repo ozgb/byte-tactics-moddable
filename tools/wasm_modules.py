@@ -239,10 +239,25 @@ def loaded_modules(game, directory):
             if not is_blocked(entry) or (entry["name"] != "presentation" and os.path.exists(os.path.join(directory, f"{entry['name']}.wasm")))]
 
 
+CLEANROOM_MARKER = "cleanroom.txt"
+
+
+def cleanroom_loaded(game, directory):
+    """The names of the modules an exe of directory loads from clean-room files: the blocked entries that have a .wasm there, and the ones its cleanroom.txt names."""
+    names = [e["name"] for e in game["modules"] if is_blocked(e) and e["name"] != "presentation" and os.path.exists(os.path.join(directory, f"{e['name']}.wasm"))]
+    marker = os.path.join(directory, CLEANROOM_MARKER)
+    if os.path.exists(marker):
+        with open(marker) as f:
+            names += [n for n in f.read().split("\n")[0].split() if n not in names]
+    return names
+
+
 def copy_runtime(game, out, dest, cleanroom=None):
     """Copy the manifest and the .wasm of every entry the game loads into dest; the names of the files missing are returned instead when any is.
 
     A module is the built one of out, or the one of cleanroom (a directory of NAME.wasm files) when it has one: that is how a blocked entry gets its clean-room module.
+    The blocked entries' .wasm files that dest holds and this call does not give it are removed, so that a build with no clean-room option never loads modules an earlier one left,
+    and dest's cleanroom.txt names the modules taken from cleanroom (and the btm commit its btm.txt holds), or is removed.
     """
     def source(entry):
         for directory in (cleanroom, out):
@@ -250,15 +265,35 @@ def copy_runtime(game, out, dest, cleanroom=None):
                 return os.path.join(directory, f"{entry['name']}.wasm")
         return None
 
-    wanted = built_modules(game) + [e for e in game["modules"] if is_blocked(e) and e["name"] != "presentation" and cleanroom is not None
-                                      and os.path.exists(os.path.join(cleanroom, f"{e['name']}.wasm"))]
+    def from_cleanroom(entry):
+        return cleanroom is not None and os.path.exists(os.path.join(cleanroom, f"{entry['name']}.wasm"))
+
+    wanted = built_modules(game) + [e for e in game["modules"] if is_blocked(e) and e["name"] != "presentation" and from_cleanroom(e)]
     missing = [f"{entry['name']}.wasm" for entry in wanted if source(entry) is None]
     if missing:
         return missing
     os.makedirs(dest, exist_ok=True)
+    keep = {f"{entry['name']}.wasm" for entry in wanted}
+    for entry in game["modules"]:
+        if is_blocked(entry) and entry["name"] != "presentation" and f"{entry['name']}.wasm" not in keep:
+            try:
+                os.remove(os.path.join(dest, f"{entry['name']}.wasm"))
+            except FileNotFoundError:
+                pass
     shutil.copyfile(GAME_MODULES, os.path.join(dest, "modules.json"))
     for entry in wanted:
         shutil.copyfile(source(entry), os.path.join(dest, f"{entry['name']}.wasm"))
+    marker = os.path.join(dest, CLEANROOM_MARKER)
+    names = [e["name"] for e in wanted if from_cleanroom(e)]
+    if names:
+        commit = ""
+        if os.path.exists(os.path.join(cleanroom, "btm.txt")):
+            with open(os.path.join(cleanroom, "btm.txt")) as f:
+                commit = f.read().strip()
+        with open(marker, "w") as f:
+            f.write(" ".join(names) + "\n" + commit + "\n")
+    elif os.path.exists(marker):
+        os.remove(marker)
     return []
 
 
@@ -775,8 +810,8 @@ def check_tools_game(pins):
 
 
 def check_size(entry, size):
-    """Reasons a module's .wasm of the given size is over its manifest size_budget; none for a blocked entry that has no budget to judge."""
-    if is_blocked(entry) and "size_budget" not in entry:
+    """Reasons a module's .wasm of the given size is over its manifest size_budget; none for a blocked entry: its budgets are provisional, measured from a clean-room module in the game, and the oracle gate judges without them."""
+    if is_blocked(entry):
         return []
     budget = entry.get("size_budget")
     if not isinstance(budget, int) or budget <= 0:

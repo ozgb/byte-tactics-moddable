@@ -1070,22 +1070,28 @@ MODERN_EXE = os.environ.get("BT_EXE") or os.path.join(wm.ROOT, "build", "modern"
 GAME_DIRS = [os.path.expanduser(p) for p in ("~/.ta", "~/.local/share/Steam/steamapps/common/Total Annihilation",
                                              "~/.steam/steam/steamapps/common/Total Annihilation")]
 GAME_DIR = next((d for d in [os.environ.get("BT_GAME_DIR", "")] + GAME_DIRS if d and os.path.isdir(d)), None)
+RESERVE_LAUNCHER = os.path.join(os.path.dirname(MODERN_EXE), "reserve_launcher.exe")
 
 
 @unittest.skipUnless(os.path.isfile(MODERN_EXE) and shutil.which("wine") and GAME_DIR, "needs build/modern/TotalA.exe, wine and the game's DLLs (BT_GAME_DIR)")
 class LoaderRefusalTests(unittest.TestCase):
-    """The built exe stops with the message, before any module runs, when the modules.json beside it is not its manifest."""
+    """The built exe stops with the message, before any module runs, when the modules.json beside it is not its manifest or the load data range is taken."""
 
-    def play(self, manifest):
+    def play(self, manifest, launcher=()):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy2(MODERN_EXE, d)
+            if launcher:
+                shutil.copy2(RESERVE_LAUNCHER, d)
             for name in os.listdir(GAME_DIR):
                 if name.lower().endswith(".dll"):
                     shutil.copy2(os.path.join(GAME_DIR, name), d)
+            runtime = os.path.join(os.path.dirname(MODERN_EXE), "wasmtime_host.dll")
+            if os.path.isfile(runtime):
+                shutil.copy2(runtime, d)
             with open(os.path.join(d, "modules.json"), "wb") as f:
                 f.write(manifest)
             env = dict(os.environ, WINEDEBUG="-all")
-            return subprocess.run(["wine", "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
+            return subprocess.run(["wine", *launcher, "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
                                   env=env, timeout=120)
 
     def test_the_exe_refuses_a_changed_manifest(self):
@@ -1102,6 +1108,17 @@ class LoaderRefusalTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("modules.json is empty", r.stderr)
         self.assertIn(wm.RUNTIME_FIX, r.stderr)
+
+    @unittest.skipUnless(os.path.isfile(RESERVE_LAUNCHER) and os.path.isfile(os.path.join(os.path.dirname(MODERN_EXE), "wasmtime_host.dll")),
+                         "needs build/modern/reserve_launcher.exe and the WASM runtime (cmake --build build/modern, then --target wasm_runtime)")
+    def test_the_exe_refuses_a_taken_load_data_range(self):
+        with open(wm.GAME_MODULES, "rb") as f:
+            manifest = f.read()
+        low, size = json.loads(manifest)["load_data"]
+        taken = low + size // 2
+        r = self.play(manifest, ("reserve_launcher.exe", hex(taken), "0x10000"))
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn(f"the load data range {low:#x} to {low + size:#x} is taken", r.stderr)
 
 
 def presentation_wat(entry, extra_imports="", extra_exports="", skip=None):

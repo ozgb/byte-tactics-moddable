@@ -194,12 +194,12 @@ static inline int* FindDamageValue(DamageTable* table, char* name)
     DamageTableEntry* last = table->v.End();
     while (first != last) {
         DamageTableEntry* mid = first + (last - first) / 2;
-        if (less(mid->name.ptr, name))
+        if (less((const char*)LoadNativeIfLoadData((unsigned)mid->name.ptr), name))
             first = mid + 1;
         else
             last = mid;
     }
-    if (first == table->v.End() || less(name, first->name.ptr))
+    if (first == table->v.End() || less(name, (const char*)LoadNativeIfLoadData((unsigned)first->name.ptr)))
         return 0;
     return &first->value;
 }

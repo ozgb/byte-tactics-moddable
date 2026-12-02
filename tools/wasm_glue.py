@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import replayschema
 import wasm_modules
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +41,14 @@ WINDOW = 0x8000
 TABLE_SLOTS = 32
 WORDS = ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"]
 REGION_WORD = "g_region"
+HOSTED_REGIONS = {
+    "economy": ("EconomyAttach(world, region)", "EconomyShutdown()"),
+    "los_radar": ("LosRadarAttach(region)", "LosRadarShutdown()"),
+    "players": ("PlayersAttach(region)", "PlayersShutdown()"),
+}
+REGION_NOT_STATIC = {
+    "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
+}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
 BLOCKED = {
@@ -82,6 +91,9 @@ LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model"), ("scripts", "CreateOb
                   ("scripts", "CreatePlayerObjectState", "model"), ("scripts", "CreatePlayerObjectState", "data"),
                   ("scripts", "SetCob", "data")}
 LOAD_DATA_KINDS = {"model", "cob"}
+LOAD_DATA_RECORDED_AS_OBJECT = {
+    ("scripts", "ObjectStateSize", "model"): "features' recordings name the model of a feature, which no holder of the load kinds names, as an Object3do object (docs/replay-format.md), so the schema keeps the object form and the glue passes its address",
+}
 
 BANK_SERVICES = {"BankOpenAccount": "HapiBank_OpenAccount", "BankSetInteger": "HapiBank_SetIntegerItem",
                  "BankGetInteger": "HapiBank_GetIntegerItem"}
@@ -246,11 +258,16 @@ class Slot:
         self.subsystem, self.name, self.conv, self.ret, self.params = subsystem, name, conv, ret, params
         args, result = schema.slot(subsystem, name)
         self.specs = []
+        self.schema_specs = []
         for i, (ctype, pname) in enumerate(params):
             spec = args.get(pname)
             if spec is None:
                 spec = next((a for a in args.values() if a.get("index") == i), None)
-            self.specs.append(spec or {})
+            spec = spec or {}
+            self.schema_specs.append(spec)
+            if (subsystem, name, pname) in LOAD_DATA_RECORDED_AS_OBJECT:
+                spec = {"mode": "load", "load": "model"}
+            self.specs.append(spec)
         self.result = result or {}
 
     def signature(self, imported=False):
@@ -494,12 +511,32 @@ def event_cap(header_type):
     return expr
 
 
+RESULT_IS_BYTES = {("pathfinding", "Poll"): "out"}
+
+
+def counted_size(subsystem, slot, name, mode, spec, base):
+    """The bytes of an out buffer to copy back when the slot's result says how much of it the module wrote, else None."""
+    if slot.ret == "void" or pointer(slot.ret):
+        return None
+    limit = spec.get("length") or spec.get("capacity") or spec.get("count")
+    if mode == "units-buffer":
+        return f"GlueCount(slotArgs[0].i32, {limit}) * sizeof({base})"
+    if mode == "bytes-out" and "resultElem" in spec:
+        return f"GlueCount(slotArgs[0].i32, {limit}) * {replayschema.SIZES[spec['resultElem']]}"
+    if RESULT_IS_BYTES.get((subsystem, slot.name)) == name:
+        return f"GlueCount(slotArgs[0].i32, {limit})"
+    return None
+
+
 def slot_thunk(w, subsystem, index, slot, glue):
     """The native function the seam holds in WASM mode for one module slot."""
     w(f"{slot.decl(f'Glue{pascal(subsystem)}{slot.name}')}")
     w("{")
+    hosted = HOSTED_REGIONS.get(subsystem)
     w(f"    GlueModule* glue = &{glue};")
-    w("    unsigned mark = GlueScratchMark();")
+    if hosted and slot.name == "Init":
+        w(f"    {hosted[0]};")
+    w("    unsigned mark = GlueScratchMark(glue);")
     count = max(len(slot.params), 0 if slot.ret == "void" else 1)
     w(f"    wasmtime_val_raw_t slotArgs[{max(count, 1)}];")
     w("    slotArgs[0].i64 = 0;")
@@ -531,6 +568,18 @@ def slot_thunk(w, subsystem, index, slot, glue):
             w(f"    slotArgs[{i}].i32 = (int)LoadAddress({name});")
         elif mode in ("object", "load", "pending", "weapon"):
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
+        elif mode == "array" and spec.get("dir") == "in":
+            event = spec["from"]
+            kinds = spec["count"]
+            w(f"    unsigned {name}Count = 0;")
+            for j, (kind, member) in enumerate(sorted(kinds.items())):
+                struct, field = member.split(".")
+                w(f"    {'if' if j == 0 else 'else if'} ({event}->kind == {kind})")
+                w(f"        {name}Count = (unsigned)((const {struct}*){event})->{field};")
+            w(f"    if ({name}Count > {spec['max']}u)")
+            w(f"        {name}Count = {spec['max']}u;")
+            w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {name}Count * sizeof({spec['elem']}), 1);")
+            w(f"    slotArgs[{i}].i32 = (int){name}At;")
         elif mode == "region":
             w(f"    glue->region = (void*){name};")
             w(f"    slotArgs[{i}].i32 = (int)GlueObject(glue, {index}, {name});")
@@ -543,12 +592,15 @@ def slot_thunk(w, subsystem, index, slot, glue):
         elif mode in ("bytes-in", "bytes-out", "units-buffer", "scratch", "structs"):
             length = spec.get("length") or spec.get("capacity") or spec.get("count")
             unit = "1" if mode in ("bytes-in", "bytes-out") else f"sizeof({base})"
+            if mode == "bytes-out" and "resultElem" in spec:
+                unit = str(replayschema.SIZES[spec["resultElem"]])
             size = f"(unsigned)({length}) * {unit}"
             copy_in = 1 if mode in ("bytes-in", "structs") else 0
             w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {size}, {copy_in});")
             w(f"    slotArgs[{i}].i32 = (int){name}At;")
             if mode != "bytes-in" and not ctype.startswith("const "):
-                after.append(f"    GlueOut((void*){name}, {name}At, {size});")
+                counted = counted_size(subsystem, slot, name, mode, spec, base)
+                after.append(f"    GlueOut((void*){name}, {name}At, {counted or size});")
         elif mode == "outptr":
             kind_base = ctype.replace("const ", "").rstrip("*").strip()
             w(f"    unsigned {name}At = GlueIn(glue, {index}, *{name}, sizeof({kind_base}), 0);")
@@ -579,6 +631,8 @@ def slot_thunk(w, subsystem, index, slot, glue):
                 for field, _ in fields:
                     after.append(f"    GlueOutPointer(glue, {index}, (void*){name}, offsetof({base}, {field}));")
     w(f"    GlueCall(glue, {index}, slotArgs, {count});")
+    if hosted and slot.name == "Shutdown":
+        w(f"    {hosted[1]};")
     for line in after:
         w(line)
     w("    GlueScratchRelease(mark);")
@@ -596,7 +650,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
 def timed_native(w, subsystem, index, slot, glue, native):
     w(f"{slot.decl(f'Glue{pascal(subsystem)}Timed{slot.name}')}")
     w("{")
-    w("    unsigned long long start = host_time_counter();")
+    w("    unsigned long long start = GlueTimedStart();")
     call = f"{native}->{slot.name}({', '.join(n for _, n in slot.params)})"
     if slot.ret == "void":
         w(f"    {call};")
@@ -729,6 +783,11 @@ def tables(manifest, all_seams, digest):
     w()
     w("namespace {")
     w()
+    w("unsigned GlueCount(int result, int limit)")
+    w("{")
+    w("    return result < 0 ? 0u : result > limit ? (unsigned)limit : (unsigned)result;")
+    w("}")
+    w()
     w("constexpr unsigned GlueMax(unsigned a, unsigned b)")
     w("{")
     w("    return a > b ? a : b;")
@@ -847,12 +906,33 @@ def build():
     return text, tables(manifest, all_seams, wasm_modules.manifest_digest(text.encode()))
 
 
+def load_data_mismatches(all_seams):
+    """The slot arguments of LOAD_DATA_ARGS that the schema does not annotate as load data, except the listed ones.
+
+    A slot the host calls takes its argument through LoadAddress only when the schema says mode load;
+    the import side reads LOAD_DATA_ARGS alone, so a slot missing from the schema would pass a block object.
+    """
+    found = []
+    for subsystem, slots in all_seams.items():
+        for slot in slots:
+            for (ctype, pname), spec in zip(slot.params, slot.schema_specs):
+                key = (subsystem, slot.name, pname)
+                if key in LOAD_DATA_ARGS and key not in LOAD_DATA_RECORDED_AS_OBJECT and spec.get("mode") != "load":
+                    found.append(key)
+    return sorted(found)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    bad = load_data_mismatches(seams(Schema()))
+    if bad:
+        for subsystem, slot, arg in bad:
+            print(f"{subsystem}.{slot}: argument {arg} is in LOAD_DATA_ARGS but the schema does not annotate it mode load")
+        return 1
     manifest_text, tables_text = build()
     targets = [(wasm_modules.GAME_MODULES, manifest_text), (TABLES, tables_text)]
     stale = []

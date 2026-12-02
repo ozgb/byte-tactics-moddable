@@ -15,7 +15,8 @@ a copy of an ordinary link whose stubs fault when reached (see stub_traps).
 
 An exe built from this tree runs its modules in WASM and is given wasmtime_host.dll, modules.json and the .wasm of every module
 that manifest builds from its directory (`cmake --build <dir> --target wasm_runtime` makes them); `--native-modules` runs it with
-`-modules=native` instead.
+`-modules=native` instead. `--modules NAME[,NAME...]` (default: BT_MODULES) runs only the named modules in WASM and the rest as native code
+(`-modules=NAME[,NAME...]`): the isolated check of one clean-room module, not a gate.
 
 `--record <subsystem>[:first:last]` runs instance 1 of a scenario with the game's `-record` switch and copies the
 `replay-<subsystem>.txt` it writes when it exits to the run's directory (docs/replay-format.md, "A play-test recording").
@@ -87,21 +88,24 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import noorig
 import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "tools/playtest"
 OUT = ROOT / "build/playtest"
 def wasm_runtime(directory):
-    """The files an exe of directory needs to run its modules in WASM: the runtime, the manifest and every module it builds."""
+    """The files an exe of directory needs to run its modules in WASM: the runtime, the manifest and every module it loads: the ones it builds, and the clean-room .wasm of a blocked entry that has one there."""
     manifest = directory / "modules.json"
     with open(manifest if manifest.is_file() else wasm_modules.GAME_MODULES) as f:
         game = json.load(f)
-    return ["wasmtime_host.dll", "modules.json", *(f"{entry['name']}.wasm" for entry in wasm_modules.built_modules(game))]
+    return ["wasmtime_host.dll", "modules.json", *(f"{entry['name']}.wasm" for entry in wasm_modules.loaded_modules(game, directory))]
 
 
 ACCESS_LOG_FILES = ("accesslog.attr", "accesslog.items", "accesslog.defer")
 NATIVE_MODULES_SWITCH = "-modules=native"
+MODULES_SWITCH = "-modules="
+MODULE_NAME = re.compile(r"[A-Za-z0-9_]+")
 ZERO_FILL_SWITCH = "-memset=0"
 POISON_SWITCH = "-memset=0xcdcdcdcd"
 TESTCOMMANDS_FILE = "testcommands.txt"
@@ -634,8 +638,7 @@ class Instance:
             args += ["-testrecord"]
         if self.run.testmode:
             args += [POISON_SWITCH if self.run.poison else ZERO_FILL_SWITCH]
-        if self.run.native_modules and runs_wasm_modules(self.run.exes[min(self.index, len(self.run.exes)) - 1]):
-            args += [NATIVE_MODULES_SWITCH]
+        args += modules_switches(self.run.exes[min(self.index, len(self.run.exes)) - 1], self.run.native_modules, self.run.modules)
         if self.run.windowed:
             args += ["-d"]
         if self.dumps_frames():
@@ -1095,7 +1098,7 @@ class Run:
                  framedump: bool = False, blockscan_verify: bool = False, record: str | None = None,
                  testdisplay: str | None = None, testreplay: str | None = None, testcommands: bool = False,
                  testrecord: bool = False, testpresent: str | None = None, testfeed: str | None = None,
-                 testmodule: str | None = None):
+                 testmodule: str | None = None, modules: str | None = None):
         self.number = number
         self.name = name
         self.scenario = scenario
@@ -1121,6 +1124,7 @@ class Run:
         self.windowed = windowed
         self.xserver = xserver
         self.native_modules = native_modules
+        self.modules = modules
         self.framedump = framedump
         self.record = record
         self.put = put or []
@@ -1454,6 +1458,25 @@ def check_record(spec: str, known: set[str]) -> str | None:
     return None
 
 
+def check_modules(spec: str) -> str | None:
+    """Why spec is not a --modules value (names joined by commas), or None when it is."""
+    names = spec.split(",")
+    if not all(MODULE_NAME.fullmatch(n) for n in names):
+        return "takes module names joined by commas, such as features or features,players"
+    if len(set(names)) != len(names):
+        return "names a module twice"
+    return None
+
+
+def modules_switches(exe: Path, native_modules: bool, modules: str | None) -> list[str]:
+    """The -modules switch of a game of exe: native for every module, or the named modules in WASM, or none (an exe that is not of this tree takes none)."""
+    if not runs_wasm_modules(exe):
+        return []
+    if native_modules:
+        return [NATIVE_MODULES_SWITCH]
+    return [MODULES_SWITCH + modules] if modules else []
+
+
 def runs_wasm_modules(exe: Path) -> bool:
     """Is exe a build of this tree (it has its CMake build directory beside it), which runs its modules in WASM unless told otherwise?"""
     return (exe.parent / "CMakeCache.txt").is_file()
@@ -1476,6 +1499,7 @@ def resolve_exes(values: list[str]) -> list[list[tuple[str, Path]]]:
                 if not path.exists():
                     hint = BUILD_HINTS.get(item)
                     raise SystemExit(f"{path} is missing" + (f": build it with {hint}" if hint else ""))
+                noorig.refuse(path)
                 parts.append((tag, path))
             out.append(parts)
     return out
@@ -1689,6 +1713,8 @@ def main() -> None:
                     help="--testmode: copy the file PATH of the run's game copy (relative to the game directory) to the same path in the run's directory when the run ends, if it exists; repeatable")
     ap.add_argument("--native-modules", action="store_true", default=os.environ.get("BT_NATIVE_MODULES") == "1",
                     help="run the exes of this tree with -modules=native: their modules run as native code, and the WASM runtime files are not needed (default on when BT_NATIVE_MODULES=1)")
+    ap.add_argument("--modules", metavar="NAME[,NAME...]", default=None,
+                    help="run the exes of this tree with -modules=NAME[,NAME...]: only the named modules run in WASM and the rest as native code (default: BT_MODULES; not a gate; not with --native-modules)")
     ap.add_argument("--framedump", action="store_true",
                     help="run the exes of this tree with -framedump: each `shot` step dumps the frame last presented to <run>/<name>.bin, and runs of one scenario are compared")
     ap.add_argument("--windowed", action="store_true",
@@ -1787,6 +1813,13 @@ def main() -> None:
     for tool in tools:
         if not shutil.which(tool):
             raise SystemExit(f"{tool} is not installed")
+    if args.modules is not None and args.native_modules:
+        ap.error("--modules cannot be combined with --native-modules")
+    modules = args.modules if args.modules is not None else os.environ.get("BT_MODULES") or None
+    if args.native_modules:
+        modules = None
+    if modules is not None and (why := check_modules(modules)):
+        ap.error(f"--modules {why}")
     exes = resolve_exes(args.exe)
     if not args.native_modules:
         for parts in exes:
@@ -1852,7 +1885,7 @@ def main() -> None:
                                 args.testrecord and sc is testmode,
                                 args.testpresent if sc is testmode else None,
                                 args.testfeed if sc is testmode else None,
-                                args.testmodule if sc is testmode else None))
+                                args.testmodule if sc is testmode else None, modules))
     parallel = args.parallel or min(3, len(runs))
     template = template_prefix()
     dplay = directplay_prefix() if any(sc.directplay for sc in scenarios) else None

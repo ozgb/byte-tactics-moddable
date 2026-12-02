@@ -15,6 +15,8 @@ The pilot that set this process is #800: `specs/wind_meteors.md` on btm main is 
 
 The setup is done when `uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta` passes and a smoke session (`docs/cleanroom.md`, "First real session", with `sleep` as the command) returns `equal` for the 3.1c module.
 
+The in-game tier check of one clean-room module alone, with the repository's other modules native, is `uv run tools/reference.py --check --tier --both-modes --modules NAME --exe build/modern/TotalA.exe --game-dir ~/.ta` (`-modules=NAME`, #1437): never a gate pass, and its result line names the modules.
+
 ## 1. Read
 
 Read, for the subsystem:

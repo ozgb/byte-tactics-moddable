@@ -95,6 +95,7 @@ uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/test
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.ignore-null-death-record.txt --game-dir ~/.ta
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-ai.patrol-null-enemy-skip.txt --game-dir ~/.ta
 uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.skip-empty-yardmap.txt --game-dir ~/.ta
+uv run tools/playtest.py --exe build/modern/TotalA.exe --testmode reference/tests/quirks-units.initial-order-missing-field-zero.txt --game-dir ~/.ta
 ```
 
 Each runs to the last tick. With the `quirks` line removed, the exe faults at the guard's tick, as 3.1c does, and
@@ -269,6 +270,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | allied-victory | Metal Heck | 4 | 2400 | Game type 3: players 0 and 1 allied against players 2 and 3, whose commanders self-destruct, so allied victory ends the run early |
 | commander-death | The Pass | 2 | 1800 | The human Arm commander self-destructs, so commander death ends the run about 150 ticks later |
 | commander-respawn | Lava Highground | 2 | 600 | Game type 3 with `commander_death 2`: the first human Arm commander self-destructs and a new one is placed on a lava map, so the respawn runs its height check |
+| console-burnall-big-map | Icy Bergs | 2 | 40 | Console: `burnall` on the largest map the suite plays (774,400 cells), the features module's worst tick: its fuel is about one for each cell of the map |
 | console-economy | The Pass | 2 | 200 | Console: resources (`atm`, `nometal`, `noenergy`, `give`), the share commands, the AI toggle (`ai`) and the player switches (`control`, `view`) |
 | console-edge | The Pass | 2 | 1500 | Console: `edge` cuts the playable width and height in at tick 2, so the computer players' build range is smaller from tick 990, and puts them back with its defaults at tick 1200 |
 | console-features | The Pass | 2 | 300 | Console: `feature`, `burnone`, `burnall`, `treedeath`, `meteor` (a shower, meteors on and off) and `sealevel` |
@@ -288,6 +290,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-full-moon | Full Moon | 8 | 9000 | Eight players on Full Moon, alternating sides, five minutes |
 | eight-greenhaven | Greenhaven | 8 | 5400 | Eight Arm players on Greenhaven, random start positions, three minutes |
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
+| features-forest-fire | Cavedog Links CC | 2 | 7100 | Eight silos spawned on Cavedog Links CC launch nukes at its forests, timed to land in one tick, so 1,411 trees burn together (the pool of 2,048 spots is two thirds full), up to 31 of them spread their fire in one tick and all 1,411 burn out in one tick: the features module's worst tick for fire, whose fuel `tools/reference.py` reports as "fuel max" |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
 | long-greenhaven-8p | Greenhaven | 8 | 54000 | Eight players on Greenhaven in two allied teams of four for 54000 ticks (thirty minutes), a long run |
 | los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
@@ -359,6 +362,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | commander-respawn | judged | - |
 | conditions-dark-side | judged | - |
 | conditions-shore-to-shore | judged | - |
+| console-burnall-big-map | judged | - |
 | console-economy | judged | - |
 | console-edge | judged | - |
 | console-features | judged | - |
@@ -378,6 +382,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | eight-full-moon | judged | - |
 | eight-greenhaven | judged | - |
 | eight-pincushion-teams | judged | - |
+| features-forest-fire | judged | - |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
@@ -496,6 +501,7 @@ pool plays every scenario once in WASM and once native (each line ends its name 
 the sound logs, frames, saves, block pointer scans and fuel are judged per mode and their lines start with the mode),
 and it exits 0 only when both modes do. The first difference in either mode stops every run of the pool, and its `DIFF`
 line names the mode. `--tier` is still one mode, unless it is given `--both-modes` too.
+`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 46 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
 Every game run of a `--check` holds one of the machine's run slots for its whole run: `bt-gate-slot-<i>` files in `$XDG_RUNTIME_DIR`
 (`/tmp` without it), each taken with `flock`, so that a slot is free again when its holder dies. There are half the CPUs of them, at most
 `GATE_SLOTS` (10, beside `MAX_PARALLEL`; `BT_GATE_SLOTS` overrides), and all the gates on the machine together play at most that
@@ -622,18 +628,20 @@ round trip run scans and checks block pointers as the full run does. Last it bui
 (`build/coverage`) and plays `tools/coverage.py --check` on it, so a coverage link that breaks or a stale
 `data/coverage.csv` shows at the next periodic run. Then, each on a fresh prefix, it plays `tools/test_matchsetup.py`
 (whose checks need Wine), then `tools/test_wasm_modules.py LoaderRefusalTests` (the exe refusing a `modules.json`
-from another tree, which CI skips for want of the game's DLLs; a skip fails the run) and, with `--replay`, `tools/replay.py --check`, which records every stored seam call
+from another tree, which CI skips for want of the game's DLLs; a skip fails the run), then `tools/presentationgate.py --check
+--native` (every stored presentation recording in every scope against the stored sound, UI, command and display logs, which no
+pull request's CI plays) and, with `--replay`, `tools/replay.py --check`, which records every stored seam call
 recording again and compares it, so that recordings a change made stale show too (pull request CI replays only the
 stored files). The replay check takes about 37 minutes, so it is a flag; the nightly run passes it, and without it the
 comment has no replay field. `run` prints the comment text and posts nothing:
 
 ```
-Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n> equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, replay: <n> of <n> equal
+Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n> equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, presentation: <n> of <n> equal, replay: <n> of <n> equal
 ```
 
 The maintainer posts it on #632 and adds the play-tests (`tools/playtest.py` smoke, full, mp and music) and their results.
 A run that fails appends `, both modes exit <n>`, `, round trip exit <n>`, `, coverage exit <n>`, `, match setup exit <n>`,
-`, loader refusal exit <n>` or `, replay exit <n>`, and names round trip block pointer
+`, loader refusal exit <n>`, `, presentation exit <n>` or `, replay exit <n>`, and names round trip block pointer
 problems in parentheses after the round trip count.
 
 **A periodic failure is fixed afterwards, not by freezing merges.** The maintainer files it at once
@@ -688,7 +696,8 @@ on one run and not on the next, because where the heap lies differs from run to 
 field, its wildcard row covers only the misaligned words: a word whose offset in the allocation, modulo sizeof(T), is the
 offset of one of those fields is judged, and the gate fails on it unless a pair row of the holder has its target and an
 offsets entry that holds its offset. The wildcard row of such a holder is `not-a-pointer`, and its pair rows of another class
-need no wildcard row.
+need no wildcard row. In a WASM run the slots of the `OrderTableEntry` and `DamageTableEntry` vectors hold module addresses, which the scan cannot tell from native
+ones (where they land depends on the host's heap), so `check_scans` does not judge those slots there; a native run still does.
 
 ## Zero fill and poison mode
 
@@ -724,7 +733,7 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 45 scenarios of the `GATE_TIER` constant of
+`--tier` is the same `--check` restricted to the 46 scenarios of the `GATE_TIER` constant of
 `tools/reference.py`, 39,861 ticks of the 381,571 that the suite's 103 scenarios play (10.4%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
@@ -779,6 +788,7 @@ upper bound. Replay parts pick their recordings from it.
 | allied-victory | 4 | 360 |
 | commander-death | 2 | 360 |
 | conditions-dark-side | 2 | 3200 |
+| console-burnall-big-map | 2 | 40 |
 | console-economy | 2 | 200 |
 | console-features | 2 | 300 |
 | console-sight | 2 | 200 |

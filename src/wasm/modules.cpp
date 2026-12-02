@@ -33,6 +33,9 @@ struct Loaded {
     unsigned fuelMax;
     int fuelMaxTick;
     int haveFuel;
+    unsigned loadFuel;
+    int loadFuelTick;
+    int haveLoadFuel;
 };
 
 const unsigned kLoadedCapacity = 16;
@@ -41,6 +44,8 @@ Loaded s_loaded[kLoadedCapacity];
 unsigned s_loadedCount;
 
 int s_wasm;
+int s_nestingWritten;
+int s_nestingWrapped;
 int s_testRun;
 wl_loader* s_loader;
 int s_timing;
@@ -240,6 +245,24 @@ void CheckManifest(const char* manifest)
     ModulesFatal(text);
 }
 
+int HasModuleFile(const char* exe, const GlueModule* glue)
+{
+    char wasm[320];
+    sprintf(wasm, "%s%s.wasm", exe, glue->def->name);
+    FILE* file = fopen(wasm, "rb");
+    if (file == nullptr)
+        return 0;
+    fclose(file);
+    return 1;
+}
+
+int IsLoadable(const char* exe, const GlueModule* glue)
+{
+    if (!glue->def->blocked)
+        return 1;
+    return strcmp(glue->def->name, "presentation") != 0 && HasModuleFile(exe, glue);
+}
+
 void LoadModule(const char* exe, GlueModule* glue)
 {
     char wasm[320];
@@ -308,6 +331,13 @@ void Start(const char* only)
     const wl_layout* layout = wl_get_layout(s_loader);
     if (!layout->has_block || layout->block_size != kSimBlockBytes || layout->block_max != kSimBlockCeilingBytes)
         LoaderFatal("modules", "the manifest's block does not match the game's sim block");
+    if (!layout->has_load_data)
+        LoaderFatal("modules", "the manifest has no load_data region");
+    if (!host_mem_reserve_at((void*)layout->load_data_base, layout->load_data_size)) {
+        sprintf(text, "the load data range %#x to %#x is taken in the process, so a native pointer could equal a load address",
+                layout->load_data_base, layout->load_data_base + layout->load_data_size);
+        LoaderFatal("modules", text);
+    }
     if (!wl_create_memory(s_loader))
         LoaderFatal("modules", wl_error(s_loader));
     s_memory.base = wl_memory_base(s_loader);
@@ -315,8 +345,6 @@ void Start(const char* only)
     s_memory.scratch = layout->scratch_base;
     s_memory.scratchSize = layout->scratch_size;
     SimBlockAttach(s_memory.base + layout->block_base);
-    if (!layout->has_load_data)
-        LoaderFatal("modules", "the manifest has no load_data region");
     LoadDataAttach(s_memory.base + layout->load_data_base, layout->load_data_base, layout->load_data_size, ModulesFatal);
     unsigned classWords[256];
     unsigned classWordCount = ReplayClassWords(classWords, sizeof classWords / sizeof classWords[0]);
@@ -357,8 +385,8 @@ void Start(const char* only)
                 sprintf(text, "-modules: no module %s in the manifest", name);
                 LoaderFatal("modules", text);
             }
-            if (modules[at]->def->blocked) {
-                sprintf(text, "-modules names it, but its entry is blocked: its default does not build to WASM");
+            if (!IsLoadable(exe, modules[at])) {
+                sprintf(text, "-modules names it, but its entry is blocked and no clean-room %s.wasm is beside the exe", modules[at]->def->name);
                 LoaderFatal(modules[at]->def->name, text);
             }
             if (selected[at]) {
@@ -372,7 +400,7 @@ void Start(const char* only)
         }
     }
     for (unsigned i = 0; i < moduleCount; i++)
-        if (!modules[i]->def->blocked && (only == nullptr || selected[i]))
+        if (IsLoadable(exe, modules[i]) && (only == nullptr || selected[i]))
             LoadModule(exe, modules[i]);
 }
 
@@ -464,6 +492,21 @@ void WriteTiming(unsigned tick)
     }
 }
 
+void WrapNativeForNesting()
+{
+    s_nestingWrapped = 1;
+    unsigned count;
+    GlueModule* const* modules = GlueModules(&count);
+    for (unsigned i = 0; i < count; i++) {
+        int isLoaded = 0;
+        for (unsigned j = 0; j < s_loadedCount; j++)
+            isLoaded |= s_loaded[j].glue == modules[i];
+        int timed = s_timing && !modules[i]->def->blocked;
+        if (!isLoaded && !timed)
+            GlueTimeNative(modules[i]);
+    }
+}
+
 void TimingTick(unsigned tick)
 {
     if (!s_timingStarted) {
@@ -529,15 +572,23 @@ void __stdcall ModulesCheckStatics(unsigned tick)
     LoadDataCheck(tick);
     if (!s_wasm)
         return;
+    if (s_testRun && !s_nestingWrapped)
+        WrapNativeForNesting();
     int fuelChanged = 0;
+    int depth;
+    int depthTick;
+    if (GlueNestingMax(&depth, &depthTick) && depth > s_nestingWritten) {
+        s_nestingWritten = depth;
+        fuelChanged = 1;
+    }
     for (unsigned i = 0; i < s_loadedCount; i++) {
         Loaded& loaded = s_loaded[i];
         unsigned used;
         int loadTick;
-        if (GlueFuelTakeLoad(loaded.glue, &used, &loadTick) && (!loaded.haveFuel || used > loaded.fuelMax)) {
-            loaded.haveFuel = 1;
-            loaded.fuelMax = used;
-            loaded.fuelMaxTick = loadTick;
+        if (GlueFuelTakeLoad(loaded.glue, &used, &loadTick) && (!loaded.haveLoadFuel || used > loaded.loadFuel)) {
+            loaded.haveLoadFuel = 1;
+            loaded.loadFuel = used;
+            loaded.loadFuelTick = loadTick;
             fuelChanged = 1;
         }
         if (GlueFuelClose(loaded.glue, &used) && (!loaded.haveFuel || used > loaded.fuelMax)) {
@@ -550,10 +601,17 @@ void __stdcall ModulesCheckStatics(unsigned tick)
     if (fuelChanged) {
         FILE* file = fopen("fuel.txt", "wb");
         if (file != nullptr) {
-            fprintf(file, "bt-fuel 1\n");
-            for (unsigned i = 0; i < s_loadedCount; i++)
+            fprintf(file, "bt-fuel 3\n");
+            if (s_nestingWritten > 0) {
+                GlueNestingMax(&depth, &depthTick);
+                fprintf(file, "-\tnesting\t%d\t%d\n", depth, depthTick);
+            }
+            for (unsigned i = 0; i < s_loadedCount; i++) {
+                if (s_loaded[i].haveLoadFuel)
+                    fprintf(file, "%s\tload\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].loadFuel, s_loaded[i].loadFuelTick);
                 if (s_loaded[i].haveFuel)
-                    fprintf(file, "%s\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].fuelMax, s_loaded[i].fuelMaxTick);
+                    fprintf(file, "%s\ttick\t%u\t%d\n", s_loaded[i].glue->def->name, s_loaded[i].fuelMax, s_loaded[i].fuelMaxTick);
+            }
             fclose(file);
         } else {
             ModulesFatal("testmode: cannot write fuel.txt");

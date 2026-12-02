@@ -1006,24 +1006,18 @@ struct OrderEntryTextView {
 };
 #pragma pack(pop)
 
-static char* s_orderTexts[1024];
+static unsigned s_orderTexts[1024];
 static int s_orderTextCount;
 
 static unsigned OrderTextAddress(const char* text)
 {
     if (text == nullptr)
         return 0;
-    unsigned size = (unsigned)strlen(text) + 1;
-    char* copy = (char*)malloc(size);
-    if (copy == nullptr)
-        abort();
-    else
-        memcpy(copy, text, size);
-    LoadDataRegisterBytes(copy, size);
     if (s_orderTextCount >= 1024)
         abort();
-    s_orderTexts[s_orderTextCount++] = copy;
-    return LoadAddress(copy);
+    unsigned address = LoadDataCopyText(text);
+    s_orderTexts[s_orderTextCount++] = address;
+    return address;
 }
 
 // FUNCTION: 0x43bc90
@@ -1065,8 +1059,7 @@ void ClearOrderTypeTable()
 {
     g_missionOrderTableVec.Clear();
     for (int i = 0; i < s_orderTextCount; i++) {
-        LoadDataUnregister(s_orderTexts[i]);
-        free(s_orderTexts[i]);
+        LoadDataFreeText(s_orderTexts[i]);
     }
     s_orderTextCount = 0;
 }

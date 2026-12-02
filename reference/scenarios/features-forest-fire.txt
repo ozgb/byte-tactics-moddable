@@ -1,0 +1,39 @@
+# Eight nukes land on the forests of Cavedog Links CC in one tick and light 1,411 trees together, so the fires spread to 31 trees in one tick and all 1,411 burn out in one tick; 7100 ticks.
+game_seed 1436
+crt_seed 2436
+view_seed 3436
+map Cavedog Links CC
+start_positions fixed
+ticks 7100
+commander_death 0
+player0.controller human
+player0.side Arm
+player0.metal 900000
+player0.energy 9000000
+player1.controller human
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+spawn 10 0 ARMSILO 640 260
+spawn 10 0 ARMSILO 704 260
+spawn 10 0 ARMSILO 768 260
+spawn 10 0 ARMSILO 832 260
+spawn 10 0 ARMSILO 896 260
+spawn 10 0 ARMSILO 960 260
+spawn 10 0 ARMSILO 1024 260
+spawn 10 0 ARMSILO 1088 260
+order 20 0:ARMSILO:1 qbuild MAKENUKE 1
+order 20 0:ARMSILO:2 qbuild MAKENUKE 1
+order 20 0:ARMSILO:3 qbuild MAKENUKE 1
+order 20 0:ARMSILO:4 qbuild MAKENUKE 1
+order 20 0:ARMSILO:5 qbuild MAKENUKE 1
+order 20 0:ARMSILO:6 qbuild MAKENUKE 1
+order 20 0:ARMSILO:7 qbuild MAKENUKE 1
+order 20 0:ARMSILO:8 qbuild MAKENUKE 1
+order 5457 0:ARMSILO:7 attack 11544 2472
+order 5458 0:ARMSILO:6 attack 11752 760
+order 5475 0:ARMSILO:8 attack 11576 1576
+order 5723 0:ARMSILO:4 attack 4584 6808
+order 5748 0:ARMSILO:2 attack 3816 6792
+order 5771 0:ARMSILO:1 attack 3192 6808
+order 5789 0:ARMSILO:3 attack 2648 6776
+order 5817 0:ARMSILO:5 attack 3208 6264

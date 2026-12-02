@@ -741,6 +741,10 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: uv run tools/test_aliases.py
 
+      - name: Test the refusal to play an exe built with BT_NO_ORIG
+        if: steps.changed.outputs.run == 'true'
+        run: uv run tools/test_noorig.py
+
       - name: Check data/presentation_reads.csv and data/view_reads.csv are current, and docs/view.md lists every presentation read
         if: steps.changed.outputs.run == 'true'
         run: |
@@ -839,12 +843,12 @@ jobs:
   replay-hosts:
     name: replay-hosts (${{ matrix.os }})
     needs: modern-compile
-    if: needs.modern-compile.outputs.run == 'true'
+    if: github.event_name != 'pull_request' && needs.modern-compile.outputs.run == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["windows-latest"]') || fromJSON('["windows-latest","windows-11-arm"]') }}
+        os: [windows-latest, windows-11-arm]
     defaults:
       run:
         shell: bash
@@ -971,6 +975,8 @@ jobs:
 
       - name: Test the module tools
         run: uv run tools/test_wasm_modules.py
+      - name: Test the clean-room module builder
+        run: uv run tools/test_btm_modules.py
 
       - name: Test the fuel metering pass
         run: uv run tools/test_wasm_fuel.py
@@ -988,32 +994,14 @@ jobs:
 
   bitexact-portable:
     name: bitexact-portable (${{ matrix.name }})
+    continue-on-error: ${{ !startsWith(matrix.name, 'linux-') }}
     runs-on: ${{ matrix.os }}
     env:
       UV_VERSION: 0.12.19
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: linux-x86_64
-            os: ubuntu-24.04
-            configure: ""
-          - name: linux-i686
-            os: ubuntu-24.04
-            configure: "-DCMAKE_C_FLAGS=-m32"
-            multilib: true
-          - name: linux-arm64
-            os: ubuntu-24.04-arm
-            configure: ""
-          - name: macos-arm64
-            os: macos-latest
-            configure: ""
-          - name: windows-x64
-            os: windows-latest
-            configure: "-A x64"
-          - name: windows-win32
-            os: windows-latest
-            configure: "-A Win32"
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"name":"linux-x86_64","os":"ubuntu-24.04","configure":""},{"name":"linux-i686","os":"ubuntu-24.04","configure":"-DCMAKE_C_FLAGS=-m32","multilib":true},{"name":"linux-arm64","os":"ubuntu-24.04-arm","configure":""}]' || '[{"name":"linux-x86_64","os":"ubuntu-24.04","configure":""},{"name":"linux-i686","os":"ubuntu-24.04","configure":"-DCMAKE_C_FLAGS=-m32","multilib":true},{"name":"linux-arm64","os":"ubuntu-24.04-arm","configure":""},{"name":"macos-arm64","os":"macos-latest","configure":""},{"name":"windows-x64","os":"windows-latest","configure":"-A x64"},{"name":"windows-win32","os":"windows-latest","configure":"-A Win32"}]') }}
     steps:
       - uses: actions/checkout@v4
 

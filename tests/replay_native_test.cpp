@@ -2064,6 +2064,8 @@ const char* EnterNested(const ReplayText& actual)
 
 }
 
+void (*g_deliverHook)(int module);
+
 #include "replay_services.h"
 
 int CommandArgs::Count() { return count; }
@@ -10511,6 +10513,136 @@ int CoreHost(const char* callsPath, const char* outPath)
     return 0;
 }
 
+namespace {
+
+GlueModule* g_nestUnits;
+GlueModule* g_nestPlayers;
+int g_nestToken[4];
+unsigned g_nestHandle;
+unsigned g_nestArgument;
+unsigned g_nestShared;
+int g_nestFailures;
+long long g_nestUnitsLeft;
+long long g_nestPlayersLeft;
+
+void NestCheck(bool ok, const char* what)
+{
+    printf("%s: %s\n", ok ? "PASS" : "FAIL", what);
+    if (!ok)
+        g_nestFailures++;
+}
+
+unsigned NestSlot(GlueModule* glue, const char* name)
+{
+    for (unsigned i = 0; i < glue->def->slotCount; i++)
+        if (strcmp(glue->def->slots[i], name) == 0)
+            return i;
+    printf("FAIL: no slot %s\n", name);
+    exit(2);
+}
+
+long long NestFuelLeft(GlueModule* glue)
+{
+    wasmtime_val_raw_t a[1];
+    a[0].i64 = 0;
+    wl_call(glue->loader, glue->module, &glue->fuelGet, a, 1);
+    return a[0].i64;
+}
+
+void NestCall(GlueModule* glue, const char* slot, int first, int second)
+{
+    wasmtime_val_raw_t a[2];
+    a[0].i32 = first;
+    a[1].i32 = second;
+    GlueCall(glue, NestSlot(glue, slot), a, 2);
+}
+
+void NestHook(int code)
+{
+    void* native = nullptr;
+    switch (code) {
+    case 1:
+        g_nestHandle = GlueHandleOf(&g_nestToken[0]);
+        g_nestUnitsLeft = NestFuelLeft(g_nestUnits);
+        g_nestPlayersLeft = NestFuelLeft(g_nestPlayers);
+        GlueScratchMark(g_nestPlayers);
+        g_nestArgument = GlueHandleOf(&g_nestToken[3]);
+        NestCall(g_nestPlayers, "UpdatePlayerHead", 2, 0);
+        NestCheck(GlueNativeOf("t", g_nestHandle, &native) == nullptr && native == &g_nestToken[0], "the caller's handle is valid after the nested call returns");
+        NestCheck(NestFuelLeft(g_nestUnits) == g_nestUnitsLeft, "the caller's fuel counter did not move while the callee ran");
+        NestCheck(NestFuelLeft(g_nestPlayers) < g_nestPlayersLeft - 1000, "the callee burned from its own counter");
+        break;
+    case 2:
+        NestCheck(GlueNativeOf("t", g_nestArgument, &native) == nullptr && native == &g_nestToken[3], "a handle made for the callee's argument is in the callee's table");
+        NestCheck(GlueHandleOf(&g_nestToken[1]) == g_nestArgument + 1, "the callee's own table holds nothing of the caller's");
+        NestCall(g_nestPlayers, "UpdatePlayerBody", 1000, 0);
+        break;
+    case 3:
+        g_nestHandle = GlueHandleOf(&g_nestToken[0]);
+        NestCall(g_nestPlayers, "UpdatePlayerHead", 4, 0);
+        NestCheck(GlueNativeOf("t", g_nestShared, &native) == nullptr && native == &g_nestToken[2], "a handle the re-entered call got is valid in the outer call after it returns");
+        break;
+    case 4:
+        NestCall(g_nestUnits, "FindUnitTypeId", 5, 0);
+        break;
+    case 5:
+        NestCheck(GlueNativeOf("t", g_nestHandle, &native) == nullptr && native == &g_nestToken[0], "a module re-entered through another module shares its outer call's table");
+        g_nestShared = GlueHandleOf(&g_nestToken[2]);
+        break;
+    case 8:
+        g_nestHandle = GlueHandleOf(&g_nestToken[0]);
+        NestCall(g_nestPlayers, "UpdatePlayerHead", 9, 0);
+        break;
+    case 9:
+        g_nestShared = GlueHandleOf(&g_nestToken[1]);
+        NestCall(g_nestUnits, "FindUnitTypeId", 10, 0);
+        break;
+    case 10:
+        NestCall(g_nestPlayers, "UpdatePlayerHead", 11, 0);
+        break;
+    case 11:
+        NestCheck(GlueNativeOf("t", g_nestShared, &native) == nullptr && native == &g_nestToken[1], "a module re-entered a second time shares its outermost call's table");
+        NestCall(g_nestUnits, "FindUnitTypeId", 12, 0);
+        break;
+    case 12:
+        NestCheck(GlueNativeOf("t", g_nestHandle, &native) == nullptr && native == &g_nestToken[0], "and so does the other module, five calls deep");
+        break;
+    case 6:
+        NestCall(g_nestPlayers, "UpdatePlayerHead", 7, 0);
+        break;
+    case 7:
+        NestCall(g_nestUnits, "FindUnitTypeId", 6, 0);
+        break;
+    }
+}
+
+void NestRunaway(const char* errorClass, const char* text)
+{
+    (void)errorClass;
+    bool ok = strstr(text, "past the cap of") != nullptr && strstr(text, "units.FindUnitTypeId > players.UpdatePlayerHead > units.FindUnitTypeId") != nullptr;
+    printf("%s: a call past the cap is refused with the stack in its message: %s\n", ok ? "PASS" : "FAIL", text);
+    exit(ok && g_nestFailures == 0 ? 0 : 1);
+}
+
+int NestingTest(const char* directory)
+{
+    ReplayWasmReloadPair(directory, "units", "players");
+    g_simGlobals = (SimGlobals*)SimAlloc(sizeof(SimGlobals));
+    g_game = (Game*)SimAlloc(sizeof(Game));
+    g_nestUnits = GlueFind("units");
+    g_nestPlayers = GlueFind("players");
+    g_deliverHook = NestHook;
+    NestCall(g_nestUnits, "FindUnitTypeId", 1, 0);
+    NestCall(g_nestUnits, "FindUnitTypeId", 3, 0);
+    NestCall(g_nestUnits, "FindUnitTypeId", 8, 0);
+    ReplayWasmSetTrapHook(NestRunaway);
+    NestCall(g_nestUnits, "FindUnitTypeId", 6, 0);
+    printf("FAIL: the runaway recursion was not refused\n");
+    return 1;
+}
+
+}
+
 int main(int argc, char** argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -10525,6 +10657,8 @@ int main(int argc, char** argv)
         }
         return CoreHost(argv[arg + 2], argv[arg + 3]);
     }
+    if (arg + 1 < argc && strcmp(argv[arg], "--nesting") == 0)
+        return NestingTest(argv[arg + 1]);
     if (arg + 1 < argc && strcmp(argv[arg], "--wasm") == 0) {
         ReplayWasmSelect(argv[arg + 1]);
         printf("replaying against the WASM module %s\n", argv[arg + 1]);

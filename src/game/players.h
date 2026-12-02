@@ -35,6 +35,7 @@ void __stdcall UpdateBlink();
 int __stdcall PlayersApply(const PlayersEventHeader* event, unsigned int size);
 void __stdcall CompactPlayerRanks();
 unsigned int __stdcall PlayersRegionSize(const PlayersMapInfo* info);
+void __stdcall PlayersAttach(void* region);
 void __stdcall PlayersInit(const PlayersMapInfo* info, void* region, unsigned int size);
 void* __stdcall PlayersShutdown();
 void __stdcall PlayersWriteState(const StateWriter* writer);

@@ -70,7 +70,8 @@ the exe, or `--map`) fails on a holder without it, and on a holder whose T has n
 can look like a heap address on one run and not on the next. The rule holds both ways. A T with no pointer, `Ref` or vtable
 field in the layout has a wildcard row that covers every word. A T with such a field has one that covers only the words whose
 offset in the allocation, modulo sizeof(T), is not the offset of one of those fields (a packed T works the same way): the
-misaligned words that straddle fields. A word at a field's offset is judged: a pair row of the holder with the same target
+misaligned words that straddle fields. In a WASM run the slots of an OrderTableEntry or DamageTableEntry vector hold module
+addresses, not native ones, so those are not judged there (MODULE_ADDRESS_ELEMENTS). A word at a field's offset is judged: a pair row of the holder with the same target
 and an offsets entry that holds the word's offset must cover it, or the scan fails the gate (`check_scans`). A wildcard
 row of such a holder has the class not-a-pointer, and its pair rows of any other class need no wildcard row.
 """
@@ -109,6 +110,7 @@ LAYOUT_FLAG = ["-Xclang", "-fdump-record-layouts-complete"]
 VECTOR_MEMBER = re.compile(r"\?(?:[A-Za-z_]\w*@|\?[0-9A-Z])\?\$BlockVector@(E|F|[UV]\w+|U\?\$Ref@[UV]\w+@@)@@")
 VECTOR_PRIMITIVES = {"E": "unsigned char", "F": "short"}
 ELEMENT_HEADERS = ("src/util/vec3.h", "src/map/los_lines.h", "src/map/los_tables.h", "src/ai/player_ai.h", "src/orders/order_type_entry.h")
+MODULE_ADDRESS_ELEMENTS = frozenset({"OrderTableEntry", "DamageTableEntry"})
 POINTER_FIELD = re.compile(r"\*|\bRef<|vtable pointer")
 
 
@@ -811,11 +813,14 @@ def offset_in(spec: str, offset: int) -> bool:
 
 
 def uncovered(scanned: list[Resolved], rows: list[dict],
-              judged: dict[str, tuple[int, frozenset[int]] | None] | None = None) -> list[Resolved]:
+              judged: dict[str, tuple[int, frozenset[int]] | None] | None = None,
+              module_slots: frozenset[str] = frozenset()) -> list[Resolved]:
     """The scanned words no row covers, one per distinct word.
 
     A holder with a wildcard row covers every word, except in a `judged` holder (see judged_holders): there a word at a
-    pointer slot's offset needs a pair row of its target, and every word is uncovered where T has no layout."""
+    pointer slot's offset needs a pair row of its target, and every word is uncovered where T has no layout.
+    A holder in `module_slots` is one whose slots a WASM module filled with module addresses, which the scan cannot tell
+    from native ones: its slot words are not judged."""
     holders = {r["holder"] for r in rows if is_wild(r)}
     judged = judged or {}
     out = []
@@ -826,6 +831,8 @@ def uncovered(scanned: list[Resolved], rows: list[dict],
                 continue
             slots = judged[s.holder]
             if slots is not None and s.offset % slots[0] not in slots[1]:
+                continue
+            if slots is not None and s.holder in module_slots:
                 continue
             if slots is not None and any(r["holder"] == s.holder and r["target"] == s.target and not is_wild(r)
                                          and offset_in(r["offsets"], s.offset) for r in rows):
@@ -844,8 +851,10 @@ def describe_uncovered(missing: list[Resolved]) -> list[str]:
 
 
 def check_scans(texts: dict[str, str | None], map_path: Path, build_dir: Path,
-                rows: list[dict] | None = None) -> list[str]:
-    """The problems of a gate run's blockptrs.txt files against data/block_pointers.csv, as lines."""
+                rows: list[dict] | None = None, wasm: bool = False) -> list[str]:
+    """The problems of a gate run's blockptrs.txt files against data/block_pointers.csv, as lines.
+
+    With `wasm`, the slots of MODULE_ADDRESS_ELEMENTS vectors hold WASM addresses and are not judged as native ones."""
     problems = ["%s: no blockptrs.txt (did the exe run with -blockscan?)" % n for n, t in texts.items() if t is None]
     scans = []
     for name, text in texts.items():
@@ -871,7 +880,8 @@ def check_scans(texts: dict[str, str | None], map_path: Path, build_dir: Path,
     judged = {}
     if any(r.holder in held for r in resolved):
         judged = judged_holders(namer, vector_layouts(namer, build_dir))
-    missing = uncovered(resolved, listed, judged)
+    module_slots = frozenset(f for f, e in held.items() if wasm and e in MODULE_ADDRESS_ELEMENTS)
+    missing = uncovered(resolved, listed, judged, module_slots)
     return problems + describe_uncovered(missing)
 
 
@@ -980,7 +990,9 @@ def main() -> None:
     if args.sources:
         scans = read_scans(args.sources)
     else:
+        import noorig
         import reference
+        noorig.refuse(args.exe)
         failed: dict[str, str] = {}
         texts = play_suite(args.exe.resolve(), args.game_dir, args.parallel or reference.default_parallel(),
                            args.scenario, failed)

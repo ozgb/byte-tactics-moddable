@@ -1816,10 +1816,15 @@ unsigned int __stdcall LosRadarRegionSize(const LosRadarMapInfo* map)
     return (unsigned int)map->unitSlots * sizeof(LosSightCache);
 }
 
-void __stdcall LosRadarInit(const LosRadarMapInfo*, void* region, unsigned int)
+void __stdcall LosRadarAttach(void* region)
 {
     s_sight = static_cast<LosSightCache*>(region);
     SimBlockTrack(reinterpret_cast<void**>(&s_sight));
+}
+
+void __stdcall LosRadarInit(const LosRadarMapInfo*, void* region, unsigned int)
+{
+    LosRadarAttach(region);
 }
 
 void* __stdcall LosRadarShutdown()

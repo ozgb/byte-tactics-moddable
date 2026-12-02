@@ -4031,7 +4031,7 @@ static void VisitFx()
 static void VisitScript(unsigned i, const unsigned char* script)
 {
     char path[112];
-    unsigned table = ReadU32At((unsigned)script, SCRIPT_TABLE);
+    unsigned table = (unsigned)LoadNativeIfLoadData(ReadU32At((unsigned)script, SCRIPT_TABLE));
     unsigned pieces = ReadRefAt((unsigned)script, SCRIPT_PIECES);
     unsigned objectState = ReadRefAt((unsigned)script, SCRIPT_OBJECT_STATE);
     unsigned pieceCount = 0;
@@ -4146,7 +4146,7 @@ static void VisitWeaponTable(const char* path, unsigned table)
     for (unsigned k = 0; k < n; k++) {
         unsigned entry = first + k * WEAPON_ENTRY_SIZE;
         FormatPath(field, "%s[%u].name", path, k);
-        VisitString(field, (const char*)ReadU32At(entry, 0));
+        VisitString(field, (const char*)LoadNativeIfLoadData(ReadU32At(entry, 0)));
         FormatPath(field, "%s[%u].value", path, k);
         VisitU32(field, ReadU32At(entry, 4));
     }

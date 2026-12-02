@@ -26,7 +26,7 @@ replay rules it was judged under in `rules`: the imports answered as pure querie
 whenever the module asks, in any count or order) and the arguments no callee reads (the `y` of the position the reclaim
 scan passes to `los_radar.GetMapCellAtPosition`, which the scan leaves unset). The scenario route's result has `scope: scenarios`.
 
-A blocked entry has no budgets, so its module is judged without them: check-module does not judge its size, and the replayer
+A blocked entry's budgets are provisional, measured from a clean-room module in the game, so its module is judged without them: check-module does not judge its size, and the replayer
 runs it with the largest fuel budget (`--no-budgets`, 2147483647 a tick). Its result has `budgets: not_judged`, and the
 summary line says so; every other result has `budgets: judged`. `--manifest` judges against another game manifest than
 wasm/modules.json (recordings route only): check-module, the replayer and the blocked test all read it.
@@ -153,7 +153,7 @@ def manifest_modules(build: Path) -> list[str]:
 
 
 def blocked(subsystem: str, manifest: Path = MANIFEST) -> bool:
-    """Whether the subsystem's entry of the game manifest is blocked: its default does not build to WASM, so no scenario can load a module of it, and it has no budgets."""
+    """Whether the subsystem's entry of the game manifest is blocked: its default does not build to WASM, so no scenario can load a module of it, and its provisional budgets are not judged."""
     for entry in json.loads(manifest.read_text())["modules"]:
         if entry["name"] == subsystem:
             try:

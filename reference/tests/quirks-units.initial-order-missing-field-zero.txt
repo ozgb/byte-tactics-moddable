@@ -1,0 +1,12 @@
+# Raid on Vetes holds a build order that names no z; the flag makes the number it leaves out read 0 instead of the earlier order's z.
+game_seed 461
+crt_seed 1461
+view_seed 2461
+game_type 1
+campaign Battle Tactics - Arm Short
+map Raid on Vetes
+difficulty 0
+ticks 30
+player0.controller human
+player1.controller human
+quirks 3.1c +units.initial-order-missing-field-zero

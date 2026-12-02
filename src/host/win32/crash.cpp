@@ -701,9 +701,14 @@ void __cdecl FormatSystemInfo(char* dest, int destLen)
     memset(buf + 1, 0, 1999);
 
     now = time(NULL);
-    localTimeCopy = *localtime(&now);
+    const struct tm* localTime = localtime(&now);
     p = buf + strlen(buf);
-    sprintf(p, "Time: %s", asctime(&localTimeCopy));
+    if (localTime != nullptr) {
+        localTimeCopy = *localTime;
+        sprintf(p, "Time: %s", asctime(&localTimeCopy));
+    } else {
+        sprintf(p, "Time: %ld seconds since the epoch\n", (long)now);
+    }
 
     userNameSize = 300;
     if (GetUserNameA(userName, &userNameSize) == 0) {
@@ -741,9 +746,14 @@ void __cdecl FormatSystemInfo(char* dest, int destLen)
 
     HANDLE hMod = GetModuleHandleA(NULL);
     IMAGE_NT_HEADERS* pNT = (IMAGE_NT_HEADERS*)((char*)hMod + ((IMAGE_DOS_HEADER*)hMod)->e_lfanew);
-    gmTimeCopy = *gmtime((time_t*)&pNT->FileHeader.TimeDateStamp);
+    const struct tm* gmTime = gmtime((time_t*)&pNT->FileHeader.TimeDateStamp);
     p = buf + strlen(buf);
-    sprintf(p, "UTC link time: %08lx - %s", pNT->FileHeader.TimeDateStamp, asctime(&gmTimeCopy));
+    if (gmTime != nullptr) {
+        gmTimeCopy = *gmTime;
+        sprintf(p, "UTC link time: %08lx - %s", pNT->FileHeader.TimeDateStamp, asctime(&gmTimeCopy));
+    } else {
+        sprintf(p, "UTC link time: %08lx\n", pNT->FileHeader.TimeDateStamp);
+    }
 
     p = buf + strlen(buf);
     sprintf(p, "Library version %d. Library date %s\n",

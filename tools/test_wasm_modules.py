@@ -583,6 +583,46 @@ class RuntimeCopyTests(unittest.TestCase):
             self.assertEqual(os.listdir(dest), [])
 
 
+    def test_a_clean_room_directory_replaces_a_built_module_and_gives_a_blocked_entry_its_own(self):
+        with tempfile.TemporaryDirectory() as built, tempfile.TemporaryDirectory() as clean, tempfile.TemporaryDirectory() as dest:
+            for directory, name, text in ((built, "alpha.wasm", b"built"), (clean, "alpha.wasm", b"clean"), (clean, "beta.wasm", b"beta")):
+                with open(os.path.join(directory, name), "wb") as f:
+                    f.write(text)
+            self.assertEqual(wm.copy_runtime(self.GAME, built, dest, clean), [])
+            self.assertEqual(sorted(os.listdir(dest)), ["alpha.wasm", "beta.wasm", "cleanroom.txt", "modules.json"])
+            with open(os.path.join(dest, "alpha.wasm"), "rb") as f:
+                self.assertEqual(f.read(), b"clean")
+            self.assertEqual([e["name"] for e in wm.loaded_modules(self.GAME, dest)], ["alpha", "beta"])
+            self.assertEqual([e["name"] for e in wm.loaded_modules(self.GAME, built)], ["alpha"])
+
+    def test_a_stale_blocked_module_is_removed_when_no_clean_room_directory_is_given(self):
+        with tempfile.TemporaryDirectory() as built, tempfile.TemporaryDirectory() as clean, tempfile.TemporaryDirectory() as dest:
+            for directory, name in ((built, "alpha.wasm"), (clean, "beta.wasm")):
+                with open(os.path.join(directory, name), "wb") as f:
+                    f.write(b"x")
+            with open(os.path.join(clean, "btm.txt"), "w") as f:
+                f.write("abc123\n")
+            self.assertEqual(wm.copy_runtime(self.GAME, built, dest, clean), [])
+            self.assertTrue(os.path.exists(os.path.join(dest, "beta.wasm")))
+            self.assertEqual(wm.cleanroom_loaded(self.GAME, dest), ["beta"])
+            with open(os.path.join(dest, "cleanroom.txt")) as f:
+                self.assertEqual(f.read(), "beta\nabc123\n")
+            self.assertEqual(wm.copy_runtime(self.GAME, built, dest), [])
+            self.assertEqual(sorted(os.listdir(dest)), ["alpha.wasm", "modules.json"])
+            self.assertEqual(wm.cleanroom_loaded(self.GAME, dest), [])
+
+    def test_the_presentation_is_never_a_clean_room_module_of_the_runtime(self):
+        game = {"modules": [{"name": "presentation", "blocked": "x"}]}
+        with tempfile.TemporaryDirectory() as clean, tempfile.TemporaryDirectory() as dest:
+            with open(os.path.join(clean, "presentation.wasm"), "wb") as f:
+                f.write(b"x")
+            self.assertEqual(wm.copy_runtime(game, clean, dest, clean), [])
+            self.assertEqual(wm.loaded_modules(game, clean), [])
+
+    def test_a_blocked_entry_with_a_size_budget_is_still_not_judged_by_size(self):
+        self.assertEqual(wm.check_size({"name": "m", "blocked": True, "size_budget": 10}, 11), [])
+
+
 BUILT = os.path.join(wm.OUT, "wind_meteors.wasm")
 OBJECTS = os.path.join(wm.OUT, "wind_meteors")
 
@@ -786,6 +826,23 @@ class GlueManifestTests(unittest.TestCase):
     def test_every_subsystem_has_an_entry(self):
         self.assertEqual([m["name"] for m in self.game["modules"]], self.glue.MODULES + [self.glue.PRESENTATION])
 
+    def test_every_load_data_slot_argument_is_annotated_or_listed(self):
+        self.assertEqual(self.glue.load_data_mismatches(self.seams), [])
+
+    def test_an_unannotated_load_data_slot_argument_is_refused(self):
+        slot = next(s for s in self.seams["scripts"] if s.name == "CreateObjectState")
+        saved = slot.schema_specs
+        slot.schema_specs = [{"mode": "object", "kind": "Object3do"}]
+        try:
+            self.assertEqual(self.glue.load_data_mismatches(self.seams), [("scripts", "CreateObjectState", "model")])
+        finally:
+            slot.schema_specs = saved
+
+    def test_a_listed_object_form_argument_is_passed_as_load_data(self):
+        slot = next(s for s in self.seams["scripts"] if s.name == "ObjectStateSize")
+        self.assertEqual(slot.specs[0], {"mode": "load", "load": "model"})
+        self.assertIn("LoadAddress(model)", self.tables.split("GlueScriptsObjectStateSize(")[1].split("GlueCall")[0])
+
     def test_the_windows_and_table_ranges_do_not_meet(self):
         ranges = [(m["name"], m["data_base"], m["data_base"] + self.game["window"], m["table_base"], m["table_base"] + self.game["table_slots"])
                   for m in self.game["modules"]] + wm.fixture_ranges()
@@ -800,6 +857,42 @@ class GlueManifestTests(unittest.TestCase):
             self.assertEqual(entry["exports"], [n for n in header if n not in entry.get("engine", {})], entry["name"])
             self.assertTrue(set(entry.get("engine", {})) <= set(header), entry["name"])
             self.assertEqual(list(entry["slots"]), entry["exports"], entry["name"])
+
+    def function_body(self, name):
+        start = self.tables.index(name + "(")
+        return self.tables[start:self.tables.index("\n}\n", start)]
+
+    def test_hosted_init_and_shutdown_hand_the_region_to_the_engine_slots(self):
+        for subsystem, (attach, detach) in self.glue.HOSTED_REGIONS.items():
+            p = self.glue.pascal(subsystem)
+            self.assertIn("    " + attach + ";", self.function_body(f"Glue{p}Init"), subsystem)
+            body = self.function_body(f"Glue{p}Shutdown")
+            self.assertIn("    " + detach + ";", body, subsystem)
+            self.assertLess(body.index("GlueCall("), body.index("    " + detach), subsystem)
+
+    def test_every_entry_with_engine_slots_and_a_region_hands_it_over_or_says_why_not(self):
+        for entry in self.game["modules"][:-1]:
+            if entry.get("engine") and self.glue.REGION_WORD in entry["data"]:
+                name = entry["name"]
+                self.assertTrue(name in self.glue.HOSTED_REGIONS or name in self.glue.REGION_NOT_STATIC, name)
+                self.assertFalse(name in self.glue.HOSTED_REGIONS and name in self.glue.REGION_NOT_STATIC, name)
+
+    def test_an_array_argument_is_copied_by_its_count_capped_at_its_max(self):
+        found = 0
+        for subsystem, slots in self.seams.items():
+            for slot in slots:
+                for (_, name), spec in zip(slot.params, slot.specs):
+                    if spec.get("mode") != "array" or spec.get("dir") != "in":
+                        continue
+                    found += 1
+                    body = self.function_body(f"Glue{self.glue.pascal(subsystem)}{slot.name}")
+                    self.assertIn(f"if ({name}Count > {spec['max']}u)", body)
+                    self.assertIn(f"{name}Count * sizeof({spec['elem']})", body)
+                    self.assertNotIn(f"{name}, sizeof({spec['elem']}), 1)", body)
+                    for member in spec["count"].values():
+                        struct, field = member.split(".")
+                        self.assertIn(f"((const {struct}*){spec['from']})->{field}", body)
+        self.assertGreaterEqual(found, 1)
 
     def test_a_blocked_entry_names_its_reason_and_a_built_one_its_budgets(self):
         for entry in self.game["modules"]:
@@ -977,22 +1070,28 @@ MODERN_EXE = os.environ.get("BT_EXE") or os.path.join(wm.ROOT, "build", "modern"
 GAME_DIRS = [os.path.expanduser(p) for p in ("~/.ta", "~/.local/share/Steam/steamapps/common/Total Annihilation",
                                              "~/.steam/steam/steamapps/common/Total Annihilation")]
 GAME_DIR = next((d for d in [os.environ.get("BT_GAME_DIR", "")] + GAME_DIRS if d and os.path.isdir(d)), None)
+RESERVE_LAUNCHER = os.path.join(os.path.dirname(MODERN_EXE), "reserve_launcher.exe")
 
 
 @unittest.skipUnless(os.path.isfile(MODERN_EXE) and shutil.which("wine") and GAME_DIR, "needs build/modern/TotalA.exe, wine and the game's DLLs (BT_GAME_DIR)")
 class LoaderRefusalTests(unittest.TestCase):
-    """The built exe stops with the message, before any module runs, when the modules.json beside it is not its manifest."""
+    """The built exe stops with the message, before any module runs, when the modules.json beside it is not its manifest or the load data range is taken."""
 
-    def play(self, manifest):
+    def play(self, manifest, launcher=()):
         with tempfile.TemporaryDirectory() as d:
             shutil.copy2(MODERN_EXE, d)
+            if launcher:
+                shutil.copy2(RESERVE_LAUNCHER, d)
             for name in os.listdir(GAME_DIR):
                 if name.lower().endswith(".dll"):
                     shutil.copy2(os.path.join(GAME_DIR, name), d)
+            runtime = os.path.join(os.path.dirname(MODERN_EXE), "wasmtime_host.dll")
+            if os.path.isfile(runtime):
+                shutil.copy2(runtime, d)
             with open(os.path.join(d, "modules.json"), "wb") as f:
                 f.write(manifest)
             env = dict(os.environ, WINEDEBUG="-all")
-            return subprocess.run(["wine", "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
+            return subprocess.run(["wine", *launcher, "TotalA.exe", "testmode"], cwd=d, capture_output=True, text=True, errors="replace",
                                   env=env, timeout=120)
 
     def test_the_exe_refuses_a_changed_manifest(self):
@@ -1009,6 +1108,17 @@ class LoaderRefusalTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("modules.json is empty", r.stderr)
         self.assertIn(wm.RUNTIME_FIX, r.stderr)
+
+    @unittest.skipUnless(os.path.isfile(RESERVE_LAUNCHER) and os.path.isfile(os.path.join(os.path.dirname(MODERN_EXE), "wasmtime_host.dll")),
+                         "needs build/modern/reserve_launcher.exe and the WASM runtime (cmake --build build/modern, then --target wasm_runtime)")
+    def test_the_exe_refuses_a_taken_load_data_range(self):
+        with open(wm.GAME_MODULES, "rb") as f:
+            manifest = f.read()
+        low, size = json.loads(manifest)["load_data"]
+        taken = low + size // 2
+        r = self.play(manifest, ("reserve_launcher.exe", hex(taken), "0x10000"))
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn(f"the load data range {low:#x} to {low + size:#x} is taken", r.stderr)
 
 
 def presentation_wat(entry, extra_imports="", extra_exports="", skip=None):
@@ -1132,6 +1242,65 @@ class PresentationRowTests(unittest.TestCase):
         self.assertTrue(any("lists files.Seek, which the module does not import" in p for p in problems), problems)
         problems = judge(extra_exports='  (func (export "Update"))')
         self.assertTrue(any("exports differ from the manifest" in p for p in problems), problems)
+
+
+class CountedOutBufferTests(unittest.TestCase):
+    """A slot that reports how much of an out buffer it wrote must not copy the rest back over the caller's bytes."""
+
+    @classmethod
+    def setUpClass(cls):
+        import wasm_glue
+        cls.tables = wasm_glue.build()[1]
+
+    def thunk(self, name):
+        start = self.tables.index(" " + name + "(")
+        return self.tables[start:self.tables.index("\n}\n", start)]
+
+    def test_unit_lists_copy_back_the_returned_count(self):
+        for name in ("GlueLosRadarGetVisibleEnemiesInRadius", "GlueLosRadarGetSeenUnitsInRadius", "GlueUnitsGetFactoriesInRadius"):
+            body = self.thunk(name)
+            self.assertIn("GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));", body, name)
+            self.assertNotIn("(unsigned)(capacity) * sizeof(Ref<Unit>));\n    GlueScratchRelease", body, name)
+
+    def test_unit_ids_and_poll_payload_copy_back_the_result(self):
+        self.assertIn("GlueOut((void*)ids, idsAt, GlueCount(slotArgs[0].i32, capacity) * 2);", self.thunk("GlueMapUnitsInRange"))
+        self.assertIn("GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, size));", self.thunk("GluePathfindingPoll"))
+
+    def test_count_is_clamped(self):
+        self.assertIn("return result < 0 ? 0u : result > limit ? (unsigned)limit : (unsigned)result;", self.tables)
+
+
+class ModuleStoredLoadAddressTests(unittest.TestCase):
+    """A save-class slot runs natively on state a clean-room module wrote, so it converts the load addresses the module stored."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(wm.ROOT, "src", "scripts", "cob.cpp")) as f:
+            cls.source = f.read()
+
+    def function(self, header):
+        start = self.source.index(header)
+        end = self.source.index("\n}\n", start)
+        return self.source[start:end]
+
+    def test_the_save_and_load_of_a_script_read_the_table_through_its_native_address(self):
+        for header in ("void CobScript::SaveScriptState(", "int CobScript::LoadScriptState("):
+            body = self.function(header)
+            self.assertIn("LoadNativeIfLoadData((unsigned)table)", body, header)
+            self.assertNotIn("table->", body, header)
+
+    def test_the_native_readers_of_a_script_table_convert_its_load_address(self):
+        for path, header, raw in (
+            ("src/scripts/scripts_state.cpp", "static void WriteScript(", "script->table;"),
+            ("src/harness/harness.cpp", "static void VisitScript(", "ReadU32At((unsigned)script, SCRIPT_TABLE);"),
+            ("src/harness/view_fill.cpp", "static void FillPieces(", "R32(script, SCRIPT_TABLE);"),
+        ):
+            with open(os.path.join(wm.ROOT, *path.split("/"))) as f:
+                source = f.read()
+            start = source.index(header)
+            body = source[start:source.index("\n}\n", start)]
+            self.assertIn("LoadNativeIfLoadData(", body, path)
+            self.assertNotIn("= " + raw, body, path)
 
 
 if __name__ == "__main__":

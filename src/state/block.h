@@ -52,6 +52,9 @@ unsigned int __cdecl SimHighWater();
 // Reserves the sim block if it is not reserved yet.
 void __cdecl SimBlockInit();
 
+// Writes into text (bytes long) what the last sim block allocation that ran out of room asked for and found, clears it and returns 1; returns 0 when there is none.
+int __cdecl SimBlockTakeFailure(char* text, unsigned int bytes);
+
 // The first byte of the sim block, or null before it is reserved.
 void* __cdecl SimBlockBase();
 

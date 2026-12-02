@@ -1,10 +1,22 @@
 #include <windows.h>
+#include <winbase.h>
+#include <winnt.h>
 
 #include "../../../interfaces/host.h"
 
 extern "C" void* HOST_CALL host_mem_reserve(unsigned int size)
 {
     return VirtualAlloc(0, size, MEM_RESERVE, PAGE_READWRITE);
+}
+
+extern "C" int HOST_CALL host_mem_reserve_at(void* addr, unsigned int size)
+{
+    void* got = VirtualAlloc(addr, size, MEM_RESERVE, PAGE_NOACCESS);
+    if (got == addr)
+        return 1;
+    if (got != nullptr)
+        VirtualFree(got, 0, MEM_RELEASE);
+    return 0;
 }
 
 extern "C" void* HOST_CALL host_mem_commit(void* addr, unsigned int size)

@@ -918,7 +918,7 @@ game,platform,call,GetMilliseconds,2
 game,platform,call,GetTickRate,1
 game,platform,call,GetTicks,9
 game,platform,call,GetWindowsUserName,1
-game,platform,call,HarnessTestMode,3
+game,platform,call,HarnessTestMode,4
 game,platform,call,InitDebugSupport,1
 game,platform,call,InitEnvironment,1
 game,platform,call,InitTimers,1
@@ -977,7 +977,7 @@ game,platform,call,host_file_exe_path,3
 game,platform,call,host_file_open_append,1
 game,platform,call,host_file_write,1
 game,platform,call,host_instance_running,1
-game,platform,call,host_log,1
+game,platform,call,host_log,2
 game,platform,call,host_mem_commit,2
 game,platform,call,host_mem_release,2
 game,platform,call,host_mem_reserve,1
@@ -1004,7 +1004,7 @@ game,platform,call,operator delete,6
 game,platform,call,operator new,5
 game,platform,shared_write,Fixed::whole,1
 game,platform,shared_write,Game::logos,1
-game,platform,shared_write,Game::ticks,2
+game,platform,shared_write,Game::ticks,3
 game,platform,shared_write,Point16::x,7
 game,platform,shared_write,Point16::y,7
 game,platform,shared_write,Vec3::x,22
@@ -1732,7 +1732,7 @@ harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
-harness,game,call,LoadNativeIfLoadData,7
+harness,game,call,LoadNativeIfLoadData,10
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -1836,7 +1836,7 @@ harness,game,shared_write,Vec3::x,4
 harness,game,shared_write,Vec3::y,2
 harness,game,shared_write,Vec3::z,4
 harness,game,shared_write,WeaponsSeam::UpdateUnitWeapons,1
-harness,game,shared_write,g_quirks,1
+harness,game,shared_write,g_quirks,2
 harness,los_radar,shared_write,GafFrame::height,3
 harness,los_radar,shared_write,GafFrame::pixelsOrLayers,3
 harness,los_radar,shared_write,GafFrame::transparency,3
@@ -2091,7 +2091,7 @@ harness,platform,shared_write,FilesSeam::OpenRead,1
 harness,platform,shared_write,FilesSeam::Read,1
 harness,platform,shared_write,FilesSeam::Seek,1
 harness,platform,shared_write,GafFrame::pixelsOrLayers,1
-harness,platform,shared_write,Game::ticks,2
+harness,platform,shared_write,Game::ticks,3
 harness,platform,shared_write,LosRadarSeam::Apply,3
 harness,platform,shared_write,LosRadarSeam::ClampWorldPosToTerrain,4
 harness,platform,shared_write,LosRadarSeam::GetMapCell,4
@@ -3821,10 +3821,9 @@ orders,files,call,HapiBank::WriteBox,1
 orders,game,call,EconHandleOf,1
 orders,game,call,EconPublish,1
 orders,game,call,FeaturesPublishRemove,1
-orders,game,call,LoadAddress,1
 orders,game,call,LoadDataAttached,1
-orders,game,call,LoadDataRegisterBytes,1
-orders,game,call,LoadDataUnregister,1
+orders,game,call,LoadDataCopyText,1
+orders,game,call,LoadDataFreeText,1
 orders,game,call,LoadNative,3
 orders,game,call,MovementPublishSetMode,6
 orders,game,call,MovementPublishTarget,6
@@ -4076,6 +4075,9 @@ pathfinding,platform,call,PathGoalDistance,5
 pathfinding,platform,call,operator new,1
 pathfinding,platform,shared_write,PathPoint::x,4
 pathfinding,platform,shared_write,PathPoint::y,4
+pathfinding,platform,shared_write,PathfindingEventHeader::kind,1
+pathfinding,platform,shared_write,PathfindingFinished::count,1
+pathfinding,platform,shared_write,PathfindingProgress::count,1
 pathfinding,platform,shared_write,Point16::x,7
 pathfinding,platform,shared_write,Point16::y,7
 pathfinding,players,shared_write,Point16::x,3
@@ -4129,6 +4131,8 @@ platform,ai,shared_write,Vec3::x,15
 platform,ai,shared_write,Vec3::y,12
 platform,ai,shared_write,Vec3::z,15
 platform,ai,shared_write,WeaponsSeam::FindTargetableProjectile,1
+platform,economy,call,EconomyAttach,1
+platform,economy,call,EconomyShutdown,1
 platform,economy,indirect,CmdNoEnergy,1
 platform,economy,indirect,CmdNoMetal,1
 platform,economy,indirect,CmdSetShareEnergy,1
@@ -4194,7 +4198,7 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,5
+platform,game,call,LoadAddress,6
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataRegisterCob,1
@@ -4208,7 +4212,6 @@ platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1
 platform,game,call,SchedPublish,1
-platform,game,call,SchedRoutes,1
 platform,game,call,SimAlloc,3
 platform,game,call,SimAllocTagged,1
 platform,game,call,SimBlockAttach,1
@@ -4583,6 +4586,8 @@ platform,harness,shared_write,WeaponsSeam::UpdateUnitWeapons,2
 platform,harness,shared_write,WeaponsSeam::WeaponCanReachUnit,2
 platform,harness,shared_write,WindMeteorsSeam::Apply,2
 platform,harness,shared_write,g_randomSeed,2
+platform,los_radar,call,LosRadarAttach,1
+platform,los_radar,call,LosRadarShutdown,1
 platform,los_radar,indirect,CmdRadar,1
 platform,los_radar,shared_write,Game::loadProgress,1
 platform,los_radar,shared_write,Game::losTable,1
@@ -4712,6 +4717,8 @@ platform,pathfinding,shared_write,PathfindingSeam::CellsChanged,1
 platform,pathfinding,shared_write,Point16::x,9
 platform,pathfinding,shared_write,Point16::y,9
 platform,pathfinding,shared_write,Seams::pathfinding,2
+platform,players,call,PlayersAttach,1
+platform,players,call,PlayersShutdown,1
 platform,players,shared_write,Display::availPhys,1
 platform,players,shared_write,FeaturesSeam::FindFeatureAtPos,1
 platform,players,shared_write,LosRadarSeam::ClampWorldPosToTerrain,1
@@ -5039,7 +5046,7 @@ platform,weapons,shared_write,Seams::los_radar,4
 platform,weapons,shared_write,Seams::map,3
 platform,weapons,shared_write,Seams::mission,4
 platform,weapons,shared_write,Seams::scripts,7
-platform,weapons,shared_write,StringRef::ptr,5
+platform,weapons,shared_write,StringRef::ptr,6
 platform,weapons,shared_write,TdfFile::current,1
 platform,weapons,shared_write,TdfFile::flags,1
 platform,weapons,shared_write,Vec3::x,27
@@ -6230,6 +6237,7 @@ scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
 scripts,game,call,LoadAddress,1
 scripts,game,call,LoadNative,8
+scripts,game,call,LoadNativeIfLoadData,3
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
 scripts,game,call,RecordThrustParticles,1
@@ -7539,8 +7547,8 @@ units,game,call,EconPublish,3
 units,game,call,EconPublishLoad,1
 units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
-units,game,call,LoadAddress,1
-units,game,call,LoadNative,3
+units,game,call,LoadAddress,2
+units,game,call,LoadNative,4
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
 units,game,call,MovementPublishSetSpeed,1
@@ -8208,12 +8216,16 @@ weapons,game,call,EconSpend,1
 weapons,game,call,FeaturesPublishDamage,1
 weapons,game,call,GameRand,1
 weapons,game,call,LoadAddress,3
+weapons,game,call,LoadDataAttached,2
+weapons,game,call,LoadDataCopyText,1
+weapons,game,call,LoadDataFreeText,1
 weapons,game,call,LoadDataRegisterFrame,1
 weapons,game,call,LoadDataRegisterTable,1
 weapons,game,call,LoadDataStoreByte,1
 weapons,game,call,LoadGetGafFrame,1
 weapons,game,call,LoadInitGafSequence,1
-weapons,game,call,LoadNative,4
+weapons,game,call,LoadNative,5
+weapons,game,call,LoadNativeIfLoadData,1
 weapons,game,call,LoadStepGafSequence,1
 weapons,game,call,ReadStateWord,1
 weapons,game,call,RecordBuildMenuUpdate,1
@@ -8354,9 +8366,10 @@ weapons,platform,call,TdfRecord::GetRecordName,1
 weapons,platform,call,UsesDataArchives,1
 weapons,platform,call,VectorFromTo,1
 weapons,platform,call,operator delete,1
-weapons,platform,call,operator new,1
+weapons,platform,call,operator new,2
 weapons,platform,call,operator-,3
 weapons,platform,shared_write,Fixed::value,2
+weapons,platform,shared_write,StringRef::ptr,13
 weapons,platform,shared_write,Vec3::x,22
 weapons,platform,shared_write,Vec3::y,14
 weapons,platform,shared_write,Vec3::z,22
@@ -8372,6 +8385,7 @@ weapons,presentation,call,BuildLensFrame,1
 weapons,presentation,call,FindGafEntry,1
 weapons,presentation,call,Load3do,1
 weapons,presentation,call,MirrorObject,1
+weapons,presentation,call,StringRef::ReleaseRef,1
 weapons,presentation,shared_write,Angles16::bank,1
 weapons,presentation,shared_write,Angles16::heading,1
 weapons,presentation,shared_write,Angles16::pitch,1

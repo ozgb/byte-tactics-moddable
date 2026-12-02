@@ -301,15 +301,15 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `data_base`, `table_base` | the module's window and table range (section 2) | loader, required |
 | `exports` | the slot names, in the interface's slot order, without the engine slots | loader; checks |
 | `engine` | `{slot: reason}`, the slots of the interface that stay in the engine (section 6): the host calls the native default for them, and the module does not export them | host; checks |
-| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` and no budgets yet, the host runs the native default for every slot, and the gate judges no fuel or size for a module of it until the entry's budgets are set (the `presentation` entry is blocked in the same way, for the reason section 17 gives) | build and checks; host; gate |
+| `blocked` | the subsystem's default does not build to WASM yet: the reason (a non-empty string), or `true` in the data kit, whose manifest leaves the reason out (it names source files); the loader refuses any other value, `false` included, as a manifest fault, and an entry that is not blocked has no `blocked`. Such an entry has no `.wasm` of the repository's own build, and the host runs the native default for every slot, unless a clean-room `NAME.wasm` of the entry is beside the exe (section 5.1), which the host then loads as it loads any module and runs on the entry's budgets; the gate judges no fuel or size for a module of an entry that has none (the `presentation` entry is blocked in the same way, for the reason section 17 gives, and is never loaded this way) | build and checks; host; gate |
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
 | `majors` | the major of each interface it uses, section 10 | loader |
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
 | `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
-| `fuel_budget` | fuel per tick, section 11; required unless `blocked` | host; loader (its range, 11.3); checks |
-| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked` | checks; loader (a non-negative integer) |
+| `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry's is measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
+| `size_budget` | the most bytes the `.wasm` may be; required unless `blocked`; a blocked entry's is 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
 | `cxx`, `c` | source files of the module in the reference repository | the reference build only; the kit's manifest leaves them out |
 
 A kind is one of `int`, `f32`, `f64`, `void` (a result only), `linear`, `block`, `scratch`, `handle`
@@ -340,12 +340,16 @@ check uses (section 14).
    imports; instantiate it (this runs the start function); look up each name of `exports` as a
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
-   The game loads every manifest entry that is not `blocked`, in manifest order, or with
+   The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
+   (the `presentation` excepted) that has a clean-room `NAME.wasm` beside the exe, or with
    `-modules=<name>[,<name>...]` only the entries named; the others run their native defaults. A name
-   that is not in the manifest, that is `blocked` or that is given twice ends the game at start-up. Before
+   that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
+   `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
+   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules. Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
-   tick the host sets the fuel counter (section 11).
+   tick the host sets the fuel counter (section 11). A slot call made while an import runs is a nested call, and
+   the one rule for it is in section 9.3.
 
 ### 5.2 Refusals
 
@@ -453,10 +457,11 @@ generated from the engine and checked in CI, so the two do not drift; it is also
   error that the reference's `imports` check finds, not something the host detects.
 - **Exactly the slots.** A module exports its slots, the data words, and the two fuel functions
   (section 11), and nothing else.
-- **Nested calls.** The host supports a slot call made while another slot call of the same module
-  is running (an import that calls back into the engine). The handle table and the fuel counter treat
-  only the outermost call as the boundary (sections 8 and 11). A slot call of any module made while an
-  import runs is refused (section 13), except the module's own `Apply` inside its `Emit` (section 9.3), so one module's import cannot reach another WASM module's slot yet.
+- **Nested calls.** The host supports a slot call made while an import runs (an import that calls back
+  into the engine, which calls a slot of the same module or of another): through any slot, of any
+  module, including one already on the call stack, to the depth cap. A module that is not on the stack has its own
+  handle table and its own fuel counter, and one that is shares them with its outer call (sections 8.1 and 11.2). The one rule is in section 9.3, "A slot call made while an import runs".
+  A module must not rely on shared state it read before an import that can call back (section 9.3).
 
 - **Hook points.** Every slot's doc comment ends with a `Hooks:` line: the synced mod hooks of
   [#1](https://github.com/ozgb/byte-tactics-moddable/issues/1) that attach to that call, or
@@ -522,6 +527,7 @@ one byte of the record's layout; it is not an argument kind.
   | features | `Feature.object` | the 3D model of the feature type, which features never reads and passes, as the 32 bits the field holds, to `scripts.ObjectStateSize` |
   | scripts, weapons | `ModelPiece.object` | a node of the loaded 3D model of the unit's type, the start of a piece of its model state |
   | units | `UnitModel.model` (`Game.types[N]`) | the first node of the loaded 3D model of unit type N, which units passes to `scripts.CreatePlayerObjectState` |
+  | units | `UnitDef.data` | the compiled script of the unit type, which units passes to `scripts.SetCob` and `scripts.CreatePlayerObjectState`; 0 for a type with no script |
   | scripts | the `model` argument of `scripts.CreateObjectState` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | the first node of a loaded 3D model |
   | scripts | `CobScript.table` | the compiled script of the unit's type, as `scripts.SetCob` stored it |
   | scripts | the `data` argument of `scripts.SetCob` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | a loaded compiled script, which `CobScript.table` holds once `SetCob` has run |
@@ -530,6 +536,7 @@ one byte of the record's layout; it is not an argument kind.
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
   | weapons | `DebrisFace.texPic` | a frame of that table, which weapons writes from `GetGafFrame`'s result |
   | weapons | `GafSrc1.ptr` to `GafSrc3.ptr`, `GafSources.ptr` | sequences of the fx GAF (`Game.src1` to `Game.src3`, `Game.sources`) |
+  | weapons | `DamageTableEntry.name` (`WeaponDef.table`'s entries) | the name of a damage table entry, a zero-terminated string in load data that a module reads and never writes; the host copies each name into the `load_data` region when it loads the weapon types and the field holds the copy's address, never a block offset (the native build keeps its native pointers) |
   | weapons | `GafLists.ptr` | the three explosions of `Game.lists`, frame tables the engine makes at load rather than reads from a GAF |
 
   A module gets these addresses from such fields, from the GAF services (section 9.3) and from the
@@ -552,7 +559,12 @@ one byte of the record's layout; it is not an argument kind.
   | a face, 32 bytes | the fill colour (0); the number of vertices (4); the pointer to its 16-bit vertex indices (12); the flags word (28), whose bit 0 says the face is textured, bit 1 that it takes its picture from a sequence and bit 2 that it is shaded; the picture word (16), the number of the face's sequence (its index and duration) when bit 1 is set, else 0 or a pointer to a frame of load data (a texture) or to a string of the model; the sequence (24), a pointer to a frame table when bit 1 is set; the texture kind (20), whose low byte is the kind of the sequence |
 
   The faces of a node are in the order the game holds them once loaded, which is not the order of the file (the loader
-  sorts them): a module reads that order from the copy and never computes it. A pointer field of a model that is not in
+  sorts them): a module reads that order from the copy and never computes it. The host writes the picture word (16, the
+  sequence's index and duration, 4 bytes) of each face whose bit 1 is set, and sets the sequence (24) to 0 when the game's
+  sequence ends, once per tick: after the game steps its sequences, which is after phase 5 (features) and before the wind
+  phase, so a module that reads a face after the wind phase reads the word the game holds. The host writes it into every copy it made of a model with such
+  a face, from the game's own model, so that the copy always shows what native code reads; a module never writes these
+  words, and the host writes no other word of a copy after it made it. A pointer field of a model that is not in
   the list above is not one a module may follow.
 
   A loaded compiled script (a unit type's `.cob` file) is load data in the same way: the host copies the whole file, as
@@ -630,7 +642,7 @@ behaviour is the contract the existing module was built against.
   slot argument of mode `handle` becomes a handle, `text` a copy in scratch, an object in the block (`object`, `weapon`,
   `load`, `pending`, or a pointer with no mode) its address, `region` its address and the `g_region` word (8.2),
   `world` nothing (the host keeps the world view and a module reaches it through the view's imports), an `event` a
-  scratch copy of at most the inbox's largest payload, a buffer with its length a scratch copy of that many elements,
+  scratch copy of at most the inbox's largest payload, an `array` the first `count` elements of the argument, where `count` is the member of the event's payload that the kind names (`PathfindingProgress.count` and `PathfindingFinished.count` for `ApplyPathEvent`'s `waypoints`, 0 for any other kind), at most the argument's `max` (64), a buffer with its length a scratch copy of that many elements,
   and a pointer to a record a scratch copy of the record, copied back unless it is only read. Each pointer field of a copied record (a member of pointer type in the interface header's struct) is turned from a native pointer into a linear address on the way in and back into a native pointer on the way out, with 0 staying 0, and an address outside the memory is refused. An interface import's
   pointer argument is checked to lie in the memory, a `handle` one to be live, and an argument the callee writes a pointer
   through has that pointer turned back into an address.
@@ -646,6 +658,12 @@ position, a radius, flags, the output buffer and its capacity in units) is the s
 - It returns the number of units found, which may be above `capacity`.
 - It writes the first `min(count, capacity)` units to `out`, each as a block offset (section 7.1), in
   the order the engine finds them, and writes nothing past `capacity`.
+- The host copies back to the caller's buffer only what the result says the module wrote, at most
+  `capacity` entries: the bytes of `out` after the first `min(count, capacity)` units are not changed,
+  as when a native module is the callee. A module must not rely on the bytes it leaves unwritten
+  being copied back, and a caller may keep its own contents there. The same holds for `map.UnitsInRange`
+  (`ids`, its result is the number of ids written) and for `pathfinding.Poll` (`out`, its result is the
+  payload's size in bytes, at most `size`).
 - A caller sizes the buffer for the most the list can hold: the engine's list of units has each unit
   once, so a buffer of one entry per slot of the unit pool never gets a count above its capacity.
 
@@ -657,7 +675,9 @@ A **handle** is how the engine gives a module a thing the module can only hand b
 a TDF record, a bank of saved-game items (`HapiBank`).
 
 - It is an opaque `u32`: index plus 1 into a table the host keeps; 0 is the null handle.
-- It is valid **only until the outermost slot call returns**. The host clears its table then, so a
+- It is valid **only until the outermost slot call returns**: the call of the module that is not made while the same module is
+  on the call stack. A call made while an import runs of a module that is not on the stack has a table of its own, released when that
+  call returns, and one of a module that is on the stack shares its outermost call's table (section 9.3). The host clears the table then, so a
   handle kept in the block, in a static or in a `TdfFile` that outlives the call is garbage later,
   and a later call may give the same number to something else.
 - Within one outermost call, the same engine object always has the same handle. The table holds 32
@@ -837,55 +857,67 @@ event leaves the call answered as of economy's last run. The engine's
 call that delivers units' inbox at once has no import: only units' handling of the unit states the network receives
 makes it, and that stays in the engine, so no module makes it and no slot matches it.
 
-**A call into another module during an import is refused.** A slot call of any WASM module made while an import runs,
-such as an import of the table above whose callee is another WASM module, does nothing: the glue refuses it with
-`slot <name>: called inside an import` (section 13), and the game ends once the outer call returns. A core refuses it
-the same way. A synchronous call between two modules waits on a nesting rule for the fuel and handle boundaries of
-both, which comes with the first two modules that call each other and both build.
+**A slot call made while an import runs.** An import hands control to the engine, and the engine's code behind it may call a slot of
+any module, as 3.1c does, synchronously, inside the importing call: an import of the table above whose callee is another module,
+a publish (`Emit`) that the engine delivers at once, a delivery of a phase driver (`SchedPassDeliver`), an interface import (9.2)
+that reaches another subsystem. The engine cannot queue or defer these calls without changing the order of what happens. A WASM
+module's slot call made this way is supported, and one rule governs every such call, between two modules, from a module back
+into itself, and from a core:
+
+- **Nesting.** The call is made on the callee's instance as a call from the engine's own code is. The caller's call is suspended at
+  the import, with its linear memory, its globals and its stack as they were, and goes on when the callee returns. The callee runs
+  to its end first, and may itself make imports that call further slots.
+- **Re-entry.** A module may be called while it is already on the call stack, through any of its slots and through any other
+  module: a module's slot, suspended at an import, may find the module's `Apply` (or any other slot) running on top of it, because
+  its own `Emit` was delivered at once to its own inbox, because a delivery to its own inbox runs inside the import, or because another
+  module's handler, called by the engine inside the first module's import, calls it. What the re-entered call wrote to the module's
+  memory is there when the suspended call goes on.
+- **Fuel.** Each module has its own counter (section 11). A call burns from the counter of the module it runs in, and the caller's
+  counter does not move while the callee runs, so each budget measures its own module's work and a module that is swapped for another
+  cannot push its caller over its budget. A module re-entered while it is on the stack burns from the one counter it has, which the
+  call it interrupted has not reset (the host does not reset it within a tick), so the pair never burns more than one budget. A call
+  that runs its module's counter below zero is out of fuel, as a single call would be.
+- **Handles.** A call of a module that is not on the call stack has a handle table of its own (section 8.1): empty when the call
+  begins, and released, with every handle in it, when the call returns. A call of a module that is already on the stack shares the
+  table of its outermost call on the stack: a handle the suspended call holds at the import stays valid in the re-entered call and after
+  it, a handle the re-entered call gets is valid in the suspended call after the import returns, and the table's 32 entries are
+  shared between them. A handle names an object in the table of the call that got it, so a call that has a table of its own does not
+  see the handles of the call that suspended at the import.
+- **Depth.** The only cap is one total depth of the call stack of module calls: at most 16 slot calls of WASM modules are on the
+  stack at once, a module that is on it several times counting each call. In 3.1c the deepest stack, over the conformity suite with
+  every module as WASM, is 8 module calls, and the cap is that and a margin: it is there to stop a runaway recursion, and a call
+  of a conforming module never reaches it. A call that would be the one past the cap does not run: the glue refuses it with
+  `slot <name>: called past the cap of 16 module calls on the stack: <module>.<slot> > <module>.<slot> > ...` (section 13), the
+  names being the calls on the stack from the outermost, and the game ends once the outer call returns.
+- **A trap** at any level, or a fuel overrun, ends the game, as a trap of a single call does.
+- **Recording.** A replay judges a module alone (section 15). A nested call is two lines in its recording: the import of the caller
+  holds the answer the engine gave, and the call of the callee, when the callee is the module judged, is a `c` line under the `i`
+  line of that import (`docs/replay-format.md`, "The phase driver"); the replay compares its event, its size and its result.
+
+**A module's shared state may have changed when an import returns.** An import that can reach another module's slot, or the module's
+own, can change the state the module shares with them: the block's records, the fields of the units, the economy, and what a nested
+`Apply` wrote. A module therefore never keeps a value it read from shared state before such an import and uses it after the import
+returns: it reads again. Every import of an interface group (9.2), `Emit`, and `SchedPassDeliver` can call back. A module's own
+memory is as the module left it, so a value in the module's own statics or stack is not stale.
 
 **A module's publish to its own subsystem.** An `Emit` of a kind that a route takes to the publisher's own subsystem
 (orders' COMMAND, `data/routes.csv`, published by `ExpandGroupCommand`) is delivered as any publish is
 (`docs/schedule.md`, "Routes"): when the route is synchronous, or the publish is outside the tick, the engine calls
 the handler of the subscriber before `Emit` returns, and otherwise it queues the event in the module's own inbox for a
 later delivery. When the delivery is at once, the host calls the module's own `Apply` export inside the `Emit` import,
-after the event is copied and before `Emit` returns, so the module is re-entered: its earlier slot call (here
-`ExpandGroupCommand`) is suspended at the `Emit`, its linear memory and its globals are those it had at the call, and
-`Apply` runs to its end on top of them, and may itself `Emit`. When `Apply` returns, `Emit` returns and the first call
-goes on, so what `Apply` wrote is there for its next statement, as for the native module. This is the one slot call
-made while an import runs that is an exception to the refusal above; any slot of another subsystem's module, and any other slot of the
-module, is still refused. The exception holds while an `Emit` of a kind that a route takes to the publisher's own subsystem runs, and
-only for the module's `Apply` slot: the events already queued in the inbox are delivered first, each in its own call, then the event itself,
-one nested call after another and never two at once.
-
-The nesting rule of this call:
-
-- **Fuel.** The nested `Apply` burns from the counter of the call it interrupts (section 11.2: the host does not reset the counter
-  within a tick), so the pair never burns more than one budget. A nested `Apply` that runs the counter below zero is out of fuel for
-  the whole call, as a single call would be.
-- **Handles.** The handle table is the outer call's (section 8.1): a handle the outer call holds at the `Emit` stays valid in the nested
-  `Apply` and after it, a handle the nested `Apply` gets is valid in the outer call after `Emit` returns, and the table's 32 entries are
-  shared between the two.
-- **Depth.** One level. An `Emit` made by the nested `Apply` that would deliver to the module's own inbox at once again is refused with
-  `slot Apply: called inside the Apply of a publish to its own inbox`, and the game ends once the outer call returns. In 3.1c the one
-  such route is orders' COMMAND (`data/routes.csv`, orders to orders), and its handler publishes no COMMAND, so the reference never nests
-  a second level. A publish of the nested `Apply` that a queued route takes to the module's own inbox, or any route to another
-  subsystem, is an ordinary publish and does not nest.
-- **Other modules.** What an `Emit` delivers at once to another subsystem's module, or to the module's own through another subsystem's
-  handler, still ends in the refusal above: only a publish whose route leads to the publisher's own inbox is exempt.
-- **A trap** in the nested `Apply`, or a fuel overrun, ends the game as a trap of a single call does.
-- **Recording.** The nested call is a `c orders.Apply` line under the `i services.Emit` line of the publish
-  (`docs/replay-format.md`, "The phase driver"), and a replay compares its event, its size and its result.
+after the event is copied and before `Emit` returns, so the module is re-entered by the rule above: its earlier slot call (here
+`ExpandGroupCommand`) is suspended at the `Emit`, and `Apply` runs to its end on top of it and may itself `Emit`. When `Apply`
+returns, `Emit` returns and the first call goes on, so what `Apply` wrote is there for its next statement, as for the native module.
+The events already queued in the inbox are delivered first, each in its own call, then the event itself, one call after another and
+never two at once. The nested call is a `c orders.Apply` line under the `i services.Emit` line of the publish
+(`docs/replay-format.md`, "The phase driver").
 
 **A phase driver's delivery to its own inbox.** The `SchedPassDeliver` import (the table above) whose argument is the module's own
 subsystem (the units pass delivers `SchedPassDeliver(2)` between its slots) runs the events queued in the module's own inbox through
-the module's own `Apply`, each in its own nested call inside the import, in the order they were published, and returns when the
-inbox is empty. It is the second exemption to the refusal above, and the nesting rule above holds for it: the same fuel, the same
-handles, one level (a `SchedPassDeliver` of its own subsystem, or an `Emit` that delivers to its own inbox at once, made by the nested
-`Apply` is refused with the same `slot Apply: called inside the Apply of a publish to its own inbox`), and a trap or fuel overrun ends
-the game. The exemption holds only for the module's `Apply` while its own delivery runs. A delivery to the inbox of another
-subsystem whose module is built to WASM is a call into another module during an import, and is refused. The recording is a
-`c units.Apply` line under the `i services.SchedPassDeliver` line (`docs/replay-format.md`, "The phase driver"), and a replay
-compares its event, its size and its result.
+the module's own `Apply`, each in its own call inside the import, in the order they were published, and returns when the
+inbox is empty. It is a re-entry by the rule above. The recording is a `c units.Apply` line under the `i services.SchedPassDeliver`
+line (`docs/replay-format.md`, "The phase driver"). A delivery to the inbox of another subsystem whose module is WASM runs that
+module's `Apply` the same way, and a handler of that module may publish back to the first.
 
 **What stays in the engine.** A slot of an entry's `engine` (section 6) is not a module's, and nothing a module imports
 reaches its state. `WriteState`, the dump's writer of a subsystem's state, is one: it is called by the test harness
@@ -1041,7 +1073,8 @@ A module's budget belongs to that build.
 
 - Before the first outermost slot call of each tick, the host calls `__fuel_set(fuel_budget)`, with
   `fuel_budget` from the module's manifest entry. It does not reset the counter again that tick, so
-  the budget covers all the slot calls of the tick together. The tick is the game's tick counter. A trap in
+  the budget covers all the slot calls of the tick together, those made while another module's import runs included: each module
+  burns from its own counter and the caller's does not move while a callee runs (section 9.3). The tick is the game's tick counter. A trap in
   `__fuel_set` is a trap of that slot call (section 13), and the slot does not run.
 - In test mode the host reads `__fuel_get` after the tick; the fuel used is the budget minus the
   value read.
@@ -1052,9 +1085,11 @@ A module's budget belongs to that build.
 
 - `fuel_budget` is an integer from 1 to 2147483647. The game manifest's value is ten times the
   most fuel any tick of the conformity gate's scenarios burns (the gate's runs record the maximum). The
-  maximum includes the load window: the slot calls before tick 1 (a module's load-time work, such as the
-  creation of the players) are metered as one window under the same budget, and the record names it
-  `load`. The reference's `statics` run checks its stubbed run against the same budget.
+  load window, the slot calls before tick 1 (a module's load-time work, such as the creation of the players),
+  is metered as one window under the same budget, and `fuel.txt` records it as an entry of its own, apart from
+  the busiest tick (`tools/reference.py` reports both, the load as `load`). The budget covers the larger of the two.
+  A blocked entry has them too: ten times the larger window (and 1.3 times the size) of the clean-room module the game ran in the tier,
+  provisional where that run stopped early. The oracle gate does not judge them (above). The reference's `statics` run checks its stubbed run against the same budget.
 - `size_budget` is the most bytes the module's `.wasm` may be; the reference's `check` fails above it.
 
 ## 12. No hidden state
@@ -1116,9 +1151,9 @@ Every error or trap ends the game, in this version. There is no recovery and no 
 - **Glue errors** name the slot: `slot <name>: g_game is not in the sim block`, `slot <name>: the region is not in the
   sim block`, `slot <name>: an object argument is not in the sim block`,
   `slot <name>: g_simGlobals is not in the sim block`, `slot <name>: the argument does not fit the
-  scratch area`, `slot <name>: called inside an import` (a slot call made while an import runs; the
-  call does nothing and the game ends once the outer call returns), `slot <name>: called inside the Apply of a publish to its own inbox` (the
-  second level of that exception, section 9.3), and `<module>: the handle table
+  scratch area`, `slot <name>: called past the cap of <n> module calls on the stack: <module>.<slot> > ...` (a slot call
+  made while an import runs that would be the one past the depth cap; the call does nothing, the message names the calls on the
+  stack from the outermost, and the game ends once the outer call returns: section 9.3), and `<module>: the handle table
   is full`.
 - **A service that ends the game on purpose.** `FatalError(message)` does not end the process inside
   the call. The import returns an error carrying the message, so the call unwinds as a trap does, and
@@ -1189,12 +1224,12 @@ below it. Mission's `long/mission-build-unit` is one: CI does not replay it for 
 `GetMissionFeature`, so the gate judges it beside `console-ilose`. A recording is named by its path below `tests/replay/`
 without `.txt`: `mission/console-ilose`, `mission/long/mission-build-unit`.
 
-**A blocked entry is judged without budgets.** It has no `size_budget` or `fuel_budget` (section 4.2), so check-module does
-not judge the module's size, and the replayer runs it with the largest fuel budget of section 11.3, 2147483647 a tick
-(`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of step 1 is checked as for any module. The
-result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module that is equal there has met its
-contract on its recordings, and its fuel and size are judged once the entry has budgets. Every other result has
-`budgets: judged`.
+**A blocked entry is judged without budgets.** Its `size_budget` and `fuel_budget` (section 11.3) are measured from the clean-room
+module the game runs, are provisional where that run stopped early (four are the maximum, 2147483647: pathfinding, players, units and map), and mean nothing to the broker,
+since they come from the module under judgement. So check-module does not judge the module's size, and the replayer runs it with the
+largest fuel budget of section 11.3, 2147483647 a tick (`replay_native_test.exe --wasm MODULE.wasm --no-budgets`). Everything else of
+step 1 is checked as for any module. The result has `budgets: not_judged`, and the summary line ends `budgets not judged`. A module
+that is equal there has met its contract on its recordings. Every other result has `budgets: judged`.
 
 The recordings route names the replay rules it judged under in `rules`:
 
@@ -1368,7 +1403,7 @@ It has no `services` import of the sim (no `Emit`, no allocation in the block, n
 event recorder), no import of another subsystem's slots, no `publishes` table, and none of the loader's data words: `data`
 is empty, since it has no access to the state block. The host has no native default to fall back on in a re-implementation, and the
 repository builds no module of this entry (the native presentation is behind no seam), so the entry carries `blocked` with that reason
-(the kit's manifest has `true`) and no `fuel_budget` and no `size_budget`: the tools that build and run the manifest's modules skip it,
+(the kit's manifest has `true`) and, unlike the blocked entries of the simulation (whose budgets are provisional, measured from the clean-room module the game runs, and not judged by the oracle gate, 11.3), no `fuel_budget` and no `size_budget` yet: the tools that build and run the manifest's modules skip it,
 and `check-module FILE.wasm --name presentation` judges a module's window, table range, imports, exports, kinds and metering surface
 against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
 It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.

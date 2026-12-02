@@ -23,6 +23,7 @@ records, prints tools/tracediff.py's report for that scenario and exits 1. A
 missing or extra trace or scenario exits 1. `--tier` restricts `--check` to the
 scenarios named in GATE_TIER, the pull request gate (tools/coverage.py --tier checks that they cover enough).
 
+`--check --keep-going` plays every scenario to its end and prints a line for each, where the gate stops every run at the first difference: it is for reading the verdict of each scenario (a run with clean-room modules), never a gate.
 `--check --end-of-tick` judges each scenario on the `state` column of the digest files alone, the hash of the `tick` row (the whole
 judged state at the end of the tick), not on the digest of all the rows of the tick. It is the verdict for a re-implementation that keeps the
 end-of-tick contract with its own order inside the tick (#1037). Each scenario's line then ends with ` [digest differs from tick T]` when its
@@ -31,6 +32,8 @@ digest column differs, and with ` [view differs from tick T]` when its `view` co
 difference does not fail an end-of-tick check: the state stays the verdict.
 The sim event digests (`bt-event-digest 2`) are then compared on their `tick` lines alone, and the first differing record is named under the same rule (tools/tracediff.py `--events --end-of-tick`).
 The display digests and lists are compared on frame numbers, ticks, counts and `set`, and on items as sorted `<layer> <item>` lines (tools/displaylog.py `--end-of-tick`).
+
+`--check --modules NAME[,NAME...]` plays every scenario with `-modules=NAME[,NAME...]`: only the named modules run in WASM and the rest as native code, the isolated check of one clean-room module (#1437). It is never a gate pass: the cache neither stores nor answers it, and the result line names the modules. With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
 
 `--check --both-modes` plays every scenario once in WASM and once with `-modules=native` in one pool (each line names its
 mode, the sound logs and block pointer scans are kept apart per mode) and passes only when both modes equal the stored traces.
@@ -99,6 +102,7 @@ import displaylog
 import displayreplay
 import eventdigest
 import interfacelog
+import noorig
 import playtest
 import presentationrec
 import savefile
@@ -146,6 +150,7 @@ GATE_TIER = (
     "allied-victory",
     "commander-death",
     "conditions-dark-side",
+    "console-burnall-big-map",
     "console-economy",
     "console-features",
     "console-sight",
@@ -477,20 +482,27 @@ def should_retry(message: str) -> bool:
     return "still runs after" not in message
 
 
-def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
-    """The most fuel one window burned in a run, by module: {module: (fuel, tick)}; empty when the run wrote no fuel.txt (native modules).
+LOAD_WINDOW = " load"
+NESTING = "nesting"
 
-    The window of the load, before tick 1, is recorded under tick 0 (-1 when the game was not yet made).
+
+def parse_fuel(path: Path) -> dict[str, tuple[int, int]]:
+    """The most fuel one window burned in a run, by module: {module: (fuel, tick)} for its ticks and {module + LOAD_WINDOW: (fuel, tick)} for the load; empty when the run wrote no fuel.txt (native modules).
+
+    The window of the load, before tick 1, is its own entry (tick 0, or -1 when the game was not yet made). The deepest call stack of modules
+    the run made is the entry NESTING: (depth, tick).
     """
     if not path.is_file():
         return {}
     lines = path.read_text().splitlines()
-    if not lines or lines[0] != "bt-fuel 1":
-        raise tracediff.Error(f"{path}: not a bt-fuel 1 file")
+    if not lines or lines[0] != "bt-fuel 3":
+        raise tracediff.Error(f"{path}: not a bt-fuel 3 file")
     found = {}
     for line in lines[1:]:
-        module, fuel, tick = line.split("\t")
-        found[module] = (int(fuel), int(tick))
+        module, window, fuel, tick = line.split("\t")
+        if window not in ("tick", "load", NESTING):
+            raise tracediff.Error(f"{path}: window {window!r} is neither tick, load nor {NESTING}")
+        found[NESTING if window == NESTING else module + (LOAD_WINDOW if window == "load" else "")] = (int(fuel), int(tick))
     return found
 
 
@@ -501,7 +513,7 @@ def fuel_at(tick: int) -> str:
 
 def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, dict[str, tuple[int, int]]] | None = None,
                 native: bool | None = None, label: str = "") -> int:
-    """Print the most fuel one window (a tick, or the load) burned, per scenario and module, and the largest per module; 1 if a WASM run reported none.
+    """Print the most fuel one window burned, per scenario and module, for the ticks and for the load apart, and the largest of each per module; 1 if a WASM run reported none.
 
     `fuel_by_name` is the fuel of the runs to report by scenario name (default: FUEL), `native` whether they ran as native code (default: BT_NATIVE_MODULES).
     """
@@ -512,7 +524,8 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
     missing = [name for name in scenarios if not fuel.get(name)]
     for name in scenarios:
         for module, (burned, tick) in sorted(fuel.get(name, {}).items()):
-            print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
+            if module != NESTING:
+                print(f"{label}fuel {name}: {module} {burned} at {fuel_at(tick)}")
     for name in missing:
         print(f"{label}fuel {name}: no {FUEL_FILE}: the run counted no fuel")
     largest: dict[str, tuple[int, str, int]] = {}
@@ -520,8 +533,13 @@ def report_fuel(exe: Path, scenarios: dict[str, Path], fuel_by_name: dict[str, d
         for module, (burned, tick) in fuel.get(name, {}).items():
             if module not in largest or burned > largest[module][0]:
                 largest[module] = (burned, name, tick)
+    ran = len(scenarios) - len(missing)
     for module, (burned, name, tick) in sorted(largest.items()):
-        print(f"{label}fuel max: {module} {burned} per window ({name}, {fuel_at(tick)}) over {len(scenarios) - len(missing)} scenarios")
+        if module != NESTING:
+            print(f"{label}fuel max: {module} {burned} per {"load" if module.endswith(LOAD_WINDOW) else "tick"} ({name}, {fuel_at(tick)}) over {ran} scenarios")
+    if NESTING in largest:
+        depth, name, tick = largest[NESTING]
+        print(f"{label}nesting max: {depth} module calls on the stack ({name}, {fuel_at(tick)}) over {ran} scenarios")
     return 1 if missing else 0
 
 
@@ -1949,10 +1967,25 @@ def check_readbacks(exe: Path, game_dir: str | None, parallel: int, scenarios: d
     return bad
 
 
+def report_cleanroom(exe: Path) -> None:
+    """Say, before a check plays, which modules the exe's directory gives it from clean-room files (none: nothing is printed)."""
+    with open(wasm_modules.GAME_MODULES) as f:
+        names = wasm_modules.cleanroom_loaded(json.load(f), exe.parent)
+    if names:
+        commit = ""
+        marker = exe.parent / wasm_modules.CLEANROOM_MARKER
+        if marker.is_file():
+            commit = " (btm " + (marker.read_text().splitlines() + ["", ""])[1] + ")"
+        print(f"clean-room modules loaded: {', '.join(names)}{commit}: this run judges them, not the repository's own", flush=True)
+
+
 def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = False, poison: bool = False,
                  steps_per_frame: int | None = None, quirks: str | None = None,
                  save_blockptrs: Path | None = None, roundtrip: str | None = None, both_modes: bool = False,
-                 end_of_tick: bool = False) -> None:
+                 end_of_tick: bool = False, keep_going: bool = False, modules: str | None = None) -> None:
+    report_cleanroom(exe)
+    if modules:
+        print(f"modules: {modules} run in WASM and the rest as native code{', and the native half runs every module native' if both_modes else ''}: not a gate pass", flush=True)
     scenarios = scenario_files()
     column = STATE if end_of_tick else DIGEST
     modes = default_modes(both_modes)
@@ -1992,7 +2025,7 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
     failed: dict[str, str] = {}
     instrumented = (exe.parent / "accesslog.attr").is_file()
     scans: dict[str, str | None] | None = {} if quirks is None and not instrumented else None
-    watch = Watch(expected, column=column) if quirks is None else None
+    watch = Watch(expected, column=column) if quirks is None and not keep_going else None
     watching = threading.Event()
 
     def monitor() -> None:
@@ -2114,7 +2147,8 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
         presentation_bad += 0 if end_of_tick else len(presentation_names)
         save_bad += len(save_names)
         if scans is not None:
-            pointers += report_block_pointers(exe, mode_view(scans, scenarios, mode), save_blockptrs / mode if save_blockptrs and both_modes else save_blockptrs, label)
+            pointers += report_block_pointers(exe, mode_view(scans, scenarios, mode), save_blockptrs / mode if save_blockptrs and both_modes else save_blockptrs, label,
+                                          (mode == "wasm") if mode else os.environ.get("BT_NATIVE_MODULES") != "1" and playtest.runs_wasm_modules(exe))
         elif instrumented:
             print(f"{label}block pointers: not scanned, access-log build")
         pointers += report_fuel(exe, scenarios, mode_view(FUEL, scenarios, mode), mode == "native" if both_modes else None, label)
@@ -2138,7 +2172,9 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
         if pointers or sound_bad or ui_bad or events_bad or display_bad or frame_bad or view_bad or presentation_bad or save_bad or setup_bad or display_replay_bad:
             sys.exit(1)
         if tier:
-            print(tier_message(len(scenarios), head_commit()))
+            print(tier_message(len(scenarios), head_commit(), modules))
+        elif modules:
+            print(f"all scenarios equal at {head_commit()}{modules_note(modules)}")
         return
 
     if mode_of(bad[0]) == "native":
@@ -2233,13 +2269,18 @@ def head_commit() -> str:
     return sha[:12] if sha else "unknown"
 
 
-def tier_message(count: int, sha: str) -> str:
-    """The line a passing --tier run ends with: the tier and the commit, and that the full suite is a separate run."""
-    return (f"gate tier passed: {count} scenarios equal at {sha}; the full --check is the gate of the changes "
+def modules_note(modules: str | None) -> str:
+    """The suffix of a result line that names the modules a --modules run loaded as WASM (empty without --modules)."""
+    return f" (modules: {modules})" if modules else ""
+
+
+def tier_message(count: int, sha: str, modules: str | None = None) -> str:
+    """The line a passing --tier run ends with: the tier and the commit, and that the full suite is a separate run (the modules of a --modules run)."""
+    return (f"gate tier passed: {count} scenarios equal at {sha}{modules_note(modules)}; the full --check is the gate of the changes "
             f"that reference/README.md, \"Gate\", lists")
 
 
-def report_block_pointers(exe: Path, scans: dict[str, str | None], save: Path | None, label: str = "") -> int:
+def report_block_pointers(exe: Path, scans: dict[str, str | None], save: Path | None, label: str = "", wasm: bool = False) -> int:
     """Print the pointers out of the block that data/block_pointers.csv does not cover; how many there are.
 
     A site is named by its rank among its function's allocator calls in the exe, not by the scans, so the tier's scenarios are named as the full suite's are.
@@ -2250,7 +2291,7 @@ def report_block_pointers(exe: Path, scans: dict[str, str | None], save: Path | 
         for name, text in scans.items():
             if text is not None:
                 (save / f"{name}.txt").write_text(text)
-    problems = blockpointers.check_scans(scans, exe.with_suffix(".map"), blockpointers.default_build_dir())
+    problems = blockpointers.check_scans(scans, exe.with_suffix(".map"), blockpointers.default_build_dir(), wasm=wasm)
     for line in problems:
         print(f"{label}BLOCK POINTER {line}")
     if problems:
@@ -2564,6 +2605,8 @@ def main() -> None:
                     help="--check: play only GATE_TIER, the pull request gate (not the gate of the changes that need the full suite)")
     ap.add_argument("--native-modules", action="store_true",
                     help="--check: play every scenario with -modules=native, so that the modules run as native code (the default runs them in WASM; sets BT_NATIVE_MODULES=1 for tools/playtest.py)")
+    ap.add_argument("--modules", metavar="NAME[,NAME...]",
+                    help="--check: play every scenario with -modules=NAME[,NAME...], so that only the named modules run in WASM and the rest as native code (the isolated check of a clean-room module); never a gate pass: not cached, and the result line names the modules; with --both-modes the native half runs every module native; not with --native-modules")
     ap.add_argument("--both-modes", action="store_true",
                     help="--check: play every scenario twice in one pool, once with the modules in WASM and once with -modules=native, and pass only when both modes equal the stored traces (the gate)")
     ap.add_argument("--no-lock", action="store_true",
@@ -2576,6 +2619,8 @@ def main() -> None:
                     help="--check: play every scenario with `quirks SPEC` added and report which equal the stored traces and which differ, with the first tick and phase (a differing scenario is rerun with all flags off; a difference is not a failure; no reference build); not the gate")
     ap.add_argument("--roundtrip", metavar="T[,T...]|auto",
                     help="--check: play every scenario with a `roundtrip T` line per tick, which copies the sim block at the end of tick T, moves it to another base (or scrambles and restores it in place when the modules run in WASM) and continues; the traces must still equal the stored ones; `auto` picks early, middle and last tick minus one from each scenario's ticks")
+    ap.add_argument("--keep-going", action="store_true",
+                    help="--check: play every scenario to its end and print a line for each, instead of stopping every run at the first difference (the verdict of each scenario, not a gate)")
     ap.add_argument("--end-of-tick", action="store_true",
                     help="--check: judge each scenario on the end-of-tick state alone (the `tick` row), and report the digest of all the rows without failing on it; the verdict for a re-implementation that keeps the end-of-tick contract with its own order inside the tick (#1037)")
     ap.add_argument("--exe", metavar="PATH", help="--check: the exe to check (build/modern/TotalA.exe)")
@@ -2604,6 +2649,12 @@ def main() -> None:
         ap.error("--poison needs --check")
     if args.native_modules and not args.check:
         ap.error("--native-modules needs --check")
+    if args.modules is not None and not args.check:
+        ap.error("--modules needs --check")
+    if args.modules is not None and args.native_modules:
+        ap.error("--modules cannot be combined with --native-modules: the modules run native there already")
+    if args.modules is not None and (why := playtest.check_modules(args.modules)):
+        ap.error(f"--modules {why}")
     if args.both_modes and (not args.check or args.native_modules or args.quirks is not None):
         ap.error("--both-modes needs --check, and cannot be combined with --native-modules or --quirks")
     if args.no_lock and not args.check:
@@ -2612,6 +2663,10 @@ def main() -> None:
         ap.error("--no-cache needs --check")
     if args.native_modules:
         os.environ["BT_NATIVE_MODULES"] = "1"
+    if args.modules is not None:
+        os.environ["BT_MODULES"] = args.modules
+    else:
+        os.environ.pop("BT_MODULES", None)
     if args.save_blockptrs and (not args.check or args.quirks is not None):
         ap.error("--save-blockptrs needs --check, and cannot be combined with --quirks")
     if args.tier and not args.check:
@@ -2632,6 +2687,8 @@ def main() -> None:
         ap.error("--roundtrip cannot be combined with --quirks, --poison or --save-blockptrs")
     if args.roundtrip is not None:
         roundtrip_ticks(args.roundtrip, 100)
+    if args.keep_going and not args.check:
+        ap.error("--keep-going needs --check")
     if args.end_of_tick and not args.check:
         ap.error("--end-of-tick needs --check; it cannot be used with --traces")
     if args.end_of_tick and args.quirks is not None:
@@ -2646,12 +2703,13 @@ def main() -> None:
     if not Path(args.exe).is_file():
         ap.error(f"{args.exe} is not a file")
     exe = Path(args.exe).resolve()
+    noorig.refuse(exe)
     if not args.native_modules:
         mismatch = wasm_modules.runtime_mismatch(exe)
         if mismatch is not None:
             sys.exit(f"FAIL: {mismatch}")
     key = None
-    if not args.no_cache and not args.save_blockptrs:
+    if not args.no_cache and not args.save_blockptrs and args.modules is None:
         key = gate_key(exe, {"tier": args.tier, "mode": "both" if args.both_modes else "native" if args.native_modules else "wasm",
                              "steps_per_frame": args.steps_per_frame, "quirks": args.quirks, "roundtrip": args.roundtrip,
                              "poison": args.poison, "end_of_tick": args.end_of_tick}, ROOT)
@@ -2671,7 +2729,7 @@ def main() -> None:
         sys.stdout = tee
         try:
             check_traces(exe, args.game_dir, args.parallel, args.tier, args.poison, args.steps_per_frame,
-                         args.quirks, args.save_blockptrs, args.roundtrip, args.both_modes, args.end_of_tick)
+                         args.quirks, args.save_blockptrs, args.roundtrip, args.both_modes, args.end_of_tick, args.keep_going, args.modules)
         finally:
             sys.stdout = tee.stream
         if key is not None:

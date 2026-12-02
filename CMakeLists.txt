@@ -316,6 +316,17 @@ add_custom_command(
   VERBATIM COMMAND_EXPAND_LISTS)
 add_custom_target(block_test DEPENDS "${CMAKE_BINARY_DIR}/block_test.exe")
 
+add_library(reserve_launcher_objects OBJECT tests/reserve_launcher.cpp)
+target_include_directories(reserve_launcher_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")
+target_compile_options(reserve_launcher_objects PRIVATE ${GAME_COMPILE_OPTIONS})
+add_custom_command(
+  OUTPUT "${CMAKE_BINARY_DIR}/reserve_launcher.exe"
+  COMMAND "${LLD_LINK}" /nologo /machine:x86 /subsystem:console /out:${CMAKE_BINARY_DIR}/reserve_launcher.exe /libpath:${CMAKE_BINARY_DIR}/lib /incremental:no /safeseh:no
+          $<TARGET_OBJECTS:reserve_launcher_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
+  DEPENDS reserve_launcher_objects $<TARGET_OBJECTS:reserve_launcher_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
+  VERBATIM COMMAND_EXPAND_LISTS)
+add_custom_target(reserve_launcher ALL DEPENDS "${CMAKE_BINARY_DIR}/reserve_launcher.exe")
+
 add_library(replay_test_objects OBJECT src/harness/replay_text.cpp tests/replay_test.cpp)
 target_include_directories(replay_test_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")
 target_compile_options(replay_test_objects PRIVATE ${GAME_COMPILE_OPTIONS})
@@ -656,7 +667,7 @@ add_custom_command(
   DEPENDS movement_writer_test_objects $<TARGET_OBJECTS:movement_writer_test_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
   VERBATIM COMMAND_EXPAND_LISTS)
 add_custom_target(movement_writer_test DEPENDS "${CMAKE_BINARY_DIR}/movement_writer_test.exe")
-add_library(scripts_writer_test_objects OBJECT src/scripts/scripts_state.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp tests/scripts_writer_test.cpp)
+add_library(scripts_writer_test_objects OBJECT src/scripts/scripts_state.cpp src/state/load_data.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp tests/scripts_writer_test.cpp)
 target_include_directories(scripts_writer_test_objects PRIVATE "${CMAKE_SOURCE_DIR}/include")
 target_include_directories(scripts_writer_test_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")
 target_compile_options(scripts_writer_test_objects PRIVATE ${GAME_COMPILE_OPTIONS})
@@ -704,11 +715,17 @@ else()
   set(WASM_HOST_DIR "${CMAKE_SOURCE_DIR}/build/wasm_host")
 endif()
 
+set(BT_CLEANROOM_MODULES "" CACHE PATH "A directory of clean-room NAME.wasm files (tools/btm_modules.py build) that wasm_runtime copies beside the exe, in place of the built modules and for the blocked entries")
+set(BT_CLEANROOM_ARGS)
+if(BT_CLEANROOM_MODULES)
+  list(APPEND BT_CLEANROOM_ARGS --cleanroom "${BT_CLEANROOM_MODULES}")
+endif()
+
 add_custom_target(wasm_runtime
   COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_host.py" build ${WASM_HOST_ARGS}
   COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_modules.py" build
   COMMAND "${CMAKE_COMMAND}" -E copy "${WASM_HOST_DIR}/wasmtime_host.dll" "${CMAKE_BINARY_DIR}/wasmtime_host.dll"
-  COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_modules.py" runtime "${CMAKE_BINARY_DIR}"
+  COMMAND "${UV}" run --project "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/tools/wasm_modules.py" runtime "${CMAKE_BINARY_DIR}" ${BT_CLEANROOM_ARGS}
   WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
   USES_TERMINAL)
 

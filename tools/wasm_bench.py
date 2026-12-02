@@ -36,6 +36,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import noorig
 import wasm_fuel
 import wasm_modules
 
@@ -120,6 +121,7 @@ def describe(report):
 def run_command(args):
     scenario = pathlib.Path(ROOT) / "reference" / "scenarios" / f"{args.scenario}.txt"
     exe = os.path.abspath(args.exe)
+    noorig.refuse(exe)
     results = {}
     for native in (False, True):
         t0 = time.time()

@@ -9,6 +9,7 @@ const char* DdRefusal(void);
 void DisplayReplayRun(const char* path, const unsigned* frameTicks, unsigned frameCount);
 
 void DdHostOpen(int list);
+void DdCursorRestore(int on);
 int DdFeedLine(const char* line);
 
 void DdScanLine(const char* line);

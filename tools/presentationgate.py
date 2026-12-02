@@ -442,6 +442,25 @@ def drop_item(text: str, frame: int, index: int) -> str:
     return "\n".join(lines)
 
 
+def drop_cursor_restores(text: str) -> tuple[str, int]:
+    """The display list `text` without the `pixels screen` items that lead a frame (before its first item that is not a
+    `pixels` item): the cursor's restore, which a module does not draw. Also the number dropped."""
+    out: list[str] = []
+    dropped = 0
+    leading = False
+    for line in text.split("\n"):
+        words = line.split(" ")
+        if words[0] == "frame":
+            leading = True
+        elif words[0] not in ("picture", "cursor", "pixels"):
+            leading = False
+        elif words[0] == "pixels" and leading and words[1] == "screen":
+            dropped += 1
+            continue
+        out.append(line)
+    return "\n".join(out), dropped
+
+
 def dependent_pair(frame: displaylog.Frame) -> tuple[int, int] | None:
     """The indexes of two adjacent items of a frame that depend on each other (one target, overlapping areas) and differ."""
     for i, (a, b) in enumerate(zip(frame.items, frame.items[1:])):

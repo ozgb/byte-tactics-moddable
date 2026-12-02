@@ -53057,6 +53057,7 @@ address,function,file,kind,target
 ,GlueInPointer,src/wasm/module_glue.cpp,function,
 ,GlueInstall,src/wasm/module_glue.cpp,call,ImportAt
 ,GlueInstall,src/wasm/module_glue.cpp,call,ImportCount
+,GlueInstall,src/wasm/module_glue.cpp,call,host_mutex_create
 ,GlueInstall,src/wasm/module_glue.cpp,call,wl_define_import
 ,GlueInstall,src/wasm/module_glue.cpp,field_read,GlueImport::module
 ,GlueInstall,src/wasm/module_glue.cpp,field_read,GlueImport::name
@@ -53064,7 +53065,9 @@ address,function,file,kind,target
 ,GlueInstall,src/wasm/module_glue.cpp,fn_ref,GuardedImport
 ,GlueInstall,src/wasm/module_glue.cpp,function,
 ,GlueInstall,src/wasm/module_glue.cpp,global_read,kImportLimit
+,GlueInstall,src/wasm/module_glue.cpp,global_read,s_callLock
 ,GlueInstall,src/wasm/module_glue.cpp,global_write,s_active
+,GlueInstall,src/wasm/module_glue.cpp,global_write,s_callLock
 ,GlueInstall,src/wasm/module_glue.cpp,global_write,s_loader
 ,GlueInstall,src/wasm/module_glue.cpp,global_write,s_scratchUsed
 ,GlueInstall,src/wasm/module_glue.cpp,global_write,s_timing
@@ -54545,9 +54548,13 @@ address,function,file,kind,target
 ,GlueRoutes,src/wasm/glue_tables.cpp,function,
 ,GlueRoutes,src/wasm/glue_tables.cpp,global_escape,kGlueRoutes
 ,GlueScratchMark,src/wasm/module_glue.cpp,call,PrepareTable
+,GlueScratchMark,src/wasm/module_glue.cpp,call,host_mutex_lock
 ,GlueScratchMark,src/wasm/module_glue.cpp,function,
+,GlueScratchMark,src/wasm/module_glue.cpp,global_read,s_callLock
 ,GlueScratchMark,src/wasm/module_glue.cpp,global_read,s_scratchUsed
+,GlueScratchRelease,src/wasm/module_glue.cpp,call,host_mutex_unlock
 ,GlueScratchRelease,src/wasm/module_glue.cpp,function,
+,GlueScratchRelease,src/wasm/module_glue.cpp,global_read,s_callLock
 ,GlueScratchRelease,src/wasm/module_glue.cpp,global_write,s_scratchUsed
 ,GlueScriptsApply,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueScriptsApply,src/wasm/glue_tables.cpp,call,GlueIn

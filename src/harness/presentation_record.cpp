@@ -5,6 +5,7 @@
 #include "../../interfaces/view.h"
 #include "display_log.h"
 #include "presentation_record.h"
+#include "view_fill.h"
 
 enum {
     PR_MODE_NONE = 0,

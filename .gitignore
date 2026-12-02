@@ -25,3 +25,6 @@ vc50.idb
 
 TotalA.exe
 /tests/wasm/modules/rust/target/
+
+# Presentation recordings are release assets named in reference/recordings.txt (tools/recordings.py).
+/reference/presentation/*/

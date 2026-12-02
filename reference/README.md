@@ -187,7 +187,13 @@ counted. `--traces` copies the files the reference branch wrote into `reference/
 naming the frame (or the line) that differs; the report line is `presentation recordings: K of M equal, ...`. A stored
 recording with no scenario fails, and a scenario with none stored is only counted. `--traces` plays every scenario with
 `-testrecord` on the reference branch, and copies the two files into `reference/presentation/`, xz compressed
-(preset 9 extreme). Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
+(preset 9 extreme). The recordings are not in git: `reference/recordings.txt` lists each one's sha256, size and path,
+and the files are GitHub release assets named by their sha256 (release `recordings-<first two hex digits>`). `uv run
+tools/recordings.py fetch` places them (through a cache shared by all worktrees, `~/.cache/bt-recordings`), `check`
+verifies them, and `push` uploads what a regeneration changed and rewrites the manifest: run it after `--traces` and commit
+the manifest. A branch that regenerates recordings and meets a moddable that changed the manifest merges `origin/moddable`,
+keeps its own recordings, and runs `push` again (the manifest is rewritten from the files on disk, so it cannot conflict
+by hand). The gate cache key covers the manifest, not the files. Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
 `tools/presentationrec.py` reads a recording.
 
 ## Traces

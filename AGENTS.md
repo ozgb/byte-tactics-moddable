@@ -54,6 +54,7 @@ it. Upstream Byte Tactics has no `moddable` branch.
 gh auth status
 clang-cl --version                  # must report 22.1.8
 ls toolchain/msvc5-sp3/INCLUDE toolchain/msvc5-sp3/LIB orig/TotalA.exe
+uv run tools/recordings.py fetch    # the presentation recordings (release assets, not in git); tools/worktree.sh runs it
 ```
 
 A first-time setup follows `CONTRIBUTING.md`. If any check fails, stop and

@@ -105,6 +105,7 @@ import interfacelog
 import noorig
 import playtest
 import presentationrec
+import recordings
 import savefile
 import tracediff
 import tracedigest
@@ -222,12 +223,12 @@ KEY_LOCK_FILE = "bt-gate-key-{}.lock"
 SLOTS_ENV = "BT_GATE_SLOTS"
 SLOT_POLL_SECONDS = 0.25
 CACHE_ENV = "BT_GATE_CACHE"
-KEY_TREES = ("reference/scenarios", "reference/traces", "reference/sounds", "reference/ui", "reference/commands", "reference/events", "reference/display", "reference/displaylists", "reference/frames", "reference/views", "reference/presentation", "reference/saves", "reference/setup",
+KEY_TREES = ("reference/scenarios", "reference/traces", "reference/sounds", "reference/ui", "reference/commands", "reference/events", "reference/display", "reference/displaylists", "reference/frames", "reference/views", "reference/saves", "reference/setup",
             "tools/playtest")
 KEY_TOOLS = ("tools/reference.py", "tools/playtest.py", "tools/tracediff.py", "tools/tracedigest.py", "tools/savefile.py",
              "tools/blockpointers.py", "tools/eventdigest.py", "tools/displaylog.py", "tools/displayreplay.py", "tools/tracerehash.py",
              "tools/interfacelog.py", "tools/presentationrec.py")
-KEY_DATA = ("data/block_pointers.csv", "docs/sim-events.md")
+KEY_DATA = ("data/block_pointers.csv", "docs/sim-events.md", "reference/recordings.txt")
 KEY_RUNTIME_FILES = ("wasmtime_host.dll", "modules.json")
 RETRY_DIALOG = "dialog-directx"
 WATCH_SECONDS = 0.5
@@ -1054,7 +1055,7 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
         try:
             frame_files = tuple(f"frames/{tick}.bin" for tick in scenario_frames(scenario))
             view_files = tuple(f"{VIEWS_DIR}/{tick}.bin" for tick in scenario_frames(scenario))
-            record = testcommands is None and (PRESENTATIONS / stem).is_dir()
+            record = testcommands is None and has_recording(stem)
             extra: dict = {"collect": (FUEL_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, EVENTS_FILE, DISPLAY_FILE, DISPLAYLIST_FILE, SETUP_FILE, *frame_files, *view_files, *dict.fromkeys(
                 (*(tracediff.SAVE_FILES if save_to is not None else ()), *((SAVE_FILE,) if scenario_saves(scenario) else ()))))}
             if record:
@@ -1110,7 +1111,7 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
         VIEW_DUMPS[key] = {tick: (run / VIEWS_DIR / f"{tick}.bin").read_bytes()
                            for tick in scenario_frames(scenario) if (run / VIEWS_DIR / f"{tick}.bin").is_file()}
         if testcommands is None:
-            PRESENTATION_DIFFS[key] = presentation_difference(run, PRESENTATIONS / stem) if (PRESENTATIONS / stem).is_dir() else None
+            PRESENTATION_DIFFS[key] = presentation_difference(run, PRESENTATIONS / stem) if has_recording(stem) else None
         if scenario_saves(scenario):
             saved = run / SAVE_FILE
             SAVE_BYTES[key] = saved.read_bytes() if saved.is_file() else None
@@ -1820,6 +1821,12 @@ def recording_frame(path: Path, offset: int) -> str:
     except presentationrec.Error as e:
         return f"after frame {frame}, where the run's recording is damaged: {e}"
     return f"after frame {frame}" if offset >= at else "in the header"
+
+
+def has_recording(stem: str) -> bool:
+    """Whether the scenario has a stored recording; a manifest file that is missing or differs on disk stops the run."""
+    recordings.require_or_exit(PRESENTATIONS.parent.parent)
+    return (PRESENTATIONS / stem).is_dir()
 
 
 def presentation_difference(run: Path, directory: Path) -> str | None:
@@ -2537,6 +2544,7 @@ def copy_presentation(directory: Path) -> None:
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
         sizes = list(pool.map(lambda job: pack_recording(*job), jobs))
     print(f"{len(names)} presentation recordings written to {PRESENTATIONS.relative_to(ROOT)}, {sum(sizes)} bytes packed")
+    print(f"run `{recordings.PUSH_COMMAND}` before you commit: the manifest {recordings.MANIFEST} must name only uploaded recordings")
 
 
 def copy_setup(directory: Path) -> None:

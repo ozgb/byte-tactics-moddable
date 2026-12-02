@@ -2305,6 +2305,7 @@ class GateCacheTest(unittest.TestCase):
         (self.root / "data/block_pointers.csv").write_text("site,class\n")
         (self.root / "docs").mkdir()
         (self.root / "docs/sim-events.md").write_text("### SIM_EVENT_SOUND\n")
+        (self.root / "reference/recordings.txt").write_text("")
         (self.root / "tools/reference.py").write_text("import helper\nfrom helper import x\n")
         (self.root / "tools/helper.py").write_text("def f():\n    import deeper\n")
         (self.root / "tools/deeper.py").write_text("x = 1\n")

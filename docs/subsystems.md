@@ -159,7 +159,7 @@ Coverage: 96.4% of functions (53 of 55), 92.2% of lines, 74.2% of branches; 2 li
 
 Issue #12. 57 functions. `UpdateFeatures` and feature loading, spreading, burning, reclaim and wreckage (`src/map/features*.cpp`).
 
-Coverage: 100.0% of functions (55 of 55), 89.9% of lines, 76.7% of branches; 0 live functions no scenario enters, and 4 more are dead (data/coverage.csv).
+Coverage: 100.0% of functions (55 of 55), 90.2% of lines, 77.3% of branches; 0 live functions no scenario enters, and 4 more are dead (data/coverage.csv).
 
 **Live functions no scenario enters** (0 of 55 after `combat-deaths`, `meteors-earthquake` and `meteors-hailstorm` (#419) and `save-midgame` (#422), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 55 are entered, 100.0%), by reason:
 
@@ -324,9 +324,9 @@ The HPA* demo of `src/ai/pathfind_hpa.cpp` (#930) is counted apart, with the rea
 
 Issue #15. 120 functions. `UpdateProjectiles`, `UpdateExplosions`, `UpdateUnitWeapons`, ballistics, damage and the weapon definitions (`src/weapons/*.cpp`).
 
-Coverage: 92.2% of functions (107 of 116), 91.8% of lines, 76.1% of branches; 9 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
+Coverage: 91.5% of functions (107 of 117), 91.5% of lines, 75.9% of branches; 10 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
 
-**weapons, functions no scenario enters** (9 of 116 after the scenarios of `reference/scenarios/`; 107 are entered, 92.2%), by reason:
+**weapons, functions no scenario enters** (10 of 117 after the scenarios of `reference/scenarios/`; 107 are entered, 91.5%), by reason:
 
 - Shutdown only (1): `DebrisCache::FreeBuffer`. It is called from `FreeMemoryCache`, the `atexit` handler `InitMemoryCache` registers. The profile is written by the `atexit` handler `HarnessInit` registers, so an `atexit` handler registered before it (by an initialiser that runs before `WinMain`) runs after the profile is written and is never counted.
 - Network only (5): `ApplyProjectileHitPacket`, `ApplyWeaponFirePacket`, `FindRemoteProjectileForPacket`, `SamePos` and `SameTargetPos`. `ApplyProjectileHitPacket` and `ApplyWeaponFirePacket` are the handlers of the projectile packets of `net_game.cpp`, and the other three are statics only they call. Test mode runs every player on one machine.
@@ -431,7 +431,7 @@ Coverage: 100.0% of functions (21 of 21), 96.2% of lines, 79.1% of branches; 0 l
 
 Issue #17. 115 functions. Line of sight, radar and sonar, the LOS tables, the map cell accessor and the TNT loader (`src/map/line_of_sight*.cpp`, `los_tables*.cpp`, `radar.cpp`, and two `src/game/players_46*.cpp` files).
 
-Coverage: 98.0% of functions (97 of 99), 92.3% of lines, 76.5% of branches; 2 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
+Coverage: 98.0% of functions (97 of 99), 92.3% of lines, 76.6% of branches; 2 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
 
 **Live functions no scenario enters** (2 of 99 after `sensors-los-off`, `los-off-mapped-ai` and `hailstorm-los-off` (#421), `sensors-sonar-jam` and `orders-tier2-core` (#426) and `sensors-floating-teeth` and `sensors-floating-teeth-los-off` (#437), and the six `console-` scenarios (#445); 97 are entered, 98.0%), by reason:
 
@@ -487,7 +487,7 @@ Coverage: 98.0% of functions (97 of 99), 92.3% of lines, 76.5% of branches; 2 li
 
 Issue #18. 253 functions. The order state machines, VTOL orders and order lists (`src/orders/*.cpp`). The unit motion (`UnitMotion`) and the goal objects are movement's since #993: orders makes, steers and frees them through `g_seams.movement`.
 
-Coverage: 95.3% of functions (243 of 255), 85.5% of lines, 65.6% of branches; 12 live functions no scenario enters, and 18 more are dead (data/coverage.csv).
+Coverage: 95.3% of functions (243 of 255), 85.6% of lines, 65.6% of branches; 12 live functions no scenario enters, and 18 more are dead (data/coverage.csv).
 
 **Live functions no scenario enters** (12 of 255 after `orders-immediate`, `orders-factory` and `orders-air` (#418), the three scenarios of #419, the three of #421, the ten of #426 and `save-midgame` (#422), `load-midgame` (#442), and `units-transport` and `units-transport-ship` (#428), and `mission-defeat`, `mission-victory` and `mission-radius` (#444); 243 are entered, 95.3%), by reason:
 
@@ -620,7 +620,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 
 **game** (451 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 279 functions are called from outside, by platform (102 distinct functions) and presentation (44); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 632 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 30, files 23 and units 25.
 
-**game, functions no scenario enters** (96 of 463 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 367 are entered, 79.3%), by reason:
+**game, functions no scenario enters** (97 of 464 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 367 are entered, 79.1%), by reason:
 
 - Network only (9): `PreBattleFrame`, `RecordMessage`, `UpdateBattleRoom`, `MovementPublishSetSpeed` (movement's SET_SPEED, which `ReadUnitState` publishes from a unit state packet), `WeaponsPublishRemoteDamage` (the remote damage packet's event, which `HandleNetPackets` publishes), `ScheduleUnitsDeliver` (units' inbox, delivered by `ReceiveUnitStates` after each unit's `UpdateMotion`), `FillScoreTables` and `IsReporterDllLoaded` (the score tables of the online score reporter of the lobby and of `UnitSync`), `PlayerRecordAt` (a static of `DrawSyncStatus`, the load-progress strip drawn only for game type 3 while waiting for other machines). Needs other machines or a network session; test mode runs every player on one machine. Covered by the replay recordings, #10 and #389.
 - Needs a case no scenario sets up yet (3): `RecordTeleportParticles` (the sparks of a teleport order), and `RelocateCob` and `RelocateCobPointers` (the copy of a compiled script into the load data region, which a block field takes only in a replay of a module that reads one; no block field of the game holds the address of a script yet).
@@ -765,13 +765,13 @@ A live function that the suite cannot enter by design is counted apart, like a d
 |---|---|---|---|---|---|---|
 | **wind_meteors** | 16 of 16 | 100.0% | 98.0% | 75.0% | 0 | 0 |
 | **economy** | 53 of 55 | 96.4% | 92.2% | 74.2% | 2 | 3 |
-| **features** | 55 of 55 | 100.0% | 89.9% | 76.7% | 0 | 4 |
+| **features** | 55 of 55 | 100.0% | 90.2% | 77.3% | 0 | 4 |
 | **ai** | 107 of 122 | 87.7% | 84.3% | 79.2% | 15 | 31 |
 | **pathfinding** | 72 of 79 | 91.1% | 83.3% | 69.1% | 7 | 10 |
-| **weapons** | 107 of 116 | 92.2% | 91.8% | 76.1% | 9 | 19 |
+| **weapons** | 107 of 117 | 91.5% | 91.5% | 75.9% | 10 | 19 |
 | **targeting** | 21 of 21 | 100.0% | 96.2% | 79.1% | 0 | 1 |
-| **los_radar** | 97 of 99 | 98.0% | 92.3% | 76.5% | 2 | 22 |
-| **orders** | 243 of 255 | 95.3% | 85.5% | 65.6% | 12 | 18 |
+| **los_radar** | 97 of 99 | 98.0% | 92.3% | 76.6% | 2 | 22 |
+| **orders** | 243 of 255 | 95.3% | 85.6% | 65.6% | 12 | 18 |
 | **units** | 115 of 122 | 94.3% | 88.9% | 73.1% | 7 | 28 |
 | **players** | 114 of 163 | 69.9% | 76.1% | 66.0% | 49 | 10 |
 | **map** | 73 of 76 | 96.1% | 95.3% | 83.8% | 3 | 9 |
@@ -779,9 +779,9 @@ A live function that the suite cannot enter by design is counted apart, like a d
 | **scripts** | 65 of 87 | 74.7% | 86.5% | 78.2% | 22 | 6 |
 | **movement** | 118 of 177 | 66.7% | 69.4% | 62.2% | 59 | 8 |
 | files | 114 of 142 | 80.3% | 80.5% | 66.1% | 28 | 35 |
-| game | 367 of 463 | 79.3% | 63.7% | 43.5% | 96 | 26 |
+| game | 367 of 464 | 79.1% | 63.0% | 43.0% | 97 | 26 |
 | network | 65 of 297 | 21.9% | 12.5% | 5.1% | 232 | 74 |
-| platform | 374 of 1444 | 25.9% | 21.0% | 21.1% | 1070 | 89 |
+| platform | 374 of 1450 | 25.8% | 20.9% | 20.9% | 1076 | 89 |
 | presentation | 763 of 1156 | 66.0% | 51.3% | 42.1% | 393 | 295 |
 | seams | 217 of 234 | 92.7% | 94.5% | 59.6% | 17 | 0 |
 | state | 511 of 565 | 90.4% | 74.4% | 51.2% | 54 | 59 |

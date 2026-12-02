@@ -1,0 +1,20 @@
+bt-sound 1
+0 loop BGM -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play SKIRMISH -585 - - -
+0 play SKIRMISH -585 - - -
+0 play SMALLBUTTON -585 - - -
+0 play SKIRMISH -585 - - -
+0 play BIGBUTTON -585 - - -
+0 stop_all - - - - -
+30 play MessageArrived -585 - - -
+30 play MessageArrived -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESCORE -585 - - -
+30 play BIGBUTTON -585 - - -
+30 loop BGM -585 - - -

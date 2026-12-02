@@ -60,6 +60,8 @@ abd2d2ec6698143a26151bfe8eb6003cf787b1bd00ee30fc3e51c2a529430b43  319456  refere
 879df79a54602b1839ba2da443b3a1ebd9f6dd0b07e0ab0bce0cbbc83070d55d  457236  reference/presentation/eight-pincushion-teams/scopes.txt.xz
 6ddef6f657357dbaeb577d13e358acb4996d12e0d0346c9b739271f9d65755e8  670720  reference/presentation/features-forest-fire/presentation.bin.xz
 d350025cefc3eb49ae9712dd01ab763b3f6f60679643124434784bdea5b1b5b8  142292  reference/presentation/features-forest-fire/scopes.txt.xz
+dda9667dfd34bf05d274e68f099d600f68593e95488770b7839a5ed72ad46808  2388  reference/presentation/frontend-endgame/presentation.bin.xz
+3c4596e62db15719f51641d9e40a2f25711b609ec1a3685c581eeca80c43fd22  6168  reference/presentation/frontend-endgame/scopes.txt.xz
 a2f7982de960094be800e9fa2ed617bc15e76ff8667f2371e51d6660e32894d3  3676  reference/presentation/frontend-skirmish/presentation.bin.xz
 52cfab75338989d85c3afda88d2badade5a91767c64e0ae47722b554418512bb  7924  reference/presentation/frontend-skirmish/scopes.txt.xz
 13deb832eef975a8bb080d6a8dd93909f9c03eb604d000661f51c449d2aae29b  24292  reference/presentation/hailstorm-los-off/presentation.bin.xz

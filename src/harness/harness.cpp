@@ -5326,6 +5326,8 @@ static void PresentHandOver()
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
                                    PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
     PhFeed* feed = nullptr;
+    static PhHeader header;
+    PhReadHeader(data, &header);
     PhSetDisplayScan(DdScanLine);
     PhSetDisplayBattle(DdBattleItems);
     if (s_feedPath[0] != '\0') {
@@ -5340,8 +5342,6 @@ static void PresentHandOver()
         }
     } else if (s_modulePath[0] != '\0') {
         const char* error = nullptr;
-        PhHeader header;
-        PhReadHeader(data, &header);
         feed = PresentationModuleFeedOpen(s_modulePath, &header, &error);
         if (feed == nullptr) {
             char msg[400];
@@ -5360,6 +5360,7 @@ static void PresentHandOver()
     DlOpen(s_displayAll);
     DlRestart();
     DdHostOpen(s_displayAll);
+    DdCursorRestore(header.map[0] == '\0');
     PhSetDisplayLine(DdFeedLine);
     PresentReopen(&s_sound, s_soundBuffer, sizeof s_soundBuffer, "sound.txt", "bt-sound 1\n");
     PresentReopen(&s_ui, s_uiBuffer, sizeof s_uiBuffer, "ui.txt", "bt-ui 2\n");

@@ -68,6 +68,8 @@ void DlFrameEnd(unsigned number, unsigned tick, unsigned steps, const unsigned c
 void DlRegisterSurface(const void* block, const unsigned char* pixels, int width, int height, int pitch, const char* name);
 void DlRegisterFrame(const void* block, const unsigned char* pixels, int width, int height, const char* name);
 void DlFree(const void* block);
+void DlSnapshot();
+void DlSettle(const void* block);
 void DlPixelsItem(const void* block, int x0, int y0, int width, int height, const unsigned char* pixels);
 void DlRestart();
 void DlWritten(const void* block);

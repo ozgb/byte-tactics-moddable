@@ -43749,6 +43749,8 @@ address,function,file,kind,target
 ,AllocSite::~AllocSite,src/state/alloc_hooks.h,indirect_call,indirect via void (*const)() __attribute__((cdecl)) [AllocHooks::leave]
 ,AllocTarget,src/harness/display_replay.cpp,call,BaseName
 ,AllocTarget,src/harness/display_replay.cpp,call,DlRegisterSurface
+,AllocTarget,src/harness/display_replay.cpp,call,DlSettle
+,AllocTarget,src/harness/display_replay.cpp,call,FillPcx
 ,AllocTarget,src/harness/display_replay.cpp,call,NotePcx
 ,AllocTarget,src/harness/display_replay.cpp,call,ReplayFail
 ,AllocTarget,src/harness/display_replay.cpp,call,calloc
@@ -45888,6 +45890,8 @@ address,function,file,kind,target
 ,DdCursor,src/harness/display_replay.cpp,global_write,s_cursorName@src/harness/display_replay.cpp
 ,DdCursor,src/harness/display_replay.cpp,global_write,s_cursorX@src/harness/display_replay.cpp
 ,DdCursor,src/harness/display_replay.cpp,global_write,s_cursorY@src/harness/display_replay.cpp
+,DdCursorRestore,src/harness/display_replay.cpp,function,
+,DdCursorRestore,src/harness/display_replay.cpp,global_write,s_cursorRestore@src/harness/display_replay.cpp
 ,DdDebris,src/harness/display_replay.cpp,call,CurrentSurface
 ,DdDebris,src/harness/display_replay.cpp,call,DisplayLogDebris
 ,DdDebris,src/harness/display_replay.cpp,call,DisplayLogScope::~DisplayLogScope
@@ -45929,16 +45933,19 @@ address,function,file,kind,target
 ,DdFrameEnd,src/harness/display_replay.cpp,call,CursorPicture
 ,DdFrameEnd,src/harness/display_replay.cpp,call,DlFrameEnd
 ,DdFrameEnd,src/harness/display_replay.cpp,call,DrawPendingModel
+,DdFrameEnd,src/harness/display_replay.cpp,call,MarkCursorRestore
 ,DdFrameEnd,src/harness/display_replay.cpp,call,ResolvePalette
 ,DdFrameEnd,src/harness/display_replay.cpp,function,
 ,DdFrameEnd,src/harness/display_replay.cpp,global_escape,s_palette@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_escape,s_wantedPalette@src/harness/display_replay.cpp
+,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_cursorRestore@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_cursorX@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_cursorY@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_frameList@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_frameNumber@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_frameSteps@src/harness/display_replay.cpp
 ,DdFrameEnd,src/harness/display_replay.cpp,global_read,s_frameTick@src/harness/display_replay.cpp
+,DdFrameEnd,src/harness/display_replay.cpp,global_write,s_restoreOn@src/harness/display_replay.cpp
 ,DdGetClip,src/harness/display_replay.cpp,deref_write,*int
 ,DdGetClip,src/harness/display_replay.cpp,function,
 ,DdGetClip,src/harness/display_replay.cpp,global_read,s_clipX0@src/harness/display_replay.cpp
@@ -46011,6 +46018,8 @@ address,function,file,kind,target
 ,DdPixels,src/harness/display_replay.cpp,call,Picture
 ,DdPixels,src/harness/display_replay.cpp,call,ReplayFail
 ,DdPixels,src/harness/display_replay.cpp,call,memcpy
+,DdPixels,src/harness/display_replay.cpp,call,strcmp
+,DdPixels,src/harness/display_replay.cpp,field_escape,Target::name
 ,DdPixels,src/harness/display_replay.cpp,field_read,GafFrame::height
 ,DdPixels,src/harness/display_replay.cpp,field_read,GafFrame::pixelsOrLayers
 ,DdPixels,src/harness/display_replay.cpp,field_read,GafFrame::width
@@ -46020,6 +46029,9 @@ address,function,file,kind,target
 ,DdPixels,src/harness/display_replay.cpp,function,
 ,DdPixels,src/harness/display_replay.cpp,global_read,s_cur@src/harness/display_replay.cpp
 ,DdPixels,src/harness/display_replay.cpp,global_read,s_record@src/harness/display_replay.cpp
+,DdPixels,src/harness/display_replay.cpp,global_read,s_restoreOn@src/harness/display_replay.cpp
+,DdPixels,src/harness/display_replay.cpp,global_read,s_restoreRect@src/harness/display_replay.cpp
+,DdPixels,src/harness/display_replay.cpp,global_write,s_restoreOn@src/harness/display_replay.cpp
 ,DdPolygon,src/harness/display_replay.cpp,call,CurrentSurface
 ,DdPolygon,src/harness/display_replay.cpp,call,FillPolygon
 ,DdPolygon,src/harness/display_replay.cpp,deref_read,*int
@@ -47315,13 +47327,16 @@ address,function,file,kind,target
 ,DlPixelsItem,src/harness/display_log.cpp,call,FindByBlock
 ,DlPixelsItem,src/harness/display_log.cpp,call,LogPixels
 ,DlPixelsItem,src/harness/display_log.cpp,call,memcpy
+,DlPixelsItem,src/harness/display_log.cpp,call,strcmp
 ,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::height
+,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::name
 ,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::pitch
 ,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::pixels
 ,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::shadow
 ,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::surface
 ,DlPixelsItem,src/harness/display_log.cpp,field_read,Region::width
 ,DlPixelsItem,src/harness/display_log.cpp,function,
+,DlPixelsItem,src/harness/display_log.cpp,global_escape,s_nameBytes@src/harness/display_log.cpp
 ,DlPixelsItem,src/harness/display_log.cpp,global_escape,s_regions@src/harness/display_log.cpp
 ,DlPixelsItem,src/harness/display_log.cpp,global_read,g_dlOn@src/harness/display_log.cpp
 ,DlPixelsItem,src/harness/display_log.cpp,global_read,s_inPixels@src/harness/display_log.cpp
@@ -47427,6 +47442,21 @@ address,function,file,kind,target
 ,DlScopesOn,src/harness/display_log.cpp,global_write,s_scopesOn@src/harness/display_log.cpp
 ,DlSetMatch,src/harness/display_log.cpp,function,
 ,DlSetMatch,src/harness/display_log.cpp,global_write,s_match@src/harness/display_log.cpp
+,DlSettle,src/harness/display_log.cpp,call,DlLock::~DlLock
+,DlSettle,src/harness/display_log.cpp,call,FindByBlock
+,DlSettle,src/harness/display_log.cpp,call,memcpy
+,DlSettle,src/harness/display_log.cpp,field_read,Region::height
+,DlSettle,src/harness/display_log.cpp,field_read,Region::pitch
+,DlSettle,src/harness/display_log.cpp,field_read,Region::pixels
+,DlSettle,src/harness/display_log.cpp,field_read,Region::shadow
+,DlSettle,src/harness/display_log.cpp,field_read,Region::width
+,DlSettle,src/harness/display_log.cpp,function,
+,DlSettle,src/harness/display_log.cpp,global_escape,s_regions@src/harness/display_log.cpp
+,DlSettle,src/harness/display_log.cpp,global_read,g_dlOn@src/harness/display_log.cpp
+,DlSnapshot,src/harness/display_log.cpp,call,DlLock::~DlLock
+,DlSnapshot,src/harness/display_log.cpp,call,SnapshotSurfaces
+,DlSnapshot,src/harness/display_log.cpp,function,
+,DlSnapshot,src/harness/display_log.cpp,global_read,g_dlOn@src/harness/display_log.cpp
 ,DlSourceBase,src/harness/display_log.cpp,call,DlLock::~DlLock
 ,DlSourceBase,src/harness/display_log.cpp,call,Resolve
 ,DlSourceBase,src/harness/display_log.cpp,field_read,Resolved::base
@@ -49424,6 +49454,21 @@ address,function,file,kind,target
 ,FillOrders2,src/harness/view_fill.cpp,field_maybe_written,PlayerView::orders
 ,FillOrders2,src/harness/view_fill.cpp,field_read,ViewUnitMore::firstOrder2
 ,FillOrders2,src/harness/view_fill.cpp,function,
+,FillPcx,src/harness/display_replay.cpp,call,HAPI_FileLengthByName
+,FillPcx,src/harness/display_replay.cpp,call,HAPI_LoadFile
+,FillPcx,src/harness/display_replay.cpp,call,Unescape
+,FillPcx,src/harness/display_replay.cpp,call,_stricmp
+,FillPcx,src/harness/display_replay.cpp,call,memcpy
+,FillPcx,src/harness/display_replay.cpp,call,memset
+,FillPcx,src/harness/display_replay.cpp,call,strlen
+,FillPcx,src/harness/display_replay.cpp,deref_read,*unsigned char
+,FillPcx,src/harness/display_replay.cpp,deref_read,*unsigned short
+,FillPcx,src/harness/display_replay.cpp,deref_write,*unsigned char
+,FillPcx,src/harness/display_replay.cpp,field_escape,Target::name
+,FillPcx,src/harness/display_replay.cpp,field_read,Target::height
+,FillPcx,src/harness/display_replay.cpp,field_read,Target::pixels
+,FillPcx,src/harness/display_replay.cpp,field_read,Target::width
+,FillPcx,src/harness/display_replay.cpp,function,
 ,FillPieces,src/harness/view_fill.cpp,call,LoadNativeIfLoadData
 ,FillPieces,src/harness/view_fill.cpp,call,R16
 ,FillPieces,src/harness/view_fill.cpp,call,R32
@@ -61161,6 +61206,30 @@ address,function,file,kind,target
 ,MarkAllocated,src/harness/replay.cpp,global_read,s_importFreedCount
 ,MarkAllocated,src/harness/replay.cpp,global_write,s_freedCount
 ,MarkAllocated,src/harness/replay.cpp,global_write,s_importFreedCount
+,MarkCursorRestore,src/harness/display_replay.cpp,call,DlEnter
+,MarkCursorRestore,src/harness/display_replay.cpp,call,DlLeave
+,MarkCursorRestore,src/harness/display_replay.cpp,call,DlSnapshot
+,MarkCursorRestore,src/harness/display_replay.cpp,call,DrawFrame
+,MarkCursorRestore,src/harness/display_replay.cpp,call,FindTarget
+,MarkCursorRestore,src/harness/display_replay.cpp,call,ReplayFail
+,MarkCursorRestore,src/harness/display_replay.cpp,call,SurfaceFor
+,MarkCursorRestore,src/harness/display_replay.cpp,call,free
+,MarkCursorRestore,src/harness/display_replay.cpp,call,malloc
+,MarkCursorRestore,src/harness/display_replay.cpp,call,memcpy
+,MarkCursorRestore,src/harness/display_replay.cpp,deref_read,*unsigned char
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,DlPicture::height
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,DlPicture::key
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,DlPicture::width
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,DlPicture::xOffset
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,DlPicture::yOffset
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,Target::height
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,Target::pixels
+,MarkCursorRestore,src/harness/display_replay.cpp,field_read,Target::width
+,MarkCursorRestore,src/harness/display_replay.cpp,function,
+,MarkCursorRestore,src/harness/display_replay.cpp,global_read,s_cursorX@src/harness/display_replay.cpp
+,MarkCursorRestore,src/harness/display_replay.cpp,global_read,s_cursorY@src/harness/display_replay.cpp
+,MarkCursorRestore,src/harness/display_replay.cpp,global_write,s_restoreOn@src/harness/display_replay.cpp
+,MarkCursorRestore,src/harness/display_replay.cpp,global_write,s_restoreRect@src/harness/display_replay.cpp
 ,MarkFreed,src/harness/replay.cpp,call,Freed
 ,MarkFreed,src/harness/replay.cpp,call,abort
 ,MarkFreed,src/harness/replay.cpp,call,realloc
@@ -65238,6 +65307,7 @@ address,function,file,kind,target
 ,PresentFrameEnd,src/harness/harness.cpp,global_read,s_presentBlankPalette@src/harness/harness.cpp
 ,PresentFrameEnd,src/harness/harness.cpp,global_write,s_presentLastTick@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,call,CloseCommands
+,PresentHandOver,src/harness/harness.cpp,call,DdCursorRestore
 ,PresentHandOver,src/harness/harness.cpp,call,DdHostOpen
 ,PresentHandOver,src/harness/harness.cpp,call,DlClose
 ,PresentHandOver,src/harness/harness.cpp,call,DlFrameEnd
@@ -65275,6 +65345,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhFeed::state
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::crtSeed
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::interfaceType
+,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::map
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::pageBitCount
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::viewSeed
 ,PresentHandOver,src/harness/harness.cpp,field_read,PresentationPageBits::bits
@@ -65301,10 +65372,12 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,global_escape,s_feedPath@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_escape,s_modulePath@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_escape,s_presentPath@src/harness/harness.cpp
+,PresentHandOver,src/harness/harness.cpp,global_maybe_written,header@PresentHandOver
 ,PresentHandOver,src/harness/harness.cpp,global_maybe_written,s_sound@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_maybe_written,s_soundBuffer@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_maybe_written,s_ui@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_maybe_written,s_uiBuffer@src/harness/harness.cpp
+,PresentHandOver,src/harness/harness.cpp,global_read,header@PresentHandOver
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_commands@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_displayAll@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_feedPath@src/harness/harness.cpp

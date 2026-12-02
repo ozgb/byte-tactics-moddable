@@ -11,6 +11,7 @@
 #include "../../interfaces/economy.h"
 #include "../../interfaces/orders.h"
 #include "../../interfaces/presentation.h"
+#include "../../interfaces/weapons.h"
 
 #include "../game/game.h"
 #include "../mission/mission.h"

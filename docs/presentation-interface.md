@@ -205,6 +205,11 @@ loaded definitions of units, weapons and features by the indices the view gives 
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
+- **The cursor's restore.** In a session that starts at the menus, each frame from frame 4 on starts with a `pixels screen`
+  item that puts back the pixels the previous frame's cursor hid (`docs/display-log.md`, "Draws on the game's other
+  threads"). The host makes it from the pixels it has drawn, and the module draws nothing for it; a `Pixels` call for
+  exactly that rectangle is left out. The host's pixels of a target named for a picture file of the game's data (a name
+  ending in `.PCX`) start as that file's picture, as the game's do.
 
 ## 6. What the gate decides
 
@@ -213,4 +218,5 @@ view and the input in, and those four out. The stored data is `reference/display
 `reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands`, in the 14 scenarios each
 has.
 
-A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).
+A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`). The cursor's restore
+item (section 5) is not among what it is judged on: the host makes it.

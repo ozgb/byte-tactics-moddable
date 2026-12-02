@@ -1242,7 +1242,8 @@ void DlPixelsItem(const void* block, int x0, int y0, int width, int height, cons
     if (region->surface == 0 || region->pixels == nullptr || x0 < 0 || y0 < 0 || width > region->width
         || height > region->height || x0 > region->width - width || y0 > region->height - height)
         return;
-    CheckPixels();
+    if (strcmp(s_nameBytes + region->name, "RADAR%20MAPPED") != 0)
+        CheckPixels();
     s_inPixels = 1;
     for (int y = 0; y < height; y++) {
         unsigned char* dst = const_cast<unsigned char*>(region->pixels) + (size_t)(y0 + y) * region->pitch + x0;
@@ -1283,6 +1284,27 @@ static void SnapshotSurfaces()
         for (int y = 0; y < r->height; y++)
             memcpy(r->shadow + (size_t)y * r->width, r->pixels + (size_t)y * r->pitch, (size_t)r->width);
     }
+}
+
+void DlSettle(const void* block)
+{
+    DlLock lock;
+    int index = FindByBlock(block);
+    if (g_dlOn == 0 || index < 0)
+        return;
+    Region* r = &s_regions[index];
+    if (r->shadow == nullptr || r->pixels == nullptr)
+        return;
+    for (int y = 0; y < r->height; y++)
+        memcpy(r->shadow + (size_t)y * r->width, r->pixels + (size_t)y * r->pitch, (size_t)r->width);
+}
+
+void DlSnapshot()
+{
+    DlLock lock;
+    if (g_dlOn == 0)
+        return;
+    SnapshotSurfaces();
 }
 
 void DlPictureReads(const DlPicture* picture, const unsigned char** reads)

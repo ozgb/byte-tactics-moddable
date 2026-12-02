@@ -1699,8 +1699,8 @@ harness,features,shared_write,Vec3::x,8
 harness,features,shared_write,Vec3::y,7
 harness,features,shared_write,Vec3::z,9
 harness,features,shared_write,WeaponsSeam::FindWeaponByName,1
-harness,files,call,HAPI_FileLengthByName,1
-harness,files,call,HAPI_LoadFile,2
+harness,files,call,HAPI_FileLengthByName,2
+harness,files,call,HAPI_LoadFile,3
 harness,files,call,HapiBank::GetIntegerItem,1
 harness,files,call,HapiBank::GetStringItem,1
 harness,files,call,HapiBank::OpenAccount,1
@@ -2303,7 +2303,7 @@ harness,presentation,call,DitherRectangle,1
 harness,presentation,call,DrawCircle,1
 harness,presentation,call,DrawDashedCircle,1
 harness,presentation,call,DrawDebrisProjectedNative,1
-harness,presentation,call,DrawFrame,1
+harness,presentation,call,DrawFrame,2
 harness,presentation,call,DrawFrameBlended,1
 harness,presentation,call,DrawFrameGray,1
 harness,presentation,call,DrawFrameLit,1

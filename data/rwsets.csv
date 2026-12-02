@@ -44426,7 +44426,6 @@ address,function,file,kind,target
 ,FillDebris,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,Plain
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,PlayerAt
-,FillExplodedPieces,src/harness/view_fill.cpp,call,R16
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,RRef
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,ViewAddExplodedPiece
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,ViewFillExplodedGeometry
@@ -44443,6 +44442,7 @@ address,function,file,kind,target
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::flags
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::index
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::unit
+,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::unitDef
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::used
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::x
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::y
@@ -46261,6 +46261,7 @@ address,function,file,kind,target
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ScenarioTable
 ,HarnessLoadEnded,src/harness/harness.cpp,call,SetEvent
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ViewPageBits
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::difficulty
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollX
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollY
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Table_0047ae60::mapName
@@ -46316,6 +46317,7 @@ address,function,file,kind,target
 ,HarnessPhase,src/harness/harness.cpp,global_write,s_pathResultCount@src/harness/harness.cpp
 ,HarnessPhase,src/harness/harness.cpp,global_write,s_tracePhase@src/harness/harness.cpp
 ,HarnessPhase,src/harness/harness.cpp,global_write,s_traceTick@src/harness/harness.cpp
+,HarnessPoseObject,src/harness/harness.cpp,call,NoteExplodedPieceDef
 ,HarnessPoseObject,src/harness/harness.cpp,call,UpdateObjectState
 ,HarnessPoseObject,src/harness/harness.cpp,call,memcpy
 ,HarnessPoseObject,src/harness/harness.cpp,deref_read,*unsigned char
@@ -48370,6 +48372,10 @@ address,function,file,kind,target
 ,NodeData::NodeData,src/ai/pathfind.cpp,field_write,Point16::y
 ,NodeData::NodeData,src/ai/pathfind.cpp,function,
 ,NotDone,src/util/registry.cpp,function,
+,NoteExplodedPieceDef,src/harness/harness.cpp,deref_read,*unsigned short
+,NoteExplodedPieceDef,src/harness/harness.cpp,function,
+,NoteExplodedPieceDef,src/harness/harness.cpp,global_read,g_explodedPieces
+,NoteExplodedPieceDef,src/harness/harness.cpp,global_write,s_explodedDef@src/harness/harness.cpp
 ,NumberUnitHeap,src/harness/harness.cpp,call,ReadU32At
 ,NumberUnitHeap,src/harness/harness.cpp,call,RegisterFx
 ,NumberUnitHeap,src/harness/harness.cpp,call,RegisterOrder
@@ -49327,6 +49333,7 @@ address,function,file,kind,target
 ,PrMatchEnds,src/harness/presentation_record.cpp,function,
 ,PrMatchEnds,src/harness/presentation_record.cpp,global_write,s_endPending@src/harness/presentation_record.cpp
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,Fail
+,PrMatchLoaded,src/harness/presentation_record.cpp,call,Put16
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,Put32
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,fseek
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,fwrite
@@ -52453,6 +52460,7 @@ address,function,file,kind,target
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::flags
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::index
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::unit
+,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::unitDef
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::used
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::x
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::y
@@ -52483,6 +52491,7 @@ address,function,file,kind,target
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_escape,s_viewReport@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_maybe_written,s_viewReport@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_read,g_explodedPieces
+,ViewHostWeaponsReport,src/harness/harness.cpp,global_read,s_explodedDef@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_write,s_viewReport@src/harness/harness.cpp
 ,ViewIsMessageKind,src/harness/view_fill.cpp,function,
 ,ViewLoadEventReaches,src/harness/view_fill.cpp,call,R16

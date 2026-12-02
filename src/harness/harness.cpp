@@ -1841,7 +1841,8 @@ void HarnessLoadBegins()
 void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
-        PrMatchLoaded(s_loadLine != 0 ? ((Table_0047ae60*)ScenarioTable())->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
+        PrMatchLoaded(s_loadLine != 0 ? ((Table_0047ae60*)ScenarioTable())->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
+                      g_game->difficulty);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];
         unsigned count = ViewPageBits(bits, 5001);
@@ -4236,9 +4237,22 @@ Unit* __stdcall CreateUnit(unsigned char player, unsigned short typeId, Pos_0048
 void __stdcall SnapWorldPosToFootprint(UnitDef* unit, Vec3* pos);
 void __stdcall UpdateObjectState(void* unit);
 
+static unsigned short s_explodedDef[EXPLODED_SLOTS];
+
+static void NoteExplodedPieceDef(const unsigned char* unit)
+{
+    for (int i = 0; i < EXPLODED_SLOTS; i++) {
+        if (g_explodedPieces[i] == NULL) {
+            s_explodedDef[i] = *(const unsigned short*)(unit + 0xa6);
+            return;
+        }
+    }
+}
+
 void HarnessPoseObject(void* unit)
 {
     unsigned char* u = (unsigned char*)unit;
+    NoteExplodedPieceDef(u);
     unsigned char* state = *(unsigned char**)(u + 0x9e);
     if (state == NULL)
         return;
@@ -5495,6 +5509,7 @@ const ViewWeaponsReport* ViewHostWeaponsReport(void)
         e->x = *(int*)(block + 0x30 + 22);
         e->y = *(int*)(block + 0x30 + 26);
         e->z = *(int*)(block + 0x30 + 30);
+        e->unitDef = s_explodedDef[i];
     }
     if (debrisCount > PIECE_COUNT)
         debrisCount = PIECE_COUNT;

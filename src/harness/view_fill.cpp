@@ -501,7 +501,7 @@ static void FillPieces(PlayerView* v, ViewUnit* out, const unsigned char* unit)
     const unsigned char* state = 0;
     ViewPiece* pieces;
     if (script != 0) {
-        const unsigned char* table = (const unsigned char*)(unsigned long)R32(script, SCRIPT_TABLE);
+        const unsigned char* table = (const unsigned char*)LoadNativeIfLoadData(R32(script, SCRIPT_TABLE));
         state = RRef(script, SCRIPT_OBJECT_STATE);
         if (table != 0)
             count = R32(table, TABLE_PIECE_COUNT);

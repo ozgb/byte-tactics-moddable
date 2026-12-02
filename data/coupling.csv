@@ -1733,7 +1733,7 @@ harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
-harness,game,call,LoadNativeIfLoadData,8
+harness,game,call,LoadNativeIfLoadData,10
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -6241,7 +6241,7 @@ scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
 scripts,game,call,LoadAddress,1
 scripts,game,call,LoadNative,8
-scripts,game,call,LoadNativeIfLoadData,2
+scripts,game,call,LoadNativeIfLoadData,3
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
 scripts,game,call,RecordThrustParticles,1

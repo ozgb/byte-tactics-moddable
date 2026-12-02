@@ -14,6 +14,7 @@
 #include "cob_script.h"
 #include "cob_types.h"
 #include "scripts_seam.h"
+#include "../state/load_data.h"
 
 #include "../../link/globals.h"
 
@@ -89,7 +90,7 @@ static void WriteScript(const StateWriter* w, CobScript* script)
     WriteStateFields(w, (const unsigned char*)script, STATE_FIELDS(kScriptState), 0);
     for (int c = 0; c < 8; c++)
         WriteChannel(w, &script->channels[c], c);
-    ScriptTable* table = script->table;
+    ScriptTable* table = (ScriptTable*)LoadNativeIfLoadData((unsigned)script->table);
     int* statics = script->statics.get();
     unsigned int staticCount = table == nullptr ? 0 : (unsigned int)table->staticCount;
     if (staticCount > 4096 || statics == nullptr)

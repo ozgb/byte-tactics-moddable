@@ -4037,7 +4037,7 @@ static void VisitFx()
 static void VisitScript(unsigned i, const unsigned char* script)
 {
     char path[112];
-    unsigned table = ReadU32At((unsigned)script, SCRIPT_TABLE);
+    unsigned table = (unsigned)LoadNativeIfLoadData(ReadU32At((unsigned)script, SCRIPT_TABLE));
     unsigned pieces = ReadRefAt((unsigned)script, SCRIPT_PIECES);
     unsigned objectState = ReadRefAt((unsigned)script, SCRIPT_OBJECT_STATE);
     unsigned pieceCount = 0;

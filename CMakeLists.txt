@@ -656,7 +656,7 @@ add_custom_command(
   DEPENDS movement_writer_test_objects $<TARGET_OBJECTS:movement_writer_test_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
   VERBATIM COMMAND_EXPAND_LISTS)
 add_custom_target(movement_writer_test DEPENDS "${CMAKE_BINARY_DIR}/movement_writer_test.exe")
-add_library(scripts_writer_test_objects OBJECT src/scripts/scripts_state.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp tests/scripts_writer_test.cpp)
+add_library(scripts_writer_test_objects OBJECT src/scripts/scripts_state.cpp src/state/load_data.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp tests/scripts_writer_test.cpp)
 target_include_directories(scripts_writer_test_objects PRIVATE "${CMAKE_SOURCE_DIR}/include")
 target_include_directories(scripts_writer_test_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")
 target_compile_options(scripts_writer_test_objects PRIVATE ${GAME_COMPILE_OPTIONS})

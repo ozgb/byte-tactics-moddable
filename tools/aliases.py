@@ -23,6 +23,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import noorig
 from objread import (Demangle, MEMBER_STATIC, archive_symbols, data_symbol, load_known, parse, read_object,
                      type_size)
 from objread import address_of as matching_address_of
@@ -1594,6 +1595,10 @@ def main() -> None:
             print(f"aliases: {len(counters):,} live profile counters written to {args.live_counters}", file=sys.stderr)
         removed = prune_dead([p for p in objects if p.name != "layout.obj"], aliases, ("_WinMain@16",))
         print(f"aliases: {removed:,} sections no live section reaches left out of the link", file=sys.stderr)
+        noorig.write_stamp(args.out.parent, not have_original())
+        if not have_original():
+            print("aliases: warning: BT_NO_ORIG is set, so every ENTRY: alias is at offset 0 of its function; "
+                  "this exe is stamped and the gate and play-test tools refuse it", file=sys.stderr)
 
 
 if __name__ == "__main__":

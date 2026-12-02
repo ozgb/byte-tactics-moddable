@@ -129,6 +129,7 @@ from pathlib import Path
 
 import blockpointers
 import coupling
+import noorig
 import reference
 import replayschema
 import tracediff
@@ -973,6 +974,7 @@ def main() -> None:
         sys.exit(f"coverage: {OUT.relative_to(ROOT)} is missing; write it with --write")
     if not args.exe.is_file():
         sys.exit(f"coverage: no exe at {args.exe}")
+    noorig.refuse(args.exe)
     live_path = args.live_counters or args.exe.parent / LIVE_COUNTERS
     if not live_path.is_file():
         sys.exit(f"coverage: no {live_path}; rebuild the coverage build to write it")

@@ -2,7 +2,7 @@
 
     uv run tools/fullgate.py                          # print the count and whether the full run is due
     uv run tools/fullgate.py due                      # the same, exit 1 when any merge needed the gate
-    uv run tools/fullgate.py run                      # play the full suite, the round trip, the coverage check and the match setup test, print the comment text
+    uv run tools/fullgate.py run                      # play the full suite, the round trip, the coverage check, the match setup test and the presentation gate, print the comment text
     uv run tools/fullgate.py run --replay             # and the replay check after them: the nightly run
     uv run tools/fullgate.py --no-fetch               # do not fetch origin/moddable first
     uv run tools/fullgate.py --comments-json FILE     # tracking issue comments from a file (gh's --json comments)
@@ -11,7 +11,7 @@
 The pull request gate plays the tier; the full `reference.py --check` runs on the tip of moddable nightly, when
 a merge since the last run needed a gate (issue #631). The maintainer runs it when `due` exits 1, then comments
 on tracking issue #632: `Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n>
-equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>[, replay: <n> of <n> equal]`. The newest comment of that form names the last full run. The merges counted are the first-parent merge commits `Merge pull request #N`
+equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, presentation: <n> of <n> equal[, replay: <n> of <n> equal]`. The newest comment of that form names the last full run. The merges counted are the first-parent merge commits `Merge pull request #N`
 on origin/moddable after that sha whose diff against their first parent touches GATE_PATHS, the paths
 reference/README.md, "Gate", says need a gate (test_fullgate.py checks the two agree).
 
@@ -30,6 +30,10 @@ run in no pull request's CI. The comment's match setup field is its `<n> of 15 o
 `run` plays `tools/test_wasm_modules.py LoaderRefusalTests` on the exe (issue #1326), the only test of the exe refusing a
 modules.json from another tree, which CI skips for want of the game's DLLs. The comment's loader refusal field is `ok`,
 `skipped` (counted as a failure, exit 1), `failed` or `not finished`.
+
+Then, on a fresh prefix, `run` plays `tools/presentationgate.py --check --native` on the exe (issue #1474): every stored
+presentation recording in every scope against the stored sound, UI, command and display logs, which no pull request's CI
+plays. The comment's presentation field is `<n> of <n> equal`, counted from its scenario and scope lines, or `not finished`.
 
 With --replay, which the nightly run passes, `run` then plays `tools/replay.py --check` on the exe on a fresh prefix
 (issue #1156): every stored seam call recording recorded again and compared, so that recordings a change made stale show
@@ -52,6 +56,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+import noorig
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "ozgb/byte-tactics-moddable"
@@ -81,6 +87,7 @@ COVERAGE_OK = re.compile(r"^coverage: no subsystem fell$", re.MULTILINE)
 MATCH_SETUP_LINE = re.compile(r"^(\d+ of \d+) ok$", re.MULTILINE)
 LOADER_OK = re.compile(r"^OK$", re.MULTILINE)
 LOADER_SKIPPED = re.compile(r"^test_\w+ \(.*\) \.\.\. skipped", re.MULTILINE)
+PRESENTATION_LINE = re.compile(r"^[\w.-]+ (?:battle|interface|frontend|sound|display): (differs)?", re.MULTILINE)
 REPLAY_LINE = re.compile(r"^[\w.-]+(?:/[\w.-]+)+\.txt: (equal|differs)", re.MULTILINE)
 POINTERS_BAD = re.compile(r"^(?:\[(\w+)\] )?(\d+) problems with the pointers out of the block", re.MULTILINE)
 CHECK_COMMAND = ["uv", "run", "tools/reference.py", "--check", "--no-cache"]
@@ -200,6 +207,12 @@ def loader_refusal_result(code: int, output: str) -> str:
     return "failed" if output.strip() else "not finished"
 
 
+def presentation_result(output: str) -> str:
+    """The presentation field: `<n> of <n> equal` from the scenario and scope lines of a presentationgate.py --check run, or `not finished`."""
+    verdicts = PRESENTATION_LINE.findall(output)
+    return f"{verdicts.count('')} of {len(verdicts)} equal" if verdicts else "not finished"
+
+
 def replay_result(output: str) -> str:
     """The replay field: `<n> of <n> equal` from the per-recording lines of a replay.py --check run, or `not finished`."""
     verdicts = REPLAY_LINE.findall(output)
@@ -208,8 +221,8 @@ def replay_result(output: str) -> str:
 
 def comment_text(sha: str, check: tuple[int, str], roundtrip: tuple[int, str], coverage: tuple[int, str],
                  matchsetup: tuple[int, str], replay: tuple[int, str] | None = None,
-                 loader: tuple[int, str] | None = None) -> str:
-    """The comment for issue #632 from the exit status and output of the both-modes run, the round trip run, the coverage check, the match setup test, the loader refusal tests and, when it ran, the replay check."""
+                 loader: tuple[int, str] | None = None, presentation: tuple[int, str] | None = None) -> str:
+    """The comment for issue #632 from the exit status and output of the both-modes run, the round trip run, the coverage check, the match setup test, the loader refusal tests, the presentation gate and, when it ran, the replay check."""
     (code, output), (trip_code, trip_output), (cov_code, cov_output), (setup_code, setup_output) = check, roundtrip, coverage, matchsetup
     text = (f"Full gate on {sha}: {equal_count(output)} equal (both modes), block pointers: {pointer_result(output)}, "
             f"round trip: {equal_count(trip_output)} equal, coverage: {coverage_result(cov_code, cov_output)}")
@@ -221,6 +234,9 @@ def comment_text(sha: str, check: tuple[int, str], roundtrip: tuple[int, str], c
     if loader is not None:
         text += f", loader refusal: {loader_refusal_result(*loader)}"
         statuses.append(("loader refusal", loader[0]))
+    if presentation is not None:
+        text += f", presentation: {presentation_result(presentation[1])}"
+        statuses.append(("presentation", presentation[0]))
     if replay is not None:
         text += f", replay: {replay_result(replay[1])}"
         statuses.append(("replay", replay[0]))
@@ -275,13 +291,19 @@ def loader_refusal(exe: str, game_dir: str | None, log: Path | None) -> tuple[in
     return (1 if code == 0 and LOADER_SKIPPED.search(output) else code), output
 
 
+def presentation_check(exe: list[str], log: Path | None) -> tuple[int, str]:
+    """Play tools/presentationgate.py --check --native on the exe; (exit status, output)."""
+    return stream(["uv", "run", "tools/presentationgate.py", "--check", "--native", *exe], log, "presentation")
+
+
 def replay_check(exe: list[str], log: Path | None) -> tuple[int, str]:
     """Play tools/replay.py --check on the exe; (exit status, output)."""
     return stream(["uv", "run", "tools/replay.py", "--check", *exe], log, "replay")
 
 
 def run(args: argparse.Namespace) -> int:
-    """Play the both-modes check, the round trip check, the coverage check, the match setup test, the loader refusal tests and with --replay the replay check, and print the comment for issue #632."""
+    """Play the both-modes check, the round trip check, the coverage check, the match setup test, the loader refusal tests, the presentation gate and with --replay the replay check, and print the comment for issue #632."""
+    noorig.refuse(ROOT / args.exe)
     sha = args.sha or git("rev-parse", "HEAD").strip()
     exe = ["--exe", args.exe] + (["--game-dir", args.game_dir] if args.game_dir else [])
     log = Path(args.log) if args.log else None
@@ -303,23 +325,28 @@ def run(args: argparse.Namespace) -> int:
     seconds = int(time.time() - started)
     print(f"fullgate: match setup took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
     loader = loader_refusal(args.exe, args.game_dir, log)
+    shutil.rmtree(ROOT / "build/playtest/prefix", ignore_errors=True)
+    started = time.time()
+    presentation = presentation_check(exe, log)
+    seconds = int(time.time() - started)
+    print(f"fullgate: presentation took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
     if args.replay:
         shutil.rmtree(ROOT / "build/playtest/prefix", ignore_errors=True)
         started = time.time()
         results.append(replay_check(exe, log))
         seconds = int(time.time() - started)
         print(f"fullgate: replay took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
-    text = comment_text(sha, *results, loader=loader)
+    text = comment_text(sha, *results, loader=loader, presentation=presentation)
     if args.out:
         Path(args.out).write_text(text + "\n")
     print(text)
-    return next((1 if code == BUILD_FAILED else code for code, _ in results + [loader] if code != 0), 0)
+    return next((1 if code == BUILD_FAILED else code for code, _ in results + [loader, presentation] if code != 0), 0)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("command", nargs="?", choices=["due", "run"],
-                        help="due: exit 1 when the full run is due; run: play the full suite, the round trip, the coverage check and the match setup test")
+                        help="due: exit 1 when the full run is due; run: play the full suite, the round trip, the coverage check, the match setup test and the presentation gate")
     parser.add_argument("--no-fetch", action="store_true", help=f"do not fetch {BRANCH} first")
     parser.add_argument("--comments-json", metavar="FILE", help="issue comments as JSON, instead of gh")
     parser.add_argument("--exe", default="build/modern/TotalA.exe", help="run: the exe to play")

@@ -42,6 +42,8 @@ WINEARCH=win64 uv run tools/playtest.py --exe build/modern/TotalA.exe \
     --testmode reference/scenarios/skirmish2.txt --game-dir ~/.ta
 ```
 
+Never build `build/modern` with `BT_NO_ORIG` set: it places every `ENTRY:` alias at offset 0 of its function, and the gate and play-test tools refuse the exe (it is for CI, which has no `orig/TotalA.exe`).
+
 The `wasm_runtime` target builds what the exe loads at start-up, since wind
 and meteors run in WASM by default: `wasmtime_host.dll` (needs cargo with the
 `i686-pc-windows-gnu` target and `i686-w64-mingw32-gcc`), `wind_meteors.wasm`

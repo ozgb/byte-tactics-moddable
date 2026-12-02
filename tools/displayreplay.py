@@ -27,6 +27,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import displaylog
+import noorig
 import tracediff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -251,6 +252,7 @@ def main() -> int:
             return 1 if missing else 0
         if not args.exe.is_file():
             raise Error(f"no exe {args.exe}")
+        noorig.refuse(args.exe)
         bad, lines = check(args.exe, args.game_dir, framed(args.scenarios), args.jobs)
         print("\n".join(lines))
         return 1 if bad else 0

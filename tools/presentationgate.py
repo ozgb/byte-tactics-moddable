@@ -830,25 +830,27 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
 
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
-    ended makes the verdict `refused`, with the first refusal in `names`' order; a scenario the host failed on, an error."""
-    failed = [results[name] for name in names if isinstance(results[name], RunError)]
-    refused = [f.refusal for f in failed if f.refusal]
+    ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
+    `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual."""
+    errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
+    refused = [e.refusal for e in errors.values() if e.refusal]
     if refused:
         return {"format": 1, "verdict": "refused", "refusal": refused[0]}
-    if failed:
-        return {"format": 1, "error": "the gate stopped with an error", "reason": "unknown"}
     scopes: dict[str, str | dict] = {}
     for name in names:
         result = results[name]
-        if isinstance(result, str):
+        if not isinstance(result, dict):
             continue
         for scope, value in result.items():
             if isinstance(value, Difference) and not isinstance(scopes.get(scope), dict):
                 scopes[scope] = {"scenario": name, "frame": value.frame, "tick": value.tick, "scope": scope, "item": value.item}
             else:
                 scopes.setdefault(scope, "equal")
-    verdict = "equal" if all(v == "equal" for v in scopes.values()) and scopes else "differs"
-    return {"format": 1, "verdict": verdict, "scopes": scopes}
+    verdict = "equal" if all(v == "equal" for v in scopes.values()) and scopes and not errors else "differs"
+    result: dict = {"format": 1, "verdict": verdict, "scopes": scopes}
+    if errors:
+        result["failed"] = [{"scenario": name, "error": e.text} for name, e in errors.items()]
+    return result
 
 
 def run_log(error: tracediff.Error) -> str:

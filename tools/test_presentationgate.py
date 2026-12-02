@@ -597,7 +597,9 @@ class RunErrors(unittest.TestCase):
                                  "and the scratch area holds 65536)", "zz-runs sound: equal"])
         self.assertFalse(ok)
         self.assertEqual(gate.result_json(["big-map", "zz-runs"], results),
-                         {"format": 1, "error": "the gate stopped with an error", "reason": "unknown"})
+                         {"format": 1, "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
+                             {"scenario": "big-map", "error": "testpresent: frame 2: presentation: frame 2: the input arrays take "
+                                                              "194016 bytes and the scratch area holds 65536"}]})
 
     def test_a_refusal_is_its_scenarios_line_and_the_verdict(self) -> None:
         trap = "presentation trapped at tick 2\nCaused by:\\n    import Send: the kind is not a PresentationCommandKind\\n\n"

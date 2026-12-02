@@ -34,7 +34,8 @@ and `outbox/ID/ready` make a presentation request, opened and checked the same w
 [--game-dir DIR]` in `SESSION/gate/ID/` on the host (`tier` judges the gate tier, `all` every stored recording) and lets only
 the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to a fixed form: the verdict (`equal`,
 `differs` or `refused`), per scope `equal` or the first difference (scenario, frame, tick, scope and item, never the stored
-value), and for `refused` the one line of the module's refusal (`import NAME: text`).
+value), for `refused` the one line of the module's refusal (`import NAME: text`), and in `failed` each scenario the host could
+not run, with the host's message (a fixed text when the message holds a path or another character), the others judged as usual.
 
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:
@@ -101,6 +102,8 @@ PRESENTATION_VERDICTS = ("equal", "differs", "refused")
 PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
 ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
+FAILED_RE = re.compile(r"[A-Za-z0-9 _.,:;'()+=-]{1,300}")
+FAILED_TEXT = "the host could not run the scenario"
 REFUSAL_RE = re.compile(r"(import [A-Za-z0-9_]{1,64}|trap|fuel): [A-Za-z0-9 _.,:;'()/+=-]{1,400}")
 CORE_NOT_CONFIGURED = "the core gate is not configured: the broker has no --core-image"
 ASKPASS = Path(__file__).resolve().parent / "askpass.sh"
@@ -726,7 +729,18 @@ def presentation_result(result, request_id):
             if value is None:
                 return bad
         kept["scopes"][scope] = value
-    if (verdict == "equal") != all(v == "equal" for v in kept["scopes"].values()):
+    failed = result.get("failed", [])
+    if not isinstance(failed, list):
+        return bad
+    if failed:
+        kept["failed"] = []
+    for entry in failed:
+        if not (isinstance(entry, dict) and isinstance(entry.get("scenario"), str) and SCENARIO_RE.match(entry["scenario"])):
+            return bad
+        error = entry.get("error")
+        kept["failed"].append({"scenario": entry["scenario"],
+                               "error": error if isinstance(error, str) and FAILED_RE.fullmatch(error) else FAILED_TEXT})
+    if (verdict == "equal") != (all(v == "equal" for v in kept["scopes"].values()) and not failed):
         return bad
     return kept
 

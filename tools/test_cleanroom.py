@@ -1759,6 +1759,27 @@ class PresentationRequestTests(unittest.TestCase):
         self.assertEqual(self.answer("r1"), {"gate": "presentationgate", "id": "r1", "verdict": "refused",
                                              "refusal": "import Send: the kind is not a PresentationCommandKind"})
 
+    def test_a_scenario_the_host_could_not_run_is_listed_and_the_others_judged(self):
+        message = "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536"
+        self.write_script({"format": 1, "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
+            {"scenario": "console-burnall-big-map", "error": message},
+            {"scenario": "load-midgame", "error": "testmode: cannot read C:/HOST-PATH/x"}]})
+        self.request("x1", "all\n")
+        answer = self.answer("x1")
+        self.assertEqual(answer, {"gate": "presentationgate", "id": "x1", "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
+            {"scenario": "console-burnall-big-map", "error": message},
+            {"scenario": "load-midgame", "error": bk.FAILED_TEXT}]})
+        self.assertNotIn("HOST-PATH", json.dumps(answer))
+        for i, result in enumerate((
+                {"verdict": "equal", "scopes": {"sound": "equal"}, "failed": [{"scenario": "a", "error": "x"}]},
+                {"verdict": "differs", "scopes": {"sound": "equal"}, "failed": [{"scenario": "/HOST-PATH", "error": "x"}]},
+                {"verdict": "differs", "scopes": {"sound": "equal"}, "failed": "a"})):
+            self.write_script(result)
+            self.request(f"x{i + 2}")
+            answer = self.answer(f"x{i + 2}")
+            self.assertEqual(answer["error"], "the gate stopped with an error", result)
+            self.assertNotIn("HOST-PATH", json.dumps(answer))
+
     def test_a_module_that_runs_out_of_fuel_is_refused(self):
         self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel"})
         self.request("f1")

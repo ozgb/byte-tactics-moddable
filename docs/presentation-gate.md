@@ -235,11 +235,15 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
   "The first difference" above names it). It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
+- `failed` (only when there is one): each scenario the host could not run to its end, in name order, as `scenario` and `error`,
+  the host's message (`testpresent: frame 2: presentation: frame 2: the input arrays take ...`), or `the host could not run the
+  scenario` when the message holds a path or a character outside the broker's set. It makes the verdict `differs`, and the
+  other scenarios are judged as usual, so one scenario the host can't run hides none of the others.
 - `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
 
 A fault of the host, not of the module, and the gate's timeout, are answered with an `error` and a `reason` (`host-runtime`,
 `host-replayer` or `host-timeout`, or `unknown`) and no other text. A refusal in any scenario makes the verdict `refused`, with the first refusal in
-name order, and a scenario the host fails on without a refusal makes the answer an `error`, even when the others were compared.
+name order.
 
 ## Known gaps of the recording
 

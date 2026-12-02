@@ -741,6 +741,10 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: uv run tools/test_aliases.py
 
+      - name: Test the refusal to play an exe built with BT_NO_ORIG
+        if: steps.changed.outputs.run == 'true'
+        run: uv run tools/test_noorig.py
+
       - name: Check data/presentation_reads.csv and data/view_reads.csv are current, and docs/view.md lists every presentation read
         if: steps.changed.outputs.run == 'true'
         run: |

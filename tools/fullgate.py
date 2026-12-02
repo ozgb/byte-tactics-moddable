@@ -57,6 +57,8 @@ import sys
 import time
 from pathlib import Path
 
+import noorig
+
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "ozgb/byte-tactics-moddable"
 TRACKING_ISSUE = 632
@@ -301,6 +303,7 @@ def replay_check(exe: list[str], log: Path | None) -> tuple[int, str]:
 
 def run(args: argparse.Namespace) -> int:
     """Play the both-modes check, the round trip check, the coverage check, the match setup test, the loader refusal tests, the presentation gate and with --replay the replay check, and print the comment for issue #632."""
+    noorig.refuse(ROOT / args.exe)
     sha = args.sha or git("rev-parse", "HEAD").strip()
     exe = ["--exe", args.exe] + (["--game-dir", args.game_dir] if args.game_dir else [])
     log = Path(args.log) if args.log else None

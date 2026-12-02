@@ -102,6 +102,7 @@ import displaylog
 import displayreplay
 import eventdigest
 import interfacelog
+import noorig
 import playtest
 import presentationrec
 import savefile
@@ -2702,6 +2703,7 @@ def main() -> None:
     if not Path(args.exe).is_file():
         ap.error(f"{args.exe} is not a file")
     exe = Path(args.exe).resolve()
+    noorig.refuse(exe)
     if not args.native_modules:
         mismatch = wasm_modules.runtime_mismatch(exe)
         if mismatch is not None:

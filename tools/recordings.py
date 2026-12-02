@@ -151,13 +151,15 @@ def download(sha: str, size: int, dest: Path, repo: str = REPO) -> None:
     raise Error(f"cannot download {url}: {last}")
 
 
-def unpushed(root: Path, entries: list[Entry]) -> list[str]:
-    """The files under reference/presentation/ the manifest does not name, or names with another hash: what a regeneration leaves until `push`."""
+def unpushed(root: Path, entries: list[Entry], cache: Path) -> list[str]:
+    """The files under reference/presentation/ the manifest does not name, or names with another hash, whose hash the cache has never held: what a regeneration leaves until `push` (a file from an earlier fetch or push is in the cache)."""
     want = {path: (sha, size) for sha, size, path in entries}
     found = []
     for file in sorted((root / TREE).rglob("*")) if (root / TREE).is_dir() else []:
         path = file.relative_to(root).as_posix()
-        if file.is_file() and (path not in want or want[path] != (sha256_of(file), file.stat().st_size)):
+        if not file.is_file() or (path in want and want[path][0] == sha256_of(file)):
+            continue
+        if not (cache / sha256_of(file)).is_file():
             found.append(path)
     return found
 
@@ -171,19 +173,21 @@ def prune_empty_dirs(root: Path) -> None:
 def fetch(root: Path = ROOT, cache: Path | None = None, repo: str = REPO, force: bool = False) -> tuple[int, int]:
     """Place every recording the manifest names, downloading what the cache lacks; (placed, downloaded).
 
-    A file under reference/presentation/ that differs from the manifest or is not named in it is kept and stops the fetch
-    (it is probably a regeneration not yet pushed); `force` replaces or removes it."""
+    A file under reference/presentation/ that differs from the manifest or is not named in it is replaced or removed when
+    its hash is in the cache (an earlier fetch or push placed it); any other is a regeneration not yet pushed, which is kept
+    and stops the fetch unless `force` replaces or removes it."""
     cache = cache or cache_dir()
     cache.mkdir(parents=True, exist_ok=True)
     entries = read_manifest(root)
-    stale = unpushed(root, entries)
+    stale = unpushed(root, entries, cache)
     if stale and not force:
         extra = f" (and {len(stale) - 1} more)" if len(stale) > 1 else ""
-        raise Error(f"{stale[0]}{extra} differs from {MANIFEST}: run `{PUSH_COMMAND}` to keep it, or `{FETCH_COMMAND} --force` to discard it")
+        raise Error(f"{stale[0]}{extra} is not in {MANIFEST} or the cache and differs from what the manifest names (a regeneration?): run `{PUSH_COMMAND}` to keep it, or `{FETCH_COMMAND} --force` to discard it")
     wanted = {path for _, _, path in entries}
-    for path in stale:
-        if path not in wanted:
-            (root / path).unlink()
+    for file in sorted((root / TREE).rglob("*")) if (root / TREE).is_dir() else []:
+        path = file.relative_to(root).as_posix()
+        if file.is_file() and path not in wanted:
+            file.unlink()
     missing = {}
     for sha, size, _ in entries:
         cached = cache / sha
@@ -255,6 +259,11 @@ def push(root: Path = ROOT, repo: str = REPO) -> tuple[int, int]:
         if result.returncode != 0 and not set(todo) <= (release_assets(tag, repo) or set()):
             raise Error(f"gh release upload {tag}: {result.stderr.strip()}")
         uploaded += len(todo)
+    cache = cache_dir()
+    cache.mkdir(parents=True, exist_ok=True)
+    for sha, _, path in entries:
+        if not (cache / sha).is_file():
+            shutil.copyfile(root / path, cache / sha)
     write_manifest(entries, root)
     return len(entries), uploaded
 

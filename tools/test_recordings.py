@@ -26,6 +26,9 @@ class Recordings(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "repo"
         self.cache = Path(self.tmp.name) / "cache"
+        env = mock.patch.dict("os.environ", {recordings.CACHE_ENV: str(self.cache)})
+        env.start()
+        self.addCleanup(env.stop)
         (self.root / "reference").mkdir(parents=True)
         self.files = {"reference/presentation/a/presentation.bin.xz": b"one", "reference/presentation/a/scopes.txt.xz": b"two"}
         recordings.write_manifest([(sha(d), len(d), p) for p, d in self.files.items()], self.root)
@@ -107,6 +110,19 @@ class Recordings(unittest.TestCase):
         self.assertIn("recordings.py push", str(raised.exception))
         self.assertEqual((regenerated.read_bytes(), stray.read_bytes()), (b"new", b"x"))
 
+    def test_fetch_replaces_a_file_an_earlier_fetch_left(self):
+        self.place()
+        self.fill_cache()
+        old = b"an older recording"
+        (self.cache / sha(old)).write_bytes(old)
+        (self.root / "reference/presentation/a/scopes.txt.xz").write_bytes(old)
+        stray = self.root / "reference/presentation/gone/scopes.txt.xz"
+        stray.parent.mkdir(parents=True)
+        stray.write_bytes(old)
+        recordings.fetch(self.root, self.cache)
+        recordings.require(self.root)
+        self.assertFalse(stray.parent.exists())
+
     def test_fetch_force_discards_them_and_removes_the_emptied_directory(self):
         self.place()
         self.fill_cache()
@@ -155,6 +171,7 @@ class Recordings(unittest.TestCase):
         self.assertEqual([c[:2] for c in calls], [("release", "upload")])
         self.assertNotIn("--clobber", calls[0])
         self.assertEqual(len(recordings.read_manifest(self.root)), 2)
+        self.assertTrue((self.cache / sha(b"two")).is_file())
 
     def test_a_failed_upload_that_another_push_completed_is_a_success(self):
         self.place()

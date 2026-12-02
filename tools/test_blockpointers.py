@@ -453,6 +453,12 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(bp.check_rows(bp.render(sorted(rows, key=bp.row_order)), {self.NAMED}), [])
         self.assertIn("no `*` row of class outside", bp.check_rows(bp.render(sorted(rows, key=bp.row_order)))[0])
 
+    def test_without_the_map_a_vector_holder_needs_only_its_not_a_pointer_wildcard(self):
+        rows = [wild(self.NAMED), row(self.NAMED, "T", "0x0")]
+        self.assertEqual(bp.check_rows(bp.render(sorted(rows, key=bp.row_order)), vectors_known=False), [])
+        rows = [wild("H"), row("H", "T", "0x0")]
+        self.assertIn("no `*` row of class outside", bp.check_rows(bp.render(sorted(rows, key=bp.row_order)), vectors_known=False)[0])
+
     def test_check_scans_missing_file(self):
         problems = bp.check_scans({"eight": None}, bp.ROOT / "none.map", bp.ROOT, [])
         self.assertIn("eight: no blockptrs.txt", problems[0])

@@ -71,7 +71,7 @@ def play(name: str, scenario: str = TINY) -> Path:
         recording = gate.unpack_recording(scenario, Path(scratch))
         files = gate.host_inputs(recording, module(name))
         return tracediff.play(BUILD / "TotalA.exe", gate.SCENARIOS / f"{scenario}.txt", GAME_DIR, None, 600, put=files,
-                              collect=gate.HOST_FILES, testpresent=gate.RECORDING, testmodule=f"{name}.wasm")
+                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=f"{name}.wasm")
 
 
 def refusal(name: str) -> tuple[str, str]:

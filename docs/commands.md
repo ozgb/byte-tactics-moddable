@@ -85,6 +85,12 @@ ended on the end-of-game state has no such line.
 
 Format 1 had neither the `units` line nor the interface's records, and format 2 had no `end` line.
 
+**A unit ref written by a presentation module.** A module that sends a command (`docs/presentation-interface.md`,
+`CommandCalls.Send`) writes each unit field of the payload (`OrdersGroupCommand.target`, the header's `unit` and the
+others that name a unit) as the ref the host decodes: the `units` line's offset plus its stride times the unit's
+index, which is `ViewUnit.id`, and 0 for no unit. The host writes the line, and its two numbers are the same in every
+run of the host: `units 3315584 280` in every stored run, so a ref is `3315584 + 280 * id`.
+
 A core is played from the file by section 2.2: each line's events, at its tick, in the file's order, ending where the
 `end` line says.
 

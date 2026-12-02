@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "Cursor"}
 INTERFACE_EXTRA = {"Pause", "Console", "StartMatch"}
 NOT_IN_CSV = {"pixels", "cargo"}
+HOST_INPUT = {"INTERFACE_TYPE"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}
 DRAW = {"s": "STRUCTURE", "m": "MOVING", "t": "OWN", "z": "DEPTH", "u": "SEA_SHADOW", "n": "NO_SHADOW", "h": "WATER_SHADOW", "v": "NO_OUTLINE"}
 KEY = {"UNIT": 0, "FEATURE": 1}
@@ -162,7 +163,9 @@ def check(root: Path = ROOT) -> list[str]:
         if constants.get(name) != 1 << i:
             problems.append("model draw: %s is not bit %d" % (name, i))
     same("model key", set(KEY), set(enum_values(header, "DISPLAY_MODEL_KEY_")))
-    same("input kinds", events, enum_names(header, "PRESENTATION_INPUT_"))
+    same("input kinds", events, enum_names(header, "PRESENTATION_INPUT_") - HOST_INPUT)
+    for name in sorted(HOST_INPUT - enum_names(header, "PRESENTATION_INPUT_")):
+        problems.append("input kinds: host event %s is not in the header" % name)
     same("commands", set(first_column(section(commands, "## 8. The interface's commands"))), enum_names(header, "PRESENTATION_COMMAND_"))
     match_keys, slot_keys = setup_keys(scenario)
     same("setup log keys", match_keys, struct_fields(header, "PresentationMatch") - {"players"})

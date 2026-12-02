@@ -16,6 +16,16 @@ UNIT = "<HHBBBBI" + "8B" + "3i" + "hhhH" + "fHH" + "4I" + "4f" + "BBH"
 FACE = "<IHBBIHH"
 BLIP = "<HBB3i"
 MESSAGE = "<HH6I"
+TAIL = "<II" + "320s" + "I"
+UNIT_MORE = "<" + "IBBH" * 3 + "4H2I"
+
+
+def tail(cells=0, width=64):
+    return struct.pack(TAIL, width, 48, b"".join(f"p{i}".encode().ljust(32, b"\0") for i in range(10)), cells)
+
+
+def unit_more(n):
+    return struct.pack(UNIT_MORE, 5, *([0] * 11), n, 0, 0, 0, 0, 0)
 
 
 def header(tick=1, grid=(0, 0), counts=(0,) * 13):
@@ -44,6 +54,8 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(lay["ViewDebrisFace"].size, struct.calcsize(FACE))
         self.assertEqual(lay["ViewTexture"].size, 32)
         self.assertEqual(vb.header_size(), struct.calcsize(HEAD))
+        self.assertEqual(lay["ViewUnitMore"].size, struct.calcsize(UNIT_MORE))
+        self.assertEqual(vb.tail_size(), struct.calcsize(TAIL))
 
     def test_constants_come_from_the_header(self):
         self.assertEqual(vb.capacity("units"), vb.constants()["VIEW_MAX_UNITS"])
@@ -53,7 +65,7 @@ class LayoutTest(unittest.TestCase):
 class DecodeTest(unittest.TestCase):
     def block(self, x=1024, sight=b""):
         grid = (len(sight), 1) if sight else (0, 0)
-        return header(grid=grid, counts=(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) + players() + unit(x) + sight
+        return header(grid=grid, counts=(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) + players() + unit(x) + sight + tail() + unit_more(7)
 
     def test_paths_and_values(self):
         got = dict(vb.decode(self.block()))
@@ -67,12 +79,30 @@ class DecodeTest(unittest.TestCase):
     def test_order_is_serialisation_order(self):
         paths = [p for p, _ in vb.decode(self.block(sight=b"\x00\x02"))]
         self.assertLess(paths.index("players[9].metal"), paths.index("units[0].id"))
-        self.assertEqual(paths[-2:], ["sight[0]", "sight[1]"])
+        self.assertEqual(paths.index("sight[1]") + 1, paths.index("baseWidth"))
+        self.assertEqual(paths[-1], "unitsMore[0].orderCount2")
+
+    def test_the_tail_and_the_tables_after_it(self):
+        counts = (2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        data = (header(counts=counts) + players() + unit(1) + unit(2) + b"\0" * 3 * vb.element_size("orders")
+                + tail(cells=2) + unit_more(11) + unit_more(12) + struct.pack("<3I", 0x100, 0, 5) + struct.pack("<2H", 0x8001, 7))
+        got = dict(vb.decode(data))
+        self.assertEqual((got["baseWidth"], got["baseHeight"], got["cellCount"]), (64, 48, 2))
+        self.assertEqual(got["playerNames[3].name[1]"], ord("3"))
+        self.assertEqual((got["unitsMore[1].nextCargo"], got["orderFlags[2]"], got["cells[0]"]), (12, 5, 0x8001))
+        self.assertNotIn("unitsMore[2].nextCargo", got)
+        self.assertNotIn("cells[2]", got)
+        self.assertEqual(vb.serialisation_size(data), len(data))
+        self.assertEqual(vb.serialisation_size(data[:-3]), len(data))
+
+    def test_the_cell_count_caps_at_the_capacity(self):
+        data = header() + players() + tail(cells=99999999)
+        self.assertEqual(vb.serialisation_size(data) - len(data), 2 * vb.capacity("cells"))
 
     def test_debris_geometry_tables(self):
         counts = (0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0)
         data = (header(counts=counts) + players() + struct.pack("<3i", 1, -2, 3)
-                + struct.pack(FACE, 0, 2, 2, 0, 0, 0, 5) + struct.pack("<2H", 0, 7) + b"logo".ljust(32, b"\0"))
+                + struct.pack(FACE, 0, 2, 2, 0, 0, 0, 5) + struct.pack("<2H", 0, 7) + b"logo".ljust(32, b"\0") + tail())
         got = dict(vb.decode(data))
         self.assertEqual(got["debrisVertices[0].y"], -2)
         self.assertEqual(got["debrisFaces[0].frame"], 5)
@@ -86,18 +116,19 @@ class DecodeTest(unittest.TestCase):
         self.assertTrue(all(not p.startswith("players") for p, _ in got))
 
     def test_truncated_sight_grid(self):
-        data = self.block(sight=b"\x01\x02\x00\x01")[:-2]
+        full = header(grid=(4, 1), counts=(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) + players() + unit(1) + b"\x01\x02\x00\x01"
+        data = full[:-2]
         paths = [p for p, _ in vb.decode(data)]
         self.assertEqual(paths[-2:], ["sight[0]", "sight[1]"])
-        self.assertEqual(vb.serialisation_size(data) - len(data), 2)
+        self.assertEqual(vb.serialisation_size(data) - len(data), 2 + vb.tail_size() + vb.element_size("unitsMore"))
 
     def test_the_counts_cap_at_the_capacity(self):
         data = header(counts=(0, 0, 0, 99999, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-        self.assertEqual(vb.serialisation_size(data), vb.header_size() + 10 * struct.calcsize(PLAYER) + 5001 * struct.calcsize(BLIP))
+        self.assertEqual(vb.serialisation_size(data), vb.header_size() + 10 * struct.calcsize(PLAYER) + 5001 * struct.calcsize(BLIP) + struct.calcsize(TAIL))
 
     def test_the_sight_grid_caps_at_the_cell_limit(self):
         data = header(grid=(4096, 4096))
-        self.assertEqual(vb.serialisation_size(data) - vb.header_size() - 10 * struct.calcsize(PLAYER), 1048576)
+        self.assertEqual(vb.serialisation_size(data) - vb.header_size() - 10 * struct.calcsize(PLAYER) - struct.calcsize(TAIL), 1048576)
 
 
 class DiffTest(unittest.TestCase):
@@ -111,6 +142,18 @@ class DiffTest(unittest.TestCase):
         self.assertEqual(vb.first_difference(a, b), ("players[0].metal", "1000", "2000"))
         c = header(counts=(2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) + players() + unit(1) + unit(9)
         self.assertEqual(vb.first_difference(a, c), ("units[1].x", "2", "9"))
+
+    def test_names_the_tail_and_the_tables_after_it(self):
+        counts = (1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        order = b"\0" * vb.element_size("orders")
+        base = header(counts=counts) + players() + unit(1) + order
+        a = base + tail(cells=1) + unit_more(1) + struct.pack("<IH", 0, 3)
+        self.assertEqual(vb.first_difference(a, base + tail(cells=1, width=65) + unit_more(2) + struct.pack("<IH", 0, 3)),
+                         ("baseWidth", "64", "65"))
+        self.assertEqual(vb.first_difference(a, base + tail(cells=1) + unit_more(2) + struct.pack("<IH", 1, 4)),
+                         ("unitsMore[0].nextCargo", "1", "2"))
+        self.assertEqual(vb.first_difference(a, base + tail(cells=1) + unit_more(1) + struct.pack("<IH", 1, 4)), ("orderFlags[0]", "0", "1"))
+        self.assertEqual(vb.first_difference(a, base + tail(cells=1) + unit_more(1) + struct.pack("<IH", 0, 4)), ("cells[0]", "3", "4"))
 
     def test_a_missing_part_is_dash(self):
         a = header() + players()

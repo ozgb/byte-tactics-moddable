@@ -19,8 +19,10 @@ column) and fails on:
   - an allowed caller that data/subsystems.csv does not put in presentation, platform or network.
 
 It prints each instruction and each caller it found, so a failure names the function. The limit: indirect calls
-through a register or a function pointer that is not in a table the code names are not followed. Exits 1 on a
-failure.
+through a register or a function pointer that is not in a table the code names are not followed. A scaled
+indirect `jmp` (`jmpl *ADDR(,%reg,4)`) is a switch: the words in .text from ADDR on, while each is an address inside
+the jumping function, are its jump table, and the instructions the disassembler makes of them are not code (a table
+entry `d9 fe 5b 00` reads as `fsin`). Exits 1 on a failure.
 """
 
 import argparse
@@ -46,6 +48,7 @@ MAP_LINE = re.compile(r"^\s*(000\d):[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8,16})\s+(\S
 INSN_LINE = re.compile(r"^\s*([0-9a-f]+):\s+(\w+)\s*(.*)$")
 DATA_LINE = re.compile(r"^ ([0-9a-f]+)((?: [0-9a-f]{1,8}){1,4})")
 LITERAL = re.compile(r"0x([0-9a-f]+)")
+SWITCH = re.compile(r"\*0x([0-9a-f]+)\(,%\w+,4\)|\[0x([0-9a-f]+) \+ \w+\*4\]")
 TABLE_WORDS = 64
 
 
@@ -152,13 +155,39 @@ def parse_data(dump: str) -> DataImage:
     return data
 
 
-def scan(disasm: str, code: CodeMap, data: DataImage | None = None):
+def drop_jump_tables(lines: list[re.Match], code: CodeMap, text: DataImage) -> list[re.Match]:
+    """The lines without the instructions the disassembler made of jump tables: the words from the address of a
+    scaled indirect jmp on, while each is an address inside the function that holds the jmp."""
+    tables = []
+    for m in lines:
+        s = SWITCH.search(m.group(3)) if m.group(2) in ("jmp", "jmpl") else None
+        f = code.at(int(m.group(1), 16)) if s else None
+        if not f:
+            continue
+        start = end = int(s.group(1) or s.group(2), 16)
+        while start in text.words and code.at(text.words[end]) is f and text.words[end] >= f.address:
+            end += 4
+        if end > start:
+            tables.append((start, end))
+    if not tables:
+        return lines
+    kept = []
+    for i, m in enumerate(lines):
+        a = int(m.group(1), 16)
+        following = int(lines[i + 1].group(1), 16) if i + 1 < len(lines) else a + 1
+        if not any(a < end and following > start for start, end in tables):
+            kept.append(m)
+    return kept
+
+
+def scan(disasm: str, code: CodeMap, data: DataImage | None = None, text: DataImage | None = None):
     """The CPU-dependent instructions as (function, mnemonic) and the references between functions as
     (function, target function, how): a direct call or jmp, or a code pointer in a data table the function names."""
     instructions, branches = [], []
     data = data or DataImage()
     lines = [m for m in map(INSN_LINE.match, disasm.splitlines()) if m]
     add_unnamed_functions(lines, code)
+    lines = drop_jump_tables(lines, code, text or DataImage())
     addresses = [int(m.group(1), 16) for m in lines]
     text = (min(addresses), max(addresses)) if addresses else (0, 0)
     for m in lines:
@@ -192,10 +221,11 @@ def read_subsystems(path: Path) -> dict[str, str]:
         return {row["function"]: row["subsystem"] for row in csv.DictReader(f)}
 
 
-def lint(disasm: str, map_text: str, subsystems: dict[str, str], data: DataImage | None = None) -> tuple[list[str], list[str]]:
+def lint(disasm: str, map_text: str, subsystems: dict[str, str], data: DataImage | None = None,
+         text: DataImage | None = None) -> tuple[list[str], list[str]]:
     """The lines to print and the problems found."""
     code = parse_map(map_text)
-    instructions, branches = scan(disasm, code, data)
+    instructions, branches = scan(disasm, code, data, text)
     report, problems = [], []
     reach: dict[int, Function] = {}
     for f, mnemonic in instructions:
@@ -241,7 +271,9 @@ def main(argv=None):
                             capture_output=True, text=True, check=True).stdout
     dump = subprocess.run([args.objdump, "-s", "--section=.rdata", "--section=.data", args.exe],
                           capture_output=True, text=True, check=True).stdout
-    report, problems = lint(disasm, map_path.read_text(errors="replace"), read_subsystems(Path(args.subsystems)), parse_data(dump))
+    code_dump = subprocess.run([args.objdump, "-s", "--section=.text", args.exe], capture_output=True, text=True, check=True).stdout
+    report, problems = lint(disasm, map_path.read_text(errors="replace"), read_subsystems(Path(args.subsystems)), parse_data(dump),
+                            parse_data(code_dump))
     for line in report:
         print(line)
     for line in problems:

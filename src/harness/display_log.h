@@ -67,6 +67,8 @@ void DlRegisterSurface(const void* block, const unsigned char* pixels, int width
 void DlRegisterFrame(const void* block, const unsigned char* pixels, int width, int height, const char* name);
 void DlFree(const void* block);
 void DlWritten(const void* block);
+void DlCheckPixelsNow();
+void DlSettleRect(const unsigned char* pixels, int x0, int y0, int x1, int y1);
 void DlGafBegin(const char* path, const void* base);
 void DlGafFrame(const char* entry, int index, const void* frame, int xOffset, int yOffset);
 void DlRegisterModelPiece(const void* object, const char* stem, const char* piece);

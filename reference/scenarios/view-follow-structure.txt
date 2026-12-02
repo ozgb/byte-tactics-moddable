@@ -1,0 +1,21 @@
+# A selected laser tower is followed by the camera (t, then n) while it shoots at two Core kbots; 200 ticks.
+game_seed 5006
+crt_seed 6006
+view_seed 7006
+map The Pass
+start_positions fixed
+ticks 200
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+spawn 2 0 ARMLLT 600 300
+spawn 2 1 CORAK 760 300
+spawn 2 1 CORAK 780 320
+input 10 mouse move 432 300
+input 11 mouse left down 432 300
+input 12 mouse left up 432 300
+input 20 char t
+input 30 char n
+frames 60 150

@@ -1,0 +1,19 @@
+# Arm commander on The Pass: the camera is dragged across the minimap, then the game is saved at tick 100.
+game_seed 5007
+crt_seed 6007
+view_seed 7007
+map The Pass
+start_positions fixed
+ticks 120
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+input 10 mouse move 40 40
+input 11 mouse left down 40 40
+input 12 mouse move 60 50
+input 13 mouse move 80 70
+input 14 mouse move 100 90
+input 15 mouse left up 100 90
+save 100

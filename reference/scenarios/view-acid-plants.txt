@@ -1,0 +1,26 @@
+# Core commander on Gasplant Plain (an acid map): its laser sets gas plants alight, a builder reclaims one, the animating acid plants run throughout, deaths leave model wrecks, and a second builder reclaims a solar's wreck, which leaves its smudge; 580 ticks.
+game_seed 5001
+crt_seed 6001
+view_seed 7001
+map Gasplant Plain
+start_positions fixed
+ticks 580
+player_slots 6
+player0.controller ai
+player0.side Arm
+player5.controller human
+player5.side Core
+local_player 5
+console 1 +now Film Chris Include Reload Assert
+spawn 2 5 CORACK 2200 920
+spawn 2 5 CORAK 2440 880
+spawn 2 0 ARMLLT 2470 900
+spawn 2 5 CORSOLAR 2480 940
+spawn 2 5 CORSOLAR 2352 1016
+order 5 5:CORACK:1 reclaim 2232 888
+order 12 5:CORSOLAR:1 selfdestruct
+order 20 5:CORCOM:1 attack 2344 856
+order 60 5:CORCOM:1 attack 2360 872
+spawn 390 5 CORCK 2352 1072
+order 394 5:CORCK:1 reclaim 2352 1016
+frames 78 168 372 441 560

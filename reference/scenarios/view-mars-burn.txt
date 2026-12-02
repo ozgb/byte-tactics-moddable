@@ -1,0 +1,17 @@
+# Two Core Pyros set a Mars plant on Mounds of Mars alight with their flamethrowers: the flames, the burning plant, its shadow entry and the crisp that replaces it; 150 ticks.
+game_seed 5002
+crt_seed 6002
+view_seed 7002
+map Mounds of Mars
+start_positions fixed
+ticks 150
+player0.controller human
+player0.side Core
+player1.controller ai
+player1.side Arm
+console 1 +now Film Chris Include Reload Assert
+spawn 2 0 CORPYRO 2024 440
+spawn 2 0 CORPYRO 2090 420
+order 8 0:CORPYRO:1 attack 2024 328
+order 8 0:CORPYRO:2 attack 2024 328
+frames 45 149

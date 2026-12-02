@@ -70,7 +70,7 @@ starts at the main menu instead, and its `input` lines set up the match through 
   tick runs after the end and no match is loaded; a tick that does run exits with status 2 and
   `testmode: a tick ran after the match ended at tick <n>`. The trace ends at the tick that ended the match; the
   other outputs (the sound, UI and display logs and the presentation recording) go on to the last frame. From the
-  tick that ends the match on, the game's clock that times the fade and the statistics bars (`GetTicks`) is the
+  tick that ends the match on, the game's clock that times the fade and the statistics bars is the
   frame clock, 33 milliseconds a frame, as the menus' cursor is in every test-mode run, so the screens step by
   frames and not by the machine's speed. A run that reaches `ticks` with the match not over ends there, as without
   the key.

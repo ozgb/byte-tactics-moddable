@@ -1110,7 +1110,7 @@ class LoaderRefusalTests(unittest.TestCase):
         self.assertIn(wm.RUNTIME_FIX, r.stderr)
 
     @unittest.skipUnless(os.path.isfile(RESERVE_LAUNCHER) and os.path.isfile(os.path.join(os.path.dirname(MODERN_EXE), "wasmtime_host.dll")),
-                         "needs build/modern/reserve_launcher.exe and the WASM runtime (cmake --build build/modern --target reserve_launcher wasm_runtime)")
+                         "needs build/modern/reserve_launcher.exe and the WASM runtime (cmake --build build/modern, then --target wasm_runtime)")
     def test_the_exe_refuses_a_taken_load_data_range(self):
         with open(wm.GAME_MODULES, "rb") as f:
             manifest = f.read()

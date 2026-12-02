@@ -1,4 +1,6 @@
 #include <windows.h>
+#include <winbase.h>
+#include <winnt.h>
 
 #include "../../../interfaces/host.h"
 
@@ -12,7 +14,7 @@ extern "C" int HOST_CALL host_mem_reserve_at(void* addr, unsigned int size)
     void* got = VirtualAlloc(addr, size, MEM_RESERVE, PAGE_NOACCESS);
     if (got == addr)
         return 1;
-    if (got != NULL)
+    if (got != nullptr)
         VirtualFree(got, 0, MEM_RELEASE);
     return 0;
 }

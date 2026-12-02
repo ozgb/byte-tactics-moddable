@@ -325,7 +325,7 @@ add_custom_command(
           $<TARGET_OBJECTS:reserve_launcher_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
   DEPENDS reserve_launcher_objects $<TARGET_OBJECTS:reserve_launcher_objects> "${CMAKE_BINARY_DIR}/KERNEL32.lib"
   VERBATIM COMMAND_EXPAND_LISTS)
-add_custom_target(reserve_launcher DEPENDS "${CMAKE_BINARY_DIR}/reserve_launcher.exe")
+add_custom_target(reserve_launcher ALL DEPENDS "${CMAKE_BINARY_DIR}/reserve_launcher.exe")
 
 add_library(replay_test_objects OBJECT src/harness/replay_text.cpp tests/replay_test.cpp)
 target_include_directories(replay_test_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}")

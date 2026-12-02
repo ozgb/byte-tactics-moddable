@@ -14,7 +14,7 @@ extern "C" {
 // Major version of the host interface, changed when a function is removed or its signature changes.
 #define HOST_VERSION_MAJOR 3
 // Minor version of the host interface, changed when a function is added.
-#define HOST_VERSION_MINOR 1
+#define HOST_VERSION_MINOR 2
 
 // Timeout for host_event_wait that never expires.
 #define HOST_WAIT_FOREVER 0xffffffffu
@@ -84,6 +84,8 @@ void* HOST_CALL host_mem_reserve(unsigned int size);
 void* HOST_CALL host_mem_commit(void* addr, unsigned int size);
 // Returns the committed pages at addr to the reserved state.
 void HOST_CALL host_mem_decommit(void* addr, unsigned int size);
+// Reserves the size bytes of address space at exactly addr, with no access, and returns 1, or returns 0 when any of it is taken.
+int HOST_CALL host_mem_reserve_at(void* addr, unsigned int size);
 // Gives back the whole range that host_mem_reserve returned at addr.
 void HOST_CALL host_mem_release(void* addr);
 // Sets the access of the whole pages at addr and returns nonzero on success.

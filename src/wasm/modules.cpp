@@ -331,6 +331,13 @@ void Start(const char* only)
     const wl_layout* layout = wl_get_layout(s_loader);
     if (!layout->has_block || layout->block_size != kSimBlockBytes || layout->block_max != kSimBlockCeilingBytes)
         LoaderFatal("modules", "the manifest's block does not match the game's sim block");
+    if (!layout->has_load_data)
+        LoaderFatal("modules", "the manifest has no load_data region");
+    if (!host_mem_reserve_at((void*)layout->load_data_base, layout->load_data_size)) {
+        sprintf(text, "the load data range %#x to %#x is taken in the process, so a native pointer could equal a load address",
+                layout->load_data_base, layout->load_data_base + layout->load_data_size);
+        LoaderFatal("modules", text);
+    }
     if (!wl_create_memory(s_loader))
         LoaderFatal("modules", wl_error(s_loader));
     s_memory.base = wl_memory_base(s_loader);
@@ -338,8 +345,6 @@ void Start(const char* only)
     s_memory.scratch = layout->scratch_base;
     s_memory.scratchSize = layout->scratch_size;
     SimBlockAttach(s_memory.base + layout->block_base);
-    if (!layout->has_load_data)
-        LoaderFatal("modules", "the manifest has no load_data region");
     LoadDataAttach(s_memory.base + layout->load_data_base, layout->load_data_base, layout->load_data_size, ModulesFatal);
     unsigned classWords[256];
     unsigned classWordCount = ReplayClassWords(classWords, sizeof classWords / sizeof classWords[0]);

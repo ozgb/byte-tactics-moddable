@@ -47,6 +47,12 @@ struct Feed {
 
 Feed s_feed;
 char s_target[160];
+struct TargetAlias {
+    char name[160];
+    char log[170];
+};
+TargetAlias s_aliases[64];
+int s_aliasCount;
 void* s_handles[kHandleLimit];
 int s_searches[kSearchLimit];
 char s_text[512];
@@ -146,6 +152,28 @@ void Unescape(const char* in, char* out, int cap)
     out[n] = '\0';
 }
 
+const char* LogTarget(const char* name)
+{
+    for (int i = s_aliasCount - 1; i >= 0; i--)
+        if (strcmp(s_aliases[i].name, name) == 0)
+            return s_aliases[i].log;
+    return name;
+}
+
+const char* PictureName(const char* name)
+{
+    static char spelled[8][180];
+    static int next;
+    if (strncmp(name, "target:", 7) != 0)
+        return name;
+    const char* log = LogTarget(name + 7);
+    if (log == name + 7 || strlen(log) > 160)
+        return name;
+    char* out = spelled[next++ & 7];
+    sprintf(out, "target:%s", log);
+    return out;
+}
+
 IMPORT(DisplayFrameBegin)
 {
     FLUSH();
@@ -182,7 +210,21 @@ IMPORT(DisplayTargetCreate)
         return GlueImportError("TargetCreate", "the size is outside 1 to 16384");
     if (strlen(name) > 127)
         return GlueImportError("TargetCreate", "the name is longer than 127 bytes");
-    DdTargetCreate(name, a[1].i32, a[2].i32);
+    char log[170];
+    strcpy(log, name);
+    for (int n = 2; strcmp(name, "screen") != 0 && DdTargetExists(log); n++)
+        sprintf(log, "%s#%d", name, n);
+    if (strcmp(log, name) != 0 && s_aliasCount >= (int)(sizeof s_aliases / sizeof s_aliases[0]))
+        return GlueImportError("TargetCreate", "too many targets");
+    DdTargetCreate(log, a[1].i32, a[2].i32);
+    bool known = false;
+    for (int i = 0; i < s_aliasCount; i++)
+        known = known || (strcmp(s_aliases[i].name, name) == 0 && strcmp(s_aliases[i].log, log) == 0);
+    if (!known && s_aliasCount < (int)(sizeof s_aliases / sizeof s_aliases[0])) {
+        strcpy(s_aliases[s_aliasCount].name, name);
+        strcpy(s_aliases[s_aliasCount].log, log);
+        s_aliasCount++;
+    }
     return nullptr;
 }
 
@@ -190,8 +232,18 @@ IMPORT(DisplayTargetFree)
 {
     FLUSH();
     TEXT("TargetFree", 0, name);
-    DdTargetFree(name);
-    if (strcmp(name, s_target) == 0)
+    char log[170];
+    strncpy(log, LogTarget(name), sizeof log - 1);
+    log[sizeof log - 1] = '\0';
+    DdTargetFree(log);
+    for (int i = s_aliasCount - 1; i >= 0; i--) {
+        if (strcmp(s_aliases[i].name, name) == 0 && strcmp(s_aliases[i].log, log) == 0) {
+            memmove(&s_aliases[i], &s_aliases[i + 1], (size_t)(s_aliasCount - i - 1) * sizeof s_aliases[0]);
+            s_aliasCount--;
+            break;
+        }
+    }
+    if (strcmp(log, s_target) == 0)
         s_target[0] = '\0';
     return nullptr;
 }
@@ -205,6 +257,7 @@ IMPORT(DisplayTarget)
         return error;
     if (strlen(name) >= sizeof s_target)
         return GlueImportError("Target", "the name is longer than 159 bytes");
+    name = LogTarget(name);
     if (!DdTargetExists(name))
         return GlueImportError("Target", "no surface of that name has been made");
     DdTarget(name);
@@ -244,6 +297,7 @@ IMPORT(DisplaySprite)
 {
     FLUSH();
     TEXT("Sprite", 0, name);
+    name = PictureName(name);
     DdSprite(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -252,6 +306,7 @@ IMPORT(DisplaySpriteOpaque)
 {
     FLUSH();
     TEXT("SpriteOpaque", 0, name);
+    name = PictureName(name);
     DdSpriteOpaque(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -260,6 +315,7 @@ IMPORT(DisplaySpriteBlend)
 {
     FLUSH();
     TEXT("SpriteBlend", 0, name);
+    name = PictureName(name);
     DdSpriteBlend(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -268,6 +324,7 @@ IMPORT(DisplaySpriteGray)
 {
     FLUSH();
     TEXT("SpriteGray", 0, name);
+    name = PictureName(name);
     DdSpriteGray(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -276,6 +333,7 @@ IMPORT(DisplaySpriteShadow)
 {
     FLUSH();
     TEXT("SpriteShadow", 0, name);
+    name = PictureName(name);
     DdSpriteShadow(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -284,6 +342,7 @@ IMPORT(DisplaySpriteLit)
 {
     FLUSH();
     TEXT("SpriteLit", 0, name);
+    name = PictureName(name);
     DdSpriteLit(name, a[1].i32, a[2].i32, a[3].i32);
     return nullptr;
 }
@@ -292,6 +351,7 @@ IMPORT(DisplaySpriteErase)
 {
     FLUSH();
     TEXT("SpriteErase", 0, name);
+    name = PictureName(name);
     DdSpriteErase(name, a[1].i32, a[2].i32, a[3].i32);
     return nullptr;
 }
@@ -300,6 +360,7 @@ IMPORT(DisplayLens)
 {
     FLUSH();
     TEXT("Lens", 0, name);
+    name = PictureName(name);
     DdLens(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -308,6 +369,7 @@ IMPORT(DisplayQuad)
 {
     FLUSH();
     TEXT("Quad", 0, name);
+    name = PictureName(name);
     RANGE("Quad", 1, 32, "the corners run past the module memory");
     if (a[2].i32 != 0)
         RANGE("Quad", 2, 32, "the source corners run past the module memory");
@@ -319,6 +381,7 @@ IMPORT(DisplayBlit)
 {
     FLUSH();
     TEXT("Blit", 0, name);
+    name = PictureName(name);
     DdBlit(name, a[1].i32, a[2].i32);
     return nullptr;
 }
@@ -327,7 +390,7 @@ IMPORT(DisplayCopy)
 {
     FLUSH();
     TEXT("Copy", 0, name);
-    DdCopy(name, a[1].i32, a[2].i32, a[3].i32, a[4].i32, a[5].i32, a[6].i32);
+    DdCopy(LogTarget(name), a[1].i32, a[2].i32, a[3].i32, a[4].i32, a[5].i32, a[6].i32);
     return nullptr;
 }
 
@@ -435,6 +498,7 @@ IMPORT(DisplayPixels)
 {
     FLUSH();
     TEXT("Pixels", 2, name);
+    name = PictureName(name);
     DdPixels(a[0].i32, a[1].i32, name);
     return nullptr;
 }
@@ -707,10 +771,35 @@ IMPORT(InterfaceConsole)
     return nullptr;
 }
 
+const char* MatchText(unsigned address, int optional, const char** out)
+{
+    *out = nullptr;
+    if (address == 0 && optional)
+        return nullptr;
+    if (!GlueInMemory(address))
+        return GlueImportError("StartMatch", "a string of the match is outside the module memory");
+    unsigned available = ModulesMemory()->size - address;
+    unsigned scan = available < kMaxText ? available : kMaxText;
+    const char* p = (const char*)Memory() + address;
+    if (memchr(p, 0, scan) == nullptr)
+        return GlueImportError("StartMatch", available < kMaxText ? "a string runs past the module memory" : "a string is longer than 65536 bytes");
+    *out = p;
+    return nullptr;
+}
+
 IMPORT(InterfaceStartMatch)
 {
     RANGE("StartMatch", 0, sizeof(PresentationMatch), "the match runs past the module memory");
-    a[0].i32 = PhInterfaceStartMatch();
+    PresentationMatch match;
+    memcpy(&match, Memory() + (unsigned)a[0].i32, sizeof match);
+    const char* error = MatchText((unsigned)(size_t)match.campaign, 1, &match.campaign);
+    if (error == nullptr)
+        error = MatchText((unsigned)(size_t)match.map, 1, &match.map);
+    for (int i = 0; error == nullptr && i < PRESENTATION_MAX_PLAYERS; i++)
+        error = MatchText((unsigned)(size_t)match.players[i].side, 1, &match.players[i].side);
+    if (error != nullptr)
+        return error;
+    a[0].i32 = PhInterfaceStartMatch(&match);
     return nullptr;
 }
 
@@ -1202,6 +1291,7 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
         ModulesFatal(text);
     }
     memset(&s_feed, 0, sizeof s_feed);
+    s_aliasCount = 0;
     s_feed.loader = loader;
     s_feed.module = module;
     const wl_layout* layout = wl_get_layout(loader);

@@ -2161,6 +2161,13 @@ void HarnessLoadBegins()
 
 void HarnessLoadEnded()
 {
+    if (HarnessTestMode() && !s_frontend)
+        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
+    if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
+        static ViewPageBit bits[5002];
+        unsigned count = ViewPageBits(bits, 5001);
+        PrSetPageBits(bits, count > 5001 ? 5002 : count);
+    }
     if (s_loadEnded != nullptr)
         host_event_set(s_loadEnded);
 }
@@ -4853,6 +4860,8 @@ void HarnessBeforeStep()
             continue;
         CommandBegin();
         RunScriptedConsole(&s_consoles[i]);
+        if (_stricmp(s_consoles[i].word, "iface") == 0)
+            PrInterfaceEvent(g_game->interfaceType);
         CommandEnd(tick, "console", s_consoles[i].lineNo);
     }
     for (int i = 0; i < s_inputCount; i++) {
@@ -5147,6 +5156,10 @@ static void PresentUiInput(unsigned tick, int kind, int a, int b)
     static const unsigned types[9] = { 0, HOST_EVENT_KEY_DOWN, HOST_EVENT_KEY_UP, HOST_EVENT_CHAR, HOST_EVENT_MOUSE_MOVE,
                                        HOST_EVENT_LBUTTON_DOWN, HOST_EVENT_LBUTTON_UP, HOST_EVENT_RBUTTON_DOWN,
                                        HOST_EVENT_RBUTTON_UP };
+    if (kind == 9) {
+        g_game->interfaceType = a;
+        return;
+    }
     if (kind < 1 || kind > 8) {
         Fail("testpresent: an input event of a kind the recording does not define\n");
         return;
@@ -5203,6 +5216,8 @@ static void PresentFrameBegin(const PhFrameRecord* record)
         int kind = record->inputs[i].kind;
         if (kind >= 1 && kind <= 8)
             PrInput(types[kind], record->inputs[i].a, kind >= 4 ? record->inputs[i].b : 0);
+        else if (kind == 9)
+            PrInterfaceEvent(record->inputs[i].a);
     }
     if (record->view == nullptr)
         return;
@@ -5251,17 +5266,26 @@ static void PresentHandOver()
         Fail("testpresent: cannot open the recording\n");
         return;
     }
-    fseek(in, 0, SEEK_END);
-    long length = ftell(in);
-    fseek(in, 0, SEEK_SET);
-    unsigned char* data = length >= 16 ? (unsigned char*)malloc((size_t)length + 1) : nullptr;
-    if (data == nullptr || fread(data, 1, (size_t)length, in) != (size_t)length) {
-        free(data);
-        fclose(in);
+    long length = fseek(in, 0, SEEK_END) == 0 ? ftell(in) : -1;
+    fclose(in);
+    if (length < 0) {
+        Fail("testpresent: the recording is 2 GiB or larger, which the host cannot read\n");
+        return;
+    }
+    static unsigned char data[PH_HEADER_BYTES];
+    in = fopen(s_presentPath, "rb");
+    if (in == nullptr || length < PH_HEADER_BYTES || fread(data, 1, PH_HEADER_BYTES, in) != PH_HEADER_BYTES) {
+        if (in != nullptr)
+            fclose(in);
         Fail("testpresent: cannot read the recording\n");
         return;
     }
     fclose(in);
+    in = fopen(s_presentPath, "rb");
+    if (in == nullptr) {
+        Fail("testpresent: cannot open the recording\n");
+        return;
+    }
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
                                    PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
     PhFeed* feed = nullptr;
@@ -5274,26 +5298,24 @@ static void PresentHandOver()
             char msg[400];
             sprintf(msg, "testpresent: -testfeed: %s\n", error);
             Fail(msg);
-            free(data);
+            fclose(in);
             return;
         }
     } else if (s_modulePath[0] != '\0') {
         const char* error = nullptr;
         PhHeader header;
-        header.viewSeed = (unsigned)data[8] | ((unsigned)data[9] << 8) | ((unsigned)data[10] << 16) | ((unsigned)data[11] << 24);
-        header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
-        header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+        PhReadHeader(data, &header);
         feed = PresentationModuleFeedOpen(s_modulePath, &header, &error);
         if (feed == nullptr) {
             char msg[400];
             sprintf(msg, "testpresent: -testmodule: %s\n", error);
             Fail(msg);
-            free(data);
+            fclose(in);
             return;
         }
     } else {
         Fail("testpresent: no feed: give -testfeed or -testmodule\n");
-        free(data);
+        fclose(in);
         return;
     }
     DlFrameEnd(0, 0, 0, s_presentBlankPalette, 0, nullptr, 0, 0);
@@ -5311,22 +5333,32 @@ static void PresentHandOver()
         Fail("testmode: cannot write commands.txt\n");
         feed->close(feed->state);
         free(feed);
-        free(data);
+        fclose(in);
         return;
     }
     fputs("bt-commands 3\n", s_commands);
     fprintf(s_commands, "units %u %u\n", Ref<Unit>((Unit*)GameRef(GAME_UNITS)).offset, (unsigned)UNIT_STRIDE);
     s_commandUnitsWritten = true;
-    unsigned seed = (unsigned)data[8] | ((unsigned)data[9] << 8) | ((unsigned)data[10] << 16) | ((unsigned)data[11] << 24);
-    PrOpen(seed);
+    PhHeader recorded;
+    PhReadHeader(data, &recorded);
+    PrOpen(recorded.viewSeed, recorded.crtSeed);
+    PrSetInterfaceType((int)recorded.interfaceType);
+    {
+        static ViewPageBit bits[5001];
+        for (unsigned i = 0; i < recorded.pageBitCount; i++) {
+            bits[i].unit = (unsigned short)recorded.pageBits[i].unit;
+            bits[i].bits = (unsigned short)recorded.pageBits[i].bits;
+        }
+        PrSetPageBits(bits, recorded.pageBitCount);
+    }
     PrLoadBegins();
     DlSetMatch(0);
     PhSetSinks(&sinks);
     unsigned frames = 0;
-    const char* error = PhRun(data, (unsigned)length, feed, &frames);
+    const char* error = PhRun(in, (unsigned)length, feed, &frames);
     feed->close(feed->state);
     free(feed);
-    free(data);
+    fclose(in);
     if (error != nullptr) {
         char msg[400];
         sprintf(msg, "testpresent: frame %u: %s\n", frames + 1, error);
@@ -5356,8 +5388,14 @@ void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         PresentHandOver();
     if (DlIsOn() != 0 && s_replayPath[0] != '\0' && tick >= 1)
         DisplayReplayRun(s_replayPath, s_frameTicks, s_frameCount);
-    if (DlIsOn() != 0)
+    if (DlIsOn() != 0) {
+        static bool interfaceStamped = false;
+        if (!interfaceStamped) {
+            interfaceStamped = true;
+            PrSetInterfaceType(g_game->interfaceType);
+        }
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
+    }
     HarnessFrameEnd(tick);
     if (DlIsOn() == 0)
         return;
@@ -5724,7 +5762,7 @@ static void OpenTrace(unsigned controlWord)
     fprintf(s_ui, "bt-ui 2\n");
     DlOpen(s_displayAll);
     if (s_record != 0 && s_replay == nullptr && s_replayPath[0] == '\0')
-        PrOpen(s_viewSeed);
+        PrOpen(s_viewSeed, s_crtSeed);
     fprintf(s_trace, "bt-trace %d\ncommit %s\nscenario %s\ngame_seed %u\ncrt_seed %u\nview_seed %u\n"
                      "fpu_control_word 0x%05X\n",
             TRACE_FORMAT, commit, s_scenarioPath, s_gameSeed, s_crtSeed, s_viewSeed, controlWord);

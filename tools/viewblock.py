@@ -33,6 +33,10 @@ TABLES = (("units", "unitCount"), ("pieces", "pieceCount"), ("orders", "orderCou
           ("explodedPieces", "explodedPieceCount"), ("debrisVertices", "debrisVertexCount"), ("debrisFaces", "debrisFaceCount"),
           ("debrisIndices", "debrisIndexCount"), ("textures", "textureCount"), ("messages", "messageCount"))
 SIGHT = "sight"
+TAIL_START = "baseWidth"
+TAIL_END = "unitsMore"
+TAIL = "tail"
+AFTER_TABLES = (("unitsMore", "unitCount"), ("orderFlags", "orderCount"), ("cells", "cellCount"))
 
 FNV_OFFSET = 0xCBF29CE484222325
 FNV_PRIME = 0x100000001B3
@@ -162,16 +166,72 @@ def header_values(data: bytes) -> dict[str, tuple]:
     return dict(scalar_values(data[:header_size()], head._replace(fields=fields_), 0, ""))
 
 
-def serialisation_size(data: bytes) -> int | None:
-    """The length S has, from the counts and the grid size in the header of `data`, or None when the header is short."""
-    head = header_size()
-    if len(data) < head:
-        return None
+def tail_fields() -> tuple[Field, ...]:
+    """The fields of PlayerView from TAIL_START up to, not including, TAIL_END: the tail header S holds after the sight grid."""
+    members = layouts()[ROOT_STRUCT].fields
+    start = next(i for i, f in enumerate(members) if f.name == TAIL_START)
+    end = next(i for i, f in enumerate(members) if f.name == TAIL_END)
+    return members[start:end]
+
+
+def tail_size() -> int:
+    """The bytes of the tail header: from TAIL_START's offset to TAIL_END's, padding included."""
+    members = layouts()[ROOT_STRUCT].fields
+    return next(f.offset for f in members if f.name == TAIL_END) - tail_fields()[0].offset
+
+
+def tail_values(data: bytes, at: int) -> dict[str, tuple]:
+    """Path -> (value, raw bytes, offset) of the tail header fields of S `data` that start at `at`."""
+    first = tail_fields()[0].offset
+    shifted = tuple(f._replace(offset=f.offset - first) for f in tail_fields())
+    return dict(scalar_values(data[:at + tail_size()], Struct("tail", shifted, tail_size(), 1), at, ""))
+
+
+def sight_end(data: bytes) -> int:
+    """The offset in S where the sight grid ends and the tail header starts."""
     values = header_values(data)
-    total = head + capacity("players") * element_size("players")
+    at = header_size() + capacity("players") * element_size("players")
     for table, count in TABLES:
-        total += min(values[count][0], capacity(table)) * element_size(table)
-    return total + min(values["gridWidth"][0] * values["gridHeight"][0], capacity(SIGHT))
+        at += min(values[count][0], capacity(table)) * element_size(table)
+    return at + min(values["gridWidth"][0] * values["gridHeight"][0], capacity(SIGHT))
+
+
+def serialisation_size(data: bytes) -> int | None:
+    """The length S has, from the counts and the grid size in the header of `data` and the cell count in its tail.
+
+    None when the header is short; when `data` ends before the tail does, the length up to the end of the tail, the least S can have.
+    """
+    if len(data) < header_size():
+        return None
+    _, last_at, n, size = runs(data)[-1]
+    return last_at + n * size
+
+
+def runs(data: bytes) -> list[tuple[str, int, int, int]]:
+    """The (table, offset in S, elements, element size) of each part of S after the header, in serialisation order.
+
+    The tail header is the part `tail`; the parts after it have no elements while `data` ends before the tail does.
+    """
+    values = header_values(data)
+    at = header_size()
+    out = [("players", at, capacity("players"), element_size("players"))]
+    at += capacity("players") * element_size("players")
+    for table, count in TABLES:
+        n = min(values[count][0], capacity(table))
+        out.append((table, at, n, element_size(table)))
+        at += n * element_size(table)
+    n = min(values["gridWidth"][0] * values["gridHeight"][0], capacity(SIGHT))
+    out.append((SIGHT, at, n, 1))
+    at += n
+    out.append((TAIL, at, 1, tail_size()))
+    at += tail_size()
+    tail = tail_values(data, at - tail_size()) if len(data) >= at else {}
+    counts = dict(values, **tail)
+    for table, count in AFTER_TABLES:
+        n = min(counts[count][0], capacity(table)) if count in counts else 0
+        out.append((table, at, n, element_size(table)))
+        at += n * element_size(table)
+    return out
 
 
 def scalar_values(data: bytes, struct_: Struct, base: int, prefix: str):
@@ -196,21 +256,6 @@ def field_values(data: bytes, f: Field, base: int, prefix: str):
             yield from scalar_values(data, inner, at, f"{prefix}{f.name}" + (f"[{i}]" if f.count is not None else "") + ".")
 
 
-def runs(data: bytes) -> list[tuple[str, int, int, int]]:
-    """The (table, offset in S, elements, element size) of each part of S after the header, in serialisation order."""
-    values = header_values(data)
-    at = header_size()
-    out = [("players", at, capacity("players"), element_size("players"))]
-    at += capacity("players") * element_size("players")
-    for table, count in TABLES:
-        n = min(values[count][0], capacity(table))
-        out.append((table, at, n, element_size(table)))
-        at += n * element_size(table)
-    n = min(values["gridWidth"][0] * values["gridHeight"][0], capacity(SIGHT))
-    out.append((SIGHT, at, n, 1))
-    return out
-
-
 def split(raw: bytes) -> bytes:
     """S of a view file's bytes; Error when the file does not start with the view file header."""
     if len(raw) < len(FILE_HEADER) or raw[:4] != MAGIC:
@@ -224,7 +269,8 @@ def split(raw: bytes) -> bytes:
 def fields(data: bytes) -> list[tuple[str, int | float, bytes]]:
     """(path, value, raw bytes) of each field that S `data` holds, in serialisation order.
 
-    A block cut short ends with the last complete field; the sight grid is `sight[i]`, one byte a cell.
+    A block cut short ends with the last complete field; the sight grid is `sight[i]`, one byte a cell, and the tail header's fields
+    follow it by their names.
     """
     head = header_size()
     out = [(p, v, r) for p, (v, r, _) in header_values(data).items()]
@@ -233,6 +279,9 @@ def fields(data: bytes) -> list[tuple[str, int | float, bytes]]:
     for table, at, n, size in runs(data):
         if table == SIGHT:
             out += [(f"sight[{i}]", data[at + i], data[at + i:at + i + 1]) for i in range(min(n, max(len(data) - at, 0)))]
+            continue
+        if table == TAIL:
+            out += [(p, v, r) for p, (v, r, _) in tail_values(data, at).items()]
             continue
         field = next(f for f in layouts()[ROOT_STRUCT].fields if f.name == table)
         for i in range(n):

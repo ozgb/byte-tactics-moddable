@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.1). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.2). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -20,7 +20,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 - **Its state is its own.** What the module keeps between frames (the camera, the selection, the particles, the menus, the
   view random stream) lives in its own memory, outside the state block, and no trace row hashes it. A module that is loaded
   again with the same input produces the same frames: the view stream is drawn from `PresentationLoad.viewSeed` and from
-  nothing else, and the module reads no clock (the frame time is `steps`).
+  nothing else (the explosions' shadow pictures are drawn from `PresentationLoad.crtSeed`), and the module reads no clock (the frame time is `steps`).
 - **A frame is a function** of the view at the end of the frame's last tick, the sim events and the raw input since the last
   frame, and the frame time in steps (`docs/display-log.md`, "Frames"). Its result is the display list, the sounds it asks
   for, the commands it sends and the interface calls it makes (the UI log's records, a pause request, a console line), and
@@ -32,9 +32,20 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 
 | Slot | Called | What it takes and gives |
 | --- | --- | --- |
-| `Load` | once, before the first frame of a session, outside the tick | a `PresentationLoad` (the view seed and the size of the display); returns 0 when ready |
+| `Load` | once, before the first frame of a session, outside the tick | a `PresentationLoad` (the view seed, the size of the display, the load stream's seed, whether a saved game starts the match with its camera, and the map's name); returns 0 when ready |
 | `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
 | `Shutdown` | once, after the last frame, outside the tick | nothing |
+
+`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2:
+
+| Field | Meaning |
+| --- | --- |
+| `crtSeed` | The seed of the C runtime's load stream, the scenario's `crt_seed`, from which the explosions' shadow pictures are drawn. |
+| `fromSave` | 1 when the session starts in a match loaded from a saved game, which gives `cameraX` and `cameraZ`; otherwise 0. |
+| `cameraX`, `cameraZ` | The camera scroll in pixels of the map that the saved game holds; 0 when `fromSave` is 0. |
+| `map` | The map's name (`PRESENTATION_MAP_NAME`, 256 bytes), as the scenario's `map` key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus. |
+| `interfaceType` | The interface type the session starts with, the game's setting: 0 left click, 1 right click. The options dialog's own writes are the module's state, and the view does not hold the type. |
+| `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
 
 The input of a frame:
 
@@ -46,7 +57,7 @@ The input of a frame:
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
 
-The raw input is the eight events of the UI log: `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+The raw input is the eight events of the UI log (and, besides, `PRESENTATION_INPUT_INTERFACE_TYPE`, a host event: a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click, and it reaches the module in the frame that follows the tick): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
 window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
 

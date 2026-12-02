@@ -51,6 +51,8 @@ input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` 
 |---|---|---|
 | `tick` | the tick counter, `game.ticks` (the u32 that every phase row hashes first) | all |
 | `mapWidth`, `mapHeight` | the map's size in cells, the u32 at the game record's `width` and `height` (section 8.2) | all |
+| `baseWidth`, `baseHeight` | the map's full size in cells of 16 pixels, the game record's base size; the `+edge` console command cuts `mapWidth` and `mapHeight` from them | all |
+| `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
 | `windX`, `windZ` | `wind.windX`, `wind.windZ` (section 7.6) | all |
@@ -73,6 +75,9 @@ Each table of the block has a fixed capacity (`VIEW_MAX_*` in `interfaces/view.h
 | `projectiles`, `debris` | 300 | the simulation's tables of projectiles and of debris |
 | `explodedPieces` | 100 | the simulation's table of exploded pieces |
 | `messages` | 4096 | the sim event queue of one tick (`docs/sim-events.md`, "The queue") |
+| `unitsMore` | 5001 | one row for each row of `units`, so the same capacity |
+| `orderFlags` | 65536 | one entry for each row of `orders`, so the same capacity |
+| `playerNames` | 10 | one for each player slot, `VIEW_PLAYER_NAME` (32) bytes each, the null padding included |
 
 The game sets no bound on the others: a model's pieces, a unit's queued orders, a map's features and its size, and the faces
 and textures of the models debris is drawn from. `debrisVertices` holds 8 vertices for each of the 300 debris slots and one for
@@ -86,6 +91,7 @@ sets a bit of `PlayerView.truncated`, so that a dropped entry is never silent:
 | `orders` | 65536 | the same for orders, with `orderCount`; `VIEW_TRUNCATED_ORDERS` |
 | `features` | 65536 | the features after the first 65536, in the order of their anchor cells (row by row), are dropped; `VIEW_TRUNCATED_FEATURES` |
 | `debrisVertices`, `debrisFaces`, `debrisIndices`, `textures` | 10733, 16384, 65536, 1024 | the first debris row, in `debris` then `explodedPieces` order, whose geometry does not all fit any of the four tables, and every row after it, has no vertices and no faces (`firstVertex`, `vertexCount`, `firstFace` and `faceCount` 0), and nothing it would have added stays in the tables; `VIEW_TRUNCATED_DEBRIS` |
+| `cells` | 4194304 cells | the cells past the first 4194304, row by row, are dropped and `cellCount` is 4194304; `VIEW_TRUNCATED_CELLS` |
 | `sight` | 1048576 cells (a grid of 1024 by 1024, a map of 32768 pixels a side) | `gridWidth` and `gridHeight` stay the grid's; the cells past the first 1048576, row by row, are dropped, and a draw reads them as `VIEW_SIGHT_HIDDEN`; `VIEW_TRUNCATED_SIGHT` |
 
 ## The recorded view
@@ -100,9 +106,11 @@ at an offset that is a multiple of its size (a `double` at a multiple of 8), a s
 and its size rounded up to that alignment, little-endian, `float` and `double` as IEEE 754 binary32 and binary64. The padding bytes
 between members and at the end of a struct are zero. The sizes in bytes: `ViewPlayer` 104, `ViewUnit` 84, `ViewPiece` 20,
 `ViewOrder` 24, `ViewBlip` 16, `ViewFeature` 32, `ViewProjectile` 48, `ViewDebris` 44, `ViewExplodedPiece` 40,
-`ViewDebrisVertex` 12, `ViewDebrisFace` 16, `ViewTexture` 32, `ViewMessage` 28; a debris index is 2 bytes.
+`ViewDebrisVertex` 12, `ViewDebrisFace` 16, `ViewTexture` 32, `ViewWeaponSlot` 8, `ViewUnitMore` 40, `ViewPlayerName` 32,
+`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393472.
 The fields of `PlayerView` before `players`, its header, take 104 bytes (`versionMajor` at 0, `tick` at 4, `mapWidth` at 20,
-`unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). `tools/viewblock.py` reads the layout from the header file and decodes any block.
+`unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `baseWidth` up to `unitsMore`, the tail header, take 332 bytes
+(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
 **S.** The serialisation of a filled block is the concatenation of
 
@@ -113,10 +121,12 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
    `explodedPieces[0..explodedPieceCount)`, `debrisVertices[0..debrisVertexCount)`, `debrisFaces[0..debrisFaceCount)`,
    `debrisIndices[0..debrisIndexCount)`, `textures[0..textureCount)`, `messages[0..messageCount)`;
 4. `sight[0..n)` with `n` the smaller of `gridWidth * gridHeight` and `VIEW_MAX_GRID_CELLS` (a grid cut at its capacity is
-   written cut, "Capacities").
+   written cut, "Capacities");
+5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
+6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order.
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
-that is `reserved` is zero and is part of S. S is 1144 bytes (104 and ten players) when no table has a row and the grid is empty, and under 9 million at the capacities.
+that is `reserved` is zero and is part of S. S is 1476 bytes (104, ten players and the 332 of the tail header) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
 
 **The `view` row.** `<tick> view <16 hex>` follows the `tick` row of the same tick, and is the trace hash
 (`docs/trace-format.md`, section 3) from the offset basis of S taken as one run: 8-byte little-endian words with the word step
@@ -178,7 +188,7 @@ ally's unit not at all. Radar does not put a unit in `units`; it makes a blip.
 | `id`, `unitDefIndex`, `owner` | `units[i].id`, `unitDefIndex`, `playerIndex` | every unit in the table |
 | `relation` | the owner against `viewer`, `controller` and `players[viewer].allied`; `VIEW_RELATION_SELECTABLE` when bit 0x20 of `units[i].flags` is set, `buildLeft` is 0, `postTransferHoldoff` is 0 and the unit is carried by none or by a carrier with bit 0x40000000 set | every unit |
 | `x`, `y`, `z`, `heading`, `pitch` | `units[i].pos.x`, `pos.y`, `pos.z`, `heading`, `pitch` | every unit |
-| `flags` | `units[i].flags` with bit 0x10 (the selection), bits 6 and 7 (`selectState`, its visit mark) and the build menu's page bits cleared; for a unit not own, only bits 0x200 (sonar has it) and 0x10000000 (alive) | as said |
+| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits (bits 22 to 25) are cleared too, the presentation derives them ("What is not sim"); for a unit not own, only bits 0x200 (sonar has it) and 0x10000000 (alive) | as said |
 | `activateFlags`, `immobile` | `units[i].activateFlags`, and the unit's mobility | every unit |
 | `ground` | 1 when the unit's mode is 1: it draws in the first pass, under projectiles | every unit |
 | `health` | `units[i].health` | every unit; the bar of a unit not the viewer's is drawn only when its definition allows it |
@@ -187,7 +197,9 @@ ally's unit not at all. Radar does not put a unit in `units`; it makes a blip.
 | `recentlyDamaged` | `units[i].recentlyDamagedTimer` | every unit |
 | `group` | `units[i].group`, the control group, drawn as a digit under the unit | the viewer's own units; 0 for the rest |
 | `stockpile` | `units[i].weapons[0]`'s stockpiled shots (the byte 0x1e into the unit), which the build menu draws beside a stockpiled weapon | the viewer's own units; 0 for the rest |
-| `killCount`, `weaponBuild`, `orderKind`, `orderTarget`, `moveOrder`, `fireOrder`, `cloakOrder`, `metalMake`, `metalUse`, `energyMake`, `energyUse` | `units[i].killCount`; the stockpile progress of its weapon slots, `progress * 100 / reload` of the first weapon-build order, clamped to 0 to 255, and 0 when no such order names a slot 0 to 2 with a weapon, a reload of 0 or a progress of 0 or less; its first order (section 8.9) and its target, the target only when bit 0x8 of the order's flags is set, as 3.1c's presentation reads it, and 0 otherwise; its standing orders; its resources (section 8.16) | the viewer's own units; 0 for the rest |
+| `moved`, `bank` | `moved` is 1 when a mobile unit's motion says it moved (the draw's `m` letter) and 0 for a structure; `bank` is the unit's turn about x, a 16-bit angle | every unit |
+| `killCount`, `orderKind`, `metalMake`, `metalUse`, `energyMake`, `energyUse` | `units[i].killCount`; the kind of its first order (section 8.9); its resources (section 8.16) | every unit |
+| `weaponBuild`, `orderTarget`, `moveOrder`, `fireOrder`, `cloakOrder` | the stockpile progress of its weapon slots, `progress * 100 / reload` of the first weapon-build order, clamped to 0 to 255, and 0 when no such order names a slot 0 to 2 with a weapon, a reload of 0 or a progress of 0 or less; its first order's target, only when bit 0x8 of the order's flags is set, as 3.1c's presentation reads it, and 0 otherwise; its standing orders | the viewer's own units; 0 for the rest |
 | `firstOrder`, `orderCount` | its orders (section 8.9); `firstOrder` is 0 when the count is 0 | the controller's units; 0 for the rest |
 | `firstPiece`, `pieceCount` | the posed pieces of its model, from the scripts' state (section 8.12); `firstPiece` is 0 when the count is 0 | every unit |
 
@@ -199,11 +211,24 @@ A unit's target in the panel is named only when the target is itself in `units`.
 only for the viewer's own units, which are the only ones whose group 3.1c draws. Putting units in a group is a command
 of the controller (`docs/commands.md`).
 
+### More of a unit
+
+`unitsMore` holds, for each row of `units` at the same index, the fields version 2.2 added (`ViewUnitMore`):
+
+| Field | Source | Visibility |
+|---|---|---|
+| `weapons[k].reload`, `weapons[k].flags` | the reload timer and the flags byte of the unit's weapon slot `k` (0 to 2); bit 0x2 of the flags is the one the unit panel tests | every unit |
+| `weapons[k].stockpile` | the shots the slot has stockpiled | the viewer's own units; 0 for the rest |
+| `nextCargo` | the id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried | every unit |
+| `reserved`, `reserved2`, `reserved3` | unused, zero | every unit |
+| `firstOrder2`, `orderCount2` | the unit's second order list (`Unit::list2`), rows of `orders` like `firstOrder` and `orderCount`; `firstOrder2` is 0 when the count is 0 | the controller's units; 0 for the rest |
+
 ### Pieces
 
 `pieces` holds, for each unit of `units`, the pose of each piece of its model, in the model's piece order: the offset
 from the parent and the three rotations the unit's script has left it in, and whether the piece is shown. The model's
-shape is loaded data.
+shape is loaded data. `cacheFlags` holds the `ViewPieceFlags` bits of the piece's flags word past `shown`: `VIEW_PIECE_CACHED`
+(2, the piece is part of the model's kept picture) and `VIEW_PIECE_SHADED` (4, the piece is lit); the other bits are cleared.
 
 ## Blips
 
@@ -223,6 +248,10 @@ weapon coverage) draw from them. A target not in `units` is drawn at its last se
 An order's `y` is 0 when its kind is `MobileBuild`, `VTOL_MobileBuild`, `Reclaim` or `VTOL_Reclaim`: those orders never
 write their `pos.y`, which the trace leaves out for the same reason (`docs/trace-format.md`, section 8.9).
 
+An order's `count` is its count field, the number of units a build order queues. `orderFlags[i]` is the flags word of `orders[i]`
+(bit 0x100 marks a build order whose count the build menu sums); a row of the second order list (`ViewUnitMore.firstOrder2`) has
+its flags there too.
+
 ## Features
 
 Every feature on the map is in `features`, in the order of the anchor cells, row by row. Its `drawn` is 0 when its
@@ -240,6 +269,7 @@ whatever the viewer has seen, under the fog: black fog hides it, grey fog does n
 | `drawn` | the rule above | every feature |
 | `frame`, `shadowFrame` | the frames of its spot's animation (`features[i].anim`, `shadow`, section 7.5) | `drawn` 1; 0 for the rest |
 | `model`, `x`, `y`, `z`, `rotX`, `rotY`, `rotZ` | a spot drawn as a model: `features[i].pos` and `rot` | `drawn` 1; 0 for the rest |
+| `spot` | the feature's spot: its number in `VIEW_SPOT_NUMBER_MASK`, `VIEW_SPOT_PRESENT` when it has one, and its `ViewSpotKind` from `VIEW_SPOT_KIND_SHIFT`; 0 for none. The kind is burn when the spot's used bit (mask 1) is set, else reclamate when its reclaimed bit (mask 2) is set, else die; a model feature's is `VIEW_SPOT_NONE` | every feature |
 
 The panel names the feature of the cell under the cursor, and its metal and energy, whatever the viewer's sight, a
 feature with `drawn` 0 included: 3.1c's quirk. The cell's entry in `features` gives the definition, and the name, metal and
@@ -254,7 +284,11 @@ not exempt, in the battle view; on the radar picture it is (`SIM_EVENT_RADAR_UNI
 | Field | Source |
 |---|---|
 | `weaponIndex`, `owner`, `x`, `y`, `z` | `projectiles[i].type`, `owner`, `position` |
-| `startX`, `startY`, `startZ`, `rotX`, `rotY`, `rotZ`, `propellerSpin`, `groundY`, `spawnTick`, `time` | the projectile's start, angles, spin, ground height, spawn tick and age, which weapons reports in record 48 (section 8.31) |
+| `attackerOwner` | the owner of the unit that fired the shot, the attacker; 10 (`VIEW_MAX_PLAYERS`) for none |
+| `startX`, `startY`, `startZ`, `rotX`, `rotY`, `rotZ`, `propellerSpin`, `groundY`, `spawnTick`, `time` | the projectile's start, angles, spin, ground height, spawn tick and end tick, which weapons reports in record 48 (section 8.31) |
+
+`time` is the absolute tick at which the shot's flight ends, not its age: a shot fired at tick 114 with a flight of 31 ticks has
+`time` 145. It picks the model of a two-stage shot and the frame of a flame together with `spawnTick` and `tick`.
 
 ## Explosions and debris
 
@@ -284,7 +318,8 @@ The fields of a row come from `weaponsState.debris[d]`:
 - `owner` is the current owner of the unit slot `unit` names, as 3.1c's draw reads it each frame: the dead unit's
   owner until the slot is reused, then the new unit's. `owner` is 0 when `unit` names no slot.
 - `x`, `y`, `z` are the piece record's `pos` and `rotX`, `rotY`, `rotZ` its angles `angle_10`, `angle_12` and `angle_14`.
-- `trail` is 1 when bit 0x2 of `flags` is set, else 2 when bit 0x1 is set, else 0.
+- `trail` is a set of `ViewTrail` bits: `VIEW_TRAIL_SMOKE` (1) when bit 0x2 of `flags` is set and `VIEW_TRAIL_FIRE` (2) when bit 0x1 is set, so both may be set.
+- `piece` is the index of the model piece in the model of the unit type `unitDefIndex`, the same index as the unit's `ViewPiece` rows; `unitDefIndex` is the unit definition of the unit slot `unit` names, 0 when it names no slot.
 - The geometry is that of the model piece `rec.desc` names, loaded data that the piece keeps for its flight: the
   piece's vertices as the model file gives them, unrotated (3.1c rotates a copy of them on every frame it draws), and
   its faces from 0, or from 1 when the piece's first face is set, as for a debris slot. A null `rec.desc` gives none.
@@ -342,8 +377,11 @@ record.
 |---|---|---|
 | `active`, `type`, `side`, `color`, `watching` | `players[i].active`, `type`, and the side, colour and watch flag of the player's setup | all |
 | `allied` | `players[viewer].allied[i]` | all |
+| `firstUnit`, `unitSlots` | the first slot of the player's range of unit slots (`firstIndex`), the base of a command's unit bit set, and the number of slots in the range, from `firstIndex` to `lastIndex` inclusive; 0 and 0 when the player has no range | all |
+| `playerNames[i]` | the player's name (`name` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding | all |
 | `kills`, `losses`, `commanderKills`, `commanderLosses`, `unitsCreated`, `unitCount`, `rank` | `players[i]` of the same name | all: the score panel shows every player still in the match |
-| `metal`, `energy`, their capacities, incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
+| `metalCapacity`, `energyCapacity` | `players[i]` of the same name | all (version 2.2) |
+| `metal`, `energy`, their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
 | `displayTimer` | `players[i].displayTimer`: the income and usage readout refreshes when it changes | the viewer's row only |
 | `totalMetalProduced`, `totalEnergyProduced`, `metalWasted`, `energyWasted` | `players[i]` of the same name | all, for the end-game screen |
 
@@ -356,6 +394,13 @@ down one. A counted player is one the panel lists: active, a human or a computer
 making one) and not only watching. A presentation runs that pass on its own copy of `rank` and draws from the copy;
 when the pass changed a place, it publishes `PLAYERS_COMPACT_RANKS`, and the simulation
 runs the same pass on its ranks.
+
+## Occupancy
+
+`cells` holds, for each map cell row by row over `mapWidth` (`cellCount` entries, `mapWidth * mapHeight` cut at
+`VIEW_MAX_CELLS`, which sets `VIEW_TRUNCATED_CELLS`), what the build site test reads of it: the cell's unit (the unit id, 0 for
+none) in the low 15 bits (`VIEW_CELL_UNIT_MASK`), and `VIEW_CELL_FLAG` when bit 2 (mask 2) of the cell's flags is set. The cells
+are given whatever the viewer has seen, as the test reads them. `cellCount` is 0 when the map has no cells.
 
 ## Messages
 
@@ -382,12 +427,11 @@ Presentation reads these and owns them; they are presentation state, not facts o
 
 - the selection: bit 0x10 of `Unit.flags`, taken out of the judged state by #1050, and the selection state bits 6 and
   7 (`selectState`), taken out by #1132; the view clears all three from `ViewUnit.flags` (version 2.1);
-- the build menu's page bits of `Unit.flags`, still hashed: unit creation sets them too, and no run from the command
-  log differs on them;
+- the build menu's page bits, bits 22 to 25 of `Unit.flags`: the view clears them. The module derives page 1 for a unit whose type has more than one page from loaded data, and a loaded save's bits are `PresentationLoad.pageBits`;
 - the camera, its position and the screen shake's offset;
 - the unit and the feature under the cursor (the hover unit), and the hot spots of the radar picture's blips;
 - the order mode the cursor is in, and the build placement's height;
-- `interfaceType`, and the view options: the clock, the shake switch, the selection boxes, the health bars and the
+- the view options: the clock, the shake switch, the selection boxes, the health bars and the
   debug masks 0x1 and 0x2 of `endGameFlags` (#1050);
 - the pause request and the lag marker, which are the driver's;
 - the message log, the speech queue, the particle lists, the fog tiles and the score panel's flashes;
@@ -482,7 +526,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `ModelState::root` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `ModelState::shadow` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `Order::created` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
-| `Order::flags_42` | `ViewUnit.orderTarget` through bit 0x8 and `ViewUnit.weaponBuild` through bit 0x80000 (Units); the weapon coverage overlay's cache of a target's last seen place in it is presentation's own. |
+| `Order::flags_42` | `ViewUnit.orderTarget` through bit 0x8 and `ViewUnit.weaponBuild` through bit 0x80000 (Units); `PlayerView.orderFlags` (Orders); the weapon coverage overlay's cache of a target's last seen place in it is presentation's own. |
 | `Order::kind` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
 | `Order::next` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
 | `Order::pos` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
@@ -503,24 +547,24 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Player::commanderLosses` | `ViewPlayer.commanderLosses` (Score). |
 | `Player::displayTimer` | `ViewPlayer.displayTimer` (Economy). |
 | `Player::energy` | `ViewPlayer.energy`, the viewer's only (Economy). |
-| `Player::energyCapacity` | `ViewPlayer.energyCapacity`, the viewer's only (Economy). |
+| `Player::energyCapacity` | `ViewPlayer.energyCapacity`, for every player (Economy). |
 | `Player::energyIncome` | `ViewPlayer.energyIncome`, the viewer's only (Economy). |
 | `Player::energyUsage` | `ViewPlayer.energyUsage`, the viewer's only (Economy). |
 | `Player::energyWasted` | `ViewPlayer.energyWasted` (Score: the end-game screen). |
 | `Player::explored` | `PlayerView.sight` (Sight). |
 | `Player::exploredHeight` | `PlayerView.sight` (Sight). |
 | `Player::exploredWidth` | `PlayerView.sight` (Sight). |
-| `Player::firstIndex` | `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
+| `Player::firstIndex` | `ViewPlayer.firstUnit` and `unitSlots` (Players), and `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
 | `Player::id` | Left out: read only by the menus and setup screens, before or after play; the match setup supplies it, not the view. |
 | `Player::index` | `ViewPlayer.active`, `type` (Players). |
 | `Player::info` | `ViewPlayer.side`, `color`, `watching` (Players). |
 | `Player::joinTime` | Left out: read only by the menus and setup screens, before or after play; the match setup supplies it, not the view. |
 | `Player::kills` | `ViewPlayer.kills` (Score). |
-| `Player::lastIndex` | `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
+| `Player::lastIndex` | `ViewPlayer.firstUnit` and `unitSlots` (Players), and `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
 | `Player::losses` | `ViewPlayer.losses` (Score). |
 | `Player::messages` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
 | `Player::metal` | `ViewPlayer.metal`, the viewer's only (Economy). |
-| `Player::metalCapacity` | `ViewPlayer.metalCapacity`, the viewer's only (Economy). |
+| `Player::metalCapacity` | `ViewPlayer.metalCapacity`, for every player (Economy). |
 | `Player::metalIncome` | `ViewPlayer.metalIncome`, the viewer's only (Economy). |
 | `Player::metalUsage` | `ViewPlayer.metalUsage`, the viewer's only (Economy). |
 | `Player::metalWasted` | `ViewPlayer.metalWasted` (Score: the end-game screen). |
@@ -533,9 +577,9 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Player::totalMetalProduced` | `ViewPlayer.totalMetalProduced` (Score: the end-game screen). |
 | `Player::type` | `ViewPlayer.active`, `type` (Players). |
 | `Player::unitCount` | `ViewPlayer.unitCount` (Score). |
-| `Player::unitsBegin` | `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
+| `Player::unitsBegin` | `ViewPlayer.firstUnit` and `unitSlots` (Players), and `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
 | `Player::unitsCreated` | `ViewPlayer.unitsCreated` (Score). |
-| `Player::unitsEnd` | `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
+| `Player::unitsEnd` | `ViewPlayer.firstUnit` and `unitSlots` (Players), and `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
 | `PlayerInfoEntry::info` | Left out: read only by the menus and setup screens, before or after play; the match setup supplies it, not the view. |
 | `Pool::entries` | `ViewFeature.frame`, `shadowFrame` and `ViewFeature.model` (Features). |
 | `Projectile::active` | `PlayerView.projectiles` (Projectiles). |
@@ -554,28 +598,28 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `UiOptionFlags::clock` | Presentation state ("What is not sim"). |
 | `Unit::activateFlags` | `ViewUnit.activateFlags` (Units). |
 | `Unit::buildLeft` | `ViewUnit.buildLeft` (Units). |
-| `Unit::cargo` | `ViewUnit.carrier` (Units). |
-| `Unit::cargoNext` | `ViewUnit.carrier` (Units). |
+| `Unit::cargo` | `ViewUnit.carrier` (Units) and `ViewUnitMore.nextCargo` (More of a unit). |
+| `Unit::cargoNext` | `ViewUnit.carrier` (Units) and `ViewUnitMore.nextCargo` (More of a unit). |
 | `Unit::cargoSelectable` | `ViewUnit.relation`, bit `VIEW_RELATION_SELECTABLE` (Units). |
 | `Unit::carrier` | `ViewUnit.carrier` (Units). |
 | `Unit::cloakOn` | `ViewUnit.cloakOrder` (Units). |
 | `Unit::def` | `ViewUnit.unitDefIndex` (Units). |
-| `Unit::f2c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data. |
-| `Unit::f48` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data. |
+| `Unit::f2c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
+| `Unit::f48` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::f_1f` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
 | `Unit::f_3b` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
-| `Unit::f_57` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data. |
-| `Unit::field_18` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data. |
-| `Unit::field_1e` | `ViewUnit.stockpile` (Units). |
+| `Unit::f_57` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
+| `Unit::field_18` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
+| `Unit::field_1e` | `ViewUnit.stockpile` (Units) and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::fireOrder` | `ViewUnit.fireOrder` (Units). |
-| `Unit::flags` | `ViewUnit.flags` (Units), cut by its rule; bit 0x10, bits 6 and 7 (`selectState`) and the build menu's page bits are presentation state. |
+| `Unit::flags` | `ViewUnit.flags` (Units), cut by its rule; bit 0x10 and bits 6 and 7 (`selectState`) and the build menu's page bits are presentation state. |
 | `Unit::group` | `ViewUnit.group` (Units). |
 | `Unit::health` | `ViewUnit.health` (Units). |
 | `Unit::id` | `ViewUnit.id` (Units). |
 | `Unit::immobile` | `ViewUnit.immobile` (Units). |
 | `Unit::killCount` | `ViewUnit.killCount` (Units). |
 | `Unit::list` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
-| `Unit::list2` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
+| `Unit::list2` | `ViewUnitMore.firstOrder2` and `orderCount2` through `PlayerView.orders` (More of a unit, Orders). |
 | `Unit::mode` | `ViewUnit.ground` (Units). |
 | `Unit::motion` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `Unit::moveOrder` | `ViewUnit.moveOrder` (Units). |
@@ -590,8 +634,8 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Unit::speed` | `ViewUnit.buildLeft` (Units): the same four bytes, read as the build progress. |
 | `Unit::state` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `Unit::unitDefIndex` | `ViewUnit.unitDefIndex` (Units). |
-| `Unit::unknown_4c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data. |
-| `Unit::weapon` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data. |
+| `Unit::unknown_4c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
+| `Unit::weapon` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::xWhole` | `ViewUnit.x`, `y`, `z` (Units). |
 | `Unit::yFraction` | `ViewUnit.x`, `y`, `z` (Units). |
 | `Unit::yWhole` | `ViewUnit.x`, `y`, `z` (Units). |
@@ -655,7 +699,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `bits_37f2f` | Presentation state ("What is not sim"). |
 | `bits_38a51` | Presentation state: the driver's pause request and the lag marker ("What is not sim"). |
 | `block` | Left out: read only by the options menu, which copies the options it may restore; no display, sound or command depends on it during play. |
-| `cells` | `PlayerView.features` (the features of the cells) and `mapWidth`, `mapHeight`; a cell's height is shown only by the debug strip. |
+| `cells` | `PlayerView.features` (the features of the cells), `mapWidth`, `mapHeight` and `PlayerView.cells` (Occupancy); a cell's height is shown only by the debug strip. |
 | `commanderDeath` | `PlayerView.commanderDeath` (Score). |
 | `count_1491b` | `PlayerView.debris` (Explosions and debris). |
 | `defs` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |

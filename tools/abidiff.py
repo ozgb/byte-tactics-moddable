@@ -24,8 +24,9 @@ What is compared, per struct or class the header defines:
 
 Every change is classed, and the class decides which bump it needs:
 
-  additive  a slot or a field appended at the end, an entry added, a new struct, or a stand-in retype (below):
-            needs a minor bump, or a major bump
+  additive  a slot or a field appended at the end, an entry added, a new struct, a stand-in retype (below), or a
+            `reserved*` field put to use (renamed, or split into fields wholly inside its bytes, every other field
+            unchanged and the size grown only by appended fields): needs a minor bump, or a major bump
   breaking  a slot or an entry removed, reordered, inserted before the end or retyped: needs a major bump, and an
             adapter for each changed slot unless no module was built against the old major
   layout    a field that moves or changes size: needs a major bump, and no module built against the old major
@@ -402,9 +403,75 @@ def member_shape(member: tuple) -> tuple:
     return offset, depth, SAME_WIDTH.sub("int", text.rsplit(" ", 1)[0])
 
 
+SCALAR_WIDTH = {"char": 1, "signed char": 1, "unsigned char": 1, "bool": 1, "short": 2, "unsigned short": 2, "int": 4, "unsigned int": 4,
+                "long": 4, "unsigned long": 4, "float": 4, "double": 8, "long long": 8, "unsigned long long": 8}
+
+
+def member_name(member: tuple) -> str:
+    return member[2].rsplit(" ", 1)[-1]
+
+
+def member_start(member: tuple) -> int:
+    return int(member[0].split(":")[0])
+
+
+def member_width(members: tuple, index: int, size: int) -> int:
+    """The bytes a member spans: a scalar's width, else the gap to the next member of its depth or shallower (or the record's end)."""
+    offset, depth, text = members[index]
+    type_text, name = text.rsplit(" ", 1)
+    count = 1
+    for n in re.findall(r"\[(\d+)\]", name):
+        count *= int(n)
+    if type_text in SCALAR_WIDTH:
+        return SCALAR_WIDTH[type_text] * count
+    start = member_start(members[index])
+    return next((member_start(m) for m in members[index + 1:] if m[1] <= depth and member_start(m) > start), size) - start
+
+
+def reserved_use(old: tuple, new: tuple) -> tuple[list[str], int] | None:
+    """(the `reserved -> new, names` lines, the members appended) when new is old with reserved members put to use, else None.
+
+    Each old member is either kept as it was, or is a `reserved*` member replaced by one or more new members wholly inside its
+    bytes (any types and names, a smaller `reserved*` one may remain); the rest of the new members are appended, and the size
+    grows only by them.
+    """
+    old_members, old_size, _ = old
+    new_members, new_size, _ = new
+    used, at = [], 0
+    for i, member in enumerate(old_members):
+        if at < len(new_members) and new_members[at] == member:
+            at += 1
+            continue
+        if not member_name(member).startswith("reserved"):
+            return None
+        start = member_start(member)
+        end = start + member_width(old_members, i, old_size)
+        taken = []
+        while at < len(new_members) and start <= member_start(new_members[at]) < end:
+            if member_start(new_members[at]) + member_width(new_members, at, new_size) > end or new_members[at][1] < member[1]:
+                return None
+            taken.append(member_name(new_members[at]))
+            at += 1
+        if not taken:
+            return None
+        used.append("%s -> %s" % (member_name(member), ", ".join(taken)))
+    appended = len(new_members) - at
+    if not used or new_size < old_size or (new_size > old_size and not appended):
+        return None
+    top = min(m[1] for m in new_members)
+    if any(member_start(m) < old_size and m[1] == top for m in new_members[at:]):
+        return None
+    return used, appended
+
+
 def compare_layout(record: str, old: tuple, new: tuple) -> list[Change]:
     if old is None or new is None:
         return [Change("layout", "no layout from clang for %s" % record)] if old != new else []
+    put_to_use = reserved_use(old, new)
+    if put_to_use is not None:
+        used, appended = put_to_use
+        changes = [Change("additive", "reserved field put to use in %s: %s" % (record, "; ".join(used)))]
+        return changes + [Change("additive", "field appended to %s" % record)] * (appended > 0)
     old_members, old_size, _ = old
     new_members, new_size, _ = new
     old_shapes, new_shapes = [member_shape(m) for m in old_members], [member_shape(m) for m in new_members]

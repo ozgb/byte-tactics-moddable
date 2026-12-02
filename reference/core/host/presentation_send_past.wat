@@ -5,6 +5,6 @@
   (func (export "Load") (param i32) (result i32) (i32.const 0))
   (func (export "Shutdown"))
   (func (export "Frame") (param i32) (result i32)
-    (i32.store (i32.const 345178108) (i32.const 296))
-    (call $Send (i32.const 345178108) (i32.const 12))
+    (i32.store (i32.const 354025468) (i32.const 296))
+    (call $Send (i32.const 354025468) (i32.const 12))
     (i32.const 0)))

@@ -246,6 +246,56 @@ class RetypeBeforeTagTest(unittest.TestCase):
         self.assertTrue(verdict(old, header(["Foo* (__stdcall* A)(Foo* p);"], minor=1), tagged=False).ok)
 
 
+class ReservedUseTest(unittest.TestCase):
+    old = header([SLOT_A], data="int a; short reserved; short d;")
+
+    def test_a_reserved_field_renamed_is_additive(self):
+        new = "int a; short flags; short d;"
+        result = verdict(self.old, header([SLOT_A], data=new, minor=1))
+        self.assertTrue(result.ok, result)
+        self.assertIn("reserved field put to use in Data: reserved -> flags", result.details)
+        self.assertEqual(result.summary, "ok (additive, minor 0->1)")
+        self.assertFalse(verdict(self.old, header([SLOT_A], data=new)).ok)
+
+    def test_a_reserved_field_retyped_in_its_span_is_additive(self):
+        old = header([SLOT_A], data="int a; int reserved;")
+        for new in ("int a; unsigned short x; short y;", "int a; unsigned char x; char y; short z;", "int a; short x; short reserved2;"):
+            result = verdict(old, header([SLOT_A], data=new, minor=1))
+            self.assertTrue(result.ok, (new, result))
+            self.assertTrue(any(d.startswith("reserved field put to use in Data") for d in result.details), result)
+
+    def test_a_split_names_both_fields(self):
+        result = verdict(header([SLOT_A], data="int a; int reserved;"), header([SLOT_A], data="int a; short x; short y;", minor=1))
+        self.assertIn("reserved field put to use in Data: reserved -> x, y", result.details)
+
+    def test_with_an_appended_field_too(self):
+        result = verdict(self.old, header([SLOT_A], data="int a; short flags; short d; int e;", minor=1))
+        self.assertTrue(result.ok, result)
+        self.assertIn("field appended to Data", result.details)
+
+    def test_a_field_spilling_past_the_span_is_a_layout_change(self):
+        new = header([SLOT_A], data="int a; int flags;", minor=1)
+        result = verdict(self.old, new)
+        self.assertFalse(result.ok)
+        self.assertIn("moved or changed size", result.summary)
+
+    def test_a_size_change_without_appended_fields_fails(self):
+        old = header([SLOT_A], data="int a; short reserved;")
+        for new in ("int a; int flags;", "int a; short flags; short more;"):
+            self.assertFalse(verdict(old, header([SLOT_A], data=new, minor=1)).ok, new)
+        self.assertIn("moved or changed size", verdict(old, header([SLOT_A], data="int a; int flags;", minor=1)).summary)
+
+    def test_another_field_changing_with_it_fails(self):
+        self.assertFalse(verdict(self.old, header([SLOT_A], data="int b; short flags; short d;", minor=1)).ok)
+        self.assertFalse(verdict(self.old, header([SLOT_A], data="int a; short flags; short e;", minor=1)).ok)
+
+    def test_a_field_not_called_reserved_stays_breaking(self):
+        old = header([SLOT_A], data="int a; short spare; short d;")
+        result = verdict(old, header([SLOT_A], data="int a; short flags; short d;", minor=1))
+        self.assertFalse(result.ok)
+        self.assertIn("breaking change needs a major bump", result.summary)
+
+
 class MovedFieldTest(unittest.TestCase):
     old = header([SLOT_A], data="int a; int b;")
 

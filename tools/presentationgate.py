@@ -65,6 +65,7 @@ DIGEST_SCOPES = ("battle", "interface", "frontend")
 COLUMNS = ("count", "ordered", "set")
 SCOPES_HEADER = "bt-presentation-scopes 1"
 RECORDING = "presentation.bin"
+HOSTED = "recording.bin"
 SCOPES_FILE = "scopes.txt"
 SOUND_FILE = "sound.txt"
 UI_FILE = "ui.txt"
@@ -499,7 +500,7 @@ def forbidden_inputs(files: dict[str, Path], stored: dict[str, str] | None = Non
 def host_inputs(recording: Path, module: Path | None = None) -> dict[str, Path]:
     """What is put in the host's game copy: the unpacked recording and, for a module run, the module. Nothing else (a scenario
     that loads a save gets the save its saver wrote, added by check_scenario: it is no stored output)."""
-    files = {RECORDING: recording}
+    files = {HOSTED: recording}
     if module is not None:
         files[module.name] = module
     return files
@@ -714,7 +715,7 @@ def host_run(exe: Path, scenario: Path, game_dir: str | None, files: dict[str, P
     `files` is what is put in the game copy (host_inputs), `feed` the native feeder's directory, `module` a presentation module
     that is already among `files`."""
     assert_clean(files)
-    extra: dict = {"testpresent": RECORDING}
+    extra: dict = {"testpresent": HOSTED}
     if feed is not None:
         files = {**files, **{f"feed/{path.name}": path for path in sorted(feed.iterdir())}}
         extra["testfeed"] = "feed"

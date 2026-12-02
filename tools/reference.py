@@ -1826,7 +1826,7 @@ def recording_frame(path: Path, offset: int) -> str:
 def has_recording(stem: str) -> bool:
     """Whether the scenario has a stored recording; a manifest file that is missing or differs on disk stops the run."""
     recordings.require_or_exit(PRESENTATIONS.parent.parent)
-    return (PRESENTATIONS / stem).is_dir()
+    return (PRESENTATIONS / stem).is_dir() and any(p.is_file() for p in (PRESENTATIONS / stem).iterdir())
 
 
 def presentation_difference(run: Path, directory: Path) -> str | None:

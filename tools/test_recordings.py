@@ -4,7 +4,9 @@
 """
 
 import hashlib
+import io
 import sys
+import urllib.error
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +39,16 @@ class Recordings(unittest.TestCase):
         entries = recordings.read_manifest(self.root)
         self.assertEqual([p for _, _, p in entries], sorted(self.files))
         self.assertEqual(entries[0], (sha(b"one"), 3, "reference/presentation/a/presentation.bin.xz"))
+
+    def test_a_sha_that_is_not_hex_and_a_path_that_escapes_are_refused(self):
+        good = sha(b"x")
+        for line in (f"{'/' * 64}  1  reference/presentation/a/b", f"{'A' * 64}  1  reference/presentation/a/b",
+                     f"{good}  1  reference/presentation/../../tools/x.py", f"{good}  1  reference/presentation/a/../b",
+                     f"{good}  1  /reference/presentation/a/b", f"{good}  1  reference/presentation//a/b",
+                     f"{good}  1  reference/presentation/a", f"{good}  1  reference/other/a/b"):
+            with self.subTest(line=line), self.assertRaises(recordings.Error):
+                recordings.parse_manifest(line + "\n")
+        recordings.parse_manifest(f"{good}  1  reference/presentation/a/b\n")
 
     def test_a_malformed_line_is_refused(self):
         (self.root / recordings.MANIFEST).write_text("abc 1 reference/presentation/x\n")
@@ -77,16 +89,55 @@ class Recordings(unittest.TestCase):
             recordings.require(other)
             self.assertEqual(download.call_count, 2)
 
-    def test_fetch_removes_files_the_manifest_does_not_name(self):
-        self.place()
-        stray = self.root / "reference/presentation/gone/scopes.txt.xz"
-        stray.parent.mkdir(parents=True)
-        stray.write_bytes(b"x")
+    def fill_cache(self):
         self.cache.mkdir()
         for data in self.files.values():
             (self.cache / sha(data)).write_bytes(data)
-        recordings.fetch(self.root, self.cache)
-        self.assertFalse(stray.exists())
+
+    def test_fetch_keeps_an_unpushed_file_and_stops_naming_it(self):
+        self.place()
+        self.fill_cache()
+        regenerated = self.root / "reference/presentation/a/scopes.txt.xz"
+        regenerated.write_bytes(b"new")
+        stray = self.root / "reference/presentation/gone/scopes.txt.xz"
+        stray.parent.mkdir(parents=True)
+        stray.write_bytes(b"x")
+        with self.assertRaises(recordings.Error) as raised:
+            recordings.fetch(self.root, self.cache)
+        self.assertIn("recordings.py push", str(raised.exception))
+        self.assertEqual((regenerated.read_bytes(), stray.read_bytes()), (b"new", b"x"))
+
+    def test_fetch_force_discards_them_and_removes_the_emptied_directory(self):
+        self.place()
+        self.fill_cache()
+        (self.root / "reference/presentation/a/scopes.txt.xz").write_bytes(b"new")
+        stray = self.root / "reference/presentation/gone/scopes.txt.xz"
+        stray.parent.mkdir(parents=True)
+        stray.write_bytes(b"x")
+        recordings.fetch(self.root, self.cache, force=True)
+        self.assertFalse(stray.parent.exists())
+        recordings.require(self.root)
+
+    def test_a_download_that_fails_its_hash_is_refused(self):
+        response = io.BytesIO(b"not the file")
+        with mock.patch.object(recordings.urllib.request, "urlopen", side_effect=lambda *a, **k: io.BytesIO(b"not the file")):
+            with self.assertRaises(recordings.Error) as raised:
+                recordings.download(sha(b"one"), 3, self.cache / "x", "o/r")
+        self.assertIn("cannot download", str(raised.exception))
+        self.assertFalse((self.cache / "x").exists())
+
+    def test_exist_names_an_asset_that_was_not_uploaded(self):
+        error = urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+        with mock.patch.object(recordings.urllib.request, "urlopen", side_effect=error), \
+                mock.patch.object(recordings, "tracked_recordings", return_value=[]):
+            found = recordings.exist(self.root, "o/r")
+        self.assertEqual(len(found), 2)
+        self.assertIn("is not in release", found[0])
+
+    def test_exist_names_a_tracked_recording(self):
+        with mock.patch.object(recordings, "asset_exists", return_value=True), \
+                mock.patch.object(recordings, "tracked_recordings", return_value=["reference/presentation/a/b"]):
+            self.assertEqual(len(recordings.exist(self.root, "o/r")), 1)
 
     def test_push_uploads_only_what_the_release_lacks_and_writes_the_manifest(self):
         self.place()
@@ -102,7 +153,30 @@ class Recordings(unittest.TestCase):
             total, uploaded = recordings.push(self.root, "o/r")
         self.assertEqual((total, uploaded), (2, 1))
         self.assertEqual([c[:2] for c in calls], [("release", "upload")])
+        self.assertNotIn("--clobber", calls[0])
         self.assertEqual(len(recordings.read_manifest(self.root)), 2)
+
+    def test_a_failed_upload_that_another_push_completed_is_a_success(self):
+        self.place()
+        seen = iter([set(), {sha(b"one"), sha(b"two")}])
+        failing = mock.Mock(returncode=1, stderr="already exists", stdout="")
+        with mock.patch.object(recordings, "release_assets", side_effect=lambda tag, repo: next(seen, {sha(b"one"), sha(b"two")})), \
+                mock.patch.object(recordings, "gh", return_value=failing):
+            recordings.push(self.root, "o/r")
+
+    def test_a_file_that_changes_while_staged_is_refused(self):
+        self.place()
+        real = recordings.shutil.copyfile
+
+        def corrupt(src, dst):
+            real(src, dst)
+            Path(dst).write_bytes(b"changed")
+
+        with mock.patch.object(recordings, "release_assets", return_value=set()), \
+                mock.patch.object(recordings.shutil, "copyfile", side_effect=corrupt), \
+                mock.patch.object(recordings, "gh", return_value=mock.Mock(returncode=0, stderr="", stdout="")):
+            with self.assertRaises(recordings.Error):
+                recordings.push(self.root, "o/r")
 
 
 if __name__ == "__main__":

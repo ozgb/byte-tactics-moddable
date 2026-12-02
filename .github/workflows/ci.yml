@@ -301,6 +301,7 @@ jobs:
         with:
           path: ~/.cache/bt-recordings
           key: recordings-${{ hashFiles('reference/recordings.txt') }}
+          restore-keys: recordings-
 
       - name: Fetch the presentation recordings
         if: steps.changed.outputs.run == 'true'
@@ -586,6 +587,7 @@ jobs:
         with:
           path: ~/.cache/bt-recordings
           key: recordings-${{ hashFiles('reference/recordings.txt') }}
+          restore-keys: recordings-
 
       - name: Fetch the presentation recordings
         if: steps.changed.outputs.run == 'true'
@@ -898,6 +900,7 @@ jobs:
         with:
           path: ~/.cache/bt-recordings
           key: recordings-${{ hashFiles('reference/recordings.txt') }}
+          restore-keys: recordings-
 
       - name: Fetch the presentation recordings
         run: python3 tools/recordings.py fetch

@@ -15,13 +15,14 @@ import argparse
 import concurrent.futures
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.error
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "reference/recordings.txt"
@@ -35,6 +36,7 @@ WORKERS = 8
 TRIES = 3
 
 Entry = tuple[str, int, str]
+SHA_PATTERN = re.compile(r"[0-9a-f]{64}")
 
 
 class Error(Exception):
@@ -61,6 +63,13 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
+def safe_path(path: str) -> bool:
+    """Whether `path` is a normalised relative path of a file under reference/presentation/."""
+    parts = PurePosixPath(path).parts
+    return "\\" not in path and path == "/".join(parts) and parts[:-1][:2] == ("reference", "presentation") and len(parts) > 3 \
+        and all(part not in ("", ".", "..") for part in parts)
+
+
 def read_manifest(root: Path = ROOT) -> list[Entry]:
     """The (sha256, size, path) of each line of the manifest, in file order."""
     path = root / MANIFEST
@@ -75,8 +84,8 @@ def parse_manifest(text: str) -> list[Entry]:
         if not line.strip():
             continue
         parts = line.split(None, 2)
-        if len(parts) != 3 or len(parts[0]) != 64 or not parts[1].isdigit() or not parts[2].startswith(TREE + "/"):
-            raise Error(f"{MANIFEST} line {number}: expected `<sha256> <size> {TREE}/<path>`")
+        if len(parts) != 3 or not SHA_PATTERN.fullmatch(parts[0]) or not parts[1].isdigit() or not safe_path(parts[2]):
+            raise Error(f"{MANIFEST} line {number}: expected `<sha256 in lowercase hex> <size> {TREE}/<path without ..>`")
         entries.append((parts[0], int(parts[1]), parts[2]))
     return entries
 
@@ -103,7 +112,7 @@ def require(root: Path = ROOT) -> None:
     found = problems(root)
     if found:
         extra = f" (and {len(found) - 1} more)" if len(found) > 1 else ""
-        raise Error(f"{found[0]}{extra}: run `{FETCH_COMMAND}` (or `{PUSH_COMMAND}` if you regenerated the recordings)")
+        raise Error(f"{found[0]}{extra}: run `{FETCH_COMMAND}` to restore them, or `{PUSH_COMMAND}` if you regenerated them")
 
 
 _checked: set[Path] = set()
@@ -142,15 +151,39 @@ def download(sha: str, size: int, dest: Path, repo: str = REPO) -> None:
     raise Error(f"cannot download {url}: {last}")
 
 
-def fetch(root: Path = ROOT, cache: Path | None = None, repo: str = REPO) -> tuple[int, int]:
-    """Place every recording the manifest names, downloading what the cache lacks, and remove the files under reference/presentation/ it does not name; (placed, downloaded)."""
+def unpushed(root: Path, entries: list[Entry]) -> list[str]:
+    """The files under reference/presentation/ the manifest does not name, or names with another hash: what a regeneration leaves until `push`."""
+    want = {path: (sha, size) for sha, size, path in entries}
+    found = []
+    for file in sorted((root / TREE).rglob("*")) if (root / TREE).is_dir() else []:
+        path = file.relative_to(root).as_posix()
+        if file.is_file() and (path not in want or want[path] != (sha256_of(file), file.stat().st_size)):
+            found.append(path)
+    return found
+
+
+def prune_empty_dirs(root: Path) -> None:
+    for directory in sorted((p for p in (root / TREE).rglob("*") if p.is_dir()), reverse=True):
+        if not any(directory.iterdir()):
+            directory.rmdir()
+
+
+def fetch(root: Path = ROOT, cache: Path | None = None, repo: str = REPO, force: bool = False) -> tuple[int, int]:
+    """Place every recording the manifest names, downloading what the cache lacks; (placed, downloaded).
+
+    A file under reference/presentation/ that differs from the manifest or is not named in it is kept and stops the fetch
+    (it is probably a regeneration not yet pushed); `force` replaces or removes it."""
     cache = cache or cache_dir()
     cache.mkdir(parents=True, exist_ok=True)
     entries = read_manifest(root)
+    stale = unpushed(root, entries)
+    if stale and not force:
+        extra = f" (and {len(stale) - 1} more)" if len(stale) > 1 else ""
+        raise Error(f"{stale[0]}{extra} differs from {MANIFEST}: run `{PUSH_COMMAND}` to keep it, or `{FETCH_COMMAND} --force` to discard it")
     wanted = {path for _, _, path in entries}
-    for file in sorted((root / TREE).rglob("*")) if (root / TREE).is_dir() else []:
-        if file.is_file() and file.relative_to(root).as_posix() not in wanted:
-            file.unlink()
+    for path in stale:
+        if path not in wanted:
+            (root / path).unlink()
     missing = {}
     for sha, size, _ in entries:
         cached = cache / sha
@@ -167,6 +200,7 @@ def fetch(root: Path = ROOT, cache: Path | None = None, repo: str = REPO) -> tup
         file.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(cache / sha, file)
         placed += 1
+    prune_empty_dirs(root)
     return placed, len(missing)
 
 
@@ -214,9 +248,11 @@ def push(root: Path = ROOT, repo: str = REPO) -> tuple[int, int]:
             staged = []
             for sha, path in todo.items():
                 shutil.copyfile(path, Path(stage) / sha)
+                if sha256_of(Path(stage) / sha) != sha:
+                    raise Error(f"{path.relative_to(root).as_posix()} changed while it was being pushed: run `{PUSH_COMMAND}` again")
                 staged.append(str(Path(stage) / sha))
-            result = gh("release", "upload", tag, "--repo", repo, "--clobber", *staged)
-        if result.returncode != 0:
+            result = gh("release", "upload", tag, "--repo", repo, *staged)
+        if result.returncode != 0 and not set(todo) <= (release_assets(tag, repo) or set()):
             raise Error(f"gh release upload {tag}: {result.stderr.strip()}")
         uploaded += len(todo)
     write_manifest(entries, root)
@@ -258,10 +294,12 @@ def exist(root: Path = ROOT, repo: str = REPO) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("command", choices=("fetch", "check", "push", "exist"))
-    command = parser.parse_args().command
+    parser.add_argument("--force", action="store_true", help="fetch: discard files that differ from the manifest")
+    args = parser.parse_args()
+    command = args.command
     try:
         if command == "fetch":
-            placed, downloaded = fetch()
+            placed, downloaded = fetch(force=args.force)
             print(f"{placed} recordings placed, {downloaded} downloaded")
         elif command == "check":
             require()

@@ -37,6 +37,7 @@ struct Feed {
     long long budget;
     unsigned viewBase;
     PresentationLoad loadRecord;
+    PresentationPageBits pageBits[PH_PAGE_BITS_MAX];
     int loaded;
     int done;
     int began;
@@ -1058,6 +1059,14 @@ const char* Begin(void*, const PresentationFrameInput* input)
     if (!s_feed.loaded) {
         s_feed.loaded = 1;
         unsigned at = memory->scratch;
+        unsigned long long bitsBytes = (unsigned long long)s_feed.loadRecord.pageBitCount * sizeof(PresentationPageBits);
+        if (sizeof s_feed.loadRecord + bitsBytes > memory->scratchSize) {
+            sprintf(s_error, "%s: the load record and its page bits take more than the scratch area's %u bytes", kName, memory->scratchSize);
+            return s_error;
+        }
+        unsigned bitsAt = at + (unsigned)sizeof s_feed.loadRecord;
+        memcpy(memory->base + bitsAt, s_feed.pageBits, (size_t)bitsBytes);
+        s_feed.loadRecord.pageBits = s_feed.loadRecord.pageBitCount != 0 ? (const PresentationPageBits*)(size_t)bitsAt : nullptr;
         memcpy(memory->base + at, &s_feed.loadRecord, sizeof s_feed.loadRecord);
         a[0].i32 = (int)at;
         if (!Enter(&s_feed.load, a, 1))
@@ -1212,6 +1221,14 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.viewSeed = (int)header->viewSeed;
     s_feed.loadRecord.width = (int)header->width;
     s_feed.loadRecord.height = (int)header->height;
+    s_feed.loadRecord.crtSeed = (int)header->crtSeed;
+    s_feed.loadRecord.fromSave = (int)header->fromSave;
+    s_feed.loadRecord.cameraX = header->cameraX;
+    s_feed.loadRecord.cameraZ = header->cameraZ;
+    memcpy(s_feed.loadRecord.map, header->map, sizeof s_feed.loadRecord.map);
+    s_feed.loadRecord.interfaceType = (int)header->interfaceType;
+    s_feed.loadRecord.pageBitCount = (int)header->pageBitCount;
+    memcpy(s_feed.pageBits, header->pageBits, header->pageBitCount * sizeof(PresentationPageBits));
     memset(&s_phFeed, 0, sizeof s_phFeed);
     s_phFeed.begin = Begin;
     s_phFeed.end = End;

@@ -686,6 +686,7 @@ game,harness,shared_write,Fixed::whole,1
 game,harness,shared_write,Game::difficulty,2
 game,harness,shared_write,Game::endGameFlags,2
 game,harness,shared_write,Game::endGameVictory,2
+game,harness,shared_write,Game::interfaceType,3
 game,harness,shared_write,Game::localPlayer,4
 game,harness,shared_write,Game::mode_391f1,1
 game,harness,shared_write,Game::numPlayers,2
@@ -1771,6 +1772,7 @@ harness,game,shared_write,FeaturesSeam::ScanFeatureCell,1
 harness,game,shared_write,FeaturesSeam::UpdateFeatureSpot,1
 harness,game,shared_write,FeaturesSeam::UpdateFeatures,1
 harness,game,shared_write,Game::difficulty,4
+harness,game,shared_write,Game::interfaceType,4
 harness,game,shared_write,Game::localPlayer,15
 harness,game,shared_write,Game::mode_391f1,12
 harness,game,shared_write,Game::numPlayers,6
@@ -1926,6 +1928,7 @@ harness,orders,call,OrderTypeValue,1
 harness,orders,indirect,OrdersWriteState,1
 harness,orders,shared_write,FeaturesSeam::FindFeatureAtPos,3
 harness,orders,shared_write,FeaturesSeam::GetCellFeature,1
+harness,orders,shared_write,Game::interfaceType,2
 harness,orders,shared_write,Game::localPlayer,2
 harness,orders,shared_write,Game::playerIndex,1
 harness,orders,shared_write,Game::ticks,18
@@ -2344,6 +2347,7 @@ harness,presentation,shared_write,GafFrame::xOffset,45
 harness,presentation,shared_write,GafFrame::yOffset,45
 harness,presentation,shared_write,GafRef::pic,2
 harness,presentation,shared_write,Game::difficulty,10
+harness,presentation,shared_write,Game::interfaceType,8
 harness,presentation,shared_write,Game::localPlayer,70
 harness,presentation,shared_write,Game::mode_391f1,5
 harness,presentation,shared_write,Game::numPlayers,4
@@ -5700,6 +5704,7 @@ presentation,harness,shared_write,GafFrame::xOffset,6
 presentation,harness,shared_write,GafFrame::yOffset,6
 presentation,harness,shared_write,Game::difficulty,2
 presentation,harness,shared_write,Game::endGameVictory,2
+presentation,harness,shared_write,Game::interfaceType,3
 presentation,harness,shared_write,Game::numPlayers,2
 presentation,harness,shared_write,Game::uiOptionFlags,1
 presentation,harness,shared_write,MissionType::index,1

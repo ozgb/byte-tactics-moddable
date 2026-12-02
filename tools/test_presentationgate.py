@@ -71,7 +71,7 @@ class ScopeRule(unittest.TestCase):
 
     def test_version_1_recording_is_refused(self) -> None:
         old = b"BTPR" + bytes([1, 0, 0, 0]) + bytes(8)
-        with self.assertRaisesRegex(gate.Error, "version 1, not 2"):
+        with self.assertRaisesRegex(gate.Error, "version 1, not 3"):
             gate.view_flags(old)
 
     def test_empty_scope_has_the_empty_digest(self) -> None:
@@ -385,7 +385,7 @@ class Echo(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             where = Path(scratch)
             recording = gate.unpack_recording(CHAT, where)
-            self.assertEqual(gate.host_inputs(recording), {gate.RECORDING: recording})
+            self.assertEqual(gate.host_inputs(recording), {gate.HOSTED: recording})
             self.assertEqual(gate.forbidden_inputs(gate.host_inputs(recording)), [])
             for stored in (gate.SOUNDS / f"{CHAT}.txt", gate.UI / f"{CHAT}.txt", gate.DISPLAY / f"{CHAT}.txt"):
                 self.assertEqual(gate.forbidden_inputs({"x.txt": stored}), ["x.txt"])

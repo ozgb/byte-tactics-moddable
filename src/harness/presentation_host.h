@@ -1,6 +1,8 @@
 #ifndef PRESENTATION_HOST_H
 #define PRESENTATION_HOST_H
 
+#include <stdio.h>
+
 #include "../../interfaces/presentation.h"
 
 enum {
@@ -15,11 +17,25 @@ enum PhViewMode {
     PH_VIEW_SAME = 3
 };
 
+#define PH_HEADER_BYTES 20300
+#define PH_PAGE_BITS_MAX 5001
+#define PH_MAP_NAME 256
+
 struct PhHeader {
     unsigned viewSeed;
     unsigned width;
     unsigned height;
+    unsigned crtSeed;
+    unsigned fromSave;
+    int cameraX;
+    int cameraZ;
+    char map[PH_MAP_NAME];
+    unsigned interfaceType;
+    unsigned pageBitCount;
+    PresentationPageBits pageBits[PH_PAGE_BITS_MAX];
 };
+
+void PhReadHeader(const unsigned char* data, PhHeader* header);
 
 struct PhFrameRecord {
     int frame;
@@ -40,7 +56,7 @@ struct PhFrameRecord {
 };
 
 struct PhReader {
-    const unsigned char* data;
+    FILE* file;
     unsigned size;
     unsigned at;
     int expect;
@@ -51,11 +67,14 @@ struct PhReader {
     PresentationEvent* events;
     PresentationRadar* radar;
     unsigned radarCapacity;
+    unsigned* radarAt;
+    unsigned char* radarBytes;
+    unsigned radarBytesCapacity;
     PresentationPose* poses;
     unsigned poseCapacity;
 };
 
-int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error);
+int PhReaderOpen(PhReader* reader, FILE* file, unsigned size, const char** error);
 int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error);
 void PhReaderClose(PhReader* reader);
 
@@ -118,6 +137,6 @@ void PhSetDisplayBattle(void (*battle)(int));
 
 PhFeed* PhNativeFeedOpen(const char* directory, const char** error);
 
-const char* PhRun(const unsigned char* data, unsigned size, PhFeed* feed, unsigned* frames);
+const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames);
 
 #endif

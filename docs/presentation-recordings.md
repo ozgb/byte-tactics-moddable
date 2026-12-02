@@ -24,11 +24,23 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
-| 4 | 2 | Version, 2 |
+| 4 | 2 | Version, 3 |
 | 6 | 2 | Reserved, 0 |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
 | 12 | 2 | The display's width in pixels, 640 |
 | 14 | 2 | The display's height in pixels, 480 |
+| 16 | 4 | The seed of the C runtime's load stream: the scenario's `crt_seed` (`PresentationLoad.crtSeed`) |
+| 20 | 4 | `fromSave`: 1 when the match was loaded from a saved game, else 0 |
+| 24 | 4 | `cameraX`, a 32-bit signed integer: the saved game's camera scroll x in pixels, 0 unless `fromSave` is 1 |
+| 28 | 4 | `cameraZ`, a 32-bit signed integer: the saved game's camera scroll z in pixels, 0 unless `fromSave` is 1 |
+| 32 | 256 | The map's name, null padded (`PresentationLoad.map`) |
+| 288 | 4 | `interfaceType`: the interface type the session starts with (`PresentationLoad.interfaceType`), written when the first frame record is written |
+| 292 | 4 | `pageBitCount`: the entries of the page bits list in use (`PresentationLoad.pageBitCount`), 0 unless `fromSave` is 1 |
+| 296 | 20004 | 5001 entries of a 16-bit unit index (`ViewUnit.id`) and a 16-bit page bits value (`PresentationPageBits`), the first `pageBitCount` used and the rest zero |
+
+The header is 20300 bytes, and the frame records follow it. The seeds and the display size are written when the file is opened.
+`fromSave`, the camera, the map and the page bits are written when the match has loaded, and a run that starts at the menus leaves them 0 and
+empty. For a `load` scenario the map is the saved game's, and the camera is the saved game's scroll.
 
 A **frame record** follows for each frame the run draws, in order, the first with frame number 1:
 
@@ -83,9 +95,10 @@ made has no turn before it, so a pose of it is one at another turn than 0. In `u
 commander's letters alternate between `n` and `k` with `dropped`, and its turn equals the pose's, while the view's
 turns alone would give `n` in every frame.
 
-A reader refuses a file whose version is not 2: version 1 had no snapshot count, and its frames do not read as version 2
-frames. `tools/presentationrec.py` and `tools/presentationgate.py` stop with `version 1, not 2`, and the host's reader with
-`the version is not 2`.
+A reader refuses a file whose version is not 3. Version 1 had the 16-byte header and no frame sections after the events;
+version 2 had this header and the frame of version 1; version 3 has this header and the frame above, whose radar
+snapshots and poses neither older version has. `tools/presentationrec.py` and `tools/presentationgate.py` stop with
+`version <n>, not 3`, and the host's reader with `the version is not 3`.
 
 **The view.** The view of a frame is the serialisation S of the `PlayerView` at the end of the frame's last tick
 (`docs/view.md`, "The recorded view"). Its mode says how the record holds it:
@@ -131,7 +144,7 @@ no frame is drawn after it.
 input"), in the order it was queued, which the frame handles: the events of `input <tick>` lines come with the first frame
 drawn after that tick's simulation, and the events of `input <tick>.<frame>` lines with the frame after that frame. `kind` is
 a `PresentationInputKind`; `a` is the key code, the character or the window x, and `b` the window y (0 for a key or a
-character). A key event of the Alt key is a key event like the others.
+character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0.
 
 ## scopes.txt
 

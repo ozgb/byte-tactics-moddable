@@ -392,19 +392,19 @@ the inputs directory, the `Load` record's view seed is 0 and its screen 640 by 4
 0, no inputs, no events and no view. The value of a refusal is `{"error": "import", "modules": ["presentation"],
 "message": TEXT}`, TEXT as section 13 gives it from `import ` to the end of its line; a trap or running out of fuel ends
 the run with an error of the loader classes and the modules `["presentation"]`, and a module that `Send` does not refuse
-gives `null`. The memory is 345178112 bytes (5267 pages), and 688192 is an address inside it:
+gives `null`. The memory is 354025472 bytes (5402 pages), and 688192 is an address inside it:
 
 | Vector | `Frame` stores, then calls `Send` with | Value: `import Send:` and |
 | --- | --- | --- |
 | `send_pointer` | nothing; address 0xF0000000, size 12 | `pointer argument 0 is outside the module memory` |
-| `send_past` | kind 296 (`ORDERS_CANCEL`) at 345178108, the last word; that address, size 12 | `the event runs past the module memory` |
+| `send_past` | kind 296 (`ORDERS_CANCEL`) at 354025468, the last word; that address, size 12 | `the event runs past the module memory` |
 | `send_kind` | kind 999 at 688192; that address, size 12 | `the kind is not a PresentationCommandKind` |
 | `send_size_cancel_larger`, `send_size_cancel_smaller` | kind 296 (`ORDERS_CANCEL`, an `OrdersCancel` of 12 bytes) at 688192; that address, size 16 and 8 | `the size is not the payload's size of its kind` |
 | `send_size_leave_game_larger`, `send_size_leave_game_smaller` | kind 202 (`PLAYERS_LEAVE_GAME`, a `PlayersEventHeader` of 8 bytes) at 688192; that address, size 12 and 4 | `the size is not the payload's size of its kind` |
 | `send_size_compact_ranks_larger`, `send_size_compact_ranks_smaller` | kind 205 (`PLAYERS_COMPACT_RANKS`, a `PlayersEventHeader`) at 688192; that address, size 12 and 4 | `the size is not the payload's size of its kind` |
 | `send_size_forget_attacker_larger`, `send_size_forget_attacker_smaller` | kind 398 (`UNITS_FORGET_ATTACKER`, a `UnitsEventHeader` of 8 bytes) at 688192; that address, size 12 and 4 | `the size is not the payload's size of its kind` |
 | `send_pair_pointer_past` | nothing; address 0xF0000000, size 100000: outside the memory, and past it | `pointer argument 0 is outside the module memory` |
-| `send_pair_past_kind` | kind 999 at 345178108; that address, size 12: past the memory, and not a kind | `the event runs past the module memory` |
+| `send_pair_past_kind` | kind 999 at 354025468; that address, size 12: past the memory, and not a kind | `the event runs past the module memory` |
 | `send_pair_kind_size` | kind 999 at 688192; that address, size 13: not a kind, and no kind's size | `the kind is not a PresentationCommandKind` |
 
 The last three are the adjacent pairs of the order, each refused by the earlier check, so a host that makes any two

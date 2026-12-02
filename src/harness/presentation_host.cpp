@@ -61,32 +61,65 @@ static unsigned Read32(const unsigned char* p)
     return (unsigned)p[0] | ((unsigned)p[1] << 8) | ((unsigned)p[2] << 16) | ((unsigned)p[3] << 24);
 }
 
-int PhReaderOpen(PhReader* reader, const unsigned char* data, unsigned size, const char** error)
+void PhReadHeader(const unsigned char* data, PhHeader* header)
 {
+    header->viewSeed = Read32(data + 8);
+    header->width = (unsigned)data[12] | ((unsigned)data[13] << 8);
+    header->height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+    header->crtSeed = Read32(data + 16);
+    header->fromSave = Read32(data + 20);
+    header->cameraX = (int)Read32(data + 24);
+    header->cameraZ = (int)Read32(data + 28);
+    memcpy(header->map, data + 32, PH_MAP_NAME);
+    header->map[PH_MAP_NAME - 1] = '\0';
+    header->interfaceType = Read32(data + 288);
+    header->pageBitCount = Read32(data + 292);
+    if (header->pageBitCount > PH_PAGE_BITS_MAX)
+        header->pageBitCount = PH_PAGE_BITS_MAX;
+    for (unsigned i = 0; i < PH_PAGE_BITS_MAX; i++) {
+        const unsigned char* e = data + 296 + i * 4;
+        header->pageBits[i].unit = (int)((unsigned)e[0] | ((unsigned)e[1] << 8));
+        header->pageBits[i].bits = (int)((unsigned)e[2] | ((unsigned)e[3] << 8));
+    }
+}
+
+static int ReadBytes(PhReader* reader, void* to, unsigned bytes)
+{
+    if (bytes != 0 && fread(to, 1, bytes, reader->file) != bytes)
+        return 0;
+    reader->at += bytes;
+    return 1;
+}
+
+int PhReaderOpen(PhReader* reader, FILE* file, unsigned size, const char** error)
+{
+    unsigned char head[PH_HEADER_BYTES];
     memset(reader, 0, sizeof *reader);
-    if (size < 16) {
+    reader->size = size;
+    if (reader->size < PH_HEADER_BYTES) {
         *error = "the file is shorter than its header";
         return 0;
     }
-    if (memcmp(data, "BTPR", 4) != 0) {
+    if (fread(head, 1, PH_HEADER_BYTES, file) != PH_HEADER_BYTES) {
+        *error = "cannot read the recording";
+        return 0;
+    }
+    if (memcmp(head, "BTPR", 4) != 0) {
         *error = "the file does not start with BTPR";
         return 0;
     }
-    if (data[4] != 2 || data[5] != 0) {
-        *error = "the version is not 2";
+    if (head[4] != 3 || head[5] != 0) {
+        *error = "the version is not 3";
         return 0;
     }
-    if (data[6] != 0 || data[7] != 0) {
+    if (head[6] != 0 || head[7] != 0) {
         *error = "the header's reserved field is not 0";
         return 0;
     }
-    reader->data = data;
-    reader->size = size;
-    reader->at = 16;
+    reader->file = file;
+    reader->at = PH_HEADER_BYTES;
     reader->expect = 1;
-    reader->header.viewSeed = Read32(data + 8);
-    reader->header.width = (unsigned)data[12] | ((unsigned)data[13] << 8);
-    reader->header.height = (unsigned)data[14] | ((unsigned)data[15] << 8);
+    PhReadHeader(head, &reader->header);
     reader->view = (unsigned char*)malloc(kViewBytes);
     reader->events = (PresentationEvent*)malloc(PH_MAX_EVENTS * sizeof(PresentationEvent));
     if (reader->view == NULL || reader->events == NULL) {
@@ -102,6 +135,11 @@ void PhReaderClose(PhReader* reader)
     free(reader->view);
     free(reader->events);
     free(reader->radar);
+    free(reader->radarAt);
+    free(reader->radarBytes);
+    reader->radarAt = NULL;
+    reader->radarBytes = NULL;
+    reader->radarBytesCapacity = 0;
     free(reader->poses);
     reader->poses = NULL;
     reader->poseCapacity = 0;
@@ -113,76 +151,112 @@ void PhReaderClose(PhReader* reader)
 
 int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
 {
-    const unsigned char* d = reader->data;
-    unsigned at = reader->at;
-    if (at >= reader->size)
+    unsigned char d[PH_MAX_INPUTS * 12];
+    if (reader->at >= reader->size)
         return 0;
-    if (reader->size - at < 32) {
-        *error = ErrorText("offset %u: a frame record is cut (frame %u)", at, (unsigned)reader->expect);
+    if (reader->size - reader->at < 32) {
+        *error = ErrorText("offset %u: a frame record is cut (frame %u)", reader->at, (unsigned)reader->expect);
         return -1;
     }
-    int mode = d[at + 2];
-    if (d[at] != 'F' || d[at + 3] != 0 || (int)Read32(d + at + 4) != reader->expect) {
-        *error = ErrorText("offset %u: not the record of frame %u", at, (unsigned)reader->expect);
+    unsigned start = reader->at;
+    if (!ReadBytes(reader, d, 32)) {
+        *error = "cannot read the recording";
+        return -1;
+    }
+    int mode = d[2];
+    if (d[0] != 'F' || d[3] != 0 || (int)Read32(d + 4) != reader->expect) {
+        *error = ErrorText("offset %u: not the record of frame %u", start, (unsigned)reader->expect);
         return -1;
     }
     out->frame = reader->expect++;
-    out->matchEvent = d[at + 1];
+    out->matchEvent = d[1];
     out->mode = mode;
-    out->tick = (int)Read32(d + at + 8);
-    out->steps = (int)Read32(d + at + 12);
-    unsigned n = Read32(d + at + 16);
-    unsigned m = Read32(d + at + 20);
-    unsigned k = Read32(d + at + 24);
-    unsigned p = Read32(d + at + 28);
-    at += 32;
-    if (n > PH_MAX_INPUTS || m > PH_MAX_EVENTS || (reader->size - at) / 12 < n || (reader->size - at - n * 12) / 32 < m) {
+    out->tick = (int)Read32(d + 8);
+    out->steps = (int)Read32(d + 12);
+    unsigned n = Read32(d + 16);
+    unsigned m = Read32(d + 20);
+    unsigned k = Read32(d + 24);
+    unsigned p = Read32(d + 28);
+    if (n > PH_MAX_INPUTS || m > PH_MAX_EVENTS || (reader->size - reader->at) / 12 < n || (reader->size - reader->at - n * 12) / 32 < m) {
         *error = ErrorText("frame %u: the inputs and events run past the end of the file or past the host's buffers", (unsigned)out->frame, 0);
         return -1;
     }
     out->inputCount = n;
     out->eventCount = m;
+    if (!ReadBytes(reader, d, n * 12)) {
+        *error = "cannot read the recording";
+        return -1;
+    }
     for (unsigned i = 0; i < n; i++) {
-        out->inputs[i].kind = (int)Read32(d + at);
-        out->inputs[i].a = (int)Read32(d + at + 4);
-        out->inputs[i].b = (int)Read32(d + at + 8);
-        at += 12;
+        out->inputs[i].kind = (int)Read32(d + i * 12);
+        out->inputs[i].a = (int)Read32(d + i * 12 + 4);
+        out->inputs[i].b = (int)Read32(d + i * 12 + 8);
     }
     for (unsigned i = 0; i < m; i++) {
-        reader->events[i].tick = (int)Read32(d + at);
-        memcpy(&reader->events[i].message, d + at + 4, sizeof(ViewMessage));
-        at += 32;
-    }
-    out->events = reader->events;
-    if (k > reader->radarCapacity) {
-        PresentationRadar* grown = k <= PH_MAX_EVENTS ? (PresentationRadar*)realloc(reader->radar, k * sizeof(PresentationRadar)) : NULL;
-        if (grown == NULL) {
-            *error = ErrorText("frame %u: the radar snapshots are more than the host's buffers hold", (unsigned)out->frame, 0);
+        if (!ReadBytes(reader, d, 32)) {
+            *error = "cannot read the recording";
             return -1;
         }
-        reader->radar = grown;
+        reader->events[i].tick = (int)Read32(d);
+        memcpy(&reader->events[i].message, d + 4, sizeof(ViewMessage));
+    }
+    out->events = reader->events;
+    if (k > PH_MAX_EVENTS || p > PH_MAX_EVENTS) {
+        *error = ErrorText("frame %u: the radar snapshots or the poses are more than the host's buffers hold", (unsigned)out->frame, 0);
+        return -1;
+    }
+    if (k > reader->radarCapacity) {
+        PresentationRadar* grown = (PresentationRadar*)realloc(reader->radar, k * sizeof(PresentationRadar));
+        unsigned* at = (unsigned*)realloc(reader->radarAt, k * sizeof(unsigned));
+        if (grown != NULL)
+            reader->radar = grown;
+        if (at != NULL)
+            reader->radarAt = at;
+        if (grown == NULL || at == NULL) {
+            *error = ErrorText("frame %u: no memory for the radar snapshots", (unsigned)out->frame, 0);
+            return -1;
+        }
         reader->radarCapacity = k;
     }
+    unsigned used = 0;
     for (unsigned i = 0; i < k; i++) {
-        if (reader->size - at < 12) {
+        if (reader->size - reader->at < 12 || !ReadBytes(reader, d, 12)) {
             *error = ErrorText("frame %u: a radar snapshot is cut", (unsigned)out->frame, 0);
             return -1;
         }
-        unsigned size = Read32(d + at + 8);
-        if (reader->size - at - 12 < size) {
+        unsigned size = Read32(d + 8);
+        if (reader->size - reader->at < size) {
             *error = ErrorText("frame %u: a radar snapshot runs past the end of the file", (unsigned)out->frame, 0);
             return -1;
         }
-        reader->radar[i].tick = (int)Read32(d + at);
-        reader->radar[i].kind = (int)((unsigned)d[at + 4] | ((unsigned)d[at + 5] << 8));
+        if (used + size > reader->radarBytesCapacity) {
+            unsigned next = reader->radarBytesCapacity != 0 ? reader->radarBytesCapacity : 1u << 16;
+            while (next < used + size)
+                next *= 2;
+            unsigned char* grown = (unsigned char*)realloc(reader->radarBytes, next);
+            if (grown == NULL) {
+                *error = ErrorText("frame %u: no memory for the radar snapshots", (unsigned)out->frame, 0);
+                return -1;
+            }
+            reader->radarBytes = grown;
+            reader->radarBytesCapacity = next;
+        }
+        if (!ReadBytes(reader, reader->radarBytes + used, size)) {
+            *error = "cannot read the recording";
+            return -1;
+        }
+        reader->radar[i].tick = (int)Read32(d);
+        reader->radar[i].kind = (int)((unsigned)d[4] | ((unsigned)d[5] << 8));
         reader->radar[i].size = (int)size;
-        reader->radar[i].bytes = d + at + 12;
-        at += 12 + size;
+        reader->radarAt[i] = used;
+        used += size;
     }
+    for (unsigned i = 0; i < k; i++)
+        reader->radar[i].bytes = reader->radarBytes + reader->radarAt[i];
     out->radarCount = k;
     out->radar = reader->radar;
-    if (p > PH_MAX_EVENTS || (reader->size - at) / 16 < p) {
-        *error = ErrorText("frame %u: the poses run past the end of the file or past the host's buffers", (unsigned)out->frame, 0);
+    if ((reader->size - reader->at) / 16 < p) {
+        *error = ErrorText("frame %u: the poses run past the end of the file", (unsigned)out->frame, 0);
         return -1;
     }
     if (p > reader->poseCapacity) {
@@ -195,41 +269,52 @@ int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
         reader->poseCapacity = p;
     }
     for (unsigned i = 0; i < p; i++) {
-        reader->poses[i].tick = (int)Read32(d + at);
-        reader->poses[i].unit = (int)Read32(d + at + 4);
-        reader->poses[i].bank = (short)((unsigned)d[at + 8] | ((unsigned)d[at + 9] << 8));
-        reader->poses[i].heading = (short)((unsigned)d[at + 10] | ((unsigned)d[at + 11] << 8));
-        reader->poses[i].pitch = (short)((unsigned)d[at + 12] | ((unsigned)d[at + 13] << 8));
-        reader->poses[i].dropped = (short)((unsigned)d[at + 14] | ((unsigned)d[at + 15] << 8));
-        at += 16;
+        if (!ReadBytes(reader, d, 16)) {
+            *error = "cannot read the recording";
+            return -1;
+        }
+        reader->poses[i].tick = (int)Read32(d);
+        reader->poses[i].unit = (int)Read32(d + 4);
+        reader->poses[i].bank = (short)((unsigned)d[8] | ((unsigned)d[9] << 8));
+        reader->poses[i].heading = (short)((unsigned)d[10] | ((unsigned)d[11] << 8));
+        reader->poses[i].pitch = (short)((unsigned)d[12] | ((unsigned)d[13] << 8));
+        reader->poses[i].dropped = (short)((unsigned)d[14] | ((unsigned)d[15] << 8));
     }
     out->poseCount = p;
     out->poses = reader->poses;
     if (mode == PH_VIEW_NONE) {
         reader->hasView = 0;
     } else if (mode == PH_VIEW_WHOLE) {
-        if (reader->size - at < 4) {
+        if (reader->size - reader->at < 4) {
             *error = ErrorText("frame %u: the whole view is cut", (unsigned)out->frame, 0);
             return -1;
         }
-        unsigned size = Read32(d + at);
-        at += 4;
-        if (size > sizeof(PlayerView) || reader->size - at < size) {
+        if (!ReadBytes(reader, d, 4)) {
+            *error = "cannot read the recording";
+            return -1;
+        }
+        unsigned size = Read32(d);
+        if (size > sizeof(PlayerView) || reader->size - reader->at < size) {
             *error = ErrorText("frame %u: the whole view runs past the end of the file", (unsigned)out->frame, 0);
             return -1;
         }
-        memcpy(reader->view, d + at, size);
+        if (!ReadBytes(reader, reader->view, size)) {
+            *error = "cannot read the recording";
+            return -1;
+        }
         reader->viewSize = size;
         reader->hasView = 1;
-        at += size;
     } else if (mode == PH_VIEW_DELTA) {
-        if (!reader->hasView || reader->size - at < 8) {
+        if (!reader->hasView || reader->size - reader->at < 8) {
             *error = ErrorText("frame %u: a delta view with no view before it, or cut", (unsigned)out->frame, 0);
             return -1;
         }
-        unsigned size = Read32(d + at);
-        unsigned runs = Read32(d + at + 4);
-        at += 8;
+        if (!ReadBytes(reader, d, 8)) {
+            *error = "cannot read the recording";
+            return -1;
+        }
+        unsigned size = Read32(d);
+        unsigned runs = Read32(d + 4);
         if (size > sizeof(PlayerView)) {
             *error = ErrorText("frame %u: the delta view is larger than a view", (unsigned)out->frame, 0);
             return -1;
@@ -239,19 +324,24 @@ int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
         reader->viewSize = size;
         unsigned last = 0;
         for (unsigned r = 0; r < runs; r++) {
-            if (reader->size - at < 8) {
+            if (reader->size - reader->at < 8) {
                 *error = ErrorText("frame %u: a run is cut", (unsigned)out->frame, 0);
                 return -1;
             }
-            unsigned offset = Read32(d + at);
-            unsigned length = Read32(d + at + 4);
-            at += 8;
-            if (offset < last || offset > size || length > size - offset || reader->size - at < length) {
+            if (!ReadBytes(reader, d, 8)) {
+                *error = "cannot read the recording";
+                return -1;
+            }
+            unsigned offset = Read32(d);
+            unsigned length = Read32(d + 4);
+            if (offset < last || offset > size || length > size - offset || reader->size - reader->at < length) {
                 *error = ErrorText("frame %u: a run is out of order, outside the view or past the end of the file", (unsigned)out->frame, 0);
                 return -1;
             }
-            memcpy(reader->view + offset, d + at, length);
-            at += length;
+            if (!ReadBytes(reader, reader->view + offset, length)) {
+                *error = "cannot read the recording";
+                return -1;
+            }
             last = offset + length;
         }
     } else if (mode == PH_VIEW_SAME) {
@@ -265,7 +355,6 @@ int PhReaderNext(PhReader* reader, PhFrameRecord* out, const char** error)
     }
     out->view = reader->hasView ? reader->view : NULL;
     out->viewSize = reader->hasView ? reader->viewSize : 0;
-    reader->at = at;
     return 1;
 }
 
@@ -294,6 +383,18 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
         *error = "a count of the view is above its table's capacity";
         return 0;
     }
+    unsigned tail = ViewTailHeaderBytes();
+    unsigned more = out->unitCount * (unsigned)sizeof(ViewUnitMore) + out->orderCount * (unsigned)sizeof(unsigned int);
+    unsigned without = ViewSerializedSize(out);
+    if (size < without) {
+        *error = "the view's length is not the one its counts give";
+        return 0;
+    }
+    memcpy(&out->baseWidth, s + (without - tail - more), tail);
+    if (out->cellCount > VIEW_MAX_CELLS) {
+        *error = "a count of the view is above its table's capacity";
+        return 0;
+    }
     if (ViewSerializedSize(out) != size) {
         *error = "the view's length is not the one its counts give";
         return 0;
@@ -313,7 +414,11 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
     at = Take(at, out->debrisIndices, out->debrisIndexCount * (unsigned)sizeof(unsigned short));
     at = Take(at, out->textures, out->textureCount * (unsigned)sizeof(ViewTexture));
     at = Take(at, out->messages, out->messageCount * (unsigned)sizeof(ViewMessage));
-    Take(at, out->sight, ViewSightCells(out));
+    at = Take(at, out->sight, ViewSightCells(out));
+    at += tail;
+    at = Take(at, out->unitsMore, out->unitCount * (unsigned)sizeof(ViewUnitMore));
+    at = Take(at, out->orderFlags, out->orderCount * (unsigned)sizeof(unsigned int));
+    Take(at, out->cells, out->cellCount * (unsigned)sizeof(unsigned short));
     return 1;
 }
 
@@ -833,14 +938,14 @@ PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
     return feed;
 }
 
-const char* PhRun(const unsigned char* data, unsigned size, PhFeed* feed, unsigned* frames)
+const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
 {
     PhReader reader;
     const char* error = NULL;
     static PhFrameRecord record;
     static PlayerView view;
     *frames = 0;
-    if (!PhReaderOpen(&reader, data, size, &error))
+    if (!PhReaderOpen(&reader, file, size, &error))
         return error;
     const unsigned char* shown = NULL;
     int shownValid = 0;

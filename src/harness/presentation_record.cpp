@@ -6,6 +6,7 @@
 #include "../../interfaces/view.h"
 #include "display_log.h"
 #include "presentation_record.h"
+#include "view_fill.h"
 
 enum {
     PR_MODE_NONE = 0,
@@ -13,6 +14,14 @@ enum {
     PR_MODE_DELTA = 2,
     PR_MODE_SAME = 3,
     PR_MATCH_LOADED = 1,
+    PR_VERSION = 3,
+    PR_MAP_BYTES = 256,
+    PR_FROM_SAVE_AT = 20,
+    PR_INTERFACE_AT = 288,
+    PR_PAGE_COUNT_AT = 292,
+    PR_PAGE_BITS_AT = 296,
+    PR_PAGE_BITS_MAX = 5001,
+    PR_INTERFACE_KIND = 9,
     PR_MAX_INPUTS = 256,
     PR_MAX_EVENTS = 16 * VIEW_MAX_MESSAGES,
     PR_RUN_GAP = 8
@@ -108,7 +117,7 @@ static void Put32(unsigned v)
     fwrite(b, 1, 4, s_bin);
 }
 
-void PrOpen(unsigned viewSeed)
+void PrOpen(unsigned viewSeed, unsigned crtSeed)
 {
     s_bin = fopen("presentation.bin", "wb");
     s_scopes = fopen("scopes.txt", "wb");
@@ -119,13 +128,90 @@ void PrOpen(unsigned viewSeed)
     setvbuf(s_bin, s_binBuffer, _IOFBF, sizeof s_binBuffer);
     setvbuf(s_scopes, s_scopesBuffer, _IOFBF, sizeof s_scopesBuffer);
     fwrite("BTPR", 1, 4, s_bin);
-    Put16(2);
+    Put16(PR_VERSION);
     Put16(0);
     Put32(viewSeed);
     Put16(640);
     Put16(480);
+    Put32(crtSeed);
+    Put32(0);
+    Put32(0);
+    Put32(0);
+    for (int i = 0; i < PR_MAP_BYTES; i++)
+        fputc(0, s_bin);
+    Put32(0);
+    Put32(0);
+    for (int i = 0; i < PR_PAGE_BITS_MAX; i++)
+        Put32(0);
     fputs("bt-presentation-scopes 1\n", s_scopes);
     DlScopesOn();
+}
+
+void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ)
+{
+    if (s_bin == NULL)
+        return;
+    char name[PR_MAP_BYTES];
+    memset(name, 0, sizeof name);
+    strncpy(name, map, sizeof name - 1);
+    if (fseek(s_bin, PR_FROM_SAVE_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    Put32((unsigned)fromSave);
+    Put32((unsigned)cameraX);
+    Put32((unsigned)cameraZ);
+    fwrite(name, 1, sizeof name, s_bin);
+    if (fseek(s_bin, 0, SEEK_END) != 0)
+        Fail("testmode: cannot update the header of presentation.bin\n");
+}
+
+void PrSetInterfaceType(int type)
+{
+    if (s_bin == NULL)
+        return;
+    if (fseek(s_bin, PR_INTERFACE_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    Put32((unsigned)type);
+    if (fseek(s_bin, 0, SEEK_END) != 0)
+        Fail("testmode: cannot update the header of presentation.bin\n");
+}
+
+void PrSetPageBits(const ViewPageBit* bits, unsigned count)
+{
+    if (s_bin == NULL)
+        return;
+    if (count > PR_PAGE_BITS_MAX) {
+        Fail("testmode: more live units in the save than the presentation recording's header holds page bits for\n");
+        return;
+    }
+    if (fseek(s_bin, PR_PAGE_COUNT_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    Put32(count);
+    for (unsigned i = 0; i < count; i++) {
+        Put16(bits[i].unit);
+        Put16(bits[i].bits);
+    }
+    if (fseek(s_bin, 0, SEEK_END) != 0)
+        Fail("testmode: cannot update the header of presentation.bin\n");
+}
+
+void PrInterfaceEvent(int type)
+{
+    if (s_bin == NULL)
+        return;
+    if (s_inputCount >= PR_MAX_INPUTS) {
+        Fail("testmode: more input events in a frame than the presentation recording holds\n");
+        return;
+    }
+    s_inputKind[s_inputCount] = PR_INTERFACE_KIND;
+    s_inputA[s_inputCount] = type;
+    s_inputB[s_inputCount] = 0;
+    s_inputCount++;
 }
 
 static void PutHash(unsigned __int64 h)

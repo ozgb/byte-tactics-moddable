@@ -8,7 +8,7 @@ import unittest
 
 import presentationrec as rec
 
-HEADER = b"BTPR" + struct.pack("<HHIHH", 2, 0, 7, 640, 480)
+HEADER = b"BTPR" + struct.pack("<HHIHHIIii", 3, 0, 7, 640, 480, 9, 1, -3, 4) + b"Coast to Coast".ljust(256, b"\0") + struct.pack("<II", 1, 2) + struct.pack("<HHHH", 5, 3, 9, 0xf).ljust(5001 * 4, b"\0")
 
 
 def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0, radar=(), poses=()) -> bytes:
@@ -38,15 +38,24 @@ def delta(size: int, runs) -> bytes:
 class Recording(unittest.TestCase):
     def test_header(self) -> None:
         head = rec.header(HEADER)
+        self.assertEqual(len(HEADER), 20300)
         self.assertEqual((head.view_seed, head.width, head.height), (7, 640, 480))
+        self.assertEqual((head.crt_seed, head.from_save, head.camera_x, head.camera_z, head.map), (9, 1, -3, 4, "Coast to Coast"))
+        self.assertEqual((head.interface_type, head.page_bit_count, head.page_bits), (1, 2, [(5, 3), (9, 15)]))
+        with self.assertRaises(rec.Error):
+            rec.header(HEADER[:4] + struct.pack("<H", 1) + HEADER[6:])
+        with self.assertRaises(rec.Error):
+            rec.header(HEADER[:20299])
         with self.assertRaises(rec.Error):
             rec.header(b"BTPX" + HEADER[4:])
 
-    def test_version_1_is_refused(self) -> None:
+    def test_older_versions_are_refused(self) -> None:
+        with self.assertRaisesRegex(rec.Error, "version 2, not 3"):
+            rec.header(b"BTPR" + struct.pack("<HH", 2, 0) + bytes(20300))
         old = b"BTPR" + struct.pack("<HHIHH", 1, 0, 7, 640, 480)
-        with self.assertRaisesRegex(rec.Error, "version 1, not 2"):
+        with self.assertRaisesRegex(rec.Error, "version 1, not 3"):
             rec.header(old)
-        with self.assertRaisesRegex(rec.Error, "version 1, not 2"):
+        with self.assertRaisesRegex(rec.Error, "version 1, not 3"):
             list(rec.frames(old + frame(1, 0, 0)))
 
     def test_views_are_rebuilt(self) -> None:

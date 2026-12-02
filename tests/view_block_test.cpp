@@ -124,13 +124,35 @@ static unsigned char s_entryB[0x28 + 8];
 static unsigned char s_logos[0x40];
 
 const unsigned char* ViewHostGame(void) { return s_game; }
-const unsigned char* ViewHostRef(unsigned) { return 0; }
+static int s_refsPlain = 0;
+const unsigned char* ViewHostRef(unsigned stored) { return s_refsPlain ? (const unsigned char*)(unsigned long)stored : 0; }
 void ViewHostUnitAccount(const unsigned char*, float out[4]) { memset(out, 0, 4 * sizeof(float)); }
 int ViewHostOrderDrawMask(unsigned) { return 0; }
 int ViewHostOrderPosYUnset(const unsigned char*) { return 0; }
 const ViewWeaponsReport* ViewHostWeaponsReport(void) { return 0; }
 unsigned ViewHostTakeEvents(const ViewRawEvent** events) { *events = 0; return 0; }
 void ViewHostFail(const char*) {}
+
+struct SeenPose {
+    int tick;
+    unsigned unit;
+    int bank;
+    int heading;
+    int pitch;
+    int dropped;
+};
+
+static SeenPose s_seenPoses[8];
+static int s_seenPoseCount = 0;
+
+void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped)
+{
+    if (s_seenPoseCount < 8) {
+        SeenPose p = { tick, unit, bank, heading, pitch, dropped };
+        s_seenPoses[s_seenPoseCount] = p;
+    }
+    s_seenPoseCount++;
+}
 
 static unsigned Addr(const void* p)
 {
@@ -342,6 +364,51 @@ static void TestGeometryOverflow()
     Check(s_view.debrisVertexCount == VIEW_MAX_DEBRIS_VERTICES - 4 && s_view.debrisFaceCount == 0, "a later piece leaves the counts");
 }
 
+static unsigned char s_poseUnits[2 * 0x118];
+static unsigned char s_poseState[0x40];
+
+static int PoseIs(int i, int tick, int heading, int dropped)
+{
+    const SeenPose* p = &s_seenPoses[i];
+    return p->tick == tick && p->unit == 0 && p->bank == 0 && p->heading == heading && p->pitch == 0 && p->dropped == dropped;
+}
+
+static void TestPoses()
+{
+    memset(s_game, 0, sizeof s_game);
+    memset(s_poseUnits, 0, sizeof s_poseUnits);
+    memset(s_poseState, 0, sizeof s_poseState);
+    s_refsPlain = 1;
+    Put32(s_game, 0x14357, Addr(s_poseUnits));
+    Put16(s_game, 0x14351, 2);
+    Put16(s_poseUnits, 0xa6, 5);
+    Put16(s_poseUnits, 0xa8, 77);
+    Put32(s_poseUnits, 0x9e, Addr(s_poseState));
+    s_seenPoseCount = 0;
+    ViewScanPoses(0, 0);
+    Check(s_seenPoseCount == 0, "a scan that does not record reports nothing");
+    ViewScanPoses(1, 1);
+    Check(s_seenPoseCount == 0, "a new model at turn 0 has no pose");
+    Put16(s_poseState, 0x1a, 1000);
+    ViewScanPoses(2, 1);
+    Check(s_seenPoseCount == 1 && PoseIs(0, 2, 1000, 0), "a model posed at another turn has a pose");
+    Put32(s_poseState, 0x4, 3);
+    ViewScanPoses(2, 0);
+    Check(s_seenPoseCount == 1, "a frame that keeps the picture is no pose");
+    Put32(s_poseState, 0x4, 0);
+    ViewScanPoses(3, 1);
+    Check(s_seenPoseCount == 2 && PoseIs(1, 3, 1000, 1), "a dropped picture is a pose at the same turn");
+    ViewScanPoses(4, 1);
+    Check(s_seenPoseCount == 2, "a tick that leaves the model alone has no pose");
+    Put16(s_poseUnits, 0xa8, 78);
+    ViewScanPoses(5, 1);
+    Check(s_seenPoseCount == 3 && PoseIs(2, 5, 1000, 0), "a new unit in the slot is posed from turn 0");
+    Put16(s_poseUnits, 0xa6, 0);
+    ViewScanPoses(6, 1);
+    Check(s_seenPoseCount == 3, "a dead unit has no pose");
+    s_refsPlain = 0;
+}
+
 int main()
 {
     TestWithinCapacity();
@@ -355,6 +422,7 @@ int main()
     TestDebrisFirstFace();
     TestExplodedGeometry();
     TestGeometryOverflow();
+    TestPoses();
     if (s_failed == 0)
         printf("view_block_test: all passed\n");
     return s_failed;

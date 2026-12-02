@@ -165,7 +165,7 @@ def drop_jump_tables(lines: list[re.Match], code: CodeMap, text: DataImage) -> l
         if not f:
             continue
         start = end = int(s.group(1) or s.group(2), 16)
-        while start in text.words and code.at(text.words[end]) is f and text.words[end] >= f.address:
+        while end in text.words and code.at(text.words[end]) is f and text.words[end] >= f.address:
             end += 4
         if end > start:
             tables.append((start, end))

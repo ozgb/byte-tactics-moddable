@@ -69,6 +69,11 @@ class ScopeRule(unittest.TestCase):
         self.assertEqual([i.line for i in scopes["interface"]], ["fill screen 0 40 100 80 7"])
         self.assertEqual(scopes["frontend"], [])
 
+    def test_version_1_recording_is_refused(self) -> None:
+        old = b"BTPR" + bytes([1, 0, 0, 0]) + bytes(8)
+        with self.assertRaisesRegex(gate.Error, "version 1, not 3"):
+            gate.view_flags(old)
+
     def test_empty_scope_has_the_empty_digest(self) -> None:
         digests = gate.scope_digests(displaylog.parse_layered(SYNTHETIC)[1], True)
         self.assertEqual(digests["frontend"], ("0", gate.EMPTY_DIGEST, gate.EMPTY_DIGEST))

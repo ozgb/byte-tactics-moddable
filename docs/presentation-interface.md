@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.2). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.3). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -53,9 +53,37 @@ The input of a frame:
 | --- | --- | --- |
 | `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
-| `events` | the sim events of the ticks since the last frame, each with its tick; the last tick's are the view's messages | `docs/sim-events.md` |
+| `events` | the sim events raised since the last frame that reach the viewer, every kind, each with its tick; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
+| `radar` | the snapshots of the radar events among `events`, in their order; a radar event's argument 0 is its snapshot's index here | `docs/sim-events.md`, `SIM_EVENT_RADAR_UNITS` and `SIM_EVENT_RADAR_MAPPED` |
+| `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
+
+**The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
+shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
+kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
+frame's last tick of the kinds that table lists.
+
+**The load's frame.** The events raised while the tick counter is 0 (the match load's, and any raised between the load and
+the first tick) each come with tick 0 in the input of the first frame drawn after they are raised: the frame that draws what
+they make. A match load runs between two frames, so its events all come with the frame after it. That frame has no view
+yet (`view` null, `matchEvent` `PRESENTATION_MATCH_NONE`), and its display list holds the radar pictures the load's
+snapshots draw. In a test-mode scenario that begins in a match it is frame 2; the frame with `PRESENTATION_MATCH_LOADED`, the
+first with a view, comes later. A load of a saved game raises its radar snapshots before the saved tick counter is restored, so they have tick 0 and come with that frame too. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
+and a match started with `StartMatch` loads after it. The load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
+number from the view stream.
+
+**The minimap** draws from the radar snapshots, not from the view's `blips`, `sight` or `projectiles`. A tick can compose the
+minimap more than once, and a snapshot is taken mid-tick, so it differs from the view at the end of the tick: it shows a
+new unit a tick before the view's blips do, the viewer's own shots out of sight, shots with `active` not 0 and nuclear
+shots by the attacker's player. Each `SIM_EVENT_RADAR_UNITS` draws the picture of its snapshot and each
+`SIM_EVENT_RADAR_MAPPED` marks the cells of its own, in the order of `events`.
+
+**The poses.** The simulation poses a unit's model inside the tick (the sweet-spot query that aims at it, a piece blown
+off, a script's effect), and the draw decides from the turn the model was last posed at whether it makes the picture
+anew. That turn is not a fact of the view, which gives the unit's turn at the end of the tick, so `poses` gives it: for
+each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
+module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
 The raw input is the eight events of the UI log (and, besides, `PRESENTATION_INPUT_INTERFACE_TYPE`, a host event: a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click, and it reaches the module in the frame that follows the tick): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480

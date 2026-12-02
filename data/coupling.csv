@@ -2015,7 +2015,7 @@ harness,platform,call,EnterHarnessTestMode,1
 harness,platform,call,GetAllocLock,1
 harness,platform,call,GetMemSetValue,1
 harness,platform,call,GetTickRate,1
-harness,platform,call,HarnessTestMode,22
+harness,platform,call,HarnessTestMode,23
 harness,platform,call,IsMemSet,1
 harness,platform,call,LoadFontByName,1
 harness,platform,call,LoadObject3d,1
@@ -5685,6 +5685,7 @@ presentation,harness,call,HarnessSimEventPhase,1
 presentation,harness,call,HarnessSoundEvent,6
 presentation,harness,call,HarnessUiGroup,2
 presentation,harness,call,HarnessViewEvent,1
+presentation,harness,call,HarnessViewRadar,1
 presentation,harness,call,HarnessViewRand,19
 presentation,harness,call,ReplayImport::Answered,2
 presentation,harness,call,ReplayImport::AnsweredInt,1

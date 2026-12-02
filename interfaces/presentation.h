@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added.
-#define PRESENTATION_VERSION_MINOR 2
+#define PRESENTATION_VERSION_MINOR 3
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -202,6 +202,34 @@ struct PresentationEvent {
     ViewMessage message;
 };
 
+// One radar snapshot of a tick since the last frame: the record docs/sim-events.md gives for its kind, which the arena offset of the sim event names.
+struct PresentationRadar {
+    // The tick that raised it, 0 for the match load.
+    int tick;
+    // SIM_EVENT_RADAR_UNITS or SIM_EVENT_RADAR_MAPPED.
+    int kind;
+    // The number of bytes of the snapshot.
+    int size;
+    // The snapshot's bytes; read-only.
+    const unsigned char* bytes;
+};
+
+// The pose a tick left a unit's model in: the turn it was posed at inside the tick (the sweet-spot query, a piece blown off, a script's effect), which the next draw compares with the unit's turn.
+struct PresentationPose {
+    // The tick that posed it.
+    int tick;
+    // The unit's index in the unit table, as the view gives it.
+    int unit;
+    // The turn the model was posed at: the unit's bank, heading and pitch at that moment, 16-bit angles.
+    short bank;
+    // The heading the model was posed at.
+    short heading;
+    // The pitch the model was posed at.
+    short pitch;
+    // 1 when the tick also dropped the model's kept picture, so the next draw makes it anew; otherwise 0.
+    short dropped;
+};
+
 // Everything a frame is a function of: the view at the end of the frame's last tick, the sim events and the raw input since the last frame, and the frame time.
 struct PresentationFrameInput {
     // The frame's number, from 1 for the first frame the run draws.
@@ -216,12 +244,20 @@ struct PresentationFrameInput {
     const PresentationInputEvent* inputs;
     // The number of sim events.
     int eventCount;
-    // The sim events of the ticks since the last frame, in order; the last tick's are the view's messages; read-only.
+    // The sim events raised since the last frame, in order, every kind that reaches the viewer (the match load's, with tick 0, in the first frame after the load, before any view); a radar event's first argument is the index of its snapshot in radar; read-only.
     const PresentationEvent* events;
     // The view at the end of the frame's last tick, or null while no match is loaded; read-only, and valid only while Frame runs.
     const PlayerView* view;
     // A PresentationMatchEvent: LOADED on the first frame of any match, ENDED on the frame whose ticks end it, otherwise NONE.
     int matchEvent;
+    // The number of radar snapshots.
+    int radarCount;
+    // The radar snapshots of the radar events, in the order of those events; read-only.
+    const PresentationRadar* radar;
+    // The number of poses.
+    int poseCount;
+    // The poses the ticks since the last frame left, at most one for each unit and tick, in tick order and then unit order; read-only.
+    const PresentationPose* poses;
 };
 
 // How a model is drawn from its kept picture (the cache field of the display log's model item).

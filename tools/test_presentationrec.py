@@ -8,15 +8,19 @@ import unittest
 
 import presentationrec as rec
 
-HEADER = b"BTPR" + struct.pack("<HHIHHIIii", 2, 0, 7, 640, 480, 9, 1, -3, 4) + b"Coast to Coast".ljust(256, b"\0") + struct.pack("<II", 1, 2) + struct.pack("<HHHH", 5, 3, 9, 0xf).ljust(5001 * 4, b"\0")
+HEADER = b"BTPR" + struct.pack("<HHIHHIIii", 3, 0, 7, 640, 480, 9, 1, -3, 4) + b"Coast to Coast".ljust(256, b"\0") + struct.pack("<II", 1, 2) + struct.pack("<HHHH", 5, 3, 9, 0xf).ljust(5001 * 4, b"\0")
 
 
-def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0) -> bytes:
-    out = b"F" + bytes([match, mode, 0]) + struct.pack("<IIIII", number, tick, 1, len(inputs), len(events))
+def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0, radar=(), poses=()) -> bytes:
+    out = b"F" + bytes([match, mode, 0]) + struct.pack("<IIIIIII", number, tick, 1, len(inputs), len(events), len(radar), len(poses))
     for item in inputs:
         out += struct.pack("<iii", *item)
     for tick_of, message in events:
         out += struct.pack("<i", tick_of) + message
+    for tick_of, kind, snapshot in radar:
+        out += struct.pack("<iHHI", tick_of, kind, 0, len(snapshot)) + snapshot
+    for pose in poses:
+        out += struct.pack("<iIhhhH", *pose)
     return out + view
 
 
@@ -45,6 +49,15 @@ class Recording(unittest.TestCase):
         with self.assertRaises(rec.Error):
             rec.header(b"BTPX" + HEADER[4:])
 
+    def test_older_versions_are_refused(self) -> None:
+        with self.assertRaisesRegex(rec.Error, "version 2, not 3"):
+            rec.header(b"BTPR" + struct.pack("<HH", 2, 0) + bytes(20300))
+        old = b"BTPR" + struct.pack("<HHIHH", 1, 0, 7, 640, 480)
+        with self.assertRaisesRegex(rec.Error, "version 1, not 3"):
+            rec.header(old)
+        with self.assertRaisesRegex(rec.Error, "version 1, not 3"):
+            list(rec.frames(old + frame(1, 0, 0)))
+
     def test_views_are_rebuilt(self) -> None:
         data = (HEADER
                 + frame(1, 0, 0)
@@ -58,6 +71,25 @@ class Recording(unittest.TestCase):
         self.assertEqual(len(frames[1].events), 1)
         self.assertEqual(frames[1].match_event, 1)
         self.assertEqual(frames[-1].end, len(data))
+
+    def test_radar_snapshots_are_read(self) -> None:
+        radar_event = struct.pack("<HH6I", 34, 0, 0, 0, 0, 0, 0, 0)
+        data = HEADER + frame(1, 1, 1, whole(b"ab"), events=[(0, bytes(28)), (1, radar_event)],
+                              radar=[(1, 34, struct.pack("<II", 0, 0))], match=1)
+        first = list(rec.frames(data))[0]
+        self.assertEqual(first.radar, [(1, 34, bytes(8))])
+        self.assertEqual(first.events[0][0], 0)
+        self.assertEqual(first.view, b"ab")
+        with self.assertRaises(rec.Error):
+            list(rec.frames(data[:-9]))
+
+    def test_poses_are_read(self) -> None:
+        data = HEADER + frame(1, 1, 1, whole(b"ab"), poses=[(1, 7, -3, 16384, 5, 1)], match=1)
+        first = list(rec.frames(data))[0]
+        self.assertEqual(first.poses, [(1, 7, -3, 16384, 5, 1)])
+        self.assertEqual(first.view, b"ab")
+        with self.assertRaises(rec.Error):
+            list(rec.frames(data[:-10]))
 
     def test_extension_is_zero_filled(self) -> None:
         data = HEADER + frame(1, 1, 1, whole(b"ab")) + frame(2, 2, 2, delta(5, [(4, b"z")]))

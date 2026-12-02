@@ -95,6 +95,7 @@ int ViewHostOrderPosYUnset(const unsigned char* order);
 const ViewWeaponsReport* ViewHostWeaponsReport(void);
 unsigned ViewHostTakeEvents(const ViewRawEvent** events);
 void ViewHostFail(const char* message);
+void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped);
 
 struct ViewPageBit {
     unsigned short unit;
@@ -104,6 +105,10 @@ struct ViewPageBit {
 unsigned ViewPageBits(ViewPageBit* out, unsigned max);
 
 int ViewIsMessageKind(unsigned kind);
+int ViewIsRadarKind(unsigned kind);
+void ViewScanPoses(int tick, int record);
+int ViewFrameEventReaches(const ViewRawEvent* e);
+int ViewLoadEventReaches(const ViewRawEvent* e);
 
 int ViewFillDebrisGeometry(PlayerView* v, ViewDebris* out, const ViewReportPiece* piece);
 int ViewFillExplodedGeometry(PlayerView* v, ViewExplodedPiece* out, const unsigned char* desc, int teamColour);

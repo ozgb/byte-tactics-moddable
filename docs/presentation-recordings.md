@@ -14,7 +14,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 104 scenarios take 69 MB packed (715 MB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 109 scenarios take 131 MiB packed (1,953 MiB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256, and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings").
 
 ## presentation.bin
@@ -24,7 +24,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
-| 4 | 2 | Version, 2 |
+| 4 | 2 | Version, 3 |
 | 6 | 2 | Reserved, 0 |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
 | 12 | 2 | The display's width in pixels, 640 |
@@ -55,9 +55,50 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | 12 | 4 | `steps`, the game ticks run since the frame before |
 | 16 | 4 | The number of input events, `n` |
 | 20 | 4 | The number of sim events, `m` |
-| 24 | 12 n | The input events, in the order they were queued: `kind`, `a`, `b`, each a 32-bit signed integer (`PresentationInputEvent`) |
-| 24 + 12 n | 32 m | The sim events, in the order the ticks ran: the tick as a 32-bit signed integer, then the 28 bytes of the event as a `ViewMessage` record (`docs/view.md`, "The recorded view") |
+| 24 | 4 | The number of radar snapshots, `k` |
+| 28 | 4 | The number of poses, `p` |
+| 32 | 12 n | The input events, in the order they were queued: `kind`, `a`, `b`, each a 32-bit signed integer (`PresentationInputEvent`) |
+| 32 + 12 n | 32 m | The sim events, in the order the ticks raised them: the tick as a 32-bit signed integer, then the 28 bytes of the event as a `ViewMessage` record (`docs/view.md`, "The recorded view") |
+| 32 + 12 n + 32 m | | The `k` radar snapshots, in the order of their events (below) |
+| then | 16 p | The `p` poses, in tick order and then unit order (below) |
 | then | | The view, by the mode (below) |
+
+A **radar snapshot** is a 12-byte head and the snapshot's bytes, with no padding between snapshots:
+
+| Offset | Size | Content |
+| --- | --- | --- |
+| 0 | 4 | The tick of its event, a 32-bit signed integer |
+| 4 | 2 | The kind of its event: 34 (`SIM_EVENT_RADAR_UNITS`) or 35 (`SIM_EVENT_RADAR_MAPPED`) |
+| 6 | 2 | Reserved, 0 |
+| 8 | 4 | The number of bytes of the snapshot, `s` |
+| 12 | s | The snapshot: the record `docs/sim-events.md` gives for the kind (a units snapshot is its 8-byte head, its 48-byte unit records and its 12-byte projectile records; a mapped snapshot is its 12-byte head and one byte for each cell) |
+
+A **pose** is 16 bytes, a `PresentationPose`:
+
+| Offset | Size | Content |
+| --- | --- | --- |
+| 0 | 4 | The tick, a 32-bit signed integer |
+| 4 | 4 | The unit's index in the unit table |
+| 8 | 2 | The bank the unit's model was left posed at, a 16-bit angle |
+| 10 | 2 | The heading it was left posed at |
+| 12 | 2 | The pitch it was left posed at |
+| 14 | 2 | 1 when the tick dropped the model's kept picture, otherwise 0 |
+
+**The poses** are what the ticks did to the models' kept pose. The simulation poses a unit's model inside a tick: the
+sweet-spot query that aims a shot at it (`GetSweetSpot`), a piece blown off it, and a script that emits an effect
+from the unit. The draw compares the turn the model was last posed at with the unit's turn, and makes the model's
+picture anew when they differ by 8 or more about an axis (and drops the kept picture of a coloured model), so a pose in
+the tick decides whether the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
+unit whose model the tick left posed at another turn than the frame before left it, or whose kept picture the tick
+dropped, the frame has one pose: the turn at the end of the tick and whether the picture was dropped. A model the tick
+made has no turn before it, so a pose of it is one at another turn than 0. In `ui-dialogs` frames 73 to 92 the
+commander's letters alternate between `n` and `k` with `dropped`, and its turn equals the pose's, while the view's
+turns alone would give `n` in every frame.
+
+A reader refuses a file whose version is not 3. Version 1 had the 16-byte header and no frame sections after the events;
+version 2 had this header and the frame of version 1; version 3 has this header and the frame above, whose radar
+snapshots and poses neither older version has. `tools/presentationrec.py` and `tools/presentationgate.py` stop with
+`version <n>, not 3`, and the host's reader with `the version is not 3`.
 
 **The view.** The view of a frame is the serialisation S of the `PlayerView` at the end of the frame's last tick
 (`docs/view.md`, "The recorded view"). Its mode says how the record holds it:
@@ -78,14 +119,34 @@ after the match's first tick, not the last frame of tick 0, since the view of ti
 the loading screen). A run ends at the tick that ends the match and draws no frame after it, so no frame has
 `PRESENTATION_MATCH_ENDED`.
 
-**The sim events** of a frame are the messages of the view (`messages`) of every tick run since the frame before, each with
-the tick that raised it. A frame with no tick has none. The last tick's messages are also in the frame's view.
+**The sim events** of a frame are the sim events of every tick run since the frame before that reach the viewer, each with
+its tick, in the order the ticks raised them. They are every kind of `docs/sim-events.md`: the particles, smoke, shake and
+radar kinds, the interface kinds and the kinds of the view's messages. A kind that carries a player or a unit is kept only
+when it reaches the viewer, by the rule of `docs/view.md`, "Messages"; the others are all kept. So the events of a kind of
+that table are the view's `messages`, and the last tick's are also in the frame's view. An event of more than six
+arguments takes two records, as in `messages`: the second has flag bit 15 set and carries arguments 6 to 11. A frame with no
+tick has none, except the load's frame (below).
+
+**The load's events.** The events raised while the tick counter is 0 (the match load's, and any raised after the load and
+before the first tick) are each in the first frame the run draws after the event is raised, with the tick 0, kept by the
+same rule as the others but judged when they are raised. That is the frame whose display list holds what the load drew of
+them: the radar pictures of the load's snapshots are `pixels` items of it. In every stored scenario that begins in a match it
+is frame 2, the first frame after the load, which has no view (mode 0, `matchEvent` 0); frame 1 is drawn before the load,
+and the first frame with a view (`matchEvent` 1) comes later. Those of a kind of the view's messages are also in the view
+of tick 1, the first view written. A load of a saved game raises its radar snapshots while the tick counter is still 0,
+before the saved count is restored, so they too have tick 0 and come with frame 2 (`load-midgame`, `load-targets`); the
+view they precede is that of the saved tick plus 1.
+
+A radar event (`SIM_EVENT_RADAR_UNITS`, `SIM_EVENT_RADAR_MAPPED`) has in argument 0, in place of the arena offset, the index
+from 0 of its snapshot among the frame's radar snapshots; its other arguments are 0. Every radar event is kept,
+since the logic takes its snapshot for the viewed player. The events of the tick that ends the match are in no frame, as
+no frame is drawn after it.
 
 **The input events** of a frame are the scripted input the run queued since the frame before (`docs/ui-log.md`, "Scripted
 input"), in the order it was queued, which the frame handles: the events of `input <tick>` lines come with the first frame
 drawn after that tick's simulation, and the events of `input <tick>.<frame>` lines with the frame after that frame. `kind` is
 a `PresentationInputKind`; `a` is the key code, the character or the window x, and `b` the window y (0 for a key or a
-character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0.
+character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0. Every stored scenario's `+iface` line runs at tick 1, so its event comes after the loading frame that carries the load's events, with the first frame drawn after tick 1.
 
 ## scopes.txt
 

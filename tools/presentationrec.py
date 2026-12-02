@@ -17,14 +17,16 @@ from pathlib import Path
 from typing import Iterator
 
 MAGIC = b"BTPR"
-VERSION = 2
+VERSION = 3
 MAP_NAME = 256
 PAGE_BITS_MAX = 5001
 HEADER = struct.Struct(f"<4sHHIHHIIii{MAP_NAME}sII{PAGE_BITS_MAX}I")
-FRAME = struct.Struct("<ccBBIIIII")
+FRAME = struct.Struct("<ccBBIIIIIII")
 MODE_NONE, MODE_WHOLE, MODE_DELTA, MODE_SAME = 0, 1, 2, 3
 INPUT_BYTES = 12
 EVENT_BYTES = 32
+RADAR = struct.Struct("<iHHI")
+POSE = struct.Struct("<iIhhhH")
 
 
 class Error(Exception):
@@ -55,6 +57,8 @@ class Frame:
     mode: int
     inputs: list[tuple[int, int, int]] = field(default_factory=list)
     events: list[tuple[int, bytes]] = field(default_factory=list)
+    radar: list[tuple[int, int, bytes]] = field(default_factory=list)
+    poses: list[tuple[int, int, int, int, int, int]] = field(default_factory=list)
     view: bytes | None = None
     end: int = 0
 
@@ -66,6 +70,8 @@ def load(path: Path) -> bytes:
 
 
 def header(data: bytes) -> Header:
+    if len(data) >= 6 and data[:4] == MAGIC and struct.unpack_from("<H", data, 4)[0] != VERSION:
+        raise Error(f"version {struct.unpack_from('<H', data, 4)[0]}, not {VERSION}")
     if len(data) < HEADER.size:
         raise Error("the file is shorter than its header")
     magic, version, reserved, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
@@ -93,7 +99,7 @@ def frames(data: bytes) -> Iterator[Frame]:
     while at < len(data):
         if len(data) - at < FRAME.size:
             raise Error(f"offset {at}: a frame record is cut")
-        tag, match, mode, reserved, number, tick, steps, n, m = FRAME.unpack_from(data, at)
+        tag, match, mode, reserved, number, tick, steps, n, m, k, p = FRAME.unpack_from(data, at)
         at += FRAME.size
         if tag != b"F" or reserved != 0 or number != expect:
             raise Error(f"offset {at - FRAME.size}: not the record of frame {expect}")
@@ -108,6 +114,20 @@ def frames(data: bytes) -> Iterator[Frame]:
         for i in range(m):
             frame.events.append((struct.unpack_from("<i", data, at)[0], data[at + 4:at + EVENT_BYTES]))
             at += EVENT_BYTES
+        for i in range(k):
+            if at + RADAR.size > len(data):
+                raise Error(f"frame {number}: a radar snapshot is cut")
+            radar_tick, kind, radar_reserved, size = RADAR.unpack_from(data, at)
+            at += RADAR.size
+            if radar_reserved != 0 or at + size > len(data):
+                raise Error(f"frame {number}: a radar snapshot runs past the end of the file")
+            frame.radar.append((radar_tick, kind, data[at:at + size]))
+            at += size
+        if at + p * POSE.size > len(data):
+            raise Error(f"frame {number}: the poses run past the end of the file")
+        for i in range(p):
+            frame.poses.append(POSE.unpack_from(data, at))
+            at += POSE.size
         if mode == MODE_NONE:
             view = None
         elif mode == MODE_WHOLE:
@@ -176,7 +196,7 @@ def main() -> None:
         sys.exit(0 if diff is None else 1)
     for frame in frames(data):
         print(f"{frame.number} tick {frame.tick} steps {frame.steps} match {frame.match_event} view {frame.mode}"
-              f" inputs {len(frame.inputs)} events {len(frame.events)}")
+              f" inputs {len(frame.inputs)} events {len(frame.events)} radar {len(frame.radar)} poses {len(frame.poses)}")
 
 
 if __name__ == "__main__":

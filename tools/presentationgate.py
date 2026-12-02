@@ -415,7 +415,10 @@ def scopes_from_list(text: str, views: dict[int, bool], sounds: dict[int, tuple[
 
 def view_flags(recording: bytes) -> dict[int, bool]:
     """For each frame of a presentation.bin, whether it has a view."""
-    return {frame.number: frame.mode != presentationrec.MODE_NONE for frame in presentationrec.frames(recording)}
+    try:
+        return {frame.number: frame.mode != presentationrec.MODE_NONE for frame in presentationrec.frames(recording)}
+    except presentationrec.Error as e:
+        raise Error(f"presentation.bin: {e}") from e
 
 
 def drop_item(text: str, frame: int, index: int) -> str:

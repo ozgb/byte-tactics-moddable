@@ -64,11 +64,6 @@ shake, the radar kinds, the interface kinds and the kinds of the view's messages
 kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
 frame's last tick of the kinds that table lists.
 
-**The size of a frame's input.** A frame's input with its arrays (`inputs`, `events`, `radar` and each snapshot's bytes, `poses`) takes
-at most 327680 bytes, the scratch area it is put in (`docs/module-abi.md`, sections 2.1 and 17). The largest in the stored
-recordings is 194016 bytes: the load's frame of `console-burnall-big-map`, whose events carry the load's radar snapshots of the
-largest map. A host that cannot fit a frame's input in that bound ends the run.
-
 **The load's frame.** The events raised while the tick counter is 0 (the match load's, and any raised between the load and
 the first tick) each come with tick 0 in the input of the first frame drawn after they are raised: the frame that draws what
 they make. A match load runs between two frames, so its events all come with the frame after it. That frame has no view

@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-02T11:12:17+00:00",
- "interfaces": 138,
+ "generated": "2026-12-02T13:35:10+00:00",
+ "interfaces": 140,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 84,
+   "done": 85,
    "total": 86
   },
   "180": {
-   "done": 54,
+   "done": 56,
    "total": 59
   }
  },
@@ -811,15 +811,15 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "none",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [],

@@ -569,5 +569,56 @@ class RefusalLine(unittest.TestCase):
         self.assertIsNone(gate.refusal_of("wine: something else\n"))
 
 
+class RunErrors(unittest.TestCase):
+    LOG = ("0024:warn:seh:dispatch_exception \"testpresent: frame 2: x\\n\"\n"
+           "testmode: allocations are filled with 0x00000000\n"
+           "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536\n")
+
+    def run_gate(self, logs: dict[str, str], module: bool) -> tuple[dict, bool, list[str]]:
+        """check_results and report over `logs`' scenarios and one that runs: each in `logs` fails with that wine.log."""
+        def scenario(exe, name, game_dir, scopes, native, module):
+            if name not in logs:
+                return {"sound": None}
+            run = Path(tempfile.mkdtemp(prefix="run-error-", dir=gate.scratch_root()))
+            (run / name).mkdir()
+            (run / name / "wine.log").write_text(logs[name])
+            raise tracediff.Error(f"playtest.py failed (exit 1):\nline 2 (waitexit 900): the game exited with code 2\n"
+                                  f"logs and screenshots: {run.relative_to(gate.ROOT)}/\n")
+
+        names = sorted(logs) + ["zz-runs"]
+        with mock.patch.object(gate, "check_scenario", scenario):
+            results = gate.check_results(Path("TotalA.exe"), None, names, ("sound",), False, Path("m.wasm") if module else None)
+        ok, lines = gate.report(names, results)
+        return results, ok, lines
+
+    def test_a_host_error_is_its_scenarios_line_and_the_others_still_run(self) -> None:
+        results, ok, lines = self.run_gate({"big-map": self.LOG}, module=True)
+        self.assertEqual(lines, ["big-map: error (testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes "
+                                 "and the scratch area holds 65536)", "zz-runs sound: equal"])
+        self.assertFalse(ok)
+        self.assertEqual(gate.result_json(["big-map", "zz-runs"], results),
+                         {"format": 1, "error": "the gate stopped with an error", "reason": "unknown"})
+
+    def test_a_refusal_is_its_scenarios_line_and_the_verdict(self) -> None:
+        trap = "presentation trapped at tick 2\nCaused by:\\n    import Send: the kind is not a PresentationCommandKind\\n\n"
+        results, ok, lines = self.run_gate({"a": trap, "b": self.LOG}, module=True)
+        self.assertEqual(lines[0], "a: refused (import Send: the kind is not a PresentationCommandKind)")
+        self.assertTrue(lines[1].startswith("b: error (testpresent: frame 2: "))
+        self.assertEqual(lines[2], "zz-runs sound: equal")
+        self.assertFalse(ok)
+        self.assertEqual(gate.result_json(["a", "b", "zz-runs"], results),
+                         {"format": 1, "verdict": "refused", "refusal": "import Send: the kind is not a PresentationCommandKind"})
+
+    def test_a_run_with_no_host_message_names_the_exit(self) -> None:
+        results, ok, lines = self.run_gate({"a": "wine: nothing of the host\n"}, module=False)
+        self.assertEqual(lines[0], "a: error (the game exited with code 2)")
+        self.assertFalse(ok)
+
+    def test_every_scenario_failing_compares_none(self) -> None:
+        ok, lines = gate.report(["a"], {"a": gate.RunError("testmode: x")})
+        self.assertEqual(lines, ["a: error (testmode: x)", "presentationgate: no scenario was compared"])
+        self.assertFalse(ok)
+
+
 if __name__ == "__main__":
     unittest.main()

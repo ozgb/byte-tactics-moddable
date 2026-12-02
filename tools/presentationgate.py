@@ -22,7 +22,8 @@ Per scope the comparison is (docs/presentation-gate.md, "The four scopes"):
 
 A scenario and scope line is `equal` or `differs: <first difference>`, the difference named by its frame, tick and item.
 `--list` prints, for each scenario, its frames and the number of them in which each scope holds an item. Exit status of --check: 0 every
-compared scope equal, 1 a difference, 2 an error.
+compared scope equal, 1 a difference, 2 an error. A scenario the host cannot run to its end prints one line, `error (<the host's
+message>)` or, when the module ended it, `refused (<the refusal>)`, and the others still run.
 """
 
 from __future__ import annotations
@@ -108,6 +109,20 @@ class Difference:
             where.append(f"tick {self.tick}")
         where.append(f"item {self.item}")
         return f"{', '.join(where)}: {self.what}"
+
+
+@dataclass
+class RunError:
+    """A scenario the host could not run to its end: the host's message, and the module's refusal when the module ended it."""
+
+    text: str
+    refusal: str | None = None
+
+    def __str__(self) -> str:
+        return f"refused ({self.refusal})" if self.refusal else f"error ({self.text})"
+
+
+Result = dict[str, Difference | None | str] | str | RunError
 
 
 @dataclass
@@ -763,15 +778,19 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
 
 def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
                   jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext
-                  ) -> dict[str, dict[str, Difference | None | str] | str]:
-    """The result of each scenario in `names`: each scope's result, or a note that the scenario is left out."""
-    results: dict[str, dict[str, Difference | None | str] | str] = {}
+                  ) -> dict[str, Result]:
+    """The result of each scenario in `names`: each scope's result, a note that the scenario is left out, or the error that
+    ended its run (a run that fails does not stop the others)."""
+    results: dict[str, Result] = {}
 
-    def one(name: str) -> tuple[str, dict[str, Difference | None | str] | str]:
+    def one(name: str) -> tuple[str, Result]:
         if native and name in LEFT_OUT:
             return name, LEFT_OUT[name]
         with slot():
-            return name, check_scenario(exe, name, game_dir, scopes, native, module)
+            try:
+                return name, check_scenario(exe, name, game_dir, scopes, native, module)
+            except tracediff.Error as e:
+                return name, run_error(e, module is not None)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, result in pool.map(one, names):
@@ -779,14 +798,18 @@ def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tup
     return results
 
 
-def report(names: list[str], results: dict[str, dict[str, Difference | None | str] | str]) -> tuple[bool, list[str]]:
-    """(whether every compared scope is equal, the report: a line for each scenario and scope)."""
+def report(names: list[str], results: dict[str, Result]) -> tuple[bool, list[str]]:
+    """(whether every compared scope is equal, the report: a line for each scenario and scope, one for a scenario that failed)."""
     lines: list[str] = []
     ok = True
     for name in names:
         result = results[name]
         if isinstance(result, str):
             lines.append(f"{name}: left out ({result})")
+            continue
+        if isinstance(result, RunError):
+            lines.append(f"{name}: {result}")
+            ok = False
             continue
         for scope, value in result.items():
             lines.append(f"{name} {scope}: {render(value)}")
@@ -803,10 +826,17 @@ def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, 
     return report(names, check_results(exe, game_dir, names, scopes, native, module, jobs, slot))
 
 
-def result_json(names: list[str], results: dict[str, dict[str, Difference | None | str] | str]) -> dict:
+def result_json(names: list[str], results: dict[str, Result]) -> dict:
     """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
 
-    A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it."""
+    A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
+    ended makes the verdict `refused`, with the first refusal in `names`' order; a scenario the host failed on, an error."""
+    failed = [results[name] for name in names if isinstance(results[name], RunError)]
+    refused = [f.refusal for f in failed if f.refusal]
+    if refused:
+        return {"format": 1, "verdict": "refused", "refusal": refused[0]}
+    if failed:
+        return {"format": 1, "error": "the gate stopped with an error", "reason": "unknown"}
     scopes: dict[str, str | dict] = {}
     for name in names:
         result = results[name]
@@ -821,15 +851,35 @@ def result_json(names: list[str], results: dict[str, dict[str, Difference | None
     return {"format": 1, "verdict": verdict, "scopes": scopes}
 
 
-def refusal_line(error: tracediff.Error) -> str | None:
-    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
+def run_log(error: tracediff.Error) -> str:
+    """The wine logs of the run that `error` reports (empty when it names none); the run's directory is removed."""
     found = re.search(r"logs and screenshots: (.+)/", str(error))
     if not found:
-        return None
+        return ""
     directory = ROOT / found[1]
     log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
     shutil.rmtree(directory, ignore_errors=True)
-    return refusal_of(log)
+    return log
+
+
+def refusal_line(error: tracediff.Error) -> str | None:
+    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
+    return refusal_of(run_log(error))
+
+
+def host_line(log: str) -> str | None:
+    """The host's last fatal message in a run's log (a `testpresent:`, `testmode:` or `presentation` line), or None."""
+    lines = re.findall(r"^(?:testpresent|testmode|presentation)\b[^\n]*", log, re.M)
+    fatal = [line.strip() for line in lines if not line.startswith("testmode: allocations")]
+    return fatal[-1][:300] if fatal else None
+
+
+def run_error(error: tracediff.Error, module: bool) -> RunError:
+    """The RunError of a scenario whose run `error` reports: the host's message, and with a module its refusal."""
+    log = run_log(error)
+    exited = re.search(r"the game exited with code \d+", str(error))
+    text = host_line(log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip() else "the run failed")
+    return RunError(text, refusal_of(log) if module else None)
 
 
 def refusal_of(log: str) -> str | None:
@@ -892,6 +942,8 @@ def main() -> int:
         print("\n".join(lines))
         if args.out is not None:
             write_result(args.out, result_json(names, results))
+        if any(isinstance(r, RunError) for r in results.values()):
+            return 2
         return 0 if ok else 1
     except tracediff.Error as e:
         print(f"presentationgate: {e}", file=sys.stderr)

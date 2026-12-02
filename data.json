@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-01T23:05:05+00:00",
- "interfaces": 134,
+ "generated": "2026-12-02T11:12:17+00:00",
+ "interfaces": 138,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 97,
-   "total": 99
+   "done": 84,
+   "total": 86
   },
   "180": {
-   "done": 53,
-   "total": 57
+   "done": 54,
+   "total": 59
   }
  },
  "rows": [
@@ -169,7 +169,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 6,
+   "recordings": 9,
    "spec": "done",
    "spec_pin": 124,
    "impl": "built",
@@ -267,7 +267,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 3,
+   "recordings": 12,
    "spec": "done",
    "spec_pin": 74,
    "impl": "built",
@@ -372,7 +372,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 5,
+   "recordings": 14,
    "spec": "done",
    "spec_pin": 69,
    "impl": "built",
@@ -407,7 +407,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 10,
+   "recordings": 12,
    "spec": "done",
    "spec_pin": 110,
    "impl": "built",
@@ -442,7 +442,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 4,
+   "recordings": 6,
    "spec": "done",
    "spec_pin": 123,
    "impl": "built",
@@ -491,7 +491,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 2,
+   "recordings": 6,
    "spec": "done",
    "spec_pin": 123,
    "impl": "built",
@@ -540,9 +540,9 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 9,
+   "recordings": 10,
    "spec": "done",
-   "spec_pin": 132,
+   "spec_pin": 135,
    "impl": "built",
    "active": false,
    "issue": {
@@ -553,6 +553,20 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 109,
+     "title": "Implementer: impl/weapons-1481",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/109",
+     "live": false
+    },
+    {
+     "number": 108,
+     "title": "Docs: Fix weapons area damage and scaling rules",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/108",
+     "live": false
+    },
     {
      "number": 107,
      "title": "Implementer: impl/weapons-1427",
@@ -566,20 +580,6 @@
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/106",
      "live": false
-    },
-    {
-     "number": 89,
-     "title": "Implementer: impl/weapons-1338",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/89",
-     "live": false
-    },
-    {
-     "number": 88,
-     "title": "Update: State the interceptor sweep limits",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/88",
-     "live": false
     }
    ]
   },
@@ -589,7 +589,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 4,
+   "recordings": 9,
    "spec": "done",
    "spec_pin": 103,
    "impl": "built",
@@ -624,7 +624,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 6,
+   "recordings": 12,
    "spec": "done",
    "spec_pin": 112,
    "impl": "built",
@@ -666,7 +666,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 8,
+   "recordings": 20,
    "spec": "done",
    "spec_pin": 109,
    "impl": "built",
@@ -715,7 +715,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 8,
+   "recordings": 9,
    "spec": "done",
    "spec_pin": 111,
    "impl": "built",

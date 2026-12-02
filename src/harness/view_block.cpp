@@ -33,11 +33,20 @@ static unsigned AddRun(void* table, unsigned* count, unsigned capacity, unsigned
 void ViewBegin(PlayerView* v)
 {
     memset(v, 0, offsetof(PlayerView, units));
+    memset(&v->baseWidth, 0, offsetof(PlayerView, unitsMore) - offsetof(PlayerView, baseWidth));
 }
 
 ViewUnit* ViewAddUnit(PlayerView* v)
 {
-    return (ViewUnit*)AddRow(v->units, &v->unitCount, VIEW_MAX_UNITS, sizeof(ViewUnit));
+    ViewUnit* unit = (ViewUnit*)AddRow(v->units, &v->unitCount, VIEW_MAX_UNITS, sizeof(ViewUnit));
+    if (unit != 0)
+        memset(&v->unitsMore[unit - v->units], 0, sizeof(ViewUnitMore));
+    return unit;
+}
+
+ViewUnitMore* ViewUnitMoreOf(PlayerView* v, const ViewUnit* unit)
+{
+    return &v->unitsMore[unit - v->units];
 }
 
 ViewBlip* ViewAddBlip(PlayerView* v)
@@ -85,7 +94,34 @@ unsigned ViewAddOrders(PlayerView* v, ViewUnit* unit, unsigned count)
 {
     unit->orderCount = AddRun(v->orders, &v->orderCount, VIEW_MAX_ORDERS, sizeof(ViewOrder), count, &v->truncated,
                               VIEW_TRUNCATED_ORDERS, &unit->firstOrder);
+    if (unit->orderCount != 0)
+        memset(&v->orderFlags[unit->firstOrder], 0, unit->orderCount * sizeof(unsigned int));
     return unit->orderCount;
+}
+
+unsigned ViewAddOrders2(PlayerView* v, ViewUnit* unit, unsigned count)
+{
+    ViewUnitMore* more = ViewUnitMoreOf(v, unit);
+    more->orderCount2 = AddRun(v->orders, &v->orderCount, VIEW_MAX_ORDERS, sizeof(ViewOrder), count, &v->truncated,
+                               VIEW_TRUNCATED_ORDERS, &more->firstOrder2);
+    if (more->orderCount2 != 0)
+        memset(&v->orderFlags[more->firstOrder2], 0, more->orderCount2 * sizeof(unsigned int));
+    return more->orderCount2;
+}
+
+void ViewSetCells(PlayerView* v, unsigned width, unsigned height)
+{
+    unsigned __int64 n = (unsigned __int64)width * height;
+    if (n > VIEW_MAX_CELLS) {
+        n = VIEW_MAX_CELLS;
+        v->truncated = (unsigned short)(v->truncated | VIEW_TRUNCATED_CELLS);
+    }
+    v->cellCount = (unsigned)n;
+}
+
+unsigned ViewTailHeaderBytes(void)
+{
+    return (unsigned)(offsetof(PlayerView, unitsMore) - offsetof(PlayerView, baseWidth));
 }
 
 unsigned ViewSightCells(const PlayerView* v)
@@ -194,7 +230,9 @@ unsigned ViewSerializedSize(const PlayerView* v)
         + v->debrisCount * (unsigned)sizeof(ViewDebris) + v->explodedPieceCount * (unsigned)sizeof(ViewExplodedPiece)
         + v->debrisVertexCount * (unsigned)sizeof(ViewDebrisVertex) + v->debrisFaceCount * (unsigned)sizeof(ViewDebrisFace)
         + v->debrisIndexCount * (unsigned)sizeof(unsigned short) + v->textureCount * (unsigned)sizeof(ViewTexture)
-        + v->messageCount * (unsigned)sizeof(ViewMessage) + ViewSightCells(v);
+        + v->messageCount * (unsigned)sizeof(ViewMessage) + ViewSightCells(v) + ViewTailHeaderBytes()
+        + v->unitCount * (unsigned)sizeof(ViewUnitMore) + v->orderCount * (unsigned)sizeof(unsigned int)
+        + v->cellCount * (unsigned)sizeof(unsigned short);
 }
 
 static unsigned char* Put(unsigned char* out, const void* from, unsigned bytes)
@@ -222,6 +260,10 @@ unsigned ViewSerialize(const PlayerView* v, unsigned char* out)
     at = Put(at, v->textures, v->textureCount * (unsigned)sizeof(ViewTexture));
     at = Put(at, v->messages, v->messageCount * (unsigned)sizeof(ViewMessage));
     at = Put(at, v->sight, ViewSightCells(v));
+    at = Put(at, &v->baseWidth, ViewTailHeaderBytes());
+    at = Put(at, v->unitsMore, v->unitCount * (unsigned)sizeof(ViewUnitMore));
+    at = Put(at, v->orderFlags, v->orderCount * (unsigned)sizeof(unsigned int));
+    at = Put(at, v->cells, v->cellCount * (unsigned)sizeof(unsigned short));
     return (unsigned)(at - out);
 }
 

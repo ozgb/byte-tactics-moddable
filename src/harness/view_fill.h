@@ -97,6 +97,13 @@ unsigned ViewHostTakeEvents(const ViewRawEvent** events);
 void ViewHostFail(const char* message);
 void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped);
 
+struct ViewPageBit {
+    unsigned short unit;
+    unsigned short bits;
+};
+
+unsigned ViewPageBits(ViewPageBit* out, unsigned max);
+
 int ViewIsMessageKind(unsigned kind);
 int ViewFrameEventReaches(const ViewRawEvent* e);
 int ViewLoadEventReaches(const ViewRawEvent* e);

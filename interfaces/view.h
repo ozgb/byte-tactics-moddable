@@ -3,8 +3,8 @@
 
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 2
-// Minor version of the view, changed when a field is added in space the block left unused or a field drops bits.
-#define VIEW_VERSION_MINOR 1
+// Minor version of the view, changed when a field is added in space the block left unused or after its last member, or a field drops bits.
+#define VIEW_VERSION_MINOR 2
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -38,6 +38,12 @@
 #define VIEW_MAX_MESSAGES 4096
 // The cells of the sight grid, at half the map's cell resolution; past it, VIEW_TRUNCATED_SIGHT.
 #define VIEW_MAX_GRID_CELLS 1048576
+// The map cells of the occupancy grid; past it, VIEW_TRUNCATED_CELLS.
+#define VIEW_MAX_CELLS 4194304
+// The bytes of a player's name, the null padding included.
+#define VIEW_PLAYER_NAME 32
+// The weapon slots of a unit.
+#define VIEW_WEAPON_SLOTS 3
 
 // What the viewer knows of a cell of the sight grid.
 enum ViewSight {
@@ -85,7 +91,49 @@ enum ViewTruncated {
     VIEW_TRUNCATED_SIGHT = 8,
     // A debris or exploded piece's geometry did not fit: it and every later one have no vertices and no faces.
     VIEW_TRUNCATED_DEBRIS = 16,
+    // The map has more cells than VIEW_MAX_CELLS: the cells past it, row by row, are dropped.
+    VIEW_TRUNCATED_CELLS = 32,
 };
+
+// Bits of ViewPiece.cacheFlags, the piece's flags past shown, as DisplayModelPiece.flags holds them.
+enum ViewPieceFlags {
+    // The piece is part of the model's kept picture (the scripts' cache and dont-cache).
+    VIEW_PIECE_CACHED = 2,
+    // The piece is lit (the scripts' shade and dont-shade).
+    VIEW_PIECE_SHADED = 4,
+};
+
+// The kind of a feature's spot, bits 12 and 13 of ViewFeature.spot.
+enum ViewSpotKind {
+    // No sequence plays.
+    VIEW_SPOT_NONE = 0,
+    // The feature burns: its seqnameburn plays.
+    VIEW_SPOT_BURN = 1,
+    // The feature dies: its seqnamedie plays.
+    VIEW_SPOT_DIE = 2,
+    // The feature is reclaimed: its seqnamereclamate plays.
+    VIEW_SPOT_RECLAMATE = 3,
+};
+
+// The spot's number in ViewFeature.spot.
+#define VIEW_SPOT_NUMBER_MASK 0x7ff
+// Set in ViewFeature.spot when the feature has a spot.
+#define VIEW_SPOT_PRESENT 0x800
+// The shift of the ViewSpotKind in ViewFeature.spot.
+#define VIEW_SPOT_KIND_SHIFT 12
+
+// Bits of ViewExplodedPiece.trail.
+enum ViewTrail {
+    // The piece trails smoke.
+    VIEW_TRAIL_SMOKE = 1,
+    // The piece trails fire.
+    VIEW_TRAIL_FIRE = 2,
+};
+
+// Set in a cell of PlayerView.cells when the cell's flags have the mask 2 set, as the build site test reads it.
+#define VIEW_CELL_FLAG 0x8000
+// The unit field of a cell of PlayerView.cells.
+#define VIEW_CELL_UNIT_MASK 0x7fff
 
 // What a face of ViewDebrisFace draws.
 enum ViewFaceKind {
@@ -127,15 +175,15 @@ struct ViewPlayer {
     unsigned int unitsCreated;
     // Units the player has now.
     unsigned short unitCount;
-    // Unused, zero.
-    unsigned short reserved2;
+    // The first slot of the player's range of unit slots, the base of a command's unit bit set.
+    unsigned short firstUnit;
     // Metal stored; zero for a player other than the viewer.
     float metal;
     // Energy stored; zero for a player other than the viewer.
     float energy;
-    // Metal storage; zero for a player other than the viewer.
+    // Metal storage, for every player.
     float metalCapacity;
-    // Energy storage; zero for a player other than the viewer.
+    // Energy storage, for every player.
     float energyCapacity;
     // Metal made a tick; zero for a player other than the viewer.
     float metalIncome;
@@ -151,8 +199,8 @@ struct ViewPlayer {
     float shareEnergy;
     // The tick at which the income and usage readout next refreshes; zero for a player other than the viewer.
     unsigned int displayTimer;
-    // Unused, zero.
-    unsigned int reserved3;
+    // The number of slots in the player's range of unit slots, from firstUnit.
+    unsigned int unitSlots;
     // Metal made in the match, for the end-game screen.
     double totalMetalProduced;
     // Energy made in the match, for the end-game screen.
@@ -185,7 +233,7 @@ struct ViewUnit {
     unsigned char recentlyDamaged;
     // The progress of a stockpiled weapon in percent; zero for a unit not the viewer's own.
     unsigned char weaponBuild;
-    // The kind of the unit's current order; zero for a unit not the viewer's own.
+    // The kind of the unit's current order, for every unit.
     unsigned char orderKind;
     // The unit's move order (hold, manoeuvre, roam); zero for a unit not the viewer's own.
     unsigned char moveOrder;
@@ -207,7 +255,7 @@ struct ViewUnit {
     short pitch;
     // Health points.
     short health;
-    // Kills; zero for a unit not the viewer's own.
+    // Kills, for every unit.
     unsigned short killCount;
     // Build left, 1 when unstarted and 0 when finished.
     float buildLeft;
@@ -223,20 +271,20 @@ struct ViewUnit {
     unsigned int firstOrder;
     // The number of the unit's queued orders; zero for a unit not the controller's.
     unsigned int orderCount;
-    // Metal the unit makes a tick; zero for a unit not the viewer's own.
+    // Metal the unit makes a tick, for every unit.
     float metalMake;
-    // Metal the unit uses a tick; zero for a unit not the viewer's own.
+    // Metal the unit uses a tick, for every unit.
     float metalUse;
-    // Energy the unit makes a tick; zero for a unit not the viewer's own.
+    // Energy the unit makes a tick, for every unit.
     float energyMake;
-    // Energy the unit uses a tick; zero for a unit not the viewer's own.
+    // Energy the unit uses a tick, for every unit.
     float energyUse;
     // The shots its first weapon has stockpiled; zero for a unit not the viewer's own.
     unsigned char stockpile;
-    // Unused, zero.
-    unsigned char reserved;
-    // Unused, zero.
-    unsigned short reserved2;
+    // 1 when a mobile unit's motion says it moved, the draw's m letter; 0 for a structure.
+    unsigned char moved;
+    // Bank, the turn about x, a 16-bit angle.
+    short bank;
 };
 
 // One posed piece of a unit's model.
@@ -255,8 +303,8 @@ struct ViewPiece {
     short rotZ;
     // 1 when the piece is shown.
     unsigned char shown;
-    // Unused, zero.
-    unsigned char reserved;
+    // The piece's ViewPieceFlags bits.
+    unsigned char cacheFlags;
 };
 
 // One queued order of a unit of the controller, for the order overlays.
@@ -269,8 +317,8 @@ struct ViewOrder {
     unsigned short buildDefIndex;
     // The id of the order's target unit plus one, 0 for none.
     unsigned short target;
-    // Unused, zero.
-    unsigned short reserved2;
+    // The order's count, the number of units a build order queues.
+    unsigned short count;
     // The tick the order was given, which times its path animation.
     unsigned int created;
     // The order's position x, 16.16 fixed point.
@@ -325,8 +373,8 @@ struct ViewFeature {
     short rotY;
     // Model rotation about z, a 16-bit angle.
     short rotZ;
-    // Unused, zero.
-    unsigned short reserved2;
+    // The spot: its number in VIEW_SPOT_NUMBER_MASK, VIEW_SPOT_PRESENT when it has one, its ViewSpotKind from VIEW_SPOT_KIND_SHIFT; 0 for none.
+    unsigned short spot;
 };
 
 // One projectile the viewer may draw.
@@ -335,8 +383,8 @@ struct ViewProjectile {
     unsigned short weaponIndex;
     // The owning player.
     unsigned char owner;
-    // Unused, zero.
-    unsigned char reserved;
+    // The player of the unit that fired the shot, the attacker; 10 for none.
+    unsigned char attackerOwner;
     // Position x, 16.16 fixed point.
     int x;
     // Position y, 16.16 fixed point.
@@ -361,7 +409,7 @@ struct ViewProjectile {
     int groundY;
     // The tick the shot was fired.
     unsigned int spawnTick;
-    // The shot's age in ticks, which picks the model of a two-stage shot and the frame of a flame.
+    // The absolute tick at which the shot's flight ends, which picks the model of a two-stage shot and the frame of a flame.
     unsigned int time;
 };
 
@@ -403,10 +451,10 @@ struct ViewDebris {
 struct ViewExplodedPiece {
     // The player whose colour the piece's team-coloured faces take.
     unsigned char owner;
-    // 1 when it trails smoke, 2 when it trails fire, 0 for neither.
+    // ViewTrail bits: what the piece trails.
     unsigned char trail;
-    // Unused, zero.
-    unsigned short reserved;
+    // The piece, an index into the pieces of the model of the unit type unitDefIndex.
+    unsigned short piece;
     // The first of the piece's vertices in PlayerView.debrisVertices; 0 when the count is 0.
     unsigned int firstVertex;
     // The number of those vertices.
@@ -427,8 +475,8 @@ struct ViewExplodedPiece {
     short rotY;
     // Rotation about z, a 16-bit angle.
     short rotZ;
-    // Unused, zero.
-    unsigned short reserved2;
+    // The unit type whose model the piece is of, an index of the unit definitions.
+    unsigned short unitDefIndex;
 };
 
 // One vertex of a debris or exploded piece, in the piece's own frame.
@@ -463,6 +511,42 @@ struct ViewDebrisFace {
 struct ViewTexture {
     // The name of its GAF entry, found as a model's texture is (docs/view.md); the bytes after the name zero.
     char name[VIEW_TEXTURE_NAME];
+};
+
+// One weapon slot of a unit.
+struct ViewWeaponSlot {
+    // The slot's reload timer.
+    unsigned int reload;
+    // The slot's flags; bit 0x2 is the one the unit panel tests.
+    unsigned char flags;
+    // The shots the slot has stockpiled; zero for a unit not the viewer's own.
+    unsigned char stockpile;
+    // Unused, zero.
+    unsigned short reserved;
+};
+
+// The fields of a unit added in version 2.2, one row for each row of PlayerView.units at the same index.
+struct ViewUnitMore {
+    // The weapon slots, for every unit.
+    ViewWeaponSlot weapons[VIEW_WEAPON_SLOTS];
+    // The id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried.
+    unsigned short nextCargo;
+    // Unused, zero.
+    unsigned short reserved;
+    // Unused, zero.
+    unsigned short reserved2;
+    // Unused, zero.
+    unsigned short reserved3;
+    // The first of the unit's second order list in PlayerView.orders; zero for a unit not the controller's.
+    unsigned int firstOrder2;
+    // The number of orders in the unit's second order list; zero for a unit not the controller's.
+    unsigned int orderCount2;
+};
+
+// One player's name.
+struct ViewPlayerName {
+    // The name, the bytes after it zero.
+    char name[VIEW_PLAYER_NAME];
 };
 
 // One sim event of the tick that reaches the viewer: a sound, a speech line, a message or a notice.
@@ -571,6 +655,20 @@ struct PlayerView {
     ViewMessage messages[VIEW_MAX_MESSAGES];
     // The viewer's sight of each grid cell, a ViewSight, row by row over gridWidth.
     unsigned char sight[VIEW_MAX_GRID_CELLS];
+    // The map's full width in cells of 16 pixels; the +edge console command cuts mapWidth from it.
+    unsigned int baseWidth;
+    // The map's full height in cells of 16 pixels; the +edge console command cuts mapHeight from it.
+    unsigned int baseHeight;
+    // The players' names, by player index.
+    ViewPlayerName playerNames[VIEW_MAX_PLAYERS];
+    // The rows of cells in use.
+    unsigned int cellCount;
+    // The fields added in version 2.2 of each unit, by the row of units.
+    ViewUnitMore unitsMore[VIEW_MAX_UNITS];
+    // The order's flags of each row of orders; bit 0x100 marks a build order whose count the build menu sums.
+    unsigned int orderFlags[VIEW_MAX_ORDERS];
+    // The occupancy of each map cell, row by row: the cell's unit in VIEW_CELL_UNIT_MASK and VIEW_CELL_FLAG.
+    unsigned short cells[VIEW_MAX_CELLS];
 };
 
 #endif

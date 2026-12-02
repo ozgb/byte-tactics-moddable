@@ -43453,12 +43453,10 @@ address,function,file,kind,target
 ,AddViewEvent,src/harness/harness.cpp,call,Fail
 ,AddViewEvent,src/harness/harness.cpp,call,HarnessTestMode
 ,AddViewEvent,src/harness/harness.cpp,call,memset
-,AddViewEvent,src/harness/harness.cpp,field_read,Game::ticks
 ,AddViewEvent,src/harness/harness.cpp,field_write,ViewRawEvent::flags
 ,AddViewEvent,src/harness/harness.cpp,field_write,ViewRawEvent::kind
 ,AddViewEvent,src/harness/harness.cpp,function,
 ,AddViewEvent,src/harness/harness.cpp,global_escape,s_viewEvents@src/harness/harness.cpp
-,AddViewEvent,src/harness/harness.cpp,global_read,g_game
 ,AddViewEvent,src/harness/harness.cpp,global_read,s_trace@src/harness/harness.cpp
 ,AddViewEvent,src/harness/harness.cpp,global_read,s_viewEventCount@src/harness/harness.cpp
 ,AddViewEvent,src/harness/harness.cpp,global_write,s_viewEventCount@src/harness/harness.cpp
@@ -56535,11 +56533,9 @@ address,function,file,kind,target
 ,HarnessViewEvent,src/harness/harness.cpp,call,ViewIsMessageKind
 ,HarnessViewEvent,src/harness/harness.cpp,call,ViewLoadEventReaches
 ,HarnessViewEvent,src/harness/harness.cpp,deref_read,*unsigned int
-,HarnessViewEvent,src/harness/harness.cpp,field_read,Game::ticks
 ,HarnessViewEvent,src/harness/harness.cpp,field_write,ViewRawEvent::args
 ,HarnessViewEvent,src/harness/harness.cpp,field_write,ViewRawEvent::count
 ,HarnessViewEvent,src/harness/harness.cpp,function,
-,HarnessViewEvent,src/harness/harness.cpp,global_read,g_game
 ,HarnessViewRadar,src/harness/harness.cpp,call,AddViewEvent
 ,HarnessViewRadar,src/harness/harness.cpp,call,Fail
 ,HarnessViewRadar,src/harness/harness.cpp,call,HarnessTestMode
@@ -56548,12 +56544,10 @@ address,function,file,kind,target
 ,HarnessViewRadar,src/harness/harness.cpp,call,memcpy
 ,HarnessViewRadar,src/harness/harness.cpp,call,memset
 ,HarnessViewRadar,src/harness/harness.cpp,call,realloc
-,HarnessViewRadar,src/harness/harness.cpp,field_read,Game::ticks
 ,HarnessViewRadar,src/harness/harness.cpp,field_write,ViewRawEvent::args
 ,HarnessViewRadar,src/harness/harness.cpp,field_write,ViewRawEvent::count
 ,HarnessViewRadar,src/harness/harness.cpp,field_write,ViewRawEvent::kind
 ,HarnessViewRadar,src/harness/harness.cpp,function,
-,HarnessViewRadar,src/harness/harness.cpp,global_read,g_game
 ,HarnessViewRadar,src/harness/harness.cpp,global_read,s_trace@src/harness/harness.cpp
 ,HarnessViewRadar,src/harness/harness.cpp,global_read,s_viewRadar@src/harness/harness.cpp
 ,HarnessViewRadar,src/harness/harness.cpp,global_read,s_viewRadarCapacity@src/harness/harness.cpp

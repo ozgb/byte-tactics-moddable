@@ -5675,7 +5675,7 @@ void ViewHostPose(int tick, unsigned unit, int bank, int heading, int pitch, int
     PrPose(tick, unit, bank, heading, pitch, dropped);
 }
 
-static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags)
+static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags, unsigned tick)
 {
     if (!HarnessTestMode() || s_trace == nullptr)
         return nullptr;
@@ -5683,7 +5683,7 @@ static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags)
         Fail("testmode: more sim events than the view's event buffer holds\n");
         return nullptr;
     }
-    s_viewEventLoad[s_viewEventCount] = (unsigned char)(g_game->ticks == 0);
+    s_viewEventLoad[s_viewEventCount] = (unsigned char)(tick == 0);
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5713,25 +5713,25 @@ static void RecordFrameEvent(const ViewRawEvent* e, int tick, const unsigned cha
     }
 }
 
-void HarnessViewEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count)
+void HarnessViewEvent(unsigned kind, unsigned flags, unsigned tick, const unsigned* args, unsigned count)
 {
     if (!PrRecording() && !ViewIsMessageKind(kind))
         return;
-    ViewRawEvent* e = AddViewEvent(kind, flags);
+    ViewRawEvent* e = AddViewEvent(kind, flags, tick);
     if (e == nullptr)
         return;
     e->count = count;
     for (unsigned i = 0; i < count && i < VIEW_REPORT_EVENT_ARGS; i++)
         e->args[i] = args[i];
-    if (g_game->ticks == 0 && PrRecording() && ViewLoadEventReaches(e))
+    if (tick == 0 && PrRecording() && ViewLoadEventReaches(e))
         RecordFrameEvent(e, 0, nullptr);
 }
 
-void HarnessViewRadar(unsigned kind, const unsigned char* bytes, unsigned size)
+void HarnessViewRadar(unsigned kind, unsigned tick, const unsigned char* bytes, unsigned size)
 {
     if (!PrRecording() || !HarnessTestMode() || s_trace == nullptr)
         return;
-    if (g_game->ticks == 0) {
+    if (tick == 0) {
         ViewRawEvent load;
         memset(&load, 0, sizeof load);
         load.kind = (unsigned short)kind;
@@ -5740,7 +5740,7 @@ void HarnessViewRadar(unsigned kind, const unsigned char* bytes, unsigned size)
         RecordFrameEvent(&load, 0, bytes);
         return;
     }
-    ViewRawEvent* e = AddViewEvent(kind, 0);
+    ViewRawEvent* e = AddViewEvent(kind, 0, tick);
     if (e == nullptr)
         return;
     if (s_viewRadarUsed + size > s_viewRadarCapacity) {

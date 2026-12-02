@@ -69,7 +69,7 @@ the first tick) each come with tick 0 in the input of the first frame drawn afte
 they make. A match load runs between two frames, so its events all come with the frame after it. That frame has no view
 yet (`view` null, `matchEvent` `PRESENTATION_MATCH_NONE`), and its display list holds the radar pictures the load's
 snapshots draw. In a test-mode scenario that begins in a match it is frame 2; the frame with `PRESENTATION_MATCH_LOADED`, the
-first with a view, comes later. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
+first with a view, comes later. A load of a saved game raises its radar snapshots before the saved tick counter is restored, so they have tick 0 and come with that frame too. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
 and a match started with `StartMatch` loads after it. The load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
 number from the view stream.
 

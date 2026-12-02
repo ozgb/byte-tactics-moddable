@@ -133,7 +133,9 @@ same rule as the others but judged when they are raised. That is the frame whose
 them: the radar pictures of the load's snapshots are `pixels` items of it. In every stored scenario that begins in a match it
 is frame 2, the first frame after the load, which has no view (mode 0, `matchEvent` 0); frame 1 is drawn before the load,
 and the first frame with a view (`matchEvent` 1) comes later. Those of a kind of the view's messages are also in the view
-of tick 1, the first view written.
+of tick 1, the first view written. A load of a saved game raises its radar snapshots while the tick counter is still 0,
+before the saved count is restored, so they too have tick 0 and come with frame 2 (`load-midgame`, `load-targets`); the
+view they precede is that of the saved tick plus 1.
 
 A radar event (`SIM_EVENT_RADAR_UNITS`, `SIM_EVENT_RADAR_MAPPED`) has in argument 0, in place of the arena offset, the index
 from 0 of its snapshot among the frame's radar snapshots; its other arguments are 0. Every radar event is kept,

@@ -144,7 +144,7 @@ no frame is drawn after it.
 input"), in the order it was queued, which the frame handles: the events of `input <tick>` lines come with the first frame
 drawn after that tick's simulation, and the events of `input <tick>.<frame>` lines with the frame after that frame. `kind` is
 a `PresentationInputKind`; `a` is the key code, the character or the window x, and `b` the window y (0 for a key or a
-character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0.
+character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0. Every stored scenario's `+iface` line runs at tick 1, so its event comes after the loading frame that carries the load's events, with the first frame drawn after tick 1.
 
 ## scopes.txt
 

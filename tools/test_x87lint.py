@@ -114,6 +114,13 @@ class X87LintTest(unittest.TestCase):
         _, problems = x87lint.lint(disasm, MAP, {})
         self.assertIn("fsin outside LIBCMT: Game", problems[0])
 
+    def test_jump_table_at_the_end_of_the_text_section(self):
+        disasm = ("  401000:      \tjmpl\t*0x401040(,%ecx,4)\n  401007:      \tretl\n"
+                  "  401040:      \t<unknown>\n  401048:      \tfsin\n  40104a:      \tretl\n")
+        table = x87lint.parse_data("Contents of section .text:\n 401040 09104000 48104000 4a104000  .\n")
+        _, problems = x87lint.lint(disasm, MAP, {}, None, table)
+        self.assertEqual(problems, [])
+
     def test_fsin_outside_a_jump_table_still_fails(self):
         disasm = ("  401000:      \tjmpl\t*0x401040(,%ecx,4)\n  401040:      \t<unknown>\n  401050:      \tfsin\n")
         table = x87lint.parse_data("Contents of section .text:\n 401040 09104000 48104000 4a104000 00000000  .\n")

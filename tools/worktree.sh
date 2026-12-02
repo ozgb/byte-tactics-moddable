@@ -47,4 +47,5 @@ ln -sfn "$ROOT/toolchain" "$DIR/toolchain"
 mkdir -p "$DIR/orig" "$DIR/build"
 ln -sf "$ROOT/orig/TotalA.exe" "$DIR/orig/TotalA.exe"
 [ -d "$ROOT/build/ghidra" ] && ln -sfn "$ROOT/build/ghidra" "$DIR/build/ghidra"
+(cd "$DIR" && uv run tools/recordings.py fetch) >&2 || echo "worktree.sh: recordings not fetched; run: uv run tools/recordings.py fetch" >&2
 echo "$DIR"

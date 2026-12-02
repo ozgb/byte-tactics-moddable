@@ -116,6 +116,7 @@ import sys
 import time
 from pathlib import Path
 
+import recordings
 import speclint
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -279,6 +280,8 @@ KIT_MODES = ("100644", "100755")
 
 def tracked(root: Path, prefix: str) -> list[tuple[str, str]]:
     """The (path, mode) of every file in HEAD's tree under a path (the path itself for a file), sorted."""
+    if prefix == recordings.TREE or prefix.startswith(recordings.TREE + "/"):
+        return sorted((path, "100644") for _, _, path in head_manifest(root) if path == prefix or path.startswith(prefix + "/"))
     out = git(root, "ls-tree", "-r", "-z", "HEAD", "--", prefix)
     rows = []
     for record in out.split("\0")[:-1]:
@@ -287,8 +290,23 @@ def tracked(root: Path, prefix: str) -> list[tuple[str, str]]:
     return sorted(rows)
 
 
+def head_manifest(root: Path) -> list[recordings.Entry]:
+    """The recordings HEAD's manifest names."""
+    try:
+        return recordings.parse_manifest(subprocess.run(["git", "-C", str(root), "cat-file", "blob", "HEAD:" + recordings.MANIFEST],
+                                                        check=True, capture_output=True, text=True).stdout)
+    except (subprocess.CalledProcessError, recordings.Error) as e:
+        raise Refusal("refused: %s is not readable at HEAD: %s" % (recordings.MANIFEST, e))
+
+
 def blob(root: Path, path: str) -> bytes:
-    """The bytes of a file as HEAD holds it, not as the working tree does."""
+    """The bytes of a file as HEAD holds it, not as the working tree does; a recording is read from the working tree and must hash as HEAD's manifest says."""
+    if path.startswith(recordings.TREE + "/"):
+        want = {p: sha for sha, _, p in head_manifest(root)}.get(path)
+        file = root / path
+        if want is None or not file.is_file() or recordings.sha256_of(file) != want:
+            raise Refusal("refused: %s is missing or differs from %s: run `%s`" % (path, recordings.MANIFEST, recordings.FETCH_COMMAND))
+        return file.read_bytes()
     return subprocess.run(["git", "-C", str(root), "cat-file", "blob", "HEAD:" + path], check=True,
                           capture_output=True).stdout
 

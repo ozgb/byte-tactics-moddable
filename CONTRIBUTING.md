@@ -21,6 +21,7 @@ tools/setup_toolchain.sh        # MSVC 5 INCLUDE and LIB into toolchain/;
                                 # copies TotalA.exe from Steam (set STEAM_TA if needed)
 ls toolchain/msvc5-sp3/INCLUDE toolchain/msvc5-sp3/LIB orig/TotalA.exe
 clang-cl --version              # must report 22.1.8
+uv run tools/recordings.py fetch  # reference/presentation/ (release assets named in reference/recordings.txt)
 ```
 
 Clone this repository, not upstream Byte Tactics: the scripts branch from

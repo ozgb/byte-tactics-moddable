@@ -34,6 +34,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import noorig
 import reference
 import renumber_orders
 import tracediff
@@ -419,6 +420,7 @@ def main() -> int:
         if not args.exe:
             ap.error("--record and --check need --exe")
         exe = Path(args.exe).resolve()
+        noorig.refuse(exe)
         known = schema_versions()
         for s in args.subsystem:
             if s not in known:

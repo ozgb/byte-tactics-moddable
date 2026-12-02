@@ -48,5 +48,21 @@ class StampTests(unittest.TestCase):
         self.assertIn("BT_NO_ORIG", run.stderr)
 
 
+    def refused_by(self, *argv):
+        noorig.write_stamp(self.dir, True)
+        run = subprocess.run([sys.executable, *argv, "--exe", str(self.exe)], capture_output=True, text=True, cwd=TOOLS)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("BT_NO_ORIG", run.stderr)
+
+    def test_coverage_check_refuses(self):
+        self.refused_by(str(TOOLS / "coverage.py"), "--check")
+
+    def test_replay_check_refuses(self):
+        self.refused_by(str(TOOLS / "replay.py"), "--check")
+
+    def test_displayreplay_check_refuses(self):
+        self.refused_by(str(TOOLS / "displayreplay.py"), "--check")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -133,6 +133,13 @@ static char s_loadName[64];
 static int s_loadLine = 0;
 static int s_frontend = 0;
 static int s_frontendLine = 0;
+static unsigned s_afterEnd = 0;
+static int s_afterEndLine = 0;
+static int s_matchOver = 0;
+static unsigned s_framesAfterEnd = 0;
+static unsigned s_endTick = 0;
+static char s_menuDecidedKey[32];
+static int s_menuDecidedLine = 0;
 static int s_playerSlots = 0;
 static int s_playerSlotsLine = 0;
 extern int g_directXCheckDone;
@@ -862,7 +869,7 @@ static void HarnessFrameEnd(unsigned tick)
             DeliverScriptedInput(in);
         }
     }
-    if (s_framesAtTick > last + STOPPED_FRAME_LIMIT) {
+    if (!s_matchOver && s_framesAtTick > last + STOPPED_FRAME_LIMIT) {
         char msg[100];
         sprintf(msg, "testmode: no tick ran for %u frames after tick %u\n", (unsigned)STOPPED_FRAME_LIMIT, tick);
         DlFlush();
@@ -1018,6 +1025,10 @@ static void ReadKey(int lineNo, const char* key, char* value)
         strcpy(s_decidedKey, key);
         s_decidedLine = lineNo;
     }
+    if (s_menuDecidedLine == 0 && KeyIsDecidedByLoad(key) && strcmp(key, "console") != 0 && strlen(key) < sizeof s_menuDecidedKey) {
+        strcpy(s_menuDecidedKey, key);
+        s_menuDecidedLine = lineNo;
+    }
     if (s_loadAhead && KeyIsDecidedByLoad(key))
         return;
     if (strcmp(key, "game_seed") == 0)
@@ -1110,6 +1121,13 @@ static void ReadKey(int lineNo, const char* key, char* value)
             FailLine(lineNo, "is a second frontend line", key, "");
         s_frontend = ParseRange(lineNo, key, value, 1);
         s_frontendLine = lineNo;
+    } else if (strcmp(key, "after_end") == 0) {
+        if (s_afterEndLine != 0)
+            FailLine(lineNo, "is a second after_end line", key, "");
+        s_afterEnd = ParseRange(lineNo, key, value, 1000);
+        if (s_afterEnd < 1)
+            FailLine(lineNo, "must be from 1 to 1000", key, "");
+        s_afterEndLine = lineNo;
     } else if (strcmp(key, "order") == 0)
         ReadOrder(lineNo, value);
     else if (strcmp(key, "spawn") == 0)
@@ -1225,12 +1243,13 @@ static void CheckFrontendScenario()
 {
     if (s_loadLine != 0)
         FailLine(s_loadLine, "cannot be set by a scenario with frontend 1", "load", ", the menus set up the match");
-    if (s_decidedLine != 0)
-        FailLine(s_decidedLine, "cannot be set by a scenario with frontend 1", s_decidedKey, ", the menus set up the match");
+    if (s_menuDecidedLine != 0)
+        FailLine(s_menuDecidedLine, "cannot be set by a scenario with frontend 1", s_menuDecidedKey, ", the menus set up the match");
     if (s_ticks == 0)
         Fail("testmode: scenario needs a ticks line\n");
     CheckFrames();
     CheckInputs();
+    CheckConsoles();
 }
 
 static void CheckScenario()
@@ -1908,6 +1927,8 @@ void HarnessAfterStep()
     s_stepEnded = 1;
 }
 
+static void FinishRun(int early, const char* last);
+
 void HarnessEndOfTick()
 {
     if (!s_testMode || !s_stepEnded)
@@ -1920,7 +1941,23 @@ void HarnessEndOfTick()
     int gameOver = (g_game->endGameFlags & (4 | 0x10)) != 0;
     if (!gameOver && (unsigned)g_game->ticks < s_ticks)
         return;
+    if (gameOver && s_afterEndLine != 0) {
+        s_matchOver = 1;
+        s_endTick = (unsigned)g_game->ticks;
+        PrMatchEnds();
+        return;
+    }
     char msg[64];
+    if (gameOver && (unsigned)g_game->ticks < s_ticks)
+        sprintf(msg, "testmode: game over at tick %u\n", (unsigned)g_game->ticks);
+    else
+        sprintf(msg, "testmode: reached tick %u\n", s_ticks);
+    FinishRun(gameOver, msg);
+}
+
+static void FinishRun(int early, const char* last)
+{
+    char msg[100];
     DWORD written;
     if (s_trace != NULL)
         fclose(s_trace);
@@ -1939,22 +1976,18 @@ void HarnessEndOfTick()
     s_iface = NULL;
     DlClose();
     PrClose();
-    if (!gameOver && s_displayTickLine != 0 && !s_displayTickDone) {
+    if (!early && s_displayTickLine != 0 && !s_displayTickDone) {
         sprintf(msg, "testmode: no frame was drawn at tick %u\n", s_displayTick);
         Fail(msg);
     }
-    if (!gameOver && s_frameNext < s_frameCount) {
+    if (!early && s_frameNext < s_frameCount) {
         sprintf(msg, "testmode: no frame was drawn at tick %u\n", s_frameTicks[s_frameNext]);
         Fail(msg);
     }
     s_trace = NULL;
     s_dump = NULL;
     s_sound = NULL;
-    if (gameOver && (unsigned)g_game->ticks < s_ticks)
-        sprintf(msg, "testmode: game over at tick %u\n", (unsigned)g_game->ticks);
-    else
-        sprintf(msg, "testmode: reached tick %u\n", s_ticks);
-    WriteFile(GetStdHandle(STD_ERROR_HANDLE), msg, (DWORD)strlen(msg), &written, NULL);
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), last, (DWORD)strlen(last), &written, NULL);
     TerminateProcess(GetCurrentProcess(), 0);
 }
 
@@ -4533,6 +4566,11 @@ void HarnessBeforeStep()
         return;
     s_eventPhase = 0;
     s_ifaceOpen = 0;
+    if (s_matchOver) {
+        char over[100];
+        sprintf(over, "testmode: a tick ran after the match ended at tick %u\n", s_endTick);
+        Fail(over);
+    }
     unsigned tick = GameU32(GAME_TICK);
     int i;
     if (s_gameType == 3) {
@@ -5232,6 +5270,13 @@ unsigned int __stdcall HarnessMenuTicks(unsigned int live)
     return s_frameClockMs * GetTickRate() / 1000;
 }
 
+unsigned int __stdcall HarnessEndGameTicks(unsigned int live)
+{
+    if (!s_testMode || !s_matchOver)
+        return live;
+    return HarnessMenuTicks(live);
+}
+
 unsigned int HarnessFrameClockElapsedMs()
 {
     unsigned elapsed = s_frameClockMs - s_frameClockRead;
@@ -5239,10 +5284,27 @@ unsigned int HarnessFrameClockElapsedMs()
     return elapsed;
 }
 
+static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY);
+
 void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY)
 {
+    char msg[100];
     if (!s_testMode)
         return;
+    DisplayFrame(palette, cursor, cursorX, cursorY);
+    if (!s_matchOver)
+        return;
+    s_framesAfterEnd++;
+    if (s_framesAfterEnd == 1)
+        DlSetMatch(0);
+    if (s_framesAfterEnd < s_afterEnd)
+        return;
+    sprintf(msg, "testmode: game over at tick %u, %u frames after it\n", s_endTick, s_framesAfterEnd);
+    FinishRun(1, msg);
+}
+
+static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY)
+{
     s_frameClockMs += kFrameClockStepMs;
     unsigned tick = GameU32(GAME_TICK);
     if (DlIsOn() != 0) {

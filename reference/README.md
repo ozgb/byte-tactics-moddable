@@ -61,6 +61,7 @@ Defaults are the ones in `LoadSettings`, never the registry.
 | `player<N>.share_mapping` | none | 0 or 1: whether the slot shares its map with its allies |
 | `player_slots` | the highest named slot plus one | 2 to 10: the game's player count, the slots of the skirmish menu, named or open; above every named slot, not under game type 1; one line only |
 | `frontend` | 0 | 1: the run starts at the main menu and the `input` lines set up the match through the menus (see Starting at the main menu); one line only |
+| `after_end` | none | 1 to 1000: the frames the run goes on for after the tick that ends the match (see Game over); one line only |
 
 `player<N>.*` keys take N from 0 to 9. A slot exists when any key names it,
 slots no key names are open, and at least 2 slots must exist. The game's player
@@ -71,7 +72,7 @@ skirmish menu leaves them.
 
 With `frontend 1` the harness builds no match: the game starts at the main menu, and `input 0.<frame>` lines
 (the `<frame>`-th frame of the run, before tick 1) drive the menus into a battle. The keys that set the match,
-and `load`, `save`, `spawn`, `order` and `console`, are errors there. The intro movie and the DirectX, sound
+and `load`, `save`, `spawn` and `order`, are errors there; `console` lines run in the battle the menus start. The intro movie and the DirectX, sound
 driver and CD player dialogs are skipped.
 
 Every run that does not load a saved game writes `setup.txt` when the match loads: the match as a scenario's
@@ -171,6 +172,16 @@ The run ends before 3.1c's own frame code sees the flag, which would shut the
 game's systems down and switch to the end-of-game screen. That way every tick that
 ran is traced, and the run never reaches the statistics screen (the
 presentation, not game logic).
+
+With `after_end <frames>` the run goes on instead: 3.1c draws the frame of the tick that
+ended the match, shuts its systems down and shows the fade and the statistics screen, and
+`input <tick>.<frame>` lines (with the tick that ended the match) drive it. The run ends
+after `<frames>` frames with `testmode: game over at tick <n>, <frames> frames after it`.
+No tick may run after the end (`testmode: a tick ran after the match ended at tick <n>`).
+The presentation recording marks the first of those frames `PRESENTATION_MATCH_ENDED`,
+and the later frames have no view. From the end on, `GetTicks` answers the frame clock
+(`HarnessEndGameTicks`), as the menu cursor does, so the fade and the statistics bars
+step by frames, not by the machine's speed.
 
 ## Scripted orders
 

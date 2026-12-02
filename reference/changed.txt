@@ -125,6 +125,7 @@
 0x4a9fd0 UpdateMenu
 0x4aa850 SetCurrentGuiContext
 0x4b5cc0 WindowProc
+0x4b6340 GetTicks
 0x4b66a0 GetFrameRate
 0x4b7f90 DrawFrame
 0x4b8150 DrawFrameOpaque

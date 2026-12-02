@@ -44635,6 +44635,7 @@ address,function,file,kind,target
 ,BuildRoute,src/ai/pathfind_hpa.cpp,field_read,HpaView::route
 ,BuildRoute,src/ai/pathfind_hpa.cpp,field_write,Hdr::nRoute
 ,BuildRoute,src/ai/pathfind_hpa.cpp,function,
+,BuildSetup,src/harness/presentation_host.cpp,call,Clean
 ,BuildSetup,src/harness/presentation_host.cpp,call,SetupKey
 ,BuildSetup,src/harness/presentation_host.cpp,call,SetupPut
 ,BuildSetup,src/harness/presentation_host.cpp,call,SideCount
@@ -45310,6 +45311,8 @@ address,function,file,kind,target
 ,ClassOfGoal,src/movement/movement_apply.cpp,global_escape,g_packedPosGoalVtable
 ,ClassOfGoal,src/movement/movement_apply.cpp,global_escape,g_patrolGoalVtable
 ,ClassifyEighths,src/orders/unit_orders.cpp,function,
+,Clean,src/harness/presentation_host.cpp,deref_read,*char
+,Clean,src/harness/presentation_host.cpp,function,
 ,CleanTag,src/harness/block_scan.cpp,call,host_mem_readable
 ,CleanTag,src/harness/block_scan.cpp,call,strcpy
 ,CleanTag,src/harness/block_scan.cpp,deref_read,*char
@@ -59435,8 +59438,10 @@ address,function,file,kind,target
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_maybe_written,PresentationPlayer::side
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_read,PresentationMatch::campaign
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_read,PresentationMatch::map
+,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_read,PresentationPlayer::controller
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_read,PresentationPlayer::side
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_write,PresentationPlayer::side
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,function,
 ,InterfaceView,src/wasm/presentation_glue.cpp,call,PhInterfaceView

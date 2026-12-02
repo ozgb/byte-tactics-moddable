@@ -624,6 +624,14 @@ static int SideIndex(const char* name)
     return -1;
 }
 
+static int Clean(const char* text)
+{
+    for (; text != NULL && *text != '\0'; text++)
+        if ((unsigned char)*text < 0x20 || *text == 0x7f)
+            return 0;
+    return 1;
+}
+
 static int BuildSetup(const PresentationMatch* match)
 {
     char line[400];
@@ -635,7 +643,7 @@ static int BuildSetup(const PresentationMatch* match)
     s_setupLength = 0;
     s_setupFits = 1;
     s_setupText[0] = '\0';
-    if (match->map == NULL || limit < 0 || limit > PRESENTATION_MAX_PLAYERS)
+    if (match->map == NULL || limit < 0 || limit > PRESENTATION_MAX_PLAYERS || !Clean(match->map) || !Clean(match->campaign))
         return 0;
     SetupPut("# bt-setup 1\n");
     SetupKey("game_type", type, 2);
@@ -673,6 +681,8 @@ static int BuildSetup(const PresentationMatch* match)
         sprintf(line, "player%d.controller %s\n", i, slot->controller == PRESENTATION_CONTROLLER_HUMAN ? "human" : "ai");
         SetupPut(line);
         int side = i % 2 < sides ? i % 2 : 0;
+        if (slot->side != NULL && !Clean(slot->side))
+            return 0;
         if (slot->side != NULL) {
             int chosen = SideIndex(slot->side);
             if (chosen < 0)

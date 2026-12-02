@@ -795,8 +795,12 @@ IMPORT(InterfaceStartMatch)
     const char* error = MatchText((unsigned)(size_t)match.campaign, 1, &match.campaign);
     if (error == nullptr)
         error = MatchText((unsigned)(size_t)match.map, 1, &match.map);
-    for (int i = 0; error == nullptr && i < PRESENTATION_MAX_PLAYERS; i++)
-        error = MatchText((unsigned)(size_t)match.players[i].side, 1, &match.players[i].side);
+    for (int i = 0; error == nullptr && i < PRESENTATION_MAX_PLAYERS; i++) {
+        if (match.players[i].controller == PRESENTATION_CONTROLLER_OPEN)
+            match.players[i].side = nullptr;
+        else
+            error = MatchText((unsigned)(size_t)match.players[i].side, 1, &match.players[i].side);
+    }
     if (error != nullptr)
         return error;
     a[0].i32 = PhInterfaceStartMatch(&match);

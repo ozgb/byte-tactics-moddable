@@ -60,8 +60,8 @@ other, so the four together are the whole of it:
 (`docs/ui-log.md`, "The view stream"), where every other scenario has `1 view 1` and no more until something draws. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
 (one). **The two draws of tick 2 are the music's**, made when the match the menus started finishes loading: the
-music changes from the menus' category to the battle's, which picks a track with one draw (`Sound::PlayNextTrack`), and the load then
-asks for the next track because none plays, which picks again. They are counted in the frame after tick 1, so the log credits them to tick 2.
+music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then
+finds no track playing and asks for the next one, which draws again. They are counted in the frame after tick 1, so the log credits them to tick 2.
 They belong to the **frontend**: only a match the menus start makes them (a scenario that starts in a match never was in the menus'
 music category), and the part of a module that starts the match is the one whose `View` call must count them. The presentation
 interface has no music call, so the picks play nothing the sound log records: the module only counts two more draws of the view stream

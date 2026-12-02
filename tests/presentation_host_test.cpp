@@ -180,6 +180,12 @@ static void TestStartMatch()
     PhSetExpectedSetup(digest);
     match.players[1].side = "arm";
     Check(PhInterfaceStartMatch(&match) == 1 && strstr(PhSetupWritten(), "player1.side ARM") != NULL, "a slot's side that is not its default is written");
+    match.players[1].side = "arm\nplayer9.controller ai";
+    Check(PhInterfaceStartMatch(&match) == 1 && PhSetupWritten() == NULL, "a side with a line feed is refused");
+    match.players[1].side = "CORE";
+    match.map = "Coast\rTo Coast";
+    Check(PhInterfaceStartMatch(&match) == 1 && PhSetupWritten() == NULL, "a map with a carriage return is refused");
+    match.map = "Coast To Coast";
     match.players[1].side = "nosuch";
     Check(PhInterfaceStartMatch(&match) == 1 && PhSetupWritten() == NULL, "a side the data does not hold is refused");
 }

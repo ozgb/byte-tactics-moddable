@@ -105,16 +105,26 @@ class CursorRestore(unittest.TestCase):
         "fill screen 0 0 4 4 1",
         "pixels screen 0 0 4 4 @screen:4x4:33",
         "cursor anims/cursors.gaf:cursornormal 5 6",
+        "frame 5 0 0 aa",
+        "pixels screen 0 0 4 4 @screen:4x4:33",
+        "pixels screen 5 6 15 26 @screen:10x20:22",
+        "pixels screen 5 6 15 26 @screen:10x20:22",
+        "cursor anims/cursors.gaf:cursornormal 5 6",
         "",
     ])
 
-    def test_only_the_leading_pixels_screen_items_are_dropped(self) -> None:
+    def test_only_the_item_of_the_previous_cursor_box_is_dropped(self) -> None:
         text, dropped = gate.drop_cursor_restores(self.LIST)
-        self.assertEqual(dropped, 1)
+        self.assertEqual(dropped, 2)
         lines = text.split("\n")
-        self.assertNotIn("pixels screen 5 6 15 26 @screen:10x20:22", lines)
-        self.assertIn("pixels screen 0 0 4 4 @screen:4x4:33", lines)
-        self.assertEqual(len(lines), len(self.LIST.split("\n")) - 1)
+        self.assertEqual(lines.count("pixels screen 5 6 15 26 @screen:10x20:22"), 1)
+        self.assertEqual(lines.count("pixels screen 0 0 4 4 @screen:4x4:33"), 2)
+        self.assertEqual(len(lines), len(self.LIST.split("\n")) - 2)
+
+    def test_a_leading_item_that_is_not_the_restore_stays(self) -> None:
+        text, dropped = gate.drop_cursor_restores(self.LIST.replace("pixels screen 5 6 15 26", "pixels screen 5 7 15 27"))
+        self.assertEqual(dropped, 0)
+        self.assertEqual(text, self.LIST.replace("pixels screen 5 6 15 26", "pixels screen 5 7 15 27"))
 
 
 class Comparison(unittest.TestCase):

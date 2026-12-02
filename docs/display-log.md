@@ -381,15 +381,16 @@ the log leaves out:
   that redraw writes into a target is a `pixels` item of that frame on every run.
 - **The cursor's restore.** In a session that starts at the menus, every frame from frame 4
   (the frames before it are the loading screens) starts with a `pixels screen` item that is
-  the redraw putting back what the cursor hid. Its rectangle is the previous frame's cursor
-  box (the cursor picture's size at the previous cursor line's position, less the picture's
-  offset: 10 by 20 for the normal cursor, 13 by 19 for the hourglass) cut to the screen, and
-  its picture is the screen's pixels there as the previous frame left them, without the
-  cursor. It is the host's and no presentation draws it: the host makes it from the pixels
-  it has drawn, before the frame's first item that is not a `pixels` item, and before every
-  `pixels` item but the minimap's map picture, which the game writes while it runs the
-  ticks. A session that starts in a match has no such item. A presentation that draws a
-  `pixels screen` item for exactly that rectangle is not judged on it: the host leaves it
-  out.
+  the redraw putting back what the cursor hid. The previous frame's cursor box is the cursor
+  picture's size at the previous cursor line's position, less the picture's offset (10 by 20
+  for the normal cursor, 13 by 19 for the hourglass), cut to the screen. The item's rectangle
+  is the part of that box whose pixels the redraw changed, the whole box in every stored
+  frame, and its picture is the screen's pixels there as the previous frame left them,
+  without the cursor. It is the host's and no presentation draws it: the host makes it from
+  the pixels it has drawn, before the frame's first item that is not a `pixels` item, and
+  before every `pixels` item but the minimap's map picture, which the game writes while it
+  runs the ticks. A session that starts in a match has no such item. A presentation that
+  draws a `pixels screen` item for exactly the rectangle the host makes is not judged on it:
+  the host leaves the first such item of the frame out.
 - **The options screen's backdrop.** When the options screen opens, the game copies the
   frame under it into a surface of its own with no drawing item.

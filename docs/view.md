@@ -322,7 +322,7 @@ The fields of a row come from `weaponsState.debris[d]`:
   owner until the slot is reused, then the new unit's. `owner` is 0 when `unit` names no slot.
 - `x`, `y`, `z` are the piece record's `pos` and `rotX`, `rotY`, `rotZ` its angles `angle_10`, `angle_12` and `angle_14`.
 - `trail` is a set of `ViewTrail` bits: `VIEW_TRAIL_SMOKE` (1) when bit 0x2 of `flags` is set and `VIEW_TRAIL_FIRE` (2) when bit 0x1 is set, so both may be set.
-- `piece` is the index of the model piece in the model of the unit type `unitDefIndex`, the same index as the unit's `ViewPiece` rows; `unitDefIndex` is the unit definition of the unit the piece broke off, taken when it broke off and kept for the piece's life, so it stays when the unit dies or its slot is reused (since version 2.3). It is 0 for a piece already in flight when a saved game was loaded.
+- `piece` is the index of the model piece in the model of the unit type `unitDefIndex`, the same index as the unit's `ViewPiece` rows; `unitDefIndex` is the unit definition of the unit the piece broke off, taken when it broke off and kept for the piece's life, so it stays when the unit dies or its slot is reused (since version 2.3).
 - The geometry is that of the model piece `rec.desc` names, loaded data that the piece keeps for its flight: the
   piece's vertices as the model file gives them, unrotated (3.1c rotates a copy of them on every frame it draws), and
   its faces from 0, or from 1 when the piece's first face is set, as for a debris slot. A null `rec.desc` gives none.

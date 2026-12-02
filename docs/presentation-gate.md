@@ -72,21 +72,22 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 104 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 110 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  104. `frontend-skirmish` (`frontend 1`) is the one that plays the menus: 275 of its frames have no view, from the main menu
-  through Single, Skirmish and Select Map to Start.
+  110. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
+  (`after_end`), from the fade through the statistics screen and Main Menu to the main menu.
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
   non-empty in the same frames, as many as the scenario has frames with a view. The scenarios that open the interface's
   own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`, `ui-share-chat`,
   `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`, `ui-scroll-groups`,
   `ui-antinuke-range`, `display-tab-menu`, `display-chat-dither` and `display-debug-overlay`. Only these and
-  `frontend-skirmish` and `los-radar-cloak` have stored interface commands.
+  `frontend-skirmish`, `frontend-endgame` and `los-radar-cloak` have stored interface commands.
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
   combat scenarios: `long-great-divide-2p` and `long-greenhaven-8p` (over 2,400 frames with sounds each), `skirmish4-long`,
   `orders-guard-attacked`, `edges-targeting-lead`, `mission-radius`, `edges-economy-targeting`, `save-targets`, `load-targets`,
-  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish` carries the menus' sounds.
+  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish` carries the menus' sounds, and `frontend-endgame` the statistics screen's.
 
 ## The known gaps of the view
 
@@ -127,8 +128,8 @@ battle and the interface of a frame:
 The 11 menu rows are the ones that matter here: `Player::alliedBy`, `Player::id`, `Player::joinTime`, `Player::ping`,
 `Player::rejectReason`, `PlayerInfoEntry::info`, `UnitDef::fbiChecksum`, `UnitDef::norestrict`, `difficulty`, `g_quirks` and
 `sides`. The view says that they are read only by the menus and setup screens, and that the match setup supplies them. The
-`frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, and the 275 menu
-frames of `frontend-skirmish`.
+`frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, the 275 menu
+frames of `frontend-skirmish` and of `frontend-endgame`, and the 126 end-of-game frames of `frontend-endgame`.
 
 | Rows | Reached by `frontend`? | Handled |
 | --- | --- | --- |
@@ -142,7 +143,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 104 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 110 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds

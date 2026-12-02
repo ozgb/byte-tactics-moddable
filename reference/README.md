@@ -628,18 +628,20 @@ round trip run scans and checks block pointers as the full run does. Last it bui
 (`build/coverage`) and plays `tools/coverage.py --check` on it, so a coverage link that breaks or a stale
 `data/coverage.csv` shows at the next periodic run. Then, each on a fresh prefix, it plays `tools/test_matchsetup.py`
 (whose checks need Wine), then `tools/test_wasm_modules.py LoaderRefusalTests` (the exe refusing a `modules.json`
-from another tree, which CI skips for want of the game's DLLs; a skip fails the run) and, with `--replay`, `tools/replay.py --check`, which records every stored seam call
+from another tree, which CI skips for want of the game's DLLs; a skip fails the run), then `tools/presentationgate.py --check
+--native` (every stored presentation recording in every scope against the stored sound, UI, command and display logs, which no
+pull request's CI plays) and, with `--replay`, `tools/replay.py --check`, which records every stored seam call
 recording again and compares it, so that recordings a change made stale show too (pull request CI replays only the
 stored files). The replay check takes about 37 minutes, so it is a flag; the nightly run passes it, and without it the
 comment has no replay field. `run` prints the comment text and posts nothing:
 
 ```
-Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n> equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, replay: <n> of <n> equal
+Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n> equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, presentation: <n> of <n> equal, replay: <n> of <n> equal
 ```
 
 The maintainer posts it on #632 and adds the play-tests (`tools/playtest.py` smoke, full, mp and music) and their results.
 A run that fails appends `, both modes exit <n>`, `, round trip exit <n>`, `, coverage exit <n>`, `, match setup exit <n>`,
-`, loader refusal exit <n>` or `, replay exit <n>`, and names round trip block pointer
+`, loader refusal exit <n>`, `, presentation exit <n>` or `, replay exit <n>`, and names round trip block pointer
 problems in parentheses after the round trip count.
 
 **A periodic failure is fixed afterwards, not by freezing merges.** The maintainer files it at once

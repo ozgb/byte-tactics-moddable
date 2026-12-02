@@ -553,6 +553,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
+| load-camera | left out | saves or loads a game: save and load are not in the core spec |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | load-targets | left out | saves or loads a game: save and load are not in the core spec |
 | long-great-divide-2p | judged | - |
@@ -594,6 +595,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | quad-king-of-the-hill | judged | - |
 | quad-lava-highground | judged | - |
 | quad-two-continents | judged | - |
+| save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
 | sensors-floating-teeth | judged | - |
@@ -629,6 +631,12 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
+| view-acid-plants | judged | - |
+| view-fleet | judged | - |
+| view-fog-edges | left out | has `input` lines: it needs the presentation |
+| view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-mars-burn | judged | - |
+| view-overlays | left out | has `input` lines: it needs the presentation |
 
 ## 8. The interface's commands
 

@@ -313,6 +313,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-greenhaven | Greenhaven | 8 | 5400 | Eight Arm players on Greenhaven, random start positions, three minutes |
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
 | features-forest-fire | Cavedog Links CC | 2 | 7100 | Eight silos spawned on Cavedog Links CC launch nukes at its forests, timed to land in one tick, so 1,411 trees burn together (the pool of 2,048 spots is two thirds full), up to 31 of them spread their fire in one tick and all 1,411 burn out in one tick: the features module's worst tick for fire, whose fuel `tools/reference.py` reports as "fuel max" |
+| load-camera | The Pass | 2 | 160 | The game `save-camera` saved at tick 100, loaded: the camera starts where the save holds it, in frames |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
 | long-greenhaven-8p | Greenhaven | 8 | 54000 | Eight players on Greenhaven in two allied teams of four for 54000 ticks (thirty minutes), a long run |
 | los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
@@ -337,6 +338,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | quad-king-of-the-hill | King of the Hill | 4 | 9000 | Four players on King of the Hill in two allied teams of two, five minutes |
 | quad-lava-highground | Lava Highground | 4 | 5400 | Four Arm players on Lava Highground, random start positions, three minutes |
 | quad-two-continents | Two Continents | 4 | 6000 | Four players on Two Continents in teams of players 0 and 3 against 1 and 2, random start positions, 100 metal and energy |
+| save-camera | The Pass | 2 | 120 | A minimap drag of the camera, then a save at tick 100 |
 | sensors-floating-teeth | Hundred Isles | 2 | 400 | Human Arm commander with dragon's teeth owned by the AI player in its camera view (`spawn` for two slots, the feature draw through `IsFootprintVisible` and `IsExplored`) |
 | sensors-floating-teeth-los-off | Hundred Isles | 2 | 400 | The same with `line_of_sight 0`, so the feature draw goes through `IsSeen` |
 | share-all | The Pass | 2 | 960 | Game type 3: a human slot shares metal, energy and its map with an allied remote slot (`player<N>.remote`), so metal and energy shares and the share map are sent on tick 900 |
@@ -366,6 +368,12 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
+| view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
+| view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
+| view-fog-edges | Slated Fate | 2 | 515 | A lava map: scrolling several steps, a thermal vent's plume, the fog copies at the map's left and top edges, camera slots never saved, a unit entering the view moving, in frames |
+| view-follow-structure | The Pass | 2 | 200 | The camera follows a selected laser tower that shoots, in frames |
+| view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp, in frames |
+| view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner and debug overlay modes 1 to 4, in frames |
 
 ## The scenarios of the core's verdict
 
@@ -408,6 +416,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
+| load-camera | left out | saves or loads a game: save and load are not in the core spec |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | load-targets | left out | saves or loads a game: save and load are not in the core spec |
 | long-great-divide-2p | judged | - |
@@ -449,6 +458,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | quad-king-of-the-hill | judged | - |
 | quad-lava-highground | judged | - |
 | quad-two-continents | judged | - |
+| save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
 | sensors-floating-teeth | judged | - |
@@ -484,6 +494,12 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
+| view-acid-plants | judged | - |
+| view-fleet | judged | - |
+| view-fog-edges | left out | has `input` lines: it needs the presentation |
+| view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-mars-burn | judged | - |
+| view-overlays | left out | has `input` lines: it needs the presentation |
 
 ## Stored traces and digests
 

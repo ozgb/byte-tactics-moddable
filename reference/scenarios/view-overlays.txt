@@ -1,0 +1,105 @@
+# Arm commander on The Pass with Peewees, a Peeper and a Core A.K.: damage bars (the ` key) and control group digits, the game clock and range ring labels (+clock and +showranges on the chat line), chat messages that expire, the placement box in both colours, queued build footprints under Shift, a drag box with an extent, an attack's area of effect ring, a banked aircraft's selection box, the paused banner, then, after a move order starts a path search, the debug overlay modes with the m key; 480 ticks.
+game_seed 5005
+crt_seed 6005
+view_seed 7005
+map The Pass
+start_positions fixed
+ticks 480
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 1 +iface 1
+spawn 2 0 ARMPW 500 300
+spawn 2 0 ARMPW 540 320
+spawn 2 0 ARMPW 580 300
+spawn 2 1 CORAK 700 300
+spawn 2 0 ARMPEEP 440 400
+order 5 0:ARMPEEP:1 patrol 720 400
+input 10 mouse move 384 240
+input 11 mouse left down 384 240
+input 12 mouse left up 384 240
+input 14 char `
+input 16 key down ctrl
+input 17 key down 1
+input 18 key up 1
+input 19 key up ctrl
+input 22 char 13
+input 23 char +
+input 24 char c
+input 25 char l
+input 26 char o
+input 27 char c
+input 28 char k
+input 29 char 13
+input 31 char 13
+input 32 char +
+input 33 char s
+input 34 char h
+input 35 char o
+input 36 char w
+input 37 char r
+input 38 char a
+input 39 char n
+input 40 char g
+input 41 char e
+input 42 char s
+input 43 char 13
+input 45 char 13
+input 46 char h
+input 47 char e
+input 48 char l
+input 49 char l
+input 50 char o
+input 51 char 13
+input 56 mouse move 32 187
+input 57 mouse left down 32 187
+input 58 mouse left up 32 187
+input 62 mouse move 440 300
+input 68 mouse move 464 300
+input 74 mouse move 470 330
+input 78 key down shift
+input 80 mouse left down 470 330
+input 81 mouse left up 470 330
+input 84 mouse move 400 370
+input 86 mouse left down 400 370
+input 87 mouse left up 400 370
+input 90 mouse move 470 332
+input 104 key up shift
+input 106 mouse right down 470 332
+input 107 mouse right up 470 332
+input 112 mouse move 300 270
+input 113 mouse left down 300 270
+input 114 mouse move 340 300
+input 118 mouse move 400 330
+input 124 mouse move 430 350
+input 130 mouse left up 430 350
+input 132 key down ctrl
+input 133 key down 2
+input 134 key up 2
+input 135 key up ctrl
+order 136 0:ARMPW:1 attack 400 400
+input 140 key down shift
+input 154 key up shift
+input 196 key down ctrl
+input 197 key down v
+input 198 key up v
+input 199 key up ctrl
+input 209 key down 0x13
+input 210.1 key up 0x13
+input 210.5 key down 0x13
+input 211 key up 0x13
+input 216 mouse move 600 420
+input 217 mouse left down 600 420
+input 218 mouse left up 600 420
+order 398 0:ARMCOM:1 move 640 200
+input 400 key down f11
+input 401 key up f11
+input 405 char m
+input 415 char m
+input 425 char m
+input 435 char m
+input 445 char m
+input 455 char m
+frames 75 100 125 150 210 430 465

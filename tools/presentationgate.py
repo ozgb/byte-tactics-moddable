@@ -442,6 +442,40 @@ def drop_item(text: str, frame: int, index: int) -> str:
     return "\n".join(lines)
 
 
+CURSOR_BOXES = {"cursornormal": (0, 0, 10, 20), "cursorhourglass": (-6, -9, 7, 10)}
+CURSOR_RESTORE_FROM = 4
+
+
+def drop_cursor_restores(text: str) -> tuple[str, int]:
+    """The display list `text` without the cursor's restore item of each frame from frame 4: the `pixels screen` item, before the
+    frame's first item that is not a `pixels` item, whose rectangle is the previous frame's cursor box (the cursor line's
+    position plus the cursor's box). Also the number dropped."""
+    out: list[str] = []
+    dropped = 0
+    leading = False
+    box: tuple[int, int, int, int] | None = None
+    wanted: tuple[int, int, int, int] | None = None
+    for line in text.split("\n"):
+        words = line.split(" ")
+        if words[0] == "frame":
+            leading = True
+            wanted = box if int(words[1]) >= CURSOR_RESTORE_FROM else None
+        elif words[0] == "cursor":
+            offsets = CURSOR_BOXES.get(words[1].rsplit(":", 1)[-1]) if len(words) >= 4 and words[1] != "-" else None
+            box = None
+            if offsets is not None:
+                x, y = int(words[2]), int(words[3])
+                box = (max(x + offsets[0], 0), max(y + offsets[1], 0), min(x + offsets[2], 640), min(y + offsets[3], 480))
+        elif words[0] not in ("picture", "pixels"):
+            leading = False
+        elif words[0] == "pixels" and leading and wanted is not None and words[1] == "screen" and tuple(map(int, words[2:6])) == wanted:
+            dropped += 1
+            wanted = None
+            continue
+        out.append(line)
+    return "\n".join(out), dropped
+
+
 def dependent_pair(frame: displaylog.Frame) -> tuple[int, int] | None:
     """The indexes of two adjacent items of a frame that depend on each other (one target, overlapping areas) and differ."""
     for i, (a, b) in enumerate(zip(frame.items, frame.items[1:])):

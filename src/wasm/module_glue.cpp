@@ -54,6 +54,7 @@ int s_nativeDepth;
 int s_nestingMax;
 int s_nestingMaxTick;
 unsigned s_slotOwner;
+void* s_callLock;
 int s_importDepth;
 unsigned s_importThread;
 int s_fatalPending;
@@ -790,6 +791,8 @@ void PrepareTable(GlueModule* glue)
 
 unsigned GlueScratchMark(GlueModule* glue)
 {
+    if (s_callLock != nullptr)
+        host_mutex_lock(s_callLock);
     PrepareTable(glue);
     return s_scratchUsed;
 }
@@ -797,6 +800,8 @@ unsigned GlueScratchMark(GlueModule* glue)
 void GlueScratchRelease(unsigned mark)
 {
     s_scratchUsed = mark;
+    if (s_callLock != nullptr)
+        host_mutex_unlock(s_callLock);
 }
 
 unsigned GlueIn(GlueModule* glue, unsigned slot, const void* native, unsigned size, int copyIn)
@@ -1017,6 +1022,8 @@ int __stdcall GlueInstall(wl_loader* loader, int timing)
     s_timing = timing;
     s_active = nullptr;
     s_scratchUsed = 0;
+    if (s_callLock == nullptr)
+        s_callLock = host_mutex_create();
     if (ImportCount() > kImportLimit)
         return 0;
     for (unsigned i = 0; i < ImportCount(); i++) {

@@ -475,7 +475,7 @@ struct ViewExplodedPiece {
     short rotY;
     // Rotation about z, a 16-bit angle.
     short rotZ;
-    // The unit type whose model the piece is of, an index of the unit definitions, as it was when the piece broke off; 0 for a piece already in flight when a saved game was loaded.
+    // The unit type whose model the piece is of, an index of the unit definitions, as it was when the piece broke off.
     unsigned short unitDefIndex;
 };
 

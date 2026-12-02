@@ -74591,6 +74591,7 @@ address,function,file,kind,target
 ,Start,src/wasm/modules.cpp,call,SimBlockBase
 ,Start,src/wasm/modules.cpp,call,_stricmp
 ,Start,src/wasm/modules.cpp,call,host_file_exe_path
+,Start,src/wasm/modules.cpp,call,host_mem_reserve_at
 ,Start,src/wasm/modules.cpp,call,memset
 ,Start,src/wasm/modules.cpp,call,sprintf
 ,Start,src/wasm/modules.cpp,call,strchr
@@ -79891,6 +79892,9 @@ address,function,file,kind,target
 ,host_mem_release,src/host/win32/memory.cpp,function,
 ,host_mem_reserve,src/host/win32/memory.cpp,call,VirtualAlloc
 ,host_mem_reserve,src/host/win32/memory.cpp,function,
+,host_mem_reserve_at,src/host/win32/memory.cpp,call,VirtualAlloc
+,host_mem_reserve_at,src/host/win32/memory.cpp,call,VirtualFree
+,host_mem_reserve_at,src/host/win32/memory.cpp,function,
 ,host_memory_status,src/host/win32/process.cpp,call,GlobalMemoryStatus
 ,host_memory_status,src/host/win32/process.cpp,field_read,_MEMORYSTATUS::dwAvailPhys
 ,host_memory_status,src/host/win32/process.cpp,field_read,_MEMORYSTATUS::dwTotalPhys

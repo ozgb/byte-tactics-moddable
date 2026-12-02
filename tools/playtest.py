@@ -88,6 +88,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import noorig
 import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1498,6 +1499,7 @@ def resolve_exes(values: list[str]) -> list[list[tuple[str, Path]]]:
                 if not path.exists():
                     hint = BUILD_HINTS.get(item)
                     raise SystemExit(f"{path} is missing" + (f": build it with {hint}" if hint else ""))
+                noorig.refuse(path)
                 parts.append((tag, path))
             out.append(parts)
     return out

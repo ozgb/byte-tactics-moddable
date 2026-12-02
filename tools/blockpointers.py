@@ -995,7 +995,9 @@ def main() -> None:
     if args.sources:
         scans = read_scans(args.sources)
     else:
+        import noorig
         import reference
+        noorig.refuse(args.exe)
         failed: dict[str, str] = {}
         texts = play_suite(args.exe.resolve(), args.game_dir, args.parallel or reference.default_parallel(),
                            args.scenario, failed)

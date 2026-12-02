@@ -2163,7 +2163,8 @@ void HarnessLoadBegins()
 void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
-        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
+        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
+                      (int)g_game->difficulty);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];
         unsigned count = ViewPageBits(bits, 5001);
@@ -3587,8 +3588,25 @@ void __stdcall HarnessAiEvent(const AiEventHeader* event, unsigned int size, int
     RecordEvent(ES_AI, event, size, outcome);
 }
 
+static unsigned short s_explodedDef[EXPLODED_SLOTS];
+
+static void NoteExplodedPieceDef(const WeaponsEventHeader* event)
+{
+    const Unit* unit = (const Unit*)RefAbs(event->unit);
+    if (unit == nullptr)
+        return;
+    for (int i = 0; i < EXPLODED_SLOTS; i++) {
+        if (g_explodedPieces[i].offset == 0) {
+            s_explodedDef[i] = unit->unitDefIndex;
+            return;
+        }
+    }
+}
+
 void __stdcall HarnessWeaponsEvent(const WeaponsEventHeader* event, unsigned int size, int outcome)
 {
+    if (event->kind == WEAPONS_EFFECT_DETACH_PIECE && HarnessTestMode())
+        NoteExplodedPieceDef(event);
     RecordEvent(ES_WEAPONS, event, size, outcome);
 }
 
@@ -5654,6 +5672,8 @@ const ViewWeaponsReport* ViewHostWeaponsReport(void)
     memset(&s_viewReport, 0, sizeof s_viewReport);
     s_viewCaptureKind = 0;
     g_seams.weapons->WriteState(&s_viewCapture);
+    for (unsigned s = 0; s < VIEW_REPORT_EXPLODED; s++)
+        s_viewReport.exploded[s].unitDef = s_explodedDef[s];
     return &s_viewReport;
 }
 

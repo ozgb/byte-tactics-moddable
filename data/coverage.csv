@@ -789,7 +789,7 @@ pathfinding,WriteCells,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteCells@?A0x@@YGXPBUS
 pathfinding,WriteNodes,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteNodes@?A0x@@YGXPBUStateWriter@@PAVPathfinder@@@Z,0,test-only
 pathfinding,WriteRequest,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteRequest@?A0x@@YGXPBUStateWriter@@HHPBUPathRequest@@I@Z,0,demo: hpa
 pathfinding,WriteSearch,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteSearch@?A0x@@YGXPBUStateWriter@@PAUHpaView@?A0x@@@Z,0,demo: hpa
-platform,*,,1450,374,15086,3154,4406,921,,89,
+platform,*,,1451,374,15099,3154,4412,921,,89,
 platform,AbortProgram,src/debug/debug_lib.cpp,1,0,0,0,0,0,?AbortProgram@@YGXXZ,0,
 platform,ActiveName,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ActiveName@?A0x@@YGPBDXZ,0,
 platform,AddAnimplayPointer,src/game/data_files.cpp,0,0,0,0,0,0,?AddAnimplayPointer@@YGXPAX@Z,1,
@@ -1900,6 +1900,7 @@ platform,host_mem_free,src/host/win32/memory.cpp,1,0,0,0,0,0,host_mem_free,0,
 platform,host_mem_protect,src/host/win32/memory.cpp,1,0,0,0,0,0,host_mem_protect,0,
 platform,host_mem_readable,src/host/win32/memory.cpp,1,0,0,0,0,0,host_mem_readable,0,
 platform,host_mem_release,src/host/win32/memory.cpp,1,0,0,0,0,0,host_mem_release,0,
+platform,host_mem_reserve_at,src/host/win32/memory.cpp,1,0,0,0,0,0,host_mem_reserve_at,0,wasm
 platform,host_message,src/host/win32/process.cpp,1,0,0,0,0,0,host_message,0,
 platform,host_mixer_get,src/host/win32/sound.cpp,1,0,0,0,0,0,host_mixer_get,0,
 platform,host_music_close_cd_player,src/host/win32/music.cpp,1,0,0,0,0,0,host_music_close_cd_player,0,

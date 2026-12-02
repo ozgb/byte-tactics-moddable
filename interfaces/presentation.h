@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added.
-#define PRESENTATION_VERSION_MINOR 3
+#define PRESENTATION_VERSION_MINOR 4
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -182,6 +182,8 @@ struct PresentationLoad {
     int pageBitCount;
     // The build menu page bits of each live unit of the saved game, in unit order; read-only, and null when pageBitCount is 0.
     const PresentationPageBits* pageBits;
+    // The match's difficulty: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it.
+    int difficulty;
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.

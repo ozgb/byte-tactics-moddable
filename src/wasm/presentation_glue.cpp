@@ -1228,6 +1228,7 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     memcpy(s_feed.loadRecord.map, header->map, sizeof s_feed.loadRecord.map);
     s_feed.loadRecord.interfaceType = (int)header->interfaceType;
     s_feed.loadRecord.pageBitCount = (int)header->pageBitCount;
+    s_feed.loadRecord.difficulty = (int)header->difficulty;
     memcpy(s_feed.pageBits, header->pageBits, header->pageBitCount * sizeof(PresentationPageBits));
     memset(&s_phFeed, 0, sizeof s_phFeed);
     s_phFeed.begin = Begin;

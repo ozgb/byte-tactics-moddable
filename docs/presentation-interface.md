@@ -36,7 +36,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
 | `Shutdown` | once, after the last frame, outside the tick | nothing |
 
-`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2:
+`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4):
 
 | Field | Meaning |
 | --- | --- |
@@ -46,6 +46,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `map` | The map's name (`PRESENTATION_MAP_NAME`, 256 bytes), as the scenario's `map` key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus. |
 | `interfaceType` | The interface type the session starts with, the game's setting: 0 left click, 1 right click. The options dialog's own writes are the module's state, and the view does not hold the type. |
 | `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
+| `difficulty` | The match's difficulty, since 1.4: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it (game type 1: Easy, Medium and Hard order different lists of types), and the view does not hold the difficulty. |
 
 The input of a frame:
 

@@ -63,6 +63,7 @@ static unsigned Read32(const unsigned char* p)
 
 void PhReadHeader(const unsigned char* data, PhHeader* header)
 {
+    header->difficulty = (unsigned)data[6] | ((unsigned)data[7] << 8);
     header->viewSeed = Read32(data + 8);
     header->width = (unsigned)data[12] | ((unsigned)data[13] << 8);
     header->height = (unsigned)data[14] | ((unsigned)data[15] << 8);
@@ -112,8 +113,8 @@ int PhReaderOpen(PhReader* reader, FILE* file, unsigned size, const char** error
         *error = "the version is not 3";
         return 0;
     }
-    if (head[6] != 0 || head[7] != 0) {
-        *error = "the header's reserved field is not 0";
+    if (head[7] != 0 || head[6] > 2) {
+        *error = "the header's difficulty is not 0, 1 or 2";
         return 0;
     }
     reader->file = file;

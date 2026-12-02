@@ -57,7 +57,7 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
-stored UI or sound log that is missing is a difference (one scenario, `los-radar-cloak`, has none: the reference run wrote an empty sound log, so its sound scope is judged by the `sc` column and the tail's count alone).
+stored UI or sound log that is missing is a difference.
 
 `display` is not a scope but a cross-check that is always run: the host's `display.txt` as a whole against
 `reference/display`, one digest for each frame whatever its scope. It catches an item that is in no scope's column but

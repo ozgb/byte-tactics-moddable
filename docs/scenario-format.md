@@ -58,12 +58,25 @@ starts at the main menu instead, and its `input` lines set up the match through 
 - **The end.** A run ends after the tick `ticks`, or at the end of the tick in which the game declares the match
   over (a victory or defeat, after the game's own countdown, a commander's death or the last enemy gone),
   whichever comes first. The tick that ends the match is played and traced in full. The run closes its outputs
-  and exits with status 0. The game's end-of-game screen is never reached. The trace has no marker for the
+  and exits with status 0, and the game's end-of-game screen is never reached, unless the scenario has an
+  `after_end` line (below). The trace has no marker for the
   early end: it has fewer rows than `ticks` implies, and a build that ends the match on another tick differs
   from it by the length of its trace. A run that ends early because of the end-of-game state does not fail
   for a `frames` tick it did not reach.
+- **After the end.** With `after_end <frames>`, a run whose match ends (at a tick up to `ticks`) goes on after
+  that tick for `<frames>` drawn frames, the first of them the frame that the tick that ended the match draws, and
+  then ends as above. The game runs as for a player: it fades the battle out, shows the end-of-game statistics and
+  takes the menus' input (`input <tick>.<frame>` lines, with the tick that ended the match; section 4.4). No
+  tick runs after the end and no match is loaded; a tick that does run exits with status 2 and
+  `testmode: a tick ran after the match ended at tick <n>`. The trace ends at the tick that ended the match; the
+  other outputs (the sound, UI and display logs and the presentation recording) go on to the last frame. From the
+  tick that ends the match on, the game's clock that times the fade and the statistics bars (`GetTicks`) is the
+  frame clock, 33 milliseconds a frame, as the menus' cursor is in every test-mode run, so the screens step by
+  frames and not by the machine's speed. A run that reaches `ticks` with the match not over ends there, as without
+  the key.
 - **Exit status.** 0 for a run that reached its end, 2 for a bad scenario or a failed check. The last message
-  of a run is `testmode: reached tick <ticks>` or `testmode: game over at tick <n>` on the error stream.
+  of a run is `testmode: reached tick <ticks>`, `testmode: game over at tick <n>` or, with `after_end`,
+  `testmode: game over at tick <n>, <frames> frames after it` on the error stream.
 - **Dump.** `-testdump <tick>`, a switch of the run and not a scenario key, also writes `dump.txt`
   (`docs/trace-format.md`, section 10). A tick that does not parse exits with status 2.
 
@@ -91,6 +104,7 @@ starts at the main menu instead, and its `input` lines set up the match through 
 | `player_slots` | 2 to 10 | the highest named slot plus one | The game's player count: the slots of the skirmish menu, named or open (section 3.2). It must be above every named slot. Not under game type 1. One line only. |
 | `local_player` | slot 0 to 9 | the first human slot, else 0 | The slot whose view the game shows and whose state the victory and defeat conditions of a mission are checked for. It must be a slot some `player<N>.*` key names. |
 | `frontend` | 0 or 1 | 0 | 1: the run starts at the main menu, and the menus set up the match (section 3.5). One line only. |
+| `after_end` | 1 to 1000 | none | The frames the run goes on for after the tick that ends the match (section 2, "After the end"). It needs `steps_per_frame` 1. One line only. |
 | `save` | tick | none | Saves the game after the step of this tick (section 5). One line only. |
 | `load` | a scenario's file name | none | Starts from a saved game instead of from a map and players (section 5). One line only. |
 | `frames` | ticks | none | Ticks at which the run dumps the frame drawn at the end of that tick's loop pass (`docs/frame-dump.md`). One line only. |
@@ -185,7 +199,8 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
 - **Keys.** The keys that set the match are errors in such a scenario, since the menus set it up: `game_type`,
   `campaign`, `map`, `difficulty`, `commander_death`, `mapping`, `line_of_sight`, `los_type`, `start_positions`,
   `player_slots`, `local_player`, `block_bytes`, `search_steps`, every `player<N>.*` key, `save`, `spawn`,
-  `order`, `console` and `load`. The others keep their meaning, and `ticks` is still required.
+  `order` and `load`. The others keep their meaning, and `ticks` is still required. `console` lines run in the
+  match the menus started, as in any scenario.
 - **Seeds.** The seeds are the scenario's: the main stream of `rand` is seeded when the program starts, and
   the game-logic generator and the load stream when the battle loads, as in every run.
 - **What the run skips.** The intro movie, and the dialogs that depend on the machine (the DirectX version
@@ -198,7 +213,9 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
   frames after its last `0.<frame>` line without starting the battle exits with status 2.
 
 The scenarios of the kit that start at the main menu cover the skirmish menu: from the main menu to a battle of
-two players, a map chosen from the list and an option changed. The multiplayer lobby is not covered.
+two players, a map chosen from the list and an option changed (`frontend-skirmish`), and the end of that battle by
+`iwin`, the end-of-game statistics and the way back to the main menu (`frontend-endgame`, with `after_end`). The
+multiplayer lobby is not covered.
 
 ### 3.6 The setup log
 

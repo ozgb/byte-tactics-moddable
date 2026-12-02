@@ -190,8 +190,9 @@ the data does not hold, and fewer start positions than slots. The module is told
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
 test-mode scenario that does not start at the menus begins in, where the module's first frame is that match's first frame.
 `PRESENTATION_MATCH_ENDED` is on the frame whose ticks ended the match, for either kind. After it the module is in its menus
-again with `view` null, in the same session (no `Shutdown`, no `Load`); in a test-mode run the run ends after that frame. Every
-other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
+again with `view` null, in the same session (no `Shutdown`, no `Load`); a test-mode run ends at the tick that ends the match
+unless its scenario has `after_end` (`docs/scenario-format.md`, section 2), and then it goes on for that many frames, the
+`PRESENTATION_MATCH_ENDED` frame and the menus' frames after it. Every other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
 
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
 pictures, the models, the fonts, the sounds, the menu layouts) through the 13 read calls of the files service (`interfaces/files.h`,

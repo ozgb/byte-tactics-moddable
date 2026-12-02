@@ -163,7 +163,7 @@ traces of the run that wrote it, without the presentation and without the scenar
   what the check below finds.
 
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
-run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`) is not played
+run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
 `commands.txt` must decode to `reference/commands/<scenario>.txt`. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
@@ -550,6 +550,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | eight-greenhaven | judged | - |
 | eight-pincushion-teams | judged | - |
 | features-forest-fire | judged | - |
+| frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |

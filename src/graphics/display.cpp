@@ -209,6 +209,7 @@ int __stdcall AllocBlueTable(App_4b5980* d);
 long __stdcall WindowProc(HWND hwnd, unsigned int msg, unsigned int wparam, unsigned int lparam);
 unsigned __stdcall HarnessInputTime(unsigned live);
 int __stdcall HarnessDropsHostInput(unsigned msg);
+unsigned int __stdcall HarnessEndGameTicks(unsigned int live);
 void __stdcall PushKeyCode(int v);
 void __stdcall HandleVirtualKey(int v, int flag);
 void __stdcall PushMouseEvent(Event_4b5cc0* ev);
@@ -975,7 +976,7 @@ int GetTickRate()
 // FUNCTION: 0x4b6340
 unsigned int GetTicks()
 {
-    return GetTickCount() * g_display->tickScale / 1000;
+    return HarnessEndGameTicks(GetTickCount() * g_display->tickScale / 1000);
 }
 
 // FUNCTION: 0x4b6370

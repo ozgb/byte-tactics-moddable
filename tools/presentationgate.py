@@ -45,6 +45,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import displaylog
 import interfacelog
+import noorig
 import presentationrec
 import tracediff
 
@@ -869,6 +870,7 @@ def main() -> int:
             ap.error("give --native or --module")
         if not args.exe.is_file():
             raise Error(f"no exe {args.exe}")
+        noorig.refuse(args.exe)
         if args.module is not None and not args.module.is_file():
             raise Error(f"no module {args.module}")
         import reference

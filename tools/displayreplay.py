@@ -152,8 +152,8 @@ def replay(exe: Path, scenario: Path, listing: Path, game_dir: str | None) -> tu
     ticks = scenario_frames(scenario)
     collect = tuple(f"frames/{tick}.bin" for tick in ticks)
     try:
-        run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put={REPLAY_FILE: listing}, collect=collect,
-                             testreplay=REPLAY_FILE)
+        run = tracediff.play_loading(exe, scenario, game_dir, None, SECONDS, put={REPLAY_FILE: listing}, collect=collect,
+                                     testreplay=REPLAY_FILE)
     except tracediff.Error as e:
         notes = replay_notes(run_log(str(e)))
         if notes:

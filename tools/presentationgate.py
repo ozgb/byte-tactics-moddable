@@ -47,6 +47,7 @@ import displaylog
 import interfacelog
 import noorig
 import presentationrec
+import recordings
 import tracediff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -631,6 +632,7 @@ def render(result: Difference | None | str) -> str:
 
 def recorded() -> list[str]:
     """The scenarios with a stored recording, sorted."""
+    recordings.require_or_exit(ROOT)
     return sorted(p.name for p in PRESENTATIONS.iterdir() if (p / f"{RECORDING}.xz").is_file())
 
 

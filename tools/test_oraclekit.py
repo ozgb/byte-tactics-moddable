@@ -115,6 +115,8 @@ COUPLING_SOURCE = "int MysteryCall(int a) { return a; }\nint ReactToAttack(int a
 
 def on_disk(root: Path, entry: str) -> list[tuple[str, str]]:
     """The working tree's files under a contents entry, as `oraclekit.tracked` lists the committed ones."""
+    if entry == oraclekit.recordings.TREE:
+        return sorted((path, "100644") for _, _, path in oraclekit.recordings.read_manifest(root))
     base = root / entry
     found = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file()) if base.is_dir() else []
     return [(p.relative_to(root).as_posix(), "100644") for p in found]

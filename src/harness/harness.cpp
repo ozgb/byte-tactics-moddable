@@ -5439,30 +5439,32 @@ void HarnessPhase(int phase)
     }
 }
 
-static int s_passTimerHeld;
-static unsigned s_passTimer;
+static int s_passAdvanced = -1;
 
 void HarnessTickInsidePass()
 {
     if (!s_testMode)
         return;
-    unsigned* displayTimer = (unsigned*)(PlayerAt(*GameAt(GAME_PLAYER_INDEX)) + 0xf8);
     HarnessEndOfTick();
+    unsigned slot = *GameAt(GAME_PLAYER_INDEX);
+    unsigned* displayTimer = (unsigned*)(PlayerAt(slot) + 0xf8);
     if (*displayTimer < GameU32(GAME_TICK)) {
-        if (!s_passTimerHeld) {
-            s_passTimer = *displayTimer;
-            s_passTimerHeld = 1;
-        }
         *displayTimer += 0x1e;
+        s_passAdvanced = (int)slot;
     }
 }
 
 void HarnessEndOfPass()
 {
-    if (!s_passTimerHeld)
+    if (s_passAdvanced < 0)
         return;
-    s_passTimerHeld = 0;
-    *(unsigned*)(PlayerAt(*GameAt(GAME_PLAYER_INDEX)) + 0xf8) = s_passTimer;
+    unsigned slot = *GameAt(GAME_PLAYER_INDEX);
+    if (s_passAdvanced == (int)slot) {
+        unsigned* displayTimer = (unsigned*)(PlayerAt(slot) + 0xf8);
+        if (*displayTimer >= GameU32(GAME_TICK))
+            *displayTimer -= 0x1e;
+    }
+    s_passAdvanced = -1;
 }
 
 static void WriteTickRow()

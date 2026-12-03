@@ -1329,7 +1329,6 @@ void __stdcall RunGameSteps(int showStats)
             HarnessTickInsidePass();
         }
     }
-    HarnessEndOfPass();
 
     EmptyPostSimStepHook();
     EmptyPostSimStepHook_B();
@@ -1337,6 +1336,7 @@ void __stdcall RunGameSteps(int showStats)
     ExpireOldestMessage();
     ExpireEyeballs();
     HarnessEndOfTick();
+    HarnessEndOfPass();
     g_game->profileTimingBars.AccumulateProfileTime(8);
 }
 

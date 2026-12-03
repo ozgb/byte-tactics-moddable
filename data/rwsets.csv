@@ -49204,7 +49204,6 @@ address,function,file,kind,target
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,Memory
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,Range
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,Text
-,FilesFindFirst,src/wasm/presentation_glue.cpp,call,sprintf
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,strlen
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_read,FilesSeam::FindClose
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_read,FilesSeam::FindFirst
@@ -49212,10 +49211,7 @@ address,function,file,kind,target
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,function,
-,FilesFindFirst,src/wasm/presentation_glue.cpp,global_escape,s_text
-,FilesFindFirst,src/wasm/presentation_glue.cpp,global_maybe_written,s_text
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,global_read,g_seams
-,FilesFindFirst,src/wasm/presentation_glue.cpp,global_read,kName
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,global_read,kSearchLimit
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,global_read,s_searches
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,global_write,s_searches
@@ -49253,18 +49249,15 @@ address,function,file,kind,target
 ,FilesMatchWildcard,src/wasm/presentation_glue.cpp,function,
 ,FilesMatchWildcard,src/wasm/presentation_glue.cpp,global_read,g_seams
 ,FilesMatchWildcard,src/wasm/presentation_glue.cpp,indirect_call,"indirect via int (*)(const char *, const char *) __attribute__((stdcall)) [FilesSeam::MatchWildcard]"
+,FilesOpenRead,src/wasm/presentation_glue.cpp,call,GlueImportError
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,call,Text
-,FilesOpenRead,src/wasm/presentation_glue.cpp,call,sprintf
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,field_read,FilesSeam::Close
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,field_read,FilesSeam::OpenRead
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,field_read,Seams::files
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,function,
-,FilesOpenRead,src/wasm/presentation_glue.cpp,global_escape,s_text
-,FilesOpenRead,src/wasm/presentation_glue.cpp,global_maybe_written,s_text
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,global_read,g_seams
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,global_read,kHandleLimit
-,FilesOpenRead,src/wasm/presentation_glue.cpp,global_read,kName
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,global_read,s_handles
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,global_write,s_handles
 ,FilesOpenRead,src/wasm/presentation_glue.cpp,indirect_call,indirect via FileHandle *(*)(const char *) __attribute__((stdcall)) [FilesSeam::OpenRead]
@@ -52062,10 +52055,11 @@ address,function,file,kind,target
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::f32
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,function,
 ,GlueImportEconworldWind,src/wasm/glue_tables.cpp,indirect_call,indirect via float (*const)() __attribute__((stdcall)) [EconomyWorldView::Wind]
-,GlueImportError,src/wasm/module_glue.cpp,call,sprintf
+,GlueImportError,src/wasm/module_glue.cpp,call,_snprintf
 ,GlueImportError,src/wasm/module_glue.cpp,function,
 ,GlueImportError,src/wasm/module_glue.cpp,global_escape,s_error
 ,GlueImportError,src/wasm/module_glue.cpp,global_maybe_written,s_error
+,GlueImportError,src/wasm/module_glue.cpp,global_write,s_error
 ,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -62824,6 +62818,7 @@ address,function,file,kind,target
 ,OnTrap,src/wasm/modules.cpp,call,GlueOutOfFuel
 ,OnTrap,src/wasm/modules.cpp,call,ModulesFatal
 ,OnTrap,src/wasm/modules.cpp,call,PresentationGlueOutOfFuel
+,OnTrap,src/wasm/modules.cpp,call,PresentationGlueWriteRefusal
 ,OnTrap,src/wasm/modules.cpp,call,WhereText
 ,OnTrap,src/wasm/modules.cpp,call,sprintf
 ,OnTrap,src/wasm/modules.cpp,call,strcat
@@ -62831,6 +62826,9 @@ address,function,file,kind,target
 ,OnTrap,src/wasm/modules.cpp,call,strlen
 ,OnTrap,src/wasm/modules.cpp,call,strncat
 ,OnTrap,src/wasm/modules.cpp,function,
+,OneLine,src/wasm/presentation_glue.cpp,deref_read,*char
+,OneLine,src/wasm/presentation_glue.cpp,deref_write,*char
+,OneLine,src/wasm/presentation_glue.cpp,function,
 ,Open,src/ai/pathfind_hpa.cpp,call,World
 ,Open,src/ai/pathfind_hpa.cpp,call,get
 ,Open,src/ai/pathfind_hpa.cpp,field_read,Game::pathfinder
@@ -64256,6 +64254,7 @@ address,function,file,kind,target
 ,PhHasDisplayLine,src/harness/presentation_host.cpp,function,
 ,PhHasDisplayLine,src/harness/presentation_host.cpp,global_read,s_displayLine@src/harness/presentation_host.cpp
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,call,_snprintf
+,PhInterfaceConsole,src/harness/presentation_host.cpp,deref_read,*char
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,field_read,PhSinks::Log
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,function,
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
@@ -65658,8 +65657,15 @@ address,function,file,kind,target
 ,PresentationGlueOutOfFuel,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i64
 ,PresentationGlueOutOfFuel,src/wasm/presentation_glue.cpp,function,
 ,PresentationGlueOutOfFuel,src/wasm/presentation_glue.cpp,global_read,s_feed
+,PresentationGlueWriteRefusal,src/wasm/presentation_glue.cpp,call,WriteRefusal
+,PresentationGlueWriteRefusal,src/wasm/presentation_glue.cpp,field_read,Feed::inCall
+,PresentationGlueWriteRefusal,src/wasm/presentation_glue.cpp,function,
+,PresentationGlueWriteRefusal,src/wasm/presentation_glue.cpp,global_read,s_feed
+,PresentationGlueWriteRefusal,src/wasm/presentation_glue.cpp,global_read,s_refused
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,ModulesFatal
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,ModulesLoader
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,OneLine
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,WriteRefusal
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,fclose
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,fopen
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,fread
@@ -65738,6 +65744,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_read,kImports
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_read,kLargestBudget
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_read,kName
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_read,s_refused
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_write,s_aliasCount
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_write,s_feed
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_write,s_phFeed
@@ -70558,6 +70565,8 @@ address,function,file,kind,target
 ,RefreshUnitIndex,src/map/line_of_sight_index.cpp,function,
 ,RefreshUnitIndex,src/map/line_of_sight_index.cpp,global_read,g_game
 ,RefreshUnitIndex,src/map/line_of_sight_index.cpp,global_read,g_losUnitIndex
+,Refused,src/wasm/presentation_glue.cpp,function,
+,Refused,src/wasm/presentation_glue.cpp,global_write,s_refused
 ,RegionBind,src/harness/replay.cpp,call,SimBlockTrack
 ,RegionBind,src/harness/replay.cpp,field_maybe_written,RegionState::ptr
 ,RegionBind,src/harness/replay.cpp,field_write,RegionState::ptr
@@ -72932,6 +72941,7 @@ address,function,file,kind,target
 ,RunImport,src/wasm/presentation_glue.cpp,call,DdRefusal
 ,RunImport,src/wasm/presentation_glue.cpp,call,DdRefuseSet
 ,RunImport,src/wasm/presentation_glue.cpp,call,GlueImportError
+,RunImport,src/wasm/presentation_glue.cpp,call,Refused
 ,RunImport,src/wasm/presentation_glue.cpp,call,_setjmp
 ,RunImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::function
 ,RunImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::name
@@ -79736,6 +79746,10 @@ address,function,file,kind,target
 ,WriteProjectiles,src/weapons/weapons_apply.cpp,global_read,g_game
 ,WriteProjectiles,src/weapons/weapons_apply.cpp,global_read,kProjectile@src/weapons/weapons_apply.cpp
 ,WriteProjectiles,src/weapons/weapons_apply.cpp,indirect_call,"indirect via void (*const)(int, const char *) __attribute__((stdcall)) [StateWriter::Begin]"
+,WriteRefusal,src/wasm/presentation_glue.cpp,call,fclose
+,WriteRefusal,src/wasm/presentation_glue.cpp,call,fopen
+,WriteRefusal,src/wasm/presentation_glue.cpp,call,fputs
+,WriteRefusal,src/wasm/presentation_glue.cpp,function,
 ,WriteRequest,src/ai/pathfind_hpa.cpp,field_read,PathRequest::goal
 ,WriteRequest,src/ai/pathfind_hpa.cpp,field_read,PathRequest::notBefore
 ,WriteRequest,src/ai/pathfind_hpa.cpp,field_read,PathRequest::requester

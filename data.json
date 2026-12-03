@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-03T09:34:05+00:00",
- "interfaces": 148,
+ "generated": "2026-12-03T09:57:02+00:00",
+ "interfaces": 150,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 87,
+   "done": 88,
    "total": 90
   },
   "180": {
@@ -785,7 +785,21 @@
      }
     ]
    },
-   "blocked_by": []
+   "blocked_by": [],
+   "progress": {
+    "source-review": {
+     "head": "f22c58e",
+     "round": 5,
+     "at": "2026-12-03T08:57:55Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7372985013"
+    },
+    "completeness": {
+     "head": "0901ae5",
+     "round": 2,
+     "at": "2026-12-03T08:57:55Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7372985013"
+    }
+   }
   },
   {
    "id": "interface",
@@ -828,7 +842,15 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
      "claimed": false
     }
-   ]
+   ],
+   "progress": {
+    "source-review": {
+     "head": "1b6b44e",
+     "round": 5,
+     "at": "2026-12-03T08:57:56Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7372985536"
+    }
+   }
   },
   {
    "id": "frontend",
@@ -884,7 +906,21 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
      "claimed": false
     }
-   ]
+   ],
+   "progress": {
+    "source-review": {
+     "head": "242c37d",
+     "round": 8,
+     "at": "2026-12-03T08:57:58Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289#issuecomment-7372986079"
+    },
+    "completeness": {
+     "head": "e8541e6",
+     "round": 8,
+     "at": "2026-12-03T08:57:58Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289#issuecomment-7372986079"
+    }
+   }
   },
   {
    "id": "sound",
@@ -941,7 +977,16 @@
     "total": 2,
     "open": []
    },
-   "blocked_by": []
+   "blocked_by": [],
+   "progress": {
+    "gate": {
+     "head": "048c57e",
+     "equal": 101,
+     "of": 109,
+     "at": "2026-12-03T08:57:53Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1290#issuecomment-7372984398"
+    }
+   }
   },
   {
    "id": "host_display",
@@ -1039,15 +1084,8 @@
    "number": 1400,
    "title": "Scenarios: Show the battle view rules no list reaches",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1400",
-   "claimed": false,
-   "blocked_by": [
-    {
-     "number": 1498,
-     "title": "Scenarios: Record the end of a match from the menus",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1498",
-     "claimed": true
-    }
-   ]
+   "claimed": true,
+   "blocked_by": []
   }
  ]
 }

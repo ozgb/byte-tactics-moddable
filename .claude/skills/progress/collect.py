@@ -66,6 +66,62 @@ def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+FENCE = re.compile(r"^```.*?^```", re.M | re.S)
+PROGRESS = re.compile(r"^<!-- progress (\{.*\}) -->$", re.M)
+STAGES = ("source-review", "completeness", "gate")
+
+
+TRUSTED_ASSOCIATIONS = ("OWNER", "COLLABORATOR")
+
+
+def trusted_poster(comment):
+    return comment.get("author_association") in TRUSTED_ASSOCIATIONS
+
+
+def comments(issue):
+    out = subprocess.run(["gh", "api", f"repos/{HERE}/issues/{issue}/comments?per_page=100", "--paginate",
+                          "--jq", ".[] | @json"], capture_output=True, text=True)
+    if out.returncode:
+        return None
+    return [json.loads(line) for line in out.stdout.split("\n") if line.strip()]
+
+
+def progress_line(text, part):
+    try:
+        p = json.loads(text)
+    except ValueError:
+        return None
+    if not isinstance(p, dict) or p.get("part") != part or p.get("stage") not in STAGES:
+        return None
+    if not isinstance(p.get("head"), str) or not re.fullmatch(r"[0-9a-f]{7,40}", p["head"]):
+        return None
+    if p["stage"] == "gate":
+        if not all(isinstance(p.get(k), int) and not isinstance(p.get(k), bool) for k in ("equal", "of")):
+            return None
+        if not 0 <= p["equal"] <= p["of"]:
+            return None
+        return {"head": p["head"][:7], "equal": p["equal"], "of": p["of"]}
+    if not isinstance(p.get("round"), int) or isinstance(p.get("round"), bool) or p["round"] < 1:
+        return None
+    return {"head": p["head"][:7], "round": p["round"]}
+
+
+def progress(issue, part):
+    found = {}
+    found_comments = comments(issue)
+    if found_comments is None:
+        sys.exit(f"collect: could not read the comments of #{issue}; data.json is left as it was")
+    for c in sorted(found_comments, key=lambda c: c["created_at"]):
+        if not trusted_poster(c):
+            continue
+        for m in PROGRESS.finditer(FENCE.sub("", (c.get("body") or "").replace("\r\n", "\n"))):
+            line = progress_line(m.group(1), part)
+            if line:
+                stage = json.loads(m.group(1))["stage"]
+                found[stage] = {**line, "at": c["created_at"], "url": c["html_url"]}
+    return found
+
+
 def blockers(issue):
     deps = gh("api", f"repos/{HERE}/issues/{issue}/dependencies/blocked_by")
     if deps is None:
@@ -213,6 +269,8 @@ def main(out):
             r["kit"] = "partial"
             r["kit_note"] = f"{total - len(gaps)} of {total} kit prerequisites closed"
             r["kit_active"] = r["kit_active"] or any(d["claimed"] for d in gaps)
+        if pid in SIZES:
+            r["progress"] = progress(issue, pid)
         rows.append(r)
 
     final = gh("issue", "view", str(WHOLE_GAME), "-R", HERE, "--json", "state,assignees,url")
@@ -239,4 +297,8 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else SITE / "data.json")
+    args = [a for a in sys.argv[1:] if not a.startswith("--root=")]
+    for a in sys.argv[1:]:
+        if a.startswith("--root="):
+            ROOT = Path(a.split("=", 1)[1]).resolve()
+    main(args[0] if args else SITE / "data.json")

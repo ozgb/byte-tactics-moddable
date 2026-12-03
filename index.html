@@ -63,7 +63,7 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 .legend svg { min-width: 0; width: auto; }
 .chain { border: 1px solid var(--rule); background: var(--panel); padding: 18px 20px 20px; display: grid; gap: 2px; font-family: var(--mono); font-size: 12px; }
 .chain h2 { font: 500 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-.part, .chead { display: grid; grid-template-columns: 200px minmax(0, 1.4fr) 130px 160px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 7px 10px; border: 1px solid transparent; }
+.part, .chead { display: grid; grid-template-columns: 200px minmax(0, 1.2fr) 210px 170px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 7px 10px; border: 1px solid transparent; }
 .chead { color: var(--muted); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; padding-block: 0 4px; }
 .part .name { font-size: 12.5px; padding: 6px 10px; border: 1px dashed var(--dim); }
 .part .name.built { background: var(--metal); border: 1px solid var(--metal); color: var(--ground); font-weight: 500; }
@@ -78,6 +78,12 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 .step.gaps.working::before { border-color: var(--energy); background: linear-gradient(0deg, var(--energy) 50%, transparent 50%); }
 .kit { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .loose { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 12px 10px 0; color: var(--muted); }
+.cell { display: grid; gap: 4px; }
+.cell small { font-size: 10.5px; color: var(--muted); }
+.cell small a { color: inherit; text-decoration: none; }
+.cell small a:hover, .cell small a:focus-visible { color: var(--metal); text-decoration: underline; }
+.score { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 10.5px; color: var(--muted); }
+.score .bar i { background: var(--energy); }
 .waits { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); }
 .chip { color: var(--metal); text-decoration: none; border: 1px solid var(--dim); padding: 1px 6px; }
 .chip.claimed { color: var(--energy); border-color: var(--energy); }
@@ -231,6 +237,21 @@ function draw(data) {
 const SPEC_STEP = { merged: "spec merged", open: "spec in review", draft: "spec drafted", none: "no spec yet" };
 const moduleStep = r => ({ built: ["merged", "module merged"], building: ["merged", "merged, extending"], active: ["active", "being implemented"], draft: ["draft", "module drafted"], none: ["none", "module not started"] })[r.impl];
 const CHAIN = ["sound", "battle", "interface", "frontend"];
+const STAGE_WORD = { "source-review": "source review", completeness: "completeness" };
+
+function reviews(r) {
+  const p = r.progress || {};
+  return Object.keys(STAGE_WORD).filter(k => p[k]).map(k => ({ stage: k, ...p[k] }));
+}
+function reviewNote(r) {
+  return reviews(r).map(v => `<small><a href="${v.url}" target="_blank" rel="noopener" title="${STAGE_WORD[v.stage]} round ${v.round} on btm ${v.head}">${STAGE_WORD[v.stage]} r${v.round} · ${v.head}</a></small>`).join("");
+}
+function gateScore(r) {
+  const g = (r.progress || {}).gate;
+  if (!g) return "";
+  const pct = g.of ? Math.round(100 * g.equal / g.of) : 0;
+  return `<a class="score xlink" href="${g.url}" target="_blank" rel="noopener" title="gate on btm ${g.head}: ${g.equal} of ${g.of} scenarios equal"><div class="bar"><i style="width:${pct}%"></i></div><span>${g.equal}/${g.of} equal</span></a>`;
+}
 
 function waits(list) {
   if (list == null) return "blockers unknown";
@@ -249,11 +270,11 @@ function chain(data) {
   const part = (r) => {
     if (!r) return "";
     const [cls, word] = moduleStep(r);
-    return `<div class="part row" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.label)}: ${SPEC_STEP[r.spec_state]}, ${word}">
+    return `<div class="part row" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.label)}: ${SPEC_STEP[r.spec_state]}${reviews(r).map(v => `, ${STAGE_WORD[v.stage]} round ${v.round}`).join("")}, ${word}${(r.progress || {}).gate ? `, ${r.progress.gate.equal} of ${r.progress.gate.of} scenarios equal` : ""}">
       <span class="name${r.impl === "built" ? " built" : ""}${r.active ? " lit" : ""}">${esc(r.label)}</span>
       ${kitCell(r)}
-      <span class="step ${r.spec_state}">${SPEC_STEP[r.spec_state]}</span>
-      <span class="step ${cls}">${word}</span>
+      <span class="cell"><span class="step ${r.spec_state}">${SPEC_STEP[r.spec_state]}</span>${reviewNote(r)}</span>
+      <span class="cell"><span class="step ${cls}">${word}</span>${gateScore(r)}</span>
       <span class="waits">${waits(r.blocked_by)}</span></div>`;
   };
   const w = data.whole_game, s = data.presentation_size;
@@ -294,6 +315,8 @@ function select(id) {
         <div>Oracle kit · <b>${KIT_WORD[r.kit]}</b> · ${esc(r.kit_note)}</div>
         <div>Spec · <b>${SPEC_WORD[r.spec]}</b>${r.spec_pin != null ? ` · pinned to interfaces-v${r.spec_pin}` : ""}${r.spec === "stale" ? ` (core is on v${DATA.core_pin})` : ""}</div>
         <div>btm module · <b>${r.group === "presentation" ? moduleStep(r)[1] : IMPL_WORD[r.impl]}</b></div>
+        ${reviews(r).map(v => `<div>Review · <b>${STAGE_WORD[v.stage]} round ${v.round}</b> · btm ${v.head}</div>`).join("")}
+        ${(r.progress || {}).gate ? `<div>Gate · <b>${r.progress.gate.equal} of ${r.progress.gate.of} equal</b> · btm ${r.progress.gate.head}</div>` : ""}
       </div>
     </div>
     <ul>${links.join("") || '<li class="tag">No issue or pull request yet</li>'}</ul>

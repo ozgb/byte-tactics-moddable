@@ -61,6 +61,28 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend svg { min-width: 0; width: auto; }
+.chain { border: 1px solid var(--rule); background: var(--panel); padding: 18px 20px 20px; display: grid; gap: 2px; font-family: var(--mono); font-size: 12px; }
+.chain h2 { font: 500 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.part, .chead { display: grid; grid-template-columns: 210px 130px 150px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 7px 10px; border: 1px solid transparent; }
+.chead { color: var(--muted); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; padding-block: 0 4px; }
+.part .name { font-size: 12.5px; padding: 6px 10px; border: 1px dashed var(--dim); }
+.part .name.built { background: var(--metal); border: 1px solid var(--metal); color: var(--ground); font-weight: 500; }
+.part .name.lit { border: 1px solid var(--energy); }
+.part:focus-visible, .part.sel { background: #ffffff08; border-color: var(--dim); outline: none; }
+.step { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+.step::before { content: ""; width: 9px; height: 9px; box-sizing: border-box; border: 1px solid var(--dim); }
+.step.merged { color: var(--text); } .step.merged::before { background: var(--metal); border-color: var(--metal); }
+.step.open, .step.active { color: var(--text); } .step.open::before, .step.active::before { border-color: var(--energy); background: linear-gradient(90deg, var(--energy) 50%, transparent 50%); }
+.step.draft::before { border-color: var(--energy); }
+.waits { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); }
+.chip { color: var(--metal); text-decoration: none; border: 1px solid var(--dim); padding: 1px 6px; }
+.chip.claimed { color: var(--energy); border-color: var(--energy); }
+.chip:hover, .chip:focus-visible { text-decoration: underline; }
+.link { color: var(--dim); padding-left: 22px; line-height: 1; }
+.aside { margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.size { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 6px 16px; align-items: center; padding: 12px 10px 0; color: var(--muted); }
+.size .bar { height: 6px; }
+.size small { grid-column: 2; font-size: 11px; }
 .row { cursor: pointer; }
 .row:focus { outline: none; }
 .row:focus-visible .hit, .row.sel .hit { fill: #ffffff08; stroke: var(--dim); }
@@ -69,6 +91,7 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 @keyframes flow { to { stroke-dashoffset: -14; } }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .flow, .pulse { animation: none; } }
+@media (max-width: 760px) { .part { grid-template-columns: 1fr 1fr; } .part .name, .waits { grid-column: 1 / -1; } .chead { display: none; } .size { grid-template-columns: 1fr; } .size small { grid-column: 1; } }
 @media (max-width: 640px) { .detail { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -79,6 +102,7 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
     <div class="gauges" id="gauges"></div>
   </header>
   <div class="bay"><svg id="bay" viewBox="0 0 1000 900" role="img" aria-label="Conduits from byte-tactics-moddable to btm, one per module"></svg></div>
+  <section class="chain" id="chain" aria-label="Presentation, in build order"></section>
   <section class="detail" id="detail" role="dialog" aria-label="Conduit details" hidden></section>
   <footer id="foot">
     <div class="legend" id="legend"></div>
@@ -108,7 +132,8 @@ const ISSUES = "https://github.com/ozgb/byte-tactics-moddable/issues/";
 const ghLink = (parent, repo) => el("a", { href: `https://github.com/${repo}`, target: "_blank", rel: "noopener", class: "xlink" }, parent);
 const issueLink = (n) => `<a class="xlink" href="${ISSUES}${n}" target="_blank" rel="noopener">#${n}</a>`;
 
-const GROUPS = { foundation: "ENGINE", subsystem: "SIMULATION SUBSYSTEMS", presentation: "PRESENTATION" };
+const GROUPS = { foundation: "ENGINE", subsystem: "SIMULATION SUBSYSTEMS" };
+const conduits = d => d.rows.filter(r => r.group !== "presentation");
 
 function rowY(i, rows) {
   let gaps = 0;
@@ -119,7 +144,7 @@ function rowY(i, rows) {
 function draw(data) {
   const svg = document.getElementById("bay");
   svg.textContent = "";
-  const rows = data.rows;
+  const rows = conduits(data);
   const H = rowY(rows.length - 1, rows) + ROW + 26;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const metal = css("--metal"), deep = css("--metal-deep"), energy = css("--energy"), dim = css("--dim"),
@@ -199,6 +224,46 @@ function draw(data) {
   });
 }
 
+const SPEC_STEP = { merged: "spec merged", open: "spec in review", draft: "spec drafted", none: "no spec yet" };
+const moduleStep = r => ({ built: ["merged", "module merged"], building: ["merged", "merged, extending"], active: ["active", "being implemented"], draft: ["draft", "module drafted"], none: ["none", "module not started"] })[r.impl];
+const CHAIN = ["sound", "battle", "interface", "frontend"];
+
+function waits(list) {
+  if (list == null) return "blockers unknown";
+  return list.map(b => `<a class="chip${b.claimed ? " claimed" : ""}" href="${b.url}" target="_blank" rel="noopener" title="${esc(b.title)}${b.claimed ? " (claimed)" : ""}">#${b.number}</a>`).join("") || "—";
+}
+
+function chain(data) {
+  const by = Object.fromEntries(data.rows.map(r => [r.id, r]));
+  const part = (r) => {
+    if (!r) return "";
+    const [cls, word] = moduleStep(r);
+    return `<div class="part row" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.label)}: ${SPEC_STEP[r.spec_state]}, ${word}">
+      <span class="name${r.impl === "built" ? " built" : ""}${r.active ? " lit" : ""}">${esc(r.label)}</span>
+      <span class="step ${r.spec_state}">${SPEC_STEP[r.spec_state]}</span>
+      <span class="step ${cls}">${word}</span>
+      <span class="waits">${waits(r.blocked_by)}</span></div>`;
+  };
+  const w = data.whole_game, s = data.presentation_size;
+  const done = w && w.state === "CLOSED";
+  const whole = w ? `<div class="part"><span class="name${done ? " built" : ""}">Whole clean-room game</span>
+      <span></span><span class="step ${done ? "merged" : "none"}">gate ${done ? "passed" : "not run"}</span>
+      <span class="waits">${done ? "—" : waits(w.blocked_by)}</span></div>` : "";
+  const pct = Math.round(100 * s.merged / s.total);
+  const box = document.getElementById("chain");
+  box.innerHTML = `<h2>Presentation · in build order</h2>
+    <div class="chead"><span>Part</span><span>Spec</span><span>Module</span><span>Waiting on</span></div>
+    ${CHAIN.map(id => part(by[id])).join('<div class="link" aria-hidden="true">↓</div>')}
+    <div class="link" aria-hidden="true">↓</div>${whole}
+    <div class="aside">${part(by.host_display)}</div>
+    <div class="size"><span>Size merged</span><div class="bar"><i style="width:${pct}%"></i></div>
+      <small>about ${pct}% of ${s.total.toLocaleString("en")} presentation functions, host not counted · a rough measure, not time left</small></div>`;
+  box.querySelectorAll(".part.row").forEach(g => {
+    g.addEventListener("click", e => { if (!e.target.closest("a")) select(g.dataset.id); });
+    g.addEventListener("keydown", e => { if (e.target === g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(g.dataset.id); } });
+  });
+}
+
 let DATA;
 function select(id) {
   const r = DATA.rows.find(x => x.id === id);
@@ -214,7 +279,7 @@ function select(id) {
       <div class="state">
         <div>Oracle kit · <b>${KIT_WORD[r.kit]}</b> · ${esc(r.kit_note)}</div>
         <div>Spec · <b>${SPEC_WORD[r.spec]}</b>${r.spec_pin != null ? ` · pinned to interfaces-v${r.spec_pin}` : ""}${r.spec === "stale" ? ` (core is on v${DATA.core_pin})` : ""}</div>
-        <div>btm module · <b>${IMPL_WORD[r.impl]}</b></div>
+        <div>btm module · <b>${r.group === "presentation" ? moduleStep(r)[1] : IMPL_WORD[r.impl]}</b></div>
       </div>
     </div>
     <ul>${links.join("") || '<li class="tag">No issue or pull request yet</li>'}</ul>
@@ -239,13 +304,15 @@ new ResizeObserver(([entry]) => {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function gauges(d) {
-  const carried = d.rows.filter(r => r.kit === "ready" && r.spec === "done").length;
-  const built = d.rows.filter(r => r.impl === "built").length;
-  const lit = d.rows.filter(r => r.active).length;
+  const rows = conduits(d), parts = d.rows.filter(r => r.group === "presentation");
+  const carried = rows.filter(r => r.kit === "ready" && r.spec === "done").length;
+  const built = rows.filter(r => r.impl === "built").length;
+  const lit = rows.filter(r => r.active).length;
   const items = [
     [`Milestone 1 · ${issueLink(2)}`, d.milestones["2"].done, d.milestones["2"].total, "issues"],
-    ["Conduits open", carried, d.rows.length, `${lit} lit`],
-    ["btm modules equal", built, d.rows.length, ""],
+    ["Conduits open", carried, rows.length, `${lit} lit`],
+    ["btm modules equal", built, rows.length, ""],
+    ["Presentation merged", parts.filter(r => r.impl === "built").length, parts.length, `${parts.filter(r => r.active).length} lit`],
   ];
   document.getElementById("gauges").innerHTML = items.map(([k, a, b, note]) => `
     <div class="gauge"><div class="k">${k}</div>
@@ -283,6 +350,7 @@ async function load() {
     return;
   }
   draw(DATA);
+  chain(DATA);
   gauges(DATA);
   legend();
   const stamp = () => document.getElementById("stamp").innerHTML =

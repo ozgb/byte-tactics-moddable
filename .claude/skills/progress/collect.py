@@ -31,6 +31,11 @@ PRESENTATION = [
     ("sound", "Sound & music", 1290, "presentation-sound", "presentation", 1286),
     ("host_display", "Host display & input", 1291, "host-display", None, 1291),
 ]
+WHOLE_GAME = 1292
+# Function counts from #1284. `src/ingame` and the small folders are split between the parts, so
+# they count only once every part is merged.
+SIZE_TOTAL = 1430
+SIZES = {"sound": 137, "battle": 382, "interface": 318, "frontend": 347}
 SUBSYSTEMS = [
     ("wind_meteors", "Wind & meteors", None),
     ("economy", "Economy", 1201),
@@ -61,6 +66,14 @@ def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def blockers(issue):
+    deps = gh("api", f"repos/{HERE}/issues/{issue}/dependencies/blocked_by")
+    if deps is None:
+        return None
+    return [{"number": d["number"], "title": d["title"], "url": d["html_url"], "claimed": bool(d["assignees"])}
+            for d in deps if d["state"] == "open"]
+
+
 def spec_pin(name):
     meta = gh("api", f"repos/{BTM}/contents/specs/{name}")
     if meta is None:
@@ -73,7 +86,7 @@ def spec_pin(name):
 def main(out):
     now = datetime.now(timezone.utc)
     prs = gh("pr", "list", "-R", BTM, "--state", "all", "--limit", "200",
-             "--json", "number,headRefName,state,updatedAt,title,url") or []
+             "--json", "number,headRefName,state,isDraft,updatedAt,title,url") or []
     specs = {e["name"] for e in gh("api", f"repos/{BTM}/contents/specs") or []}
     dirs = {e["name"] for e in gh("api", f"repos/{BTM}/contents") or [] if e["type"] == "dir"}
     milestones = {}
@@ -176,10 +189,26 @@ def main(out):
         r["kit_active"] = g["active"]
         r["gate_parts"] = g["parts"]
         r["active"] = r["active"] or g["active"]
+        open_specs = [p for p in matching([f"spec-{slug}"]) if p["state"] == "OPEN"]
+        if f"{slug}.md" in specs:
+            r["spec_state"] = "merged"
+        elif open_specs:
+            r["spec_state"] = "draft" if all(p["isDraft"] for p in open_specs) else "open"
+        else:
+            r["spec_state"] = "none"
+        r["blocked_by"] = blockers(issue) if r["issue"] and r["issue"]["state"] == "OPEN" else []
         rows.append(r)
 
+    final = gh("issue", "view", str(WHOLE_GAME), "-R", HERE, "--json", "state,assignees,url")
+    whole = final and {"number": WHOLE_GAME, "url": final["url"], "state": final["state"],
+                       "claimed": bool(final["assignees"]), "blocked_by": blockers(WHOLE_GAME)}
+    merged = [r["id"] for r in rows if r["id"] in SIZES and r["impl"] in ("built", "building")]
+    size = {"total": SIZE_TOTAL, "merged": SIZE_TOTAL if len(merged) == len(SIZES) else sum(SIZES[i] for i in merged),
+            "parts": merged}
+
     data = {"generated": now.isoformat(timespec="seconds"), "interfaces": latest, "core_pin": core_pin,
-            "milestones": milestones, "rows": rows}
+            "milestones": milestones, "rows": rows,
+            "whole_game": whole, "presentation_size": size}
     Path(out).write_text(json.dumps(data, indent=1))
     print("wrote %s: %d conduits, %d lit" % (out, len(rows), sum(r["active"] for r in rows)))
 

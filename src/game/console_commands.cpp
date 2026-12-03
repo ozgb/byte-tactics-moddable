@@ -27,13 +27,6 @@ struct TdfParser;
 #include "../network/player.h"
 #include "../network/player_info.h"
 
-struct Movement {
-    char unknown_0[0x10];
-    int width;
-    char unknown_14[4];
-    Ref<unsigned int> states;
-};
-
 struct UnitDef;
 #include "../units/unit_def.h"
 
@@ -1095,11 +1088,11 @@ struct StringPool;
 void __stdcall DrawMapDebugOverlay(void* surface)
 {
     if (!g_game->debugMode && !g_contourSpacing) return;
-    Movement* movement = 0;
+    MovementClass* movement = 0;
     Player* player = &g_game->players[g_game->playerIndex];
     if (g_game->debugMode == 1) {
         Unit* unit = FindNextSelectedUnit(0, 0);
-        if (unit) movement = (Movement*)unit->def->movementclass.get();
+        if (unit) movement = unit->def->movementclass.get();
     }
     int firstY = g_game->scrollY / 16;
     int firstX = g_game->scrollX / 16;
@@ -1132,7 +1125,7 @@ void __stdcall DrawMapDebugOverlay(void* surface)
             if (p[0].y < g_game->screenHeight) offscreen = 0;
             if (g_game->debugMode == 1) {
                 if (movement) {
-                    unsigned int state = (movement->states[movement->width * (y >> 4) + x] >> ((y & 15) * 2)) & 3;
+                    unsigned int state = g_seams.map->PassMapGet((int)(movement - g_movementClasses.entries), x, y);
                     if (state < 3) {
                         unsigned char color = colors[g_movementClassColors[state]];
                         DrawLine(surface, p[0].x, p[0].y, p[2].x, p[2].y, color);

@@ -359,6 +359,7 @@ game,harness,call,HarnessAwaitLoadAndEndFrame,1
 game,harness,call,HarnessBeforeStep,1
 game,harness,call,HarnessCrtSeed,2
 game,harness,call,HarnessDispatchInput,1
+game,harness,call,HarnessEndOfPass,1
 game,harness,call,HarnessEndOfTick,1
 game,harness,call,HarnessGameSeed,1
 game,harness,call,HarnessInit,1
@@ -368,7 +369,9 @@ game,harness,call,HarnessPhase,1
 game,harness,call,HarnessRecordPhase,1
 game,harness,call,HarnessSharing,1
 game,harness,call,HarnessStartSkirmish,1
-game,harness,call,HarnessTestMode,1
+game,harness,call,HarnessStepsPerFrame,1
+game,harness,call,HarnessTestMode,2
+game,harness,call,HarnessTickInsidePass,1
 game,harness,shared_write,Game::difficulty,3
 game,harness,shared_write,Game::localPlayer,6
 game,harness,shared_write,Game::playerIndex,2
@@ -2609,7 +2612,7 @@ presentation,game,shared_write,Surface::width,1
 presentation,game,shared_write,Vec3::x,2
 presentation,game,shared_write,Vec3::z,2
 presentation,game,shared_write,g_game,115
-presentation,harness,call,DlNote,11
+presentation,harness,call,DlNote,10
 presentation,harness,call,DlScope::~DlScope,31
 presentation,harness,call,HarnessEventPtrs,11
 presentation,harness,call,HarnessEventSoundAt,2
@@ -2622,9 +2625,10 @@ presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessGetCursorPos,5
 presentation,harness,call,HarnessKeyState,1
 presentation,harness,call,HarnessMenuTicks,2
+presentation,harness,call,HarnessPanelMilliseconds,1
 presentation,harness,call,HarnessSetCursorPos,1
 presentation,harness,call,HarnessSoundEvent,6
-presentation,harness,call,HarnessTestMode,3
+presentation,harness,call,HarnessTestMode,4
 presentation,harness,call,HarnessUiCancel,1
 presentation,harness,call,HarnessUiCommand,2
 presentation,harness,call,HarnessUiForgetAttacker,1

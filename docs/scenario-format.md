@@ -50,6 +50,8 @@ starts at the main menu instead, and its `input` lines set up the match through 
 - **Steps per frame.** The game runs a number of ticks between two drawn frames. The key `steps_per_frame`
   sets it, 1 by default. The outputs other than the frames must not depend on it: a run with another value
   writes the same traces. A scenario with `input` lines needs it to be 1.
+- **The status panel.** The slide of the panel that the space bar brings up steps by the frame clock, 33
+  milliseconds a frame, so it moves once a drawn frame whatever the machine's speed.
 - **Arithmetic mode.** The floating-point control word the run starts with must be the one `fpu_control_word`
   names, ignoring the infinity-control bit (no processor since the 80387 uses it): both `0x9001F` and `0xD001F`
   pass. Otherwise the run exits with status 2.

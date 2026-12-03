@@ -5226,6 +5226,13 @@ unsigned int __stdcall HarnessMenuTicks(unsigned int live)
     return s_frameClockMs * GetTickRate() / 1000;
 }
 
+unsigned int __stdcall HarnessPanelMilliseconds(unsigned int live)
+{
+    if (!HarnessTestMode())
+        return live;
+    return s_frameClockMs;
+}
+
 unsigned int __stdcall HarnessEndGameTicks(unsigned int live)
 {
     if (!HarnessTestMode() || !s_matchOver)

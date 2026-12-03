@@ -558,7 +558,9 @@ that fails, or writes no line, leaves the vector `differs` without a `where`.
 
 **Held-out frames.** The gate judges every scenario of the group. The kit holds the stored frames and the raster vectors
 only of the scenarios not listed in `data/raster_heldout.csv`, so a core that stores the kit's frames has no answer for the
-others: it must draw them. The lists of all scenarios are in the kit.
+others: it must draw them. The lists of all scenarios are in the kit. A scenario keeps its side once its frames are
+stored, so that no frame the kit has shown becomes held out and no held-out frame moves into the kit: each recording that
+stores the frames of new scenarios is one batch of `tools/test_coregate.py`, and every second of a batch by name is listed.
 
 **The game directory without `--game-dir`.** `tools/coregate.py` takes `--game-dir DIR` (the broker forwards its own). A
 default run without it reports `raster` as `not_judged`, as it does `play`, and the group does not count in the verdict. A

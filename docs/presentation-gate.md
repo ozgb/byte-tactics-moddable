@@ -211,7 +211,7 @@ What the host puts in the module's memory:
   snapshot's bytes after the `radar` array, one after the other from the base of the scratch area (327680 bytes, `scratch` of the
   manifest). The scratch area is where the ABI already puts the copy of a slot's argument for the length of one call
   (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger than the spare bytes of the view region
-  (38784, the 266 pages less `sizeof(PlayerView)`), which stay the view region's. The largest frame input of the stored recordings is 194016 bytes (frame 2 of
+  (38776, the 266 pages less `sizeof(PlayerView)`), which stay the view region's. The largest frame input of the stored recordings is 194016 bytes (frame 2 of
   `console-burnall-big-map`, the load's events and radar snapshots on the largest map), and the next are 162120 (frame 6813 of
   `six-yerrot-mountains`) and 152980 (frame 2 of `mission-defeat-passes-x`). A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.

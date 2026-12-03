@@ -1,4 +1,4 @@
-# Arm commander on The Pass with Peewees, a Peeper and a Core A.K.: damage bars (the ` key) and control group digits, the game clock and range ring labels (+clock and +showranges on the chat line), chat messages that expire, the placement box in both colours, queued build footprints under Shift, a drag box with an extent, an attack's area of effect ring, a banked aircraft's selection box, the paused banner, then, after a move order starts a path search, the debug overlay modes with the m key; 480 ticks.
+# Arm commander on The Pass: damage bars and group digits, the clock and range ring labels (+clock, +showranges), expiring chat messages, the placement box in both colours, build footprints, a drag box, an area of effect ring, a banked aircraft's selection box, the paused banner, debug overlay modes 1 to 4 and the status panel the space bar slides up; 480 ticks.
 game_seed 5005
 crt_seed 6005
 view_seed 7005
@@ -102,4 +102,6 @@ input 425 char m
 input 435 char m
 input 445 char m
 input 455 char m
-frames 75 100 125 150 210 430 465
+input 466 key down 0x20
+input 478 key up 0x20
+frames 75 100 125 150 210 430 465 468 477

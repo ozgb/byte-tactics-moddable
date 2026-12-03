@@ -21436,6 +21436,7 @@ address,function,file,kind,target
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,DrawFrame
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,DrawTextClipped
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,GetMilliseconds
+0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,HarnessPanelMilliseconds
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,IsKeyDown
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,PlaySoundByName
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,Surface::GetClipRect
@@ -32598,8 +32599,6 @@ address,function,file,kind,target
 0x49b720,UpdateProjectiles,src/weapons/weapons.cpp,mask_member,Projectile::flagBits 0x31
 0x49b720,UpdateProjectiles,src/weapons/weapons.cpp,member_read,Projectile::flagBits
 0x49b720,UpdateProjectiles,src/weapons/weapons.cpp,member_write,Projectile::flagBits
-0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DisplayLogNoAngles
-0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DisplayLogWants
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawFrame
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawFrameBlended
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawLens
@@ -32607,6 +32606,7 @@ address,function,file,kind,target
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawModel3doProjected
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrame
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrameCount
+0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,HarnessTestMode
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,HarnessViewRand
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,LoadNative
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,PointInRect
@@ -32614,6 +32614,7 @@ address,function,file,kind,target
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,bx_ftol
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,bx_sqrt
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,get
+0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,memset
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,operator WeaponDef *
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,operator unsigned char *
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,operator=
@@ -49760,6 +49761,8 @@ address,function,file,kind,target
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::mapHeight
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::mapWidth
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::maxUnits
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::playHeight
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::playWidth
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::seaLevel
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::sightOptions
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::tick
@@ -56601,6 +56604,9 @@ address,function,file,kind,target
 ,HarnessNoteModel,src/harness/harness.cpp,global_write,s_modelStems@src/harness/harness.cpp
 ,HarnessOrdersEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessOrdersEvent,src/harness/harness.cpp,function,
+,HarnessPanelMilliseconds,src/harness/harness.cpp,call,HarnessTestMode
+,HarnessPanelMilliseconds,src/harness/harness.cpp,function,
+,HarnessPanelMilliseconds,src/harness/harness.cpp,global_read,s_frameClockMs@src/harness/harness.cpp
 ,HarnessPathEvent,src/harness/harness.cpp,call,HarnessTestMode
 ,HarnessPathEvent,src/harness/harness.cpp,call,PathResultsAdd
 ,HarnessPathEvent,src/harness/harness.cpp,function,

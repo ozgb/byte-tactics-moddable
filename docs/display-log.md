@@ -223,8 +223,10 @@ The fields of a `model`:
 
 The fields of a `projectile`, a `debris` and a `shard`: `ox oy oz` is the position of the
 piece relative to the top left corner of the camera's view of the world, fixed point as `wx`,
-and `ax ay az` its turn. A projectile whose turn the game leaves unset (it draws it with
-whatever the memory holds) has `- - -` for its turn.
+and `ax ay az` its turn. The game never sets the turn of a D-gun's projectile and draws it
+with whatever the memory holds; test mode sets that turn to zero before the draw, so such a
+projectile reads `0 0 0` and its pixels are the same on every build. `- - -` is a `Projectile`
+call with `hasTurn` 0, which the reference never makes.
 
 The area of an item is the clip rectangle for `model`, `cargo`, `projectile`, `debris` and `shard`
 (their pixels are the rasteriser's to find), the view of the map for `terrain`, and the

@@ -804,6 +804,13 @@ class Made(unittest.TestCase):
         self.assertEqual(rastermade.hash_bytes(data), int("28d82e7e3b99a38e", 16))
 
 
+FRAMES_FIRST_STORED = (
+    ("combat-deaths", "commander-death", "display-chat-dither", "display-debug-overlay", "display-tab-menu",
+     "orders-air-fights", "orders-factory", "ui-antinuke-range", "ui-build-menu", "ui-click-select", "ui-debug-keys",
+     "ui-dialogs", "ui-scroll-groups", "ui-share-chat"),
+)
+
+
 class HeldOut(unittest.TestCase):
     """The kit leaves out the held-out frames and their hashes, and nothing else."""
 
@@ -854,8 +861,8 @@ class HeldOut(unittest.TestCase):
         names = oraclekit.held_out((coregate.ROOT / oraclekit.HELD_OUT).read_text())
         stored = {p.name for p in coregate.FRAMES.iterdir()}
         self.assertTrue(names)
-        self.assertLessEqual(set(names), stored)
-        self.assertEqual(names, sorted(sorted(stored)[1::2]))
+        self.assertEqual(sorted(n for batch in FRAMES_FIRST_STORED for n in batch), sorted(stored))
+        self.assertEqual(names, sorted(n for batch in FRAMES_FIRST_STORED for n in sorted(batch)[1::2]))
 
 
 def group_file(*vectors: tuple[str, list]) -> bytes:

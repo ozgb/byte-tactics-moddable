@@ -632,11 +632,14 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
+| view-steps | judged | - |
+| view-victory | judged | - |
 
 ## 8. The interface's commands
 

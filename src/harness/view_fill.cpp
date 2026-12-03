@@ -18,6 +18,8 @@ enum {
     GAME_FEATURE_COUNT = 0x14253,
     GAME_GRAVITY = 0x14263,
     GAME_FEATURES = 0x1426f,
+    GAME_PLAY_WIDTH = 0x1422b,
+    GAME_PLAY_HEIGHT = 0x1422f,
     GAME_MAP_WIDTH = 0x14233,
     GAME_MAP_HEIGHT = 0x14237,
     GAME_VISIBILITY = 0x14273,
@@ -434,6 +436,8 @@ static void FillWorld(PlayerView* v)
     v->maxUnits = R16(s_game, GAME_MAX_UNITS);
     v->mapWidth = R32(s_game, GAME_MAP_WIDTH);
     v->mapHeight = R32(s_game, GAME_MAP_HEIGHT);
+    v->playWidth = R32(s_game, GAME_PLAY_WIDTH);
+    v->playHeight = R32(s_game, GAME_PLAY_HEIGHT);
     v->seaLevel = s_game[GAME_SEA_LEVEL];
     v->windX = RI32(s_game, GAME_WIND_X);
     v->windZ = RI32(s_game, GAME_WIND_Z);

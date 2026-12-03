@@ -17,7 +17,7 @@ typedef char ViewSizeDebrisVertex[sizeof(ViewDebrisVertex) == 12 ? 1 : -1];
 typedef char ViewSizeDebrisFace[sizeof(ViewDebrisFace) == 16 ? 1 : -1];
 typedef char ViewSizeTexture[sizeof(ViewTexture) == 32 ? 1 : -1];
 typedef char ViewSizeMore[sizeof(ViewUnitMore) == 40 ? 1 : -1];
-typedef char ViewSizeView[sizeof(PlayerView) == 17393472 ? 1 : -1];
+typedef char ViewSizeView[sizeof(PlayerView) == 17393792 ? 1 : -1];
 
 #define VIEW_FILE_HEADER_BYTES 8
 
@@ -38,6 +38,7 @@ unsigned ViewAddOrders2(PlayerView* v, ViewUnit* unit, unsigned count);
 ViewUnitMore* ViewUnitMoreOf(PlayerView* v, const ViewUnit* unit);
 void ViewSetCells(PlayerView* v, unsigned width, unsigned height);
 unsigned ViewTailHeaderBytes(void);
+unsigned ViewTrailerBytes(void);
 
 #define VIEW_NO_TEXTURE 0xffff
 

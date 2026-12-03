@@ -1111,7 +1111,7 @@ script or model it is, written `UnitDef#12` (the unit type is the index of the `
 
 A holder is a state kind with a table in `Game` or `SimGlobals`, and element N of its table is the holder `Kind#N`. It holds its pointer either in a `member` of the
 element (`UnitDef.data`, which holds the script), or in element N of the array that the `Game` member `game` leads to (`Game.types[N]`, which holds the model of unit
-type N). A load kind may have several holders (a later issue adds the models of feature types), and a holder needs no format change: the line names its kind. A
+type N). With WASM modules both hold the file's load address (module ABI, section 7.1), and the recorder translates it back to find the file. A load kind may have several holders (a later issue adds the models of feature types), and a holder needs no format change: the line names its kind. A
 replayer stores the address of its copy of a `game` holder's file in element N of that array, and allocates the array when the `Ref` is null, as many elements as the
 `alloc` of the holder kind's table, so the module finds the model of a unit type where the game keeps it (units reads `Game.types[N]` when it starts a unit's script, before it passes the model
 to `scripts.CreatePlayerObjectState`). A slot reads that element as the field of the state kind `UnitModel`, a table over `Game.types` whose one field `model` is

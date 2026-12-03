@@ -1,0 +1,18 @@
+# The iwin console command on The Pass while the human Arm side has four Peewees besides its commander: the other side loses its units and the match ends at tick 30, then with after_end the removal of every unit, in which the commander's death (commander_death 1) kills the Peewees, which explode as they are removed.
+game_seed 1550
+crt_seed 2550
+view_seed 3550
+map The Pass
+start_positions fixed
+ticks 100
+after_end 4
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+spawn 2 0 ARMPW 420 260
+spawn 2 0 ARMPW 440 270
+spawn 2 0 ARMPW 480 300
+spawn 2 0 ARMPW 440 360
+console 1 +now Film Chris Include Reload Assert
+console 30 +iwin

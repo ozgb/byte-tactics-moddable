@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/console-ilose.txt
 game_seed 456
 crt_seed 1456
 view_seed 2456
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 22e49f5a1e6d44d0 0d140b161cbbd7c6 2ecdcf94e506c8a9
 2 2070715da630ec10 2fec4ccaff8c664c cece9c1a407a559e
 3 118d67c078646b69 1015a355c9bbb6b4 638b821f407a559e

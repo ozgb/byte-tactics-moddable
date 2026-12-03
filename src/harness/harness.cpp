@@ -5866,10 +5866,29 @@ static void RecordFrameEvent(const ViewRawEvent* e, int tick, const unsigned cha
     }
 }
 
+static void RecordAfterEndEvent(unsigned kind, unsigned flags, unsigned tick, const unsigned* args, unsigned count)
+{
+    if (!PrRecording())
+        return;
+    ViewRawEvent e;
+    memset(&e, 0, sizeof e);
+    e.kind = (unsigned short)kind;
+    e.flags = (unsigned short)flags;
+    e.count = count;
+    for (unsigned i = 0; i < count && i < VIEW_REPORT_EVENT_ARGS; i++)
+        e.args[i] = args[i];
+    if (ViewRemovalEventReaches(&e))
+        RecordFrameEvent(&e, (int)tick, nullptr);
+}
+
 void HarnessViewEvent(unsigned kind, unsigned flags, unsigned tick, const unsigned* args, unsigned count)
 {
     if (!PrRecording() && !ViewIsMessageKind(kind))
         return;
+    if (s_matchOver) {
+        RecordAfterEndEvent(kind, flags, tick, args, count);
+        return;
+    }
     ViewRawEvent* e = AddViewEvent(kind, flags, tick);
     if (e == nullptr)
         return;
@@ -5884,13 +5903,13 @@ void HarnessViewRadar(unsigned kind, unsigned tick, const unsigned char* bytes, 
 {
     if (!PrRecording() || !HarnessTestMode() || s_trace == nullptr)
         return;
-    if (tick == 0) {
+    if (tick == 0 || s_matchOver) {
         ViewRawEvent load;
         memset(&load, 0, sizeof load);
         load.kind = (unsigned short)kind;
         load.count = 1;
         load.args[1] = size;
-        RecordFrameEvent(&load, 0, bytes);
+        RecordFrameEvent(&load, (int)tick, bytes);
         return;
     }
     ViewRawEvent* e = AddViewEvent(kind, 0, tick);

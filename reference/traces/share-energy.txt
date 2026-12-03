@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/share-energy.txt
 game_seed 954
 crt_seed 1954
 view_seed 2954
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 6635334f4487b277 d0f0b409dc4026ba e6611912eefa7c74
 2 d40f19cb380e2242 522831a146900bf1 c6575675cc7c2145
 3 d4894243a64cfb1b 15873ec3a58cc5bc 715a07dacc7c2145

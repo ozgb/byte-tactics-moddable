@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/units-transport-ship.txt
 game_seed 402
 crt_seed 1402
 view_seed 2402
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 6fcae945131d4c28 a24abfe0acf1e837 e2927f18484b0bd3
 2 87ceaa85f3893a8f 7d46ffe9c7244366 fa8c1ef69f24670a
 3 0bde2100a6220987 25500b456a5a8cf1 03eb13319f24670a

@@ -56737,6 +56737,7 @@ address,function,file,kind,target
 ,HarnessUnitsEvent,src/harness/harness.cpp,function,
 ,HarnessViewEvent,src/harness/harness.cpp,call,AddViewEvent
 ,HarnessViewEvent,src/harness/harness.cpp,call,PrRecording
+,HarnessViewEvent,src/harness/harness.cpp,call,RecordAfterEndEvent
 ,HarnessViewEvent,src/harness/harness.cpp,call,RecordFrameEvent
 ,HarnessViewEvent,src/harness/harness.cpp,call,ViewIsMessageKind
 ,HarnessViewEvent,src/harness/harness.cpp,call,ViewLoadEventReaches
@@ -56744,6 +56745,7 @@ address,function,file,kind,target
 ,HarnessViewEvent,src/harness/harness.cpp,field_write,ViewRawEvent::args
 ,HarnessViewEvent,src/harness/harness.cpp,field_write,ViewRawEvent::count
 ,HarnessViewEvent,src/harness/harness.cpp,function,
+,HarnessViewEvent,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,HarnessViewRadar,src/harness/harness.cpp,call,AddViewEvent
 ,HarnessViewRadar,src/harness/harness.cpp,call,Fail
 ,HarnessViewRadar,src/harness/harness.cpp,call,HarnessTestMode
@@ -56756,6 +56758,7 @@ address,function,file,kind,target
 ,HarnessViewRadar,src/harness/harness.cpp,field_write,ViewRawEvent::count
 ,HarnessViewRadar,src/harness/harness.cpp,field_write,ViewRawEvent::kind
 ,HarnessViewRadar,src/harness/harness.cpp,function,
+,HarnessViewRadar,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,HarnessViewRadar,src/harness/harness.cpp,global_read,s_trace@src/harness/harness.cpp
 ,HarnessViewRadar,src/harness/harness.cpp,global_read,s_viewRadar@src/harness/harness.cpp
 ,HarnessViewRadar,src/harness/harness.cpp,global_read,s_viewRadarCapacity@src/harness/harness.cpp
@@ -70197,6 +70200,16 @@ address,function,file,kind,target
 ,RecWindMeteorsUpdateWind,src/harness/replay_hooks.inc,global_read,s_call
 ,RecWindMeteorsUpdateWind,src/harness/replay_hooks.inc,global_read,s_inner_wind_meteors
 ,RecWindMeteorsUpdateWind,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(RandStream) __attribute__((cdecl)) [WindMeteorsSeam::UpdateWind]
+,RecordAfterEndEvent,src/harness/harness.cpp,call,PrRecording
+,RecordAfterEndEvent,src/harness/harness.cpp,call,RecordFrameEvent
+,RecordAfterEndEvent,src/harness/harness.cpp,call,ViewRemovalEventReaches
+,RecordAfterEndEvent,src/harness/harness.cpp,call,memset
+,RecordAfterEndEvent,src/harness/harness.cpp,deref_read,*unsigned int
+,RecordAfterEndEvent,src/harness/harness.cpp,field_write,ViewRawEvent::args
+,RecordAfterEndEvent,src/harness/harness.cpp,field_write,ViewRawEvent::count
+,RecordAfterEndEvent,src/harness/harness.cpp,field_write,ViewRawEvent::flags
+,RecordAfterEndEvent,src/harness/harness.cpp,field_write,ViewRawEvent::kind
+,RecordAfterEndEvent,src/harness/harness.cpp,function,
 ,RecordBlackSmoke,src/state/sim_effects.h,call,RecordPointParticles
 ,RecordBlackSmoke,src/state/sim_effects.h,function,
 ,RecordBubbles,src/state/sim_effects.h,call,RecordWakeEvent
@@ -77840,6 +77853,15 @@ address,function,file,kind,target
 ,ViewPageBits,src/harness/view_fill.cpp,field_write,ViewPageBit::bits
 ,ViewPageBits,src/harness/view_fill.cpp,field_write,ViewPageBit::unit
 ,ViewPageBits,src/harness/view_fill.cpp,function,
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,call,UnitAt
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,call,ViewLoadEventReaches
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,deref_read,*unsigned char
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,field_read,ViewRawEvent::args
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,field_read,ViewRawEvent::kind
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,function,
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,global_read,s_poolCount@src/harness/view_fill.cpp
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,global_read,s_units@src/harness/view_fill.cpp
+,ViewRemovalEventReaches,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
 ,ViewScanPoses,src/harness/view_fill.cpp,call,R16
 ,ViewScanPoses,src/harness/view_fill.cpp,call,R32
 ,ViewScanPoses,src/harness/view_fill.cpp,call,RRef

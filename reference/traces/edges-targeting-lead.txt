@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/edges-targeting-lead.txt
 game_seed 907
 crt_seed 1907
 view_seed 2907
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 f194807472299dbc acc0ab86909f5cfe 4b429f6cdee0bad3
 2 808a0040ecb2c929 93f3fc712bb4fba0 0900194ed7e0866c
 3 838691056d8c0baf e346cb3d0a2e0323 fab9085dd7e0866c

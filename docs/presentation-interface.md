@@ -99,9 +99,10 @@ are: one raised before the `PRESENTATION_MATCH_ENDED` frame is drawn in that fra
 recording has one), and the removal's in a later frame, whose `steps` is 0 and whose `view` is null. In game types 1 and 2
 that is the first frame after the `PRESENTATION_MATCH_ENDED` frame. In game type 3 the game first waits until it has sent
 its pending view state and runs one more pass of its main loop, so the removal's events can come in a later frame (no
-scenario with `after_end` is of game type 3). They are all the module learns of the removal: the
-announcement of each player whose forces are destroyed by it (`SIM_EVENT_FORCES_DESTROYED`, the viewer's own among them, whose
-commander goes in the removal), and, with a commander-death setting other than 0, what the removal of a commander does to
+scenario with `after_end` is of game type 3). They are all the module learns of the removal. The
+announcements depend on the game type: in game type 2 the removal raises a `SIM_EVENT_FORCES_DESTROYED` for each player whose
+last unit it removes (the viewer's own only when the viewer still has units at the removal), in game type 3 a
+`SIM_EVENT_PLAYER_LEFT` for each such player instead, and in game type 1 neither. Besides them come, with a commander-death setting other than 0, what the removal of a commander does to
 its player's other units, which it damages to death at once: each finished unit removed with no health left (those, and in
 every game type a unit already dying at the tick that ended the match) explodes, with its sound requests, screen shake and
 particles, ahead of the announcements. The module makes these from the events and makes no announcement of its own from

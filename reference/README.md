@@ -797,13 +797,13 @@ control group and the scrolling; the share dialog), and so of the interface even
 menu. `ui-debug-keys` (#1130) is in it by hand for the same reason, 80 ticks: it is the only scenario of the debug
 hotkeys, and so of PLAYERS_SET_STORE and UNITS_FORGET_ATTACKER from the interface.
 
-`frontend-endgame` (#1498) is in it by hand, 30 ticks and the 127 frames after them: it is the only scenario that reaches
-the end of a match (`RunEndGameState`, the fade and the statistics screen, which `data/coverage.csv` shows no scenario
-entering before it) and the harness's `after_end`.
+`frontend-endgame` (#1498) is in it by hand, 30 ticks and the 127 frames after them: it is the only scenario that runs
+past the end of a match through the fade and the statistics screen to the main menu (`RunEndGameState`, which
+`data/coverage.csv` shows no scenario entering before it), and one of the two with the harness's `after_end`.
 
-`endgame-army` (#1549) is in it by hand, 30 ticks and the 4 frames after them: it is the only scenario whose match ends with
-units besides a commander, so the only one where the removal of every unit after the end kills
-units by commander death and explodes them, and whose presentation recording holds those events.
+`endgame-army` (#1549) is in it by hand, 30 ticks and the 4 frames after them: it is the only scenario with `after_end` whose
+winner holds units besides its commander when the match ends, so the only one where the removal of every unit after the end
+runs on an army: it kills units by commander death and explodes them, and its presentation recording holds those events.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the

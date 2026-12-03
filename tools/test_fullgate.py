@@ -382,6 +382,9 @@ class CommentTextTest(unittest.TestCase):
         text = fullgate.comment_text("abc1234", (0, BOTH_MODES), (0, ROUND_TRIP), (0, COVERAGE), (0, MATCH_SETUP),
                                      presentation=(2, "presentationgate: no exe x.exe\n"))
         self.assertTrue(text.endswith("presentation: not finished, presentation exit 2"))
+        text = fullgate.comment_text("abc1234", (0, BOTH_MODES), (0, ROUND_TRIP), (0, COVERAGE), (0, MATCH_SETUP),
+                                     presentation=(2, PRESENTATION_BAD + "console-burnall-big-map: error (testpresent: frame 2: too big)\n"))
+        self.assertTrue(text.endswith("presentation: 1 of 2 equal, 1 failed to run, presentation exit 2"))
 
     def test_replay_check_plays_replay_on_the_exe(self):
         calls = []

@@ -10,7 +10,7 @@ void PrFailed(const char* text);
 int PrRecording();
 int PrParseSwitch(char* cmdLine);
 void PrOpen(unsigned viewSeed, unsigned crtSeed);
-void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int difficulty);
+void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int difficulty, int side);
 void PrSetInterfaceType(int type);
 void PrSetPageBits(const ViewPageBit* bits, unsigned count);
 void PrInterfaceEvent(int type);

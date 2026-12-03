@@ -46,6 +46,7 @@ void __stdcall HarnessEventSoundAt(int kind, int sound, const int* pos);
 void __stdcall HarnessEventSuppress(int on);
 void __stdcall HarnessEventRadar(int kind, const unsigned char* bytes, int size);
 unsigned char* __stdcall HarnessEventBuffer(void);
+void HarnessLoadRadarUnits(void);
 void __stdcall HarnessRecordPhase(int phase);
 
 #endif

@@ -46129,11 +46129,13 @@ address,function,file,kind,target
 ,HarnessEventRadar,src/harness/harness.cpp,call,EventHead
 ,HarnessEventRadar,src/harness/harness.cpp,call,EventOpen
 ,HarnessEventRadar,src/harness/harness.cpp,call,ViewCaptureRadar
+,HarnessEventRadar,src/harness/harness.cpp,call,ViewRecordLoadRadar
 ,HarnessEventRadar,src/harness/harness.cpp,call,fputc
 ,HarnessEventRadar,src/harness/harness.cpp,deref_read,*unsigned char
 ,HarnessEventRadar,src/harness/harness.cpp,function,
 ,HarnessEventRadar,src/harness/harness.cpp,global_read,digits@HarnessEventRadar
 ,HarnessEventRadar,src/harness/harness.cpp,global_read,s_events@src/harness/harness.cpp
+,HarnessEventRadar,src/harness/harness.cpp,global_read,s_loadRadarOnly@src/harness/harness.cpp
 ,HarnessEventSoundAt,src/harness/harness.cpp,call,EventHead
 ,HarnessEventSoundAt,src/harness/harness.cpp,call,EventOpen
 ,HarnessEventSoundAt,src/harness/harness.cpp,call,HeardMask
@@ -46271,6 +46273,7 @@ address,function,file,kind,target
 ,HarnessLoadBegins,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
 ,HarnessLoadBegins,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
 ,HarnessLoadBegins,src/harness/harness.cpp,global_write,s_loadEnded@src/harness/harness.cpp
+,HarnessLoadEnded,src/harness/harness.cpp,call,HarnessLoadRadarUnits
 ,HarnessLoadEnded,src/harness/harness.cpp,call,HarnessTestMode
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrMatchLoaded
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrRecording
@@ -46278,9 +46281,12 @@ address,function,file,kind,target
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ScenarioTable
 ,HarnessLoadEnded,src/harness/harness.cpp,call,SetEvent
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ViewPageBits
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Data_0046d970::side
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::difficulty
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::playerIndex
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollX
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollY
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Player::info
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Table_0047ae60::mapName
 ,HarnessLoadEnded,src/harness/harness.cpp,function,
 ,HarnessLoadEnded,src/harness/harness.cpp,global_escape,bits@HarnessLoadEnded
@@ -46290,6 +46296,9 @@ address,function,file,kind,target
 ,HarnessLoadEnded,src/harness/harness.cpp,global_read,s_loadEnded@src/harness/harness.cpp
 ,HarnessLoadEnded,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
 ,HarnessLoadEnded,src/harness/harness.cpp,global_read,s_map@src/harness/harness.cpp
+,HarnessLoadEnded,src/harness/harness.cpp,global_write,s_loadRadarOnly@src/harness/harness.cpp
+,HarnessLoadRadarUnits,src/map/radar.cpp,call,HarnessRadarUnits
+,HarnessLoadRadarUnits,src/map/radar.cpp,function,
 ,HarnessMapName,src/harness/harness.cpp,function,
 ,HarnessMapName,src/harness/harness.cpp,global_escape,s_map@src/harness/harness.cpp
 ,HarnessMenuTicks,src/harness/harness.cpp,call,GetTickRate
@@ -52535,6 +52544,13 @@ address,function,file,kind,target
 ,ViewPageBits,src/harness/view_fill.cpp,field_write,ViewPageBit::bits
 ,ViewPageBits,src/harness/view_fill.cpp,field_write,ViewPageBit::unit
 ,ViewPageBits,src/harness/view_fill.cpp,function,
+,ViewRecordLoadRadar,src/harness/harness.cpp,call,PrRecording
+,ViewRecordLoadRadar,src/harness/harness.cpp,call,RecordFrameEvent
+,ViewRecordLoadRadar,src/harness/harness.cpp,call,memset
+,ViewRecordLoadRadar,src/harness/harness.cpp,field_write,ViewRawEvent::args
+,ViewRecordLoadRadar,src/harness/harness.cpp,field_write,ViewRawEvent::count
+,ViewRecordLoadRadar,src/harness/harness.cpp,field_write,ViewRawEvent::kind
+,ViewRecordLoadRadar,src/harness/harness.cpp,function,
 ,ViewScanPoses,src/harness/view_fill.cpp,call,R16
 ,ViewScanPoses,src/harness/view_fill.cpp,call,R32
 ,ViewScanPoses,src/harness/view_fill.cpp,call,RRef

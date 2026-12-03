@@ -143,6 +143,15 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def test_a_blit_of_a_name_with_two_live_surfaces_reads_the_newest(self):
+        run = play("blit_second_surface", TINY, display="all")
+        try:
+            lines = (run / "displaylist.txt").read_text().splitlines()
+            blits = [line.split() for line in lines if line.startswith("blit ")]
+            self.assertIn("SAVE%20UNDER#2", [fields[6] for fields in blits if len(fields) > 6])
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_a_clip_past_the_target_draws_inside_it(self):
         for name in ("clip_past_target", "clip_past_target_blit_text"):
             run = play(name)

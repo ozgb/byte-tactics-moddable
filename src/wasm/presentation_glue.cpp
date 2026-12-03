@@ -381,8 +381,7 @@ IMPORT(DisplayBlit)
 {
     FLUSH();
     TEXT("Blit", 0, name);
-    name = PictureName(name);
-    DdBlit(name, a[1].i32, a[2].i32);
+    DdBlit(LogTarget(name), a[1].i32, a[2].i32);
     return nullptr;
 }
 
@@ -1323,6 +1322,7 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.interfaceType = (int)header->interfaceType;
     s_feed.loadRecord.pageBitCount = (int)header->pageBitCount;
     s_feed.loadRecord.difficulty = (int)header->difficulty;
+    s_feed.loadRecord.side = (int)header->side;
     memcpy(s_feed.pageBits, header->pageBits, header->pageBitCount * sizeof(PresentationPageBits));
     memset(&s_phFeed, 0, sizeof s_phFeed);
     s_phFeed.begin = Begin;

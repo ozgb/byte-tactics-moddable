@@ -5984,6 +5984,7 @@ RecordFrameEvent,src/harness/harness.cpp,harness,folder:src/harness/,
 RecordFrameEvents,src/harness/harness.cpp,harness,folder:src/harness/,
 RecordGuiChangedIfScreen,src/state/sim_effects.h,game,default,
 RecordLoad,src/harness/replay.cpp,harness,folder:src/harness/,
+RecordLoadRadarUnits,src/harness/harness.cpp,harness,folder:src/harness/,
 RecordMessage,src/state/sim_effects.h,game,default,
 RecordNanoParticles,src/state/sim_effects.h,game,default,
 RecordPlayerLeft,src/state/sim_effects.h,units,name:Player,units

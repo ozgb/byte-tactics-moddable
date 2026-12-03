@@ -46472,7 +46472,7 @@ address,function,file,kind,target
 ,Display::LockScreen,src/graphics/surface.cpp,global_write,g_screenLocks
 ,DisplayBlit,src/wasm/presentation_glue.cpp,call,DdBlit
 ,DisplayBlit,src/wasm/presentation_glue.cpp,call,DdModelFlush
-,DisplayBlit,src/wasm/presentation_glue.cpp,call,PictureName
+,DisplayBlit,src/wasm/presentation_glue.cpp,call,LogTarget
 ,DisplayBlit,src/wasm/presentation_glue.cpp,call,Text
 ,DisplayBlit,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,DisplayBlit,src/wasm/presentation_glue.cpp,function,
@@ -56473,13 +56473,18 @@ address,function,file,kind,target
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrMatchLoaded
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrRecording
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrSetPageBits
+,HarnessLoadEnded,src/harness/harness.cpp,call,RecordLoadRadarUnits
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ScenarioTable
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ViewPageBits
+,HarnessLoadEnded,src/harness/harness.cpp,call,get
 ,HarnessLoadEnded,src/harness/harness.cpp,call,host_event_set
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::difficulty
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::playerIndex
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollX
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollY
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,OptionsTable::mapName
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Player::info
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,PlayerInfo::side
 ,HarnessLoadEnded,src/harness/harness.cpp,function,
 ,HarnessLoadEnded,src/harness/harness.cpp,global_escape,bits@HarnessLoadEnded
 ,HarnessLoadEnded,src/harness/harness.cpp,global_maybe_written,bits@HarnessLoadEnded
@@ -64271,6 +64276,7 @@ address,function,file,kind,target
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::interfaceType
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::map
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::pageBitCount
+,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::side
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::viewSeed
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::width
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PresentationPageBits::bits
@@ -65618,6 +65624,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::height
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::interfaceType
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::pageBitCount
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::side
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::viewSeed
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::width
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,wl_layout::has_view
@@ -65639,6 +65646,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::height
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::interfaceType
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::pageBitCount
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::side
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::viewSeed
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::width
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,Begin
@@ -70178,6 +70186,30 @@ address,function,file,kind,target
 ,RecordLoad,src/harness/replay.cpp,function,
 ,RecordLoad,src/harness/replay.cpp,global_read,g_seams
 ,RecordLoad,src/harness/replay.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [FilesSeam::LengthByName]
+,RecordLoadRadarUnits,src/harness/harness.cpp,call,HarnessViewRadar
+,RecordLoadRadarUnits,src/harness/harness.cpp,call,SimCapture
+,RecordLoadRadarUnits,src/harness/harness.cpp,call,SimEvents
+,RecordLoadRadarUnits,src/harness/harness.cpp,call,memset
+,RecordLoadRadarUnits,src/harness/harness.cpp,call,operator=
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_escape,SimRadarArena::bytes
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,LosRadarSeam::RecordRadarUnits
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,RadarDrawCapture::projectileCount
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,RadarDrawCapture::unitCount
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,Seams::los_radar
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,SimEvent::args
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,SimEventQueue::records
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,SimEventQueue::tail
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,SimRadarArena::dropped
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,SimRadarArena::highWater
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_read,SimRadarArena::used
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_write,SimEventQueue::records
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_write,SimEventQueue::tail
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_write,SimRadarArena::dropped
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_write,SimRadarArena::highWater
+,RecordLoadRadarUnits,src/harness/harness.cpp,field_write,SimRadarArena::used
+,RecordLoadRadarUnits,src/harness/harness.cpp,function,
+,RecordLoadRadarUnits,src/harness/harness.cpp,global_read,g_seams
+,RecordLoadRadarUnits,src/harness/harness.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarUnits]
 ,RecordMessage,src/state/sim_effects.h,call,RecordSimEvent
 ,RecordMessage,src/state/sim_effects.h,function,
 ,RecordNanoParticles,src/state/sim_effects.h,call,RecordNanoParticles

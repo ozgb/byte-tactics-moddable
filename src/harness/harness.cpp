@@ -31,6 +31,7 @@
 #include "../quirks/quirks.h"
 #include "../wasm/modules.h"
 #include "../state/sim_events.h"
+#include "../state/sim_radar.h"
 #include "../units/movement_class.h"
 #include "../map/pass_map.h"
 #include "../state/sim_globals.h"
@@ -2161,15 +2162,41 @@ void HarnessLoadBegins()
     WriteSetupLog();
 }
 
+static void RecordLoadRadarUnits()
+{
+    SimEventQueue& q = SimEvents();
+    SimRadarArena& arena = SimCapture();
+    const unsigned tail = q.tail;
+    const unsigned used = arena.used;
+    const unsigned dropped = arena.dropped;
+    const unsigned highWater = arena.highWater;
+    const SimEvent slot = q.records[tail % SIM_EVENT_CAPACITY];
+    g_seams.los_radar->RecordRadarUnits();
+    if (q.tail == tail + 1 && arena.used > used) {
+        const unsigned char* at = arena.bytes + q.records[tail % SIM_EVENT_CAPACITY].args[0];
+        const RadarDrawCapture* head = (const RadarDrawCapture*)at;
+        unsigned size = (unsigned)sizeof(RadarDrawCapture) + head->unitCount * (unsigned)sizeof(RadarUnitCapture) +
+                        head->projectileCount * (unsigned)sizeof(RadarProjectileCapture);
+        HarnessViewRadar(SIM_EVENT_RADAR_UNITS, 0, at, size);
+    }
+    memset(arena.bytes + used, 0, arena.used - used);
+    arena.used = used;
+    arena.dropped = dropped;
+    arena.highWater = highWater;
+    q.records[tail % SIM_EVENT_CAPACITY] = slot;
+    q.tail = tail;
+}
+
 void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
         PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
-                      (int)g_game->difficulty);
+                      (int)g_game->difficulty, (int)g_game->players_1b63[g_game->playerIndex].info.get()->side);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];
         unsigned count = ViewPageBits(bits, 5001);
         PrSetPageBits(bits, count > 5001 ? 5002 : count);
+        RecordLoadRadarUnits();
     }
     if (s_loadEnded != nullptr)
         host_event_set(s_loadEnded);

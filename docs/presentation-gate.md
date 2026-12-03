@@ -215,7 +215,7 @@ What the host puts in the module's memory:
   slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
   than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
-- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`) and `difficulty`, passed to `Load`
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`), `difficulty` and `side`, passed to `Load`
   once, before the first frame is hosted.
 
 `Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The
@@ -240,7 +240,7 @@ is not judged on it: the recorded match plays all the same, and `matchEvent` is 
 **The names of surfaces.** A module names a surface as the game does (`docs/display-log.md`, "Names"), and never spells a log suffix. When
 it makes a surface of a name that a live surface of the module already has (`TargetCreate` of `SAVE%20UNDER` while one is up), the
 glue gives the new one the log name `SAVE%20UNDER#2` (the smallest `#n` from 2 that no live surface has), and `Target`, `TargetFree`,
-`Copy` and the `target:` pictures of a name mean the newest live surface of that name, as the dialogs of the game nest, so a module
+`Copy`, the source of `Blit` and the `target:` pictures of a name mean the newest live surface of that name, as the dialogs of the game nest, so a module
 frees the second before the first. `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in
 `#n` is taken as given, and makes the lower ones if the glue has none.
 

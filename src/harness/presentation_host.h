@@ -23,6 +23,7 @@ enum PhViewMode {
 
 struct PhHeader {
     unsigned difficulty;
+    unsigned side;
     unsigned viewSeed;
     unsigned width;
     unsigned height;

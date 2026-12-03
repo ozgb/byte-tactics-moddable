@@ -45,7 +45,8 @@ class Store:
         self.calls.append(args)
         tag, files = args[3], [Path(f) for f in args[7:]]
         assert all(f.is_file() and not f.is_symlink() and f.is_relative_to(root / "build") for f in files)
-        assert os.name == "nt" or all(f.parent.stat().st_mode & 0o050 == 0o050 for f in files), "the broker's user cannot read the stage"
+        assert os.name == "nt" or all(f.parent.stat().st_mode & 0o777 == 0o755 and f.stat().st_mode & 0o777 == 0o644
+                                      for f in files), "the broker's user cannot read the stage"
         names = [sha(f.read_bytes()) for f in files]
         if self.refuse or any((n, tag) in self.assets for n in names):
             return mock.Mock(returncode=1, stderr="refused", stdout="")
@@ -83,6 +84,7 @@ class Recordings(unittest.TestCase):
                      f"{good}  1  /reference/presentation/a/b  {OLD}", f"{good}  1  reference/presentation//a/b  {OLD}",
                      f"{good}  1  reference/presentation/a  {OLD}", f"{good}  1  reference/other/a/b  {OLD}",
                      f"{good}  1  reference/presentation/a/b", f"{good}  1  reference/presentation/a/b  v1.0",
+                     f"{good}  1  reference/presentation/a/b c  {OLD}", f"{good}  1  reference/presentation/a/\x00b  {OLD}",
                      f"{good}  1  reference/presentation/a/b  recordings-../x"):
             with self.subTest(line=line), self.assertRaises(recordings.Error):
                 recordings.parse_manifest(line + "\n")
@@ -230,6 +232,36 @@ class Recordings(unittest.TestCase):
                                         "reference/presentation/b/scopes.txt.xz": (sha(b"newer"), tag)})
         self.assertTrue((self.cache / sha(b"new")).is_file())
         self.assertEqual(list((self.root / "build").iterdir()), [])
+
+    def test_the_staged_files_are_readable_whatever_the_umask(self):
+        self.place()
+        self.regenerate()
+        store = Store(self)
+        old = os.umask(0o077)
+        self.addCleanup(os.umask, old)
+        self.assertEqual(recordings.push(self.root, "o/r")[1], 1)
+        self.assertEqual(len(store.calls), 1)
+
+    def test_push_refuses_a_path_the_manifest_cannot_name_before_it_uploads(self):
+        self.place()
+        self.regenerate()
+        before = (self.root / recordings.MANIFEST).read_text()
+        store = Store(self)
+        for path in ("reference/presentation/a/scopes copy.xz", "reference/presentation/my scenario/scopes.txt.xz",
+                     "reference/presentation/stray.xz", "reference/presentation/a/tab\there.xz",
+                     "reference/presentation/a/line\nbreak.xz", "reference/presentation/a/no\u00a0break.xz",
+                     "reference/presentation/a/back\\slash.xz"):
+            if os.name == "nt" and (not path.isprintable() or "\\" in path):
+                continue
+            with self.subTest(path=path):
+                self.regenerate(path, b"odd")
+                with self.assertRaises(recordings.Error) as raised:
+                    recordings.push(self.root, "o/r")
+                self.assertIn("cannot name", str(raised.exception))
+                (self.root / path).unlink()
+        self.assertEqual((store.calls, store.asked), ([], 0))
+        self.assertEqual((self.root / recordings.MANIFEST).read_text(), before)
+        self.assertFalse((self.cache / sha(b"new")).exists())
 
     def test_push_with_nothing_changed_creates_nothing(self):
         self.place()

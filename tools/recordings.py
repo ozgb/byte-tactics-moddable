@@ -75,9 +75,9 @@ def sha256_of(path: Path) -> str:
 
 
 def safe_path(path: str) -> bool:
-    """Whether `path` is a normalised relative path of a file under reference/presentation/."""
+    """Whether `path` is a normalised relative path of a file in a directory under reference/presentation/ that a manifest line can hold: printable, with no space."""
     parts = PurePosixPath(path).parts
-    return "\\" not in path and path == "/".join(parts) and parts[:-1][:2] == ("reference", "presentation") and len(parts) > 3 \
+    return path.isprintable() and " " not in path and "\\" not in path and path == "/".join(parts) and parts[:-1][:2] == ("reference", "presentation") and len(parts) > 3 \
         and all(part not in ("", ".", "..") for part in parts)
 
 
@@ -267,6 +267,7 @@ def upload(root: Path, tag: str, files: dict[str, Path], repo: str = REPO) -> in
         os.chmod(stage, 0o755)
         for sha, path in files.items():
             shutil.copyfile(path, Path(stage) / sha)
+            os.chmod(Path(stage) / sha, 0o644)
             if sha256_of(Path(stage) / sha) != sha:
                 raise Error(f"{path.relative_to(root).as_posix()} changed while it was being pushed: run `{PUSH_COMMAND}` again")
         shas = sorted(files)
@@ -292,6 +293,11 @@ def push(root: Path = ROOT, repo: str = REPO) -> tuple[int, int, list[str]]:
     local = local_recordings(root)
     if not local:
         raise Error(f"no recordings under {TREE}")
+    unnameable = [path for _, _, path in local if not safe_path(path)]
+    if unnameable:
+        extra = f" (and {len(unnameable) - 1} more)" if len(unnameable) > 1 else ""
+        raise Error(f"{unnameable[0]!r}{extra}: {MANIFEST} cannot name this file (a recording lies in a directory under {TREE}/, "
+                    "its path printable and with no space): move or delete it, nothing was uploaded")
     before = read_manifest(root)
     kept = {(sha, path): tag for sha, _, path, tag in before}
     named = {sha: tag for sha, _, _, tag in before}

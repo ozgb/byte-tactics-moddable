@@ -124,6 +124,7 @@ void RegisterUnitOrders(void);
 
 #include "../util/math.h"
 #include "../harness/harness.h"
+#include "scheduler.h"
 #include "settings.h"
 #include "../frontend/skirmish_menu.h"
 #include "game_state.h"
@@ -441,7 +442,7 @@ tail:
     g_seams.players->RebuildAIFeatureCells();
     DrainSimEvents();
     if (HarnessLoadRadarBegin()) {
-        g_seams.los_radar->RecordRadarUnits();
+        SchedRecordRadarUnits();
         HarnessLoadRadarEnd();
     }
 

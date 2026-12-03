@@ -372,6 +372,12 @@ void SchedPlayersPhase(RandStream stream)
     g_seams.players->UpdatePlayersFinish();
 }
 
+void SchedRecordRadarUnits()
+{
+    SchedDeliver(SCHED_LOS_RADAR);
+    g_seams.los_radar->RecordRadarUnits();
+}
+
 void SchedExpireEyeballs()
 {
     SchedDeliver(SCHED_LOS_RADAR);

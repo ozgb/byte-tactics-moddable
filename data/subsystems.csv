@@ -4610,6 +4610,8 @@ HarnessGameSeed,src/harness/harness.cpp,harness,folder:src/harness/,
 HarnessInit,src/harness/harness.cpp,harness,folder:src/harness/,
 HarnessLoadBegins,src/harness/harness.cpp,harness,folder:src/harness/,
 HarnessLoadEnded,src/harness/harness.cpp,harness,folder:src/harness/,
+HarnessLoadRadarBegin,src/harness/harness.cpp,harness,folder:src/harness/,
+HarnessLoadRadarEnd,src/harness/harness.cpp,harness,folder:src/harness/,
 HarnessLosRadarEvent,src/harness/harness.cpp,harness,folder:src/harness/,
 HarnessMapEvent,src/harness/harness.cpp,harness,folder:src/harness/,
 HarnessMapName,src/harness/harness.cpp,harness,folder:src/harness/,
@@ -5984,7 +5986,6 @@ RecordFrameEvent,src/harness/harness.cpp,harness,folder:src/harness/,
 RecordFrameEvents,src/harness/harness.cpp,harness,folder:src/harness/,
 RecordGuiChangedIfScreen,src/state/sim_effects.h,game,default,
 RecordLoad,src/harness/replay.cpp,harness,folder:src/harness/,
-RecordLoadRadarUnits,src/harness/harness.cpp,harness,folder:src/harness/,
 RecordMessage,src/state/sim_effects.h,game,default,
 RecordNanoParticles,src/state/sim_effects.h,game,default,
 RecordPlayerLeft,src/state/sim_effects.h,units,name:Player,units
@@ -6345,6 +6346,7 @@ SchedPhaseBoundary,src/game/scheduler.cpp,game,default:src/game/,
 SchedPlayersPhase,src/game/scheduler.cpp,game,phase:UpdatePlayers,game
 SchedProjectilesPhase,src/game/scheduler.cpp,game,name:Projectile,game
 SchedPublish,src/game/scheduler.cpp,game,default:src/game/,
+SchedRecordRadarUnits,src/game/scheduler.cpp,los_radar,name:Radar,
 SchedRoutes,src/game/routes.cpp,game,default:src/game/,
 SchedUnitsPhase,src/game/scheduler.cpp,game,phase:UpdateAllUnits,game
 SchedWindPhase,src/game/scheduler.cpp,game,name:Wind,game

@@ -2163,11 +2163,13 @@ void HarnessLoadBegins()
     WriteSetupLog();
 }
 
-static unsigned s_loadRadarTail;
-static unsigned s_loadRadarUsed;
-static unsigned s_loadRadarDropped;
-static unsigned s_loadRadarHighWater;
-static SimEvent s_loadRadarSlot;
+static struct {
+    unsigned tail;
+    unsigned used;
+    unsigned dropped;
+    unsigned highWater;
+    SimEvent slot;
+} s_loadRadar;
 
 int __stdcall HarnessLoadRadarBegin()
 {
@@ -2175,11 +2177,11 @@ int __stdcall HarnessLoadRadarBegin()
         return 0;
     SimEventQueue& q = SimEvents();
     SimRadarArena& arena = SimCapture();
-    s_loadRadarTail = q.tail;
-    s_loadRadarUsed = arena.used;
-    s_loadRadarDropped = arena.dropped;
-    s_loadRadarHighWater = arena.highWater;
-    s_loadRadarSlot = q.records[q.tail % SIM_EVENT_CAPACITY];
+    s_loadRadar.tail = q.tail;
+    s_loadRadar.used = arena.used;
+    s_loadRadar.dropped = arena.dropped;
+    s_loadRadar.highWater = arena.highWater;
+    s_loadRadar.slot = q.records[q.tail % SIM_EVENT_CAPACITY];
     return 1;
 }
 
@@ -2187,19 +2189,19 @@ void __stdcall HarnessLoadRadarEnd()
 {
     SimEventQueue& q = SimEvents();
     SimRadarArena& arena = SimCapture();
-    const unsigned tail = s_loadRadarTail;
-    if (q.tail == tail + 1 && arena.used > s_loadRadarUsed) {
+    const unsigned tail = s_loadRadar.tail;
+    if (q.tail == tail + 1 && arena.used > s_loadRadar.used) {
         const unsigned char* at = arena.bytes + q.records[tail % SIM_EVENT_CAPACITY].args[0];
         const RadarDrawCapture* head = (const RadarDrawCapture*)at;
         unsigned size = (unsigned)sizeof(RadarDrawCapture) + head->unitCount * (unsigned)sizeof(RadarUnitCapture) +
                         head->projectileCount * (unsigned)sizeof(RadarProjectileCapture);
         HarnessViewRadar(SIM_EVENT_RADAR_UNITS, 0, at, size);
     }
-    memset(arena.bytes + s_loadRadarUsed, 0, arena.used - s_loadRadarUsed);
-    arena.used = s_loadRadarUsed;
-    arena.dropped = s_loadRadarDropped;
-    arena.highWater = s_loadRadarHighWater;
-    q.records[tail % SIM_EVENT_CAPACITY] = s_loadRadarSlot;
+    memset(arena.bytes + s_loadRadar.used, 0, arena.used - s_loadRadar.used);
+    arena.used = s_loadRadar.used;
+    arena.dropped = s_loadRadar.dropped;
+    arena.highWater = s_loadRadar.highWater;
+    q.records[tail % SIM_EVENT_CAPACITY] = s_loadRadar.slot;
     q.tail = tail;
 }
 

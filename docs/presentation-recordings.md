@@ -160,7 +160,7 @@ since the logic takes its snapshot for the viewed player.
 
 **The removal's events.** The events of the tick that ends the match are in the frame that tick draws, the one with
 `matchEvent` 2: `frontend-endgame` frame 305 holds 7. A run without `after_end` draws no frame after that tick, so there
-they are in no frame. After the frame with `matchEvent` 2, the game removes every unit of the match (`ShutdownIngameSystems`),
+they are in no frame. After the frame with `matchEvent` 2, the game removes every unit of the match,
 and the events that removal raises are in the first frame drawn after it (`steps` 0, no view), with the tick that ended the
 match, kept by the same rule as the others but judged when they are raised, as the load's are. In game types 1 and 2 that
 is the frame after the one with `matchEvent` 2; in game type 3 the game first waits until it has sent its pending view

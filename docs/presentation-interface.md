@@ -92,7 +92,7 @@ number from the view stream.
 
 **The match's end.** The events of the tick that ends the match come with the frame that tick draws, the one with
 `PRESENTATION_MATCH_ENDED`, as the events of any tick do. After that frame is drawn, 3.1c removes every unit of the match
-(`ShutdownIngameSystems`, which also runs when a match is quit from the exit menu, restarted or replaced by a loaded game),
+(as it does when a match is quit from the exit menu, restarted or replaced by a loaded game),
 and the removal raises sim events. Every event raised after the tick that ends the match comes, with that tick, in the input
 of the first frame drawn after it is raised, kept by the same rule as the others but judged when it is raised, as the load's
 are: one raised before the `PRESENTATION_MATCH_ENDED` frame is drawn in that frame, after the tick's events (no stored

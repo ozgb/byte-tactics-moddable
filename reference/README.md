@@ -802,7 +802,7 @@ the end of a match (`RunEndGameState`, the fade and the statistics screen, which
 entering before it) and the harness's `after_end`.
 
 `endgame-army` (#1549) is in it by hand, 30 ticks and the 4 frames after them: it is the only scenario whose match ends with
-units besides a commander, so the only one where the removal of every unit after the end (`ShutdownIngameSystems`) kills
+units besides a commander, so the only one where the removal of every unit after the end kills
 units by commander death and explodes them, and whose presentation recording holds those events.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays

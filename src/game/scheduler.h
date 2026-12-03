@@ -26,7 +26,6 @@ void SchedExplosionsPhase();
 void SchedFeaturesPhase();
 void SchedPlayersPhase(RandStream stream);
 void SchedExpireEyeballs();
-void SchedRecordRadarUnits();
 void SchedWindPhase(RandStream stream);
 void SchedMeteorsPhase();
 

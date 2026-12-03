@@ -6346,7 +6346,6 @@ SchedPhaseBoundary,src/game/scheduler.cpp,game,default:src/game/,
 SchedPlayersPhase,src/game/scheduler.cpp,game,phase:UpdatePlayers,game
 SchedProjectilesPhase,src/game/scheduler.cpp,game,name:Projectile,game
 SchedPublish,src/game/scheduler.cpp,game,default:src/game/,
-SchedRecordRadarUnits,src/game/scheduler.cpp,los_radar,name:Radar,
 SchedRoutes,src/game/routes.cpp,game,default:src/game/,
 SchedUnitsPhase,src/game/scheduler.cpp,game,phase:UpdateAllUnits,game
 SchedWindPhase,src/game/scheduler.cpp,game,name:Wind,game

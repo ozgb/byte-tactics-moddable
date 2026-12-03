@@ -322,7 +322,7 @@ LOS_RADAR = Pilot(
            "SoundHeardMask", "GetVisibleEnemiesInRadius", "HasReadyUnitInRange", "IsPointVisible",
            "GetSeenUnitsInRadius", "RegionSize", "SightCache", "WriteState"),
     engine_files=(SCHEDULER_FILE, LOS_RADAR_GLUE_FILE, REPLAY_HOOKS_FILE, *WASM_GLUE_FILES),
-    engine_functions=(("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp")),
+    engine_functions=(("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"), ("LoadMatch", "src/game/game_load.cpp")),
     allowed_indirect=("MapSeam::GetGroundHeight", "LosRadarSeam::IsPointVisible"),
     filler_locals=(("IsUnitVisibleToPlayer", "Vec3"), ("IsUnitVisibleToPlayer", "<anon>")),
     rowless_calls=("operator bool", "BlockVector::Begin", "BlockVector::End", "empty", "operator[]", "push_back", "size", "BlockVector::Size", "sprintf"),

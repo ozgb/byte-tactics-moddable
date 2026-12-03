@@ -716,7 +716,6 @@ game,harness,shared_write,Vec3::y,6
 game,harness,shared_write,Vec3::z,9
 game,harness,shared_write,WeaponsEventHeader::kind,1
 game,harness,shared_write,WeaponsEventHeader::unit,1
-game,los_radar,call,SchedRecordRadarUnits,1
 game,los_radar,indirect,ExpireEyeballs,1
 game,los_radar,indirect,FreeMapResources,1
 game,los_radar,indirect,GetMapCellAtPosition,1
@@ -1795,7 +1794,7 @@ harness,game,shared_write,LoadingFlags::value,1
 harness,game,shared_write,LosRadarSeam::ClampWorldPosToTerrain,2
 harness,game,shared_write,LosRadarSeam::GetMapCell,1
 harness,game,shared_write,LosRadarSeam::RecordRadarMapped,1
-harness,game,shared_write,LosRadarSeam::RecordRadarUnits,1
+harness,game,shared_write,LosRadarSeam::RecordRadarUnits,2
 harness,game,shared_write,LosRadarSeam::RefreshUnitIndex,1
 harness,game,shared_write,LosRadarSeam::SoundHeardMask,2
 harness,game,shared_write,LosRadarSeam::UpdateSensorRadarAndCloak,1
@@ -1826,7 +1825,7 @@ harness,game,shared_write,ScriptsSeam::RunScripts,1
 harness,game,shared_write,Seams::ai,3
 harness,game,shared_write,Seams::economy,4
 harness,game,shared_write,Seams::features,6
-harness,game,shared_write,Seams::los_radar,10
+harness,game,shared_write,Seams::los_radar,11
 harness,game,shared_write,Seams::map,7
 harness,game,shared_write,Seams::mission,21
 harness,game,shared_write,Seams::movement,2
@@ -1868,14 +1867,14 @@ harness,los_radar,shared_write,Game::numPlayers,1
 harness,los_radar,shared_write,Game::playerIndex,14
 harness,los_radar,shared_write,Game::ticks,6
 harness,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
-harness,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,2
+harness,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
 harness,los_radar,shared_write,MapSeam::GetGroundHeight,1
 harness,los_radar,shared_write,MissionSeam::GetMissionParams,2
 harness,los_radar,shared_write,NetworkSeam::BroadcastPlayerInfo,3
 harness,los_radar,shared_write,Player::type,2
 harness,los_radar,shared_write,PlayerInfo::color,2
 harness,los_radar,shared_write,Seams::features,2
-harness,los_radar,shared_write,Seams::los_radar,3
+harness,los_radar,shared_write,Seams::los_radar,2
 harness,los_radar,shared_write,Seams::map,3
 harness,los_radar,shared_write,Seams::mission,2
 harness,los_radar,shared_write,Seams::network,3
@@ -2768,7 +2767,6 @@ los_radar,game,call,PlayersPublishSetCheats,1
 los_radar,game,call,PublishWindMeteorsLimits,1
 los_radar,game,call,RecordMessage,3
 los_radar,game,call,RecordSimEvent,2
-los_radar,game,call,SchedDeliver,1
 los_radar,game,call,SimAlloc,1
 los_radar,game,call,SimAllocTagged,1
 los_radar,game,call,SimBlockTrack,1
@@ -4338,7 +4336,7 @@ platform,game,shared_write,Game::data_148eb,1
 platform,game,shared_write,LosRadarSeam::ClampWorldPosToTerrain,2
 platform,game,shared_write,LosRadarSeam::GetMapCell,1
 platform,game,shared_write,LosRadarSeam::RecordRadarMapped,1
-platform,game,shared_write,LosRadarSeam::RecordRadarUnits,1
+platform,game,shared_write,LosRadarSeam::RecordRadarUnits,2
 platform,game,shared_write,LosRadarSeam::RefreshUnitIndex,1
 platform,game,shared_write,LosRadarSeam::SoundHeardMask,2
 platform,game,shared_write,LosRadarSeam::UpdateSensorRadarAndCloak,1
@@ -4365,7 +4363,7 @@ platform,game,shared_write,ScriptsSeam::RunScripts,1
 platform,game,shared_write,Seams::ai,3
 platform,game,shared_write,Seams::economy,4
 platform,game,shared_write,Seams::features,6
-platform,game,shared_write,Seams::los_radar,10
+platform,game,shared_write,Seams::los_radar,11
 platform,game,shared_write,Seams::map,7
 platform,game,shared_write,Seams::mission,21
 platform,game,shared_write,Seams::movement,2
@@ -4619,13 +4617,13 @@ platform,los_radar,indirect,CmdRadar,1
 platform,los_radar,shared_write,Game::loadProgress,1
 platform,los_radar,shared_write,Game::losTable,1
 platform,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
-platform,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,2
+platform,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
 platform,los_radar,shared_write,MapSeam::GetGroundHeight,1
 platform,los_radar,shared_write,MissionSeam::GetMissionParams,2
 platform,los_radar,shared_write,Point16::x,5
 platform,los_radar,shared_write,Point16::y,5
 platform,los_radar,shared_write,Seams::features,2
-platform,los_radar,shared_write,Seams::los_radar,3
+platform,los_radar,shared_write,Seams::los_radar,2
 platform,los_radar,shared_write,Seams::map,3
 platform,los_radar,shared_write,Seams::mission,2
 platform,los_radar,shared_write,TdfFile::current,3
@@ -6537,7 +6535,7 @@ seams,game,shared_write,FeaturesSeam::UpdateFeatures,1
 seams,game,shared_write,LosRadarSeam::ClampWorldPosToTerrain,2
 seams,game,shared_write,LosRadarSeam::GetMapCell,1
 seams,game,shared_write,LosRadarSeam::RecordRadarMapped,1
-seams,game,shared_write,LosRadarSeam::RecordRadarUnits,1
+seams,game,shared_write,LosRadarSeam::RecordRadarUnits,2
 seams,game,shared_write,LosRadarSeam::RefreshUnitIndex,1
 seams,game,shared_write,LosRadarSeam::SoundHeardMask,2
 seams,game,shared_write,LosRadarSeam::UpdateSensorRadarAndCloak,1
@@ -6579,7 +6577,7 @@ seams,game,shared_write,ScriptsSeam::RunScripts,1
 seams,game,shared_write,Seams::ai,3
 seams,game,shared_write,Seams::economy,4
 seams,game,shared_write,Seams::features,6
-seams,game,shared_write,Seams::los_radar,10
+seams,game,shared_write,Seams::los_radar,11
 seams,game,shared_write,Seams::map,7
 seams,game,shared_write,Seams::mission,21
 seams,game,shared_write,Seams::movement,2
@@ -6814,7 +6812,7 @@ seams,harness,shared_write,WindMeteorsSeam::Apply,2
 seams,los_radar,indirect,ApplyLosRadarEvent,1
 seams,los_radar,indirect,GetMapCell,1
 seams,los_radar,shared_write,LosRadarSeam::RecordRadarMapped,1
-seams,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,2
+seams,los_radar,shared_write,LosRadarSeam::RecordRadarUnits,1
 seams,los_radar,shared_write,MapSeam::GetGroundHeight,1
 seams,los_radar,shared_write,MissionSeam::GetMissionParams,2
 seams,los_radar,shared_write,NetworkSeam::BroadcastPlayerInfo,3
@@ -6822,7 +6820,7 @@ seams,los_radar,shared_write,Point16::x,5
 seams,los_radar,shared_write,Point16::y,5
 seams,los_radar,shared_write,Ref<Unit>::offset,2
 seams,los_radar,shared_write,Seams::features,2
-seams,los_radar,shared_write,Seams::los_radar,3
+seams,los_radar,shared_write,Seams::los_radar,2
 seams,los_radar,shared_write,Seams::map,3
 seams,los_radar,shared_write,Seams::mission,2
 seams,los_radar,shared_write,Seams::network,3

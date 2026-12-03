@@ -31456,7 +31456,6 @@ address,function,file,kind,target
 0x497180,LoadMatch,src/game/game_load.cpp,call,PacketManager::SendAllQueued
 0x497180,LoadMatch,src/game/game_load.cpp,call,RandomInt
 0x497180,LoadMatch,src/game/game_load.cpp,call,ReportGameEvent
-0x497180,LoadMatch,src/game/game_load.cpp,call,SchedRecordRadarUnits
 0x497180,LoadMatch,src/game/game_load.cpp,call,SeedRandom
 0x497180,LoadMatch,src/game/game_load.cpp,call,SetCameraPosition
 0x497180,LoadMatch,src/game/game_load.cpp,call,SpawnCommanderAtStartPos
@@ -31503,6 +31502,7 @@ address,function,file,kind,target
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,LoadingPlayerRecord::kind
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,LoadingPlayerRecord::startPos
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,LoadingPlayerRecord::team
+0x497180,LoadMatch,src/game/game_load.cpp,field_read,LosRadarSeam::RecordRadarUnits
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,MissionSeam::GetGameType
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,MissionSeam::GetStartPosition
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,MissionSeam::LoadMissionByName
@@ -31523,6 +31523,7 @@ address,function,file,kind,target
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,PlayersSeam::LoadPlayerControllers
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,PlayersSeam::RebuildAIFeatureCells
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,PlayersSeam::UpdatePlayersOnStream
+0x497180,LoadMatch,src/game/game_load.cpp,field_read,Seams::los_radar
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,Seams::mission
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,Seams::players
 0x497180,LoadMatch,src/game/game_load.cpp,field_read,Seams::units
@@ -31562,6 +31563,7 @@ address,function,file,kind,target
 0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,"indirect via int (*)(Vec3 *, int) __attribute__((stdcall)) [MissionSeam::GetStartPosition]"
 0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [MissionSeam::LoadMissionByName]
 0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,indirect via unsigned short (*)(const char *) __attribute__((stdcall)) [UnitsSeam::FindUnitTypeId]
+0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarUnits]
 0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [PlayersSeam::InitPlayerResources]
 0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [PlayersSeam::RebuildAIFeatureCells]
 0x497180,LoadMatch,src/game/game_load.cpp,indirect_call,indirect via void (*)(HapiBank *) __attribute__((stdcall)) [PlayersSeam::LoadPlayerControllers]
@@ -73365,12 +73367,6 @@ address,function,file,kind,target
 ,SchedPublish,src/game/scheduler.cpp,global_read,s_inTick
 ,SchedPublish,src/game/scheduler.cpp,global_read,s_publishDepth@src/game/scheduler.cpp
 ,SchedPublish,src/game/scheduler.cpp,indirect_call,"indirect via void (*const)(const void *, unsigned int) __attribute__((stdcall)) [SchedRoute::handler]"
-,SchedRecordRadarUnits,src/game/scheduler.cpp,call,SchedDeliver
-,SchedRecordRadarUnits,src/game/scheduler.cpp,field_read,LosRadarSeam::RecordRadarUnits
-,SchedRecordRadarUnits,src/game/scheduler.cpp,field_read,Seams::los_radar
-,SchedRecordRadarUnits,src/game/scheduler.cpp,function,
-,SchedRecordRadarUnits,src/game/scheduler.cpp,global_read,g_seams
-,SchedRecordRadarUnits,src/game/scheduler.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [LosRadarSeam::RecordRadarUnits]
 ,SchedRoutes,src/game/routes.cpp,deref_write,*int
 ,SchedRoutes,src/game/routes.cpp,function,
 ,SchedRoutes,src/game/routes.cpp,global_escape,s_routes@src/game/routes.cpp

@@ -61,7 +61,7 @@ an integer is written as one (`1`, not `1.0` or `true`), and `null` is not `0`.
 | `lengthbyname` | name | `LengthByName` |
 | `readat` | name, position, size | `ReadAt` into a buffer of `size` zero bytes: the SHA-256 of all `size` bytes of the buffer afterwards, or `null` when it returns no buffer |
 | `load` | name | `Load`: `[size, sha]` with the size it stores and the SHA-256 of the data, or `[size, null]` when it returns no data (`size` is then what it stored: -1) |
-| `find` | path, state, recursive | `FindFirst` then `FindNext` until it fails, then `FindClose`: a list of `[name, attributes, size]`, where attributes keeps only the read-only (0x01) and directory (0x10) bits |
+| `find` | path, state, recursive | `FindFirst` then `FindNext` until it fails, then `FindClose`: a list of `[name, attributes, size]`, where attributes keeps only the read-only (0x01) and directory (0x10) bits (the record they fill, and what `state` and `recursive` select: `docs/module-abi.md`, section 17) |
 | `count` | path, flag | `CountDirectoryEntries` |
 | `list` | path, directories only | `ListDirectory`: the list of names |
 | `tree` | path, pattern, state, recursive | `FindFilesRecursive`: the list of paths |

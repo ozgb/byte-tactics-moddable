@@ -789,7 +789,7 @@ pathfinding,WriteCells,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteCells@?A0x@@YGXPBUS
 pathfinding,WriteNodes,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteNodes@?A0x@@YGXPBUStateWriter@@PAVPathfinder@@@Z,0,test-only
 pathfinding,WriteRequest,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteRequest@?A0x@@YGXPBUStateWriter@@HHPBUPathRequest@@I@Z,0,demo: hpa
 pathfinding,WriteSearch,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteSearch@?A0x@@YGXPBUStateWriter@@PAUHpaView@?A0x@@@Z,0,demo: hpa
-platform,*,,1451,374,15099,3154,4412,921,,89,
+platform,*,,1454,374,15222,3154,4484,921,,89,
 platform,AbortProgram,src/debug/debug_lib.cpp,1,0,0,0,0,0,?AbortProgram@@YGXXZ,0,
 platform,ActiveName,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ActiveName@?A0x@@YGPBDXZ,0,
 platform,AddAnimplayPointer,src/game/data_files.cpp,0,0,0,0,0,0,?AddAnimplayPointer@@YGXPAX@Z,1,
@@ -1703,6 +1703,7 @@ platform,LoadedImage::GetFpoRecordCount,src/host/win32/crash.cpp,1,0,0,0,0,0,?Ge
 platform,LoadedImage::GetFpoRecords,src/host/win32/crash.cpp,1,0,0,0,0,0,?GetFpoRecords@LoadedImage@@QAEPAUFpoRecord@@XZ,0,
 platform,LoadedImage::LoadedImage,src/host/win32/crash.cpp,1,0,0,0,0,0,??0LoadedImage@@QAE@PAX@Z,0,
 platform,LoaderFatal,src/wasm/modules.cpp,1,0,0,0,0,0,?LoaderFatal@?A0x@@YGXPBD0@Z,0,
+platform,LogTarget,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?LogTarget@?A0x@@YGPBDPBD@Z,0,wasm
 platform,LookupBlockSize,src/debug/debug_lib.cpp,1,0,0,0,0,0,?LookupBlockSize@@YAII@Z,0,
 platform,LosRadarTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?LosRadarTimeNative@?A0x@@YGXXZ,0,
 platform,LosRadarUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?LosRadarUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,
@@ -1718,6 +1719,7 @@ platform,MapUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?MapUseSeam@?A0x@@YGXPA
 platform,MappedFile::CloseMappedFile,src/host/win32/crash.cpp,0,0,0,0,0,0,?CloseMappedFile@MappedFile@@QAEXXZ,1,
 platform,MappedFile::MappedFile,src/host/win32/crash.cpp,1,0,0,0,0,0,??0MappedFile@@QAE@PBD@Z,0,
 platform,MappedFile::OpenMappedFile,src/host/win32/crash.cpp,1,0,0,0,0,0,?OpenMappedFile@MappedFile@@QAEXPBD@Z,0,
+platform,MatchText,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?MatchText@?A0x@@YGPBDIHPAPBD@Z,0,wasm
 platform,MemFussyAtexitHandler,src/debug/debug_lib.cpp,0,0,0,0,0,0,?MemFussyAtexitHandler@@YGXXZ,1,
 platform,MemSetAtexitHandler,src/debug/debug_lib.cpp,0,0,0,0,0,0,?MemSetAtexitHandler@@YGXXZ,1,
 platform,Memory,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?Memory@?A0x@@YGPAEXZ,0,
@@ -1743,6 +1745,7 @@ platform,OrdersTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?OrdersTimeNative
 platform,OrdersUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?OrdersUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,
 platform,PathfindingTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PathfindingTimeNative@?A0x@@YGXXZ,0,
 platform,PathfindingUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PathfindingUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,
+platform,PictureName,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PictureName@?A0x@@YGPBDPBD@Z,0,wasm
 platform,PlayersTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PlayersTimeNative@?A0x@@YGXXZ,0,
 platform,PlayersUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PlayersUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,
 platform,PointerError,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PointerError@?A0x@@YGPBDPBDH@Z,0,
@@ -2016,7 +2019,7 @@ players,VictoryUnitTypePassesX::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?Save
 players,VictoryUnitTypePassesZ::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,VictoryUnitTypePassesZ::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,WriteCondition,src/game/players.cpp,1,0,0,0,0,0,?WriteCondition@@YGXPBUStateWriter@@PBDPAVMissionCondition@@@Z,0,test-only
-presentation,*,,1156,763,31778,16296,12126,5099,,295,
+presentation,*,,1156,763,31779,16297,12126,5099,,295,
 presentation,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,src/graphics/memory_cache.h,1,0,0,0,0,0,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,0,
 presentation,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,src/ingame/info_panel.cpp,1,0,0,0,0,0,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,0,
 presentation,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,src/ingame/markers.cpp,1,0,0,0,0,0,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,0,

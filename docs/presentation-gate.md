@@ -212,10 +212,13 @@ What the host puts in the module's memory:
   from what the region holds; the frame input's `view` is that address, or 0 while no match is loaded. The region keeps the last view
   across a frame with no view.
 - **The presentation memory.** Nothing. The `presentation_memory` region of the manifest (`docs/module-abi.md`, section 2.1: 64 MiB above the view) is the module's alone: the host never writes or reads it, it holds zeros at the start, and the module allocates in it itself.
-- **The frame input.** `PresentationFrameInput`, then the `inputs` array, then the `events` array, one after the other from the base
-  of the scratch area (65536 bytes, `scratch` of the manifest). The scratch area is where the ABI already puts the copy of a
-  slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
-  than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
+- **The frame input.** `PresentationFrameInput`, then the `inputs`, `events`, `radar` and `poses` arrays, with each radar
+  snapshot's bytes after the `radar` array, one after the other from the base of the scratch area (327680 bytes, `scratch` of the
+  manifest). The scratch area is where the ABI already puts the copy of a slot's argument for the length of one call
+  (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger than the spare bytes of the view region
+  (39104), which stay the view region's. The largest frame input of the stored recordings is 194016 bytes (frame 2 of
+  `console-burnall-big-map`, the load's events and radar snapshots on the largest map), and the next are 162120 (frame 6813 of
+  `six-yerrot-mountains`) and 152980 (frame 2 of `mission-defeat-passes-x`). A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
 - **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType` and the page bits (`pageBitCount` and `pageBits`), passed to `Load`
   once, before the first frame is hosted.

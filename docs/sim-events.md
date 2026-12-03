@@ -789,7 +789,7 @@ The units and projectiles shown depend on the viewed player, so they differ betw
 
 Phases: net (0), units (1), projectiles (2), players (4), features (5), meteors (7), resource sharing (8), match load.
 
-Order: `deselect_if_ineligible`, `focus_commander`, `radar_units`, `radar_mapped`: the picture is drawn from the radar surface that the explored-cell records write, a later picture replaces an earlier one, and the picture shows which units are selected.
+Order: `deselect_if_ineligible`, `focus_commander`, `radar_units`, `radar_mapped`: the picture is drawn from the radar surface that the radar mapped records write, a later picture replaces an earlier one, and the picture shows which units are selected.
 
 The presentation draws the radar picture from the snapshot.
 
@@ -809,7 +809,7 @@ The snapshot is 12 bytes: the width and the height of the full map and the cell 
 
 Phases: net (0), units (1), projectiles (2), players (4), features (5), meteors (7), resource sharing (8), match load.
 
-Order: `radar_units`, `radar_mapped`: a later explored-cell update replaces an earlier one, and the picture of the units is drawn from the surface it writes.
+Order: `radar_units`, `radar_mapped`: a later radar mapped update replaces an earlier one, and the picture of the units is drawn from the surface it writes.
 
 The presentation marks the cells on the radar picture as hidden, in sight or mapped.
 

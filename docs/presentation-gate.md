@@ -65,7 +65,9 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), where every other scenario has `1 view 1` and no more until something draws. The 943 draws of
+(`docs/ui-log.md`, "The view stream"), where of the other 108 scenarios 81 have `1 view 1` and no more until something draws. 25 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-midgame` and
+`load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (900 and 150), `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
 (one). **The two draws of tick 2 are the music's**, made when the match the menus started finishes loading: the
 music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then

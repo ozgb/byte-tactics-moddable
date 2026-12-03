@@ -555,7 +555,8 @@ void FlipScreen(void)
             BlitSurface(&out, bmp, 0, 0);
             if (d->cursorThreadEnabled != 0 && d->cursorOverlayEnabled != 0) {
                 DrawSurface(bmp, d->saveMouse1, d->x, d->y);
-                DlNote(DL_CURSOR_RESTORED, bmp->pixels, d->x, d->y, d->x + d->saveMouse1->width, d->y + d->saveMouse1->height);
+                if (d->bmp != 0)
+                    DlNote(DL_CURSOR_RESTORED, bmp->pixels, d->x, d->y, d->x + d->saveMouse1->width, d->y + d->saveMouse1->height);
             }
             d->screen.primary->Unlock(0);
         } else if (lr == 0x887601c2) {

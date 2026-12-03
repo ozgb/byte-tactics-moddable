@@ -32,6 +32,7 @@
 #include "../wasm/modules.h"
 #include "../state/sim_events.h"
 #include "../state/sim_radar.h"
+#include "../../interfaces/sim_events.h"
 #include "../units/movement_class.h"
 #include "../map/pass_map.h"
 #include "../state/sim_globals.h"
@@ -2162,28 +2163,43 @@ void HarnessLoadBegins()
     WriteSetupLog();
 }
 
-static void RecordLoadRadarUnits()
+static unsigned s_loadRadarTail;
+static unsigned s_loadRadarUsed;
+static unsigned s_loadRadarDropped;
+static unsigned s_loadRadarHighWater;
+static SimEvent s_loadRadarSlot;
+
+int __stdcall HarnessLoadRadarBegin()
+{
+    if (!HarnessTestMode() || s_frontend || s_loadLine == 0 || !PrRecording())
+        return 0;
+    SimEventQueue& q = SimEvents();
+    SimRadarArena& arena = SimCapture();
+    s_loadRadarTail = q.tail;
+    s_loadRadarUsed = arena.used;
+    s_loadRadarDropped = arena.dropped;
+    s_loadRadarHighWater = arena.highWater;
+    s_loadRadarSlot = q.records[q.tail % SIM_EVENT_CAPACITY];
+    return 1;
+}
+
+void __stdcall HarnessLoadRadarEnd()
 {
     SimEventQueue& q = SimEvents();
     SimRadarArena& arena = SimCapture();
-    const unsigned tail = q.tail;
-    const unsigned used = arena.used;
-    const unsigned dropped = arena.dropped;
-    const unsigned highWater = arena.highWater;
-    const SimEvent slot = q.records[tail % SIM_EVENT_CAPACITY];
-    g_seams.los_radar->RecordRadarUnits();
-    if (q.tail == tail + 1 && arena.used > used) {
+    const unsigned tail = s_loadRadarTail;
+    if (q.tail == tail + 1 && arena.used > s_loadRadarUsed) {
         const unsigned char* at = arena.bytes + q.records[tail % SIM_EVENT_CAPACITY].args[0];
         const RadarDrawCapture* head = (const RadarDrawCapture*)at;
         unsigned size = (unsigned)sizeof(RadarDrawCapture) + head->unitCount * (unsigned)sizeof(RadarUnitCapture) +
                         head->projectileCount * (unsigned)sizeof(RadarProjectileCapture);
         HarnessViewRadar(SIM_EVENT_RADAR_UNITS, 0, at, size);
     }
-    memset(arena.bytes + used, 0, arena.used - used);
-    arena.used = used;
-    arena.dropped = dropped;
-    arena.highWater = highWater;
-    q.records[tail % SIM_EVENT_CAPACITY] = slot;
+    memset(arena.bytes + s_loadRadarUsed, 0, arena.used - s_loadRadarUsed);
+    arena.used = s_loadRadarUsed;
+    arena.dropped = s_loadRadarDropped;
+    arena.highWater = s_loadRadarHighWater;
+    q.records[tail % SIM_EVENT_CAPACITY] = s_loadRadarSlot;
     q.tail = tail;
 }
 
@@ -2196,7 +2212,6 @@ void HarnessLoadEnded()
         static ViewPageBit bits[5002];
         unsigned count = ViewPageBits(bits, 5001);
         PrSetPageBits(bits, count > 5001 ? 5002 : count);
-        RecordLoadRadarUnits();
     }
     if (s_loadEnded != nullptr)
         host_event_set(s_loadEnded);

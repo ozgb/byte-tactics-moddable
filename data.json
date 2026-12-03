@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T19:25:04+00:00",
+ "generated": "2026-12-03T20:25:04+00:00",
  "interfaces": 148,
  "core_pin": 64,
  "milestones": {
@@ -781,10 +781,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "8febceb",
-     "round": 8,
-     "at": "2026-12-03T17:59:43Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7387418491"
+     "head": "5cc2b5f",
+     "round": 11,
+     "at": "2026-12-03T19:42:28Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7390114627"
     },
     "completeness": {
      "head": "8febceb",
@@ -1064,8 +1064,15 @@
    "number": 1400,
    "title": "Scenarios: Show the battle view rules no list reaches",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1400",
-   "claimed": true,
-   "blocked_by": []
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1549,
+     "title": "Give the module the events of the match-end removal",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1549",
+     "claimed": true
+    }
+   ]
   },
   {
    "number": 1549,

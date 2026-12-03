@@ -2303,7 +2303,7 @@ harness,presentation,call,DitherRectangle,1
 harness,presentation,call,DrawCircle,1
 harness,presentation,call,DrawDashedCircle,1
 harness,presentation,call,DrawDebrisProjectedNative,1
-harness,presentation,call,DrawFrame,2
+harness,presentation,call,DrawFrame,1
 harness,presentation,call,DrawFrameBlended,1
 harness,presentation,call,DrawFrameGray,1
 harness,presentation,call,DrawFrameLit,1
@@ -5649,6 +5649,8 @@ presentation,harness,call,DisplayLogCircle,1
 presentation,harness,call,DisplayLogClear,1
 presentation,harness,call,DisplayLogClearFrame,1
 presentation,harness,call,DisplayLogCopy,1
+presentation,harness,call,DisplayLogCursorDrawing,1
+presentation,harness,call,DisplayLogCursorRestored,1
 presentation,harness,call,DisplayLogDashed,1
 presentation,harness,call,DisplayLogDebris,1
 presentation,harness,call,DisplayLogDither,1

@@ -163,7 +163,7 @@ on the `view` rows: equal where 3.1c's are.
 
 With mapping off the mask starts all set, and with line of sight off the explored grid holds 1 everywhere, so nothing is
 hidden. The fog drawn over the map follows from `sight` and `sightOptions`: black over a hidden cell, grey over a
-mapped cell when line of sight is on. The radar picture's cells (`SIM_EVENT_RADAR_MAPPED`) are the same three values.
+mapped cell when line of sight is on. The radar picture's cells (`SIM_EVENT_RADAR_MAPPED`) are the same three states, numbered differently: 0 hidden, 1 in sight, 2 mapped, where `ViewSight` has 0 hidden, 1 mapped, 2 in sight.
 
 Allies do not share sight in 3.1c. An ally's mapping reaches the viewer only as bits of the visibility mask that the
 simulation copies when the sharing of mapping is on.

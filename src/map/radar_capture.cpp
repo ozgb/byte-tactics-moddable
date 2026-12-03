@@ -203,9 +203,9 @@ void __stdcall RecordRadarMapped(void)
         if (!(unsigned short)(g_game->visibilityMask[i] & mask))
             out[i] = RADAR_CELL_HIDDEN;
         else if (t->explored[i])
-            out[i] = RADAR_CELL_EXPLORED;
+            out[i] = RADAR_CELL_IN_SIGHT;
         else
-            out[i] = RADAR_CELL_SEEN_NOW;
+            out[i] = RADAR_CELL_MAPPED;
     }
     unsigned int args[1] = {offset};
     RecordSimEvent(SIM_EVENT_RADAR_MAPPED, 0, args, 1);

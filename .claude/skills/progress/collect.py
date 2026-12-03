@@ -70,8 +70,13 @@ def blockers(issue):
     deps = gh("api", f"repos/{HERE}/issues/{issue}/dependencies/blocked_by")
     if deps is None:
         return None
-    return [{"number": d["number"], "title": d["title"], "url": d["html_url"], "claimed": bool(d["assignees"])}
-            for d in deps if d["state"] == "open"]
+    return [{"number": d["number"], "title": d["title"], "url": d["html_url"], "claimed": bool(d["assignees"]),
+             "state": d["state"]}
+            for d in deps]
+
+
+def still_open(deps):
+    return None if deps is None else [d for d in deps if d.pop("state") == "open"]
 
 
 def spec_pin(name):
@@ -166,6 +171,7 @@ def main(out):
                                     f"impl/{name}"],
                              kit=kit, recordings=recs, group="subsystem")))
 
+    part_issues = {p[2] for p in PRESENTATION}
     gates = {}
     for pid, label, issue, slug, btm_dir, gate in PRESENTATION:
         if gate not in gates:
@@ -196,19 +202,38 @@ def main(out):
             r["spec_state"] = "draft" if all(p["isDraft"] for p in open_specs) else "open"
         else:
             r["spec_state"] = "none"
-        r["blocked_by"] = blockers(issue) if r["issue"] and r["issue"]["state"] == "OPEN" else []
+        deps = blockers(issue)
+        # A blocker that is another part orders the build; every other one is something the kit owes.
+        kit_deps = None if deps is None else [d for d in deps if d["number"] not in part_issues]
+        total = None if kit_deps is None else len(kit_deps)
+        gaps = still_open(kit_deps)
+        r["kit_deps"] = None if gaps is None else {"total": total, "open": gaps}
+        r["blocked_by"] = still_open(None if deps is None else [d for d in deps if d["number"] in part_issues])
+        if gaps:
+            r["kit"] = "partial"
+            r["kit_note"] = f"{total - len(gaps)} of {total} kit prerequisites closed"
+            r["kit_active"] = r["kit_active"] or any(d["claimed"] for d in gaps)
         rows.append(r)
 
     final = gh("issue", "view", str(WHOLE_GAME), "-R", HERE, "--json", "state,assignees,url")
     whole = final and {"number": WHOLE_GAME, "url": final["url"], "state": final["state"],
-                       "claimed": bool(final["assignees"]), "blocked_by": blockers(WHOLE_GAME)}
+                       "claimed": bool(final["assignees"]), "blocked_by": still_open(blockers(WHOLE_GAME))}
+
+    # Kit issues that no part is formally blocked by would otherwise be missing from the panel.
+    shown = part_issues | {WHOLE_GAME} | {d["number"] for r in rows for d in (r.get("kit_deps") or {}).get("open", [])}
+    loose = [{"number": i["number"], "title": i["title"], "url": i["html_url"], "claimed": bool(i["assignees"]),
+              "blocked_by": still_open(blockers(i["number"]))}
+             for i in gh("api", f"repos/{HERE}/issues/1284/sub_issues?per_page=100") or []
+             if i["state"] == "open" and i["number"] not in shown
+             and "parked" not in [label["name"] for label in i["labels"]]]
     merged = [r["id"] for r in rows if r["id"] in SIZES and r["impl"] in ("built", "building")]
     size = {"total": SIZE_TOTAL, "merged": SIZE_TOTAL if len(merged) == len(SIZES) else sum(SIZES[i] for i in merged),
             "parts": merged}
 
     data = {"generated": now.isoformat(timespec="seconds"), "interfaces": latest, "core_pin": core_pin,
             "milestones": milestones, "rows": rows,
-            "whole_game": whole, "presentation_size": size}
+            "whole_game": whole, "presentation_size": size,
+            "kit_loose": loose}
     Path(out).write_text(json.dumps(data, indent=1))
     print("wrote %s: %d conduits, %d lit" % (out, len(rows), sum(r["active"] for r in rows)))
 

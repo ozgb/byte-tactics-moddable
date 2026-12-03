@@ -63,7 +63,7 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 .legend svg { min-width: 0; width: auto; }
 .chain { border: 1px solid var(--rule); background: var(--panel); padding: 18px 20px 20px; display: grid; gap: 2px; font-family: var(--mono); font-size: 12px; }
 .chain h2 { font: 500 11px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-.part, .chead { display: grid; grid-template-columns: 210px 130px 150px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 7px 10px; border: 1px solid transparent; }
+.part, .chead { display: grid; grid-template-columns: 200px minmax(0, 1.4fr) 130px 160px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 7px 10px; border: 1px solid transparent; }
 .chead { color: var(--muted); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; padding-block: 0 4px; }
 .part .name { font-size: 12.5px; padding: 6px 10px; border: 1px dashed var(--dim); }
 .part .name.built { background: var(--metal); border: 1px solid var(--metal); color: var(--ground); font-weight: 500; }
@@ -74,6 +74,10 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 .step.merged { color: var(--text); } .step.merged::before { background: var(--metal); border-color: var(--metal); }
 .step.open, .step.active { color: var(--text); } .step.open::before, .step.active::before { border-color: var(--energy); background: linear-gradient(90deg, var(--energy) 50%, transparent 50%); }
 .step.draft::before { border-color: var(--energy); }
+.step.gaps { color: var(--text); } .step.gaps::before { border-color: var(--metal); background: linear-gradient(0deg, var(--metal) 50%, transparent 50%); }
+.step.gaps.working::before { border-color: var(--energy); background: linear-gradient(0deg, var(--energy) 50%, transparent 50%); }
+.kit { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.loose { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 12px 10px 0; color: var(--muted); }
 .waits { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); }
 .chip { color: var(--metal); text-decoration: none; border: 1px solid var(--dim); padding: 1px 6px; }
 .chip.claimed { color: var(--energy); border-color: var(--energy); }
@@ -91,7 +95,7 @@ footer { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; box-sizing:
 @keyframes flow { to { stroke-dashoffset: -14; } }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .flow, .pulse { animation: none; } }
-@media (max-width: 760px) { .part { grid-template-columns: 1fr 1fr; } .part .name, .waits { grid-column: 1 / -1; } .chead { display: none; } .size { grid-template-columns: 1fr; } .size small { grid-column: 1; } }
+@media (max-width: 760px) { .part { grid-template-columns: 1fr 1fr; } .part .name, .part .kit, .waits { grid-column: 1 / -1; } .waits:empty { display: none; } .chead { display: none; } .size { grid-template-columns: 1fr; } .size small { grid-column: 1; } }
 @media (max-width: 640px) { .detail { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -233,6 +237,13 @@ function waits(list) {
   return list.map(b => `<a class="chip${b.claimed ? " claimed" : ""}" href="${b.url}" target="_blank" rel="noopener" title="${esc(b.title)}${b.claimed ? " (claimed)" : ""}">#${b.number}</a>`).join("") || "—";
 }
 
+function kitCell(r) {
+  const k = r.kit_deps;
+  if (!k) return `<span class="kit"><span class="step">kit unknown</span></span>`;
+  if (!k.open.length) return `<span class="kit"><span class="step ${r.kit === "ready" ? "merged" : "none"}">${r.kit === "ready" ? "ready" : "gate not ready"}</span></span>`;
+  return `<span class="kit"><span class="step gaps${r.kit_active ? " working" : ""}">${k.total - k.open.length}/${k.total} closed</span>${waits(k.open)}</span>`;
+}
+
 function chain(data) {
   const by = Object.fromEntries(data.rows.map(r => [r.id, r]));
   const part = (r) => {
@@ -240,6 +251,7 @@ function chain(data) {
     const [cls, word] = moduleStep(r);
     return `<div class="part row" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.label)}: ${SPEC_STEP[r.spec_state]}, ${word}">
       <span class="name${r.impl === "built" ? " built" : ""}${r.active ? " lit" : ""}">${esc(r.label)}</span>
+      ${kitCell(r)}
       <span class="step ${r.spec_state}">${SPEC_STEP[r.spec_state]}</span>
       <span class="step ${cls}">${word}</span>
       <span class="waits">${waits(r.blocked_by)}</span></div>`;
@@ -247,15 +259,16 @@ function chain(data) {
   const w = data.whole_game, s = data.presentation_size;
   const done = w && w.state === "CLOSED";
   const whole = w ? `<div class="part"><span class="name${done ? " built" : ""}">Whole clean-room game</span>
-      <span></span><span class="step ${done ? "merged" : "none"}">gate ${done ? "passed" : "not run"}</span>
+      <span class="kit"></span><span></span><span class="step ${done ? "merged" : "none"}">gate ${done ? "passed" : "not run"}</span>
       <span class="waits">${done ? "—" : waits(w.blocked_by)}</span></div>` : "";
   const pct = Math.round(100 * s.merged / s.total);
   const box = document.getElementById("chain");
   box.innerHTML = `<h2>Presentation · in build order</h2>
-    <div class="chead"><span>Part</span><span>Spec</span><span>Module</span><span>Waiting on</span></div>
+    <div class="chead"><span>Part</span><span>Oracle kit</span><span>Spec</span><span>Module</span><span>Behind part</span></div>
     ${CHAIN.map(id => part(by[id])).join('<div class="link" aria-hidden="true">↓</div>')}
     <div class="link" aria-hidden="true">↓</div>${whole}
     <div class="aside">${part(by.host_display)}</div>
+    ${(data.kit_loose || []).length ? `<div class="loose"><span>Other open kit work</span>${data.kit_loose.map(i => `${waits([i])}<span>${esc(i.title)}${i.blocked_by && i.blocked_by.length ? ` · after ${i.blocked_by.map(b => "#" + b.number).join(", ")}` : ""}</span>`).join("")}</div>` : ""}
     <div class="size"><span>Size merged</span><div class="bar"><i style="width:${pct}%"></i></div>
       <small>about ${pct}% of ${s.total.toLocaleString("en")} presentation functions, host not counted · a rough measure, not time left</small></div>`;
   box.querySelectorAll(".part.row").forEach(g => {
@@ -271,6 +284,7 @@ function select(id) {
   const det = document.getElementById("detail");
   const links = [];
   if (r.issue) links.push(`<li><span class="tag">issue</span><a href="${r.issue.url}" target="_blank" rel="noopener">#${r.issue.number} ${esc(r.issue.title)}</a>${r.issue.claimed ? ' <span class="live">claimed</span>' : ""}</li>`);
+  for (const p of (r.kit_deps && r.kit_deps.open) || []) links.push(`<li><span class="tag">kit</span><a href="${p.url}" target="_blank" rel="noopener">#${p.number} ${esc(p.title)}</a>${p.claimed ? ' <span class="live">claimed</span>' : ""}</li>`);
   for (const p of r.gate_parts || []) links.push(`<li><span class="tag">gate</span><a href="${p.url}" target="_blank" rel="noopener">#${p.number} ${esc(p.title)}</a>${p.claimed ? ' <span class="live">claimed</span>' : ""}</li>`);
   for (const p of r.prs) links.push(`<li><span class="tag">btm ${p.state.toLowerCase()}</span><a href="${p.url}" target="_blank" rel="noopener">#${p.number} ${esc(p.title)}</a>${p.live ? ' <span class="live">active</span>' : ""}</li>`);
   det.innerHTML = `

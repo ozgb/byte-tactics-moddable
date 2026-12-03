@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T08:34:17+00:00",
+ "generated": "2026-12-03T08:37:38+00:00",
  "interfaces": 148,
  "core_pin": 64,
  "milestones": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "6 of 7 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -771,17 +771,21 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
-   "blocked_by": [
-    {
-     "number": 1513,
-     "title": "Kit: Late speech, chat sender name, view notes",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1513",
-     "claimed": true
-    }
-   ]
+   "kit_deps": {
+    "total": 7,
+    "open": [
+     {
+      "number": 1513,
+      "title": "Kit: Late speech, chat sender name, view notes",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1513",
+      "claimed": true
+     }
+    ]
+   },
+   "blocked_by": []
   },
   {
    "id": "interface",
@@ -813,6 +817,10 @@
    "kit_active": false,
    "gate_parts": [],
    "spec_state": "draft",
+   "kit_deps": {
+    "total": 4,
+    "open": []
+   },
    "blocked_by": [
     {
      "number": 1287,
@@ -826,8 +834,8 @@
    "id": "frontend",
    "label": "Frontend & dialogs",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "6 of 8 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -849,27 +857,32 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
+   "kit_deps": {
+    "total": 8,
+    "open": [
+     {
+      "number": 1521,
+      "title": "Kit: Load-save minimap and Blit surface names",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1521",
+      "claimed": true
+     },
+     {
+      "number": 1523,
+      "title": "Kit: Give the presentation the viewer's side",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1523",
+      "claimed": true
+     }
+    ]
+   },
    "blocked_by": [
     {
      "number": 1288,
      "title": "Spec: Write the in-game interface spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
      "claimed": false
-    },
-    {
-     "number": 1521,
-     "title": "Kit: Load-save minimap and Blit surface names",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1521",
-     "claimed": true
-    },
-    {
-     "number": 1523,
-     "title": "Kit: Give the presentation the viewer's side",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1523",
-     "claimed": true
     }
    ]
   },
@@ -924,6 +937,10 @@
    "kit_active": false,
    "gate_parts": [],
    "spec_state": "merged",
+   "kit_deps": {
+    "total": 2,
+    "open": []
+   },
    "blocked_by": []
   },
   {
@@ -977,6 +994,10 @@
    "kit_active": false,
    "gate_parts": [],
    "spec_state": "merged",
+   "kit_deps": {
+    "total": 0,
+    "open": []
+   },
    "blocked_by": []
   }
  ],
@@ -1012,5 +1033,21 @@
   "parts": [
    "sound"
   ]
- }
+ },
+ "kit_loose": [
+  {
+   "number": 1400,
+   "title": "Scenarios: Show the battle view rules no list reaches",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1400",
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1498,
+     "title": "Scenarios: Record the end of a match from the menus",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1498",
+     "claimed": true
+    }
+   ]
+  }
+ ]
 }

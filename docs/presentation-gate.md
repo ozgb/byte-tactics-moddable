@@ -295,6 +295,26 @@ ran to its end (each failed in the host, in a saver run or in the module without
 reason `no-run`, `no scenario ran to its end`, which says nothing of whose fault it is. A refusal in any scenario makes the verdict `refused`, with the first refusal in
 name order.
 
+## Reporting progress
+
+The progress page (https://ozgb.github.io/byte-tactics-moddable/) shows each presentation part's review stage and gate score
+from one line in a comment on the part's issue in this repository: #1290 `sound`, #1287 `battle`, #1288 `interface`, #1289
+`frontend`. The line is an HTML comment on its own line, so it doesn't show on GitHub:
+
+    <!-- progress {"part":"battle","stage":"completeness","round":3,"head":"0901ae5","equal":0,"of":109} -->
+
+- `part`: `sound`, `battle`, `interface` or `frontend`.
+- `stage`: `source-review` (a phase 2 verdict of the `spec-reviewer` skill), `completeness` (a phase 1 verdict) or `gate` (a
+  `presentationgate.py --check --module` run of the part's module over every stored recording).
+- `round`: the round of that stage, counted from 1; left out for `gate`.
+- `head`: the ozgb/btm commit that was reviewed or run, as 7 or more hexadecimal digits.
+- `equal` and `of`: only for `gate`, the scenarios whose line for the part's own scope is `equal`, and the scenarios compared. A
+  run of a chosen list of scenarios (`--tier`, or names) posts no line.
+
+Whoever posts the result writes the line in the same comment: the lead or the maintainer, never a sandboxed session. It holds
+counts and a commit only, nothing from either repository's source. The page reads the newest line of each stage for each part,
+from the repository owner's account only, and a part with no line shows only its spec and module state.
+
 ## Known gaps of the recording
 
 The recording holds a frame's inputs and nothing else, so a frame-driven module cannot reproduce some details of the stored logs. The gate leaves each out of the comparison, and no stored data changes. A verdict says what the `sound` scope left out of a scenario, as in `console-iwin sound: equal (1 tail request left out)`: the counts of tail, scripted qbuild and harness-made requests, so the gap is visible.

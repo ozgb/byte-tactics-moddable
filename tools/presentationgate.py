@@ -847,12 +847,8 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
             if mutate is not None:
                 mutate(where / "feed")
             feed = where / "feed"
-        try:
-            with saved_put(exe, scenario, game_dir) as put:
-                got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
-        except SaverError as e:
-            failed = Difference(None, None, "saver", str(e))
-            return {scope: failed for scope in (*scopes, "display")}
+        with saved_put(exe, scenario, game_dir) as put:
+            got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
     return judge(stored, got, scopes, native=native)
 
 
@@ -871,6 +867,8 @@ def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tup
                 return name, check_scenario(exe, name, game_dir, scopes, native, module)
             except tracediff.Error as e:
                 return name, run_error(e, module is not None)
+            except SaverError as e:
+                return name, RunError(str(e).strip().splitlines()[0])
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, result in pool.map(one, names):
@@ -912,13 +910,13 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
     ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
     `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
-    ran no scenario to its end, the answer is an error with the reason `host-run`, never a verdict."""
+    ran no scenario to its end (a saver's failure included), the answer is an error with the reason `no-run`, never a verdict."""
     errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
     refused = [e.refusal for e in errors.values() if e.refusal]
     if refused:
         return {"format": 1, "verdict": "refused", "refusal": refused[0]}
     if errors and not any(isinstance(results[name], dict) for name in names):
-        return {"format": 1, "error": "the host ran no scenario to its end", "reason": "host-run"}
+        return {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"}
     scopes: dict[str, str | dict] = {}
     for name in names:
         result = results[name]

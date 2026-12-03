@@ -278,7 +278,8 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
   "The first difference" above names it). It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
-- `failed` (only when there is one): each scenario the host could not run to its end, in name order, as `scenario` and `error`,
+- `failed` (only when there is one): each scenario the host could not run to its end (a scenario whose saver run failed
+  included), in name order, as `scenario` and `error`,
   the host's message when it is one of two forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
   take X bytes and the scratch area holds Y`, a frame too big for the scratch area, or `the game exited with code N`), and
   `the host could not run the scenario` for any other message, so no other text of the host crosses. It makes the verdict
@@ -286,9 +287,10 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   present only when the host ran at least one other scenario to its end.
 - `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
 
-A fault of the host, not of the module, and the gate's timeout, are answered with an `error` and a `reason` (`host-runtime`,
-`host-replayer`, `host-run` when the host ran no scenario to its end, `host-timeout`, or `unknown`) and no other text, never with
-a verdict. A refusal in any scenario makes the verdict `refused`, with the first refusal in
+A fault of the host that stops the whole run, not of the module, and the gate's timeout, are answered with an `error` and a
+`reason` (`host-runtime`, `host-replayer`, `host-timeout`, or `unknown`) and no other text, never with a verdict. When no scenario
+ran to its end (each failed in the host, in a saver run or in the module without a refusal), the answer is an `error` with the
+reason `no-run`, `no scenario ran to its end`, which says nothing of whose fault it is. A refusal in any scenario makes the verdict `refused`, with the first refusal in
 name order.
 
 ## Known gaps of the recording

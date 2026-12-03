@@ -1786,12 +1786,21 @@ class PresentationRequestTests(unittest.TestCase):
             self.assertEqual(answer["error"], "the gate stopped with an error", result)
             self.assertNotIn("HOST-PATH", json.dumps(answer))
 
-    def test_a_host_that_ran_no_scenario_is_an_error(self):
-        self.write_script({"format": 1, "error": "the host ran no scenario to its end", "reason": "host-run"})
+    def test_no_scenario_run_to_its_end_is_an_error_that_blames_no_one(self):
+        self.write_script({"format": 1, "error": "no scenario ran to its end", "reason": "no-run"})
         self.request("n1", "all\n")
         answer = self.answer("n1")
-        self.assertEqual((answer["reason"], answer["error"]), ("host-run", bk.PRESENTATION_REASONS["host-run"]))
+        self.assertEqual((answer["reason"], answer["error"]), ("no-run", "no scenario ran to its end"))
         self.assertNotIn("verdict", answer)
+        self.assertNotIn("host", answer["error"])
+
+    def test_a_scenario_name_with_a_trailing_newline_is_refused(self):
+        for i, result in enumerate((
+                {"verdict": "differs", "scopes": {"battle": {**self.DIFFERENCE, "scenario": "a\n"}}},
+                {"verdict": "differs", "scopes": {"sound": "equal"}, "failed": [{"scenario": "a\n", "error": "x"}]})):
+            self.write_script(result)
+            self.request(f"nl{i}")
+            self.assertEqual(self.answer(f"nl{i}")["error"], "the gate stopped with an error", result)
 
     def test_a_module_that_runs_out_of_fuel_is_refused(self):
         self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel"})

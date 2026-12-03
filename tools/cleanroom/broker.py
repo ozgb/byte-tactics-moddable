@@ -117,7 +117,7 @@ HOST_REASONS = {
     "host-runtime": "the host could not start the replayer: wine or the wasmtime runtime did not start (a fault of the host, not of the module)",
     "host-replayer": "the host's build has no replay_native_test.exe (a fault of the host, not of the module)",
 }
-PRESENTATION_REASONS = {**HOST_REASONS, "host-run": "the host ran no scenario to its end (a fault of the host, not of the module)"}
+PRESENTATION_REASONS = {**HOST_REASONS, "no-run": "no scenario ran to its end"}
 DEFAULT_TOKEN_FILE = Path.home() / ".config" / "bt-cleanroom" / "btm-token"
 DEFAULT_REPO = "ozgb/btm"
 DEFAULT_API = "https://api.github.com"
@@ -692,7 +692,7 @@ def first_difference(value):
     if not isinstance(value, dict):
         return None
     scenario, scope, item = value.get("scenario"), value.get("scope"), value.get("item")
-    if not (isinstance(scenario, str) and SCENARIO_RE.match(scenario) and scope in PRESENTATION_SCOPES
+    if not (isinstance(scenario, str) and SCENARIO_RE.fullmatch(scenario) and scope in PRESENTATION_SCOPES
             and isinstance(item, str) and ITEM_RE.match(item)):
         return None
     numbers = {}
@@ -740,7 +740,7 @@ def presentation_result(result, request_id):
     if failed:
         kept["failed"] = []
     for entry in failed:
-        if not (isinstance(entry, dict) and isinstance(entry.get("scenario"), str) and SCENARIO_RE.match(entry["scenario"])):
+        if not (isinstance(entry, dict) and isinstance(entry.get("scenario"), str) and SCENARIO_RE.fullmatch(entry["scenario"])):
             return bad
         error = entry.get("error")
         kept["failed"].append({"scenario": entry["scenario"],

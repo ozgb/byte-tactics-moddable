@@ -539,15 +539,20 @@ class Echo(unittest.TestCase):
             module.write_bytes(b"\0asm module")
             results = gate.check_results(Path("TotalA.exe"), None, ["load-midgame", "combat-deaths"], ("battle",), False, module)
             ok, lines = gate.report(["load-midgame", "combat-deaths"], results)
+            alone = gate.check_results(Path("TotalA.exe"), None, ["load-midgame"], ("battle",), False, module)
         self.assertEqual(results["combat-deaths"], {"battle": None})
         failed = results["load-midgame"]
-        assert isinstance(failed, dict)
-        self.assertEqual(sorted(failed), ["battle", "display"])
-        message = str(failed["battle"])
+        assert isinstance(failed, gate.RunError)
+        self.assertIsNone(failed.refusal)
         for part in ("load-midgame", "save-midgame", "the saver crashed"):
-            self.assertIn(part, message)
+            self.assertIn(part, failed.text)
         self.assertFalse(ok)
-        self.assertEqual(gate.result_json(["load-midgame", "combat-deaths"], results)["verdict"], "differs")
+        self.assertTrue(lines[0].startswith("load-midgame: error (load-midgame: load save-midgame: "))
+        got = gate.result_json(["load-midgame", "combat-deaths"], results)
+        self.assertEqual((got["verdict"], got["scopes"], [f["scenario"] for f in got["failed"]]),
+                         ("differs", {"battle": "equal"}, ["load-midgame"]))
+        self.assertEqual(gate.result_json(["load-midgame"], alone),
+                         {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"})
 
 
 class StoredFaults(unittest.TestCase):
@@ -674,16 +679,21 @@ class RunErrors(unittest.TestCase):
            "testmode: allocations are filled with 0x00000000\n"
            "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536\n")
 
-    def run_gate(self, logs: dict[str, str], module: bool, runs: list[str] = ["zz-runs"],
-                 made: list[Path] | None = None) -> tuple[dict, bool, list[str]]:
-        """check_results and report over `logs`' scenarios and `runs`: each in `logs` fails with that wine.log, and each run
-        directory a failure makes is added to `made`."""
+    def setUp(self) -> None:
+        self.made: list[Path] = []
+
+    def tearDown(self) -> None:
+        for run in self.made:
+            shutil.rmtree(run, ignore_errors=True)
+
+    def run_gate(self, logs: dict[str, str], module: bool, runs: list[str] = ["zz-runs"]) -> tuple[dict, bool, list[str]]:
+        """check_results and report over `logs`' scenarios and `runs`: each in `logs` fails with that wine.log; each run
+        directory a failure makes is in self.made, and removed after the test."""
         def scenario(exe, name, game_dir, scopes, native, module):
             if name not in logs:
                 return {"sound": None}
             run = Path(tempfile.mkdtemp(prefix="run-error-", dir=gate.scratch_root()))
-            if made is not None:
-                made.append(run)
+            self.made.append(run)
             (run / name).mkdir()
             (run / name / "wine.log").write_text(logs[name])
             raise tracediff.Error(f"playtest.py failed (exit 1):\nline 2 (waitexit 900): the game exited with code 2\n"
@@ -720,23 +730,18 @@ class RunErrors(unittest.TestCase):
         self.assertEqual(lines[0], "a: error (the game exited with code 2)")
         self.assertFalse(ok)
 
-    def test_a_host_that_runs_no_scenario_is_an_error_not_a_verdict(self) -> None:
+    def test_no_scenario_run_to_its_end_is_an_error_not_a_verdict(self) -> None:
         results, ok, lines = self.run_gate({"a": self.LOG, "b": "wine: nothing\n"}, module=True, runs=[])
         self.assertFalse(ok)
         self.assertEqual(lines[-1], "presentationgate: no scenario was compared")
         self.assertEqual(gate.result_json(["a", "b"], results),
-                         {"format": 1, "error": "the host ran no scenario to its end", "reason": "host-run"})
+                         {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"})
 
     def test_a_native_run_keeps_its_logs_and_a_module_run_does_not(self) -> None:
-        kept: list[Path] = []
-        self.run_gate({"a": self.LOG}, module=False, made=kept)
-        try:
-            self.assertTrue((kept[0] / "a" / "wine.log").is_file())
-        finally:
-            shutil.rmtree(kept[0], ignore_errors=True)
-        removed: list[Path] = []
-        self.run_gate({"a": self.LOG}, module=True, made=removed)
-        self.assertFalse(removed[0].exists())
+        self.run_gate({"a": self.LOG}, module=False)
+        self.assertTrue((self.made[0] / "a" / "wine.log").is_file())
+        self.run_gate({"a": self.LOG}, module=True)
+        self.assertFalse(self.made[1].exists())
 
     def test_a_line_the_host_logs_and_goes_on_is_not_the_cause(self) -> None:
         log = ("testpresent: frame 9: presentation: frame 9: the input arrays take 9 bytes and the scratch area holds 8\n"

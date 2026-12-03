@@ -43461,6 +43461,7 @@ address,function,file,kind,target
 ,AddViewEvent,src/harness/harness.cpp,global_read,s_viewEventCount@src/harness/harness.cpp
 ,AddViewEvent,src/harness/harness.cpp,global_write,s_viewEventCount@src/harness/harness.cpp
 ,AddViewEvent,src/harness/harness.cpp,global_write,s_viewEventLoad@src/harness/harness.cpp
+,AddViewEvent,src/harness/harness.cpp,global_write,s_viewEventTick@src/harness/harness.cpp
 ,AdvanceMissionNative,src/seams/native.cpp,call,Mission::AdvanceMission
 ,AdvanceMissionNative,src/seams/native.cpp,call,TheMission
 ,AdvanceMissionNative,src/seams/native.cpp,function,
@@ -64469,6 +64470,7 @@ address,function,file,kind,target
 ,PhViewDeserialize,src/harness/presentation_host.cpp,call,ViewSerializedSize
 ,PhViewDeserialize,src/harness/presentation_host.cpp,call,ViewSightCells
 ,PhViewDeserialize,src/harness/presentation_host.cpp,call,ViewTailHeaderBytes
+,PhViewDeserialize,src/harness/presentation_host.cpp,call,ViewTrailerBytes
 ,PhViewDeserialize,src/harness/presentation_host.cpp,call,memcpy
 ,PhViewDeserialize,src/harness/presentation_host.cpp,call,memset
 ,PhViewDeserialize,src/harness/presentation_host.cpp,deref_write,*char
@@ -64491,6 +64493,7 @@ address,function,file,kind,target
 ,PhViewDeserialize,src/harness/presentation_host.cpp,field_escape,PlayerView::units
 ,PhViewDeserialize,src/harness/presentation_host.cpp,field_escape,PlayerView::unitsMore
 ,PhViewDeserialize,src/harness/presentation_host.cpp,field_maybe_written,PlayerView::baseWidth
+,PhViewDeserialize,src/harness/presentation_host.cpp,field_maybe_written,PlayerView::chatNames
 ,PhViewDeserialize,src/harness/presentation_host.cpp,field_read,PlayerView::blipCount
 ,PhViewDeserialize,src/harness/presentation_host.cpp,field_read,PlayerView::cellCount
 ,PhViewDeserialize,src/harness/presentation_host.cpp,field_read,PlayerView::debrisCount
@@ -70153,6 +70156,7 @@ address,function,file,kind,target
 ,RecordFrameEvents,src/harness/harness.cpp,function,
 ,RecordFrameEvents,src/harness/harness.cpp,global_escape,s_viewEvents@src/harness/harness.cpp
 ,RecordFrameEvents,src/harness/harness.cpp,global_read,s_viewEventLoad@src/harness/harness.cpp
+,RecordFrameEvents,src/harness/harness.cpp,global_read,s_viewEventTick@src/harness/harness.cpp
 ,RecordFrameEvents,src/harness/harness.cpp,global_read,s_viewRadar@src/harness/harness.cpp
 ,RecordFrameEvents,src/harness/harness.cpp,global_write,s_viewRadarUsed@src/harness/harness.cpp
 ,RecordGuiChangedIfScreen,src/state/sim_effects.h,call,RecordSimEvent
@@ -77420,8 +77424,10 @@ address,function,file,kind,target
 ,ViewAddUnit,src/harness/view_block.cpp,field_maybe_written,PlayerView::unitCount
 ,ViewAddUnit,src/harness/view_block.cpp,field_maybe_written,PlayerView::unitsMore
 ,ViewAddUnit,src/harness/view_block.cpp,function,
+,ViewBegin,src/harness/view_block.cpp,call,ViewTrailerBytes
 ,ViewBegin,src/harness/view_block.cpp,call,memset
 ,ViewBegin,src/harness/view_block.cpp,field_maybe_written,PlayerView::baseWidth
+,ViewBegin,src/harness/view_block.cpp,field_maybe_written,PlayerView::chatNames
 ,ViewBegin,src/harness/view_block.cpp,function,
 ,ViewCaptureBegin,src/harness/harness.cpp,call,sscanf
 ,ViewCaptureBegin,src/harness/harness.cpp,field_write,ViewReportDebris::used
@@ -77764,6 +77770,7 @@ address,function,file,kind,target
 ,ViewSerialize,src/harness/view_block.cpp,call,Put
 ,ViewSerialize,src/harness/view_block.cpp,call,ViewSightCells
 ,ViewSerialize,src/harness/view_block.cpp,call,ViewTailHeaderBytes
+,ViewSerialize,src/harness/view_block.cpp,call,ViewTrailerBytes
 ,ViewSerialize,src/harness/view_block.cpp,field_escape,PlayerView::blips
 ,ViewSerialize,src/harness/view_block.cpp,field_escape,PlayerView::cells
 ,ViewSerialize,src/harness/view_block.cpp,field_escape,PlayerView::debris
@@ -77785,6 +77792,7 @@ address,function,file,kind,target
 ,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::baseWidth
 ,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::blipCount
 ,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::cellCount
+,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::chatNames
 ,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::debrisCount
 ,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::debrisFaceCount
 ,ViewSerialize,src/harness/view_block.cpp,field_read,PlayerView::debrisIndexCount
@@ -77800,6 +77808,7 @@ address,function,file,kind,target
 ,ViewSerialize,src/harness/view_block.cpp,function,
 ,ViewSerializedSize,src/harness/view_block.cpp,call,ViewSightCells
 ,ViewSerializedSize,src/harness/view_block.cpp,call,ViewTailHeaderBytes
+,ViewSerializedSize,src/harness/view_block.cpp,call,ViewTrailerBytes
 ,ViewSerializedSize,src/harness/view_block.cpp,field_read,PlayerView::blipCount
 ,ViewSerializedSize,src/harness/view_block.cpp,field_read,PlayerView::cellCount
 ,ViewSerializedSize,src/harness/view_block.cpp,field_read,PlayerView::debrisCount
@@ -77828,6 +77837,7 @@ address,function,file,kind,target
 ,ViewSightCells,src/harness/view_block.cpp,field_read,PlayerView::gridWidth
 ,ViewSightCells,src/harness/view_block.cpp,function,
 ,ViewTailHeaderBytes,src/harness/view_block.cpp,function,
+,ViewTrailerBytes,src/harness/view_block.cpp,function,
 ,ViewUnitMoreOf,src/harness/view_block.cpp,field_escape,PlayerView::units
 ,ViewUnitMoreOf,src/harness/view_block.cpp,field_escape,PlayerView::unitsMore
 ,ViewUnitMoreOf,src/harness/view_block.cpp,function,

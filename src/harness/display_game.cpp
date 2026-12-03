@@ -1304,6 +1304,18 @@ void __cdecl DlNote(int kind, ...)
             DlWritten(block);
         break;
     }
+    case DL_CURSOR_DRAWING:
+        DlCheckPixelsNow();
+        break;
+    case DL_CURSOR_RESTORED: {
+        const unsigned char* pixels = va_arg(ap, const unsigned char*);
+        int x0 = va_arg(ap, int);
+        int y0 = va_arg(ap, int);
+        int x1 = va_arg(ap, int);
+        int y1 = va_arg(ap, int);
+        DlSettleRect(pixels, x0, y0, x1, y1);
+        break;
+    }
     }
     va_end(ap);
 }

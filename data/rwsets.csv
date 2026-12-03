@@ -4938,13 +4938,12 @@ address,function,file,kind,target
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,call,_itoa
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,call,get
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,call,operator unsigned char *
-0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,call,operator unsigned int *
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,call,operator->
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,deref_escape,*Tile
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,deref_read,*unsigned char
-0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,deref_read,*unsigned int
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_escape,Game::colors
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_escape,Game::players
+0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_escape,MovementClassTable::entries
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Game::cells
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Game::debugMode
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Game::fontSmlFont
@@ -4956,13 +4955,13 @@ address,function,file,kind,target
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Game::scrollY
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Game::seaLevel
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Game::width
-0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Movement::states
-0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Movement::width
+0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,MapSeam::PassMapGet
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,PathfindingSeam::DebugCell
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Player::explored
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Player::exploredWidth
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Point::x
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Point::y
+0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Seams::map
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Seams::pathfinding
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Tile::feature
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_read,Tile::flags
@@ -4979,12 +4978,14 @@ address,function,file,kind,target
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_write,Rect::right
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,field_write,Rect::top
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,function,
+0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_escape,MovementClassTable::g_movementClasses
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_read,g_contourSpacing
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_read,g_dirDeltaX
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_read,g_dirDeltaZ
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_read,g_game
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_read,g_movementClassColors
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,global_read,g_seams
+0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,indirect_call,"indirect via int (*)(int, int, int) __attribute__((stdcall)) [MapSeam::PassMapGet]"
 0x418310,DrawMapDebugOverlay,src/game/console_commands.cpp,indirect_call,"indirect via void (*)(int, int, int *, int *) __attribute__((stdcall)) [PathfindingSeam::DebugCell]"
 0x418bb0,CmdPrintWeights,src/game/console_commands.cpp,call,CommandArgs::GetArg
 0x418bb0,CmdPrintWeights,src/game/console_commands.cpp,call,CommandArgs::GetIntArg

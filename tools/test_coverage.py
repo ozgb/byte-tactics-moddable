@@ -553,6 +553,49 @@ class KitTest(unittest.TestCase):
         self.assertEqual(cov.entered_apart({"economy": self.totals(self.NEVER)}), "")
 
 
+WASM_EXPORT = {"data": [{"functions": [
+    entry("?Search@@YAXXZ", "src/ai/pathfind.cpp", 5, [region(1, 1, 4, 2, 5)], [[2, 5, 2, 9, 5, 0, 0, 0, 4]]),
+    entry("?Glue@@YAXXZ", "src/wasm/module_glue.cpp", 0, [region(10, 1, 19, 2, 0)], [[12, 5, 12, 9, 0, 0, 0, 0, 4]]),
+    entry("?Bound@@YAXXZ", "src/wasm/module_glue.cpp", 3, [region(30, 1, 32, 2, 3)]),
+]}]}
+WASM_KEY = {("src/ai/pathfind.cpp", "Search"): "pathfinding", ("src/wasm/module_glue.cpp", "Glue"): "pathfinding",
+            ("src/wasm/module_glue.cpp", "Bound"): "pathfinding"}
+WASM_NAME = {"Search": {"pathfinding"}, "Glue": {"pathfinding"}, "Bound": {"pathfinding"}}
+
+
+class WasmTest(unittest.TestCase):
+    GLUE = ("Glue", "src/wasm/module_glue.cpp", "?Glue@@YAXXZ")
+
+    def totals(self):
+        return cov.summarize(WASM_EXPORT, WASM_KEY, WASM_NAME)[0]["pathfinding"]
+
+    def test_a_never_entered_wasm_function_changes_no_total(self):
+        t = self.totals()
+        self.assertEqual((t.functions, t.functions_entered, t.lines, t.branches), (2, 2, 7, 2))
+        self.assertEqual(t.never_entered, [])
+        self.assertEqual(t.apart, [self.GLUE])
+        self.assertEqual(t.reasons[self.GLUE], cov.WASM_REASON)
+        self.assertEqual(t.apart_entered, [])
+
+    def test_an_entered_wasm_function_still_counts(self):
+        t = self.totals()
+        self.assertEqual(t.functions_entered, 2)
+        self.assertNotIn(("Bound", "src/wasm/module_glue.cpp", "?Bound@@YAXXZ"), t.apart)
+
+    def test_a_wasm_row_is_listed_apart_and_not_read_back_as_a_key(self):
+        t = self.totals()
+        self.assertIn("wasm functions", cov.apart_list({"pathfinding": t}))
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "coverage.csv"
+            cov.write_csv({"pathfinding": t}, out)
+            back = cov.read_csv(out)
+        self.assertEqual(back["pathfinding"].apart, [self.GLUE])
+        self.assertEqual(cov.apart_keys(back), {})
+        self.assertEqual(cov.misplaced_apart(back, set()), "")
+        again = cov.summarize(WASM_EXPORT, WASM_KEY, WASM_NAME, None, None, cov.apart_keys(back))[0]["pathfinding"]
+        self.assertEqual(cov.entered_apart({"pathfinding": again}), "")
+
+
 DEMO_EXPORT = {"data": [{"functions": [
     entry("?Search@@YAXXZ", "src/ai/pathfind.cpp", 5, [region(1, 1, 4, 2, 5)], [[2, 5, 2, 9, 5, 0, 0, 0, 4]]),
     entry("?RunBuild@?A0x1234abcd@@YAXXZ", cov.DEMO_FILES[0], 0, [region(10, 1, 19, 2, 0)], [[12, 5, 12, 9, 0, 0, 0, 0, 4]]),

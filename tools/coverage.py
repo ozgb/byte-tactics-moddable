@@ -99,6 +99,10 @@ selects only by changing its traces, so that the totals measure the default modu
 defined in src/ai/pathfind_hpa.cpp or src/ai/ai_idle.cpp may carry it. `--write` and `--check` fail on a row that breaks its prefix's rule.
 `--write` carries the reason over, and `--check` fails when such a row's function is entered, since its reason is then
 wrong and the function counts again.
+A never-entered function defined under `src/wasm/` is counted apart in the same way, automatically by its path: the
+coverage run plays the modules as native code (#1411), so no scenario can enter the WASM host glue. Its row carries the
+reason `wasm:`, which `--write` writes and `--check` ignores on reading, so a new glue function can't fail the check. An entered
+function under `src/wasm/` counts as before.
 
 data/coverage.csv: columns subsystem, function, file, functions, functions_entered, lines, lines_hit,
 branches, branches_covered, decorated, dead, reason. One totals row per subsystem (function `*`, file and decorated
@@ -159,7 +163,10 @@ KIT = "kit:"
 KIT_SUBSYSTEM = "seams"
 DEMO = "demo:"
 DEMO_FILES = ("src/ai/pathfind_hpa.cpp", "src/ai/ai_idle.cpp")
-APART = (KIT, DEMO)
+WASM = "wasm:"
+WASM_DIR = "src/wasm/"
+WASM_REASON = WASM + " the suite plays the modules as native code"
+APART = (KIT, DEMO, WASM)
 SATURATED = 1 << 62
 TIER_LINE_FLOOR = 96
 TICKS_PER_SECOND = 6
@@ -355,7 +362,7 @@ def summarize(export: dict, by_key: dict[tuple[str, str], str], by_name: dict[st
               live: set[str] | None = None,
               unstable: dict[tuple[str, str, str, str], str] | None = None,
               apart: dict[tuple[str, str, str, str], str] | None = None) -> tuple[dict[str, Totals], int, int]:
-    """(subsystem -> Totals, entries excluded, functions unassigned) of an llvm-cov export, counting each (file, decorated name) once. Dead functions (see merge_copies) are listed and counted apart, and left out of the sums. A function named by an unstable key (subsystem, function, file, decorated) counts as before but with no lines or branches, and is listed in its subsystem's unstable and reasons. A never-entered function named by an apart key (a `kit:` or `demo:` row) is listed in its subsystem's apart and reasons, and left out of the sums as a dead function is; an entered one counts as before and is listed in apart_entered."""
+    """(subsystem -> Totals, entries excluded, functions unassigned) of an llvm-cov export, counting each (file, decorated name) once. Dead functions (see merge_copies) are listed and counted apart, and left out of the sums. A function named by an unstable key (subsystem, function, file, decorated) counts as before but with no lines or branches, and is listed in its subsystem's unstable and reasons. A never-entered function defined under src/wasm/ is listed in apart as well, whatever the file says. A never-entered function named by an apart key (a `kit:` or `demo:` row) is listed in its subsystem's apart and reasons, and left out of the sums as a dead function is; an entered one counts as before and is listed in apart_entered."""
     groups: dict[tuple[str, str], list[Copy]] = {}
     missed: dict[str, list[tuple[str, str, str]]] = {}
     dead: dict[str, list[tuple[str, str, str]]] = {}
@@ -378,6 +385,10 @@ def summarize(export: dict, by_key: dict[tuple[str, str], str], by_name: dict[st
             dead.setdefault(subsystem, []).append((fn.name, fn.file, decorated))
             continue
         key = (subsystem, fn.name, fn.file, path_free(decorated))
+        if not fn.entered and fn.file.startswith(WASM_DIR):
+            t.apart.append(key[1:])
+            t.reasons[key[1:]] = WASM_REASON
+            continue
         if apart and key in apart:
             if fn.entered:
                 t.apart_entered.append(key[1:])
@@ -471,8 +482,9 @@ def unstable_keys(totals: dict[str, Totals]) -> dict[tuple[str, str, str, str], 
 
 
 def apart_keys(totals: dict[str, Totals]) -> dict[tuple[str, str, str, str], str]:
-    """(subsystem, function, file, decorated) -> reason of the `kit:` and `demo:` rows that read_csv found."""
-    return {(subsystem, *key): t.reasons[key] for subsystem, t in totals.items() for key in t.apart}
+    """(subsystem, function, file, decorated) -> reason of the `kit:` and `demo:` rows that read_csv found (`wasm:` rows follow from the path, not the file)."""
+    return {(subsystem, *key): t.reasons[key] for subsystem, t in totals.items() for key in t.apart
+            if not t.reasons[key].startswith(WASM)}
 
 
 def slot_natives() -> set[str]:
@@ -519,7 +531,8 @@ def entered_apart(got: dict[str, Totals]) -> str:
 def apart_list(totals: dict[str, Totals]) -> str:
     """The `kit:` functions and the `demo:` functions of every subsystem, one per line under a heading each, or an empty string."""
     heads = ((KIT, "kit functions (no 3.1c code calls them, left out of the sums):"),
-             (DEMO, "demo functions (the HPA* and idle ai demos, which no gate scenario selects, left out of the sums):"))
+             (DEMO, "demo functions (the HPA* and idle ai demos, which no gate scenario selects, left out of the sums):"),
+             (WASM, "wasm functions (under src/wasm/, never entered because the suite plays the modules as native code, left out of the sums):"))
     parts = []
     for prefix, head in heads:
         rows = [f"{subsystem} {name} ({file})" for subsystem in sorted(totals) for name, file, decorated in totals[subsystem].apart

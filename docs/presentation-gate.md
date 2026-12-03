@@ -76,7 +76,7 @@ interface has no music call, so the picks play nothing the sound log records: th
 between tick 1 and tick 2.
 
 A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
-stored UI or sound log that is missing is a difference (one scenario, `los-radar-cloak`, has none: the reference run wrote an empty sound log, so its sound scope is judged by the `sc` column and the tail's count alone).
+stored UI or sound log that is missing is a difference.
 
 `display` is not a scope but a cross-check that is always run: the host's `display.txt` as a whole against
 `reference/display`, one digest for each frame whatever its scope. It catches an item that is in no scope's column but
@@ -215,7 +215,7 @@ What the host puts in the module's memory:
   slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
   than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
-- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType` and the page bits (`pageBitCount` and `pageBits`), passed to `Load`
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`) and `difficulty`, passed to `Load`
   once, before the first frame is hosted.
 
 `Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The

@@ -49329,7 +49329,6 @@ address,function,file,kind,target
 ,FillEntry,src/host/win32/files.cpp,function,
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,LoadNativeIfLoadData
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,PlayerAt
-,FillExplodedPieces,src/harness/view_fill.cpp,call,R16
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,RRef
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,ViewAddExplodedPiece
 ,FillExplodedPieces,src/harness/view_fill.cpp,call,ViewFillExplodedGeometry
@@ -49346,6 +49345,7 @@ address,function,file,kind,target
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::flags
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::index
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::unit
+,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::unitDef
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::used
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::x
 ,FillExplodedPieces,src/harness/view_fill.cpp,field_read,ViewReportExploded::y
@@ -56477,6 +56477,7 @@ address,function,file,kind,target
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ScenarioTable
 ,HarnessLoadEnded,src/harness/harness.cpp,call,ViewPageBits
 ,HarnessLoadEnded,src/harness/harness.cpp,call,host_event_set
+,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::difficulty
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollX
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,Game::scrollY
 ,HarnessLoadEnded,src/harness/harness.cpp,field_read,OptionsTable::mapName
@@ -56676,7 +56677,10 @@ address,function,file,kind,target
 ,HarnessViewRand,src/harness/harness.cpp,global_read,s_viewState@src/harness/harness.cpp
 ,HarnessViewRand,src/harness/harness.cpp,global_write,s_viewDraws@src/harness/harness.cpp
 ,HarnessViewRand,src/harness/harness.cpp,global_write,s_viewState@src/harness/harness.cpp
+,HarnessWeaponsEvent,src/harness/harness.cpp,call,HarnessTestMode
+,HarnessWeaponsEvent,src/harness/harness.cpp,call,NoteExplodedPieceDef
 ,HarnessWeaponsEvent,src/harness/harness.cpp,call,RecordEvent
+,HarnessWeaponsEvent,src/harness/harness.cpp,field_read,WeaponsEventHeader::kind
 ,HarnessWeaponsEvent,src/harness/harness.cpp,function,
 ,HarnessWindMeteorsEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessWindMeteorsEvent,src/harness/harness.cpp,function,
@@ -62545,6 +62549,13 @@ address,function,file,kind,target
 ,Note,src/harness/block_scan.cpp,global_read,kRowSize
 ,Note,src/harness/block_scan.cpp,global_write,g_cursor
 ,Note,src/harness/block_scan.cpp,global_write,g_rowCount
+,NoteExplodedPieceDef,src/harness/harness.cpp,call,RefAbs
+,NoteExplodedPieceDef,src/harness/harness.cpp,field_read,Ref<unsigned char>::offset
+,NoteExplodedPieceDef,src/harness/harness.cpp,field_read,Unit::unitDefIndex
+,NoteExplodedPieceDef,src/harness/harness.cpp,field_read,WeaponsEventHeader::unit
+,NoteExplodedPieceDef,src/harness/harness.cpp,function,
+,NoteExplodedPieceDef,src/harness/harness.cpp,global_read,g_explodedPieces
+,NoteExplodedPieceDef,src/harness/harness.cpp,global_write,s_explodedDef@src/harness/harness.cpp
 ,NoteFace,src/state/load_data.cpp,call,Grow
 ,NoteFace,src/state/load_data.cpp,field_read,Registered::mapIndex
 ,NoteFace,src/state/load_data.cpp,field_write,FaceSlot::mapIndex
@@ -64255,6 +64266,7 @@ address,function,file,kind,target
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::cameraX
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::cameraZ
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::crtSeed
+,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::difficulty
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::fromSave
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::height
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::interfaceType
@@ -65190,6 +65202,7 @@ address,function,file,kind,target
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_hasView@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_prevHadView@src/harness/presentation_record.cpp
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,Fail
+,PrMatchLoaded,src/harness/presentation_record.cpp,call,Put16
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,Put32
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,fseek
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,fwrite
@@ -65601,6 +65614,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::cameraX
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::cameraZ
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::crtSeed
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::difficulty
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::fromSave
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::height
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::interfaceType
@@ -65621,6 +65635,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::cameraX
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::cameraZ
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::crtSeed
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::difficulty
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::fromSave
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::height
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::interfaceType
@@ -77695,12 +77710,15 @@ address,function,file,kind,target
 ,ViewHostWeaponsReport,src/harness/harness.cpp,call,memset
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_read,Seams::weapons
 ,ViewHostWeaponsReport,src/harness/harness.cpp,field_read,WeaponsSeam::WriteState
+,ViewHostWeaponsReport,src/harness/harness.cpp,field_write,ViewReportExploded::unitDef
 ,ViewHostWeaponsReport,src/harness/harness.cpp,function,
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_escape,s_viewReport@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_maybe_written,s_viewReport@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_read,g_seams
+,ViewHostWeaponsReport,src/harness/harness.cpp,global_read,s_explodedDef@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_read,s_viewCapture@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,global_write,s_viewCaptureKind@src/harness/harness.cpp
+,ViewHostWeaponsReport,src/harness/harness.cpp,global_write,s_viewReport@src/harness/harness.cpp
 ,ViewHostWeaponsReport,src/harness/harness.cpp,indirect_call,indirect via void (*)(const StateWriter *) __attribute__((stdcall)) [WeaponsSeam::WriteState]
 ,ViewIsMessageKind,src/harness/view_fill.cpp,function,
 ,ViewIsRadarKind,src/harness/view_fill.cpp,function,

@@ -586,12 +586,8 @@ class Stored:
     ui: str | None
     commands: str | None
     display: str | None
-    no_sound_log: bool = False
     scenario: str = ""
     setup: str | None = None
-
-
-NO_SOUND_LOG = ("los-radar-cloak",)
 
 
 def load_stored(name: str) -> Stored:
@@ -604,7 +600,7 @@ def load_stored(name: str) -> Stored:
         return path.read_text() if path.is_file() else None
 
     return Stored(lzma.decompress(packed.read_bytes()).decode(), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
-                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"), name in NO_SOUND_LOG,
+                  text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"),
                   text(SCENARIOS / f"{name}.txt") or "", text(SETUPS / f"{name}.txt"))
 
 
@@ -650,9 +646,7 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
             if diff is None:
                 diff = commands_difference(stored, got, rows)
         if diff is None and scope == "sound":
-            if stored.sound is None and stored.no_sound_log:
-                diff = None
-            elif stored.sound is None:
+            if stored.sound is None:
                 diff = Difference(None, None, "file", "there is no stored sound log")
             elif SOUND_FILE not in got:
                 diff = Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")

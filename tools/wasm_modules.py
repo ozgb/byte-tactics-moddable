@@ -719,8 +719,17 @@ def check_layout(pins, ranges):
         if view_low != end:
             problems.append(f"view starts at {view_low:#x}, not at the end of the region below it, {end:#x}")
         end = view_low + view_size
+    presentation = pins.get("presentation_memory")
+    if presentation:
+        presentation_low, presentation_size = presentation
+        for name, low, high in named:
+            if high > presentation_low:
+                problems.append(f"{name}: {low:#x}..{high:#x} reaches the presentation memory at {presentation_low:#x}")
+        if presentation_low != end:
+            problems.append(f"presentation_memory starts at {presentation_low:#x}, not at the end of the region below it, {end:#x}")
+        end = presentation_low + presentation_size
     if pins["memory_pages"] * 65536 != end:
-        last = "view" if view else "load data" if load_data else "block"
+        last = "presentation memory" if presentation else "view" if view else "load data" if load_data else "block"
         problems.append(f"memory_pages {pins['memory_pages']} does not end at the {last}: {end:#x} bytes needed")
     return problems
 

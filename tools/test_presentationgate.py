@@ -10,6 +10,7 @@ draw each differ.
 from __future__ import annotations
 
 import lzma
+import os
 import shutil
 import sys
 import tempfile
@@ -26,8 +27,9 @@ import tracediff
 BUILD = gate.ROOT / "build" / "modern"
 PLAYTEST = (gate.ROOT / "tools" / "playtest.py").read_text()
 ENGINE = (BUILD / "TotalA.exe").exists() and bool(shutil.which("wine")) and "--testpresent" in PLAYTEST and "--testfeed" in PLAYTEST
-GAME_DIR = str(Path.home() / ".ta")
+GAME_DIR = os.environ.get("BT_GAME_DIR", str(Path.home() / ".ta"))
 TINY = "display-tab-menu"
+MENUS = "frontend-skirmish"
 CHAT = "ui-click-select"
 
 SYNTHETIC = "\n".join([
@@ -89,6 +91,41 @@ class ScopeRule(unittest.TestCase):
             for row in made:
                 for scope in gate.DIGEST_SCOPES:
                     self.assertEqual(by_number[row.number].digests[scope], row.digests[scope], f"{name} frame {row.number} {scope}")
+
+
+class CursorRestore(unittest.TestCase):
+    LIST = "\n".join([
+        "bt-display 1.2",
+        "frame 3 0 0 aa",
+        "pixels bitmaps\\a.PCX 0 0 4 4 @bitmaps\\a.PCX:4x4:11",
+        "cursor anims/cursors.gaf:cursornormal 5 6",
+        "frame 4 0 0 aa",
+        "picture @screen:10x20:22 0 0 0 00",
+        "pixels screen 5 6 15 26 @screen:10x20:22",
+        "pixels bitmaps\\a.PCX 0 0 4 4 @bitmaps\\a.PCX:4x4:11",
+        "fill screen 0 0 4 4 1",
+        "pixels screen 0 0 4 4 @screen:4x4:33",
+        "cursor anims/cursors.gaf:cursornormal 5 6",
+        "frame 5 0 0 aa",
+        "pixels screen 0 0 4 4 @screen:4x4:33",
+        "pixels screen 5 6 15 26 @screen:10x20:22",
+        "pixels screen 5 6 15 26 @screen:10x20:22",
+        "cursor anims/cursors.gaf:cursornormal 5 6",
+        "",
+    ])
+
+    def test_only_the_item_of_the_previous_cursor_box_is_dropped(self) -> None:
+        text, dropped = gate.drop_cursor_restores(self.LIST)
+        self.assertEqual(dropped, 2)
+        lines = text.split("\n")
+        self.assertEqual(lines.count("pixels screen 5 6 15 26 @screen:10x20:22"), 1)
+        self.assertEqual(lines.count("pixels screen 0 0 4 4 @screen:4x4:33"), 2)
+        self.assertEqual(len(lines), len(self.LIST.split("\n")) - 2)
+
+    def test_a_leading_item_that_is_not_the_restore_stays(self) -> None:
+        text, dropped = gate.drop_cursor_restores(self.LIST.replace("pixels screen 5 6 15 26", "pixels screen 5 7 15 27"))
+        self.assertEqual(dropped, 0)
+        self.assertEqual(text, self.LIST.replace("pixels screen 5 6 15 26", "pixels screen 5 7 15 27"))
 
 
 class Comparison(unittest.TestCase):
@@ -366,6 +403,55 @@ class StoredData(unittest.TestCase):
             self.assertIsNone(value, scope)
 
 
+    def test_every_stored_sh_is_the_bytewise_fnv_of_its_frames_sound_lines(self) -> None:
+        checked = 0
+        for name in gate.recorded():
+            sounds = gate.SOUNDS / f"{name}.txt"
+            if not sounds.is_file():
+                continue
+            rows, tail = gate.parse_scopes(gate.load_stored(name).scopes)
+            lines = sounds.read_text().splitlines()[1:]
+            at = 0
+            for row in rows:
+                count = int(row.sound[0])
+                self.assertEqual(gate.sound_hash(lines[at:at + count]), row.sound[1], f"{name} frame {row.number}")
+                at += count
+            if tail is not None:
+                self.assertEqual(gate.sound_hash(lines[at:at + int(tail[0])]), tail[1], f"{name} tail")
+            checked += 1
+        self.assertGreater(checked, 100)
+
+    def test_sh_is_not_hb(self) -> None:
+        lines = ["0 stop_all - - - - -"]
+        self.assertEqual(gate.sound_hash(lines), "aafd3a456b96f7b4")
+        self.assertEqual(gate.sound_hash([]), gate.EMPTY_DIGEST)
+        self.assertNotEqual(gate.sound_hash(lines), gate.hash_lines(lines))
+
+    def test_the_setup_digest_and_its_difference(self) -> None:
+        setup = gate.load_stored("frontend-skirmish").setup
+        assert setup is not None
+        self.assertEqual(len(gate.setup_digest(setup)), 8)
+        self.assertEqual(gate.setup_digest(setup), gate.setup_digest(setup.replace("\n", "\r\n")))
+        self.assertIsNone(gate.setup_difference(setup, setup))
+        self.assertIsNone(gate.setup_difference(setup, None))
+        difference = gate.setup_difference(setup, setup.replace("los_type 0", "los_type 1"))
+        assert difference is not None
+        self.assertEqual(difference.item, "setup line 3")
+        stored = gate.load_stored("frontend-skirmish")
+        got = {gate.SCOPES_FILE: stored.scopes, gate.SETUP_FILE: setup.replace("player_slots 4", "player_slots 3")}
+        result = gate.judge(stored, got, ("frontend",), display=False)
+        self.assertIsInstance(result["frontend"], gate.Difference)
+
+    def test_the_host_is_given_the_setup_digest_and_not_the_setup(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            recording = gate.unpack_recording("frontend-skirmish", Path(scratch))
+            setup = gate.load_stored("frontend-skirmish").setup
+            files = gate.host_inputs(recording, None, setup)
+            self.assertEqual(sorted(files), [gate.HOSTED, gate.HOSTED_SETUP])
+            self.assertEqual(files[gate.HOSTED_SETUP].read_text(), gate.setup_digest(setup or "") + "\n")
+            self.assertEqual(gate.forbidden_inputs(files), [])
+
+
 class Echo(unittest.TestCase):
     def test_echo_of_the_stored_outputs_differs(self) -> None:
         stored = gate.load_stored(CHAT)
@@ -493,6 +579,20 @@ class NativeProof(unittest.TestCase):
     def test_native_output_is_equal_in_every_scope(self) -> None:
         result = self.run_scenario()
         self.assertEqual(set(result), {*gate.SCOPES, "display"})
+        for scope, value in result.items():
+            self.assertIsNone(value if not isinstance(value, str) else None, f"{scope}: {value}")
+
+    def test_a_list_without_the_cursor_restore_is_equal_on_the_menus(self) -> None:
+        dropped: list[int] = []
+
+        def mutate(feed: Path) -> None:
+            path = feed / gate.LIST_FILE
+            text, count = gate.drop_cursor_restores(path.read_text(encoding="latin-1"))
+            dropped.append(count)
+            path.write_text(text, encoding="latin-1", newline="\n")
+
+        result = gate.check_scenario(BUILD / "TotalA.exe", MENUS, GAME_DIR, gate.SCOPES, True, None, mutate)
+        self.assertGreater(dropped[0], 500)
         for scope, value in result.items():
             self.assertIsNone(value if not isinstance(value, str) else None, f"{scope}: {value}")
 

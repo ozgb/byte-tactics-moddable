@@ -43,7 +43,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `crtSeed` | The seed of the C runtime's load stream, the scenario's `crt_seed`, from which the explosions' shadow pictures are drawn. |
 | `fromSave` | 1 when the session starts in a match loaded from a saved game, which gives `cameraX` and `cameraZ`; otherwise 0. |
 | `cameraX`, `cameraZ` | The camera scroll in pixels of the map that the saved game holds; 0 when `fromSave` is 0. |
-| `map` | The map's name (`PRESENTATION_MAP_NAME`, 256 bytes), as the scenario's `map` key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus. |
+| `map` | The map's name (`PRESENTATION_MAP_NAME`, 256 bytes), as the scenario's `map` key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus. It is how a module tells the menus from a scenario from `Load` on: none of frames 1 to 3 has a view, input, steps or a match event in either kind of session, and only a session that starts in a match gets the load's events, in frame 2 ("The load's frame", below). What 3.1c knows is whether the session starts in a match the host set up (a test-mode scenario without `frontend 1`, or a saved game) or at the main menu (a player's game, or a scenario with `frontend 1`). A match the menus start later leaves it empty. |
 | `interfaceType` | The interface type the session starts with, the game's setting: 0 left click, 1 right click. The options dialog's own writes are the module's state, and the view does not hold the type. |
 | `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
 
@@ -184,7 +184,7 @@ controller) and the start positions are enums, and the map, the campaign and the
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
 the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
-stays as it was. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+stays as it was. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`, `frontend-skirmish`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
 `PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
 the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
@@ -205,6 +205,11 @@ loaded definitions of units, weapons and features by the indices the view gives 
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
+- **The cursor's restore.** In a session that starts at the menus, each frame from frame 4 on starts with a `pixels screen`
+  item that puts back the pixels the previous frame's cursor hid (`docs/display-log.md`, "Draws on the game's other
+  threads"). The host makes it from the pixels it has drawn, and the module draws nothing for it; a `Pixels` call for
+  exactly that rectangle is left out. The host's pixels of a target named for a picture file of the game's data (a name
+  ending in `.PCX`) start as that file's picture, as the game's do.
 
 ## 6. What the gate decides
 
@@ -213,4 +218,5 @@ view and the input in, and those four out. The stored data is `reference/display
 `reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands`, in the 14 scenarios each
 has.
 
-A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).
+A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`). The cursor's restore
+item (section 5) is not among what it is judged on: the host makes it.

@@ -31,6 +31,14 @@ the host's game copy. The gate checks it in code: `host_inputs` lists what is pu
 scratch directory, and a module), and `forbidden_inputs` refuses a file under `reference/` or one whose bytes are those of a
 stored output, whatever its name.
 
+**The cursor's restore** is the host's. In a session that starts at the menus (a recording whose map name is empty), the host
+draws the cursor on its picture of the screen at the end of each frame from frame 3 on, takes it off again, and the next
+frame's first item is the `pixels screen` item of what changed (`docs/display-log.md`, "Draws on the game's other threads").
+A presentation draws nothing for it, and a `pixels screen` item it draws for exactly that rectangle is left out, so a
+presentation that draws nothing for the cursor's restore can be `equal` on `frontend-skirmish`. The native proof checks the
+host's item against the one the native run wrote: the host leaves the feeder's out and makes its own, and the digests are
+the stored ones.
+
 What a presentation is **judged on** is the comparison below, per scope, with the stored data of the same scenario.
 
 **The presentations behind the host.**
@@ -58,6 +66,17 @@ other, so the four together are the whole of it:
 | `frontend` | The items of the frames with no view: the loading screens before every match and the frontend's menus; the frame and cursor lines of those frames. | The `fc fo fs` columns. |
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
+**The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
+(`docs/ui-log.md`, "The view stream"), where every other scenario has `1 view 1` and no more until something draws. The 943 draws of
+tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
+(one). **The two draws of tick 2 are the music's**, made when the match the menus started finishes loading: the
+music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then
+finds no track playing and asks for the next one, which draws again. They are counted in the frame after tick 1, so the log credits them to tick 2.
+They belong to the **frontend**: only a match the menus start makes them (a scenario that starts in a match never was in the menus'
+music category), and the part of a module that starts the match is the one whose `View` call must count them. The presentation
+interface has no music call, so the picks play nothing the sound log records: the module only counts two more draws of the view stream
+between tick 1 and tick 2.
+
 A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
 stored UI or sound log that is missing is a difference (one scenario, `los-radar-cloak`, has none: the reference run wrote an empty sound log, so its sound scope is judged by the `sc` column and the tail's count alone).
 
@@ -74,10 +93,10 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 104 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 109 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  104. `frontend-skirmish` (`frontend 1`) is the one that plays the menus: 275 of its frames have no view, from the main menu
+  109. `frontend-skirmish` (`frontend 1`) is the one that plays the menus: 275 of its frames have no view, from the main menu
   through Single, Skirmish and Select Map to Start.
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
   non-empty in the same frames, as many as the scenario has frames with a view. The scenarios that open the interface's
@@ -144,7 +163,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 104 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 109 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -192,6 +211,7 @@ What the host puts in the module's memory:
 - **The view.** The frame's `PlayerView`, whole, at the `view` region's base (the base the manifest's layout gives it), when it differs
   from what the region holds; the frame input's `view` is that address, or 0 while no match is loaded. The region keeps the last view
   across a frame with no view.
+- **The presentation memory.** Nothing. The `presentation_memory` region of the manifest (`docs/module-abi.md`, section 2.1: 64 MiB above the view) is the module's alone: the host never writes or reads it, it holds zeros at the start, and the module allocates in it itself.
 - **The frame input.** `PresentationFrameInput`, then the `inputs` array, then the `events` array, one after the other from the base
   of the scratch area (65536 bytes, `scratch` of the manifest). The scratch area is where the ABI already puts the copy of a
   slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
@@ -205,6 +225,26 @@ fuel counter is set before each call to the row's `fuel_budget`, or 2147483647 w
 one display `FrameBegin` and one `FrameEnd`, and starts on `screen` with its whole surface as the clip; `Target` refuses a name no
 `TargetCreate` made. A trap, an import refusal or running out of fuel ends the run with exit status 2 and the loader's message
 (`presentation trapped at tick N: ...`, `presentation ran out of fuel at tick N: ...`).
+
+**The match the menus start.** A recording of a scenario with `frontend 1` (`frontend-skirmish`, the only one) holds the match the menus
+set up, and the module sets it up again with `StartMatch`. The host answers 0 to the one call of such a recording that is the first one
+whose setup log equals the scenario's, and 1 to every other call, with the setup it refused unchanged: a call in a recording whose
+match no menu starts (a refusal, as 3.1c starts a match only from its menus), a call after the host accepted one, a call while a match is
+loaded (from the frame whose `matchEvent` is `PRESENTATION_MATCH_LOADED` to the one that ends it), a setup whose log differs from the
+scenario's, and a record whose side is not in the game's side data. The host writes the log from the record by the rule of
+`docs/scenario-format.md`, section 3.6 (the same rule as the harness's own writer, with the side names of the game's side data) in `startmatch.txt` of
+its run directory (not `setup.txt`, which a run writes for its own match, `docs/scenario-format.md`, section 3.6), whether it accepted the setup or not. To know the scenario's log the host is given, beside the recording
+(`recording.bin.setup`), the FNV-1a of the stored `reference/setup/<scenario>.txt` as eight hexadecimal digits, the digest and not
+the log, so the file gives a module nothing to echo. The gate compares `startmatch.txt` with the stored log in the `frontend` scope: a first
+differing line is reported as `setup line N` (`differs: item setup line 3: stored ..., got ...`). A module that never calls `StartMatch`
+is not judged on it: the recorded match plays all the same, and `matchEvent` is `PRESENTATION_MATCH_LOADED` on its first frame.
+
+**The names of surfaces.** A module names a surface as the game does (`docs/display-log.md`, "Names"), and never spells a log suffix. When
+it makes a surface of a name that a live surface of the module already has (`TargetCreate` of `SAVE%20UNDER` while one is up), the
+glue gives the new one the log name `SAVE%20UNDER#2` (the smallest `#n` from 2 that no live surface has), and `Target`, `TargetFree`,
+`Copy` and the `target:` pictures of a name mean the newest live surface of that name, as the dialogs of the game nest, so a module
+frees the second before the first. `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in
+`#n` is taken as given, and makes the lower ones if the glue has none.
 
 `Send` refuses in this order, and the first fault is the one reported: a pointer outside the module's memory
 (`pointer argument 0 is outside the module memory`), an event that runs past it (`the event runs past the module memory`), a kind that
@@ -253,7 +293,7 @@ The recording holds a frame's inputs and nothing else, so a frame-driven module 
 - **Sounds asked after the last frame** that the `tail` row of `scopes.txt` does not count (`ui-dialogs` has three at tick 61). The gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`).
 - **The tail's sound requests.** A run stops at its last tick and draws no frame after it, so the requests of that tick (the `tail` row of `scopes.txt`) have no frame to come in: in a game the next frame plays them. The `sound` scope leaves out the tail's requests of both sides and does not compare the tail row, for every scenario by rule.
 - **Scripted qbuild sounds.** The scenario script gives an `order ... qbuild`, and the recording holds no input for it, where a player's order comes through an input a module sees. Of such an order a module sees only a unit of the viewer's (`local_player`, 0 when unset), and a stockpile weapon's build (`MAKENUKE`, `MAKEANTI`) is no queue of units. The `sound` scope leaves out, by `reference/scenarios/<name>.txt` alone, as many `play ADDBUILD` lines stamped at the tick of such an order as there are such orders at that tick from the stored log, so a host line there is a difference. The qbuild of a viewer's unit is compared: `orders-factory`, `orders-air` and `units-transport` leave out nothing. A native proof (`--native`) leaves out no scripted qbuild request: the native run plays the scenario's script, so its host plays them all.
-- **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`, `frontend-skirmish`) frames 1 to 3 are the same as a scenario run's, but the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other.
+- **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`, `frontend-skirmish`) frames 1 to 3 have no view, input or match event, as in a scenario run, but frame 2 carries no load events, and the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other. A module tells the two kinds of run apart by `PresentationLoad.map` (`docs/presentation-interface.md`, section 2), empty only for a session that starts at the menus: `frontend-skirmish` is the one stored recording whose header map is empty, the other 108 hold the map their match loads.
 - **UI records after the last frame.** A run ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).
 - **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
 - **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.

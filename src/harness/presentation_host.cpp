@@ -422,9 +422,21 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
     return 1;
 }
 
+static unsigned s_expectedSetup;
+static int s_hasExpectedSetup;
+static int s_setupAccepted;
+static int s_matchLoaded;
+static char s_setupText[4096];
+static int s_setupLength;
+static int s_setupFits;
+
 void PhSetSinks(const PhSinks* sinks)
 {
     s_sinks = sinks;
+    s_hasExpectedSetup = 0;
+    s_setupAccepted = 0;
+    s_matchLoaded = 0;
+    s_setupLength = 0;
 }
 
 void PhSetFrameTick(unsigned tick)
@@ -557,10 +569,164 @@ void PhInterfaceConsole(const char* line)
     s_sinks->Log(text);
 }
 
-int PhInterfaceStartMatch(void)
+unsigned PhSetupDigest(const char* text)
 {
-    s_sinks->Log("testpresent: StartMatch refused, a recording holds one match\n");
+    unsigned hash = 2166136261u;
+    for (; *text != '\0'; text++)
+        hash = (hash ^ (unsigned char)*text) * 16777619u;
+    return hash;
+}
+
+void PhSetExpectedSetup(const char* digest)
+{
+    s_expectedSetup = (unsigned)strtoul(digest, NULL, 16);
+    s_hasExpectedSetup = 1;
+}
+
+const char* PhSetupWritten(void)
+{
+    return s_setupLength > 0 ? s_setupText : NULL;
+}
+
+static void SetupPut(const char* line)
+{
+    int length = (int)strlen(line);
+    if (s_setupLength + length >= (int)sizeof s_setupText) {
+        s_setupFits = 0;
+        return;
+    }
+    memcpy(s_setupText + s_setupLength, line, (size_t)length + 1);
+    s_setupLength += length;
+}
+
+static void SetupKey(const char* key, int value, int fallback)
+{
+    char line[120];
+    if (value == fallback)
+        return;
+    sprintf(line, "%s %d\n", key, value);
+    SetupPut(line);
+}
+
+static int SideCount(void)
+{
+    int count = 0;
+    while (s_sinks->SideName(count) != NULL)
+        count++;
+    return count;
+}
+
+static int SideIndex(const char* name)
+{
+    for (int i = 0; s_sinks->SideName(i) != NULL; i++)
+        if (_stricmp(s_sinks->SideName(i), name) == 0)
+            return i;
+    return -1;
+}
+
+static int Clean(const char* text)
+{
+    for (; text != NULL && *text != '\0'; text++)
+        if ((unsigned char)*text < 0x20 || *text == 0x7f)
+            return 0;
     return 1;
+}
+
+static int BuildSetup(const PresentationMatch* match)
+{
+    char line[400];
+    int type = match->gameType;
+    int sides = SideCount();
+    int limit = type == 1 ? PRESENTATION_MAX_PLAYERS : match->playerSlots;
+    int firstHuman = -1;
+    int highest = 0;
+    s_setupLength = 0;
+    s_setupFits = 1;
+    s_setupText[0] = '\0';
+    if (match->map == NULL || limit < 0 || limit > PRESENTATION_MAX_PLAYERS || !Clean(match->map) || !Clean(match->campaign))
+        return 0;
+    SetupPut("# bt-setup 1\n");
+    SetupKey("game_type", type, 2);
+    if (type == 1 && match->campaign != NULL) {
+        _snprintf(line, sizeof line - 1, "campaign %s\n", match->campaign);
+        line[sizeof line - 1] = '\0';
+        SetupPut(line);
+    }
+    _snprintf(line, sizeof line - 1, "map %s\n", match->map);
+    line[sizeof line - 1] = '\0';
+    SetupPut(line);
+    SetupKey("difficulty", match->difficulty, 1);
+    if (type != 1) {
+        SetupKey("commander_death", match->commanderDeath, 1);
+        SetupKey("mapping", match->mapping, 1);
+        SetupKey("line_of_sight", match->lineOfSight, 1);
+        SetupKey("los_type", match->losType, 1);
+        if (match->startPositions == PRESENTATION_START_POSITIONS_RANDOM)
+            SetupPut("start_positions random\n");
+    }
+    for (int i = 0; i < limit; i++) {
+        if (match->players[i].controller == PRESENTATION_CONTROLLER_HUMAN && firstHuman < 0)
+            firstHuman = i;
+        if (match->players[i].controller != PRESENTATION_CONTROLLER_OPEN)
+            highest = i;
+    }
+    if (type != 1)
+        SetupKey("player_slots", match->playerSlots, highest + 1);
+    SetupKey("local_player", match->localPlayer, firstHuman < 0 ? 0 : firstHuman);
+    for (int i = 0; i < limit; i++) {
+        const PresentationPlayer* slot = &match->players[i];
+        char key[32];
+        if (slot->controller == PRESENTATION_CONTROLLER_OPEN)
+            continue;
+        sprintf(line, "player%d.controller %s\n", i, slot->controller == PRESENTATION_CONTROLLER_HUMAN ? "human" : "ai");
+        SetupPut(line);
+        int side = i % 2 < sides ? i % 2 : 0;
+        if (slot->side != NULL && !Clean(slot->side))
+            return 0;
+        if (slot->side != NULL) {
+            int chosen = SideIndex(slot->side);
+            if (chosen < 0)
+                return 0;
+            if (chosen != side) {
+                sprintf(line, "player%d.side %s\n", i, s_sinks->SideName(chosen));
+                SetupPut(line);
+            }
+        }
+        sprintf(key, "player%d.team", i);
+        SetupKey(key, slot->team, 5);
+        sprintf(key, "player%d.color", i);
+        SetupKey(key, slot->color, i);
+        if (type != 1) {
+            sprintf(key, "player%d.metal", i);
+            SetupKey(key, slot->metal, 1000);
+            sprintf(key, "player%d.energy", i);
+            SetupKey(key, slot->energy, 1000);
+        }
+    }
+    return s_setupFits;
+}
+
+int PhInterfaceStartMatch(const PresentationMatch* match)
+{
+    if (!s_hasExpectedSetup) {
+        s_sinks->Log("testpresent: StartMatch refused, a recording holds one match\n");
+        return 1;
+    }
+    if (s_setupAccepted || s_matchLoaded) {
+        s_sinks->Log("testpresent: StartMatch refused, a match is loaded or was started\n");
+        return 1;
+    }
+    if (!BuildSetup(match)) {
+        s_setupLength = 0;
+        s_sinks->Log("testpresent: StartMatch refused, the setup is not one the host can write\n");
+        return 1;
+    }
+    if (PhSetupDigest(s_setupText) != s_expectedSetup) {
+        s_sinks->Log("testpresent: StartMatch refused, the setup differs from the scenario's\n");
+        return 1;
+    }
+    s_setupAccepted = 1;
+    return 0;
 }
 
 static int PayloadSize(int kind)
@@ -958,6 +1124,10 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
             break;
         }
         PhSetFrameTick((unsigned)record.tick);
+        if (record.matchEvent == PRESENTATION_MATCH_LOADED)
+            s_matchLoaded = 1;
+        else if (record.matchEvent == PRESENTATION_MATCH_ENDED)
+            s_matchLoaded = 0;
         s_sinks->FrameBegin(&record);
         for (unsigned i = 0; i < record.inputCount; i++)
             s_sinks->UiInput((unsigned)record.tick, record.inputs[i].kind, record.inputs[i].a, record.inputs[i].b);

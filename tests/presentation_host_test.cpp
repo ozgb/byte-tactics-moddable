@@ -103,12 +103,16 @@ static void Command(unsigned tick, const void*, unsigned size)
 }
 
 static void Log(const char*) {}
+static const char* SideName(int side)
+{
+    return side == 0 ? "ARM" : side == 1 ? "CORE" : NULL;
+}
 static void FrameBegin(const PhFrameRecord*) {}
 static void FrameEnd(const PhFrameRecord*) {}
 
 static void TestCalls()
 {
-    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd };
+    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd, SideName };
     PhSetSinks(&sinks);
     PhSetFrameTick(7);
     s_lines[0] = '\0';
@@ -132,6 +136,58 @@ static void TestCalls()
     s_lines[0] = '\0';
     Check(PhCommandSend(leave, sizeof leave) == 0, "LEAVE_GAME with its header alone is sent");
     Check(strcmp(s_lines, "command 8 8\n") == 0 || strncmp(s_lines, "command 8 ", 10) == 0, "a command is stamped with the tick plus one");
+}
+
+static void TestStartMatch()
+{
+    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd, SideName };
+    static PresentationMatch match;
+    const char* setup = "# bt-setup 1\nmap Coast To Coast\nlos_type 0\nplayer_slots 4\nplayer0.controller human\nplayer1.controller ai\n";
+    char digest[16];
+    sprintf(digest, "%08x\n", PhSetupDigest(setup));
+    memset(&match, 0, sizeof match);
+    match.gameType = PRESENTATION_GAME_TYPE_SKIRMISH;
+    match.map = "Coast To Coast";
+    match.difficulty = 1;
+    match.commanderDeath = 1;
+    match.mapping = 1;
+    match.lineOfSight = 1;
+    match.losType = 0;
+    match.startPositions = PRESENTATION_START_POSITIONS_FIXED;
+    match.playerSlots = 4;
+    for (int i = 0; i < PRESENTATION_MAX_PLAYERS; i++) {
+        match.players[i].side = i % 2 == 0 ? "arm" : "Core";
+        match.players[i].team = 5;
+        match.players[i].color = i;
+        match.players[i].metal = 1000;
+        match.players[i].energy = 1000;
+    }
+    match.players[0].controller = PRESENTATION_CONTROLLER_HUMAN;
+    match.players[1].controller = PRESENTATION_CONTROLLER_AI;
+
+    PhSetSinks(&sinks);
+    Check(PhInterfaceStartMatch(&match) == 1, "a call is refused when the recording holds no menu-started match");
+    PhSetSinks(&sinks);
+    PhSetExpectedSetup(digest);
+    match.losType = 1;
+    Check(PhInterfaceStartMatch(&match) == 1, "a setup that differs from the scenario's is refused");
+    Check(PhSetupWritten() != NULL && strstr(PhSetupWritten(), "los_type") == NULL, "the refused setup is the one the record spells");
+    match.losType = 0;
+    Check(PhInterfaceStartMatch(&match) == 0, "the setup the scenario's log spells is accepted");
+    Check(PhSetupWritten() != NULL && strcmp(PhSetupWritten(), setup) == 0, "the host writes the scenario's setup log from the record");
+    Check(PhInterfaceStartMatch(&match) == 1, "a second call is refused");
+    PhSetSinks(&sinks);
+    PhSetExpectedSetup(digest);
+    match.players[1].side = "arm";
+    Check(PhInterfaceStartMatch(&match) == 1 && strstr(PhSetupWritten(), "player1.side ARM") != NULL, "a slot's side that is not its default is written");
+    match.players[1].side = "arm\nplayer9.controller ai";
+    Check(PhInterfaceStartMatch(&match) == 1 && PhSetupWritten() == NULL, "a side with a line feed is refused");
+    match.players[1].side = "CORE";
+    match.map = "Coast\rTo Coast";
+    Check(PhInterfaceStartMatch(&match) == 1 && PhSetupWritten() == NULL, "a map with a carriage return is refused");
+    match.map = "Coast To Coast";
+    match.players[1].side = "nosuch";
+    Check(PhInterfaceStartMatch(&match) == 1 && PhSetupWritten() == NULL, "a side the data does not hold is refused");
 }
 
 static void Put32(unsigned char** p, unsigned v)
@@ -239,6 +295,7 @@ int main()
 {
     TestRoundTrip();
     TestCalls();
+    TestStartMatch();
     TestReader();
     if (!s_failed)
         printf("presentation_host_test: all passed\n");

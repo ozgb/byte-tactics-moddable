@@ -60,6 +60,7 @@ UI = REFERENCE / "ui"
 COMMANDS = REFERENCE / "commands"
 DISPLAY = REFERENCE / "display"
 DISPLAYLISTS = REFERENCE / "displaylists"
+SETUPS = REFERENCE / "setup"
 SCHEMA = ROOT / "data/trace_schema.json"
 SCOPES = ("battle", "interface", "frontend", "sound")
 DIGEST_SCOPES = ("battle", "interface", "frontend")
@@ -67,6 +68,8 @@ COLUMNS = ("count", "ordered", "set")
 SCOPES_HEADER = "bt-presentation-scopes 1"
 RECORDING = "presentation.bin"
 HOSTED = "recording.bin"
+HOSTED_SETUP = f"{HOSTED}.setup"
+SETUP_FILE = "startmatch.txt"
 SCOPES_FILE = "scopes.txt"
 SOUND_FILE = "sound.txt"
 UI_FILE = "ui.txt"
@@ -74,7 +77,7 @@ COMMANDS_FILE = "commands.txt"
 DISPLAY_FILE = "display.txt"
 LIST_FILE = "displaylist.txt"
 FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
-HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE)
+HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE)
 BATTLE_VIEW = (128, 32, 640, 448)
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
@@ -389,6 +392,15 @@ def hash_lines(lines: Iterable[str]) -> str:
     return f"{displaylog.hash_bytes(''.join(line + chr(10) for line in lines).encode('latin-1')):016x}"
 
 
+def sound_hash(lines: Iterable[str]) -> str:
+    """The `sh` of a scopes.txt line: the 64-bit FNV-1a of the frame's sound log lines, each with its line feed, taken one byte at a time
+    (the recorder's rule, docs/presentation-recordings.md, "scopes.txt"; not `HB`, which takes eight bytes at a time)."""
+    value = displaylog.OFFSET_BASIS
+    for byte in "".join(line + "\n" for line in lines).encode("latin-1"):
+        value = ((value ^ byte) * displaylog.PRIME) & displaylog.MASK64
+    return f"{value:016x}"
+
+
 def split_scopes(frame: displaylog.Frame, has_view: bool) -> dict[str, list[displaylog.Item]]:
     """The items of a frame (layers set) by scope, by the rule of docs/presentation-recordings.md ("The rule") with the clip
     rectangle of an item taken to be its area: on `screen` and inside the battle view means battle. A list holds the area cut
@@ -457,6 +469,40 @@ def drop_item(text: str, frame: int, index: int) -> str:
     return "\n".join(lines)
 
 
+CURSOR_BOXES = {"cursornormal": (0, 0, 10, 20), "cursorhourglass": (-6, -9, 7, 10)}
+CURSOR_RESTORE_FROM = 4
+
+
+def drop_cursor_restores(text: str) -> tuple[str, int]:
+    """The display list `text` without the cursor's restore item of each frame from frame 4: the `pixels screen` item, before the
+    frame's first item that is not a `pixels` item, whose rectangle is the previous frame's cursor box (the cursor line's
+    position plus the cursor's box). Also the number dropped."""
+    out: list[str] = []
+    dropped = 0
+    leading = False
+    box: tuple[int, int, int, int] | None = None
+    wanted: tuple[int, int, int, int] | None = None
+    for line in text.split("\n"):
+        words = line.split(" ")
+        if words[0] == "frame":
+            leading = True
+            wanted = box if int(words[1]) >= CURSOR_RESTORE_FROM else None
+        elif words[0] == "cursor":
+            offsets = CURSOR_BOXES.get(words[1].rsplit(":", 1)[-1]) if len(words) >= 4 and words[1] != "-" else None
+            box = None
+            if offsets is not None:
+                x, y = int(words[2]), int(words[3])
+                box = (max(x + offsets[0], 0), max(y + offsets[1], 0), min(x + offsets[2], 640), min(y + offsets[3], 480))
+        elif words[0] not in ("picture", "pixels"):
+            leading = False
+        elif words[0] == "pixels" and leading and wanted is not None and words[1] == "screen" and tuple(map(int, words[2:6])) == wanted:
+            dropped += 1
+            wanted = None
+            continue
+        out.append(line)
+    return "\n".join(out), dropped
+
+
 def dependent_pair(frame: displaylog.Frame) -> tuple[int, int] | None:
     """The indexes of two adjacent items of a frame that depend on each other (one target, overlapping areas) and differ."""
     for i, (a, b) in enumerate(zip(frame.items, frame.items[1:])):
@@ -515,10 +561,23 @@ def forbidden_inputs(files: dict[str, Path], stored: dict[str, str] | None = Non
     return bad
 
 
-def host_inputs(recording: Path, module: Path | None = None) -> dict[str, Path]:
-    """What is put in the host's game copy: the unpacked recording and, for a module run, the module. Nothing else (a scenario
-    that loads a save gets the save its saver wrote, added by check_scenario: it is no stored output)."""
+def setup_digest(text: str) -> str:
+    """The FNV-1a of the setup log's bytes (LF line ends), as eight hex digits: what the host compares its own setup log with."""
+    value = 2166136261
+    for byte in text.replace("\r\n", "\n").encode():
+        value = ((value ^ byte) * 16777619) & 0xFFFFFFFF
+    return f"{value:08x}"
+
+
+def host_inputs(recording: Path, module: Path | None = None, setup: str | None = None) -> dict[str, Path]:
+    """What is put in the host's game copy: the unpacked recording, for a run of a match the menus start the digest of the
+    scenario's setup log (beside the recording, in its scratch directory: a digest, not the log), and for a module run the module.
+    Nothing else (a scenario that loads a save gets the save its saver wrote, added by check_scenario: it is no stored output)."""
     files = {HOSTED: recording}
+    if setup is not None:
+        digest = recording.with_name(HOSTED_SETUP)
+        digest.write_text(setup_digest(setup) + "\n")
+        files[HOSTED_SETUP] = digest
     if module is not None:
         files[module.name] = module
     return files
@@ -544,6 +603,7 @@ class Stored:
     display: str | None
     no_sound_log: bool = False
     scenario: str = ""
+    setup: str | None = None
 
 
 NO_SOUND_LOG = ("los-radar-cloak",)
@@ -560,7 +620,7 @@ def load_stored(name: str) -> Stored:
 
     return Stored(lzma.decompress(packed.read_bytes()).decode(), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
                   text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"), name in NO_SOUND_LOG,
-                  text(SCENARIOS / f"{name}.txt") or "")
+                  text(SCENARIOS / f"{name}.txt") or "", text(SETUPS / f"{name}.txt"))
 
 
 def decode_commands(raw: str | None) -> str | None:
@@ -614,6 +674,10 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
             else:
                 diff = compare_text_logs(align_stamps(want_sound, have_sound, rows), have_sound, "sound", rows)
         out[scope] = diff if diff is not None or not note else note
+    if "frontend" in out and not isinstance(out["frontend"], Difference):
+        diff = setup_difference(stored.setup, got.get(SETUP_FILE))
+        if diff is not None:
+            out["frontend"] = diff
     if display:
         if stored.display is None:
             out["display"] = "no stored display digest"
@@ -622,6 +686,22 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
         else:
             out["display"] = compare_display(stored.display, got[DISPLAY_FILE], rows)
     return out
+
+
+def setup_difference(want: str | None, have: str | None) -> Difference | None:
+    """The first line at which the setup log the host wrote from the module's `StartMatch` differs from the scenario's, None when
+    the host wrote none (the module never started the match) or the logs are equal."""
+    if have is None:
+        return None
+    if want is None:
+        return Difference(None, None, "setup", "the scenario has no stored setup log, and the module started a match")
+    want_lines, have_lines = want.splitlines(), have.splitlines()
+    for number in range(max(len(want_lines), len(have_lines))):
+        a = want_lines[number] if number < len(want_lines) else None
+        b = have_lines[number] if number < len(have_lines) else None
+        if a != b:
+            return Difference(None, None, f"setup line {number + 1}", f"stored `{a}`, got `{b}`")
+    return None
 
 
 def commands_difference(stored: Stored, got: dict[str, str], rows: list[ScopeRow]) -> Difference | None:
@@ -760,7 +840,7 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
         (where / "feed").mkdir()
         (where / "rec").mkdir()
         recording = unpack_recording(name, where / "rec")
-        files = host_inputs(recording, module)
+        files = host_inputs(recording, module, stored.setup)
         feed = None
         if native:
             native_run(exe, scenario, game_dir, where / "feed")

@@ -312,6 +312,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-full-moon | Full Moon | 8 | 9000 | Eight players on Full Moon, alternating sides, five minutes |
 | eight-greenhaven | Greenhaven | 8 | 5400 | Eight Arm players on Greenhaven, random start positions, three minutes |
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
+| endgame-army | The Pass | 2 | 100 | Console: `iwin` at tick 30 while the human Arm side has four Peewees besides its commander, so the match ends; with `after_end` the run goes on for 4 frames, and the removal of every unit after the ended frame, in which the commander's death (`commander_death` 1) kills the Peewees and each explodes as it is removed, raises its events in the next frame of the presentation recording |
 | features-forest-fire | Cavedog Links CC | 2 | 7100 | Eight silos spawned on Cavedog Links CC launch nukes at its forests, timed to land in one tick, so 1,411 trees burn together (the pool of 2,048 spots is two thirds full), up to 31 of them spread their fire in one tick and all 1,411 burn out in one tick: the features module's worst tick for fire, whose fuel `tools/reference.py` reports as "fuel max" |
 | load-camera | The Pass | 2 | 160 | The game `save-camera` saved at tick 100, loaded: the camera starts where the save holds it, in frames |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
@@ -415,6 +416,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | eight-full-moon | judged | - |
 | eight-greenhaven | judged | - |
 | eight-pincushion-teams | judged | - |
+| endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
@@ -546,7 +548,7 @@ pool plays every scenario once in WASM and once native (each line ends its name 
 the sound logs, frames, saves, block pointer scans and fuel are judged per mode and their lines start with the mode),
 and it exits 0 only when both modes do. The first difference in either mode stops every run of the pool, and its `DIFF`
 line names the mode. `--tier` is still one mode, unless it is given `--both-modes` too.
-`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 47 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
+`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 48 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
 Every game run of a `--check` holds one of the machine's run slots for its whole run: `bt-gate-slot-<i>` files in `$XDG_RUNTIME_DIR`
 (`/tmp` without it), each taken with `flock`, so that a slot is free again when its holder dies. There are half the CPUs of them, at most
 `GATE_SLOTS` (10, beside `MAX_PARALLEL`; `BT_GATE_SLOTS` overrides), and all the gates on the machine together play at most that
@@ -778,8 +780,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 47 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,931 ticks of the 398,301 that the suite's 110 scenarios play (10.0%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 48 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 39,961 ticks of the 398,331 that the suite's 111 scenarios play (10.0%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -817,9 +819,13 @@ control group and the scrolling; the share dialog), and so of the interface even
 menu. `ui-debug-keys` (#1130) is in it by hand for the same reason, 80 ticks: it is the only scenario of the debug
 hotkeys, and so of PLAYERS_SET_STORE and UNITS_FORGET_ATTACKER from the interface.
 
-`frontend-endgame` (#1498) is in it by hand, 30 ticks and the 127 frames after them: it is the only scenario that reaches
-the end of a match (`RunEndGameState`, the fade and the statistics screen, which `data/coverage.csv` shows no scenario
-entering before it) and the harness's `after_end`.
+`frontend-endgame` (#1498) is in it by hand, 30 ticks and the 127 frames after them: it is the only scenario that runs
+past the end of a match through the fade and the statistics screen to the main menu (`RunEndGameState`, which
+`data/coverage.csv` shows no scenario entering before it), and one of the two with the harness's `after_end`.
+
+`endgame-army` (#1549) is in it by hand, 30 ticks and the 4 frames after them: it is the only scenario with `after_end` whose
+winner holds units besides its commander when the match ends, so the only one where the removal of every unit after the end
+runs on an army: it kills units by commander death and explodes them, and its presentation recording holds those events.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
@@ -843,6 +849,7 @@ upper bound. Replay parts pick their recordings from it.
 | console-sight | 2 | 200 |
 | console-units | 2 | 300 |
 | eight-full-moon | 8 | 9000 |
+| endgame-army | 2 | 30 |
 | frontend-endgame | 2 | 30 |
 | hailstorm-los-off | 2 | 150 |
 | load-midgame | 0 | 900 |

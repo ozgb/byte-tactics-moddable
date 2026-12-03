@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/duel-shore-to-shore.txt
 game_seed 121
 crt_seed 1121
 view_seed 2121
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 254d0d973120ba72 2066dcd85db4ec28 95a5885bdd50a213
 2 ffbb632ff62efce9 a85468bb470a7bfc 90652d5b9964af42
 3 03ef5dce0a8ec1e1 869990ec83330df5 3b6594729964af42

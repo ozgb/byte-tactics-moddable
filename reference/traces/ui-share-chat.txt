@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/ui-share-chat.txt
 game_seed 320
 crt_seed 1320
 view_seed 2320
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 ebd4d3702253fd28 4f1c0f2c86f091ab b869cefa2651acac
 2 fd15a09b534a9600 b50664dbb41fe58a d70d29515dbecc3d
 3 2250feb397a4394b d96bdf6d896095dd b5093cb242d7905e

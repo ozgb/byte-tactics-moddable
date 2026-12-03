@@ -62,9 +62,9 @@ As of the last read of `data/state_classes.csv` (2934 rows). `tools/stateclasses
 | kind | sim | view | platform | mixed | const | total |
 |---|---|---|---|---|---|---|
 | global | 47 | 353 | 287 | 0 | 61 | 748 |
-| static | 7 | 28 | 1003 | 0 | 71 | 1109 |
+| static | 7 | 28 | 1004 | 0 | 71 | 1110 |
 | game-region | 112 | 491 | 130 | 49 | 0 | 782 |
-| heap | 154 | 48 | 90 | 0 | 0 | 292 |
+| heap | 154 | 48 | 92 | 0 | 0 | 294 |
 
 ## Mixed cases and how to split them
 

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/long-great-divide-2p.txt
 game_seed 240
 crt_seed 1240
 view_seed 2240
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 15131a8c7c97ef51 02e43d6eb1cb47c2 8d5c0724c192c6be
 2 4a3b581227dc1c21 920066462fb2cdf6 a9bba4af1faddafd
 3 c9210444a4cdc68c 3ae2e646b5bcdf40 dccc08741faddafd

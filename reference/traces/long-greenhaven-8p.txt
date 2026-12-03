@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/long-greenhaven-8p.txt
 game_seed 247
 crt_seed 1247
 view_seed 2247
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 4d298a60f6a58007 1fb7209d3d3dd97d 0f9a8015c2c54a6f
 2 8ec758a4e1c45d15 942cdeff4620022c 4b3e0ad48bbdeb66
 3 cd8baaf572db349c 3f6261e574170981 8eae31f58bbdeb66

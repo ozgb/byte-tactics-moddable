@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.6). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.7). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -89,6 +89,26 @@ snapshots draw. In a test-mode scenario that begins in a match it is frame 2; th
 first with a view, comes later. A load of a saved game raises its radar snapshots before the saved tick counter is restored, so they have tick 0 and come with that frame too. They are taken before the saved units exist, so the snapshot of the units holds none; the game draws the saved minimap from the saved picture instead, which no input carries. So the frame ends with one more `SIM_EVENT_RADAR_UNITS` snapshot (tick 0), taken after the saved game is loaded and holding its units as a snapshot of that tick would: a module that draws each snapshot of the frame in order, the last over the mapped picture, gets the minimap the saved game shows (the units' blips, the box they cover). Only a session that starts in a match loaded from a saved game has it: one that starts at the menus and loads a saved game has none. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
 and a match started with `StartMatch` loads after it. The load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
 number from the view stream.
+
+**The match's end.** The events of the tick that ends the match come with the frame that tick draws, the one with
+`PRESENTATION_MATCH_ENDED`, as the events of any tick do. After that frame is drawn, 3.1c removes every unit of the match
+(as it does when a match is quit from the exit menu, restarted or replaced by a loaded game),
+and the removal raises sim events. Every event raised after the tick that ends the match comes, with that tick, in the input
+of the first frame drawn after it is raised, kept by the same rule as the others but judged when it is raised, as the load's
+are: one raised before the `PRESENTATION_MATCH_ENDED` frame is drawn in that frame, after the tick's events (no stored
+recording has one), and the removal's in a later frame, whose `steps` is 0 and whose `view` is null. In game types 1 and 2
+that is the first frame after the `PRESENTATION_MATCH_ENDED` frame. In game type 3 the game first waits until it has sent
+its pending view state and runs one more pass of its main loop, so the removal's events can come in a later frame (no
+scenario with `after_end` is of game type 3). They are all the module learns of the removal. The
+announcements depend on the game type: in game type 2 the removal raises a `SIM_EVENT_FORCES_DESTROYED` for each player whose
+last unit it removes (the viewer's own only when the viewer still has units at the removal), in game type 3 a
+`SIM_EVENT_PLAYER_LEFT` for each such player instead, and in game type 1 neither. Besides them come, with a commander-death setting other than 0, what the removal of a commander does to
+its player's other units, which it damages to death at once: each finished unit removed with no health left (those, and in
+every game type a unit already dying at the tick that ended the match) explodes, with its sound requests, screen shake and
+particles, ahead of the announcements. The module makes these from the events and makes no announcement of its own from
+the view. `frontend-endgame` frame 306 holds 3 events (`SIM_EVENT_REMOVE_UNIT_SPEECH`, `SIM_EVENT_FORCES_DESTROYED` of the viewer and
+`SIM_EVENT_POP_TO_GAME_LAYOUT`), and `endgame-army`, where the winner has four Peewees besides its commander, frame 34 holds 87, among
+them the Peewees' explosions. A run without `after_end` ends at the tick that ends the match and draws neither frame.
 
 **The minimap** draws from the radar snapshots, not from the view's `blips`, `sight` or `projectiles`. A tick can compose the
 minimap more than once, and a snapshot is taken mid-tick, so it differs from the view at the end of the tick: it shows a
@@ -211,7 +231,8 @@ test-mode scenario that does not start at the menus begins in, where the module'
 `PRESENTATION_MATCH_ENDED` is on the frame whose ticks ended the match, for either kind. After it the module is in its menus
 again with `view` null, in the same session (no `Shutdown`, no `Load`); a test-mode run ends at the tick that ends the match
 unless its scenario has `after_end` (`docs/scenario-format.md`, section 2), and then it goes on for that many frames, the
-`PRESENTATION_MATCH_ENDED` frame and the menus' frames after it. Every other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
+`PRESENTATION_MATCH_ENDED` frame and the menus' frames after it, one of which has the events of the removal of the
+match's units, the first in game types 1 and 2 (section 2, "The match's end"). Every other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
 
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
 pictures, the models, the fonts, the sounds, the menu layouts) through the 13 read calls of the files service (`interfaces/files.h`,

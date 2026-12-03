@@ -19556,6 +19556,7 @@ address,function,file,kind,target
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,DrawFrame
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,DrawTextClipped
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,GetMilliseconds
+0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,HarnessPanelMilliseconds
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,IsKeyDown
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,PlaySoundByName
 0x4689c0,DrawStatusPanel,src/ingame/info_panel.cpp,call,Surface::GetClipRect
@@ -28527,6 +28528,7 @@ address,function,file,kind,target
 0x495200,OpenMain2Layout,src/ingame/dialogs_493340.cpp,function,
 0x495200,OpenMain2Layout,src/ingame/dialogs_493340.cpp,global_read,g_game
 0x495230,UpdateFramePacing,src/ingame/dialogs_493340.cpp,call,GetTicks
+0x495230,UpdateFramePacing,src/ingame/dialogs_493340.cpp,call,HarnessStepsPerFrame
 0x495230,UpdateFramePacing,src/ingame/dialogs_493340.cpp,call,HarnessTestMode
 0x495230,UpdateFramePacing,src/ingame/dialogs_493340.cpp,call,floor
 0x495230,UpdateFramePacing,src/ingame/dialogs_493340.cpp,field_escape,Game::players
@@ -28565,10 +28567,13 @@ address,function,file,kind,target
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HandleNetPackets
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessAfterStep
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessBeforeStep
+0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessEndOfPass
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessEndOfTick
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessPhase
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessRecordPhase
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessSharing
+0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessTestMode
+0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,HarnessTickInsidePass
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,PacketManager::SendAllQueued
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,StepAllGafSequences
 0x495490,RunGameSteps,src/ingame/dialogs_493340.cpp,call,UpdateBlink
@@ -30026,7 +30031,6 @@ address,function,file,kind,target
 0x49b720,UpdateProjectiles,src/weapons/weapons_49b720.cpp,function,
 0x49b720,UpdateProjectiles,src/weapons/weapons_49b720.cpp,global_read,g_game
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,ByteMap_0049be60::Get
-0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DlNote
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawFrame
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawFrameBlended
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawLens
@@ -30034,12 +30038,14 @@ address,function,file,kind,target
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,DrawModel3doProjected
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrame
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,GetGafFrameCount
+0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,HarnessTestMode
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,HarnessViewRand
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,IsPointVisible
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,MapSize_0049be60::Contains
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,PointInRect
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,abs
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,bx_sqrt
+0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,memset
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,call,operator=
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,deref_read,*Vec3
 0x49be60,DrawProjectiles,src/weapons/weapons.cpp,deref_read,*short
@@ -42478,6 +42484,7 @@ address,function,file,kind,target
 ,CheckInputs,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputCount@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputs@src/harness/harness.cpp
+,CheckInputs,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
 ,CheckLoadScenario,src/harness/harness.cpp,call,Fail
 ,CheckLoadScenario,src/harness/harness.cpp,call,FailLine
@@ -42604,6 +42611,7 @@ address,function,file,kind,target
 ,CheckScenario,src/harness/harness.cpp,call,sprintf
 ,CheckScenario,src/harness/harness.cpp,field_read,PlayerSpec::named
 ,CheckScenario,src/harness/harness.cpp,function,
+,CheckScenario,src/harness/harness.cpp,global_read,s_afterEndLine@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_localPlayer@src/harness/harness.cpp
@@ -42614,6 +42622,7 @@ address,function,file,kind,target
 ,CheckScenario,src/harness/harness.cpp,global_read,s_players@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_saveLine@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_saveTick@src/harness/harness.cpp
+,CheckScenario,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
 ,CheckSpawns,src/harness/harness.cpp,call,FailLine
 ,CheckSpawns,src/harness/harness.cpp,call,sprintf
@@ -43333,8 +43342,6 @@ address,function,file,kind,target
 ,DisplayLogModel,src/harness/display_game.cpp,function,
 ,DisplayLogModel,src/harness/display_game.cpp,global_read,s_featureType@src/harness/display_game.cpp
 ,DisplayLogModel,src/harness/display_game.cpp,global_write,s_featureType@src/harness/display_game.cpp
-,DisplayLogNoAngles,src/harness/display_game.cpp,function,
-,DisplayLogNoAngles,src/harness/display_game.cpp,global_write,s_noAngles@src/harness/display_game.cpp
 ,DisplayLogOutline,src/harness/display_game.cpp,call,DlBegin
 ,DisplayLogOutline,src/harness/display_game.cpp,call,DlEnd
 ,DisplayLogOutline,src/harness/display_game.cpp,call,PutInt
@@ -43369,14 +43376,11 @@ address,function,file,kind,target
 ,DisplayLogPolygon,src/harness/display_game.cpp,function,
 ,DisplayLogProjectile,src/harness/display_game.cpp,call,BeginClipItem
 ,DisplayLogProjectile,src/harness/display_game.cpp,call,DlEnd
-,DisplayLogProjectile,src/harness/display_game.cpp,call,DlPutRaw
 ,DisplayLogProjectile,src/harness/display_game.cpp,call,PutInt
 ,DisplayLogProjectile,src/harness/display_game.cpp,call,PutPiece
 ,DisplayLogProjectile,src/harness/display_game.cpp,deref_read,*int
 ,DisplayLogProjectile,src/harness/display_game.cpp,deref_read,*short
 ,DisplayLogProjectile,src/harness/display_game.cpp,function,
-,DisplayLogProjectile,src/harness/display_game.cpp,global_read,s_noAngles@src/harness/display_game.cpp
-,DisplayLogProjectile,src/harness/display_game.cpp,global_write,s_noAngles@src/harness/display_game.cpp
 ,DisplayLogQuad,src/harness/display_game.cpp,call,DlBegin
 ,DisplayLogQuad,src/harness/display_game.cpp,call,DlCutRect
 ,DisplayLogQuad,src/harness/display_game.cpp,call,DlEnd
@@ -43706,7 +43710,6 @@ address,function,file,kind,target
 ,DlNote,src/harness/display_game.cpp,call,DisplayLogFont
 ,DlNote,src/harness/display_game.cpp,call,DisplayLogFrameEnd
 ,DlNote,src/harness/display_game.cpp,call,DisplayLogGaf
-,DlNote,src/harness/display_game.cpp,call,DisplayLogNoAngles
 ,DlNote,src/harness/display_game.cpp,call,DlCheckPixelsNow
 ,DlNote,src/harness/display_game.cpp,call,DlFree
 ,DlNote,src/harness/display_game.cpp,call,DlSettleRect
@@ -44797,6 +44800,8 @@ address,function,file,kind,target
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::mapHeight
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::mapWidth
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::maxUnits
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::playHeight
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::playWidth
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::seaLevel
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::sightOptions
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::tick
@@ -46096,6 +46101,15 @@ address,function,file,kind,target
 ,HarnessEndGameTicks,src/harness/harness.cpp,function,
 ,HarnessEndGameTicks,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,HarnessEndGameTicks,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
+,HarnessEndOfPass,src/harness/harness.cpp,call,GameAt
+,HarnessEndOfPass,src/harness/harness.cpp,call,GameU32
+,HarnessEndOfPass,src/harness/harness.cpp,call,PlayerAt
+,HarnessEndOfPass,src/harness/harness.cpp,deref_read,*unsigned char
+,HarnessEndOfPass,src/harness/harness.cpp,deref_read,*unsigned int
+,HarnessEndOfPass,src/harness/harness.cpp,deref_write,*unsigned int
+,HarnessEndOfPass,src/harness/harness.cpp,function,
+,HarnessEndOfPass,src/harness/harness.cpp,global_read,s_passAdvanced@src/harness/harness.cpp
+,HarnessEndOfPass,src/harness/harness.cpp,global_write,s_passAdvanced@src/harness/harness.cpp
 ,HarnessEndOfTick,src/harness/harness.cpp,call,FinishRun
 ,HarnessEndOfTick,src/harness/harness.cpp,call,PrMatchEnds
 ,HarnessEndOfTick,src/harness/harness.cpp,call,WriteTickRow
@@ -46305,6 +46319,9 @@ address,function,file,kind,target
 ,HarnessMenuTicks,src/harness/harness.cpp,function,
 ,HarnessMenuTicks,src/harness/harness.cpp,global_read,s_frameClockMs@src/harness/harness.cpp
 ,HarnessMenuTicks,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
+,HarnessPanelMilliseconds,src/harness/harness.cpp,function,
+,HarnessPanelMilliseconds,src/harness/harness.cpp,global_read,s_frameClockMs@src/harness/harness.cpp
+,HarnessPanelMilliseconds,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
 ,HarnessPathFinished,src/harness/harness.cpp,call,AddPathResult
 ,HarnessPathFinished,src/harness/harness.cpp,function,
 ,HarnessPathStarted,src/harness/harness.cpp,call,AddPathResult
@@ -46482,8 +46499,20 @@ address,function,file,kind,target
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_write,g_directXCheckDone
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_write,g_noSoundDriverShown
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_write,s_started@src/harness/harness.cpp
+,HarnessStepsPerFrame,src/harness/harness.cpp,function,
+,HarnessStepsPerFrame,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,HarnessTestMode,src/harness/harness.cpp,function,
 ,HarnessTestMode,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
+,HarnessTickInsidePass,src/harness/harness.cpp,call,GameAt
+,HarnessTickInsidePass,src/harness/harness.cpp,call,GameU32
+,HarnessTickInsidePass,src/harness/harness.cpp,call,HarnessEndOfTick
+,HarnessTickInsidePass,src/harness/harness.cpp,call,PlayerAt
+,HarnessTickInsidePass,src/harness/harness.cpp,deref_read,*unsigned char
+,HarnessTickInsidePass,src/harness/harness.cpp,deref_read,*unsigned int
+,HarnessTickInsidePass,src/harness/harness.cpp,deref_write,*unsigned int
+,HarnessTickInsidePass,src/harness/harness.cpp,function,
+,HarnessTickInsidePass,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
+,HarnessTickInsidePass,src/harness/harness.cpp,global_write,s_passAdvanced@src/harness/harness.cpp
 ,HarnessUiCancel,src/harness/harness.cpp,call,IfaceLive
 ,HarnessUiCancel,src/harness/harness.cpp,call,IfaceStart
 ,HarnessUiCancel,src/harness/harness.cpp,call,fprintf
@@ -49883,6 +49912,7 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,global_read,s_playerSlotsLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_saveLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_saveTick@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_afterEnd@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_afterEndLine@src/harness/harness.cpp
@@ -49916,6 +49946,7 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,global_write,s_saveLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_saveTick@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_startPositionsLine@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_write,s_stepsPerFrame@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_ticks@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_viewSeed@src/harness/harness.cpp
 ,ReadMasked,src/harness/harness.cpp,deref_read,*unsigned char

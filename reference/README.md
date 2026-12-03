@@ -34,6 +34,7 @@ Defaults are the ones in `LoadSettings`, never the registry.
 | `view_seed` | 1 | Seed of the presentation random generator (screen shake, particles, menu effects) |
 | `fpu_control_word` | `0x9001F` | Expected `_control87` value, ignoring the infinity-control bit; the run exits 2 if it differs |
 | `ticks` | required | Game ticks to play (30 per second of game time) |
+| `steps_per_frame` | 1 | Game ticks run between two drawn frames, 1 to 8; the traces must not depend on it, and `input` and `after_end` lines need 1 |
 | `frames` | none | Ticks at which a run dumps the 8-bit frame (before the cursor) and its palette to `frames/<tick>.bin`, ascending, each from 1 to before `ticks`, at most 64; `--traces` stores them in `reference/frames/<scenario>/`; one line only |
 | `save` | none | Saves the game with `SaveGameFile` to `savegame\harness.sav` in the run's game directory after the step of this tick, 1 to `ticks`; one line only |
 | `load` | none | Starts from the game another scenario of the suite saved, by file stem (`load save-midgame`), instead of from the scenario's own map and players; one line only (see Loading a saved game) |
@@ -182,6 +183,10 @@ The presentation recording marks the first of those frames `PRESENTATION_MATCH_E
 and the later frames have no view. From the end on, `GetTicks` answers the frame clock
 (`HarnessEndGameTicks`), as the menu cursor does, so the fade and the statistics bars
 step by frames, not by the machine's speed.
+
+In every test-mode frame the status panel's slide (the space bar's panel) steps by the same
+frame clock, so it moves once a frame. The D-gun's projectile is drawn with angles 3.1c
+never sets; test mode sets them to zero, so its frames are the same on every build.
 
 ## Scripted orders
 
@@ -445,7 +450,10 @@ hash from the offset basis over what a phase row hashes (`gameTick`, the two ran
 then, with no reset, what the `world` row hashes. The reference writes it after `ExpireEyeballs`, at the end of
 `RunGameSteps`. The display timer of the shown player (`Player` +0xf8) is hashed as the frame drawn after the
 step leaves it (advanced by 30 when it is below the tick), the value the next tick starts from: the reference advances it in
-that frame and moddable in the step (#170). The harness puts the timer back after the row. A re-implementation that keeps the order of its own phases is judged on this row alone
+that frame and moddable in the step (#170). The harness puts the timer back after the row. With
+`steps_per_frame` above 1 a tick inside a pass keeps the advance instead, as no frame follows it, and after the
+pass's last row the harness takes the latest such advance back if the same player is still shown and the timer
+has reached the tick, so that the drawn frame makes it again and draws the new incomes. A re-implementation that keeps the order of its own phases is judged on this row alone
 (`tools/reference.py --check --end-of-tick` on moddable). A dump tick gets one more block, `tick`, with the
 same lines as the `meteors` block, read at the end of the step.
 

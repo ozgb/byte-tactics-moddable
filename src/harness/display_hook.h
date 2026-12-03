@@ -32,7 +32,6 @@
 #define DL_PROJECTILE 28
 #define DL_DEBRIS 29
 #define DL_SHARD 30
-#define DL_NO_ANGLES 100
 #define DL_ALLOC_SURFACE 101
 #define DL_ALLOC_FRAME 102
 #define DL_GAF 103

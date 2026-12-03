@@ -1191,11 +1191,13 @@ int HarnessTestMode();
 // while paused. Too many capped frames in a row lowers the current speed step,
 // a long run of idle ones raises it again.
 
+unsigned HarnessStepsPerFrame();
+
 // FUNCTION: 0x495230
 void UpdateFramePacing()
 {
     if (HarnessTestMode()) {
-        g_game->simStepsPending = 1;
+        g_game->simStepsPending = (int)HarnessStepsPerFrame();
         return;
     }
     unsigned int now = GetTicks();
@@ -1262,6 +1264,8 @@ void UpdateFramePacing()
 
 void HarnessAfterStep();
 void HarnessEndOfTick();
+void HarnessTickInsidePass();
+void HarnessEndOfPass();
 void HarnessBeforeStep();
 void HarnessPhase(int phase);
 int __stdcall HarnessSharing();
@@ -1320,6 +1324,10 @@ void __stdcall RunGameSteps(int showStats)
             g_game->profileTimingBars.AccumulateProfileTime(0);
         }
         HarnessAfterStep();
+        if (HarnessTestMode() && n != 0) {
+            ExpireEyeballs();
+            HarnessTickInsidePass();
+        }
     }
 
     EmptyPostSimStepHook();
@@ -1328,6 +1336,7 @@ void __stdcall RunGameSteps(int showStats)
     ExpireOldestMessage();
     ExpireEyeballs();
     HarnessEndOfTick();
+    HarnessEndOfPass();
     g_game->profileTimingBars.AccumulateProfileTime(8);
 }
 

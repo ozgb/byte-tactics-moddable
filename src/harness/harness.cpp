@@ -129,6 +129,7 @@ static const unsigned kFrameClockStepMs = 33;
 static unsigned s_frameClockMs = 0;
 static unsigned s_frameClockRead = 0;
 static unsigned s_displaySteps = 0;
+static unsigned s_stepsPerFrame = 1;
 static char s_loadName[64];
 static int s_loadLine = 0;
 static int s_frontend = 0;
@@ -736,6 +737,8 @@ static void CheckInputs()
             FailLine(up->lineNo, "releases a button more than 1 tick after its press without a move of 32 units between",
                      "input", ", the game would take it for a click or a box by the clock");
     }
+    if (s_inputCount != 0 && s_stepsPerFrame != 1)
+        FailLine(s_inputs[0].lineNo, "needs steps_per_frame 1", "input", ", the UI takes its events once per frame");
 }
 
 static unsigned char s_keyDown[256];
@@ -1087,7 +1090,11 @@ static void ReadKey(int lineNo, const char* key, char* value)
         ReadFrames(lineNo, value);
     else if (strcmp(key, "debug_keys") == 0)
         s_debugKeys = ParseRange(lineNo, key, value, 1);
-    else if (strcmp(key, "ticks") == 0) {
+    else if (strcmp(key, "steps_per_frame") == 0) {
+        s_stepsPerFrame = ParseNumber(lineNo, key, value);
+        if (s_stepsPerFrame < 1 || s_stepsPerFrame > 8)
+            FailLine(lineNo, "must be from 1 to 8", key, "");
+    } else if (strcmp(key, "ticks") == 0) {
         s_ticks = ParseNumber(lineNo, key, value);
         if (s_ticks == 0)
             FailLine(lineNo, "must be at least 1", key, "");
@@ -1254,6 +1261,8 @@ static void CheckFrontendScenario()
 
 static void CheckScenario()
 {
+    if (s_afterEndLine != 0 && s_stepsPerFrame != 1)
+        FailLine(s_afterEndLine, "needs steps_per_frame 1", "after_end", ", the match ends at the end of a frame's one tick");
     if (s_frontend) {
         CheckFrontendScenario();
         return;
@@ -1727,6 +1736,11 @@ void HarnessInit(char* cmdLine)
         sprintf(note, "testmode: allocations are filled with 0x%08x\n", (unsigned)GetMemSetValue());
         WriteFile(GetStdHandle(STD_ERROR_HANDLE), note, (DWORD)strlen(note), &noted, NULL);
     }
+}
+
+unsigned HarnessStepsPerFrame()
+{
+    return s_stepsPerFrame;
 }
 
 int HarnessTestMode()
@@ -5294,6 +5308,13 @@ unsigned int __stdcall HarnessMenuTicks(unsigned int live)
     return s_frameClockMs * GetTickRate() / 1000;
 }
 
+unsigned int __stdcall HarnessPanelMilliseconds(unsigned int live)
+{
+    if (!s_testMode)
+        return live;
+    return s_frameClockMs;
+}
+
 unsigned int __stdcall HarnessEndGameTicks(unsigned int live)
 {
     if (!s_testMode || !s_matchOver)
@@ -5416,6 +5437,34 @@ void HarnessPhase(int phase)
         if (s_dumpNow)
             fflush(s_dump);
     }
+}
+
+static int s_passAdvanced = -1;
+
+void HarnessTickInsidePass()
+{
+    if (!s_testMode)
+        return;
+    HarnessEndOfTick();
+    unsigned slot = *GameAt(GAME_PLAYER_INDEX);
+    unsigned* displayTimer = (unsigned*)(PlayerAt(slot) + 0xf8);
+    if (*displayTimer < GameU32(GAME_TICK)) {
+        *displayTimer += 0x1e;
+        s_passAdvanced = (int)slot;
+    }
+}
+
+void HarnessEndOfPass()
+{
+    if (s_passAdvanced < 0)
+        return;
+    unsigned slot = *GameAt(GAME_PLAYER_INDEX);
+    if (s_passAdvanced == (int)slot) {
+        unsigned* displayTimer = (unsigned*)(PlayerAt(slot) + 0xf8);
+        if (*displayTimer >= GameU32(GAME_TICK))
+            *displayTimer -= 0x1e;
+    }
+    s_passAdvanced = -1;
 }
 
 static void WriteTickRow()

@@ -25,7 +25,6 @@ extern float g_lightZ;
 
 static const char* s_featureType = 0;
 static int s_featureSpot = -1;
-static int s_noAngles = 0;
 
 static int RdI(const void* p, int off)
 {
@@ -790,11 +789,6 @@ static void DisplayLogModel(void* dst, void* stateArg)
     s_featureType = feature;
 }
 
-static void DisplayLogNoAngles()
-{
-    s_noAngles = 1;
-}
-
 static void PutPiece(const void* piece)
 {
     int known = 0;
@@ -833,14 +827,9 @@ static void DisplayLogProjectile(void* dst, void* offsetArg, const void* piece, 
     PutInt(offset[0]);
     PutInt(offset[1]);
     PutInt(offset[2]);
-    if (s_noAngles != 0) {
-        DlPutRaw(" - - -");
-        s_noAngles = 0;
-    } else {
-        PutInt(angles[0]);
-        PutInt(angles[1]);
-        PutInt(angles[2]);
-    }
+    PutInt(angles[0]);
+    PutInt(angles[1]);
+    PutInt(angles[2]);
     DlEnd();
 }
 
@@ -1249,9 +1238,6 @@ void __cdecl DlNote(int kind, ...)
     va_list ap;
     va_start(ap, kind);
     switch (kind) {
-    case DL_NO_ANGLES:
-        DisplayLogNoAngles();
-        break;
     case DL_ALLOC_SURFACE: {
         void* surface = va_arg(ap, void*);
         const char* name = va_arg(ap, const char*);

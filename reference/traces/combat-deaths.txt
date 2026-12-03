@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e7ce7d93ec50857e7b78c10626082497c754d2fb
+commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
 scenario reference/scenarios/combat-deaths.txt
 game_seed 402
 crt_seed 1402
 view_seed 2402
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8b606050a8036c90 44744a27bd8aa875 f46b58fd6f16c90f
 2 c82e33d7ed662c55 921f9842053118d9 c0467179ba35ea24
 3 fb95c1f79ebda5ae e5efbf438670c0f2 885035f6ba35ea24

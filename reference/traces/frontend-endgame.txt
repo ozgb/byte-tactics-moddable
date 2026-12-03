@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e7ce7d93ec50857e7b78c10626082497c754d2fb
+commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
 scenario reference/scenarios/frontend-endgame.txt
 game_seed 1498
 crt_seed 2498
 view_seed 3498
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 1880d3c63762a0f7 4038dc9d09e12120 e5c69a97e5262e0d
 2 bae79da903b6a891 f2e5a0fb49ba9c84 33322bc073530695
 3 ea8b11a0a1bdf034 7ba5b7416bf8c733 cc13aa5f73530695

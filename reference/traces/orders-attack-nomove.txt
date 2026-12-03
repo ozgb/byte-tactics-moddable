@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/orders-attack-nomove.txt
 game_seed 411
 crt_seed 1411
 view_seed 2411
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 199974cd64c12e75 29cab5bf9af3f0dc a76e817e0cdd3d3e
 2 af226ece5db409bf 6af5dff104f21f3e 33c20bf26ff4ad0d
 3 03d33ebba05cb371 87e6ee67d80565be 06b0de4f6ff4ad0d

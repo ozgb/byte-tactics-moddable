@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/display-tab-menu.txt
 game_seed 1057
 crt_seed 2057
 view_seed 3057
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 af0cf692d8d05dc5 e6e869af6e91fcfb 3f40650f471d24eb
 2 5beacc12e2d0d07b 652f24c53ed235dc 0f230ee2f1c139c8
 3 a1c822ad7cd5268e 0cd6dc7148bc4a8f 6818e5f1f1c139c8

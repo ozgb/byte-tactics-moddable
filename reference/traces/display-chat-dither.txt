@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/display-chat-dither.txt
 game_seed 1053
 crt_seed 2053
 view_seed 3053
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 bb19dac787e6670e c8a8e410cbc6f982 d95787d9149d37c2
 2 90ec866c500d282f 17979cc209a5ea38 4688a0cafb481071
 3 665ca8eb51b001b8 31a1045a7dad070e 4c17e63e53af7fd3

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/console-edge.txt
 game_seed 457
 crt_seed 1457
 view_seed 2457
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 f09a57b55465d34b 2e74beadf252a59e ff13e1776ed1a685
 2 7bff46da7e0c92f2 187ea473b5f2e044 e4772a4f721e0c2c
 3 4af7bbbed27cbb1f 1cbc49d9a001165a 308d5fa6721e0c2c

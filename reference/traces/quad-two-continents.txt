@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/quad-two-continents.txt
 game_seed 177
 crt_seed 1177
 view_seed 2177
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 eb899ca58dc0e528 c0118e59f139d964 bd901c841033d797
 2 d545ae50eff190e3 be04734075993af3 df31ddaf4d8e7fd5
 3 1dae6906a6bd3c8d 37e1aa6cb5744184 3fbf65c84d8e7fd5

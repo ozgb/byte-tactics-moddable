@@ -52271,6 +52271,7 @@ address,function,file,kind,target
 ,ViewCaptureEvent,src/harness/harness.cpp,function,
 ,ViewCaptureEvent,src/harness/harness.cpp,global_escape,s_viewEvents@src/harness/harness.cpp
 ,ViewCaptureEvent,src/harness/harness.cpp,global_read,g_game
+,ViewCaptureEvent,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,ViewCaptureEvent,src/harness/harness.cpp,global_read,s_viewEventCount@src/harness/harness.cpp
 ,ViewCaptureEvent,src/harness/harness.cpp,global_write,s_viewEventCount@src/harness/harness.cpp
 ,ViewCaptureEvent,src/harness/harness.cpp,global_write,s_viewEventLoad@src/harness/harness.cpp
@@ -52288,6 +52289,7 @@ address,function,file,kind,target
 ,ViewCaptureRadar,src/harness/harness.cpp,function,
 ,ViewCaptureRadar,src/harness/harness.cpp,global_escape,s_viewEvents@src/harness/harness.cpp
 ,ViewCaptureRadar,src/harness/harness.cpp,global_read,g_game
+,ViewCaptureRadar,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,ViewCaptureRadar,src/harness/harness.cpp,global_read,s_viewEventCount@src/harness/harness.cpp
 ,ViewCaptureRadar,src/harness/harness.cpp,global_read,s_viewRadar@src/harness/harness.cpp
 ,ViewCaptureRadar,src/harness/harness.cpp,global_read,s_viewRadarCapacity@src/harness/harness.cpp

@@ -42,6 +42,8 @@
 #define DL_FRAME_END 107
 #define DL_FREE 108
 #define DL_WRITTEN 109
+#define DL_CURSOR_DRAWING 110
+#define DL_CURSOR_RESTORED 111
 
 struct DlScope {
     DlScope(int kind, ...);

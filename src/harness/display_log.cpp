@@ -1219,6 +1219,30 @@ void DlWritten(const void* block)
     s_inPixels = 0;
 }
 
+void DlCheckPixelsNow()
+{
+    DlLock lock;
+    if (g_dlOn != 0)
+        CheckPixels();
+}
+
+void DlSettleRect(const unsigned char* pixels, int x0, int y0, int x1, int y1)
+{
+    DlLock lock;
+    int index = g_dlOn != 0 && pixels != 0 ? FindContaining(pixels) : -1;
+    if (index < 0)
+        return;
+    Region* r = &s_regions[index];
+    if (r->shadow == 0 || r->pixels == 0)
+        return;
+    x0 = x0 > 0 ? x0 : 0;
+    y0 = y0 > 0 ? y0 : 0;
+    x1 = x1 < r->width ? x1 : r->width;
+    y1 = y1 < r->height ? y1 : r->height;
+    for (int y = y0; y < y1 && x0 < x1; y++)
+        memcpy(r->shadow + (size_t)y * r->width + x0, r->pixels + (size_t)y * r->pitch + x0, (size_t)(x1 - x0));
+}
+
 static void SnapshotSurfaces()
 {
     for (int i = 0; i < s_regionCount; i++) {

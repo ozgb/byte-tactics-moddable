@@ -149,7 +149,7 @@ enum ViewFaceKind {
 struct ViewPlayer {
     // 1 when the slot holds a player of the match.
     unsigned char active;
-    // The player's kind: 1 human on this machine, 2 computer, 3 human elsewhere.
+    // The player's kind: 1 human on this machine, 2 computer, 3 any player of another machine, human or computer.
     unsigned char type;
     // The player's side, an index of the side definitions.
     unsigned char side;
@@ -669,7 +669,7 @@ struct PlayerView {
     unsigned int orderFlags[VIEW_MAX_ORDERS];
     // The occupancy of each map cell, row by row: the cell's unit in VIEW_CELL_UNIT_MASK and VIEW_CELL_FLAG.
     unsigned short cells[VIEW_MAX_CELLS];
-    // The names the players' chat lines carry, by player index: in a multiplayer match another name than playerNames, in a campaign or a skirmish the same for each player of the match.
+    // The names the players' chat lines carry, by player index; they may differ from playerNames (in a multiplayer match), and in a campaign or a skirmish they are the same for each player of the match.
     ViewPlayerName chatNames[VIEW_MAX_PLAYERS];
 };
 

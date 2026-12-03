@@ -197,9 +197,11 @@ class Published:
 
 
 def hidden(path: str, **repository) -> list[str]:
-    """The tracked files `git status` is told not to look at."""
+    """The tracked files `git status` is told not to look at; a skipped file that is absent, as in a sparse
+    checkout, holds nothing."""
     entries = git(path, "ls-files", "-v", "-z", **repository).split("\0")
-    return [e[2:] for e in entries if e and (e[0].islower() or e[0] == "S")]
+    return [e[2:] for e in entries
+            if e and (e[0].islower() or e[0] == "S" and os.path.lexists(os.path.join(path, e[2:])))]
 
 
 def changes(path: str, **repository) -> tuple[list[str], list[str]]:

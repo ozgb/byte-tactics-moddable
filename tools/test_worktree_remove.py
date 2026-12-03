@@ -204,6 +204,12 @@ class Removal(Case):
         for path in (assumed, skipped):
             self.kept(out, path, "files hidden from git status (1: tracked.txt)")
 
+    def test_a_file_left_out_of_a_sparse_checkout_does_not_keep(self):
+        path = self.worktree("issue-5", 5)
+        self.git(path, "update-index", "--skip-worktree", "tracked.txt")
+        (path / "tracked.txt").unlink()
+        self.removed(self.prune(), path)
+
     def test_a_ref_of_the_worktree_alone_keeps(self):
         path = self.worktree("issue-5", 5)
         base = self.git(path, "rev-parse", "HEAD")

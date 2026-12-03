@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/load-midgame.txt
 game_seed 1
 crt_seed 1
 view_seed 1
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 901 c1e1a407c783b30c fa290ba54bf70d62 8a0402d102e14488
 902 8aca3552b150c680 18e081f7fa1559aa b9dae7f579d5f6b0
 903 43b43cdcb508e2fc 6c2ed75e1fe57f4f fd280eb3c32e5b23

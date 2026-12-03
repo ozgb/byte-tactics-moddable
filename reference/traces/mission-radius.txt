@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/mission-radius.txt
 game_seed 445
 crt_seed 1445
 view_seed 2445
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 0f84cbfa363f5619 2243e478f3f2a0c1 483d903a409f4fea
 2 3b5f2359e263015c 7bdf38c94087bbf9 c56b97025451bfd5
 3 30d40b0664e9ed7c b527c9962f62c538 7dd73df4248d8a3a

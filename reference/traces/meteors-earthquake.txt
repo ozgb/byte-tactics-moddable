@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/meteors-earthquake.txt
 game_seed 403
 crt_seed 1403
 view_seed 2403
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 d77f0a89b25b4e44 0aca41098944c704 234a67b5621fd44b
 2 55d4fc99babd9af3 6d4c08396c10706a facb55ed323617b8
 3 8b5c74febb585dcd 4a7482e0403d3d41 8f6f74d6323617b8

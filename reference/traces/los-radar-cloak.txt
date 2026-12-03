@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/los-radar-cloak.txt
 game_seed 1
 crt_seed 2275
 view_seed 3275
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 e7e225c0d2ae5645 24851b2ede4aafdd 8cc57ee4592038b5
 2 70631ad76d161dea 177dd7dbda787dff f471362226720d92
 3 7821736885bf92e0 c134b49adbd24019 989584296951bb32

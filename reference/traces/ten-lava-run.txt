@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/ten-lava-run.txt
 game_seed 226
 crt_seed 1226
 view_seed 2226
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 c934e5b117610aad 5c42e35c17d712e8 99871b4033153c2c
 2 6152491f5a254079 2144092e759d55b2 4aa673f4583ebe2b
 3 ca7b706a65366604 7857b1900f55d65a 21e7d2f1583ebe2b

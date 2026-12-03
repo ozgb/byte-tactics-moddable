@@ -157,6 +157,7 @@ GATE_TIER = (
     "console-sight",
     "console-units",
     "eight-full-moon",
+    "frontend-endgame",
     "hailstorm-los-off",
     "load-midgame",
     "load-targets",

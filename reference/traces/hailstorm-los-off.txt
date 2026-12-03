@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/hailstorm-los-off.txt
 game_seed 409
 crt_seed 1409
 view_seed 2409
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 fec943eb2a7eade3 386e7c1d4e21519c 9df5f139ff6bbdf9
 2 86d13c5f77f9b09d 65439de121aa49ac 24cc5c054f26c302
 3 7526cab9edc6e22f 90a53ace67a7d8a6 7c2a3c4c4f26c302

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/eight-pincushion-teams.txt
 game_seed 219
 crt_seed 1219
 view_seed 2219
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 d08b16c0db49df9c 4c6b7cb9e7b5b5f7 04c0ffaf73eded42
 2 1f68bec67be1aebb 9725a72cd42f4690 77e5256894309b9d
 3 4d1b881c2c744d5b d03cac0f43ccfdad 7a041cdb94309b9d

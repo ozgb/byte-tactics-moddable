@@ -121,7 +121,8 @@ the loading screen). A frame has `matchEvent` 2 (`PRESENTATION_MATCH_ENDED`) whe
 that ends the match draws, which still holds that tick's view. Only a run with `after_end` (`docs/scenario-format.md`,
 section 2) draws it; the others end at that tick and draw no frame after it. The frames after it are the fade, the end-of-game
 statistics and the menus: no view (mode 0, so `frontend` scope), no tick (`steps` 0) and the tick that ended the match. The
-first of them holds the events of the removal of the match's units ("The removal's events", below).
+first of them in game types 1 and 2 holds the events of the removal of the match's units ("The removal's events",
+below).
 `frontend-endgame` and `endgame-army` are the stored recordings that have one.
 
 **The sim events** of a frame are the sim events of every tick run since the frame before that reach the viewer, each with
@@ -160,8 +161,12 @@ since the logic takes its snapshot for the viewed player.
 **The removal's events.** The events of the tick that ends the match are in the frame that tick draws, the one with
 `matchEvent` 2: `frontend-endgame` frame 305 holds 7. A run without `after_end` draws no frame after that tick, so there
 they are in no frame. After the frame with `matchEvent` 2, the game removes every unit of the match (`ShutdownIngameSystems`),
-and the events that removal raises are in the next frame (`steps` 0, no view), with the tick that ended the match, kept by
-the same rule as the others but judged when they are raised, as the load's are. `frontend-endgame` frame 306 holds 3 (the
+and the events that removal raises are in the first frame drawn after it (`steps` 0, no view), with the tick that ended the
+match, kept by the same rule as the others but judged when they are raised, as the load's are. In game types 1 and 2 that
+is the frame after the one with `matchEvent` 2; in game type 3 the game first waits until it has sent its pending view
+state and runs one more pass of its main loop, so it can be a later one (no scenario with `after_end` is of game type 3).
+An event raised after the tick that ends the match and before its frame is drawn is in that frame, after the tick's
+events, with the same tick; no stored recording has one. `frontend-endgame` frame 306 holds 3 (the
 removal of a speech line, the viewer's forces destroyed and the return to the game's layout). In `endgame-army` the winner
 has four Peewees besides its commander, and with commander death on (`commander_death` 1) the removal of the commander
 kills them, so each explodes as it is removed: frame 34 holds 87 events, their sounds, shake and smoke among them, ahead

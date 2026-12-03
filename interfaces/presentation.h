@@ -102,7 +102,7 @@ enum PresentationMatchEvent {
     PRESENTATION_MATCH_NONE = 0,
     // A match has loaded: this is its first frame and the view is its own; the module started it with StartMatch, or the run began in it (a test-mode scenario that does not start at the menus), and the event is the same.
     PRESENTATION_MATCH_LOADED = 1,
-    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on; a test-mode run ends after this frame unless its scenario has `after_end`; the events of the removal of the match's units that follows come in the next frame.
+    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on; a test-mode run ends after this frame unless its scenario has `after_end`; the events of the removal of the match's units that follows come in the first frame drawn after it, the next in game types 1 and 2.
     PRESENTATION_MATCH_ENDED = 2
 };
 
@@ -248,7 +248,7 @@ struct PresentationFrameInput {
     const PresentationInputEvent* inputs;
     // The number of sim events.
     int eventCount;
-    // The sim events raised since the last frame, in order, every kind that reaches the viewer (the match load's, with tick 0, in the first frame after the load, before any view; the match-end removal's, with the tick that ended the match, in the first frame after the PRESENTATION_MATCH_ENDED frame); a radar event's first argument is the index of its snapshot in radar; read-only.
+    // The sim events raised since the last frame, in order, every kind that reaches the viewer (the match load's, with tick 0, in the first frame after the load, before any view; the match-end removal's, with the tick that ended the match, in the first frame drawn after the removal); a radar event's first argument is the index of its snapshot in radar; read-only.
     const PresentationEvent* events;
     // The view at the end of the frame's last tick, or null while no match is loaded; read-only, and valid only while Frame runs.
     const PlayerView* view;

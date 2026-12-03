@@ -37,7 +37,7 @@ the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut
 value), for `refused` the one line of the module's refusal (`import NAME: text`), and in `failed` each scenario the host could
 not run, with the host's message only when it is one of the forms the kit documents (a frame too big for the scratch area, or
 `the game exited with code N`) and a fixed text otherwise, the others judged as usual. A run in which no scenario ran to
-its end answers with an error and the reason `no-run`, never a verdict.
+its end and the module refused none answers with an error and the reason `no-run`.
 
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:

@@ -135,8 +135,6 @@ command by `--secret-env` and never written to disk (see Credentials).
   wine can't start it) answers with an `error` and a `reason` (`host-runtime` or `host-replayer`) and no other text, and the
   gate's timeout with an `error` and `reason: host-timeout`; a recording that failed to run has its own `reason` in the
   result, which says whether the fault is the host's or the module's.
-  A presentation request whose run played no scenario to its end (each one failed, a saver's failure included) answers
-  with an `error` and `reason: no-run`, never a verdict.
   The result is the one of `docs/module-abi.md` section 15: `verdict` `equal` when every scenario and recording is
   equal.
   A core request is `/srv/outbox/ID/core` (an x86_64 Linux executable), `/srv/outbox/ID/module.wasm` (its
@@ -156,7 +154,9 @@ command by `--secret-env` and never written to disk (see Credentials).
   `tools/presentationgate.py --check --module MODULE --out DIR [--tier]` (with `--game-dir` when the broker has one) in `SESSION/gate/ID/`
   and lets only `out/result.json` cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to the verdict, each scope's `equal` or
   first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one `import NAME: text`
-  line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A review broker answers it with an error.
+  line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A request in which no scenario ran to its end (each
+  one failed, a saver's failure included) and the module refused none answers with an `error` and `reason: no-run`. A review
+  broker answers it with an error.
 
 ## Credentials
 

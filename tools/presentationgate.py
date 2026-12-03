@@ -904,7 +904,8 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
     ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
     `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
-    ran no scenario to its end (a saver's failure included), the answer is an error with the reason `no-run`, never a verdict."""
+    ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the reason
+    `no-run`."""
     errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
     refused = [e.refusal for e in errors.values() if e.refusal]
     if refused:
@@ -956,9 +957,9 @@ def host_line(log: str) -> str | None:
 
 
 def saver_text(error: SaverError) -> str:
-    """The text of a saver's failure: its first line, then the run's `FAIL` line and its `logs and screenshots` line."""
+    """The text of a saver's failure: its first line, then the run's `FAIL` or `ERROR` line and its `logs and screenshots` line."""
     lines = str(error).strip().splitlines() or ["the saver failed"]
-    kept = [line.strip() for line in lines[1:] if line.startswith("FAIL ") or line.startswith("logs and screenshots:")]
+    kept = [line.strip() for line in lines[1:] if line.startswith(("FAIL ", "ERROR ", "logs and screenshots:"))]
     return "; ".join([lines[0], *kept])
 
 

@@ -528,6 +528,8 @@ class Echo(unittest.TestCase):
                          "FAIL  save-midgame-modern (0:04) line 2 (waitexit 900): the game exited with code 2; "
                          "logs and screenshots: build/playtest/x/")
         self.assertEqual(gate.saver_text(gate.SaverError("one line")), "one line")
+        self.assertEqual(gate.saver_text(gate.SaverError("x failed:\nERROR save-midgame-modern (0:00) OSError: no exe\n")),
+                         "x failed:; ERROR save-midgame-modern (0:00) OSError: no exe")
 
     def test_a_failing_saver_fails_its_scenario_and_not_the_request(self) -> None:
         def played(exe, scenario, game_dir, dump, timeout=None, **kw):

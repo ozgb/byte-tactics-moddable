@@ -380,11 +380,11 @@ record.
 
 | Field | Source | Visibility |
 |---|---|---|
-| `active`, `type`, `side`, `color`, `watching` | `players[i].active`, `type` (1 human on this machine, 2 computer, 3 human elsewhere), and the side, colour and watch flag of the player's setup: `watching` is the lobby's watch setting (bit 0x80 of the setup's flags), which a match load does not read to make a player only watch | all |
+| `active`, `type`, `side`, `color`, `watching` | `players[i].active`, `type` (1 human on this machine, 2 computer, 3 any player of another machine, human or computer), and the side, colour and watch flag of the player's setup: `watching` is the lobby's watch setting (bit 0x80 of the setup's flags), which a match load does not read to make a player only watch | all |
 | `allied` | `players[viewer].allied[i]` | all |
 | `firstUnit`, `unitSlots` | the first slot of the player's range of unit slots (`firstIndex`), the base of a command's unit bit set, and the number of slots in the range, from `firstIndex` to `lastIndex` inclusive; 0 and 0 when the player has no range | all |
 | `playerNames[i]` | the player's name (`name` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding | all |
-| `chatNames[i]` | the name the player's chat lines carry, `<name> text` (`fullName` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding: in a multiplayer match (game type 3) another name than `playerNames[i]` (`ui-share-chat`: `Player 0 Second` against `Player 0 First`), in a campaign or a skirmish the same for each player of the match | all (version 2.4) |
+| `chatNames[i]` | the name the player's chat lines carry, `<name> text` (`fullName` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding: may differ from `playerNames[i]` in a multiplayer match (game type 3; `ui-share-chat` has `Player 0 Second` against `Player 0 First`), in a campaign or a skirmish the same for each player of the match | all (version 2.4) |
 | `kills`, `losses`, `commanderKills`, `commanderLosses`, `unitsCreated`, `unitCount`, `rank` | `players[i]` of the same name | all: the score panel shows every player still in the match |
 | `metalCapacity`, `energyCapacity` | `players[i]` of the same name | all (version 2.2) |
 | `metal`, `energy`, their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |

@@ -862,7 +862,7 @@ def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tup
             except tracediff.Error as e:
                 return name, run_error(e, module is not None)
             except SaverError as e:
-                return name, RunError(str(e).strip().splitlines()[0])
+                return name, RunError(saver_text(e))
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, result in pool.map(one, names):
@@ -904,7 +904,8 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
     ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
     `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
-    ran no scenario to its end (a saver's failure included), the answer is an error with the reason `no-run`, never a verdict."""
+    ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the reason
+    `no-run`."""
     errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
     refused = [e.refusal for e in errors.values() if e.refusal]
     if refused:
@@ -953,6 +954,13 @@ def host_line(log: str) -> str | None:
     lines = re.findall(r"^(?:testpresent|testmode|presentation)\b[^\n]*", log, re.M)
     fatal = [line.strip() for line in lines if not NOT_FATAL.search(line)]
     return fatal[-1][:300] if fatal else None
+
+
+def saver_text(error: SaverError) -> str:
+    """The text of a saver's failure: its first line, then the run's `FAIL` or `ERROR` line and its `logs and screenshots` line."""
+    lines = str(error).strip().splitlines() or ["the saver failed"]
+    kept = [line.strip() for line in lines[1:] if line.startswith(("FAIL ", "ERROR ", "logs and screenshots:"))]
+    return "; ".join([lines[0], *kept])
 
 
 def run_error(error: tracediff.Error, module: bool) -> RunError:

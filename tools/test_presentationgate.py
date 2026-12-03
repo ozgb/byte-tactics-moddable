@@ -518,6 +518,19 @@ class Echo(unittest.TestCase):
             gate.check_scenario(Path("TotalA.exe"), "load-midgame", None, gate.SCOPES, False, module)
         self.assertEqual(sorted(put), sorted(tracediff.SAVE_FILES))
 
+    def test_a_saver_failure_keeps_its_exit_reason_and_logs_line(self) -> None:
+        error = gate.SaverError("load-midgame: load save-midgame: save-midgame failed: playtest.py failed for TotalA.exe (exit 1):\n"
+                                "1 run(s), 1 at a time, in build/playtest/x\n"
+                                "FAIL  save-midgame-modern (0:04) line 2 (waitexit 900): the game exited with code 2\n"
+                                "\n| run | scenario |\n\nlogs and screenshots: build/playtest/x/\n")
+        self.assertEqual(gate.saver_text(error),
+                         "load-midgame: load save-midgame: save-midgame failed: playtest.py failed for TotalA.exe (exit 1):; "
+                         "FAIL  save-midgame-modern (0:04) line 2 (waitexit 900): the game exited with code 2; "
+                         "logs and screenshots: build/playtest/x/")
+        self.assertEqual(gate.saver_text(gate.SaverError("one line")), "one line")
+        self.assertEqual(gate.saver_text(gate.SaverError("x failed:\nERROR save-midgame-modern (0:00) OSError: no exe\n")),
+                         "x failed:; ERROR save-midgame-modern (0:00) OSError: no exe")
+
     def test_a_failing_saver_fails_its_scenario_and_not_the_request(self) -> None:
         def played(exe, scenario, game_dir, dump, timeout=None, **kw):
             raise tracediff.Error("the saver crashed")

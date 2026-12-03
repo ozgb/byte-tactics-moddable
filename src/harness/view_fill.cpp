@@ -50,6 +50,7 @@ enum {
     PLAYER_INFO = 0x27,
     PLAYER_NAME = 0x2b,
     PLAYER_NAME_BYTES = 0x1e,
+    PLAYER_FULL_NAME = 0x49,
     PLAYER_FIRST_INDEX = 0x6f,
     PLAYER_LAST_INDEX = 0x71,
     PLAYER_UNITS_BEGIN = 0x67,
@@ -475,6 +476,8 @@ static void FillPlayers(PlayerView* v)
         }
         for (n = 0; n < PLAYER_NAME_BYTES && n < VIEW_PLAYER_NAME - 1 && p[PLAYER_NAME + n] != 0; n++)
             v->playerNames[i].name[n] = (char)p[PLAYER_NAME + n];
+        for (n = 0; n < PLAYER_NAME_BYTES && n < VIEW_PLAYER_NAME - 1 && p[PLAYER_FULL_NAME + n] != 0; n++)
+            v->chatNames[i].name[n] = (char)p[PLAYER_FULL_NAME + n];
         memcpy(&out->totalMetalProduced, p + PLAYER_METAL_PRODUCED, 8);
         memcpy(&out->totalEnergyProduced, p + PLAYER_ENERGY_PRODUCED, 8);
         memcpy(&out->metalWasted, p + PLAYER_METAL_WASTED, 8);

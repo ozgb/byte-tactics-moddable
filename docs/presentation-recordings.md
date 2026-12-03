@@ -127,6 +127,17 @@ that table are the view's `messages`, and the last tick's are also in the frame'
 arguments takes two records, as in `messages`: the second has flag bit 15 set and carries arguments 6 to 11. A frame with no
 tick has none, except the load's frame (below).
 
+**Events raised between two frames.** An event raised outside a tick once the tick counter is above 0 (the event log's phase
+`outside`, `docs/events-log.md`: the interface handling input, and in a loaded game what runs after the saved count is
+restored and before the first tick) comes with the first frame drawn after the next tick, ahead of that tick's events, kept by
+the same rule, and with the tick counter when it was raised: the frame's `tick` minus its `steps`, the tick before the frame's
+first. That tick marks it: an event of the frame's ticks has one of them. In `ui-keys` frame 96 (tick 93) holds a speech event
+of tick 92, in `ui-build-menu` frame 66 (tick 63) three events of tick 62, and in `load-midgame` and `load-targets` the first
+frame with a view (tick 901 and 151) holds those of tick 900 and 150, a radar snapshot among them, whose head has the same
+tick. A speech line raised so is queued before the frame's speech step, which draws from the view stream, so a module that
+took it for an event of the frame's tick would draw in another order (`docs/presentation-interface.md`, "Events raised
+between two frames").
+
 **The load's events.** The events raised while the tick counter is 0 (the match load's, and any raised after the load and
 before the first tick) are each in the first frame the run draws after the event is raised, with the tick 0, kept by the
 same rule as the others but judged when they are raised. That is the frame whose display list holds what the load drew of

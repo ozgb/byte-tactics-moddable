@@ -5546,6 +5546,7 @@ static int s_viewCaptureKind;
 static unsigned s_viewCaptureSlot;
 static ViewRawEvent s_viewEvents[16384];
 static unsigned char s_viewEventLoad[16384];
+static unsigned s_viewEventTick[16384];
 static unsigned s_viewEventCount;
 static unsigned char* s_viewRadar;
 static unsigned s_viewRadarUsed;
@@ -5716,6 +5717,7 @@ static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags, unsigned tick)
         return nullptr;
     }
     s_viewEventLoad[s_viewEventCount] = (unsigned char)(tick == 0);
+    s_viewEventTick[s_viewEventCount] = tick;
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5794,14 +5796,14 @@ void HarnessViewRadar(unsigned kind, unsigned tick, const unsigned char* bytes, 
     s_viewRadarUsed += size;
 }
 
-static void RecordFrameEvents(unsigned count, unsigned tick)
+static void RecordFrameEvents(unsigned count)
 {
     for (unsigned i = 0; i < count; i++) {
         const ViewRawEvent* e = &s_viewEvents[i];
         if (s_viewEventLoad[i] || !ViewFrameEventReaches(e))
             continue;
         bool radar = ViewIsRadarKind(e->kind) != 0;
-        RecordFrameEvent(e, (int)tick, radar ? s_viewRadar + e->args[0] : nullptr);
+        RecordFrameEvent(e, (int)s_viewEventTick[i], radar ? s_viewRadar + e->args[0] : nullptr);
     }
     s_viewRadarUsed = 0;
 }
@@ -5813,7 +5815,7 @@ static void WriteViewRow()
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
     PrView(s_viewBytes, size);
     if (PrRecording()) {
-        RecordFrameEvents(raw, s_view.tick);
+        RecordFrameEvents(raw);
         ViewScanPoses((int)s_view.tick, 1);
     }
     DlSetMatch(1);

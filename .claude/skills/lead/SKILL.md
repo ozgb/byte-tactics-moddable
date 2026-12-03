@@ -31,7 +31,7 @@ Act on each new message with no `to` field or with `to <name>`, in the steps bel
 
 When a message says a pull request of yours merged, or an issue of yours closed without one, remove the issue's worktrees once no agent of yours still works in them: `tools/worktree.sh --remove <N>` (`docs/team.md`, "Removing worktrees"). It keeps what isn't safe to remove and says why: an issue still open, another pull request of it still open, unsaved or unpushed work, a running process.
 
-Once a cycle, also run `tools/worktree.sh --prune`, which applies the same checks to every worktree of your clone and so catches the merges whose note you missed. Put what it keeps for unsaved or unpushed work of a closed issue in your report.
+Once a cycle, also run `git fetch origin` and then `tools/worktree.sh --prune` (read `docs/team.md`, "Removing worktrees", first: a backlog waits for the owner, and an old copy of the script doesn't know the option), which applies the same checks to every worktree of your clone and so catches the merges whose note you missed. Put what it keeps for unsaved or unpushed work of a closed issue in your report.
 
 ### 1. Your pull requests
 

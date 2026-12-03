@@ -171,6 +171,66 @@ class Removal(Case):
         self.assertTrue(self.git(self.root, "rev-parse", "origin/issue-5"))
         self.kept(self.prune(), path, "1 commits on no branch of origin")
 
+    def test_a_rewound_branch_of_origin_vouches_for_nothing(self):
+        path = self.worktree("issue-5", 5)
+        self.commit(path)
+        self.git(path, "push", "-q", "origin", "issue-5")
+        self.git(self.origin, "update-ref", "refs/heads/issue-5", "refs/heads/moddable")
+        self.kept(self.prune(), path, "1 commits on no branch of origin")
+
+    def test_an_unfetched_tip_is_said_and_vouches_for_nothing(self):
+        path = self.worktree("issue-5", 5)
+        self.commit(path)
+        self.git(path, "push", "-q", "origin", "issue-5")
+        other = self.tmp / "other"
+        self.git(self.tmp, "clone", "-q", "-b", "issue-5", str(self.origin), str(other))
+        self.commit(other, "theirs.txt")
+        self.git(other, "push", "-q", "origin", "issue-5")
+        out = self.prune()
+        self.assertIn("note: 1 branches of origin have tips this clone has not fetched", out)
+        self.kept(out, path, "1 commits on no branch of origin")
+        self.git(self.root, "fetch", "-q", "origin")
+        out = self.prune()
+        self.assertNotIn("note:", out)
+        self.removed(out, path)
+
+    def test_files_hidden_from_status_keep(self):
+        assumed = self.worktree("issue-5", 5)
+        self.git(assumed, "update-index", "--assume-unchanged", "tracked.txt")
+        skipped = self.worktree("issue-6", 6)
+        self.git(skipped, "update-index", "--skip-worktree", "tracked.txt")
+        self.write(skipped / "tracked.txt", "local only\n")
+        out = self.prune()
+        for path in (assumed, skipped):
+            self.kept(out, path, "files hidden from git status (1: tracked.txt)")
+
+    def test_a_ref_of_the_worktree_alone_keeps(self):
+        path = self.worktree("issue-5", 5)
+        base = self.git(path, "rev-parse", "HEAD")
+        self.commit(path)
+        self.git(path, "update-ref", "refs/worktree/wip", "HEAD")
+        self.git(path, "reset", "-q", "--hard", base)
+        self.kept(self.prune(), path, "1 commits on no branch of origin")
+
+    def test_a_review_of_no_pull_request_keeps(self):
+        path = self.worktree("review-77")
+        self.kept(self.prune(), path, "there is no pull request #77")
+
+    def test_an_open_pull_request_at_the_same_head_keeps(self):
+        path = self.worktree("issue-5", 5)
+        head = self.commit(path)
+        self.git(path, "push", "-q", "origin", "issue-5")
+        self.github.pull(90, "OPEN", head, "someone-elses-branch")
+        self.kept(self.prune(), path, "pull request #90 is open")
+
+    def test_a_directory_git_cannot_read_keeps_its_registration(self):
+        path = self.worktree("issue-5", 5)
+        (path / ".git").unlink()
+        out = self.prune()
+        self.assertIn("kept the registration .worktrees/issue-5: its directory exists but git cannot read it", out)
+        self.assertTrue((path / "tracked.txt").exists())
+        self.assertIn(str(path), self.git(self.root, "worktree", "list", "--porcelain"))
+
     def test_pushed_commits_may_go(self):
         path = self.worktree("issue-5", 5)
         self.commit(path)
@@ -283,6 +343,32 @@ class Nested(Case):
         self.assertNotIn(str(inner), listing)
         self.assertNotIn(str(deeper), listing)
 
+    def test_untracked_files_in_a_worktree_inside_keep(self):
+        detached = self.worktree("issue-5", 5)
+        first = detached / "build" / "scratch" / "wt"
+        self.git(self.root, "worktree", "add", "-q", "--detach", str(first), "moddable")
+        by_hand = self.worktree("issue-6", 6)
+        second = self.checkout(by_hand, "by-hand")
+        branched = self.worktree("issue-7", 7)
+        third = branched / "build" / "scratch" / "wt"
+        self.git(self.root, "worktree", "add", "-q", "-b", "helper", str(third), "moddable")
+        named_like_the_tool = self.worktree("issue-8", 8)
+        fourth = named_like_the_tool / "build" / "reference" / "branch"
+        self.git(self.root, "worktree", "add", "-q", "-b", "mine", str(fourth), "moddable")
+        for inner in (first, second, third, fourth):
+            self.write(inner / "src" / "new_module.cpp", "never added\n")
+        out = self.prune()
+        for unit in (detached, by_hand, branched, named_like_the_tool):
+            self.kept(out, unit, "untracked files (1: src/)")
+        for inner in (first, second, third, fourth):
+            self.assertTrue((inner / "src" / "new_module.cpp").exists())
+
+    def test_a_locked_worktree_inside_keeps(self):
+        unit = self.worktree("issue-5", 5)
+        inner = self.checkout(unit, "branch")
+        self.git(self.root, "worktree", "lock", "--reason", "in use", str(inner))
+        self.kept(self.prune(), unit, ".worktrees/issue-5/build/reference/branch: locked (in use)")
+
     def test_a_checkout_with_commits_of_its_own_keeps(self):
         unit = self.worktree("issue-5", 5)
         inner = self.checkout(unit, "branch")
@@ -329,6 +415,79 @@ class Nested(Case):
         self.kept(out, edited, "build/scratch/other: uncommitted changes")
         self.kept(out, drafted, "build/scratch/other: uncommitted changes (1: draft.md)")
 
+    def clone(self, issue: int, *flags) -> tuple[Path, Path]:
+        unit = self.worktree(f"issue-{issue}", issue)
+        path = unit / "build" / "scratch" / "other"
+        self.git(self.tmp, "clone", "-q", *flags, str(self.origin), str(path))
+        return unit, path
+
+    def test_a_commit_only_a_local_tag_holds_keeps(self):
+        unit, path = self.clone(5)
+        self.commit(path)
+        self.git(path, "tag", "wip")
+        self.git(path, "reset", "-q", "--hard", "origin/moddable")
+        self.kept(self.prune(), unit, "build/scratch/other: 1 unpushed commits")
+
+    def test_a_commit_only_a_custom_ref_holds_keeps(self):
+        unit, path = self.clone(5)
+        self.commit(path)
+        self.git(path, "update-ref", "refs/wip/x", "HEAD")
+        self.git(path, "reset", "-q", "--hard", "origin/moddable")
+        self.kept(self.prune(), unit, "build/scratch/other: 1 unpushed commits")
+
+    def test_a_commit_in_a_worktree_of_the_clone_elsewhere_keeps(self):
+        unit, path = self.clone(5)
+        elsewhere = self.tmp / "elsewhere"
+        self.git(path, "worktree", "add", "-q", "--detach", str(elsewhere))
+        out = self.prune()
+        self.kept(out, unit, f"build/scratch/other: it has a worktree outside this one ({elsewhere})")
+        self.commit(elsewhere)
+        self.kept(self.prune(), unit, "build/scratch/other: 1 unpushed commits")
+        shutil.rmtree(elsewhere)
+        self.kept(self.prune(), unit, "build/scratch/other: 1 unpushed commits")
+
+    def test_a_worktree_of_the_clone_inside_goes_with_it(self):
+        unit, path = self.clone(5)
+        self.git(path, "worktree", "add", "-q", "--detach", str(unit / "build" / "scratch" / "second"))
+        self.removed(self.prune(), unit)
+
+    def test_a_stash_in_a_nested_clone_keeps(self):
+        unit, path = self.clone(5)
+        self.write(path / "tracked.txt", "put aside\n")
+        self.git(path, "stash", "push", "-q")
+        self.kept(self.prune(), unit, "build/scratch/other: a stash")
+
+    def test_a_tag_on_a_remote_branch_does_not_keep(self):
+        unit, path = self.clone(5)
+        self.git(path, "tag", "release")
+        self.removed(self.prune(), unit)
+
+    def test_a_bare_repository_with_commits_of_its_own_keeps(self):
+        unit = self.worktree("issue-5", 5)
+        bare = unit / "build" / "scratch" / "backup.git"
+        self.git(self.tmp, "init", "-q", "--bare", str(bare))
+        author = self.worktree("author")
+        self.commit(author)
+        self.git(author, "push", "-q", str(bare), "author")
+        empty = self.worktree("issue-6", 6)
+        self.git(self.tmp, "init", "-q", "--bare", str(empty / "build" / "empty.git"))
+        out = self.prune()
+        self.kept(out, unit, "build/scratch/backup.git: 2 unpushed commits")
+        self.removed(out, empty)
+
+    def test_a_worktree_of_another_repository(self):
+        other = self.tmp / "other"
+        self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        safe = self.worktree("issue-5", 5)
+        self.git(other, "worktree", "add", "-q", "-b", "side", str(safe / "build" / "wt"))
+        self.commit(safe / "build" / "wt")
+        lost = self.worktree("issue-6", 6)
+        self.git(other, "worktree", "add", "-q", "--detach", str(lost / "build" / "wt"))
+        self.commit(lost / "build" / "wt")
+        out = self.prune()
+        self.removed(out, safe)
+        self.kept(out, lost, "build/wt: 1 unpushed commits")
+
     def test_a_broken_nested_repository_keeps(self):
         path = self.worktree("issue-5", 5)
         self.write(path / "build" / "scratch" / "lost" / ".git", "gitdir: /nowhere\n")
@@ -365,6 +524,24 @@ class Stale(Case):
         self.assertIn(str(still_open), listing)
         self.assertIn(str(lost), listing)
 
+    def test_registrations_that_hold_something_or_may_be_out_of_sight_stay(self):
+        staged = self.worktree("issue-5", 5)
+        self.write(staged / "new.txt", "staged only\n")
+        self.git(staged, "add", "new.txt")
+        branched = self.root / "build" / "side"
+        self.git(self.root, "worktree", "add", "-q", "-b", "side", str(branched), "moddable")
+        outside = self.tmp / "elsewhere"
+        self.git(self.root, "worktree", "add", "-q", "--detach", str(outside), "moddable")
+        for path in (staged, branched, outside):
+            self.gone(path)
+        out = self.prune()
+        self.assertIn("kept the registration .worktrees/issue-5: it has staged changes", out)
+        self.assertIn("kept the registration build/side: it has the branch side checked out, outside .worktrees", out)
+        self.assertIn(f"kept the registration {outside}: its directory is outside the clone", out)
+        listing = self.registrations()
+        for path in (staged, branched, outside):
+            self.assertIn(str(path), listing)
+
 
 class Modes(Case):
     def snapshot(self) -> dict:
@@ -395,10 +572,11 @@ class Modes(Case):
         other = self.tmp / "other"
         self.git(self.tmp, "clone", "-q", str(self.origin), str(other))
         self.commit(other)
-        self.git(other, "push", "-q", "origin", "moddable")
+        self.git(other, "push", "-q", "origin", "moddable:elsewhere")
         before = self.snapshot()
         dry = self.prune("--dry-run")
         self.assertEqual(self.snapshot(), before)
+        self.assertIn("note: 1 branches of origin have tips this clone has not fetched", dry)
         self.assertIn("would remove .worktrees/issue-5 (", dry)
         self.assertIn("would remove .worktrees/issue-5/.worktrees/issue-6 (", dry)
         self.assertIn("would prune the registration .worktrees/issue-8", dry)

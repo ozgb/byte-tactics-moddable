@@ -8,27 +8,37 @@
 
 A worktree is a registered one that sits directly in a `.worktrees` directory of the clone and is named
 issue-<N> or review-<PR>, with or without a suffix (review-tip stays). The other registered worktrees inside
-it (the reference checkouts under build/reference) are judged and removed with it. It is kept when:
+it (the reference checkouts under build/reference, and any made by hand) are judged and removed with it.
+It is kept when:
 
   * its name is neither, it is locked, or its directory is not a registered worktree;
   * its issue is not closed, or a pull request of the issue (or the reviewed one) is open;
-  * it has uncommitted changes to tracked files, or untracked files git does not ignore;
-  * it has commits that are neither on a branch of origin nor in a merged pull request's head (a review
-    worktree may also sit at its own pull request's head);
+  * it, or a worktree inside it, has uncommitted changes to tracked files, untracked files git does not
+    ignore, or files hidden from `git status` (assume-unchanged, skip-worktree), or the inner one is locked;
+  * it, or a worktree inside it, has commits that are neither on a branch of origin nor in a merged pull
+    request's head (a review worktree may also sit at its own pull request's head);
   * a process has its directory, its program, an open file or an argument in it;
-  * it holds another worktree of its own in a nested `.worktrees` that stays, or a nested clone with
-    uncommitted or unpushed work.
+  * it holds another worktree in a nested `.worktrees` that stays;
+  * it holds a repository of its own (a clone or a bare one) with uncommitted or untracked files, a stash,
+    a commit under any of its refs or worktrees that none of its remote-tracking refs has (a fetched tag on
+    no remote branch counts), or a worktree outside the one being removed; or a worktree of another
+    repository with uncommitted work or a HEAD on no branch, tag or remote of it.
 
-The checkouts tools/reference.py makes (build/reference/branch, HEAD or a commit hash) are reset on every use,
-so their changed files do not keep a worktree; their commits do.
+One exception: the detached checkouts tools/reference.py makes (build/reference/branch, HEAD or a commit
+hash inside a worktree) are its to discard, since it forces a checkout and cleans before it builds in one
+again. Their changed and untracked files do not keep a worktree; their commits do.
 
 A removal is `git worktree remove --force`: ignored build output goes with the worktree, and a symlink is
-removed without touching what it points to. A registration whose directory is gone is pruned, unless its
-issue or pull request is open or its detached HEAD is on no branch, tag or remote. Branches are never deleted.
+removed without touching what it points to. Branches are never deleted. A registration whose directory is
+gone is pruned, unless it is locked, its directory is outside the clone (it may only be out of sight), it
+has a branch checked out outside `.worktrees`, its issue or pull request is open, it has staged changes, or
+its detached HEAD is on no branch, tag or remote.
 
---dry-run writes nothing, in the clone or its worktrees: it does not fetch (origin's branches are read with
-`git ls-remote`), and git runs without optional locks. Sizes are disk usage, without what a symlink points
-to; a file hard-linked from outside the worktree is counted although removing it frees nothing.
+Neither a run nor a dry run fetches: origin's branches are read with `git ls-remote`, and a branch whose tip
+this clone does not have vouches for nothing (`git fetch origin` first to remove more). --dry-run writes
+nothing, in the clone or its worktrees; git runs without optional locks, and fetches nothing for a partial
+clone it finds. Sizes are disk usage, without what a
+symlink points to; a file hard-linked from outside the worktree is counted although removing it frees nothing.
 
 In the bwai sandbox (`gh-safe` on PATH) GitHub is read through `bwai-outside gh`. When GitHub or origin
 cannot be read, nothing is removed. Exit status: 0; 1 when --remove kept a worktree or a removal failed;
@@ -83,16 +93,19 @@ class Source:
         return self._list("pr", "number,state,headRefName,headRefOid")
 
 
-def run_git(cwd, args, stdin=None, git_dir=None) -> subprocess.CompletedProcess:
+def run_git(cwd, args, stdin=None, git_dir=None, work_tree=True) -> subprocess.CompletedProcess:
     env = {k: v for k, v in os.environ.items() if k not in GIT_ENV_DROPPED}
     env["GIT_OPTIONAL_LOCKS"] = "0"
-    where = ["--git-dir", str(git_dir), "--work-tree", str(cwd)] if git_dir else []
+    env["GIT_NO_LAZY_FETCH"] = "1"
+    where = ["--git-dir", str(git_dir)] if git_dir else []
+    if git_dir and work_tree:
+        where += ["--work-tree", str(cwd)]
     return subprocess.run(["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", str(cwd), *where, *args],
                           input=stdin, capture_output=True, text=True, errors="surrogateescape", env=env)
 
 
-def git(cwd, *args, stdin=None, git_dir=None) -> str:
-    done = run_git(cwd, args, stdin, git_dir)
+def git(cwd, *args, stdin=None, git_dir=None, work_tree=True) -> str:
+    done = run_git(cwd, args, stdin, git_dir, work_tree)
     if done.returncode:
         raise ReadError(f"git {' '.join(args[:3])} in {cwd}: {done.stderr.strip()}")
     return done.stdout
@@ -115,10 +128,10 @@ class Tree:
     prunable: bool = False
 
 
-def registered(root: str) -> list[Tree]:
-    """The clone's worktrees, the main one first."""
+def registered(root: str, **repository) -> list[Tree]:
+    """A repository's worktrees, the main one first."""
     trees: list[Tree] = []
-    for item in git(root, "worktree", "list", "--porcelain", "-z").split("\0"):
+    for item in git(root, "worktree", "list", "--porcelain", "-z", **repository).split("\0"):
         key, _, value = item.partition(" ")
         if key == "worktree":
             trees.append(Tree(real(value)))
@@ -165,32 +178,34 @@ class Published:
         for line in git(root, "ls-remote", "--heads", REMOTE).splitlines():
             sha, ref = line.split("\t", 1)
             heads[ref.removeprefix("refs/heads/")] = sha
-        tips = set(heads.values())
-        for line in git(root, "for-each-ref", "--format=%(objectname) %(refname)", f"refs/remotes/{REMOTE}").splitlines():
-            sha, ref = line.split(" ", 1)
-            if ref.removeprefix(f"refs/remotes/{REMOTE}/") in heads:
-                tips.add(sha)
-        tips |= {p["headRefOid"] for p in pulls if p["state"].upper() == "MERGED"}
-        self.tips = self.present(tips)
+        fetched = set(self.present(set(heads.values())))
+        self.unfetched = sorted(branch for branch, sha in heads.items() if sha not in fetched)
+        self.tips = sorted(fetched | set(self.present(p["headRefOid"] for p in pulls if p["state"].upper() == "MERGED")))
 
     def present(self, shas) -> list[str]:
-        wanted = sorted(shas)
+        wanted = sorted(set(shas))
         if not wanted:
             return []
         out = git(self.root, "cat-file", "--batch-check", stdin="".join(f"{s}\n" for s in wanted))
         return [line.split()[0] for line in out.splitlines() if line.split()[1:2] == ["commit"]]
 
-    def missing(self, head: str, extra=()) -> int:
-        """How many commits of `head` are in none of the published tips and none of `extra`."""
+    def missing(self, heads: list[str], extra=()) -> int:
+        """How many commits of `heads` are in none of the published tips and none of `extra`."""
         excluded = self.tips + self.present(extra)
-        revs = "".join([f"{head}\n", *(f"^{s}\n" for s in excluded)])
+        revs = "".join([*(f"{h}\n" for h in heads), *(f"^{s}\n" for s in excluded)])
         return int(git(self.root, "rev-list", "--count", "--stdin", stdin=revs))
 
 
-def changes(path: str, git_dir=None) -> tuple[list[str], list[str]]:
+def hidden(path: str, **repository) -> list[str]:
+    """The tracked files `git status` is told not to look at."""
+    entries = git(path, "ls-files", "-v", "-z", **repository).split("\0")
+    return [e[2:] for e in entries if e and (e[0].islower() or e[0] == "S")]
+
+
+def changes(path: str, **repository) -> tuple[list[str], list[str]]:
     """The changed tracked files and the untracked, unignored files of a working tree."""
     out = git(path, "status", "--porcelain", "-z", "--ignore-submodules=none", "--untracked-files=normal",
-              git_dir=git_dir)
+              **repository)
     tracked, other = [], []
     items = iter(out.split("\0"))
     for item in items:
@@ -248,15 +263,18 @@ def processes(proc: str = "/proc") -> list[tuple[int, str, str]] | None:
     return found
 
 
-def survey(top: str, skipped: set[str], seen: set) -> tuple[int, list[str]]:
-    """The disk usage of `top` without following links, and the directories below it that hold a .git entry."""
-    size, repos, todo = 0, [], [top]
+def survey(top: str, skipped: set[str], seen: set) -> tuple[int, list[str], list[str]]:
+    """The disk usage of `top` without following links, and below it the directories that hold a .git entry
+    and those that look like a bare repository."""
+    size, repos, bare, todo = 0, [], [], [top]
     while todo:
         directory = todo.pop()
+        found = {}
         try:
             with os.scandir(directory) as entries:
                 for entry in entries:
                     info = entry.stat(follow_symlinks=False)
+                    found[entry.name] = entry.is_dir()
                     if entry.name == ".git" and directory != top:
                         repos.append(directory)
                     if entry.is_dir(follow_symlinks=False):
@@ -268,26 +286,54 @@ def survey(top: str, skipped: set[str], seen: set) -> tuple[int, list[str]]:
                         size += info.st_blocks * 512
         except OSError as e:
             raise ReadError(f"cannot read {directory}: {e.strerror}") from e
-    return size, sorted(repos)
+        if os.path.basename(directory) != ".git" and found.get("HEAD") is False and found.get("objects") \
+                and found.get("refs"):
+            bare.append(directory)
+    return size, sorted(repos), sorted(bare)
 
 
-def foreign(path: str) -> list[str]:
-    """What would be lost with a repository that is not a worktree of this clone."""
-    dot = os.path.join(path, ".git")
-    clone = os.path.isdir(dot)
+def foreign(path: str, top: str, bare: bool = False) -> list[str]:
+    """What would be lost, on removing `top`, with a repository inside it that is not a worktree of this clone."""
+    where = {"git_dir": path if bare else os.path.join(path, ".git"), "work_tree": not bare}
     reasons = []
-    tracked, untracked = changes(path, git_dir=dot)
-    if tracked or untracked:
-        reasons.append(f"uncommitted changes ({some(tracked + untracked)})")
-    head = ["HEAD"] if run_git(path, ["rev-parse", "--verify", "-q", "HEAD"], git_dir=dot).returncode == 0 else []
-    own = ["--branches"] if clone else []
-    elsewhere = ["--remotes", "--tags"] if clone else ["--branches", "--remotes", "--tags"]
-    count = int(git(path, "rev-list", "--count", *head, *own, "--not", *elsewhere, git_dir=dot))
+    if not bare:
+        tracked, untracked = changes(path, **where)
+        if tracked or untracked:
+            reasons.append(f"uncommitted changes ({some(tracked + untracked)})")
+        unseen = hidden(path, **where)
+        if unseen:
+            reasons.append(f"files hidden from git status ({some(unseen)})")
+    common = real(git(path, "rev-parse", "--path-format=absolute", "--git-common-dir", **where).strip())
+    head = ["HEAD"] if run_git(path, ["rev-parse", "--verify", "-q", "HEAD"], **where).returncode == 0 else []
+    if within(common, top):
+        trees = registered(path, **where)
+        heads = [t.head for t in trees if t.head.strip("0")]
+        revs = ["--all", *head, *heads, "--not", "--remotes"]
+        if git(path, "for-each-ref", "--count=1", "refs/stash", **where).strip():
+            reasons.append("a stash")
+        outside = [t.path for t in trees[1:] if not within(t.path, top)]
+        if outside:
+            reasons.append(f"it has a worktree outside this one ({outside[0]})")
+    else:
+        revs = [*head, "--not", "--branches", "--remotes", "--tags"] if head else []
+    count = int(git(path, "rev-list", "--count", *revs, **where)) if revs else 0
     if count:
         reasons.append(f"{count} unpushed commits")
-    if clone and git(path, "stash", "list", git_dir=dot).strip():
-        reasons.append("a stash")
     return reasons
+
+
+def admin_directories(root: str) -> dict[str, str]:
+    """Each linked worktree's path and the directory under .git/worktrees that registers it."""
+    top = os.path.join(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip(), "worktrees")
+    found = {}
+    for name in os.listdir(top) if os.path.isdir(top) else []:
+        admin = os.path.join(top, name)
+        try:
+            with open(os.path.join(admin, "gitdir"), errors="surrogateescape") as f:
+                found[real(os.path.dirname(os.path.join(admin, f.read().strip())))] = admin
+        except OSError:
+            pass
+    return found
 
 
 def human(size: int) -> str:
@@ -312,6 +358,7 @@ class Sweep:
         self.by_number = {p["number"]: p for p in self.pulls}
         self.published = Published(self.root, self.pulls)
         self.trees = registered(self.root)[1:]
+        self.admins = admin_directories(self.root)
         self.seen: set = set()
         self.gone: set[str] = set()
         self.removed = self.pruned = self.kept = self.total = self.failed = 0
@@ -352,14 +399,20 @@ class Sweep:
         reasons = []
         if tree.locked and not is_unit:
             reasons.append(f"locked ({tree.locked})")
-        tracked, untracked = changes(tree.path)
-        if tracked and not (not is_unit and tree.branch is None and tool_checkout(tree.path)):
-            reasons.append(f"uncommitted changes to tracked files ({some(tracked)})")
-        if untracked and is_unit:
-            reasons.append(f"untracked files ({some(untracked)})")
+        if is_unit or tree.branch is not None or not tool_checkout(tree.path):
+            tracked, untracked = changes(tree.path)
+            if tracked:
+                reasons.append(f"uncommitted changes to tracked files ({some(tracked)})")
+            if untracked:
+                reasons.append(f"untracked files ({some(untracked)})")
+            unseen = hidden(tree.path)
+            if unseen:
+                reasons.append(f"files hidden from git status ({some(unseen)})")
         found = kind(os.path.basename(tree.path)) if is_unit else None
         extra = [self.by_number[found[1]]["headRefOid"]] if found and found[0] == "review" else []
-        count = self.published.missing(tree.head, extra)
+        own = git(tree.path, "for-each-ref", "--format=%(objectname)", "refs/worktree", "refs/bisect",
+                  "refs/rewritten").split()
+        count = self.published.missing([tree.head, *own], extra)
         if count:
             reasons.append(f"{count} commits on no branch of {REMOTE} and in no merged pull request (HEAD {tree.head[:9]})")
         return reasons
@@ -395,11 +448,10 @@ class Sweep:
             reasons += [f"{self.shown(tree.path)}: {r}" for r in self.tree_reasons(tree, False)]
         size = 0
         if not reasons:
-            size, repos = survey(unit.path, self.gone, self.seen)
+            size, repos, bare = survey(unit.path, self.gone, self.seen)
             known = {t.path for t in self.trees if not t.prunable} | self.gone
-            for repo in repos:
-                if repo not in known:
-                    reasons += [f"{self.shown(repo)}: {r}" for r in foreign(repo)]
+            for repo, is_bare in [(r, False) for r in repos if r not in known] + [(r, True) for r in bare]:
+                reasons += [f"{self.shown(repo)}: {r}" for r in foreign(repo, unit.path, is_bare)]
         reasons += self.process_reasons(unit.path)
         return reasons, size, inner
 
@@ -429,6 +481,19 @@ class Sweep:
         self.total += size
         self.out(f"{'would remove' if self.dry_run else 'removed'} {self.shown(tree.path)} ({human(size)})")
 
+    def staged(self, tree: Tree) -> bool:
+        """Whether the index of a registration whose directory is gone differs from its HEAD."""
+        admin = self.admins.get(tree.path)
+        if not admin:
+            raise ReadError("its registration was not found under .git/worktrees")
+        if not os.path.exists(os.path.join(admin, "index")):
+            return False
+        done = run_git(self.root, ["diff-index", "--cached", "--quiet", tree.head, "--"], git_dir=admin,
+                       work_tree=False)
+        if done.returncode not in (0, 1):
+            raise ReadError(f"git diff-index: {done.stderr.strip()}")
+        return done.returncode == 1
+
     def stale(self, tree: Tree) -> None:
         what = f"the registration {self.shown(tree.path)}"
         reasons = []
@@ -437,14 +502,20 @@ class Sweep:
         if os.path.lexists(tree.path):
             reasons.append("its directory exists but git cannot read it")
         unit = unit_of(tree.path, self.root)
+        if not within(tree.path, self.root):
+            reasons.append("its directory is outside the clone and may only be out of sight here")
+        elif tree.branch and not unit:
+            reasons.append(f"it has the branch {tree.branch} checked out, outside .worktrees")
         if unit and kind(os.path.basename(unit)):
             at_unit = unit == tree.path
             reasons += self.work_reasons(os.path.basename(unit), tree.branch if at_unit else None,
                                          tree.head if at_unit else "")
         try:
+            if self.staged(tree):
+                reasons.append("it has staged changes")
             if tree.branch is None:
                 refs = git(self.root, "for-each-ref", "--format=%(objectname)", "refs/heads", "refs/tags").split()
-                if self.published.missing(tree.head, refs):
+                if self.published.missing([tree.head], refs):
                     reasons.append(f"its detached HEAD {tree.head[:9]} is on no branch, tag or remote")
         except ReadError as e:
             reasons.append(f"cannot check it: {e}")
@@ -472,6 +543,9 @@ class Sweep:
             unit = unit_of(path, self.root)
             return bool(unit) and kind(os.path.basename(unit)) == wanted
 
+        if self.published.unfetched:
+            self.out(f"note: {len(self.published.unfetched)} branches of {REMOTE} have tips this clone has not fetched "
+                     f"(git fetch {REMOTE}), so commits only they hold count as unpublished")
         present = sorted((t for t in self.trees if not t.prunable), key=lambda t: order(t.path))
         stale = sorted((t for t in self.trees if t.prunable), key=lambda t: order(t.path))
         for tree in present:

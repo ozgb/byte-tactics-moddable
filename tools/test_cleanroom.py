@@ -1802,6 +1802,23 @@ class PresentationRequestTests(unittest.TestCase):
             self.request(f"nl{i}")
             self.assertEqual(self.answer(f"nl{i}")["error"], "the gate stopped with an error", result)
 
+    def test_a_listed_refusal_passes_and_one_with_a_name_of_the_modules_does_not(self):
+        listed = "import Target: a name has a byte the display log spells with %: below 0x21 or above 0x7e"
+        for i, (text, passed) in enumerate(((listed, listed),
+                                            ("import Pixels: a picture name without its frame", "import Pixels: a picture name without its frame"),
+                                            ("import Pixels: a picture name without its frame: SECRET", "the module was refused"),
+                                            ("import Send: SECRET", "the module was refused"))):
+            self.write_script({"format": 1, "verdict": "refused", "refusal": text})
+            self.request(f"l{i}")
+            self.assertEqual(self.answer(f"l{i}")["refusal"], passed, text)
+
+    def test_a_refused_scenario_is_named_only_when_the_gate_has_it(self):
+        for i, (name, kept) in enumerate((("display-tab-menu", True), ("no-such-scenario", False), ("../scenarios", False),
+                                          ("display-tab-menu\n", False), (7, False))):
+            self.write_script({"format": 1, "verdict": "refused", "scenario": name, "refusal": "fuel: the module ran out of fuel"})
+            self.request(f"s{i}")
+            self.assertEqual(self.answer(f"s{i}").get("scenario"), name if kept else None, name)
+
     def test_a_module_that_runs_out_of_fuel_is_refused(self):
         self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel"})
         self.request("f1")

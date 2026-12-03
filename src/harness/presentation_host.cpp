@@ -571,8 +571,13 @@ void PhInterfacePause(int paused)
 
 void PhInterfaceConsole(const char* line)
 {
+    char shown[512];
+    unsigned length = 0;
+    for (; length < sizeof shown - 1 && line[length] != '\0'; length++)
+        shown[length] = (unsigned char)line[length] < 0x20 ? ' ' : line[length];
+    shown[length] = '\0';
     char text[600];
-    _snprintf(text, sizeof text - 1, "testpresent: Console(%s) ignored\n", line);
+    _snprintf(text, sizeof text - 1, "testpresent: Console(%s) ignored\n", shown);
     text[sizeof text - 1] = '\0';
     s_sinks->Log(text);
 }

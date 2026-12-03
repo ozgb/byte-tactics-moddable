@@ -48,6 +48,7 @@ import displaylog
 import interfacelog
 import noorig
 import presentationrec
+import presentationrefusal
 import recordings
 import tracediff
 
@@ -77,7 +78,7 @@ COMMANDS_FILE = "commands.txt"
 DISPLAY_FILE = "display.txt"
 LIST_FILE = "displaylist.txt"
 FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
-HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE)
+HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE, presentationrefusal.FILE)
 BATTLE_VIEW = (128, 32, 640, 448)
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
@@ -868,14 +869,14 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
 
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
-    ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
-    `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
-    ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the reason
-    `no-run`."""
+    ended makes the verdict `refused`, with the first refusal in `names`' order and its scenario. A scenario the host could not
+    run is in `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When
+    the host ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the
+    reason `no-run`."""
     errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
-    refused = [e.refusal for e in errors.values() if e.refusal]
+    refused = [(name, e.refusal) for name, e in errors.items() if e.refusal]
     if refused:
-        return {"format": 1, "verdict": "refused", "refusal": refused[0]}
+        return {"format": 1, "verdict": "refused", "scenario": refused[0][0], "refusal": refused[0][1]}
     if errors and not any(isinstance(results[name], dict) for name in names):
         return {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"}
     scopes: dict[str, str | dict] = {}
@@ -895,21 +896,23 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     return result
 
 
-def run_log(error: tracediff.Error, remove: bool = True) -> str:
-    """The wine logs of the run that `error` reports (empty when it names none); with `remove` the run's directory is removed."""
+def run_files(error: tracediff.Error, remove: bool = True) -> tuple[str, str]:
+    """The wine logs and the host's refusal file of the run that `error` reports (each empty when there is none); with `remove`
+    the run's directory is removed."""
     found = re.search(r"logs and screenshots: (.+)/", str(error))
     if not found:
-        return ""
+        return "", ""
     directory = ROOT / found[1]
-    log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
+    log, refused = ("".join(path.read_text(errors="replace") for path in directory.glob(f"*/{name}"))
+                    for name in ("wine.log", presentationrefusal.FILE))
     if remove:
         shutil.rmtree(directory, ignore_errors=True)
-    return log
+    return log, refused
 
 
 def refusal_line(error: tracediff.Error) -> str | None:
-    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
-    return refusal_of(run_log(error))
+    """The module's refusal (`import NAME: text`, or a trap's or fuel's) that the host of the run `error` reports wrote."""
+    return presentationrefusal.of_host(run_files(error)[1])
 
 
 NOT_FATAL = re.compile(r"^testmode: allocations|^testpresent: .*(?: ignored|StartMatch refused)")
@@ -932,21 +935,10 @@ def saver_text(error: SaverError) -> str:
 def run_error(error: tracediff.Error, module: bool) -> RunError:
     """The RunError of a scenario whose run `error` reports: the host's message, and with a module its refusal. A module's run
     directory is removed; a native run keeps its logs and screenshots."""
-    log = run_log(error, remove=module)
+    log, refused = run_files(error, remove=module)
     exited = re.search(r"the game exited with code \d+", str(error))
     text = host_line(log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip() else "the run failed")
-    return RunError(text, refusal_of(log) if module else None)
-
-
-def refusal_of(log: str) -> str | None:
-    """The refusal in a run's log: `fuel: ...` when the module ran out of fuel, `import NAME: text` for a refused call,
-    `trap: ...` for a trap, None for another end."""
-    if "presentation ran out of fuel" in log:
-        return "fuel: the module ran out of fuel"
-    line = re.search(r"Caused by:\\n    (import [A-Za-z0-9_]+: [^\\\n]+)\\n", log)
-    if line:
-        return line[1]
-    return "trap: the module trapped" if "presentation trapped" in log else None
+    return RunError(text, presentationrefusal.of_host(refused) if module else None)
 
 
 def write_result(out: Path, result: dict) -> None:

@@ -861,8 +861,7 @@ IMPORT(FilesOpenRead)
         }
     }
     g_seams.files->Close(file);
-    sprintf(s_text, "%s: the handle table is full", kName);
-    return s_text;
+    return GlueImportError("OpenRead", "the handle table is full");
 }
 
 IMPORT(FilesClose)
@@ -980,8 +979,7 @@ IMPORT(FilesFindFirst)
         }
     }
     g_seams.files->FindClose(search);
-    sprintf(s_text, "%s: the search table is full", kName);
-    return s_text;
+    return GlueImportError("FindFirst", "the search table is full");
 }
 
 const char* SearchError(const char* import, int handle, int* native)
@@ -1100,6 +1098,30 @@ const GlueImport kImports[] = {
 
 const unsigned kImportCount = sizeof kImports / sizeof kImports[0];
 
+const char* s_refused;
+
+const char* Refused(const char* error)
+{
+    s_refused = error;
+    return error;
+}
+
+void WriteRefusal(const char* text)
+{
+    FILE* file = fopen("refusal.txt", "wb");
+    if (file == nullptr)
+        return;
+    fputs(text, file);
+    fclose(file);
+}
+
+void OneLine(char* text)
+{
+    for (; *text != '\0'; text++)
+        if ((unsigned char)*text < 0x20)
+            *text = ' ';
+}
+
 const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
 {
     const GlueImport& import = kImports[(size_t)user];
@@ -1107,11 +1129,11 @@ const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
     DdRefuseSet(&refuse);
     if (setjmp(refuse) != 0) {
         DdRefuseSet(nullptr);
-        return GlueImportError(import.name, DdRefusal());
+        return Refused(GlueImportError(import.name, DdRefusal()));
     }
     const char* error = import.function(a);
     DdRefuseSet(nullptr);
-    return error;
+    return Refused(error);
 }
 
 char s_error[400];
@@ -1247,6 +1269,12 @@ PhFeed s_phFeed;
 
 }
 
+void __stdcall PresentationGlueWriteRefusal(int outOfFuel)
+{
+    if (s_feed.inCall)
+        WriteRefusal(outOfFuel ? "fuel: the module ran out of fuel" : s_refused != nullptr ? s_refused : "trap: the module trapped");
+}
+
 int __stdcall PresentationGlueOutOfFuel(unsigned* budget)
 {
     if (!s_feed.inCall)
@@ -1294,7 +1322,10 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     wl_module* module = wl_load_module_bytes(loader, kName, bytes, (size_t)length);
     free(bytes);
     if (module == nullptr) {
+        if (s_refused != nullptr)
+            WriteRefusal(s_refused);
         sprintf(text, "%s: %s", kName, wl_error(loader));
+        OneLine(text);
         ModulesFatal(text);
     }
     memset(&s_feed, 0, sizeof s_feed);

@@ -187,14 +187,24 @@ counted. `--traces` copies the files the reference branch wrote into `reference/
 naming the frame (or the line) that differs; the report line is `presentation recordings: K of M equal, ...`. A stored
 recording with no scenario fails, and a scenario with none stored is only counted. `--traces` plays every scenario with
 `-testrecord` on the reference branch, and copies the two files into `reference/presentation/`, xz compressed
-(preset 9 extreme). The recordings are not in git: `reference/recordings.txt` lists each one's sha256, size and path,
-and the files are GitHub release assets named by their sha256 (release `recordings-<first two hex digits>`). `uv run
-tools/recordings.py fetch` places them (through a cache shared by all worktrees, `~/.cache/bt-recordings`), `check`
-verifies them, and `push` uploads what a regeneration changed and rewrites the manifest: run it after `--traces` and commit
-the manifest. A branch that regenerates recordings and meets a moddable that changed the manifest merges `origin/moddable`,
-keeps its own recordings, and runs `push` again (the manifest is rewritten from the files on disk, so it cannot conflict
-by hand). The gate cache key covers the manifest, not the files. Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
-`tools/presentationrec.py` reads a recording.
+(preset 9 extreme). The recordings are not in git: `reference/recordings.txt` lists each one's sha256, size, path and
+release tag, and the files are GitHub release assets named by their sha256. `uv run tools/recordings.py fetch` places them
+(through a cache shared by all worktrees, `~/.cache/bt-recordings`) and `check` verifies them.
+
+`push` uploads what a regeneration changed and rewrites those lines of the manifest: run it after `--traces` and commit the
+manifest. One push makes one release, which holds only the recordings whose hash the manifest does not name (more than 1000
+make a second one); its tag, `recordings-<hash of the assets' hashes>`, comes from its content, and with nothing changed a
+push makes none. A line it leaves alone keeps its release, among them the `recordings-<first two hex digits of the sha256>`
+releases made before #1535. A release is never overwritten or deleted: older commits and other branches download from it.
+`push` uploads through the [bwai sandbox](https://github.com/ozgb/bubblewrap-ai)'s append-only `gh-release`, and every new
+tag points at one fixed commit that no branch contains (`ANCHOR` in `tools/recordings.py`), so an ordinary fetch does not
+bring the tags along.
+
+A branch that regenerates recordings and meets a moddable that changed the manifest merges `origin/moddable`, takes
+moddable's manifest (`git checkout origin/moddable -- reference/recordings.txt`), regenerates with `--traces` if moddable
+changed any recording, and runs `push` again. `push` writes the manifest from the files on disk, so a recording that is not
+there loses its line. The gate cache key covers the manifest, not the files. Format and meaning in
+[docs/presentation-recordings.md](../docs/presentation-recordings.md); `tools/presentationrec.py` reads a recording.
 
 ## Traces
 

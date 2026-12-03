@@ -15,7 +15,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
 `presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 109 scenarios take 131 MiB packed (1,953 MiB unpacked). `--check` compares each run's two
-files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256, and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings").
+files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256 and by the release that holds it (one release for the files each regeneration changed), and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings").
 
 ## presentation.bin
 

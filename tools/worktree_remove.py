@@ -24,6 +24,10 @@ It is kept when:
     no remote branch counts), or a worktree outside the one being removed; or a worktree of another
     repository with uncommitted work or a HEAD on no branch, tag or remote of it.
 
+A commit listed in a repository's `shallow` file was fetched, not made there, so it is not unpushed: the
+untouched `git clone --depth 1 --branch <tag>` that tools/coverage_runtime.sh makes (build/compiler-rt) does
+not keep a worktree. A commit made on top of it, and every other check, still do.
+
 One exception: the detached checkouts tools/reference.py makes (build/reference/branch, HEAD or a commit
 hash inside a worktree) are its to discard, since it forces a checkout and cleans before it builds in one
 again. Their changed and untracked files do not keep a worktree; their commits do.
@@ -294,6 +298,16 @@ def survey(top: str, skipped: set[str], seen: set) -> tuple[int, list[str], list
     return size, sorted(repos), sorted(bare)
 
 
+def fetched(path: str, where: dict) -> list[str]:
+    """The commits a shallow repository was cut off at: they came from its remote."""
+    shallow = git(path, "rev-parse", "--path-format=absolute", "--git-path", "shallow", **where).strip()
+    try:
+        with open(shallow) as f:
+            return f.read().split()
+    except FileNotFoundError:
+        return []
+
+
 def foreign(path: str, top: str, bare: bool = False) -> list[str]:
     """What would be lost, on removing `top`, with a repository inside it that is not a worktree of this clone."""
     where = {"git_dir": path if bare else os.path.join(path, ".git"), "work_tree": not bare}
@@ -310,7 +324,7 @@ def foreign(path: str, top: str, bare: bool = False) -> list[str]:
     if within(common, top):
         trees = registered(path, **where)
         heads = [t.head for t in trees if t.head.strip("0")]
-        revs = ["--all", *head, *heads, "--not", "--remotes"]
+        revs = ["--all", *head, *heads, "--not", "--remotes", *fetched(path, where)]
         if git(path, "for-each-ref", "--count=1", "refs/stash", **where).strip():
             reasons.append("a stash")
         outside = [t.path for t in trees[1:] if not within(t.path, top)]

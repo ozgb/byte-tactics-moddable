@@ -452,6 +452,55 @@ class Nested(Case):
         shutil.rmtree(elsewhere)
         self.kept(self.prune(), unit, "build/scratch/other: 1 unpushed commits")
 
+    def runtime_clone(self) -> tuple[Path, Path]:
+        self.git(self.origin, "tag", "v1", "moddable")
+        unit = self.worktree("issue-5", 5)
+        path = unit / "build" / "compiler-rt"
+        self.git(self.tmp, "clone", "-q", "-c", "advice.detachedHead=false", "--depth", "1", "--branch", "v1",
+                 f"file://{self.origin}", str(path))
+        self.assertTrue((path / ".git" / "shallow").is_file())
+        self.assertEqual(self.git(path, "branch", "-r"), "")
+        return unit, path
+
+    def test_an_untouched_shallow_tag_clone_goes_with_its_worktree(self):
+        unit, path = self.runtime_clone()
+        self.removed(self.prune(), unit)
+
+    def test_a_commit_on_a_shallow_tag_clone_keeps(self):
+        unit, path = self.runtime_clone()
+        self.commit(path)
+        self.kept(self.prune(), unit, "build/compiler-rt: 1 unpushed commits")
+
+    def test_a_branch_a_local_tag_or_a_custom_ref_on_a_shallow_clone_keeps(self):
+        unit, path = self.runtime_clone()
+        self.git(path, "switch", "-q", "-c", "mine")
+        self.commit(path)
+        self.git(path, "tag", "wip")
+        self.git(path, "update-ref", "refs/wip/x", "HEAD")
+        self.git(path, "switch", "-q", "--detach", "v1")
+        self.git(path, "branch", "-q", "-D", "mine")
+        self.kept(self.prune(), unit, "build/compiler-rt: 1 unpushed commits")
+        self.git(path, "tag", "-d", "wip")
+        self.kept(self.prune(), unit, "build/compiler-rt: 1 unpushed commits")
+        self.git(path, "update-ref", "-d", "refs/wip/x")
+        self.removed(self.prune(), unit)
+
+    def test_a_branch_on_a_shallow_clone_keeps(self):
+        unit, path = self.runtime_clone()
+        self.git(path, "switch", "-q", "-c", "mine")
+        self.commit(path)
+        self.git(path, "switch", "-q", "--detach", "v1")
+        self.kept(self.prune(), unit, "build/compiler-rt: 1 unpushed commits")
+
+    def test_an_edit_or_a_stash_in_a_shallow_clone_keeps(self):
+        unit, path = self.runtime_clone()
+        self.write(path / "scratch.txt", "x\n")
+        self.kept(self.prune(), unit, "build/compiler-rt: uncommitted changes")
+        (path / "scratch.txt").unlink()
+        self.write(path / "tracked.txt", "put aside\n")
+        self.git(path, "stash", "push", "-q")
+        self.kept(self.prune(), unit, "build/compiler-rt: a stash")
+
     def test_a_worktree_of_the_clone_inside_goes_with_it(self):
         unit, path = self.clone(5)
         self.git(path, "worktree", "add", "-q", "--detach", str(unit / "build" / "scratch" / "second"))

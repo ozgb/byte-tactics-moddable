@@ -8,10 +8,24 @@
 #
 # Re-running --pr or --tip moves an existing review worktree to the current
 # head. The compiler, the original exe and the Ghidra export are not
-# in git, so they are linked in from the clone root.
+# in git, so they are linked in from the clone root. New worktrees go under
+# the main clone's root, from whichever worktree this is run.
+#
+#   tools/worktree.sh --remove 12         # remove issue #12's worktrees, once its work is done
+#   tools/worktree.sh --remove --pr 48    # remove pull request 48's review worktree
+#   tools/worktree.sh --prune [--dry-run] # remove every worktree whose work is done
+#
+# tools/worktree_remove.py says what is removed and what is kept.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+case "${1:-}" in
+    --remove|--prune|--dry-run)
+        exec uv run --no-project --quiet python -B "$HERE/worktree_remove.py" "$@" ;;
+esac
+
+ROOT="$(dirname "$(git -C "$HERE" rev-parse --path-format=absolute --git-common-dir)")"
 
 if [ "${1:-}" = "--tip" ]; then
     DIR="$ROOT/.worktrees/review-tip"
@@ -34,8 +48,10 @@ elif [ "${1:-}" = "--pr" ]; then
         git -C "$ROOT" worktree add -q --detach "$DIR" "$SHA"
     fi
 else
-    N="${1:?usage: tools/worktree.sh <issue number> | --pr <pull request number> | --tip}"
+    USAGE="usage: tools/worktree.sh <issue number> | --pr <pull request number> | --tip | --remove | --prune"
+    N="${1:?$USAGE}"
     N="${N#\#}"
+    [[ "$N" =~ ^[0-9] ]] || { echo "$USAGE" >&2; exit 1; }
     DIR="$ROOT/.worktrees/issue-$N"
     if [ ! -d "$DIR" ]; then
         git -C "$ROOT" fetch -q origin moddable

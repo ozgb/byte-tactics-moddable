@@ -40456,6 +40456,7 @@ address,function,file,kind,target
 0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_escape,Display::cached
 0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_escape,Display::entries
 0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_read,Display::cursorOverlayEnabled
+0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_read,Display::cursorSprite
 0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_read,Display::cursorThreadEnabled
 0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_read,Display::haveBackBuffer
 0x4c63a0,FlipScreen,src/graphics/surface.cpp,field_read,Display::height

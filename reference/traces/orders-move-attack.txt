@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/orders-move-attack.txt
 game_seed 201
 crt_seed 1201
 view_seed 2201
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 9f164c106de477b4 0b1a21c71ab0260d ce36f1d93982218c
 2 ceb779c85913104c 0f28bcd85fa54e01 1eab3ffd904f917b
 3 135975b7a2155520 bb3985359728a4e6 7bbebd3a904f917b

@@ -367,9 +367,8 @@ the log leaves out:
 - **The frame rate.** The frame rate the game shows when asked is drawn by the host on the
   displayed picture, after the frame.
 - **The cursor and the picture shown.** The cursor is drawn on the displayed picture after
-  the frame and is the frame's cursor line; the copy of the frame to the display is not an
-  item. What the game saves and restores under the cursor is the host's: it is the cursor's
-  restore item below, which no presentation draws.
+  the frame and is the frame's cursor line; the copy of the frame to the display, and what
+  the game saves and restores under the cursor, are not items (the cursor's restore, below).
 - **Screenshots.** A screenshot draws into a picture of its own, through the same items with
   that picture as their target, and writes it to a file. No scenario takes one.
 - **Draws on the game's other threads.** While a game loads, the game makes pictures on a
@@ -379,18 +378,10 @@ the log leaves out:
   the cursor's thread draws nothing on its own clock: the cursor is redrawn once for each
   frame, as the frame is shown and before it ends, at the harness's mouse position, so what
   that redraw writes into a target is a `pixels` item of that frame on every run.
-- **The cursor's restore.** In a session that starts at the menus, every frame from frame 4
-  (the frames before it are the loading screens) starts with a `pixels screen` item that is
-  the redraw putting back what the cursor hid. The previous frame's cursor box is the cursor
-  picture's size at the previous cursor line's position, less the picture's offset (10 by 20
-  for the normal cursor, 13 by 19 for the hourglass), cut to the screen. The item's rectangle
-  is the part of that box whose pixels the redraw changed, the whole box in every stored
-  frame, and its picture is the screen's pixels there as the previous frame left them,
-  without the cursor. It is the host's and no presentation draws it: the host makes it from
-  the pixels it has drawn, before the frame's first item that is not a `pixels` item, and
-  before every `pixels` item but the minimap's map picture, which the game writes while it
-  runs the ticks. A session that starts in a match has no such item. A presentation that
-  draws a `pixels screen` item for exactly the rectangle the host makes is not judged on it:
-  the host leaves the first such item of the frame out.
+- **The cursor's restore.** In a session that starts at the menus, the game draws the software
+  cursor into the screen after the frame's items and puts back the pixels under it once the
+  frame is shown. Neither is an item: the run looks for pixels the game wrote without an item
+  before the cursor is drawn, and takes the pixels the game puts back under the cursor as
+  unchanged, so the next frame starts with no `pixels` item for them.
 - **The options screen's backdrop.** When the options screen opens, the game copies the
   frame under it into a surface of its own with no drawing item.

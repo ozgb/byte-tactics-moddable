@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/mission-defeat-all-units.txt
 game_seed 467
 crt_seed 1467
 view_seed 2467
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 43b3a01faca695d9 18a5a4379fae2916 8effc0d1dc519515
 2 25bcf0dcf0bc7abf 8c3cae7c1c5fd8d8 0f126385c02dd8e6
 3 e96307fde55b0cf5 a081d5c37b62ba2d c008746bd10d713b

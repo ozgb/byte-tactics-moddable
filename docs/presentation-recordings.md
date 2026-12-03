@@ -14,7 +14,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 109 scenarios take 131 MiB packed (1,953 MiB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 110 scenarios take 131 MiB packed (1,953 MiB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256, and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings").
 
 ## presentation.bin
@@ -47,7 +47,7 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 1 | The byte `F` |
-| 1 | 1 | `matchEvent`: a `PresentationMatchEvent` (0 none, 1 loaded; 2 ended is never written, see below) |
+| 1 | 1 | `matchEvent`: a `PresentationMatchEvent` (0 none, 1 loaded, 2 ended; see below) |
 | 2 | 1 | View mode: 0 no view, 1 whole, 2 delta, 3 same |
 | 3 | 1 | Reserved, 0 |
 | 4 | 4 | `frame`, the frame's number, the one of the display log |
@@ -111,13 +111,16 @@ snapshots and poses neither older version has. `tools/presentationrec.py` and `t
 - 3, same: nothing follows, and the view is the previous frame's.
 
 The first frame with a view holds it whole, and every later frame holds a delta or the same. Once a view exists, every later
-frame has one, because a run draws one match. A frame drawn between two ticks (`steps` 0) holds the view of the frame before
-it, in mode 3.
+frame has one until the match ends, because a run draws one match: the frames after the one with `matchEvent` 2 (below) have
+none. A frame drawn between two ticks (`steps` 0) holds the view of the frame before it, in mode 3.
 
 **matchEvent.** A frame has `matchEvent` 1 (`PRESENTATION_MATCH_LOADED`) when it is the first with a view: the first frame
 after the match's first tick, not the last frame of tick 0, since the view of tick 0 is not written (the frames before it draw
-the loading screen). A run ends at the tick that ends the match and draws no frame after it, so no frame has
-`PRESENTATION_MATCH_ENDED`.
+the loading screen). A frame has `matchEvent` 2 (`PRESENTATION_MATCH_ENDED`) when its tick ended the match: the frame the tick
+that ends the match draws, which still holds that tick's view. Only a run with `after_end` (`docs/scenario-format.md`,
+section 2) draws it; the others end at that tick and draw no frame after it. The frames after it are the fade, the end-of-game
+statistics and the menus: no view (mode 0, so `frontend` scope), no tick (`steps` 0) and the tick that ended the match.
+`frontend-endgame` is the stored recording that has one.
 
 **The sim events** of a frame are the sim events of every tick run since the frame before that reach the viewer, each with
 its tick, in the order the ticks raised them. They are every kind of `docs/sim-events.md`: the particles, smoke, shake and
@@ -188,8 +191,8 @@ whole log is judged by `reference/sounds` and the frames' own digests by this fi
 ## A load
 
 A load of a match resets the recorder and the scope rule's match flag: the frames after it have no view (mode 0, frontend
-scope) until the first tick, and the first view after it is whole and has `matchEvent` 1. A run holds one match, so no
-stored recording has a second.
+scope) until the first tick, and the first view after it is whole and has `matchEvent` 1. The end of a match clears the scope
+rule's match flag after its frame. A run holds one match, so no stored recording has a second.
 
 ## What a run with a recording does
 

@@ -160,6 +160,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The chat line: a `+` console command | none: the console scenarios cover the commands as `console` lines, and the reference hook in `CmdATM` changes the code of other functions of its file |
 | The defeated player's dialog: stop watching (PLAYERS_LEAVE_GAME) | none: a scenario needs the local commander to die and the game to go on |
 | The menus before the battle: the main menu to a skirmish, the map from the list, an option changed | frontend-skirmish |
+| The end of a match: the fade, the end-of-game statistics, and Main Menu back to the main menu | frontend-endgame |
 
 ## Event logs
 
@@ -389,6 +390,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | eight-greenhaven | judged | - |
 | eight-pincushion-teams | judged | - |
 | features-forest-fire | judged | - |
+| frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
@@ -507,7 +509,7 @@ pool plays every scenario once in WASM and once native (each line ends its name 
 the sound logs, frames, saves, block pointer scans and fuel are judged per mode and their lines start with the mode),
 and it exits 0 only when both modes do. The first difference in either mode stops every run of the pool, and its `DIFF`
 line names the mode. `--tier` is still one mode, unless it is given `--both-modes` too.
-`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 46 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
+`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 47 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
 Every game run of a `--check` holds one of the machine's run slots for its whole run: `bt-gate-slot-<i>` files in `$XDG_RUNTIME_DIR`
 (`/tmp` without it), each taken with `flock`, so that a slot is free again when its holder dies. There are half the CPUs of them, at most
 `GATE_SLOTS` (10, beside `MAX_PARALLEL`; `BT_GATE_SLOTS` overrides), and all the gates on the machine together play at most that
@@ -739,8 +741,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 46 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,861 ticks of the 381,571 that the suite's 103 scenarios play (10.4%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 47 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 39,931 ticks of the 398,301 that the suite's 110 scenarios play (10.0%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -778,6 +780,10 @@ control group and the scrolling; the share dialog), and so of the interface even
 menu. `ui-debug-keys` (#1130) is in it by hand for the same reason, 80 ticks: it is the only scenario of the debug
 hotkeys, and so of PLAYERS_SET_STORE and UNITS_FORGET_ATTACKER from the interface.
 
+`frontend-endgame` (#1498) is in it by hand, 30 ticks and the 127 frames after them: it is the only scenario that reaches
+the end of a match (`RunEndGameState`, the fade and the statistics screen, which `data/coverage.csv` shows no scenario
+entering before it) and the harness's `after_end`.
+
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
 scenarios it takes, with their players, ticks and new lines, and their lines and functions as a share of the union of every
@@ -800,6 +806,7 @@ upper bound. Replay parts pick their recordings from it.
 | console-sight | 2 | 200 |
 | console-units | 2 | 300 |
 | eight-full-moon | 8 | 9000 |
+| frontend-endgame | 2 | 30 |
 | hailstorm-los-off | 2 | 150 |
 | load-midgame | 0 | 900 |
 | load-targets | 0 | 300 |

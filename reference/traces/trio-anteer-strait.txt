@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/trio-anteer-strait.txt
 game_seed 149
 crt_seed 1149
 view_seed 2149
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 9bad2d07327f844e d2414d586881ad34 eadb2f25f7d2810e
 2 aca96473af5a7eea 34b566ff8fac4a46 ecb80a5872e2a192
 3 51c573f4801d0572 1c6d366c4bf8e612 7829b71972e2a192

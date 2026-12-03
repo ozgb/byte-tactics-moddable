@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/console-sight.txt
 game_seed 454
 crt_seed 1454
 view_seed 2454
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 6f3509badb250091 ecc2a35e09e749ef 1a531b39b6d93f04
 2 a25be574e0ea9ee2 c831761f7c8dbf6b 15fc121950c85c03
 3 60df57ca851ba3e7 3826b8b48bb4acb7 9e56738e50c85c03

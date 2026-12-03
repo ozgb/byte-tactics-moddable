@@ -10,13 +10,17 @@ holds it, sorted by path. A release holds the files one regeneration changed, ea
 and its tag is `recordings-<hash of those hashes>` (releases made before #1535 are `recordings-<first two hex digits of the
 file's sha256>`). A release is never overwritten or deleted, so any old commit's manifest still resolves. Every new tag points
 at ANCHOR, a commit no branch contains, so an ordinary fetch does not bring the tags along. Downloads go through a cache shared
-by every worktree (BT_RECORDINGS_CACHE, default ~/.cache/bt-recordings), by hash. Standard library only; `push` needs the
-bwai sandbox's append-only `gh-release`.
+by every worktree (BT_RECORDINGS_CACHE, default ~/.cache/bt-recordings), by hash. Standard library only.
+
+`push` uploads through the bwai sandbox's append-only `gh-release` on a host that has it on PATH, and through nothing else
+there: its refusal is an error. On a host without it, `push` uploads with `gh` and only ever adds: it makes a release the tag
+lacks and uploads the assets a release lacks, and never edits or deletes a release or an asset.
 """
 
 import argparse
 import concurrent.futures
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -41,6 +45,9 @@ FETCH_COMMAND = "uv run tools/recordings.py fetch"
 PUSH_COMMAND = "uv run tools/recordings.py push"
 WORKERS = 8
 TRIES = 3
+WRAPPER = "gh-release"
+GH = "gh"
+THROUGH = {WRAPPER: "through gh-release", GH: "with gh, as gh-release is not on PATH"}
 
 Local = tuple[str, int, str]
 Entry = tuple[str, int, str, str]
@@ -226,11 +233,28 @@ def local_recordings(root: Path = ROOT) -> list[Local]:
     return [(sha256_of(p), p.stat().st_size, p.relative_to(root).as_posix()) for p in files]
 
 
-def gh_release(root: Path, *args: str) -> subprocess.CompletedProcess:
+def uploader() -> str:
+    """The command `push` uploads with on this host: gh-release when it is on PATH, else gh."""
+    for command in (WRAPPER, GH):
+        if shutil.which(command):
+            return command
+    raise Error("neither gh-release nor gh is on PATH: `push` uploads through the bwai sandbox's append-only `gh-release`, "
+                "or with `gh` on a host without it")
+
+
+def run_uploader(root: Path, command: str, args: tuple[str, ...]) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(["gh-release", *args], cwd=root, capture_output=True, text=True)
-    except FileNotFoundError:
-        raise Error("gh-release is not on PATH: `push` uploads through the bwai sandbox's append-only wrapper")
+        return subprocess.run([command, *args], cwd=root, capture_output=True, text=True)
+    except OSError as e:
+        raise Error(f"cannot run {command}: {e}")
+
+
+def gh_release(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return run_uploader(root, WRAPPER, args)
+
+
+def gh(root: Path, *args: str) -> subprocess.CompletedProcess:
+    return run_uploader(root, GH, args)
 
 
 def asset_exists(sha: str, tag: str, repo: str = REPO) -> bool:
@@ -258,10 +282,85 @@ def add_assets(root: Path, tag: str, files: list[str], repo: str = REPO) -> subp
     return gh_release(root, "-R", repo, "add", tag, "--by-hash", "--target", ANCHOR, *files)
 
 
-def upload(root: Path, tag: str, files: dict[str, Path], repo: str = REPO) -> int:
-    """Add `files` (by sha256) to the release `tag`; the number added. The store is asked what it holds only after a refused
-    call, which then repeats without those, so that a push which stopped half way can run again."""
+def upload_through_wrapper(root: Path, tag: str, stage: Path, shas: list[str], repo: str) -> int:
+    """Add the staged files `shas` to the release `tag` through gh-release; the number added. The store is asked what it holds
+    only after a refused call, which then repeats without those, so that a push which stopped half way can run again."""
     added = 0
+    for start in range(0, len(shas), FILES_PER_CALL):
+        batch = shas[start:start + FILES_PER_CALL]
+        result = add_assets(root, tag, [str(stage / sha) for sha in batch], repo)
+        if result.returncode != 0:
+            missing = [sha for sha, there in zip(batch, present([(sha, tag) for sha in batch], repo)) if not there]
+            if 0 < len(missing) < len(batch):
+                result = add_assets(root, tag, [str(stage / sha) for sha in missing], repo)
+            if missing and result.returncode != 0:
+                raise Error(f"gh-release add {tag}: {result.stderr.strip()}")
+            batch = missing
+        added += len(batch)
+    return added
+
+
+def release_assets(root: Path, tag: str, repo: str = REPO) -> dict[str, tuple[int, str]] | None:
+    """The (size, state) of each asset of the release `tag` by name, as gh reports them; None when the tag has no release."""
+    result = gh(root, "release", "view", tag, "-R", repo, "--json", "assets,isDraft")
+    if result.returncode != 0:
+        if "release not found" in result.stderr:
+            return None
+        raise Error(f"gh release view {tag}: {result.stderr.strip()}")
+    release = json.loads(result.stdout)
+    if release["isDraft"]:
+        raise Error(f"release {tag} is a draft, which nobody can download from, and `push` never edits a release: "
+                    "ask the repository's owner to publish or delete it")
+    return {asset["name"]: (asset["size"], asset["state"]) for asset in release["assets"]}
+
+
+def ensure_release(root: Path, tag: str, repo: str = REPO) -> dict[str, tuple[int, str]]:
+    """The assets of the release `tag`, which gh makes on ANCHOR, as gh-release would, when the tag has none."""
+    assets = release_assets(root, tag, repo)
+    if assets is not None:
+        return assets
+    result = gh(root, "release", "create", tag, "-R", repo, "--target", ANCHOR, "--title", tag, "--notes", "", "--latest=false")
+    assets = {} if result.returncode == 0 else release_assets(root, tag, repo)
+    if assets is None:
+        raise Error(f"gh release create {tag}: {result.stderr.strip()}")
+    return assets
+
+
+def lacking(assets: dict[str, tuple[int, str]], tag: str, stage: Path, shas: list[str]) -> list[str]:
+    """Those of `shas` that `assets` lack; one they hold unfinished, or with another size than the staged file, is an error."""
+    for sha in shas:
+        if sha not in assets:
+            continue
+        size, state = assets[sha]
+        want = (stage / sha).stat().st_size
+        if size != want or state != "uploaded":
+            raise Error(f"release {tag} holds asset {sha} with size {size} in state `{state}`, and the file's size is {want}: "
+                        "`push` never replaces or deletes an asset: ask the repository's owner to look at it")
+    return [sha for sha in shas if sha not in assets]
+
+
+def gh_add(root: Path, tag: str, stage: Path, shas: list[str], repo: str) -> subprocess.CompletedProcess:
+    return gh(root, "release", "upload", tag, "-R", repo, *((stage / sha).relative_to(root).as_posix() for sha in shas))
+
+
+def upload_with_gh(root: Path, tag: str, stage: Path, shas: list[str], repo: str) -> int:
+    """Add to the release `tag` with gh those of the staged files `shas` it lacks, never with --clobber; the number added."""
+    missing = lacking(ensure_release(root, tag, repo), tag, stage, shas)
+    for start in range(0, len(missing), FILES_PER_CALL):
+        batch = missing[start:start + FILES_PER_CALL]
+        result = gh_add(root, tag, stage, batch, repo)
+        if result.returncode != 0:
+            left = lacking(release_assets(root, tag, repo) or {}, tag, stage, batch)
+            if 0 < len(left) < len(batch):
+                result = gh_add(root, tag, stage, left, repo)
+            if left and result.returncode != 0:
+                raise Error(f"gh release upload {tag}: {result.stderr.strip()}")
+    return len(missing)
+
+
+def upload(root: Path, tag: str, files: dict[str, Path], repo: str = REPO) -> int:
+    """Add `files` (by sha256) to the release `tag` from copies named by hash, by the path this host takes; the number added."""
+    send = {WRAPPER: upload_through_wrapper, GH: upload_with_gh}[uploader()]
     (root / "build").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="recordings-push-", dir=root / "build") as stage:
         os.chmod(stage, 0o755)
@@ -270,19 +369,7 @@ def upload(root: Path, tag: str, files: dict[str, Path], repo: str = REPO) -> in
             os.chmod(Path(stage) / sha, 0o644)
             if sha256_of(Path(stage) / sha) != sha:
                 raise Error(f"{path.relative_to(root).as_posix()} changed while it was being pushed: run `{PUSH_COMMAND}` again")
-        shas = sorted(files)
-        for start in range(0, len(shas), FILES_PER_CALL):
-            batch = shas[start:start + FILES_PER_CALL]
-            result = add_assets(root, tag, [str(Path(stage) / sha) for sha in batch], repo)
-            if result.returncode != 0:
-                missing = [sha for sha, there in zip(batch, present([(sha, tag) for sha in batch], repo)) if not there]
-                if 0 < len(missing) < len(batch):
-                    result = add_assets(root, tag, [str(Path(stage) / sha) for sha in missing], repo)
-                if missing and result.returncode != 0:
-                    raise Error(f"gh-release add {tag}: {result.stderr.strip()}")
-                batch = missing
-            added += len(batch)
-    return added
+        return send(root, tag, Path(stage), sorted(files), repo)
 
 
 def push(root: Path = ROOT, repo: str = REPO) -> tuple[int, int, list[str]]:
@@ -358,7 +445,7 @@ def main() -> int:
             if read_manifest() == before:
                 print(f"{total} recordings match {MANIFEST}: nothing to push")
             else:
-                releases = f" to {', '.join(tags)}" if tags else ""
+                releases = f" to {', '.join(tags)} {THROUGH[uploader()]}" if tags else ""
                 gone = len({e[2] for e in before} - {e[2] for e in read_manifest()})
                 removed = f", {gone} lines removed for files that are gone" if gone else ""
                 print(f"{total} recordings in {MANIFEST}, {uploaded} uploaded{releases}{removed}: commit the manifest")

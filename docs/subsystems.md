@@ -781,7 +781,7 @@ A live function that the suite cannot enter by design is counted apart, like a d
 | files | 114 of 142 | 80.3% | 80.5% | 66.1% | 28 | 35 |
 | game | 367 of 464 | 79.1% | 63.0% | 43.0% | 97 | 26 |
 | network | 65 of 297 | 21.9% | 12.5% | 5.1% | 232 | 74 |
-| platform | 374 of 1451 | 25.8% | 20.9% | 20.9% | 1077 | 89 |
+| platform | 374 of 1454 | 25.7% | 20.7% | 20.5% | 1080 | 89 |
 | presentation | 763 of 1156 | 66.0% | 51.3% | 42.1% | 393 | 295 |
 | seams | 217 of 234 | 92.7% | 94.5% | 59.6% | 17 | 0 |
 | state | 511 of 565 | 90.4% | 74.4% | 51.2% | 54 | 59 |

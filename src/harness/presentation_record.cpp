@@ -17,6 +17,7 @@ enum {
     PR_MATCH_ENDED = 2,
     PR_VERSION = 3,
     PR_MAP_BYTES = 256,
+    PR_DIFFICULTY_AT = 6,
     PR_FROM_SAVE_AT = 20,
     PR_INTERFACE_AT = 288,
     PR_PAGE_COUNT_AT = 292,
@@ -149,13 +150,18 @@ void PrOpen(unsigned viewSeed, unsigned crtSeed)
     DlScopesOn();
 }
 
-void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ)
+void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int difficulty)
 {
     if (s_bin == NULL)
         return;
     char name[PR_MAP_BYTES];
     memset(name, 0, sizeof name);
     strncpy(name, map, sizeof name - 1);
+    if (fseek(s_bin, PR_DIFFICULTY_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    Put16((unsigned)difficulty);
     if (fseek(s_bin, PR_FROM_SAVE_AT, SEEK_SET) != 0) {
         Fail("testmode: cannot update the header of presentation.bin\n");
         return;

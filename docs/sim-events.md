@@ -789,7 +789,7 @@ The units and projectiles shown depend on the viewed player, so they differ betw
 
 Phases: net (0), units (1), projectiles (2), players (4), features (5), meteors (7), resource sharing (8), match load.
 
-Order: `deselect_if_ineligible`, `focus_commander`, `radar_units`, `radar_mapped`: the picture is drawn from the radar surface that the explored-cell records write, a later picture replaces an earlier one, and the picture shows which units are selected.
+Order: `deselect_if_ineligible`, `focus_commander`, `radar_units`, `radar_mapped`: the picture is drawn from the radar surface that the radar mapped records write, a later picture replaces an earlier one, and the picture shows which units are selected.
 
 The presentation draws the radar picture from the snapshot.
 
@@ -805,13 +805,13 @@ Flags: none.
 
 Recorded only when the map-changed flag is set, which clears it. A snapshot is attempted in the 30-tick update of the viewed player in the players phase (after its sensors are updated) and after each line-of-sight recalculation. If the radar arena has no room, nothing is recorded.
 
-The snapshot is 12 bytes: the width and the height of the full map and the cell count (u32 each; the cell count is half the width times half the height, each rounded down), then one byte for each of those cells in order: 0 (hidden) when the viewed player's bit in the cell's visibility mask is clear, otherwise 1 (explored) when the viewed player's explored entry for the cell is non-zero, otherwise 2 (in sight now). The viewed player differs between machines.
+The snapshot is 12 bytes: the width and the height of the full map and the cell count (u32 each; the cell count is half the width times half the height, each rounded down), then one byte for each of those cells in order: 0 (hidden) when the viewed player's bit in the cell's visibility mask is clear, otherwise 1 (in sight now) when the viewed player's explored entry for the cell is non-zero, otherwise 2 (mapped, out of sight). The viewed player differs between machines.
 
 Phases: net (0), units (1), projectiles (2), players (4), features (5), meteors (7), resource sharing (8), match load.
 
-Order: `radar_units`, `radar_mapped`: a later explored-cell update replaces an earlier one, and the picture of the units is drawn from the surface it writes.
+Order: `radar_units`, `radar_mapped`: a later radar mapped update replaces an earlier one, and the picture of the units is drawn from the surface it writes.
 
-The presentation marks the cells on the radar picture as explored or hidden.
+The presentation marks the cells on the radar picture as hidden, in sight or mapped.
 
 ## Tables
 

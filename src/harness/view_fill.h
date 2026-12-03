@@ -37,6 +37,7 @@ struct ViewReportExploded {
     int x;
     int y;
     int z;
+    unsigned short unitDef;
 };
 
 struct ViewReportDebris {

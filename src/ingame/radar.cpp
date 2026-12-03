@@ -176,7 +176,7 @@ void UpdateRadarMapped(const RadarMappedCapture* capture)
             int index = (mapY / g_game->screen_h) * halfWidth + mapX / g_game->width_142eb;
             if (cell[index] == RADAR_CELL_HIDDEN) {
                 *dst = fog;
-            } else if (cell[index] == RADAR_CELL_EXPLORED) {
+            } else if (cell[index] == RADAR_CELL_IN_SIGHT) {
                 *dst = *src;
             } else {
                 *dst = g_game->displayContext->grayTable[*src];

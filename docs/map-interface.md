@@ -256,7 +256,7 @@ section 4), all through its events:
 The pass maps are not cell fields: they are map's `PassMap` records (`g_passMaps`) and their words (allocated by
 `BuildAllPassMaps`), which map's PASS_MAPS and the refresh slots write and pathfinding reads through map's queries
 `PassMapGet` and `PassMapInBounds`, called by its world view (`WorldPass`, `WorldInBounds`, in the players phase) with
-the class's index.
+the class's index. The movement debug overlay (`DrawMapDebugOverlay`) reads them through `PassMapGet` when it draws.
 Map's CELL_HEIGHTS to los_radar, published by ADD_UNIT and REMOVE_UNIT for a building's footprint, stays queued, as
 #965 left it: it rewrites `high` and `low` from the cells' `height`, which nothing writes in the tick, so no read in the
 phase can see a difference while it is pending (`docs/los-radar-interface.md`, section 4).
@@ -266,7 +266,7 @@ phase can see a difference while it is pending (`docs/los-radar-interface.md`, s
   weapons),
   `SnapWorldPosToFootprint`, `CanPlaceFootprintAt`, `IsPadSlotFree` (orders), `GetGroundHeight` (features, los_radar,
   movement, orders, scripts, targeting, units, weapons and the minimap's cursor), `PassMapGet` and `PassMapInBounds`
-  (pathfinding's world view).
+  (pathfinding's world view), `PassMapGet` (the movement debug overlay).
 - **Views:** the footprint fields of the cells; `Unit::spatialBucket` and `overflowBucket` (orders, units); the claim
   bits of `Unit::flags`; the pass maps (pathfinding); `g_lastPlaceMetalSum` (ai, right after a synchronous call).
 

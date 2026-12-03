@@ -11,6 +11,7 @@
 #include "../../interfaces/economy.h"
 #include "../../interfaces/orders.h"
 #include "../../interfaces/presentation.h"
+#include "../../interfaces/weapons.h"
 
 #include "../game/game.h"
 #include "../mission/mission.h"
@@ -2183,7 +2184,8 @@ void HarnessLoadBegins()
 void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
-        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0);
+        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
+                      (int)g_game->difficulty);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];
         unsigned count = ViewPageBits(bits, 5001);
@@ -3613,8 +3615,25 @@ void __stdcall HarnessAiEvent(const AiEventHeader* event, unsigned int size, int
     RecordEvent(ES_AI, event, size, outcome);
 }
 
+static unsigned short s_explodedDef[EXPLODED_SLOTS];
+
+static void NoteExplodedPieceDef(const WeaponsEventHeader* event)
+{
+    const Unit* unit = (const Unit*)RefAbs(event->unit);
+    if (unit == nullptr)
+        return;
+    for (int i = 0; i < EXPLODED_SLOTS; i++) {
+        if (g_explodedPieces[i].offset == 0) {
+            s_explodedDef[i] = unit->unitDefIndex;
+            return;
+        }
+    }
+}
+
 void __stdcall HarnessWeaponsEvent(const WeaponsEventHeader* event, unsigned int size, int outcome)
 {
+    if (event->kind == WEAPONS_EFFECT_DETACH_PIECE && HarnessTestMode())
+        NoteExplodedPieceDef(event);
     RecordEvent(ES_WEAPONS, event, size, outcome);
 }
 
@@ -5296,6 +5315,35 @@ static void PresentReopen(FILE** file, char* buffer, size_t bufferSize, const ch
     fputs(header, *file);
 }
 
+static const char* PresentSideName(int side)
+{
+    return side >= 0 && side < g_game->sides ? g_game->sideDefs[side].name : nullptr;
+}
+
+static void PresentExpectedSetup()
+{
+    char path[sizeof s_presentPath + 8];
+    char digest[32];
+    sprintf(path, "%s.setup", s_presentPath);
+    FILE* f = fopen(path, "rb");
+    if (f == nullptr)
+        return;
+    size_t got = fread(digest, 1, sizeof digest - 1, f);
+    fclose(f);
+    digest[got] = '\0';
+    PhSetExpectedSetup(digest);
+}
+
+static void PresentWriteSetup()
+{
+    const char* text = PhSetupWritten();
+    if (text == nullptr)
+        return;
+    FILE* f = fopen("startmatch.txt", "wb");
+    if (f == nullptr || fputs(text, f) < 0 || fclose(f) != 0)
+        Fail("testpresent: cannot write startmatch.txt\n");
+}
+
 static void PresentHandOver()
 {
     FILE* in = fopen(s_presentPath, "rb");
@@ -5324,7 +5372,7 @@ static void PresentHandOver()
         return;
     }
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
-                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
+                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd, PresentSideName };
     PhFeed* feed = nullptr;
     static PhHeader header;
     PhReadHeader(data, &header);
@@ -5391,8 +5439,10 @@ static void PresentHandOver()
     PrLoadBegins();
     DlSetMatch(0);
     PhSetSinks(&sinks);
+    PresentExpectedSetup();
     unsigned frames = 0;
     const char* error = PhRun(in, (unsigned)length, feed, &frames);
+    PresentWriteSetup();
     feed->close(feed->state);
     free(feed);
     fclose(in);
@@ -5709,6 +5759,8 @@ const ViewWeaponsReport* ViewHostWeaponsReport(void)
     memset(&s_viewReport, 0, sizeof s_viewReport);
     s_viewCaptureKind = 0;
     g_seams.weapons->WriteState(&s_viewCapture);
+    for (unsigned s = 0; s < VIEW_REPORT_EXPLODED; s++)
+        s_viewReport.exploded[s].unitDef = s_explodedDef[s];
     return &s_viewReport;
 }
 

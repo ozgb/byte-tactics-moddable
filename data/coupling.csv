@@ -683,7 +683,7 @@ game,harness,call,ReplayImport::Result,2
 game,harness,call,ReplayImport::~ReplayImport,12
 game,harness,shared_write,AiEventHeader::kind,1
 game,harness,shared_write,Fixed::whole,1
-game,harness,shared_write,Game::difficulty,2
+game,harness,shared_write,Game::difficulty,3
 game,harness,shared_write,Game::endGameFlags,2
 game,harness,shared_write,Game::endGameVictory,2
 game,harness,shared_write,Game::interfaceType,3
@@ -706,6 +706,8 @@ game,harness,shared_write,UnitsEventHeader::kind,1
 game,harness,shared_write,Vec3::x,9
 game,harness,shared_write,Vec3::y,6
 game,harness,shared_write,Vec3::z,9
+game,harness,shared_write,WeaponsEventHeader::kind,1
+game,harness,shared_write,WeaponsEventHeader::unit,1
 game,los_radar,indirect,ExpireEyeballs,1
 game,los_radar,indirect,FreeMapResources,1
 game,los_radar,indirect,GetMapCellAtPosition,1
@@ -2353,6 +2355,7 @@ harness,presentation,shared_write,Game::mode_391f1,5
 harness,presentation,shared_write,Game::numPlayers,4
 harness,presentation,shared_write,Game::playerIndex,23
 harness,presentation,shared_write,Game::ticks,37
+harness,presentation,shared_write,MapSeam::PassMapGet,1
 harness,presentation,shared_write,MissionSeam::GetGameType,17
 harness,presentation,shared_write,MissionSeam::GetMissionName,7
 harness,presentation,shared_write,MissionSeam::GetMissionParams,3
@@ -2370,6 +2373,7 @@ harness,presentation,shared_write,PlayerInfo::energy,1
 harness,presentation,shared_write,PlayerInfo::metal,1
 harness,presentation,shared_write,Seams::economy,1
 harness,presentation,shared_write,Seams::los_radar,1
+harness,presentation,shared_write,Seams::map,1
 harness,presentation,shared_write,Seams::mission,50
 harness,presentation,shared_write,Seams::network,1
 harness,presentation,shared_write,Seams::pathfinding,1
@@ -4406,7 +4410,7 @@ platform,harness,call,DdSpriteOpaque,1
 platform,harness,call,DdSpriteShadow,1
 platform,harness,call,DdTarget,2
 platform,harness,call,DdTargetCreate,2
-platform,harness,call,DdTargetExists,3
+platform,harness,call,DdTargetExists,4
 platform,harness,call,DdTargetFree,1
 platform,harness,call,DdTerrain,1
 platform,harness,call,DdText,1
@@ -4792,6 +4796,7 @@ platform,presentation,indirect,OnStreamTimer,1
 platform,presentation,shared_write,Display::availPhys,1
 platform,presentation,shared_write,Fixed::value,7
 platform,presentation,shared_write,Fixed::whole,7
+platform,presentation,shared_write,MapSeam::PassMapGet,1
 platform,presentation,shared_write,MissionSeam::GetGameType,17
 platform,presentation,shared_write,MissionSeam::GetMissionName,7
 platform,presentation,shared_write,MissionSeam::GetMissionParams,3
@@ -4799,6 +4804,7 @@ platform,presentation,shared_write,Point16::x,5
 platform,presentation,shared_write,Point16::y,5
 platform,presentation,shared_write,Seams::economy,1
 platform,presentation,shared_write,Seams::los_radar,1
+platform,presentation,shared_write,Seams::map,1
 platform,presentation,shared_write,Seams::mission,50
 platform,presentation,shared_write,Seams::pathfinding,1
 platform,presentation,shared_write,Seams::scripts,1
@@ -5705,7 +5711,7 @@ presentation,harness,shared_write,GafFrame::transparency,4
 presentation,harness,shared_write,GafFrame::width,9
 presentation,harness,shared_write,GafFrame::xOffset,6
 presentation,harness,shared_write,GafFrame::yOffset,6
-presentation,harness,shared_write,Game::difficulty,2
+presentation,harness,shared_write,Game::difficulty,3
 presentation,harness,shared_write,Game::endGameVictory,2
 presentation,harness,shared_write,Game::interfaceType,3
 presentation,harness,shared_write,Game::numPlayers,2
@@ -5727,7 +5733,7 @@ presentation,harness,shared_write,Unit::state,1
 presentation,harness,shared_write,Vec3::x,9
 presentation,harness,shared_write,Vec3::y,6
 presentation,harness,shared_write,Vec3::z,9
-presentation,harness,shared_write,g_explodedPieces,1
+presentation,harness,shared_write,g_explodedPieces,2
 presentation,los_radar,call,BuildFogTiles,1
 presentation,los_radar,call,GetMapCell,1
 presentation,los_radar,call,GetMapCellAtPosition,1
@@ -6144,6 +6150,7 @@ presentation,seams,indirect,HasMissionNameNative,4
 presentation,seams,indirect,LoadCampaignNative,6
 presentation,seams,indirect,LoadMissionByNameNative,11
 presentation,seams,indirect,MissionExistsNative,2
+presentation,seams,indirect,PassMapGetNative,1
 presentation,seams,indirect,RefreshMapListNative,4
 presentation,seams,indirect,SelectMissionNative,5
 presentation,seams,indirect,SelectSchemaNative,1
@@ -7192,6 +7199,7 @@ seams,players,shared_write,UnitsSeam::FindUnitTypeId,4
 seams,players,shared_write,Vec3::x,3
 seams,players,shared_write,Vec3::y,3
 seams,players,shared_write,Vec3::z,3
+seams,presentation,shared_write,MapSeam::PassMapGet,1
 seams,presentation,shared_write,MissionSeam::GetGameType,17
 seams,presentation,shared_write,MissionSeam::GetMissionName,7
 seams,presentation,shared_write,MissionSeam::GetMissionParams,3
@@ -7202,6 +7210,7 @@ seams,presentation,shared_write,Point16::y,5
 seams,presentation,shared_write,Ref<Unit>::offset,3
 seams,presentation,shared_write,Seams::economy,1
 seams,presentation,shared_write,Seams::los_radar,1
+seams,presentation,shared_write,Seams::map,1
 seams,presentation,shared_write,Seams::mission,50
 seams,presentation,shared_write,Seams::network,1
 seams,presentation,shared_write,Seams::pathfinding,1
@@ -7636,7 +7645,7 @@ units,harness,shared_write,Ref<Unit>::offset,3
 units,harness,shared_write,Unit::group,1
 units,harness,shared_write,Unit::selected,2
 units,harness,shared_write,Unit::state,1
-units,harness,shared_write,Unit::unitDefIndex,3
+units,harness,shared_write,Unit::unitDefIndex,4
 units,harness,shared_write,UnitDef::flags1,2
 units,harness,shared_write,UnitDef::objectname,1
 units,harness,shared_write,UnitDef::unitname,3
@@ -8278,7 +8287,7 @@ weapons,harness,shared_write,Ref<Unit>::offset,3
 weapons,harness,shared_write,Vec3::x,9
 weapons,harness,shared_write,Vec3::y,6
 weapons,harness,shared_write,Vec3::z,9
-weapons,harness,shared_write,g_explodedPieces,1
+weapons,harness,shared_write,g_explodedPieces,2
 weapons,los_radar,indirect,GetMapCell,1
 weapons,los_radar,indirect,GetMapCellAtPosition,3
 weapons,los_radar,shared_write,GafFrame::transparency,3

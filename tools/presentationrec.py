@@ -46,6 +46,7 @@ class Header:
     interface_type: int
     page_bit_count: int
     page_bits: list[tuple[int, int]]
+    difficulty: int = 0
 
 
 @dataclass
@@ -74,21 +75,21 @@ def header(data: bytes) -> Header:
         raise Error(f"version {struct.unpack_from('<H', data, 4)[0]}, not {VERSION}")
     if len(data) < HEADER.size:
         raise Error("the file is shorter than its header")
-    magic, version, reserved, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
+    magic, version, difficulty, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
         HEADER.unpack_from(data))
     if magic != MAGIC:
         raise Error("the file does not start with BTPR")
     if version != VERSION:
         raise Error(f"version {version}, not {VERSION}")
-    if reserved != 0:
-        raise Error("the header's reserved field is not 0")
+    if difficulty > 2:
+        raise Error(f"difficulty {difficulty}, not 0, 1 or 2")
     if count > PAGE_BITS_MAX:
         raise Error(f"{count} page bits, more than the header holds")
     if any(entries[count:]):
         raise Error("the header's page bits after the count are not zero")
     bits = [(e & 0xffff, e >> 16) for e in entries[:count]]
     return Header(seed, width, height, crt_seed, from_save, camera_x, camera_z, name.rstrip(b"\0").decode("latin-1"),
-                  interface_type, count, bits)
+                  interface_type, count, bits, difficulty)
 
 
 def frames(data: bytes) -> Iterator[Frame]:

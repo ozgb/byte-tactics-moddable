@@ -57,8 +57,8 @@ any module is loaded. Modules do not create or grow them.
 
 ### 2.1 The memory
 
-- The module imports it as `env.memory`. Its size is `memory_pages` of the manifest (5402 pages of
-  65536 bytes in the game manifest, 354025472 bytes: the 1 MiB below the block, the block up to its ceiling, the 64 MiB of load data above it, and the 266 pages of the view above that). Its minimum and maximum are both
+- The module imports it as `env.memory`. Its size is `memory_pages` of the manifest (6426 pages of
+  65536 bytes in the game manifest, 421134336 bytes: the 1 MiB below the block, the block up to its ceiling, the 64 MiB of load data above it, the 266 pages of the view above that, and the 1024 pages of the presentation module's memory above the view). Its minimum and maximum are both
   `memory_pages`, so it never grows and never moves, and an address stays valid for the whole run.
 - A module declares its own minimum in its import. It must be at most `memory_pages`. It must not
   declare a maximum smaller than `memory_pages`. Linking with `--import-memory` and no
@@ -73,21 +73,23 @@ any module is loaded. Modules do not create or grow them.
   | the state block, 32 MiB to 256 MiB | 0x100000 (1048576) | `block_base`, `block_size`, `block_max` |
   | load data, 64 MiB | 0x10100000 (269484032), the block's ceiling | `load_data` = `[base, size]` |
   | the view, 266 pages (17432576 bytes) | 0x14100000 (336592896), the end of the load data | `view` = `[base, size]` |
+  | the presentation module's memory, 64 MiB (1024 pages) | 0x151a0000 (354025472), the end of the view | `presentation_memory` = `[base, size]` |
 
   The load data region starts at the block's ceiling, `block_base + block_max`. The view region, when the manifest has
-  one, starts where the region below it ends, and the last region ends the memory: its base plus its size equals
+  one, starts where the region below it ends. The presentation memory, when the manifest has one, starts where the view ends, and the last region ends the memory: its base plus its size equals
   `memory_pages * 65536`. The load data's bytes are read-only: the class word table at its
   start, then the load data (section 7.1). The view region is where the host puts the `PlayerView` of a frame
   for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 8542344 bytes,
   which the 266 pages hold, with or without a state block (and so with or without a core: its place does not depend on
   `block_base`). The host writes it before each frame, and a module reads it and never writes it.
+  The presentation memory is the 64 MiB that only the presentation module reads and writes (section 17): the host never writes it, no other module touches it, and the module allocates inside it itself, since the ABI gives it no heap.
   The block itself is as large as the match needs (`block_size` to `block_max`, a multiple of 65536):
   it starts at `block_base`, the engine tells modules
   only addresses inside it, and the bytes after its end are never read or written. A module must not
   assume the block ends at the end of the memory. A manifest without `block_max` has a block of
   `block_size` bytes only.
 - Windows sit below the scratch area. The loader refuses a window that reaches the scratch base,
-  the block base, the load data base or the view base (section 5).
+  the block base, the load data base, the view base or the presentation memory base (section 5).
 - **The state block** holds the whole simulation state. The engine allocates and owns it; modules
   read and write it through the addresses the engine gives them. A module keeps nothing between
   ticks outside the block (section 12).
@@ -109,7 +111,7 @@ ranges fill the table. A module's data, bss and stack must lie entirely inside i
   `stack_size` of the manifest (4096 bytes). There is no guard below the stack: an overflow writes
   into the module's own statics and nothing traps. Size the work of a slot to fit.
 - The module has no heap. The ABI provides no allocator; the freestanding headers of the reference
-  build declare `malloc` and `free` but the module links without them.
+  build declare `malloc` and `free` but the module links without them. The presentation module has memory to allocate from, the region of section 2.1 that it manages itself, and no allocator either.
 - The loader zeroes the whole window before it instantiates the module, then the instance writes its
   active data segments. A module may rely on its bss and unwritten data being zero at instantiation.
 - The windows of two modules must not overlap, and a window's end must not pass the scratch base.
@@ -284,6 +286,7 @@ manifest per run.
 | `scratch` | `[base, size]` of the scratch area | loader |
 | `load_data` | `[base, size]` of the load data region, optional: its size is above 0, it starts at or above the block's ceiling and the scratch area's end, and fits the memory | loader |
 | `view` | `[base, size]` of the view region (section 2.1), optional: its size is above 0, it starts at or above the block's ceiling, the scratch area's end and the load data's end, and fits the memory | loader |
+| `presentation_memory` | `[base, size]` of the presentation module's memory (section 2.1), optional: its size is above 0, it starts where the region below it (the view, else the load data, else the block) ends, and it ends the memory, so that no region overlaps another and none leaves a gap | loader |
 | `majors`, `signatures`, `adapters` | section 10 | loader |
 | `modules` | a non-empty list of module entries | loader, required |
 | `tools` | the pinned tool versions: `clang`, `wasm-tools` (game manifest); `clang`, `rustc`, `wasmtime` (fixture manifest) | checks |
@@ -360,15 +363,15 @@ them at start-up (section 13). When a manifest has more than one fault, the load
 - A manifest that is not valid JSON (a number with a fraction or an exponent included, section 4.1) or not an
   object; a required field missing; a value that is not a non-negative integer (`stack_size`, and a module's
   `fuel_budget` and `size_budget`, included); `memory_pages` or `window` zero, or `memory_pages` over 65536; a
-  `fuel_budget` of 0 (section 11.3); a `scratch`, a `load_data` or a `view` that is not `[base, size]`, or a `load_data` or a `view` of size 0.
+  `fuel_budget` of 0 (section 11.3); a `scratch`, a `load_data`, a `view` or a `presentation_memory` that is not `[base, size]`, or a `load_data`, a `view` or a `presentation_memory` of size 0.
 - A block that does not fit the memory; a scratch area that does not fit the memory or that passes
   the block base; a load data region that does not fit the memory or that starts below the block's
   ceiling or the scratch area's end; a view region that does not fit the memory or that starts below the block's
-  ceiling, the scratch area's end or the load data region's end.
+  ceiling, the scratch area's end or the load data region's end; a presentation memory that does not fit the memory, that starts below the end of the view (or of the region below it), that leaves a gap above that end or that does not end the memory.
 - No modules, a module without a name, a duplicate name, a missing `data_base` or `table_base`,
   `exports` or `data` that is not a list of names.
 - A module whose window does not fit the memory, or whose table range does not fit the table.
-- A window that reaches the block base, the scratch base, the load data base or the view base.
+- A window that reaches the block base, the scratch base, the load data base, the view base or the presentation memory base.
 - Two windows that overlap, or two table ranges that overlap.
 - A module not in the manifest, loaded twice, or loaded before the memory exists.
 - A module that does not compile, or does not instantiate: an import the host did not define, an
@@ -1333,7 +1336,7 @@ The values below are read from the files named; they are copied here for orienta
 
 | Name | Game manifest | Fixture manifest |
 | --- | --- | --- |
-| `memory_pages` | 5402 | 4 |
+| `memory_pages` | 6426 | 4 |
 | `table_size` | 560 | 64 |
 | `window` | 32768 | 65536 |
 | `table_slots` | 32 | 16 |
@@ -1342,6 +1345,7 @@ The values below are read from the files named; they are copied here for orienta
 | `scratch` | `[983040, 65536]` (0xF0000) | none |
 | `load_data` | `[269484032, 67108864]` (0x10100000) | none |
 | `view` | `[336592896, 17432576]` (0x14100000) | none |
+| `presentation_memory` | `[354025472, 67108864]` (0x151a0000) | none |
 | `build_flags` | `-mno-nontrapping-fptoint` | none |
 | `fuel` | version 1 | none |
 | `majors` | one per interface header, as `wasm/modules.json` records them; they move with the headers | none |
@@ -1408,9 +1412,65 @@ and `check-module FILE.wasm --name presentation` judges a module's window, table
 against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
 It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.
 
+**The find record.** `FindFirst` and `FindNext` fill the record at `fd`: 280 bytes, five 32-bit little-endian words and a name
+field of 260 bytes. The host refuses, as an import error, an `fd` of 0 and one whose 280 bytes don't all lie in the module's
+memory, whether or not there is an entry to put there.
+
+| Offset | Bytes | Field | An entry on the disk | An entry of an archive |
+| ---: | ---: | --- | --- | --- |
+| 0 | 4 | attributes | the host's `HOST_ATTR_` bits for the entry (`interfaces/host.h`): a plain file may have none, and a directory has 0x10 among them | 0x01 for a file and 0x11 for a directory, with no other bit |
+| 4 | 4 | creation time | 0 | 0 |
+| 8 | 4 | last access time | 0 | 0 |
+| 12 | 4 | last write time | the file system's, in seconds since 1970-01-01 UTC | 0 |
+| 16 | 4 | size | the file's length in bytes, and 0 for a directory | the entry's own length in bytes once unpacked, and 0 for a directory |
+| 20 | 260 | name | the entry's name without any directory, ended by a NUL byte, as the file system holds it | the same, as the archive stores it |
+
+A call writes the name and its NUL, and the bytes of the name field after them keep what they held. A call that returns -1 writes
+nothing in the record. A disk entry's write time, and its attribute bits other than read-only (0x01) and directory (0x10),
+depend on the host's file system, and the files gate doesn't compare them (`docs/files-gate.md`, "Known limits"): a disk
+directory's attribute word need not be 0x10 alone. The name field holds a name of at most 259 bytes: an archive that stores a
+longer one is outside this interface, since the search writes it past the record.
+
+**What a search reads.** `path` names a directory and a pattern. A module passes a `path` of at most 255 bytes, which the host
+doesn't check. On the disk the search takes the host's listing of `path` (`host_dir_first` in `interfaces/host.h`), in the order
+`docs/files-gate.md` gives ("The order of a disk listing"), with `.` and `..` where the pattern matches them.
+
+In an archive `path` is split at its last `\`: what is before it names the directory (the archive's root when there is no `\`),
+and what follows is matched against the names as `MatchWildcard` does, a pattern of `*.*` being read as `*`. Only `\` separates
+directory names, and a `/` is an ordinary character. Each name before the last `\` is looked up in turn among the stored entries,
+without regard to case, and an empty name, `.` and `..` have no special meaning (so `\*` doesn't search the root). Where a
+directory stores a name more than once, the last stored entry is taken: an earlier directory of that name isn't searched, and when
+the last is a file, the archive doesn't hold the directory. An archive that doesn't hold the directory is passed over.
+
+An archive's entries come in the order it stores them, every stored entry whose name matches, each with its own attributes and
+size. A file entry that the mount sequence marked as hidden (`docs/files-gate.md`) is left out. In a later archive the mount marks
+only the entry that the file's path leads to there (the last stored under each name), so an earlier duplicate in that archive stays
+listed. A directory is never hidden: it comes once for each entry that stores it, in every source the search reads.
+
+`state` and `recursive` select the sources. `recursive` is read as its low byte (a C `char`), and no search enters a
+subdirectory, whatever its value.
+
+| `state` | `recursive` | The search reads |
+| --- | --- | --- |
+| -1 | 0 | the disk alone: when nothing there matches, `FindFirst` returns -1 without reading an archive |
+| -1 | not 0 | the disk, then every archive in search order, whether or not the disk had a match |
+| `n`, 0 or more | 0 | one archive, the first at position `n` or later of the search order (counted from 0) that holds the directory: the search ends with it, even when none of its entries match. Never the disk |
+| `n`, 0 or more | not 0 | every archive from position `n` of the search order to the last. Never the disk |
+
+An `n` at or past the number of mounted archives finds nothing. A module passes no `state` below -1: the host doesn't check it,
+and what such a search does is not defined.
+
+**The search handle.** `FindFirst` returns -1 when its sources give no entry, and no search is then open: `FindNext` and
+`FindClose` refuse -1, as an unknown handle, with an import error. Otherwise the record holds the first entry and the result is a
+search handle from 1 to 16, a plain `int` and not a handle of section 8.1. `FindNext` fills the record with the next entry and
+returns 0, or returns -1 when there is none. A search stays open until `FindClose`, which returns 0, or until the module's export
+that opened it returns, when the host closes it. A `FindFirst` that finds an entry while 16 searches are open is an import error.
+Once `FindNext` has returned -1 a module doesn't call it again on that search: after a search of the disk alone, a further call
+goes on into the first archive that holds the directory.
+
 **The memory it reads.** The `view` of a frame input is a `linear` address of a `PlayerView` that the host places in the manifest's `view`
 region (section 2.1), outside the state block and outside every window, at the region's base, and the module reads it and never writes it, as it reads the `inputs` and `events`
-arrays. The host places it there for each frame with or without a core, so the module's place for it never depends on `block_base`. Like every record it is valid for the call alone. What the module keeps between frames is in memory of its own that the entry's window and size budget give it,
+arrays. The host places it there for each frame with or without a core, so the module's place for it never depends on `block_base`. Like every record it is valid for the call alone. What the module keeps between frames is in its window and in the `presentation_memory` region of the manifest (section 2.1), 64 MiB that it allocates itself and that no other module and the host never touch,
 and its fuel (section 11) is a budget for a frame, not for a tick.
 
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the

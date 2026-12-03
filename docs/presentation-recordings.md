@@ -25,7 +25,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
 | 4 | 2 | Version, 3 |
-| 6 | 2 | Reserved, 0 |
+| 6 | 2 | `difficulty`: the match's difficulty, 0, 1 or 2 (`PresentationLoad.difficulty`): the setup's `difficulty` value, or the saved game's for a `load` scenario; 0 for a run that starts at the menus |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
 | 12 | 2 | The display's width in pixels, 640 |
 | 14 | 2 | The display's height in pixels, 480 |
@@ -39,7 +39,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | 296 | 20004 | 5001 entries of a 16-bit unit index (`ViewUnit.id`) and a 16-bit page bits value (`PresentationPageBits`), the first `pageBitCount` used and the rest zero |
 
 The header is 20300 bytes, and the frame records follow it. The seeds and the display size are written when the file is opened.
-`fromSave`, the camera, the map and the page bits are written when the match has loaded, and a run that starts at the menus leaves them 0 and
+`difficulty`, `fromSave`, the camera, the map and the page bits are written when the match has loaded, and a run that starts at the menus leaves them 0 and
 empty. For a `load` scenario the map is the saved game's, and the camera is the saved game's scroll.
 
 A **frame record** follows for each frame the run draws, in order, the first with frame number 1:
@@ -163,7 +163,7 @@ in `display.txt`, then the digest of each scope, then the sounds:
 | `bc bo bs` | The `battle` scope: the number of its items, and the `ordered` and `set` digests of them. |
 | `ic io is` | The same for `interface`. |
 | `fc fo fs` | The same for `frontend`. |
-| `sc sh` | The number of sound requests asked since the frame before, and `HB` of their lines of the sound log (`docs/sound-log.md`), each with its line feed, in the order they were asked. |
+| `sc sh` | The number of sound requests asked since the frame before, and `sh`: the 64-bit FNV-1a hash, taken one byte at a time (offset `cbf29ce484222325`, prime `100000001b3`), of their lines of the sound log (`docs/sound-log.md`), each with its line feed, in the order they were asked. It is not `HB`, which takes eight bytes at a time: the recorder keeps a hash of its own for the sounds. A frame with no request has the offset, `cbf29ce484222325`, which is also `HB` of no bytes. A stored `sh` and the `tail`'s are reproduced by that rule from the stored sound log of `reference/sounds/` and the frame's `sc`. |
 
 The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items
 alone: `ordered` is `HB` of them in the order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines

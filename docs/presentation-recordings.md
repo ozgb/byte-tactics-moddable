@@ -164,7 +164,7 @@ and the events that removal raises are in the next frame (`steps` 0, no view), w
 the same rule as the others but judged when they are raised, as the load's are. `frontend-endgame` frame 306 holds 3 (the
 removal of a speech line, the viewer's forces destroyed and the return to the game's layout). In `endgame-army` the winner
 has four Peewees besides its commander, and with commander death on (`commander_death` 1) the removal of the commander
-kills them, so each explodes as it is removed: frame 34 holds 83 events, their sounds, shake and smoke among them, ahead
+kills them, so each explodes as it is removed: frame 34 holds 87 events, their sounds, shake and smoke among them, ahead
 of the announcements.
 
 **The input events** of a frame are the scripted input the run queued since the frame before (`docs/ui-log.md`, "Scripted

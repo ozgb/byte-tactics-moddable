@@ -102,7 +102,7 @@ its player's other units, which it damages to death at once: each finished unit 
 every game type a unit already dying at the tick that ended the match) explodes, with its sound requests, screen shake and
 particles, ahead of the announcements. The module makes these from the events and makes no announcement of its own from
 the view. `frontend-endgame` frame 306 holds 3 events (`SIM_EVENT_REMOVE_UNIT_SPEECH`, `SIM_EVENT_FORCES_DESTROYED` of the viewer and
-`SIM_EVENT_POP_TO_GAME_LAYOUT`), and `endgame-army`, where the winner has four Peewees besides its commander, frame 34 holds 83, among
+`SIM_EVENT_POP_TO_GAME_LAYOUT`), and `endgame-army`, where the winner has four Peewees besides its commander, frame 34 holds 87, among
 them the Peewees' explosions. A run without `after_end` ends at the tick that ends the match and draws neither frame.
 
 **The minimap** draws from the radar snapshots, not from the view's `blips`, `sight` or `projectiles`. A tick can compose the

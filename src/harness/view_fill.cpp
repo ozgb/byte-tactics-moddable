@@ -1310,6 +1310,18 @@ int ViewLoadEventReaches(const ViewRawEvent* e)
     return ViewFrameEventReaches(e);
 }
 
+int ViewRemovalEventReaches(const ViewRawEvent* e)
+{
+    const unsigned char* unit;
+    if (e->kind != 1)
+        return ViewLoadEventReaches(e);
+    ViewLoadEventReaches(e);
+    if (s_units == 0 || e->args[0] >= s_poolCount)
+        return 0;
+    unit = UnitAt(e->args[0]);
+    return unit[UNIT_OWNER] == s_viewer;
+}
+
 static void FillMessages(PlayerView* v)
 {
     const ViewRawEvent* events;

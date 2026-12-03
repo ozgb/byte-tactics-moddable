@@ -62,8 +62,8 @@ struct RadarDrawCapture {
 
 enum RadarMappedCell : unsigned char {
     RADAR_CELL_HIDDEN = 0,
-    RADAR_CELL_EXPLORED = 1,
-    RADAR_CELL_SEEN_NOW = 2,
+    RADAR_CELL_IN_SIGHT = 1,
+    RADAR_CELL_MAPPED = 2,
 };
 
 struct RadarMappedCapture {

@@ -60483,6 +60483,7 @@ address,function,file,kind,target
 ,LoadResolve,src/harness/replay_objects.cpp,call,LoadHolderElement
 ,LoadResolve,src/harness/replay_objects.cpp,call,LoadKey
 ,LoadResolve,src/harness/replay_objects.cpp,call,LoadKeys
+,LoadResolve,src/harness/replay_objects.cpp,call,LoadNativeIfLoadData
 ,LoadResolve,src/harness/replay_objects.cpp,call,TableSpan
 ,LoadResolve,src/harness/replay_objects.cpp,call,operator[]
 ,LoadResolve,src/harness/replay_objects.cpp,deref_read,*unsigned int

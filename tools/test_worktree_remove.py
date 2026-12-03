@@ -317,14 +317,17 @@ class Nested(Case):
         pushed = self.worktree("issue-5", 5)
         unpushed = self.worktree("issue-6", 6)
         edited = self.worktree("issue-7", 7)
-        for path in (pushed, unpushed, edited):
+        drafted = self.worktree("issue-8", 8)
+        for path in (pushed, unpushed, edited, drafted):
             self.git(self.tmp, "clone", "-q", str(self.origin), str(path / "build" / "scratch" / "other"))
         self.commit(unpushed / "build" / "scratch" / "other")
         self.write(edited / "build" / "scratch" / "other" / "tracked.txt", "changed\n")
+        self.write(drafted / "build" / "scratch" / "other" / "draft.md", "never added\n")
         out = self.prune()
         self.removed(out, pushed)
         self.kept(out, unpushed, "build/scratch/other: 1 unpushed commits")
         self.kept(out, edited, "build/scratch/other: uncommitted changes")
+        self.kept(out, drafted, "build/scratch/other: uncommitted changes (1: draft.md)")
 
     def test_a_broken_nested_repository_keeps(self):
         path = self.worktree("issue-5", 5)

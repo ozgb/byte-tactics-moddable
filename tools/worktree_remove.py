@@ -187,10 +187,10 @@ class Published:
         return int(git(self.root, "rev-list", "--count", "--stdin", stdin=revs))
 
 
-def changes(path: str, git_dir=None, untracked=True) -> tuple[list[str], list[str]]:
+def changes(path: str, git_dir=None) -> tuple[list[str], list[str]]:
     """The changed tracked files and the untracked, unignored files of a working tree."""
-    out = git(path, "status", "--porcelain", "-z", "--ignore-submodules=none",
-              f"--untracked-files={'normal' if untracked else 'no'}", git_dir=git_dir)
+    out = git(path, "status", "--porcelain", "-z", "--ignore-submodules=none", "--untracked-files=normal",
+              git_dir=git_dir)
     tracked, other = [], []
     items = iter(out.split("\0"))
     for item in items:
@@ -276,9 +276,9 @@ def foreign(path: str) -> list[str]:
     dot = os.path.join(path, ".git")
     clone = os.path.isdir(dot)
     reasons = []
-    tracked, _ = changes(path, git_dir=dot, untracked=False)
-    if tracked:
-        reasons.append(f"uncommitted changes ({some(tracked)})")
+    tracked, untracked = changes(path, git_dir=dot)
+    if tracked or untracked:
+        reasons.append(f"uncommitted changes ({some(tracked + untracked)})")
     head = ["HEAD"] if run_git(path, ["rev-parse", "--verify", "-q", "HEAD"], git_dir=dot).returncode == 0 else []
     own = ["--branches"] if clone else []
     elsewhere = ["--remotes", "--tags"] if clone else ["--branches", "--remotes", "--tags"]

@@ -5679,6 +5679,18 @@ static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args
         Fail("testmode: more sim events than the view's event buffer holds\n");
         return;
     }
+    if (s_matchOver) {
+        ViewRawEvent after;
+        memset(&after, 0, sizeof after);
+        after.kind = (unsigned short)kind;
+        after.flags = (unsigned short)(flags & 0x7fff);
+        after.count = count;
+        for (unsigned a = 0; a < count; a++)
+            after.args[a] = args[a];
+        if (PrRecording() && ViewLoadEventReaches(&after))
+            RecordFrameEvent(&after, g_game->ticks, NULL);
+        return;
+    }
     s_viewEventLoad[s_viewEventCount] = (unsigned char)(g_game->ticks == 0);
     s_viewEventTick[s_viewEventCount] = (unsigned)g_game->ticks;
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
@@ -5708,13 +5720,13 @@ static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
 {
     if (!PrRecording() || size < 0)
         return;
-    if (g_game->ticks == 0) {
+    if (g_game->ticks == 0 || s_matchOver) {
         ViewRawEvent load;
         memset(&load, 0, sizeof load);
         load.kind = (unsigned short)kind;
         load.count = 1;
         load.args[1] = (unsigned)size;
-        RecordFrameEvent(&load, 0, bytes);
+        RecordFrameEvent(&load, g_game->ticks, bytes);
         return;
     }
     if (s_viewEventCount >= sizeof s_viewEvents / sizeof s_viewEvents[0]) {

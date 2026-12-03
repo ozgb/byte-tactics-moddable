@@ -414,6 +414,10 @@ static int check_layout(wl_loader* loader)
             set_error(loader, "module %s: window [%#x, %#x) reaches the view at %#x", an, (unsigned)a_low, (unsigned)a_high, l->view_base);
             return 0;
         }
+        if (l->has_presentation_memory && a_high > l->presentation_memory_base) {
+            set_error(loader, "module %s: window [%#x, %#x) reaches the presentation memory at %#x", an, (unsigned)a_low, (unsigned)a_high, l->presentation_memory_base);
+            return 0;
+        }
         for (b = a->next; b; b = b->next) {
             const char* bn = wl_json_get(b, "name")->text;
             unsigned long long b_low = (unsigned long long)wl_json_get(b, "data_base")->number;
@@ -442,6 +446,7 @@ int wl_load_manifest_text(wl_loader* loader, const char* text, size_t size, cons
     const wl_json* scratch;
     const wl_json* load_data;
     const wl_json* view;
+    const wl_json* presentation_memory;
     wl_layout layout;
     char owner[128];
     memset(&layout, 0, sizeof layout);
@@ -543,6 +548,47 @@ int wl_load_manifest_text(wl_loader* loader, const char* text, size_t size, cons
             lowest = (unsigned long long)layout.load_data_base + layout.load_data_size;
         if (layout.view_base < lowest) {
             set_error(loader, "%s: view [%#x, +%#x) does not lie above the block, the scratch area and the load data", name, layout.view_base, layout.view_size);
+            goto bad;
+        }
+    }
+    presentation_memory = wl_json_get(root, "presentation_memory");
+    if (presentation_memory) {
+        unsigned long long end;
+        unsigned long long lowest = (unsigned long long)layout.scratch_base + layout.scratch_size;
+        if (presentation_memory->kind != WL_JSON_ARRAY || wl_json_count(presentation_memory) != 2
+            || presentation_memory->first->kind != WL_JSON_NUMBER || presentation_memory->first->next->kind != WL_JSON_NUMBER
+            || presentation_memory->first->number < 0 || presentation_memory->first->next->number <= 0) {
+            set_error(loader, "%s: presentation_memory must be [base, size] with a size above 0", name);
+            goto bad;
+        }
+        layout.has_presentation_memory = 1;
+        layout.presentation_memory_base = (unsigned)presentation_memory->first->number;
+        layout.presentation_memory_size = (unsigned)presentation_memory->first->next->number;
+        end = (unsigned long long)layout.presentation_memory_base + layout.presentation_memory_size;
+        if (end > (unsigned long long)layout.pages * 65536ull) {
+            set_error(loader, "%s: presentation_memory [%#x, +%#x) does not fit the memory", name, layout.presentation_memory_base,
+                      layout.presentation_memory_size);
+            goto bad;
+        }
+        if (layout.has_block && (unsigned long long)layout.block_base + layout.block_max > lowest)
+            lowest = (unsigned long long)layout.block_base + layout.block_max;
+        if (layout.has_load_data && (unsigned long long)layout.load_data_base + layout.load_data_size > lowest)
+            lowest = (unsigned long long)layout.load_data_base + layout.load_data_size;
+        if (layout.has_view && (unsigned long long)layout.view_base + layout.view_size > lowest)
+            lowest = (unsigned long long)layout.view_base + layout.view_size;
+        if (layout.presentation_memory_base < lowest) {
+            set_error(loader, "%s: presentation_memory [%#x, +%#x) does not lie above the block, the scratch area, the load data and the view",
+                      name, layout.presentation_memory_base, layout.presentation_memory_size);
+            goto bad;
+        }
+        if (layout.presentation_memory_base != lowest && lowest > (unsigned long long)layout.scratch_base + layout.scratch_size) {
+            set_error(loader, "%s: presentation_memory [%#x, +%#x) leaves a gap: it must start where the region below it ends, at %#llx", name,
+                      layout.presentation_memory_base, layout.presentation_memory_size, lowest);
+            goto bad;
+        }
+        if (end != (unsigned long long)layout.pages * 65536ull) {
+            set_error(loader, "%s: presentation_memory [%#x, +%#x) leaves a gap: it must end the memory, at %#llx", name,
+                      layout.presentation_memory_base, layout.presentation_memory_size, (unsigned long long)layout.pages * 65536ull);
             goto bad;
         }
     }

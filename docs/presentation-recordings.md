@@ -160,7 +160,7 @@ in `display.txt`, then the digest of each scope, then the sounds:
 | `bc bo bs` | The `battle` scope: the number of its items, and the `ordered` and `set` digests of them. |
 | `ic io is` | The same for `interface`. |
 | `fc fo fs` | The same for `frontend`. |
-| `sc sh` | The number of sound requests asked since the frame before, and `HB` of their lines of the sound log (`docs/sound-log.md`), each with its line feed, in the order they were asked. |
+| `sc sh` | The number of sound requests asked since the frame before, and `sh`: the 64-bit FNV-1a hash, taken one byte at a time (offset `cbf29ce484222325`, prime `100000001b3`), of their lines of the sound log (`docs/sound-log.md`), each with its line feed, in the order they were asked. It is not `HB`, which takes eight bytes at a time: the recorder keeps a hash of its own for the sounds. A frame with no request has the offset, `cbf29ce484222325`, which is also `HB` of no bytes. A stored `sh` and the `tail`'s are reproduced by that rule from the stored sound log of `reference/sounds/` and the frame's `sc`. |
 
 The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items
 alone: `ordered` is `HB` of them in the order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines

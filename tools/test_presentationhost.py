@@ -26,7 +26,7 @@ FIXTURES = gate.ROOT / "tests" / "presentation"
 PLAYTEST = (gate.ROOT / "tools" / "playtest.py").read_text()
 ENGINE = ((BUILD / "TotalA.exe").exists() and (BUILD / "wasmtime_host.dll").exists() and bool(shutil.which("wine"))
           and "--testmodule" in PLAYTEST)
-GAME_DIR = str(Path.home() / ".ta")
+GAME_DIR = os.environ.get("BT_GAME_DIR", str(Path.home() / ".ta"))
 TINY = "display-tab-menu"
 
 POINTER = "import Send: pointer argument 0 is outside the module memory"
@@ -65,13 +65,13 @@ def module(name: str) -> Path:
     return path
 
 
-def play(name: str, scenario: str = TINY) -> Path:
+def play(name: str, scenario: str = TINY, display: str | None = None) -> Path:
     """Host the fixture on the scenario's stored recording; the run's directory, or tracediff.Error."""
     with tempfile.TemporaryDirectory() as scratch:
         recording = gate.unpack_recording(scenario, Path(scratch))
-        files = gate.host_inputs(recording, module(name))
+        files = gate.host_inputs(recording, module(name), gate.load_stored(scenario).setup)
         return tracediff.play(BUILD / "TotalA.exe", gate.SCENARIOS / f"{scenario}.txt", GAME_DIR, None, 600, put=files,
-                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=f"{name}.wasm")
+                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=f"{name}.wasm", testdisplay=display)
 
 
 def refusal(name: str) -> tuple[str, str]:
@@ -102,6 +102,44 @@ class Hosted(unittest.TestCase):
                              ["1 interface - 1 ORDERS_CANCEL 280100000000000007000000"] * 2)
             rows = [line.split() for line in (run / "display.txt").read_text().splitlines()[2:]]
             self.assertEqual([(row[0], row[2]) for row in rows], [("1", "2"), ("2", "2")])
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def answers(self, name: str, scenario: str) -> tuple[list[str], str | None]:
+        """The sound names a start_match fixture played (accepted for an answer of 0, refused for 1), and the setup log the host wrote."""
+        run = play(name, scenario)
+        try:
+            sounds = [line.split()[2] for line in (run / "sound.txt").read_text().splitlines()[1:] if " play " in line]
+            return sounds, (run / "startmatch.txt").read_text() if (run / "startmatch.txt").is_file() else None
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_start_match_of_the_menus_answers_0_once(self):
+        sounds, setup = self.answers("start_match", "frontend-skirmish")
+        self.assertEqual(sounds, ["accepted", "refused"])
+        self.assertEqual(setup, gate.load_stored("frontend-skirmish").setup)
+
+    def test_a_start_match_that_differs_from_the_scenarios_setup_is_refused(self):
+        sounds, setup = self.answers("start_match_differs", "frontend-skirmish")
+        self.assertEqual(sounds, ["refused", "refused"])
+        difference = gate.setup_difference(gate.load_stored("frontend-skirmish").setup, setup)
+        self.assertIsNotNone(difference)
+        self.assertEqual(difference.item, "setup line 3")
+        self.assertIn("los_type", difference.what)
+
+    def test_start_match_of_a_scenario_that_starts_no_match_in_the_menus_is_refused(self):
+        sounds, setup = self.answers("start_match", TINY)
+        self.assertEqual(sounds, ["refused", "refused"])
+        self.assertIsNone(setup)
+
+    def test_two_live_surfaces_of_a_name_are_logged_as_the_game_names_them(self):
+        run = play("save_under_twice", TINY, display="all")
+        try:
+            lines = (run / "displaylist.txt").read_text().splitlines()
+            fills = [line.split()[1] for line in lines if line.startswith("fill ")]
+            self.assertIn("SAVE%20UNDER#2", fills)
+            self.assertIn("SAVE%20UNDER", fills)
+            self.assertLess(fills.index("SAVE%20UNDER#2"), fills.index("SAVE%20UNDER"))
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 

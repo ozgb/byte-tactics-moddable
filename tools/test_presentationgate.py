@@ -10,6 +10,7 @@ draw each differ.
 from __future__ import annotations
 
 import lzma
+import os
 import shutil
 import sys
 import tempfile
@@ -26,7 +27,7 @@ import tracediff
 BUILD = gate.ROOT / "build" / "modern"
 PLAYTEST = (gate.ROOT / "tools" / "playtest.py").read_text()
 ENGINE = (BUILD / "TotalA.exe").exists() and bool(shutil.which("wine")) and "--testpresent" in PLAYTEST and "--testfeed" in PLAYTEST
-GAME_DIR = str(Path.home() / ".ta")
+GAME_DIR = os.environ.get("BT_GAME_DIR", str(Path.home() / ".ta"))
 TINY = "display-tab-menu"
 MENUS = "frontend-skirmish"
 CHAT = "ui-click-select"
@@ -400,6 +401,55 @@ class StoredData(unittest.TestCase):
                gate.DISPLAY_FILE: stored.display or ""}
         for scope, value in gate.judge(stored, got, ("battle", "frontend", "sound")).items():
             self.assertIsNone(value, scope)
+
+
+    def test_every_stored_sh_is_the_bytewise_fnv_of_its_frames_sound_lines(self) -> None:
+        checked = 0
+        for name in gate.recorded():
+            sounds = gate.SOUNDS / f"{name}.txt"
+            if not sounds.is_file():
+                continue
+            rows, tail = gate.parse_scopes(gate.load_stored(name).scopes)
+            lines = sounds.read_text().splitlines()[1:]
+            at = 0
+            for row in rows:
+                count = int(row.sound[0])
+                self.assertEqual(gate.sound_hash(lines[at:at + count]), row.sound[1], f"{name} frame {row.number}")
+                at += count
+            if tail is not None:
+                self.assertEqual(gate.sound_hash(lines[at:at + int(tail[0])]), tail[1], f"{name} tail")
+            checked += 1
+        self.assertGreater(checked, 100)
+
+    def test_sh_is_not_hb(self) -> None:
+        lines = ["0 stop_all - - - - -"]
+        self.assertEqual(gate.sound_hash(lines), "aafd3a456b96f7b4")
+        self.assertEqual(gate.sound_hash([]), gate.EMPTY_DIGEST)
+        self.assertNotEqual(gate.sound_hash(lines), gate.hash_lines(lines))
+
+    def test_the_setup_digest_and_its_difference(self) -> None:
+        setup = gate.load_stored("frontend-skirmish").setup
+        assert setup is not None
+        self.assertEqual(len(gate.setup_digest(setup)), 8)
+        self.assertEqual(gate.setup_digest(setup), gate.setup_digest(setup.replace("\n", "\r\n")))
+        self.assertIsNone(gate.setup_difference(setup, setup))
+        self.assertIsNone(gate.setup_difference(setup, None))
+        difference = gate.setup_difference(setup, setup.replace("los_type 0", "los_type 1"))
+        assert difference is not None
+        self.assertEqual(difference.item, "setup line 3")
+        stored = gate.load_stored("frontend-skirmish")
+        got = {gate.SCOPES_FILE: stored.scopes, gate.SETUP_FILE: setup.replace("player_slots 4", "player_slots 3")}
+        result = gate.judge(stored, got, ("frontend",), display=False)
+        self.assertIsInstance(result["frontend"], gate.Difference)
+
+    def test_the_host_is_given_the_setup_digest_and_not_the_setup(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            recording = gate.unpack_recording("frontend-skirmish", Path(scratch))
+            setup = gate.load_stored("frontend-skirmish").setup
+            files = gate.host_inputs(recording, None, setup)
+            self.assertEqual(sorted(files), [gate.HOSTED, gate.HOSTED_SETUP])
+            self.assertEqual(files[gate.HOSTED_SETUP].read_text(), gate.setup_digest(setup or "") + "\n")
+            self.assertEqual(gate.forbidden_inputs(files), [])
 
 
 class Echo(unittest.TestCase):

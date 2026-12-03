@@ -12,7 +12,7 @@
   (data (i32.const 196944) "MeteorWeapon\00")
   (func (export "UpdateWind") (param i32))
   (func (export "UpdateMeteors")
-    (drop (call $BuildDataPath (i32.const 0) (i32.const 0) (i32.const 0) (i32.const 354025472))))
+    (drop (call $BuildDataPath (i32.const 0) (i32.const 0) (i32.const 0) (i32.const 421134336))))
   (func (export "Apply") (param i32 i32))
   (func (export "InitMeteors"))
   (func (export "EmptyShutdownPreCleanup"))

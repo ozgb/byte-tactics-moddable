@@ -92,6 +92,7 @@ struct PhSinks {
     void (*Log)(const char* text);
     void (*FrameBegin)(const PhFrameRecord* record);
     void (*FrameEnd)(const PhFrameRecord* record);
+    const char* (*SideName)(int side);
 };
 
 void PhSetSinks(const PhSinks* sinks);
@@ -115,7 +116,10 @@ void PhInterfaceGroup(int n, int count, const int* units);
 void PhInterfaceGroupsel(int n, int count, const int* units);
 void PhInterfacePause(int paused);
 void PhInterfaceConsole(const char* line);
-int PhInterfaceStartMatch(void);
+int PhInterfaceStartMatch(const PresentationMatch* match);
+void PhSetExpectedSetup(const char* digest);
+const char* PhSetupWritten(void);
+unsigned PhSetupDigest(const char* text);
 
 const char* PhCommandSend(const void* event, unsigned size);
 

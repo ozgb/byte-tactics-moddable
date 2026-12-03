@@ -25,7 +25,8 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
 | 4 | 2 | Version, 3 |
-| 6 | 2 | `difficulty`: the match's difficulty, 0, 1 or 2 (`PresentationLoad.difficulty`): the setup's `difficulty` value, or the saved game's for a `load` scenario; 0 for a run that starts at the menus |
+| 6 | 1 | `difficulty`: the match's difficulty, 0, 1 or 2 (`PresentationLoad.difficulty`): the setup's `difficulty` value, or the saved game's for a `load` scenario; 0 for a run that starts at the menus |
+| 7 | 1 | `side`: the viewed player's side, 0 to 4, its position in the game's side data (`PresentationLoad.side`): the viewed player's side for a run that starts in a match, a `load` scenario included; 0 for a run that starts at the menus |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
 | 12 | 2 | The display's width in pixels, 640 |
 | 14 | 2 | The display's height in pixels, 480 |
@@ -39,7 +40,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | 296 | 20004 | 5001 entries of a 16-bit unit index (`ViewUnit.id`) and a 16-bit page bits value (`PresentationPageBits`), the first `pageBitCount` used and the rest zero |
 
 The header is 20300 bytes, and the frame records follow it. The seeds and the display size are written when the file is opened.
-`difficulty`, `fromSave`, the camera, the map and the page bits are written when the match has loaded, and a run that starts at the menus leaves them 0 and
+`difficulty`, `side`, `fromSave`, the camera, the map and the page bits are written when the match has loaded, and a run that starts at the menus leaves them 0 and
 empty. For a `load` scenario the map is the saved game's, and the camera is the saved game's scroll.
 
 A **frame record** follows for each frame the run draws, in order, the first with frame number 1:

@@ -51,6 +51,8 @@ REFUSALS = {
     "refuse_pixels_undefined": "import Pixels: a picture name without its frame: nope",
     "refuse_copy_source": "import Copy: a copy whose source rectangle is outside its source: src",
     "refuse_copy_destination": "import Copy: a copy whose destination is outside the clip: src",
+    "refuse_findfirst_path": "import FindFirst: the path is longer than 255 bytes",
+    "refuse_findfirst_state": "import FindFirst: the state is below -1",
     "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
 }
 for kind in ("cancel", "compact_ranks", "leave_game", "forget_attacker"):
@@ -140,6 +142,15 @@ class Hosted(unittest.TestCase):
             self.assertIn("SAVE%20UNDER#2", fills)
             self.assertIn("SAVE%20UNDER", fills)
             self.assertLess(fills.index("SAVE%20UNDER#2"), fills.index("SAVE%20UNDER"))
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_a_blit_of_a_name_with_two_live_surfaces_reads_the_newest(self):
+        run = play("blit_second_surface", TINY, display="all")
+        try:
+            lines = (run / "displaylist.txt").read_text().splitlines()
+            blits = [line.split() for line in lines if line.startswith("blit ")]
+            self.assertIn("SAVE%20UNDER#2", [fields[6] for fields in blits if len(fields) > 6])
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 

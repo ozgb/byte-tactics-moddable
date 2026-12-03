@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e7ce7d93ec50857e7b78c10626082497c754d2fb
+commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
 scenario reference/scenarios/console-burnall-big-map.txt
 game_seed 1437
 crt_seed 2437
 view_seed 3437
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 7481d58b7baa265a fb987e3b2c32020d 98e76210852d3fc7
 2 ebf1f02c942b4934 263290a38f2cd441 3f2081bc9d2ac35a
 3 d3f52f373b242c7e ec98ca62eae18134 4c3e16d39d2ac35a

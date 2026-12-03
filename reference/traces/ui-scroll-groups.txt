@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e7ce7d93ec50857e7b78c10626082497c754d2fb
+commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
 scenario reference/scenarios/ui-scroll-groups.txt
 game_seed 321
 crt_seed 1321
 view_seed 2321
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 5a3b452e9c02e798 8d797f3955360455 c3f290d047d07bb3
 2 7171ad7b396d3345 85c2a7e05deadb55 e777580ab5b1c4e9
 3 d7ad3986e29de7f3 f6c78f60c1a778c6 e4650efdb5b1c4e9

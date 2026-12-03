@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 5
+#define PRESENTATION_VERSION_MINOR 6
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -184,6 +184,8 @@ struct PresentationLoad {
     const PresentationPageBits* pageBits;
     // The match's difficulty: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it.
     int difficulty;
+    // The viewed player's side, as its position in the game's side data (0 to 4, the order PresentationPlayer.side names are looked up in); 0 for a session that starts at the menus, where the module knows it from its own StartMatch record. It decides the layout layer of the in-game interface and the light bars.
+    int side;
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.

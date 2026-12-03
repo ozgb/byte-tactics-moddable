@@ -20,7 +20,7 @@ MAGIC = b"BTPR"
 VERSION = 3
 MAP_NAME = 256
 PAGE_BITS_MAX = 5001
-HEADER = struct.Struct(f"<4sHHIHHIIii{MAP_NAME}sII{PAGE_BITS_MAX}I")
+HEADER = struct.Struct(f"<4sHBBIHHIIii{MAP_NAME}sII{PAGE_BITS_MAX}I")
 FRAME = struct.Struct("<ccBBIIIIIII")
 MODE_NONE, MODE_WHOLE, MODE_DELTA, MODE_SAME = 0, 1, 2, 3
 INPUT_BYTES = 12
@@ -47,6 +47,7 @@ class Header:
     page_bit_count: int
     page_bits: list[tuple[int, int]]
     difficulty: int = 0
+    side: int = 0
 
 
 @dataclass
@@ -75,7 +76,7 @@ def header(data: bytes) -> Header:
         raise Error(f"version {struct.unpack_from('<H', data, 4)[0]}, not {VERSION}")
     if len(data) < HEADER.size:
         raise Error("the file is shorter than its header")
-    magic, version, difficulty, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
+    magic, version, difficulty, side, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
         HEADER.unpack_from(data))
     if magic != MAGIC:
         raise Error("the file does not start with BTPR")
@@ -83,13 +84,15 @@ def header(data: bytes) -> Header:
         raise Error(f"version {version}, not {VERSION}")
     if difficulty > 2:
         raise Error(f"difficulty {difficulty}, not 0, 1 or 2")
+    if side > 4:
+        raise Error(f"side {side}, not 0 to 4")
     if count > PAGE_BITS_MAX:
         raise Error(f"{count} page bits, more than the header holds")
     if any(entries[count:]):
         raise Error("the header's page bits after the count are not zero")
     bits = [(e & 0xffff, e >> 16) for e in entries[:count]]
     return Header(seed, width, height, crt_seed, from_save, camera_x, camera_z, name.rstrip(b"\0").decode("latin-1"),
-                  interface_type, count, bits, difficulty)
+                  interface_type, count, bits, difficulty, side)
 
 
 def frames(data: bytes) -> Iterator[Frame]:

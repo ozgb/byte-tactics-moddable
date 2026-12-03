@@ -150,7 +150,7 @@ void PrOpen(unsigned viewSeed, unsigned crtSeed)
     DlScopesOn();
 }
 
-void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int difficulty)
+void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int difficulty, int side)
 {
     if (s_bin == NULL)
         return;
@@ -161,7 +161,7 @@ void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int 
         Fail("testmode: cannot update the header of presentation.bin\n");
         return;
     }
-    Put16((unsigned)difficulty);
+    Put16((unsigned)difficulty | ((unsigned)side << 8));
     if (fseek(s_bin, PR_FROM_SAVE_AT, SEEK_SET) != 0) {
         Fail("testmode: cannot update the header of presentation.bin\n");
         return;

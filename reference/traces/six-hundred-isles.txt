@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e7ce7d93ec50857e7b78c10626082497c754d2fb
+commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
 scenario reference/scenarios/six-hundred-isles.txt
 game_seed 184
 crt_seed 1184
 view_seed 2184
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 956bc015a4131df8 a66b22a6eb792714 a7dcf166d7fe439f
 2 b041d4635b9c6aa1 cd419e87b8dab96b fa82c6e7901543ee
 3 bb430879f8dfaa2b 667bc4ad5610eb3e 340586b6901543ee

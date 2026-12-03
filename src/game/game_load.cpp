@@ -440,6 +440,10 @@ tail:
     }
     g_seams.players->RebuildAIFeatureCells();
     DrainSimEvents();
+    if (HarnessLoadRadarBegin()) {
+        g_seams.los_radar->RecordRadarUnits();
+        HarnessLoadRadarEnd();
+    }
 
     (*(volatile union LoadingFlags*)&g_game->loadingFlags).value |= 2;
 }

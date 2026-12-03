@@ -215,7 +215,7 @@ What the host puts in the module's memory:
   `console-burnall-big-map`, the load's events and radar snapshots on the largest map), and the next are 162120 (frame 6813 of
   `six-yerrot-mountains`) and 152980 (frame 2 of `mission-defeat-passes-x`). A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
-- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`) and `difficulty`, passed to `Load`
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`), `difficulty` and `side`, passed to `Load`
   once, before the first frame is hosted.
 
 `Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The
@@ -240,7 +240,7 @@ is not judged on it: the recorded match plays all the same, and `matchEvent` is 
 **The names of surfaces.** A module names a surface as the game does (`docs/display-log.md`, "Names"), and never spells a log suffix. When
 it makes a surface of a name that a live surface of the module already has (`TargetCreate` of `SAVE%20UNDER` while one is up), the
 glue gives the new one the log name `SAVE%20UNDER#2` (the smallest `#n` from 2 that no live surface has), and `Target`, `TargetFree`,
-`Copy` and the `target:` pictures of a name mean the newest live surface of that name, as the dialogs of the game nest, so a module
+`Copy`, the source of `Blit` and the `target:` pictures of a name mean the newest live surface of that name, as the dialogs of the game nest, so a module
 frees the second before the first. `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in
 `#n` is taken as given, and makes the lower ones if the glue has none.
 
@@ -248,6 +248,8 @@ frees the second before the first. `screen` is the frame's own surface: `TargetC
 (`pointer argument 0 is outside the module memory`), an event that runs past it (`the event runs past the module memory`), a kind that
 is not a `PresentationCommandKind` (`the kind is not a PresentationCommandKind`), then a size other than the kind's payload's
 (`the size is not the payload's size of its kind`), each prefixed `import Send: `.
+
+`FindFirst` refuses a path longer than 255 bytes (`import FindFirst: the path is longer than 255 bytes`) and a state below -1 (`import FindFirst: the state is below -1`).
 
 The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls

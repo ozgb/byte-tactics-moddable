@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.5). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.6). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -36,7 +36,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
 | `Shutdown` | once, after the last frame, outside the tick | nothing |
 
-`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4):
+`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.6):
 
 | Field | Meaning |
 | --- | --- |
@@ -47,6 +47,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `interfaceType` | The interface type the session starts with, the game's setting: 0 left click, 1 right click. The options dialog's own writes are the module's state, and the view does not hold the type. |
 | `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
 | `difficulty` | The match's difficulty, since 1.4: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it (game type 1: Easy, Medium and Hard order different lists of types), and the view does not hold the difficulty. |
+| `side` | The viewed player's side, since 1.6: its position in the game's side data (0 to 4, the order that `PresentationPlayer.side` names are looked up in), for a match that starts the session, whether from a scenario's setup or from a saved game. It decides the side's layout layer of the in-game interface (frame 2) and the side's light bars (frame 3), which no input of frames 1 to 3 otherwise carries (the view is null until frame 4). 0 for a session that starts at the menus: there the module knows the side from its own `StartMatch` record, and the field is not read. |
 
 The input of a frame:
 
@@ -85,7 +86,7 @@ the first tick) each come with tick 0 in the input of the first frame drawn afte
 they make. A match load runs between two frames, so its events all come with the frame after it. That frame has no view
 yet (`view` null, `matchEvent` `PRESENTATION_MATCH_NONE`), and its display list holds the radar pictures the load's
 snapshots draw. In a test-mode scenario that begins in a match it is frame 2; the frame with `PRESENTATION_MATCH_LOADED`, the
-first with a view, comes later. A load of a saved game raises its radar snapshots before the saved tick counter is restored, so they have tick 0 and come with that frame too. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
+first with a view, comes later. A load of a saved game raises its radar snapshots before the saved tick counter is restored, so they have tick 0 and come with that frame too. They are taken before the saved units exist, so the snapshot of the units holds none; the game draws the saved minimap from the saved picture instead, which no input carries. So the frame ends with one more `SIM_EVENT_RADAR_UNITS` snapshot (tick 0), taken after the saved game is loaded and holding its units as a snapshot of that tick would: a module that draws each snapshot of the frame in order, the last over the mapped picture, gets the minimap the saved game shows (the units' blips, the box they cover). Only a match loaded from a saved game has it. The load's events are not in `PresentationLoad`: `Load` is once a session, before the menus,
 and a match started with `StartMatch` loads after it. The load's events matter: the geothermal vents' plumes (`SIM_EVENT_TIMED_SUB_PARTICLES`) are made by them, and each draws a
 number from the view stream.
 

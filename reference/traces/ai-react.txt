@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e7ce7d93ec50857e7b78c10626082497c754d2fb
+commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
 scenario reference/scenarios/ai-react.txt
 game_seed 1326
 crt_seed 2326
 view_seed 3326
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 ab107bf8a8fb3d0e 01fcc9d5deb33ba6 c4f703007362bf59
 2 a8c38f06c33cbe6d 6ba1466957ab34cf 7921be48f49d0b9a
 3 518a7924b7279c95 a9c30b542a7ed56d 6abccbec1dbb53c1

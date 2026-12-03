@@ -12,6 +12,8 @@ int __stdcall HarnessViewRand();
 void __stdcall HarnessStartSkirmish();
 void __stdcall HarnessLoadBegins();
 void __stdcall HarnessLoadEnded();
+int __stdcall HarnessLoadRadarBegin();
+void __stdcall HarnessLoadRadarEnd();
 int __stdcall HarnessAwaitLoadAndEndFrame();
 void __stdcall HarnessAfterStep();
 void __stdcall HarnessBeforeStep();

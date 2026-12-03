@@ -662,6 +662,8 @@ game,harness,call,HarnessGameSeed,1
 game,harness,call,HarnessInit,1
 game,harness,call,HarnessLoadBegins,1
 game,harness,call,HarnessLoadEnded,1
+game,harness,call,HarnessLoadRadarBegin,1
+game,harness,call,HarnessLoadRadarEnd,1
 game,harness,call,HarnessMovementEvent,1
 game,harness,call,HarnessOrdersEvent,1
 game,harness,call,HarnessPathEvent,1
@@ -690,17 +692,23 @@ game,harness,shared_write,Game::interfaceType,3
 game,harness,shared_write,Game::localPlayer,4
 game,harness,shared_write,Game::mode_391f1,1
 game,harness,shared_write,Game::numPlayers,2
-game,harness,shared_write,Game::playerIndex,4
+game,harness,shared_write,Game::playerIndex,5
 game,harness,shared_write,Game::ticks,5
 game,harness,shared_write,Game::uiOptionFlags,1
 game,harness,shared_write,Handle::src,1
 game,harness,shared_write,LoadingFlags::value,1
 game,harness,shared_write,Player::allied,1
 game,harness,shared_write,PlayerInfo::color,2
+game,harness,shared_write,PlayerInfo::side,1
 game,harness,shared_write,PlayersEventHeader::kind,1
 game,harness,shared_write,Point16::x,1
 game,harness,shared_write,Point16::y,1
 game,harness,shared_write,ScriptsEventHeader::kind,1
+game,harness,shared_write,SimEvent::args,1
+game,harness,shared_write,SimEventQueue::tail,2
+game,harness,shared_write,SimRadarArena::dropped,2
+game,harness,shared_write,SimRadarArena::highWater,2
+game,harness,shared_write,SimRadarArena::used,2
 game,harness,shared_write,UnitDef::flags1,2
 game,harness,shared_write,UnitsEventHeader::kind,1
 game,harness,shared_write,Vec3::x,9
@@ -1759,6 +1767,8 @@ harness,game,call,SimBlockForEach,1
 harness,game,call,SimBlockNew,1
 harness,game,call,SimBlockSize,1
 harness,game,call,SimBlockTrack,1
+harness,game,call,SimCapture,2
+harness,game,call,SimEvents,2
 harness,game,call,SimOwns,1
 harness,game,call,StepAllGafSequences,1
 harness,game,call,UnitsPublishCreate,1
@@ -1784,7 +1794,7 @@ harness,game,shared_write,LoadingFlags::value,1
 harness,game,shared_write,LosRadarSeam::ClampWorldPosToTerrain,2
 harness,game,shared_write,LosRadarSeam::GetMapCell,1
 harness,game,shared_write,LosRadarSeam::RecordRadarMapped,1
-harness,game,shared_write,LosRadarSeam::RecordRadarUnits,1
+harness,game,shared_write,LosRadarSeam::RecordRadarUnits,2
 harness,game,shared_write,LosRadarSeam::RefreshUnitIndex,1
 harness,game,shared_write,LosRadarSeam::SoundHeardMask,2
 harness,game,shared_write,LosRadarSeam::UpdateSensorRadarAndCloak,1
@@ -1815,7 +1825,7 @@ harness,game,shared_write,ScriptsSeam::RunScripts,1
 harness,game,shared_write,Seams::ai,3
 harness,game,shared_write,Seams::economy,4
 harness,game,shared_write,Seams::features,6
-harness,game,shared_write,Seams::los_radar,10
+harness,game,shared_write,Seams::los_radar,11
 harness,game,shared_write,Seams::map,7
 harness,game,shared_write,Seams::mission,21
 harness,game,shared_write,Seams::movement,2
@@ -1828,6 +1838,11 @@ harness,game,shared_write,Seams::scripts,1
 harness,game,shared_write,Seams::units,16
 harness,game,shared_write,Seams::weapons,5
 harness,game,shared_write,Seams::wind_meteors,6
+harness,game,shared_write,SimEventQueue::records,1
+harness,game,shared_write,SimEventQueue::tail,2
+harness,game,shared_write,SimRadarArena::dropped,2
+harness,game,shared_write,SimRadarArena::highWater,1
+harness,game,shared_write,SimRadarArena::used,2
 harness,game,shared_write,UnitDef::flags1,1
 harness,game,shared_write,UnitsSeam::CreateUnit,3
 harness,game,shared_write,UnitsSeam::FindUnitTypeId,4
@@ -2017,7 +2032,7 @@ harness,platform,call,EnterHarnessTestMode,1
 harness,platform,call,GetAllocLock,1
 harness,platform,call,GetMemSetValue,1
 harness,platform,call,GetTickRate,1
-harness,platform,call,HarnessTestMode,25
+harness,platform,call,HarnessTestMode,26
 harness,platform,call,IsMemSet,1
 harness,platform,call,LoadFontByName,1
 harness,platform,call,LoadObject3d,1
@@ -2378,6 +2393,8 @@ harness,presentation,shared_write,Seams::mission,50
 harness,presentation,shared_write,Seams::network,1
 harness,presentation,shared_write,Seams::pathfinding,1
 harness,presentation,shared_write,Seams::scripts,1
+harness,presentation,shared_write,SimEventQueue::records,3
+harness,presentation,shared_write,SimEventQueue::tail,3
 harness,presentation,shared_write,UnitDef::flags1,5
 harness,presentation,shared_write,UnitDrawView::state,3
 harness,presentation,shared_write,Vec3::x,43
@@ -2768,6 +2785,8 @@ los_radar,game,shared_write,Vec3::y,2
 los_radar,game,shared_write,Vec3::z,4
 los_radar,harness,shared_write,Point16::x,1
 los_radar,harness,shared_write,Point16::y,1
+los_radar,harness,shared_write,RadarDrawCapture::projectileCount,1
+los_radar,harness,shared_write,RadarDrawCapture::unitCount,1
 los_radar,harness,shared_write,Ref<Unit>::offset,3
 los_radar,harness,shared_write,Vec3::x,9
 los_radar,harness,shared_write,Vec3::y,6
@@ -3519,7 +3538,7 @@ network,harness,shared_write,Game::endGameVictory,2
 network,harness,shared_write,Game::numPlayers,2
 network,harness,shared_write,Player::allied,1
 network,harness,shared_write,Player::alliedBy,1
-network,harness,shared_write,Player::info,5
+network,harness,shared_write,Player::info,6
 network,harness,shared_write,Player::progress,1
 network,harness,shared_write,Player::type,1
 network,harness,shared_write,PlayerInfo::color,2
@@ -4319,7 +4338,7 @@ platform,game,shared_write,Game::data_148eb,1
 platform,game,shared_write,LosRadarSeam::ClampWorldPosToTerrain,2
 platform,game,shared_write,LosRadarSeam::GetMapCell,1
 platform,game,shared_write,LosRadarSeam::RecordRadarMapped,1
-platform,game,shared_write,LosRadarSeam::RecordRadarUnits,1
+platform,game,shared_write,LosRadarSeam::RecordRadarUnits,2
 platform,game,shared_write,LosRadarSeam::RefreshUnitIndex,1
 platform,game,shared_write,LosRadarSeam::SoundHeardMask,2
 platform,game,shared_write,LosRadarSeam::UpdateSensorRadarAndCloak,1
@@ -4346,7 +4365,7 @@ platform,game,shared_write,ScriptsSeam::RunScripts,1
 platform,game,shared_write,Seams::ai,3
 platform,game,shared_write,Seams::economy,4
 platform,game,shared_write,Seams::features,6
-platform,game,shared_write,Seams::los_radar,10
+platform,game,shared_write,Seams::los_radar,11
 platform,game,shared_write,Seams::map,7
 platform,game,shared_write,Seams::mission,21
 platform,game,shared_write,Seams::movement,2
@@ -5201,12 +5220,12 @@ players,game,shared_write,Vec3::z,4
 players,harness,shared_write,Game::endGameFlags,2
 players,harness,shared_write,Game::endGameVictory,2
 players,harness,shared_write,Game::localPlayer,4
-players,harness,shared_write,Game::playerIndex,4
+players,harness,shared_write,Game::playerIndex,5
 players,harness,shared_write,Game::uiOptionFlags,1
 players,harness,shared_write,Player::allied,1
 players,harness,shared_write,Player::alliedBy,1
 players,harness,shared_write,Player::energyCapacity,1
-players,harness,shared_write,Player::info,5
+players,harness,shared_write,Player::info,6
 players,harness,shared_write,Player::metalCapacity,1
 players,harness,shared_write,Player::shareEnergy,1
 players,harness,shared_write,Player::shareMetal,1
@@ -5214,6 +5233,7 @@ players,harness,shared_write,Player::type,1
 players,harness,shared_write,Player::unitsBegin,2
 players,harness,shared_write,Player::unitsEnd,2
 players,harness,shared_write,PlayerInfo::color,2
+players,harness,shared_write,PlayerInfo::side,1
 players,harness,shared_write,Point16::x,1
 players,harness,shared_write,Point16::y,1
 players,harness,shared_write,Ref<Unit>::offset,3
@@ -5726,6 +5746,7 @@ presentation,harness,shared_write,Player::alliedBy,1
 presentation,harness,shared_write,PlayerInfo::color,2
 presentation,harness,shared_write,PlayerInfo::energy,1
 presentation,harness,shared_write,PlayerInfo::metal,1
+presentation,harness,shared_write,PlayerInfo::side,1
 presentation,harness,shared_write,Point16::x,1
 presentation,harness,shared_write,Point16::y,1
 presentation,harness,shared_write,Unit::selected,2
@@ -6522,7 +6543,7 @@ seams,game,shared_write,FeaturesSeam::UpdateFeatures,1
 seams,game,shared_write,LosRadarSeam::ClampWorldPosToTerrain,2
 seams,game,shared_write,LosRadarSeam::GetMapCell,1
 seams,game,shared_write,LosRadarSeam::RecordRadarMapped,1
-seams,game,shared_write,LosRadarSeam::RecordRadarUnits,1
+seams,game,shared_write,LosRadarSeam::RecordRadarUnits,2
 seams,game,shared_write,LosRadarSeam::RefreshUnitIndex,1
 seams,game,shared_write,LosRadarSeam::SoundHeardMask,2
 seams,game,shared_write,LosRadarSeam::UpdateSensorRadarAndCloak,1
@@ -6564,7 +6585,7 @@ seams,game,shared_write,ScriptsSeam::RunScripts,1
 seams,game,shared_write,Seams::ai,3
 seams,game,shared_write,Seams::economy,4
 seams,game,shared_write,Seams::features,6
-seams,game,shared_write,Seams::los_radar,10
+seams,game,shared_write,Seams::los_radar,11
 seams,game,shared_write,Seams::map,7
 seams,game,shared_write,Seams::mission,21
 seams,game,shared_write,Seams::movement,2

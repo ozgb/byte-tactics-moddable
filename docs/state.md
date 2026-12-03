@@ -57,7 +57,7 @@ Known limits:
 
 ## Counts
 
-As of the last read of `data/state_classes.csv` (2931 rows). `tools/stateclasses.py --counts-write` rewrites this table, and the workflow that regenerates the generated docs runs it after merges (pull requests do not):
+As of the last read of `data/state_classes.csv` (2934 rows). `tools/stateclasses.py --counts-write` rewrites this table, and the workflow that regenerates the generated docs runs it after merges (pull requests do not):
 
 | kind | sim | view | platform | mixed | const | total |
 |---|---|---|---|---|---|---|

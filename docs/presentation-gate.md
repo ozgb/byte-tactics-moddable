@@ -297,23 +297,24 @@ name order.
 
 ## Reporting progress
 
-The progress page (https://ozgb.github.io/byte-tactics-moddable/) shows each presentation part's review stage and gate score
-from one line in a comment on the part's issue in this repository: #1290 `sound`, #1287 `battle`, #1288 `interface`, #1289
-`frontend`. The line is an HTML comment on its own line, so it doesn't show on GitHub:
+The progress page shows each presentation part's review stage and gate score from one line in a comment on the part's issue
+in this repository: #1290 `sound`, #1287 `battle`, #1288 `interface`, #1289 `frontend`. The line is an HTML comment on its own line, so it doesn't show on GitHub:
 
-    <!-- progress {"part":"battle","stage":"completeness","round":3,"head":"0901ae5","equal":0,"of":109} -->
+    <!-- progress {"part":"battle","stage":"completeness","round":2,"head":"0901ae5"} -->
+    <!-- progress {"part":"sound","stage":"gate","head":"048c57ed","equal":101,"of":109} -->
 
 - `part`: `sound`, `battle`, `interface` or `frontend`.
 - `stage`: `source-review` (a phase 2 verdict of the `spec-reviewer` skill), `completeness` (a phase 1 verdict) or `gate` (a
   `presentationgate.py --check --module` run of the part's module over every stored recording).
-- `round`: the round of that stage, counted from 1; left out for `gate`.
+- `round`: the number the verdict gives itself (`phase 1 round 2` is 2), and for a verdict that reports several reviewer
+  rounds, the last one's number. Each stage numbers its own rounds, over the part's whole life. Left out for `gate`.
 - `head`: the ozgb/btm commit that was reviewed or run, as 7 or more hexadecimal digits.
 - `equal` and `of`: only for `gate`, the scenarios whose line for the part's own scope is `equal`, and the scenarios compared. A
   run of a chosen list of scenarios (`--tier`, or names) posts no line.
 
 Whoever posts the result writes the line in the same comment: the lead or the maintainer, never a sandboxed session. It holds
 counts and a commit only, nothing from either repository's source. The page reads the newest line of each stage for each part,
-from the repository owner's account only, and a part with no line shows only its spec and module state.
+from comments whose author is the repository's owner or a collaborator, and a part with no line shows only its spec and module state.
 
 ## Known gaps of the recording
 

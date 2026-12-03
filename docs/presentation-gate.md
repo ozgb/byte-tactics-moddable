@@ -249,6 +249,8 @@ frees the second before the first. `screen` is the frame's own surface: `TargetC
 is not a `PresentationCommandKind` (`the kind is not a PresentationCommandKind`), then a size other than the kind's payload's
 (`the size is not the payload's size of its kind`), each prefixed `import Send: `.
 
+`FindFirst` refuses a path longer than 255 bytes (`import FindFirst: the path is longer than 255 bytes`) and a state below -1 (`import FindFirst: the state is below -1`).
+
 The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls
 and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault

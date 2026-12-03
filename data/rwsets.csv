@@ -49145,10 +49145,12 @@ address,function,file,kind,target
 ,FilesFindClose,src/wasm/presentation_glue.cpp,global_read,g_seams
 ,FilesFindClose,src/wasm/presentation_glue.cpp,global_write,s_searches
 ,FilesFindClose,src/wasm/presentation_glue.cpp,indirect_call,indirect via int (*)(int) __attribute__((stdcall)) [FilesSeam::FindClose]
+,FilesFindFirst,src/wasm/presentation_glue.cpp,call,GlueImportError
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,Memory
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,Range
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,Text
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,call,sprintf
+,FilesFindFirst,src/wasm/presentation_glue.cpp,call,strlen
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_read,FilesSeam::FindClose
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_read,FilesSeam::FindFirst
 ,FilesFindFirst,src/wasm/presentation_glue.cpp,field_read,Seams::files

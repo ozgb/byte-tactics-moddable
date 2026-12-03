@@ -963,6 +963,10 @@ IMPORT(FilesFindFirst)
 {
     TEXT("FindFirst", 0, path);
     RANGE("FindFirst", 1, sizeof(_finddata_t), "the find data runs past the module memory");
+    if (strlen(path) > 255)
+        return GlueImportError("FindFirst", "the path is longer than 255 bytes");
+    if (a[2].i32 < -1)
+        return GlueImportError("FindFirst", "the state is below -1");
     int search = g_seams.files->FindFirst(path, Memory() + (unsigned)a[1].i32, a[2].i32, (char)a[3].i32);
     if (search == -1) {
         a[0].i32 = -1;

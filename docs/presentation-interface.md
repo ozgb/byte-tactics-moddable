@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.4). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.5). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -54,7 +54,7 @@ The input of a frame:
 | --- | --- | --- |
 | `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
-| `events` | the sim events raised since the last frame that reach the viewer, every kind, each with its tick; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
+| `events` | the sim events raised since the last frame that reach the viewer, every kind, each with the tick counter when it was raised: one of the frame's ticks, or `tick - steps` for one raised between two frames; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
 | `radar` | the snapshots of the radar events among `events`, in their order; a radar event's argument 0 is its snapshot's index here | `docs/sim-events.md`, `SIM_EVENT_RADAR_UNITS` and `SIM_EVENT_RADAR_MAPPED` |
 | `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
@@ -63,7 +63,17 @@ The input of a frame:
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
 kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
-frame's last tick of the kinds that table lists.
+frame's last tick of the kinds that table lists; in a frame of one tick, also those raised between the two frames.
+
+**Events raised between two frames.** The interface raises sim events outside a tick, while it handles input (the event
+log's phase `outside`, `docs/events-log.md`). Such an event comes in the input of the first frame drawn after the next
+tick, ahead of that tick's events, and its `tick` is the tick counter when it was raised, which is `tick - steps` of that
+frame input: the tick before the frame's first. A module tells it from the events of the frame's ticks by that alone, and
+it matters for a speech line: its line is queued before the frame's speech step, which draws from the view stream. In
+`ui-keys` the speech event of frame 96 has tick 92 (the frame's tick is 93), and the `view` record of tick 93 is 7, where a
+module that queues the line with the events of tick 93 makes it 6; `ui-build-menu` frame 66 (tick 63) is the same, 4
+against 3. A loaded game's first frame follows the same rule: the events raised
+after the saved tick counter is restored and before the first tick have that count (900 in `load-midgame`).
 
 **The size of a frame's input.** A frame's input with its arrays (`inputs`, `events`, `radar` and each snapshot's bytes, `poses`) takes
 at most 327680 bytes, the scratch area it is put in (`docs/module-abi.md`, sections 2.1 and 17). The largest in the stored
@@ -166,8 +176,10 @@ judged.
 log's records (`docs/ui-log.md`, "Format") each have a call: `Scroll`, `View` (the draws from the view stream), `Select`, `Group` and `Groupsel`. The values are
 plain: `Select`, `Group` and `Groupsel` take the units as an array of indices and a count, and the host writes the list in
 ascending order, so a module may pass them in any order. A frame can span several ticks (`steps`), and the module steps
-its camera and its view stream once for each: `Scroll` and `View` take the tick, and the module makes them for tick 1 and
-for each tick of the frame where the value differs from its last call; the other records are stamped by the host with the
+its camera and its view stream once for each: `Scroll` and `View` take the tick. The module makes `Scroll` for the match's
+first tick (tick 1, or the saved tick plus 1 in a loaded game: 901 in `load-midgame`, 151 in `load-targets`) and for each
+tick of the frame where the scroll differs from its last call, and `View` for each tick of the frame where the count of
+draws differs from its last call, the first compared with 0; the other records are stamped by the host with the
 tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start, below.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that

@@ -28,8 +28,8 @@ static void TestWithinCapacity()
     unsigned expect = (unsigned)offsetof(PlayerView, players) + VIEW_MAX_PLAYERS * (unsigned)sizeof(ViewPlayer)
         + sizeof(ViewUnit) + 10 * sizeof(ViewPiece) + 3 * sizeof(ViewOrder) + sizeof(ViewFeature) + VIEW_MAX_GRID_CELLS
         + (unsigned)(offsetof(PlayerView, unitsMore) - offsetof(PlayerView, baseWidth)) + sizeof(ViewUnitMore)
-        + 3 * sizeof(unsigned int);
-    Check(ViewSerializedSize(&s_view) == expect, "the serialisation holds the header, players, used rows, sight and the tail");
+        + 3 * sizeof(unsigned int) + (unsigned)(sizeof(PlayerView) - offsetof(PlayerView, chatNames));
+    Check(ViewSerializedSize(&s_view) == expect, "the serialisation holds the header, players, used rows, sight, the tail and the trailer");
 }
 
 static void TestEmptyRuns()

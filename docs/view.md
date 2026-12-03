@@ -77,7 +77,7 @@ Each table of the block has a fixed capacity (`VIEW_MAX_*` in `interfaces/view.h
 | `messages` | 4096 | the sim event queue of one tick (`docs/sim-events.md`, "The queue") |
 | `unitsMore` | 5001 | one row for each row of `units`, so the same capacity |
 | `orderFlags` | 65536 | one entry for each row of `orders`, so the same capacity |
-| `playerNames` | 10 | one for each player slot, `VIEW_PLAYER_NAME` (32) bytes each, the null padding included |
+| `playerNames`, `chatNames` | 10 | one for each player slot, `VIEW_PLAYER_NAME` (32) bytes each, the null padding included |
 
 The game sets no bound on the others: a model's pieces, a unit's queued orders, a map's features and its size, and the faces
 and textures of the models debris is drawn from. `debrisVertices` holds 8 vertices for each of the 300 debris slots and one for
@@ -107,10 +107,11 @@ and its size rounded up to that alignment, little-endian, `float` and `double` a
 between members and at the end of a struct are zero. The sizes in bytes: `ViewPlayer` 104, `ViewUnit` 84, `ViewPiece` 20,
 `ViewOrder` 24, `ViewBlip` 16, `ViewFeature` 32, `ViewProjectile` 48, `ViewDebris` 44, `ViewExplodedPiece` 40,
 `ViewDebrisVertex` 12, `ViewDebrisFace` 16, `ViewTexture` 32, `ViewWeaponSlot` 8, `ViewUnitMore` 40, `ViewPlayerName` 32,
-`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393472.
+`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393792.
 The fields of `PlayerView` before `players`, its header, take 104 bytes (`versionMajor` at 0, `tick` at 4, `mapWidth` at 20,
 `unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `baseWidth` up to `unitsMore`, the tail header, take 332 bytes
-(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). `tools/viewblock.py` reads the layout from the header file and decodes any block.
+(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). The fields after `cells`, the trailer, take 324 bytes (ten
+`chatNames` and the 4 bytes of padding that end the struct). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
 **S.** The serialisation of a filled block is the concatenation of
 
@@ -123,10 +124,11 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
 4. `sight[0..n)` with `n` the smaller of `gridWidth * gridHeight` and `VIEW_MAX_GRID_CELLS` (a grid cut at its capacity is
    written cut, "Capacities");
 5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
-6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order.
+6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order;
+7. the trailer: the 324 bytes of `PlayerView` from `chatNames` to its end, padding included (version 2.4).
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
-that is `reserved` is zero and is part of S. S is 1476 bytes (104, ten players and the 332 of the tail header) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
+that is `reserved` is zero and is part of S. S is 1800 bytes (104, ten players, the 332 of the tail header and the 324 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
 
 **The `view` row.** `<tick> view <16 hex>` follows the `tick` row of the same tick, and is the trace hash
 (`docs/trace-format.md`, section 3) from the offset basis of S taken as one run: 8-byte little-endian words with the word step
@@ -378,10 +380,11 @@ record.
 
 | Field | Source | Visibility |
 |---|---|---|
-| `active`, `type`, `side`, `color`, `watching` | `players[i].active`, `type`, and the side, colour and watch flag of the player's setup | all |
+| `active`, `type`, `side`, `color`, `watching` | `players[i].active`, `type` (1 human on this machine, 2 computer, 3 any player of another machine, human or computer), and the side, colour and watch flag of the player's setup: `watching` is the lobby's watch setting (bit 0x80 of the setup's flags), which a match load does not read to make a player only watch | all |
 | `allied` | `players[viewer].allied[i]` | all |
 | `firstUnit`, `unitSlots` | the first slot of the player's range of unit slots (`firstIndex`), the base of a command's unit bit set, and the number of slots in the range, from `firstIndex` to `lastIndex` inclusive; 0 and 0 when the player has no range | all |
 | `playerNames[i]` | the player's name (`name` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding | all |
+| `chatNames[i]` | the name the player's chat lines carry, `<name> text` (`fullName` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding: may differ from `playerNames[i]` in a multiplayer match (game type 3; `ui-share-chat` has `Player 0 Second` against `Player 0 First`), in a campaign or a skirmish the same for each player of the match | all (version 2.4) |
 | `kills`, `losses`, `commanderKills`, `commanderLosses`, `unitsCreated`, `unitCount`, `rank` | `players[i]` of the same name | all: the score panel shows every player still in the match |
 | `metalCapacity`, `energyCapacity` | `players[i]` of the same name | all (version 2.2) |
 | `metal`, `energy`, their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
@@ -407,7 +410,8 @@ are given whatever the viewer has seen, as the test reads them. `cellCount` is 0
 
 ## Messages
 
-`messages` holds the sim events of the tick that reach the viewer, in the order they were raised, as records of
+`messages` holds the sim events of the tick that reach the viewer, in the order they were raised (with, for the first tick
+after a frame, those raised between the frames), as records of
 `docs/sim-events.md` without the tick. They are the kinds whose delivery depends on the player:
 
 | Kind | Reaches the viewer when |

@@ -37,6 +37,8 @@ TAIL_START = "baseWidth"
 TAIL_END = "unitsMore"
 TAIL = "tail"
 AFTER_TABLES = (("unitsMore", "unitCount"), ("orderFlags", "orderCount"), ("cells", "cellCount"))
+TRAILER_START = "chatNames"
+TRAILER = "trailer"
 
 FNV_OFFSET = 0xCBF29CE484222325
 FNV_PRIME = 0x100000001B3
@@ -180,6 +182,25 @@ def tail_size() -> int:
     return next(f.offset for f in members if f.name == TAIL_END) - tail_fields()[0].offset
 
 
+def trailer_fields() -> tuple[Field, ...]:
+    """The fields of PlayerView from TRAILER_START to its end: the trailer S holds after the tables of the tail."""
+    members = layouts()[ROOT_STRUCT].fields
+    start = next(i for i, f in enumerate(members) if f.name == TRAILER_START)
+    return members[start:]
+
+
+def trailer_size() -> int:
+    """The bytes of the trailer: from TRAILER_START's offset to the end of PlayerView, padding included."""
+    return layouts()[ROOT_STRUCT].size - trailer_fields()[0].offset
+
+
+def trailer_values(data: bytes, at: int) -> dict[str, tuple]:
+    """Path -> (value, raw bytes, offset) of the trailer fields of S `data` that start at `at`."""
+    first = trailer_fields()[0].offset
+    shifted = tuple(f._replace(offset=f.offset - first) for f in trailer_fields())
+    return dict(scalar_values(data[:at + trailer_size()], Struct("trailer", shifted, trailer_size(), 1), at, ""))
+
+
 def tail_values(data: bytes, at: int) -> dict[str, tuple]:
     """Path -> (value, raw bytes, offset) of the tail header fields of S `data` that start at `at`."""
     first = tail_fields()[0].offset
@@ -210,7 +231,8 @@ def serialisation_size(data: bytes) -> int | None:
 def runs(data: bytes) -> list[tuple[str, int, int, int]]:
     """The (table, offset in S, elements, element size) of each part of S after the header, in serialisation order.
 
-    The tail header is the part `tail`; the parts after it have no elements while `data` ends before the tail does.
+    The tail header is the part `tail` and the fields after `cells` the part `trailer`; the tables between them have no
+    elements while `data` ends before the tail does.
     """
     values = header_values(data)
     at = header_size()
@@ -231,6 +253,7 @@ def runs(data: bytes) -> list[tuple[str, int, int, int]]:
         n = min(counts[count][0], capacity(table)) if count in counts else 0
         out.append((table, at, n, element_size(table)))
         at += n * element_size(table)
+    out.append((TRAILER, at, 1, trailer_size()))
     return out
 
 
@@ -282,6 +305,9 @@ def fields(data: bytes) -> list[tuple[str, int | float, bytes]]:
             continue
         if table == TAIL:
             out += [(p, v, r) for p, (v, r, _) in tail_values(data, at).items()]
+            continue
+        if table == TRAILER:
+            out += [(p, v, r) for p, (v, r, _) in trailer_values(data, at).items()]
             continue
         field = next(f for f in layouts()[ROOT_STRUCT].fields if f.name == table)
         for i in range(n):

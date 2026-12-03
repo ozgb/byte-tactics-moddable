@@ -14,7 +14,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 110 scenarios take 131 MiB packed (1,953 MiB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 110 scenarios take 131 MiB packed (1,961 MiB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256 and by the release that holds it (one release for the files each regeneration changed), and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings"). `tools/recordings.py push` uploads a new release through the bwai sandbox's `gh-release` on a host that has it, and with `gh`, only ever adding, on a host that does not.
 
 ## presentation.bin
@@ -129,6 +129,17 @@ when it reaches the viewer, by the rule of `docs/view.md`, "Messages"; the other
 that table are the view's `messages`, and the last tick's are also in the frame's view. An event of more than six
 arguments takes two records, as in `messages`: the second has flag bit 15 set and carries arguments 6 to 11. A frame with no
 tick has none, except the load's frame (below).
+
+**Events raised between two frames.** An event raised outside a tick once the tick counter is above 0 (the event log's phase
+`outside`, `docs/events-log.md`: the interface handling input, and in a loaded game what runs after the saved count is
+restored and before the first tick) comes with the first frame drawn after the next tick, ahead of that tick's events, kept by
+the same rule, and with the tick counter when it was raised: the frame's `tick` minus its `steps`, the tick before the frame's
+first. That tick marks it: an event of the frame's ticks has one of them. In `ui-keys` frame 96 (tick 93) holds a speech event
+of tick 92, in `ui-build-menu` frame 66 (tick 63) three events of tick 62, and in `load-midgame` and `load-targets` the first
+frame with a view (tick 901 and 151) holds those of tick 900 and 150, a radar snapshot among them, whose head has the same
+tick. A speech line raised so is queued before the frame's speech step, which draws from the view stream, so a module that
+took it for an event of the frame's tick would draw in another order (`docs/presentation-interface.md`, "Events raised
+between two frames").
 
 **The load's events.** The events raised while the tick counter is 0 (the match load's, and any raised after the load and
 before the first tick) are each in the first frame the run draws after the event is raised, with the tick 0, kept by the

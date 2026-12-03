@@ -4,7 +4,7 @@
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 2
 // Minor version of the view, changed when a field is added in space the block left unused or after its last member, a field drops bits, or a field that held the wrong value is corrected.
-#define VIEW_VERSION_MINOR 3
+#define VIEW_VERSION_MINOR 4
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -149,7 +149,7 @@ enum ViewFaceKind : unsigned char {
 struct ViewPlayer {
     // 1 when the slot holds a player of the match.
     unsigned char active;
-    // The player's kind: 1 human on this machine, 2 human elsewhere, 3 computer.
+    // The player's kind: 1 human on this machine, 2 computer, 3 any player of another machine, human or computer.
     unsigned char type;
     // The player's side, an index of the side definitions.
     unsigned char side;
@@ -157,7 +157,7 @@ struct ViewPlayer {
     unsigned char color;
     // 1 when the player is allied to the viewer.
     unsigned char allied;
-    // 1 when the player only watches the match.
+    // 1 when the player's setup has the lobby's watch setting; a match load does not read it to make the player only watch.
     unsigned char watching;
     // The player's place on the score panel, 0 first.
     unsigned char rank;
@@ -669,6 +669,8 @@ struct PlayerView {
     unsigned int orderFlags[VIEW_MAX_ORDERS];
     // The occupancy of each map cell, row by row: the cell's unit in VIEW_CELL_UNIT_MASK and VIEW_CELL_FLAG.
     unsigned short cells[VIEW_MAX_CELLS];
+    // The names the players' chat lines carry, by player index; they may differ from playerNames (in a multiplayer match), and in a campaign or a skirmish they are the same for each player of the match.
+    ViewPlayerName chatNames[VIEW_MAX_PLAYERS];
 };
 
 #endif

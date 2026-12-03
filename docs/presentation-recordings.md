@@ -47,7 +47,7 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 1 | The byte `F` |
-| 1 | 1 | `matchEvent`: a `PresentationMatchEvent` (0 none, 1 loaded; 2 ended is never written, see below) |
+| 1 | 1 | `matchEvent`: a `PresentationMatchEvent` (0 none, 1 loaded, 2 ended; see below) |
 | 2 | 1 | View mode: 0 no view, 1 whole, 2 delta, 3 same |
 | 3 | 1 | Reserved, 0 |
 | 4 | 4 | `frame`, the frame's number, the one of the display log |

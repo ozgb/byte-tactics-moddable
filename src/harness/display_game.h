@@ -77,6 +77,8 @@ void DisplayLogNoAngles();
 
 void DisplayLogAllocSurface(Surface* surface, const char* name);
 void DisplayLogWritten(Surface* surface);
+void DisplayLogCursorDrawing();
+void DisplayLogCursorRestored(const unsigned char* pixels, int x0, int y0, int x1, int y1);
 void DisplayLogAllocFrame(GafFrame* frame, const char* name);
 void DisplayLogGaf(const char* path, void* base);
 void DisplayLog3do(const char* path, Object3do* root);

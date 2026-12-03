@@ -5360,7 +5360,6 @@ static void PresentHandOver()
     DlOpen(s_displayAll);
     DlRestart();
     DdHostOpen(s_displayAll);
-    DdCursorRestore(header.map[0] == '\0');
     PhSetDisplayLine(DdFeedLine);
     PresentReopen(&s_sound, s_soundBuffer, sizeof s_soundBuffer, "sound.txt", "bt-sound 1\n");
     PresentReopen(&s_ui, s_uiBuffer, sizeof s_uiBuffer, "ui.txt", "bt-ui 2\n");

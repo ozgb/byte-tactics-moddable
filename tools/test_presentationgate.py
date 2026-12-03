@@ -28,7 +28,6 @@ PLAYTEST = (gate.ROOT / "tools" / "playtest.py").read_text()
 ENGINE = (BUILD / "TotalA.exe").exists() and bool(shutil.which("wine")) and "--testpresent" in PLAYTEST and "--testfeed" in PLAYTEST
 GAME_DIR = str(Path.home() / ".ta")
 TINY = "display-tab-menu"
-MENUS = "frontend-skirmish"
 CHAT = "ui-click-select"
 
 SYNTHETIC = "\n".join([
@@ -90,41 +89,6 @@ class ScopeRule(unittest.TestCase):
             for row in made:
                 for scope in gate.DIGEST_SCOPES:
                     self.assertEqual(by_number[row.number].digests[scope], row.digests[scope], f"{name} frame {row.number} {scope}")
-
-
-class CursorRestore(unittest.TestCase):
-    LIST = "\n".join([
-        "bt-display 1.2",
-        "frame 3 0 0 aa",
-        "pixels bitmaps\\a.PCX 0 0 4 4 @bitmaps\\a.PCX:4x4:11",
-        "cursor anims/cursors.gaf:cursornormal 5 6",
-        "frame 4 0 0 aa",
-        "picture @screen:10x20:22 0 0 0 00",
-        "pixels screen 5 6 15 26 @screen:10x20:22",
-        "pixels bitmaps\\a.PCX 0 0 4 4 @bitmaps\\a.PCX:4x4:11",
-        "fill screen 0 0 4 4 1",
-        "pixels screen 0 0 4 4 @screen:4x4:33",
-        "cursor anims/cursors.gaf:cursornormal 5 6",
-        "frame 5 0 0 aa",
-        "pixels screen 0 0 4 4 @screen:4x4:33",
-        "pixels screen 5 6 15 26 @screen:10x20:22",
-        "pixels screen 5 6 15 26 @screen:10x20:22",
-        "cursor anims/cursors.gaf:cursornormal 5 6",
-        "",
-    ])
-
-    def test_only_the_item_of_the_previous_cursor_box_is_dropped(self) -> None:
-        text, dropped = gate.drop_cursor_restores(self.LIST)
-        self.assertEqual(dropped, 2)
-        lines = text.split("\n")
-        self.assertEqual(lines.count("pixels screen 5 6 15 26 @screen:10x20:22"), 1)
-        self.assertEqual(lines.count("pixels screen 0 0 4 4 @screen:4x4:33"), 2)
-        self.assertEqual(len(lines), len(self.LIST.split("\n")) - 2)
-
-    def test_a_leading_item_that_is_not_the_restore_stays(self) -> None:
-        text, dropped = gate.drop_cursor_restores(self.LIST.replace("pixels screen 5 6 15 26", "pixels screen 5 7 15 27"))
-        self.assertEqual(dropped, 0)
-        self.assertEqual(text, self.LIST.replace("pixels screen 5 6 15 26", "pixels screen 5 7 15 27"))
 
 
 class Comparison(unittest.TestCase):
@@ -529,20 +493,6 @@ class NativeProof(unittest.TestCase):
     def test_native_output_is_equal_in_every_scope(self) -> None:
         result = self.run_scenario()
         self.assertEqual(set(result), {*gate.SCOPES, "display"})
-        for scope, value in result.items():
-            self.assertIsNone(value if not isinstance(value, str) else None, f"{scope}: {value}")
-
-    def test_a_list_without_the_cursor_restore_is_equal_on_the_menus(self) -> None:
-        dropped: list[int] = []
-
-        def mutate(feed: Path) -> None:
-            path = feed / gate.LIST_FILE
-            text, count = gate.drop_cursor_restores(path.read_text(encoding="latin-1"))
-            dropped.append(count)
-            path.write_text(text, encoding="latin-1", newline="\n")
-
-        result = gate.check_scenario(BUILD / "TotalA.exe", MENUS, GAME_DIR, gate.SCOPES, True, None, mutate)
-        self.assertGreater(dropped[0], 500)
         for scope, value in result.items():
             self.assertIsNone(value if not isinstance(value, str) else None, f"{scope}: {value}")
 

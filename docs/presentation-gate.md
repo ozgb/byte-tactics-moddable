@@ -29,14 +29,6 @@ the host's game copy. The gate checks it in code: `host_inputs` lists what is pu
 scratch directory, and a module), and `forbidden_inputs` refuses a file under `reference/` or one whose bytes are those of a
 stored output, whatever its name.
 
-**The cursor's restore** is the host's. In a session that starts at the menus (a recording whose map name is empty), the host
-draws the cursor on its picture of the screen at the end of each frame from frame 3 on, takes it off again, and the next
-frame's first item is the `pixels screen` item of what changed (`docs/display-log.md`, "Draws on the game's other threads").
-A presentation draws nothing for it, and a `pixels screen` item it draws for exactly that rectangle is left out, so a
-presentation that draws nothing for the cursor's restore can be `equal` on `frontend-skirmish`. The native proof checks the
-host's item against the one the native run wrote: the host leaves the feeder's out and makes its own, and the digests are
-the stored ones.
-
 What a presentation is **judged on** is the comparison below, per scope, with the stored data of the same scenario.
 
 **The presentations behind the host.**

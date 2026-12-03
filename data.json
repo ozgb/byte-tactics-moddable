@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T15:25:04+00:00",
+ "generated": "2026-12-03T16:25:04+00:00",
  "interfaces": 148,
  "core_pin": 64,
  "milestones": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "partial",
-   "kit_note": "6 of 7 kit prerequisites closed",
+   "kit": "ready",
+   "kit_note": "presentation gate",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -771,19 +771,12 @@
      "live": true
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
     "total": 7,
-    "open": [
-     {
-      "number": 1513,
-      "title": "Kit: Late speech, chat sender name, view notes",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1513",
-      "claimed": true
-     }
-    ]
+    "open": []
    },
    "blocked_by": [],
    "progress": {
@@ -1087,9 +1080,9 @@
    "claimed": false,
    "blocked_by": [
     {
-     "number": 1513,
-     "title": "Kit: Late speech, chat sender name, view notes",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1513",
+     "number": 1521,
+     "title": "Kit: Load-save minimap and Blit surface names",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1521",
      "claimed": true
     }
    ]

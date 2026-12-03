@@ -63,7 +63,7 @@ The input of a frame:
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
 kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
-frame's last tick of the kinds that table lists, with the events raised before it and after the frame before.
+frame's last tick of the kinds that table lists; in a frame of one tick, also those raised between the two frames.
 
 **Events raised between two frames.** The interface raises sim events outside a tick, while it handles input (the event
 log's phase `outside`, `docs/events-log.md`). Such an event comes in the input of the first frame drawn after the next

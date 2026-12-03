@@ -410,7 +410,8 @@ are given whatever the viewer has seen, as the test reads them. `cellCount` is 0
 
 ## Messages
 
-`messages` holds the sim events of the tick that reach the viewer, in the order they were raised, as records of
+`messages` holds the sim events of the tick that reach the viewer, in the order they were raised (with, for the first tick
+after a frame, those raised between the frames), as records of
 `docs/sim-events.md` without the tick. They are the kinds whose delivery depends on the player:
 
 | Kind | Reaches the viewer when |

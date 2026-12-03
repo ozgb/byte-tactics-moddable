@@ -269,8 +269,8 @@ function chain(data) {
     <div class="link" aria-hidden="true">↓</div>${whole}
     <div class="aside">${part(by.host_display)}</div>
     ${(data.kit_loose || []).length ? `<div class="loose"><span>Other open kit work</span>${data.kit_loose.map(i => `${waits([i])}<span>${esc(i.title)}${i.blocked_by && i.blocked_by.length ? ` · after ${i.blocked_by.map(b => "#" + b.number).join(", ")}` : ""}</span>`).join("")}</div>` : ""}
-    <div class="size"><span>Size merged</span><div class="bar"><i style="width:${pct}%"></i></div>
-      <small>about ${pct}% of ${s.total.toLocaleString("en")} presentation functions, host not counted · a rough measure, not time left</small></div>`;
+    <div class="size"><span>${pct}% clean-room implemented</span><div class="bar"><i style="width:${pct}%"></i></div>
+      <small>by function count: ${s.merged.toLocaleString("en")} of ${s.total.toLocaleString("en")} presentation functions in merged modules, host not counted · a rough measure, not time left</small></div>`;
   box.querySelectorAll(".part.row").forEach(g => {
     g.addEventListener("click", e => { if (!e.target.closest("a")) select(g.dataset.id); });
     g.addEventListener("keydown", e => { if (e.target === g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(g.dataset.id); } });

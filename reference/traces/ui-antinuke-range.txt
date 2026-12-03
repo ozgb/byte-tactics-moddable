@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/ui-antinuke-range.txt
 game_seed 1055
 crt_seed 2055
 view_seed 3055
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 c6723a1790f804de 563c4e2c66ddd4ff dc4977b4b5d1c3d6
 2 82fd0a6fa27645e8 83d328b67250e49d 864b4863861bb255
 3 11b1becf56ddf860 928165fbade60bde ec1484d2861bb255

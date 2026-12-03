@@ -1,0 +1,8 @@
+bt-sound 1
+0 stop_all - - - - -
+30 play MessageArrived -585 - - -
+30 play xplomed2 -585 - - -
+30 play xplomed2 -585 - - -
+30 play xplomed2 -585 - - -
+30 play xplomed2 -585 - - -
+30 play MessageArrived -585 - - -

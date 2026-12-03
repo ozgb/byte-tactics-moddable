@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/six-yerrot-mountains.txt
 game_seed 198
 crt_seed 1198
 view_seed 2198
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 0da30f38d309a65f e52e9297992a4de1 f50d71e055f3bfc9
 2 f1d376ae9fdf36d1 656ffe7f61a8bb3a a24cef679692c920
 3 502e7e4ff8d1690d 233ac56164afb855 a37dc2d69692c920

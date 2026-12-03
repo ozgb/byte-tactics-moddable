@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 2e84ffdfc2032442fd13cd5e0cdd218ac8410dc7
+commit f70045426846214b95c3977ae660c274f22372a4
 scenario reference/scenarios/mission-defeat-of-type.txt
 game_seed 468
 crt_seed 1468
 view_seed 2468
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 f0128a77a490c642 fff295550bc48148 c5d62e0f6231884b
 2 397125625e761343 5fa0d704f5b4ae19 30197bd6a87e9134
 3 09184ebbdb5164e2 e58ca8917e568ea8 d507de05bcb29134

@@ -197,9 +197,14 @@ manifest. One push makes one release, which holds only the recordings whose hash
 make a second one); its tag, `recordings-<hash of the assets' hashes>`, comes from its content, and with nothing changed a
 push makes none. A line it leaves alone keeps its release, among them the `recordings-<first two hex digits of the sha256>`
 releases made before #1535. A release is never overwritten or deleted: older commits and other branches download from it.
-`push` uploads through the [bwai sandbox](https://github.com/ozgb/bubblewrap-ai)'s append-only `gh-release`, and every new
-tag points at one fixed commit that no branch contains (`ANCHOR` in `tools/recordings.py`), so an ordinary fetch does not
-bring the tags along.
+How `push` uploads depends on the host. With the [bwai sandbox](https://github.com/ozgb/bubblewrap-ai)'s append-only
+`gh-release` on `PATH`, it uploads through that and nothing else: a refusal from it is an error. On a host without
+`gh-release` it uploads with `gh`, signed in with rights to the repository: it makes the release when the tag has none
+(titled with the tag, with no notes, not marked latest), uploads only the assets the release lacks, without `--clobber`,
+and stops at a draft release, at an asset of one of those names with another size, or at one that never finished
+uploading. Nothing on that path edits or deletes a release or an asset, but only the tool sees to it: the broker's
+append-only guarantee does not apply there. On both paths every new tag points at one fixed commit that no branch contains
+(`ANCHOR` in `tools/recordings.py`), so an ordinary fetch does not bring the tags along.
 
 A branch that regenerates recordings and meets a moddable that changed the manifest merges `origin/moddable`, takes
 moddable's manifest (`git checkout origin/moddable -- reference/recordings.txt`), regenerates with `--traces` if moddable

@@ -1,10 +1,12 @@
-"""Tests for recordings.py: the manifest, the check, fetch from the cache, the release naming and push, against a fake store.
+"""Tests for recordings.py: the manifest, the check, fetch from the cache, the release naming and push, against a fake store
+behind a fake gh-release or a fake gh.
 
     python3 tools/test_recordings.py
 """
 
 import hashlib
 import io
+import json
 import os
 import sys
 import urllib.error
@@ -24,18 +26,28 @@ def sha(data: bytes) -> str:
 OLD = "recordings-ab"
 
 
+def fake(test, target, name, side_effect):
+    patch = mock.patch.object(target, name, side_effect=side_effect)
+    patched = patch.start()
+    test.addCleanup(patch.stop)
+    return patched
+
+
+def on_path(test, *commands):
+    fake(test, recordings.shutil, "which", lambda command, *a, **k: f"/fake/{command}" if command in commands else None)
+
+
 class Store:
     """The release store and the gh-release wrapper: append only, each asset named by the sha256 of its file."""
 
-    def __init__(self, test):
+    def __init__(self, test, commands=("gh-release", "gh")):
         self.assets: set[tuple[str, str]] = set()
         self.calls: list[tuple[str, ...]] = []
         self.refuse = False
         self.asked = 0
-        for name, fake in (("gh_release", self.gh_release), ("asset_exists", self.asset_exists)):
-            patch = mock.patch.object(recordings, name, side_effect=fake)
-            patch.start()
-            test.addCleanup(patch.stop)
+        on_path(test, *commands)
+        fake(test, recordings, "gh_release", self.gh_release)
+        fake(test, recordings, "asset_exists", self.asset_exists)
 
     def asset_exists(self, digest, tag, repo):
         self.asked += 1
@@ -54,6 +66,66 @@ class Store:
         return mock.Mock(returncode=0, stderr="", stdout="")
 
 
+def done(returncode=0, stdout="", stderr=""):
+    return mock.Mock(returncode=returncode, stdout=stdout, stderr=stderr)
+
+
+class Gh(Store):
+    """A host without gh-release: the same store behind a fake gh that knows only how to view, create and add to a release."""
+
+    def __init__(self, test):
+        super().__init__(test, commands=("gh",))
+        self.releases: dict[str, dict[str, tuple[int, str]]] = {}
+        self.drafts: set[str] = set()
+        self.commands: list[tuple[str, ...]] = []
+        self.stop_after: int | None = None
+        self.view_error = ""
+        self.create_error = ""
+        self.created_by_another = False
+        fake(test, recordings, "gh", self.gh)
+
+    def hold(self, tag, data, size=None, state="uploaded"):
+        self.releases.setdefault(tag, {})[sha(data)] = (len(data) if size is None else size, state)
+        self.assets.add((sha(data), tag))
+
+    def verbs(self):
+        return [command[1] for command in self.commands]
+
+    def uploads(self):
+        return [[Path(f).name for f in command[5:]] for command in self.commands if command[1] == "upload"]
+
+    def gh(self, root, *args):
+        self.commands.append(args)
+        assert args[0] == "release" and args[3:5] == ("-R", "o/r"), args
+        verb, tag, rest = args[1], args[2], args[5:]
+        if verb == "view":
+            assert rest == ("--json", "assets,isDraft"), args
+            if self.view_error:
+                return done(1, stderr=self.view_error)
+            if tag not in self.releases:
+                return done(1, stderr="release not found\n")
+            assets = [{"name": name, "size": size, "state": state} for name, (size, state) in self.releases[tag].items()]
+            return done(stdout=json.dumps({"assets": assets, "isDraft": tag in self.drafts}))
+        if verb == "create":
+            assert rest == ("--target", recordings.ANCHOR, "--title", tag, "--notes", "", "--latest=false"), args
+            if self.created_by_another:
+                self.releases[tag] = {}
+            if self.create_error or tag in self.releases:
+                return done(1, stderr=self.create_error or "a release with the same tag name already exists")
+            self.releases[tag] = {}
+            return done()
+        assert verb == "upload", f"gh release {verb} does not only add"
+        files = [root / f for f in rest]
+        assert files and all(f.is_file() and not f.is_symlink() and f.is_relative_to(root / "build") for f in files), args
+        assert [f.name for f in files] == [sha(f.read_bytes()) for f in files], args
+        if self.refuse or any(f.name in self.releases[tag] for f in files):
+            return done(1, stderr="asset under the same name already exists")
+        stop, self.stop_after = self.stop_after, None
+        for f in files[:stop]:
+            self.hold(tag, f.read_bytes())
+        return done() if stop is None else done(1, stderr="connection reset")
+
+
 class Recordings(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -63,6 +135,8 @@ class Recordings(unittest.TestCase):
         env = mock.patch.dict("os.environ", {recordings.CACHE_ENV: str(self.cache)})
         env.start()
         self.addCleanup(env.stop)
+        for name in ("gh_release", "gh"):
+            fake(self, recordings, name, AssertionError(f"this test fakes no {name}"))
         (self.root / "reference").mkdir(parents=True)
         self.files = {"reference/presentation/a/presentation.bin.xz": b"one", "reference/presentation/a/scopes.txt.xz": b"two"}
         recordings.write_manifest([(sha(d), len(d), p, OLD) for p, d in self.files.items()], self.root)
@@ -349,13 +423,163 @@ class Recordings(unittest.TestCase):
             recordings.push(self.root, "o/r")
         self.assertEqual(store.calls, [])
 
-    def test_push_without_the_wrapper_says_so(self):
-        with mock.patch.object(recordings.subprocess, "run", side_effect=FileNotFoundError), self.assertRaises(recordings.Error) as raised:
-            recordings.gh_release(self.root, "-R", "o/r")
-        self.assertIn("gh-release is not on PATH", str(raised.exception))
+    def two_changed(self):
+        self.place()
+        self.regenerate()
+        self.regenerate("reference/presentation/b/scopes.txt.xz", b"newer")
+        return recordings.release_tag([sha(b"new"), sha(b"newer")])
+
+    def refused_push(self, *parts):
+        before = (self.root / recordings.MANIFEST).read_text()
+        with self.assertRaises(recordings.Error) as raised:
+            recordings.push(self.root, "o/r")
+        for part in parts:
+            self.assertIn(part, str(raised.exception))
+        self.assertEqual((self.root / recordings.MANIFEST).read_text(), before)
+        self.assertFalse((self.cache / sha(b"new")).exists())
+
+    def test_a_refusal_from_the_wrapper_never_falls_back_to_gh(self):
+        self.two_changed()
+        store = Store(self, commands=("gh-release", "gh"))
+        store.refuse = True
+        gh = fake(self, recordings, "gh", AssertionError("fell back to gh"))
+        self.refused_push("gh-release add", "refused")
+        self.assertEqual(len(store.calls), 1)
+        gh.assert_not_called()
+
+    def test_a_wrapper_that_cannot_run_never_falls_back_to_gh(self):
+        self.two_changed()
+        on_path(self, "gh-release", "gh")
+        fake(self, recordings, "gh_release", lambda root, *args: recordings.run_uploader(root, "gh-release", args))
+        gh = fake(self, recordings, "gh", AssertionError("fell back to gh"))
+        with mock.patch.object(recordings.subprocess, "run", side_effect=FileNotFoundError):
+            self.refused_push("cannot run gh-release")
+        gh.assert_not_called()
+
+    def test_without_gh_release_push_makes_the_release_on_the_anchor_and_uploads_with_gh(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        store.assets = {(sha(b"one"), OLD)}
+        self.assertEqual(recordings.push(self.root, "o/r"), (3, 2, [tag]))
+        self.assertEqual(store.verbs(), ["view", "create", "upload"])
+        self.assertEqual(store.uploads(), [sorted([sha(b"new"), sha(b"newer")])])
+        self.assertEqual(store.releases, {tag: {sha(b"new"): (3, "uploaded"), sha(b"newer"): (5, "uploaded")}})
+        self.assertEqual((store.calls, store.asked), ([], 0))
+        self.assertEqual(self.lines()["reference/presentation/b/scopes.txt.xz"], (sha(b"newer"), tag))
+        self.assertTrue((self.cache / sha(b"new")).is_file())
+        self.assertEqual(list((self.root / "build").iterdir()), [])
+        with mock.patch.object(recordings, "tracked_recordings", return_value=[]):
+            self.assertEqual(recordings.exist(self.root, "o/r"), [])
+
+    def test_gh_adds_to_a_half_uploaded_release_only_what_it_lacks(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        store.hold(tag, b"new")
+        self.assertEqual(recordings.push(self.root, "o/r"), (3, 1, [tag]))
+        self.assertEqual(store.verbs(), ["view", "upload"])
+        self.assertEqual(store.uploads(), [[sha(b"newer")]])
+
+    def test_gh_adds_nothing_to_an_existing_release_that_holds_everything(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        store.hold(tag, b"new")
+        store.hold(tag, b"newer")
+        self.assertEqual(recordings.push(self.root, "o/r"), (3, 0, [tag]))
+        self.assertEqual(store.verbs(), ["view"])
+        self.assertEqual(self.lines()["reference/presentation/a/scopes.txt.xz"], (sha(b"new"), tag))
+
+    def test_gh_stops_at_an_asset_with_another_size_or_unfinished_before_it_uploads(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        for size, state in ((4, "uploaded"), (3, "starter")):
+            with self.subTest(size=size, state=state):
+                store.commands.clear()
+                store.hold(tag, b"new", size, state)
+                self.refused_push(sha(b"new"), f"size {size}", state, "never replaces or deletes")
+                self.assertEqual(store.verbs(), ["view"])
+                self.assertEqual(store.releases, {tag: {sha(b"new"): (size, state)}})
+
+    def test_gh_stops_at_a_draft_release(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        store.releases[tag] = {}
+        store.drafts.add(tag)
+        self.refused_push("is a draft")
+        self.assertEqual(store.verbs(), ["view"])
+
+    def test_a_view_that_fails_otherwise_than_not_found_creates_nothing(self):
+        self.two_changed()
+        store = Gh(self)
+        store.view_error = "HTTP 401: Bad credentials"
+        self.refused_push("gh release view", "Bad credentials")
+        self.assertEqual(store.verbs(), ["view"])
+
+    def test_gh_uses_a_release_another_push_made_first(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        store.created_by_another = True
+        self.assertEqual(recordings.push(self.root, "o/r"), (3, 2, [tag]))
+        self.assertEqual(store.verbs(), ["view", "create", "view", "upload"])
+
+    def test_a_release_gh_cannot_create_is_an_error(self):
+        self.two_changed()
+        store = Gh(self)
+        store.create_error = "HTTP 403: Resource not accessible"
+        self.refused_push("gh release create", "Resource not accessible")
+        self.assertEqual(store.verbs(), ["view", "create", "view"])
+
+    def test_a_gh_upload_that_stops_half_way_is_repeated_with_the_rest(self):
+        tag = self.two_changed()
+        store = Gh(self)
+        store.stop_after = 1
+        self.assertEqual(recordings.push(self.root, "o/r"), (3, 2, [tag]))
+        self.assertEqual(store.verbs(), ["view", "create", "upload", "view", "upload"])
+        self.assertEqual([len(names) for names in store.uploads()], [2, 1])
+        self.assertEqual(set(store.releases[tag]), {sha(b"new"), sha(b"newer")})
+
+    def test_a_gh_upload_that_adds_nothing_is_an_error(self):
+        self.two_changed()
+        store = Gh(self)
+        store.refuse = True
+        self.refused_push("gh release upload", "already exists")
+        self.assertEqual(store.verbs(), ["view", "create", "upload", "view"])
+
+    def test_gh_uploads_in_the_same_releases_and_batches_as_the_wrapper(self):
+        self.place()
+        for number in range(5):
+            self.regenerate(f"reference/presentation/c{number}/scopes.txt.xz", b"%d" % number)
+        store = Gh(self)
+        with mock.patch.object(recordings, "ASSETS_PER_RELEASE", 3), mock.patch.object(recordings, "FILES_PER_CALL", 2):
+            total, uploaded, tags = recordings.push(self.root, "o/r")
+        shas = sorted(sha(b"%d" % number) for number in range(5))
+        self.assertEqual((total, uploaded, tags), (7, 5, [recordings.release_tag(shas[:3]), recordings.release_tag(shas[3:])]))
+        self.assertEqual([len(names) for names in store.uploads()], [2, 1, 2])
+        self.assertEqual(store.verbs().count("create"), 2)
+
+    def test_push_with_neither_command_names_both(self):
+        self.two_changed()
+        on_path(self)
+        self.refused_push("neither gh-release nor gh is on PATH")
+
+    def test_push_with_nothing_changed_needs_neither_command(self):
+        self.place()
+        on_path(self)
+        self.assertEqual(recordings.push(self.root, "o/r"), (2, 0, []))
+
+    def test_push_says_which_command_it_uploaded_with(self):
+        for commands, said in ((("gh-release", "gh"), "through gh-release"), (("gh",), "with gh, as gh-release is not on PATH")):
+            with self.subTest(said=said):
+                on_path(self, *commands)
+                with mock.patch.object(recordings, "read_manifest", side_effect=[[], [("s", 1, "p", OLD)], [("s", 1, "p", OLD)]]), \
+                        mock.patch.object(recordings, "push", return_value=(1, 1, ["recordings-ab"])), \
+                        mock.patch.object(sys, "argv", ["recordings.py", "push"]), \
+                        mock.patch.object(sys, "stdout", new_callable=io.StringIO) as out:
+                    self.assertEqual(recordings.main(), 0)
+                self.assertIn(f"1 uploaded to recordings-ab {said}", out.getvalue())
 
     def test_the_anchor_is_a_commit(self):
         self.assertRegex(recordings.ANCHOR, r"^[0-9a-f]{40}$")
+
 
 if __name__ == "__main__":
     unittest.main()

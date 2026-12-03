@@ -2370,6 +2370,7 @@ harness,presentation,shared_write,Game::mode_391f1,5
 harness,presentation,shared_write,Game::numPlayers,4
 harness,presentation,shared_write,Game::playerIndex,23
 harness,presentation,shared_write,Game::ticks,37
+harness,presentation,shared_write,MapSeam::PassMapGet,1
 harness,presentation,shared_write,MissionSeam::GetGameType,17
 harness,presentation,shared_write,MissionSeam::GetMissionName,7
 harness,presentation,shared_write,MissionSeam::GetMissionParams,3
@@ -2387,6 +2388,7 @@ harness,presentation,shared_write,PlayerInfo::energy,1
 harness,presentation,shared_write,PlayerInfo::metal,1
 harness,presentation,shared_write,Seams::economy,1
 harness,presentation,shared_write,Seams::los_radar,1
+harness,presentation,shared_write,Seams::map,1
 harness,presentation,shared_write,Seams::mission,50
 harness,presentation,shared_write,Seams::network,1
 harness,presentation,shared_write,Seams::pathfinding,1
@@ -4812,6 +4814,7 @@ platform,presentation,indirect,OnStreamTimer,1
 platform,presentation,shared_write,Display::availPhys,1
 platform,presentation,shared_write,Fixed::value,7
 platform,presentation,shared_write,Fixed::whole,7
+platform,presentation,shared_write,MapSeam::PassMapGet,1
 platform,presentation,shared_write,MissionSeam::GetGameType,17
 platform,presentation,shared_write,MissionSeam::GetMissionName,7
 platform,presentation,shared_write,MissionSeam::GetMissionParams,3
@@ -4819,6 +4822,7 @@ platform,presentation,shared_write,Point16::x,5
 platform,presentation,shared_write,Point16::y,5
 platform,presentation,shared_write,Seams::economy,1
 platform,presentation,shared_write,Seams::los_radar,1
+platform,presentation,shared_write,Seams::map,1
 platform,presentation,shared_write,Seams::mission,50
 platform,presentation,shared_write,Seams::pathfinding,1
 platform,presentation,shared_write,Seams::scripts,1
@@ -6164,6 +6168,7 @@ presentation,seams,indirect,HasMissionNameNative,4
 presentation,seams,indirect,LoadCampaignNative,6
 presentation,seams,indirect,LoadMissionByNameNative,11
 presentation,seams,indirect,MissionExistsNative,2
+presentation,seams,indirect,PassMapGetNative,1
 presentation,seams,indirect,RefreshMapListNative,4
 presentation,seams,indirect,SelectMissionNative,5
 presentation,seams,indirect,SelectSchemaNative,1
@@ -7212,6 +7217,7 @@ seams,players,shared_write,UnitsSeam::FindUnitTypeId,4
 seams,players,shared_write,Vec3::x,3
 seams,players,shared_write,Vec3::y,3
 seams,players,shared_write,Vec3::z,3
+seams,presentation,shared_write,MapSeam::PassMapGet,1
 seams,presentation,shared_write,MissionSeam::GetGameType,17
 seams,presentation,shared_write,MissionSeam::GetMissionName,7
 seams,presentation,shared_write,MissionSeam::GetMissionParams,3
@@ -7222,6 +7228,7 @@ seams,presentation,shared_write,Point16::y,5
 seams,presentation,shared_write,Ref<Unit>::offset,3
 seams,presentation,shared_write,Seams::economy,1
 seams,presentation,shared_write,Seams::los_radar,1
+seams,presentation,shared_write,Seams::map,1
 seams,presentation,shared_write,Seams::mission,50
 seams,presentation,shared_write,Seams::network,1
 seams,presentation,shared_write,Seams::pathfinding,1

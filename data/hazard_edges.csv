@@ -1322,6 +1322,7 @@ UnitMotion::ReadNetState,PackedPosGoal::DeserializeNetUnitState,v9 DeserializeNe
 UnitMotion::ReadNetState,PathGoal::DeserializeNetUnitState,v9 DeserializeNetUnitState; UnitMotion obj is a PathGoal subclass chosen at src/movement/motion.cpp
 UnitMotion::ReadNetState,PatrolGoal::DeserializeNetUnitState,v9 DeserializeNetUnitState; UnitMotion obj is a PathGoal subclass chosen at src/movement/motion.cpp
 CmdSearch,PathfindingSetBaseScale,"seam slot filled by InstallNativeSeams, PathfindingSeam::SetSearchScale, CmdSearch (src/game/console_commands.cpp), src/seams/native.cpp"
+DrawMapDebugOverlay,PassMapGetNative,"seam slot filled by InstallNativeSeams, MapSeam::PassMapGet, DrawMapDebugOverlay (src/game/console_commands.cpp), src/seams/native.cpp"
 DrawMapDebugOverlay,PathfindingDebugCell,"seam slot filled by InstallNativeSeams, PathfindingSeam::DebugCell, DrawMapDebugOverlay (src/game/console_commands.cpp), src/seams/native.cpp"
 SubmitRepath,PathfindingSubmit,"seam slot filled by InstallNativeSeams, PathfindingSeam::Submit, SubmitRepath (src/movement/order_targets.cpp), src/seams/native.cpp"
 AiSearchGoal::SetPathOrder,PathfindingCancel,"seam slot filled by InstallNativeSeams, PathfindingSeam::Cancel, AiSearchGoal::SetPathOrder (src/movement/order_targets.cpp), src/seams/native.cpp"

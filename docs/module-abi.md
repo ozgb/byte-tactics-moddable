@@ -1412,6 +1412,62 @@ and `check-module FILE.wasm --name presentation` judges a module's window, table
 against the entry as it does for any entry, and not its size. A budget for a frame is set when a gate records what a frame burns.
 It has no sim seam and no outbox in the glue tables of `tools/wasm_glue.py`: no `SCHED_` outbox, no timing run and no thunk of a slot.
 
+**The find record.** `FindFirst` and `FindNext` fill the record at `fd`: 280 bytes, five 32-bit little-endian words and a name
+field of 260 bytes. The host refuses, as an import error, an `fd` of 0 and one whose 280 bytes don't all lie in the module's
+memory, whether or not there is an entry to put there.
+
+| Offset | Bytes | Field | An entry on the disk | An entry of an archive |
+| ---: | ---: | --- | --- | --- |
+| 0 | 4 | attributes | the host's `HOST_ATTR_` bits for the entry (`interfaces/host.h`): a plain file may have none, and a directory has 0x10 among them | 0x01 for a file and 0x11 for a directory, with no other bit |
+| 4 | 4 | creation time | 0 | 0 |
+| 8 | 4 | last access time | 0 | 0 |
+| 12 | 4 | last write time | the file system's, in seconds since 1970-01-01 UTC | 0 |
+| 16 | 4 | size | the file's length in bytes, and 0 for a directory | the entry's own length in bytes once unpacked, and 0 for a directory |
+| 20 | 260 | name | the entry's name without any directory, ended by a NUL byte, as the file system holds it | the same, as the archive stores it |
+
+A call writes the name and its NUL, and the bytes of the name field after them keep what they held. A call that returns -1 writes
+nothing in the record. A disk entry's write time, and its attribute bits other than read-only (0x01) and directory (0x10),
+depend on the host's file system, and the files gate doesn't compare them (`docs/files-gate.md`, "Known limits"): a disk
+directory's attribute word need not be 0x10 alone. The name field holds a name of at most 259 bytes: an archive that stores a
+longer one is outside this interface, since the search writes it past the record.
+
+**What a search reads.** `path` names a directory and a pattern. A module passes a `path` of at most 255 bytes, which the host
+doesn't check. On the disk the search takes the host's listing of `path` (`host_dir_first` in `interfaces/host.h`), in the order
+`docs/files-gate.md` gives ("The order of a disk listing"), with `.` and `..` where the pattern matches them.
+
+In an archive `path` is split at its last `\`: what is before it names the directory (the archive's root when there is no `\`),
+and what follows is matched against the names as `MatchWildcard` does, a pattern of `*.*` being read as `*`. Only `\` separates
+directory names, and a `/` is an ordinary character. Each name before the last `\` is looked up in turn among the stored entries,
+without regard to case, and an empty name, `.` and `..` have no special meaning (so `\*` doesn't search the root). Where a
+directory stores a name more than once, the last stored entry is taken: an earlier directory of that name isn't searched, and when
+the last is a file, the archive doesn't hold the directory. An archive that doesn't hold the directory is passed over.
+
+An archive's entries come in the order it stores them, every stored entry whose name matches, each with its own attributes and
+size. A file entry that the mount sequence marked as hidden (`docs/files-gate.md`) is left out. In a later archive the mount marks
+only the entry that the file's path leads to there (the last stored under each name), so an earlier duplicate in that archive stays
+listed. A directory is never hidden: it comes once for each entry that stores it, in every source the search reads.
+
+`state` and `recursive` select the sources. `recursive` is read as its low byte (a C `char`), and no search enters a
+subdirectory, whatever its value.
+
+| `state` | `recursive` | The search reads |
+| --- | --- | --- |
+| -1 | 0 | the disk alone: when nothing there matches, `FindFirst` returns -1 without reading an archive |
+| -1 | not 0 | the disk, then every archive in search order, whether or not the disk had a match |
+| `n`, 0 or more | 0 | one archive, the first at position `n` or later of the search order (counted from 0) that holds the directory: the search ends with it, even when none of its entries match. Never the disk |
+| `n`, 0 or more | not 0 | every archive from position `n` of the search order to the last. Never the disk |
+
+An `n` at or past the number of mounted archives finds nothing. A module passes no `state` below -1: the host doesn't check it,
+and what such a search does is not defined.
+
+**The search handle.** `FindFirst` returns -1 when its sources give no entry, and no search is then open: `FindNext` and
+`FindClose` refuse -1, as an unknown handle, with an import error. Otherwise the record holds the first entry and the result is a
+search handle from 1 to 16, a plain `int` and not a handle of section 8.1. `FindNext` fills the record with the next entry and
+returns 0, or returns -1 when there is none. A search stays open until `FindClose`, which returns 0, or until the module's export
+that opened it returns, when the host closes it. A `FindFirst` that finds an entry while 16 searches are open is an import error.
+Once `FindNext` has returned -1 a module doesn't call it again on that search: after a search of the disk alone, a further call
+goes on into the first archive that holds the directory.
+
 **The memory it reads.** The `view` of a frame input is a `linear` address of a `PlayerView` that the host places in the manifest's `view`
 region (section 2.1), outside the state block and outside every window, at the region's base, and the module reads it and never writes it, as it reads the `inputs` and `events`
 arrays. The host places it there for each frame with or without a core, so the module's place for it never depends on `block_base`. Like every record it is valid for the call alone. What the module keeps between frames is in its window and in the `presentation_memory` region of the manifest (section 2.1), 64 MiB that it allocates itself and that no other module and the host never touch,

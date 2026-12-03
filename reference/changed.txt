@@ -51,6 +51,7 @@
 0x464f80 UpdatePlayers
 0x466c20 UpdateRadarMapped
 0x466dc0 DrawRadarUnits
+0x4689c0 DrawStatusPanel
 0x46a610 BlitFeatureGaf
 0x46bae0 DrawModel3doProjected
 0x471fd0 EmitTeleportParticles

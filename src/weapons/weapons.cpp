@@ -3121,6 +3121,7 @@ void __stdcall DrawLine(void* dest, int x1, int y1, int x2, int y2, unsigned int
 int __stdcall GetGafFrameCount(void* gaf);
 int __stdcall IsPointVisible(PlayerInfo_0049be60* pi, Vec3* pos);
 int HarnessViewRand();
+int HarnessTestMode();
 
 #include "../harness/display_hook.h"
 // The projectile render pass: it walks the projectile array and draws every
@@ -3241,7 +3242,8 @@ void __stdcall DrawProjectiles(void* surface)
                     int sy = (int)*(short*)((char*)&sp + 10) - ((unsigned short)p->groundHeightAvg >> 1) + 0x20;
                     DrawFrameBlended(surface, frame0, sx, sy);
                     Angles16 rot3;
-                    DlNote(DL_NO_ANGLES);
+                    if (HarnessTestMode())
+                        memset(&rot3, 0, sizeof(rot3));
                     DrawModel3doProjected(surface, &sp, type->model, &rot3);
                 } else if (type->shotKind == 4) {
                     if (type->colour < 0xff) {

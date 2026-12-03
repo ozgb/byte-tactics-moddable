@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-03T08:37:38+00:00",
+ "generated": "2026-12-03T08:58:02+00:00",
  "interfaces": 148,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 87,
-   "total": 89
+   "total": 90
   },
   "180": {
    "done": 56,
@@ -169,7 +169,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 9,
+   "recordings": 6,
    "spec": "done",
    "spec_pin": 124,
    "impl": "built",
@@ -267,7 +267,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 12,
+   "recordings": 3,
    "spec": "done",
    "spec_pin": 74,
    "impl": "built",
@@ -372,7 +372,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 14,
+   "recordings": 5,
    "spec": "done",
    "spec_pin": 69,
    "impl": "built",
@@ -407,7 +407,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 12,
+   "recordings": 10,
    "spec": "done",
    "spec_pin": 110,
    "impl": "built",
@@ -442,7 +442,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 6,
+   "recordings": 4,
    "spec": "done",
    "spec_pin": 123,
    "impl": "built",
@@ -491,7 +491,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 6,
+   "recordings": 2,
    "spec": "done",
    "spec_pin": 123,
    "impl": "built",
@@ -540,7 +540,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 10,
+   "recordings": 9,
    "spec": "done",
    "spec_pin": 135,
    "impl": "built",
@@ -589,7 +589,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 9,
+   "recordings": 4,
    "spec": "done",
    "spec_pin": 103,
    "impl": "built",
@@ -624,7 +624,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 12,
+   "recordings": 6,
    "spec": "done",
    "spec_pin": 112,
    "impl": "built",
@@ -666,7 +666,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 20,
+   "recordings": 8,
    "spec": "done",
    "spec_pin": 109,
    "impl": "built",
@@ -715,7 +715,7 @@
    "group": "subsystem",
    "kit": "ready",
    "kit_note": "recordings gate",
-   "recordings": 9,
+   "recordings": 8,
    "spec": "done",
    "spec_pin": 111,
    "impl": "built",
@@ -785,7 +785,21 @@
      }
     ]
    },
-   "blocked_by": []
+   "blocked_by": [],
+   "progress": {
+    "source-review": {
+     "head": "f22c58e",
+     "round": 5,
+     "at": "2026-12-03T08:57:55Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7372985013"
+    },
+    "completeness": {
+     "head": "0901ae5",
+     "round": 2,
+     "at": "2026-12-03T08:57:55Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7372985013"
+    }
+   }
   },
   {
    "id": "interface",
@@ -828,7 +842,15 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
      "claimed": false
     }
-   ]
+   ],
+   "progress": {
+    "source-review": {
+     "head": "1b6b44e",
+     "round": 5,
+     "at": "2026-12-03T08:57:56Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7372985536"
+    }
+   }
   },
   {
    "id": "frontend",
@@ -884,7 +906,21 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
      "claimed": false
     }
-   ]
+   ],
+   "progress": {
+    "source-review": {
+     "head": "242c37d",
+     "round": 8,
+     "at": "2026-12-03T08:57:58Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289#issuecomment-7372986079"
+    },
+    "completeness": {
+     "head": "e8541e6",
+     "round": 8,
+     "at": "2026-12-03T08:57:58Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289#issuecomment-7372986079"
+    }
+   }
   },
   {
    "id": "sound",
@@ -941,7 +977,16 @@
     "total": 2,
     "open": []
    },
-   "blocked_by": []
+   "blocked_by": [],
+   "progress": {
+    "gate": {
+     "head": "048c57e",
+     "equal": 101,
+     "of": 109,
+     "at": "2026-12-03T08:57:53Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1290#issuecomment-7372984398"
+    }
+   }
   },
   {
    "id": "host_display",

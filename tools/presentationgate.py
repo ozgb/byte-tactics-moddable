@@ -911,11 +911,14 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
 
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
     ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
-    `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual."""
+    `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
+    ran no scenario to its end, the answer is an error with the reason `host-run`, never a verdict."""
     errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
     refused = [e.refusal for e in errors.values() if e.refusal]
     if refused:
         return {"format": 1, "verdict": "refused", "refusal": refused[0]}
+    if errors and not any(isinstance(results[name], dict) for name in names):
+        return {"format": 1, "error": "the host ran no scenario to its end", "reason": "host-run"}
     scopes: dict[str, str | dict] = {}
     for name in names:
         result = results[name]
@@ -933,14 +936,15 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     return result
 
 
-def run_log(error: tracediff.Error) -> str:
-    """The wine logs of the run that `error` reports (empty when it names none); the run's directory is removed."""
+def run_log(error: tracediff.Error, remove: bool = True) -> str:
+    """The wine logs of the run that `error` reports (empty when it names none); with `remove` the run's directory is removed."""
     found = re.search(r"logs and screenshots: (.+)/", str(error))
     if not found:
         return ""
     directory = ROOT / found[1]
     log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
-    shutil.rmtree(directory, ignore_errors=True)
+    if remove:
+        shutil.rmtree(directory, ignore_errors=True)
     return log
 
 
@@ -949,16 +953,20 @@ def refusal_line(error: tracediff.Error) -> str | None:
     return refusal_of(run_log(error))
 
 
+NOT_FATAL = re.compile(r"^testmode: allocations|^testpresent: .*(?: ignored|StartMatch refused)")
+
+
 def host_line(log: str) -> str | None:
     """The host's last fatal message in a run's log (a `testpresent:`, `testmode:` or `presentation` line), or None."""
     lines = re.findall(r"^(?:testpresent|testmode|presentation)\b[^\n]*", log, re.M)
-    fatal = [line.strip() for line in lines if not line.startswith("testmode: allocations")]
+    fatal = [line.strip() for line in lines if not NOT_FATAL.search(line)]
     return fatal[-1][:300] if fatal else None
 
 
 def run_error(error: tracediff.Error, module: bool) -> RunError:
-    """The RunError of a scenario whose run `error` reports: the host's message, and with a module its refusal."""
-    log = run_log(error)
+    """The RunError of a scenario whose run `error` reports: the host's message, and with a module its refusal. A module's run
+    directory is removed; a native run keeps its logs and screenshots."""
+    log = run_log(error, remove=module)
     exited = re.search(r"the game exited with code \d+", str(error))
     text = host_line(log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip() else "the run failed")
     return RunError(text, refusal_of(log) if module else None)

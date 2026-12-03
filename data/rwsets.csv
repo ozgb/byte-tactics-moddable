@@ -46102,13 +46102,14 @@ address,function,file,kind,target
 ,HarnessEndGameTicks,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,HarnessEndGameTicks,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
 ,HarnessEndOfPass,src/harness/harness.cpp,call,GameAt
+,HarnessEndOfPass,src/harness/harness.cpp,call,GameU32
 ,HarnessEndOfPass,src/harness/harness.cpp,call,PlayerAt
 ,HarnessEndOfPass,src/harness/harness.cpp,deref_read,*unsigned char
+,HarnessEndOfPass,src/harness/harness.cpp,deref_read,*unsigned int
 ,HarnessEndOfPass,src/harness/harness.cpp,deref_write,*unsigned int
 ,HarnessEndOfPass,src/harness/harness.cpp,function,
-,HarnessEndOfPass,src/harness/harness.cpp,global_read,s_passTimer@src/harness/harness.cpp
-,HarnessEndOfPass,src/harness/harness.cpp,global_read,s_passTimerHeld@src/harness/harness.cpp
-,HarnessEndOfPass,src/harness/harness.cpp,global_write,s_passTimerHeld@src/harness/harness.cpp
+,HarnessEndOfPass,src/harness/harness.cpp,global_read,s_passAdvanced@src/harness/harness.cpp
+,HarnessEndOfPass,src/harness/harness.cpp,global_write,s_passAdvanced@src/harness/harness.cpp
 ,HarnessEndOfTick,src/harness/harness.cpp,call,FinishRun
 ,HarnessEndOfTick,src/harness/harness.cpp,call,PrMatchEnds
 ,HarnessEndOfTick,src/harness/harness.cpp,call,WriteTickRow
@@ -46510,10 +46511,8 @@ address,function,file,kind,target
 ,HarnessTickInsidePass,src/harness/harness.cpp,deref_read,*unsigned int
 ,HarnessTickInsidePass,src/harness/harness.cpp,deref_write,*unsigned int
 ,HarnessTickInsidePass,src/harness/harness.cpp,function,
-,HarnessTickInsidePass,src/harness/harness.cpp,global_read,s_passTimerHeld@src/harness/harness.cpp
 ,HarnessTickInsidePass,src/harness/harness.cpp,global_read,s_testMode@src/harness/harness.cpp
-,HarnessTickInsidePass,src/harness/harness.cpp,global_write,s_passTimer@src/harness/harness.cpp
-,HarnessTickInsidePass,src/harness/harness.cpp,global_write,s_passTimerHeld@src/harness/harness.cpp
+,HarnessTickInsidePass,src/harness/harness.cpp,global_write,s_passAdvanced@src/harness/harness.cpp
 ,HarnessUiCancel,src/harness/harness.cpp,call,IfaceLive
 ,HarnessUiCancel,src/harness/harness.cpp,call,IfaceStart
 ,HarnessUiCancel,src/harness/harness.cpp,call,fprintf

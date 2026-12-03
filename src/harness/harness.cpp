@@ -5258,6 +5258,35 @@ static void PresentReopen(FILE** file, char* buffer, size_t bufferSize, const ch
     fputs(header, *file);
 }
 
+static const char* PresentSideName(int side)
+{
+    return side >= 0 && side < g_game->sides ? g_game->sideDefs[side].name : nullptr;
+}
+
+static void PresentExpectedSetup()
+{
+    char path[sizeof s_presentPath + 8];
+    char digest[32];
+    sprintf(path, "%s.setup", s_presentPath);
+    FILE* f = fopen(path, "rb");
+    if (f == nullptr)
+        return;
+    size_t got = fread(digest, 1, sizeof digest - 1, f);
+    fclose(f);
+    digest[got] = '\0';
+    PhSetExpectedSetup(digest);
+}
+
+static void PresentWriteSetup()
+{
+    const char* text = PhSetupWritten();
+    if (text == nullptr)
+        return;
+    FILE* f = fopen("startmatch.txt", "wb");
+    if (f == nullptr || fputs(text, f) < 0 || fclose(f) != 0)
+        Fail("testpresent: cannot write startmatch.txt\n");
+}
+
 static void PresentHandOver()
 {
     FILE* in = fopen(s_presentPath, "rb");
@@ -5286,7 +5315,7 @@ static void PresentHandOver()
         return;
     }
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
-                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd };
+                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd, PresentSideName };
     PhFeed* feed = nullptr;
     static PhHeader header;
     PhReadHeader(data, &header);
@@ -5354,8 +5383,10 @@ static void PresentHandOver()
     PrLoadBegins();
     DlSetMatch(0);
     PhSetSinks(&sinks);
+    PresentExpectedSetup();
     unsigned frames = 0;
     const char* error = PhRun(in, (unsigned)length, feed, &frames);
+    PresentWriteSetup();
     feed->close(feed->state);
     free(feed);
     fclose(in);

@@ -292,6 +292,35 @@ class LayoutTests(unittest.TestCase):
         problems = wm.check_layout(self.VIEWED, self.RANGES + [("c", 336592000, 336592897)])
         self.assertTrue(any("reaches the view at 0x14100000" in p for p in problems), problems)
 
+    PRESENTED = dict(VIEWED, presentation_memory=[336592896 + 8585216, 67108864], memory_pages=5267 + 1024)
+
+    def test_a_presentation_memory_ending_the_memory_passes(self):
+        self.assertEqual(wm.check_layout(self.PRESENTED, self.RANGES), [])
+
+    def test_pages_must_end_at_the_presentation_memory(self):
+        problems = wm.check_layout(dict(self.PRESENTED, memory_pages=5267), self.RANGES)
+        self.assertTrue(any("does not end at the presentation memory" in p for p in problems), problems)
+        problems = wm.check_layout(dict(self.PRESENTED, memory_pages=5267 + 1025), self.RANGES)
+        self.assertTrue(any("does not end at the presentation memory" in p for p in problems), problems)
+
+    def test_the_presentation_memory_must_start_where_the_view_ends(self):
+        start = 336592896 + 8585216
+        gap = dict(self.PRESENTED, presentation_memory=[start + 65536, 67108864 - 65536])
+        self.assertTrue(any("presentation_memory starts at" in p for p in wm.check_layout(gap, self.RANGES)))
+        overlap = dict(self.PRESENTED, presentation_memory=[start - 65536, 67108864 + 65536])
+        self.assertTrue(any("presentation_memory starts at" in p for p in wm.check_layout(overlap, self.RANGES)))
+
+    def test_a_module_reaching_the_presentation_memory_fails(self):
+        start = 336592896 + 8585216
+        problems = wm.check_layout(self.PRESENTED, self.RANGES + [("c", start - 10, start + 1)])
+        self.assertTrue(any("reaches the presentation memory" in p for p in problems), problems)
+
+    def test_the_game_manifest_has_the_presentation_memory_above_the_view(self):
+        pins = wm.game_manifest()
+        self.assertEqual(pins["memory_pages"], 6426)
+        self.assertEqual(wm.check_layout(pins, []), [])
+        self.assertEqual(pins["presentation_memory"], [pins["view"][0] + pins["view"][1], 1024 * 65536])
+
 
 class Budgets(unittest.TestCase):
     def test_a_module_over_its_size_budget_fails(self):

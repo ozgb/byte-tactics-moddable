@@ -4406,7 +4406,7 @@ platform,harness,call,DdSpriteOpaque,1
 platform,harness,call,DdSpriteShadow,1
 platform,harness,call,DdTarget,2
 platform,harness,call,DdTargetCreate,2
-platform,harness,call,DdTargetExists,3
+platform,harness,call,DdTargetExists,4
 platform,harness,call,DdTargetFree,1
 platform,harness,call,DdTerrain,1
 platform,harness,call,DdText,1

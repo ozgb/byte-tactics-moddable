@@ -5,7 +5,7 @@ description: Refresh the clean-room progress page on GitHub Pages (one conduit p
 
 This branch, `gh-pages`, is the site: GitHub Pages serves its root at https://ozgb.github.io/byte-tactics-moddable/ and redeploys on every push. `index.html` draws `data.json`; this skill rewrites `data.json`. Work in the branch's own worktree, next to the moddable clone.
 
-1. `uv run .claude/skills/progress/collect.py`. It writes `data.json` at the branch root, reading GitHub (#2, #180, the spec issues, ozgb/btm's specs, crates and pull requests) and the moddable clone this worktree belongs to (`tests/replay/`, the `interfaces-v*` tags).
+1. `uv run .claude/skills/progress/collect.py`. It writes `data.json` at the branch root, reading GitHub (#2, #180, the spec issues, ozgb/btm's specs, crates and pull requests) and the moddable clone this worktree belongs to (`tests/replay/`, the `interfaces-v*` tags). That clone's working tree must be at `origin/moddable`'s tip, or pass `--root=DIR` with a worktree that is.
 2. `git add data.json && git commit -m "Update: Refresh the progress data" -m "Assisted-by: <agent>:<model>"`, then `git push origin gh-pages`. Pushes are fast-forward only; never force-push.
 3. Report one line: the collector's output, plus any conduit whose state changed since the last run in this session.
 

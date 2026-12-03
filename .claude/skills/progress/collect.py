@@ -66,6 +66,7 @@ def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 PROGRESS = re.compile(r"^<!-- progress (\{.*\}) -->$", re.M)
 STAGES = ("source-review", "completeness", "gate")
 
@@ -82,7 +83,7 @@ def comments(issue):
                           "--jq", ".[] | @json"], capture_output=True, text=True)
     if out.returncode:
         return None
-    return [json.loads(line) for line in out.stdout.splitlines() if line.strip()]
+    return [json.loads(line) for line in out.stdout.split("\n") if line.strip()]
 
 
 def progress_line(text, part):
@@ -107,10 +108,13 @@ def progress_line(text, part):
 
 def progress(issue, part):
     found = {}
-    for c in sorted(comments(issue) or [], key=lambda c: c["created_at"]):
+    found_comments = comments(issue)
+    if found_comments is None:
+        sys.exit(f"collect: could not read the comments of #{issue}; data.json is left as it was")
+    for c in sorted(found_comments, key=lambda c: c["created_at"]):
         if not trusted_poster(c):
             continue
-        for m in PROGRESS.finditer((c.get("body") or "").replace("\r\n", "\n")):
+        for m in PROGRESS.finditer(FENCE.sub("", (c.get("body") or "").replace("\r\n", "\n"))):
             line = progress_line(m.group(1), part)
             if line:
                 stage = json.loads(m.group(1))["stage"]
@@ -293,4 +297,8 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else SITE / "data.json")
+    args = [a for a in sys.argv[1:] if not a.startswith("--root=")]
+    for a in sys.argv[1:]:
+        if a.startswith("--root="):
+            ROOT = Path(a.split("=", 1)[1]).resolve()
+    main(args[0] if args else SITE / "data.json")

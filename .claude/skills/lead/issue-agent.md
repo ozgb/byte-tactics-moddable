@@ -29,6 +29,10 @@ The pull request's state is all on GitHub: read its latest verdict, the inline c
 
 Re-run the gate when the change touches what it covers, push, and return. The new head is the request for another review.
 
+## After the merge
+
+When you hear that your pull request merged, or your issue closed without one, remove the issue's worktrees, the ones your subagents made included: stop your processes in them, then run `tools/worktree.sh --remove <N>` from the clone root (`docs/team.md`, "Removing worktrees"). When it keeps one, deal with the reason it gives (push or deliberately discard your own work), and report it to the lead if you can't. Don't remove a worktree any other way.
+
 ## Delegating
 
 Keep for yourself the judgment: reading the issue and enough code to plan, the approach and the split into slices with the files each owns, every open decision, the handoff packets, integrating the slices, the pull request description, and answers to findings you disagree with.

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/mission-victory.txt
 game_seed 433
 crt_seed 1433
 view_seed 2433
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 9a1849e84a066435 b6c17ec896b9d39b 75fe75466f66fe55
 2 9db24d57a0ad9fad 429e20beb6c13164 45faf5d9fc10de84
 3 101042fabcddae85 7be26df85c0a2d83 5158d6fa10acde84

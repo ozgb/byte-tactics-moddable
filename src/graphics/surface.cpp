@@ -320,11 +320,15 @@ void FlipScreen(void)
             out.pitch = frame.pitch;
             out.pixels = frame.pixels;
             HarnessFrameDrawn(bmp->pixels, bmp->pitch, bmp->width, bmp->height, d->entries);
+            DisplayLogCursorDrawing();
             DrawCursor(d, bmp);
             DisplayLogFrameEnd(d);
             BlitSurface(&out, bmp, 0, 0);
-            if (d->cursorThreadEnabled != 0 && d->cursorOverlayEnabled != 0)
+            if (d->cursorThreadEnabled != 0 && d->cursorOverlayEnabled != 0) {
                 DrawSurface(bmp, d->saveMouse1, d->x, d->y);
+                if (d->cursorSprite != nullptr)
+                    DisplayLogCursorRestored(bmp->pixels, d->x, d->y, d->x + d->saveMouse1->width, d->y + d->saveMouse1->height);
+            }
             host_frame_unlock(HOST_FRAME_FRONT);
         } else if (lr == HOST_FRAME_LOST) {
             RestoreSurfacesInline(d);

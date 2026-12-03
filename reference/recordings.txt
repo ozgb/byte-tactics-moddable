@@ -60,8 +60,10 @@ b9424c107b6b11d69e199d106248aa9e476927d5b30692e0851f8993c6fa6118  848560  refere
 879df79a54602b1839ba2da443b3a1ebd9f6dd0b07e0ab0bce0cbbc83070d55d  457236  reference/presentation/eight-pincushion-teams/scopes.txt.xz  recordings-87
 02f177b0fc9a17d927217b387523e406ac67fec4bb6df74a1083dd9e2ac0d92a  665828  reference/presentation/features-forest-fire/presentation.bin.xz  recordings-02
 d350025cefc3eb49ae9712dd01ab763b3f6f60679643124434784bdea5b1b5b8  142292  reference/presentation/features-forest-fire/scopes.txt.xz  recordings-d3
+131d2cc1919700d8573f4cda99014390ae547040bddc2bd315f14443809c6901  2348  reference/presentation/frontend-endgame/presentation.bin.xz  recordings-13
+4cac31810c676a941f9af8eb792544f3a9ad25ad2e59052e73d7c626c567f4d7  6124  reference/presentation/frontend-endgame/scopes.txt.xz  recordings-4c
 01171aae49da1ce9670fb69eb8460caa3ff5aab9342d87aebc2dff1d661dfcf0  3676  reference/presentation/frontend-skirmish/presentation.bin.xz  recordings-01
-52cfab75338989d85c3afda88d2badade5a91767c64e0ae47722b554418512bb  7924  reference/presentation/frontend-skirmish/scopes.txt.xz  recordings-52
+72783232d27afd7cc929c680c428d7f32e56b9c82f08ef238496015d0bd59792  7868  reference/presentation/frontend-skirmish/scopes.txt.xz  recordings-72
 eb9102121749ae88ef67b5aa6643210bc3cfadaf2ce5a3caddb65c326529444f  24344  reference/presentation/hailstorm-los-off/presentation.bin.xz  recordings-eb
 7d5e046b927e705d431a46dbb01d06360d4687783375d1bfaaa3734e9b08e506  4948  reference/presentation/hailstorm-los-off/scopes.txt.xz  recordings-7d
 9b97993949f7012a94181bbb55ecaa36ded760c59d844fc3d42227a96f1a932d  23460  reference/presentation/load-midgame/presentation.bin.xz  recordings-9b

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 584b2eb1b4d01a62df35e1288f7276f9eb3edfd9
+commit f48e95c851f9beb323bad338019a47c039ca51fc
 scenario reference/scenarios/orders-air.txt
 game_seed 303
 crt_seed 1303
 view_seed 2303
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 2c3195214d89af18 d424642e70cc8795 9077f43d84acb598
 2 14f95c4cb5f62c4e e85103a10e7e1b6d 9a7e0652b41331c7
 3 0b4ef899d1a696fa df18c44ff8281871 80369a2fb41331c7

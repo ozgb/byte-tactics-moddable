@@ -196,8 +196,9 @@ the data does not hold, and fewer start positions than slots. The module is told
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
 test-mode scenario that does not start at the menus begins in, where the module's first frame is that match's first frame.
 `PRESENTATION_MATCH_ENDED` is on the frame whose ticks ended the match, for either kind. After it the module is in its menus
-again with `view` null, in the same session (no `Shutdown`, no `Load`); in a test-mode run the run ends after that frame. Every
-other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
+again with `view` null, in the same session (no `Shutdown`, no `Load`); a test-mode run ends at the tick that ends the match
+unless its scenario has `after_end` (`docs/scenario-format.md`, section 2), and then it goes on for that many frames, the
+`PRESENTATION_MATCH_ENDED` frame and the menus' frames after it. Every other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
 
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
 pictures, the models, the fonts, the sounds, the menu layouts) through the 13 read calls of the files service (`interfaces/files.h`,
@@ -211,11 +212,8 @@ loaded definitions of units, weapons and features by the indices the view gives 
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
-- **The cursor's restore.** In a session that starts at the menus, each frame from frame 4 on starts with a `pixels screen`
-  item that puts back the pixels the previous frame's cursor hid (`docs/display-log.md`, "Draws on the game's other
-  threads"). The host makes it from the pixels it has drawn, and the module draws nothing for it; a `Pixels` call for
-  exactly that rectangle is left out. The host's pixels of a target named for a picture file of the game's data (a name
-  ending in `.PCX`) start as that file's picture, as the game's do.
+- **The pictures of the game's data files.** The host's pixels of a target named for a picture file of the game's data (a
+  name ending in `.PCX`) start as that file's picture, as the game's do.
 
 ## 6. What the gate decides
 
@@ -224,5 +222,4 @@ view and the input in, and those four out. The stored data is `reference/display
 `reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands`, in the 14 scenarios each
 has.
 
-A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`). The cursor's restore
-item (section 5) is not among what it is judged on: the host makes it.
+A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

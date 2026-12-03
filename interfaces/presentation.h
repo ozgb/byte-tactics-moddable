@@ -102,7 +102,7 @@ enum PresentationMatchEvent {
     PRESENTATION_MATCH_NONE = 0,
     // A match has loaded: this is its first frame and the view is its own; the module started it with StartMatch, or the run began in it (a test-mode scenario that does not start at the menus), and the event is the same.
     PRESENTATION_MATCH_LOADED = 1,
-    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on, and in a test-mode run the run ends after this frame.
+    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on; a test-mode run ends after this frame unless its scenario has `after_end`.
     PRESENTATION_MATCH_ENDED = 2
 };
 

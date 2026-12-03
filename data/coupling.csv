@@ -2017,7 +2017,7 @@ harness,platform,call,EnterHarnessTestMode,1
 harness,platform,call,GetAllocLock,1
 harness,platform,call,GetMemSetValue,1
 harness,platform,call,GetTickRate,1
-harness,platform,call,HarnessTestMode,24
+harness,platform,call,HarnessTestMode,25
 harness,platform,call,IsMemSet,1
 harness,platform,call,LoadFontByName,1
 harness,platform,call,LoadObject3d,1
@@ -2305,7 +2305,7 @@ harness,presentation,call,DitherRectangle,1
 harness,presentation,call,DrawCircle,1
 harness,presentation,call,DrawDashedCircle,1
 harness,presentation,call,DrawDebrisProjectedNative,1
-harness,presentation,call,DrawFrame,2
+harness,presentation,call,DrawFrame,1
 harness,presentation,call,DrawFrameBlended,1
 harness,presentation,call,DrawFrameGray,1
 harness,presentation,call,DrawFrameLit,1
@@ -4416,6 +4416,7 @@ platform,harness,call,DdTerrain,1
 platform,harness,call,DdText,1
 platform,harness,call,DisplayLogFont,1
 platform,harness,call,DlFree,1
+platform,harness,call,HarnessEndGameTicks,1
 platform,harness,call,PhCommandSend,1
 platform,harness,call,PhFeedDone,1
 platform,harness,call,PhInterfaceConsole,1
@@ -5654,6 +5655,8 @@ presentation,harness,call,DisplayLogCircle,1
 presentation,harness,call,DisplayLogClear,1
 presentation,harness,call,DisplayLogClearFrame,1
 presentation,harness,call,DisplayLogCopy,1
+presentation,harness,call,DisplayLogCursorDrawing,1
+presentation,harness,call,DisplayLogCursorRestored,1
 presentation,harness,call,DisplayLogDashed,1
 presentation,harness,call,DisplayLogDebris,1
 presentation,harness,call,DisplayLogDither,1

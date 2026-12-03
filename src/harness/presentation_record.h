@@ -21,6 +21,7 @@ void PrEvent(int tick, const ViewMessage* message);
 unsigned PrRadar(int tick, unsigned kind, const unsigned char* bytes, unsigned size);
 void PrPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropped);
 void PrLoadBegins();
+void PrMatchEnds();
 int PrHasView();
 void PrSound(const char* line);
 int PrFrame(unsigned number, unsigned tick, unsigned steps);

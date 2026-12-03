@@ -450,7 +450,10 @@ hash from the offset basis over what a phase row hashes (`gameTick`, the two ran
 then, with no reset, what the `world` row hashes. The reference writes it after `ExpireEyeballs`, at the end of
 `RunGameSteps`. The display timer of the shown player (`Player` +0xf8) is hashed as the frame drawn after the
 step leaves it (advanced by 30 when it is below the tick), the value the next tick starts from: the reference advances it in
-that frame and moddable in the step (#170). The harness puts the timer back after the row. A re-implementation that keeps the order of its own phases is judged on this row alone
+that frame and moddable in the step (#170). The harness puts the timer back after the row. With
+`steps_per_frame` above 1 a tick inside a pass keeps the advance instead, as no frame follows it, and after the
+pass's last row the harness takes the latest such advance back if the same player is still shown and the timer
+has reached the tick, so that the drawn frame makes it again and draws the new incomes. A re-implementation that keeps the order of its own phases is judged on this row alone
 (`tools/reference.py --check --end-of-tick` on moddable). A dump tick gets one more block, `tick`, with the
 same lines as the `meteors` block, read at the end of the step.
 

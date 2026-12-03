@@ -862,7 +862,7 @@ def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tup
             except tracediff.Error as e:
                 return name, run_error(e, module is not None)
             except SaverError as e:
-                return name, RunError(str(e).strip().splitlines()[0])
+                return name, RunError(saver_text(e))
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, result in pool.map(one, names):
@@ -953,6 +953,13 @@ def host_line(log: str) -> str | None:
     lines = re.findall(r"^(?:testpresent|testmode|presentation)\b[^\n]*", log, re.M)
     fatal = [line.strip() for line in lines if not NOT_FATAL.search(line)]
     return fatal[-1][:300] if fatal else None
+
+
+def saver_text(error: SaverError) -> str:
+    """The text of a saver's failure: its first line, then the run's `FAIL` line and its `logs and screenshots` line."""
+    lines = str(error).strip().splitlines() or ["the saver failed"]
+    kept = [line.strip() for line in lines[1:] if line.startswith("FAIL ") or line.startswith("logs and screenshots:")]
+    return "; ".join([lines[0], *kept])
 
 
 def run_error(error: tracediff.Error, module: bool) -> RunError:

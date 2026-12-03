@@ -135,6 +135,8 @@ command by `--secret-env` and never written to disk (see Credentials).
   wine can't start it) answers with an `error` and a `reason` (`host-runtime` or `host-replayer`) and no other text, and the
   gate's timeout with an `error` and `reason: host-timeout`; a recording that failed to run has its own `reason` in the
   result, which says whether the fault is the host's or the module's.
+  A presentation request whose run played no scenario to its end (each one failed, a saver's failure included) answers
+  with an `error` and `reason: no-run`, never a verdict.
   The result is the one of `docs/module-abi.md` section 15: `verdict` `equal` when every scenario and recording is
   equal.
   A core request is `/srv/outbox/ID/core` (an x86_64 Linux executable), `/srv/outbox/ID/module.wasm` (its

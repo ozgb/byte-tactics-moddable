@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T18:25:04+00:00",
+ "generated": "2026-12-03T19:25:04+00:00",
  "interfaces": 148,
  "core_pin": 64,
  "milestones": {
@@ -787,10 +787,10 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7387418491"
     },
     "completeness": {
-     "head": "0901ae5",
-     "round": 2,
-     "at": "2026-12-03T08:57:55Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7372985013"
+     "head": "8febceb",
+     "round": 3,
+     "at": "2026-12-03T18:46:00Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7388643494"
     }
    }
   },

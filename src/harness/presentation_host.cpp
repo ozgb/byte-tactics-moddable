@@ -391,12 +391,13 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
     }
     unsigned tail = ViewTailHeaderBytes();
     unsigned more = out->unitCount * (unsigned)sizeof(ViewUnitMore) + out->orderCount * (unsigned)sizeof(unsigned int);
+    unsigned trailer = ViewTrailerBytes();
     unsigned without = ViewSerializedSize(out);
     if (size < without) {
         *error = "the view's length is not the one its counts give";
         return 0;
     }
-    memcpy(&out->baseWidth, s + (without - tail - more), tail);
+    memcpy(&out->baseWidth, s + (without - trailer - tail - more), tail);
     if (out->cellCount > VIEW_MAX_CELLS) {
         *error = "a count of the view is above its table's capacity";
         return 0;
@@ -424,7 +425,8 @@ int PhViewDeserialize(const unsigned char* s, unsigned size, PlayerView* out, co
     at += tail;
     at = Take(at, out->unitsMore, out->unitCount * (unsigned)sizeof(ViewUnitMore));
     at = Take(at, out->orderFlags, out->orderCount * (unsigned)sizeof(unsigned int));
-    Take(at, out->cells, out->cellCount * (unsigned)sizeof(unsigned short));
+    at = Take(at, out->cells, out->cellCount * (unsigned)sizeof(unsigned short));
+    Take(at, &out->chatNames, trailer);
     return 1;
 }
 

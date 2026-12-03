@@ -781,6 +781,16 @@ void DisplayLogShard(void* dst, Vec3* offset, DebrisPiece* piece, const short* a
     DlEnd();
 }
 
+void DisplayLogCursorDrawing()
+{
+    DlCheckPixelsNow();
+}
+
+void DisplayLogCursorRestored(const unsigned char* pixels, int x0, int y0, int x1, int y1)
+{
+    DlSettleRect(pixels, x0, y0, x1, y1);
+}
+
 void DisplayLogWritten(Surface* surface)
 {
     if (surface == nullptr)

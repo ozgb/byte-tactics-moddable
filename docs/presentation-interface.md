@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.5). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.6). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -36,7 +36,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
 | `Shutdown` | once, after the last frame, outside the tick | nothing |
 
-`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.5):
+`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.6):
 
 | Field | Meaning |
 | --- | --- |
@@ -47,7 +47,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `interfaceType` | The interface type the session starts with, the game's setting: 0 left click, 1 right click. The options dialog's own writes are the module's state, and the view does not hold the type. |
 | `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
 | `difficulty` | The match's difficulty, since 1.4: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it (game type 1: Easy, Medium and Hard order different lists of types), and the view does not hold the difficulty. |
-| `side` | The viewed player's side, since 1.5: its position in the game's side data (0 to 4, the order that `PresentationPlayer.side` names are looked up in), for a match that starts the session, whether from a scenario's setup or from a saved game. It decides the side's layout layer of the in-game interface (frame 2) and the side's light bars (frame 3), which no input of frames 1 to 3 otherwise carries (the view is null until frame 4). 0 for a session that starts at the menus: there the module knows the side from its own `StartMatch` record, and the field is not read. |
+| `side` | The viewed player's side, since 1.6: its position in the game's side data (0 to 4, the order that `PresentationPlayer.side` names are looked up in), for a match that starts the session, whether from a scenario's setup or from a saved game. It decides the side's layout layer of the in-game interface (frame 2) and the side's light bars (frame 3), which no input of frames 1 to 3 otherwise carries (the view is null until frame 4). 0 for a session that starts at the menus: there the module knows the side from its own `StartMatch` record, and the field is not read. |
 
 The input of a frame:
 
@@ -55,7 +55,7 @@ The input of a frame:
 | --- | --- | --- |
 | `frame`, `tick`, `steps` | the frame's number, the tick counter when it is drawn, and the ticks run since the frame before | `docs/display-log.md`, "Frames" |
 | `view` | the `PlayerView` at the end of the frame's last tick, read-only, valid while `Frame` runs; null while no match is loaded | `docs/view.md` |
-| `events` | the sim events raised since the last frame that reach the viewer, every kind, each with its tick; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
+| `events` | the sim events raised since the last frame that reach the viewer, every kind, each with the tick counter when it was raised: one of the frame's ticks, or `tick - steps` for one raised between two frames; the match load's have tick 0 and come with the first frame after the load | `docs/sim-events.md`, `docs/presentation-recordings.md` |
 | `radar` | the snapshots of the radar events among `events`, in their order; a radar event's argument 0 is its snapshot's index here | `docs/sim-events.md`, `SIM_EVENT_RADAR_UNITS` and `SIM_EVENT_RADAR_MAPPED` |
 | `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
@@ -64,7 +64,22 @@ The input of a frame:
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
 kinds that carry a player or a unit kept only when they reach the viewer. The view's `messages` are the events of the
-frame's last tick of the kinds that table lists.
+frame's last tick of the kinds that table lists; in a frame of one tick, also those raised between the two frames.
+
+**Events raised between two frames.** The interface raises sim events outside a tick, while it handles input (the event
+log's phase `outside`, `docs/events-log.md`). Such an event comes in the input of the first frame drawn after the next
+tick, ahead of that tick's events, and its `tick` is the tick counter when it was raised, which is `tick - steps` of that
+frame input: the tick before the frame's first. A module tells it from the events of the frame's ticks by that alone, and
+it matters for a speech line: its line is queued before the frame's speech step, which draws from the view stream. In
+`ui-keys` the speech event of frame 96 has tick 92 (the frame's tick is 93), and the `view` record of tick 93 is 7, where a
+module that queues the line with the events of tick 93 makes it 6; `ui-build-menu` frame 66 (tick 63) is the same, 4
+against 3. A loaded game's first frame follows the same rule: the events raised
+after the saved tick counter is restored and before the first tick have that count (900 in `load-midgame`).
+
+**The size of a frame's input.** A frame's input with its arrays (`inputs`, `events`, `radar` and each snapshot's bytes, `poses`) takes
+at most 327680 bytes, the scratch area it is put in (`docs/module-abi.md`, sections 2.1 and 17). The largest in the stored
+recordings is 194016 bytes: the load's frame of `console-burnall-big-map`, whose events carry the load's radar snapshots of the
+largest map. A host that cannot fit a frame's input in that bound ends the run.
 
 **The load's frame.** The events raised while the tick counter is 0 (the match load's, and any raised between the load and
 the first tick) each come with tick 0 in the input of the first frame drawn after they are raised: the frame that draws what
@@ -162,8 +177,10 @@ judged.
 log's records (`docs/ui-log.md`, "Format") each have a call: `Scroll`, `View` (the draws from the view stream), `Select`, `Group` and `Groupsel`. The values are
 plain: `Select`, `Group` and `Groupsel` take the units as an array of indices and a count, and the host writes the list in
 ascending order, so a module may pass them in any order. A frame can span several ticks (`steps`), and the module steps
-its camera and its view stream once for each: `Scroll` and `View` take the tick, and the module makes them for tick 1 and
-for each tick of the frame where the value differs from its last call; the other records are stamped by the host with the
+its camera and its view stream once for each: `Scroll` and `View` take the tick. The module makes `Scroll` for the match's
+first tick (tick 1, or the saved tick plus 1 in a loaded game: 901 in `load-midgame`, 151 in `load-targets`) and for each
+tick of the frame where the scroll differs from its last call, and `View` for each tick of the frame where the count of
+draws differs from its last call, the first compared with 0; the other records are stamped by the host with the
 tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start, below.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
@@ -192,8 +209,9 @@ the data does not hold, and fewer start positions than slots. The module is told
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
 test-mode scenario that does not start at the menus begins in, where the module's first frame is that match's first frame.
 `PRESENTATION_MATCH_ENDED` is on the frame whose ticks ended the match, for either kind. After it the module is in its menus
-again with `view` null, in the same session (no `Shutdown`, no `Load`); in a test-mode run the run ends after that frame. Every
-other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
+again with `view` null, in the same session (no `Shutdown`, no `Load`); a test-mode run ends at the tick that ends the match
+unless its scenario has `after_end` (`docs/scenario-format.md`, section 2), and then it goes on for that many frames, the
+`PRESENTATION_MATCH_ENDED` frame and the menus' frames after it. Every other frame has `PRESENTATION_MATCH_NONE`. The module's state outlives the match.
 
 **The view and the files.** The view is not an import: it is the `view` of the frame input. The module reads game data (the
 pictures, the models, the fonts, the sounds, the menu layouts) through the 13 read calls of the files service (`interfaces/files.h`,
@@ -207,11 +225,8 @@ loaded definitions of units, weapons and features by the indices the view gives 
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
-- **The cursor's restore.** In a session that starts at the menus, each frame from frame 4 on starts with a `pixels screen`
-  item that puts back the pixels the previous frame's cursor hid (`docs/display-log.md`, "Draws on the game's other
-  threads"). The host makes it from the pixels it has drawn, and the module draws nothing for it; a `Pixels` call for
-  exactly that rectangle is left out. The host's pixels of a target named for a picture file of the game's data (a name
-  ending in `.PCX`) start as that file's picture, as the game's do.
+- **The pictures of the game's data files.** The host's pixels of a target named for a picture file of the game's data (a
+  name ending in `.PCX`) start as that file's picture, as the game's do.
 
 ## 6. What the gate decides
 
@@ -220,5 +235,4 @@ view and the input in, and those four out. The stored data is `reference/display
 `reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands`, in the 14 scenarios each
 has.
 
-A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`). The cursor's restore
-item (section 5) is not among what it is judged on: the host makes it.
+A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

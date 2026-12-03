@@ -14,8 +14,8 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 109 scenarios take 131 MiB packed (1,953 MiB unpacked). `--check` compares each run's two
-files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256, and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings").
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 110 scenarios take 131 MiB packed (1,961 MiB unpacked). `--check` compares each run's two
+files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256 and by the release that holds it (one release for the files each regeneration changed), and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings"). `tools/recordings.py push` uploads a new release through the bwai sandbox's `gh-release` on a host that has it, and with `gh`, only ever adding, on a host that does not.
 
 ## presentation.bin
 
@@ -48,7 +48,7 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 1 | The byte `F` |
-| 1 | 1 | `matchEvent`: a `PresentationMatchEvent` (0 none, 1 loaded; 2 ended is never written, see below) |
+| 1 | 1 | `matchEvent`: a `PresentationMatchEvent` (0 none, 1 loaded, 2 ended; see below) |
 | 2 | 1 | View mode: 0 no view, 1 whole, 2 delta, 3 same |
 | 3 | 1 | Reserved, 0 |
 | 4 | 4 | `frame`, the frame's number, the one of the display log |
@@ -112,13 +112,16 @@ snapshots and poses neither older version has. `tools/presentationrec.py` and `t
 - 3, same: nothing follows, and the view is the previous frame's.
 
 The first frame with a view holds it whole, and every later frame holds a delta or the same. Once a view exists, every later
-frame has one, because a run draws one match. A frame drawn between two ticks (`steps` 0) holds the view of the frame before
-it, in mode 3.
+frame has one until the match ends, because a run draws one match: the frames after the one with `matchEvent` 2 (below) have
+none. A frame drawn between two ticks (`steps` 0) holds the view of the frame before it, in mode 3.
 
 **matchEvent.** A frame has `matchEvent` 1 (`PRESENTATION_MATCH_LOADED`) when it is the first with a view: the first frame
 after the match's first tick, not the last frame of tick 0, since the view of tick 0 is not written (the frames before it draw
-the loading screen). A run ends at the tick that ends the match and draws no frame after it, so no frame has
-`PRESENTATION_MATCH_ENDED`.
+the loading screen). A frame has `matchEvent` 2 (`PRESENTATION_MATCH_ENDED`) when its tick ended the match: the frame the tick
+that ends the match draws, which still holds that tick's view. Only a run with `after_end` (`docs/scenario-format.md`,
+section 2) draws it; the others end at that tick and draw no frame after it. The frames after it are the fade, the end-of-game
+statistics and the menus: no view (mode 0, so `frontend` scope), no tick (`steps` 0) and the tick that ended the match.
+`frontend-endgame` is the stored recording that has one.
 
 **The sim events** of a frame are the sim events of every tick run since the frame before that reach the viewer, each with
 its tick, in the order the ticks raised them. They are every kind of `docs/sim-events.md`: the particles, smoke, shake and
@@ -127,6 +130,17 @@ when it reaches the viewer, by the rule of `docs/view.md`, "Messages"; the other
 that table are the view's `messages`, and the last tick's are also in the frame's view. An event of more than six
 arguments takes two records, as in `messages`: the second has flag bit 15 set and carries arguments 6 to 11. A frame with no
 tick has none, except the load's frame (below).
+
+**Events raised between two frames.** An event raised outside a tick once the tick counter is above 0 (the event log's phase
+`outside`, `docs/events-log.md`: the interface handling input, and in a loaded game what runs after the saved count is
+restored and before the first tick) comes with the first frame drawn after the next tick, ahead of that tick's events, kept by
+the same rule, and with the tick counter when it was raised: the frame's `tick` minus its `steps`, the tick before the frame's
+first. That tick marks it: an event of the frame's ticks has one of them. In `ui-keys` frame 96 (tick 93) holds a speech event
+of tick 92, in `ui-build-menu` frame 66 (tick 63) three events of tick 62, and in `load-midgame` and `load-targets` the first
+frame with a view (tick 901 and 151) holds those of tick 900 and 150, a radar snapshot among them, whose head has the same
+tick. A speech line raised so is queued before the frame's speech step, which draws from the view stream, so a module that
+took it for an event of the frame's tick would draw in another order (`docs/presentation-interface.md`, "Events raised
+between two frames").
 
 **The load's events.** The events raised while the tick counter is 0 (the match load's, and any raised after the load and
 before the first tick) are each in the first frame the run draws after the event is raised, with the tick 0, kept by the
@@ -189,8 +203,8 @@ whole log is judged by `reference/sounds` and the frames' own digests by this fi
 ## A load
 
 A load of a match resets the recorder and the scope rule's match flag: the frames after it have no view (mode 0, frontend
-scope) until the first tick, and the first view after it is whole and has `matchEvent` 1. A run holds one match, so no
-stored recording has a second.
+scope) until the first tick, and the first view after it is whole and has `matchEvent` 1. The end of a match clears the scope
+rule's match flag after its frame. A run holds one match, so no stored recording has a second.
 
 ## What a run with a recording does
 

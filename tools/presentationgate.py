@@ -22,7 +22,8 @@ Per scope the comparison is (docs/presentation-gate.md, "The four scopes"):
 
 A scenario and scope line is `equal` or `differs: <first difference>`, the difference named by its frame, tick and item.
 `--list` prints, for each scenario, its frames and the number of them in which each scope holds an item. Exit status of --check: 0 every
-compared scope equal, 1 a difference, 2 an error.
+compared scope equal, 1 a difference, 2 an error. A scenario the host cannot run to its end prints one line, `error (<the host's
+message>)` or, when the module ended it, `refused (<the refusal>)`, and the others still run.
 """
 
 from __future__ import annotations
@@ -111,6 +112,20 @@ class Difference:
             where.append(f"tick {self.tick}")
         where.append(f"item {self.item}")
         return f"{', '.join(where)}: {self.what}"
+
+
+@dataclass
+class RunError:
+    """A scenario the host could not run to its end: the host's message, and the module's refusal when the module ended it."""
+
+    text: str
+    refusal: str | None = None
+
+    def __str__(self) -> str:
+        return f"refused ({self.refusal})" if self.refusal else f"error ({self.text})"
+
+
+Result = dict[str, Difference | None | str] | str | RunError
 
 
 @dataclass
@@ -454,40 +469,6 @@ def drop_item(text: str, frame: int, index: int) -> str:
     return "\n".join(lines)
 
 
-CURSOR_BOXES = {"cursornormal": (0, 0, 10, 20), "cursorhourglass": (-6, -9, 7, 10)}
-CURSOR_RESTORE_FROM = 4
-
-
-def drop_cursor_restores(text: str) -> tuple[str, int]:
-    """The display list `text` without the cursor's restore item of each frame from frame 4: the `pixels screen` item, before the
-    frame's first item that is not a `pixels` item, whose rectangle is the previous frame's cursor box (the cursor line's
-    position plus the cursor's box). Also the number dropped."""
-    out: list[str] = []
-    dropped = 0
-    leading = False
-    box: tuple[int, int, int, int] | None = None
-    wanted: tuple[int, int, int, int] | None = None
-    for line in text.split("\n"):
-        words = line.split(" ")
-        if words[0] == "frame":
-            leading = True
-            wanted = box if int(words[1]) >= CURSOR_RESTORE_FROM else None
-        elif words[0] == "cursor":
-            offsets = CURSOR_BOXES.get(words[1].rsplit(":", 1)[-1]) if len(words) >= 4 and words[1] != "-" else None
-            box = None
-            if offsets is not None:
-                x, y = int(words[2]), int(words[3])
-                box = (max(x + offsets[0], 0), max(y + offsets[1], 0), min(x + offsets[2], 640), min(y + offsets[3], 480))
-        elif words[0] not in ("picture", "pixels"):
-            leading = False
-        elif words[0] == "pixels" and leading and wanted is not None and words[1] == "screen" and tuple(map(int, words[2:6])) == wanted:
-            dropped += 1
-            wanted = None
-            continue
-        out.append(line)
-    return "\n".join(out), dropped
-
-
 def dependent_pair(frame: displaylog.Frame) -> tuple[int, int] | None:
     """The indexes of two adjacent items of a frame that depend on each other (one target, overlapping areas) and differ."""
     for i, (a, b) in enumerate(zip(frame.items, frame.items[1:])):
@@ -826,26 +807,28 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
             if mutate is not None:
                 mutate(where / "feed")
             feed = where / "feed"
-        try:
-            with saved_put(exe, scenario, game_dir) as put:
-                got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
-        except SaverError as e:
-            failed = Difference(None, None, "saver", str(e))
-            return {scope: failed for scope in (*scopes, "display")}
+        with saved_put(exe, scenario, game_dir) as put:
+            got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
     return judge(stored, got, scopes, native=native)
 
 
 def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
                   jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext
-                  ) -> dict[str, dict[str, Difference | None | str] | str]:
-    """The result of each scenario in `names`: each scope's result, or a note that the scenario is left out."""
-    results: dict[str, dict[str, Difference | None | str] | str] = {}
+                  ) -> dict[str, Result]:
+    """The result of each scenario in `names`: each scope's result, a note that the scenario is left out, or the error that
+    ended its run (a run that fails does not stop the others)."""
+    results: dict[str, Result] = {}
 
-    def one(name: str) -> tuple[str, dict[str, Difference | None | str] | str]:
+    def one(name: str) -> tuple[str, Result]:
         if native and name in LEFT_OUT:
             return name, LEFT_OUT[name]
         with slot():
-            return name, check_scenario(exe, name, game_dir, scopes, native, module)
+            try:
+                return name, check_scenario(exe, name, game_dir, scopes, native, module)
+            except tracediff.Error as e:
+                return name, run_error(e, module is not None)
+            except SaverError as e:
+                return name, RunError(saver_text(e))
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, result in pool.map(one, names):
@@ -853,14 +836,18 @@ def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tup
     return results
 
 
-def report(names: list[str], results: dict[str, dict[str, Difference | None | str] | str]) -> tuple[bool, list[str]]:
-    """(whether every compared scope is equal, the report: a line for each scenario and scope)."""
+def report(names: list[str], results: dict[str, Result]) -> tuple[bool, list[str]]:
+    """(whether every compared scope is equal, the report: a line for each scenario and scope, one for a scenario that failed)."""
     lines: list[str] = []
     ok = True
     for name in names:
         result = results[name]
         if isinstance(result, str):
             lines.append(f"{name}: left out ({result})")
+            continue
+        if isinstance(result, RunError):
+            lines.append(f"{name}: {result}")
+            ok = False
             continue
         for scope, value in result.items():
             lines.append(f"{name} {scope}: {render(value)}")
@@ -877,33 +864,78 @@ def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, 
     return report(names, check_results(exe, game_dir, names, scopes, native, module, jobs, slot))
 
 
-def result_json(names: list[str], results: dict[str, dict[str, Difference | None | str] | str]) -> dict:
+def result_json(names: list[str], results: dict[str, Result]) -> dict:
     """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
 
-    A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it."""
+    A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
+    ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
+    `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
+    ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the reason
+    `no-run`."""
+    errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
+    refused = [e.refusal for e in errors.values() if e.refusal]
+    if refused:
+        return {"format": 1, "verdict": "refused", "refusal": refused[0]}
+    if errors and not any(isinstance(results[name], dict) for name in names):
+        return {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"}
     scopes: dict[str, str | dict] = {}
     for name in names:
         result = results[name]
-        if isinstance(result, str):
+        if not isinstance(result, dict):
             continue
         for scope, value in result.items():
             if isinstance(value, Difference) and not isinstance(scopes.get(scope), dict):
                 scopes[scope] = {"scenario": name, "frame": value.frame, "tick": value.tick, "scope": scope, "item": value.item}
             else:
                 scopes.setdefault(scope, "equal")
-    verdict = "equal" if all(v == "equal" for v in scopes.values()) and scopes else "differs"
-    return {"format": 1, "verdict": verdict, "scopes": scopes}
+    verdict = "equal" if all(v == "equal" for v in scopes.values()) and scopes and not errors else "differs"
+    result: dict = {"format": 1, "verdict": verdict, "scopes": scopes}
+    if errors:
+        result["failed"] = [{"scenario": name, "error": e.text} for name, e in errors.items()]
+    return result
+
+
+def run_log(error: tracediff.Error, remove: bool = True) -> str:
+    """The wine logs of the run that `error` reports (empty when it names none); with `remove` the run's directory is removed."""
+    found = re.search(r"logs and screenshots: (.+)/", str(error))
+    if not found:
+        return ""
+    directory = ROOT / found[1]
+    log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
+    if remove:
+        shutil.rmtree(directory, ignore_errors=True)
+    return log
 
 
 def refusal_line(error: tracediff.Error) -> str | None:
     """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
-    found = re.search(r"logs and screenshots: (.+)/", str(error))
-    if not found:
-        return None
-    directory = ROOT / found[1]
-    log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
-    shutil.rmtree(directory, ignore_errors=True)
-    return refusal_of(log)
+    return refusal_of(run_log(error))
+
+
+NOT_FATAL = re.compile(r"^testmode: allocations|^testpresent: .*(?: ignored|StartMatch refused)")
+
+
+def host_line(log: str) -> str | None:
+    """The host's last fatal message in a run's log (a `testpresent:`, `testmode:` or `presentation` line), or None."""
+    lines = re.findall(r"^(?:testpresent|testmode|presentation)\b[^\n]*", log, re.M)
+    fatal = [line.strip() for line in lines if not NOT_FATAL.search(line)]
+    return fatal[-1][:300] if fatal else None
+
+
+def saver_text(error: SaverError) -> str:
+    """The text of a saver's failure: its first line, then the run's `FAIL` or `ERROR` line and its `logs and screenshots` line."""
+    lines = str(error).strip().splitlines() or ["the saver failed"]
+    kept = [line.strip() for line in lines[1:] if line.startswith(("FAIL ", "ERROR ", "logs and screenshots:"))]
+    return "; ".join([lines[0], *kept])
+
+
+def run_error(error: tracediff.Error, module: bool) -> RunError:
+    """The RunError of a scenario whose run `error` reports: the host's message, and with a module its refusal. A module's run
+    directory is removed; a native run keeps its logs and screenshots."""
+    log = run_log(error, remove=module)
+    exited = re.search(r"the game exited with code \d+", str(error))
+    text = host_line(log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip() else "the run failed")
+    return RunError(text, refusal_of(log) if module else None)
 
 
 def refusal_of(log: str) -> str | None:
@@ -966,6 +998,8 @@ def main() -> int:
         print("\n".join(lines))
         if args.out is not None:
             write_result(args.out, result_json(names, results))
+        if any(isinstance(r, RunError) for r in results.values()):
+            return 2
         return 0 if ok else 1
     except tracediff.Error as e:
         print(f"presentationgate: {e}", file=sys.stderr)

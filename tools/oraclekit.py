@@ -281,7 +281,7 @@ KIT_MODES = ("100644", "100755")
 def tracked(root: Path, prefix: str) -> list[tuple[str, str]]:
     """The (path, mode) of every file in HEAD's tree under a path (the path itself for a file), sorted."""
     if prefix == recordings.TREE or prefix.startswith(recordings.TREE + "/"):
-        return sorted((path, "100644") for _, _, path in head_manifest(root) if path == prefix or path.startswith(prefix + "/"))
+        return sorted((path, "100644") for _, _, path, _ in head_manifest(root) if path == prefix or path.startswith(prefix + "/"))
     out = git(root, "ls-tree", "-r", "-z", "HEAD", "--", prefix)
     rows = []
     for record in out.split("\0")[:-1]:
@@ -302,7 +302,7 @@ def head_manifest(root: Path) -> list[recordings.Entry]:
 def blob(root: Path, path: str) -> bytes:
     """The bytes of a file as HEAD holds it, not as the working tree does; a recording is read from the working tree and must hash as HEAD's manifest says."""
     if path.startswith(recordings.TREE + "/"):
-        want = {p: sha for sha, _, p in head_manifest(root)}.get(path)
+        want = {p: sha for sha, _, p, _ in head_manifest(root)}.get(path)
         file = root / path
         if want is None or not file.is_file() or recordings.sha256_of(file) != want:
             raise Refusal("refused: %s is missing or differs from %s: run `%s`" % (path, recordings.MANIFEST, recordings.FETCH_COMMAND))

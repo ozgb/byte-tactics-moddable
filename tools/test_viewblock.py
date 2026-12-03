@@ -18,10 +18,15 @@ BLIP = "<HBB3i"
 MESSAGE = "<HH6I"
 TAIL = "<II" + "320s" + "I"
 UNIT_MORE = "<" + "IBBH" * 3 + "4H2I"
+TRAILER = "<320s4x"
 
 
 def tail(cells=0, width=64):
     return struct.pack(TAIL, width, 48, b"".join(f"p{i}".encode().ljust(32, b"\0") for i in range(10)), cells)
+
+
+def trailer():
+    return struct.pack(TRAILER, b"".join(f"c{i}".encode().ljust(32, b"\0") for i in range(10)))
 
 
 def unit_more(n):
@@ -56,6 +61,7 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(vb.header_size(), struct.calcsize(HEAD))
         self.assertEqual(lay["ViewUnitMore"].size, struct.calcsize(UNIT_MORE))
         self.assertEqual(vb.tail_size(), struct.calcsize(TAIL))
+        self.assertEqual(vb.trailer_size(), struct.calcsize(TRAILER))
 
     def test_constants_come_from_the_header(self):
         self.assertEqual(vb.capacity("units"), vb.constants()["VIEW_MAX_UNITS"])
@@ -65,7 +71,7 @@ class LayoutTest(unittest.TestCase):
 class DecodeTest(unittest.TestCase):
     def block(self, x=1024, sight=b""):
         grid = (len(sight), 1) if sight else (0, 0)
-        return header(grid=grid, counts=(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) + players() + unit(x) + sight + tail() + unit_more(7)
+        return header(grid=grid, counts=(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) + players() + unit(x) + sight + tail() + unit_more(7) + trailer()
 
     def test_paths_and_values(self):
         got = dict(vb.decode(self.block()))
@@ -80,15 +86,17 @@ class DecodeTest(unittest.TestCase):
         paths = [p for p, _ in vb.decode(self.block(sight=b"\x00\x02"))]
         self.assertLess(paths.index("players[9].metal"), paths.index("units[0].id"))
         self.assertEqual(paths.index("sight[1]") + 1, paths.index("baseWidth"))
-        self.assertEqual(paths[-1], "unitsMore[0].orderCount2")
+        self.assertEqual(paths[paths.index("chatNames[0].name[0]") - 1], "unitsMore[0].orderCount2")
+        self.assertEqual(paths[-1], "chatNames[9].name[31]")
 
     def test_the_tail_and_the_tables_after_it(self):
         counts = (2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         data = (header(counts=counts) + players() + unit(1) + unit(2) + b"\0" * 3 * vb.element_size("orders")
-                + tail(cells=2) + unit_more(11) + unit_more(12) + struct.pack("<3I", 0x100, 0, 5) + struct.pack("<2H", 0x8001, 7))
+                + tail(cells=2) + unit_more(11) + unit_more(12) + struct.pack("<3I", 0x100, 0, 5) + struct.pack("<2H", 0x8001, 7) + trailer())
         got = dict(vb.decode(data))
         self.assertEqual((got["baseWidth"], got["baseHeight"], got["cellCount"]), (64, 48, 2))
         self.assertEqual(got["playerNames[3].name[1]"], ord("3"))
+        self.assertEqual((got["chatNames[3].name[0]"], got["chatNames[3].name[1]"]), (ord("c"), ord("3")))
         self.assertEqual((got["unitsMore[1].nextCargo"], got["orderFlags[2]"], got["cells[0]"]), (12, 5, 0x8001))
         self.assertNotIn("unitsMore[2].nextCargo", got)
         self.assertNotIn("cells[2]", got)
@@ -97,12 +105,12 @@ class DecodeTest(unittest.TestCase):
 
     def test_the_cell_count_caps_at_the_capacity(self):
         data = header() + players() + tail(cells=99999999)
-        self.assertEqual(vb.serialisation_size(data) - len(data), 2 * vb.capacity("cells"))
+        self.assertEqual(vb.serialisation_size(data) - len(data), 2 * vb.capacity("cells") + vb.trailer_size())
 
     def test_debris_geometry_tables(self):
         counts = (0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0)
         data = (header(counts=counts) + players() + struct.pack("<3i", 1, -2, 3)
-                + struct.pack(FACE, 0, 2, 2, 0, 0, 0, 5) + struct.pack("<2H", 0, 7) + b"logo".ljust(32, b"\0") + tail())
+                + struct.pack(FACE, 0, 2, 2, 0, 0, 0, 5) + struct.pack("<2H", 0, 7) + b"logo".ljust(32, b"\0") + tail() + trailer())
         got = dict(vb.decode(data))
         self.assertEqual(got["debrisVertices[0].y"], -2)
         self.assertEqual(got["debrisFaces[0].frame"], 5)
@@ -120,15 +128,17 @@ class DecodeTest(unittest.TestCase):
         data = full[:-2]
         paths = [p for p, _ in vb.decode(data)]
         self.assertEqual(paths[-2:], ["sight[0]", "sight[1]"])
-        self.assertEqual(vb.serialisation_size(data) - len(data), 2 + vb.tail_size() + vb.element_size("unitsMore"))
+        self.assertEqual(vb.serialisation_size(data) - len(data), 2 + vb.tail_size() + vb.element_size("unitsMore") + vb.trailer_size())
 
     def test_the_counts_cap_at_the_capacity(self):
         data = header(counts=(0, 0, 0, 99999, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-        self.assertEqual(vb.serialisation_size(data), vb.header_size() + 10 * struct.calcsize(PLAYER) + 5001 * struct.calcsize(BLIP) + struct.calcsize(TAIL))
+        self.assertEqual(vb.serialisation_size(data), vb.header_size() + 10 * struct.calcsize(PLAYER) + 5001 * struct.calcsize(BLIP) + struct.calcsize(TAIL)
+                         + struct.calcsize(TRAILER))
 
     def test_the_sight_grid_caps_at_the_cell_limit(self):
         data = header(grid=(4096, 4096))
-        self.assertEqual(vb.serialisation_size(data) - vb.header_size() - 10 * struct.calcsize(PLAYER) - struct.calcsize(TAIL), 1048576)
+        self.assertEqual(vb.serialisation_size(data) - vb.header_size() - 10 * struct.calcsize(PLAYER) - struct.calcsize(TAIL)
+                         - struct.calcsize(TRAILER), 1048576)
 
 
 class DiffTest(unittest.TestCase):

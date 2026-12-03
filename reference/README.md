@@ -160,6 +160,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The chat line: a `+` console command | none: the console scenarios cover the commands as `console` lines, and the reference hook in `CmdATM` changes the code of other functions of its file |
 | The defeated player's dialog: stop watching (PLAYERS_LEAVE_GAME) | none: a scenario needs the local commander to die and the game to go on |
 | The menus before the battle: the main menu to a skirmish, the map from the list, an option changed | frontend-skirmish |
+| The end of a match: the fade, the end-of-game statistics, and Main Menu back to the main menu | frontend-endgame |
 
 ## Event logs
 
@@ -187,14 +188,29 @@ counted. `--traces` copies the files the reference branch wrote into `reference/
 naming the frame (or the line) that differs; the report line is `presentation recordings: K of M equal, ...`. A stored
 recording with no scenario fails, and a scenario with none stored is only counted. `--traces` plays every scenario with
 `-testrecord` on the reference branch, and copies the two files into `reference/presentation/`, xz compressed
-(preset 9 extreme). The recordings are not in git: `reference/recordings.txt` lists each one's sha256, size and path,
-and the files are GitHub release assets named by their sha256 (release `recordings-<first two hex digits>`). `uv run
-tools/recordings.py fetch` places them (through a cache shared by all worktrees, `~/.cache/bt-recordings`), `check`
-verifies them, and `push` uploads what a regeneration changed and rewrites the manifest: run it after `--traces` and commit
-the manifest. A branch that regenerates recordings and meets a moddable that changed the manifest merges `origin/moddable`,
-keeps its own recordings, and runs `push` again (the manifest is rewritten from the files on disk, so it cannot conflict
-by hand). The gate cache key covers the manifest, not the files. Format and meaning in [docs/presentation-recordings.md](../docs/presentation-recordings.md);
-`tools/presentationrec.py` reads a recording.
+(preset 9 extreme). The recordings are not in git: `reference/recordings.txt` lists each one's sha256, size, path and
+release tag, and the files are GitHub release assets named by their sha256. `uv run tools/recordings.py fetch` places them
+(through a cache shared by all worktrees, `~/.cache/bt-recordings`) and `check` verifies them.
+
+`push` uploads what a regeneration changed and rewrites those lines of the manifest: run it after `--traces` and commit the
+manifest. One push makes one release, which holds only the recordings whose hash the manifest does not name (more than 1000
+make a second one); its tag, `recordings-<hash of the assets' hashes>`, comes from its content, and with nothing changed a
+push makes none. A line it leaves alone keeps its release, among them the `recordings-<first two hex digits of the sha256>`
+releases made before #1535. A release is never overwritten or deleted: older commits and other branches download from it.
+How `push` uploads depends on the host. With the [bwai sandbox](https://github.com/ozgb/bubblewrap-ai)'s append-only
+`gh-release` on `PATH`, it uploads through that and nothing else: a refusal from it is an error. On a host without
+`gh-release` it uploads with `gh`, signed in with rights to the repository: it makes the release when the tag has none
+(titled with the tag, with no notes, not marked latest), uploads only the assets the release lacks, without `--clobber`,
+and stops at a draft release, at an asset of one of those names with another size, or at one that never finished
+uploading. Nothing on that path edits or deletes a release or an asset, but only the tool sees to it: the broker's
+append-only guarantee does not apply there. On both paths every new tag points at one fixed commit that no branch contains
+(`ANCHOR` in `tools/recordings.py`), so an ordinary fetch does not bring the tags along.
+
+A branch that regenerates recordings and meets a moddable that changed the manifest merges `origin/moddable`, takes
+moddable's manifest (`git checkout origin/moddable -- reference/recordings.txt`), regenerates with `--traces` if moddable
+changed any recording, and runs `push` again. `push` writes the manifest from the files on disk, so a recording that is not
+there loses its line. The gate cache key covers the manifest, not the files. Format and meaning in
+[docs/presentation-recordings.md](../docs/presentation-recordings.md); `tools/presentationrec.py` reads a recording.
 
 ## Traces
 
@@ -389,6 +405,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | eight-greenhaven | judged | - |
 | eight-pincushion-teams | judged | - |
 | features-forest-fire | judged | - |
+| frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
@@ -507,7 +524,7 @@ pool plays every scenario once in WASM and once native (each line ends its name 
 the sound logs, frames, saves, block pointer scans and fuel are judged per mode and their lines start with the mode),
 and it exits 0 only when both modes do. The first difference in either mode stops every run of the pool, and its `DIFF`
 line names the mode. `--tier` is still one mode, unless it is given `--both-modes` too.
-`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 46 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
+`--check --modules NAME[,NAME...]` (also `tools/playtest.py --modules`) passes `-modules=NAME[,NAME...]` to every game, so only the named modules run in WASM and the rest as native code: the isolated tier is `--tier --modules NAME`. It is never a gate pass: the gate cache neither stores nor answers it, and the result line names the modules (`gate tier passed: 47 scenarios equal at <sha> (modules: features)`). With `--both-modes` the native half still runs every module native; it cannot be combined with `--native-modules`.
 Every game run of a `--check` holds one of the machine's run slots for its whole run: `bt-gate-slot-<i>` files in `$XDG_RUNTIME_DIR`
 (`/tmp` without it), each taken with `flock`, so that a slot is free again when its holder dies. There are half the CPUs of them, at most
 `GATE_SLOTS` (10, beside `MAX_PARALLEL`; `BT_GATE_SLOTS` overrides), and all the gates on the machine together play at most that
@@ -739,8 +756,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 46 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,861 ticks of the 381,571 that the suite's 103 scenarios play (10.4%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 47 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 39,931 ticks of the 398,301 that the suite's 110 scenarios play (10.0%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -778,6 +795,10 @@ control group and the scrolling; the share dialog), and so of the interface even
 menu. `ui-debug-keys` (#1130) is in it by hand for the same reason, 80 ticks: it is the only scenario of the debug
 hotkeys, and so of PLAYERS_SET_STORE and UNITS_FORGET_ATTACKER from the interface.
 
+`frontend-endgame` (#1498) is in it by hand, 30 ticks and the 127 frames after them: it is the only scenario that reaches
+the end of a match (`RunEndGameState`, the fade and the statistics screen, which `data/coverage.csv` shows no scenario
+entering before it) and the harness's `after_end`.
+
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
 scenarios it takes, with their players, ticks and new lines, and their lines and functions as a share of the union of every
@@ -800,6 +821,7 @@ upper bound. Replay parts pick their recordings from it.
 | console-sight | 2 | 200 |
 | console-units | 2 | 300 |
 | eight-full-moon | 8 | 9000 |
+| frontend-endgame | 2 | 30 |
 | hailstorm-los-off | 2 | 150 |
 | load-midgame | 0 | 900 |
 | load-targets | 0 | 300 |

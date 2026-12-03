@@ -9569,6 +9569,48 @@ void LoadInputsSelfTest()
     delete table;
 }
 
+void LoadHolderAddressSelfTest()
+{
+    printf("load holders in load data\n");
+    ResetBlock();
+    ReplayClearFailure();
+    ReplayLoadsReset();
+    const unsigned regionSize = 4096;
+    const unsigned base = 0x10100000;
+    unsigned char* region = (unsigned char*)calloc(regionSize, 1);
+    unsigned char* cob = (unsigned char*)calloc(64, 1);
+    unsigned char* model = (unsigned char*)calloc(64, 1);
+    LoadDataAttach(region, base, regionSize, nullptr);
+    LoadDataRegisterBytes(cob, 64);
+    LoadDataRegisterBytes(model, 64);
+    ReplayLoadNote(RL_COB, "scripts\\ARM.COB", cob, 64);
+    ReplayLoadNote(RL_MODEL, "objects3d\\arm.3do", model, 64);
+    UnitDef* defs = (UnitDef*)Fresh(2 * (unsigned)sizeof(UnitDef));
+    g_game->defs = defs;
+    g_game->unitDefCount = 2;
+    void** types = (void**)Fresh(2 * (unsigned)sizeof(void*));
+    g_game->types = (Object3do**)types;
+    defs[1].data = (void*)LoadAddress(cob);
+    types[1] = (void*)LoadAddress(model);
+    Check((unsigned char*)defs[1].data != cob && (unsigned char*)types[1] != model, "the holders keep load addresses, not the loaders' pointers");
+    ReplayObjectTable* table = new ReplayObjectTable;
+    ReplayText name;
+    Check(ReplayAddLoadName(name, *table, RL_COB, cob + 20) && strcmp(name.Data(), "UnitDef#1+20") == 0, "a unit type that holds a script's load address holds the script");
+    name.Clear();
+    Check(ReplayAddLoadName(name, *table, RL_MODEL, model + 52) && strcmp(name.Data(), "UnitDef#1+52") == 0, "and a Game.types element that holds a model's load address holds the model");
+    Check(ReplayFailure() == nullptr, "neither fails the run");
+    ReplayClearFailure();
+    name.Free();
+    delete table;
+    ReplayLoadsReset();
+    LoadDataUnregister(cob);
+    LoadDataUnregister(model);
+    LoadDataAttach(nullptr, 0, 0, nullptr);
+    free(cob);
+    free(model);
+    free(region);
+}
+
 void LoadBindSelfTest()
 {
     printf("load binds\n");
@@ -10378,6 +10420,7 @@ int SelfTest(const char* file)
     BlobSelfTest();
     SharedBlobSelfTest();
     LoadInputsSelfTest();
+    LoadHolderAddressSelfTest();
     LoadBindSelfTest();
     LoadFormSelfTest();
     LoadRefusalSelfTest();

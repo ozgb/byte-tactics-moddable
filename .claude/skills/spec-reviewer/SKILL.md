@@ -10,6 +10,8 @@ You review a spec that someone else wrote: never review your own. A spec passes 
 
 Every revision goes through phase 2 again (its diff is enough) before it's pushed. Sign each verdict `Spec reviewer:`, and end it with a line `approve`, or `changes` followed by the list.
 
+For a presentation part (#1287 to #1290), whoever posts a verdict on btm also comments its progress line on the part's issue here (`docs/presentation-gate.md`, "Reporting progress"): stage `source-review` for phase 2, `completeness` for phase 1, with the round and the reviewed head.
+
 ## Phase 2: leakage
 
 Run it as a fresh agent: a subagent whose prompt holds the spec's path, the source files of the subsystem (from `data/subsystems.csv`) and this section.

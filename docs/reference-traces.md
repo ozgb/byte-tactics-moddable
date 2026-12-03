@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v76` is the fixed target for anyone writing a new
+The git tag `reference-traces-v79` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v76`**.
+code as a base. This page names the current tag: **`reference-traces-v79`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v76`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v76
+git checkout reference-traces-v79
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -124,7 +124,7 @@ diff mine.txt reference/traces/skirmish2.txt
 
 The digest file starts with a header (`bt-digest 10`, trace format, commit,
 scenario, seeds, `fpu_control_word`), then one `<tick> <digest> <state> <view>` line per
-tick. Your header must agree with the stored one except for `commit`. The
+tick. Your header must agree with the stored one except for `commit` and `fpu_control_word`, which names the recording machine's x87 control word. The
 first differing tick is where your engine first diverges.
 
 `digest` folds every row of the tick, so it also judges the order of the phases inside it. `state` is the `tick` row alone,
@@ -139,7 +139,7 @@ dumps with `tools/tracediff.py`:
 
 ```sh
 export WINEARCH=win64
-git checkout reference-traces-v76
+git checkout reference-traces-v79
 uv run tools/reference.py HEAD                                # build build/reference/HEAD/TotalA.exe
 uv run tools/tracediff.py --traces ref/trace.txt mine/trace.txt   # first tick and phase that differ
 uv run tools/tracediff.py --dumps ref/dump.txt mine/dump.txt --at <tick> <phase>
@@ -213,7 +213,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v76`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v79`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -221,7 +221,7 @@ the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `re
 `reference-traces-v54`, and the kit at `interfaces-v66`, on the commit of `reference-traces-v55`, pairs with it, as do the kits at `interfaces-v67` and
 `interfaces-v68`, the kit at `interfaces-v69`, on the commit of `reference-traces-v56`, pairs with it, as does the kit at `interfaces-v70`,
 and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs with it, as do the kits at `interfaces-v72` and
-`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kits from `interfaces-v90` to `interfaces-v92`, on the commit of `reference-traces-v60`, pair with it, the kits from `interfaces-v93` to `interfaces-v96`, on the commit of `reference-traces-v61`, pair with it, the kits from `interfaces-v97` to `interfaces-v98`, on the commit of `reference-traces-v62`, pair with it, the kits from `interfaces-v99` to `interfaces-v101`, on the commit of `reference-traces-v63`, pair with it, and the kit `interfaces-v102`, on the commit of `reference-traces-v64`, pairs with it, the kits from `interfaces-v103` to `interfaces-v113`, on the commit of `reference-traces-v65`, pair with it, the kits from `interfaces-v114` to `interfaces-v116`, on the commit of `reference-traces-v66`, pair with it, the kits from `interfaces-v117` to `interfaces-v118`, on the commit of `reference-traces-v67`, pair with it, the kits from `interfaces-v119` to `interfaces-v127` pair with `reference-traces-v68`, the kits from `interfaces-v128` to `interfaces-v129` with `reference-traces-v69`, the kits from `interfaces-v130` to `interfaces-v135` with `reference-traces-v70`, the kits from `interfaces-v136` to `interfaces-v138` with `reference-traces-v71`, the kit `interfaces-v139` with `reference-traces-v72`, the kit `interfaces-v140` with `reference-traces-v73`, the kits from the next `interfaces` tag after v140 to `interfaces-v143` with `reference-traces-v74`, the kits from `interfaces-v144` to `interfaces-v145` with `reference-traces-v75`, and the kits from the next `interfaces` tag after v145, on the commit of `reference-traces-v76`, pair with it, until the next `reference-traces` tag.
+`interfaces-v73`, and the kits from `interfaces-v74` to `interfaces-v87`, on the commit of `reference-traces-v58`, pair with it. The kits from `interfaces-v88` to `interfaces-v89`, on the commit of `reference-traces-v59`, pair with it, the kits from `interfaces-v90` to `interfaces-v92`, on the commit of `reference-traces-v60`, pair with it, the kits from `interfaces-v93` to `interfaces-v96`, on the commit of `reference-traces-v61`, pair with it, the kits from `interfaces-v97` to `interfaces-v98`, on the commit of `reference-traces-v62`, pair with it, the kits from `interfaces-v99` to `interfaces-v101`, on the commit of `reference-traces-v63`, pair with it, and the kit `interfaces-v102`, on the commit of `reference-traces-v64`, pairs with it, the kits from `interfaces-v103` to `interfaces-v113`, on the commit of `reference-traces-v65`, pair with it, the kits from `interfaces-v114` to `interfaces-v116`, on the commit of `reference-traces-v66`, pair with it, the kits from `interfaces-v117` to `interfaces-v118`, on the commit of `reference-traces-v67`, pair with it, the kits from `interfaces-v119` to `interfaces-v127` pair with `reference-traces-v68`, the kits from `interfaces-v128` to `interfaces-v129` with `reference-traces-v69`, the kits from `interfaces-v130` to `interfaces-v135` with `reference-traces-v70`, the kits from `interfaces-v136` to `interfaces-v138` with `reference-traces-v71`, the kit `interfaces-v139` with `reference-traces-v72`, the kit `interfaces-v140` with `reference-traces-v73`, the kits from the next `interfaces` tag after v140 to `interfaces-v143` with `reference-traces-v74`, the kits from `interfaces-v144` to `interfaces-v145` with `reference-traces-v75`, the kits from `interfaces-v146` to `interfaces-v149` with `reference-traces-v76`, the kits from `interfaces-v150` to `interfaces-v151` with `reference-traces-v77`, the kits from `interfaces-v152` to `interfaces-v153` with `reference-traces-v78`, and the kits from the next `interfaces` tag after v153, on the commit of `reference-traces-v79`, pair with it, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -554,7 +554,10 @@ and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs 
 - `reference-traces-v73` (#1491): the 109 scenarios of v72 unchanged, with the presentation recordings moved out of git to release assets: `reference/recordings.txt` names each by sha256, and `tools/recordings.py fetch` places them. Its kit is `interfaces-v140`.
 - `reference-traces-v74` (#1401): the 109 scenarios of v73 with their digests, sounds, UI logs, events, frames, display digests, views, saves and scope digests unchanged (each stored trace's `commit` line names the reference build that made it), and every presentation recording new: version 3 of `docs/presentation-recordings.md`, v73's header with each frame's sim events of every kind that reaches the viewer (the match load's in the first frame after the load), its radar snapshots and its in-tick poses, for `PresentationFrameInput` 1.3. The core gate's vectors are those of v73. Its kit is the next `interfaces` tag after v140.
 - `reference-traces-v75` (#1497, #1504): the 109 scenarios of v74 unchanged; the core gate's host vectors in `reference/core` are new. Its kits are `interfaces-v144` and `interfaces-v145`.
-- `reference-traces-v76` (#1507, #1508): the 109 scenarios of v75 with their UI logs, events, frames, display digests and scope digests unchanged; every stored trace has new digest and `view` columns and the same `state` column; the two saves are rewritten; every stored view and presentation recording is new: view 2.3 (`ViewExplodedPiece.unitDefIndex` is the unit type at the piece's break-off, kept for its life) and the recording header's `difficulty` field (`PresentationLoad` 1.4, `docs/presentation-recordings.md`). The sound log `reference/sounds/los-radar-cloak.txt` is stored now: the reference build writes it with this run (an earlier run's was empty, and this page's earlier scope check exempted the scenario for that); its counts and hashes equal the unchanged `sc` column, and the gate no longer exempts the scenario. Its kit is the next `interfaces` tag after v145.
+- `reference-traces-v76` (#1507, #1508): the 109 scenarios of v75 with their UI logs, events, frames, display digests and scope digests unchanged; every stored trace has new digest and `view` columns and the same `state` column; the two saves are rewritten; every stored view and presentation recording is new: view 2.3 (`ViewExplodedPiece.unitDefIndex` is the unit type at the piece's break-off, kept for its life) and the recording header's `difficulty` field (`PresentationLoad` 1.4, `docs/presentation-recordings.md`). The sound log `reference/sounds/los-radar-cloak.txt` is stored now: the reference build writes it with this run (an earlier run's was empty, and this page's earlier scope check exempted the scenario for that); its counts and hashes equal the unchanged `sc` column, and the gate no longer exempts the scenario. Its kits are `interfaces-v146` to `interfaces-v149`.
+- `reference-traces-v77` (#1498): the 109 scenarios of v76 and `frontend-endgame` (the menus of `frontend-skirmish` to a skirmish, `iwin` at tick 30, then with `after_end` the fade, the statistics screen and Main Menu back to the main menu: 30 ticks and 431 frames, the first stored recording with `PRESENTATION_MATCH_ENDED` and frames after the end of its match), with its digests, setup log, display digest, UI log, sound log, interface commands, events and presentation recording, and a place in the gate tier. The display recorder leaves out the put-back of the pixels under the software cursor (`docs/display-log.md`, "The cursor's restore"), so `frontend-skirmish`'s display digest and scope digests are new; its presentation recording is unchanged. The other scenarios' files are those of v76 except the `commit` line of each stored trace (and its `fpu_control_word` line, which names the recording machine's x87 control word), and the core gate's vectors are those of v76. Its kits are `interfaces-v150` to `interfaces-v151`.
+- `reference-traces-v78` (#1535): the 110 scenarios of v77 and all their stored files unchanged, the presentation recordings included; each line of `reference/recordings.txt` gains the tag of the release that holds its file. The lines carried over name the releases `recordings-<first two hex digits of the sha256>` that already hold them; a later regeneration makes one release for the files it changes (`reference/README.md`, "Presentation recordings"). The core gate's vectors are those of v77. Its kit is the next `interfaces` tag after v151.
+- `reference-traces-v79` (#1513): the 110 scenarios of v78 with their UI logs, events, frames, display digests, scope digests and sound logs unchanged; every stored trace has new digest and `view` columns and the same `state` column, every stored view and the two saves are rewritten, and every `presentation.bin` is new: view 2.4 (`PlayerView.chatNames`, each player's `fullName`, the trailer of S, `sizeof(PlayerView)` 17393792) and an event raised between two frames recorded with the tick counter it was raised at, the frame's `tick - steps` (`ui-keys` frame 96, `ui-build-menu` frame 66, the first frame with a view of `load-midgame` and `load-targets`; `PresentationEvent.tick`, presentation 1.5). Its kit is the next `interfaces` tag after v153.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

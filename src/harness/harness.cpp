@@ -196,6 +196,12 @@ static char s_loadName[64];
 static int s_loadLine = 0;
 static int s_frontend = 0;
 static int s_frontendLine = 0;
+static unsigned s_afterEnd = 0;
+static int s_afterEndLine = 0;
+static bool s_matchOver = false;
+static unsigned s_framesAfterEnd = 0;
+static char s_menuDecidedKey[32];
+static int s_menuDecidedLine = 0;
 static int s_playerSlots = 0;
 static int s_playerSlotsLine = 0;
 static char s_decidedKey[32];
@@ -771,7 +777,7 @@ static void CheckInputs()
         const ScriptedInput* in = &s_inputs[i];
         if (in->tick > s_ticks)
             FailLine(in->lineNo, "has a tick after the last tick", "input", "");
-        if (in->frame != 0 && in->tick == s_ticks)
+        if (in->frame != 0 && in->tick == s_ticks && s_afterEndLine == 0)
             FailLine(in->lineNo, "names a frame after the last tick", "input", ", the run ends when that tick has run");
         if (in->tick == 0 && !s_frontend)
             FailLine(in->lineNo, "names a frame before tick 1", "input", ", which needs frontend 1");
@@ -878,7 +884,7 @@ static void HarnessFrameEnd(unsigned tick)
             DeliverScriptedInput(in);
         }
     }
-    if (s_framesAtTick > last + STOPPED_FRAME_LIMIT) {
+    if (!s_matchOver && s_framesAtTick > last + STOPPED_FRAME_LIMIT) {
         char msg[100];
         sprintf(msg, "testmode: no tick ran for %u frames after tick %u\n", (unsigned)STOPPED_FRAME_LIMIT, tick);
         DlFlush();
@@ -975,6 +981,10 @@ static void ReadKey(int lineNo, const char* key, char* value)
     if (s_decidedLine == 0 && KeyIsDecidedByLoad(key) && strlen(key) < sizeof s_decidedKey) {
         strcpy(s_decidedKey, key);
         s_decidedLine = lineNo;
+    }
+    if (s_menuDecidedLine == 0 && KeyIsDecidedByLoad(key) && strcmp(key, "console") != 0 && strlen(key) < sizeof s_menuDecidedKey) {
+        strcpy(s_menuDecidedKey, key);
+        s_menuDecidedLine = lineNo;
     }
     if (s_loadAhead && KeyIsDecidedByLoad(key))
         return;
@@ -1136,6 +1146,13 @@ static void ReadKey(int lineNo, const char* key, char* value)
             FailLine(lineNo, "is a second frontend line", key, "");
         s_frontend = ParseRange(lineNo, key, value, 1);
         s_frontendLine = lineNo;
+    } else if (strcmp(key, "after_end") == 0) {
+        if (s_afterEndLine != 0)
+            FailLine(lineNo, "is a second after_end line", key, "");
+        s_afterEnd = ParseRange(lineNo, key, value, 1000);
+        if (s_afterEnd < 1)
+            FailLine(lineNo, "must be from 1 to 1000", key, "");
+        s_afterEndLine = lineNo;
     } else if (strcmp(key, "order") == 0)
         ReadOrder(lineNo, value);
     else if (strcmp(key, "spawn") == 0)
@@ -1251,12 +1268,13 @@ static void CheckFrontendScenario()
 {
     if (s_loadLine != 0)
         FailLine(s_loadLine, "cannot be set by a scenario with frontend 1", "load", ", the menus set up the match");
-    if (s_decidedLine != 0)
-        FailLine(s_decidedLine, "cannot be set by a scenario with frontend 1", s_decidedKey, ", the menus set up the match");
+    if (s_menuDecidedLine != 0)
+        FailLine(s_menuDecidedLine, "cannot be set by a scenario with frontend 1", s_menuDecidedKey, ", the menus set up the match");
     if (s_ticks == 0)
         Fail("testmode: scenario needs a ticks line\n");
     CheckFrames();
     CheckInputs();
+    CheckConsoles();
     for (int i = 0; i < s_roundTripCount; i++) {
         if (s_roundTrips[i] > s_ticks)
             Fail("testmode: a roundtrip line has a tick after the last tick\n");
@@ -1265,6 +1283,8 @@ static void CheckFrontendScenario()
 
 static void CheckScenario()
 {
+    if (s_afterEndLine != 0 && s_stepsPerFrame != 1)
+        FailLine(s_afterEndLine, "needs steps_per_frame 1", "after_end", ", the match ends at the end of a frame's one tick");
     if (s_frontend) {
         CheckFrontendScenario();
         return;
@@ -2482,6 +2502,12 @@ void HarnessAfterStep()
     int gameOver = (g_game->endGameFlags & 4) != 0 || g_game->endGameVictory != 0;
     if (!gameOver && (unsigned)g_game->ticks < s_ticks) {
         s_interfaceOpen = true;
+        return;
+    }
+    if (gameOver && s_afterEndLine != 0) {
+        s_interfaceOpen = true;
+        s_matchOver = true;
+        PrMatchEnds();
         return;
     }
     char msg[64];
@@ -4857,6 +4883,11 @@ void HarnessBeforeStep()
         return;
     s_recordPhase = 0;
     s_interfaceOpen = false;
+    if (s_matchOver) {
+        char msg[100];
+        sprintf(msg, "testmode: a tick ran after the match ended at tick %u\n", s_lastTick);
+        Fail(msg);
+    }
 #if BT_ACCESS_LOG
     AccessLogScope accessWindow(ACCESS_WINDOW_OFF, ACCESS_WINDOW_PENDING);
 #endif
@@ -5195,6 +5226,13 @@ unsigned int __stdcall HarnessMenuTicks(unsigned int live)
     return s_frameClockMs * GetTickRate() / 1000;
 }
 
+unsigned int __stdcall HarnessEndGameTicks(unsigned int live)
+{
+    if (!HarnessTestMode() || !s_matchOver)
+        return live;
+    return HarnessMenuTicks(live);
+}
+
 unsigned int HarnessFrameClockElapsedMs()
 {
     unsigned elapsed = s_frameClockMs - s_frameClockRead;
@@ -5414,7 +5452,6 @@ static void PresentHandOver()
     DlOpen(s_displayAll);
     DlRestart();
     DdHostOpen(s_displayAll);
-    DdCursorRestore(header.map[0] == '\0');
     PhSetDisplayLine(DdFeedLine);
     PresentReopen(&s_sound, s_soundBuffer, sizeof s_soundBuffer, "sound.txt", "bt-sound 1\n");
     PresentReopen(&s_ui, s_uiBuffer, sizeof s_uiBuffer, "ui.txt", "bt-ui 2\n");
@@ -5472,10 +5509,27 @@ static void PresentHandOver()
     host_exit(0);
 }
 
+static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY);
+
 void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY)
 {
     if (!HarnessTestMode())
         return;
+    DisplayFrame(palette, cursor, cursorX, cursorY);
+    if (!s_matchOver)
+        return;
+    s_framesAfterEnd++;
+    if (s_framesAfterEnd == 1)
+        DlSetMatch(0);
+    if (s_framesAfterEnd < s_afterEnd)
+        return;
+    char msg[100];
+    sprintf(msg, "testmode: game over at tick %u, %u frames after it\n", s_lastTick, s_framesAfterEnd);
+    FinishRun(true, msg);
+}
+
+static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY)
+{
     s_frameClockMs += kFrameClockStepMs;
     unsigned tick = GameU32(GAME_TICK);
     if (DlIsOn() != 0 && s_presentPath[0] != '\0' && tick >= 1)
@@ -5609,6 +5663,7 @@ static int s_viewCaptureKind;
 static unsigned s_viewCaptureSlot;
 static ViewRawEvent s_viewEvents[16384];
 static unsigned char s_viewEventLoad[16384];
+static unsigned s_viewEventTick[16384];
 static unsigned s_viewEventCount;
 static unsigned char* s_viewRadar;
 static unsigned s_viewRadarUsed;
@@ -5781,6 +5836,7 @@ static ViewRawEvent* AddViewEvent(unsigned kind, unsigned flags, unsigned tick)
         return nullptr;
     }
     s_viewEventLoad[s_viewEventCount] = (unsigned char)(tick == 0);
+    s_viewEventTick[s_viewEventCount] = tick;
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5859,14 +5915,14 @@ void HarnessViewRadar(unsigned kind, unsigned tick, const unsigned char* bytes, 
     s_viewRadarUsed += size;
 }
 
-static void RecordFrameEvents(unsigned count, unsigned tick)
+static void RecordFrameEvents(unsigned count)
 {
     for (unsigned i = 0; i < count; i++) {
         const ViewRawEvent* e = &s_viewEvents[i];
         if (s_viewEventLoad[i] || !ViewFrameEventReaches(e))
             continue;
         bool radar = ViewIsRadarKind(e->kind) != 0;
-        RecordFrameEvent(e, (int)tick, radar ? s_viewRadar + e->args[0] : nullptr);
+        RecordFrameEvent(e, (int)s_viewEventTick[i], radar ? s_viewRadar + e->args[0] : nullptr);
     }
     s_viewRadarUsed = 0;
 }
@@ -5878,7 +5934,7 @@ static void WriteViewRow()
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
     PrView(s_viewBytes, size);
     if (PrRecording()) {
-        RecordFrameEvents(raw, s_view.tick);
+        RecordFrameEvents(raw);
         ViewScanPoses((int)s_view.tick, 1);
     }
     DlSetMatch(1);

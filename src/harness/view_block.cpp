@@ -34,6 +34,7 @@ void ViewBegin(PlayerView* v)
 {
     memset(v, 0, offsetof(PlayerView, units));
     memset(&v->baseWidth, 0, offsetof(PlayerView, unitsMore) - offsetof(PlayerView, baseWidth));
+    memset(&v->chatNames, 0, ViewTrailerBytes());
 }
 
 ViewUnit* ViewAddUnit(PlayerView* v)
@@ -122,6 +123,11 @@ void ViewSetCells(PlayerView* v, unsigned width, unsigned height)
 unsigned ViewTailHeaderBytes(void)
 {
     return (unsigned)(offsetof(PlayerView, unitsMore) - offsetof(PlayerView, baseWidth));
+}
+
+unsigned ViewTrailerBytes(void)
+{
+    return (unsigned)(sizeof(PlayerView) - offsetof(PlayerView, chatNames));
 }
 
 unsigned ViewSightCells(const PlayerView* v)
@@ -232,7 +238,7 @@ unsigned ViewSerializedSize(const PlayerView* v)
         + v->debrisIndexCount * (unsigned)sizeof(unsigned short) + v->textureCount * (unsigned)sizeof(ViewTexture)
         + v->messageCount * (unsigned)sizeof(ViewMessage) + ViewSightCells(v) + ViewTailHeaderBytes()
         + v->unitCount * (unsigned)sizeof(ViewUnitMore) + v->orderCount * (unsigned)sizeof(unsigned int)
-        + v->cellCount * (unsigned)sizeof(unsigned short);
+        + v->cellCount * (unsigned)sizeof(unsigned short) + ViewTrailerBytes();
 }
 
 static unsigned char* Put(unsigned char* out, const void* from, unsigned bytes)
@@ -264,6 +270,7 @@ unsigned ViewSerialize(const PlayerView* v, unsigned char* out)
     at = Put(at, v->unitsMore, v->unitCount * (unsigned)sizeof(ViewUnitMore));
     at = Put(at, v->orderFlags, v->orderCount * (unsigned)sizeof(unsigned int));
     at = Put(at, v->cells, v->cellCount * (unsigned)sizeof(unsigned short));
+    at = Put(at, &v->chatNames, ViewTrailerBytes());
     return (unsigned)(at - out);
 }
 

@@ -66,9 +66,6 @@ struct Target {
 };
 
 static int s_record = 0;
-static int s_cursorRestore;
-static int s_restoreOn;
-static int s_restoreRect[4];
 static int s_interfaceOverride = 0;
 static int s_sourceWidth, s_sourceHeight;
 static Target* s_cur = nullptr;
@@ -1547,11 +1544,6 @@ void DdPixels(int x0, int y0, const char* picture)
     if (x0 < 0 || y0 < 0 || f->width > s_cur->width || f->height > s_cur->height || x0 > s_cur->width - f->width
         || y0 > s_cur->height - f->height)
         ReplayFail("a pixels item whose picture does not fit its target: ", picture);
-    if (s_restoreOn && strcmp(s_cur->name, "screen") == 0 && x0 == s_restoreRect[0] && y0 == s_restoreRect[1]
-        && x0 + f->width == s_restoreRect[2] && y0 + f->height == s_restoreRect[3]) {
-        s_restoreOn = 0;
-        return;
-    }
     if (s_record != 0) {
         DlPixelsItem(s_cur, x0, y0, f->width, f->height, f->pixelsOrLayers);
         return;
@@ -1986,62 +1978,6 @@ static void ResolvePalette(const char* hash)
     strcpy(s_paletteHash, hash);
 }
 
-void DdCursorRestore(int on)
-{
-    s_cursorRestore = on;
-}
-
-static void MarkCursorRestore(const DlPicture* cursor)
-{
-    Target* t = FindTarget("screen");
-    if (t == nullptr || t->pixels == nullptr)
-        return;
-    int x0 = s_cursorX - cursor->xOffset;
-    int y0 = s_cursorY - cursor->yOffset;
-    int x1 = x0 + cursor->width;
-    int y1 = y0 + cursor->height;
-    x0 = x0 > 0 ? x0 : 0;
-    y0 = y0 > 0 ? y0 : 0;
-    x1 = x1 < t->width ? x1 : t->width;
-    y1 = y1 < t->height ? y1 : t->height;
-    if (x0 >= x1 || y0 >= y1)
-        return;
-    int width = x1 - x0;
-    int height = y1 - y0;
-    unsigned char* background = (unsigned char*)malloc((size_t)width * height);
-    if (background == nullptr)
-        ReplayFail("no memory for the cursor's background", nullptr);
-    for (int y = 0; y < height; y++)
-        memcpy(background + (size_t)y * width, t->pixels + (size_t)(y0 + y) * t->width + x0, (size_t)width);
-    Surface s;
-    SurfaceFor(t, &s, 0, 0, t->width, t->height);
-    DlEnter();
-    DrawFrame(&s, (GafFrame*)cursor->key, s_cursorX, s_cursorY);
-    DlLeave();
-    int left = width, top = height, right = -1, bottom = -1;
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            if (t->pixels[(size_t)(y0 + y) * t->width + x0 + x] == background[(size_t)y * width + x])
-                continue;
-            left = x < left ? x : left;
-            right = x > right ? x : right;
-            top = y < top ? y : top;
-            bottom = y > bottom ? y : bottom;
-        }
-    }
-    DlSnapshot();
-    for (int y = 0; y < height; y++)
-        memcpy(t->pixels + (size_t)(y0 + y) * t->width + x0, background + (size_t)y * width, (size_t)width);
-    free(background);
-    if (right >= left) {
-        s_restoreOn = 1;
-        s_restoreRect[0] = x0 + left;
-        s_restoreRect[1] = y0 + top;
-        s_restoreRect[2] = x0 + right + 1;
-        s_restoreRect[3] = y0 + bottom + 1;
-    }
-}
-
 void DdFrameEnd(void)
 {
     DrawPendingModel();
@@ -2050,9 +1986,6 @@ void DdFrameEnd(void)
     int shown = CursorPicture(&cursor);
     DlFrameEnd((unsigned)s_frameNumber, (unsigned)s_frameTick, (unsigned)s_frameSteps, s_palette, s_frameList,
                shown ? &cursor : nullptr, s_cursorX, s_cursorY);
-    s_restoreOn = 0;
-    if (s_cursorRestore != 0 && shown && s_frameNumber >= 3)
-        MarkCursorRestore(&cursor);
 }
 
 void DdModelLine(const char* line)

@@ -69,7 +69,7 @@ any module is loaded. Modules do not create or grow them.
   | --- | --- | --- |
   | unused, so that address 0 is never an object | below the lowest window (0x10000 in the manifests) | convention |
   | module windows, one per module, `window` bytes each | from each module's `data_base` | `window`, `modules[].data_base` |
-  | scratch area, 65536 bytes | 0xF0000 (983040) | `scratch` = `[base, size]` |
+  | scratch area, 327680 bytes | 0xB0000 (720896), the end of the windows | `scratch` = `[base, size]` |
   | the state block, 32 MiB to 256 MiB | 0x100000 (1048576) | `block_base`, `block_size`, `block_max` |
   | load data, 64 MiB | 0x10100000 (269484032), the block's ceiling | `load_data` = `[base, size]` |
   | the view, 266 pages (17432576 bytes) | 0x14100000 (336592896), the end of the load data | `view` = `[base, size]` |
@@ -79,7 +79,7 @@ any module is loaded. Modules do not create or grow them.
   one, starts where the region below it ends. The presentation memory, when the manifest has one, starts where the view ends, and the last region ends the memory: its base plus its size equals
   `memory_pages * 65536`. The load data's bytes are read-only: the class word table at its
   start, then the load data (section 7.1). The view region is where the host puts the `PlayerView` of a frame
-  for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 8542344 bytes,
+  for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 17393792 bytes,
   which the 266 pages hold, with or without a state block (and so with or without a core: its place does not depend on
   `block_base`). The host writes it before each frame, and a module reads it and never writes it.
   The presentation memory is the 64 MiB that only the presentation module reads and writes (section 17): the host never writes it, no other module touches it, and the module allocates inside it itself, since the ABI gives it no heap.
@@ -94,8 +94,10 @@ any module is loaded. Modules do not create or grow them.
   read and write it through the addresses the engine gives them. A module keeps nothing between
   ticks outside the block (section 12).
 - **The scratch area** is where a native host puts a copy of a slot argument that does not live in
-  the block, for the length of one call (section 7). A module never allocates from it and never
-  keeps an address in it.
+  the block, for the length of one call (section 7), and where the presentation host puts the load record and a frame's
+  input (section 17). A module never allocates from it and never keeps an address in it. It fills the space between the
+  last window and the block, and its 327680 bytes hold the largest frame input of the stored recordings (194016 bytes, the
+  first frame after the load of `console-burnall-big-map`) with 133664 bytes to spare.
 
 ### 2.2 A module's window
 
@@ -1342,7 +1344,7 @@ The values below are read from the files named; they are copied here for orienta
 | `table_slots` | 32 | 16 |
 | `stack_size` | 4096 | 4096 |
 | `block_base`, `block_size`, `block_max` | 1048576 (0x100000), 33554432, 268435456 | none |
-| `scratch` | `[983040, 65536]` (0xF0000) | none |
+| `scratch` | `[720896, 327680]` (0xB0000) | none |
 | `load_data` | `[269484032, 67108864]` (0x10100000) | none |
 | `view` | `[336592896, 17432576]` (0x14100000) | none |
 | `presentation_memory` | `[354025472, 67108864]` (0x151a0000) | none |
@@ -1470,7 +1472,7 @@ goes on into the first archive that holds the directory.
 
 **The memory it reads.** The `view` of a frame input is a `linear` address of a `PlayerView` that the host places in the manifest's `view`
 region (section 2.1), outside the state block and outside every window, at the region's base, and the module reads it and never writes it, as it reads the `inputs` and `events`
-arrays. The host places it there for each frame with or without a core, so the module's place for it never depends on `block_base`. Like every record it is valid for the call alone. What the module keeps between frames is in its window and in the `presentation_memory` region of the manifest (section 2.1), 64 MiB that it allocates itself and that no other module and the host never touch,
+arrays. The host places it there for each frame with or without a core, so the module's place for it never depends on `block_base`. The frame input itself and its arrays (`inputs`, `events`, `radar` and each snapshot's bytes, `poses`) are one after the other from the base of the scratch area, so a frame's input is at most the scratch area's 327680 bytes; the host ends a run whose frame does not fit. Like every record it is valid for the call alone. What the module keeps between frames is in its window and in the `presentation_memory` region of the manifest (section 2.1), 64 MiB that it allocates itself and that no other module and the host never touch,
 and its fuel (section 11) is a budget for a frame, not for a tick.
 
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the

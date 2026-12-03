@@ -10,8 +10,8 @@
 
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
-// Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added.
-#define PRESENTATION_VERSION_MINOR 5
+// Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
+#define PRESENTATION_VERSION_MINOR 6
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -102,7 +102,7 @@ enum PresentationMatchEvent {
     PRESENTATION_MATCH_NONE = 0,
     // A match has loaded: this is its first frame and the view is its own; the module started it with StartMatch, or the run began in it (a test-mode scenario that does not start at the menus), and the event is the same.
     PRESENTATION_MATCH_LOADED = 1,
-    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on, and in a test-mode run the run ends after this frame.
+    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on; a test-mode run ends after this frame unless its scenario has `after_end`.
     PRESENTATION_MATCH_ENDED = 2
 };
 
@@ -200,7 +200,7 @@ struct PresentationInputEvent {
 
 // One sim event of a tick since the last frame, in the order the ticks ran.
 struct PresentationEvent {
-    // The tick that raised the event.
+    // The tick counter when the event was raised: one of the frame's ticks; tick - steps of the frame input for an event raised between two frames, before the frame's ticks ran; 0 for the match load's.
     int tick;
     // The event, as the view's messages hold it.
     ViewMessage message;
@@ -472,9 +472,9 @@ struct SoundCalls {
 
 // What the host records of the interface's own state: the UI log's records (docs/ui-log.md) as plain values, which the host formats, and the requests that are not commands. Hooks: none.
 struct InterfaceCalls {
-    // The scroll record of a tick: the camera scroll in pixels of the map at the end of that tick; a frame that spans several steps steps its camera once for each, and makes the call for tick 1 and for each tick where the scroll differs from the last call.
+    // The scroll record of a tick: the camera scroll in pixels of the map at the end of that tick; a frame that spans several steps steps its camera once for each, and makes the call for the match's first tick (1, or the saved tick plus 1 for a loaded game) and for each tick where the scroll differs from the last call.
     void (__stdcall* Scroll)(int tick, int x, int z);
-    // The view record of a tick: the number of draws made so far from the view random stream, counted from the start of the run, at the end of that tick; made for each tick of the frame where it differs from the last call.
+    // The view record of a tick: the number of draws made so far from the view random stream, counted from the start of the run, at the end of that tick; made for each tick of the frame where it differs from the last call, the first compared with 0.
     void (__stdcall* View)(int tick, int draws);
     // The select record: the local player's selected units, count indices; the host writes them in ascending order, so the module may pass them in any order. The host stamps it with the tick of the frame.
     void (__stdcall* Select)(int count, const int* units);

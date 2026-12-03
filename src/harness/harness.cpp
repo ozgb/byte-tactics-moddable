@@ -5449,6 +5449,7 @@ static void WriteTickRow()
 static ViewWeaponsReport s_viewReport;
 static ViewRawEvent s_viewEvents[16384];
 static unsigned char s_viewEventLoad[16384];
+static unsigned s_viewEventTick[16384];
 static unsigned s_viewEventCount;
 static unsigned char* s_viewRadar;
 static unsigned s_viewRadarUsed;
@@ -5622,6 +5623,7 @@ static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args
         return;
     }
     s_viewEventLoad[s_viewEventCount] = (unsigned char)(g_game->ticks == 0);
+    s_viewEventTick[s_viewEventCount] = (unsigned)g_game->ticks;
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5664,6 +5666,7 @@ static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
     }
     memcpy(s_viewRadar + s_viewRadarUsed, bytes, (unsigned)size);
     s_viewEventLoad[s_viewEventCount] = 0;
+    s_viewEventTick[s_viewEventCount] = (unsigned)g_game->ticks;
     ViewRawEvent* e = &s_viewEvents[s_viewEventCount++];
     memset(e, 0, sizeof *e);
     e->kind = (unsigned short)kind;
@@ -5673,7 +5676,7 @@ static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)
     s_viewRadarUsed += (unsigned)size;
 }
 
-static void RecordFrameEvents(unsigned count, unsigned tick)
+static void RecordFrameEvents(unsigned count)
 {
     unsigned i;
     for (i = 0; i < count; i++) {
@@ -5681,9 +5684,9 @@ static void RecordFrameEvents(unsigned count, unsigned tick)
         if (s_viewEventLoad[i] || !ViewFrameEventReaches(e))
             continue;
         if (e->kind == HEV_RADAR_UNITS || e->kind == HEV_RADAR_MAPPED)
-            RecordFrameEvent(e, (int)tick, s_viewRadar + e->args[0]);
+            RecordFrameEvent(e, (int)s_viewEventTick[i], s_viewRadar + e->args[0]);
         else
-            RecordFrameEvent(e, (int)tick, NULL);
+            RecordFrameEvent(e, (int)s_viewEventTick[i], NULL);
     }
     s_viewRadarUsed = 0;
 }
@@ -5703,7 +5706,7 @@ static void WriteViewRow()
     unsigned size = ViewSerialize(&s_view, s_viewBytes);
     PrView(s_viewBytes, size);
     if (PrRecording()) {
-        RecordFrameEvents(raw, s_view.tick);
+        RecordFrameEvents(raw);
         ViewScanPoses((int)s_view.tick, 1);
     }
     DlSetMatch(1);

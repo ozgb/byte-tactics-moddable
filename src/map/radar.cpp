@@ -713,6 +713,11 @@ static void HarnessRadarUnits(void)
     HarnessEventRadar(HEV_RADAR_UNITS, buffer, (int)size);
 }
 
+void HarnessLoadRadarUnits(void)
+{
+    HarnessRadarUnits();
+}
+
 // FUNCTION: 0x466dc0
 void DrawRadarUnits(void)
 {

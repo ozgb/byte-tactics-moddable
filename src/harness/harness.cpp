@@ -1838,15 +1838,20 @@ void HarnessLoadBegins()
     WriteSetupLog();
 }
 
+static int s_loadRadarOnly;
+
 void HarnessLoadEnded()
 {
     if (HarnessTestMode() && !s_frontend)
         PrMatchLoaded(s_loadLine != 0 ? ((Table_0047ae60*)ScenarioTable())->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
-                      g_game->difficulty);
+                      g_game->difficulty, g_game->players[g_game->playerIndex].info->side);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];
         unsigned count = ViewPageBits(bits, 5001);
         PrSetPageBits(bits, count > 5001 ? 5002 : count);
+        s_loadRadarOnly = 1;
+        HarnessLoadRadarUnits();
+        s_loadRadarOnly = 0;
     }
     if (s_loadEnded != NULL)
         SetEvent(s_loadEnded);
@@ -5010,6 +5015,7 @@ static int EventOpen()
 
 static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args, unsigned count);
 static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size);
+static void ViewRecordLoadRadar(int kind, const unsigned char* bytes, int size);
 
 static void EventHead(int kind, unsigned flags)
 {
@@ -5162,6 +5168,10 @@ void __stdcall HarnessEventRadar(int kind, const unsigned char* bytes, int size)
 {
     static const char digits[] = "0123456789abcdef";
     int i;
+    if (s_loadRadarOnly) {
+        ViewRecordLoadRadar(kind, bytes, size);
+        return;
+    }
     if (!EventOpen())
         return;
     ViewCaptureRadar(kind, bytes, size);
@@ -5631,6 +5641,18 @@ static void ViewCaptureEvent(unsigned kind, unsigned flags, const unsigned* args
         e->args[i] = args[i];
     if (g_game->ticks == 0 && PrRecording() && ViewLoadEventReaches(e))
         RecordFrameEvent(e, 0, NULL);
+}
+
+static void ViewRecordLoadRadar(int kind, const unsigned char* bytes, int size)
+{
+    if (!PrRecording() || size < 0)
+        return;
+    ViewRawEvent load;
+    memset(&load, 0, sizeof load);
+    load.kind = (unsigned short)kind;
+    load.count = 1;
+    load.args[1] = (unsigned)size;
+    RecordFrameEvent(&load, 0, bytes);
 }
 
 static void ViewCaptureRadar(int kind, const unsigned char* bytes, int size)

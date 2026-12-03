@@ -46,6 +46,23 @@ Both roles normally run inside a [bwai sandbox](https://github.com/ozgb/bubblewr
 
 `BT_ROLE` turns on a hook (`tools/role_guard.py`, registered in `.claude/settings.json`) that blocks file edits and history-changing git commands outside the role's own worktrees, for the session and its subagents alike. Sessions without `BT_ROLE` are unaffected.
 
+### Removing worktrees
+
+Build output makes worktrees large, so **whoever made a worktree removes it when its work is done**:
+
+- The lead removes every worktree of an issue (`issue-<N>`, its `-reference` and other suffixed ones, and those its subagents made) once its pull requests have merged, or the issue is closed without one: `tools/worktree.sh --remove <N>`.
+- The maintainer removes `review-<PR>` once the pull request merges or closes: `tools/worktree.sh --remove --pr <PR>`. `review-tip` stays.
+
+**Never remove** a worktree with uncommitted changes to tracked files or untracked files git doesn't ignore, with commits that are neither on a branch of `origin` nor in a merged pull request's head, with a running process in it, or of an issue that is still open (a released claim included). The same holds for every worktree inside it, and a clone or bare repository inside it must have nothing its remotes lack. One exception: the detached checkouts `tools/reference.py` makes under `build/reference/` (`branch`, `HEAD` or a commit hash) are the tool's to discard, so their changed and untracked files don't keep a worktree; their commits do.
+
+The commands check all of this and print why they keep what they keep, so remove worktrees with them, never by hand or with `git worktree remove`. `tools/worktree.sh --prune` applies the same checks to every worktree of the clone, and `--dry-run` only lists what would go, with the total size. The full list of reasons to keep one is at the top of `tools/worktree_remove.py`.
+
+- **Fetch first** (`git fetch origin`): neither run fetches, and a branch whose tip the clone doesn't have vouches for no commit.
+- **A backlog waits for the owner:** before the first `--prune` that would clear a backlog on the owner's host, post `--dry-run`'s list and total, and run it only once the owner agrees.
+- **Use an up-to-date copy of the script.** A `tools/worktree.sh` from before these options reads `--prune` or `--remove` as an issue number and creates a worktree (`.worktrees/issue---prune`, `issue---remove`). While the clone root is behind, update it first, or run the copy in an up-to-date worktree by its path: it acts on the whole clone, and keeps the worktree it runs from.
+
+A worktree kept for work nobody wants (a stray file, an abandoned commit) stays until its owner deals with that work: commit and push it, or discard it on purpose, then remove again.
+
 ## More than one lead
 
 Leads on the human's machines act as the same GitHub account, and a lead on a friend's machine acts as the friend's own (a collaborator on this repository; `docs/remote-lead.md` sets one up). Either way each lead names itself:

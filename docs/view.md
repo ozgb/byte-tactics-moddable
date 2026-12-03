@@ -51,7 +51,7 @@ input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` 
 |---|---|---|
 | `tick` | the tick counter, `game.ticks` (the u32 that every phase row hashes first) | all |
 | `mapWidth`, `mapHeight` | the map's size in cells, the u32 at the game record's `width` and `height` (section 8.2) | all |
-| `baseWidth`, `baseHeight` | the map's full size in cells of 16 pixels, the game record's base size; the `+edge` console command cuts `mapWidth` and `mapHeight` from them | all |
+| `baseWidth`, `baseHeight` | the map's full size in pixels, the game record's base size; the `+edge` console command cuts `mapWidth` and `mapHeight` from them | all |
 | `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
@@ -125,7 +125,7 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
    written cut, "Capacities");
 5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
 6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order;
-7. the trailer: the 324 bytes of `PlayerView` from `chatNames` to its end, padding included (version 2.3).
+7. the trailer: the 324 bytes of `PlayerView` from `chatNames` to its end, padding included (version 2.4).
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
 that is `reserved` is zero and is part of S. S is 1800 bytes (104, ten players, the 332 of the tail header and the 324 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
@@ -165,7 +165,7 @@ on the `view` rows: equal where 3.1c's are.
 
 With mapping off the mask starts all set, and with line of sight off the explored grid holds 1 everywhere, so nothing is
 hidden. The fog drawn over the map follows from `sight` and `sightOptions`: black over a hidden cell, grey over a
-mapped cell when line of sight is on. The radar picture's cells (`SIM_EVENT_RADAR_MAPPED`) are the same three values.
+mapped cell when line of sight is on. The radar picture's cells (`SIM_EVENT_RADAR_MAPPED`) are the same three states, numbered differently: 0 hidden, 1 in sight, 2 mapped, where `ViewSight` has 0 hidden, 1 mapped, 2 in sight.
 
 Allies do not share sight in 3.1c. An ally's mapping reaches the viewer only as bits of the visibility mask that the
 simulation copies when the sharing of mapping is on.
@@ -274,7 +274,7 @@ whatever the viewer has seen, under the fog: black fog hides it, grey fog does n
 | `drawn` | the rule above | every feature |
 | `frame`, `shadowFrame` | the frames of its spot's animation (`features[i].anim`, `shadow`, section 7.5) | `drawn` 1; 0 for the rest |
 | `model`, `x`, `y`, `z`, `rotX`, `rotY`, `rotZ` | a spot drawn as a model: `features[i].pos` and `rot` | `drawn` 1; 0 for the rest |
-| `spot` | the feature's spot: its number in `VIEW_SPOT_NUMBER_MASK`, `VIEW_SPOT_PRESENT` when it has one, and its `ViewSpotKind` from `VIEW_SPOT_KIND_SHIFT`; 0 for none. The kind is burn when the spot's used bit (mask 1) is set, else reclamate when its reclaimed bit (mask 2) is set, else die; a model feature's is `VIEW_SPOT_NONE` | every feature |
+| `spot` | the feature's spot: its number in `VIEW_SPOT_NUMBER_MASK`, `VIEW_SPOT_PRESENT` when it has one, and its `ViewSpotKind` from `VIEW_SPOT_KIND_SHIFT`; 0 for none. The kind is burn when the spot's used bit (mask 1) is set, else reclamate when its reclaimed bit (mask 2) is set, else die; a model feature's is `VIEW_SPOT_NONE` | `drawn` 1; 0 for the rest |
 
 The panel names the feature of the cell under the cursor, and its metal and energy, whatever the viewer's sight, a
 feature with `drawn` 0 included: 3.1c's quirk. The cell's entry in `features` gives the definition, and the name, metal and
@@ -324,7 +324,7 @@ The fields of a row come from `weaponsState.debris[d]`:
   owner until the slot is reused, then the new unit's. `owner` is 0 when `unit` names no slot.
 - `x`, `y`, `z` are the piece record's `pos` and `rotX`, `rotY`, `rotZ` its angles `angle_10`, `angle_12` and `angle_14`.
 - `trail` is a set of `ViewTrail` bits: `VIEW_TRAIL_SMOKE` (1) when bit 0x2 of `flags` is set and `VIEW_TRAIL_FIRE` (2) when bit 0x1 is set, so both may be set.
-- `piece` is the index of the model piece in the model of the unit type `unitDefIndex`, the same index as the unit's `ViewPiece` rows; `unitDefIndex` is the unit definition of the unit slot `unit` names, 0 when it names no slot.
+- `piece` is the index of the model piece in the model of the unit type `unitDefIndex`, the same index as the unit's `ViewPiece` rows; `unitDefIndex` is the unit definition of the unit the piece broke off, taken when it broke off and kept for the piece's life, so it stays when the unit dies or its slot is reused (since version 2.3).
 - The geometry is that of the model piece `rec.desc` names, loaded data that the piece keeps for its flight: the
   piece's vertices as the model file gives them, unrotated (3.1c rotates a copy of them on every frame it draws), and
   its faces from 0, or from 1 when the piece's first face is set, as for a debris slot. A null `rec.desc` gives none.
@@ -384,7 +384,7 @@ record.
 | `allied` | `players[viewer].allied[i]` | all |
 | `firstUnit`, `unitSlots` | the first slot of the player's range of unit slots (`firstIndex`), the base of a command's unit bit set, and the number of slots in the range, from `firstIndex` to `lastIndex` inclusive; 0 and 0 when the player has no range | all |
 | `playerNames[i]` | the player's name (`name` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding | all |
-| `chatNames[i]` | the name the player's chat lines carry, `<name> text` (`fullName` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding: in a multiplayer match (game type 3) another name than `playerNames[i]` (`ui-share-chat`: `Player 0 Second` against `Player 0 First`), in a campaign or a skirmish the same for each player of the match | all (version 2.3) |
+| `chatNames[i]` | the name the player's chat lines carry, `<name> text` (`fullName` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding: in a multiplayer match (game type 3) another name than `playerNames[i]` (`ui-share-chat`: `Player 0 Second` against `Player 0 First`), in a campaign or a skirmish the same for each player of the match | all (version 2.4) |
 | `kills`, `losses`, `commanderKills`, `commanderLosses`, `unitsCreated`, `unitCount`, `rank` | `players[i]` of the same name | all: the score panel shows every player still in the match |
 | `metalCapacity`, `energyCapacity` | `players[i]` of the same name | all (version 2.2) |
 | `metal`, `energy`, their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
@@ -713,7 +713,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `commanderDeath` | `PlayerView.commanderDeath` (Score). |
 | `count_1491b` | `PlayerView.debris` (Explosions and debris). |
 | `defs` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
-| `difficulty` | Left out: read only by the menus and setup screens, before or after play; the match setup supplies it, not the view. |
+| `difficulty` | Left out: read only by the menus and setup screens, before or after play; the match setup supplies it, not the view. A module that places a mission's features gets it as `PresentationLoad.difficulty`. |
 | `endGameFlags` | `PlayerView.endFlags` for masks 0x4, 0x20 and 0x40; masks 0x1 and 0x2 are presentation state ("What is not sim"). |
 | `features` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `field_1df2` | `ViewPlayer.unitCount` (Score): the item is `players[1].unitCount`, which the share dialog reads with `unitsCreated`, when it opens and on its OK, to offer and accept only a player still alive. |

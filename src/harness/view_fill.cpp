@@ -1172,8 +1172,7 @@ static void FillExplodedPieces(PlayerView* v, const ViewWeaponsReport* report)
         if ((e->flags & 1) != 0)
             out->trail |= VIEW_TRAIL_FIRE;
         out->piece = (unsigned short)e->index;
-        if (unit != 0)
-            out->unitDefIndex = R16(unit, UNIT_DEF_INDEX);
+        out->unitDefIndex = e->unitDef;
         out->x = e->x;
         out->y = e->y;
         out->z = e->z;

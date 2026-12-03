@@ -154,7 +154,9 @@ command by `--secret-env` and never written to disk (see Credentials).
   `tools/presentationgate.py --check --module MODULE --out DIR [--tier]` (with `--game-dir` when the broker has one) in `SESSION/gate/ID/`
   and lets only `out/result.json` cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to the verdict, each scope's `equal` or
   first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one `import NAME: text`
-  line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A review broker answers it with an error.
+  line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A request in which no scenario ran to its end (each
+  one failed, a saver's failure included) and the module refused none answers with an `error` and `reason: no-run`. A review
+  broker answers it with an error.
 
 ## Credentials
 

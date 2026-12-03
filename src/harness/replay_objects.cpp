@@ -3566,7 +3566,7 @@ bool LoadResolve(LoadEntry* e)
             continue;
         for (unsigned i = 0; i < count; i++) {
             const unsigned char* slot = LoadHolderElement(h, i, base, stride);
-            if (slot != nullptr && *(const unsigned*)slot == e->base) {
+            if (slot != nullptr && (unsigned)(size_t)LoadNativeIfLoadData(*(const unsigned*)slot) == e->base) {
                 e->kind = h.kind;
                 e->index = i;
                 e->held = true;

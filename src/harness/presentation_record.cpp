@@ -14,8 +14,10 @@ enum {
     PR_MODE_DELTA = 2,
     PR_MODE_SAME = 3,
     PR_MATCH_LOADED = 1,
+    PR_MATCH_ENDED = 2,
     PR_VERSION = 3,
     PR_MAP_BYTES = 256,
+    PR_DIFFICULTY_AT = 6,
     PR_FROM_SAVE_AT = 20,
     PR_INTERFACE_AT = 288,
     PR_PAGE_COUNT_AT = 292,
@@ -75,6 +77,7 @@ static const unsigned char* s_cur = NULL;
 static unsigned s_curSize = 0;
 static int s_hasView = 0;
 static int s_prevHadView = 0;
+static int s_endPending = 0;
 static unsigned char s_prev[sizeof(PlayerView)];
 static unsigned s_prevSize = 0;
 
@@ -147,13 +150,18 @@ void PrOpen(unsigned viewSeed, unsigned crtSeed)
     DlScopesOn();
 }
 
-void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ)
+void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int difficulty)
 {
     if (s_bin == NULL)
         return;
     char name[PR_MAP_BYTES];
     memset(name, 0, sizeof name);
     strncpy(name, map, sizeof name - 1);
+    if (fseek(s_bin, PR_DIFFICULTY_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    Put16((unsigned)difficulty);
     if (fseek(s_bin, PR_FROM_SAVE_AT, SEEK_SET) != 0) {
         Fail("testmode: cannot update the header of presentation.bin\n");
         return;
@@ -333,8 +341,14 @@ void PrPose(int tick, unsigned unit, int bank, int heading, int pitch, int dropp
     r->dropped = (unsigned short)(dropped != 0);
 }
 
+void PrMatchEnds()
+{
+    s_endPending = 1;
+}
+
 void PrLoadBegins()
 {
+    s_endPending = 0;
     s_hasView = 0;
     s_prevHadView = 0;
     s_cur = NULL;
@@ -424,7 +438,7 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
             mode = (runs == 0 && s_curSize == s_prevSize) ? PR_MODE_SAME : PR_MODE_DELTA;
         }
     }
-    int matchEvent = (s_hasView && !s_prevHadView) ? PR_MATCH_LOADED : 0;
+    int matchEvent = s_endPending ? PR_MATCH_ENDED : (s_hasView && !s_prevHadView) ? PR_MATCH_LOADED : 0;
     int i;
     fputc('F', s_bin);
     fputc(matchEvent, s_bin);
@@ -479,6 +493,11 @@ int PrFrame(unsigned number, unsigned tick, unsigned steps)
     if (s_hasView && mode != PR_MODE_SAME) {
         memcpy(s_prev, s_cur, s_curSize);
         s_prevSize = s_curSize;
+    }
+    if (s_endPending) {
+        s_endPending = 0;
+        s_hasView = 0;
+        s_prevHadView = 0;
     }
     return 0;
 }

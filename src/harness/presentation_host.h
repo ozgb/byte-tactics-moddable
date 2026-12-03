@@ -22,6 +22,7 @@ enum PhViewMode {
 #define PH_MAP_NAME 256
 
 struct PhHeader {
+    unsigned difficulty;
     unsigned viewSeed;
     unsigned width;
     unsigned height;

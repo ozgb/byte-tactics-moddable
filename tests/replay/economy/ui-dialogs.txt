@@ -24,5 +24,20 @@ call 61 UnitAccount
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
   o out.metalUseprev f32:0x00000000
+call 61 UnitAccount
+  a unit Unit#252
+  i econworld.UnitSlot Unit#252 = 252
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x3e570a3e
+  o out.energyUseprev f32:0x00000000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x00000000
+  o out.metalUseprev f32:0x00000000
 call 61 Shutdown
   o result region

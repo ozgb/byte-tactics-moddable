@@ -34,7 +34,10 @@ and `outbox/ID/ready` make a presentation request, opened and checked the same w
 [--game-dir DIR]` in `SESSION/gate/ID/` on the host (`tier` judges the gate tier, `all` every stored recording) and lets only
 the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to a fixed form: the verdict (`equal`,
 `differs` or `refused`), per scope `equal` or the first difference (scenario, frame, tick, scope and item, never the stored
-value), and for `refused` the one line of the module's refusal (`import NAME: text`).
+value), for `refused` the one line of the module's refusal (`import NAME: text`), and in `failed` each scenario the host could
+not run, with the host's message only when it is one of the forms the kit documents (a frame too big for the scratch area, or
+`the game exited with code N`) and a fixed text otherwise, the others judged as usual. A run in which no scenario ran to
+its end and the module refused none answers with an error and the reason `no-run`.
 
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:
@@ -101,6 +104,11 @@ PRESENTATION_VERDICTS = ("equal", "differs", "refused")
 PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
 ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
+FAILED_FORMS = (
+    re.compile(r"testpresent: frame [0-9]{1,9}: presentation: frame [0-9]{1,9}: the input arrays take [0-9]{1,12} bytes and the scratch area holds [0-9]{1,12}"),
+    re.compile(r"the game exited with code -?[0-9]{1,10}"),
+)
+FAILED_TEXT = "the host could not run the scenario"
 REFUSAL_RE = re.compile(r"(import [A-Za-z0-9_]{1,64}|trap|fuel): [A-Za-z0-9 _.,:;'()/+=-]{1,400}")
 CORE_NOT_CONFIGURED = "the core gate is not configured: the broker has no --core-image"
 ASKPASS = Path(__file__).resolve().parent / "askpass.sh"
@@ -110,6 +118,7 @@ HOST_REASONS = {
     "host-runtime": "the host could not start the replayer: wine or the wasmtime runtime did not start (a fault of the host, not of the module)",
     "host-replayer": "the host's build has no replay_native_test.exe (a fault of the host, not of the module)",
 }
+PRESENTATION_REASONS = {**HOST_REASONS, "no-run": "no scenario ran to its end"}
 DEFAULT_TOKEN_FILE = Path.home() / ".config" / "bt-cleanroom" / "btm-token"
 DEFAULT_REPO = "ozgb/btm"
 DEFAULT_API = "https://api.github.com"
@@ -674,7 +683,7 @@ def make_presentation_gate(session, command=None, timeout=GATE_TIMEOUT, game_dir
         except subprocess.TimeoutExpired:
             return {"gate": "presentationgate", "id": request_id, "error": f"the gate timed out after {timeout}s", "reason": "host-timeout"}
         (work / "gate.log").write_text(run.stdout + run.stderr)
-        return presentation_result(filter_result(out / "result.json", request_id, run.returncode, "presentationgate"), request_id)
+        return presentation_result(filter_result(out / "result.json", request_id, run.returncode, "presentationgate", PRESENTATION_REASONS), request_id)
 
     return gate
 
@@ -684,7 +693,7 @@ def first_difference(value):
     if not isinstance(value, dict):
         return None
     scenario, scope, item = value.get("scenario"), value.get("scope"), value.get("item")
-    if not (isinstance(scenario, str) and SCENARIO_RE.match(scenario) and scope in PRESENTATION_SCOPES
+    if not (isinstance(scenario, str) and SCENARIO_RE.fullmatch(scenario) and scope in PRESENTATION_SCOPES
             and isinstance(item, str) and ITEM_RE.match(item)):
         return None
     numbers = {}
@@ -726,12 +735,23 @@ def presentation_result(result, request_id):
             if value is None:
                 return bad
         kept["scopes"][scope] = value
-    if (verdict == "equal") != all(v == "equal" for v in kept["scopes"].values()):
+    failed = result.get("failed", [])
+    if not isinstance(failed, list):
+        return bad
+    if failed:
+        kept["failed"] = []
+    for entry in failed:
+        if not (isinstance(entry, dict) and isinstance(entry.get("scenario"), str) and SCENARIO_RE.fullmatch(entry["scenario"])):
+            return bad
+        error = entry.get("error")
+        kept["failed"].append({"scenario": entry["scenario"],
+                               "error": error if isinstance(error, str) and any(f.fullmatch(error) for f in FAILED_FORMS) else FAILED_TEXT})
+    if (verdict == "equal") != (all(v == "equal" for v in kept["scopes"].values()) and not failed):
         return bad
     return kept
 
 
-def filter_result(path, request_id, code, gate="oraclegate"):
+def filter_result(path, request_id, code, gate="oraclegate", reasons=HOST_REASONS):
     """Return the parsed result.json at path (and nothing else of the gate's output), or an error result."""
     try:
         info = os.lstat(path)
@@ -743,8 +763,8 @@ def filter_result(path, request_id, code, gate="oraclegate"):
     except (OSError, ValueError):
         return {"gate": gate, "id": request_id, "error": f"the gate wrote no usable result (exit {code})"}
     if "error" in result:
-        reason = result.get("reason") if result.get("reason") in HOST_REASONS else "unknown"
-        return {"gate": gate, "id": request_id, "error": HOST_REASONS.get(reason, "the gate stopped with an error"), "reason": reason}
+        reason = result.get("reason") if result.get("reason") in reasons else "unknown"
+        return {"gate": gate, "id": request_id, "error": reasons.get(reason, "the gate stopped with an error"), "reason": reason}
     return {**result, "gate": gate, "id": request_id}
 
 

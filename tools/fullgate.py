@@ -88,6 +88,7 @@ MATCH_SETUP_LINE = re.compile(r"^(\d+ of \d+) ok$", re.MULTILINE)
 LOADER_OK = re.compile(r"^OK$", re.MULTILINE)
 LOADER_SKIPPED = re.compile(r"^test_\w+ \(.*\) \.\.\. skipped", re.MULTILINE)
 PRESENTATION_LINE = re.compile(r"^[\w.-]+ (?:battle|interface|frontend|sound|display): (differs)?", re.MULTILINE)
+PRESENTATION_FAILED = re.compile(r"^[\w.-]+: (?:error|refused) \(", re.MULTILINE)
 REPLAY_LINE = re.compile(r"^[\w.-]+(?:/[\w.-]+)+\.txt: (equal|differs)", re.MULTILINE)
 POINTERS_BAD = re.compile(r"^(?:\[(\w+)\] )?(\d+) problems with the pointers out of the block", re.MULTILINE)
 CHECK_COMMAND = ["uv", "run", "tools/reference.py", "--check", "--no-cache"]
@@ -208,9 +209,13 @@ def loader_refusal_result(code: int, output: str) -> str:
 
 
 def presentation_result(output: str) -> str:
-    """The presentation field: `<n> of <n> equal` from the scenario and scope lines of a presentationgate.py --check run, or `not finished`."""
+    """The presentation field: `<n> of <n> equal` from the scenario and scope lines of a presentationgate.py --check run (and
+    `, <n> failed to run` for its scenarios the host could not run), or `not finished`."""
     verdicts = PRESENTATION_LINE.findall(output)
-    return f"{verdicts.count('')} of {len(verdicts)} equal" if verdicts else "not finished"
+    failed = len(PRESENTATION_FAILED.findall(output))
+    if not verdicts and not failed:
+        return "not finished"
+    return f"{verdicts.count('')} of {len(verdicts)} equal" + (f", {failed} failed to run" if failed else "")
 
 
 def replay_result(output: str) -> str:

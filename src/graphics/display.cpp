@@ -541,7 +541,7 @@ int GetTickRate()
 // FUNCTION: 0x4b6340
 unsigned int GetTicks()
 {
-    return host_time_ms() * g_display->tickScale / 1000;
+    return HarnessEndGameTicks(host_time_ms() * g_display->tickScale / 1000);
 }
 
 // FUNCTION: 0x4b6370

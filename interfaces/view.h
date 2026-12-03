@@ -3,8 +3,8 @@
 
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 2
-// Minor version of the view, changed when a field is added in space the block left unused or after its last member, or a field drops bits.
-#define VIEW_VERSION_MINOR 3
+// Minor version of the view, changed when a field is added in space the block left unused or after its last member, a field drops bits, or a field that held the wrong value is corrected.
+#define VIEW_VERSION_MINOR 4
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -373,7 +373,7 @@ struct ViewFeature {
     short rotY;
     // Model rotation about z, a 16-bit angle.
     short rotZ;
-    // The spot: its number in VIEW_SPOT_NUMBER_MASK, VIEW_SPOT_PRESENT when it has one, its ViewSpotKind from VIEW_SPOT_KIND_SHIFT; 0 for none.
+    // The spot: its number in VIEW_SPOT_NUMBER_MASK, VIEW_SPOT_PRESENT when it has one, its ViewSpotKind from VIEW_SPOT_KIND_SHIFT; 0 for none, and 0 whenever drawn is 0.
     unsigned short spot;
 };
 
@@ -475,7 +475,7 @@ struct ViewExplodedPiece {
     short rotY;
     // Rotation about z, a 16-bit angle.
     short rotZ;
-    // The unit type whose model the piece is of, an index of the unit definitions.
+    // The unit type whose model the piece is of, an index of the unit definitions, as it was when the piece broke off.
     unsigned short unitDefIndex;
 };
 
@@ -655,9 +655,9 @@ struct PlayerView {
     ViewMessage messages[VIEW_MAX_MESSAGES];
     // The viewer's sight of each grid cell, a ViewSight, row by row over gridWidth.
     unsigned char sight[VIEW_MAX_GRID_CELLS];
-    // The map's full width in cells of 16 pixels; the +edge console command cuts mapWidth from it.
+    // The map's full width in pixels; the +edge console command cuts mapWidth from it.
     unsigned int baseWidth;
-    // The map's full height in cells of 16 pixels; the +edge console command cuts mapHeight from it.
+    // The map's full height in pixels; the +edge console command cuts mapHeight from it.
     unsigned int baseHeight;
     // The players' names, by player index.
     ViewPlayerName playerNames[VIEW_MAX_PLAYERS];

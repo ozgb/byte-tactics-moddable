@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 4
+#define PRESENTATION_VERSION_MINOR 5
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -102,7 +102,7 @@ enum PresentationMatchEvent {
     PRESENTATION_MATCH_NONE = 0,
     // A match has loaded: this is its first frame and the view is its own; the module started it with StartMatch, or the run began in it (a test-mode scenario that does not start at the menus), and the event is the same.
     PRESENTATION_MATCH_LOADED = 1,
-    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on, and in a test-mode run the run ends after this frame.
+    // The match ended during the ticks of this frame, however it began; the module stays loaded, in its menus when the run goes on; a test-mode run ends after this frame unless its scenario has `after_end`.
     PRESENTATION_MATCH_ENDED = 2
 };
 
@@ -182,6 +182,8 @@ struct PresentationLoad {
     int pageBitCount;
     // The build menu page bits of each live unit of the saved game, in unit order; read-only, and null when pageBitCount is 0.
     const PresentationPageBits* pageBits;
+    // The match's difficulty: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it.
+    int difficulty;
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.

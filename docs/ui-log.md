@@ -61,6 +61,11 @@ digit `0` to `9`. A window position is in the 640 by 480 window, `x` from 0 to 6
   its last `0.<frame>` line without starting tick 1 is an error, and so is a `0.<frame>`
   line that the run never delivers. A scenario without `frontend 1` cannot name tick 0. The
   log's lines for those frames carry tick 0.
+- **After the end.** A scenario with `after_end` (`docs/scenario-format.md`, section 2)
+  goes on drawing frames after the tick that ends the match, and `<tick>.<frame>` with that
+  tick addresses them, the first being the frame that tick draws. The 300-frame guard does
+  not hold there, since `after_end` bounds the run, and a frame line at the scenario's last
+  tick is allowed. The log's lines for those frames carry that tick.
 - **State.** A key is held from its `key down` to its `key up`, a mouse button from its
   `down` to its `up`, and the cursor is where the last mouse event put it. While Alt is
   held, key events reach the game as system key events, as on Windows. The time of an

@@ -62,6 +62,8 @@ For a core, phase 1 uses [`phase1-core-prompt.md`](../spec-reviewer/phase1-core-
 
 This step is done when phase 1 gives `approve`, or every point it raised is answered in a pushed, phase-2-approved revision.
 
+For a presentation part (#1287 to #1290), comment the progress line (`docs/presentation-gate.md`, "Reporting progress") on the part's issue each time you post a phase 2 or phase 1 verdict, and after each gate run of the module over every stored recording (step 6), with its `equal` count for the part's scope.
+
 ## 6. The implementer
 
 When the spec has phase 2's `approve` and the gate can't yet judge the module (it waits on a gate route or another merge), don't hold the claim while it waits: release it (`docs/team.md`, "Issue states", Claimed) with a comment `Lead: Released, lead <name>.` that names the btm pull request and the blocker, and unassign yourself. The maintainer sets that blocker in `blocked_by`. Re-claim the issue, or any lead takes it, once the blocker lands, and start here.

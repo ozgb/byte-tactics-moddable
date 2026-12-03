@@ -58,9 +58,11 @@ abd2d2ec6698143a26151bfe8eb6003cf787b1bd00ee30fc3e51c2a529430b43  319456  refere
 5fe7f63ac01648dfc6ad41bf4c6a42aa07e0f623791c9fbec8fadd94c9a7426f  141596  reference/presentation/eight-greenhaven/scopes.txt.xz  recordings-5f
 590b0c71c37b69ad9574818fbd5dad4bbb8b0615b429d96e5a1bbfbae28c8f68  855224  reference/presentation/eight-pincushion-teams/presentation.bin.xz  recordings-757d4720e02d2fd0
 879df79a54602b1839ba2da443b3a1ebd9f6dd0b07e0ab0bce0cbbc83070d55d  457236  reference/presentation/eight-pincushion-teams/scopes.txt.xz  recordings-87
+2aa429521adb2cd99c96a415ac8d4e90988a2923ee0f525d7aff832023079b92  5928  reference/presentation/endgame-army/presentation.bin.xz  recordings-387f2a5a58e220ee
+53b4a3bec81cd1e0205520c354da1c7c56e4b00589c9332dcc39d7e92c71e762  1356  reference/presentation/endgame-army/scopes.txt.xz  recordings-387f2a5a58e220ee
 10c36d22aeda512311c9249be84974ff63776ff6334d98f14dab7d60f61e60e8  692860  reference/presentation/features-forest-fire/presentation.bin.xz  recordings-757d4720e02d2fd0
 d350025cefc3eb49ae9712dd01ab763b3f6f60679643124434784bdea5b1b5b8  142292  reference/presentation/features-forest-fire/scopes.txt.xz  recordings-d3
-719883acb868bd3575015ddcef73bf207f99967aa0160bd3e2e81246754cbd10  2496  reference/presentation/frontend-endgame/presentation.bin.xz  recordings-757d4720e02d2fd0
+c9d421faa724ec04b7a9999c0a34f643d540d2bbb58f1e57a74121e7c29b8811  2508  reference/presentation/frontend-endgame/presentation.bin.xz  recordings-387f2a5a58e220ee
 4cac31810c676a941f9af8eb792544f3a9ad25ad2e59052e73d7c626c567f4d7  6124  reference/presentation/frontend-endgame/scopes.txt.xz  recordings-4c
 ac5d176251564767b922f3b71623389d049edfe81f65c43e0032e387330c1d6b  3740  reference/presentation/frontend-skirmish/presentation.bin.xz  recordings-757d4720e02d2fd0
 72783232d27afd7cc929c680c428d7f32e56b9c82f08ef238496015d0bd59792  7868  reference/presentation/frontend-skirmish/scopes.txt.xz  recordings-72

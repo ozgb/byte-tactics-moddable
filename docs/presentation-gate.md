@@ -10,8 +10,10 @@ with the stored logs of the same runs.
     uv run tools/presentationgate.py --check --module MODULE.wasm --game-dir ~/.ta         # a presentation module
     uv run tools/presentationgate.py --list                                                 # the frames each scope is non-empty in
 
-Each scenario and scope prints one line, `equal` or `differs: <first difference>`. The exit status is 0 when every compared
-scope is equal, 1 when one differs and 2 on an error. `--jobs N` hosts N scenarios at once, each holding one of the machine's
+Each scenario and scope prints one line, `equal` or `differs: <first difference>`. A scenario the host cannot run to its end
+prints one line instead, `<scenario>: error (<the host's message>)`, or `<scenario>: refused (<the refusal>)` when a module
+ended it (below), and the other scenarios still run. The exit status is 0 when every compared scope is equal, 1 when one
+differs and 2 on an error, a scenario's included. `--jobs N` hosts N scenarios at once, each holding one of the machine's
 run slots.
 
 ## How it works
@@ -205,10 +207,13 @@ What the host puts in the module's memory:
   from what the region holds; the frame input's `view` is that address, or 0 while no match is loaded. The region keeps the last view
   across a frame with no view.
 - **The presentation memory.** Nothing. The `presentation_memory` region of the manifest (`docs/module-abi.md`, section 2.1: 64 MiB above the view) is the module's alone: the host never writes or reads it, it holds zeros at the start, and the module allocates in it itself.
-- **The frame input.** `PresentationFrameInput`, then the `inputs` array, then the `events` array, one after the other from the base
-  of the scratch area (65536 bytes, `scratch` of the manifest). The scratch area is where the ABI already puts the copy of a
-  slot's argument for the length of one call (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger
-  than the spare bytes of the view region (42872), which stay the view region's. A frame whose input and arrays do not fit ends the run
+- **The frame input.** `PresentationFrameInput`, then the `inputs`, `events`, `radar` and `poses` arrays, with each radar
+  snapshot's bytes after the `radar` array, one after the other from the base of the scratch area (327680 bytes, `scratch` of the
+  manifest). The scratch area is where the ABI already puts the copy of a slot's argument for the length of one call
+  (`docs/module-abi.md`, section 7.2), no module keeps an address in it, and it is larger than the spare bytes of the view region
+  (39104), which stay the view region's. The largest frame input of the stored recordings is 194016 bytes (frame 2 of
+  `console-burnall-big-map`, the load's events and radar snapshots on the largest map), and the next are 162120 (frame 6813 of
+  `six-yerrot-mountains`) and 152980 (frame 2 of `mission-defeat-passes-x`). A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
 - **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`) and `difficulty`, passed to `Load`
   once, before the first frame is hosted.
@@ -268,10 +273,20 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
   "The first difference" above names it). It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
+- `failed` (only when there is one): each scenario the host could not run to its end (a scenario whose saver run failed
+  included), in name order, as `scenario` and `error`,
+  the host's message when it is one of two forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
+  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, or `the game exited with code N`), and
+  `the host could not run the scenario` for any other message, so no other text of the host crosses. It makes the verdict
+  `differs`, and the other scenarios are judged as usual, so one scenario the host can't run hides none of the others. It is
+  present only when the host ran at least one other scenario to its end.
 - `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
 
-A fault of the host, not of the module, and the gate's timeout, are answered with an `error` and a `reason` (`host-runtime`,
-`host-replayer` or `host-timeout`, or `unknown`) and no other text.
+A fault of the host that stops the whole run, not of the module, and the gate's timeout, are answered with an `error` and a
+`reason` (`host-runtime`, `host-replayer`, `host-timeout`, or `unknown`) and no other text, never with a verdict. When no scenario
+ran to its end (each failed in the host, in a saver run or in the module without a refusal), the answer is an `error` with the
+reason `no-run`, `no scenario ran to its end`, which says nothing of whose fault it is. A refusal in any scenario makes the verdict `refused`, with the first refusal in
+name order.
 
 ## Known gaps of the recording
 

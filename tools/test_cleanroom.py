@@ -1759,6 +1759,49 @@ class PresentationRequestTests(unittest.TestCase):
         self.assertEqual(self.answer("r1"), {"gate": "presentationgate", "id": "r1", "verdict": "refused",
                                              "refusal": "import Send: the kind is not a PresentationCommandKind"})
 
+    def test_a_scenario_the_host_could_not_run_is_listed_and_the_others_judged(self):
+        message = "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536"
+        source = ["testpresent: presentation_glue.cpp:1180: assertion s_feed.loadRecord failed",
+                  "testmode: PlayerView::DrawGame (game.cpp:42)", "testmode: cannot read C:/HOST-PATH/x",
+                  message + " in s_feed", "the game exited with code 2 at game.cpp:42"]
+        self.write_script({"format": 1, "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
+            {"scenario": "console-burnall-big-map", "error": message},
+            {"scenario": "ai-antinuke-pair", "error": "the game exited with code 2"},
+            *({"scenario": f"s{i}", "error": text} for i, text in enumerate(source))]})
+        self.request("x1", "all\n")
+        answer = self.answer("x1")
+        self.assertEqual(answer, {"gate": "presentationgate", "id": "x1", "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
+            {"scenario": "console-burnall-big-map", "error": message},
+            {"scenario": "ai-antinuke-pair", "error": "the game exited with code 2"},
+            *({"scenario": f"s{i}", "error": bk.FAILED_TEXT} for i in range(len(source)))]})
+        for secret in ("HOST-PATH", "presentation_glue", "s_feed", "PlayerView", "DrawGame", "game.cpp"):
+            self.assertNotIn(secret, json.dumps(answer))
+        for i, result in enumerate((
+                {"verdict": "equal", "scopes": {"sound": "equal"}, "failed": [{"scenario": "a", "error": "x"}]},
+                {"verdict": "differs", "scopes": {"sound": "equal"}, "failed": [{"scenario": "/HOST-PATH", "error": "x"}]},
+                {"verdict": "differs", "scopes": {"sound": "equal"}, "failed": "a"})):
+            self.write_script(result)
+            self.request(f"x{i + 2}")
+            answer = self.answer(f"x{i + 2}")
+            self.assertEqual(answer["error"], "the gate stopped with an error", result)
+            self.assertNotIn("HOST-PATH", json.dumps(answer))
+
+    def test_no_scenario_run_to_its_end_is_an_error_that_blames_no_one(self):
+        self.write_script({"format": 1, "error": "no scenario ran to its end", "reason": "no-run"})
+        self.request("n1", "all\n")
+        answer = self.answer("n1")
+        self.assertEqual((answer["reason"], answer["error"]), ("no-run", "no scenario ran to its end"))
+        self.assertNotIn("verdict", answer)
+        self.assertNotIn("host", answer["error"])
+
+    def test_a_scenario_name_with_a_trailing_newline_is_refused(self):
+        for i, result in enumerate((
+                {"verdict": "differs", "scopes": {"battle": {**self.DIFFERENCE, "scenario": "a\n"}}},
+                {"verdict": "differs", "scopes": {"sound": "equal"}, "failed": [{"scenario": "a\n", "error": "x"}]})):
+            self.write_script(result)
+            self.request(f"nl{i}")
+            self.assertEqual(self.answer(f"nl{i}")["error"], "the gate stopped with an error", result)
+
     def test_a_module_that_runs_out_of_fuel_is_refused(self):
         self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel"})
         self.request("f1")

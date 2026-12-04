@@ -134,6 +134,11 @@ battle and the interface of a frame:
 | `AiSearchGoal::active`, `AiSearchGoal::count` | None: the access data has no reader. Judgement: the debug overlay masks 0x1 and 0x2 of `endGameFlags` draw them over the battle view. | No stored scenario turns those masks on (the `m` keys of `display-debug-overlay` and `view-overlays` pick other overlays), so the battle comparison never reaches them. A module that draws them is not judged on them. |
 | `Player::messages` | The access data names no presentation reader. Judgement: the debug overlays above draw it. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
 
+Debug overlay mode 1 (F11, then the `m` key, which steps through modes 1 to 4 and back to none) draws two things the view
+does not carry, and neither is judged: the pass-map diagonals of the selected unit's movement class, and the mark of a cell the
+pathfinder holds in its search, the `G` (its colour drawn from the view's random stream) and the lines of its arrow.
+`view-overlays` shows mode 1 while neither is there to draw, and no other stored display list holds them.
+
 ### `interface`
 
 | Row | Function and scenarios | Handled |

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T04:30:06+00:00",
- "interfaces": 156,
+ "generated": "2026-12-04T05:30:06+00:00",
+ "interfaces": 157,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -749,7 +749,7 @@
    "label": "Battle view",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "7 of 10 kit prerequisites closed",
+   "kit_note": "8 of 12 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -775,14 +775,8 @@
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 10,
+    "total": 12,
     "open": [
-     {
-      "number": 1555,
-      "title": "Gate: Name a refused call after a long backtrace",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1555",
-      "claimed": true
-     },
      {
       "number": 1556,
       "title": "Gate: Take oraclegate's refusal from the host",
@@ -793,6 +787,18 @@
       "number": 1559,
       "title": "Gate: Check a submitted module's export types",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1559",
+      "claimed": true
+     },
+     {
+      "number": 1564,
+      "title": "Gate: Leave out the cache letters 3.1c evicts",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1564",
+      "claimed": false
+     },
+     {
+      "number": 1565,
+      "title": "Gate: Refuse a presentation module's other imports",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1565",
       "claimed": true
      }
     ]
@@ -817,8 +823,8 @@
    "id": "interface",
    "label": "In-game interface",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "4 of 5 kit prerequisites closed",
    "recordings": null,
    "spec": "draft",
    "spec_pin": null,
@@ -844,8 +850,15 @@
    "gate_parts": [],
    "spec_state": "draft",
    "kit_deps": {
-    "total": 4,
-    "open": []
+    "total": 5,
+    "open": [
+     {
+      "number": 1567,
+      "title": "Presentation: Give the module the game speed",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1567",
+      "claimed": false
+     }
+    ]
    },
    "blocked_by": [
     {

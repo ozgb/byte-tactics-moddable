@@ -1269,8 +1269,6 @@ static int valtype_byte(char letter)
     return -1;
 }
 
-/* wasmtime aborts when asked for the kind of a v128 or a reference type, so the type is
-   judged by linking the export into a module that imports it with the wanted type. */
 static int export_has_type(wl_loader* loader, const char* module, const char* name, const wasmtime_func_t* func, const char* wanted)
 {
     unsigned char bytes[96];

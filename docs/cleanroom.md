@@ -8,9 +8,10 @@ repository. The tooling is in `tools/cleanroom/` and runs on the host, outside t
 - smolvm 1.33.0, a user install at `~/.local/bin/smolvm` (no sudo; `sudo` in the agent containers
   needs a password, so nothing here may depend on it). Check with `smolvm --version`.
 - `/dev/kvm` readable and writable by your user.
-- bubblewrap (`bwrap`) with unprivileged user namespaces allowed (a stand-in command must run through it, as the gate checks
-  before it runs a module). Without it the gate refuses the module: every module gate and presentation gate request fails
-  with `reason: host-runtime` and runs nothing.
+- bubblewrap (`bwrap`, 0.8 or later) with unprivileged user namespaces allowed, one nested in another, a tmpfs mountable
+  inside them, and `prlimit` in `/usr/bin` (a stand-in command must run through all of it, as the gate checks before it runs
+  a module). Linux 5.14 or later, so that the process limit counts only the contained processes. Without it the gate refuses
+  the module: every module gate and presentation gate request fails with `reason: host-runtime` and runs nothing.
 - `uv`, and `git` on the host. Nothing is installed on the host for the VM's toolchain.
 - A `wine` that can make a win64 prefix (a wow64 build), first on `PATH`: the broker's gate requests run it, and
   `launch.py` forces `WINEARCH=win64` for the broker. On a host whose default `wine` is a 32-bit loader only, every gate
@@ -177,11 +178,11 @@ a submitted core runs in the microVM above, and the module it is given is only a
 The contained process sees:
 
 - the host's system directories (`/usr`, and the `/etc` files of the loader, users, name service, time zone and Wine's
-  alternatives), read-only, and so everything installed there; and a private `/tmp`, `/proc` and `/dev`;
-- one writable directory: the run's own copy of the game directory and of the Wine prefix. On the scenario route the
-  runtime, the module and the scenario are copies in that directory, so the process can change them (a change reaches no
-  other run: the prefix is a real copy, not hard links to a shared one). Big game data files in it are links to the host's
-  game directory, which is mounted read-only;
+  alternatives), read-only, and so everything installed there; and a `/tmp`, `/proc` and `/dev` of its own;
+- one writable directory: a copy, in memory, of the run's own directory with the game directory and the Wine prefix. On
+  the scenario route the runtime, the module and the scenario are in that directory. Small files are copies, so the process
+  can change them (a change reaches no other run, and no host file); the larger files and the Wine system tree are links to
+  the host's files, which are mounted read-only. The game data is linked the same way;
 - read-only, at their own paths, on the replayer route: the runtime directory (the replayer, the loader library, the
   manifest and the module) and the recording; the game directory on both routes;
 - an empty environment but the Wine variables of the run, no capabilities, no further user namespace, and no network: its
@@ -189,20 +190,45 @@ The contained process sees:
 
 It does not see the repository, any clone or worktree, the home directory, the host's credentials or environment, the
 reference data the verdict is compared with, or another run's files. The comparison with the stored data happens outside,
-on files read back from the run directory: every read of it (the live trace the gate follows, the files it keeps, the
-dialog check and the end-of-run copy) opens every component of the path without following a link, takes regular
-files only and stops at a size cap (a small one for the crash note), then applies the same filters as before. No log of the contained process crosses to
-the session; only the fixed-form result does.
+on files copied back from the run: every read of what the process wrote (the copying back, the live trace the gate follows,
+the files it keeps and the end-of-run copy) opens every component of the path without following a link, takes regular
+files only and stops at a size cap (a small one for the crash note), then applies the same filters as before. No log of
+the contained process crosses to the session; only the fixed-form result does.
 
-When the container cannot be set up (no `bwrap`, user namespaces refused, or any other start failure) the gate runs nothing
+### What a run can use
+
+| Limit | Per game or replayer run |
+| --- | --- |
+| Bytes it can hold in its work directory, `/tmp` and `/dev/shm` together | 4 GiB |
+| Files and directories there | 100,000 |
+| Processes and threads | 1,024 |
+| Bytes of standard output and standard error | 64 MiB |
+| Bytes copied back from the run to the host's disk | 2 GiB |
+
+Every other path is read-only, so the first two rows are all it can write: they are one size-limited tmpfs (memory and
+swap, not disk) that goes with the run. Standard output and error reach the host through a pipe that stops at its limit.
+Of what the run wrote, only the files the gate reads are copied back. The largest output of a stored run is a little over
+1 GiB (the recording of the longest scenario of the full suite), and a run uses a few hundred processes and threads at
+most and far less output than its limit.
+
+A second, trusted bubblewrap container holds the tmpfs and watches the run; the module's process runs in a container
+inside it and can neither see the watcher nor change a limit. The kernel enforces the limits on bytes, files, processes and
+output. A run that reaches one is killed, nothing is copied back from it, and it is reported as a failed run, never as
+equal and never tried again: on the replayer route as `reason: host-runtime`, on the others as the failure of the run. A
+run that leaves no report of its limits (the watcher was cut off) fails the same way. Disk, files and processes are
+noticed by looking several times a second, so a run that reaches one of those limits and gives it back between two looks is
+held to it but not reported; whatever the kernel refused it is still missing from its results.
+
+When the containers cannot be set up (no `bwrap`, user namespaces refused, or any other start failure) the gate runs nothing
 and answers with an error and `reason: host-runtime`.
 
 What containment does not cover: the process still holds the compiled engine and the game data it needs, so a module can read
 them (the engine is the reference's, not the stored values; the retail data is the host's own copy). The module can still
-use the shared memory and the function tables as before: that is the interface, not a leak. A run may fill the work
-directory (the gate caps what it reads back, not what the process writes), spend its time budget, and use the host's CPU and
-memory. The kernel is shared: a flaw in it, or in bubblewrap or Wine, is not contained (the microVM of the core gate is the
-stronger boundary, and not used here because the game runs only under Wine).
+use the shared memory and the function tables as before: that is the interface, not a leak. A run may spend its time budget
+and use the host's CPU and memory: the tmpfs is memory, and the process's own memory has no limit. The limits are per run,
+so runs side by side add up, and what the gate keeps of failed runs stays on the host's disk. The kernel is shared: a flaw
+in it, or in bubblewrap or Wine, is not contained (the microVM of the core gate is the stronger boundary, and not used here
+because the game runs only under Wine).
 
 ## Credentials
 

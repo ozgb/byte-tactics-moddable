@@ -612,6 +612,21 @@ class BlockedEntry(unittest.TestCase):
         self.assertEqual(check[check.index("--manifest") + 1], str(self.manifest))
         self.assertEqual((self.dir / "out/runtime/modules.json").read_text(), self.manifest.read_text())
 
+    def test_a_capped_replay_is_the_hosts_fault_however_it_reports(self):
+        def capped(work):
+            return "the contained run hit a cap: a fixture" if any(c[0] == "wine" and len(c) > 2 for c in self.calls) else None
+
+        def contained(directory):
+            directory.mkdir(parents=True)
+            return directory
+
+        with mock.patch.object(oraclegate, "contained_work", side_effect=contained), mock.patch.object(oraclegate.contain, "outcome", side_effect=capped), \
+                mock.patch.object(oraclegate, "confined_wine", side_effect=lambda argv, *a, **kw: (argv, {})):
+            result = self.judge(self.manifest)
+        self.assertEqual(result["verdict"], "failed")
+        self.assertTrue(result["recordings"])
+        self.assertEqual({(v["status"], v["reason"]) for v in result["recordings"].values()}, {("failed", "host-runtime")})
+
     def test_an_entry_with_budgets_is_judged_with_them(self):
         result = self.judge(oraclegate.MANIFEST)
         self.assertEqual(result["budgets"], "judged")

@@ -125,6 +125,7 @@ GAME_DIRS = [
 ]
 LINK_SIZE = 4_000_000
 CONTAINED_ENV = ("WINEPREFIX", "WINEARCH", "WINEDLLOVERRIDES", "WINEDEBUG")
+CONTAINED_STOP_SECONDS = 60
 REGKEY = r"HKEY_CURRENT_USER\Software\Cavedog Entertainment\Total Annihilation"
 POLL = 1.0
 SOUND_LEVEL = 200
@@ -530,11 +531,21 @@ class Instance:
         return self.run.netns is not None and x_socket_dir_read_only(socket_dir)
 
     def confine(self, cmd: list[str], env: dict[str, str]) -> tuple[list[str], dict[str, str]]:
-        """`cmd` and `env` to start the game with: in the container of tools/contain.py (the run's directory is the only writable one) when the run is contained."""
+        """`cmd` and `env` to start the game with: in the container of tools/contain.py (a capped copy of the run's directory is what it can write) when the run is contained."""
         if not getattr(self.run, "contained", False):
             return self.wrap(cmd), env
         kept = {k: v for k, v in env.items() if k in CONTAINED_ENV}
-        return contain.command(cmd, work=self.base, read_only=[self.game_src], env=kept, cwd=self.game)
+        files = [f"game/{name}" for name in self.kept_files()]
+        return contain.command(cmd, work=self.base, read_only=[self.game_src], env=kept, cwd=self.game, keep=files,
+                               live=[f for f in files if f.endswith(".txt")], link=("prefix/drive_c",),
+                               writable=[f"prefix/{name}" for name in PREFIX_WRITTEN], stoppable=True)
+
+    def kept_files(self) -> list[str]:
+        """What the run's directory keeps of the game directory, as paths below it (`views` is a directory)."""
+        names = list(self.run.recordings()) if self.index == 1 else []
+        if self.run.testmode:
+            names += [*TESTMODE_FILES, "views", *self.run.collect]
+        return names
 
     def xwrap(self, cmd: list[str]) -> list[str]:
         return self.wrap(cmd) if self.x_in_netns else cmd
@@ -542,10 +553,7 @@ class Instance:
     def prepare(self, template: Path, game_src: Path, reg: list[str], files: dict[str, str]) -> None:
         self.base.mkdir(parents=True, exist_ok=True)
         self.game_src = game_src
-        if getattr(self.run, "contained", False):
-            contain.reflink_copy(template, self.prefix)
-        else:
-            link_prefix(template, self.prefix)
+        link_prefix(template, self.prefix)
         copy_game(game_src, self.game)
         for stale in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", *self.run.recordings()):
             (self.game / stale).unlink(missing_ok=True)
@@ -664,7 +672,8 @@ class Instance:
             if self.run.blockscan_verify:
                 args += ["-blockscanverify"]
         cmd, env = self.confine(["wine", exe, *args], env)
-        self.wine = subprocess.Popen(cmd, cwd=self.game, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
+        stdin = subprocess.PIPE if getattr(self.run, "contained", False) else subprocess.DEVNULL
+        self.wine = subprocess.Popen(cmd, cwd=self.game, env=env, start_new_session=True, stdin=stdin,
                                      stdout=(self.run.out / f"wine{self.suffix}.log").open("w"),
                                      stderr=subprocess.STDOUT)
         if self.run.testmode:
@@ -849,6 +858,12 @@ class Instance:
     def _stop(self) -> None:
         self.stop_threads.set()
         self.shot_event.set()
+        if getattr(self.run, "contained", False) and self.wine and self.wine.poll() is None:
+            contain.stop(self.wine)
+            try:
+                self.wine.wait(CONTAINED_STOP_SECONDS)
+            except subprocess.TimeoutExpired:
+                pass
         if self.prefix.exists():
             try:
                 subprocess.run(self.wrap(["wineserver", "-k"]), env=wine_env(self.prefix), capture_output=True, timeout=30)
@@ -898,7 +913,7 @@ class Instance:
                     keep(name)
             if not self.run.testmode:
                 return
-            for name in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", "presentation.bin", "scopes.txt", CRASH_FILE):
+            for name in TESTMODE_FILES:
                 keep(name)
             if contain.copy_tree(self.base, Path("game") / "views", self.run.out / "views"):
                 self.run.notes.append(f"views: {self.run.out / 'views'}")
@@ -1047,6 +1062,7 @@ class StepFailed(Exception):
 
 
 CRASH_FILE = "crash.txt"
+TESTMODE_FILES = ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", "presentation.bin", "scopes.txt", CRASH_FILE)
 DEBUG_SCREEN = "-all,err+seh,+msgbox"
 DEBUG_TESTMODE = "-all,+seh,+msgbox"
 DIALOG_POLL_SECONDS = 5
@@ -1437,9 +1453,27 @@ class Run:
             if self.netns:
                 self.netns.stop()
             self.check_wine_logs()
+            self.check_caps()
             self.note(f"result: {self.result} {self.reason}")
             self.log.close()
             self.write_result()
+
+    def check_caps(self) -> None:
+        """Fail a run whose contained game hit a cap, or left no report that it did not (tools/contain.py)."""
+        if not getattr(self, "contained", False):
+            return
+        for inst in self.instances:
+            if inst.wine is None:
+                continue
+            report = contain.usage(inst.base)
+            if report:
+                peak = report["peak"]
+                self.notes.append(f"contained{inst.suffix}: peak {peak['bytes']} bytes in {peak['files']} files of work directory and /tmp, "
+                                  f"{peak['tasks']} processes and threads, {peak['output']} bytes of output, {peak['kept']} bytes copied back")
+            problem = contain.outcome(inst.base)
+            if problem and self.result != "INTERRUPTED":
+                self.reason = f"{problem}; {self.reason}" if self.reason and contain.CAP_REASON not in self.reason else problem
+                self.result, self.kind = "FAIL", "cap"
 
     def check_wine_logs(self) -> None:
         for inst in self.instances:

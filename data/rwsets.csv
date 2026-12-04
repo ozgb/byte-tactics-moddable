@@ -49155,18 +49155,22 @@ address,function,file,kind,target
 ,FeedUi,src/harness/presentation_host.cpp,call,strchr
 ,FeedUi,src/harness/presentation_host.cpp,call,strcmp
 ,FeedUi,src/harness/presentation_host.cpp,call,strlen
+,FeedUi,src/harness/presentation_host.cpp,call,strncmp
 ,FeedUi,src/harness/presentation_host.cpp,call,strtoul
 ,FeedUi,src/harness/presentation_host.cpp,deref_read,*char
 ,FeedUi,src/harness/presentation_host.cpp,deref_write,*char
 ,FeedUi,src/harness/presentation_host.cpp,field_escape,FeedLines::error
 ,FeedUi,src/harness/presentation_host.cpp,field_maybe_written,FeedLines::error
 ,FeedUi,src/harness/presentation_host.cpp,field_read,FeedLines::ui
+,FeedUi,src/harness/presentation_host.cpp,field_read,FeedLines::uiInputs
 ,FeedUi,src/harness/presentation_host.cpp,field_read,FeedLines::uiLine
 ,FeedUi,src/harness/presentation_host.cpp,field_read,FeedLines::uiValid
+,FeedUi,src/harness/presentation_host.cpp,field_write,FeedLines::uiInputs
 ,FeedUi,src/harness/presentation_host.cpp,field_write,FeedLines::uiValid
 ,FeedUi,src/harness/presentation_host.cpp,function,
 ,FeedUi,src/harness/presentation_host.cpp,global_escape,units@FeedUi
 ,FeedUi,src/harness/presentation_host.cpp,global_maybe_written,units@FeedUi
+,FeedUi,src/harness/presentation_host.cpp,global_read,s_inputsWritten@src/harness/presentation_host.cpp
 ,FileHasLoadLine,src/harness/harness.cpp,call,fgets
 ,FileHasLoadLine,src/harness/harness.cpp,call,fseek
 ,FileHasLoadLine,src/harness/harness.cpp,call,strncmp
@@ -64579,7 +64583,9 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,global_maybe_written,record@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_maybe_written,view@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_read,record@PhRun
+,PhRun,src/harness/presentation_host.cpp,global_read,s_inputsWritten@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,PhRun,src/harness/presentation_host.cpp,global_write,s_inputsWritten@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_write,s_matchLoaded@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,indirect via const char *(*)(void *) __attribute__((stdcall)) [PhFeed::end]
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,indirect via const char *(*)(void *) __attribute__((stdcall)) [PhFeed::finish]

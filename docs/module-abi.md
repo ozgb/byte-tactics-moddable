@@ -53,7 +53,8 @@ Contents:
 ## 2. The shared memory and table
 
 Every module runs in **one linear memory and one function table** that the loader creates before
-any module is loaded. Modules do not create or grow them.
+any module is loaded, except that the presentation module has a function table of its own (section 2.3 and section 17). Modules
+do not create or grow them.
 
 ### 2.1 The memory
 
@@ -143,6 +144,12 @@ ranges fill the table. A module's data, bss and stack must lie entirely inside i
   call reaches it. A module must not call another module's adapted slot through the table. If
   multi-module work needs that call, it places a trampoline in the table, a function that calls the
   adapted slot through the host.
+- **The presentation module has a table of its own** (section 17). The host defines its `env.__indirect_function_table` as a
+  new table of the same type, `table_size` entries with every entry empty when it loads, and not as the table the other modules
+  share. Its own element segments and loader entries land at the same indices as they would in the shared table (its range is
+  `[528, 560)` in the game manifest), so a module that calls only its own range sees no difference. Every entry outside its
+  range is empty, and a `call_indirect` on one traps: none of the other modules' function pointers, loader entries or the
+  imports their element segments put in the shared table is in it. Nothing of its range is in the shared table either.
 
 ## 3. Building a module
 
@@ -1414,6 +1421,10 @@ entry may hold.
 four groups that are structs of its header (`display`, `sound`, `interface` and `commands`, each with the header's major, as `econworld`
 has the major of `economy.h`), `files` and `view`, the interface of the view it reads (section 2.1); `signatures` has a table for each group.
 Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
+
+**What it shares.** The memory, not the table. Its `env.memory` is the one memory of every module of the game (section 2.1), and
+its `env.__indirect_function_table` is a table of its own of the same size, with its range at the same indices (section 2.3). The
+only calls it can make into the engine are the imports of the five groups below, which the host checks on each call.
 
 **What it may import.** Five groups, and nothing else besides `env.memory` and `env.__indirect_function_table`. Unlike a
 subsystem's module, whose imports the build checks (section 5.2), a presentation module is checked by the host itself: it

@@ -477,6 +477,33 @@ class Echo(unittest.TestCase):
             with self.assertRaises(gate.Error):
                 gate.assert_clean(gate.host_inputs(recording), [unpacked])
 
+    def test_a_submitted_module_is_put_under_a_name_no_runtime_module_has(self) -> None:
+        manifest = json.loads((gate.ROOT / "wasm/modules.json").read_text())
+        runtime = {f"{entry['name']}.wasm" for entry in manifest["modules"]}
+        self.assertIn("wind_meteors.wasm", runtime)
+        self.assertNotIn(gate.HOSTED_MODULE, runtime)
+        with tempfile.TemporaryDirectory() as scratch:
+            recording = Path(scratch) / gate.HOSTED
+            recording.write_bytes(b"")
+            for name in sorted(runtime):
+                module = Path(scratch) / name
+                module.write_bytes(b"\0asm")
+                with self.subTest(name):
+                    self.assertEqual(gate.host_inputs(recording, module), {gate.HOSTED: recording, gate.HOSTED_MODULE: module})
+            played: dict = {}
+
+            def play(exe, scenario, game_dir, dump, timeout=None, **kw):
+                played.update(kw)
+                run = Path(tempfile.mkdtemp(prefix="hosted-", dir=gate.scratch_root())) / "run"
+                run.mkdir()
+                return run
+
+            module = Path(scratch) / "wind_meteors.wasm"
+            with mock.patch.object(tracediff, "play", play):
+                gate.host_run(Path("TotalA.exe"), Path("s.txt"), None, gate.host_inputs(recording, module), module=module)
+            self.assertEqual(played["testmodule"], gate.HOSTED_MODULE)
+            self.assertEqual(played["put"], {gate.HOSTED: recording, gate.HOSTED_MODULE: module})
+
     def test_a_scenario_that_loads_a_save_gets_its_save_in_the_host_copy(self) -> None:
         put: dict[str, Path] = {}
 

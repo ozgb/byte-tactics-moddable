@@ -96,7 +96,7 @@ def play(name: str, scenario: str = TINY, display: str | None = None, change=Non
             recording.write_bytes(change(recording.read_bytes()))
         files = gate.host_inputs(recording, module(name), gate.load_stored(scenario).setup)
         return tracediff.play(BUILD / "TotalA.exe", gate.SCENARIOS / f"{scenario}.txt", GAME_DIR, None, 600, put=files,
-                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=module(name).name, testdisplay=display)
+                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=gate.HOSTED_MODULE, testdisplay=display)
 
 
 def failure(name: str, change=None) -> tuple[str, gate.FailedRun]:
@@ -202,6 +202,13 @@ class Hosted(unittest.TestCase):
         self.assertEqual(refused, text, name)
         self.assertIsNotNone(presentationrefusal.canonical(refused), name)
 
+    def test_the_module_reaches_no_entry_of_another_modules_range(self):
+        run = play("reach_shared_table")
+        try:
+            self.assertEqual(len((run / "scopes.txt").read_text().splitlines()), 3)
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_refusals_and_their_order(self):
         for name, text in REFUSALS.items():
             with self.subTest(name):
@@ -269,7 +276,7 @@ class Hosted(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
-                                      "fuel_loop", *RAW, *UNLISTED_IMPORTS]:
+                                      "fuel_loop", "reach_shared_table", *RAW, *UNLISTED_IMPORTS]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

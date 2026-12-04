@@ -158,7 +158,10 @@ command by `--secret-env` and never written to disk (see Credentials).
   first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one
   line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A request in which no scenario ran to its end (each
   one failed, a saver's failure included) and the module refused none answers with an `error` and `reason: no-run`. A review
-  broker answers it with an error.
+  broker answers it with an error. The gate gives the host the module as `submitted.wasm` (a request's file is always `module.wasm`, but a direct
+  `presentationgate.py --check --module` run may name it like a runtime module), and the
+  host loads it with a table of its own: it shares the game's memory but reaches no other module's table entry
+  (`docs/presentation-interface.md`, section 4).
 
 ## Credentials
 

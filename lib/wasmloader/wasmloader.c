@@ -97,6 +97,7 @@ struct wl_module {
     char** data_names;
     unsigned* data_addresses;
     unsigned table_filled;
+    wasmtime_table_t table;
     wl_adapter** slot_adapters;
     wl_module* next;
 };
@@ -727,14 +728,44 @@ int wl_module_publishes(const wl_loader* loader, const char* module, int kind, l
     return 0;
 }
 
+static int create_table(wl_loader* loader, wasmtime_table_t* table)
+{
+    wl_api* api = &loader->api;
+    wasm_tabletype_t* table_type;
+    wasm_limits_t limits;
+    wasmtime_val_t null_func;
+    wasmtime_error_t* error;
+    limits.min = loader->layout.table_size;
+    limits.max = loader->layout.table_size;
+    table_type = api->wasm_tabletype_new(api->wasm_valtype_new(WASM_FUNCREF), &limits);
+    memset(&null_func, 0, sizeof null_func);
+    null_func.kind = WASMTIME_FUNCREF;
+    error = api->wasmtime_table_new(loader->context, table_type, &null_func, table);
+    if (error) {
+        return fail_wasmtime(loader, "creating the table", error, NULL);
+    }
+    return 1;
+}
+
+static int define_table(wl_loader* loader, const wasmtime_table_t* table)
+{
+    wasmtime_extern_t item;
+    wasmtime_error_t* error;
+    memset(&item, 0, sizeof item);
+    item.kind = WASMTIME_EXTERN_TABLE;
+    item.of.table = *table;
+    error = loader->api.wasmtime_linker_define(loader->linker, loader->context, "env", 3, "__indirect_function_table", 25, &item);
+    if (error) {
+        return fail_wasmtime(loader, "defining the table", error, NULL);
+    }
+    return 1;
+}
+
 int wl_create_memory(wl_loader* loader)
 {
     wl_api* api = &loader->api;
     const wl_layout* layout = &loader->layout;
     wasm_memorytype_t* memory_type;
-    wasm_tabletype_t* table_type;
-    wasm_limits_t limits;
-    wasmtime_val_t null_func;
     wasmtime_extern_t item;
     wasmtime_error_t* error;
     if (!loader->manifest) {
@@ -753,14 +784,8 @@ int wl_create_memory(wl_loader* loader)
     if (error) {
         return fail_wasmtime(loader, "creating the memory", error, NULL);
     }
-    limits.min = layout->table_size;
-    limits.max = layout->table_size;
-    table_type = api->wasm_tabletype_new(api->wasm_valtype_new(WASM_FUNCREF), &limits);
-    memset(&null_func, 0, sizeof null_func);
-    null_func.kind = WASMTIME_FUNCREF;
-    error = api->wasmtime_table_new(loader->context, table_type, &null_func, &loader->table);
-    if (error) {
-        return fail_wasmtime(loader, "creating the table", error, NULL);
+    if (!create_table(loader, &loader->table)) {
+        return 0;
     }
     memset(&item, 0, sizeof item);
     item.kind = WASMTIME_EXTERN_MEMORY;
@@ -769,11 +794,8 @@ int wl_create_memory(wl_loader* loader)
     if (error) {
         return fail_wasmtime(loader, "defining env.memory", error, NULL);
     }
-    item.kind = WASMTIME_EXTERN_TABLE;
-    item.of.table = loader->table;
-    error = api->wasmtime_linker_define(loader->linker, loader->context, "env", 3, "__indirect_function_table", 25, &item);
-    if (error) {
-        return fail_wasmtime(loader, "defining the table", error, NULL);
+    if (!define_table(loader, &loader->table)) {
+        return 0;
     }
     loader->has_memory = 1;
     return 1;
@@ -1414,7 +1436,7 @@ static int imports_only_listed(wl_loader* loader, const wasmtime_module_t* compi
 }
 
 static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size, wl_listed_fn listed, void* user,
-                             int* unlisted)
+                             int* unlisted, int own_table)
 {
     wl_api* api = &loader->api;
     const wl_json* entry = loader->manifest ? find_entry(loader, name) : NULL;
@@ -1430,6 +1452,7 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
     planned* plan = NULL;
     planned* one;
     int restored;
+    int shared_again;
     if (!entry) {
         set_error(loader, "no module %s in the manifest", name);
         return NULL;
@@ -1490,8 +1513,19 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
     module = (wl_module*)calloc(1, sizeof *module);
     module->name = copy_string(name);
     module->entry = entry;
+    module->table = loader->table;
+    if (own_table && (!create_table(loader, &module->table) || !define_table(loader, &module->table))) {
+        api->wasmtime_module_delete(compiled);
+        define_table(loader, &loader->table);
+        restore_imports(loader, plan);
+        free(module->name);
+        free(module);
+        free_plan(plan);
+        return NULL;
+    }
     error = api->wasmtime_linker_instantiate(loader->linker, loader->context, compiled, &module->instance, &trap);
     api->wasmtime_module_delete(compiled);
+    shared_again = !own_table || define_table(loader, &loader->table);
     restored = restore_imports(loader, plan);
     if (error || trap) {
         char what[160];
@@ -1502,7 +1536,7 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
         free_plan(plan);
         return NULL;
     }
-    if (!restored) {
+    if (!restored || !shared_again) {
         free(module->name);
         free(module);
         free_plan(plan);
@@ -1539,12 +1573,12 @@ static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned
     }
     for (i = 0; i < module->slot_count; i++) {
         wasmtime_val_t entry_value;
-        if (!module->slot_adapters[i] && table_base + i < loader->layout.table_size && api->wasmtime_table_get(loader->context, &loader->table, table_base + i, &entry_value)
+        if (!module->slot_adapters[i] && table_base + i < loader->layout.table_size && api->wasmtime_table_get(loader->context, &module->table, table_base + i, &entry_value)
             && entry_value.kind == WASMTIME_FUNCREF && wasmtime_funcref_is_null(&entry_value.of.funcref)) {
             memset(&entry_value, 0, sizeof entry_value);
             entry_value.kind = WASMTIME_FUNCREF;
             entry_value.of.funcref = module->slots[i];
-            error = api->wasmtime_table_set(loader->context, &loader->table, table_base + i, &entry_value);
+            error = api->wasmtime_table_set(loader->context, &module->table, table_base + i, &entry_value);
             if (error) {
                 fail_wasmtime(loader, "filling a table slot", error, NULL);
                 goto bad;
@@ -1582,14 +1616,14 @@ bad:
 
 wl_module* wl_load_module_bytes(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size)
 {
-    return load_bytes(loader, name, wasm, size, NULL, NULL, NULL);
+    return load_bytes(loader, name, wasm, size, NULL, NULL, NULL, 0);
 }
 
 wl_module* wl_load_module_listed(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size, wl_listed_fn listed, void* user,
                                  int* unlisted)
 {
     *unlisted = 0;
-    return load_bytes(loader, name, wasm, size, listed, user, unlisted);
+    return load_bytes(loader, name, wasm, size, listed, user, unlisted, 1);
 }
 
 wl_module* wl_load_module(wl_loader* loader, const char* name, const char* wasm_path)

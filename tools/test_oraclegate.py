@@ -480,12 +480,29 @@ class Preflight(unittest.TestCase):
                 "--build-dir", str(self.build)]
         fault = oraclegate.HostFault("host-runtime", f"wine: could not load kernel32.dll in {self.build}")
         with mock.patch.object(sys, "argv", argv), mock.patch.object(oraclegate, "judge_recordings", side_effect=fault), \
-                contextlib.redirect_stderr(io.StringIO()):
+                mock.patch.object(oraclegate.contain, "require"), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(oraclegate.main(), 2)
         result = json.loads((out / "result.json").read_text())
         self.assertEqual(result, {"format": oraclegate.FORMAT, "subsystem": "wind_meteors", "reason": "host-runtime",
                                   "error": oraclegate.HOST_ERRORS["host-runtime"]})
         self.assertNotIn(str(self.build), json.dumps(result))
+
+    def test_no_container_runs_nothing(self):
+        for route in ([], ["--recordings-only"]):
+            out = self.build / "refused"
+            argv = ["oraclegate.py", str(self.build / "wasmtime_host.dll"), "--subsystem", "wind_meteors", *route, "--out", str(out),
+                    "--build-dir", str(self.build)]
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(oraclegate.contain.shutil, "which", return_value=None), \
+                    mock.patch.object(oraclegate.contain, "_checked", False), \
+                    mock.patch.object(oraclegate, "judge_recordings") as recordings, mock.patch.object(oraclegate, "judge") as judge, \
+                    mock.patch.object(oraclegate.subprocess, "run") as run, contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(oraclegate.main(), 2)
+            for ran in (recordings, judge, run):
+                ran.assert_not_called()
+            result = json.loads((out / "result.json").read_text())
+            self.assertEqual(result["reason"], "host-runtime")
+            self.assertNotIn("bubblewrap", json.dumps(result))
+            self.assertNotEqual(os.environ.get("BT_CONTAIN"), "1")
 
 
 class RecordingsRoute(unittest.TestCase):

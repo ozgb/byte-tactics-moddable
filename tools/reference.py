@@ -98,6 +98,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import blockpointers
+import contain
 import displaylog
 import displayreplay
 import eventdigest
@@ -376,8 +377,10 @@ def keep_run(run: Path, scenario: str, suffix: str = "", logs: bool = False, tra
     if logs:
         names += ["result.json", "crash.txt", *sorted(p.name for p in run.glob("wine*.log"))]
     for name in names:
-        if (run / name).is_file():
-            shutil.copy2(run / name, kept / name)
+        try:
+            contain.copy_file(run.parent, Path(run.name) / name, kept / name)
+        except contain.TooBig:
+            continue
     if trace and not (kept / "trace.txt").is_file():
         (kept / "trace.txt").write_bytes(trace)
     return kept
@@ -931,9 +934,9 @@ class Watch:
         run.path = run.path or self.locate(run.proc.pid, run.started)
         if run.path is None:
             return
-        with run.path.open("rb") as f:
-            f.seek(run.offset)
-            data = f.read()
+        data = contain.read_range(run.path.parents[1], Path(*run.path.parts[-2:]), run.offset)
+        if data is None:
+            return
         run.offset += len(data)
         run.read += data
         want = self.expected[run.scenario][1]

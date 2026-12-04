@@ -8,6 +8,9 @@ repository. The tooling is in `tools/cleanroom/` and runs on the host, outside t
 - smolvm 1.33.0, a user install at `~/.local/bin/smolvm` (no sudo; `sudo` in the agent containers
   needs a password, so nothing here may depend on it). Check with `smolvm --version`.
 - `/dev/kvm` readable and writable by your user.
+- bubblewrap (`bwrap`) with unprivileged user namespaces allowed (a stand-in command must run through it, as the gate checks
+  before it runs a module). Without it the gate refuses the module: every module gate and presentation gate request fails
+  with `reason: host-runtime` and runs nothing.
 - `uv`, and `git` on the host. Nothing is installed on the host for the VM's toolchain.
 - A `wine` that can make a win64 prefix (a wow64 build), first on `PATH`: the broker's gate requests run it, and
   `launch.py` forces `WINEARCH=win64` for the broker. On a host whose default `wine` is a 32-bit loader only, every gate
@@ -162,6 +165,44 @@ command by `--secret-env` and never written to disk (see Credentials).
   `presentationgate.py --check --module` run may name it like a runtime module), and the
   host loads it with a table of its own: it shares the game's memory but reaches no other module's table entry
   (`docs/presentation-interface.md`, section 4).
+
+## The process that runs a module
+
+A submitted sim or presentation module is loaded by the game (or by the replayer) on the host, in one process that shares
+its linear memory with the compiled engine, so the process, not the module, is what is contained. The module gate (scenarios,
+the recordings the replay gate plays, and the replayer route of a blocked entry) and the presentation gate with `--module`
+run the game and the replayer only in a bubblewrap container, set up for each game or replayer run. The core gate is separate:
+a submitted core runs in the microVM above, and the module it is given is only a file there.
+
+The contained process sees:
+
+- the host's system directories (`/usr`, and the `/etc` files of the loader, users, name service, time zone and Wine's
+  alternatives), read-only, and so everything installed there; and a private `/tmp`, `/proc` and `/dev`;
+- one writable directory: the run's own copy of the game directory and of the Wine prefix. On the scenario route the
+  runtime, the module and the scenario are copies in that directory, so the process can change them (a change reaches no
+  other run: the prefix is a real copy, not hard links to a shared one). Big game data files in it are links to the host's
+  game directory, which is mounted read-only;
+- read-only, at their own paths, on the replayer route: the runtime directory (the replayer, the loader library, the
+  manifest and the module) and the recording; the game directory on both routes;
+- an empty environment but the Wine variables of the run, no capabilities, no further user namespace, and no network: its
+  only interface is a loopback of its own. Its standard input is empty.
+
+It does not see the repository, any clone or worktree, the home directory, the host's credentials or environment, the
+reference data the verdict is compared with, or another run's files. The comparison with the stored data happens outside,
+on files read back from the run directory: every read of it (the live trace the gate follows, the files it keeps, the
+dialog check and the end-of-run copy) opens every component of the path without following a link, takes regular
+files only and stops at a size cap (a small one for the crash note), then applies the same filters as before. No log of the contained process crosses to
+the session; only the fixed-form result does.
+
+When the container cannot be set up (no `bwrap`, user namespaces refused, or any other start failure) the gate runs nothing
+and answers with an error and `reason: host-runtime`.
+
+What containment does not cover: the process still holds the compiled engine and the game data it needs, so a module can read
+them (the engine is the reference's, not the stored values; the retail data is the host's own copy). The module can still
+use the shared memory and the function tables as before: that is the interface, not a leak. A run may fill the work
+directory (the gate caps what it reads back, not what the process writes), spend its time budget, and use the host's CPU and
+memory. The kernel is shared: a flaw in it, or in bubblewrap or Wine, is not contained (the microVM of the core gate is the
+stronger boundary, and not used here because the game runs only under Wine).
 
 ## Credentials
 

@@ -125,7 +125,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,464,371,6870,4466,2642,1200,,26,
+game,*,,464,371,6874,4470,2644,1202,,26,
 game,AllocAtLocked,src/state/block.cpp,0,0,0,0,0,0,?AllocAtLocked@?A0x@@YGPAXII@Z,1,
 game,AppendToDebugFile,src/game/main.cpp,0,0,0,0,0,0,?AppendToDebugFile@@YGXPAD@Z,1,
 game,CampaignFileExists,src/game/campaign.cpp,0,0,0,0,0,0,?CampaignFileExists@@YGHPAD@Z,1,
@@ -1033,7 +1033,7 @@ platform,FreedBlockRing::operator?2,src/debug/debug_lib.cpp,1,0,0,0,0,0,??2?$Fre
 platform,FuelBegin,src/wasm/module_glue.cpp,1,0,0,0,0,0,?FuelBegin@?A0x@@YGXPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
 platform,FuelLeft,src/wasm/module_glue.cpp,1,0,0,0,0,0,?FuelLeft@?A0x@@YG_JPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
 platform,FuelSet,src/wasm/module_glue.cpp,1,0,0,0,0,0,?FuelSet@?A0x@@YGXPAUGlueModule@@_J@Z,0,wasm: the suite plays the modules as native code
-platform,FuelSet,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?FuelSet@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
+platform,FuelSet,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?FuelSet@?A0x@@YGHXZ,0,wasm: the suite plays the modules as native code
 platform,FunctionTableAccess,src/host/win32/crash.cpp,1,0,0,0,0,0,?FunctionTableAccess@@YGXHI@Z,0,
 platform,GafCursor,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GafCursor@?A0x@@YGPBDPBDI@Z,0,wasm: the suite plays the modules as native code
 platform,GameRandImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GameRandImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1734,6 +1734,7 @@ platform,NopRet,src/util/commands.cpp,0,0,0,0,0,0,?NopRet@@YGXXZ,1,
 platform,NormalizeLineEndings,src/host/win32/crash.cpp,1,0,0,0,0,0,?NormalizeLineEndings@@YAXPADH@Z,0,
 platform,NoteNesting,src/wasm/module_glue.cpp,1,0,0,0,0,0,?NoteNesting@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,OnTrap,src/wasm/modules.cpp,1,0,0,0,0,0,?OnTrap@?A0x@@YAXPAXPBD1@Z,0,wasm: the suite plays the modules as native code
+platform,OneLine,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?OneLine@?A0x@@YGXPAD@Z,0,wasm: the suite plays the modules as native code
 platform,Optional,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?Optional@?A0x@@YGPBDPBDPATwasmtime_val_raw@@HPAPBD@Z,0,wasm: the suite plays the modules as native code
 platform,OrdersTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?OrdersTimeNative@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,OrdersUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?OrdersUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
@@ -1745,7 +1746,9 @@ platform,PlayersUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?PlayersUseSeam@?A0
 platform,PointerError,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PointerError@?A0x@@YGPBDPBDH@Z,0,wasm: the suite plays the modules as native code
 platform,PrepareCall,src/wasm/module_glue.cpp,1,0,0,0,0,0,?PrepareCall@?A0x@@YGXPAUGlueModule@@I@Z,0,wasm: the suite plays the modules as native code
 platform,PrepareTable,src/wasm/module_glue.cpp,1,0,0,0,0,0,?PrepareTable@@YGXPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
+platform,PresentationGlueOneLine,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PresentationGlueOneLine@@YGXPAD@Z,0,wasm: the suite plays the modules as native code
 platform,PresentationGlueOutOfFuel,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PresentationGlueOutOfFuel@@YGHPAI@Z,0,wasm: the suite plays the modules as native code
+platform,PresentationGlueReadingFuel,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PresentationGlueReadingFuel@@YGHXZ,0,wasm: the suite plays the modules as native code
 platform,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?PresentationModuleFeedOpen@@YGPAUPhFeed@@PBDPBUPhHeader@@PAPBD@Z,0,wasm: the suite plays the modules as native code
 platform,ProbeLive,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ProbeLive@?A0x@@YAXPAXI0@Z,0,wasm: the suite plays the modules as native code
 platform,Push,src/host/win32/window.cpp,1,0,0,0,0,0,?Push@?A0x@@YGXABUhost_event@@@Z,0,
@@ -1762,6 +1765,7 @@ platform,ReadUnsigned,src/wasm/modules.cpp,1,0,0,0,0,0,?ReadUnsigned@?A0x@@YGKPB
 platform,ReallocDebugBlock,src/debug/debug_lib.cpp,1,0,0,0,0,0,?ReallocDebugBlock@@YAPAXPAXIH@Z,0,
 platform,RecordFatal,src/wasm/module_glue.cpp,1,0,0,0,0,0,?RecordFatal@?A0x@@YGPBDPBD@Z,0,wasm: the suite plays the modules as native code
 platform,RecordSimEventImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?RecordSimEventImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,Refused,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?Refused@?A0x@@YGPBDPBD@Z,0,wasm: the suite plays the modules as native code
 platform,RegisterCommand,src/util/commands.cpp,0,0,0,0,0,0,?RegisterCommand@@YGXPBDP6GXPAX@ZH@Z,1,
 platform,ReleaseAll,src/host/win32/sound.cpp,1,0,0,0,0,0,?ReleaseAll@?A0x@@YGXXZ,0,
 platform,ReleaseAll,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?ReleaseAll@?A0x@@YGPBDXZ,0,wasm: the suite plays the modules as native code
@@ -1804,6 +1808,7 @@ platform,SoundPlay,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundPlay@?A0x@@Y
 platform,SoundPlayFile,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundPlayFile@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,SoundStopAll,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundStopAll@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,SoundStopStream,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundStopStream@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,SoundText,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundText@?A0x@@YGPBDPBDPATwasmtime_val_raw@@HPAPBD@Z,0,wasm: the suite plays the modules as native code
 platform,SoundWav,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundWav@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,SoundWavFile,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundWavFile@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,SoundWavLoop,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SoundWavLoop@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1831,6 +1836,8 @@ platform,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?Tdf
 platform,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?TdfRecordGetFieldIntImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?TdfRecordGetFieldStringImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,Text,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?Text@?A0x@@YGPBDPBDPATwasmtime_val_raw@@HPAPBD@Z,0,wasm: the suite plays the modules as native code
+platform,TextError,src/wasm/module_glue.cpp,1,0,0,0,0,0,?TextError@?A0x@@YGPBDPBDI@Z,0,wasm: the suite plays the modules as native code
+platform,TextLength,src/wasm/module_glue.cpp,1,0,0,0,0,0,?TextLength@?A0x@@YG_KH@Z,0,wasm: the suite plays the modules as native code
 platform,TimingTick,src/wasm/modules.cpp,1,0,0,0,0,0,?TimingTick@?A0x@@YGXI@Z,0,wasm: the suite plays the modules as native code
 platform,ToggleFullScreen,src/graphics/display.cpp,1,0,0,0,0,0,?ToggleFullScreen@@YGXXZ,0,
 platform,TranslationTable::FindLowerBound,src/util/tdf.cpp,1,0,0,0,0,0,?FindLowerBound@TranslationTable@@QAEPAUTdfField@@PBD@Z,0,
@@ -1862,6 +1869,7 @@ platform,WindowedSetUp,src/host/win32/display.cpp,1,0,0,0,0,0,?WindowedSetUp@?A0
 platform,WorldToCell,src/ai/player_ai.cpp,0,0,0,0,0,0,?WorldToCell@@YG?AUPoint16@@UVec3@@U1@@Z,1,
 platform,WrapNativeForNesting,src/wasm/modules.cpp,1,0,0,0,0,0,?WrapNativeForNesting@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,WriteDump,src/host/win32/display.cpp,1,0,0,0,0,0,?WriteDump@?A0x@@YGXXZ,0,
+platform,WriteHostFile,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?WriteHostFile@?A0x@@YGXPBD0@Z,0,wasm: the suite plays the modules as native code
 platform,WriteTiming,src/wasm/modules.cpp,1,0,0,0,0,0,?WriteTiming@?A0x@@YGXI@Z,0,wasm: the suite plays the modules as native code
 platform,WriteWord,src/wasm/module_glue.cpp,1,0,0,0,0,0,?WriteWord@?A0x@@YGXPAUGlueModule@@W4GlueWord@@PBX@Z,0,wasm: the suite plays the modules as native code
 platform,host_alert,src/host/win32/process.cpp,1,0,0,0,0,0,host_alert,0,
@@ -2013,7 +2021,7 @@ players,VictoryUnitTypePassesX::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?Save
 players,VictoryUnitTypePassesZ::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,VictoryUnitTypePassesZ::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,WriteCondition,src/game/players.cpp,1,0,0,0,0,0,?WriteCondition@@YGXPBUStateWriter@@PBDPAVMissionCondition@@@Z,0,test-only
-presentation,*,,1156,782,31783,16649,12128,5185,,295,
+presentation,*,,1146,773,31737,16615,12112,5177,,295,
 presentation,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,src/graphics/memory_cache.h,1,0,0,0,0,0,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,0,
 presentation,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,src/ingame/info_panel.cpp,1,0,0,0,0,0,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,0,
 presentation,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,src/ingame/markers.cpp,1,0,0,0,0,0,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,0,

@@ -350,7 +350,8 @@ check uses (section 14).
    `-modules=<name>[,<name>...]` only the entries named; the others run their native defaults. A name
    that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
    `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
-   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules. Before
+   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules, and refuses a file that imports
+   anything its manifest entry does not list (section 9.1). Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
    tick the host sets the fuel counter (section 11). A slot call made while an import runs is a nested call, and
@@ -751,7 +752,8 @@ A module's imports are the allowlist below and nothing else.
   arguments, `f32` exactly where the wasm type is f32, `f64` exactly where the wasm type is f64, and `void` exactly where there is no result.
 
 The reference's `imports` check enforces all of this on every built module. It is the check that
-catches non-determinism at the boundary whatever language the module is written in.
+catches non-determinism at the boundary whatever language the module is written in. It refuses an import it cannot read,
+such as one of a compact import section.
 
 ### 9.2 Interface imports
 
@@ -1413,7 +1415,10 @@ four groups that are structs of its header (`display`, `sound`, `interface` and 
 has the major of `economy.h`), `files` and `view`, the interface of the view it reads (section 2.1); `signatures` has a table for each group.
 Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
 
-**What it may import.** Five groups, and nothing else:
+**What it may import.** Five groups, and nothing else besides `env.memory` and `env.__indirect_function_table`. Unlike a
+subsystem's module, whose imports the build checks (section 5.2), a presentation module is checked by the host itself: it
+refuses, before it instantiates the module, an import of another group, name or kind (`docs/presentation-interface.md`,
+section 4).
 
 | Group | Interface struct | Imports |
 | --- | --- | --- |

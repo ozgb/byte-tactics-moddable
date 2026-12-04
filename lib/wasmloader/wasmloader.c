@@ -34,6 +34,12 @@
     X(wasmtime_table_set)                                 \
     X(wasmtime_module_new)                                \
     X(wasmtime_module_delete)                             \
+    X(wasmtime_module_imports)                            \
+    X(wasm_importtype_vec_delete)                         \
+    X(wasm_importtype_module)                             \
+    X(wasm_importtype_name)                               \
+    X(wasm_importtype_type)                               \
+    X(wasm_externtype_kind)                               \
     X(wasmtime_linker_new)                                \
     X(wasmtime_linker_delete)                             \
     X(wasmtime_linker_allow_shadowing)                    \
@@ -1379,7 +1385,36 @@ void wl_trap_missing_imports(wl_loader* loader, int enable)
     loader->trap_missing = enable;
 }
 
-wl_module* wl_load_module_bytes(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size)
+static int same_name(const wasm_name_t* name, const char* text)
+{
+    size_t length = strlen(text);
+    return name->size == length && !memcmp(name->data, text, length);
+}
+
+static int imports_only_listed(wl_loader* loader, const wasmtime_module_t* compiled, wl_listed_fn listed, void* user)
+{
+    wl_api* api = &loader->api;
+    wasm_importtype_vec_t imports;
+    size_t i;
+    int all = 1;
+    api->wasmtime_module_imports(compiled, &imports);
+    for (i = 0; all && i < imports.size; i++) {
+        const wasm_name_t* group = api->wasm_importtype_module(imports.data[i]);
+        const wasm_name_t* name = api->wasm_importtype_name(imports.data[i]);
+        wasm_externkind_t kind = api->wasm_externtype_kind(api->wasm_importtype_type(imports.data[i]));
+        if (same_name(group, "env")) {
+            all = (kind == WASM_EXTERN_MEMORY && same_name(name, "memory"))
+                || (kind == WASM_EXTERN_TABLE && same_name(name, "__indirect_function_table"));
+        } else {
+            all = kind == WASM_EXTERN_FUNC && listed(user, group->data, group->size, name->data, name->size);
+        }
+    }
+    api->wasm_importtype_vec_delete(&imports);
+    return all;
+}
+
+static wl_module* load_bytes(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size, wl_listed_fn listed, void* user,
+                             int* unlisted)
 {
     wl_api* api = &loader->api;
     const wl_json* entry = loader->manifest ? find_entry(loader, name) : NULL;
@@ -1426,6 +1461,13 @@ wl_module* wl_load_module_bytes(wl_loader* loader, const char* name, const unsig
         char what[160];
         wl_format(what, sizeof what, "module %s: compile", name);
         fail_wasmtime(loader, what, error, NULL);
+        free_plan(plan);
+        return NULL;
+    }
+    if (listed && !imports_only_listed(loader, compiled, listed, user)) {
+        api->wasmtime_module_delete(compiled);
+        set_error(loader, "module %s: an import outside the list", name);
+        *unlisted = 1;
         free_plan(plan);
         return NULL;
     }
@@ -1536,6 +1578,18 @@ bad:
     free_adapters(module);
     free(module);
     return NULL;
+}
+
+wl_module* wl_load_module_bytes(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size)
+{
+    return load_bytes(loader, name, wasm, size, NULL, NULL, NULL);
+}
+
+wl_module* wl_load_module_listed(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size, wl_listed_fn listed, void* user,
+                                 int* unlisted)
+{
+    *unlisted = 0;
+    return load_bytes(loader, name, wasm, size, listed, user, unlisted);
 }
 
 wl_module* wl_load_module(wl_loader* loader, const char* name, const char* wasm_path)

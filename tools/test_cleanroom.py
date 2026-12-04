@@ -1839,6 +1839,9 @@ class PresentationRequestTests(unittest.TestCase):
         listed = "import Target: a name has a byte the display log spells with %: below 0x21 or above 0x7e"
         for i, (text, passed) in enumerate(((listed, listed),
                                             ("import Pixels: a picture name without its frame", "import Pixels: a picture name without its frame"),
+                                            ("load: the module has an import the interface does not list",
+                                             "load: the module has an import the interface does not list"),
+                                            ("load: the module has an import SECRET", "the module was refused"),
                                             ("import Pixels: a picture name without its frame: SECRET", "the module was refused"),
                                             ("import Send: SECRET", "the module was refused"))):
             self.write_script({"format": 1, "verdict": "refused", "refusal": text})

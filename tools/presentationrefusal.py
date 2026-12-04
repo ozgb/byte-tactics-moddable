@@ -14,6 +14,7 @@ TOO_BIG = re.compile(r"testpresent: frame [0-9]{1,9}: presentation: frame [0-9]{
                      r"and the scratch area holds [0-9]{1,12}")
 FUEL = "fuel: the module ran out of fuel"
 TRAP = "trap: the module trapped"
+IMPORTED = "load: the module has an import the interface does not list"
 UNLISTED = "refused"
 
 IMPORTS = frozenset("""
@@ -128,7 +129,7 @@ REFUSAL = re.compile(r"import ([A-Za-z]+): (.*)", re.S)
 
 def canonical(text: str) -> str | None:
     """The listed form of a refusal, without what follows a text of CUT; None when the text has none."""
-    if text in (FUEL, TRAP):
+    if text in (FUEL, TRAP, IMPORTED):
         return text
     found = REFUSAL.fullmatch(text)
     if not found or found[1] not in IMPORTS:

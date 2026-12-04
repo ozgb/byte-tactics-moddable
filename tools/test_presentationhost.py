@@ -63,6 +63,8 @@ REFUSALS = {
     "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
 }
 RAW = ("raw/fuel_set_forged", "raw/fuel_get_calls", "raw/fuel_get_traps")
+UNLISTED_IMPORTS = ("refuse_import_service", "refuse_import_start", "refuse_import_interface", "refuse_import_name",
+                    "refuse_import_env", "refuse_import_kind")
 for kind in ("cancel", "compact_ranks", "leave_game", "forget_attacker"):
     REFUSALS[f"send_size_{kind}_larger"] = SIZE
     REFUSALS[f"send_size_{kind}_smaller"] = SIZE
@@ -205,6 +207,17 @@ class Hosted(unittest.TestCase):
             with self.subTest(name):
                 self.refuses(name, text)
 
+    def test_an_import_outside_the_list_is_refused_before_any_code_runs(self):
+        for name in UNLISTED_IMPORTS:
+            with self.subTest(name):
+                report, left = failure(name)
+                self.assertIn("exited with code 2", report)
+                self.assertIn("an import outside the list", left.log)
+                self.assertNotIn("a refused import ran", left.log)
+                self.assertNotIn("SECRET", left.log)
+                self.assertEqual(left.refusal, presentationrefusal.IMPORTED)
+                self.assertEqual(presentationrefusal.of_host(left.refusal), presentationrefusal.IMPORTED)
+
     def test_a_trap_ends_the_run(self):
         report, log, refused = refusal("trap_unreachable")
         self.assertIn("exited with code 2", report)
@@ -256,9 +269,20 @@ class Hosted(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
-                                      "fuel_loop", *RAW]:
+                                      "fuel_loop", *RAW, *UNLISTED_IMPORTS]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
+
+    def test_only_the_import_fixtures_import_outside_the_hosts_table(self):
+        glue = (gate.ROOT / "src/wasm/presentation_glue.cpp").read_text()
+        table = glue[glue.index("const GlueImport kImports[] = {"):glue.index("const unsigned kImportCount")]
+        listed = {(group, name, "func") for group, name in re.findall(r'\{"(\w+)", "(\w+)", ', table)}
+        listed |= {("env", "memory", "memory"), ("env", "__indirect_function_table", "table")}
+        for path in sorted(FIXTURES.rglob("*.wat")):
+            text = path.read_text()
+            found = re.findall(r'\(import\s+"([^"]*)"\s+"([^"]*)"\s+\((\w+)', text)
+            self.assertEqual(len(found), text.count("(import "), path.name)
+            self.assertEqual(bool(set(found) - listed), path.stem in UNLISTED_IMPORTS, path.name)
 
 
 if __name__ == "__main__":

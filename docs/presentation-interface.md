@@ -156,6 +156,12 @@ layers and not only the pixels.
 The module imports, by group and name, the calls below and nothing else (no clock, no random source, no file or network
 function, as `docs/module-abi.md`, section 9.1).
 
+**The host refuses any other import.** Besides these calls, each imported as a function, a module imports only
+`env.memory` as a memory and `env.__indirect_function_table` as a table, and no global. Before any code of the module runs, a
+start function included, the host refuses a module that imports anything else: another group or name (the `services` group and
+the interface groups of the other modules included), or a name of these with another kind. The gate answers `refused` with
+`load: the module has an import the interface does not list`, which names nothing of the module's.
+
 **`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
 `SpriteBlend`), in the order the module makes them, and the calls that frame them.
 

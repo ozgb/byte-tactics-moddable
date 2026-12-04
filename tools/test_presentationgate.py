@@ -667,7 +667,7 @@ class RefusalLine(unittest.TestCase):
     def test_only_the_listed_forms_pass_and_no_name_or_number_of_the_modules(self) -> None:
         of_host = presentationrefusal.of_host
         self.assertIsNone(of_host(""))
-        for text in (presentationrefusal.FUEL, presentationrefusal.TRAP,
+        for text in (presentationrefusal.FUEL, presentationrefusal.TRAP, presentationrefusal.IMPORTED,
                      "import Send: the kind is not a PresentationCommandKind",
                      "import Target: a name has a byte the display log spells with %: below 0x21 or above 0x7e",
                      "import TargetCreate: the size is outside 1 to 16384"):
@@ -683,6 +683,8 @@ class RefusalLine(unittest.TestCase):
                 ("import SECRET: null handle", presentationrefusal.TRAP),
                 ("trap: SECRET", presentationrefusal.TRAP),
                 ("fuel: SECRET", presentationrefusal.TRAP),
+                ("load: SECRET", presentationrefusal.TRAP),
+                (presentationrefusal.IMPORTED + " SECRET", presentationrefusal.TRAP),
                 ("presentation: SECRET", presentationrefusal.TRAP)):
             self.assertEqual(of_host(text), passed, text)
             self.assertEqual(presentationrefusal.canonical(passed), passed)
@@ -705,6 +707,7 @@ class RefusalLine(unittest.TestCase):
         glue = (gate.ROOT / "src/wasm/presentation_glue.cpp").read_text()
         table = glue[glue.index("const GlueImport kImports[] = {"):glue.index("const unsigned kImportCount")]
         self.assertEqual(set(re.findall(r'\{"\w+", "(\w+)", ', table)), presentationrefusal.IMPORTS)
+        self.assertIn(f'WriteHostFile("refusal.txt", "{presentationrefusal.IMPORTED}");', glue)
 
 
 class RunErrors(unittest.TestCase):

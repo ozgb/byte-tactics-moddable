@@ -199,7 +199,9 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 (`presentationgate.host_inputs` does it), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
 on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
-`commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in the host's glue. Without the switch
+`commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
+imports of the other modules, so before it instantiates the file the host refuses one that imports anything but these calls,
+the memory and the table (`docs/presentation-interface.md`, section 4). Without the switch
 nothing of this runs.
 
 What the host puts in the module's memory:
@@ -271,7 +273,9 @@ and `refuse_target_pointer` cover a trap, running out of fuel and a refused poin
 under a backtrace too long for the log, and `forged_refusal` puts refusals of its own into the log, which are not read. The
 fixtures of `tests/presentation/raw` are built without the fuel pass and write their own `__fuel_set` and `__fuel_get`:
 `fuel_set_forged` traps in `__fuel_set` under a name that imitates a host line, `fuel_get_calls` makes a refused call from
-`__fuel_get`, and `fuel_get_traps` traps there. A fixture is not equal to a real presentation.
+`__fuel_get`, and `fuel_get_traps` traps there. Each `refuse_import_*` fixture imports something section 4 of
+`docs/presentation-interface.md` does not list, and is refused before any of its code runs. A fixture is not equal to a real
+presentation.
 
 ## Submitting a module
 
@@ -284,7 +288,7 @@ default when the file is empty) or `all` (every stored recording of `reference/p
 The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the request's `id`:
 
 - `verdict`: `equal` when every compared scope of every scenario is equal, `differs` when one is not, `refused` when the host
-  ended the run because of the module (a refused call, a trap or running out of fuel).
+  ended the run because of the module (an import it may not have, a refused call, a trap or running out of fuel).
 - `scopes`: for each of `battle`, `interface`, `frontend`, `sound` and `display`, the string `equal` or the first difference over the
   scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
   "The first difference" above names it). `frame` and `tick` come from the stored data alone, so a line only the module's run
@@ -298,7 +302,7 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   `the host could not run the scenario` for any other failure, so no other text crosses. It makes the verdict
   `differs`, and the other scenarios are judged as usual, so one scenario the host can't run hides none of the others. It is
   present only when the host ran at least one other scenario to its end.
-- `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
+- `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped`, `fuel: the module ran out of fuel` or `load: the module has an import the interface does not list` (`docs/presentation-interface.md`, section 4: the host refused the module before any of its code ran).
   Only a text of the host's own list crosses (`tools/presentationrefusal.py`): where the host's message goes on with a name or a
   number the module chose (`a picture name without its frame: ...`, `unknown handle ...` and the like), the answer ends before it,
   and a text not on the list is `import NAME: refused`.

@@ -487,6 +487,8 @@ def should_retry(message: str) -> bool:
     playtest.py names an error dialog's kind (dialog-directx, dialog-crt, ...) in the failure. The DirectX
     box is only classified so before the first tick; the runtime error (R6025) is a real fault.
     """
+    if contain.CAP_REASON in message:
+        return False
     kind = re.search(r"dialog-\w+", message)
     if kind:
         return kind[0] == RETRY_DIALOG
@@ -1081,7 +1083,8 @@ def play_scenario(exe: Path, scenario: Path, game_dir: str | None,
             run = tracediff.play(exe, scenario, game_dir, None, timeout, poison, scan_every if scans is not None else 0, **extra)
             break
         except tracediff.Error as e:
-            if (watch is not None and watch.halted.is_set()) or attempt == RUN_ATTEMPTS - 1 or not (retry_any or should_retry(str(e))):
+            final = attempt == RUN_ATTEMPTS - 1 or contain.CAP_REASON in str(e) or not (retry_any or should_retry(str(e)))
+            if (watch is not None and watch.halted.is_set()) or final:
                 early = failed_early(e, stem, key, end) if want is not None and not (watch is not None and watch.halted.is_set()) else None
                 if early is not None:
                     if watch is not None:

@@ -176,17 +176,22 @@ a submitted core runs in the microVM above, and the module it is given is only a
 
 The contained process sees:
 
-- the host's system directories (`/usr` and a few files of `/etc`), read-only, and a private `/tmp`, `/proc` and `/dev`;
-- one writable directory: the run's own copy of the game directory and of the Wine prefix. The prefix is a real copy, not hard
-  links to a shared one, so a write cannot reach another run;
-- read-only, at their own paths: the built runtime (the engine, the loader library and the modules), the module, the
-  scenario or recording the run plays, the game data and, for a presentation module, the recording it is hosted on;
-- an empty environment but the Wine variables of the run, and no network: its only interface is a loopback of its own.
+- the host's system directories (`/usr`, and the `/etc` files of the loader, users, name service, time zone and Wine's
+  alternatives), read-only, and so everything installed there; and a private `/tmp`, `/proc` and `/dev`;
+- one writable directory: the run's own copy of the game directory and of the Wine prefix. On the scenario route the
+  runtime, the module and the scenario are copies in that directory, so the process can change them (a change reaches no
+  other run: the prefix is a real copy, not hard links to a shared one). Big game data files in it are links to the host's
+  game directory, which is mounted read-only;
+- read-only, at their own paths, on the replayer route: the runtime directory (the replayer, the loader library, the
+  manifest and the module) and the recording; the game directory on both routes;
+- an empty environment but the Wine variables of the run, no capabilities, no further user namespace, and no network: its
+  only interface is a loopback of its own. Its standard input is empty.
 
 It does not see the repository, any clone or worktree, the home directory, the host's credentials or environment, the
 reference data the verdict is compared with, or another run's files. The comparison with the stored data happens outside,
-on files read back from the run directory: the gate opens every component of the path without following a link, takes regular
-files only and stops at a size cap, then applies the same filters as before. No log of the contained process crosses to
+on files read back from the run directory: every read of it (the live trace the gate follows, the files it keeps, the
+dialog check and the end-of-run copy) opens every component of the path without following a link, takes regular
+files only and stops at a size cap (a small one for the crash note), then applies the same filters as before. No log of the contained process crosses to
 the session; only the fixed-form result does.
 
 When the container cannot be set up (no `bwrap`, user namespaces refused, or any other start failure) the gate runs nothing

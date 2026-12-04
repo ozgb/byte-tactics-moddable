@@ -1,4 +1,5 @@
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def usable() -> bool:
     try:
         contain._checked = False
-        contain.check()
+        contain.check(probe=["/usr/bin/true"])
         return True
     except contain.Refused:
         return False
@@ -134,6 +135,43 @@ class ReadBack(unittest.TestCase):
             self.assertTrue(contain.copy_tree(root, "sub", tree))
             self.assertEqual(sorted(p.name for p in tree.iterdir()), ["b"])
             self.assertFalse(contain.copy_tree(root, "dirlink", Path(d) / "t2"))
+
+    def test_range_reads_skip_links_and_fifos(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            game = Path(d) / "game"
+            game.mkdir()
+            (game / "trace.txt").write_text("abcdef")
+            self.assertEqual(contain.read_range(Path(d), "game/trace.txt", 2), b"cdef")
+            (game / "trace.txt").unlink()
+            (Path(outside) / "secret").write_text("secret")
+            (game / "trace.txt").symlink_to(Path(outside) / "secret")
+            self.assertIsNone(contain.read_range(Path(d), "game/trace.txt", 0))
+            (game / "trace.txt").unlink()
+            os.mkfifo(game / "trace.txt")
+            self.assertIsNone(contain.read_range(Path(d), "game/trace.txt", 0))
+            (game / "trace.txt").unlink()
+            (game / "trace.txt").write_text("x" * 10)
+            with self.assertRaises(contain.TooBig):
+                contain.read_range(Path(d), "game/trace.txt", 0, cap=5)
+
+    def test_keep_run_and_the_watch_read_no_links(self):
+        import reference
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            game = Path(d) / "i1" / "game"
+            game.mkdir(parents=True)
+            (Path(outside) / "secret").write_text("secret")
+            (game / "sound.txt").symlink_to(Path(outside) / "secret")
+            os.mkfifo(game / "trace.txt")
+            kept = reference.keep_run(game, "t-1574")
+            try:
+                self.assertEqual(list(kept.iterdir()), [])
+            finally:
+                shutil.rmtree(kept, ignore_errors=True)
+            run = reference.LiveRun(mock.Mock(pid=1), "t")
+            run.path = game / "trace.txt"
+            watch = reference.Watch({"t": ((), [])})
+            watch.check("t", run)
+            self.assertEqual(run.read, b"")
 
     def test_fifo_is_skipped(self):
         with tempfile.TemporaryDirectory() as d:

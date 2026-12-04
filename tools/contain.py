@@ -29,6 +29,8 @@ from pathlib import Path
 FLAG = "BT_CONTAIN"
 FILE_CAP = 1 << 30
 TREE_CAP = 4 << 30
+CRASH_CAP = 64 << 10
+WINE_PROBE = ["wine", "--version"]
 SYSTEM = ("/usr",)
 SYSTEM_LINKS = ("/bin", "/sbin", "/lib", "/lib32", "/lib64")
 ETC = ("alternatives", "ld.so.cache", "ld.so.conf", "ld.so.conf.d", "passwd", "group", "nsswitch.conf", "localtime", "host.conf", "os-release")
@@ -40,7 +42,7 @@ class Refused(Exception):
     """The container could not be set up: nothing was run."""
 
 
-class TooBig(Exception):
+class TooBig(OSError):
     """A file or tree of the work directory is over its cap."""
 
 
@@ -68,7 +70,7 @@ def command(argv: list[str], work: Path, read_only: Iterable[Path] = (), env: Ma
     `work` is the one writable directory (it is HOME), `read_only` the inputs, `env` the variables the process gets besides
     PATH, LANG, TMPDIR and HOME; none of the host's. `cwd` defaults to `work`."""
     work = Path(work).resolve()
-    args = [program(), "--unshare-all", "--die-with-parent", "--new-session", "--clearenv"]
+    args = [program(), "--unshare-all", "--unshare-user", "--die-with-parent", "--new-session", "--clearenv", "--cap-drop", "ALL", "--disable-userns"]
     for path in SYSTEM:
         args += ["--ro-bind", path, path]
     for path in SYSTEM_LINKS:
@@ -88,13 +90,13 @@ def command(argv: list[str], work: Path, read_only: Iterable[Path] = (), env: Ma
     return [*args, "--", *argv], {"PATH": os.environ.get("PATH", "/usr/bin")}
 
 
-def check() -> None:
-    """Refuse (raise Refused) unless a stand-in command runs through `command`."""
+def check(probe: list[str] | None = None) -> None:
+    """Refuse (raise Refused) unless `probe` (default: `wine --version`, so a Wine the container can't see is refused) runs through `command`."""
     global _checked
     if _checked:
         return
     with tempfile.TemporaryDirectory(prefix="contain-") as work:
-        cmd, env = command(["/usr/bin/true"], Path(work))
+        cmd, env = command(WINE_PROBE if probe is None else probe, Path(work))
         try:
             r = subprocess.run(cmd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
         except (OSError, subprocess.TimeoutExpired) as e:
@@ -139,6 +141,22 @@ def read_file(root: Path, rel: str | Path, cap: int = FILE_CAP) -> bytes | None:
     if len(data) > cap:
         raise TooBig(f"{rel} is over {cap} bytes")
     return data
+
+
+def read_range(root: Path, rel: str | Path, offset: int, cap: int = FILE_CAP) -> bytes | None:
+    """The bytes of the regular file `rel` below `root` from `offset` on, as read_file reads; TooBig when the file is over `cap`."""
+    try:
+        fd = open_below(root, rel, os.O_RDONLY)
+    except OSError:
+        return None
+    with os.fdopen(fd, "rb") as f:
+        info = os.fstat(f.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            return None
+        if info.st_size > cap:
+            raise TooBig(f"{rel} is over {cap} bytes")
+        f.seek(offset)
+        return f.read(cap + 1 - offset)
 
 
 def copy_file(root: Path, rel: str | Path, dest: Path, cap: int = FILE_CAP) -> bool:

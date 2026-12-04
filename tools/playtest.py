@@ -531,7 +531,7 @@ class Instance:
 
     def confine(self, cmd: list[str], env: dict[str, str]) -> tuple[list[str], dict[str, str]]:
         """`cmd` and `env` to start the game with: in the container of tools/contain.py (the run's directory is the only writable one) when the run is contained."""
-        if not self.run.contained:
+        if not getattr(self.run, "contained", False):
             return self.wrap(cmd), env
         kept = {k: v for k, v in env.items() if k in CONTAINED_ENV}
         return contain.command(cmd, work=self.base, read_only=[self.game_src], env=kept, cwd=self.game)
@@ -542,7 +542,7 @@ class Instance:
     def prepare(self, template: Path, game_src: Path, reg: list[str], files: dict[str, str]) -> None:
         self.base.mkdir(parents=True, exist_ok=True)
         self.game_src = game_src
-        if self.run.contained:
+        if getattr(self.run, "contained", False):
             contain.reflink_copy(template, self.prefix)
         else:
             link_prefix(template, self.prefix)
@@ -664,7 +664,7 @@ class Instance:
             if self.run.blockscan_verify:
                 args += ["-blockscanverify"]
         cmd, env = self.confine(["wine", exe, *args], env)
-        self.wine = subprocess.Popen(cmd, cwd=self.game, env=env, start_new_session=True,
+        self.wine = subprocess.Popen(cmd, cwd=self.game, env=env, start_new_session=True, stdin=subprocess.DEVNULL,
                                      stdout=(self.run.out / f"wine{self.suffix}.log").open("w"),
                                      stderr=subprocess.STDOUT)
         if self.run.testmode:
@@ -815,9 +815,9 @@ class Instance:
 
     def error_dialog(self) -> tuple[str, str, str] | None:
         """The (kind, title, text) of an error dialog this game shows, or None; the text is "" when wine.log has none."""
-        trace = self.game / "trace.txt"
         try:
-            started = ticks_started(trace.read_text(errors="replace")) if trace.is_file() else False
+            data = contain.read_file(self.base, Path("game") / "trace.txt")
+            started = ticks_started(data.decode(errors="replace")) if data is not None else False
         except OSError:
             started = False
         found = classify_dialog(self.windows(), started)
@@ -902,7 +902,7 @@ class Instance:
                 keep(name)
             if contain.copy_tree(self.base, Path("game") / "views", self.run.out / "views"):
                 self.run.notes.append(f"views: {self.run.out / 'views'}")
-            crash = contain.read_file(self.base, Path("game") / CRASH_FILE)
+            crash = contain.read_file(self.base, Path("game") / CRASH_FILE, contain.CRASH_CAP)
             if crash is not None:
                 self.run.notes.append(f"{CRASH_FILE}{self.suffix}: " + "; ".join(crash.decode(errors="replace").split("\n")).strip("; "))
             for name in self.run.collect:

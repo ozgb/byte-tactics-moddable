@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T20:41:06+00:00",
+ "generated": "2026-12-04T21:41:06+00:00",
  "interfaces": 166,
  "core_pin": 64,
  "milestones": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "13 of 14 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -759,7 +759,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
@@ -778,12 +778,19 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 13,
-    "open": []
+    "total": 14,
+    "open": [
+     {
+      "number": 1600,
+      "title": "Gate: Fix the use after free in the display replay",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1600",
+      "claimed": true
+     }
+    ]
    },
    "blocked_by": [],
    "progress": {
@@ -840,7 +847,7 @@
      "number": 1287,
      "title": "Spec: Write the battle view spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-     "claimed": true
+     "claimed": false
     }
    ],
    "progress": {
@@ -1043,7 +1050,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": true
+    "claimed": false
    },
    {
     "number": 1288,

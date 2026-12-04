@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T12:30:08+00:00",
+ "generated": "2026-12-04T13:30:06+00:00",
  "interfaces": 160,
  "core_pin": 64,
  "milestones": {
@@ -749,7 +749,7 @@
    "label": "Battle view",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "11 of 13 kit prerequisites closed",
+   "kit_note": "11 of 12 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -775,14 +775,8 @@
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 13,
+    "total": 12,
     "open": [
-     {
-      "number": 1564,
-      "title": "Gate: Leave out the cache letters 3.1c evicts",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1564",
-      "claimed": true
-     },
      {
       "number": 1571,
       "title": "Gate: Keep a module from other modules' natives",
@@ -834,7 +828,7 @@
      "live": false
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "draft",
    "kit_deps": {
@@ -844,7 +838,7 @@
       "number": 1567,
       "title": "Presentation: Give the module the game speed",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1567",
-      "claimed": false
+      "claimed": true
      }
     ]
    },

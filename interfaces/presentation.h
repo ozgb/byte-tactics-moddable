@@ -291,7 +291,9 @@ enum DisplayModelDraw {
     // Its shadow is cut at the water's level.
     DISPLAY_MODEL_DRAW_WATER_SHADOW = 64,
     // No outline shadow.
-    DISPLAY_MODEL_DRAW_NO_OUTLINE = 128
+    DISPLAY_MODEL_DRAW_NO_OUTLINE = 128,
+    // A kept picture with no shadow picture: the shadow is made from this item's pose.
+    DISPLAY_MODEL_DRAW_NEW_SHADOW = 256
 };
 
 // What a model is drawn for (the kind of DisplayModelItem.key).

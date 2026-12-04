@@ -213,7 +213,10 @@ The fields of a `model`:
   silhouette: on a model with `z` every pixel of depth byte 125 or less is made the key (a
   cut by the depth byte, not by the sea's level), and on a model without `z` and with
   `build` `00000000` it is the whole silhouette, uncut; `v` no outline shadow, which stops
-  the `h` shadow.
+  the `h` shadow; `r` (only on a `model` item with `cache` `k`) 3.1c holds no shadow picture
+  for the item's key at that point and makes one from this item's pose, which the key keeps
+  for its later items. The letter states what 3.1c does: what a host does with it is for the
+  host's own spec, not this page.
 - `pieces`: one field for each piece, in the order of the model's script, then the pieces
   the script does not name; the game draws them last first:
   `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:

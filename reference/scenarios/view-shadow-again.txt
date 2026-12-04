@@ -1,0 +1,34 @@
+# Arm radar tower and solar collector on The Pass: the in-game options turn the shadows off, which empties the picture memory, and Undo Changes turns them back on without emptying it, so the structures' next kept pictures are drawn with a shadow made again from that frame's pose (the radar's dish turned since its first shadow); 40 ticks.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 40
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+spawn 2 0 ARMRAD 600 260
+spawn 2 0 ARMSOLAR 680 340
+input 20 key down f2
+input 21 key up f2
+input 21.2 mouse move 61 248
+input 21.3 mouse left down 61 248
+input 21.4 mouse left up 61 248
+input 21.6 mouse move 61 291
+input 21.7 mouse left down 61 291
+input 21.8 mouse left up 61 291
+input 21.10 mouse move 200 289
+input 21.11 mouse left down 200 289
+input 21.12 mouse left up 200 289
+input 21.16 mouse move 200 441
+input 21.17 mouse left down 200 441
+input 21.18 mouse left up 200 441
+input 21.22 mouse move 61 392
+input 21.23 mouse left down 61 392
+input 21.24 mouse left up 61 392
+input 21.26 mouse move 62 434
+input 21.27 mouse left down 62 434
+input 21.28 mouse left up 62 434
+frames 20 25

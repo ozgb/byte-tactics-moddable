@@ -125,6 +125,22 @@ class Confined(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), "[]", r.stderr)
             self.assertIsNone(contain.outcome(work))
 
+    def test_paths_through_a_link_are_the_paths_inside(self):
+        with tempfile.TemporaryDirectory() as top:
+            (Path(top) / "disk/work").mkdir(parents=True)
+            (Path(top) / "disk/data").mkdir()
+            (Path(top) / "disk/data/a").write_text("data")
+            (Path(top) / "via").symlink_to(Path(top) / "disk")
+            work, data = Path(top) / "via/work", Path(top) / "via/data"
+            code = (
+                "import os\n"
+                f"print(open({str(data / 'a')!r}).read(), open({str(Path(top) / 'disk/data/a')!r}).read())\n"
+                f"open({str(work / 'kept')!r}, 'w').write(os.getcwd())\n"
+            )
+            r = run_in(code, work, read_only=[data], cwd=work, keep=["kept"])
+            self.assertEqual(r.stdout, "data data\n", r.stderr)
+            self.assertEqual((work / "kept").read_text(), str(work))
+
     def test_only_what_is_kept_comes_back(self):
         with work_dir() as work:
             (work / "stale").write_text("host")

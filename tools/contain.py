@@ -6,8 +6,8 @@
 
 The command runs with no network (a namespace holding only a loopback of its own), a pid, ipc and uts namespace of its
 own, an empty environment but the variables given, and the filesystem of the system's `/usr` and a few files of `/etc`,
-read-only. It sees a copy of `work` read-write and each of `read_only` read-only, each at its own path, and nothing else
-of the host: not the repository, a clone, a worktree, the home directory, the user's runtime directory or the other runs'
+read-only. It sees a copy of `work` read-write and each of `read_only` read-only, each at the path the caller names (an
+input reached through a link at its resolved path too), and nothing else of the host: not the repository, a clone, a worktree, the home directory, the user's runtime directory or the other runs'
 files. A container that cannot be set up is a `Refused`, and the caller runs nothing.
 
 What it can write is one tmpfs of `Caps.work` bytes and `Caps.inodes` files, holding the copy of `work`, `/tmp` and
@@ -121,11 +121,11 @@ def command(argv: list[str], work: Path, read_only: Iterable[Path] = (), env: Ma
     the variables the process gets besides PATH, LANG, TMPDIR and HOME; none of the host's. `cwd` defaults to `work`. `keep`,
     `live`, `link` and `writable` are paths below `work` (see the module). With `stoppable` the caller starts the command with
     a pipe as its stdin, and `stop` ends the run and has its files copied back."""
-    work = Path(work).resolve()
+    work = Path(os.path.abspath(work))
     report_path(work).unlink(missing_ok=True)
     spec = {
-        "argv": list(argv), "work": str(work), "read_only": [str(Path(p).resolve()) for p in read_only],
-        "env": {**BASE_ENV, "HOME": str(work), **(env or {})}, "cwd": str(Path(cwd).resolve() if cwd else work),
+        "argv": list(argv), "work": str(work), "read_only": [os.path.abspath(p) for p in read_only],
+        "env": {**BASE_ENV, "HOME": str(work), **(env or {})}, "cwd": os.path.abspath(cwd) if cwd else str(work),
         "keep": list(keep), "live": list(live), "link": list(link), "writable": list(writable), "stoppable": stoppable,
         "caps": asdict(caps or CAPS), "bwrap": program(),
     }
@@ -150,7 +150,8 @@ def inner_command(spec: dict, cage: Path) -> list[str]:
         args += ["--ro-bind-try", f"/etc/{name}", f"/etc/{name}"]
     args += ["--proc", "/proc", "--dev", "/dev", "--bind", str(cage / "shm"), "/dev/shm", "--bind", str(cage / "tmp"), "/tmp"]
     for path in spec["read_only"]:
-        args += ["--ro-bind", path, path]
+        for at in dict.fromkeys((path, os.path.realpath(path))):
+            args += ["--ro-bind", path, at]
     args += ["--ro-bind", work, STAGE, "--bind", str(cage / "work"), work, "--remount-ro", "/dev", "--remount-ro", "/", "--chdir", spec["cwd"]]
     for key, value in spec["env"].items():
         args += ["--setenv", key, value]

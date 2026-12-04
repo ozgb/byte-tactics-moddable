@@ -20,6 +20,7 @@ namespace {
 
 const long long kLargestBudget = 2147483647;
 const unsigned kMaxText = 65536;
+const size_t kMaxSoundName = 255;
 const int kMaxUnits = 8192;
 const int kMaxPieces = 512;
 const unsigned kHandleLimit = 32;
@@ -43,6 +44,8 @@ struct Feed {
     int began;
     int ended;
     int inCall;
+    unsigned begun;
+    int readingFuel;
 };
 
 Feed s_feed;
@@ -116,6 +119,28 @@ const char* Spelled(const char* import, const char* name)
         const char* textError = Text(import, a, slot, &var); \
         if (textError != nullptr) \
             return textError; \
+    } while (0)
+
+const char* SoundText(const char* import, wasmtime_val_raw_t* a, int slot, const char** out)
+{
+    const char* error = Text(import, a, slot, out);
+    if (error != nullptr || *out == nullptr)
+        return error;
+    const char* p = *out;
+    for (; *p != '\0'; p++)
+        if ((unsigned char)*p < 0x20 || (unsigned char)*p > 0x7e)
+            return GlueImportError(import, "a sound name has a byte outside 0x20 to 0x7e");
+    if ((size_t)(p - *out) > kMaxSoundName)
+        return GlueImportError(import, "a sound name is longer than 255 bytes");
+    return nullptr;
+}
+
+#define SOUNDNAME(import, slot, var) \
+    const char* var = nullptr; \
+    do { \
+        const char* nameError = SoundText(import, a, slot, &var); \
+        if (nameError != nullptr) \
+            return nameError; \
     } while (0)
 
 #define OPTIONAL(import, slot, var) \
@@ -647,42 +672,42 @@ IMPORT(DisplayShard)
 
 IMPORT(SoundPlay)
 {
-    TEXT("Play", 0, name);
+    SOUNDNAME("Play", 0, name);
     PhSoundPlay(name, a[1].i32, a[2].i32, a[3].i32, a[4].i32, a[5].i32);
     return nullptr;
 }
 
 IMPORT(SoundLoop)
 {
-    TEXT("Loop", 0, name);
+    SOUNDNAME("Loop", 0, name);
     PhSoundLoop(name, a[1].i32, a[2].i32, a[3].i32, a[4].i32, a[5].i32);
     return nullptr;
 }
 
 IMPORT(SoundPlayFile)
 {
-    TEXT("PlayFile", 0, name);
+    SOUNDNAME("PlayFile", 0, name);
     PhSoundPlayFile(name, a[1].i32);
     return nullptr;
 }
 
 IMPORT(SoundWav)
 {
-    TEXT("Wav", 0, name);
+    SOUNDNAME("Wav", 0, name);
     PhSoundWav(name);
     return nullptr;
 }
 
 IMPORT(SoundWavLoop)
 {
-    TEXT("WavLoop", 0, name);
+    SOUNDNAME("WavLoop", 0, name);
     PhSoundWavLoop(name);
     return nullptr;
 }
 
 IMPORT(SoundWavFile)
 {
-    TEXT("WavFile", 0, name);
+    SOUNDNAME("WavFile", 0, name);
     PhSoundWavFile(name);
     return nullptr;
 }
@@ -861,8 +886,7 @@ IMPORT(FilesOpenRead)
         }
     }
     g_seams.files->Close(file);
-    sprintf(s_text, "%s: the handle table is full", kName);
-    return s_text;
+    return GlueImportError("OpenRead", "the handle table is full");
 }
 
 IMPORT(FilesClose)
@@ -980,8 +1004,7 @@ IMPORT(FilesFindFirst)
         }
     }
     g_seams.files->FindClose(search);
-    sprintf(s_text, "%s: the search table is full", kName);
-    return s_text;
+    return GlueImportError("FindFirst", "the search table is full");
 }
 
 const char* SearchError(const char* import, int handle, int* native)
@@ -1021,6 +1044,8 @@ IMPORT(FilesFindClose)
 IMPORT(FilesCountDirectoryEntries)
 {
     TEXT("CountDirectoryEntries", 0, path);
+    if (strlen(path) > 255)
+        return GlueImportError("CountDirectoryEntries", "the path is longer than 255 bytes");
     a[0].i32 = g_seams.files->CountDirectoryEntries(path, a[1].i32);
     return nullptr;
 }
@@ -1100,18 +1125,44 @@ const GlueImport kImports[] = {
 
 const unsigned kImportCount = sizeof kImports / sizeof kImports[0];
 
+const char* s_refused;
+
+const char* Refused(const char* error)
+{
+    s_refused = error;
+    return error;
+}
+
+void WriteHostFile(const char* name, const char* text)
+{
+    FILE* file = fopen(name, "wb");
+    if (file == nullptr)
+        return;
+    fputs(text, file);
+    fclose(file);
+}
+
+void OneLine(char* text)
+{
+    for (; *text != '\0'; text++)
+        if ((unsigned char)*text < 0x20)
+            *text = ' ';
+}
+
 const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
 {
+    if (s_feed.readingFuel)
+        return "presentation: no import runs while the fuel is read";
     const GlueImport& import = kImports[(size_t)user];
     jmp_buf refuse;
     DdRefuseSet(&refuse);
     if (setjmp(refuse) != 0) {
         DdRefuseSet(nullptr);
-        return GlueImportError(import.name, DdRefusal());
+        return Refused(GlueImportError(import.name, DdRefusal()));
     }
     const char* error = import.function(a);
     DdRefuseSet(nullptr);
-    return error;
+    return Refused(error);
 }
 
 char s_error[400];
@@ -1122,18 +1173,18 @@ const char* Fail(const char* what)
     return s_error;
 }
 
-void FuelSet()
+int FuelSet()
 {
     wasmtime_val_raw_t a[1];
     a[0].i64 = s_feed.budget;
-    wl_call(s_feed.loader, s_feed.module, &s_feed.fuelSet, a, 1);
+    return wl_call(s_feed.loader, s_feed.module, &s_feed.fuelSet, a, 1);
 }
 
 int Enter(const wasmtime_func_t* func, wasmtime_val_raw_t* a, size_t count)
 {
-    FuelSet();
+    s_refused = nullptr;
     s_feed.inCall = 1;
-    int ok = wl_call(s_feed.loader, s_feed.module, func, a, count);
+    int ok = FuelSet() && wl_call(s_feed.loader, s_feed.module, func, a, count);
     s_feed.inCall = 0;
     ReleaseAll();
     return ok;
@@ -1152,6 +1203,7 @@ const char* Begin(void*, const PresentationFrameInput* input)
 {
     const ModuleMemory* memory = ModulesMemory();
     wasmtime_val_raw_t a[1];
+    s_feed.begun++;
     if (!s_feed.loaded) {
         s_feed.loaded = 1;
         unsigned at = memory->scratch;
@@ -1181,6 +1233,9 @@ const char* Begin(void*, const PresentationFrameInput* input)
         + (unsigned long long)input->poseCount * sizeof(PresentationPose);
     if (need > memory->scratchSize) {
         sprintf(s_error, "%s: frame %d: the input arrays take %I64u bytes and the scratch area holds %u", kName, input->frame, need, memory->scratchSize);
+        char line[480];
+        sprintf(line, "testpresent: frame %u: %s", s_feed.begun, s_error);
+        WriteHostFile("failure.txt", line);
         return s_error;
     }
     unsigned at = memory->scratch;
@@ -1251,12 +1306,27 @@ int __stdcall PresentationGlueOutOfFuel(unsigned* budget)
 {
     if (!s_feed.inCall)
         return 0;
+    WriteHostFile("refusal.txt", s_refused != nullptr ? s_refused : "trap: the module trapped");
     wasmtime_val_raw_t a[1];
     a[0].i64 = 0;
-    if (!wl_call(s_feed.loader, s_feed.module, &s_feed.fuelGet, a, 1) || a[0].i64 >= 0)
+    s_feed.readingFuel = 1;
+    int read = wl_call(s_feed.loader, s_feed.module, &s_feed.fuelGet, a, 1);
+    s_feed.readingFuel = 0;
+    if (!read || a[0].i64 >= 0)
         return 0;
+    WriteHostFile("refusal.txt", "fuel: the module ran out of fuel");
     *budget = (unsigned)s_feed.budget;
     return 1;
+}
+
+int __stdcall PresentationGlueReadingFuel(void)
+{
+    return s_feed.readingFuel;
+}
+
+void __stdcall PresentationGlueOneLine(char* text)
+{
+    OneLine(text);
 }
 
 PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, const char** error)
@@ -1294,7 +1364,10 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     wl_module* module = wl_load_module_bytes(loader, kName, bytes, (size_t)length);
     free(bytes);
     if (module == nullptr) {
+        if (s_refused != nullptr)
+            WriteHostFile("refusal.txt", s_refused);
         sprintf(text, "%s: %s", kName, wl_error(loader));
+        OneLine(text);
         ModulesFatal(text);
     }
     memset(&s_feed, 0, sizeof s_feed);

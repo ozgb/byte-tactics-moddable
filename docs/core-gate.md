@@ -230,6 +230,16 @@ back. Each result keeps the payload and changes only the sign bit: `neg` of 0x7f
 0xffc00123 and `copysign` of it with 1.0 are 2143289635 (0x7fc00123), and the f64 results read back as 1 then -786432
 (0xfff40000) or 2146697216 (0x7ff40000).
 
+**Export types.** A function export must have the type its entry's `slots` states (`docs/module-abi.md`, section 5.2).
+`export_type_ok` loads `ok.wasm` against a `slots` table that matches it, and `add` of 2 and 3 gives 5. Each of
+`export_type_params` (`add` declared with one parameter), `export_type_result` (`load` declared with no result) and
+`export_type_kind` (`add` declared with an `f32` second parameter) is refused at `load` with class `export` and
+`["a"]`; so are `export_type_fuel_set` (a `__fuel_set` of `(param i32)`) and `export_type_fuel_get` (a `__fuel_get` of
+`(result i32)`), whose entry has no `slots`. A `v128` or a reference-typed export is refused the same way
+(`export_type_v128`, `export_type_ref` as a parameter of `add`; `export_type_fuel_get_v128`, `export_type_fuel_get_ref` as the result of
+`__fuel_get`). An entry with an `interface` and no `slots` is judged against the manifest's `signatures` of that interface:
+`export_type_interface_ok` loads and `add` of 2 and 3 gives 5, `export_type_interface` (its `add` declared with one parameter) is refused.
+
 **Fuel set.** `fuel_set_trap` loads a module whose entry has a `fuel_budget` and whose `__fuel_set` traps at
 `unreachable`. Its first `call` sets its fuel (section 11.2) and ends with that trap, `{"error": "unreachable",
 "modules": ["a"]}`: the slot does not run.
@@ -349,6 +359,10 @@ data words at 0x30000 to 0x3000c and the eight slots, and does in one slot what 
 | `import_pointer_last` | `BuildDataPath` with argument 3 the memory's size, the first address past it | `import BuildDataPath: pointer argument 3 is outside the module memory` |
 | `import_buffer_size` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldString` of it with `size` 0 | `import TdfRecord_GetFieldString: the buffer size is below 1` |
 | `import_buffer_past` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldString` of it with a buffer of 5 bytes 4 below the memory's end | `import TdfRecord_GetFieldString: the buffer runs past the module memory` |
+| `import_string_past` | `TdfFile_LoadFile` of a path whose bytes run to the memory's last byte with no 0 | `import TdfFile_LoadFile: a string runs past the module memory` |
+| `import_string_long` | `TdfFile_LoadFile` of a path of 65537 bytes before its 0 | `import TdfFile_LoadFile: a string is longer than 65536 bytes` |
+| `import_path_past` | `BuildDataPath` of a buffer 4 bytes below the memory's end, from `gamedata`, `meteor` and `tdf` | `import BuildDataPath: the path runs past the module memory` |
+| `import_default_past` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldString` of it with a buffer of 4 bytes at the memory's end and a default of 5 bytes | `import TdfRecord_GetFieldString: the default runs past the module memory` |
 | `import_null_handle` | `TdfRecord_GetFieldInt` of handle 0 | `import TdfRecord_GetFieldInt: null handle` |
 | `import_unknown_handle` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldInt` of handle 2 | `import TdfRecord_GetFieldInt: unknown handle 2` |
 | `import_stale_handle` | the first call keeps handle 1 in a static, the second passes it back: the table was cleared when the first returned | `import TdfRecord_GetFieldInt: unknown handle 1` |
@@ -773,8 +787,9 @@ Lifting the freeze removes the header rows.
   defines with another type (`instantiate_bad_import`, `instantiate_bad_type`), and a name of `exports` or `data` the
   module does not export as it must (`export_func`, `export_global`, `export_data_func`, `export_data`).
 - **The fuel surface** (`docs/module-abi.md`, sections 5.2 and 11.1): a module whose entry has a `fuel_budget` and that
-  lacks `__fuel_set` or `__fuel_get`, or exports either with another type than `(param i64)` and `(result i64)`, is
-  refused by the build's surface check, not by the loader, so no vector loads one and a core may answer it as it likes.
+  lacks `__fuel_set` or `__fuel_get` is refused by the build's surface check, not by the loader, so no vector loads one
+  and a core may answer it as it likes. An export of either with another type than `(param i64)` and `(result i64)` is
+  refused by the loader (`export_type_fuel_set`, `export_type_fuel_get`).
   A `__fuel_set` with the surface intact that traps is judged (`fuel_set_trap`).
 - **Large legal manifests** (`docs/module-abi.md`, section 4.1): a `window` near 2^31 or a `table_size` of 2147483647 is
   accepted by `manifest`, but its memory or table may be more than a grader can reserve, so no vector calls `memory` on

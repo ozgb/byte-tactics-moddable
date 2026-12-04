@@ -82,7 +82,7 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     unsigned budget;
     const char* starved;
     (void)user;
-    if (GlueFatalPending())
+    if (GlueFatalPending() || PresentationGlueReadingFuel())
         return;
     if (PresentationGlueOutOfFuel(&budget)) {
         strcpy(text, "presentation ran out of fuel");
@@ -102,6 +102,8 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     WhereText(text);
     strcat(text, ": ");
     strncat(text, message, sizeof text - strlen(text) - 1);
+    if (strcmp(module, "presentation") == 0)
+        PresentationGlueOneLine(text);
     NoteRefusal("trap", module, text);
     ModulesFatal(text);
 }

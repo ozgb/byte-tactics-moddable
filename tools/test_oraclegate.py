@@ -182,6 +182,28 @@ class DigestVerdict(unittest.TestCase):
         report = (REPORT.replace("  phase function", f"first divergence: tick 1, phase x\n  phase function"))
         self.assertEqual(oraclegate.parse_suite(report, 1, ["console-features"])["console-features"]["phase"], "meteors")
 
+    def test_a_carriage_return_survives_the_real_stream(self):
+        report = (
+            "DIFF a (300 ticks, 0:40) tick 70: stored x, got y\n"
+            "\ntracediff for a: a = the reference at 0123abc, b = build/oracle/runtime/TotalA.exe\n"
+            f"tracediff: playtest.py failed: x\rfirst divergence: tick 2, phase q\r  first differing field: g: a=1 b={SECRET}\n"
+            "first divergence: tick 70, phase meteors\n  first differing field: f: a=1 b=0x3c\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "print.py"
+            script.write_text(f"import sys\nsys.stdout.buffer.write({report.encode()!r})\n")
+            code, text = oraclegate.stream([sys.executable, str(script)], Path(tmp) / "reference.txt")
+        self.assertIn("\r", text)
+        suite = oraclegate.parse_suite(text, code or 1, ["a"])
+        self.assertEqual({k: suite["a"][k] for k in ("tick", "phase", "field", "value")}, {"tick": 70, "phase": "meteors", "field": "f", "value": "0x3c"})
+        self.assertNotIn(SECRET, json.dumps(suite))
+
+    def test_a_second_block_for_the_scenario_does_not_replace_the_first(self):
+        block = "tracediff for a: a = the reference at 0123abc, b = x\nfirst divergence: tick {}, phase {}\n  first differing field: {}: a=1 b={}\n"
+        report = "DIFF a (300 ticks, 0:40) tick 70: x\n" + block.format(70, "meteors", "f", "0x3c") + block.format(1, "p", "g", SECRET)
+        found = oraclegate.parse_suite(report, 1, ["a"])["a"]
+        self.assertEqual((found["tick"], found["field"], found["value"]), (70, "f", "0x3c"))
+
     def test_a_divergence_line_before_its_tracediff_block_is_not_read(self):
         report = f"DIFF a (300 ticks, 0:40) tick 70: x\n  first differing field: f: a=1 b={SECRET}\ntracediff for a: a = the reference at 0123abc, b = x\n"
         self.assertNotIn(SECRET, json.dumps(oraclegate.parse_suite(report, 1, ["a"])))
@@ -310,6 +332,15 @@ class ReplayReport(unittest.TestCase):
         forged = f"wind_meteors: x\rDIVERGED a.txt: first at call 9, f\rcall 9 1 U DIFFERS\r    f: recorded 1, replayed {SECRET}\n"
         found = oraclegate.parse_replay(forged + REPLAY_DIVERGED, 1)
         self.assertEqual(found["call"], 2)
+        self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_a_carriage_return_in_a_replayer_log_stays_in_its_line(self):
+        forged = f"wind_meteors: x\rDIVERGED a.txt: first at call 9, f\rcall 9 1 U DIFFERS\r    f: recorded 1, replayed {SECRET}\r\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "a.txt"
+            log.write_bytes((forged + REPLAY_DIVERGED.replace("\n", "\r\n")).encode())
+            found = oraclegate.parse_replay(oraclegate.read_log(log), 1)
+        self.assertEqual((found["call"], found["value"]), (2, "155"))
         self.assertNotIn(SECRET, json.dumps(found))
 
     def test_an_unprintable_replayed_value_is_dropped(self):

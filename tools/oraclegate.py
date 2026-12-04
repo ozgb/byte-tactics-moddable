@@ -340,7 +340,7 @@ def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
     if run:
         files = sorted((ROOT / run[1]).glob(f"*/{REFUSAL_FILE}"))
         if files:
-            text = files[0].read_text(errors="replace")
+            text = read_log(files[0])
             (work / "logs" / REFUSAL_FILE).write_text(text)
             found = refusal(text)
         shutil.rmtree(ROOT / run[1], ignore_errors=True)
@@ -394,7 +394,7 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
                 verdicts[name] = {"status": "differs", "tick": int(tick[1]) if tick else None, "phase": None, "field": None, "value": None}
         elif m := DIVERGENCE_FOR.match(line):
             current = m[1]
-            blocks[current] = {}
+            blocks.setdefault(current, {})
         elif current and "tick" not in blocks[current] and (m := DIVERGENCE_AT.match(line)):
             blocks[current].update(tick=int(m[1]), phase=clean_name(m[2]))
         elif current and "tick" in blocks[current] and (m := DIVERGENCE_FIELD.match(line)) and "field" not in blocks[current]:
@@ -575,14 +575,19 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
                 code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, cwd=ROOT, timeout=REPLAY_TIMEOUT).returncode
         except subprocess.TimeoutExpired:
             code = None
-        recordings[replay.recording_name(path, RECORDINGS)] = parse_replay(log.read_text(errors="replace"), code)
+        recordings[replay.recording_name(path, RECORDINGS)] = parse_replay(read_log(log), code)
     return build_recordings_result(subsystem, module, kit, recordings, None, time.time() - started, budgets)
+
+
+def read_log(path: Path) -> str:
+    """The text of a run's log or report as written: no newline is translated, so a carriage return stays inside its line."""
+    return path.read_bytes().decode("utf-8", errors="replace")
 
 
 def stream(cmd: list[str], log: Path) -> tuple[int, str]:
     with log.open("w") as f:
         r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, text=True, cwd=ROOT)
-    return r.returncode, log.read_text(errors="replace")
+    return r.returncode, read_log(log)
 
 
 def judge(module: Path, subsystem: str, full: bool, build: Path, out: Path, game_dir: str | None) -> dict:

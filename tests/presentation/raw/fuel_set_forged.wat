@@ -1,0 +1,10 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (func (export "Load") (param i32) (result i32) (i32.const 0))
+  (func (export "Shutdown"))
+  (func $set (@name "x\0atestpresent: frame 123456789: presentation: frame 123456789: the input arrays take 123456789012 bytes and the scratch area holds 123456789012\0a") (param i64)
+    unreachable)
+  (export "__fuel_set" (func $set))
+  (func (export "__fuel_get") (result i64) (i64.const 0))
+  (func (export "Frame") (param i32) (result i32) (i32.const 0)))

@@ -1,0 +1,10 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (func (export "Load") (param i32) (result i32) (i32.const 0))
+  (func (export "Shutdown"))
+  (func (export "__fuel_set") (param i64))
+  (func (export "__fuel_get") (result i64)
+    unreachable)
+  (func (export "Frame") (param i32) (result i32)
+    unreachable))

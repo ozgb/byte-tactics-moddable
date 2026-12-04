@@ -830,8 +830,9 @@ winner holds units besides its commander when the match ends, so the only one wh
 runs on an army: it kills units by commander death and explodes them, and its presentation recording holds those events.
 
 `view-acid-plants`, `view-fleet`, `view-fog-edges`, `view-follow-structure` and `view-overlays` (#1400) are in it by hand,
-2115 ticks together. On the coverage build they add 1156 lines to the other 48: measured one at a time against those 48,
-`view-overlays` 452 (hit point bars, range rings, a debug overlay), `view-fleet` 431 (units under sonar, cloaked, aircraft
+2115 ticks together. On the coverage build they add 1143 lines to the other 48, the functions marked `unstable:` in
+`data/coverage.csv` left out: measured one at a time against those 48,
+`view-overlays` 452 (hit point bars, range rings, a debug overlay), `view-fleet` 418 (units under sonar, cloaked, aircraft
 and carriers, with shots of many kinds), `view-acid-plants` 130 (animating features), `view-fog-edges` 105 (the fog's edge
 copies) and `view-follow-structure` 38 (the camera following a structure). The other six scenarios of #1400 stay out: with
 the five in, `view-defeat` adds 4 lines, `view-mars-burn` and `view-steps` 3 each and `load-camera`, `save-camera` and

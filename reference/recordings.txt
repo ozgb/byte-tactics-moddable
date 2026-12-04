@@ -69,11 +69,11 @@ d350025cefc3eb49ae9712dd01ab763b3f6f60679643124434784bdea5b1b5b8  142292  refere
 1b174b1fe279dae5de20d76554f8214e044067b6e267d8bfa43fff654c044c87  25980  reference/presentation/hailstorm-los-off/presentation.bin.xz  recordings-35a24ac47a62acdb
 7d5e046b927e705d431a46dbb01d06360d4687783375d1bfaaa3734e9b08e506  4948  reference/presentation/hailstorm-los-off/scopes.txt.xz  recordings-7d
 77a5b7afc90c5910a8f59743a35f0ffaae43c3b857bbff682b99b81d8edef18f  2468  reference/presentation/load-camera/presentation.bin.xz  recordings-35a24ac47a62acdb
-b472d705b8316e031e07590be9b728e50b93cfecf8b0577c25d4496372d71eea  1436  reference/presentation/load-camera/scopes.txt.xz  recordings-35a24ac47a62acdb
+da2c1726cc2a554c0a2fbacd8a227114168d09f72afe6cc39e95fd12d0f4c31c  1440  reference/presentation/load-camera/scopes.txt.xz  recordings-38b225f905a539c9
 0d8ad4f6ee5730ed1f1dfd0bdb10ac3073216b43a57242bd2940014e29a4abd4  23608  reference/presentation/load-midgame/presentation.bin.xz  recordings-35a24ac47a62acdb
-0ec54a79ce17a5744739010ccc7e133e28a3c82f3ca37d0a173746053a5c9250  31568  reference/presentation/load-midgame/scopes.txt.xz  recordings-0e
+ad64e92982d68f20a6eeda1ec9e1672890d5e1d0e3a8082c91f3e4d1da7b6b43  31904  reference/presentation/load-midgame/scopes.txt.xz  recordings-38b225f905a539c9
 ddeda796f8cc8b6855fcbfdbc7c92c91cf603790071c5be9847b730b998923ed  11204  reference/presentation/load-targets/presentation.bin.xz  recordings-35a24ac47a62acdb
-25c857cae27a4f809eedd3e3df68615a860bb64c2dc5f0d8fd62344bb537d7f0  7216  reference/presentation/load-targets/scopes.txt.xz  recordings-25
+e85fd12e06c04dbb0be009b0a96b23a36d5ab5d8d5f6f5dbe7e747776e4c59f7  7200  reference/presentation/load-targets/scopes.txt.xz  recordings-38b225f905a539c9
 6b0f2debd02a4ef43e025e07cff80e83862a671a355ec8d357b7e5dda3dfe3f8  19513648  reference/presentation/long-great-divide-2p/presentation.bin.xz  recordings-35a24ac47a62acdb
 51ba32b5697598fe8aaa56e4e6192670f55564ccae7469cfdd1db845dcaffd4e  2092836  reference/presentation/long-great-divide-2p/scopes.txt.xz  recordings-51
 1bad3b7870fa855eae0b973dd43c3d0c0569f6102db22b618677675edb66c662  69669652  reference/presentation/long-greenhaven-8p/presentation.bin.xz  recordings-35a24ac47a62acdb
@@ -236,8 +236,8 @@ cd810488d76bcb1ada8f123ea3cec3d7ae59817b2c1ee2f19c0ba78392acd223  50640  referen
 ff7155e6ea2722d5655f080605d692598491d3e3203e0af1b3bf4b57fd736835  7932  reference/presentation/view-follow-structure/scopes.txt.xz  recordings-35a24ac47a62acdb
 4124531c76ccc86869e8c46d545bf467b4878b6a533a39826d3640ffaea52cfa  34744  reference/presentation/view-mars-burn/presentation.bin.xz  recordings-35a24ac47a62acdb
 84e6790aa48c33ba5267d2990c8af68a2cb590360f445895a133bc98d56d9100  7460  reference/presentation/view-mars-burn/scopes.txt.xz  recordings-35a24ac47a62acdb
-b793c3821aa1d32269ff835fa4d42086e2343c94dd634dbf945b9ffd5d58994b  151984  reference/presentation/view-overlays/presentation.bin.xz  recordings-35a24ac47a62acdb
-84b0eea7acab8f1f43eb19b1934027d60ee7fbe432217d33ed8f24c59480a4d5  22436  reference/presentation/view-overlays/scopes.txt.xz  recordings-35a24ac47a62acdb
+17ddef3aa190eab8916eafdd51977e5791e5654181f4633ea1ed2863b59703cb  148524  reference/presentation/view-overlays/presentation.bin.xz  recordings-38b225f905a539c9
+fb561ca8aaf1ce6a9eb212ac1bb3a80fcc8e30f8198bb63798a95c82250bf448  22404  reference/presentation/view-overlays/scopes.txt.xz  recordings-38b225f905a539c9
 af2dc75e0d6e6ef981dfcc356f18ee9daf8dc215f05422b4d830885e6b3e621e  13560  reference/presentation/view-steps/presentation.bin.xz  recordings-35a24ac47a62acdb
 029847dfba4d6ad7ab94ce9bdb63c5a2ba561f3b812ee47b2955a67ac6e08148  2336  reference/presentation/view-steps/scopes.txt.xz  recordings-35a24ac47a62acdb
 a139daa95c48ca340522b0ea2d74cb51f6b2381bbc090025fa4fd0b4b6507ac1  2668  reference/presentation/view-victory/presentation.bin.xz  recordings-35a24ac47a62acdb

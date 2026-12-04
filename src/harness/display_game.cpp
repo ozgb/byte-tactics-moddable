@@ -70,6 +70,7 @@ enum {
 };
 
 enum {
+    GAME_SEA_LEVEL = 82559,
     GAME_DEBUG_MODE = 82560,
     GAME_SCROLL_X = 82719,
     GAME_SCROLL_Y = 82723,
@@ -78,6 +79,7 @@ enum {
     GAME_RECT = 228903,
     GAME_VIEW_WIDTH = 228919,
     GAME_VIEW_HEIGHT = 228923,
+    GAME_VISUAL_FLAGS = 229126,
     PLAYER_SIZE = 331,
     PLAYER_INFO = 39,
     PLAYER_INFO_COLOR = 150
@@ -638,7 +640,7 @@ static void PutPieces(const char* state)
     }
 }
 
-static void PutDrawing(const char* owner, const char* state)
+static void PutDrawing(const char* kind, const char* owner, const char* state)
 {
     char key[16];
     char attrs[16];
@@ -684,6 +686,10 @@ static void PutDrawing(const char* owner, const char* state)
         attrs[n++] = 'h';
     if ((typeFlags & 0x81000) != 0)
         attrs[n++] = 'v';
+    if (strcmp(kind, "model") == 0 && !rebuild && picture != 0 && (flags & 0x20000000) != 0 && RdP(state, 20) == 0
+        && (RdU8(g_game, GAME_VISUAL_FLAGS) & 4) != 0 && (typeFlags & 0x42000000) == 0
+        && (RdS(owner, 166) != 0 || (short)((unsigned)RdI(owner, 110) >> 16) >= RdU8(g_game, GAME_SEA_LEVEL)))
+        attrs[n++] = 'r';
     if (n == 0)
         attrs[n++] = '-';
     attrs[n] = '\0';
@@ -761,7 +767,7 @@ static void ModelItem(const DlSurface* d, const char* kind, const char* owner, c
     PutHexFloat(g_lightY);
     DlPutRaw(",");
     PutHexFloat(g_lightZ);
-    PutDrawing(owner, state);
+    PutDrawing(kind, owner, state);
     PutPieces(state);
     DlEnd();
 }

@@ -4,7 +4,7 @@
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 2
 // Minor version of the view, changed when a field is added in space the block left unused or after its last member, a field drops bits, or a field that held the wrong value is corrected.
-#define VIEW_VERSION_MINOR 4
+#define VIEW_VERSION_MINOR 5
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -529,7 +529,7 @@ struct ViewWeaponSlot {
 struct ViewUnitMore {
     // The weapon slots, for every unit.
     ViewWeaponSlot weapons[VIEW_WEAPON_SLOTS];
-    // The id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried.
+    // The id plus one of the next unit in the chain this unit is on, 0 for the last: the carrier's cargo for a carried unit, else the units of its 128 by 128 square of the map, where the next may have no row in the view.
     unsigned short nextCargo;
     // Unused, zero.
     unsigned short reserved;
@@ -655,9 +655,9 @@ struct PlayerView {
     ViewMessage messages[VIEW_MAX_MESSAGES];
     // The viewer's sight of each grid cell, a ViewSight, row by row over gridWidth.
     unsigned char sight[VIEW_MAX_GRID_CELLS];
-    // The map's full width in pixels; the +edge console command cuts mapWidth from it.
+    // The map's full width in pixels; the +edge console command sets playWidth below it.
     unsigned int baseWidth;
-    // The map's full height in pixels; the +edge console command cuts mapHeight from it.
+    // The map's full height in pixels; the +edge console command sets playHeight below it.
     unsigned int baseHeight;
     // The players' names, by player index.
     ViewPlayerName playerNames[VIEW_MAX_PLAYERS];
@@ -671,6 +671,10 @@ struct PlayerView {
     unsigned short cells[VIEW_MAX_CELLS];
     // The names the players' chat lines carry, by player index; they may differ from playerNames (in a multiplayer match), and in a campaign or a skirmish they are the same for each player of the match.
     ViewPlayerName chatNames[VIEW_MAX_PLAYERS];
+    // The playable width in pixels, which the camera, the minimap and the pointer are held to: baseWidth less the edge the match start or the +edge console command cuts.
+    unsigned int playWidth;
+    // The playable height in pixels: baseHeight less the edge the match start or the +edge console command cuts.
+    unsigned int playHeight;
 };
 
 #endif

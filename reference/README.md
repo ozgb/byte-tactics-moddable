@@ -63,7 +63,9 @@ out the bytes the format takes from the clock or from uninitialised memory) and 
 `tools/reference.py` (`--check`, `--traces`, and the tools that play the suite) plays every scenario with no `load`
 line first, then the loading ones; it copies the saving run's `savegame/harness.sav` and `savegame/harness.opt` out
 of its game copy and places them in the loading run's own game copy before that exe starts (both files are removed
-from a game copy first, so a file of the install never stands in). The two runs are separate processes. A loading
+from a game copy first, so a file of the install never stands in). The two runs are separate processes. Once the
+loading run has loaded the game, its map name, which the presentation recording's load record and the display
+log's `terrain` items carry, is the saved game's. A loading
 scenario whose saving scenario is not played, fails, or writes no save or no options file fails, with a message that
 names both. `tools/tracediff.py` does both steps for a scenario with a `load` line.
 
@@ -314,6 +316,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | eight-pincushion-teams | Pincushion | 8 | 12600 | Eight players on Pincushion in four allied pairs, seven minutes |
 | endgame-army | The Pass | 2 | 100 | Console: `iwin` at tick 30 while the human Arm side has four Peewees besides its commander, so the match ends; with `after_end` the run goes on for 4 frames, and the removal of every unit after the ended frame, in which the commander's death (`commander_death` 1) kills the Peewees and each explodes as it is removed, raises its events in the next frame of the presentation recording |
 | features-forest-fire | Cavedog Links CC | 2 | 7100 | Eight silos spawned on Cavedog Links CC launch nukes at its forests, timed to land in one tick, so 1,411 trees burn together (the pool of 2,048 spots is two thirds full), up to 31 of them spread their fire in one tick and all 1,411 burn out in one tick: the features module's worst tick for fire, whose fuel `tools/reference.py` reports as "fuel max" |
+| load-camera | The Pass | 2 | 160 | The game `save-camera` saved at tick 100, loaded: the camera starts where the save holds it, in frames |
 | long-great-divide-2p | Great Divide | 2 | 54000 | Two players on Great Divide for 54000 ticks (thirty minutes), a long run that no commander death ends |
 | long-greenhaven-8p | Greenhaven | 8 | 54000 | Eight players on Greenhaven in two allied teams of four for 54000 ticks (thirty minutes), a long run |
 | los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
@@ -338,6 +341,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | quad-king-of-the-hill | King of the Hill | 4 | 9000 | Four players on King of the Hill in two allied teams of two, five minutes |
 | quad-lava-highground | Lava Highground | 4 | 5400 | Four Arm players on Lava Highground, random start positions, three minutes |
 | quad-two-continents | Two Continents | 4 | 6000 | Four players on Two Continents in teams of players 0 and 3 against 1 and 2, random start positions, 100 metal and energy |
+| save-camera | The Pass | 2 | 120 | A minimap drag of the camera, then a save at tick 100 |
 | sensors-floating-teeth | Hundred Isles | 2 | 400 | Human Arm commander with dragon's teeth owned by the AI player in its camera view (`spawn` for two slots, the feature draw through `IsFootprintVisible` and `IsExplored`) |
 | sensors-floating-teeth-los-off | Hundred Isles | 2 | 400 | The same with `line_of_sight 0`, so the feature draw goes through `IsSeen` |
 | share-all | The Pass | 2 | 960 | Game type 3: a human slot shares metal, energy and its map with an allied remote slot (`player<N>.remote`), so metal and energy shares and the share map are sent on tick 900 |
@@ -367,6 +371,15 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
+| view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
+| view-defeat | The Pass | 2 | 100 | `+ilose` ends the match at tick 30 and the run goes on for 12 frames: the commander's explosion and the defeat banner, in frames |
+| view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
+| view-fog-edges | Slated Fate | 2 | 515 | A lava map: scrolling several steps, a thermal vent's plume, the fog copies at the map's left and top edges and, after `+edge 0 0`, at its right and bottom edges, camera slots never saved, a unit entering the view moving, in frames |
+| view-follow-structure | The Pass | 2 | 200 | The camera follows a selected laser tower that shoots, in frames |
+| view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
+| view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
+| view-steps | Mounds of Mars | 2 | 120 | The Mars flamethrowers with `steps_per_frame 3`: the particles and the burning feature step several ticks a drawn frame, in frames |
+| view-victory | The Pass | 2 | 100 | `+iwin` ends the match at tick 30 and the run goes on for 12 frames: the victory banner, in frames |
 
 ## The scenarios of the core's verdict
 
@@ -410,6 +423,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
+| load-camera | left out | saves or loads a game: save and load are not in the core spec |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | load-targets | left out | saves or loads a game: save and load are not in the core spec |
 | long-great-divide-2p | judged | - |
@@ -451,6 +465,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | quad-king-of-the-hill | judged | - |
 | quad-lava-highground | judged | - |
 | quad-two-continents | judged | - |
+| save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
 | sensors-floating-teeth | judged | - |
@@ -486,6 +501,15 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
+| view-acid-plants | judged | - |
+| view-defeat | judged | - |
+| view-fleet | judged | - |
+| view-fog-edges | left out | has `input` lines: it needs the presentation |
+| view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-mars-burn | judged | - |
+| view-overlays | left out | has `input` lines: it needs the presentation |
+| view-steps | judged | - |
+| view-victory | judged | - |
 
 ## Stored traces and digests
 
@@ -758,8 +782,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 48 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,961 ticks of the 398,331 that the suite's 111 scenarios play (10.0%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 53 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 42,076 ticks of the 400,956 that the suite's 122 scenarios play (10.5%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -804,6 +828,15 @@ past the end of a match through the fade and the statistics screen to the main m
 `endgame-army` (#1549) is in it by hand, 30 ticks and the 4 frames after them: it is the only scenario with `after_end` whose
 winner holds units besides its commander when the match ends, so the only one where the removal of every unit after the end
 runs on an army: it kills units by commander death and explodes them, and its presentation recording holds those events.
+
+`view-acid-plants`, `view-fleet`, `view-fog-edges`, `view-follow-structure` and `view-overlays` (#1400) are in it by hand,
+2115 ticks together. On the coverage build they add 1143 lines to the other 48, the functions marked `unstable:` in
+`data/coverage.csv` left out: measured one at a time against those 48,
+`view-overlays` 452 (hit point bars, range rings, a debug overlay), `view-fleet` 418 (units under sonar, cloaked, aircraft
+and carriers, with shots of many kinds), `view-acid-plants` 130 (animating features), `view-fog-edges` 105 (the fog's edge
+copies) and `view-follow-structure` 38 (the camera following a structure). The other six scenarios of #1400 stay out: with
+the five in, `view-defeat` adds 4 lines, `view-mars-burn` and `view-steps` 3 each and `load-camera`, `save-camera` and
+`view-victory` none, 7 together.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
@@ -865,6 +898,11 @@ upper bound. Replay parts pick their recordings from it.
 | ui-scroll-groups | 2 | 700 |
 | ui-share-chat | 3 | 120 |
 | units-transport-ship | 2 | 200 |
+| view-acid-plants | 2 | 580 |
+| view-fleet | 2 | 340 |
+| view-fog-edges | 2 | 515 |
+| view-follow-structure | 2 | 200 |
+| view-overlays | 2 | 480 |
 
 `tools/tracediff.py --ignore-view-seed` accepts traces whose headers differ only
 in `view_seed`; with `--scenario` given twice, run mode runs A on the first file

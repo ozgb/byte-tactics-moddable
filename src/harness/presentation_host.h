@@ -139,7 +139,7 @@ int PhHasDisplayLine(void);
 
 void PhSetDisplayScan(void (*scan)(const char* line));
 
-void PhSetDisplayBattle(void (*battle)(int));
+void PhSetDisplayInterface(void (*items)(const char* ordinals));
 
 PhFeed* PhNativeFeedOpen(const char* directory, const char** error);
 

@@ -37,7 +37,10 @@ Los_radar's place in it:
   once a tick in the tail, `ExpireEyeballs` (`SchedExpireEyeballs`). Each is preceded by a delivery of los_radar's
   inbox. Every 30 ticks of a player, in the same players phase and right before ai's `UpdatePlayerAI`, the engine runs
   `RefreshUnitIndex(player)` (section 5), with the inbox delivered first. Players no longer calls any of them: its update is split into `UpdatePlayerHead`, `UpdatePlayerBody` and
-  `UpdatePlayerTail` (players 2.0), and the head's and body's answers tell the engine whether the player goes on.
+  `UpdatePlayerTail` (players 2.0), and the head's and body's answers tell the engine whether the player goes on. One run is outside the tick: at the end of the load of a saved game's
+  match, in a test-mode run that starts there and records a presentation, `LoadMatch` (`src/game/game_load.cpp`) calls
+  `RecordRadarUnits` for the load's extra snapshot of the saved units (`docs/presentation-interface.md`, "The load's
+  frame"); its record goes to the recording alone and is taken out of the event queue again.
 - **Queries:** `IsUnitVisibleToPlayer`, `SoundHeardMask` and `ClampWorldPosToTerrain`, and, since 3.1,
   `GetVisibleEnemiesInRadius`, `HasReadyUnitInRange`, `IsPointVisible` and
   `GetSeenUnitsInRadius`, called directly, as of los_radar's last apply (section 4).

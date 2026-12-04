@@ -73,7 +73,8 @@ slots, engine and allowed indirect calls. It fails, for each pilot, on:
                                 (src/game/settings_campaign.cpp)
                   features      RunGameSteps (src/ingame/game_dialogs.cpp)
                   targeting     none
-                  los_radar     none
+                  los_radar     LoadBattleAssets and ShutdownIngameSystems (src/game/game_state.cpp), which run Init and Shutdown, and
+                                LoadMatch (src/game/game_load.cpp), which runs RecordRadarUnits for the load snapshot of a saved game
                   map           none
                   players       RunGameSteps (src/ingame/game_dialogs.cpp), which runs UpdateBlink, and LoadMatch (src/game/game_load.cpp), which runs
                                 UpdatePlayersOnStream on the load stream

@@ -1,0 +1,7 @@
+bt-sound 1
+0 stop_all - - - - -
+136 play SELECTSQUAD -585 - - -
+236 play SELECTSQUAD -585 - - -
+346 play SELECTSQUAD -585 - - -
+476 play SELECTSQUAD -585 - - -
+478 play_file kbarmmov.WAV -585 - - -

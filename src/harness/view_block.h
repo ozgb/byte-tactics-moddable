@@ -17,7 +17,7 @@ typedef char ViewSizeDebrisVertex[sizeof(ViewDebrisVertex) == 12 ? 1 : -1];
 typedef char ViewSizeDebrisFace[sizeof(ViewDebrisFace) == 16 ? 1 : -1];
 typedef char ViewSizeTexture[sizeof(ViewTexture) == 32 ? 1 : -1];
 typedef char ViewSizeMore[sizeof(ViewUnitMore) == 40 ? 1 : -1];
-typedef char ViewSizeView[sizeof(PlayerView) == 17393792 ? 1 : -1];
+typedef char ViewSizeView[sizeof(PlayerView) == 17393800 ? 1 : -1];
 
 #define VIEW_FILE_HEADER_BYTES 8
 

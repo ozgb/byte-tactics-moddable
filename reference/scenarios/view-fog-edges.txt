@@ -1,0 +1,147 @@
+# Arm commander on Slated Fate (a lava map): the camera scrolls several steps with Ctrl and the right button, a thermal vent made at the console sends up its plume, the playable edges are moved out to the map's size (+edge 0 0), then with line of sight and mapping on and off the camera visits the right, bottom and left edges and restores camera slots never saved at the top left corner, and 46 fleas stand in one row while one more flea enters the view moving; 515 ticks.
+game_seed 5003
+crt_seed 6003
+view_seed 7003
+map Slated Fate
+start_positions fixed
+ticks 515
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+spawn 2 0 ARMFLEA 3300 1400
+spawn 2 0 ARMFLEA 3300 5600
+spawn 2 0 ARMFLEA 290 5500
+input 5 mouse move 300 200
+input 6 key down ctrl
+input 8 mouse right down 300 200
+input 9 mouse move 340 260
+input 12 mouse move 280 240
+input 14 mouse move 280 200
+input 17 mouse right up 320 200
+input 20 key up ctrl
+console 22 +feature SlateVent02
+console 24 +edge 0 0
+console 35 +iface 1
+input 40 mouse move 70 30
+input 41 mouse left down 70 30
+input 42 mouse move 92 30
+input 43 mouse move 115 30
+input 44 mouse left up 115 30
+input 75 mouse move 70 75
+input 76 mouse left down 70 75
+input 77 mouse move 92 115
+input 78 mouse move 115 135
+input 79 mouse left up 115 135
+input 110 mouse move 60 115
+input 111 mouse left down 60 115
+input 112 mouse move 40 115
+input 113 mouse move 20 135
+input 114 mouse left up 20 135
+input 135 key down f6
+input 136 key up f6
+console 145 +los
+input 150 mouse move 70 30
+input 151 mouse left down 70 30
+input 152 mouse move 92 30
+input 153 mouse move 115 30
+input 154 mouse left up 115 30
+input 185 mouse move 70 75
+input 186 mouse left down 70 75
+input 187 mouse move 92 115
+input 188 mouse move 115 135
+input 189 mouse left up 115 135
+input 220 mouse move 60 115
+input 221 mouse left down 60 115
+input 222 mouse move 40 115
+input 223 mouse move 20 135
+input 224 mouse left up 20 135
+input 235 key down f6
+input 236 key up f6
+console 255 +los
+console 256 +mapping
+input 260 mouse move 70 30
+input 261 mouse left down 70 30
+input 262 mouse move 92 30
+input 263 mouse move 115 30
+input 264 mouse left up 115 30
+input 295 mouse move 70 75
+input 296 mouse left down 70 75
+input 297 mouse move 92 115
+input 298 mouse move 115 135
+input 299 mouse left up 115 135
+input 330 mouse move 60 115
+input 331 mouse left down 60 115
+input 332 mouse move 40 115
+input 333 mouse move 20 135
+input 334 mouse left up 20 135
+input 345 key down f6
+input 346 key up f6
+console 365 +los
+input 370 mouse move 70 30
+input 371 mouse left down 70 30
+input 372 mouse move 92 30
+input 373 mouse move 115 30
+input 374 mouse left up 115 30
+input 405 mouse move 70 75
+input 406 mouse left down 70 75
+input 407 mouse move 92 115
+input 408 mouse move 115 135
+input 409 mouse left up 115 135
+input 440 mouse move 60 115
+input 441 mouse left down 60 115
+input 442 mouse move 40 115
+input 443 mouse move 20 135
+input 444 mouse left up 20 135
+input 475 key down f5
+input 476 key up f5
+spawn 477 0 ARMFLEA 40 300
+spawn 477 0 ARMFLEA 50 300
+spawn 477 0 ARMFLEA 60 300
+spawn 477 0 ARMFLEA 70 300
+spawn 477 0 ARMFLEA 80 300
+spawn 477 0 ARMFLEA 90 300
+spawn 477 0 ARMFLEA 100 300
+spawn 477 0 ARMFLEA 110 300
+spawn 477 0 ARMFLEA 120 300
+spawn 477 0 ARMFLEA 130 300
+spawn 477 0 ARMFLEA 140 300
+spawn 477 0 ARMFLEA 150 300
+spawn 477 0 ARMFLEA 160 300
+spawn 477 0 ARMFLEA 170 300
+spawn 477 0 ARMFLEA 180 300
+spawn 477 0 ARMFLEA 190 300
+spawn 477 0 ARMFLEA 200 300
+spawn 477 0 ARMFLEA 210 300
+spawn 477 0 ARMFLEA 220 300
+spawn 477 0 ARMFLEA 230 300
+spawn 477 0 ARMFLEA 240 300
+spawn 477 0 ARMFLEA 250 300
+spawn 477 0 ARMFLEA 260 300
+spawn 477 0 ARMFLEA 270 300
+spawn 477 0 ARMFLEA 280 300
+spawn 477 0 ARMFLEA 290 300
+spawn 477 0 ARMFLEA 300 300
+spawn 477 0 ARMFLEA 310 300
+spawn 477 0 ARMFLEA 320 300
+spawn 477 0 ARMFLEA 330 300
+spawn 477 0 ARMFLEA 340 300
+spawn 477 0 ARMFLEA 350 300
+spawn 477 0 ARMFLEA 360 300
+spawn 477 0 ARMFLEA 370 300
+spawn 477 0 ARMFLEA 380 300
+spawn 477 0 ARMFLEA 390 300
+spawn 477 0 ARMFLEA 400 300
+spawn 477 0 ARMFLEA 410 300
+spawn 477 0 ARMFLEA 420 300
+spawn 477 0 ARMFLEA 430 300
+spawn 477 0 ARMFLEA 440 300
+spawn 477 0 ARMFLEA 450 300
+spawn 477 0 ARMFLEA 460 300
+spawn 477 0 ARMFLEA 470 300
+spawn 477 0 ARMFLEA 480 300
+spawn 477 0 ARMFLEA 490 300
+spawn 477 0 ARMFLEA 340 505
+order 478 0:ARMFLEA:50 move 340 360
+frames 60 95 130 140 474 514

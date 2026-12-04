@@ -13,7 +13,7 @@ int DdFeedLine(const char* line);
 
 void DdScanLine(const char* line);
 
-void DdBattleItems(int count);
+void DdInterfaceItems(const char* ordinals);
 
 void DdFrameBegin(int frame, int tick, int steps);
 void DdFrameEnd(void);

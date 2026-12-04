@@ -51,7 +51,8 @@ input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` 
 |---|---|---|
 | `tick` | the tick counter, `game.ticks` (the u32 that every phase row hashes first) | all |
 | `mapWidth`, `mapHeight` | the map's size in cells, the u32 at the game record's `width` and `height` (section 8.2) | all |
-| `baseWidth`, `baseHeight` | the map's full size in pixels, the game record's base size; the `+edge` console command cuts `mapWidth` and `mapHeight` from them | all |
+| `baseWidth`, `baseHeight` | the map's full size in pixels, the game record's base size; the match start and the `+edge` console command set `playWidth` and `playHeight` below them | all |
+| `playWidth`, `playHeight` | the playable size in pixels, the game record's playable width and height, which the camera, the minimap and the pointer are held to | all (version 2.5) |
 | `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
@@ -107,11 +108,11 @@ and its size rounded up to that alignment, little-endian, `float` and `double` a
 between members and at the end of a struct are zero. The sizes in bytes: `ViewPlayer` 104, `ViewUnit` 84, `ViewPiece` 20,
 `ViewOrder` 24, `ViewBlip` 16, `ViewFeature` 32, `ViewProjectile` 48, `ViewDebris` 44, `ViewExplodedPiece` 40,
 `ViewDebrisVertex` 12, `ViewDebrisFace` 16, `ViewTexture` 32, `ViewWeaponSlot` 8, `ViewUnitMore` 40, `ViewPlayerName` 32,
-`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393792.
+`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393800.
 The fields of `PlayerView` before `players`, its header, take 104 bytes (`versionMajor` at 0, `tick` at 4, `mapWidth` at 20,
 `unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `baseWidth` up to `unitsMore`, the tail header, take 332 bytes
-(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). The fields after `cells`, the trailer, take 324 bytes (ten
-`chatNames` and the 4 bytes of padding that end the struct). `tools/viewblock.py` reads the layout from the header file and decodes any block.
+(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). The fields after `cells`, the trailer, take 332 bytes (ten
+`chatNames`, `playWidth`, `playHeight` and the 4 bytes of padding that end the struct). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
 **S.** The serialisation of a filled block is the concatenation of
 
@@ -125,10 +126,11 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
    written cut, "Capacities");
 5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
 6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order;
-7. the trailer: the 324 bytes of `PlayerView` from `chatNames` to its end, padding included (version 2.4).
+7. the trailer: the 332 bytes of `PlayerView` from `chatNames` to its end, padding included (version 2.4; `playWidth`
+   and `playHeight` since 2.5).
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
-that is `reserved` is zero and is part of S. S is 1800 bytes (104, ten players, the 332 of the tail header and the 324 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
+that is `reserved` is zero and is part of S. S is 1808 bytes (104, ten players, the 332 of the tail header and the 332 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
 
 **The `view` row.** `<tick> view <16 hex>` follows the `tick` row of the same tick, and is the trace hash
 (`docs/trace-format.md`, section 3) from the offset basis of S taken as one run: 8-byte little-endian words with the word step
@@ -221,7 +223,7 @@ of the controller (`docs/commands.md`).
 |---|---|---|
 | `weapons[k].reload`, `weapons[k].flags` | the reload timer and the flags byte of the unit's weapon slot `k` (0 to 2); bit 0x2 of the flags is the one the unit panel tests | every unit |
 | `weapons[k].stockpile` | the shots the slot has stockpiled | the viewer's own units; 0 for the rest |
-| `nextCargo` | the id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried | every unit |
+| `nextCargo` | the id plus one of the next unit in the chain the unit is on, 0 for the last: for a carried unit the chain is its carrier's cargo; for any other it is the list of the units in its 128 by 128 square of the map (units outside every square share one list), and the unit named may have no row in the view | every unit |
 | `reserved`, `reserved2`, `reserved3` | unused, zero | every unit |
 | `firstOrder2`, `orderCount2` | the unit's second order list (`Unit::list2`), rows of `orders` like `firstOrder` and `orderCount`; `firstOrder2` is 0 when the count is 0 | the controller's units; 0 for the rest |
 
@@ -503,6 +505,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Feature::height` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `Feature::metal` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `Feature::over` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
+| `Feature::shadowAnim` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `Feature::shadowTable` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `FeatureAnimEntry::bytes_10` | `ViewFeature.frame`, `shadowFrame` and `ViewFeature.model` (Features). |
 | `FeatureAnimEntry::bytes_8` | `ViewFeature.frame`, `shadowFrame` and `ViewFeature.model` (Features). |
@@ -617,8 +620,8 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Unit::def` | `ViewUnit.unitDefIndex` (Units). |
 | `Unit::f2c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::f48` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
-| `Unit::f_1f` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
-| `Unit::f_3b` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
+| `Unit::f_1f` | `ViewUnitMore.weapons` (More of a unit): the `flags` of the unit's weapon slot 0, which the range rings and the weapon coverage overlay of `+showranges` test. |
+| `Unit::f_3b` | `ViewUnitMore.weapons` (More of a unit): the `flags` of the unit's weapon slot 1, which the range rings and the weapon coverage overlay of `+showranges` test. |
 | `Unit::f_57` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::field_18` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::field_1e` | `ViewUnit.stockpile` (Units) and `ViewUnitMore.weapons` (More of a unit). |
@@ -667,7 +670,9 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `UnitDef::id` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::ids` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::kamikazeUnsigned` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
+| `UnitDef::kamikazedistance` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::maneuverleashUnsigned` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
+| `UnitDef::maneuverleashlength` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::maxHealth` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::metalCost` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::mincloakdistance` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
@@ -709,7 +714,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `bits_2a44` | Left out: network state, class platform in part: it picks the music's mood and the network lines, neither of which the display log, the sound log or a command records. |
 | `bits_37f2f` | Presentation state ("What is not sim"). |
 | `bits_38a51` | Presentation state: the driver's pause request and the lag marker ("What is not sim"). |
-| `block` | Left out: read only by the options menu, which copies the options it may restore; no display, sound or command depends on it during play. |
+| `block` | Left out: copied only by the options menu, which keeps the options it may restore; no display, sound or command depends on the copy during play. The status panel reads its first two bytes, `maxUnitsSetting`, which are `PlayerView.maxUnits` (Score). |
 | `cells` | `PlayerView.features` (the features of the cells), `mapWidth`, `mapHeight` and `PlayerView.cells` (Occupancy); a cell's height is shown only by the debug strip. |
 | `commanderDeath` | `PlayerView.commanderDeath` (Score). |
 | `count_1491b` | `PlayerView.debris` (Explosions and debris). |

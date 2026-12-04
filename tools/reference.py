@@ -196,6 +196,11 @@ GATE_TIER = (
     "ui-scroll-groups",
     "ui-share-chat",
     "units-transport-ship",
+    "view-acid-plants",
+    "view-fleet",
+    "view-fog-edges",
+    "view-follow-structure",
+    "view-overlays",
 )
 RUN_SECONDS_BASE = 120
 DEFAULT_TICKS_PER_SECOND = 25

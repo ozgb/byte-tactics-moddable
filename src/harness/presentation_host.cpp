@@ -23,7 +23,7 @@ static const char s_feedDone[] = "done";
 
 static int (*s_displayLine)(const char* line);
 static void (*s_displayScan)(const char* line);
-static void (*s_displayBattle)(int);
+static void (*s_displayInterface)(const char*);
 
 const char* PhFeedDone(void)
 {
@@ -45,9 +45,9 @@ void PhSetDisplayScan(void (*scan)(const char* line))
     s_displayScan = scan;
 }
 
-void PhSetDisplayBattle(void (*battle)(int))
+void PhSetDisplayInterface(void (*items)(const char* ordinals))
 {
-    s_displayBattle = battle;
+    s_displayInterface = items;
 }
 
 static const char* ErrorText(const char* format, unsigned a, unsigned b)
@@ -781,6 +781,8 @@ struct FeedLines {
     FILE* ui;
     FILE* commands;
     FILE* scopes;
+    FILE* itemScopes;
+    char* scopeLine;
     char* line;
     char* pending;
     int pendingValid;
@@ -997,6 +999,21 @@ static const char* FeedDisplay(FeedLines* f, int frame)
     }
 }
 
+static const char* FeedItemScopes(FeedLines* f, int frame)
+{
+    if (s_displayInterface == NULL)
+        return NULL;
+    if (!ReadLine(f->itemScopes, f->scopeLine, FEED_LINE))
+        return "itemscopes.txt ends before the frames do";
+    char* items;
+    if ((int)strtoul(f->scopeLine, &items, 10) != frame) {
+        sprintf(f->error, "itemscopes.txt holds another frame where frame %d is next", frame);
+        return f->error;
+    }
+    s_displayInterface(items);
+    return NULL;
+}
+
 static const char* FeedBegin(void* state, const PresentationFrameInput* input)
 {
     FeedLines* f = (FeedLines*)state;
@@ -1012,9 +1029,10 @@ static const char* FeedBegin(void* state, const PresentationFrameInput* input)
         sprintf(f->error, "scopes.txt row %d is not the row of the frame", input->frame);
         return f->error;
     }
-    if (s_displayBattle != NULL)
-        s_displayBattle((int)c[0]);
-    const char* error = FeedDisplay(f, input->frame);
+    const char* error = FeedItemScopes(f, input->frame);
+    if (error != NULL)
+        return error;
+    error = FeedDisplay(f, input->frame);
     if (error != NULL)
         return error;
     error = FeedSounds(f, sounds, NULL);
@@ -1046,12 +1064,13 @@ static const char* FeedFinish(void* state)
 static void FeedClose(void* state)
 {
     FeedLines* f = (FeedLines*)state;
-    FILE* files[5] = { f->display, f->sound, f->ui, f->commands, f->scopes };
-    for (int i = 0; i < 5; i++) {
+    FILE* files[6] = { f->display, f->sound, f->ui, f->commands, f->scopes, f->itemScopes };
+    for (int i = 0; i < 6; i++) {
         if (files[i] != NULL)
             fclose(files[i]);
     }
     free(f->line);
+    free(f->scopeLine);
     free(f->uiLine);
     free(f->commandLine);
     free(f);
@@ -1076,10 +1095,11 @@ PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
     PhFeed* feed = (PhFeed*)calloc(1, sizeof(PhFeed));
     if (f != NULL && feed != NULL) {
         f->line = (char*)malloc(FEED_LINE);
+        f->scopeLine = (char*)malloc(FEED_LINE);
         f->uiLine = (char*)malloc(FEED_SMALL);
         f->commandLine = (char*)malloc(FEED_SMALL);
     }
-    if (f == NULL || feed == NULL || f->line == NULL || f->uiLine == NULL || f->commandLine == NULL) {
+    if (f == NULL || feed == NULL || f->line == NULL || f->scopeLine == NULL || f->uiLine == NULL || f->commandLine == NULL) {
         if (f != NULL)
             FeedClose(f);
         free(feed);
@@ -1097,6 +1117,13 @@ PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
     f->commands = f->ui != NULL ? OpenIn(directory, "commands.txt", error, openError) : NULL;
     f->scopes = f->commands != NULL ? OpenIn(directory, "scopes.txt", error, openError) : NULL;
     if (f->scopes == NULL) {
+        FeedClose(f);
+        free(feed);
+        return NULL;
+    }
+    f->itemScopes = OpenIn(directory, "itemscopes.txt", error, openError);
+    if (f->itemScopes == NULL || !ReadLine(f->itemScopes, f->scopeLine, FEED_LINE)) {
+        *error = "cannot read itemscopes.txt";
         FeedClose(f);
         free(feed);
         return NULL;

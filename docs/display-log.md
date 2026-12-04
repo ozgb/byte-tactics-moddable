@@ -181,7 +181,7 @@ The positions of an item are in the target's pixels. A colour is a palette index
 | `polygon` | `<colour> <p1> ... <pn>` | A filled polygon of the corners `p1` to `pn`, each `x,y`. |
 | `text` | `<font> <fore> <back> <key> <x> <y> <text>` | A string in the font with its top left corner at `x y`, glyph pixels in `fore` and their outline in `back`, and pixels of the colour `key` left out. A string the game cut to a width is the cut string. The area is the string's box; a string whose box is not inside the clip rectangle is not drawn, and is not an item. |
 | `pixels` | `<picture>` | The pixels of the area set to those of the picture, its top left corner at `x0 y0`: the game wrote them into the target without a drawing item (below). |
-| `terrain` | `<map> <sx> <sy>` | The map's tiles, with the map position `sx sy` (the camera's scroll, in pixels of the map) at the top left corner of the view of the map (the area, when the area is the whole view). `map` is the map's name, as the scenario's `map` key gives it. |
+| `terrain` | `<map> <sx> <sy>` | The map's tiles, with the map position `sx sy` (the camera's scroll, in pixels of the map) at the top left corner of the view of the map (the area, when the area is the whole view). `map` is the map's name, as the scenario's `map` key gives it, or in a run that loads a save the saved game's. |
 | `model` | `<type> <model> <x> <y> <wx> <wy> <wz> <ax> <ay> <az> <colour> <build> <cloak> <light> <key> <cache> <draw> <pieces>` | A unit or a feature drawn from its 3D model, below. |
 | `cargo` | the fields of `model` | A unit a transport carries, drawn with the transport, right after it. |
 | `projectile` | `<piece> <ox> <oy> <oz> <ax> <ay> <az>` | A projectile drawn from a piece of a 3D model (for a whole model, its root piece). |
@@ -223,8 +223,10 @@ The fields of a `model`:
 
 The fields of a `projectile`, a `debris` and a `shard`: `ox oy oz` is the position of the
 piece relative to the top left corner of the camera's view of the world, fixed point as `wx`,
-and `ax ay az` its turn. A projectile whose turn the game leaves unset (it draws it with
-whatever the memory holds) has `- - -` for its turn.
+and `ax ay az` its turn. The game never sets the turn of a D-gun's projectile and draws it
+with whatever the memory holds; test mode sets that turn to zero before the draw, so such a
+projectile reads `0 0 0` and its pixels are the same on every build. `- - -` is a `Projectile`
+call with `hasTurn` 0, which the reference never makes.
 
 The area of an item is the clip rectangle for `model`, `cargo`, `projectile`, `debris` and `shard`
 (their pixels are the rasteriser's to find), the view of the map for `terrain`, and the

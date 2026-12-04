@@ -2032,7 +2032,7 @@ harness,platform,call,EnterHarnessTestMode,1
 harness,platform,call,GetAllocLock,1
 harness,platform,call,GetMemSetValue,1
 harness,platform,call,GetTickRate,1
-harness,platform,call,HarnessTestMode,26
+harness,platform,call,HarnessTestMode,27
 harness,platform,call,IsMemSet,1
 harness,platform,call,LoadFontByName,1
 harness,platform,call,LoadObject3d,1
@@ -2046,11 +2046,11 @@ harness,platform,call,host_cursor_get,1
 harness,platform,call,host_event_create,1
 harness,platform,call,host_event_set,1
 harness,platform,call,host_event_wait,1
-harness,platform,call,host_exit,9
+harness,platform,call,host_exit,10
 harness,platform,call,host_file_exe_path,1
 harness,platform,call,host_image_range,1
 harness,platform,call,host_inject_event,1
-harness,platform,call,host_log,13
+harness,platform,call,host_log,14
 harness,platform,call,host_mem_alloc,1
 harness,platform,call,host_mem_commit,1
 harness,platform,call,host_mem_free,1
@@ -5689,7 +5689,6 @@ presentation,harness,call,DisplayLogGray,1
 presentation,harness,call,DisplayLogLine,1
 presentation,harness,call,DisplayLogModel,1
 presentation,harness,call,DisplayLogMute::~DisplayLogMute,1
-presentation,harness,call,DisplayLogNoAngles,1
 presentation,harness,call,DisplayLogOutline,2
 presentation,harness,call,DisplayLogPixel,1
 presentation,harness,call,DisplayLogPolygon,1
@@ -5700,7 +5699,7 @@ presentation,harness,call,DisplayLogShard,1
 presentation,harness,call,DisplayLogSprite,8
 presentation,harness,call,DisplayLogTerrain,1
 presentation,harness,call,DisplayLogText,1
-presentation,harness,call,DisplayLogWants,32
+presentation,harness,call,DisplayLogWants,31
 presentation,harness,call,DisplayLogWritten,2
 presentation,harness,call,DlIsOn,1
 presentation,harness,call,HarnessEventLogOpen,1
@@ -5709,6 +5708,7 @@ presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessMenuTicks,2
 presentation,harness,call,HarnessNoteModel,1
+presentation,harness,call,HarnessPanelMilliseconds,1
 presentation,harness,call,HarnessSimEventOtherThread,1
 presentation,harness,call,HarnessSimEventPhase,1
 presentation,harness,call,HarnessSoundEvent,6
@@ -5954,7 +5954,7 @@ presentation,platform,call,GetSlotDpid,2
 presentation,platform,call,GetTickRate,2
 presentation,platform,call,GetTicks,23
 presentation,platform,call,HandleHostEvent,1
-presentation,platform,call,HarnessTestMode,3
+presentation,platform,call,HarnessTestMode,4
 presentation,platform,call,LoadBitmapByName,4
 presentation,platform,call,LoadRadarPic,1
 presentation,platform,call,LoadSoundByName,1

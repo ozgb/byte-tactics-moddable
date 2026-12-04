@@ -1,6 +1,6 @@
 bt-digest 10
 trace_format bt-trace 10
-commit b392d7dff1af61112d30de922898c6842a76d024
+commit c721ddd8359ca544ae4bb9de3a6140127df55d10
 scenario reference/scenarios/save-midgame.txt
 game_seed 1
 crt_seed 1

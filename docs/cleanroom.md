@@ -136,7 +136,9 @@ command by `--secret-env` and never written to disk (see Credentials).
   gate's timeout with an `error` and `reason: host-timeout`; a recording that failed to run has its own `reason` in the
   result, which says whether the fault is the host's or the module's.
   The result is the one of `docs/module-abi.md` section 15: `verdict` `equal` when every scenario and recording is
-  equal.
+  equal. A `refused` result crosses with check-module's problems, or with the refusal's `reason` and `class` and the
+  broker's own fixed sentence for them, never the loader's text (section 15, "What a refusal says"); any other form of
+  `refused` crosses as `reason: unknown`.
   A core request is `/srv/outbox/ID/core` (an x86_64 Linux executable), `/srv/outbox/ID/module.wasm` (its
   wind_meteors module) and `ready`. The broker opens the files the same way and checks that the core has the ELF magic and
   is at most 256 MiB, and that the module has the wasm magic. A request with both `core` and `subsystem` is refused. It

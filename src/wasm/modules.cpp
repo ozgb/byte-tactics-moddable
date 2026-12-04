@@ -62,6 +62,20 @@ void WhereText(char* text)
         strcat(text, " before the match");
 }
 
+void NoteRefusal(const char* kind, const char* module, const char* text)
+{
+    if (!s_testRun)
+        return;
+    FILE* file = fopen("modulestop.txt", "wb");
+    if (file == nullptr)
+        return;
+    if (g_game != nullptr)
+        fprintf(file, "%s %s tick %d\n%s\n", kind, module, g_game->ticks, text);
+    else
+        fprintf(file, "%s %s before-match\n%s\n", kind, module, text);
+    fclose(file);
+}
+
 void __cdecl OnTrap(void* user, const char* module, const char* message)
 {
     char text[700];
@@ -74,12 +88,14 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
         strcpy(text, "presentation ran out of fuel");
         WhereText(text);
         sprintf(text + strlen(text), ": it burned more than its fuel_budget of %u in one call", budget);
+        NoteRefusal("fuel", "presentation", text);
         ModulesFatal(text);
     }
     if (GlueOutOfFuel(&budget, &starved)) {
         sprintf(text, "%s ran out of fuel", starved);
         WhereText(text);
         sprintf(text + strlen(text), ": it burned more than its fuel_budget of %u in one tick", budget);
+        NoteRefusal("fuel", starved, text);
         ModulesFatal(text);
     }
     sprintf(text, "%s trapped", module);
@@ -88,6 +104,7 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     strncat(text, message, sizeof text - strlen(text) - 1);
     if (strcmp(module, "presentation") == 0)
         PresentationGlueOneLine(text);
+    NoteRefusal("trap", module, text);
     ModulesFatal(text);
 }
 
@@ -98,6 +115,7 @@ void LoaderFatal(const char* module, const char* what)
     WhereText(text);
     strcat(text, ": ");
     strncat(text, what, sizeof text - strlen(text) - 1);
+    NoteRefusal("load", module, text);
     ModulesFatal(text);
 }
 
@@ -416,6 +434,12 @@ const ModuleMemory* __stdcall ModulesMemory()
 wl_loader* __stdcall ModulesLoader()
 {
     return s_loader;
+}
+
+void __stdcall ModulesFatalOf(const char* kind, const char* module, const char* text)
+{
+    NoteRefusal(kind, module, text);
+    ModulesFatal(text);
 }
 
 void __stdcall ModulesFatal(const char* text)

@@ -780,8 +780,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 48 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 39,961 ticks of the 398,331 that the suite's 111 scenarios play (10.0%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 53 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 42,076 ticks of the 400,956 that the suite's 122 scenarios play (10.5%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -826,6 +826,14 @@ past the end of a match through the fade and the statistics screen to the main m
 `endgame-army` (#1549) is in it by hand, 30 ticks and the 4 frames after them: it is the only scenario with `after_end` whose
 winner holds units besides its commander when the match ends, so the only one where the removal of every unit after the end
 runs on an army: it kills units by commander death and explodes them, and its presentation recording holds those events.
+
+`view-acid-plants`, `view-fleet`, `view-fog-edges`, `view-follow-structure` and `view-overlays` (#1400) are in it by hand,
+2115 ticks together. On the coverage build they add 1168 lines to the other 48: measured one at a time against those 48,
+`view-overlays` 470 (hit point bars, range rings, a debug overlay), `view-fleet` 425 (units under sonar, cloaked, aircraft
+and carriers, with shots of many kinds), `view-acid-plants` 130 (animating features), `view-fog-edges` 105 (the fog's edge
+copies) and `view-follow-structure` 38 (the camera following a structure). The other six scenarios of #1400 stay out: with
+the five in, `view-defeat` adds 4 lines, `view-mars-burn` and `view-steps` 3 each and `load-camera`, `save-camera` and
+`view-victory` none, 7 together.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
@@ -887,6 +895,11 @@ upper bound. Replay parts pick their recordings from it.
 | ui-scroll-groups | 2 | 700 |
 | ui-share-chat | 3 | 120 |
 | units-transport-ship | 2 | 200 |
+| view-acid-plants | 2 | 580 |
+| view-fleet | 2 | 340 |
+| view-fog-edges | 2 | 515 |
+| view-follow-structure | 2 | 200 |
+| view-overlays | 2 | 480 |
 
 `tools/tracediff.py --ignore-view-seed` accepts traces whose headers differ only
 in `view_seed`; with `--scenario` given twice, run mode runs A on the first file

@@ -44,6 +44,15 @@
   "results": [
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4ba8afa7e1b7e8b9a0eacddea44f5b97883f5164988de2dce3166f93da5f1c90"]]
   ]},
+ {"name": "load-camera",
+  "calls": [
+   ["draw", "raster/load-camera.txt", "120"],
+   ["draw", "raster/load-camera.txt", "150"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "968adcb7b7c1bd54042614c9dd879c75ffcbfc5371f415eca965e2de13fa6998"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ea00fc43b0ea856c9926cce3ab598390a53628cfdae1e9794018002e60a4e809"]]
+  ]},
  {"name": "orders-air-fights",
   "calls": [
    ["draw", "raster/orders-air-fights.txt", "600"],
@@ -136,5 +145,120 @@
   "results": [
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "dabd39d8df1702ef809f0bb5f33f4b1f8b3072a38dd3ff7360f5286286a77f4b"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ffce3a61a2d3961c622e6ceef9589a9c5130db0df65c4a7da3ed3c7b53903602"]]
+  ]},
+ {"name": "view-acid-plants",
+  "calls": [
+   ["draw", "raster/view-acid-plants.txt", "78"],
+   ["draw", "raster/view-acid-plants.txt", "168"],
+   ["draw", "raster/view-acid-plants.txt", "372"],
+   ["draw", "raster/view-acid-plants.txt", "441"],
+   ["draw", "raster/view-acid-plants.txt", "560"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "2b1c10d298a93dd43eb45c419a308f115ca00ad3d692a07b5d41ded35024bae0"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4df98ede72cacd394079f54a54c255d2310eddfbe6c11ea9d6199092b894ba3c"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "fbc13116d8d3f6def015f1016b39848a1cf85cb15e5029b2ee7cf9abcc0cc521"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9e5ca284876c0946579f8b262cc434e5ee9e27bba125db94273c27c0c83084c2"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4b4805943092deda2c045b5d8e95dca68375e3767dcef46feb8755d83e4bc51f"]]
+  ]},
+ {"name": "view-defeat",
+  "calls": [
+   ["draw", "raster/view-defeat.txt", "29"],
+   ["draw", "raster/view-defeat.txt", "30"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "763d7c1d9ee0b61923ea2180127d89a2c3ca679209c447c43acdff6f9ba304d5"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3b908690ad68452794f69a4b7a35747d846949019b804b89362096e4577accca"]]
+  ]},
+ {"name": "view-fleet",
+  "calls": [
+   ["draw", "raster/view-fleet.txt", "120"],
+   ["draw", "raster/view-fleet.txt", "210"],
+   ["draw", "raster/view-fleet.txt", "305"],
+   ["draw", "raster/view-fleet.txt", "339"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "0b95b780eb614bf78f1561399e2087d8c016556818cf9d24504c62fea52b5229"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "65abc8e3f78a7f5c3055329ca72a4014ee4e6f2e71e5419d2cfe268ab2049f79"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "0428a91a0965b044ac46914b4649412c3aad7625625aa3d301b3a2ea69500f64"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d80e84ca00f2b1b9816443da31592497795466b674e229b61d32c48e5507f193"]]
+  ]},
+ {"name": "view-fog-edges",
+  "calls": [
+   ["draw", "raster/view-fog-edges.txt", "60"],
+   ["draw", "raster/view-fog-edges.txt", "95"],
+   ["draw", "raster/view-fog-edges.txt", "130"],
+   ["draw", "raster/view-fog-edges.txt", "140"],
+   ["draw", "raster/view-fog-edges.txt", "474"],
+   ["draw", "raster/view-fog-edges.txt", "514"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e6fdedcbd3fe0c1c19972ab756ccf8eb93706f4258769c1620898a01add04556"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4f8298482627f2fb61e2d058408fbe95a5eec309666eff20997e5abd539daf91"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "dde395365093c7cff654153edeb4eb615a7fdc157411eb40bb8551f1f6e6582e"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "bfebc15dc32c6bcb461f2eede8c7d92a7cb079d542df8955437ced93f71bd4f3"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "369a44c704efcb474b7acff71214afae13d76eac204611a076ae9585521f925c"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "319b6e2adb272ca10fb5d9d5390b5d3a81cf9e4fb50db55dd0c7980455a7000c"]]
+  ]},
+ {"name": "view-follow-structure",
+  "calls": [
+   ["draw", "raster/view-follow-structure.txt", "60"],
+   ["draw", "raster/view-follow-structure.txt", "150"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "665f69a4add9249fa5cc1ed8fc81ca5a360bfd07bd5032ac28b32682692f6417"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d3b7af9714f44efefb77a2b0b2cafa1462c5883806c7181e332412b9b6783e44"]]
+  ]},
+ {"name": "view-mars-burn",
+  "calls": [
+   ["draw", "raster/view-mars-burn.txt", "45"],
+   ["draw", "raster/view-mars-burn.txt", "120"],
+   ["draw", "raster/view-mars-burn.txt", "149"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4579a7bec6d21259d23be42cfe8467edb027b67f1a59542175c7b75dbf79e104"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9f50fb91539d9309ec156c13f337a3f6f723d7d155d384f98f6240610144a9e1"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e803b97fde5a1030e2bfd08e887d143cb5ac13503b18eaf89d028c7af93a2e73"]]
+  ]},
+ {"name": "view-overlays",
+  "calls": [
+   ["draw", "raster/view-overlays.txt", "75"],
+   ["draw", "raster/view-overlays.txt", "100"],
+   ["draw", "raster/view-overlays.txt", "125"],
+   ["draw", "raster/view-overlays.txt", "150"],
+   ["draw", "raster/view-overlays.txt", "210"],
+   ["draw", "raster/view-overlays.txt", "430"],
+   ["draw", "raster/view-overlays.txt", "465"],
+   ["draw", "raster/view-overlays.txt", "468"],
+   ["draw", "raster/view-overlays.txt", "477"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "37d3e4bb9d3754cd68fc5c108241c9ea499dd2762d39c90038efb35533603682"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e5d6f2196863e751e7111cac86e5362f9bdb68b02f0435eb7a1e3fd33e8021e5"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d65a06ed1b2b2ef7cb8758ba3fc45c35071470f392b4f53199a8f0c426c2ee83"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "94ce3b57e563b56eb5f3b1eefb388db49b132e39c31c700a5acb0e20a7310a28"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "0a584ab052f740a61d117f702baf2c9a022feac9cb5235376ab18f9e62dd8b88"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "bab935070995c67ae2dca74875235349aac5e0632676738243665a13cd2febf6"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9bd928fb6c874ca0ac78215c82cd87611e082ac7d43ab9babaf46451f504ca7d"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "c5456728c5d69e400d1886990f4acf836528c4130fcf46c512d066c1eb4a5e9a"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d32bd107fd6a970c7a17149bc5f2a4c532199efbcd39ee3b0adf648f071ca1c5"]]
+  ]},
+ {"name": "view-steps",
+  "calls": [
+   ["draw", "raster/view-steps.txt", "45"],
+   ["draw", "raster/view-steps.txt", "117"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "77abaf5e44dc0fa941143dd7b7c3a4e4be62c1aeca5e8d69406ceea3ec1bab73"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "b471f028708626434c29579502715b7f03525c2892dea19600d699d5dd519026"]]
+  ]},
+ {"name": "view-victory",
+  "calls": [
+   ["draw", "raster/view-victory.txt", "29"],
+   ["draw", "raster/view-victory.txt", "30"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "763d7c1d9ee0b61923ea2180127d89a2c3ca679209c447c43acdff6f9ba304d5"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "0592a5c94bba3a6fc7f99567e382882c36c2f59109c2b4273f5df88ca4074046"]]
   ]}
 ]}

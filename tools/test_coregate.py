@@ -808,6 +808,8 @@ FRAMES_FIRST_STORED = (
     ("combat-deaths", "commander-death", "display-chat-dither", "display-debug-overlay", "display-tab-menu",
      "orders-air-fights", "orders-factory", "ui-antinuke-range", "ui-build-menu", "ui-click-select", "ui-debug-keys",
      "ui-dialogs", "ui-scroll-groups", "ui-share-chat"),
+    ("load-camera", "view-acid-plants", "view-defeat", "view-fleet", "view-fog-edges", "view-follow-structure",
+     "view-mars-burn", "view-overlays", "view-steps", "view-victory"),
 )
 
 

@@ -44,8 +44,7 @@ What a presentation is **judged on** is the comparison below, per scope, with th
   it: after the line `bt-item-scopes 1`, one line for each listed frame, the frame's number and then the indices from 0,
   among the frame's item lines, of its `interface` items. An item inside the battle view that is one of them is replayed
   as `interface`. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
-  say `equal` in every scope, and it must say `differs` for the three faults below. A scenario that loads a save
-  (`load-midgame`, `load-targets`) is left out of the native proof and printed as `left out`.
+  say `equal` in every scope, and it must say `differs` for the three faults below.
 
 ## The four scopes
 
@@ -62,7 +61,7 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 109 scenarios that start in a match 82 have `1 view 1` and no more until something draws. 25 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 120 scenarios that start in a match 91 have `1 view 1` and no more until something draws. 26 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
 (`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-midgame` and
 `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (900 and 150), `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line

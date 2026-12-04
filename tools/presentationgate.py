@@ -84,10 +84,7 @@ BATTLE_VIEW = (128, 32, 640, 448)
 UNIT_LISTS = ("select", "group", "groupsel")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
-LEFT_OUT = {
-    "load-midgame": "the host's run of a scenario that loads a save is not part of the native proof yet",
-    "load-targets": "the host's run of a scenario that loads a save is not part of the native proof yet",
-}
+LEFT_OUT: dict[str, str] = {}
 
 
 class Error(Exception):

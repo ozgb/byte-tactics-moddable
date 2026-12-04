@@ -174,7 +174,7 @@ struct PresentationLoad {
     int cameraX;
     // The camera scroll z in pixels of the map that the saved game holds; 0 when fromSave is 0.
     int cameraZ;
-    // The map's name, as the scenario's map key spells it and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus.
+    // The map's name, as the scenario's map key spells it (for a session that starts in a saved game, the map the saved game names) and the terrain item names it, the bytes after it zero; empty for a session that starts at the menus.
     char map[PRESENTATION_MAP_NAME];
     // The interface type the session starts with, the game's setting: 0 left click, 1 right click.
     int interfaceType;

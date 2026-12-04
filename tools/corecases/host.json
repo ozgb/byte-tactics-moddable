@@ -70,6 +70,16 @@
   ]
  },
  {
+  "name": "import_string_past",
+  "calls": [
+   [
+    "replay",
+    "host/import_string_past.txt",
+    "host/wind_meteors_import_string_past.wasm"
+   ]
+  ]
+ },
+ {
   "name": "import_null_handle",
   "calls": [
    [

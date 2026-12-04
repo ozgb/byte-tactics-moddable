@@ -66,7 +66,7 @@ void NoteRefusal(const char* kind, const char* module, const char* text)
 {
     if (!s_testRun)
         return;
-    FILE* file = fopen("refusal.txt", "wb");
+    FILE* file = fopen("modulestop.txt", "wb");
     if (file == nullptr)
         return;
     if (g_game != nullptr)

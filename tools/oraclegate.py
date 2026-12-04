@@ -34,7 +34,7 @@ wasm/modules.json (recordings route only): check-module, the replayer and the bl
 A scenario or recording that failed to run has a `reason`, one word of a closed set parsed from the run's output (none of its
 text): the host's `host-runtime`, `host-replayer` or `host-timeout`, the module's `module-load` or `module-trap` (each with a
 `class`: the loader's refusal or the trap's kind), or `unknown`. A refusal at the game's start is `refused` with `stage: load`, its
-`reason` and `class` read from the refusal.txt the host writes (never from the log, where a module can write a line that looks
+`reason` and `class` read from the modulestop.txt the host writes (never from the log, where a module can write a line that looks
 like the loader's), and a fixed sentence for them as `message`; check-module's problems are `refused` with `stage: check-module`. Before the first recording, the recordings route checks the
 host: the replayer and the wasmtime DLL are in the build, and `wine` starts the replayer (its usage line). When that fails it
 plays nothing and writes a result with only `error` (a fixed sentence), `reason`, `format` and `subsystem`, and exits 2.
@@ -108,7 +108,7 @@ LOAD_REFUSALS = (
     ("export", re.compile(r"\bmodule \S+: (?:no function export |no global export |no memory export |export \S+ is not an i32 address)")),
     ("major", re.compile(r"\bmodule \S+: (?:built against interface |majors\.|the adapter for |\S+ \S+ of interface |import \S+ is adapted from major )")),
 )
-REFUSAL_FILE = "refusal.txt"
+REFUSAL_FILE = "modulestop.txt"
 REFUSAL_HEAD = re.compile(r"(load|trap|fuel|fatal) ([A-Za-z0-9_]+) (before-match|tick \d+)")
 REFUSAL_TEXT = {
     "module-load": "the loader refused the module before the match: {}",
@@ -292,7 +292,7 @@ def refusal_message(reason: str, cls: str) -> str:
 
 
 def refusal(text: str) -> dict | None:
-    """The reason and class of the refusal in the refusal.txt the host wrote for a run that ended before the match, None for
+    """The reason and class of the refusal in the modulestop.txt the host wrote for a run that ended before the match, None for
     another end. The class is read from the host's message; no text of the message is kept."""
     head, _, body = text.partition("\n")
     found = REFUSAL_HEAD.fullmatch(head)
@@ -325,7 +325,7 @@ def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> 
 
 def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
     """Start the game on a ten-tick scenario. The reason and class of the refusal when the loader refuses the module (from the
-    refusal.txt the host writes, never from the log), None when the game gets through the load."""
+    modulestop.txt the host writes, never from the log), None when the game gets through the load."""
     scenario = work / "probe.txt"
     scenario.write_text(PROBE)
     cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario), "--collect", REFUSAL_FILE]

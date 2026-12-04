@@ -1168,13 +1168,14 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   game run, also cuts at the first line break (`docs/core-gate.md`). A fatal of the
   game's own code reached inside an import (a parse error of a TDF file) ends the game the same way.
 
-- **The refusal file.** In test mode the host also writes `refusal.txt` in the game's directory when the loader refuses a
+- **The stop file.** In test mode the host also writes `modulestop.txt` in the game's directory when the loader refuses a
   module, a module traps or runs out of fuel, or a fatal error is pending when a call returns (`FatalError`). Its first
   line is the host's alone, from fixed words and the manifest's module names: `<kind> <module> <where>`, where `kind` is
   `load`, `trap`, `fuel` or `fatal` and `where` is `before-match` or `tick <tick>`. The lines after it are the message
   of the log, which can hold text a module chose (an import's refusal that echoes an argument, `FatalError`'s message, an
   instantiation that ran the module's code). A reader that hands anything on takes it from the first line, never from the
-  log: a module can write a line to the log that looks like any message above.
+  log: a module can write a line to the log that looks like any message above. The presentation gate's `refusal.txt`
+  (`docs/presentation-gate.md`) is another file, with a form of its own.
 
 A conformance run uses these as pass/fail: a module that traps or runs out of fuel in a scenario
 fails it.
@@ -1266,7 +1267,7 @@ The recordings route names the replay rules it judged under in `rules`:
    `DIR/runtime/`, removing what was there, and puts `MODULE.wasm` in the place of `<subsystem>.wasm`. The manifest is kept.
 3. It starts the game on a ten-tick scenario. A refusal of section 5.2 (and a trap, out of fuel or `FatalError` before the
    match, section 13) ends that start, and the result is `refused`, with the refusal's `reason` and `class` read from the
-   host's `refusal.txt` (section 13) and never from the log; "What a refusal says" below. A module linked at another base inside its window is not
+   host's `modulestop.txt` (section 13) and never from the log; "What a refusal says" below. A module linked at another base inside its window is not
    refused by either step (section 5.2): it is judged like any other, and differs where its data is not where the loader zeroed
    it.
 4. It plays `tools/reference.py --check --end-of-tick --tier` on that runtime (`--full`: the full `--check --end-of-tick`), and then

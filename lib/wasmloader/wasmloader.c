@@ -27,10 +27,6 @@
     X(wasm_valtype_vec_new_uninitialized)                 \
     X(wasm_functype_new)                                  \
     X(wasm_functype_delete)                               \
-    X(wasm_functype_params)                               \
-    X(wasm_functype_results)                              \
-    X(wasm_valtype_kind)                                  \
-    X(wasmtime_func_type)                                 \
     X(wasm_tabletype_new)                                 \
     X(wasmtime_global_get)                                \
     X(wasmtime_table_new)                                 \
@@ -1258,39 +1254,94 @@ static int collect_names(const wl_json* entry, const char* key, char*** names, s
     return 1;
 }
 
-static void export_letters(wl_loader* loader, const wasmtime_func_t* func, char* out, size_t size)
+static int valtype_byte(char letter)
 {
-    wasm_functype_t* type = loader->api.wasmtime_func_type(loader->context, func);
-    const wasm_valtype_vec_t* params = loader->api.wasm_functype_params(type);
-    const wasm_valtype_vec_t* results = loader->api.wasm_functype_results(type);
-    size_t n = 0;
-    size_t i;
-    for (i = 0; i < params->size && n + 3 < size; i++) {
-        wasm_valkind_t kind = loader->api.wasm_valtype_kind(params->data[i]);
-        out[n++] = kind == WASM_I32 ? 'i' : kind == WASM_I64 ? 'l' : kind == WASM_F32 ? 'f' : kind == WASM_F64 ? 'd' : '?';
+    switch (letter) {
+    case 'i':
+        return 0x7f;
+    case 'l':
+        return 0x7e;
+    case 'f':
+        return 0x7d;
+    case 'd':
+        return 0x7c;
     }
-    out[n++] = '>';
-    for (i = 0; i < results->size && n + 2 < size; i++) {
-        wasm_valkind_t kind = loader->api.wasm_valtype_kind(results->data[i]);
-        out[n++] = kind == WASM_I32 ? 'i' : kind == WASM_I64 ? 'l' : kind == WASM_F32 ? 'f' : kind == WASM_F64 ? 'd' : '?';
-    }
-    if (params->size + results->size > n) {
-        out[n++] = '+';
-    }
-    out[n] = 0;
-    loader->api.wasm_functype_delete(type);
+    return -1;
 }
 
+/* wasmtime aborts when asked for the kind of a v128 or a reference type, so the type is
+   judged by linking the export into a module that imports it with the wanted type. */
 static int export_has_type(wl_loader* loader, const char* module, const char* name, const wasmtime_func_t* func, const char* wanted)
 {
-    char found[64];
-    export_letters(loader, func, found, sizeof found);
-    if (!strcmp(found, wanted)) {
-        return 1;
+    unsigned char bytes[96];
+    size_t n = 0;
+    size_t i;
+    const char* arrow = strchr(wanted, '>');
+    size_t params = (size_t)(arrow - wanted);
+    size_t results = strlen(arrow + 1);
+    size_t section;
+    wasmtime_module_t* checker = NULL;
+    wasmtime_linker_t* linker;
+    wasmtime_extern_t item;
+    wasmtime_instance_t instance;
+    wasm_trap_t* trap = NULL;
+    wasmtime_error_t* error;
+    int same;
+    static const unsigned char head[] = {0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00};
+    memcpy(bytes, head, sizeof head);
+    n = sizeof head;
+    bytes[n++] = 1;
+    section = n++;
+    bytes[n++] = 1;
+    bytes[n++] = 0x60;
+    bytes[n++] = (unsigned char)params;
+    for (i = 0; i < params; i++) {
+        bytes[n++] = (unsigned char)valtype_byte(wanted[i]);
     }
-    set_error(loader, "module %s: no function export %s of the manifest's type (the module's has type %s, the manifest's %s)", module, name, found,
-              wanted);
-    return 0;
+    bytes[n++] = (unsigned char)results;
+    for (i = 0; i < results; i++) {
+        bytes[n++] = (unsigned char)valtype_byte(arrow[1 + i]);
+    }
+    bytes[section] = (unsigned char)(n - section - 1);
+    bytes[n++] = 2;
+    bytes[n++] = 7;
+    bytes[n++] = 1;
+    bytes[n++] = 1;
+    bytes[n++] = 'm';
+    bytes[n++] = 1;
+    bytes[n++] = 'f';
+    bytes[n++] = 0;
+    bytes[n++] = 0;
+    error = loader->api.wasmtime_module_new(loader->engine, bytes, n, &checker);
+    if (error) {
+        loader->api.wasmtime_error_delete(error);
+        set_error(loader, "module %s: no function export %s of the manifest's type (the manifest's %s)", module, name, wanted);
+        return 0;
+    }
+    linker = loader->api.wasmtime_linker_new(loader->engine);
+    memset(&item, 0, sizeof item);
+    item.kind = WASMTIME_EXTERN_FUNC;
+    item.of.func = *func;
+    error = loader->api.wasmtime_linker_define(linker, loader->context, "m", 1, "f", 1, &item);
+    if (error) {
+        loader->api.wasmtime_error_delete(error);
+        same = 0;
+    } else {
+        error = loader->api.wasmtime_linker_instantiate(linker, loader->context, checker, &instance, &trap);
+        same = !error && !trap;
+        if (error) {
+            loader->api.wasmtime_error_delete(error);
+        }
+        if (trap) {
+            loader->api.wasm_trap_delete(trap);
+        }
+    }
+    loader->api.wasmtime_linker_delete(linker);
+    loader->api.wasmtime_module_delete(checker);
+    if (!same) {
+        set_error(loader, "module %s: no function export %s of the manifest's type (the manifest's %s)", module, name, wanted);
+    }
+    return same;
 }
 
 static int slot_has_type(wl_loader* loader, const wl_json* entry, const char* module, const char* name, const wasmtime_func_t* func)

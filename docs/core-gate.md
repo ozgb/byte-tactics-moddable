@@ -235,7 +235,10 @@ back. Each result keeps the payload and changes only the sign bit: `neg` of 0x7f
 `export_type_params` (`add` declared with one parameter), `export_type_result` (`load` declared with no result) and
 `export_type_kind` (`add` declared with an `f32` second parameter) is refused at `load` with class `export` and
 `["a"]`; so are `export_type_fuel_set` (a `__fuel_set` of `(param i32)`) and `export_type_fuel_get` (a `__fuel_get` of
-`(result i32)`), whose entry has no `slots`.
+`(result i32)`), whose entry has no `slots`. A `v128` or a reference-typed export is refused the same way
+(`export_type_v128`, `export_type_ref` as a parameter of `add`; `export_type_fuel_get_v128`, `export_type_fuel_get_ref` as the result of
+`__fuel_get`). An entry with an `interface` and no `slots` is judged against the manifest's `signatures` of that interface:
+`export_type_interface_ok` loads and `add` of 2 and 3 gives 5, `export_type_interface` (its `add` declared with one parameter) is refused.
 
 **Fuel set.** `fuel_set_trap` loads a module whose entry has a `fuel_budget` and whose `__fuel_set` traps at
 `unreachable`. Its first `call` sets its fuel (section 11.2) and ends with that trap, `{"error": "unreachable",

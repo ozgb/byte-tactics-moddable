@@ -2252,5 +2252,114 @@
     "loader/export_type_fuel_get.wasm"
    ]
   ]
+ },
+ {
+  "name": "export_type_v128",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_ok.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/export_type_v128.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_ref",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_ok.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/export_type_ref.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_fuel_get_v128",
+  "calls": [
+   [
+    "manifest",
+    "loader/fuel_set_trap.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/export_type_fuel_get_v128.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_fuel_get_ref",
+  "calls": [
+   [
+    "manifest",
+    "loader/fuel_set_trap.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/export_type_fuel_get_ref.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_interface_ok",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_interface_ok.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ],
+   [
+    "call",
+    "a",
+    "add",
+    "2",
+    "3"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_interface",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_interface.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ]
+  ]
  }
 ]

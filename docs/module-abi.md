@@ -384,7 +384,9 @@ them at start-up (section 13). When a manifest has more than one fault, the load
   export.
 - A function export whose type is not the entry's: an entry's `slots` gives the parameter and result kinds of each slot
   (section 4.2), and the export's wasm parameter and result types must be those of its kinds (`i32` for `int`, `linear`,
-  `block`, `scratch` and `handle`, `f32`, `f64`; no result for `void`; a slot with no `slots` entry is not judged). The
+  `block`, `scratch` and `handle`, `f32`, `f64`; no result for `void`). A slot with no `slots` entry has the kinds of the manifest's
+  `signatures` for the entry's `interface`, and a slot with neither is not judged. An export of any other wasm type, a `v128` or a
+  reference type included, is a wrong type and is refused, not an error of the loader. The
   module's `__fuel_set` must be `(param i64)` and its `__fuel_get` `(result i64)`, when it exports them. The refusal is
   class `export`, and no table entry is filled before the check.
 - An interface-major problem (section 10).

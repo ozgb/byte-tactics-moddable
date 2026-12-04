@@ -224,8 +224,9 @@ and the module does not send it.
 `Speed` (version 1.8) asks the driver for a game speed, the speed keys' and the options menu's slider's request: the game speed
 paces the driver and no tick reads it, so, like `Pause`, it is a request and not an event. The driver clamps it to 1 to 20, sets
 the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`) for the next frame and tells the other machines, and writes no
-chat line: the module prints its own "Game Speed" line when it asks, and when the view's `gameSpeed` changes without its asking
-(another machine's change). The host writes the UI log's `speed` record from the call, stamped with the tick of the frame.
+chat line. The module prints the "Game Speed" line itself: when the keys' request changes the speed, and when the view's
+`gameSpeed` changes without its asking (another machine's change). The slider's request prints none, since the slider sets
+the speed before it asks. The host writes the UI log's `speed` record from the call, stamped with the tick of the frame.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's

@@ -700,8 +700,9 @@ The speed keys and the options menu's slider publish no event either. `+` and `=
 current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
 the slider of the options menu (F2) asks for its value, 1 at the least. Each asks the driver with `InterfaceCalls.Speed`
 (`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
-the driver, and no tick reads it. The keys' request puts a "Game Speed" line in the chat when the speed changes; the
-slider's sets the speed before it asks, so it puts none. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
+the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
+keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
+slider's request prints none, since the slider sets the speed before it asks. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T22:41:06+00:00",
+ "generated": "2026-12-04T23:41:06+00:00",
  "interfaces": 167,
  "core_pin": 64,
  "milestones": {
@@ -818,12 +818,12 @@
    "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -842,14 +842,7 @@
     "total": 5,
     "open": []
    },
-   "blocked_by": [
-    {
-     "number": 1287,
-     "title": "Spec: Write the battle view spec for btm",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-     "claimed": false
-    }
-   ],
+   "blocked_by": [],
    "progress": {
     "source-review": {
      "head": "1b6b44e",
@@ -898,7 +891,7 @@
      "number": 1288,
      "title": "Spec: Write the in-game interface spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-     "claimed": false
+     "claimed": true
     }
    ],
    "progress": {
@@ -1056,7 +1049,7 @@
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": false
+    "claimed": true
    },
    {
     "number": 1289,

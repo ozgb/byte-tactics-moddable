@@ -455,12 +455,12 @@ class UnstableTest(unittest.TestCase):
         unstable = {("economy", *self.RESET): self.REASON} if marked else None
         return cov.summarize(EXPORT, KEY, NAME, None, unstable)[0]
 
-    def test_marked_function_lines_and_branches_are_left_out_of_the_totals(self):
+    def test_marked_function_is_left_out_of_the_totals(self):
         plain, marked = self.totals(False)["economy"], self.totals()["economy"]
         self.assertEqual((plain.lines, plain.lines_hit, plain.branches, plain.branches_covered), (7, 5, 4, 1))
         self.assertEqual((marked.lines, marked.lines_hit, marked.branches, marked.branches_covered), (2, 0, 2, 0))
-        for attr in ("functions", "functions_entered"):
-            self.assertEqual(getattr(marked, attr), getattr(plain, attr))
+        self.assertEqual((plain.functions, plain.functions_entered), (2, 1))
+        self.assertEqual((marked.functions, marked.functions_entered), (1, 0))
         self.assertEqual(marked.unstable, [self.RESET])
         self.assertEqual(self.totals()["units"], self.totals(False)["units"])
 
@@ -475,6 +475,22 @@ class UnstableTest(unittest.TestCase):
         self.assertEqual(back["economy"].unstable, [self.RESET])
         self.assertEqual(back["economy"].never_entered, self.totals()["economy"].never_entered)
         self.assertEqual(cov.unstable_keys(back), {("economy", *self.RESET): self.REASON})
+
+    def test_a_marked_function_changes_no_count_whether_or_not_a_run_enters_it(self):
+        key = ("economy", "Never", "src/game/economy.cpp", "?Never@@YAXXZ")
+        entered = {"data": [{"functions": [dict(f, count=3) if f["name"] == key[3] else f
+                                           for f in EXPORT["data"][0]["functions"]]}]}
+        marks = {key: self.REASON}
+        without = cov.summarize(EXPORT, KEY, NAME, None, marks)[0]["economy"]
+        with_it = cov.summarize(entered, KEY, NAME, None, marks)[0]["economy"]
+        self.assertEqual(cov.compare({"economy": with_it}, {"economy": without}), ([], []))
+        self.assertEqual(without.never_entered, [])
+        self.assertEqual(cov.unmatched_unstable(marks, {"economy": without}), "")
+
+    def test_the_cd_fade_timer_callbacks_are_marked_unstable_in_the_baseline(self):
+        keys = cov.unstable_keys(cov.read_csv(cov.OUT))
+        for name in ("OnCdFadeTimer", "OnNextTrackTimer"):
+            self.assertIn("timer", keys[("presentation", name, "src/sound/cd_audio.cpp", f"?{name}@@YGXPAX@Z")])
 
     def test_unmatched_marker_is_an_error(self):
         want = {("economy", *self.RESET): self.REASON}

@@ -2349,8 +2349,9 @@ presentation,LoadUnitRestrictListFile,src/frontend/multi.cpp,1,0,0,0,0,0,?LoadUn
 presentation,LoadWarpLevel,src/frontend/frontend.cpp,0,0,0,0,0,0,?LoadWarpLevel@@YGXH@Z,1,
 presentation,LobbyMapCrcMatches,src/frontend/multi.cpp,1,0,0,0,0,0,?LobbyMapCrcMatches@@YGHXZ,0,
 presentation,Lock,src/graphics/palette.cpp,0,0,0,0,0,0,?Lock@@YGJXZ,0,unstable: waits on the blit lock only when another thread holds it
-presentation,Lock,src/graphics/pcx.cpp,1,0,0,0,0,0,?Lock@@YGJXZ,0,unstable: waits on the blit lock only when another thread holds it
+presentation,Lock,src/graphics/pcx.cpp,0,0,0,0,0,0,?Lock@@YGJXZ,0,unstable: waits on the blit lock only when another thread holds it
 presentation,Lock,src/graphics/surface.cpp,0,0,0,0,0,0,?Lock@@YGJXZ,0,unstable: waits on the blit lock only when another thread holds it
+presentation,LockMain,src/gui/mouse.cpp,0,0,0,0,0,0,?LockMain@@YGJXZ,0,unstable: waits on the blit lock only when another thread holds it
 presentation,LogStateChange,src/frontend/frontend.cpp,1,0,0,0,0,0,?LogStateChange@@YGXHPAD@Z,0,
 presentation,LzssAllocTree,src/sound/samples.cpp,0,0,0,0,0,0,?LzssAllocTree@@YGHXZ,1,
 presentation,LzssAllocWindow,src/sound/samples.cpp,0,0,0,0,0,0,?LzssAllocWindow@@YAHXZ,1,
@@ -2391,6 +2392,8 @@ presentation,ObjectPool::Destroy,src/graphics/particles.cpp,1,0,0,0,0,0,?Destroy
 presentation,ObjectPool::FreeBlocks,src/graphics/particles.cpp,0,0,0,0,0,0,?FreeBlocks@ObjectPool@@QAEXXZ,1,
 presentation,ObjectPool::~ObjectPool,src/graphics/object_pool.h,1,0,0,0,0,0,??1ObjectPool@@UAE@XZ,0,
 presentation,Offset,src/ingame/markers.cpp,1,0,0,0,0,0,?Offset@@YG?AUVec3@@HH@Z,0,unset-case
+presentation,OnCdFadeTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnCdFadeTimer@@YGXPAX@Z,0,unstable: a timer callback of the CD fade that UpdateCdCategoryByActivity starts on a wall-clock sample
+presentation,OnNextTrackTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnNextTrackTimer@@YGXPAX@Z,0,unstable: a timer callback of the CD fade that UpdateCdCategoryByActivity starts on a wall-clock sample
 presentation,OnStreamTimer,src/sound/samples.cpp,1,0,0,0,0,0,?OnStreamTimer@@YGXH@Z,0,
 presentation,OpenAlliesDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenAlliesDialog@@YGXXZ,0,
 presentation,OpenBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenBattleRoom@@YGXXZ,0,

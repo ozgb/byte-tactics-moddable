@@ -85,9 +85,9 @@ its players, instead of leaving the choice to the rule. It prints the chosen sce
 functions of the cover as a share of the union.
 
 Unstable functions. A row with `functions` and `dead` 0 and a reason starting `unstable:` marks a live function whose
-lines or branches depend on timing (a sampler on GetTicks, a wait on a lock another thread holds). The function
-is counted as before, but its lines and branches are left out of its subsystem's totals and covered counts. The rows are written by hand, and
-`--write` keeps them. `--write` and `--check` fail when a marked (subsystem, function, file, decorated) row
+lines, branches or entry depend on timing (a sampler on GetTicks, a wait on a lock another thread holds, a timer
+callback such a sampler starts). It is left out of every count of its subsystem, its functions included, since a run
+may not enter it at all. The rows are written by hand, and `--write` keeps them. `--write` and `--check` fail when a marked (subsystem, function, file, decorated) row
 matches no live function of the export.
 
 Functions counted apart. A never-entered row with `dead` 0 and a reason starting `kit:` or `demo:` marks a live function
@@ -382,7 +382,7 @@ def summarize(export: dict, by_key: dict[tuple[str, str], str], by_name: dict[st
               live: set[str] | None = None,
               unstable: dict[tuple[str, str, str, str], str] | None = None,
               apart: dict[tuple[str, str, str, str], str] | None = None) -> tuple[dict[str, Totals], int, int]:
-    """(subsystem -> Totals, entries excluded, functions unassigned) of an llvm-cov export, counting each (file, decorated name) once. Dead functions (see merge_copies) are listed and counted apart, and left out of the sums. A function named by an unstable key (subsystem, function, file, decorated) counts as before but with no lines or branches, and is listed in its subsystem's unstable and reasons. A never-entered function defined under src/wasm/ is listed in apart as well, whatever the file says. A never-entered function named by an apart key (a `kit:` or `demo:` row) is listed in its subsystem's apart and reasons, and left out of the sums as a dead function is; an entered one counts as before and is listed in apart_entered."""
+    """(subsystem -> Totals, entries excluded, functions unassigned) of an llvm-cov export, counting each (file, decorated name) once. Dead functions (see merge_copies) are listed and counted apart, and left out of the sums. A function named by an unstable key (subsystem, function, file, decorated) is listed in its subsystem's unstable and reasons, and left out of the sums, whether this run entered it or not. A never-entered function defined under src/wasm/ is listed in apart as well, whatever the file says. A never-entered function named by an apart key (a `kit:` or `demo:` row) is listed in its subsystem's apart and reasons, and left out of the sums as a dead function is; an entered one counts as before and is listed in apart_entered."""
     groups: dict[tuple[str, str], list[Copy]] = {}
     missed: dict[str, list[tuple[str, str, str]]] = {}
     dead: dict[str, list[tuple[str, str, str]]] = {}
@@ -417,13 +417,13 @@ def summarize(export: dict, by_key: dict[tuple[str, str], str], by_name: dict[st
                 t.reasons[key[1:]] = apart[key]
                 continue
         if unstable and key in unstable:
-            fn.lines = fn.lines_hit = fn.branches = fn.branches_covered = 0
             t.unstable.append(key[1:])
             t.reasons[key[1:]] = unstable[key]
+            continue
         t.add(fn)
-        if fn.entered and not (unstable and key in unstable):
+        if fn.entered:
             t.details[(fn.file, path_free(decorated))] = fn
-        if not fn.entered:
+        else:
             missed.setdefault(subsystem, []).append((fn.name, fn.file, decorated))
     for subsystem, rows in missed.items():
         totals[subsystem].never_entered = sorted(rows)

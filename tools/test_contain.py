@@ -381,7 +381,8 @@ class Faults(unittest.TestCase):
         scenario = reference.scenario_files()["allied-victory"]
         error = tracediff.Error(f"playtest.py failed: FAIL  allied-victory (0:01) {contain.CAP_REASON}: it filled its work directory")
         for retry_any in (False, True):
-            with mock.patch.object(tracediff, "play", side_effect=error) as play:
+            with mock.patch.object(reference, "has_recording", return_value=False), \
+                    mock.patch.object(tracediff, "play", side_effect=error) as play:
                 with self.assertRaises(tracediff.Error):
                     reference.play_scenario(Path("TotalA.exe"), scenario, None, retry_any=retry_any)
             self.assertEqual(play.call_count, 1)

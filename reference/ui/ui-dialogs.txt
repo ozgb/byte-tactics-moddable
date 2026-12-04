@@ -18,6 +18,7 @@ bt-ui 2
 21 input mouse left up 61 248
 21 input mouse move 61 249
 21 input mouse left down 61 249
+21 speed 10
 21 input mouse left up 61 249
 21 input mouse move 201 356
 21 input mouse left down 201 356

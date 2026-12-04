@@ -1,0 +1,16 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+10 input mouse move 600 420
+15 input key down 32
+30 input char 61
+31 input mouse move 590 420
+31 speed 11
+40 input char 43
+41 input mouse move 600 420
+41 speed 12
+50 input char 45
+51 input mouse move 590 420
+51 speed 11
+70 input key up 32

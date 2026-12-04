@@ -1,0 +1,206 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+13 view 2
+14 input char 96
+14 view 3
+16 input mouse move 244 345
+17 input mouse left down 244 345
+18 input mouse left up 244 345
+19 select 3
+20 view 4
+24 input key down 16
+64 input key up 16
+68 input mouse move 430 350
+70 input mouse left down 430 350
+72 input mouse move 380 320
+76 input mouse move 330 290
+80 input mouse move 290 260
+84 input mouse left up 290 260
+85 select 4,5,6
+101 view 5
+121 view 6
+122 view 7
+124 view 8
+125 view 10
+127 view 11
+128 view 14
+129 view 15
+130 view 17
+131 view 24
+133 view 26
+134 view 34
+135 view 35
+136 view 40
+137 view 45
+138 view 49
+139 view 53
+140 view 57
+141 view 63
+142 view 69
+143 view 76
+144 view 83
+145 view 93
+146 view 95
+147 view 99
+148 view 107
+149 view 112
+150 view 127
+151 view 132
+152 view 143
+153 view 156
+154 view 159
+155 view 169
+156 view 178
+157 view 187
+158 view 200
+159 view 213
+160 view 219
+161 view 230
+162 view 242
+163 view 254
+164 view 262
+165 view 271
+166 view 285
+167 view 299
+168 view 307
+169 view 320
+170 view 338
+171 view 347
+172 view 353
+173 view 373
+174 view 413
+175 view 484
+176 view 558
+177 view 631
+178 view 704
+179 view 776
+180 view 866
+181 view 940
+182 view 1013
+183 view 1088
+184 view 1162
+185 view 1234
+186 view 1324
+187 view 1419
+188 view 1491
+189 view 1575
+190 view 1655
+191 view 1737
+192 view 1818
+193 view 1895
+194 view 2008
+195 view 2088
+196 view 2171
+197 view 2260
+198 view 2342
+199 view 2416
+200 view 2500
+201 view 2600
+202 view 2681
+203 view 2761
+204 view 2841
+205 view 2926
+206 view 3015
+207 view 3095
+208 view 3173
+209 view 3265
+210 view 3343
+211 view 3423
+212 view 3502
+213 view 3575
+214 view 3657
+215 view 3738
+216 view 3816
+217 view 3890
+218 view 3962
+219 view 4041
+220 view 4118
+221 view 4193
+222 view 4263
+223 view 4337
+224 view 4407
+225 view 4485
+226 view 4559
+227 view 4628
+228 view 4701
+229 view 4771
+230 view 4851
+231 view 4919
+232 view 4987
+233 view 5067
+234 view 5134
+235 view 5211
+236 view 5284
+237 view 5352
+238 view 5426
+239 view 5502
+240 view 5576
+241 view 5650
+242 view 5725
+243 view 5798
+244 view 5871
+245 view 5955
+246 view 6031
+247 view 6103
+248 view 6181
+249 view 6257
+250 view 6350
+250 select 4,6
+251 view 6500
+252 view 6642
+253 view 6794
+254 view 6944
+255 view 7089
+256 view 7260
+257 view 7439
+258 view 7595
+259 view 7768
+260 view 7936
+261 view 8115
+262 view 8296
+263 view 8477
+264 view 8690
+265 scroll 304 29
+265 view 8887
+265 select 4
+266 scroll 305 29
+266 view 9078
+267 scroll 306 29
+267 view 9280
+268 scroll 303 31
+268 view 9481
+269 scroll 304 31
+269 view 9690
+270 view 9889
+271 view 10127
+272 view 10347
+273 view 10545
+274 view 10751
+275 view 10959
+276 view 11180
+277 view 11375
+278 view 11579
+279 view 11795
+280 view 12009
+281 view 12211
+282 view 12415
+283 view 12616
+284 view 12831
+285 view 13031
+286 view 13242
+287 view 13453
+288 view 13660
+289 view 13867
+290 view 14076
+291 view 14265
+292 view 14469
+293 view 14669
+294 view 14855
+295 view 15057
+296 view 15265
+297 view 15480
+298 view 15673
+299 view 15876
+300 view 16076

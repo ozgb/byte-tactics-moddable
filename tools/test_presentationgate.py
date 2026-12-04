@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import lzma
 import os
+import json
 import re
 import shutil
 import sys
@@ -167,7 +168,25 @@ class Comparison(unittest.TestCase):
         diff = gate.compare_text_logs(stored, stored + "5 select 1\n", "ui", rows)
         assert diff is not None
         self.assertIn("only the got log has it", diff.what)
+        self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "line 3"))
+        diff = gate.compare_text_logs(stored + "5 select 1\n", stored, "ui", rows)
+        assert diff is not None
         self.assertEqual(diff.tick, 5)
+
+    def test_no_number_of_a_difference_comes_from_the_hosts_logs(self) -> None:
+        extra = gate.Stored(self.scopes(), "bt-sound 1\n", "bt-ui 2\n", None, None)
+        records = {gate.COMMANDS_FILE: "bt-commands 3\n999999999 interface - 1 ORDERS_CANCEL 280100000000000007000000\nend 999999999\n"}
+        diff = gate.commands_difference(extra, records, [])
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "line 2"))
+        digest = displaylog.digest_text(SYNTHETIC)
+        diff = gate.compare_display("".join(digest.splitlines(True)[:-1]), digest)
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick), (None, None))
+        fewer = "".join(line for line in self.scopes().splitlines(True) if not line.startswith("2 "))
+        diff = gate.compare_scopes(fewer, self.scopes(), "battle")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "frame"))
 
     def test_display_digest(self) -> None:
         a = displaylog.digest_text(SYNTHETIC)
@@ -713,11 +732,13 @@ class RunErrors(unittest.TestCase):
         "    4:    0x182 - <unknown>!battle_view_draw_u"
         '0120:warn:seh:dispatch_exception "\\n"\n')
 
-    def run_gate(self, logs: dict[str, str], module: bool, runs: list[str] = ["zz-runs"],
-                 refusals: dict[str, str] = {}) -> tuple[dict, bool, list[str]]:
-        """check_results and report over `logs`' scenarios and `runs`: each in `logs` fails with that wine.log and, when it is
-        in `refusals`, that refusal file of the host; each run directory a failure makes is in self.made, and removed after
-        the test."""
+    TOO_BIG = "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536"
+
+    def run_gate(self, logs: dict[str, str], module: bool, runs: list[str] = ["zz-runs"], refusals: dict[str, str] = {},
+                 failures: dict[str, str] = {}, exit_code: int | None = 2, notes: str = "") -> tuple[dict, bool, list[str]]:
+        """check_results and report over `logs`' scenarios and `runs`: each in `logs` fails with that wine.log, the playtest's
+        `exit_code` and, when it is in `refusals` or `failures`, that file of the host, after a report that holds `notes`; each
+        run directory a failure makes is in self.made, and removed after the test."""
         def scenario(exe, name, game_dir, scopes, native, module):
             if name not in logs:
                 return {"sound": None}
@@ -727,7 +748,11 @@ class RunErrors(unittest.TestCase):
             (run / name / "wine.log").write_text(logs[name])
             if name in refusals:
                 (run / name / presentationrefusal.FILE).write_text(refusals[name])
-            raise tracediff.Error(f"playtest.py failed (exit 1):\nline 2 (waitexit 900): the game exited with code 2\n"
+            if name in failures:
+                (run / name / presentationrefusal.FAILURE).write_text(failures[name])
+            if exit_code is not None:
+                (run / name / "result.json").write_text(json.dumps({"exit_codes": [exit_code]}))
+            raise tracediff.Error(f"playtest.py failed (exit 1):\nline 2 (waitexit 900): the game exited with code 2\n{notes}"
                                   f"logs and screenshots: {run.relative_to(gate.ROOT)}/\n")
 
         names = sorted(logs) + runs
@@ -737,7 +762,7 @@ class RunErrors(unittest.TestCase):
         return results, ok, lines
 
     def test_a_host_error_is_its_scenarios_line_and_the_others_still_run(self) -> None:
-        results, ok, lines = self.run_gate({"big-map": self.LOG}, module=True)
+        results, ok, lines = self.run_gate({"big-map": self.LOG}, module=True, failures={"big-map": self.TOO_BIG})
         self.assertEqual(lines, ["big-map: error (testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes "
                                  "and the scratch area holds 65536)", "zz-runs sound: equal"])
         self.assertFalse(ok)
@@ -763,9 +788,34 @@ class RunErrors(unittest.TestCase):
         results, ok, lines = self.run_gate({"a": forged}, module=True, refusals={"a": text})
         self.assertEqual(results["a"].refusal, text)
 
+    def test_a_module_run_takes_no_failure_text_from_the_log(self) -> None:
+        forged = "testpresent: frame 123456789: presentation: frame 123456789: the input arrays take 7 bytes and the scratch area holds 7\n"
+        results, ok, lines = self.run_gate({"a": forged}, module=True)
+        self.assertEqual(results["a"].text, "the game exited with code 2")
+        results, ok, lines = self.run_gate({"a": forged}, module=True, exit_code=None)
+        self.assertEqual(results["a"].text, "the run failed")
+        results, ok, lines = self.run_gate({"a": forged}, module=True, failures={"a": forged + "more"}, exit_code=0)
+        self.assertEqual(results["a"].text, "the run failed")
+
+    def test_the_exit_code_is_the_playtests_result_not_a_line_of_its_report(self) -> None:
+        notes = "| a | wine: 1 err lines, first: 0000:err: the game exited with code 1234567890 |\n"
+        results, ok, lines = self.run_gate({"a": "x\n"}, module=True, notes=notes, exit_code=3)
+        self.assertEqual(results["a"].text, "the game exited with code 3")
+
+    def test_the_run_directory_is_the_one_the_playtests_last_line_names(self) -> None:
+        outside = Path(tempfile.mkdtemp(prefix="keep-", dir=gate.scratch_root()))
+        self.made.append(outside)
+        notes = (f"logs and screenshots: {outside.relative_to(gate.ROOT)}/\n"
+                 f"| a | x logs and screenshots: build/scratch/ |\n")
+        results, ok, lines = self.run_gate({"a": self.LOG}, module=True, notes=notes)
+        self.assertTrue(outside.is_dir())
+        for named in ("src", "build/../src", "/tmp/x", "build"):
+            self.assertEqual(gate.failed_run(tracediff.Error(f"logs and screenshots: {named}/\n")), gate.FailedRun())
+
     def test_a_refusal_is_its_scenarios_line_and_the_verdict(self) -> None:
         results, ok, lines = self.run_gate({"a": "presentation trapped at tick 2\n", "b": self.LOG}, module=True,
-                                           refusals={"a": "import Send: the kind is not a PresentationCommandKind"})
+                                           refusals={"a": "import Send: the kind is not a PresentationCommandKind"},
+                                           failures={"b": self.TOO_BIG})
         self.assertEqual(lines[0], "a: refused (import Send: the kind is not a PresentationCommandKind)")
         self.assertTrue(lines[1].startswith("b: error (testpresent: frame 2: "))
         self.assertEqual(lines[2], "zz-runs sound: equal")

@@ -68,16 +68,14 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     unsigned budget;
     const char* starved;
     (void)user;
-    if (GlueFatalPending())
+    if (GlueFatalPending() || PresentationGlueReadingFuel())
         return;
     if (PresentationGlueOutOfFuel(&budget)) {
-        PresentationGlueWriteRefusal(1);
         strcpy(text, "presentation ran out of fuel");
         WhereText(text);
         sprintf(text + strlen(text), ": it burned more than its fuel_budget of %u in one call", budget);
         ModulesFatal(text);
     }
-    PresentationGlueWriteRefusal(0);
     if (GlueOutOfFuel(&budget, &starved)) {
         sprintf(text, "%s ran out of fuel", starved);
         WhereText(text);
@@ -88,6 +86,8 @@ void __cdecl OnTrap(void* user, const char* module, const char* message)
     WhereText(text);
     strcat(text, ": ");
     strncat(text, message, sizeof text - strlen(text) - 1);
+    if (strcmp(module, "presentation") == 0)
+        PresentationGlueOneLine(text);
     ModulesFatal(text);
 }
 

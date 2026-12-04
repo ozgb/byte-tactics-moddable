@@ -1,13 +1,17 @@
-"""The refusals of a presentation module that a gate passes on (docs/presentation-gate.md, "Submitting a module").
+"""The texts of a presentation module's run that a gate passes on (docs/presentation-gate.md, "Submitting a module").
 
-The host writes the refusal that ended a run to refusal.txt in the run directory; nothing else is read as one, since a module's
-own strings reach the log. `canonical` cuts that text to the forms listed here, so no name or number of the module's crosses."""
+The host writes the refusal that ended a run to refusal.txt in the run directory, and a frame too big for the scratch area to
+failure.txt; nothing is read from the log, which holds the module's own strings. `canonical` cuts a refusal to the forms listed
+here, so no name or number of the module's crosses; TOO_BIG is the one form of failure.txt, whose numbers are the host's."""
 
 from __future__ import annotations
 
 import re
 
 FILE = "refusal.txt"
+FAILURE = "failure.txt"
+TOO_BIG = re.compile(r"testpresent: frame [0-9]{1,9}: presentation: frame [0-9]{1,9}: the input arrays take [0-9]{1,12} bytes "
+                     r"and the scratch area holds [0-9]{1,12}")
 FUEL = "fuel: the module ran out of fuel"
 TRAP = "trap: the module trapped"
 UNLISTED = "refused"
@@ -28,6 +32,8 @@ WHOLE = frozenset([
     "a string of the match is outside the module memory",
     "a string runs past the module memory",
     "a name is missing",
+    "a sound name has a byte outside 0x20 to 0x7e",
+    "a sound name is longer than 255 bytes",
     "a piece name is not ended by a 0 in its 32 bytes",
     "draw has a bit that is not a DisplayModelDraw",
     "no surface of that name has been made",

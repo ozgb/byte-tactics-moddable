@@ -56,7 +56,10 @@ REFUSALS = {
     "refuse_findfirst_state": "import FindFirst: the state is below -1",
     "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
     "refuse_deep": "import TargetCreate: the size is outside 1 to 16384",
+    "refuse_sound_byte": "import Play: a sound name has a byte outside 0x20 to 0x7e",
+    "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
 }
+RAW = ("raw/fuel_set_forged", "raw/fuel_get_calls", "raw/fuel_get_traps")
 for kind in ("cancel", "compact_ranks", "leave_game", "forget_attacker"):
     REFUSALS[f"send_size_{kind}_larger"] = SIZE
     REFUSALS[f"send_size_{kind}_smaller"] = SIZE
@@ -75,21 +78,26 @@ def play(name: str, scenario: str = TINY, display: str | None = None) -> Path:
         recording = gate.unpack_recording(scenario, Path(scratch))
         files = gate.host_inputs(recording, module(name), gate.load_stored(scenario).setup)
         return tracediff.play(BUILD / "TotalA.exe", gate.SCENARIOS / f"{scenario}.txt", GAME_DIR, None, 600, put=files,
-                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=f"{name}.wasm", testdisplay=display)
+                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=module(name).name, testdisplay=display)
 
 
-def refusal(name: str) -> tuple[str, str, str]:
-    """Host a fixture that must end the run: the playtest's report, the text of the run's log and the host's refusal file."""
+def failure(name: str) -> tuple[str, gate.FailedRun]:
+    """Host a fixture that must end the run: the playtest's report and what the run left."""
     try:
         run = play(name)
     except tracediff.Error as error:
         report = str(error)
-        found = re.search(r"logs and screenshots: (.+)/", report)
-        assert found, report
-        log, refused = gate.run_files(error)
-        return report, log, refused
+        left = gate.failed_run(error)
+        assert left.log, report
+        return report, left
     shutil.rmtree(run.parent, ignore_errors=True)
     raise AssertionError(f"{name} did not end the run")
+
+
+def refusal(name: str) -> tuple[str, str, str]:
+    """Host a fixture that must end the run: the playtest's report, the text of the run's log and the host's refusal file."""
+    report, left = failure(name)
+    return report, left.log, left.refusal
 
 
 @unittest.skipUnless(ENGINE, "needs the build, its wasm runtime, wine and a host with -testmodule")
@@ -200,6 +208,20 @@ class Hosted(unittest.TestCase):
         self.assertNotIn("\n    import Send: forged by the module", log)
         self.assertEqual(refused, presentationrefusal.TRAP)
 
+    def test_a_trap_in_fuel_set_is_the_modules_and_its_name_is_not_read(self):
+        report, left = failure("raw/fuel_set_forged")
+        self.assertEqual(left.refusal, presentationrefusal.TRAP)
+        self.assertIn("frame 123456789", left.log)
+        self.assertNotRegex(left.log, re.compile(r"^testpresent: frame 123456789", re.M))
+        self.assertEqual(gate.module_failure(left), "the game exited with code 2")
+
+    def test_fuel_get_after_a_trap_can_neither_call_out_nor_trap_the_host_again(self):
+        for name in ("raw/fuel_get_calls", "raw/fuel_get_traps"):
+            with self.subTest(name):
+                report, left = failure(name)
+                self.assertEqual(left.refusal, presentationrefusal.TRAP)
+                self.assertEqual(left.exited, 2)
+
     def test_fuel_runs_out(self):
         report, log, refused = refusal("fuel_loop")
         self.assertIn("exited with code 2", report)
@@ -211,7 +233,7 @@ class Hosted(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
-                                      "fuel_loop"]:
+                                      "fuel_loop", *RAW]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

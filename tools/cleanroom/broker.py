@@ -103,14 +103,14 @@ NULL_SHA = "0" * 40
 ORACLEGATE = ROOT / "tools" / "oraclegate.py"
 COREGATE = ROOT / "tools" / "coregate.py"
 PRESENTATIONGATE = ROOT / "tools" / "presentationgate.py"
-PRESENTATIONS = ROOT / "reference" / "presentation"
+SCENARIOS = ROOT / "reference" / "scenarios"
 PRESENTATION_MODES = ("tier", "all")
 PRESENTATION_VERDICTS = ("equal", "differs", "refused")
 PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
 ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
 FAILED_FORMS = (
-    re.compile(r"testpresent: frame [0-9]{1,9}: presentation: frame [0-9]{1,9}: the input arrays take [0-9]{1,12} bytes and the scratch area holds [0-9]{1,12}"),
+    presentationrefusal.TOO_BIG,
     re.compile(r"the game exited with code -?[0-9]{1,10}"),
 )
 FAILED_TEXT = "the host could not run the scenario"
@@ -726,7 +726,7 @@ def presentation_result(result, request_id):
             refusal = "the module was refused"
         kept["refusal"] = refusal
         scenario = result.get("scenario")
-        if isinstance(scenario, str) and SCENARIO_RE.fullmatch(scenario) and (PRESENTATIONS / scenario).is_dir():
+        if isinstance(scenario, str) and SCENARIO_RE.fullmatch(scenario) and (SCENARIOS / f"{scenario}.txt").is_file():
             kept["scenario"] = scenario
         return kept
     scopes = result.get("scopes")

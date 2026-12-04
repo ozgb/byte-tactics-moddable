@@ -1,0 +1,13 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (import "display" "TargetCreate" (func $TargetCreate (param i32 i32 i32)))
+  (data (i32.const 688160) "t\00")
+  (func (export "Load") (param i32) (result i32) (i32.const 0))
+  (func (export "Shutdown"))
+  (func (export "__fuel_set") (param i64))
+  (func (export "__fuel_get") (result i64)
+    (call $TargetCreate (i32.const 688160) (i32.const 65536) (i32.const 65536))
+    (i64.const -1))
+  (func (export "Frame") (param i32) (result i32)
+    unreachable))

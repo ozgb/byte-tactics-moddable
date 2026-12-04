@@ -5,6 +5,7 @@
 
 PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, const char** error);
 int __stdcall PresentationGlueOutOfFuel(unsigned* budget);
-void __stdcall PresentationGlueWriteRefusal(int outOfFuel);
+int __stdcall PresentationGlueReadingFuel(void);
+void __stdcall PresentationGlueOneLine(char* text);
 
 #endif

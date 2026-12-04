@@ -7,9 +7,11 @@ import lzma
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import displaylog
 import displayreplay
+import tracediff
 from displayreplay import frame_difference, judge
 
 WIDTH, HEIGHT = 8, 4
@@ -79,6 +81,27 @@ class NotesTest(unittest.TestCase):
         notes = displayreplay.replay_notes(log)
         self.assertEqual(notes, ["2 frames replayed", "4 debris items not drawn"])
         self.assertEqual(displayreplay.undrawn(notes), ["4 debris items not drawn"])
+
+
+class LoadingTest(unittest.TestCase):
+    def test_a_loading_scenario_is_replayed_with_the_save_of_the_one_it_loads(self):
+        runs = []
+
+        def play(exe, scenario, game_dir, dump, timeout=None, poison=False, **extra):
+            runs.append((scenario.stem, sorted(extra.get("put", {})), extra.get("testreplay")))
+            run = Path(d) / f"run{len(runs)}" / scenario.stem
+            (run / "savegame").mkdir(parents=True)
+            for path in tracediff.SAVE_FILES:
+                (run / path).write_bytes(b"s")
+            return run
+
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "saver.txt").write_text("ticks 2\nsave 1\n")
+            (Path(d) / "loader.txt").write_text("ticks 2\nload saver\nframes 1\n")
+            with mock.patch.object(tracediff, "play", play):
+                displayreplay.replay(Path("exe"), Path(d) / "loader.txt", Path(d) / "list.txt", None)
+        self.assertEqual(runs, [("saver", [], None),
+                                ("loader", sorted([displayreplay.REPLAY_FILE, *tracediff.SAVE_FILES]), displayreplay.REPLAY_FILE)])
 
 
 def stored(directory: Path, name: str, *items: str) -> None:

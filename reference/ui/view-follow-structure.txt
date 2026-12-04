@@ -1,0 +1,226 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+10 input mouse move 432 300
+11 input mouse left down 432 300
+12 input mouse left up 432 300
+13 select 2
+14 view 2
+20 input char 116
+22 scroll 328 63
+23 scroll 340 79
+24 scroll 346 87
+25 scroll 349 91
+26 scroll 350 93
+27 scroll 351 94
+30 input char 110
+67 scroll 376 88
+68 scroll 404 88
+69 scroll 432 90
+70 scroll 461 93
+71 scroll 407 94
+71 view 3
+72 scroll 380 94
+73 scroll 366 94
+74 scroll 359 94
+75 scroll 356 94
+76 scroll 354 94
+77 scroll 353 94
+77 view 4
+78 view 5
+82 scroll 377 88
+82 view 6
+83 scroll 404 88
+84 scroll 432 90
+85 scroll 461 93
+85 view 8
+86 scroll 407 94
+86 view 9
+87 scroll 380 94
+87 view 10
+88 scroll 366 94
+89 scroll 359 94
+90 scroll 356 94
+90 view 11
+91 scroll 354 94
+92 scroll 353 94
+92 view 13
+93 view 14
+94 view 15
+95 view 16
+96 view 17
+97 scroll 377 88
+97 view 18
+98 scroll 404 88
+98 view 20
+99 scroll 432 90
+99 view 22
+100 scroll 461 93
+100 view 24
+101 scroll 407 94
+101 view 26
+102 scroll 380 94
+103 scroll 366 94
+103 view 27
+104 scroll 359 94
+104 view 30
+105 scroll 356 94
+105 view 33
+106 scroll 354 94
+107 scroll 353 94
+107 view 35
+108 view 39
+109 view 40
+110 view 42
+111 view 46
+112 scroll 377 88
+112 view 51
+113 scroll 404 88
+114 scroll 432 90
+114 view 53
+115 scroll 461 93
+115 view 57
+116 scroll 407 94
+116 view 60
+117 scroll 380 94
+117 view 62
+118 scroll 366 94
+118 view 66
+119 scroll 359 94
+119 view 70
+120 scroll 356 94
+121 scroll 354 94
+121 view 72
+122 scroll 353 94
+122 view 78
+123 view 82
+124 view 83
+125 view 86
+126 view 89
+127 scroll 377 88
+127 view 93
+128 scroll 404 88
+128 view 95
+129 scroll 432 90
+129 view 98
+130 scroll 461 93
+130 view 104
+131 scroll 407 94
+131 view 108
+132 scroll 380 94
+132 view 129
+133 scroll 366 94
+134 scroll 359 94
+134 view 131
+135 scroll 356 94
+135 view 137
+136 scroll 354 94
+136 view 140
+137 scroll 353 94
+137 view 142
+138 view 162
+139 view 183
+140 view 186
+141 view 194
+142 scroll 377 88
+142 view 200
+143 scroll 404 88
+143 view 211
+144 scroll 432 90
+144 view 217
+145 scroll 461 93
+145 view 223
+146 scroll 407 94
+146 view 265
+147 scroll 380 94
+147 view 274
+148 scroll 366 94
+148 view 283
+149 scroll 359 94
+149 view 295
+150 scroll 356 94
+150 view 305
+151 scroll 354 94
+151 view 313
+152 scroll 353 94
+152 view 326
+153 view 353
+154 view 363
+155 view 370
+156 view 385
+157 scroll 377 88
+157 view 403
+158 scroll 404 88
+158 view 410
+159 scroll 432 90
+159 view 418
+160 scroll 461 93
+160 view 430
+161 scroll 407 94
+161 view 447
+162 scroll 380 94
+162 view 458
+163 scroll 366 94
+163 view 464
+164 scroll 359 94
+164 view 472
+165 scroll 356 94
+165 view 480
+166 scroll 354 94
+166 view 488
+167 scroll 353 94
+167 view 494
+168 view 503
+169 view 512
+170 view 522
+171 view 527
+172 scroll 377 88
+172 view 531
+173 scroll 404 88
+173 view 540
+174 scroll 432 90
+174 view 549
+175 scroll 461 93
+175 view 555
+176 scroll 407 94
+176 view 559
+177 scroll 380 94
+177 view 566
+178 scroll 366 94
+178 view 574
+179 scroll 359 94
+179 view 578
+180 scroll 356 94
+181 scroll 354 94
+181 view 583
+182 scroll 353 94
+182 view 589
+183 view 595
+184 view 598
+185 view 602
+186 view 606
+187 scroll 377 88
+187 view 610
+188 scroll 404 88
+188 view 611
+189 scroll 432 90
+189 view 615
+190 scroll 461 93
+190 view 618
+191 scroll 407 94
+191 view 621
+192 scroll 380 94
+192 view 625
+193 scroll 366 94
+193 view 629
+194 scroll 359 94
+194 view 630
+195 scroll 356 94
+195 view 632
+196 scroll 354 94
+196 view 633
+197 scroll 353 94
+197 view 637
+198 view 642
+199 view 644

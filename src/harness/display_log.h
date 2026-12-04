@@ -48,6 +48,7 @@ void DlSetMatch(int loaded);
 int DlMatchLoaded();
 void DlScopesOn();
 void DlLastScopes(DlScopeDigest* out);
+void DlForceInterface(int on);
 
 int DlWants();
 int DlIsOn();

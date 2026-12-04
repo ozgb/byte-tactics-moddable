@@ -1,0 +1,365 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+6 view 2
+7 view 3
+10 input mouse move 384 240
+11 input mouse left down 384 240
+12 input mouse left up 384 240
+13 select 1
+14 input char 96
+14 view 4
+16 input key down 17
+17 input key down 49
+18 input key up 49
+18 group 1 1
+19 input key up 17
+22 input char 13
+23 input char 43
+24 input char 99
+25 input char 108
+26 input char 111
+27 input char 99
+28 input char 107
+29 input char 13
+31 input char 13
+32 input char 43
+33 input char 115
+34 input char 104
+35 input char 111
+36 input char 119
+37 input char 114
+38 input char 97
+39 input char 110
+40 input char 103
+41 input char 101
+42 input char 115
+43 input char 13
+45 input char 13
+46 input char 104
+47 input char 101
+48 input char 108
+49 input char 108
+50 input char 111
+51 input char 13
+56 input mouse move 32 187
+57 input mouse left down 32 187
+58 input mouse left up 32 187
+58 view 5
+62 input mouse move 440 300
+68 input mouse move 464 300
+70 view 6
+74 input mouse move 470 330
+75 view 7
+78 input key down 16
+78 view 9
+80 input mouse left down 470 330
+81 input mouse left up 470 330
+81 view 11
+82 view 13
+83 view 14
+84 input mouse move 400 370
+84 view 15
+85 view 17
+86 input mouse left down 400 370
+87 input mouse left up 400 370
+87 view 20
+88 view 22
+89 view 26
+90 input mouse move 470 332
+90 view 30
+91 view 32
+92 view 35
+93 view 38
+94 view 43
+95 view 48
+96 view 52
+97 view 58
+98 view 62
+99 view 68
+100 view 71
+101 view 78
+102 view 85
+103 view 93
+104 input key up 16
+104 view 101
+105 view 107
+106 input mouse right down 470 332
+106 view 115
+107 input mouse right up 470 332
+107 view 123
+108 view 134
+109 view 142
+110 view 148
+111 view 160
+112 input mouse move 300 270
+112 view 168
+113 input mouse left down 300 270
+113 view 176
+114 input mouse move 340 300
+114 view 185
+115 view 199
+116 view 208
+117 view 216
+118 input mouse move 400 330
+118 view 227
+119 view 240
+120 view 253
+121 view 263
+122 view 273
+123 view 285
+124 input mouse move 430 350
+124 view 300
+125 view 310
+126 view 322
+127 view 339
+128 view 367
+129 view 375
+130 input mouse left up 430 350
+130 view 388
+131 view 404
+131 select 2,3,4
+132 input key down 17
+132 view 416
+133 input key down 50
+133 view 424
+134 input key up 50
+134 view 456
+134 group 2 2,3,4
+135 input key up 17
+135 view 486
+136 view 499
+137 view 511
+138 view 528
+139 view 545
+140 input key down 16
+140 view 553
+141 view 576
+142 view 624
+143 view 639
+144 view 647
+145 view 669
+146 view 691
+147 view 705
+148 view 716
+149 view 753
+150 view 777
+151 view 786
+152 view 805
+153 view 827
+154 input key up 16
+154 view 848
+155 view 862
+156 view 879
+157 view 899
+158 view 916
+159 view 936
+160 view 954
+161 view 965
+162 view 983
+163 view 995
+164 view 1005
+165 view 1023
+166 view 1037
+167 view 1048
+168 view 1054
+169 view 1070
+170 view 1080
+171 view 1088
+172 view 1094
+173 view 1100
+174 view 1109
+175 view 1116
+176 view 1122
+177 view 1126
+178 view 1131
+179 view 1133
+180 view 1140
+181 view 1143
+183 view 1148
+184 view 1150
+185 view 1153
+186 view 1155
+187 view 1156
+188 view 1159
+189 view 1160
+192 view 1161
+193 view 1162
+195 view 1164
+196 input key down 17
+197 input key down 86
+198 input key up 86
+198 view 1166
+199 input key up 17
+199 view 1167
+199 select 5
+202 view 1169
+203 view 1170
+204 view 1171
+205 view 1172
+206 view 1173
+209 input key down 19
+209 view 1174
+210 view 1176
+210 input key up 19
+210 input key down 19
+211 input key up 19
+214 view 1177
+215 view 1178
+216 input mouse move 600 420
+217 input mouse left down 600 420
+217 view 1179
+218 input mouse left up 600 420
+218 view 1180
+219 view 1181
+219 select -
+220 view 1182
+222 view 1183
+223 view 1184
+225 view 1186
+228 view 1187
+229 view 1189
+233 view 1191
+234 view 1192
+238 view 1193
+240 view 1194
+241 view 1195
+245 view 1196
+246 view 1197
+247 view 1198
+248 view 1199
+250 view 1200
+253 view 1201
+254 view 1203
+255 view 1204
+258 view 1206
+259 view 1207
+262 view 1208
+263 view 1210
+265 view 1211
+266 view 1212
+268 view 1213
+269 view 1214
+270 view 1216
+271 view 1217
+273 view 1219
+274 view 1220
+275 view 1221
+277 view 1224
+278 view 1225
+280 view 1226
+282 view 1227
+285 view 1228
+287 view 1229
+288 view 1230
+289 view 1231
+293 view 1233
+294 view 1234
+296 view 1235
+298 view 1236
+299 view 1237
+300 view 1238
+301 view 1240
+303 view 1241
+306 view 1242
+308 view 1244
+311 view 1245
+313 view 1246
+315 view 1247
+318 view 1249
+323 view 1251
+325 view 1253
+326 view 1254
+330 view 1256
+333 view 1257
+336 view 1258
+337 view 1260
+338 view 1261
+342 view 1262
+345 view 1263
+348 view 1264
+349 view 1265
+353 view 1267
+354 view 1268
+356 view 1269
+357 view 1270
+360 view 1271
+361 view 1272
+362 view 1273
+363 view 1274
+366 view 1276
+368 view 1279
+370 view 1280
+371 view 1281
+373 view 1283
+374 view 1285
+375 view 1286
+378 view 1288
+379 view 1289
+383 view 1291
+384 view 1292
+385 view 1293
+388 view 1294
+390 view 1296
+393 view 1299
+397 view 1302
+398 view 1304
+400 input key down 122
+400 view 1305
+401 input key up 122
+401 view 1306
+402 view 1307
+404 view 1308
+405 input char 109
+405 view 1309
+406 view 1310
+407 view 1311
+408 view 1312
+409 view 1313
+410 view 1314
+411 view 1315
+413 view 1317
+414 view 1318
+415 input char 109
+416 view 1320
+419 view 1321
+420 view 1322
+421 view 1323
+424 view 1324
+425 input char 109
+426 view 1325
+428 view 1326
+429 view 1328
+432 view 1329
+433 view 1330
+435 input char 109
+435 view 1331
+438 view 1333
+439 view 1334
+442 view 1335
+443 view 1336
+445 input char 109
+445 view 1338
+449 view 1339
+450 view 1341
+454 view 1342
+455 input char 109
+455 view 1344
+457 view 1346
+458 view 1348
+459 view 1349
+461 view 1350
+462 view 1351
+465 view 1353
+466 input key down 32
+466 view 1354
+468 view 1355
+469 view 1356
+470 view 1357
+473 view 1360
+474 view 1361
+477 view 1362
+478 input key up 32
+478 view 1363
+480 view 1364

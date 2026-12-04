@@ -1883,8 +1883,8 @@ void __stdcall DrawProjectiles(void* surface)
                     int sy = (int)*(short*)((char*)&sp + 10) - ((unsigned short)p->groundHeightAvg >> 1) + 0x20;
                     DrawFrameBlended(surface, frame0, sx, sy);
                     Angles16 rot3;
-                    if (DisplayLogWants())
-                        DisplayLogNoAngles();
+                    if (HarnessTestMode())
+                        memset(&rot3, 0, sizeof(rot3));
                     DrawModel3doProjected(surface, &sp, LoadNative((unsigned)type->model), &rot3);
                 } else if (type->shotKind == 4) {
                     if (type->colour < 0xff) {

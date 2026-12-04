@@ -1,0 +1,7 @@
+# The game saved by save-camera at tick 100, loaded: the camera starts where the save holds it; 160 ticks.
+game_seed 5007
+crt_seed 6007
+view_seed 7007
+ticks 160
+load save-camera
+frames 120 150

@@ -18,7 +18,7 @@ BLIP = "<HBB3i"
 MESSAGE = "<HH6I"
 TAIL = "<II" + "320s" + "I"
 UNIT_MORE = "<" + "IBBH" * 3 + "4H2I"
-TRAILER = "<320s4x"
+TRAILER = "<320s2I4x"
 
 
 def tail(cells=0, width=64):
@@ -26,7 +26,7 @@ def tail(cells=0, width=64):
 
 
 def trailer():
-    return struct.pack(TRAILER, b"".join(f"c{i}".encode().ljust(32, b"\0") for i in range(10)))
+    return struct.pack(TRAILER, b"".join(f"c{i}".encode().ljust(32, b"\0") for i in range(10)), 480, 416)
 
 
 def unit_more(n):
@@ -87,7 +87,7 @@ class DecodeTest(unittest.TestCase):
         self.assertLess(paths.index("players[9].metal"), paths.index("units[0].id"))
         self.assertEqual(paths.index("sight[1]") + 1, paths.index("baseWidth"))
         self.assertEqual(paths[paths.index("chatNames[0].name[0]") - 1], "unitsMore[0].orderCount2")
-        self.assertEqual(paths[-1], "chatNames[9].name[31]")
+        self.assertEqual(paths[-2:], ["playWidth", "playHeight"])
 
     def test_the_tail_and_the_tables_after_it(self):
         counts = (2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)

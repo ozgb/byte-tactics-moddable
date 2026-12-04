@@ -787,14 +787,16 @@ int __stdcall DrawUnitBuilderProbe(void* surface)
     return 1;
 }
 
+#include "../harness/harness.h"
+
 // FUNCTION: 0x4689c0
 void __stdcall DrawStatusPanel(Surface* win)
 {
     char buf[0x100];
     char num[0x34];
     int v = g_game->panel;
-    if (g_statusPanelNextTick < (int)GetMilliseconds()) {
-        g_statusPanelNextTick = GetMilliseconds() + 15;
+    if (g_statusPanelNextTick < (int)HarnessPanelMilliseconds(GetMilliseconds())) {
+        g_statusPanelNextTick = HarnessPanelMilliseconds(GetMilliseconds()) + 15;
         if (!IsKeyDown(0x20) || (g_game->team_index != -1 && ((unsigned char*)((StatusPanelTeamTable *)g_game->layer)->data)[g_game->team_index * 347] == 3)) {
             if (v < 0) {
                 if (v == -31)

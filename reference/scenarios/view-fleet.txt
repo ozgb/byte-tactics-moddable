@@ -1,0 +1,178 @@
+# Arm commander on Hundred Isles with ships, submarines, hovercraft, aircraft, a transport ship that takes aboard three units one after another, an air transport, a carrier with two aircraft landed on it, a gate teleporting a unit, a cloaked commander and an enemy submarine seen by sonar, an attack on a digger with lasers, shells, flames, lightning, bombs, missiles and torpedoes on screen, and 56 construction aircraft reclaiming a shipyard until more than 400 nano beams are alive; 340 ticks.
+game_seed 5004
+crt_seed 6004
+view_seed 7004
+map Hundred Isles
+start_positions fixed
+ticks 340
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+spawn 2 0 ARMMSHIP 780 2300
+spawn 2 0 ARMSUB 760 2380
+spawn 2 0 ARMSONAR 700 2320
+spawn 2 1 CORSUB 660 2260
+spawn 2 0 ARMSY 650 2450
+spawn 2 0 ARMROY 700 2200
+spawn 2 0 ARMPW 870 2300
+spawn 2 0 ARMPW 880 2320
+spawn 2 0 ARMFLEA 870 2340
+spawn 2 0 CORVALK 860 2260
+spawn 2 0 ARMTSHIP 800 2350
+spawn 2 0 ARMPW 850 2320
+spawn 2 1 CORTOAST 980 2250
+spawn 2 0 ARMCH 900 2380
+spawn 2 0 CORPYRO 940 2260
+spawn 2 0 ARMZEUS 930 2300
+spawn 2 0 ARMBULL 920 2340
+spawn 2 0 ARMTHUND 800 2200
+spawn 2 0 ARMFIG 820 2180
+spawn 2 0 ARMPEEP 840 2160
+spawn 2 0 ARMGATE 900 2200
+spawn 2 0 ARMFLEA 905 2205
+order 3 0:ARMCOM:1 cloak on
+order 6 0:CORVALK:1 load 0:ARMPW:1
+order 6 0:ARMTSHIP:1 load 0:ARMPW:3
+order 7 0:CORVALK:1 +load 0:ARMPW:2
+order 7 0:CORVALK:1 +load 0:ARMFLEA:1
+order 5 0:ARMMSHIP:1 move 620 2200
+order 5 0:ARMSUB:1 move 620 2400
+order 5 0:ARMCH:1 move 1000 2300
+order 6 0:CORPYRO:1 attack 1:CORTOAST:1
+order 6 0:ARMZEUS:1 attack 1:CORTOAST:1
+order 6 0:ARMBULL:1 attack 1:CORTOAST:1
+order 8 0:ARMTHUND:1 attack 1:CORTOAST:1
+order 8 0:ARMFIG:1 move 700 2150
+order 8 0:ARMPEEP:1 move 1000 2150
+order 8 0:ARMROY:1 attack 1:CORSUB:1
+order 30 0:ARMGATE:1 teleport 700 2100
+spawn 2 0 ARMCARRY 1060 2470
+spawn 2 0 ARMPEEP 1040 2420
+spawn 2 0 ARMPEEP 1080 2420
+spawn 2 0 ARMPEEP 1060 2390
+spawn 2 0 ARMPEEP 1020 2460
+order 4 0:ARMPEEP:2 move 0:ARMCARRY:1
+order 4 0:ARMPEEP:3 move 0:ARMCARRY:1
+order 4 0:ARMPEEP:4 move 0:ARMCARRY:1
+order 4 0:ARMPEEP:5 move 0:ARMCARRY:1
+spawn 2 0 ARMTHUND 250 2270
+spawn 2 0 ARMFLEA 830 2372
+spawn 2 0 ARMFLEA 800 2290
+order 7 0:ARMTSHIP:1 +load 0:ARMFLEA:3
+order 8 0:ARMTSHIP:1 +load 0:ARMFLEA:4
+order 4 0:ARMTHUND:2 attack 980 2270
+spawn 90 0 ARMCA 568 2372
+spawn 90 0 ARMCA 592 2372
+spawn 90 0 ARMCA 616 2372
+spawn 90 0 ARMCA 640 2372
+spawn 90 0 ARMCA 664 2372
+spawn 90 0 ARMCA 688 2372
+spawn 90 0 ARMCA 712 2372
+spawn 90 0 ARMCA 736 2372
+spawn 90 0 ARMCA 568 2396
+spawn 90 0 ARMCA 592 2396
+spawn 90 0 ARMCA 616 2396
+spawn 90 0 ARMCA 640 2396
+spawn 90 0 ARMCA 664 2396
+spawn 90 0 ARMCA 688 2396
+spawn 90 0 ARMCA 712 2396
+spawn 90 0 ARMCA 736 2396
+spawn 90 0 ARMCA 568 2420
+spawn 90 0 ARMCA 592 2420
+spawn 90 0 ARMCA 616 2420
+spawn 90 0 ARMCA 640 2420
+spawn 90 0 ARMCA 664 2420
+spawn 90 0 ARMCA 688 2420
+spawn 90 0 ARMCA 712 2420
+spawn 90 0 ARMCA 736 2420
+spawn 90 0 ARMCA 568 2444
+spawn 90 0 ARMCA 592 2444
+spawn 90 0 ARMCA 616 2444
+spawn 90 0 ARMCA 640 2444
+spawn 90 0 ARMCA 664 2444
+spawn 90 0 ARMCA 688 2444
+spawn 90 0 ARMCA 712 2444
+spawn 90 0 ARMCA 736 2444
+spawn 90 0 ARMCA 568 2468
+spawn 90 0 ARMCA 592 2468
+spawn 90 0 ARMCA 616 2468
+spawn 90 0 ARMCA 640 2468
+spawn 90 0 ARMCA 664 2468
+spawn 90 0 ARMCA 688 2468
+spawn 90 0 ARMCA 712 2468
+spawn 90 0 ARMCA 736 2468
+spawn 90 0 ARMCA 568 2492
+spawn 90 0 ARMCA 592 2492
+spawn 90 0 ARMCA 616 2492
+spawn 90 0 ARMCA 640 2492
+spawn 90 0 ARMCA 664 2492
+spawn 90 0 ARMCA 688 2492
+spawn 90 0 ARMCA 712 2492
+spawn 90 0 ARMCA 736 2492
+spawn 90 0 ARMCA 568 2516
+spawn 90 0 ARMCA 592 2516
+spawn 90 0 ARMCA 616 2516
+spawn 90 0 ARMCA 640 2516
+spawn 90 0 ARMCA 664 2516
+spawn 90 0 ARMCA 688 2516
+spawn 90 0 ARMCA 712 2516
+spawn 90 0 ARMCA 736 2516
+order 91 0:ARMCA:1 reclaim 0:ARMSY:1
+order 91 0:ARMCA:2 reclaim 0:ARMSY:1
+order 91 0:ARMCA:3 reclaim 0:ARMSY:1
+order 91 0:ARMCA:4 reclaim 0:ARMSY:1
+order 91 0:ARMCA:5 reclaim 0:ARMSY:1
+order 91 0:ARMCA:6 reclaim 0:ARMSY:1
+order 91 0:ARMCA:7 reclaim 0:ARMSY:1
+order 91 0:ARMCA:8 reclaim 0:ARMSY:1
+order 91 0:ARMCA:9 reclaim 0:ARMSY:1
+order 91 0:ARMCA:10 reclaim 0:ARMSY:1
+order 91 0:ARMCA:11 reclaim 0:ARMSY:1
+order 91 0:ARMCA:12 reclaim 0:ARMSY:1
+order 91 0:ARMCA:13 reclaim 0:ARMSY:1
+order 91 0:ARMCA:14 reclaim 0:ARMSY:1
+order 91 0:ARMCA:15 reclaim 0:ARMSY:1
+order 91 0:ARMCA:16 reclaim 0:ARMSY:1
+order 91 0:ARMCA:17 reclaim 0:ARMSY:1
+order 91 0:ARMCA:18 reclaim 0:ARMSY:1
+order 91 0:ARMCA:19 reclaim 0:ARMSY:1
+order 91 0:ARMCA:20 reclaim 0:ARMSY:1
+order 91 0:ARMCA:21 reclaim 0:ARMSY:1
+order 91 0:ARMCA:22 reclaim 0:ARMSY:1
+order 91 0:ARMCA:23 reclaim 0:ARMSY:1
+order 91 0:ARMCA:24 reclaim 0:ARMSY:1
+order 91 0:ARMCA:25 reclaim 0:ARMSY:1
+order 91 0:ARMCA:26 reclaim 0:ARMSY:1
+order 91 0:ARMCA:27 reclaim 0:ARMSY:1
+order 91 0:ARMCA:28 reclaim 0:ARMSY:1
+order 91 0:ARMCA:29 reclaim 0:ARMSY:1
+order 91 0:ARMCA:30 reclaim 0:ARMSY:1
+order 91 0:ARMCA:31 reclaim 0:ARMSY:1
+order 91 0:ARMCA:32 reclaim 0:ARMSY:1
+order 91 0:ARMCA:33 reclaim 0:ARMSY:1
+order 91 0:ARMCA:34 reclaim 0:ARMSY:1
+order 91 0:ARMCA:35 reclaim 0:ARMSY:1
+order 91 0:ARMCA:36 reclaim 0:ARMSY:1
+order 91 0:ARMCA:37 reclaim 0:ARMSY:1
+order 91 0:ARMCA:38 reclaim 0:ARMSY:1
+order 91 0:ARMCA:39 reclaim 0:ARMSY:1
+order 91 0:ARMCA:40 reclaim 0:ARMSY:1
+order 91 0:ARMCA:41 reclaim 0:ARMSY:1
+order 91 0:ARMCA:42 reclaim 0:ARMSY:1
+order 91 0:ARMCA:43 reclaim 0:ARMSY:1
+order 91 0:ARMCA:44 reclaim 0:ARMSY:1
+order 91 0:ARMCA:45 reclaim 0:ARMSY:1
+order 91 0:ARMCA:46 reclaim 0:ARMSY:1
+order 91 0:ARMCA:47 reclaim 0:ARMSY:1
+order 91 0:ARMCA:48 reclaim 0:ARMSY:1
+order 91 0:ARMCA:49 reclaim 0:ARMSY:1
+order 91 0:ARMCA:50 reclaim 0:ARMSY:1
+order 91 0:ARMCA:51 reclaim 0:ARMSY:1
+order 91 0:ARMCA:52 reclaim 0:ARMSY:1
+order 91 0:ARMCA:53 reclaim 0:ARMSY:1
+order 91 0:ARMCA:54 reclaim 0:ARMSY:1
+order 91 0:ARMCA:55 reclaim 0:ARMSY:1
+order 91 0:ARMCA:56 reclaim 0:ARMSY:1
+frames 120 210 305 339

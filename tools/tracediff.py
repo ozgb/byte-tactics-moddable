@@ -530,13 +530,18 @@ def save_put(saved: Path, loader: str, saver: str) -> dict[str, Path]:
 
 
 def play_loading(exe: Path, scenario: Path, game_dir: str | None, dump: int | None, timeout: float | None = None,
-                 poison: bool = False, xserver: bool = False, collect: tuple[str, ...] = (), testdisplay: str | None = None) -> Path:
+                 poison: bool = False, xserver: bool = False, collect: tuple[str, ...] = (), testdisplay: str | None = None,
+                 put: dict[str, Path] | None = None, testreplay: str | None = None) -> Path:
     """`play`, but a scenario with a `load` line first plays the scenario it names, from the same directory, and gets its save."""
     saver = scenario_load(scenario)
     extra: dict = {"collect": collect} if collect else {}
     if testdisplay is not None:
         extra["testdisplay"] = testdisplay
+    if testreplay is not None:
+        extra["testreplay"] = testreplay
     if saver is None:
+        if put:
+            extra["put"] = put
         return play(exe, scenario, game_dir, dump, timeout, poison, xserver=xserver, **extra)
     saver_path = scenario.parent / f"{saver}.txt"
     if not saver_path.is_file():
@@ -551,7 +556,7 @@ def play_loading(exe: Path, scenario: Path, game_dir: str | None, dump: int | No
             copy_save(run, Path(scratch))
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
-        return play(exe, scenario, game_dir, dump, timeout, poison, put=save_put(Path(scratch), scenario.stem, saver),
+        return play(exe, scenario, game_dir, dump, timeout, poison, put={**(put or {}), **save_put(Path(scratch), scenario.stem, saver)},
                     xserver=xserver, **extra)
 
 

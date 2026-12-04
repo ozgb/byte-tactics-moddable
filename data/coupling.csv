@@ -3009,6 +3009,7 @@ map,game,shared_write,Vec3::x,4
 map,game,shared_write,Vec3::y,2
 map,game,shared_write,Vec3::z,4
 map,harness,call,HarnessMapEvent,1
+map,harness,shared_write,Game::seaLevel,1
 map,harness,shared_write,PassMap::cells,1
 map,harness,shared_write,PassMap::height,2
 map,harness,shared_write,PassMap::lastTick,1

@@ -141,7 +141,7 @@ The maintainer takes such a pull request as far as it can without the human: eve
 2. Labels the pull request `needs-human-review`.
 3. Pings the human, once per request: `uv run tools/notify.py --title "PR #<N> needs your review" --click <PR URL> "<title>: <the items, one line>"`.
 
-The human answers on GitHub. Their comments are the unsigned ones (neither `Lead:` nor `Maintainer:`).
+The human answers on GitHub. Their comments are the unsigned ones (neither `Lead:` nor `Maintainer:`) from the owner's account; a collaborator's approval or comment on a pull request is input, not the human's answer.
 
 - **Approve:** they remove the label, or say so in a comment and the maintainer removes it. The maintainer merges if the head is the one it approved.
 - **Changes:** the maintainer turns their comments into a `changes` review for the lead, quoting each, and keeps the label. When it would approve again, it posts a new Human review section saying how each comment was dealt with, and pings again.
@@ -181,7 +181,7 @@ Every pull request pays a fixed cost: a gate run, a review round and, when it ch
 
 ## Major architecture decisions
 
-The human makes every major architecture decision; the lead and the maintainer recommend. A decision is **major** when it:
+The human makes every major architecture decision; the lead and the maintainer recommend. "The human" is the repository owner, whoever's machine a lead runs on. A decision is **major** when it:
 
 - adds to, revises or reverses a goal or decision in #2;
 - changes how a contract other work builds on works: the seams, the state block's organisation, the host interface, the module ABI, the trace format or the mod interface (adding an entry to one is routine);
@@ -195,6 +195,8 @@ To consult the human, the maintainer:
 1. Comments on the issue with the question, the options, their trade-offs and a recommendation, and labels it `needs-human` alongside `needs-grooming`. It pings the human once (`tools/notify.py`, as in "Human review"). The issue waits, and both roles carry on with other work.
 2. Names each waiting issue in its end-of-cycle report.
 3. Once the human has answered and removed `needs-human`, records the answer and its reason on the issue and in #2's decisions, then finishes grooming the issue.
+
+A lead may recommend, and may pass on what its own operator thinks as input, but the decision is made only when the owner answers: an unsigned comment from the owner's account on the issue, or a message to the maintainer in its session. An answer relayed by a collaborator or a collaborator's lead does not count by itself.
 
 A pull request that makes a major decision the human hasn't made gets a `changes` verdict, and the maintainer consults the human on its issue.
 

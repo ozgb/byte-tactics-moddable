@@ -88,6 +88,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import contain
 import noorig
 import wasm_modules
 
@@ -123,6 +124,7 @@ GAME_DIRS = [
     Path.home() / "GOG Games/Total Annihilation",
 ]
 LINK_SIZE = 4_000_000
+CONTAINED_ENV = ("WINEPREFIX", "WINEARCH", "WINEDLLOVERRIDES", "WINEDEBUG")
 REGKEY = r"HKEY_CURRENT_USER\Software\Cavedog Entertainment\Total Annihilation"
 POLL = 1.0
 SOUND_LEVEL = 200
@@ -490,6 +492,7 @@ class Instance:
         self.base = run.work / f"i{index}"
         self.prefix = self.base / "prefix"
         self.game = self.base / "game"
+        self.game_src = Path()
         self.display = ""
         self.xserver: subprocess.Popen | None = None
         self.x_in_netns = False
@@ -526,12 +529,23 @@ class Instance:
         """Whether the X server and its clients must join the run's namespace: only its abstract socket is left."""
         return self.run.netns is not None and x_socket_dir_read_only(socket_dir)
 
+    def confine(self, cmd: list[str], env: dict[str, str]) -> tuple[list[str], dict[str, str]]:
+        """`cmd` and `env` to start the game with: in the container of tools/contain.py (the run's directory is the only writable one) when the run is contained."""
+        if not self.run.contained:
+            return self.wrap(cmd), env
+        kept = {k: v for k, v in env.items() if k in CONTAINED_ENV}
+        return contain.command(cmd, work=self.base, read_only=[self.game_src], env=kept, cwd=self.game)
+
     def xwrap(self, cmd: list[str]) -> list[str]:
         return self.wrap(cmd) if self.x_in_netns else cmd
 
     def prepare(self, template: Path, game_src: Path, reg: list[str], files: dict[str, str]) -> None:
         self.base.mkdir(parents=True, exist_ok=True)
-        link_prefix(template, self.prefix)
+        self.game_src = game_src
+        if self.run.contained:
+            contain.reflink_copy(template, self.prefix)
+        else:
+            link_prefix(template, self.prefix)
         copy_game(game_src, self.game)
         for stale in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", *self.run.recordings()):
             (self.game / stale).unlink(missing_ok=True)
@@ -649,7 +663,8 @@ class Instance:
             args += ["-blockscan" if self.run.blockscan == 1 else f"-blockscan={self.run.blockscan}"]
             if self.run.blockscan_verify:
                 args += ["-blockscanverify"]
-        self.wine = subprocess.Popen(self.wrap(["wine", exe, *args]), cwd=self.game, env=env, start_new_session=True,
+        cmd, env = self.confine(["wine", exe, *args], env)
+        self.wine = subprocess.Popen(cmd, cwd=self.game, env=env, start_new_session=True,
                                      stdout=(self.run.out / f"wine{self.suffix}.log").open("w"),
                                      stderr=subprocess.STDOUT)
         if self.run.testmode:
@@ -870,29 +885,30 @@ class Instance:
                 _live.remove(self)
 
     def collect_traces(self) -> None:
-        if self.index == 1:
-            for name in self.run.recordings():
-                if (self.game / name).is_file():
-                    shutil.copyfile(self.game / name, self.run.out / name)
-                    self.run.notes.append(f"{name}: {self.run.out / name}")
-        if not self.run.testmode:
-            return
-        for name in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", "presentation.bin", "scopes.txt", CRASH_FILE):
-            if (self.game / name).is_file():
-                shutil.copyfile(self.game / name, self.run.out / name)
-                self.run.notes.append(f"{name}: {self.run.out / name}")
-        views = self.game / "views"
-        if views.is_dir():
-            shutil.copytree(views, self.run.out / "views", dirs_exist_ok=True)
-            self.run.notes.append(f"views: {self.run.out / 'views'}")
-        crash = self.game / CRASH_FILE
-        if crash.is_file():
-            self.run.notes.append(f"{CRASH_FILE}{self.suffix}: " + "; ".join(crash.read_text(errors="replace").split("\n")).strip("; "))
-        for name in self.run.collect:
-            if (self.game / name).is_file():
-                (self.run.out / name).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(self.game / name, self.run.out / name)
-                self.run.notes.append(f"{name}: {self.run.out / name}")
+        """Copy the files the game wrote to the run's directory, as contain.copy_file reads them (no link, regular files, capped)."""
+        def keep(name: str) -> bool:
+            if not contain.copy_file(self.base, Path("game") / name, self.run.out / name):
+                return False
+            self.run.notes.append(f"{name}: {self.run.out / name}")
+            return True
+
+        try:
+            if self.index == 1:
+                for name in self.run.recordings():
+                    keep(name)
+            if not self.run.testmode:
+                return
+            for name in ("trace.txt", "sound.txt", "display.txt", "displaylist.txt", "dump.txt", "blockptrs.txt", "commands.txt", "presentation.bin", "scopes.txt", CRASH_FILE):
+                keep(name)
+            if contain.copy_tree(self.base, Path("game") / "views", self.run.out / "views"):
+                self.run.notes.append(f"views: {self.run.out / 'views'}")
+            crash = contain.read_file(self.base, Path("game") / CRASH_FILE)
+            if crash is not None:
+                self.run.notes.append(f"{CRASH_FILE}{self.suffix}: " + "; ".join(crash.decode(errors="replace").split("\n")).strip("; "))
+            for name in self.run.collect:
+                keep(name)
+        except contain.TooBig as e:
+            self.run.notes.append(f"a file of the game is over its size cap: {e}")
 
     def clean(self) -> None:
         shutil.rmtree(self.base, ignore_errors=True)
@@ -1131,6 +1147,14 @@ class Run:
         self.collect = collect or []
         self.instances = [Instance(self, i + 1) for i in range(scenario.instances)]
         self.netns: NetNamespace | None = None
+        self.contained = contain.enabled()
+        if self.contained:
+            if testmode is None or self.needs_netns() or xserver:
+                raise SystemExit("a contained run (BT_CONTAIN=1) is a single-instance test-mode run without a display")
+            try:
+                contain.check()
+            except contain.Refused as e:
+                raise SystemExit(f"contained run refused: {e}")
         self.t0 = time.time()
         self.log = None
         self.watch: dict[str, str] = {}

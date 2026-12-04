@@ -88,6 +88,9 @@ jobs:
       - name: Test the module judge
         run: python3 tools/test_oraclegate.py
 
+      - name: Test the container of the gates
+        run: python3 tools/test_contain.py
+
       - name: Replay schema
         run: |
           python3 tools/test_replayschema.py

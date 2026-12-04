@@ -569,6 +569,11 @@ void PhInterfacePause(int paused)
     s_sinks->Log(text);
 }
 
+void PhInterfaceSpeed(int speed)
+{
+    s_sinks->UiSpeed(s_frameTick, speed);
+}
+
 void PhInterfaceConsole(const char* line)
 {
     char shown[512];
@@ -925,6 +930,8 @@ static const char* FeedUi(FeedLines* f, unsigned tick)
                 PhInterfaceGroup(atoi(rest), count, units);
             else
                 PhInterfaceGroupsel(atoi(rest), count, units);
+        } else if (strcmp(end, "speed") == 0) {
+            PhInterfaceSpeed(atoi(rest));
         } else {
             sprintf(f->error, "a ui.txt record of kind %s", end);
             return f->error;

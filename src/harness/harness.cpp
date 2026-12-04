@@ -5021,6 +5021,17 @@ void __stdcall HarnessUiGroup(const char* what, int group)
     UiListUnits(group, 0);
 }
 
+void __stdcall HarnessUiSpeed(int speed)
+{
+    if (!UiLive())
+        return;
+#if BT_ACCESS_LOG
+    AccessLogEmit(1, __builtin_return_address(0));
+#endif
+    UiLineStart("speed");
+    fprintf(s_ui, " %d\n", speed);
+}
+
 static void UiLogInputAt(unsigned tick, const ScriptedInput* in)
 {
     if (s_ui == nullptr)
@@ -5291,6 +5302,12 @@ static void PresentUiScroll(unsigned tick, int x, int z)
     fprintf(s_ui, " %d %d\n", x, z);
 }
 
+static void PresentUiSpeed(unsigned tick, int speed)
+{
+    UiLineStartAt(tick, "speed");
+    fprintf(s_ui, " %d\n", speed);
+}
+
 static void PresentUiView(unsigned tick, unsigned draws)
 {
     UiLineStartAt(tick, "view");
@@ -5425,7 +5442,8 @@ static void PresentHandOver()
         return;
     }
     static const PhSinks sinks = { PresentFail, PresentSound, PresentUiInput, PresentUiScroll, PresentUiView, PresentUiUnits,
-                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd, PresentSideName };
+                                   PresentCommand, PresentLog, PresentFrameBegin, PresentFrameEnd, PresentSideName,
+                                   PresentUiSpeed };
     PhFeed* feed = nullptr;
     static PhHeader header;
     PhReadHeader(data, &header);

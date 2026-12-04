@@ -372,13 +372,18 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
+| view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
 | view-defeat | The Pass | 2 | 100 | `+ilose` ends the match at tick 30 and the run goes on for 12 frames: the commander's explosion and the defeat banner, in frames |
 | view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
 | view-fog-edges | Slated Fate | 2 | 515 | A lava map: scrolling several steps, a thermal vent's plume, the fog copies at the map's left and top edges and, after `+edge 0 0`, at its right and bottom edges, camera slots never saved, a unit entering the view moving, in frames |
 | view-follow-structure | The Pass | 2 | 200 | The camera follows a selected laser tower that shoots, in frames |
+| view-los-off-shots | The Pass | 2 | 200 | With line of sight off: smoke and nano beams in view, lightning, and shells of colour 1, in frames |
 | view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
 | view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
+| view-pause-pieces | The Pass | 2 | 260 | Four self-destructed units' exploded pieces, with trail bits, in frames the Pause key stops, in frames |
+| view-speed | The Pass | 2 | 80 | The speed keys raise and lower the game speed with the status panel up: the panel's speed, the chat lines and the UI log's `speed` records, in frames |
 | view-steps | Mounds of Mars | 2 | 120 | The Mars flamethrowers with `steps_per_frame 3`: the particles and the burning feature step several ticks a drawn frame, in frames |
+| view-steps-pieces | The Pass | 2 | 261 | Four self-destructed units' exploded pieces with `steps_per_frame 3`, in frames |
 | view-victory | The Pass | 2 | 100 | `+iwin` ends the match at tick 30 and the run goes on for 12 frames: the victory banner, in frames |
 
 ## The scenarios of the core's verdict
@@ -502,13 +507,18 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-los-off-shots | judged | - |
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
+| view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
+| view-steps-pieces | judged | - |
 | view-victory | judged | - |
 
 ## Stored traces and digests

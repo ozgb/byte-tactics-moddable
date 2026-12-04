@@ -1,0 +1,22 @@
+# Arm commander on The Pass: with the status panel the space bar slides up, the = and + keys each raise the game speed by one and the - key lowers it by one, and the panel and the chat lines show each speed; 80 ticks.
+game_seed 5010
+crt_seed 6010
+view_seed 7010
+map The Pass
+start_positions fixed
+ticks 80
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+input 10 mouse move 600 420
+input 15 key down 0x20
+input 30 char =
+input 31 mouse move 590 420
+input 40 char +
+input 41 mouse move 600 420
+input 50 char -
+input 51 mouse move 590 420
+input 70 key up 0x20
+frames 33 43 53 69

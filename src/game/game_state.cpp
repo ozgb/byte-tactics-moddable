@@ -21,6 +21,7 @@
 #include "../state/block.h"
 #include "console_commands.h"
 #include "../util/tdf.h"
+#include "../harness/harness.h"
 
 struct Force640x480Display;
 struct GafSequenceSource;
@@ -182,6 +183,7 @@ void __stdcall SetGameSpeed(int speed, int broadcast)
     g_game->gameSpeed = speed;
     g_game->effectiveGameSpeed = speed;
     if (broadcast) {
+        HarnessUiSpeed(speed);
         char data[3];
         data[0] = 0x19;
         data[1] = 1;

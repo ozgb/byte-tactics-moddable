@@ -4,7 +4,7 @@
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 2
 // Minor version of the view, changed when a field is added in space the block left unused or after its last member, a field drops bits, or a field that held the wrong value is corrected.
-#define VIEW_VERSION_MINOR 5
+#define VIEW_VERSION_MINOR 6
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -675,6 +675,10 @@ struct PlayerView {
     unsigned int playWidth;
     // The playable height in pixels: baseHeight less the edge the match start or the +edge console command cuts.
     unsigned int playHeight;
+    // The game speed the viewer's machine set, 1 to 20 with 10 the normal speed: the speed keys and the options menu's slider change it, and so does another machine's change in a network match.
+    unsigned short gameSpeed;
+    // The game speed the game runs at, which the status panel shows: gameSpeed, except while the frame pacer slows the game for a machine that lags or the options menu holds it at 10.
+    unsigned short effectiveGameSpeed;
 };
 
 #endif

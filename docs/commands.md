@@ -633,13 +633,18 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-los-off-shots | judged | - |
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
+| view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
+| view-steps-pieces | judged | - |
 | view-victory | judged | - |
 
 ## 8. The interface's commands
@@ -688,6 +693,13 @@ holds an interface event the table does not list.
 | `PLAYERS_SET_STORE` | the debug hotkey `=` | ui-debug-keys |
 | `PLAYERS_TRANSFER` | the share dialog | ui-share-chat |
 | `UNITS_FORGET_ATTACKER` | the debug hotkey `]` | ui-debug-keys |
+
+The speed keys and the options menu's slider publish no event either. `+` and `=` ask for the game speed one above the
+current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
+the slider of the options menu (F2) asks for its value, 1 at the least. Each asks the driver with `InterfaceCalls.Speed`
+(`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
+the driver, and no tick reads it. The keys' request puts a "Game Speed" line in the chat when the speed changes; the
+slider's sets the speed before it asks, so it puts none. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

@@ -29653,6 +29653,7 @@ address,function,file,kind,target
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,AddMessage
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,BroadcastPacket
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,GetLocalDpid
+0x490df0,SetGameSpeed,src/game/game_state.cpp,call,HarnessUiSpeed
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,Translate
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,sprintf
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,strcpy
@@ -49145,6 +49146,7 @@ address,function,file,kind,target
 ,FeedUi,src/harness/presentation_host.cpp,call,PhInterfaceGroupsel
 ,FeedUi,src/harness/presentation_host.cpp,call,PhInterfaceScroll
 ,FeedUi,src/harness/presentation_host.cpp,call,PhInterfaceSelect
+,FeedUi,src/harness/presentation_host.cpp,call,PhInterfaceSpeed
 ,FeedUi,src/harness/presentation_host.cpp,call,PhInterfaceView
 ,FeedUi,src/harness/presentation_host.cpp,call,ReadLine
 ,FeedUi,src/harness/presentation_host.cpp,call,atoi
@@ -49771,7 +49773,9 @@ address,function,file,kind,target
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::baseWidth
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::commanderDeath
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::controller
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::effectiveGameSpeed
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::endFlags
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::gameSpeed
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::gameType
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::gravity
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::mapHeight
@@ -56763,6 +56767,11 @@ address,function,file,kind,target
 ,HarnessUiGroup,src/harness/harness.cpp,call,fprintf
 ,HarnessUiGroup,src/harness/harness.cpp,function,
 ,HarnessUiGroup,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
+,HarnessUiSpeed,src/harness/harness.cpp,call,UiLineStart
+,HarnessUiSpeed,src/harness/harness.cpp,call,UiLive
+,HarnessUiSpeed,src/harness/harness.cpp,call,fprintf
+,HarnessUiSpeed,src/harness/harness.cpp,function,
+,HarnessUiSpeed,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
 ,HarnessUnitsEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessUnitsEvent,src/harness/harness.cpp,function,
 ,HarnessViewEvent,src/harness/harness.cpp,call,AddViewEvent
@@ -59602,6 +59611,9 @@ address,function,file,kind,target
 ,InterfaceSelect,src/wasm/presentation_glue.cpp,call,Units
 ,InterfaceSelect,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfaceSelect,src/wasm/presentation_glue.cpp,function,
+,InterfaceSpeed,src/wasm/presentation_glue.cpp,call,PhInterfaceSpeed
+,InterfaceSpeed,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,InterfaceSpeed,src/wasm/presentation_glue.cpp,function,
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,call,MatchText
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,call,Memory
 ,InterfaceStartMatch,src/wasm/presentation_glue.cpp,call,PhInterfaceStartMatch
@@ -64332,6 +64344,11 @@ address,function,file,kind,target
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, int, int) __attribute__((stdcall)) [PhSinks::UiScroll]"
 ,PhInterfaceSelect,src/harness/presentation_host.cpp,call,UnitsRecord
 ,PhInterfaceSelect,src/harness/presentation_host.cpp,function,
+,PhInterfaceSpeed,src/harness/presentation_host.cpp,field_read,PhSinks::UiSpeed
+,PhInterfaceSpeed,src/harness/presentation_host.cpp,function,
+,PhInterfaceSpeed,src/harness/presentation_host.cpp,global_read,s_frameTick@src/harness/presentation_host.cpp
+,PhInterfaceSpeed,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,PhInterfaceSpeed,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, int) __attribute__((stdcall)) [PhSinks::UiSpeed]"
 ,PhInterfaceStartMatch,src/harness/presentation_host.cpp,call,BuildSetup
 ,PhInterfaceStartMatch,src/harness/presentation_host.cpp,call,PhSetupDigest
 ,PhInterfaceStartMatch,src/harness/presentation_host.cpp,field_read,PhSinks::Log
@@ -65624,6 +65641,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentSound
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentUiInput
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentUiScroll
+,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentUiSpeed
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentUiUnits
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,PresentUiView
 ,PresentHandOver,src/harness/harness.cpp,function,
@@ -65687,6 +65705,10 @@ address,function,file,kind,target
 ,PresentUiScroll,src/harness/harness.cpp,call,fprintf
 ,PresentUiScroll,src/harness/harness.cpp,function,
 ,PresentUiScroll,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
+,PresentUiSpeed,src/harness/harness.cpp,call,UiLineStartAt
+,PresentUiSpeed,src/harness/harness.cpp,call,fprintf
+,PresentUiSpeed,src/harness/harness.cpp,function,
+,PresentUiSpeed,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
 ,PresentUiUnits,src/harness/harness.cpp,call,UiLineStartAt
 ,PresentUiUnits,src/harness/harness.cpp,call,fprintf
 ,PresentUiUnits,src/harness/harness.cpp,deref_read,*int

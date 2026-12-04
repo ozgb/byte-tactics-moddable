@@ -172,7 +172,8 @@
       "Groupsel": [["int", "int", "linear"], "void"],
       "Pause": [["int"], "void"],
       "Console": [["linear"], "void"],
-      "StartMatch": [["linear"], "int"]
+      "StartMatch": [["linear"], "int"],
+      "Speed": [["int"], "void"]
     },
     "los_radar": {
       "GetMapCell": [["int", "int"], "block"],
@@ -1568,7 +1569,8 @@
           "Groupsel": [["int", "int", "linear"], "void"],
           "Pause": [["int"], "void"],
           "Console": [["linear"], "void"],
-          "StartMatch": [["linear"], "int"]
+          "StartMatch": [["linear"], "int"],
+          "Speed": [["int"], "void"]
         },
         "commands": {
           "Send": [["linear", "int"], "void"]

@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.7). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.8). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -207,7 +207,7 @@ model and its pieces, a unit type, a map, and the text of a `Text` item; a sound
 judged. A sound's name is at most 255 bytes, each from 0x20 to 0x7e, and the host refuses any other
 (`a sound name is longer than 255 bytes`, `a sound name has a byte outside 0x20 to 0x7e`).
 
-**`interface`** (`InterfaceCalls`): what the interface records of its own state, and two requests that are not commands. The UI
+**`interface`** (`InterfaceCalls`): what the interface records of its own state, and the requests that are not commands. The UI
 log's records (`docs/ui-log.md`, "Format") each have a call: `Scroll`, `View` (the draws from the view stream), `Select`, `Group` and `Groupsel`. The values are
 plain: `Select`, `Group` and `Groupsel` take the units as an array of indices and a count, and the host writes the list in
 ascending order, so a module may pass them in any order. A frame can span several ticks (`steps`), and the module steps
@@ -221,6 +221,11 @@ network's timeout check (`docs/commands.md`, section 8), so it is a request and 
 starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
 publishes as the interface's events, so the module never parses it. A chat line that does not start with `+` publishes nothing,
 and the module does not send it.
+`Speed` (version 1.8) asks the driver for a game speed, the speed keys' and the options menu's slider's request: the game speed
+paces the driver and no tick reads it, so, like `Pause`, it is a request and not an event. The driver clamps it to 1 to 20, sets
+the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`) for the next frame and tells the other machines, and writes no
+chat line: the module prints its own "Game Speed" line when it asks, and when the view's `gameSpeed` changes without its asking
+(another machine's change). The host writes the UI log's `speed` record from the call, stamped with the tick of the frame.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's

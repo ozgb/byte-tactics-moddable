@@ -1,0 +1,22 @@
+# Four Arm units self-destruct on The Pass and their exploded pieces fly while every drawn frame steps three ticks; 261 ticks.
+game_seed 5013
+crt_seed 6013
+view_seed 7013
+map The Pass
+start_positions fixed
+ticks 261
+steps_per_frame 3
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+spawn 2 0 ARMSOLAR 640 260
+spawn 2 0 ARMLLT 700 300
+spawn 2 0 ARMPW 600 340
+spawn 2 0 ARMFAST 560 300
+order 5 0:ARMSOLAR:1 selfdestruct
+order 5 0:ARMLLT:1 selfdestruct
+order 5 0:ARMPW:1 selfdestruct
+order 5 0:ARMFAST:1 selfdestruct
+frames 159 189 219

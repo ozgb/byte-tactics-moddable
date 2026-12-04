@@ -115,7 +115,12 @@ void QuietFrame(const PhFrameRecord*)
 {
 }
 
-const PhSinks kSinks = { Quiet, QuietSound, QuietInput, QuietScroll, QuietView, QuietUnits, QuietCommand, Quiet, QuietFrame, QuietFrame };
+void QuietSpeed(unsigned, int)
+{
+}
+
+const PhSinks kSinks = { Quiet, QuietSound, QuietInput, QuietScroll, QuietView, QuietUnits, QuietCommand, Quiet, QuietFrame, QuietFrame,
+                         nullptr, QuietSpeed };
 
 void Directory(const char* file, char* out, size_t size)
 {

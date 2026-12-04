@@ -674,6 +674,7 @@ game,harness,call,HarnessSimEventSlot,1
 game,harness,call,HarnessStartSkirmish,1
 game,harness,call,HarnessStepsPerFrame,1
 game,harness,call,HarnessTargetingEvent,1
+game,harness,call,HarnessUiSpeed,1
 game,harness,call,HarnessWeaponsEvent,1
 game,harness,call,HarnessWindMeteorsEvent,1
 game,harness,call,ReplayImport::Answered,6
@@ -4444,6 +4445,7 @@ platform,harness,call,PhInterfaceGroupsel,1
 platform,harness,call,PhInterfacePause,1
 platform,harness,call,PhInterfaceScroll,1
 platform,harness,call,PhInterfaceSelect,1
+platform,harness,call,PhInterfaceSpeed,1
 platform,harness,call,PhInterfaceStartMatch,1
 platform,harness,call,PhInterfaceView,1
 platform,harness,call,PhSoundLoop,1

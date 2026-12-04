@@ -30,6 +30,7 @@ void HarnessViewEvent(unsigned kind, unsigned flags, unsigned tick, const unsign
 void HarnessViewRadar(unsigned kind, unsigned tick, const unsigned char* bytes, unsigned size);
 void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
 void __stdcall HarnessUiGroup(const char* what, int group);
+void __stdcall HarnessUiSpeed(int speed);
 struct tagPALETTEENTRY;
 struct DlPicture;
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const tagPALETTEENTRY* entries);

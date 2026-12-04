@@ -85,6 +85,13 @@ static void UiInput(unsigned, int, int, int) {}
 static void UiScroll(unsigned, int, int) {}
 static void UiView(unsigned, unsigned) {}
 
+static void UiSpeed(unsigned tick, int speed)
+{
+    char line[80];
+    sprintf(line, "%u speed %d\n", tick, speed);
+    strcat(s_lines, line);
+}
+
 static void UiUnits(unsigned tick, const char* kind, int group, unsigned count, const int* units)
 {
     char line[200];
@@ -112,7 +119,8 @@ static void FrameEnd(const PhFrameRecord*) {}
 
 static void TestCalls()
 {
-    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd, SideName };
+    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd, SideName,
+                                   UiSpeed };
     PhSetSinks(&sinks);
     PhSetFrameTick(7);
     s_lines[0] = '\0';
@@ -124,6 +132,9 @@ static void TestCalls()
     PhInterfaceSelect(3, units);
     PhInterfaceGroup(4, 0, units);
     Check(strcmp(s_lines, "7 select -1: 2 5 9\n7 group 4:\n") == 0, "unit lists go out in ascending order");
+    s_lines[0] = '\0';
+    PhInterfaceSpeed(11);
+    Check(strcmp(s_lines, "7 speed 11\n") == 0, "a speed request is a speed record at the frame's tick");
     int bad = 12345;
     Check(PhCommandSend(&bad, sizeof bad) != 0 && strstr(PhCommandSend(&bad, sizeof bad), "not a PresentationCommandKind") != 0,
           "an unknown kind is refused");
@@ -140,7 +151,8 @@ static void TestCalls()
 
 static void TestStartMatch()
 {
-    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd, SideName };
+    static const PhSinks sinks = { Fail, Sound, UiInput, UiScroll, UiView, UiUnits, Command, Log, FrameBegin, FrameEnd, SideName,
+                                   UiSpeed };
     static PresentationMatch match;
     const char* setup = "# bt-setup 1\nmap Coast To Coast\nlos_type 0\nplayer_slots 4\nplayer0.controller human\nplayer1.controller ai\n";
     char digest[16];

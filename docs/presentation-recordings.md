@@ -9,12 +9,13 @@ Next to each recording the run writes the **scope digests**: for each frame, one
 (battle, interface and frontend) and one of the sounds, so that a spec for one scope is judged on its own part of the frame.
 
 A test-mode run writes `presentation.bin` and `scopes.txt` beside `trace.txt` when it is given the switch `-testrecord`
-(`tools/playtest.py --testrecord`). `-testrecord` changes nothing a trace holds: a run with it and a run without it have the
+(`tools/playtest.py --testrecord`). With `-testdisplay all` the modern build also writes `itemscopes.txt`, which only the
+native proof reads and nothing stores (`docs/presentation-gate.md`, "How it works"). `-testrecord` changes nothing a trace holds: a run with it and a run without it have the
 same traces, display digests and logs. A run that plays commands back (`-testcommands`) or draws a stored display list
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 111 scenarios take 131 MiB packed (1,961 MiB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 122 scenarios take 132 MiB packed (1,974 MiB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256 and by the release that holds it (one release for the files each regeneration changed), and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings"). `tools/recordings.py push` uploads a new release through the bwai sandbox's `gh-release` on a host that has it, and with `gh`, only ever adding, on a host that does not.
 
 ## presentation.bin
@@ -123,7 +124,7 @@ section 2) draws it; the others end at that tick and draw no frame after it. The
 statistics and the menus: no view (mode 0, so `frontend` scope), no tick (`steps` 0) and the tick that ended the match. The
 first of them in game types 1 and 2 holds the events of the removal of the match's units ("The removal's events",
 below).
-`frontend-endgame` and `endgame-army` are the stored recordings that have one.
+`frontend-endgame`, `endgame-army`, `view-victory` and `view-defeat` are the stored recordings that have one.
 
 **The sim events** of a frame are the sim events of every tick run since the frame before that reach the viewer, each with
 its tick, in the order the ticks raised them. They are every kind of `docs/sim-events.md`: the particles, smoke, shake and

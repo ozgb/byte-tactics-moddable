@@ -38,11 +38,14 @@ What a presentation is **judged on** is the comparison below, per scope, with th
 - `--module` loads a WASM presentation module (the one the clean-room engine builds) through its `wasm/modules.json` row.
   The host's module switch is `testmodule`; a gate run against a host without it stops with exit status 2.
 - `--native` is the proof of the host and the comparison, not of a presentation. The scenario is first played natively with
-  `-testrecord` and `-testdisplay all`; that run's own `displaylist.txt`, `sound.txt`, `ui.txt`, `commands.txt` and
-  `scopes.txt` are the feeder's files (`-testfeed`), and the host replays them through the same recorders. The host's
-  outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must say `equal` in every scope,
-  and it must say `differs` for the three faults below. A scenario that loads a save (`load-midgame`, `load-targets`) is left
-  out of the native proof and printed as `left out`.
+  `-testrecord` and `-testdisplay all`; that run's own `displaylist.txt`, `sound.txt`, `ui.txt`, `commands.txt`,
+  `scopes.txt` and `itemscopes.txt` are the feeder's files (`-testfeed`), and the host replays them through the same
+  recorders. A display list line does not carry the clip rectangle that decides an item's scope, so `itemscopes.txt` gives
+  it: after the line `bt-item-scopes 1`, one line for each listed frame, the frame's number and then the indices from 0,
+  among the frame's item lines, of its `interface` items. An item inside the battle view that is one of them is replayed
+  as `interface`. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
+  say `equal` in every scope, and it must say `differs` for the three faults below. A scenario that loads a save
+  (`load-midgame`, `load-targets`) is left out of the native proof and printed as `left out`.
 
 ## The four scopes
 
@@ -87,19 +90,22 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 111 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 122 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  111. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  122. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `endgame-army`, which starts
-  in its match, has 3 after the end of it, the first with the removal's events.
+  in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11
+  after the end of theirs, 4 of them with `frontend` items.
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
-  non-empty in the same frames, as many as the scenario has frames with a view. The scenarios that open the interface's
-  own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`, `ui-share-chat`,
-  `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`, `ui-scroll-groups`,
-  `ui-antinuke-range`, `display-tab-menu`, `display-chat-dither` and `display-debug-overlay`. Only these and
-  `frontend-skirmish`, `frontend-endgame` and `los-radar-cloak` have stored interface commands.
+  non-empty in the same frames, as many as the scenario has frames with a view, except in `ui-dialogs`, which has one frame
+  more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
+  that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`,
+  `ui-share-chat`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
+  `ui-scroll-groups`, `ui-antinuke-range`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
+  `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `los-radar-cloak`, `save-camera`,
+  `ui-debug-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
   combat scenarios: `long-great-divide-2p` and `long-greenhaven-8p` (over 2,400 frames with sounds each), `skirmish4-long`,
   `orders-guard-attacked`, `edges-targeting-lead`, `mission-radius`, `edges-economy-targeting`, `save-targets`, `load-targets`,
@@ -107,7 +113,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ## The known gaps of the view
 
-24 rows of `docs/view.md` ("The reads") are `Left out:`, 11 read only by the menus and setup screens, 5 only by the debug
+22 rows of `docs/view.md` ("The reads") are `Left out:`, 11 read only by the menus and setup screens, 3 only by the debug
 overlays, 5 network state for the music's mood, and 3 others. A row is left out of the view because no display, sound or
 command of the play depends on it, so a module that never sees it can still be equal. This section says, for each scope,
 which rows a function that scope runs reads, by `data/access_presentation/<scenario>.csv` (the reads of the reference
@@ -125,19 +131,18 @@ battle and the interface of a frame:
 | Row | Function and scenarios | Handled |
 | --- | --- | --- |
 | `bits_2a44` | the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Read to decide whether debug mode is on, which the recording carries as input events (F11 and the keys); the overlay's items are in these two recordings, and nothing of the row is needed to draw them. |
-| `AiSearchGoal::active`, `AiSearchGoal::count` | None: the access data has no reader. Judgement: the debug overlay masks 0x1 and 0x2 of `endGameFlags` draw them over the battle view. | No stored scenario turns those masks on (`display-debug-overlay` picks the occupancy overlay with its two `m` keys), so the battle comparison never reaches them. A module that draws them is not judged on them. |
-| `Unit::f_1f`, `Unit::f_3b`, `Player::messages` | The access data has presentation readers only for `Unit::f_1f` (the unit information panel, interface, below). Judgement: the other debug rows are drawn by the same overlays. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
+| `AiSearchGoal::active`, `AiSearchGoal::count` | None: the access data has no reader. Judgement: the debug overlay masks 0x1 and 0x2 of `endGameFlags` draw them over the battle view. | No stored scenario turns those masks on (the `m` keys of `display-debug-overlay` and `view-overlays` pick other overlays), so the battle comparison never reaches them. A module that draws them is not judged on them. |
+| `Player::messages` | The access data names no presentation reader. Judgement: the debug overlays above draw it. | As the row above: the overlays that read them are not turned on, so the battle comparison never reaches them. |
 
 ### `interface`
 
 | Row | Function and scenarios | Handled |
 | --- | --- | --- |
-| `Unit::f_1f` | the unit information panel in `ui-antinuke-range` | Judgement: the panel reads it for its debug text only, so with the debug masks clear no display depends on it and the comparison never reaches it. |
 | `bits_2a44` | the options panel's opening, layout and click handling in `ui-dialogs`; the battle frame's drawing in `display-debug-overlay` and `ui-debug-keys` | Network state that picks the options panel's lines; the panel is in the `ui-dialogs` recording, where it draws the same items whatever the row holds (the human game is not a network game). |
-| `block` | the options panel's opening in `ui-dialogs` | The options the panel may restore. The recording carries the clicks that change them; the panel's items are in `ui-dialogs`. |
+| `block` | the options panel's opening in `ui-dialogs`; the status panel in `view-overlays` | The options the panel may restore. The recording carries the clicks that change them; the panel's items are in `ui-dialogs`. The status panel reads the unit limit, which the view carries (`PlayerView.maxUnits`). |
 | `g_emptyText` | The `StringRef` constructor, in scenarios with menus and dialogs (`ui-dialogs`, `ui-build-menu`, `ui-share-chat`, `display-tab-menu`, `display-chat-dither`, `ui-scroll-groups`) | A constant, the empty string. No handling needed. |
 | `BroadcastToggleFlags::b0` | No reader in the access data | A key's toggle bit, presentation state of the input: it comes from the input events of the recording. |
-| `AiSearchGoal::*`, `Unit::f_3b`, `Player::messages` | The access data names no presentation reader (`Unit::f_3b` is read by the weapons) | Debug overlays, not turned on by any scenario, as for `battle`. |
+| `AiSearchGoal::*`, `Player::messages` | The access data names no presentation reader | Debug overlays, not turned on by any scenario, as for `battle`. |
 
 ### `frontend`
 
@@ -145,7 +150,7 @@ The 11 menu rows are the ones that matter here: `Player::alliedBy`, `Player::id`
 `Player::rejectReason`, `PlayerInfoEntry::info`, `UnitDef::fbiChecksum`, `UnitDef::norestrict`, `difficulty`, `g_quirks` and
 `sides`. The view says that they are read only by the menus and setup screens, and that the match setup supplies them. The
 `frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, the 275 menu
-frames of `frontend-skirmish` and of `frontend-endgame`, the 126 end-of-game frames of `frontend-endgame` and the 3 of `endgame-army`.
+frames of `frontend-skirmish` and of `frontend-endgame`, the 126 end-of-game frames of `frontend-endgame`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
 
 | Rows | Reached by `frontend`? | Handled |
 | --- | --- | --- |
@@ -159,7 +164,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 111 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 122 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -317,6 +322,7 @@ from comments whose author is the repository's owner or a collaborator, and a pa
 The recording holds a frame's inputs and nothing else, so a frame-driven module cannot reproduce some details of the stored logs. The gate leaves each out of the comparison, and no stored data changes. A verdict says what the `sound` scope left out of a scenario, as in `console-iwin sound: equal (1 tail request left out)`: the counts of tail, scripted qbuild and harness-made requests, so the gap is visible.
 
 - **The stamp of an `input` record** of the UI log. The host stamps an input with the tick of the frame that handles it. The native run stamps an `input T.F` event with the tick it was queued at, the frame before. The gate accepts an `input` record whose two stamps are the frame's tick or the tick before it, and compares the stamp as any other field otherwise: an input delivered later than that differs.
+- **The stamp of a unit list.** The host's `select`, `group` and `groupsel` records are stamped with the tick of the frame that carries them, since the calls take no tick. The native run stamps a `select` with the tick whose end changed the selection, which with `steps_per_frame` above 1 can be a tick with no frame (`view-steps`: `1 select -`, carried by the frame of tick 3). The gate stamps each stored unit list with the tick of the first frame at or after its own (`frame_driven_ui`).
 - **Sounds asked after the last frame** that the `tail` row of `scopes.txt` does not count (`ui-dialogs` has three at tick 61). The gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`).
 - **The tail's sound requests.** A run stops at its last tick, or with `after_end` at its last frame after the end, and draws no frame after it, so the requests made after its last frame (the `tail` row of `scopes.txt`) have no frame to come in: in a game the next frame plays them. The `sound` scope leaves out the tail's requests of both sides and does not compare the tail row, for every scenario by rule.
 - **Scripted qbuild sounds.** The scenario script gives an `order ... qbuild`, and the recording holds no input for it, where a player's order comes through an input a module sees. Of such an order a module sees only a unit of the viewer's (`local_player`, 0 when unset), and a stockpile weapon's build (`MAKENUKE`, `MAKEANTI`) is no queue of units. The `sound` scope leaves out, by `reference/scenarios/<name>.txt` alone, as many `play ADDBUILD` lines stamped at the tick of such an order as there are such orders at that tick from the stored log, so a host line there is a difference. The qbuild of a viewer's unit is compared: `orders-factory`, `orders-air` and `units-transport` leave out nothing. A native proof (`--native`) leaves out no scripted qbuild request: the native run plays the scenario's script, so its host plays them all.

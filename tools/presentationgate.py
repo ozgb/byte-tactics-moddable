@@ -76,9 +76,11 @@ UI_FILE = "ui.txt"
 COMMANDS_FILE = "commands.txt"
 DISPLAY_FILE = "display.txt"
 LIST_FILE = "displaylist.txt"
-FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
+ITEM_SCOPES_FILE = "itemscopes.txt"
+FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE, ITEM_SCOPES_FILE)
 HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE)
 BATTLE_VIEW = (128, 32, 640, 448)
+UNIT_LISTS = ("select", "group", "groupsel")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
 LEFT_OUT = {
@@ -266,13 +268,26 @@ def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None =
 
 
 def frame_driven_ui(stored_ui: str, scopes_text: str) -> str:
-    """The stored UI log without the records stamped after the last frame's tick: no frame follows to carry them (the final
-    tick's `view` record of a run that ends at the tick that ends the match)."""
+    """The stored UI log as a frame-driven presentation can write it: without the records stamped after the last frame's tick,
+    which no frame follows to carry (the final tick's `view` record of a run that ends at the tick that ends the match), and
+    with each unit list stamped with the tick of the first frame at or after its own, since the host's unit list calls take
+    no tick."""
     rows, _ = parse_scopes(scopes_text)
     if not rows:
         raise Error("the recording has no frames")
+    ticks = sorted({row.tick for row in rows})
     last = rows[-1].tick
-    kept = [line for line in stored_ui.splitlines() if not (line.split(" ", 1)[0].isdigit() and int(line.split(" ", 1)[0]) > last)]
+    kept = []
+    for line in stored_ui.splitlines():
+        words = line.split(" ", 2)
+        if words[0].isdigit():
+            tick = int(words[0])
+            if tick > last:
+                continue
+            if len(words) > 1 and words[1] in UNIT_LISTS:
+                carried = next((t for t in ticks if t >= tick), tick)
+                line = " ".join([str(carried), *words[1:]])
+        kept.append(line)
     return "\n".join(kept) + "\n"
 
 
@@ -746,12 +761,11 @@ def saved_put(exe: Path, scenario: Path, game_dir: str | None) -> Iterator[dict[
 def native_run(exe: Path, scenario: Path, game_dir: str | None, feed: Path) -> dict[str, Path]:
     """Play `scenario` natively with a recording and every frame's display list, and keep its outputs in the directory
     `feed`: the files the host is fed in a native proof (a scenario that loads a save plays its saver first)."""
-    collect = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE)
     with saved_put(exe, scenario, game_dir) as put:
-        run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=put, collect=collect, testdisplay="all", testrecord=True)
+        run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=put, collect=FEED_FILES, testdisplay="all", testrecord=True)
         try:
             kept = {}
-            for name in collect:
+            for name in FEED_FILES:
                 if (run / name).is_file():
                     shutil.copyfile(run / name, feed / name)
                     kept[name] = feed / name

@@ -66,7 +66,6 @@ struct Target {
 };
 
 static int s_record = 0;
-static int s_interfaceOverride = 0;
 static int s_sourceWidth, s_sourceHeight;
 static Target* s_cur = nullptr;
 static int s_clipX0, s_clipY0, s_clipX1, s_clipY1;
@@ -1665,10 +1664,7 @@ static void DrawItem(char** w, int n)
     if (TargetFor(w[1], x1, y1) == nullptr)
         return;
     DdTarget(w[1]);
-    if (s_interfaceOverride)
-        DdClip(0, 0, s_cur->width, s_cur->height);
-    else
-        DdClip(x0, y0, x1, y1);
+    DdClip(x0, y0, x1, y1);
     if (strncmp(kind, "sprite", 6) == 0 || strcmp(kind, "lens") == 0) {
         if (n < 9) {
             Skip(kind);
@@ -2054,14 +2050,14 @@ static void RunLine(char* line, int host)
     }
 }
 
-static int s_battleItems = -1;
+static const char* s_interfaceItems = "";
 static char* s_frameLines = nullptr;
 static size_t s_frameUsed = 0;
 static size_t s_frameCapacity = 0;
 
-void DdBattleItems(int count)
+void DdInterfaceItems(const char* ordinals)
 {
-    s_battleItems = count;
+    s_interfaceItems = ordinals;
 }
 
 static int InBattleBox(const char* line)
@@ -2076,41 +2072,36 @@ static int InBattleBox(const char* line)
     return x0 < x1 && y0 < y1 && x0 >= DL_BATTLE_X0 && y0 >= DL_BATTLE_Y0 && x1 <= DL_BATTLE_X1 && y1 <= DL_BATTLE_Y1;
 }
 
+static int IsItemLine(const char* line)
+{
+    return strncmp(line, "frame ", 6) != 0 && strncmp(line, "picture ", 8) != 0 && strncmp(line, "cursor ", 7) != 0
+        && strncmp(line, "bt-display", 10) != 0;
+}
+
 static void RunFrame(char* lines, size_t used)
 {
-    if (DlMatchLoaded() == 0) {
-        for (size_t at = 0; at < used; at += strlen(lines + at) + 1)
-            RunLine(lines + at, 1);
-        return;
-    }
-    size_t terrain = used;
-    for (size_t at = 0; at < used; at += strlen(lines + at) + 1) {
-        if (strncmp(lines + at, "terrain ", 8) == 0) {
-            terrain = at;
-            break;
-        }
-    }
-    int ambiguous = 0;
-    for (size_t at = terrain; at < used; at += strlen(lines + at) + 1) {
-        if (InBattleBox(lines + at))
-            ambiguous++;
-    }
-    int interfaceItems = s_battleItems >= 0 && ambiguous > s_battleItems ? ambiguous - s_battleItems : 0;
-    int seen = 0;
-    for (size_t at = 0; at < used; at += strlen(lines + at) + 1) {
+    const char* next = s_interfaceItems;
+    long ordinal = 0;
+    for (size_t at = 0; at < used;) {
         char* line = lines + at;
-        s_interfaceOverride = 0;
-        if (InBattleBox(line)) {
-            if (at < terrain) {
-                s_interfaceOverride = 1;
-            } else {
-                seen++;
-                s_interfaceOverride = seen > ambiguous - interfaceItems;
+        at += strlen(line) + 1;
+        int forced = 0;
+        if (IsItemLine(line)) {
+            char* end;
+            long wanted = strtol(next, &end, 10);
+            if (end != next && wanted == ordinal) {
+                forced = InBattleBox(line);
+                next = end;
             }
+            ordinal++;
+        }
+        if (forced) {
+            DrawPendingModel();
+            DlForceInterface(1);
         }
         RunLine(line, 1);
+        DlForceInterface(0);
     }
-    s_interfaceOverride = 0;
 }
 
 int DdFeedLine(const char* line)

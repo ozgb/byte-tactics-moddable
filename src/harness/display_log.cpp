@@ -800,6 +800,7 @@ static int s_dropItem = 0;
 static int s_match = 0;
 static int s_scopesOn = 0;
 static DlScopeDigest s_scopes[DL_SCOPE_COUNT];
+static int s_forceInterface = 0;
 
 void DlSetMatch(int loaded)
 {
@@ -821,9 +822,14 @@ void DlLastScopes(DlScopeDigest* out)
     memcpy(out, s_scopes, sizeof s_scopes);
 }
 
+void DlForceInterface(int on)
+{
+    s_forceInterface = on;
+}
+
 static int ScopeOf(const TargetSlot* t, const DlSurface* dst, int offX, int offY)
 {
-    if (strcmp(s_nameBytes + t->name, "screen") != 0)
+    if (s_forceInterface != 0 || strcmp(s_nameBytes + t->name, "screen") != 0)
         return DL_SCOPE_INTERFACE;
     int inside = dst->clipLeft + offX >= DL_BATTLE_X0 && dst->clipTop + offY >= DL_BATTLE_Y0
         && dst->clipRight + 1 + offX <= DL_BATTLE_X1 && dst->clipBottom + 1 + offY <= DL_BATTLE_Y1;
@@ -1434,6 +1440,7 @@ static FILE* s_list = nullptr;
 static char s_digestBuffer[8192];
 static char s_listBuffer[1 << 16];
 static int s_listAll = 0;
+static FILE* s_itemScopes = nullptr;
 static int s_order[kMaxItems];
 
 static int CompareFrom(int ia, int ib, int depth)
@@ -1543,6 +1550,8 @@ void DlFlush()
         fflush(s_digest);
     if (s_list != nullptr)
         fflush(s_list);
+    if (s_itemScopes != nullptr)
+        fflush(s_itemScopes);
 }
 
 void DlClose()
@@ -1551,8 +1560,11 @@ void DlClose()
         fclose(s_digest);
     if (s_list != nullptr)
         fclose(s_list);
+    if (s_itemScopes != nullptr)
+        fclose(s_itemScopes);
     s_digest = nullptr;
     s_list = nullptr;
+    s_itemScopes = nullptr;
     g_dlOn = 0;
 }
 
@@ -1590,6 +1602,25 @@ static void ScopeDigests(const char* line, const char* cursorLine)
         s_scopes[k].ordered = HashEnd(&ordered[k]);
         s_scopes[k].set = HashEnd(&set[k]);
     }
+}
+
+static void WriteItemScopes(unsigned number)
+{
+    if (s_itemScopes == nullptr) {
+        s_itemScopes = fopen("itemscopes.txt", "wb");
+        if (s_itemScopes == nullptr) {
+            host_log("testmode: cannot write itemscopes.txt\n");
+            host_exit(2);
+            return;
+        }
+        fprintf(s_itemScopes, "bt-item-scopes 1\n");
+    }
+    fprintf(s_itemScopes, "%u", number);
+    for (int i = 0; i < s_itemCount; i++) {
+        if (s_match != 0 && s_items[i].scope == DL_SCOPE_INTERFACE)
+            fprintf(s_itemScopes, " %d", i);
+    }
+    fputc('\n', s_itemScopes);
 }
 
 void DlFrameEnd(unsigned number, unsigned tick, unsigned steps, const unsigned char* palette, int list, const DlPicture* cursor,
@@ -1659,6 +1690,8 @@ void DlFrameEnd(unsigned number, unsigned tick, unsigned steps, const unsigned c
             fwrite(s_text + s_items[i].lineOff, 1, (size_t)(s_items[i].end - s_items[i].lineOff), s_list);
         fputs(cursorLine, s_list);
     }
+    if (s_scopesOn != 0 && s_listAll != 0)
+        WriteItemScopes(number);
     s_pictureUsed = 0;
     SnapshotSurfaces();
     s_pixelsChecked = 0;

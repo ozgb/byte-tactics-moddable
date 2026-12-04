@@ -272,6 +272,11 @@ class LeftOut(unittest.TestCase):
         self.assertEqual(self.judged(stored, got_scopes, got_sound), "2 tail requests left out")
         self.assertIsInstance(self.judged(stored, got_scopes, self.sound("5 play X")), gate.Difference)
 
+    def test_a_unit_list_is_stamped_with_the_frame_that_carries_it(self) -> None:
+        stored = "bt-ui 2\n1 view 1\n1 select -\n4 select 2 3\n6 view 2\n7 view 3\n"
+        self.assertEqual(gate.frame_driven_ui(stored, self.scopes([(0, 0), (3, 0), (6, 0)])),
+                         "bt-ui 2\n1 view 1\n3 select -\n6 select 2 3\n6 view 2\n")
+
     def test_a_request_of_a_frame_is_not_a_tail_request(self) -> None:
         stored = gate.Stored(self.scopes([(0, 0), (5, 1)], tail=1), self.sound("5 play A", "6 play B"), None, None, None)
         got_scopes = self.scopes([(0, 0), (5, 0)])

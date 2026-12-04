@@ -5428,7 +5428,7 @@ static void PresentHandOver()
     static PhHeader header;
     PhReadHeader(data, &header);
     PhSetDisplayScan(DdScanLine);
-    PhSetDisplayBattle(DdBattleItems);
+    PhSetDisplayInterface(DdInterfaceItems);
     if (s_feedPath[0] != '\0') {
         const char* error = nullptr;
         feed = PhNativeFeedOpen(s_feedPath, &error);

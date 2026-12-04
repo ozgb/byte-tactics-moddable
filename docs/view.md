@@ -223,7 +223,7 @@ of the controller (`docs/commands.md`).
 |---|---|---|
 | `weapons[k].reload`, `weapons[k].flags` | the reload timer and the flags byte of the unit's weapon slot `k` (0 to 2); bit 0x2 of the flags is the one the unit panel tests | every unit |
 | `weapons[k].stockpile` | the shots the slot has stockpiled | the viewer's own units; 0 for the rest |
-| `nextCargo` | the id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried | every unit |
+| `nextCargo` | the id plus one of the next unit in the chain the unit is on, 0 for the last: for a carried unit the chain is its carrier's cargo; for any other it is the list of the units in its 128 by 128 square of the map (units outside every square share one list), and the unit named may have no row in the view | every unit |
 | `reserved`, `reserved2`, `reserved3` | unused, zero | every unit |
 | `firstOrder2`, `orderCount2` | the unit's second order list (`Unit::list2`), rows of `orders` like `firstOrder` and `orderCount`; `firstOrder2` is 0 when the count is 0 | the controller's units; 0 for the rest |
 

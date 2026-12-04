@@ -529,7 +529,7 @@ struct ViewWeaponSlot {
 struct ViewUnitMore {
     // The weapon slots, for every unit.
     ViewWeaponSlot weapons[VIEW_WEAPON_SLOTS];
-    // The id plus one of the next unit in the carrier's chain of cargo, 0 for the last or a unit not carried.
+    // The id plus one of the next unit in the chain this unit is on, 0 for the last: the carrier's cargo for a carried unit, else the units of its 128 by 128 square of the map, where the next may have no row in the view.
     unsigned short nextCargo;
     // Unused, zero.
     unsigned short reserved;

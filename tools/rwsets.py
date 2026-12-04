@@ -11,9 +11,10 @@ the flags CMake uses (from compile_commands.json), as `-fsyntax-only -Xclang
 -ast-dump=json`, and walks the JSON syntax tree in Python, so no C++ tool has to
 be built. libtooling was not needed: the dump has the referenced declaration of
 every name, the type of every expression and the cast kinds, which is all the
-reads, writes and calls need. Nothing is compiled or linked. The default build
-directory is configured on first use with `-DBT_COMPILE_ONLY=ON
--DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; any directory configured that way works.
+reads, writes and calls need. Nothing is compiled or linked. A build directory
+without compile_commands.json is configured to get one: with
+`-DBT_COMPILE_ONLY=ON` when it has no CMakeCache.txt yet, and otherwise by
+adding only `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, so a game build stays one.
 Needs LLVM 22.1.8 (cmake/clang-cl-i686.cmake). --check regenerates the file in
 memory, writes nothing and exits 1 with the first differing lines when it
 differs from the committed file.
@@ -279,12 +280,13 @@ def view_target(pointer: dict) -> str | None:
 
 
 def configure(build_dir: Path) -> None:
-    """Configure build_dir for the modern build with a compilation database."""
-    env = dict(os.environ, BT_NO_ORIG="1", BT_NO_GHIDRA="1", BT_NO_ZLIB="1")
-    subprocess.run(["cmake", "-S", str(ROOT), "-B", str(build_dir), "-G", "Ninja",
-                    "-DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-i686.cmake", "-DBT_COMPILE_ONLY=ON",
-                    "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"], check=True, cwd=ROOT, env=env,
-                   stdout=subprocess.DEVNULL)
+    """Give build_dir a compilation database; only a directory not configured yet becomes compile-only."""
+    command = ["cmake", "-S", str(ROOT), "-B", str(build_dir), "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
+    env = None
+    if not (ROOT / build_dir / "CMakeCache.txt").exists():
+        command += ["-G", "Ninja", "-DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-i686.cmake", "-DBT_COMPILE_ONLY=ON"]
+        env = dict(os.environ, BT_NO_ORIG="1", BT_NO_GHIDRA="1", BT_NO_ZLIB="1")
+    subprocess.run(command, check=True, cwd=ROOT, env=env, stdout=subprocess.DEVNULL)
 
 
 def compile_commands(build_dir: Path, only: list[str]) -> list[tuple[str, list[str], str]]:

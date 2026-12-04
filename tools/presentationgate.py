@@ -1007,6 +1007,14 @@ def main() -> int:
     if args.check == args.list:
         ap.error("give --check or --list")
     try:
+        if args.check and args.module is not None:
+            try:
+                contain.require()
+            except contain.Refused as e:
+                print(f"presentationgate: {e}", file=sys.stderr)
+                if args.out is not None:
+                    write_result(args.out, {"format": 1, "error": "the gate stopped with an error", "reason": "host-runtime"})
+                return 2
         have = recorded()
         names = args.scenarios or have
         missing = [n for n in names if n not in have]
@@ -1027,14 +1035,6 @@ def main() -> int:
         import reference
         if args.out is not None and args.module is None:
             ap.error("--out needs --module")
-        if args.module is not None:
-            try:
-                contain.require()
-            except contain.Refused as e:
-                print(f"presentationgate: {e}", file=sys.stderr)
-                if args.out is not None:
-                    write_result(args.out, {"format": 1, "error": "the gate stopped with an error", "reason": "host-runtime"})
-                return 2
         results = check_results(args.exe, args.game_dir, names, tuple(args.scope or SCOPES), args.native, args.module, args.jobs,
                                 reference.run_slot)
         ok, lines = report(names, results)

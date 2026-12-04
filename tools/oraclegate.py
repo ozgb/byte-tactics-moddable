@@ -204,11 +204,12 @@ def confined_wine(argv: list[str], work: Path | None, read_only: tuple[Path, ...
     if not contain.enabled() or work is None:
         return argv, None
     env = {**CONTAINED_WINE_ENV, "WINEPREFIX": str(work / "prefix"), "WINEARCH": os.environ.get("WINEARCH", "win32")}
-    return contain.command(argv, work=work, read_only=read_only, env=env)
+    return contain.command(argv, work=work, read_only=read_only, env=env, link=("prefix/drive_c",),
+                           writable=[f"prefix/{name}" for name in playtest.PREFIX_WRITTEN])
 
 
 def contained_work(directory: Path) -> Path | None:
-    """The writable directory of the contained replayer runs, with a copy of the template Wine prefix in it; None when containment is off."""
+    """The directory the contained replayer runs get a writable copy of, with a copy of the template Wine prefix in it; None when containment is off."""
     if not contain.enabled():
         return None
     shutil.rmtree(directory, ignore_errors=True)
@@ -228,6 +229,8 @@ def preflight(build: Path, work: Path | None = None, runtime: Path | None = None
                            cwd=work or ROOT, timeout=PREFLIGHT_TIMEOUT)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise HostFault("host-runtime", f"wine could not start {REPLAYER}: {e}") from None
+    if env is not None and (problem := contain.outcome(work)):
+        raise HostFault("host-runtime", f"wine could not start {REPLAYER}: {problem}")
     if REPLAYER_USAGE not in r.stdout:
         reason = "host-replayer" if WINE_MISSING_REPLAYER.search(r.stdout + r.stderr) else "host-runtime"
         raise HostFault(reason, f"wine could not start {REPLAYER} (exit {r.returncode}): {(r.stdout + r.stderr).strip()[-MESSAGE_LIMIT:]}")
@@ -350,7 +353,8 @@ def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> 
 
 def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
     """Start the game on a ten-tick scenario. The reason and class of the refusal when the loader refuses the module (from the
-    modulestop.txt the host writes, never from the log), None when the game gets through the load."""
+    modulestop.txt the host writes, never from the log), None when the game gets through the load. A run that fails without a
+    refusal keeps its directory, which logs/probe.txt names; one that hit a cap of the container is a HostFault."""
     scenario = work / "probe.txt"
     scenario.write_text(PROBE)
     cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario), "--collect", REFUSAL_FILE]
@@ -367,9 +371,12 @@ def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
             text = read_log(files[0])
             (work / "logs" / REFUSAL_FILE).write_text(text)
             found = refusal(text)
-        shutil.rmtree(ROOT / run[1], ignore_errors=True)
     if r.returncode != 0 and found is None:
+        if contain.CAP_REASON in r.stdout:
+            raise HostFault("host-runtime", f"the probe run hit a cap of the container (log: {work / 'logs/probe.txt'})")
         raise Error(f"the probe run failed without a refusal of the loader (log: {work / 'logs/probe.txt'})")
+    if run:
+        shutil.rmtree(ROOT / run[1], ignore_errors=True)
     return found if r.returncode != 0 else None
 
 
@@ -602,7 +609,8 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
                 code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, env=env, cwd=work or ROOT, timeout=REPLAY_TIMEOUT).returncode
         except subprocess.TimeoutExpired:
             code = None
-        recordings[replay.recording_name(path, RECORDINGS)] = parse_replay(read_log(log), code)
+        capped = work is not None and code is not None and contain.outcome(work) is not None
+        recordings[replay.recording_name(path, RECORDINGS)] = {"status": "failed", "reason": "host-runtime"} if capped else parse_replay(read_log(log), code)
     return build_recordings_result(subsystem, module, kit, recordings, None, time.time() - started, budgets)
 
 

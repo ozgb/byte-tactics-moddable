@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T14:30:06+00:00",
- "interfaces": 162,
+ "generated": "2026-12-04T18:41:07+00:00",
+ "interfaces": 164,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -775,22 +775,22 @@
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 12,
+    "total": 13,
     "open": []
    },
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "6eb76c1",
-     "round": 23,
-     "at": "2026-12-04T10:53:01Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7409320311"
+     "head": "c60ca4d",
+     "round": 30,
+     "at": "2026-12-04T18:10:42Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7420030224"
     },
     "completeness": {
-     "head": "436abba",
-     "round": 4,
-     "at": "2026-12-04T03:45:05Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7400414009"
+     "head": "27c9bf2",
+     "round": 5,
+     "at": "2026-12-04T16:23:36Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7417340344"
     }
    }
   },
@@ -1066,5 +1066,20 @@
    "sound"
   ]
  },
- "kit_loose": []
+ "kit_loose": [
+  {
+   "number": 1588,
+   "title": "Spec: host-display keeps a shadow 3.1c can remake",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1588",
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1590,
+     "title": "Add: Mark a shadow made again in the display list",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1590",
+     "claimed": true
+    }
+   ]
+  }
+ ]
 }

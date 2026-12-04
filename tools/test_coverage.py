@@ -455,12 +455,12 @@ class UnstableTest(unittest.TestCase):
         unstable = {("economy", *self.RESET): self.REASON} if marked else None
         return cov.summarize(EXPORT, KEY, NAME, None, unstable)[0]
 
-    def test_marked_function_lines_and_branches_are_left_out_of_the_totals(self):
+    def test_marked_function_is_left_out_of_the_totals(self):
         plain, marked = self.totals(False)["economy"], self.totals()["economy"]
         self.assertEqual((plain.lines, plain.lines_hit, plain.branches, plain.branches_covered), (7, 5, 4, 1))
         self.assertEqual((marked.lines, marked.lines_hit, marked.branches, marked.branches_covered), (2, 0, 2, 0))
-        for attr in ("functions", "functions_entered"):
-            self.assertEqual(getattr(marked, attr), getattr(plain, attr))
+        self.assertEqual((plain.functions, plain.functions_entered), (2, 1))
+        self.assertEqual((marked.functions, marked.functions_entered), (1, 0))
         self.assertEqual(marked.unstable, [self.RESET])
         self.assertEqual(self.totals()["units"], self.totals(False)["units"])
 
@@ -475,6 +475,22 @@ class UnstableTest(unittest.TestCase):
         self.assertEqual(back["economy"].unstable, [self.RESET])
         self.assertEqual(back["economy"].never_entered, self.totals()["economy"].never_entered)
         self.assertEqual(cov.unstable_keys(back), {("economy", *self.RESET): self.REASON})
+
+    def test_a_marked_function_changes_no_count_whether_or_not_a_run_enters_it(self):
+        key = ("economy", "Never", "src/game/economy.cpp", "?Never@@YAXXZ")
+        entered = {"data": [{"functions": [dict(f, count=3) if f["name"] == key[3] else f
+                                           for f in EXPORT["data"][0]["functions"]]}]}
+        marks = {key: self.REASON}
+        without = cov.summarize(EXPORT, KEY, NAME, None, marks)[0]["economy"]
+        with_it = cov.summarize(entered, KEY, NAME, None, marks)[0]["economy"]
+        self.assertEqual(cov.compare({"economy": with_it}, {"economy": without}), ([], []))
+        self.assertEqual(without.never_entered, [])
+        self.assertEqual(cov.unmatched_unstable(marks, {"economy": without}), "")
+
+    def test_the_cd_fade_timer_callbacks_are_marked_unstable_in_the_baseline(self):
+        keys = cov.unstable_keys(cov.read_csv(cov.OUT))
+        for name in ("OnCdFadeTimer", "OnNextTrackTimer"):
+            self.assertIn("timer", keys[("presentation", name, "src/sound/cd_audio.cpp", f"?{name}@@YGXPAX@Z")])
 
     def test_unmatched_marker_is_an_error(self):
         want = {("economy", *self.RESET): self.REASON}
@@ -491,6 +507,12 @@ class UnstableTest(unittest.TestCase):
         reason = cov.unstable_keys(cov.read_csv(cov.OUT))[("presentation", "MouseThreadProc", "src/gui/mouse.cpp",
                                                            "?MouseThreadProc@@YAXH@Z")]
         self.assertIn("wall-clock", reason)
+
+    def test_every_main_thread_blit_lock_wait_is_marked_unstable_in_the_baseline(self):
+        keys = cov.unstable_keys(cov.read_csv(cov.OUT))
+        for name, file in (("Lock", "src/graphics/palette.cpp"), ("Lock", "src/graphics/pcx.cpp"),
+                           ("Lock", "src/graphics/surface.cpp"), ("LockMain", "src/gui/mouse.cpp")):
+            self.assertIn("another thread holds it", keys[("presentation", name, file, f"?{name}@@YGJXZ")])
 
     def test_gui_message_functions_are_marked_unstable_in_the_baseline(self):
         keys = cov.unstable_keys(cov.read_csv(cov.OUT))
@@ -1047,6 +1069,115 @@ class ChooseTier(unittest.TestCase):
             scenario = Path(d) / "s.txt"
             scenario.write_text("player0.side core\nplayer1.side arm\nplayer1.name x\n")
             self.assertEqual(cov.scenario_players(scenario), 2)
+
+
+class FallReportTest(unittest.TestCase):
+    KEY = {("src/game/a.cpp", n): "game" for n in ("F", "G", "H")}
+    NAME = {n: {"game"} for n in ("F", "G", "H")}
+
+    def totals(self, functions):
+        return cov.summarize({"data": [{"functions": functions}]}, self.KEY, self.NAME)[0]
+
+    def function(self, name, start, unhit=None, count=1, size=6, taken=(1, 1)):
+        regions = [region(start, 1, start + size - 1, 2, count)]
+        if unhit:
+            regions.append(region(start + unhit[0] - 1, 20, start + unhit[1], 9, 0))
+        branches = [[start + 1, 5, start + 1, 9, taken[0], taken[1], 0, 0, 4]] if count else \
+            [[start + 1, 5, start + 1, 9, 0, 0, 0, 0, 4]]
+        return entry(f"?{name}@@YAXXZ", "src/game/a.cpp", count, regions, branches)
+
+    def report(self, before, after):
+        with tempfile.TemporaryDirectory() as d:
+            out, functions = Path(d) / "coverage.csv", Path(d) / "coverage_functions.csv"
+            old = self.totals(before)
+            cov.write_csv(old, out)
+            cov.write_functions(old, functions)
+            old = cov.read_csv(out)
+            new = self.totals(after)
+            falls = cov.compare(old, new)[0]
+            return falls, cov.fallen_functions(falls, old, new, functions)
+
+    def test_spans_round_trip(self):
+        self.assertEqual(cov.spans([0, 2, 3, 4, 9]), "0 2-4 9")
+        self.assertEqual(cov.read_spans("0 2-4 9"), (0, 2, 3, 4, 9))
+        self.assertEqual(cov.read_spans(""), ())
+
+    def test_lost_lines_and_sides_are_named_where_the_function_now_stands(self):
+        falls, text = self.report([self.function("F", 10)], [self.function("F", 40, unhit=(2, 4), taken=(1, 0))])
+        self.assertEqual(len(falls), 2)
+        self.assertIn("F (src/game/a.cpp): lines 6/6 -> 3/6, branch sides 2/2 -> 1/2", text)
+        self.assertIn("lines no longer hit: 42-44", text)
+        self.assertIn("sides no longer taken: 41:5 false", text)
+
+    def test_a_function_that_only_moved_is_not_named(self):
+        _, text = self.report([self.function("F", 10), self.function("G", 20)],
+                              [self.function("F", 90), self.function("G", 20, unhit=(2, 5))])
+        self.assertNotIn("F (src/game/a.cpp)", text)
+        self.assertIn("G (src/game/a.cpp)", text)
+
+    def test_a_function_no_longer_entered_is_named(self):
+        _, text = self.report([self.function("F", 10), self.function("G", 20)],
+                              [self.function("F", 10), self.function("G", 20, count=0)])
+        self.assertIn("G (src/game/a.cpp): no longer entered, had 6 lines hit and 2 branch sides taken", text)
+
+    def test_resized_and_new_functions_are_named(self):
+        _, text = self.report([self.function("F", 10)],
+                              [self.function("F", 10, size=8, unhit=(2, 7)), self.function("G", 30, unhit=(1, 5)),
+                               self.function("H", 50, count=0)])
+        self.assertIn("F (src/game/a.cpp): changed size, more unhit or a lower share hit: lines 6/6 -> 2/8", text)
+        self.assertIn("G (src/game/a.cpp): new, lines 1/6", text)
+        self.assertIn("H (src/game/a.cpp): new and never entered", text)
+
+    def test_a_shrunk_function_with_a_lower_share_hit_is_named(self):
+        falls, text = self.report([self.function("F", 10, size=20, unhit=(2, 6))],
+                                  [self.function("F", 10, size=12, unhit=(2, 6))])
+        self.assertEqual([f.split()[:2] for f in falls], [["game", "lines:"]])
+        self.assertIn("F (src/game/a.cpp): changed size, more unhit or a lower share hit: lines 15/20 -> 7/12", text)
+
+    def test_a_shrunk_function_that_lost_nothing_by_share_is_not_named(self):
+        _, text = self.report([self.function("F", 10, size=20, unhit=(2, 6)), self.function("G", 40)],
+                              [self.function("F", 10, size=10, unhit=(2, 3)), self.function("G", 40, unhit=(2, 5))])
+        self.assertNotIn("F (src/game/a.cpp)", text)
+
+    def test_a_per_function_file_of_another_measurement_is_said(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, functions = Path(d) / "coverage.csv", Path(d) / "coverage_functions.csv"
+            cov.write_functions(self.totals([self.function("F", 10, unhit=(1, 5))]), functions)
+            cov.write_csv(self.totals([self.function("F", 10)]), out)
+            old, new = cov.read_csv(out), self.totals([self.function("F", 10, unhit=(1, 5))])
+            text = cov.fallen_functions(cov.compare(old, new)[0], old, new, functions)
+        self.assertIn("not of the same measurement", text)
+
+    def test_unstable_functions_are_not_in_the_per_function_file(self):
+        key = ("game", "F", "src/game/a.cpp", "?F@@YAXXZ")
+        totals = cov.summarize({"data": [{"functions": [self.function("F", 10)]}]}, self.KEY, self.NAME,
+                               unstable={key: "unstable: test"})[0]
+        self.assertEqual(totals["game"].details, {})
+
+    def test_check_writes_the_file_and_prints_the_lost_lines(self):
+        with tempfile.TemporaryDirectory() as d:
+            exe = Path(d) / "TotalA.exe"
+            exe.write_bytes(b"")
+            (Path(d) / cov.LIVE_COUNTERS).write_text("?F@@YAXXZ\n")
+            export = {"data": [{"functions": [self.function("F", 10)]}]}
+            saved = (cov.export, cov.read_subsystems, cov.OUT, cov.FUNCTIONS, sys.argv)
+            cov.export = lambda exe, profdata: export
+            cov.read_subsystems = lambda: (self.KEY, self.NAME)
+            cov.OUT, cov.FUNCTIONS = Path(d) / "coverage.csv", Path(d) / "coverage_functions.csv"
+            base = ["coverage.py", "--exe", str(exe), "--from", "x.profdata"]
+            try:
+                sys.argv = base + ["--write"]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cov.main()
+                self.assertTrue(cov.FUNCTIONS.is_file())
+                export["data"][0]["functions"] = [self.function("F", 10, unhit=(2, 5))]
+                sys.argv = base + ["--check"]
+                with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as raised:
+                    cov.main()
+                self.assertIn("coverage fell:", str(raised.exception))
+                self.assertIn("lines no longer hit: 12-15", str(raised.exception))
+            finally:
+                cov.export, cov.read_subsystems, cov.OUT, cov.FUNCTIONS, sys.argv = saved
 
 
 if __name__ == "__main__":

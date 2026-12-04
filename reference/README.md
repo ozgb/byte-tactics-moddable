@@ -381,6 +381,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
 | view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
 | view-pause-pieces | The Pass | 2 | 260 | Four self-destructed units' exploded pieces, with trail bits, in frames the Pause key stops, in frames |
+| view-shadow-again | The Pass | 2 | 40 | The in-game options turn the shadows off and Undo Changes turns them back on: kept pictures whose shadow is made again from the frame's pose (the display list's `r`), in frames |
 | view-speed | The Pass | 2 | 80 | The speed keys raise and lower the game speed with the status panel up: the panel's speed, the chat lines and the UI log's `speed` records, in frames |
 | view-steps | Mounds of Mars | 2 | 120 | The Mars flamethrowers with `steps_per_frame 3`: the particles and the burning feature step several ticks a drawn frame, in frames |
 | view-steps-pieces | The Pass | 2 | 261 | Four self-destructed units' exploded pieces with `steps_per_frame 3`, in frames |
@@ -516,6 +517,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
 | view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-shadow-again | left out | has `input` lines: it needs the presentation |
 | view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
 | view-steps-pieces | judged | - |

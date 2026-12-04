@@ -638,7 +638,7 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
         attrs[n++] = 'h';
     if ((typeFlags & 0x81000) != 0)
         attrs[n++] = 'v';
-    if (strcmp(kind, "model") == 0 && !rebuild && picture != nullptr && (owner->flags & 0x20000000) != 0 && state->shadow == nullptr
+    if (kind[0] == 'm' && !rebuild && picture != nullptr && (owner->flags & 0x20000000) != 0 && state->shadow == nullptr
         && (g_game->visualFlags & 4) != 0 && (typeFlags & 0x42000000) == 0
         && (owner->unitDefIndex != 0 || (short)(owner->pos_y >> 16) >= g_game->seaLevel))
         attrs[n++] = 'r';

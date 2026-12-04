@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T19:41:07+00:00",
- "interfaces": 165,
+ "generated": "2026-12-04T20:41:06+00:00",
+ "interfaces": 166,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -753,7 +753,7 @@
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1287,
@@ -763,6 +763,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 113,
+     "title": "Implementer: impl/presentation-battle",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/113",
+     "live": true
+    },
     {
      "number": 96,
      "title": "Spec: Battle view of the presentation module",

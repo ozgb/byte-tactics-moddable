@@ -180,9 +180,10 @@ The contained process sees:
 - the host's system directories (`/usr`, and the `/etc` files of the loader, users, name service, time zone and Wine's
   alternatives), read-only, and so everything installed there; and a `/tmp`, `/proc` and `/dev` of its own;
 - one writable directory: a copy, in memory, of the run's own directory with the game directory and the Wine prefix. On
-  the scenario route the runtime, the module and the scenario are in that directory. Small files are copies, so the process
-  can change them (a change reaches no other run, and no host file); the larger files and the Wine system tree are links to
-  the host's files, which are mounted read-only. The game data is linked the same way;
+  the scenario route the runtime, the module and the scenario are in that directory; on the replayer route it holds the
+  prefix alone, taken straight from the host's template prefix, with no copy of it made on the host's disk first. Small
+  files are copies, so the process can change them (a change reaches no other run, and no host file); the larger files and
+  the Wine system tree are links to the host's files, which are mounted read-only. The game data is linked the same way;
 - read-only, at their own paths, on the replayer route: the runtime directory (the replayer, the loader library, the
   manifest and the module) and the recording; the game directory on both routes;
 - an empty environment but the Wine variables of the run, no capabilities, no further user namespace, and no network: its
@@ -238,7 +239,9 @@ and a presentation gate two runs at once unless told otherwise (up to 6 GiB). Wh
 the run's directory is itself on a tmpfs, up to 3 GiB a run until it is deleted.
 
 When the containers cannot be set up (no `bwrap`, user namespaces refused, or any other start failure) the gate runs nothing
-and answers with an error and `reason: host-runtime`.
+and answers with an error and `reason: host-runtime`. So a host that refuses the container runs no module and answers
+`host-runtime`: it needs unprivileged user namespaces that may mount a tmpfs, and having `bwrap` is not enough (GitHub's
+`ubuntu-26.04` runner refused that mount with "operation not permitted" in December 2026).
 
 What containment does not cover: the process still holds the compiled engine and the game data it needs, so a module can read
 them (the engine is the reference's, not the stored values; the retail data is the host's own copy). The module can still

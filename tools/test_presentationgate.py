@@ -891,5 +891,25 @@ class RunErrors(unittest.TestCase):
         self.assertFalse(ok)
 
 
+class Containment(unittest.TestCase):
+    def test_no_container_runs_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            module = Path(tmp) / "m.wasm"
+            module.write_bytes(b"\0asm\1\0\0\0")
+            exe = Path(tmp) / "TotalA.exe"
+            exe.write_bytes(b"x")
+            out = Path(tmp) / "out"
+            out.mkdir()
+            argv = ["presentationgate.py", "--check", "--tier", "--module", str(module), "--exe", str(exe), "--out", str(out)]
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(gate.noorig, "refuse"), \
+                    mock.patch.object(gate.contain.shutil, "which", return_value=None), mock.patch.object(gate.contain, "_checked", False), \
+                    mock.patch.object(gate, "check_results") as ran:
+                self.assertEqual(gate.main(), 2)
+            ran.assert_not_called()
+            self.assertEqual(json.loads((out / "result.json").read_text()),
+                             {"format": 1, "error": "the gate stopped with an error", "reason": "host-runtime"})
+            self.assertNotEqual(os.environ.get("BT_CONTAIN"), "1")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -48,6 +48,7 @@ the module, the host check failed or the arguments were wrong.
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -55,6 +56,8 @@ import sys
 import time
 from pathlib import Path
 
+import contain
+import playtest
 import reference
 import replay
 import wasm_modules
@@ -94,6 +97,7 @@ HOST_ERRORS = {
     "host-runtime": "the host could not start the replayer: wine or the wasmtime runtime did not start (a fault of the host, not of the module)",
     "host-replayer": "the host's build has no replay_native_test.exe (a fault of the host, not of the module)",
 }
+CONTAINED_WINE_ENV = {"WINEDLLOVERRIDES": "mscoree,mshtml=", "WINEDEBUG": "-all"}
 WINE_MISSING_REPLAYER = re.compile(r"^wine: cannot find .*" + re.escape(REPLAYER), re.M | re.I)
 WINE_FAULT = re.compile(r"^(?:wine: |wineserver: |wine client error)", re.M)
 RUNTIME_FAULT = re.compile(r"cannot load \S*wasmtime_host\.dll$|\S*wasmtime_host\.dll has no export \S+$")
@@ -191,17 +195,37 @@ def prepare_replay_runtime(build: Path, subsystem: str, module: Path, directory:
     shutil.copy2(build / "wasmtime_host.dll", directory / "wasmtime_host.dll")
     shutil.copy2(manifest, directory / "modules.json")
     shutil.copyfile(module, directory / f"{subsystem}.wasm")
+    shutil.copy2(build / REPLAYER, directory / REPLAYER)
     return directory / f"{subsystem}.wasm"
 
 
-def preflight(build: Path) -> None:
+def confined_wine(argv: list[str], work: Path | None, read_only: tuple[Path, ...] = ()) -> tuple[list[str], dict[str, str] | None]:
+    """`argv` and the environment to run it with: in the container (the directory `work` writable, with the prefix `work`/prefix) when containment is on, as is otherwise."""
+    if not contain.enabled() or work is None:
+        return argv, None
+    env = {**CONTAINED_WINE_ENV, "WINEPREFIX": str(work / "prefix"), "WINEARCH": os.environ.get("WINEARCH", "win32")}
+    return contain.command(argv, work=work, read_only=read_only, env=env)
+
+
+def contained_work(directory: Path) -> Path | None:
+    """The writable directory of the contained replayer runs, with a copy of the template Wine prefix in it; None when containment is off."""
+    if not contain.enabled():
+        return None
+    shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir(parents=True)
+    contain.reflink_copy(playtest.template_prefix(), directory / "prefix")
+    return directory
+
+
+def preflight(build: Path, work: Path | None = None, runtime: Path | None = None) -> None:
     """Refuse to start, with a HostFault, when the build has no replayer or wasmtime DLL, or wine cannot start the replayer (its usage line)."""
     for name, reason in ((REPLAYER, "host-replayer"), ("wasmtime_host.dll", "host-runtime")):
         if not (build / name).is_file():
             raise HostFault(reason, f"the build has no {name}: build the replay_native_test and wasm_runtime targets")
     try:
-        r = subprocess.run(["wine", str(build / REPLAYER)], capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL,
-                           cwd=ROOT, timeout=PREFLIGHT_TIMEOUT)
+        cmd, env = confined_wine(["wine", str((runtime or build) / REPLAYER)], work, (runtime,) if runtime else ())
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, env=env,
+                           cwd=work or ROOT, timeout=PREFLIGHT_TIMEOUT)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise HostFault("host-runtime", f"wine could not start {REPLAYER}: {e}") from None
     if REPLAYER_USAGE not in r.stdout:
@@ -562,17 +586,20 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
     files = recording_files(subsystem)
     if not files:
         raise Error(f"tests/replay/{subsystem}/ has no recordings")
-    preflight(build)
     wasm = prepare_replay_runtime(build, subsystem, module, out / "runtime", manifest)
+    work = contained_work(out / "contain")
+    preflight(build, work, wasm.parent if work else None)
     (out / "logs/recordings").mkdir(parents=True)
     recordings = {}
     for path in files:
-        cmd = ["wine", str(build / REPLAYER), "--wasm", str(wasm), *([] if budgets else ["--no-budgets"]), str(path.relative_to(ROOT))]
+        cmd = ["wine", str((wasm.parent if work else build) / REPLAYER), "--wasm", str(wasm), *([] if budgets else ["--no-budgets"]),
+               str(path if work else path.relative_to(ROOT))]
+        cmd, env = confined_wine(cmd, work, (wasm.parent, path))
         log = out / "logs/recordings" / path.relative_to(RECORDINGS / subsystem)
         log.parent.mkdir(parents=True, exist_ok=True)
         try:
             with log.open("w") as f:
-                code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, cwd=ROOT, timeout=REPLAY_TIMEOUT).returncode
+                code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, env=env, cwd=work or ROOT, timeout=REPLAY_TIMEOUT).returncode
         except subprocess.TimeoutExpired:
             code = None
         recordings[replay.recording_name(path, RECORDINGS)] = parse_replay(read_log(log), code)
@@ -651,6 +678,10 @@ def main() -> int:
     manifest = args.manifest.resolve() if args.manifest else MANIFEST
     (args.out / "result.json").unlink(missing_ok=True)
     try:
+        try:
+            contain.require()
+        except contain.Refused as e:
+            raise HostFault("host-runtime", str(e)) from None
         if args.recordings_only or blocked(args.subsystem, manifest):
             if args.full:
                 ap.error(f"{args.subsystem}'s manifest entry is blocked: no scenario can load its module, so it is judged on its recordings alone")

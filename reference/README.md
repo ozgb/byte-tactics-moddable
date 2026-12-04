@@ -63,7 +63,9 @@ out the bytes the format takes from the clock or from uninitialised memory) and 
 `tools/reference.py` (`--check`, `--traces`, and the tools that play the suite) plays every scenario with no `load`
 line first, then the loading ones; it copies the saving run's `savegame/harness.sav` and `savegame/harness.opt` out
 of its game copy and places them in the loading run's own game copy before that exe starts (both files are removed
-from a game copy first, so a file of the install never stands in). The two runs are separate processes. A loading
+from a game copy first, so a file of the install never stands in). The two runs are separate processes. Once the
+loading run has loaded the game, its map name, which the presentation recording's load record and the display
+log's `terrain` items carry, is the saved game's. A loading
 scenario whose saving scenario is not played, fails, or writes no save or no options file fails, with a message that
 names both. `tools/tracediff.py` does both steps for a scenario with a `load` line.
 

@@ -2227,8 +2227,10 @@ void __stdcall HarnessLoadRadarEnd()
 
 void HarnessLoadEnded()
 {
+    if (HarnessTestMode() && s_loadLine != 0)
+        strcpy(s_map, ScenarioTable()->mapName);
     if (HarnessTestMode() && !s_frontend)
-        PrMatchLoaded(s_loadLine != 0 ? ScenarioTable()->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
+        PrMatchLoaded(s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
                       (int)g_game->difficulty, (int)g_game->players_1b63[g_game->playerIndex].info.get()->side);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];

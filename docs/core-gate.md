@@ -350,6 +350,9 @@ data words at 0x30000 to 0x3000c and the eight slots, and does in one slot what 
 | `import_buffer_size` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldString` of it with `size` 0 | `import TdfRecord_GetFieldString: the buffer size is below 1` |
 | `import_buffer_past` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldString` of it with a buffer of 5 bytes 4 below the memory's end | `import TdfRecord_GetFieldString: the buffer runs past the module memory` |
 | `import_string_past` | `TdfFile_LoadFile` of a path whose bytes run to the memory's last byte with no 0 | `import TdfFile_LoadFile: a string runs past the module memory` |
+| `import_string_long` | `TdfFile_LoadFile` of a path of 65537 bytes before its 0 | `import TdfFile_LoadFile: a string is longer than 65536 bytes` |
+| `import_path_past` | `BuildDataPath` of a buffer 4 bytes below the memory's end, from `gamedata`, `meteor` and `tdf` | `import BuildDataPath: the path runs past the module memory` |
+| `import_default_past` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldString` of it with a buffer of 4 bytes at the memory's end and a default of 5 bytes | `import TdfRecord_GetFieldString: the default runs past the module memory` |
 | `import_null_handle` | `TdfRecord_GetFieldInt` of handle 0 | `import TdfRecord_GetFieldInt: null handle` |
 | `import_unknown_handle` | `TdfFile_LoadFile` issues handle 1, then `TdfRecord_GetFieldInt` of handle 2 | `import TdfRecord_GetFieldInt: unknown handle 2` |
 | `import_stale_handle` | the first call keeps handle 1 in a static, the second passes it back: the table was cleared when the first returned | `import TdfRecord_GetFieldInt: unknown handle 1` |

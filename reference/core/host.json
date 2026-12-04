@@ -55,6 +55,27 @@
   "results": [
    ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfFile_LoadFile: a string runs past the module memory"}]
   ]},
+ {"name": "import_string_long",
+  "calls": [
+   ["replay", "host/import_string_long.txt", "host/wind_meteors_import_string_long.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfFile_LoadFile: a string is longer than 65536 bytes"}]
+  ]},
+ {"name": "import_path_past",
+  "calls": [
+   ["replay", "host/import_path_past.txt", "host/wind_meteors_import_path_past.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import BuildDataPath: the path runs past the module memory"}]
+  ]},
+ {"name": "import_default_past",
+  "calls": [
+   ["replay", "host/import_default_past.txt", "host/wind_meteors_import_default_past.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "import", "modules": ["wind_meteors"], "message": "import TdfRecord_GetFieldString: the default runs past the module memory"}]
+  ]},
  {"name": "import_null_handle",
   "calls": [
    ["replay", "host/import_null_handle.txt", "host/wind_meteors_import_null_handle.wasm"]

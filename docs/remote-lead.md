@@ -80,6 +80,8 @@ BT_ROLE=lead BT_LEAD_NAME=lead-c claude
 
 Then type `/lead`. It reads its notes, picks up issues, claims them as `lead-c` and opens pull requests; leave it running. Set `BT_LEAD_LANE=<parent issue>` as well if the human gives you a lane.
 
+A major architecture decision (`docs/team.md`, "Major architecture decisions") is the repository owner's. Your lead may recommend, and may pass on what you think, but the decision is made only when the owner answers; your answer relayed by your lead does not count by itself.
+
 The [bwai sandbox](https://github.com/ozgb/bubblewrap-ai) is recommended: run the same command inside it. Without it, Claude Code asks before each command it runs.
 
 To stop for good, first tell it to release the issues it holds, so another lead can take them.

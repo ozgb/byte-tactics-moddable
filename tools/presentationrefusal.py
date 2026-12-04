@@ -2,7 +2,8 @@
 
 The host writes the refusal that ended a run to refusal.txt in the run directory, and a frame too big for the scratch area to
 failure.txt; nothing is read from the log, which holds the module's own strings. `canonical` cuts a refusal to the forms listed
-here, so no name or number of the module's crosses; TOO_BIG is the one form of failure.txt, whose numbers are the host's."""
+here, so no name or number of the module's crosses; TOO_BIG is the one form of failure.txt, whose numbers are the host's.
+TIME_LIMIT is the form of a run that the gate stopped at its time limit (`time_limit`), whose number is the gate's."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ FILE = "refusal.txt"
 FAILURE = "failure.txt"
 TOO_BIG = re.compile(r"testpresent: frame [0-9]{1,9}: presentation: frame [0-9]{1,9}: the input arrays take [0-9]{1,12} bytes "
                      r"and the scratch area holds [0-9]{1,12}")
+TIME_LIMIT = re.compile(r"the run reached the time limit of [0-9]{1,6} s")
 FUEL = "fuel: the module ran out of fuel"
 TRAP = "trap: the module trapped"
 IMPORTED = "load: the module has an import the interface does not list"
@@ -125,6 +127,11 @@ CUT = (
 )
 
 REFUSAL = re.compile(r"import ([A-Za-z]+): (.*)", re.S)
+
+
+def time_limit(seconds: str | int) -> str:
+    """The text of a run that was stopped after `seconds`, a form of TIME_LIMIT."""
+    return f"the run reached the time limit of {seconds} s"
 
 
 def canonical(text: str) -> str | None:

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T10:30:06+00:00",
+ "generated": "2026-12-04T11:30:06+00:00",
  "interfaces": 159,
  "core_pin": 64,
  "milestones": {
@@ -771,7 +771,7 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
@@ -787,17 +787,17 @@
       "number": 1571,
       "title": "Gate: Keep a module from other modules' natives",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1571",
-      "claimed": false
+      "claimed": true
      }
     ]
    },
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "a7198ff",
-     "round": 19,
-     "at": "2026-12-04T03:51:56Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7400546318"
+     "head": "6eb76c1",
+     "round": 23,
+     "at": "2026-12-04T10:53:01Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7409320311"
     },
     "completeness": {
      "head": "436abba",

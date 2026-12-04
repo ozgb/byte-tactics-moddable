@@ -227,7 +227,6 @@ bt-sound 1
 394 play armsml2 -585 - - -
 395 play lasrhit1 -585 - - -
 397 play armsml2 -585 - - -
-398 play_file kcarmmov.WAV -585 - - -
 400 play armsml2 -585 - - -
 401 play lasrhit1 -585 - - -
 403 play armsml2 -585 - - -

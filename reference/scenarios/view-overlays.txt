@@ -93,7 +93,6 @@ input 211 key up 0x13
 input 216 mouse move 600 420
 input 217 mouse left down 600 420
 input 218 mouse left up 600 420
-order 398 0:ARMCOM:1 move 640 200
 input 400 key down f11
 input 401 key up f11
 input 405 char m

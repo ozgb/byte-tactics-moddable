@@ -1169,13 +1169,13 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   game's own code reached inside an import (a parse error of a TDF file) ends the game the same way.
 
 - **The stop file.** In test mode the host also writes `modulestop.txt` in the game's directory when the loader refuses a
-  module, a module traps or runs out of fuel, or a fatal error is pending when a call returns (`FatalError`). Its first
+  module, a module traps or runs out of fuel in any call the host makes into it (its fuel exports included), a glue
+  error stops it, or a fatal error is pending when a call returns (`FatalError`). Its first
   line is the host's alone, from fixed words and the manifest's module names: `<kind> <module> <where>`, where `kind` is
-  `load`, `trap`, `fuel` or `fatal` and `where` is `before-match` or `tick <tick>`. The lines after it are the message
+  `load`, `trap`, `fuel`, `glue` or `fatal` and `where` is `before-match` or `tick <tick>`. The lines after it are the message
   of the log, which can hold text a module chose (an import's refusal that echoes an argument, `FatalError`'s message, an
   instantiation that ran the module's code). A reader that hands anything on takes it from the first line, never from the
-  log: a module can write a line to the log that looks like any message above. The presentation gate's `refusal.txt`
-  (`docs/presentation-gate.md`) is another file, with a form of its own.
+  log: a module can write a line to the log that looks like any message above.
 
 A conformance run uses these as pass/fail: a module that traps or runs out of fuel in a scenario
 fails it.
@@ -1302,10 +1302,12 @@ A `status` is `equal`, `differs`, `failed` (the scenario did not run to its end)
 divergence before this scenario was reported). Only the first divergence of a run carries `phase`, `field` and `value` for a
 scenario: the others have their `tick`. A `value` is what the module produced; the reference's value, its memory and anything of
 the build other than the names of the traced fields are never in the file. The report is cut into lines at line feeds alone,
-and the divergence is read only from the lines tracediff prints, at their own columns (`first divergence:` at the start of
-a line, `  first differing field:` after two spaces) and after the `tracediff for` line: a run's log can quote text a module
-chose, with a carriage return or another break in it, and such a quote is never read as a divergence. A `value` with a
-character that is not printable is left out (null). The raw reports are kept in `DIR/logs/` for the host
+and the divergence is read only from the lines of the divergence report, at their own columns (`first divergence:` at the start of
+a line, `  first differing field:` after two spaces, the first of each) and after the line that opens the report: a run's log can quote text a module
+chose, with a carriage return or another break in it, and such a quote is never read as a divergence. On the recordings
+route a divergence is read only from a replayer run that ended as one (exit 1, its last line the count of failures), and only
+from the lines printed after its last `DIVERGED` line, which come after the module's runs; any other end is `failed`. A
+`value` with a character that is not printable is left out (null), and a `line` or `tick` that is not a number is null. The raw reports are kept in `DIR/logs/` for the host
 and are not part of the result.
 
 **Why a run failed.** A `failed` scenario or recording has a `reason`, one word of a closed set that says whose fault it is.
@@ -1334,7 +1336,7 @@ quoted lines hold no stop message is `unknown`. The recordings route gives the f
 **What a refusal says.** A refusal at `load` crosses as its `reason` (`module-load` or `module-trap`), its `class` and a
 fixed sentence for the two: `the loader refused the module before the match: <class>` or `the module was stopped before
 the match: <class>`. The classes are those of the table above, with `other` for a load refusal of none of them, and `fatal`
-for any fatal error pending when a call returned. No text of the loader's message crosses, not the module's names in it either:
+for any fatal error pending when a call returned, `glue` for a glue error. No text of the loader's message crosses, not the module's names in it either:
 the message can hold text the module chose at run time (`FatalError`'s message, an import's refusal echoing an argument,
 the error of an instantiation that ran the module's code), and a name the host printed cannot be told apart from it. A
 `check-module` refusal crosses with its problems, at most 2000 characters: `check-module` reads the submitted file alone,

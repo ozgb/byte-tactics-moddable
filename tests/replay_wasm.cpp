@@ -166,6 +166,11 @@ void __stdcall ModulesFatal(const char* text)
     exit(2);
 }
 
+void __stdcall ModulesFatalOf(const char*, const char*, const char* text)
+{
+    ModulesFatal(text);
+}
+
 extern "C" void HOST_CALL host_log(const char* text)
 {
     fputs(text, stdout);

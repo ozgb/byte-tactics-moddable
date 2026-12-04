@@ -82,7 +82,8 @@ DIVERGENCE_FIELD = re.compile(r"  first differing field: (\S+): a=(.*?) b=(.*)$"
 FAILED_TO_RUN = re.compile(r"(\S+): failed to run")
 EARLY = re.compile(r"^EARLY (\S+): ended at tick \d+ of \d+ \((.*?)\)(?:, host said [^:]+: (.*?))?(?: \[kept: [^\]]*\])?$")
 BLOCK_POINTER_SUMMARY = re.compile(r"(?:\[\w+\] )?\d+ problems with the pointers out of the block")
-REPLAY_DIVERGED = re.compile(r"^DIVERGED .*: first at call (\d+), (.+)$", re.M)
+REPLAY_DIVERGED = re.compile(r"DIVERGED \S+: first at call (\d+), (.+)")
+REPLAY_FAILED = re.compile(r"replay_native_test: 1 failed")
 REPLAY_IDENTICAL = re.compile(r": \d+ calls, \d+ imports, identical on a second run$", re.M)
 REPLAY_ARRAY_BYTE = re.compile(r"byte (\d+) of \d+: recorded \S*, replayed (\S*), \d+ bytes differ$")
 REPLAY_ARRAY_COUNT = re.compile(r"recorded \d+ elements, replayed (\d+)$")
@@ -109,13 +110,13 @@ LOAD_REFUSALS = (
     ("major", re.compile(r"\bmodule \S+: (?:built against interface |majors\.|the adapter for |\S+ \S+ of interface |import \S+ is adapted from major )")),
 )
 REFUSAL_FILE = "modulestop.txt"
-REFUSAL_HEAD = re.compile(r"(load|trap|fuel|fatal) ([A-Za-z0-9_]+) (before-match|tick \d+)")
+REFUSAL_HEAD = re.compile(r"(load|trap|fuel|fatal|glue) ([A-Za-z0-9_]+) (before-match|tick \d+)")
 REFUSAL_TEXT = {
     "module-load": "the loader refused the module before the match: {}",
     "module-trap": "the module was stopped before the match: {}",
 }
 LOAD_CLASSES = ("compile", "instantiate", "export", "major", "other")
-STOP_CLASSES = ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "fatal")
+STOP_CLASSES = ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "glue", "fatal")
 TRAP_CLASSES = (
     ("stack", re.compile(r"call stack exhausted")),
     ("unreachable", re.compile(r"unreachable")),
@@ -304,8 +305,8 @@ def refusal(text: str) -> dict | None:
         return {"reason": "module-load", "class": cls}
     if kind == "fuel":
         return {"reason": "module-trap", "class": "out_of_fuel"}
-    if kind == "fatal":
-        return {"reason": "module-trap", "class": "fatal"}
+    if kind in ("fatal", "glue"):
+        return {"reason": "module-trap", "class": kind}
     trap = TRAP.match(body.rstrip("\n"))
     return {"reason": "module-trap", "class": trap_class(trap[1]) if trap else "trap"}
 
@@ -346,6 +347,10 @@ def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
     if r.returncode != 0 and found is None:
         raise Error(f"the probe run failed without a refusal of the loader (log: {work / 'logs/probe.txt'})")
     return found if r.returncode != 0 else None
+
+
+def clean_int(value) -> int | None:
+    return value if type(value) is int and 0 <= value < 2**31 else None
 
 
 def clean_name(text: str) -> str | None:
@@ -390,7 +395,7 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
         elif m := DIVERGENCE_FOR.match(line):
             current = m[1]
             blocks[current] = {}
-        elif current and (m := DIVERGENCE_AT.match(line)):
+        elif current and "tick" not in blocks[current] and (m := DIVERGENCE_AT.match(line)):
             blocks[current].update(tick=int(m[1]), phase=clean_name(m[2]))
         elif current and "tick" in blocks[current] and (m := DIVERGENCE_FIELD.match(line)) and "field" not in blocks[current]:
             blocks[current].update(field=clean_name(m[1]), value=clean_value(m[3]))
@@ -429,7 +434,7 @@ def parse_recordings(data: dict[str, dict]) -> dict[str, dict]:
         if v.get("status") == "equal":
             out[name] = {"status": "equal"}
         else:
-            out[name] = {"status": "differs", "line": v.get("line"), "tick": v.get("tick"), "phase": clean_name(v.get("slot") or ""),
+            out[name] = {"status": "differs", "line": clean_int(v.get("line")), "tick": clean_int(v.get("tick")), "phase": clean_name(v.get("slot") or ""),
                          "kind": clean_name(v.get("kind") or ""), "field": clean_name(v.get("field") or ""), "value": clean_value(v.get("value"))}
     return out
 
@@ -453,16 +458,30 @@ def replayed_side(detail: str) -> str | None:
     return tail if sep and head.startswith("recorded ") else None
 
 
-def parse_replay(output: str, exit_code: int) -> dict:
-    """The verdict of one recording from replay_native_test's report: equal, differs at a call (its tick, slot, key and the module's value) or failed."""
+def replay_divergence(output: str, exit_code: int | None) -> tuple[list[str], int, re.Match] | None:
+    """The lines of a replayer run that ended as a divergence (exit 1, the last line its count), with the index and match of
+    its `DIVERGED` line: the last one, which the replayer prints after the module's runs, so no text the module made the
+    host print comes after it. None for any other end."""
+    lines = output.replace("\r\n", "\n").split("\n")
+    while lines and lines[-1] == "":
+        lines.pop()
+    if exit_code != 1 or not lines or not REPLAY_FAILED.fullmatch(lines[-1]):
+        return None
+    marks = [(i, m) for i, line in enumerate(lines) if (m := REPLAY_DIVERGED.fullmatch(line))]
+    return (lines, *marks[-1]) if marks else None
+
+
+def parse_replay(output: str, exit_code: int | None) -> dict:
+    """The verdict of one recording from replay_native_test's report: equal, differs at a call (its tick, slot, key and the module's value) or failed.
+    A divergence is read only from a run that ended as one, and only from what the replayer printed after its runs."""
     output = output.replace("\r\n", "\n")
-    if m := REPLAY_DIVERGED.search(output):
+    if diverged := replay_divergence(output, exit_code):
+        lines, at, m = diverged
         call, key = int(m[1]), m[2]
         found = {"status": "differs", "call": call, "tick": None, "phase": None, "field": clean_key(key), "value": None}
-        lines = output.splitlines()
-        head = re.compile(rf"call {call} (\S+) (\S+) DIFFERS$")
-        for i, line in enumerate(lines):
-            if h := head.match(line):
+        head = re.compile(rf"call {call} (\S+) (\S+) DIFFERS")
+        for i, line in enumerate(lines[at + 1:], at + 1):
+            if h := head.fullmatch(line):
                 found.update(tick=int(h[1]) if h[1].isdigit() else None, phase=clean_name(h[2]))
                 for detail in lines[i + 1:]:
                     if not detail.startswith("    "):

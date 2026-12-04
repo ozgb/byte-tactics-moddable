@@ -13,7 +13,7 @@ struct ModuleMemory {
 void __stdcall ModulesHideSwitch(char* cmdLine);
 void __stdcall ModulesCheckStatics(unsigned tick);
 void __stdcall ModulesFatal(const char* text);
-void __stdcall ModulesFatalOf(const char* module, const char* text);
+void __stdcall ModulesFatalOf(const char* kind, const char* module, const char* text);
 const ModuleMemory* __stdcall ModulesMemory();
 wl_loader* __stdcall ModulesLoader();
 int __stdcall GlueDeferFatal(const char* text);

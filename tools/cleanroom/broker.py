@@ -127,9 +127,10 @@ REFUSAL_TEXT = {
 }
 REFUSAL_CLASSES = {
     "module-load": ("compile", "instantiate", "export", "major", "other"),
-    "module-trap": ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "fatal"),
+    "module-trap": ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "glue", "fatal"),
 }
 CHECK_MODULE_LIMIT = 2000
+REFUSED_KEYS = ("format", "subsystem", "module", "kit", "scope", "budgets", "rules", "suite", "seconds", "verdict")
 DEFAULT_TOKEN_FILE = Path.home() / ".config" / "bt-cleanroom" / "btm-token"
 DEFAULT_REPO = "ozgb/btm"
 DEFAULT_API = "https://api.github.com"
@@ -784,12 +785,12 @@ def filter_result(path, request_id, code, gate="oraclegate", reasons=HOST_REASON
 def oracle_refusal(result):
     """Cut a refused oraclegate result's refusal to what may cross: check-module's problems, or a loader refusal's reason and
     class with the broker's own fixed sentence for them. No text of the loader's message crosses."""
-    kept = {k: v for k, v in result.items() if k not in ("stage", "message", "reason", "class")}
+    kept = {k: result[k] for k in REFUSED_KEYS if k in result}
     message = result.get("message")
     if result.get("stage") == "check-module" and isinstance(message, str):
         return {**kept, "stage": "check-module", "message": message[:CHECK_MODULE_LIMIT]}
     reason, cls = result.get("reason"), result.get("class")
-    if reason in REFUSAL_CLASSES and cls in REFUSAL_CLASSES[reason]:
+    if isinstance(reason, str) and reason in REFUSAL_CLASSES and isinstance(cls, str) and cls in REFUSAL_CLASSES[reason]:
         return {**kept, "stage": "load", "reason": reason, "class": cls, "message": REFUSAL_TEXT[reason].format(cls)}
     return {**kept, "stage": "load", "reason": "unknown", "message": "the module was refused"}
 

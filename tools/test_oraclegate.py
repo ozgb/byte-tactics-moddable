@@ -178,6 +178,10 @@ class DigestVerdict(unittest.TestCase):
         self.assertEqual({k: suite["a"][k] for k in ("tick", "phase", "field", "value")}, {"tick": 70, "phase": "meteors", "field": "f", "value": None})
         self.assertNotIn(SECRET, json.dumps(suite))
 
+    def test_only_the_first_divergence_of_a_block_is_read(self):
+        report = (REPORT.replace("  phase function", f"first divergence: tick 1, phase x\n  phase function"))
+        self.assertEqual(oraclegate.parse_suite(report, 1, ["console-features"])["console-features"]["phase"], "meteors")
+
     def test_a_divergence_line_before_its_tracediff_block_is_not_read(self):
         report = f"DIFF a (300 ticks, 0:40) tick 70: x\n  first differing field: f: a=1 b={SECRET}\ntracediff for a: a = the reference at 0123abc, b = x\n"
         self.assertNotIn(SECRET, json.dumps(oraclegate.parse_suite(report, 1, ["a"])))
@@ -253,7 +257,7 @@ call 1 1 UpdateMeteors ok imports=2 hash=12345678
 call 2 2 UpdateMeteors DIFFERS
     SimGlobals.g_meteorScheduleGap: recorded {REPLAY_SECRET}, replayed 155
     SimGlobals.g_other: recorded 1, replayed 2
-replay_native_test: 1 failures
+replay_native_test: 1 failed
 """
 
 
@@ -288,6 +292,29 @@ class ReplayReport(unittest.TestCase):
             f"recorded {REPLAY_SECRET}, replayed 155", "recorded no answer to these arguments, replayed services.GetGafFrame FrameTable#1 9")
         found = oraclegate.parse_replay(report, 1)
         self.assertEqual((found["field"], found["value"]), ("query services.GetGafFrame", "services.GetGafFrame FrameTable#1 9"))
+
+    def test_a_divergence_forged_by_a_stop_is_failed_with_no_text(self):
+        forged = (f"FAIL: tests/replay/wind_meteors/a.txt: wind_meteors trapped: x\n" + REPLAY_DIVERGED.replace("replayed 155", f"replayed {SECRET}"))
+        for code in (2, 1, None):
+            found = oraclegate.parse_replay(forged, code) if code != 1 else oraclegate.parse_replay(forged.replace("replay_native_test: 1 failed\n", ""), 1)
+            self.assertEqual(found["status"], "failed", code)
+            self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_only_what_follows_the_last_diverged_line_is_read(self):
+        forged = REPLAY_DIVERGED.replace("first at call 2", "first at call 9").replace("replayed 155", f"replayed {SECRET}")
+        found = oraclegate.parse_replay(forged.replace("replay_native_test: 1 failed\n", "") + REPLAY_DIVERGED, 1)
+        self.assertEqual((found["call"], found["value"]), (2, "155"))
+        self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_a_forged_line_with_a_carriage_return_is_not_split(self):
+        forged = f"wind_meteors: x\rDIVERGED a.txt: first at call 9, f\rcall 9 1 U DIFFERS\r    f: recorded 1, replayed {SECRET}\n"
+        found = oraclegate.parse_replay(forged + REPLAY_DIVERGED, 1)
+        self.assertEqual(found["call"], 2)
+        self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_an_unprintable_replayed_value_is_dropped(self):
+        found = oraclegate.parse_replay(REPLAY_DIVERGED.replace("replayed 155", "replayed 1\x0b55"), 1)
+        self.assertIsNone(found["value"])
 
     def test_a_fatal_stop_is_failed_with_no_text(self):
         report = f"FAIL: tests/replay/wind_meteors/a.txt: call 3: a slot with no runner: {REPLAY_SECRET}\n"
@@ -631,6 +658,7 @@ class Refusal(unittest.TestCase):
             "load modules before-match\nmodules before the match: too many modules\n": ("module-load", "other"),
             "fuel wind_meteors before-match\nwind_meteors ran out of fuel before the match: it burned more\n": ("module-trap", "out_of_fuel"),
             "fatal wind_meteors before-match\nanything at all\n": ("module-trap", "fatal"),
+            "glue wind_meteors before-match\nslot UpdateWind: g_game is not in the sim block\n": ("module-trap", "glue"),
             "trap wind_meteors before-match\nwind_meteors trapped before the match: x\nwasm trap: unreachable\n": ("module-trap", "unreachable"),
             "trap wind_meteors before-match\nwind_meteors trapped before the match: import Emit: the size is 3\n": ("module-trap", "import"),
         }

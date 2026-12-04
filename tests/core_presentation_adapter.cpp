@@ -192,6 +192,11 @@ void __stdcall ModulesFatal(const char* text)
     Fail(text);
 }
 
+void __stdcall ModulesFatalOf(const char*, const char*, const char* text)
+{
+    ModulesFatal(text);
+}
+
 void DdRefuseSet(jmp_buf*)
 {
 }

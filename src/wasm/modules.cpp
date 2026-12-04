@@ -434,9 +434,9 @@ wl_loader* __stdcall ModulesLoader()
     return s_loader;
 }
 
-void __stdcall ModulesFatalOf(const char* module, const char* text)
+void __stdcall ModulesFatalOf(const char* kind, const char* module, const char* text)
 {
-    NoteRefusal("fatal", module, text);
+    NoteRefusal(kind, module, text);
     ModulesFatal(text);
 }
 

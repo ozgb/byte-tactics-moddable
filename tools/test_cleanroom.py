@@ -1108,13 +1108,14 @@ class RealGateTests(unittest.TestCase):
 
     def test_a_loader_refusal_crosses_as_the_brokers_own_sentence(self):
         forged = "x before the match: module x: compile failed: HOST-SECRET"
-        result = self.refused({"stage": "load", "reason": "module-trap", "class": "fatal", "message": forged, "extra": "kept"})
+        result = self.refused({"stage": "load", "reason": "module-trap", "class": "fatal", "message": forged, "extra": "HOST-SECRET"})
         self.assertEqual({k: result[k] for k in ("stage", "reason", "class", "message")},
                          {"stage": "load", "reason": "module-trap", "class": "fatal", "message": "the module was stopped before the match: fatal"})
         self.assertNotIn("HOST-SECRET", json.dumps(result))
 
     def test_a_refusal_of_another_form_crosses_without_its_text(self):
         for fields in ({"message": "HOST-SECRET"}, {"stage": "load", "reason": "module-trap", "class": "HOST-SECRET", "message": "HOST-SECRET"},
+                       {"stage": "load", "reason": ["HOST-SECRET"], "class": "fatal"}, {"stage": "load", "reason": "module-trap", "class": ["HOST-SECRET"]},
                        {"stage": "check-module", "message": ["HOST-SECRET"]}, {"stage": "other", "message": "HOST-SECRET"}):
             result = self.refused(fields)
             self.assertEqual((result["stage"], result["reason"], result["message"]), ("load", "unknown", "the module was refused"), fields)

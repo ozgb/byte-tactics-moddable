@@ -51468,7 +51468,7 @@ address,function,file,kind,target
 ,GlueBind,src/wasm/module_glue.cpp,global_read,kWordNames
 ,GlueCall,src/wasm/module_glue.cpp,call,FuelBegin
 ,GlueCall,src/wasm/module_glue.cpp,call,GlueStop
-,GlueCall,src/wasm/module_glue.cpp,call,ModulesFatal
+,GlueCall,src/wasm/module_glue.cpp,call,ModulesFatalOf
 ,GlueCall,src/wasm/module_glue.cpp,call,NestingRefusal
 ,GlueCall,src/wasm/module_glue.cpp,call,NoteNesting
 ,GlueCall,src/wasm/module_glue.cpp,call,PrepareCall
@@ -51892,7 +51892,7 @@ address,function,file,kind,target
 ,GlueFuelTakeLoad,src/wasm/module_glue.cpp,field_write,GlueModule::fuelLoadPending
 ,GlueFuelTakeLoad,src/wasm/module_glue.cpp,function,
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,ActiveName
-,GlueHandleOf,src/wasm/module_glue.cpp,call,ModulesFatal
+,GlueHandleOf,src/wasm/module_glue.cpp,call,ModulesFatalOf
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,RecordFatal
 ,GlueHandleOf,src/wasm/module_glue.cpp,call,sprintf
 ,GlueHandleOf,src/wasm/module_glue.cpp,field_read,HandleTable::count
@@ -55081,10 +55081,11 @@ address,function,file,kind,target
 ,GlueServiceImport,src/wasm/module_glue.cpp,global_escape,kServiceImports
 ,GlueServiceImport,src/wasm/module_glue.cpp,global_read,kServiceImportCount
 ,GlueServiceImport,src/wasm/module_glue.cpp,global_read,kServiceImports
-,GlueStop,src/wasm/module_glue.cpp,call,ModulesFatal
+,GlueStop,src/wasm/module_glue.cpp,call,ModulesFatalOf
 ,GlueStop,src/wasm/module_glue.cpp,call,sprintf
 ,GlueStop,src/wasm/module_glue.cpp,deref_read,*char
 ,GlueStop,src/wasm/module_glue.cpp,field_read,GlueModule::def
+,GlueStop,src/wasm/module_glue.cpp,field_read,GlueModuleDef::name
 ,GlueStop,src/wasm/module_glue.cpp,field_read,GlueModuleDef::slots
 ,GlueStop,src/wasm/module_glue.cpp,function,
 ,GlueTargetingApply,src/wasm/glue_tables.cpp,call,GlueCall
@@ -60665,6 +60666,7 @@ address,function,file,kind,target
 ,LoadWeaponTDFs,src/units/unit_types.cpp,global_write,s_weaponTdfLoadedCount@src/units/unit_types.cpp
 ,LoadWeaponTDFs,src/units/unit_types.cpp,global_write,s_weaponTdfParsers@src/units/unit_types.cpp
 ,LoaderFatal,src/wasm/modules.cpp,call,ModulesFatal
+,LoaderFatal,src/wasm/modules.cpp,call,NoteRefusal
 ,LoaderFatal,src/wasm/modules.cpp,call,WhereText
 ,LoaderFatal,src/wasm/modules.cpp,call,sprintf
 ,LoaderFatal,src/wasm/modules.cpp,call,strcat
@@ -61873,6 +61875,9 @@ address,function,file,kind,target
 ,ModulesFatal,src/wasm/modules.cpp,call,host_log
 ,ModulesFatal,src/wasm/modules.cpp,function,
 ,ModulesFatal,src/wasm/modules.cpp,global_read,s_testRun
+,ModulesFatalOf,src/wasm/modules.cpp,call,ModulesFatal
+,ModulesFatalOf,src/wasm/modules.cpp,call,NoteRefusal
+,ModulesFatalOf,src/wasm/modules.cpp,function,
 ,ModulesHideSwitch,src/wasm/modules.cpp,call,GlueUseSeam
 ,ModulesHideSwitch,src/wasm/modules.cpp,call,HasSwitch
 ,ModulesHideSwitch,src/wasm/modules.cpp,field_read,Loaded::glue
@@ -62667,6 +62672,13 @@ address,function,file,kind,target
 ,NotePcx,src/harness/display_replay.cpp,global_read,kMaxPcx@src/harness/display_replay.cpp
 ,NotePcx,src/harness/display_replay.cpp,global_read,s_pcxCount@src/harness/display_replay.cpp
 ,NotePcx,src/harness/display_replay.cpp,global_write,s_pcxCount@src/harness/display_replay.cpp
+,NoteRefusal,src/wasm/modules.cpp,call,fclose
+,NoteRefusal,src/wasm/modules.cpp,call,fopen
+,NoteRefusal,src/wasm/modules.cpp,call,fprintf
+,NoteRefusal,src/wasm/modules.cpp,field_read,Game::ticks
+,NoteRefusal,src/wasm/modules.cpp,function,
+,NoteRefusal,src/wasm/modules.cpp,global_read,g_game
+,NoteRefusal,src/wasm/modules.cpp,global_read,s_testRun
 ,NoticeBit,src/seams/units_world.cpp,function,
 ,NumberUnitHeap,src/harness/harness.cpp,call,ReadRefAt
 ,NumberUnitHeap,src/harness/harness.cpp,call,RegisterFx
@@ -62823,6 +62835,7 @@ address,function,file,kind,target
 ,OnTrap,src/wasm/modules.cpp,call,GlueFatalPending
 ,OnTrap,src/wasm/modules.cpp,call,GlueOutOfFuel
 ,OnTrap,src/wasm/modules.cpp,call,ModulesFatal
+,OnTrap,src/wasm/modules.cpp,call,NoteRefusal
 ,OnTrap,src/wasm/modules.cpp,call,PresentationGlueOutOfFuel
 ,OnTrap,src/wasm/modules.cpp,call,WhereText
 ,OnTrap,src/wasm/modules.cpp,call,sprintf

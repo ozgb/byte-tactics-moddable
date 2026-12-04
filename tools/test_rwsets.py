@@ -3,7 +3,9 @@
     uv run tools/test_rwsets.py
 """
 
+import re
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -498,6 +500,61 @@ class ProjectFileTest(unittest.TestCase):
         self.assertEqual(relative["src/a.cpp"], "src/a.cpp")
         self.assertIsNone(relative["interfaces/ref.h"])
         self.assertIsNone(relative["other/b.h"])
+
+
+class ConfigureTest(unittest.TestCase):
+    """configure() on a CMake project of its own, with no compiler."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        (self.root / "CMakeLists.txt").write_text(
+            "cmake_minimum_required(VERSION 3.20)\n"
+            "project(configured NONE)\n"
+            'option(BT_COMPILE_ONLY "" OFF)\n'
+            'message(STATUS "${CMAKE_EXPORT_COMPILE_COMMANDS} ${CMAKE_TOOLCHAIN_FILE}")\n')
+        (self.root / "cmake").mkdir()
+        (self.root / "cmake" / "clang-cl-i686.cmake").write_text("")
+        patch = mock.patch.object(rwsets, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def configured(self, name, compile_only):
+        build = self.root / name
+        subprocess.run(["cmake", "-S", str(self.root), "-B", str(build), "-G", "Ninja",
+                        "-DBT_COMPILE_ONLY=" + compile_only], check=True, stdout=subprocess.DEVNULL)
+        return build
+
+    def cache(self, build):
+        entries = {}
+        for line in (build / "CMakeCache.txt").read_text().splitlines():
+            found = re.match(r"([A-Za-z_][\w-]*):(\w+)=(.*)$", line)
+            if found and found[2] != "INTERNAL":
+                entries[found[1]] = found[3]
+        return entries
+
+    def test_a_configured_directory_only_gains_the_database_option(self):
+        for value in ("OFF", "ON"):
+            build = self.configured("build-" + value, value)
+            before = self.cache(build)
+            rwsets.configure(build)
+            after = self.cache(build)
+            self.assertEqual(after["BT_COMPILE_ONLY"], value)
+            self.assertEqual(after.pop("CMAKE_EXPORT_COMPILE_COMMANDS"), "ON")
+            before.pop("CMAKE_EXPORT_COMPILE_COMMANDS", None)
+            self.assertEqual(after, before)
+
+    def test_a_relative_directory_is_the_one_under_the_root(self):
+        build = self.configured("relative", "OFF")
+        rwsets.configure(Path("relative"))
+        self.assertEqual(self.cache(build)["BT_COMPILE_ONLY"], "OFF")
+
+    def test_a_new_directory_is_compile_only(self):
+        build = self.root / "new"
+        rwsets.configure(build)
+        cache = self.cache(build)
+        self.assertEqual(cache["BT_COMPILE_ONLY"], "ON")
+        self.assertEqual(cache["CMAKE_EXPORT_COMPILE_COMMANDS"], "ON")
 
 
 class SimMapTest(unittest.TestCase):

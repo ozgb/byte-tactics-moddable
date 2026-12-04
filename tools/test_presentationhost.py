@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import presentationgate as gate
+import presentationrec
 import presentationrefusal
 import tracediff
 
@@ -72,19 +73,32 @@ def module(name: str) -> Path:
     return path
 
 
-def play(name: str, scenario: str = TINY, display: str | None = None) -> Path:
+def with_a_large_radar_snapshot(data: bytes) -> bytes:
+    """The recording with a radar snapshot in its first frame that is larger than the scratch area."""
+    at = presentationrec.HEADER.size
+    fields = list(presentationrec.FRAME.unpack_from(data, at))
+    inputs, events = fields[7], fields[8]
+    fields[9] += 1
+    end = at + presentationrec.FRAME.size + inputs * presentationrec.INPUT_BYTES + events * presentationrec.EVENT_BYTES
+    snapshot = presentationrec.RADAR.pack(fields[5], 0, 0, 400000) + bytes(400000)
+    return data[:at] + presentationrec.FRAME.pack(*fields) + data[at + presentationrec.FRAME.size:end] + snapshot + data[end:]
+
+
+def play(name: str, scenario: str = TINY, display: str | None = None, change=None) -> Path:
     """Host the fixture on the scenario's stored recording; the run's directory, or tracediff.Error."""
     with tempfile.TemporaryDirectory() as scratch:
         recording = gate.unpack_recording(scenario, Path(scratch))
+        if change is not None:
+            recording.write_bytes(change(recording.read_bytes()))
         files = gate.host_inputs(recording, module(name), gate.load_stored(scenario).setup)
         return tracediff.play(BUILD / "TotalA.exe", gate.SCENARIOS / f"{scenario}.txt", GAME_DIR, None, 600, put=files,
                               collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=module(name).name, testdisplay=display)
 
 
-def failure(name: str) -> tuple[str, gate.FailedRun]:
+def failure(name: str, change=None) -> tuple[str, gate.FailedRun]:
     """Host a fixture that must end the run: the playtest's report and what the run left."""
     try:
-        run = play(name)
+        run = play(name, change=change)
     except tracediff.Error as error:
         report = str(error)
         left = gate.failed_run(error)
@@ -207,6 +221,13 @@ class Hosted(unittest.TestCase):
         self.assertIn("forged by a name", log)
         self.assertNotIn("\n    import Send: forged by the module", log)
         self.assertEqual(refused, presentationrefusal.TRAP)
+
+    def test_a_frame_too_big_for_the_scratch_area_is_in_the_hosts_file(self):
+        report, left = failure("calls", with_a_large_radar_snapshot)
+        self.assertEqual(left.refusal, "")
+        self.assertIsNotNone(presentationrefusal.TOO_BIG.fullmatch(left.failure), left.failure)
+        self.assertTrue(left.failure.startswith("testpresent: frame 1: presentation: frame 1: "), left.failure)
+        self.assertEqual(gate.module_failure(left), left.failure)
 
     def test_a_trap_in_fuel_set_is_the_modules_and_its_name_is_not_read(self):
         report, left = failure("raw/fuel_set_forged")

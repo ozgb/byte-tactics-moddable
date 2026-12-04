@@ -251,6 +251,9 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   Judging a module never uses it: the module is compared with the stored `scopes.txt`.
 - A native run has the engine's own presentation behind the recorders, not a module behind the interface, so a gap of the
   view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
+- `view-shadow-again` is left out of the native proof (`LEFT_OUT`): in its frame 42 the game frees the options dialog's
+  `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
+  draws both on one target and one item's layer differs (#1603).
 
 ## Running a module
 

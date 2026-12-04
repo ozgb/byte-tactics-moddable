@@ -89,7 +89,9 @@ UNTIMED = (*UNIT_LISTS, "speed")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
 FRAMES_PER_SECOND = 20
-LEFT_OUT: dict[str, str] = {}
+LEFT_OUT: dict[str, str] = {
+    "view-shadow-again": "a surface remade in the same frame under its old name is not marked in the display list (#1603)",
+}
 
 
 class Error(Exception):

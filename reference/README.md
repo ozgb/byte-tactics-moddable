@@ -89,7 +89,9 @@ summary items (`Gametype`, `Campaign`, `Side`, `Difficulty`, `Mission`, `Thumbs`
 `Location`, `Mapping`, `LineOfSight`, `LineOfSightType`) as `SavedGameSelectHandler` does, then the game's own
 `LoadMatch` loads the rest (`LoadPlayerControllers`, `LoadPlayers`, `LoadSavedGameState` and the load side of
 each subsystem). A save that is missing or unreadable, that is not a skirmish (game type 2 only), or whose map
-the game cannot load, exits 2 with a message that names `savegame\harness.sav`. No message box opens.
+the game cannot load, exits 2 with a message that names `savegame\harness.sav`. No message box opens. Once the game is
+loaded, the run's map name, which the presentation recording's load record and the display log's `terrain` items
+carry, is the saved game's.
 
 The saving run also writes `savegame\harness.opt`, the scenario's options table (`g_game->options`) as
 `SetUpSkirmish` filled it for the saver's players. The loading run starts from that table, as a player starts from the

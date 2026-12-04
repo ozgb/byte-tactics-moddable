@@ -1856,8 +1856,10 @@ static int s_loadRadarOnly;
 
 void HarnessLoadEnded()
 {
+    if (HarnessTestMode() && s_loadLine != 0)
+        strcpy(s_map, ((Table_0047ae60*)ScenarioTable())->mapName);
     if (HarnessTestMode() && !s_frontend)
-        PrMatchLoaded(s_loadLine != 0 ? ((Table_0047ae60*)ScenarioTable())->mapName : s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
+        PrMatchLoaded(s_map, s_loadLine != 0, s_loadLine != 0 ? g_game->scrollX : 0, s_loadLine != 0 ? g_game->scrollY : 0,
                       g_game->difficulty, g_game->players[g_game->playerIndex].info->side);
     if (HarnessTestMode() && !s_frontend && s_loadLine != 0 && PrRecording()) {
         static ViewPageBit bits[5002];

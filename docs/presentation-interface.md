@@ -162,6 +162,13 @@ start function included, the host refuses a module that imports anything else: a
 the interface groups of the other modules included), or a name of these with another kind. The gate answers `refused` with
 `load: the module has an import the interface does not list`, which names nothing of the module's.
 
+**What the module shares.** Its `env.memory` is the one memory the game's other modules use (`docs/module-abi.md`, section 2.1);
+its own data are in its window and the presentation memory, and it reads the view and its frame input where the host puts them. Its
+`env.__indirect_function_table` is its own, not the table the other modules share: of the same size, with every entry empty
+when it loads but those of its own range, `[528, 560)`, which its element segments and the loader fill at the same indices as
+in a shared table (`docs/module-abi.md`, section 2.3). A `call_indirect` on any other entry traps, so the calls above are the
+only way the module reaches the engine.
+
 **`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
 `SpriteBlend`), in the order the module makes them, and the calls that frame them.
 

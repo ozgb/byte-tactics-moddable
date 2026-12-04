@@ -70,6 +70,7 @@ SCOPES_HEADER = "bt-presentation-scopes 1"
 RECORDING = "presentation.bin"
 HOSTED = "recording.bin"
 HOSTED_SETUP = f"{HOSTED}.setup"
+HOSTED_MODULE = "submitted.wasm"
 SETUP_FILE = "startmatch.txt"
 SCOPES_FILE = "scopes.txt"
 SOUND_FILE = "sound.txt"
@@ -539,15 +540,15 @@ def setup_digest(text: str) -> str:
 
 def host_inputs(recording: Path, module: Path | None = None, setup: str | None = None) -> dict[str, Path]:
     """What is put in the host's game copy: the unpacked recording, for a run of a match the menus start the digest of the
-    scenario's setup log (beside the recording, in its scratch directory: a digest, not the log), and for a module run the module.
-    Nothing else (a scenario that loads a save gets the save its saver wrote, added by check_scenario: it is no stored output)."""
+    scenario's setup log (beside the recording, in its scratch directory: a digest, not the log), and for a module run the module,
+    always as HOSTED_MODULE, a name no runtime module has, so that it can't take a runtime module's place. Nothing else (a scenario that loads a save gets the save its saver wrote, added by check_scenario: it is no stored output)."""
     files = {HOSTED: recording}
     if setup is not None:
         digest = recording.with_name(HOSTED_SETUP)
         digest.write_text(setup_digest(setup) + "\n")
         files[HOSTED_SETUP] = digest
     if module is not None:
-        files[module.name] = module
+        files[HOSTED_MODULE] = module
     return files
 
 
@@ -780,7 +781,7 @@ def host_run(exe: Path, scenario: Path, game_dir: str | None, files: dict[str, P
         files = {**files, **{f"feed/{path.name}": path for path in sorted(feed.iterdir())}}
         extra["testfeed"] = "feed"
     if module is not None:
-        extra["testmodule"] = module.name
+        extra["testmodule"] = HOSTED_MODULE
     run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=files, collect=HOST_FILES, **extra)
     try:
         return {name: (run / name).read_text(errors="replace") for name in HOST_FILES if (run / name).is_file()}

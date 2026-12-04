@@ -196,12 +196,15 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 
 `-testpresent recording.bin -testmodule NAME` (and `--testpresent` with `--testmodule` of `tools/playtest.py`, `testmodule=` of
 `tracediff.play`) hosts a presentation module in place of the native feeder: `NAME` is a `.wasm` in the game copy, placed with `put`
-(`presentationgate.host_inputs` does it), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
+(`presentationgate.host_inputs` does it, always as `submitted.wasm`, which no runtime module is named, so that a submitted file named
+like one, `wind_meteors.wasm` say, cannot take that module's place), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
 on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
 `commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
 imports of the other modules, so before it instantiates the file the host refuses one that imports anything but these calls,
-the memory and the table (`docs/presentation-interface.md`, section 4). Without the switch
+the memory and the table (`docs/presentation-interface.md`, section 4). It shares the memory with the other modules but not the
+table: the module gets a table of its own, of the same size and with its range at the same indices, so no entry of another
+module (nor an import another module's element segments put there) is in reach of its `call_indirect`. Without the switch
 nothing of this runs.
 
 What the host puts in the module's memory:

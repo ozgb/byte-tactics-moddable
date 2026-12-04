@@ -37,36 +37,77 @@ run() {
   grep -q "^$want: all passed" "$logs/$log.log"
 }
 
+jobs=${REPLAY_JOBS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}
+spawned=()
+
+spawn() {
+  local log=$1 want=$2
+  shift 2
+  while [ "$(jobs -pr | wc -l)" -ge "$jobs" ]; do sleep 0.2; done
+  rm -f "$logs/$log.rc"
+  (
+    set +e
+    # shellcheck disable=SC2086
+    $runner "$@" </dev/null >"$logs/$log.log" 2>&1
+    rc=$?
+    grep -q "^$want: all passed" "$logs/$log.log" || rc=1
+    echo "$rc" >"$logs/$log.rc"
+  ) &
+  spawned+=("$log")
+}
+
+reap() {
+  local log failed=
+  wait
+  for log in "${spawned[@]}"; do
+    cat "$logs/$log.log"
+    if [ "$(cat "$logs/$log.rc" 2>/dev/null)" != 0 ]; then
+      failed="$failed $log"
+    fi
+  done
+  spawned=()
+  if [ -n "$failed" ]; then
+    echo "ci_replays.sh: failed:$failed" >&2
+    exit 1
+  fi
+}
+
 rows() {
   "$py" tools/replay_subsystems.py list "$1"
 }
 
-for t in block_test ref_test pathfinding_writer_test economy_writer_test features_writer_test targeting_writer_test los_radar_writer_test map_writer_test players_writer_test ai_writer_test units_writer_test weapons_writer_test orders_writer_test movement_writer_test scripts_writer_test units_hash_test request_guard_test view_block_test replay_test; do
-  run "$t" "$t" "$bindir/$t.exe"
+run block_test block_test "$bindir/block_test.exe"
+for t in ref_test pathfinding_writer_test economy_writer_test features_writer_test targeting_writer_test los_radar_writer_test map_writer_test players_writer_test ai_writer_test units_writer_test weapons_writer_test orders_writer_test movement_writer_test scripts_writer_test units_hash_test request_guard_test view_block_test replay_test; do
+  spawn "$t" "$t" "$bindir/$t.exe"
 done
-run presentation_host_test presentation_host_test "$bindir/presentation_host_test.exe"
+spawn presentation_host_test presentation_host_test "$bindir/presentation_host_test.exe"
 while IFS=$'\t' read -r log name; do
-  run "$log" replay_native_test "$bindir/replay_native_test.exe" "$rec/$name"/*.txt
+  for file in "$rec/$name"/*.txt; do
+    spawn "${log}_$(basename "$file" .txt)" replay_native_test "$bindir/replay_native_test.exe" "$file"
+  done
 done < <(rows native)
-for _ in $(seq "${REPLAY_SELF_REPEAT:-1}"); do
+for i in $(seq "${REPLAY_SELF_REPEAT:-1}"); do
   while IFS=$'\t' read -r log name file; do
-    run "$log" replay_native_test "$bindir/replay_native_test.exe" --self-test "$rec/$name/$file"
+    spawn "${log}_$i" replay_native_test "$bindir/replay_native_test.exe" --self-test "$rec/$name/$file"
   done < <(rows self)
 done
 while IFS=$'\t' read -r log name expect field file; do
-  run "$log" replay_native_test "$bindir/replay_inject_test.exe" --expect "$expect" "$field" "$rec/$name/$file"
+  spawn "$log" replay_native_test "$bindir/replay_inject_test.exe" --expect "$expect" "$field" "$rec/$name/$file"
 done < <(rows inject)
 while IFS=$'\t' read -r log name module; do
-  run "$log" replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/$module.wasm" "$rec/$name"/*.txt
+  for file in "$rec/$name"/*.txt; do
+    spawn "${log}_$(basename "$file" .txt)" replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/$module.wasm" "$file"
+  done
 done < <(rows wasm)
-for _ in $(seq "${REPLAY_SELF_REPEAT:-1}"); do
+for i in $(seq "${REPLAY_SELF_REPEAT:-1}"); do
   while IFS=$'\t' read -r log name module file; do
-    run "$log" replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/$module.wasm" --self-test "$rec/$name/$file"
+    spawn "${log}_$i" replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/$module.wasm" --self-test "$rec/$name/$file"
   done < <(rows wasm-self)
 done
 while IFS=$'\t' read -r log name variant expect field file; do
-  run "$log" replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/$variant.wasm" --expect "$expect" "$field" "$rec/$name/$file"
+  spawn "$log" replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/$variant.wasm" --expect "$expect" "$field" "$rec/$name/$file"
 done < <(rows wasm-inject)
+reap
 cp tests/wasm/fixtures/mission_pointer_fields.wasm "$bindir/"
 run replay_wasm_pointer_fields replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/mission_pointer_fields.wasm" --no-budgets tests/wasm/fixtures/mission_pointer_fields.txt
 # a recording without its class change must not replay: the replayed module holds the old class

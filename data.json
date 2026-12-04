@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T13:30:06+00:00",
- "interfaces": 160,
+ "generated": "2026-12-04T14:30:06+00:00",
+ "interfaces": 162,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "partial",
-   "kit_note": "11 of 12 kit prerequisites closed",
+   "kit": "ready",
+   "kit_note": "presentation gate",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -759,7 +759,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -771,19 +771,12 @@
      "live": true
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
     "total": 12,
-    "open": [
-     {
-      "number": 1571,
-      "title": "Gate: Keep a module from other modules' natives",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1571",
-      "claimed": true
-     }
-    ]
+    "open": []
    },
    "blocked_by": [],
    "progress": {
@@ -847,7 +840,7 @@
      "number": 1287,
      "title": "Spec: Write the battle view spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-     "claimed": false
+     "claimed": true
     }
    ],
    "progress": {
@@ -1050,7 +1043,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": false
+    "claimed": true
    },
    {
     "number": 1288,

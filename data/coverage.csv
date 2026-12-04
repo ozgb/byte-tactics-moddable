@@ -2400,8 +2400,8 @@ presentation,ObjectPool::Destroy,src/graphics/particles.cpp,1,0,0,0,0,0,?Destroy
 presentation,ObjectPool::FreeBlocks,src/graphics/particles.cpp,0,0,0,0,0,0,?FreeBlocks@ObjectPool@@QAEXXZ,1,
 presentation,ObjectPool::~ObjectPool,src/graphics/object_pool.h,1,0,0,0,0,0,??1ObjectPool@@UAE@XZ,0,
 presentation,Offset,src/ingame/markers.cpp,1,0,0,0,0,0,?Offset@@YG?AUVec3@@HH@Z,0,unset-case
-presentation,OnCdFadeTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnCdFadeTimer@@YGXPAX@Z,0,unstable: a timer callback of the CD fade that UpdateCdCategoryByActivity starts on a wall-clock sample
-presentation,OnNextTrackTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnNextTrackTimer@@YGXPAX@Z,0,unstable: a timer callback of the CD fade that UpdateCdCategoryByActivity starts on a wall-clock sample
+presentation,OnCdFadeTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnCdFadeTimer@@YGXPAX@Z,0,unstable: a wall-clock timer callback of the CD fade that Sound::SetTrackCategory starts; leaving it out also drops the entry and fade steps that frontend-endgame and frontend-skirmish cover
+presentation,OnNextTrackTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnNextTrackTimer@@YGXPAX@Z,0,unstable: a wall-clock timer callback that the end of the CD fade adds
 presentation,OnStreamTimer,src/sound/samples.cpp,1,0,0,0,0,0,?OnStreamTimer@@YGXH@Z,0,
 presentation,OpenAlliesDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenAlliesDialog@@YGXXZ,0,
 presentation,OpenBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenBattleRoom@@YGXXZ,0,

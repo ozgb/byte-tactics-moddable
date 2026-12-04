@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T23:30:08+00:00",
+ "generated": "2026-12-04T00:30:05+00:00",
  "interfaces": 156,
  "core_pin": 64,
  "milestones": {
@@ -781,10 +781,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "b070edb",
-     "round": 14,
-     "at": "2026-12-03T23:26:50Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7395559783"
+     "head": "e3b583c",
+     "round": 15,
+     "at": "2026-12-03T23:37:11Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7395785232"
     },
     "completeness": {
      "head": "8febceb",
@@ -1064,6 +1064,20 @@
    "number": 1400,
    "title": "Scenarios: Show the battle view rules no list reaches",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1400",
+   "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1555,
+   "title": "Gate: Name a refused call after a long backtrace",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1555",
+   "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1556,
+   "title": "Gate: Take oraclegate's refusal from the host",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1556",
    "claimed": true,
    "blocked_by": []
   }

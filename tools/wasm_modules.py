@@ -613,8 +613,10 @@ def parse_module(data):
                     info["table_min"], j = limits_at(data, j + 1)
                 elif kind == 2:
                     info["memory_min"], j = limits_at(data, j)
-                else:
+                elif kind in (3, 4):
                     j += 2
+                else:
+                    raise ValueError(f"import of kind {kind:#x}, as of a compact import section")
         elif section == 6:
             count, j = leb(data, body)
             for index in range(count):
@@ -947,21 +949,52 @@ def check_kinds(name, spec, details):
     return problems
 
 
-def check_interface(name, imports, exports, spec, details=None):
-    """Reasons a module's imports or exports are outside its allowlist; imports and exports are lists of names (module, name) and name.
+def allowed_imports(listed):
+    """The (module, name) imports of a manifest entry whose imports are listed ({group: names}), env's two included."""
+    return set(ENV_IMPORTS) | {(module, field) for module, names in listed.items() for field in names}
 
-    details, from module_interface, adds the checks of imported globals and of the manifest's argument kinds."""
+
+def outside_imports(name, imports, listed, details=None):
+    """Reasons a module imports something outside env's two and listed, or in a form that can't be read."""
+    allowed = allowed_imports(listed)
     problems = []
-    allowed = set(ENV_IMPORTS)
-    for module, names in spec.get("imports", {}).items():
-        if module.startswith("wasi") or module == "env":
-            problems.append(f"{name}: the manifest lists imports from {module}")
-        allowed |= {(module, n) for n in names}
     for module, field in imports:
         if module.startswith("wasi"):
             problems.append(f"{name}: imports {module}.{field}, a WASI call")
         elif (module, field) not in allowed:
             problems.append(f"{name}: imports {module}.{field}, which its manifest does not list")
+    if details is not None and details.get("unread"):
+        problems.append(f"{name}: has {details['unread']} imports in a form this check cannot read (a compact import section or an escaped name)")
+    return problems
+
+
+def cleanroom_problems(game, directory):
+    """Reasons a clean-room .wasm of directory that the runtime would take imports something its manifest entry does not list."""
+    problems = []
+    for entry in game["modules"]:
+        path = os.path.join(directory, f"{entry['name']}.wasm")
+        if entry["name"] == "presentation" or not os.path.exists(path):
+            continue
+        try:
+            imports, _, details = module_interface(find_wasm_tools(game["tools"]["wasm-tools"]), path)
+        except subprocess.CalledProcessError:
+            problems.append(f"{entry['name']}: wasm-tools cannot read {path}")
+            continue
+        problems += outside_imports(entry["name"], imports, entry["imports"], details)
+    return problems
+
+
+def check_interface(name, imports, exports, spec, details=None):
+    """Reasons a module's imports or exports are outside its allowlist; imports and exports are lists of names (module, name) and name.
+
+    details, from module_interface, adds the checks of imported globals and of the manifest's argument kinds."""
+    problems = []
+    listed = spec.get("imports", {})
+    for module in listed:
+        if module.startswith("wasi") or module == "env":
+            problems.append(f"{name}: the manifest lists imports from {module}")
+    allowed = allowed_imports(listed)
+    problems += outside_imports(name, imports, listed, details)
     for module, field in sorted(allowed - set(imports)):
         problems.append(f"{name}: the manifest lists {module}.{field}, which the module does not import")
     if sorted(exports) != sorted(spec["exports"]):
@@ -984,11 +1017,17 @@ def signature_of(text):
 
 
 def module_interface(wasm_tools, path):
-    text = subprocess.run([wasm_tools, "print", path], capture_output=True, text=True, check=True).stdout
+    return interface_of(subprocess.run([wasm_tools, "print", path], capture_output=True, text=True, check=True).stdout)
+
+
+def interface_of(text):
+    """The imports, exports and details of a module printed by wasm-tools; details["unread"] counts the import lines of another form."""
     imports = re.findall(r'^\s*\(import "([^"]*)" "([^"]*)"', text, re.M)
+    unread = sum(not re.match(r'\s*\(import "[^"\\]*" "[^"\\]*" \(', line) for line in re.findall(r"^\s*\(import\b.*$", text, re.M))
     exports = re.findall(r'^\s*\(export "([^"]*)"', text, re.M)
     types = {int(n): body for n, body in re.findall(r"^\s*\(type \(;(\d+);\) \(func([^\n]*)\)\)$", text, re.M)}
-    details = {"globals": re.findall(r'^\s*\(import "([^"]*)" "([^"]*)" \(global', text, re.M), "imports": {}, "exports": {}, "imported_exports": []}
+    details = {"globals": re.findall(r'^\s*\(import "([^"]*)" "([^"]*)" \(global', text, re.M), "imports": {}, "exports": {}, "imported_exports": [],
+               "unread": unread}
     for module, field, body in re.findall(r'^\s*\(import "([^"]*)" "([^"]*)" \(func (.*)\)\)$', text, re.M):
         details["imports"][(module, field)] = signature_of(body)
     labels, imported, funcs = {}, set(), {}
@@ -1611,6 +1650,10 @@ def main():
         if not args.module:
             print("runtime: needs the directory to copy into", file=sys.stderr)
             return 2
+        problems = cleanroom_problems(game_manifest(), args.cleanroom) if args.cleanroom else []
+        if problems:
+            print("\n".join(f"FAIL: {problem}" for problem in problems), file=sys.stderr)
+            return 1
         missing = copy_runtime(game_manifest(), OUT, args.module, args.cleanroom)
         if missing:
             print(f"FAIL: {', '.join(missing)} missing from {OUT}: uv run tools/wasm_modules.py build", file=sys.stderr)

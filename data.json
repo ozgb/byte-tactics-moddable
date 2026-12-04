@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T11:30:06+00:00",
- "interfaces": 159,
+ "generated": "2026-12-04T12:30:08+00:00",
+ "interfaces": 160,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -781,7 +781,7 @@
       "number": 1564,
       "title": "Gate: Leave out the cache letters 3.1c evicts",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1564",
-      "claimed": false
+      "claimed": true
      },
      {
       "number": 1571,
@@ -1079,13 +1079,5 @@
    "sound"
   ]
  },
- "kit_loose": [
-  {
-   "number": 1400,
-   "title": "Scenarios: Show the battle view rules no list reaches",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1400",
-   "claimed": true,
-   "blocked_by": []
-  }
- ]
+ "kit_loose": []
 }

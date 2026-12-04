@@ -653,7 +653,7 @@ ticks,presentation,DrawUnitRangeRings,ticks,0,
 ticks,presentation,DrawWeaponCoverage,ticks,0,
 ticks,presentation,PlayNextSpeech,ticks,0,
 ticks,presentation,SpeechQueue::EnqueueSpeech,ticks,0,-
-ticks,presentation,SpeechQueue::PlaySpeech,ticks,0,1
+ticks,presentation,SpeechQueue::PlaySpeech,ticks,0,-
 types,presentation,DrawBattleFrame,types,0,
 types,presentation,HitTestUnitScreenHull,types,0,
 unit,presentation,BlitFeatureGaf,unit,0,

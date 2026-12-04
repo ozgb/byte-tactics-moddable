@@ -647,7 +647,7 @@ units,ModelState::pieces,scripts,UnitScript::SetPieceTranslation,other-record,54
 units,ModelState::pieces,scripts,UnitScript::SetPieceVisible,other-record,17,mission-kill-of-type@2
 units,ModelState::pos,scripts,FreeObjectState,other-record,10,mission-build-unit@75
 units,ModelState::pos,scripts,GetPieceAngles,other-record,2,ten-ring-atoll@5262
-units,ModelState::pos,scripts,GetPieceOffset,other-record,33,save-targets@40
+units,ModelState::pos,scripts,GetPieceOffset,other-record,32,save-targets@40
 units,ModelState::pos,scripts,GetPieceOffset,same-record,1,view-fleet@54
 units,ModelState::pos,scripts,UnitScript::EmitSfx,other-record,4,view-fleet@47
 units,ModelState::pos,scripts,UnitScript::GetPieceRotation,other-record,32,mission-capture@3
@@ -655,7 +655,7 @@ units,ModelState::pos,scripts,UnitScript::GetPieceTranslation,other-record,26,mi
 units,ModelState::pos,scripts,UnitScript::SetPieceCached,other-record,17,mission-build-unit@2
 units,ModelState::pos,scripts,UnitScript::SetPieceRotation,other-record,34,mission-capture@3
 units,ModelState::pos,scripts,UnitScript::SetPieceTranslation,other-record,32,mission-capture@3
-units,ModelState::pos,scripts,UnitScript::SetPieceVisible,other-record,10,mission-kill-of-type@2
+units,ModelState::pos,scripts,UnitScript::SetPieceVisible,other-record,9,mission-kill-of-type@2
 units,ModelState::pos,scripts,UpdateObjectState,other-record,14,mission-passes-x@5
 units,ModelState::root,scripts,FreeObjectState,other-record,6,mission-build-unit@75
 units,ModelState::root,scripts,GetPieceOffset,other-record,33,save-targets@40

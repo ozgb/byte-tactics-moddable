@@ -792,8 +792,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 53 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 42,076 ticks of the 400,956 that the suite's 122 scenarios play (10.5%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 56 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 42,656 ticks of the 402,057 that the suite's 127 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -847,6 +847,12 @@ and carriers, with shots of many kinds), `view-acid-plants` 130 (animating featu
 copies) and `view-follow-structure` 38 (the camera following a structure). The other six scenarios of #1400 stay out: with
 the five in, `view-defeat` adds 4 lines, `view-mars-burn` and `view-steps` 3 each and `load-camera`, `save-camera` and
 `view-victory` none, 7 together.
+
+`view-los-off-shots`, `view-bars-builds` and `view-speed` (#1567) are in it by hand, 580 ticks together. On the coverage
+build they add 371 lines to the other 53: measured one at a time against those 53, `view-los-off-shots` 228 (particles and
+shots with line of sight off, a shell in colour 1), `view-bars-builds` 113 (drag boxes to the left and up, build footprints,
+hit point bars in other colours and of width 0) and `view-speed` 30 (the speed keys and the status panel at another speed).
+`view-steps-pieces` and `view-pause-pieces` add none and stay out.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
@@ -909,10 +915,13 @@ upper bound. Replay parts pick their recordings from it.
 | ui-share-chat | 3 | 120 |
 | units-transport-ship | 2 | 200 |
 | view-acid-plants | 2 | 580 |
+| view-bars-builds | 2 | 300 |
 | view-fleet | 2 | 340 |
 | view-fog-edges | 2 | 515 |
 | view-follow-structure | 2 | 200 |
+| view-los-off-shots | 2 | 200 |
 | view-overlays | 2 | 480 |
+| view-speed | 2 | 80 |
 
 `tools/tracediff.py --ignore-view-seed` accepts traces whose headers differ only
 in `view_seed`; with `--scenario` given twice, run mode runs A on the first file

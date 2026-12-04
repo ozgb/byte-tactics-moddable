@@ -975,12 +975,15 @@ int __stdcall VtolPickupOrder(Unit* unit, Order* order, int flags)
             order->flags = 0x100e8;
             return 1;
         }
-        case 2:
+        case 2: {
             order->AnnounceStatusIfFlagged(SIM_SPEECH_PREPARING_FOR_TRANSPORT);
             order->piece = -1;
-            g_seams.scripts->QueryScript((CobScript*)unit->script.get(), "QueryTransport", &order->piece, 0, 0, 0);
+            int piece = -1;
+            g_seams.scripts->QueryScript((CobScript*)unit->script.get(), "QueryTransport", &piece, 0, 0, 0);
+            order->piece = piece;
             order->flags = 0x100e8;
             return 1;
+        }
         case 3: {
             int height = target->def->modelMaxY;
             OrdersPublishStartScript(unit, ORDERS_SCRIPT_BY_NAME_WITH_ARGS, 0, "BeginTransport", 0, 1, 1, height, 0, 0, 0);

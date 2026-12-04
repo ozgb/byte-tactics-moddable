@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T07:30:06+00:00",
+ "generated": "2026-12-04T08:30:06+00:00",
  "interfaces": 158,
  "core_pin": 64,
  "milestones": {
@@ -749,7 +749,7 @@
    "label": "Battle view",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "9 of 12 kit prerequisites closed",
+   "kit_note": "10 of 13 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -775,14 +775,8 @@
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 12,
+    "total": 13,
     "open": [
-     {
-      "number": 1556,
-      "title": "Gate: Take oraclegate's refusal from the host",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1556",
-      "claimed": true
-     },
      {
       "number": 1564,
       "title": "Gate: Leave out the cache letters 3.1c evicts",
@@ -794,6 +788,12 @@
       "title": "Gate: Refuse a presentation module's other imports",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1565",
       "claimed": true
+     },
+     {
+      "number": 1571,
+      "title": "Gate: Keep a module from other modules' natives",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1571",
+      "claimed": false
      }
     ]
    },

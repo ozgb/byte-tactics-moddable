@@ -57,7 +57,7 @@ static const int kMaxWords = 4096;
 static const int kMaxGafs = 256;
 static const int kMaxFonts = 32;
 static const int kMaxKinds = 64;
-static const int kTargetName = 176;
+static const int kTargetName = 160;
 
 struct Target {
     int live;
@@ -197,13 +197,15 @@ static Target* FindTarget(const char* name)
 
 static Target* NewTarget(const char* name)
 {
+    if (strlen(name) >= sizeof s_targets[0].name)
+        ReplayFail("the name is longer than 159 bytes", nullptr);
     for (int i = 0; i < kMaxTargets; i++) {
         Target* t = &s_targets[i];
         if (t->live != 0)
             continue;
         memset(t, 0, sizeof *t);
         t->live = 1;
-        strncpy(t->name, name, sizeof t->name - 1);
+        strcpy(t->name, name);
         return t;
     }
     ReplayFail("too many targets", nullptr);
@@ -511,8 +513,9 @@ static GafFrame* KeepPicture(const char* name, GafFrame* frame, int owned)
 
 static void ForgetTargetPictures(const char* target)
 {
-    char name[160];
-    sprintf(name, "target:%s", target);
+    char name[kTargetName + 8];
+    _snprintf(name, sizeof name - 1, "target:%s", target);
+    name[sizeof name - 1] = '\0';
     NamedPicture* known = FindPicture(name);
     if (known != nullptr) {
         free(known->frame);

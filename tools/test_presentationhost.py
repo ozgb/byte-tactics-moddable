@@ -205,6 +205,18 @@ class Hosted(unittest.TestCase):
         name = "n" * 127
         self.assertEqual([fields[1] for fields in self.drawn("long_surface_name_twice", "fill")], [f"{name}#2", name])
 
+    def test_a_surface_of_a_long_picture_name_is_freed(self):
+        name = "target:" + "n" * 159
+        self.assertEqual([fields[6] for fields in self.drawn("long_target_picture", "sprite")], [name, name])
+
+    def test_a_surface_name_too_long_to_keep_is_refused(self):
+        for fixture in ("refuse_surface_name_long", "refuse_surface_name_freed"):
+            with self.subTest(fixture):
+                report, log, refused = refusal(fixture)
+                self.assertIn("exited with code 2", report)
+                self.assertEqual(refused, "import Sprite: the name is longer than 159 bytes")
+                self.assertEqual(presentationrefusal.of_host(refused), refused)
+
     def test_a_picture_may_take_the_name_of_a_file_frame(self):
         names = [fields[6] for fields in self.drawn("picture_over_file_frame", "sprite")]
         self.assertEqual([names[0], names[2]], ["anims/trees.gaf:leaf1:0", "anims/trees.gaf:leaf2:0"])
@@ -307,7 +319,8 @@ class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "long_surface_name_twice",
-                                      "picture_over_file_frame", *RAW, *UNLISTED_IMPORTS]:
+                                      "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
+                                      "refuse_surface_name_freed", *RAW, *UNLISTED_IMPORTS]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

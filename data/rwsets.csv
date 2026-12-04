@@ -50351,8 +50351,8 @@ address,function,file,kind,target
 ,ForgetEmbedded,src/harness/replay_objects.cpp,global_read,kReplayObjectFieldCount@src/harness/replay_schema.h
 ,ForgetEmbedded,src/harness/replay_objects.cpp,global_read,kReplayObjectFields@src/harness/replay_schema.h
 ,ForgetTargetPictures,src/harness/display_replay.cpp,call,FindPicture
+,ForgetTargetPictures,src/harness/display_replay.cpp,call,_snprintf
 ,ForgetTargetPictures,src/harness/display_replay.cpp,call,free
-,ForgetTargetPictures,src/harness/display_replay.cpp,call,sprintf
 ,ForgetTargetPictures,src/harness/display_replay.cpp,field_read,NamedPicture::frame
 ,ForgetTargetPictures,src/harness/display_replay.cpp,field_write,NamedPicture::frame
 ,ForgetTargetPictures,src/harness/display_replay.cpp,function,
@@ -62621,7 +62621,8 @@ address,function,file,kind,target
 ,NewSurface,src/graphics/surface.cpp,function,
 ,NewTarget,src/harness/display_replay.cpp,call,ReplayFail
 ,NewTarget,src/harness/display_replay.cpp,call,memset
-,NewTarget,src/harness/display_replay.cpp,call,strncpy
+,NewTarget,src/harness/display_replay.cpp,call,strcpy
+,NewTarget,src/harness/display_replay.cpp,call,strlen
 ,NewTarget,src/harness/display_replay.cpp,field_maybe_written,Target::name
 ,NewTarget,src/harness/display_replay.cpp,field_read,Target::live
 ,NewTarget,src/harness/display_replay.cpp,field_write,Target::live

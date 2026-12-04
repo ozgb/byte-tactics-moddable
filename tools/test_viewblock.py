@@ -87,7 +87,7 @@ class DecodeTest(unittest.TestCase):
         self.assertLess(paths.index("players[9].metal"), paths.index("units[0].id"))
         self.assertEqual(paths.index("sight[1]") + 1, paths.index("baseWidth"))
         self.assertEqual(paths[paths.index("chatNames[0].name[0]") - 1], "unitsMore[0].orderCount2")
-        self.assertEqual(paths[-2:], ["playWidth", "playHeight"])
+        self.assertEqual(paths[-4:], ["playWidth", "playHeight", "gameSpeed", "effectiveGameSpeed"])
 
     def test_the_tail_and_the_tables_after_it(self):
         counts = (2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)

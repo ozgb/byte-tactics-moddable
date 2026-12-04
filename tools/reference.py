@@ -198,10 +198,13 @@ GATE_TIER = (
     "ui-share-chat",
     "units-transport-ship",
     "view-acid-plants",
+    "view-bars-builds",
     "view-fleet",
     "view-fog-edges",
     "view-follow-structure",
+    "view-los-off-shots",
     "view-overlays",
+    "view-speed",
 )
 RUN_SECONDS_BASE = 120
 DEFAULT_TICKS_PER_SECOND = 25
@@ -216,7 +219,10 @@ UI_LOGS: dict[str, str | None] = {}
 INTERFACE_LOGS: dict[str, str | None] = {}
 COMMAND_TEXTS: dict[str, str | None] = {}
 REPLAY_SUFFIX = "+commands"
-REPLAY_LEFT_OUT: dict[str, str] = {}
+REPLAY_LEFT_OUT: dict[str, str] = {
+    "view-speed": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the speed keys ask the driver "
+                  "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1567)",
+}
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}
 DISPLAY_LOGS: dict[str, str | None] = {}

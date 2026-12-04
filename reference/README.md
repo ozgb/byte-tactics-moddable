@@ -372,13 +372,18 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
+| view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
 | view-defeat | The Pass | 2 | 100 | `+ilose` ends the match at tick 30 and the run goes on for 12 frames: the commander's explosion and the defeat banner, in frames |
 | view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
 | view-fog-edges | Slated Fate | 2 | 515 | A lava map: scrolling several steps, a thermal vent's plume, the fog copies at the map's left and top edges and, after `+edge 0 0`, at its right and bottom edges, camera slots never saved, a unit entering the view moving, in frames |
 | view-follow-structure | The Pass | 2 | 200 | The camera follows a selected laser tower that shoots, in frames |
+| view-los-off-shots | The Pass | 2 | 200 | With line of sight off: smoke and nano beams in view, lightning, and shells of colour 1, in frames |
 | view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
 | view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
+| view-pause-pieces | The Pass | 2 | 260 | Four self-destructed units' exploded pieces, with trail bits, in frames the Pause key stops, in frames |
+| view-speed | The Pass | 2 | 80 | The speed keys raise and lower the game speed with the status panel up: the panel's speed, the chat lines and the UI log's `speed` records, in frames |
 | view-steps | Mounds of Mars | 2 | 120 | The Mars flamethrowers with `steps_per_frame 3`: the particles and the burning feature step several ticks a drawn frame, in frames |
+| view-steps-pieces | The Pass | 2 | 261 | Four self-destructed units' exploded pieces with `steps_per_frame 3`, in frames |
 | view-victory | The Pass | 2 | 100 | `+iwin` ends the match at tick 30 and the run goes on for 12 frames: the victory banner, in frames |
 
 ## The scenarios of the core's verdict
@@ -502,13 +507,18 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-los-off-shots | judged | - |
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
+| view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
+| view-steps-pieces | judged | - |
 | view-victory | judged | - |
 
 ## Stored traces and digests
@@ -782,8 +792,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 53 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 42,076 ticks of the 400,956 that the suite's 122 scenarios play (10.5%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 56 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 42,656 ticks of the 402,057 that the suite's 127 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -837,6 +847,12 @@ and carriers, with shots of many kinds), `view-acid-plants` 130 (animating featu
 copies) and `view-follow-structure` 38 (the camera following a structure). The other six scenarios of #1400 stay out: with
 the five in, `view-defeat` adds 4 lines, `view-mars-burn` and `view-steps` 3 each and `load-camera`, `save-camera` and
 `view-victory` none, 7 together.
+
+`view-los-off-shots`, `view-bars-builds` and `view-speed` (#1567) are in it by hand, 580 ticks together. On the coverage
+build they add 371 lines to the other 53: measured one at a time against those 53, `view-los-off-shots` 228 (particles and
+shots with line of sight off, a shell in colour 1), `view-bars-builds` 113 (drag boxes to the left and up, build footprints,
+hit point bars in other colours and of width 0) and `view-speed` 30 (the speed keys and the status panel at another speed).
+`view-steps-pieces` and `view-pause-pieces` add none and stay out.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the
@@ -899,10 +915,13 @@ upper bound. Replay parts pick their recordings from it.
 | ui-share-chat | 3 | 120 |
 | units-transport-ship | 2 | 200 |
 | view-acid-plants | 2 | 580 |
+| view-bars-builds | 2 | 300 |
 | view-fleet | 2 | 340 |
 | view-fog-edges | 2 | 515 |
 | view-follow-structure | 2 | 200 |
+| view-los-off-shots | 2 | 200 |
 | view-overlays | 2 | 480 |
+| view-speed | 2 | 80 |
 
 `tools/tracediff.py --ignore-view-seed` accepts traces whose headers differ only
 in `view_seed`; with `--scenario` given twice, run mode runs A on the first file

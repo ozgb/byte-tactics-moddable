@@ -169,7 +169,9 @@ again: a run from the file delivers no `input` lines, so its menus never start t
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
 it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) are out of the trace and the view,
-so every run from the file has its scenario's `tick` rows. No scenario is listed. `ui-dialogs` ends in the exit menu after tick
+so every run from the file has its scenario's `tick` rows. `view-speed` is listed: its speed keys ask the driver for the game speed
+(`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 
@@ -633,13 +635,18 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
+| view-los-off-shots | judged | - |
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
+| view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
+| view-steps-pieces | judged | - |
 | view-victory | judged | - |
 
 ## 8. The interface's commands
@@ -688,6 +695,14 @@ holds an interface event the table does not list.
 | `PLAYERS_SET_STORE` | the debug hotkey `=` | ui-debug-keys |
 | `PLAYERS_TRANSFER` | the share dialog | ui-share-chat |
 | `UNITS_FORGET_ATTACKER` | the debug hotkey `]` | ui-debug-keys |
+
+The speed keys and the options menu's slider publish no event either. `+` and `=` ask for the game speed one above the
+current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
+the slider of the options menu (F2) asks for its value, 1 at the least. Each asks the driver with `InterfaceCalls.Speed`
+(`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
+the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
+keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
+slider's request prints none, since the slider sets the speed before it asks. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

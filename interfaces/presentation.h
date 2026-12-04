@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 7
+#define PRESENTATION_VERSION_MINOR 8
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -488,6 +488,8 @@ struct InterfaceCalls {
     void (__stdcall* Console)(const char* line);
     // Asks the core to start a match from the setup; returns 0 when it is accepted, and 1 when the host refuses it and changes nothing: while a match is loaded (the menus are the only place a match starts), or for a map or side it has no data for, or fewer start positions than slots; the match loads before a later frame, which says so in its matchEvent.
     int (__stdcall* StartMatch)(const PresentationMatch* match);
+    // Asks the driver to set the game speed (1 to 20, 10 the normal speed); the driver clamps it to that range, sets the view's gameSpeed and effectiveGameSpeed from the next frame and tells the other machines, and writes no chat line: the module prints its own (docs/commands.md, section 8). The host writes the UI log's speed record with the value asked for.
+    void (__stdcall* Speed)(int speed);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

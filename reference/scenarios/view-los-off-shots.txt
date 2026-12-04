@@ -1,0 +1,34 @@
+# Arm commander on The Pass with line of sight turned off at tick 3: the nano beams of its build, and ARMWAR, ARMZEUS and ARMLATNK (lightning), ARMYORK and ARMBRAWL (shells of colour 1) against Core units, all in view; 200 ticks.
+game_seed 5012
+crt_seed 6012
+view_seed 7012
+map The Pass
+start_positions fixed
+ticks 200
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 3 +los
+spawn 2 0 ARMWAR 500 300
+spawn 2 0 ARMWAR 520 330
+spawn 2 0 ARMZEUS 480 340
+spawn 2 0 ARMLATNK 540 360
+spawn 2 0 ARMYORK 560 300
+spawn 2 1 CORAK 560 340
+spawn 2 1 CORAK 580 330
+spawn 2 1 CORAK 600 350
+spawn 2 1 CORVENG 580 300
+spawn 2 1 CORVENG 600 280
+order 6 0:ARMWAR:1 attack 1:CORAK:1
+order 6 0:ARMWAR:2 attack 1:CORAK:2
+order 6 0:ARMZEUS:1 attack 1:CORAK:3
+order 6 0:ARMLATNK:1 attack 1:CORAK:1
+order 6 0:ARMYORK:1 attack 1:CORVENG:1
+order 5 0:ARMCOM:1 build ARMSOLAR 400 250
+spawn 2 0 ARMBRAWL 480 380
+spawn 2 0 ARMBRAWL 520 390
+order 6 0:ARMBRAWL:1 attack 1:CORAK:2
+order 6 0:ARMBRAWL:2 attack 1:CORAK:3
+frames 20 60 120 199

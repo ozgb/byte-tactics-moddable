@@ -84,6 +84,7 @@ FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE, ITEM_S
 HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE, presentationrefusal.FILE, presentationrefusal.FAILURE)
 BATTLE_VIEW = (128, 32, 640, 448)
 UNIT_LISTS = ("select", "group", "groupsel")
+UNTIMED = (*UNIT_LISTS, "speed")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
 LEFT_OUT: dict[str, str] = {}
@@ -271,8 +272,8 @@ def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None =
 def frame_driven_ui(stored_ui: str, scopes_text: str) -> str:
     """The stored UI log as a frame-driven presentation can write it: without the records stamped after the last frame's tick,
     which no frame follows to carry (the final tick's `view` record of a run that ends at the tick that ends the match), and
-    with each unit list stamped with the tick of the first frame at or after its own, since the host's unit list calls take
-    no tick."""
+    with each unit list and speed record stamped with the tick of the first frame at or after its own, since the host's unit
+    list and speed calls take no tick."""
     rows, _ = parse_scopes(scopes_text)
     if not rows:
         raise Error("the recording has no frames")
@@ -285,7 +286,7 @@ def frame_driven_ui(stored_ui: str, scopes_text: str) -> str:
             tick = int(words[0])
             if tick > last:
                 continue
-            if len(words) > 1 and words[1] in UNIT_LISTS:
+            if len(words) > 1 and words[1] in UNTIMED:
                 carried = next((t for t in ticks if t >= tick), tick)
                 line = " ".join([str(carried), *words[1:]])
         kept.append(line)

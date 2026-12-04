@@ -16,6 +16,7 @@
 static const size_t kViewBytes = sizeof(PlayerView);
 static const PhSinks* s_sinks = NULL;
 static unsigned s_frameTick = 0;
+static unsigned s_inputsWritten = 0;
 static char s_error[200];
 static int s_soundTick = -1;
 
@@ -569,6 +570,11 @@ void PhInterfacePause(int paused)
     s_sinks->Log(text);
 }
 
+void PhInterfaceSpeed(int speed)
+{
+    s_sinks->UiSpeed(s_frameTick, speed);
+}
+
 void PhInterfaceConsole(const char* line)
 {
     char shown[512];
@@ -788,6 +794,7 @@ struct FeedLines {
     int pendingValid;
     char* uiLine;
     int uiValid;
+    unsigned uiInputs;
     char* commandLine;
     int commandValid;
     unsigned lastSounds;
@@ -890,16 +897,20 @@ static const char* FeedUi(FeedLines* f, unsigned tick)
         unsigned recordTick = strtoul(f->uiLine, &end, 10);
         if (recordTick > tick)
             return NULL;
-        f->uiValid = 0;
         while (*end == ' ')
             end++;
+        if (strncmp(end, "speed ", 6) == 0 && f->uiInputs > s_inputsWritten)
+            return NULL;
+        f->uiValid = 0;
         char* rest = strchr(end, ' ');
         if (rest != NULL)
             *rest++ = '\0';
         else
             rest = end + strlen(end);
-        if (strcmp(end, "input") == 0)
+        if (strcmp(end, "input") == 0) {
+            f->uiInputs++;
             continue;
+        }
         if (strcmp(end, "scroll") == 0) {
             int x, z;
             if (sscanf(rest, "%d %d", &x, &z) != 2)
@@ -925,6 +936,8 @@ static const char* FeedUi(FeedLines* f, unsigned tick)
                 PhInterfaceGroup(atoi(rest), count, units);
             else
                 PhInterfaceGroupsel(atoi(rest), count, units);
+        } else if (strcmp(end, "speed") == 0) {
+            PhInterfaceSpeed(atoi(rest));
         } else {
             sprintf(f->error, "a ui.txt record of kind %s", end);
             return f->error;
@@ -1151,6 +1164,7 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
     static PhFrameRecord record;
     static PlayerView view;
     *frames = 0;
+    s_inputsWritten = 0;
     if (!PhReaderOpen(&reader, file, size, &error))
         return error;
     const unsigned char* shown = NULL;
@@ -1169,8 +1183,11 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
         else if (record.matchEvent == PRESENTATION_MATCH_ENDED)
             s_matchLoaded = 0;
         s_sinks->FrameBegin(&record);
-        for (unsigned i = 0; i < record.inputCount; i++)
+        for (unsigned i = 0; i < record.inputCount; i++) {
             s_sinks->UiInput((unsigned)record.tick, record.inputs[i].kind, record.inputs[i].a, record.inputs[i].b);
+            if (record.inputs[i].kind >= 1 && record.inputs[i].kind <= 8)
+                s_inputsWritten++;
+        }
         if (record.mode != PH_VIEW_NONE && record.mode != PH_VIEW_SAME) {
             if (!PhViewDeserialize(record.view, record.viewSize, &view, &error))
                 break;

@@ -1,0 +1,40 @@
+# Arm builders on The Pass: a construction kbot's build site drawn while it is not selected and a construction aircraft's while it is (under Shift), a drag box dragged up and to the left, and Core attackers wearing Arm units down under the hit point bars to two thirds, a third, a bar of width 0 and death; 300 ticks.
+game_seed 5011
+crt_seed 6011
+view_seed 7011
+map The Pass
+start_positions fixed
+ticks 300
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 1 +iface 1
+spawn 2 0 ARMCK 420 400
+spawn 2 0 ARMCA 420 360
+spawn 2 0 ARMBULL 540 300
+spawn 2 0 ARMPW 500 300
+spawn 2 0 ARMFLASH 560 320
+order 10 0:ARMCK:1 build ARMSOLAR 620 340
+order 12 0:ARMCA:1 build ARMSOLAR 600 410
+input 14 char `
+input 16 mouse move 244 345
+input 17 mouse left down 244 345
+input 18 mouse left up 244 345
+input 24 key down shift
+input 64 key up shift
+input 68 mouse move 430 350
+input 70 mouse left down 430 350
+input 72 mouse move 380 320
+input 76 mouse move 330 290
+input 80 mouse move 290 260
+input 84 mouse left up 290 260
+spawn 90 1 CORAK 640 270
+spawn 90 1 CORAK 640 290
+spawn 90 1 CORAK 650 250
+spawn 90 1 CORSTORM 700 300
+spawn 90 1 CORSTORM 700 330
+spawn 90 1 CORSTORM 700 270
+order 100 0:ARMPW:1 selfdestruct
+frames 20 30 40 50 60 70 80 90 100 110 120 130 140 150 160 170 180 190 200 210 220 230 240 250 260 270 280 290

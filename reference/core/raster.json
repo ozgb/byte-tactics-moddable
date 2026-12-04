@@ -161,6 +161,67 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9e5ca284876c0946579f8b262cc434e5ee9e27bba125db94273c27c0c83084c2"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4b4805943092deda2c045b5d8e95dca68375e3767dcef46feb8755d83e4bc51f"]]
   ]},
+ {"name": "view-bars-builds",
+  "calls": [
+   ["draw", "raster/view-bars-builds.txt", "20"],
+   ["draw", "raster/view-bars-builds.txt", "30"],
+   ["draw", "raster/view-bars-builds.txt", "40"],
+   ["draw", "raster/view-bars-builds.txt", "50"],
+   ["draw", "raster/view-bars-builds.txt", "60"],
+   ["draw", "raster/view-bars-builds.txt", "70"],
+   ["draw", "raster/view-bars-builds.txt", "80"],
+   ["draw", "raster/view-bars-builds.txt", "90"],
+   ["draw", "raster/view-bars-builds.txt", "100"],
+   ["draw", "raster/view-bars-builds.txt", "110"],
+   ["draw", "raster/view-bars-builds.txt", "120"],
+   ["draw", "raster/view-bars-builds.txt", "130"],
+   ["draw", "raster/view-bars-builds.txt", "140"],
+   ["draw", "raster/view-bars-builds.txt", "150"],
+   ["draw", "raster/view-bars-builds.txt", "160"],
+   ["draw", "raster/view-bars-builds.txt", "170"],
+   ["draw", "raster/view-bars-builds.txt", "180"],
+   ["draw", "raster/view-bars-builds.txt", "190"],
+   ["draw", "raster/view-bars-builds.txt", "200"],
+   ["draw", "raster/view-bars-builds.txt", "210"],
+   ["draw", "raster/view-bars-builds.txt", "220"],
+   ["draw", "raster/view-bars-builds.txt", "230"],
+   ["draw", "raster/view-bars-builds.txt", "240"],
+   ["draw", "raster/view-bars-builds.txt", "250"],
+   ["draw", "raster/view-bars-builds.txt", "260"],
+   ["draw", "raster/view-bars-builds.txt", "270"],
+   ["draw", "raster/view-bars-builds.txt", "280"],
+   ["draw", "raster/view-bars-builds.txt", "290"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3f0f2b6078fefd4415941828aefc43aade79225b178beac26eeca568dca375fa"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "412c6a1d07176155ecd2577deda812ac3be3736ca41d2b441f4b3e372bd4ff7e"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a7dd22a5a6b590f14ab20d7f9963132e56263fdc52fbb37ceb3acaa0d789f8da"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "5444e5e8d7a5df6b9fcb431a38e6b97edb5dedbd8d1345638b6d50a677d46904"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "21619da86ac33a16593942c8fee1a7f49585f1df0f64af75f04e83b61c2b8ff9"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "bbac8f602170eefb3270c8f13c74955d7354015eb48a12eac9be284ce834eea7"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d54771d2423dab3b3bb60a77ac93f685dd079c8c75d1c607330bce9df186a2de"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a9b42e5c5dcb2357a2a561260bba357505ffe6e8905883a72b164841c62647c9"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "10b43c534baeb4637f1adb4fba72db53c7cd2d96ed14c6a8a97bbbf867cf77c2"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "153a1c5b09e0c1445184df5f62ac4de85fb9f20d864623d050f4f55ad8d031b0"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e42e79c7fb368403021e812c3cd0b11d072a12b4a08904348fa69e652b8fe3b5"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "b3f7c466dcf790176dbb004106a5f06e0cd0bb5e0313f672f3551d67aa16473a"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ac3b27067417825d33f6d61c1c184ebcbecebaa326bf1d05190dc84fc3c5fb39"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "7d211054aec7fb8f809951568f3b1cdb3a44680ef973f640394d43638a3b14a7"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "0420b46218bc40210a3cd6dd7209830c61c9c73e86fa9189aeaa4720519cfcce"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "836e8b2e86fdc7cb3f999107dd7ff55ff7d65b1178ce7588a4c9b1d5f79416ae"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "1984de209871d6f7a5ed0492aac2e3ecf97fd30aa5234bdbc5c0520f194343b6"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "68a22eb0d4a8395a4faf5219a2feea28aafcbcc8a000e6ecd3408a520d88df37"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "957ae8f22ae55838f0d7371a3fab3612894728596ff1936007f21a59a302c944"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "47808f953bbce9aa9eb823a2910f8aebe122d4505bded7e7725584306050fa3c"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e68c513f9c2acc45ec1c59e4b02e8a1eea30b0de4938a6db05e419d73c03c6e0"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a4d5981fab9d0f8cdd2f98dc8f57d80aee59ae93495a474d09c5a2ba5639667c"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "170ad2787a31d58f1218b7811aaedacdabe1a61fb986cc63b35a411f95c965a2"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "1b778b24154773b5ed2a12d2f85ea39064ee3c730c5afa4fe6e72fbb5283f477"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "75927fb87a623034c3756ec21513e6f30bd8ff197befa236d62e309801bc5764"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "2710680693ee6d6b92cdaaa94b71698cfd271d1941321488172da64ac6e0538b"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d77016c78220ffb757cc21be6937a3228c328a852d68fb1ee5c9c9cc9bdee58e"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d45de630f5b47ad868227b41878b906bae0738ca10cfe454032d07cd368a2443"]]
+  ]},
  {"name": "view-defeat",
   "calls": [
    ["draw", "raster/view-defeat.txt", "29"],
@@ -209,6 +270,19 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "665f69a4add9249fa5cc1ed8fc81ca5a360bfd07bd5032ac28b32682692f6417"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d3b7af9714f44efefb77a2b0b2cafa1462c5883806c7181e332412b9b6783e44"]]
   ]},
+ {"name": "view-los-off-shots",
+  "calls": [
+   ["draw", "raster/view-los-off-shots.txt", "20"],
+   ["draw", "raster/view-los-off-shots.txt", "60"],
+   ["draw", "raster/view-los-off-shots.txt", "120"],
+   ["draw", "raster/view-los-off-shots.txt", "199"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e7483bb10f73efb982dc0d67ecb09073e0e23fce864ae7cff7a20311e03e3163"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "375420b898c7b7c0ad9842e66c7409bcc127f16a6eb8c9df22dbb78ab8242e12"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "39da6ce085bf107be2fef16da3ee49df83d6cc42aceb74a81e9fea1c797ee12c"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a97db604608b5ba7498e711a959621d161d5af26da52635a94f1dceacbf7787d"]]
+  ]},
  {"name": "view-mars-burn",
   "calls": [
    ["draw", "raster/view-mars-burn.txt", "45"],
@@ -242,6 +316,39 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "eea71d9445482c3e0acf983584e500dccd3a0ed4ce86b57344b1cf3a5d511540"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "6706d45b515bb691600b818d36b71c153a364d8d5e4aa2a32b8583fba76a9069"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3edaf4326c0025299a94f5dc6cc25d4e7c9a578b98bbeae2c83b603c64cd49ba"]]
+  ]},
+ {"name": "view-pause-pieces",
+  "calls": [
+   ["draw", "raster/view-pause-pieces.txt", "166"],
+   ["draw", "raster/view-pause-pieces.txt", "200"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "29ae59efcd758a7686cee557915b26a446256242d352e200c09359c755598717"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "16cbefd62646ac00ac10aafaeb9bcd4024d991e74ebcd23ca674934102a82df7"]]
+  ]},
+ {"name": "view-speed",
+  "calls": [
+   ["draw", "raster/view-speed.txt", "33"],
+   ["draw", "raster/view-speed.txt", "43"],
+   ["draw", "raster/view-speed.txt", "53"],
+   ["draw", "raster/view-speed.txt", "69"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9a0dd6ad77e90decdf8120359e95001b70f74edae862be6e8476c795f472a194"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "b073ce32832d4c9a252b391916f1699edb29976df4bacfb5c0d7e7b613b11595"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "1d10aefb7b6443778d2e3bc70ec94453d39598fec6fe1ab48aeb18f7755a49e8"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "bc18b59ce036ca193ad102a0610aeb1239ceb732238dc2362321a9b8f960ca85"]]
+  ]},
+ {"name": "view-steps-pieces",
+  "calls": [
+   ["draw", "raster/view-steps-pieces.txt", "159"],
+   ["draw", "raster/view-steps-pieces.txt", "189"],
+   ["draw", "raster/view-steps-pieces.txt", "219"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "617bf29da9bc0c98b1910275a2b00dd92c6255869a2a46bdf1e7928e84ee5ced"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "b4c76312768d41721214c4436e7f2908d1c8c8d70941aa8e6b43cfb9f5f0e495"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "189e67f904a19730d88c7c75d8f0b099f49b74a3736dd3b741fa4f38bf794b57"]]
   ]},
  {"name": "view-steps",
   "calls": [

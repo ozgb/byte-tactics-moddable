@@ -1237,7 +1237,7 @@ class PresentationRowTests(unittest.TestCase):
         self.assertEqual(list(imports), ["display", "sound", "interface", "commands", "files"])
         for group, struct in self.glue.PRESENTATION_GROUPS.items():
             self.assertEqual(list(imports[group]), [s[0] for s in self.glue.seam_slots("presentation.h", struct)], group)
-        self.assertEqual((len(imports["display"]), len(imports["sound"]), len(imports["interface"])), (40, 8, 8))
+        self.assertEqual((len(imports["display"]), len(imports["sound"]), len(imports["interface"])), (40, 8, 9))
         self.assertEqual(imports["commands"], {"Send": [["linear", "int"], "void"]})
         self.assertEqual(imports["interface"]["StartMatch"], [["linear"], "int"])
         files = [s[0] for s in self.glue.seam_slots("files.h", "FilesSeam")]

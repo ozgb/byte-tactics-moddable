@@ -810,6 +810,7 @@ FRAMES_FIRST_STORED = (
      "ui-dialogs", "ui-scroll-groups", "ui-share-chat"),
     ("load-camera", "view-acid-plants", "view-defeat", "view-fleet", "view-fog-edges", "view-follow-structure",
      "view-mars-burn", "view-overlays", "view-steps", "view-victory"),
+    ("view-bars-builds", "view-los-off-shots", "view-pause-pieces", "view-speed", "view-steps-pieces"),
 )
 
 

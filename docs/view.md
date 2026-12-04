@@ -53,6 +53,7 @@ input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` 
 | `mapWidth`, `mapHeight` | the map's size in cells, the u32 at the game record's `width` and `height` (section 8.2) | all |
 | `baseWidth`, `baseHeight` | the map's full size in pixels, the game record's base size; the match start and the `+edge` console command set `playWidth` and `playHeight` below them | all |
 | `playWidth`, `playHeight` | the playable size in pixels, the game record's playable width and height, which the camera, the minimap and the pointer are held to | all (version 2.5) |
+| `gameSpeed`, `effectiveGameSpeed` | the game speed, 1 to 20 with 10 the normal speed: `gameSpeed` the one the viewer's machine set (the speed keys and the options menu's slider ask for it with `InterfaceCalls.Speed`, `docs/presentation-interface.md`; another machine's change sets it too), `effectiveGameSpeed` the one the game runs at, which the status panel shows. They are the driver's (platform state, which no trace row hashes): the two differ only while the frame pacer slows the game for a machine that lags or the options menu holds the speed at 10, and test mode runs no pacer | all (version 2.6) |
 | `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
@@ -112,7 +113,8 @@ between members and at the end of a struct are zero. The sizes in bytes: `ViewPl
 The fields of `PlayerView` before `players`, its header, take 104 bytes (`versionMajor` at 0, `tick` at 4, `mapWidth` at 20,
 `unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `baseWidth` up to `unitsMore`, the tail header, take 332 bytes
 (`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). The fields after `cells`, the trailer, take 332 bytes (ten
-`chatNames`, `playWidth`, `playHeight` and the 4 bytes of padding that end the struct). `tools/viewblock.py` reads the layout from the header file and decodes any block.
+`chatNames`, `playWidth`, `playHeight`, `gameSpeed` and `effectiveGameSpeed`; version 2.6 put the last two in the 4 bytes of
+padding that ended the struct, so its size did not change). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
 **S.** The serialisation of a filled block is the concatenation of
 
@@ -126,8 +128,8 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
    written cut, "Capacities");
 5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
 6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order;
-7. the trailer: the 332 bytes of `PlayerView` from `chatNames` to its end, padding included (version 2.4; `playWidth`
-   and `playHeight` since 2.5).
+7. the trailer: the 332 bytes of `PlayerView` from `chatNames` to its end (version 2.4; `playWidth` and `playHeight`
+   since 2.5, `gameSpeed` and `effectiveGameSpeed` since 2.6, in what was padding).
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
 that is `reserved` is zero and is part of S. S is 1808 bytes (104, ten players, the 332 of the tail header and the 332 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.

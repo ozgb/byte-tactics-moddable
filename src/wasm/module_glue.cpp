@@ -27,7 +27,7 @@
 namespace {
 
 wl_loader* s_loader;
-char s_error[240];
+char s_error[700];
 
 const unsigned kHandleCapacity = 32;
 const unsigned kNestingCap = 16;
@@ -694,7 +694,8 @@ void* GlueLinear(unsigned address)
 
 const char* GlueImportError(const char* import, const char* what)
 {
-    sprintf(s_error, "import %s: %s", import, what);
+    _snprintf(s_error, sizeof s_error - 1, "import %s: %s", import, what);
+    s_error[sizeof s_error - 1] = '\0';
     return s_error;
 }
 

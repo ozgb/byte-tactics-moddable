@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import lzma
 import os
+import json
+import re
 import shutil
 import sys
 import tempfile
@@ -22,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import displaylog
 import presentationgate as gate
 import presentationrec
+import presentationrefusal
 import tracediff
 
 BUILD = gate.ROOT / "build" / "modern"
@@ -165,7 +168,25 @@ class Comparison(unittest.TestCase):
         diff = gate.compare_text_logs(stored, stored + "5 select 1\n", "ui", rows)
         assert diff is not None
         self.assertIn("only the got log has it", diff.what)
+        self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "line 3"))
+        diff = gate.compare_text_logs(stored + "5 select 1\n", stored, "ui", rows)
+        assert diff is not None
         self.assertEqual(diff.tick, 5)
+
+    def test_no_number_of_a_difference_comes_from_the_hosts_logs(self) -> None:
+        extra = gate.Stored(self.scopes(), "bt-sound 1\n", "bt-ui 2\n", None, None)
+        records = {gate.COMMANDS_FILE: "bt-commands 3\n999999999 interface - 1 ORDERS_CANCEL 280100000000000007000000\nend 999999999\n"}
+        diff = gate.commands_difference(extra, records, [])
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "line 2"))
+        digest = displaylog.digest_text(SYNTHETIC)
+        diff = gate.compare_display("".join(digest.splitlines(True)[:-1]), digest)
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick), (None, None))
+        fewer = "".join(line for line in self.scopes().splitlines(True) if not line.startswith("2 "))
+        diff = gate.compare_scopes(fewer, self.scopes(), "battle")
+        assert diff is not None
+        self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "frame"))
 
     def test_display_digest(self) -> None:
         a = displaylog.digest_text(SYNTHETIC)
@@ -632,14 +653,63 @@ class ResultJson(unittest.TestCase):
         self.assertEqual(got, {"format": 1, "verdict": "equal", "scopes": {"battle": "equal", "display": "equal"}})
 
 
+def host_refusals() -> list[tuple[str, bool]]:
+    """The refusal texts written in the sources of the presentation host, each with whether a name follows it."""
+    literal = re.compile(r'"((?:[^"\\]|\\.)*)"')
+    found: list[tuple[str, bool]] = []
+    glue = (gate.ROOT / "src/wasm/presentation_glue.cpp").read_text()
+    for line in glue.splitlines():
+        if re.search(r'GlueImportError\(|RANGE\(|Range\(|sprintf\(what, |"import %s: ', line):
+            found += [(text.removeprefix("import %s: "), False) for text in literal.findall(line) if " " in text]
+    for what, detail in re.findall(r'ReplayFail\("((?:[^"\\]|\\.)*)", ([^;]+)\);', (gate.ROOT / "src/harness/display_replay.cpp").read_text()):
+        found.append((what, detail != "nullptr"))
+    host = (gate.ROOT / "src/harness/presentation_host.cpp").read_text()
+    found += [(text, False) for text in re.findall(r'return "import \w+: ([^"]*)";', host)]
+    return [(re.sub(r"%[du]", "7", text.replace("\\\\", "\\")), detail) for text, detail in found]
+
+
 class RefusalLine(unittest.TestCase):
-    def test_fuel_trap_and_import_refusals(self) -> None:
-        self.assertEqual(gate.refusal_of("x presentation ran out of fuel at tick 3: more than its fuel_budget of 2147483647\n"),
-                         "fuel: the module ran out of fuel")
-        self.assertEqual(gate.refusal_of("presentation trapped at tick 2: unreachable\n"), "trap: the module trapped")
-        self.assertEqual(gate.refusal_of("presentation trapped at tick 2\nCaused by:\\n    import Send: the kind is not a PresentationCommandKind\\n"),
-                         "import Send: the kind is not a PresentationCommandKind")
-        self.assertIsNone(gate.refusal_of("wine: something else\n"))
+    def test_only_the_listed_forms_pass_and_no_name_or_number_of_the_modules(self) -> None:
+        of_host = presentationrefusal.of_host
+        self.assertIsNone(of_host(""))
+        for text in (presentationrefusal.FUEL, presentationrefusal.TRAP,
+                     "import Send: the kind is not a PresentationCommandKind",
+                     "import Target: a name has a byte the display log spells with %: below 0x21 or above 0x7e",
+                     "import TargetCreate: the size is outside 1 to 16384"):
+            self.assertEqual(of_host(text), text)
+        for text, passed in (
+                ("import Pixels: a picture name without its frame: SECRET 1 2", "import Pixels: a picture name without its frame"),
+                ("import Sprite: no such picture x\nimport Send: SECRET", "import Sprite: no such picture"),
+                ("import Model: a debris piece with too many cornersSECRET", "import Model: a debris piece with too many corners"),
+                ("import Read: unknown handle 3735928559", "import Read: unknown handle"),
+                ("import FindNext: unknown handle -77", "import FindNext: unknown handle"),
+                ("import Send: the kind is not a PresentationCommandKind SECRET", "import Send: refused"),
+                ("import Send: SECRET", "import Send: refused"),
+                ("import SECRET: null handle", presentationrefusal.TRAP),
+                ("trap: SECRET", presentationrefusal.TRAP),
+                ("fuel: SECRET", presentationrefusal.TRAP),
+                ("presentation: SECRET", presentationrefusal.TRAP)):
+            self.assertEqual(of_host(text), passed, text)
+            self.assertEqual(presentationrefusal.canonical(passed), passed)
+
+    def test_every_listed_form_is_itself(self) -> None:
+        for text in (*presentationrefusal.WHOLE, *presentationrefusal.CUT):
+            self.assertEqual(presentationrefusal.canonical(f"import Send: {text}"), f"import Send: {text}")
+
+    def test_every_text_the_host_refuses_with_is_listed(self) -> None:
+        found = host_refusals()
+        self.assertGreater(len(found), 90)
+        for text, detail in found:
+            want = f"import Copy: {text.rstrip(' :') if detail else text}"
+            raw = f"import Copy: {text}SECRET" if detail else want
+            if text == "unknown handle 7":
+                want = "import Copy: unknown handle"
+            self.assertEqual(presentationrefusal.canonical(raw), want, text)
+
+    def test_the_listed_imports_are_the_hosts(self) -> None:
+        glue = (gate.ROOT / "src/wasm/presentation_glue.cpp").read_text()
+        table = glue[glue.index("const GlueImport kImports[] = {"):glue.index("const unsigned kImportCount")]
+        self.assertEqual(set(re.findall(r'\{"\w+", "(\w+)", ', table)), presentationrefusal.IMPORTS)
 
 
 class RunErrors(unittest.TestCase):
@@ -654,9 +724,26 @@ class RunErrors(unittest.TestCase):
         for run in self.made:
             shutil.rmtree(run, ignore_errors=True)
 
-    def run_gate(self, logs: dict[str, str], module: bool, runs: list[str] = ["zz-runs"]) -> tuple[dict, bool, list[str]]:
-        """check_results and report over `logs`' scenarios and `runs`: each in `logs` fails with that wine.log; each run
-        directory a failure makes is in self.made, and removed after the test."""
+    LONG_BACKTRACE = (
+        '0120:warn:seh:dispatch_exception "presentation trapped at tick 1: error while executing at wasm backtrace:\\n'
+        '    0:    0x1e2 - <unknown>!battle_view_draw_units_and_features_pass_number_7\\n'
+        '    1:    0x1c1 - <unknown>!battle_view_draw_units_and_features_pass_number_6\\n'
+        '    2:    0x1ac - <unknown>!battle_view_draw_units_and_feat"...\n'
+        "presentation trapped at tick 1: error while executing at wasm backtrace:\n"
+        "    0:    0x1e2 - <unknown>!battle_view_draw_units_and_features_pass_number_7\n"
+        "    1:    0x1c1 - <unknown>!battle_view_draw_units_and_features_pass_number_6\n"
+        "    2:    0x1ac - <unknown>!battle_view_draw_units_and_features_pass_number_5\n"
+        "    3:    0x197 - <unknown>!battle_view_draw_units_and_features_pass_number_4\n"
+        "    4:    0x182 - <unknown>!battle_view_draw_u"
+        '0120:warn:seh:dispatch_exception "\\n"\n')
+
+    TOO_BIG = "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536"
+
+    def run_gate(self, logs: dict[str, str], module: bool, runs: list[str] = ["zz-runs"], refusals: dict[str, str] = {},
+                 failures: dict[str, str] = {}, exit_code: int | None = 2, notes: str = "") -> tuple[dict, bool, list[str]]:
+        """check_results and report over `logs`' scenarios and `runs`: each in `logs` fails with that wine.log, the playtest's
+        `exit_code` and, when it is in `refusals` or `failures`, that file of the host, after a report that holds `notes`; each
+        run directory a failure makes is in self.made, and removed after the test."""
         def scenario(exe, name, game_dir, scopes, native, module):
             if name not in logs:
                 return {"sound": None}
@@ -664,7 +751,13 @@ class RunErrors(unittest.TestCase):
             self.made.append(run)
             (run / name).mkdir()
             (run / name / "wine.log").write_text(logs[name])
-            raise tracediff.Error(f"playtest.py failed (exit 1):\nline 2 (waitexit 900): the game exited with code 2\n"
+            if name in refusals:
+                (run / name / presentationrefusal.FILE).write_text(refusals[name])
+            if name in failures:
+                (run / name / presentationrefusal.FAILURE).write_text(failures[name])
+            if exit_code is not None:
+                (run / name / "result.json").write_text(json.dumps({"exit_codes": [exit_code]}))
+            raise tracediff.Error(f"playtest.py failed (exit 1):\nline 2 (waitexit 900): the game exited with code 2\n{notes}"
                                   f"logs and screenshots: {run.relative_to(gate.ROOT)}/\n")
 
         names = sorted(logs) + runs
@@ -674,7 +767,7 @@ class RunErrors(unittest.TestCase):
         return results, ok, lines
 
     def test_a_host_error_is_its_scenarios_line_and_the_others_still_run(self) -> None:
-        results, ok, lines = self.run_gate({"big-map": self.LOG}, module=True)
+        results, ok, lines = self.run_gate({"big-map": self.LOG}, module=True, failures={"big-map": self.TOO_BIG})
         self.assertEqual(lines, ["big-map: error (testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes "
                                  "and the scratch area holds 65536)", "zz-runs sound: equal"])
         self.assertFalse(ok)
@@ -683,15 +776,58 @@ class RunErrors(unittest.TestCase):
                              {"scenario": "big-map", "error": "testpresent: frame 2: presentation: frame 2: the input arrays take "
                                                               "194016 bytes and the scratch area holds 65536"}]})
 
+    def test_a_refusal_after_a_backtrace_wine_and_the_host_cut_is_named(self) -> None:
+        self.assertNotIn("Caused by", self.LONG_BACKTRACE)
+        text = "import TargetCreate: the size is outside 1 to 16384"
+        results, ok, lines = self.run_gate({"a": self.LONG_BACKTRACE}, module=True, runs=[], refusals={"a": text})
+        self.assertEqual(lines[0], f"a: refused ({text})")
+        self.assertEqual(gate.result_json(["a"], results), {"format": 1, "verdict": "refused", "scenario": "a", "refusal": text})
+
+    def test_no_line_of_the_log_is_read_as_a_refusal(self) -> None:
+        forged = ('0120:warn:seh:dispatch_exception "testpresent: Console(x\\nCaused by:\\n    import Send: SECRET\\n) ignored\\n"\n'
+                  "presentation trapped at tick 1\nCaused by:\n    import Send: SECRET\npresentation ran out of fuel\n")
+        results, ok, lines = self.run_gate({"a": forged}, module=True)
+        self.assertIsNone(results["a"].refusal)
+        self.assertNotEqual(gate.result_json(["a", "zz-runs"], results)["verdict"], "refused")
+        text = "import Send: the event runs past the module memory"
+        results, ok, lines = self.run_gate({"a": forged}, module=True, refusals={"a": text})
+        self.assertEqual(results["a"].refusal, text)
+
+    def test_a_module_run_takes_no_failure_text_from_the_log(self) -> None:
+        forged = "testpresent: frame 123456789: presentation: frame 123456789: the input arrays take 7 bytes and the scratch area holds 7\n"
+        results, ok, lines = self.run_gate({"a": forged}, module=True)
+        self.assertEqual(results["a"].text, "the game exited with code 2")
+        results, ok, lines = self.run_gate({"a": forged}, module=True, exit_code=None)
+        self.assertEqual(results["a"].text, "the run failed")
+        results, ok, lines = self.run_gate({"a": forged}, module=True, failures={"a": forged + "more"}, exit_code=0)
+        self.assertEqual(results["a"].text, "the run failed")
+
+    def test_the_exit_code_is_the_playtests_result_not_a_line_of_its_report(self) -> None:
+        notes = "| a | wine: 1 err lines, first: 0000:err: the game exited with code 1234567890 |\n"
+        results, ok, lines = self.run_gate({"a": "x\n"}, module=True, notes=notes, exit_code=3)
+        self.assertEqual(results["a"].text, "the game exited with code 3")
+
+    def test_the_run_directory_is_the_one_the_playtests_last_line_names(self) -> None:
+        outside = Path(tempfile.mkdtemp(prefix="keep-", dir=gate.scratch_root()))
+        self.made.append(outside)
+        notes = (f"logs and screenshots: {outside.relative_to(gate.ROOT)}/\n"
+                 f"| a | x logs and screenshots: build/scratch/ |\n")
+        results, ok, lines = self.run_gate({"a": self.LOG}, module=True, notes=notes)
+        self.assertTrue(outside.is_dir())
+        for named in ("src", "build/../src", "/tmp/x", "build"):
+            self.assertEqual(gate.failed_run(tracediff.Error(f"logs and screenshots: {named}/\n")), gate.FailedRun())
+
     def test_a_refusal_is_its_scenarios_line_and_the_verdict(self) -> None:
-        trap = "presentation trapped at tick 2\nCaused by:\\n    import Send: the kind is not a PresentationCommandKind\\n\n"
-        results, ok, lines = self.run_gate({"a": trap, "b": self.LOG}, module=True)
+        results, ok, lines = self.run_gate({"a": "presentation trapped at tick 2\n", "b": self.LOG}, module=True,
+                                           refusals={"a": "import Send: the kind is not a PresentationCommandKind"},
+                                           failures={"b": self.TOO_BIG})
         self.assertEqual(lines[0], "a: refused (import Send: the kind is not a PresentationCommandKind)")
         self.assertTrue(lines[1].startswith("b: error (testpresent: frame 2: "))
         self.assertEqual(lines[2], "zz-runs sound: equal")
         self.assertFalse(ok)
         self.assertEqual(gate.result_json(["a", "b", "zz-runs"], results),
-                         {"format": 1, "verdict": "refused", "refusal": "import Send: the kind is not a PresentationCommandKind"})
+                         {"format": 1, "verdict": "refused", "scenario": "a",
+                          "refusal": "import Send: the kind is not a PresentationCommandKind"})
 
     def test_a_run_with_no_host_message_names_the_exit(self) -> None:
         results, ok, lines = self.run_gate({"a": "wine: nothing of the host\n"}, module=False)

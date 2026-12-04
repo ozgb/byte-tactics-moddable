@@ -191,7 +191,8 @@ model and its pieces, a unit type, a map, and the text of a `Text` item; a sound
 
 **`sound`** (`SoundCalls`): one call for each kind of `docs/sound-log.md`: `Play`, `Loop`, `PlayFile`, `Wav`, `WavLoop`,
 `WavFile`, `StopAll` and `StopStream`. A call is a request, as the log records it: what the host's mixer makes of it is not
-judged.
+judged. A sound's name is at most 255 bytes, each from 0x20 to 0x7e, and the host refuses any other
+(`a sound name is longer than 255 bytes`, `a sound name has a byte outside 0x20 to 0x7e`).
 
 **`interface`** (`InterfaceCalls`): what the interface records of its own state, and two requests that are not commands. The UI
 log's records (`docs/ui-log.md`, "Format") each have a call: `Scroll`, `View` (the draws from the view stream), `Select`, `Group` and `Groupsel`. The values are

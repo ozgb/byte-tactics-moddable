@@ -3,7 +3,8 @@
     uv run tools/corefixtures.py build     # rebuild every reference/core/{loader,fuel,host}/NAME.wasm, tests/wasm/fixtures/NAME.wasm and tests/presentation/NAME.wasm from its NAME.wat
     uv run tools/corefixtures.py check     # exit 1 when a committed .wasm differs from a rebuild
 
-The fuel and host groups' modules also get the fuel pass of docs/module-abi.md, section 11 (tools/wasm_fuel.py). wasm-tools is
+The fuel and host groups' modules also get the fuel pass of docs/module-abi.md, section 11 (tools/wasm_fuel.py); those of
+tests/presentation/raw write their own fuel exports. wasm-tools is
 build/tools/bin/wasm-tools, else $WASM_TOOLS or PATH.
 """
 
@@ -18,6 +19,7 @@ GROUPS = ("loader", "fuel", "host")
 METERED = ("fuel", "host", "fixtures", "presentation")
 TEST_FIXTURES = os.path.join(ROOT, "tests", "wasm", "fixtures")
 PRESENTATION_FIXTURES = os.path.join(ROOT, "tests", "presentation")
+RAW_FIXTURES = os.path.join(PRESENTATION_FIXTURES, "raw")
 WASM_TOOLS = os.path.join(ROOT, "build", "tools", "bin", "wasm-tools")
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -52,6 +54,9 @@ def fixtures():
     for name in sorted(os.listdir(PRESENTATION_FIXTURES)):
         if name.endswith(".wat"):
             yield "presentation", os.path.join(PRESENTATION_FIXTURES, name)
+    for name in sorted(os.listdir(RAW_FIXTURES)):
+        if name.endswith(".wat"):
+            yield "raw", os.path.join(RAW_FIXTURES, name)
 
 
 def main():

@@ -48,6 +48,7 @@ import displaylog
 import interfacelog
 import noorig
 import presentationrec
+import presentationrefusal
 import recordings
 import tracediff
 
@@ -78,7 +79,7 @@ DISPLAY_FILE = "display.txt"
 LIST_FILE = "displaylist.txt"
 ITEM_SCOPES_FILE = "itemscopes.txt"
 FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE, ITEM_SCOPES_FILE)
-HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE)
+HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE, presentationrefusal.FILE, presentationrefusal.FAILURE)
 BATTLE_VIEW = (128, 32, 640, 448)
 UNIT_LISTS = ("select", "group", "groupsel")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
@@ -195,7 +196,8 @@ def compare_scopes(stored: str, got: str, scope: str, sound_digest: bool = True)
     if len(want) != len(have):
         longer, which = (want, "stored") if len(want) > len(have) else (have, "got")
         extra = longer[min(len(want), len(have))]
-        return Difference(extra.number, extra.tick, "frame", f"only the {which} scopes.txt has the frame")
+        number, tick = (extra.number, extra.tick) if which == "stored" else (None, None)
+        return Difference(number, tick, "frame", f"only the {which} scopes.txt has frame {extra.number} (tick {extra.tick})")
     if scope == "sound" and not sound_digest:
         if (want_tail or ("0",))[0] != (have_tail or ("0",))[0]:
             return Difference(None, None, "tail", f"stored {want_tail}, got {have_tail}")
@@ -233,14 +235,14 @@ def frame_at(rows: list[ScopeRow], tick: int | None) -> int | None:
 def compare_text_logs(stored: str, got: str, label: str, rows: list[ScopeRow] | None = None) -> Difference | None:
     """Compare two sound, UI or decoded command logs line by line: the first line that differs, or None when equal.
 
-    The item is the line number; the tick is the one the line starts with and the frame, when `rows` (the stored scopes) are
-    given, the first frame drawn at or after that tick."""
+    The item is the line number; the tick is the one the stored line starts with and the frame, when `rows` (the stored
+    scopes) are given, the first frame drawn at or after that tick. A line only the got log has gives neither."""
     found = first_difference(stored.splitlines(), got.splitlines(), label)
     if found is None:
         return None
     number, what = found
-    lines = stored.splitlines() if number <= len(stored.splitlines()) else got.splitlines()
-    tick = line_tick(lines[number - 1])
+    lines = stored.splitlines()
+    tick = line_tick(lines[number - 1]) if number <= len(lines) else None
     return Difference(frame_at(rows, tick) if rows is not None else None, tick, f"line {number}", what)
 
 
@@ -391,7 +393,7 @@ def compare_display(stored: str, got: str, rows: list[ScopeRow] | None = None) -
     if found is None:
         return None
     number, a, b, what = found
-    frame = displaylog.line_frame(a) or displaylog.line_frame(b)
+    frame = displaylog.line_frame(a)
     text = f"stored `{a}`, got `{b}`" if what == "differs" else f"{what} digest has it (`{a or b}`)"
     return Difference(frame[0] if frame else None, frame[1] if frame else None, f"digest line {number}", text)
 
@@ -685,7 +687,7 @@ def commands_difference(stored: Stored, got: dict[str, str], rows: list[ScopeRow
     decoded = decode_commands(got.get(COMMANDS_FILE))
     if stored.commands is None:
         records = (decoded or "").splitlines()[1:]
-        return Difference(None, line_tick(records[0]), "line 2", f"commands line 2: stored none, got `{records[0]}`") if records else None
+        return Difference(None, None, "line 2", f"commands line 2: stored none, got `{records[0]}`") if records else None
     if decoded is None:
         return Difference(None, None, "file", f"the host wrote no {COMMANDS_FILE}")
     return compare_text_logs(stored.commands, decoded, "commands", rows)
@@ -882,14 +884,14 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
 
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
-    ended makes the verdict `refused`, with the first refusal in `names`' order. A scenario the host could not run is in
-    `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When the host
-    ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the reason
-    `no-run`."""
+    ended makes the verdict `refused`, with the first refusal in `names`' order and its scenario. A scenario the host could not
+    run is in `failed`, with the host's message, and makes the verdict `differs`; the other scenarios are judged as usual. When
+    the host ran no scenario to its end (a saver's failure included) and the module refused none, the answer is an error with the
+    reason `no-run`."""
     errors = {name: results[name] for name in names if isinstance(results[name], RunError)}
-    refused = [e.refusal for e in errors.values() if e.refusal]
+    refused = [(name, e.refusal) for name, e in errors.items() if e.refusal]
     if refused:
-        return {"format": 1, "verdict": "refused", "refusal": refused[0]}
+        return {"format": 1, "verdict": "refused", "scenario": refused[0][0], "refusal": refused[0][1]}
     if errors and not any(isinstance(results[name], dict) for name in names):
         return {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"}
     scopes: dict[str, str | dict] = {}
@@ -909,21 +911,41 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     return result
 
 
-def run_log(error: tracediff.Error, remove: bool = True) -> str:
-    """The wine logs of the run that `error` reports (empty when it names none); with `remove` the run's directory is removed."""
-    found = re.search(r"logs and screenshots: (.+)/", str(error))
-    if not found:
-        return ""
-    directory = ROOT / found[1]
-    log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
+@dataclass
+class FailedRun:
+    """What a failed run left: its wine logs, the host's refusal and failure files and the game's exit code."""
+
+    log: str = ""
+    refusal: str = ""
+    failure: str = ""
+    exited: int | None = None
+
+
+def failed_run(error: tracediff.Error, remove: bool = True) -> FailedRun:
+    """What the run that `error` reports left (empty when it names no run directory under build/); with `remove` the directory
+    is removed. The directory is the one the playtest's last line names."""
+    found = re.findall(r"^logs and screenshots: (.+)/$", str(error), re.M)
+    parts = Path(found[-1]).parts if found else ()
+    if len(parts) < 2 or parts[0] != "build" or ".." in parts:
+        return FailedRun()
+    directory = ROOT / found[-1]
+    log, refusal, failure = ("".join(path.read_text(errors="replace") for path in directory.glob(f"*/{name}"))
+                             for name in ("wine.log", presentationrefusal.FILE, presentationrefusal.FAILURE))
+    exited = None
+    for path in directory.glob("*/result.json"):
+        try:
+            code = json.loads(path.read_text())["exit_codes"][0]
+        except (OSError, ValueError, LookupError, TypeError):
+            continue
+        exited = code if type(code) is int else None
     if remove:
         shutil.rmtree(directory, ignore_errors=True)
-    return log
+    return FailedRun(log, refusal, failure, exited)
 
 
 def refusal_line(error: tracediff.Error) -> str | None:
-    """The line of the module's refusal (`import NAME: text`) in the log of the run that `error` reports, or a trap's or fuel's."""
-    return refusal_of(run_log(error))
+    """The module's refusal (`import NAME: text`, or a trap's or fuel's) that the host of the run `error` reports wrote."""
+    return presentationrefusal.of_host(failed_run(error).refusal)
 
 
 NOT_FATAL = re.compile(r"^testmode: allocations|^testpresent: .*(?: ignored|StartMatch refused)")
@@ -943,24 +965,23 @@ def saver_text(error: SaverError) -> str:
     return "; ".join([lines[0], *kept])
 
 
+def module_failure(run: FailedRun) -> str:
+    """The text of a module run's failure, from what the host and the playtest wrote and never from the log."""
+    if presentationrefusal.TOO_BIG.fullmatch(run.failure):
+        return run.failure
+    return f"the game exited with code {run.exited}" if run.exited else "the run failed"
+
+
 def run_error(error: tracediff.Error, module: bool) -> RunError:
-    """The RunError of a scenario whose run `error` reports: the host's message, and with a module its refusal. A module's run
-    directory is removed; a native run keeps its logs and screenshots."""
-    log = run_log(error, remove=module)
+    """The RunError of a scenario whose run `error` reports. With a module, the failure's text and the refusal come from files
+    the host writes, and the run directory is removed; a native run keeps its logs and screenshots, and its text is the host's
+    last fatal line in the log."""
+    run = failed_run(error, remove=module)
+    if module:
+        return RunError(module_failure(run), presentationrefusal.of_host(run.refusal))
     exited = re.search(r"the game exited with code \d+", str(error))
-    text = host_line(log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip() else "the run failed")
-    return RunError(text, refusal_of(log) if module else None)
-
-
-def refusal_of(log: str) -> str | None:
-    """The refusal in a run's log: `fuel: ...` when the module ran out of fuel, `import NAME: text` for a refused call,
-    `trap: ...` for a trap, None for another end."""
-    if "presentation ran out of fuel" in log:
-        return "fuel: the module ran out of fuel"
-    line = re.search(r"Caused by:\\n    (import [A-Za-z0-9_]+: [^\\\n]+)\\n", log)
-    if line:
-        return line[1]
-    return "trap: the module trapped" if "presentation trapped" in log else None
+    return RunError(host_line(run.log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip()
+                                           else "the run failed"))
 
 
 def write_result(out: Path, result: dict) -> None:

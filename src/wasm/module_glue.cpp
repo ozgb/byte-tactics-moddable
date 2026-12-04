@@ -128,7 +128,34 @@ const char* BufferError(const char* import, unsigned p, int size)
     return nullptr;
 }
 
+const unsigned kMaxText = 65536;
+
+const char* TextError(const char* import, unsigned address)
+{
+    if (address == 0)
+        return nullptr;
+    if (!GlueInMemory(address))
+        return GlueImportError(import, "a string pointer is outside the module memory");
+    unsigned available = ModulesMemory()->size - address;
+    unsigned scan = available < kMaxText ? available : kMaxText;
+    if (memchr(ModulesMemory()->base + address, 0, scan) == nullptr)
+        return GlueImportError(import, available < kMaxText ? "a string runs past the module memory" : "a string is longer than 65536 bytes");
+    return nullptr;
+}
+
+unsigned long long TextLength(int address)
+{
+    return address == 0 ? 0 : strlen((const char*)ModulesMemory()->base + (unsigned)address);
+}
+
 #define NEED(import, slot) GLUE_NEED(import, slot)
+
+#define NEED_TEXT(import, slot) \
+    do { \
+        const char* textError = TextError(import, (unsigned)a[slot].i32); \
+        if (textError != nullptr) \
+            return textError; \
+    } while (0)
 
 #define NEED_BUFFER(import, slot, sizeSlot) \
     do { \
@@ -155,6 +182,7 @@ IMPORT(RandomIntImport)
 IMPORT(FatalErrorImport)
 {
     NEED("FatalError", 0);
+    NEED_TEXT("FatalError", 0);
     return RecordFatal((char*)GlueLinear(a[0].i32));
 }
 
@@ -164,6 +192,13 @@ IMPORT(BuildDataPathImport)
     NEED("BuildDataPath", 1);
     NEED("BuildDataPath", 2);
     NEED("BuildDataPath", 3);
+    NEED_TEXT("BuildDataPath", 1);
+    NEED_TEXT("BuildDataPath", 2);
+    NEED_TEXT("BuildDataPath", 3);
+    const unsigned kLanguageRoom = 64;
+    unsigned long long needed = TextLength(a[1].i32) + TextLength(a[2].i32) + TextLength(a[3].i32) + 4 + kLanguageRoom;
+    if (a[0].i32 == 0 || needed > ModulesMemory()->size - (unsigned)a[0].i32)
+        return GlueImportError("BuildDataPath", "the path runs past the module memory");
     char* result = BuildDataPath((char*)GlueLinear(a[0].i32), (const char*)GlueLinear(a[1].i32), (const char*)GlueLinear(a[2].i32), (const char*)GlueLinear(a[3].i32));
     if (result != (char*)GlueLinear(a[0].i32))
         return GlueImportError("BuildDataPath", "returned a buffer other than the one it was given");
@@ -195,6 +230,7 @@ IMPORT(TdfFileLoadFileImport)
 {
     NEED("TdfFile_LoadFile", 0);
     NEED("TdfFile_LoadFile", 1);
+    NEED_TEXT("TdfFile_LoadFile", 1);
     TdfFile* file = (TdfFile*)GlueLinear(a[0].i32);
     const char* error = FileToNative("TdfFile_LoadFile", file);
     if (error != nullptr)
@@ -208,6 +244,7 @@ IMPORT(TdfFileSelectRecordImport)
 {
     NEED("TdfFile_SelectRecord", 0);
     NEED("TdfFile_SelectRecord", 1);
+    NEED_TEXT("TdfFile_SelectRecord", 1);
     TdfFile* file = (TdfFile*)GlueLinear(a[0].i32);
     const char* error = FileToNative("TdfFile_SelectRecord", file);
     if (error != nullptr)
@@ -220,6 +257,7 @@ IMPORT(TdfFileSelectRecordImport)
 IMPORT(TdfRecordGetFieldIntImport)
 {
     NEED("TdfRecord_GetFieldInt", 1);
+    NEED_TEXT("TdfRecord_GetFieldInt", 1);
     void* record;
     const char* error = GlueLiveOf("TdfRecord_GetFieldInt", (unsigned)a[0].i32, &record);
     if (error != nullptr)
@@ -231,6 +269,7 @@ IMPORT(TdfRecordGetFieldIntImport)
 IMPORT(TdfRecordGetFieldDoubleImport)
 {
     NEED("TdfRecord_GetFieldDouble", 1);
+    NEED_TEXT("TdfRecord_GetFieldDouble", 1);
     void* record;
     const char* error = GlueLiveOf("TdfRecord_GetFieldDouble", (unsigned)a[0].i32, &record);
     if (error != nullptr)
@@ -244,6 +283,10 @@ IMPORT(TdfRecordGetFieldStringImport)
     NEED_BUFFER("TdfRecord_GetFieldString", 1, 3);
     NEED("TdfRecord_GetFieldString", 2);
     NEED("TdfRecord_GetFieldString", 4);
+    NEED_TEXT("TdfRecord_GetFieldString", 2);
+    NEED_TEXT("TdfRecord_GetFieldString", 4);
+    if (TextLength(a[4].i32) + 1 > ModulesMemory()->size - (unsigned)a[1].i32)
+        return GlueImportError("TdfRecord_GetFieldString", "the default runs past the module memory");
     void* record;
     const char* error = GlueLiveOf("TdfRecord_GetFieldString", (unsigned)a[0].i32, &record);
     if (error != nullptr)
@@ -255,6 +298,7 @@ IMPORT(TdfRecordGetFieldStringImport)
 IMPORT(HapiBankOpenAccountImport)
 {
     NEED("HapiBank_OpenAccount", 1);
+    NEED_TEXT("HapiBank_OpenAccount", 1);
     void* bank;
     const char* error = GlueLiveOf("HapiBank_OpenAccount", (unsigned)a[0].i32, &bank);
     if (error != nullptr)
@@ -266,6 +310,7 @@ IMPORT(HapiBankOpenAccountImport)
 IMPORT(HapiBankSetIntegerItemImport)
 {
     NEED("HapiBank_SetIntegerItem", 1);
+    NEED_TEXT("HapiBank_SetIntegerItem", 1);
     void* bank;
     const char* error = GlueLiveOf("HapiBank_SetIntegerItem", (unsigned)a[0].i32, &bank);
     if (error != nullptr)
@@ -277,6 +322,7 @@ IMPORT(HapiBankSetIntegerItemImport)
 IMPORT(HapiBankGetIntegerItemImport)
 {
     NEED("HapiBank_GetIntegerItem", 1);
+    NEED_TEXT("HapiBank_GetIntegerItem", 1);
     void* bank;
     const char* error = GlueLiveOf("HapiBank_GetIntegerItem", (unsigned)a[0].i32, &bank);
     if (error != nullptr)

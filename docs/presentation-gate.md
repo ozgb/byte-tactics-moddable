@@ -258,6 +258,10 @@ is not a `PresentationCommandKind` (`the kind is not a PresentationCommandKind`)
 
 `FindFirst` refuses a path longer than 255 bytes (`import FindFirst: the path is longer than 255 bytes`) and a state below -1 (`import FindFirst: the state is below -1`).
 
+`CountDirectoryEntries` refuses a path longer than 255 bytes (`import CountDirectoryEntries: the path is longer than 255 bytes`). A picture
+name that names a picture file (`file:entry:index`) refuses a file part of 260 bytes or more, at the import that uses the name
+(`import Sprite: a picture file name is longer than 259 bytes`; the cursor's name is refused at `FrameEnd`).
+
 The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls
 and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault

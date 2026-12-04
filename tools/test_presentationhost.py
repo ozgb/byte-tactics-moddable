@@ -54,6 +54,8 @@ REFUSALS = {
     "refuse_copy_source": "import Copy: a copy whose source rectangle is outside its source: src",
     "refuse_copy_destination": "import Copy: a copy whose destination is outside the clip: src",
     "refuse_findfirst_path": "import FindFirst: the path is longer than 255 bytes",
+    "refuse_countdir_path": "import CountDirectoryEntries: the path is longer than 255 bytes",
+    "refuse_gaf_name": "import Sprite: a picture file name is longer than 259 bytes",
     "refuse_findfirst_state": "import FindFirst: the state is below -1",
     "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
     "refuse_deep": "import TargetCreate: the size is outside 1 to 16384",

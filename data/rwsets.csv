@@ -44629,6 +44629,10 @@ address,function,file,kind,target
 ,BuildDataPathImport,src/wasm/module_glue.cpp,call,GlueImportError
 ,BuildDataPathImport,src/wasm/module_glue.cpp,call,GlueInMemory
 ,BuildDataPathImport,src/wasm/module_glue.cpp,call,GlueLinear
+,BuildDataPathImport,src/wasm/module_glue.cpp,call,ModulesMemory
+,BuildDataPathImport,src/wasm/module_glue.cpp,call,TextError
+,BuildDataPathImport,src/wasm/module_glue.cpp,call,TextLength
+,BuildDataPathImport,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
 ,BuildDataPathImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,BuildDataPathImport,src/wasm/module_glue.cpp,function,
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,GameAllocIgnoreTag
@@ -48906,6 +48910,7 @@ address,function,file,kind,target
 ,FatalErrorImport,src/wasm/module_glue.cpp,call,GlueInMemory
 ,FatalErrorImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,FatalErrorImport,src/wasm/module_glue.cpp,call,RecordFatal
+,FatalErrorImport,src/wasm/module_glue.cpp,call,TextError
 ,FatalErrorImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,FatalErrorImport,src/wasm/module_glue.cpp,function,
 ,FeatureSpotCode,src/harness/view_fill.cpp,call,R16
@@ -49187,7 +49192,9 @@ address,function,file,kind,target
 ,FilesClose,src/wasm/presentation_glue.cpp,global_read,g_seams
 ,FilesClose,src/wasm/presentation_glue.cpp,global_write,s_handles
 ,FilesClose,src/wasm/presentation_glue.cpp,indirect_call,indirect via int (*)(FileHandle *) __attribute__((stdcall)) [FilesSeam::Close]
+,FilesCountDirectoryEntries,src/wasm/presentation_glue.cpp,call,GlueImportError
 ,FilesCountDirectoryEntries,src/wasm/presentation_glue.cpp,call,Text
+,FilesCountDirectoryEntries,src/wasm/presentation_glue.cpp,call,strlen
 ,FilesCountDirectoryEntries,src/wasm/presentation_glue.cpp,field_read,FilesSeam::CountDirectoryEntries
 ,FilesCountDirectoryEntries,src/wasm/presentation_glue.cpp,field_read,Seams::files
 ,FilesCountDirectoryEntries,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -50858,6 +50865,7 @@ address,function,file,kind,target
 ,GafFile,src/harness/display_replay.cpp,call,ReplayFail
 ,GafFile,src/harness/display_replay.cpp,call,strcmp
 ,GafFile,src/harness/display_replay.cpp,call,strcpy
+,GafFile,src/harness/display_replay.cpp,call,strlen
 ,GafFile,src/harness/display_replay.cpp,call,strncpy
 ,GafFile,src/harness/display_replay.cpp,deref_read,*char
 ,GafFile,src/harness/display_replay.cpp,deref_write,*char
@@ -56214,6 +56222,7 @@ address,function,file,kind,target
 ,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,call,GlueLiveOf
 ,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,call,HapiBank::GetIntegerItem
+,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,call,TextError
 ,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,HapiBankGetIntegerItemImport,src/wasm/module_glue.cpp,function,
@@ -56222,6 +56231,7 @@ address,function,file,kind,target
 ,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,call,GlueLiveOf
 ,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,call,HapiBank::OpenAccount
+,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,call,TextError
 ,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,function,
@@ -56230,6 +56240,7 @@ address,function,file,kind,target
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,call,GlueLiveOf
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,call,HapiBank::SetIntegerItem
+,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,call,TextError
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,function,
@@ -75798,6 +75809,7 @@ address,function,file,kind,target
 ,TdfFileLoadFileImport,src/wasm/module_glue.cpp,call,GlueInMemory
 ,TdfFileLoadFileImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,TdfFileLoadFileImport,src/wasm/module_glue.cpp,call,TdfFile::LoadFile
+,TdfFileLoadFileImport,src/wasm/module_glue.cpp,call,TextError
 ,TdfFileLoadFileImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,TdfFileLoadFileImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,TdfFileLoadFileImport,src/wasm/module_glue.cpp,function,
@@ -75807,6 +75819,7 @@ address,function,file,kind,target
 ,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,call,GlueInMemory
 ,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,call,TdfFile::SelectRecord
+,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,call,TextError
 ,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,TdfFileSelectRecordImport,src/wasm/module_glue.cpp,function,
@@ -75826,6 +75839,7 @@ address,function,file,kind,target
 ,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,call,GlueLiveOf
 ,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,call,TdfRecord::GetFieldDouble
+,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,call,TextError
 ,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::f64
 ,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,TdfRecordGetFieldDoubleImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::f64
@@ -75835,6 +75849,7 @@ address,function,file,kind,target
 ,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,call,GlueLiveOf
 ,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,call,TdfRecord::GetFieldInt
+,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,call,TextError
 ,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,TdfRecordGetFieldIntImport,src/wasm/module_glue.cpp,function,
@@ -75843,7 +75858,11 @@ address,function,file,kind,target
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,GlueInMemory
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,GlueLiveOf
+,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,ModulesMemory
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,TdfRecord::GetFieldString
+,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,TextError
+,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,call,TextLength
+,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
 ,TdfRecordGetFieldStringImport,src/wasm/module_glue.cpp,function,
@@ -75886,6 +75905,18 @@ address,function,file,kind,target
 ,Text,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,Text,src/wasm/presentation_glue.cpp,function,
 ,Text,src/wasm/presentation_glue.cpp,global_read,kMaxText
+,TextError,src/wasm/module_glue.cpp,call,GlueImportError
+,TextError,src/wasm/module_glue.cpp,call,GlueInMemory
+,TextError,src/wasm/module_glue.cpp,call,ModulesMemory
+,TextError,src/wasm/module_glue.cpp,call,memchr
+,TextError,src/wasm/module_glue.cpp,field_read,ModuleMemory::base
+,TextError,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
+,TextError,src/wasm/module_glue.cpp,function,
+,TextError,src/wasm/module_glue.cpp,global_read,kMaxText
+,TextLength,src/wasm/module_glue.cpp,call,ModulesMemory
+,TextLength,src/wasm/module_glue.cpp,call,strlen
+,TextLength,src/wasm/module_glue.cpp,field_read,ModuleMemory::base
+,TextLength,src/wasm/module_glue.cpp,function,
 ,TheMission,src/seams/native.cpp,call,get
 ,TheMission,src/seams/native.cpp,field_read,Game::net
 ,TheMission,src/seams/native.cpp,function,

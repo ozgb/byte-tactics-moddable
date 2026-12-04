@@ -1149,7 +1149,11 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   trap (section 9.3).
 - **An import's refusal** is a trap whose text begins `import <name>: ` and names the cause:
   `pointer argument <n> is outside the module memory`, `the buffer size is below 1`,
-  `the buffer runs past the module memory`, `the cursor runs past the module memory` (a GAF service's cursor
+  `the buffer runs past the module memory`, `a string runs past the module memory` (a string argument of `FatalError`,
+  `BuildDataPath` or a `TdfFile`, `TdfRecord` or `HapiBank` service has no 0 before the memory's end), `a string is longer than 65536 bytes`,
+  `the path runs past the module memory` (`BuildDataPath`: its buffer does not hold the longest path it could build, which is the
+  lengths of its three strings plus 68 bytes), `the default runs past the module memory` (`TdfRecord_GetFieldString`: copying the default
+  would pass the memory's end), `the cursor runs past the module memory` (a GAF service's cursor
   does not fit before the memory's end), `unknown handle <n>`, `null handle`,
   `returned a buffer other than the one it was given`, `returned a weapon outside the sim block` (or an `object`, a
   `region` or a `pointer`, by the result's mode), `returned a pointer outside the module memory`, `the world view is not
@@ -1441,8 +1445,8 @@ depend on the host's file system, and the files gate doesn't compare them (`docs
 directory's attribute word need not be 0x10 alone. The name field holds a name of at most 259 bytes: an archive that stores a
 longer one is outside this interface, since the search writes it past the record.
 
-**What a search reads.** `path` names a directory and a pattern. A module passes a `path` of at most 255 bytes, which the host
-doesn't check. On the disk the search takes the host's listing of `path` (`host_dir_first` in `interfaces/host.h`), in the order
+**What a search reads.** `path` names a directory and a pattern. A module passes a `path` of at most 255 bytes, and the host refuses a longer one (`FindFirst` and
+`CountDirectoryEntries`). On the disk the search takes the host's listing of `path` (`host_dir_first` in `interfaces/host.h`), in the order
 `docs/files-gate.md` gives ("The order of a disk listing"), with `.` and `..` where the pattern matches them.
 
 In an archive `path` is split at its last `\`: what is before it names the directory (the archive's root when there is no `\`),

@@ -353,7 +353,8 @@ def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> 
 
 def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
     """Start the game on a ten-tick scenario. The reason and class of the refusal when the loader refuses the module (from the
-    modulestop.txt the host writes, never from the log), None when the game gets through the load."""
+    modulestop.txt the host writes, never from the log), None when the game gets through the load. A run that fails without a
+    refusal keeps its directory, which logs/probe.txt names; one that hit a cap of the container is a HostFault."""
     scenario = work / "probe.txt"
     scenario.write_text(PROBE)
     cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario), "--collect", REFUSAL_FILE]
@@ -370,9 +371,12 @@ def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
             text = read_log(files[0])
             (work / "logs" / REFUSAL_FILE).write_text(text)
             found = refusal(text)
-        shutil.rmtree(ROOT / run[1], ignore_errors=True)
     if r.returncode != 0 and found is None:
+        if contain.CAP_REASON in r.stdout:
+            raise HostFault("host-runtime", f"the probe run hit a cap of the container (log: {work / 'logs/probe.txt'})")
         raise Error(f"the probe run failed without a refusal of the loader (log: {work / 'logs/probe.txt'})")
+    if run:
+        shutil.rmtree(ROOT / run[1], ignore_errors=True)
     return found if r.returncode != 0 else None
 
 

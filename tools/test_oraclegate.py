@@ -769,8 +769,8 @@ class Probe(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def probe(self):
-        stdout = f"FAIL r1\nlogs and screenshots: {self.run_dir.relative_to(oraclegate.ROOT)}/\n"
+    def probe(self, said="FAIL r1"):
+        stdout = f"{said}\nlogs and screenshots: {self.run_dir.relative_to(oraclegate.ROOT)}/\n"
         with mock.patch.object(oraclegate.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stdout, "")) as run:
             try:
                 return oraclegate.probe(self.dir / "TotalA.exe", None, self.work)
@@ -780,6 +780,13 @@ class Probe(unittest.TestCase):
     def test_a_loader_message_in_the_log_alone_is_not_a_refusal(self):
         with self.assertRaisesRegex(oraclegate.Error, "without a refusal of the loader"):
             self.probe()
+        self.assertTrue((self.run_dir / "r1/wine.log").is_file())
+
+    def test_a_probe_that_hit_a_cap_is_the_hosts_fault(self):
+        with self.assertRaises(oraclegate.HostFault) as caught:
+            self.probe(f"FAIL r1 (0:01) {oraclegate.contain.CAP_REASON}: it filled its work directory")
+        self.assertEqual(caught.exception.reason, "host-runtime")
+        self.assertTrue(self.run_dir.exists())
 
     def test_the_refusal_comes_from_the_hosts_file(self):
         (self.run_dir / "r1" / oraclegate.REFUSAL_FILE).write_text("fatal wind_meteors before-match\n" + FORGED)

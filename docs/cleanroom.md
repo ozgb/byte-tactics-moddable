@@ -214,8 +214,8 @@ most and far less output than its limit.
 A second, trusted bubblewrap container holds the tmpfs and watches the run; the module's process runs in a container
 inside it and can neither see the watcher nor change a limit. The kernel enforces the limits on bytes, files, processes and
 output. A run that reaches one is killed, nothing is copied back from it, and it is reported as a failed run, never as
-equal and never tried again: on the replayer route as `reason: host-runtime`, on the others as the failure of the run. A
-run that leaves no report of its limits (the watcher was cut off) fails the same way. Disk, files and processes are
+equal and never tried again: on the replayer route and in the module gate's first, short run of the game as
+`reason: host-runtime`, elsewhere as the failure of the run. A run that leaves no report of its limits (the watcher was cut off) fails the same way. Disk, files and processes are
 noticed by looking several times a second, so a run that reaches one of those limits and gives it back between two looks is
 held to it but not reported; whatever the kernel refused it is still missing from its results.
 

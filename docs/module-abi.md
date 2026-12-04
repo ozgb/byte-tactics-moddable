@@ -382,6 +382,11 @@ them at start-up (section 13). When a manifest has more than one fault, the load
   start function.
 - A name in `exports` that is not a function export, or a name in `data` that is not an i32 global
   export.
+- A function export whose type is not the entry's: an entry's `slots` gives the parameter and result kinds of each slot
+  (section 4.2), and the export's wasm parameter and result types must be those of its kinds (`i32` for `int`, `linear`,
+  `block`, `scratch` and `handle`, `f32`, `f64`; no result for `void`; a slot with no `slots` entry is not judged). The
+  module's `__fuel_set` must be `(param i64)` and its `__fuel_get` `(result i64)`, when it exports them. The refusal is
+  class `export`, and no table entry is filled before the check.
 - An interface-major problem (section 10).
 
 What the loader does **not** check, and the build must:
@@ -393,8 +398,8 @@ What the loader does **not** check, and the build must:
   only that the linked data and stack lie inside the window. A module linked at another base
   instantiates without a loader error, and its data goes where it was linked, not where the
   loader zeroed and the statics check looks. Link at the manifest's base;
-- that its imports are exactly the allowlist, its exports exactly the entry's, and its manifest
-  kinds agree with its real signatures (the reference's `imports` check);
+- that its imports are exactly the allowlist and its exports exactly the entry's (the reference's `imports` check); the
+  types of the exports the host calls are checked by the loader, above;
 - that it has no imported global, that its metering surface is intact, that its size is within its
   budget, and that the interface majors and signatures agree with the headers (the reference's
   `check`).
@@ -1068,7 +1073,8 @@ An implementation applies it to the finished module, after linking:
   (the exports, the counter not exported, no imported global) and by the fuel the module burns against its budget, never
   by how the pass was made. The reference's `build` runs the pass as the last step of building a game module, and
   `check` and `imports` verify the surface (the two exports present, `__fuel_set` of type `(param i64)` and
-  `__fuel_get` of type `(result i64)`, no counter exported, no imported global). The loader does not (section 5.2).
+  `__fuel_get` of type `(result i64)`, no counter exported, no imported global). The loader checks the types of the two
+  exports when the module has them, and does not check that they are present or that the counter is not exported (section 5.2).
 
 Fuel counts the function entries and loop iterations of a module's own code, so it depends on the
 final code: a different compiler, an inlining decision or a different optimisation level changes it.

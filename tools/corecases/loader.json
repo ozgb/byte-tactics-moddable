@@ -2143,5 +2143,114 @@
     "noop"
    ]
   ]
+ },
+ {
+  "name": "export_type_ok",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_ok.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ],
+   [
+    "call",
+    "a",
+    "add",
+    "2",
+    "3"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_params",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_params.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_result",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_result.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_kind",
+  "calls": [
+   [
+    "manifest",
+    "loader/export_type_kind.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/ok.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_fuel_set",
+  "calls": [
+   [
+    "manifest",
+    "loader/fuel_set_trap.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/export_type_fuel_set.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "export_type_fuel_get",
+  "calls": [
+   [
+    "manifest",
+    "loader/fuel_set_trap.json"
+   ],
+   [
+    "memory"
+   ],
+   [
+    "load",
+    "a",
+    "loader/export_type_fuel_get.wasm"
+   ]
+  ]
  }
 ]

@@ -372,6 +372,7 @@ game,harness,call,HarnessStartSkirmish,1
 game,harness,call,HarnessStepsPerFrame,1
 game,harness,call,HarnessTestMode,2
 game,harness,call,HarnessTickInsidePass,1
+game,harness,call,HarnessUiSpeed,1
 game,harness,shared_write,Game::difficulty,3
 game,harness,shared_write,Game::localPlayer,6
 game,harness,shared_write,Game::playerIndex,2

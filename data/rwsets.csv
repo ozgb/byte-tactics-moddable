@@ -27473,6 +27473,7 @@ address,function,file,kind,target
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,AddMessage
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,BroadcastPacket
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,GetLocalDpid
+0x490df0,SetGameSpeed,src/game/game_state.cpp,call,HarnessUiSpeed
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,Translate
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,sprintf
 0x490df0,SetGameSpeed,src/game/game_state.cpp,call,strcpy
@@ -44794,7 +44795,9 @@ address,function,file,kind,target
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::baseWidth
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::commanderDeath
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::controller
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::effectiveGameSpeed
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::endFlags
+,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::gameSpeed
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::gameType
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::gravity
 ,FillWorld,src/harness/view_fill.cpp,field_write,PlayerView::mapHeight
@@ -46577,6 +46580,11 @@ address,function,file,kind,target
 ,HarnessUiShareMap,src/harness/harness.cpp,call,fprintf
 ,HarnessUiShareMap,src/harness/harness.cpp,function,
 ,HarnessUiShareMap,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
+,HarnessUiSpeed,src/harness/harness.cpp,call,UiLineStart
+,HarnessUiSpeed,src/harness/harness.cpp,call,UiLive
+,HarnessUiSpeed,src/harness/harness.cpp,call,fprintf
+,HarnessUiSpeed,src/harness/harness.cpp,function,
+,HarnessUiSpeed,src/harness/harness.cpp,global_read,s_ui@src/harness/harness.cpp
 ,HarnessUiSquads,src/harness/harness.cpp,call,IfaceLive
 ,HarnessUiSquads,src/harness/harness.cpp,call,IfaceStart
 ,HarnessUiSquads,src/harness/harness.cpp,call,fprintf

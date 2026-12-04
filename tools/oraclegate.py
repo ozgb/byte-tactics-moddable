@@ -200,21 +200,20 @@ def prepare_replay_runtime(build: Path, subsystem: str, module: Path, directory:
 
 
 def confined_wine(argv: list[str], work: Path | None, read_only: tuple[Path, ...] = ()) -> tuple[list[str], dict[str, str] | None]:
-    """`argv` and the environment to run it with: in the container (the directory `work` writable, with the prefix `work`/prefix) when containment is on, as is otherwise."""
+    """`argv` and the environment to run it with: in the container (the directory `work` writable, with the template Wine prefix staged at `work`/prefix) when containment is on, as is otherwise."""
     if not contain.enabled() or work is None:
         return argv, None
     env = {**CONTAINED_WINE_ENV, "WINEPREFIX": str(work / "prefix"), "WINEARCH": os.environ.get("WINEARCH", "win32")}
-    return contain.command(argv, work=work, read_only=read_only, env=env, link=("prefix/drive_c",),
-                           writable=[f"prefix/{name}" for name in playtest.PREFIX_WRITTEN])
+    return contain.command(argv, work=work, read_only=read_only, env=env, trees={"prefix": playtest.template_prefix()},
+                           link=("prefix/drive_c",), writable=[f"prefix/{name}" for name in playtest.PREFIX_WRITTEN])
 
 
 def contained_work(directory: Path) -> Path | None:
-    """The directory the contained replayer runs get a writable copy of, with a copy of the template Wine prefix in it; None when containment is off."""
+    """The empty directory the contained replayer runs get a writable copy of; None when containment is off."""
     if not contain.enabled():
         return None
     shutil.rmtree(directory, ignore_errors=True)
     directory.mkdir(parents=True)
-    contain.reflink_copy(playtest.template_prefix(), directory / "prefix")
     return directory
 
 

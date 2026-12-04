@@ -22,6 +22,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import displaylog
+import playtest
 import presentationgate as gate
 import presentationrec
 import presentationrefusal
@@ -516,7 +517,7 @@ class Echo(unittest.TestCase):
                 return run
             raise AssertionError("the host run is replaced")
 
-        def host(exe, scenario, game_dir, files, feed=None, module=None):
+        def host(exe, scenario, game_dir, files, feed=None, module=None, seconds=gate.SECONDS):
             put.update({name: path.read_bytes() for name, path in files.items() if name.startswith("savegame/")})
             gate.assert_clean(files)
             return {}
@@ -552,7 +553,7 @@ class Echo(unittest.TestCase):
         def played(exe, scenario, game_dir, dump, timeout=None, **kw):
             raise tracediff.Error("the saver crashed")
 
-        def host(exe, scenario, game_dir, files, feed=None, module=None):
+        def host(exe, scenario, game_dir, files, feed=None, module=None, seconds=gate.SECONDS):
             return {}
 
         stored = gate.Stored(scopes="", sound=None, ui=None, commands=None, display=None)
@@ -889,6 +890,97 @@ class RunErrors(unittest.TestCase):
         ok, lines = gate.report(["a"], {"a": gate.RunError("testmode: x")})
         self.assertEqual(lines, ["a: error (testmode: x)", "presentationgate: no scenario was compared"])
         self.assertFalse(ok)
+
+
+class TimeLimit(unittest.TestCase):
+    TEXT = "the run reached the time limit of 900 s"
+    REASON = "line 2 (waitexit 900): the game still runs after 900s"
+
+    def failed(self, reason: str, module: bool = True, exited: int | None = None, files: dict[str, str] = {}) -> gate.RunError:
+        run = Path(tempfile.mkdtemp(prefix="time-limit-", dir=gate.scratch_root()))
+        self.addCleanup(shutil.rmtree, run, ignore_errors=True)
+        (run / "a").mkdir()
+        (run / "a" / "result.json").write_text(json.dumps({"exit_codes": [exited], "reason": reason}))
+        for name, text in {"wine.log": "testmode: x\n", **files}.items():
+            (run / "a" / name).write_text(text)
+        return gate.run_error(tracediff.Error(f"playtest.py failed (exit 1):\nlogs and screenshots: {run.relative_to(gate.ROOT)}/\n"),
+                              module)
+
+    def test_a_run_stopped_at_the_limit_says_so_in_the_log_and_the_verdict(self) -> None:
+        for module in (True, False):
+            error = self.failed(self.REASON, module)
+            self.assertEqual((error.text, error.refusal), (self.TEXT, None))
+        results = {"a": error, "b": {"sound": None}}
+        self.assertEqual(gate.report(["a", "b"], results), (False, [f"a: error ({self.TEXT})", "b sound: equal"]))
+        self.assertEqual(gate.result_json(["a", "b"], results),
+                         {"format": 1, "verdict": "differs", "scopes": {"sound": "equal"},
+                          "failed": [{"scenario": "a", "error": self.TEXT}]})
+        self.assertTrue(presentationrefusal.TIME_LIMIT.fullmatch(self.TEXT))
+
+    def test_the_limit_is_named_whatever_else_the_run_left(self) -> None:
+        cut_off = f"{gate.contain.CAP_REASON} or was cut off: it left no report of its caps; {self.REASON}"
+        self.assertEqual(self.failed(cut_off).text, self.TEXT)
+        self.assertEqual(self.failed(self.REASON, exited=137).text, self.TEXT)
+
+    def test_a_refusal_or_a_frame_too_big_comes_before_the_limit(self) -> None:
+        text = "import TargetCreate: the size is outside 1 to 16384"
+        self.assertEqual(self.failed(self.REASON, files={presentationrefusal.FILE: text}).refusal, text)
+        self.assertEqual(self.failed(self.REASON, files={presentationrefusal.FAILURE: RunErrors.TOO_BIG}).text, RunErrors.TOO_BIG)
+
+    def test_only_the_playtests_own_reason_is_the_limit(self) -> None:
+        for reason in ("", f"crash: Unhandled exception: {self.REASON}", f"crash: page fault on x; {self.REASON}",
+                       "line 2 (waitexit 900): the game still runs after 90s", f"{self.REASON} SECRET",
+                       "line 2 (waitexit 900): the game exited with code 2"):
+            self.assertEqual(self.failed(reason).text, "the run failed", reason)
+
+    def test_a_playtest_that_stops_a_run_at_its_limit_is_read_so(self) -> None:
+        session = Path(tempfile.mkdtemp(prefix="time-limit-", dir=gate.scratch_root()))
+        self.addCleanup(shutil.rmtree, session, ignore_errors=True)
+        scenario = playtest.Scenario("a", [(1, ["start"]), (2, ["waitexit", "0"])], {})
+        with mock.patch.object(playtest.contain, "enabled", lambda: False):
+            run = playtest.Run(1, "a-modern", scenario, [Path("TotalA.exe")], "modern", session, {}, "-all",
+                               testmode=session / "a.txt")
+        with mock.patch.multiple(playtest.Instance, prepare=mock.DEFAULT, start=mock.DEFAULT, stop=mock.DEFAULT,
+                                 shot=mock.DEFAULT, collect_traces=mock.DEFAULT, alive=lambda self: True):
+            run.execute(session / "template", session / "game")
+        error = tracediff.Error(f"playtest.py failed (exit 1):\nlogs and screenshots: {session.relative_to(gate.ROOT)}/\n")
+        self.assertEqual(gate.run_error(error, False).text, "the run reached the time limit of 0 s")
+
+    def test_only_a_long_recording_has_a_longer_limit(self) -> None:
+        for name, seconds in (("long-greenhaven-8p", 2700), ("long-great-divide-2p", 2700), ("mission-timer", 1810),
+                              ("skirmish4-long", 1350), ("eight-pincushion-teams", 900), (TINY, 900)):
+            self.assertEqual(gate.run_seconds(gate.load_stored(name).scopes), seconds, name)
+        self.assertEqual({gate.run_seconds(gate.load_stored(name).scopes) for name in gate.tier(gate.recorded())}, {gate.SECONDS})
+
+    def test_the_feed_and_the_host_run_of_a_scenario_get_its_limit_and_a_saver_its_own(self) -> None:
+        limits: list[tuple[str, float]] = []
+
+        def played(exe, scenario, game_dir, dump, timeout=None, **kw):
+            run = Path(tempfile.mkdtemp(prefix="limit-", dir=gate.scratch_root())) / "run"
+            run.mkdir()
+            kind = "feed" if kw.get("testrecord") else "host" if kw.get("testpresent") else "saver"
+            limits.append((kind, timeout))
+            if kind == "saver":
+                for name in tracediff.SAVE_FILES:
+                    (run / name).parent.mkdir(parents=True, exist_ok=True)
+                    (run / name).write_bytes(b"save")
+            return run
+
+        def unpacked(name, where):
+            (where / gate.RECORDING).write_bytes(b"recording")
+            return where / gate.RECORDING
+
+        rows = "".join(f"{n}\n" for n in range(1, 40001))
+        stored = gate.Stored(scopes=f"{gate.SCOPES_HEADER}\n{rows}tail 0 0\n", sound=None, ui=None, commands=None, display=None)
+        with mock.patch.object(tracediff, "play", played), mock.patch.object(gate, "load_stored", lambda name: stored), \
+                mock.patch.object(gate, "judge", lambda *args, **kw: {}), mock.patch.object(gate, "unpack_recording", unpacked):
+            gate.check_scenario(Path("TotalA.exe"), "load-midgame", None, gate.SCOPES, True, None)
+        self.assertEqual(sorted(limits), [("feed", 2000), ("host", 2000), ("saver", 900), ("saver", 900)])
+
+    def test_a_saver_stopped_at_its_limit_is_not_answered_as_the_modules(self) -> None:
+        error = gate.SaverError(f"load-midgame: load save-midgame: save-midgame failed:\nFAIL  save-midgame-modern (15:00) {self.REASON}\n")
+        self.assertIsNone(presentationrefusal.TIME_LIMIT.fullmatch(gate.saver_text(error)))
+        self.assertIn("still runs after 900s", gate.saver_text(error))
 
 
 class Containment(unittest.TestCase):

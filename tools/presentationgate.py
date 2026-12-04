@@ -23,7 +23,8 @@ Per scope the comparison is (docs/presentation-gate.md, "The four scopes"):
 A scenario and scope line is `equal` or `differs: <first difference>`, the difference named by its frame, tick and item.
 `--list` prints, for each scenario, its frames and the number of them in which each scope holds an item. Exit status of --check: 0 every
 compared scope equal, 1 a difference, 2 an error. A scenario the host cannot run to its end prints one line, `error (<the host's
-message>)` or, when the module ended it, `refused (<the refusal>)`, and the others still run.
+message>)` or, when the module ended it, `refused (<the refusal>)`, and the others still run. Each run of a scenario has a time
+limit (`run_seconds`), and one that reaches it is `error (the run reached the time limit of N s)`.
 """
 
 from __future__ import annotations
@@ -87,6 +88,7 @@ UNIT_LISTS = ("select", "group", "groupsel")
 UNTIMED = (*UNIT_LISTS, "speed")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
 SECONDS = 900
+FRAMES_PER_SECOND = 20
 LEFT_OUT: dict[str, str] = {}
 
 
@@ -760,11 +762,18 @@ def saved_put(exe: Path, scenario: Path, game_dir: str | None) -> Iterator[dict[
         yield put
 
 
-def native_run(exe: Path, scenario: Path, game_dir: str | None, feed: Path) -> dict[str, Path]:
+def run_seconds(scopes_text: str) -> int:
+    """The time limit of each run of the scenario with this stored scopes.txt: SECONDS, or a second for every FRAMES_PER_SECOND
+    frames of its recording when that is longer (docs/presentation-gate.md, "The time limit of a run")."""
+    frames = sum(line[:1].isdigit() for line in scopes_text.splitlines())
+    return max(SECONDS, frames // FRAMES_PER_SECOND)
+
+
+def native_run(exe: Path, scenario: Path, game_dir: str | None, feed: Path, seconds: int = SECONDS) -> dict[str, Path]:
     """Play `scenario` natively with a recording and every frame's display list, and keep its outputs in the directory
     `feed`: the files the host is fed in a native proof (a scenario that loads a save plays its saver first)."""
     with saved_put(exe, scenario, game_dir) as put:
-        run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=put, collect=FEED_FILES, testdisplay="all", testrecord=True)
+        run = tracediff.play(exe, scenario, game_dir, None, seconds, put=put, collect=FEED_FILES, testdisplay="all", testrecord=True)
         try:
             kept = {}
             for name in FEED_FILES:
@@ -783,11 +792,11 @@ def scratch_root() -> Path:
 
 
 def host_run(exe: Path, scenario: Path, game_dir: str | None, files: dict[str, Path], feed: Path | None = None,
-             module: Path | None = None) -> dict[str, str]:
+             module: Path | None = None, seconds: int = SECONDS) -> dict[str, str]:
     """Run the host on a recording: the texts of the files it wrote, by name.
 
     `files` is what is put in the game copy (host_inputs), `feed` the native feeder's directory, `module` a presentation module
-    that is already among `files`."""
+    that is already among `files`; `seconds` is the run's time limit."""
     assert_clean(files)
     extra: dict = {"testpresent": HOSTED}
     if feed is not None:
@@ -795,7 +804,7 @@ def host_run(exe: Path, scenario: Path, game_dir: str | None, files: dict[str, P
         extra["testfeed"] = "feed"
     if module is not None:
         extra["testmodule"] = HOSTED_MODULE
-    run = tracediff.play(exe, scenario, game_dir, None, SECONDS, put=files, collect=HOST_FILES, **extra)
+    run = tracediff.play(exe, scenario, game_dir, None, seconds, put=files, collect=HOST_FILES, **extra)
     try:
         return {name: (run / name).read_text(errors="replace") for name in HOST_FILES if (run / name).is_file()}
     finally:
@@ -808,6 +817,7 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
 
     `mutate` is given the feed directory of a native proof before the host runs: a test's fault goes in there."""
     stored = load_stored(name)
+    seconds = run_seconds(stored.scopes)
     scenario = SCENARIOS / f"{name}.txt"
     if not scenario.is_file():
         raise Error(f"no scenario {name}")
@@ -819,12 +829,12 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
         files = host_inputs(recording, module, stored.setup)
         feed = None
         if native:
-            native_run(exe, scenario, game_dir, where / "feed")
+            native_run(exe, scenario, game_dir, where / "feed", seconds)
             if mutate is not None:
                 mutate(where / "feed")
             feed = where / "feed"
         with saved_put(exe, scenario, game_dir) as put:
-            got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module)
+            got = host_run(exe, scenario, game_dir, {**files, **put}, feed, module, seconds)
     return judge(stored, got, scopes, native=native)
 
 
@@ -911,14 +921,19 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     return result
 
 
+TIMED_OUT = re.compile(rf"(?:{re.escape(contain.CAP_REASON)}.*; )?line [0-9]+ \(waitexit ([0-9]+)\): the game still runs after \1s")
+
+
 @dataclass
 class FailedRun:
-    """What a failed run left: its wine logs, the host's refusal and failure files and the game's exit code."""
+    """What a failed run left: its wine logs, the host's refusal and failure files, the game's exit code and, when the
+    playtest stopped the game at its time limit, that limit in seconds."""
 
     log: str = ""
     refusal: str = ""
     failure: str = ""
     exited: int | None = None
+    limit: int | None = None
 
 
 def failed_run(error: tracediff.Error, remove: bool = True) -> FailedRun:
@@ -931,16 +946,19 @@ def failed_run(error: tracediff.Error, remove: bool = True) -> FailedRun:
     directory = ROOT / found[-1]
     log, refusal, failure = ("".join(path.read_text(errors="replace") for path in directory.glob(f"*/{name}"))
                              for name in ("wine.log", presentationrefusal.FILE, presentationrefusal.FAILURE))
-    exited = None
+    exited, limit = None, None
     for path in directory.glob("*/result.json"):
         try:
-            code = json.loads(path.read_text())["exit_codes"][0]
-        except (OSError, ValueError, LookupError, TypeError):
+            result = json.loads(path.read_text())
+            reached = TIMED_OUT.fullmatch(str(result.get("reason", "")))
+            limit = int(reached[1]) if reached else None
+            code = result["exit_codes"][0]
+        except (OSError, ValueError, LookupError, TypeError, AttributeError):
             continue
         exited = code if type(code) is int else None
     if remove:
         shutil.rmtree(directory, ignore_errors=True)
-    return FailedRun(log, refusal, failure, exited)
+    return FailedRun(log, refusal, failure, exited, limit)
 
 
 def refusal_line(error: tracediff.Error) -> str | None:
@@ -969,16 +987,20 @@ def module_failure(run: FailedRun) -> str:
     """The text of a module run's failure, from what the host and the playtest wrote and never from the log."""
     if presentationrefusal.TOO_BIG.fullmatch(run.failure):
         return run.failure
+    if run.limit is not None:
+        return presentationrefusal.time_limit(run.limit)
     return f"the game exited with code {run.exited}" if run.exited else "the run failed"
 
 
 def run_error(error: tracediff.Error, module: bool) -> RunError:
     """The RunError of a scenario whose run `error` reports. With a module, the failure's text and the refusal come from files
-    the host writes, and the run directory is removed; a native run keeps its logs and screenshots, and its text is the host's
-    last fatal line in the log."""
+    the host and the playtest write, and the run directory is removed; a native run keeps its logs and screenshots, and its
+    text is the host's last fatal line in the log. Either says so when the run reached its time limit."""
     run = failed_run(error, remove=module)
     if module:
         return RunError(module_failure(run), presentationrefusal.of_host(run.refusal))
+    if run.limit is not None:
+        return RunError(presentationrefusal.time_limit(run.limit))
     exited = re.search(r"the game exited with code \d+", str(error))
     return RunError(host_line(run.log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip()
                                            else "the run failed"))

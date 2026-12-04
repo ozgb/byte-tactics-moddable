@@ -122,7 +122,7 @@ covered, and its unhit lines (`3 5-7`) and untaken sides (`line:column:true`), b
 line, so an edit elsewhere in its file changes nothing. When `--check` finds a fall it prints, for each subsystem that
 fell, the functions that lost coverage against this file: for a function with the same number of lines and sides, the
 lines no longer hit and the sides no longer taken, as line numbers of the source measured; else the function that is no
-longer entered, gone, new, or resized with more left unhit. It says so when the file's sums are not those of
+longer entered, gone, new, or resized with more left unhit or a lower share hit. It says so when the file's sums are not those of
 data/coverage.csv.
 """
 
@@ -546,7 +546,7 @@ def read_functions(path: Path) -> dict[str, dict[tuple[str, str], Function]]:
 
 
 def function_changes(before: dict[tuple[str, str], Function], was: Totals, now: Totals) -> list[str]:
-    """One line per function of a subsystem that can have lowered its coverage since the per-function baseline: lines or sides lost by a function of unchanged size, no longer entered, resized with more left unhit, new, or gone."""
+    """One line per function of a subsystem that can have lowered its coverage since the per-function baseline: lines or sides lost by a function of unchanged size, no longer entered, resized with more left unhit or a lower share hit, new, or gone."""
     old_never = {(file, path_free(d)) for _, file, d in was.never_entered}
     new_never = {(file, path_free(d)): name for name, file, d in now.never_entered}
     lost, changed = [], []
@@ -569,8 +569,10 @@ def function_changes(before: dict[tuple[str, str], Function], was: Totals, now: 
                         f"{new.first + line}:{col} {side}" for line, col, side in sides))
                 lost.append(f"{head}: " + "; ".join(parts))
             elif (new.lines - new.lines_hit > old.lines - old.lines_hit
-                  or new.branches - new.branches_covered > old.branches - old.branches_covered):
-                changed.append(f"{head}: changed size, more left unhit: {counts}")
+                  or new.branches - new.branches_covered > old.branches - old.branches_covered
+                  or new.lines_hit * old.lines < old.lines_hit * new.lines
+                  or new.branches_covered * old.branches < old.branches_covered * new.branches):
+                changed.append(f"{head}: changed size, more unhit or a lower share hit: {counts}")
         elif old:
             state = "no longer entered" if key in new_never else "gone from the counts"
             changed.append(f"  {old.name} ({old.file}): {state}, had {old.lines_hit} lines hit and "

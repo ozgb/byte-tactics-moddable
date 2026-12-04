@@ -1124,9 +1124,20 @@ class FallReportTest(unittest.TestCase):
         _, text = self.report([self.function("F", 10)],
                               [self.function("F", 10, size=8, unhit=(2, 7)), self.function("G", 30, unhit=(1, 5)),
                                self.function("H", 50, count=0)])
-        self.assertIn("F (src/game/a.cpp): changed size, more left unhit: lines 6/6 -> 2/8", text)
+        self.assertIn("F (src/game/a.cpp): changed size, more unhit or a lower share hit: lines 6/6 -> 2/8", text)
         self.assertIn("G (src/game/a.cpp): new, lines 1/6", text)
         self.assertIn("H (src/game/a.cpp): new and never entered", text)
+
+    def test_a_shrunk_function_with_a_lower_share_hit_is_named(self):
+        falls, text = self.report([self.function("F", 10, size=20, unhit=(2, 6))],
+                                  [self.function("F", 10, size=12, unhit=(2, 6))])
+        self.assertEqual([f.split()[:2] for f in falls], [["game", "lines:"]])
+        self.assertIn("F (src/game/a.cpp): changed size, more unhit or a lower share hit: lines 15/20 -> 7/12", text)
+
+    def test_a_shrunk_function_that_lost_nothing_by_share_is_not_named(self):
+        _, text = self.report([self.function("F", 10, size=20, unhit=(2, 6)), self.function("G", 40)],
+                              [self.function("F", 10, size=10, unhit=(2, 3)), self.function("G", 40, unhit=(2, 5))])
+        self.assertNotIn("F (src/game/a.cpp)", text)
 
     def test_a_per_function_file_of_another_measurement_is_said(self):
         with tempfile.TemporaryDirectory() as d:

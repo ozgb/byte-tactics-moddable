@@ -34,10 +34,11 @@ and `outbox/ID/ready` make a presentation request, opened and checked the same w
 [--game-dir DIR]` in `SESSION/gate/ID/` on the host (`tier` judges the gate tier, `all` every stored recording) and lets only
 the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to a fixed form: the verdict (`equal`,
 `differs` or `refused`), per scope `equal` or the first difference (scenario, frame, tick, scope and item, never the stored
-value), for `refused` the one line of the module's refusal (`import NAME: text`), and in `failed` each scenario the host could
-not run, with the host's message only when it is one of the forms the kit documents (a frame too big for the scratch area, or
-`the game exited with code N`) and a fixed text otherwise, the others judged as usual. A run in which no scenario ran to
-its end and the module refused none answers with an error and the reason `no-run`.
+value), for `refused` the first refused scenario's name and its refusal when it is a form of tools/presentationrefusal.py,
+and in `failed` each scenario the host could not run, with the host's message only when it is one of the forms the kit
+documents (a frame too big for the scratch area, or `the game exited with code N`) and a fixed text otherwise, the others
+judged as usual. A run in which no scenario ran to its end and the module refused none answers with an error and the reason
+`no-run`.
 
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:
@@ -75,6 +76,9 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import presentationrefusal
+
 REPO_NAME = "btm.git"
 WASM_MAGIC = b"\0asm"
 MAX_WASM = 64 * 1024 * 1024
@@ -99,17 +103,17 @@ NULL_SHA = "0" * 40
 ORACLEGATE = ROOT / "tools" / "oraclegate.py"
 COREGATE = ROOT / "tools" / "coregate.py"
 PRESENTATIONGATE = ROOT / "tools" / "presentationgate.py"
+SCENARIOS = ROOT / "reference" / "scenarios"
 PRESENTATION_MODES = ("tier", "all")
 PRESENTATION_VERDICTS = ("equal", "differs", "refused")
 PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
 ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
 FAILED_FORMS = (
-    re.compile(r"testpresent: frame [0-9]{1,9}: presentation: frame [0-9]{1,9}: the input arrays take [0-9]{1,12} bytes and the scratch area holds [0-9]{1,12}"),
+    presentationrefusal.TOO_BIG,
     re.compile(r"the game exited with code -?[0-9]{1,10}"),
 )
 FAILED_TEXT = "the host could not run the scenario"
-REFUSAL_RE = re.compile(r"(import [A-Za-z0-9_]{1,64}|trap|fuel): [A-Za-z0-9 _.,:;'()/+=-]{1,400}")
 CORE_NOT_CONFIGURED = "the core gate is not configured: the broker has no --core-image"
 ASKPASS = Path(__file__).resolve().parent / "askpass.sh"
 GATE_TIMEOUT = 4 * 3600
@@ -718,9 +722,12 @@ def presentation_result(result, request_id):
     kept = {"gate": "presentationgate", "id": request_id, "verdict": verdict}
     if verdict == "refused":
         refusal = result.get("refusal")
-        if not (isinstance(refusal, str) and REFUSAL_RE.fullmatch(refusal)):
+        if not (isinstance(refusal, str) and presentationrefusal.canonical(refusal) == refusal):
             refusal = "the module was refused"
         kept["refusal"] = refusal
+        scenario = result.get("scenario")
+        if isinstance(scenario, str) and SCENARIO_RE.fullmatch(scenario) and (SCENARIOS / f"{scenario}.txt").is_file():
+            kept["scenario"] = scenario
         return kept
     scopes = result.get("scopes")
     if not isinstance(scopes, dict):

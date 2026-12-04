@@ -223,7 +223,13 @@ What the host puts in the module's memory:
 fuel counter is set before each call to the row's `fuel_budget`, or 2147483647 when the row has none (it has none). A frame must make
 one display `FrameBegin` and one `FrameEnd`, and starts on `screen` with its whole surface as the clip; `Target` refuses a name no
 `TargetCreate` made. A trap, an import refusal or running out of fuel ends the run with exit status 2 and the loader's message
-(`presentation trapped at tick N: ...`, `presentation ran out of fuel at tick N: ...`).
+(`presentation trapped at tick N: ...`, `presentation ran out of fuel at tick N: ...`). The host also writes `refusal.txt` in its
+run directory: `import NAME: text`, `trap: the module trapped` or `fuel: the module ran out of fuel`. A trap in `__fuel_set` is
+the module's, like one in `Load`, `Frame` or `Shutdown`, and no import runs while the host calls `__fuel_get` after a trap. A frame
+too big for the scratch area is written to `failure.txt`. The gate reads a module run's refusal and failure from those two files
+and its exit code from the playtest's result, never from the log, which cuts a long backtrace and holds the module's own strings
+(the line of `Console`, the names in the backtrace). A control character of a `Console` line or of a trap's message is logged as
+a space.
 
 **The match the menus start.** A recording of a scenario with `frontend 1` (`frontend-skirmish` and `frontend-endgame`) holds the match the menus
 set up, and the module sets it up again with `StartMatch`. The host answers 0 to the one call of such a recording that is the first one
@@ -257,8 +263,11 @@ and `uv run tools/test_presentationhost.py` hosts each on the recording of `disp
 and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault
 of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three
 header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts the earlier refusal; `trap_unreachable`, `fuel_loop`
-and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call. A fixture is not equal to a
-real presentation.
+and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call; `refuse_deep` is refused
+under a backtrace too long for the log, and `forged_refusal` puts refusals of its own into the log, which are not read. The
+fixtures of `tests/presentation/raw` are built without the fuel pass and write their own `__fuel_set` and `__fuel_get`:
+`fuel_set_forged` traps in `__fuel_set` under a name that imitates a host line, `fuel_get_calls` makes a refused call from
+`__fuel_get`, and `fuel_get_traps` traps there. A fixture is not equal to a real presentation.
 
 ## Submitting a module
 
@@ -274,16 +283,22 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   ended the run because of the module (a refused call, a trap or running out of fuel).
 - `scopes`: for each of `battle`, `interface`, `frontend`, `sound` and `display`, the string `equal` or the first difference over the
   scenarios in name order: `scenario`, `frame` and `tick` (a number, or `null` when the log has none), `scope` and `item` (the item as
-  "The first difference" above names it). It holds no stored value: to see what differs, run the scenario's recording against the
+  "The first difference" above names it). `frame` and `tick` come from the stored data alone, so a line only the module's run
+  has gives `null`. It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
 - `failed` (only when there is one): each scenario the host could not run to its end (a scenario whose saver run failed
   included), in name order, as `scenario` and `error`,
-  the host's message when it is one of two forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
-  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, or `the game exited with code N`), and
-  `the host could not run the scenario` for any other message, so no other text of the host crosses. It makes the verdict
+  one of two forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
+  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, as the host writes it to `failure.txt`, or
+  `the game exited with code N`), and
+  `the host could not run the scenario` for any other failure, so no other text crosses. It makes the verdict
   `differs`, and the other scenarios are judged as usual, so one scenario the host can't run hides none of the others. It is
   present only when the host ran at least one other scenario to its end.
 - `refusal` (`refused` only): the one line of the refusal, `import NAME: text` for a refused call (the texts of `docs/presentation-interface.md`), `trap: the module trapped` or `fuel: the module ran out of fuel`.
+  Only a text of the host's own list crosses (`tools/presentationrefusal.py`): where the host's message goes on with a name or a
+  number the module chose (`a picture name without its frame: ...`, `unknown handle ...` and the like), the answer ends before it,
+  and a text not on the list is `import NAME: refused`.
+- `scenario` (`refused` only, and absent when the run stopped outside a scenario): the first refused scenario in name order.
 
 A fault of the host that stops the whole run, not of the module, and the gate's timeout, are answered with an `error` and a
 `reason` (`host-runtime`, `host-replayer`, `host-timeout`, or `unknown`) and no other text, never with a verdict. When no scenario

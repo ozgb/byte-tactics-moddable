@@ -19,6 +19,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import presentationgate as gate
+import presentationrec
+import presentationrefusal
 import tracediff
 
 BUILD = gate.ROOT / os.environ.get("BT_PRESENT_BUILD", "build/modern")
@@ -54,7 +56,11 @@ REFUSALS = {
     "refuse_findfirst_path": "import FindFirst: the path is longer than 255 bytes",
     "refuse_findfirst_state": "import FindFirst: the state is below -1",
     "refuse_terrain_map": "import Terrain: the list draws another map: nomap",
+    "refuse_deep": "import TargetCreate: the size is outside 1 to 16384",
+    "refuse_sound_byte": "import Play: a sound name has a byte outside 0x20 to 0x7e",
+    "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
 }
+RAW = ("raw/fuel_set_forged", "raw/fuel_get_calls", "raw/fuel_get_traps")
 for kind in ("cancel", "compact_ranks", "leave_game", "forget_attacker"):
     REFUSALS[f"send_size_{kind}_larger"] = SIZE
     REFUSALS[f"send_size_{kind}_smaller"] = SIZE
@@ -67,29 +73,45 @@ def module(name: str) -> Path:
     return path
 
 
-def play(name: str, scenario: str = TINY, display: str | None = None) -> Path:
+def with_a_large_radar_snapshot(data: bytes) -> bytes:
+    """The recording with a radar snapshot in its first frame that is larger than the scratch area."""
+    at = presentationrec.HEADER.size
+    fields = list(presentationrec.FRAME.unpack_from(data, at))
+    inputs, events = fields[7], fields[8]
+    fields[9] += 1
+    end = at + presentationrec.FRAME.size + inputs * presentationrec.INPUT_BYTES + events * presentationrec.EVENT_BYTES
+    snapshot = presentationrec.RADAR.pack(fields[5], 0, 0, 400000) + bytes(400000)
+    return data[:at] + presentationrec.FRAME.pack(*fields) + data[at + presentationrec.FRAME.size:end] + snapshot + data[end:]
+
+
+def play(name: str, scenario: str = TINY, display: str | None = None, change=None) -> Path:
     """Host the fixture on the scenario's stored recording; the run's directory, or tracediff.Error."""
     with tempfile.TemporaryDirectory() as scratch:
         recording = gate.unpack_recording(scenario, Path(scratch))
+        if change is not None:
+            recording.write_bytes(change(recording.read_bytes()))
         files = gate.host_inputs(recording, module(name), gate.load_stored(scenario).setup)
         return tracediff.play(BUILD / "TotalA.exe", gate.SCENARIOS / f"{scenario}.txt", GAME_DIR, None, 600, put=files,
-                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=f"{name}.wasm", testdisplay=display)
+                              collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=module(name).name, testdisplay=display)
 
 
-def refusal(name: str) -> tuple[str, str]:
-    """Host a fixture that must end the run: the playtest's report and the text of the run's log."""
+def failure(name: str, change=None) -> tuple[str, gate.FailedRun]:
+    """Host a fixture that must end the run: the playtest's report and what the run left."""
     try:
-        run = play(name)
+        run = play(name, change=change)
     except tracediff.Error as error:
         report = str(error)
-        found = re.search(r"logs and screenshots: (.+)/", report)
-        assert found, report
-        directory = gate.ROOT / found[1]
-        log = "".join(path.read_text(errors="replace") for path in directory.glob("*/wine.log"))
-        shutil.rmtree(directory, ignore_errors=True)
-        return report, log
+        left = gate.failed_run(error)
+        assert left.log, report
+        return report, left
     shutil.rmtree(run.parent, ignore_errors=True)
     raise AssertionError(f"{name} did not end the run")
+
+
+def refusal(name: str) -> tuple[str, str, str]:
+    """Host a fixture that must end the run: the playtest's report, the text of the run's log and the host's refusal file."""
+    report, left = failure(name)
+    return report, left.log, left.refusal
 
 
 @unittest.skipUnless(ENGINE, "needs the build, its wasm runtime, wine and a host with -testmodule")
@@ -170,10 +192,11 @@ class Hosted(unittest.TestCase):
             shutil.rmtree(run.parent, ignore_errors=True)
 
     def refuses(self, name: str, text: str):
-        report, log = refusal(name)
+        report, log, refused = refusal(name)
         self.assertIn("exited with code 2", report)
         self.assertIn(f"presentation trapped", log)
-        self.assertIn(f"Caused by:\\n    {text}\\n", log, name)
+        self.assertEqual(refused, text, name)
+        self.assertIsNotNone(presentationrefusal.canonical(refused), name)
 
     def test_refusals_and_their_order(self):
         for name, text in REFUSALS.items():
@@ -181,22 +204,57 @@ class Hosted(unittest.TestCase):
                 self.refuses(name, text)
 
     def test_a_trap_ends_the_run(self):
-        report, log = refusal("trap_unreachable")
+        report, log, refused = refusal("trap_unreachable")
         self.assertIn("exited with code 2", report)
         self.assertIn("presentation trapped at tick", log)
         self.assertIn("unreachable", log)
+        self.assertEqual(refused, presentationrefusal.TRAP)
+
+    def test_a_refusal_after_a_long_backtrace_is_the_hosts(self):
+        report, log, refused = refusal("refuse_deep")
+        self.assertNotIn("Caused by", log)
+        self.assertEqual(presentationrefusal.of_host(refused), REFUSALS["refuse_deep"])
+
+    def test_the_modules_strings_in_the_log_are_not_its_refusal(self):
+        report, log, refused = refusal("forged_refusal")
+        self.assertIn("forged by the module", log)
+        self.assertIn("forged by a name", log)
+        self.assertNotIn("\n    import Send: forged by the module", log)
+        self.assertEqual(refused, presentationrefusal.TRAP)
+
+    def test_a_frame_too_big_for_the_scratch_area_is_in_the_hosts_file(self):
+        report, left = failure("calls", with_a_large_radar_snapshot)
+        self.assertEqual(left.refusal, "")
+        self.assertIsNotNone(presentationrefusal.TOO_BIG.fullmatch(left.failure), left.failure)
+        self.assertTrue(left.failure.startswith("testpresent: frame 1: presentation: frame 1: "), left.failure)
+        self.assertEqual(gate.module_failure(left), left.failure)
+
+    def test_a_trap_in_fuel_set_is_the_modules_and_its_name_is_not_read(self):
+        report, left = failure("raw/fuel_set_forged")
+        self.assertEqual(left.refusal, presentationrefusal.TRAP)
+        self.assertIn("frame 123456789", left.log)
+        self.assertNotRegex(left.log, re.compile(r"^testpresent: frame 123456789", re.M))
+        self.assertEqual(gate.module_failure(left), "the game exited with code 2")
+
+    def test_fuel_get_after_a_trap_can_neither_call_out_nor_trap_the_host_again(self):
+        for name in ("raw/fuel_get_calls", "raw/fuel_get_traps"):
+            with self.subTest(name):
+                report, left = failure(name)
+                self.assertEqual(left.refusal, presentationrefusal.TRAP)
+                self.assertEqual(left.exited, 2)
 
     def test_fuel_runs_out(self):
-        report, log = refusal("fuel_loop")
+        report, log, refused = refusal("fuel_loop")
         self.assertIn("exited with code 2", report)
         self.assertIn("presentation ran out of fuel at tick", log)
         self.assertIn("fuel_budget of 2147483647", log)
-        self.assertEqual(gate.refusal_of(log), "fuel: the module ran out of fuel")
+        self.assertEqual(refused, presentationrefusal.FUEL)
 
 
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "trap_unreachable", "fuel_loop"]:
+        for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
+                                      "fuel_loop", *RAW]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

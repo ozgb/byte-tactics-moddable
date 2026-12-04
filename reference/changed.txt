@@ -109,6 +109,7 @@
 0x48f250 VictoryMoveUnitToRadius::VisitUnit
 0x48f370 VictoryUnitTypePassesX::VisitUnit
 0x48f4c0 VictoryUnitTypePassesZ::VisitUnit
+0x490df0 SetGameSpeed
 0x4917d0 LoadBattleAssets
 0x491b60 ShutdownIngameSystems
 0x4933e0 GiveSelectedUnitsToPlayer

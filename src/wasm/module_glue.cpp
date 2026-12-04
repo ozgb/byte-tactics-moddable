@@ -979,7 +979,7 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
         char text[200];
         sprintf(text, "%s: wl_call returned with a fatal pending\n", glue->def->name);
         host_log(text);
-        ModulesFatal(s_fatalText);
+        ModulesFatalOf(glue->def->name, s_fatalText);
     }
     if (s_slotDepth == 0) {
         if (s_timing) {

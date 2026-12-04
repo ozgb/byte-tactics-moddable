@@ -33,7 +33,9 @@ wasm/modules.json (recordings route only): check-module, the replayer and the bl
 
 A scenario or recording that failed to run has a `reason`, one word of a closed set parsed from the run's output (none of its
 text): the host's `host-runtime`, `host-replayer` or `host-timeout`, the module's `module-load` or `module-trap` (each with a
-`class`: the loader's refusal or the trap's kind), or `unknown`. Before the first recording, the recordings route checks the
+`class`: the loader's refusal or the trap's kind), or `unknown`. A refusal at the game's start is `refused` with `stage: load`, its
+`reason` and `class` read from the refusal.txt the host writes (never from the log, where a module can write a line that looks
+like the loader's), and a fixed sentence for them as `message`; check-module's problems are `refused` with `stage: check-module`. Before the first recording, the recordings route checks the
 host: the replayer and the wasmtime DLL are in the build, and `wine` starts the replayer (its usage line). When that fails it
 plays nothing and writes a result with only `error` (a fixed sentence), `reason`, `format` and `subsystem`, and exits 2.
 
@@ -58,7 +60,7 @@ import replay
 import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMAT = 4
+FORMAT = 5
 REPLAYER = "replay_native_test.exe"
 MANIFEST = ROOT / "wasm/modules.json"
 RECORDINGS = ROOT / "tests/replay"
@@ -74,9 +76,9 @@ SCENARIO_LINE = re.compile(r"(ok|DIFF)\s+(\S+) \(\d+ ticks, [^)]*\)(?: (.*))?$")
 TICK = re.compile(r"tick (\d+): ")
 DIGEST_DIFFERS = re.compile(r"\[digest differs from tick (\d+)\]")
 VIEW_DIFFERS = re.compile(r"\[view differs from tick (\d+)\]")
-DIVERGENCE_FOR = re.compile(r"tracediff for (\S+): a = ")
+DIVERGENCE_FOR = re.compile(r"tracediff for (\S+): a = the reference at \S+, b = ")
 DIVERGENCE_AT = re.compile(r"first divergence: tick (\d+), phase (\S+)$")
-DIVERGENCE_FIELD = re.compile(r"first differing field: (\S+): a=(.*?) b=(.*)$")
+DIVERGENCE_FIELD = re.compile(r"  first differing field: (\S+): a=(.*?) b=(.*)$")
 FAILED_TO_RUN = re.compile(r"(\S+): failed to run")
 EARLY = re.compile(r"^EARLY (\S+): ended at tick \d+ of \d+ \((.*?)\)(?:, host said [^:]+: (.*?))?(?: \[kept: [^\]]*\])?$")
 BLOCK_POINTER_SUMMARY = re.compile(r"(?:\[\w+\] )?\d+ problems with the pointers out of the block")
@@ -106,6 +108,14 @@ LOAD_REFUSALS = (
     ("export", re.compile(r"\bmodule \S+: (?:no function export |no global export |no memory export |export \S+ is not an i32 address)")),
     ("major", re.compile(r"\bmodule \S+: (?:built against interface |majors\.|the adapter for |\S+ \S+ of interface |import \S+ is adapted from major )")),
 )
+REFUSAL_FILE = "refusal.txt"
+REFUSAL_HEAD = re.compile(r"(load|trap|fuel|fatal) ([A-Za-z0-9_]+) (before-match|tick \d+)")
+REFUSAL_TEXT = {
+    "module-load": "the loader refused the module before the match: {}",
+    "module-trap": "the module was stopped before the match: {}",
+}
+LOAD_CLASSES = ("compile", "instantiate", "export", "major", "other")
+STOP_CLASSES = ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "fatal")
 TRAP_CLASSES = (
     ("stack", re.compile(r"call stack exhausted")),
     ("unreachable", re.compile(r"unreachable")),
@@ -276,16 +286,28 @@ def prepare_runtime(build: Path, subsystem: str, module: Path, directory: Path) 
     return directory / "TotalA.exe"
 
 
-def refusal(wine_log: str) -> str | None:
-    """The loader's message in the stderr of a run that ended before the match, or None when there is none."""
-    lines = wine_log.splitlines()
-    for start, line in enumerate(lines):
-        if " before the match: " in line and not re.match(r"[0-9a-f]{4}:", line):
-            end = start
-            while end < len(lines) and not re.match(r"[0-9a-f]{4}:", lines[end]):
-                end += 1
-            return "\n".join(lines[start:end]).strip()[:MESSAGE_LIMIT]
-    return None
+def refusal_message(reason: str, cls: str) -> str:
+    """The fixed sentence of a loader refusal's reason and class: the only text of a refusal that crosses."""
+    return REFUSAL_TEXT[reason].format(cls)
+
+
+def refusal(text: str) -> dict | None:
+    """The reason and class of the refusal in the refusal.txt the host wrote for a run that ended before the match, None for
+    another end. The class is read from the host's message; no text of the message is kept."""
+    head, _, body = text.partition("\n")
+    found = REFUSAL_HEAD.fullmatch(head)
+    if not found or found[3] != "before-match":
+        return None
+    kind = found[1]
+    if kind == "load":
+        cls = next((name for name, pattern in LOAD_REFUSALS if pattern.search(body)), "other")
+        return {"reason": "module-load", "class": cls}
+    if kind == "fuel":
+        return {"reason": "module-trap", "class": "out_of_fuel"}
+    if kind == "fatal":
+        return {"reason": "module-trap", "class": "fatal"}
+    trap = TRAP.match(body.rstrip("\n"))
+    return {"reason": "module-trap", "class": trap_class(trap[1]) if trap else "trap"}
 
 
 def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> str | None:
@@ -301,25 +323,29 @@ def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> 
     return ((r.stdout + r.stderr).strip() or "check-module exited 1")[:MESSAGE_LIMIT]
 
 
-def probe(exe: Path, game_dir: str | None, work: Path) -> str | None:
-    """Start the game on a ten-tick scenario. The loader's message when it refuses the module, None when the game gets through the load."""
+def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
+    """Start the game on a ten-tick scenario. The reason and class of the refusal when the loader refuses the module (from the
+    refusal.txt the host writes, never from the log), None when the game gets through the load."""
     scenario = work / "probe.txt"
     scenario.write_text(PROBE)
-    cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario)]
+    cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario), "--collect", REFUSAL_FILE]
     if game_dir:
         cmd += ["--game-dir", game_dir]
     r = subprocess.run(cmd, capture_output=True, text=True)
     (work / "logs").mkdir(exist_ok=True)
     (work / "logs/probe.txt").write_text(r.stdout + r.stderr)
     run = re.search(r"^logs and screenshots: (.+)/$", r.stdout, re.M)
-    message = None
+    found = None
     if run:
-        logs = sorted((ROOT / run[1]).glob("*/wine.log"))
-        message = refusal(logs[0].read_text(errors="replace")) if logs else None
+        files = sorted((ROOT / run[1]).glob(f"*/{REFUSAL_FILE}"))
+        if files:
+            text = files[0].read_text(errors="replace")
+            (work / "logs" / REFUSAL_FILE).write_text(text)
+            found = refusal(text)
         shutil.rmtree(ROOT / run[1], ignore_errors=True)
-    if r.returncode != 0 and message is None:
-        raise Error(f"the probe run failed without a loader message (log: {work / 'logs/probe.txt'})")
-    return message if r.returncode != 0 else None
+    if r.returncode != 0 and found is None:
+        raise Error(f"the probe run failed without a refusal of the loader (log: {work / 'logs/probe.txt'})")
+    return found if r.returncode != 0 else None
 
 
 def clean_name(text: str) -> str | None:
@@ -327,7 +353,7 @@ def clean_name(text: str) -> str | None:
 
 
 def clean_value(text: str | None) -> str | None:
-    return None if text is None else text[:VALUE_LIMIT]
+    return None if text is None or not text.isprintable() else text[:VALUE_LIMIT]
 
 
 def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, dict]:
@@ -342,7 +368,7 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
     digests: dict[str, dict] = {}
     views: dict[str, dict] = {}
     current = None
-    lines = output.splitlines()
+    lines = output.split("\n")
     for at, line in enumerate(lines):
         if m := SCENARIO_LINE.match(line):
             name = m[2]
@@ -364,9 +390,9 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
         elif m := DIVERGENCE_FOR.match(line):
             current = m[1]
             blocks[current] = {}
-        elif current and (m := DIVERGENCE_AT.match(line.strip())):
+        elif current and (m := DIVERGENCE_AT.match(line)):
             blocks[current].update(tick=int(m[1]), phase=clean_name(m[2]))
-        elif current and (m := DIVERGENCE_FIELD.match(line.strip())) and "field" not in blocks[current]:
+        elif current and "tick" in blocks[current] and (m := DIVERGENCE_FIELD.match(line)) and "field" not in blocks[current]:
             blocks[current].update(field=clean_name(m[1]), value=clean_value(m[3]))
         elif m := EARLY.match(line):
             if m[1] in verdicts:
@@ -391,7 +417,7 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
         v["view"] = views[name] if name in views and v["status"] in ("equal", "differs") else {"status": "not_judged"}
     if exit_code != 0 and all(v["status"] == "equal" for v in verdicts.values()):
         verdicts["other_checks"] = {"status": "failed"}
-        if any(BLOCK_POINTER_SUMMARY.match(line) for line in output.splitlines()):
+        if any(BLOCK_POINTER_SUMMARY.match(line) for line in lines):
             verdicts["other_checks"]["reason"] = "block-pointer"
     return verdicts
 
@@ -466,26 +492,34 @@ def digest_of(suite: dict[str, dict], column: str = "digest") -> str:
     return "equal" if "equal" in statuses else "not_judged"
 
 
+def refused(message: str | dict) -> dict:
+    """The fields of a refused verdict: check-module's problems as its text (`stage: check-module`), or a loader refusal's
+    reason and class with their fixed sentence (`stage: load`)."""
+    if isinstance(message, str):
+        return {"verdict": "refused", "stage": "check-module", "message": message}
+    return {"verdict": "refused", "stage": "load", **message, "message": refusal_message(message["reason"], message["class"])}
+
+
 def build_result(subsystem: str, module: Path, full: bool, kit: dict, suite: dict | None, recordings: dict | None,
-                 message: str | None, seconds: float) -> dict:
+                 message: str | dict | None, seconds: float) -> dict:
     """The contents of result.json. Every value comes from a parsed field, none from a report's text."""
     result = {"format": FORMAT, "subsystem": subsystem, "module": {"sha256": sha256(module), "bytes": module.stat().st_size},
               "kit": kit, "scope": "scenarios", "budgets": "judged", "suite": "full" if full else "tier", "seconds": round(seconds)}
     if message is not None:
-        result.update(verdict="refused", message=message)
+        result.update(refused(message))
         return result
     result.update(scenarios=suite or {}, recordings=recordings or {}, verdict=verdict_of(suite or {}, recordings or {}),
                   digest=digest_of(suite or {}), view=digest_of(suite or {}, "view"))
     return result
 
 
-def build_recordings_result(subsystem: str, module: Path, kit: dict, recordings: dict | None, message: str | None, seconds: float,
+def build_recordings_result(subsystem: str, module: Path, kit: dict, recordings: dict | None, message: str | dict | None, seconds: float,
                             budgets: bool = True) -> dict:
     """The contents of result.json for the recordings route. Every value comes from a parsed field, none from a report's text."""
     result = {"format": FORMAT, "subsystem": subsystem, "module": {"sha256": sha256(module), "bytes": module.stat().st_size},
               "kit": kit, "scope": "recordings", "budgets": "judged" if budgets else "not_judged", "rules": RULES, "seconds": round(seconds)}
     if message is not None:
-        result.update(verdict="refused", message=message)
+        result.update(refused(message))
         return result
     result.update(scenarios="not_judged", recordings=recordings or {}, verdict=verdict_of({}, recordings or {}),
                   digest="not_judged", view="not_judged")

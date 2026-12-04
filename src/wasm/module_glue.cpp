@@ -129,7 +129,6 @@ const char* BufferError(const char* import, unsigned p, int size)
 }
 
 const unsigned kMaxText = 65536;
-const unsigned kLanguageRoom = 64;
 
 const char* TextError(const char* import, unsigned address)
 {
@@ -196,6 +195,7 @@ IMPORT(BuildDataPathImport)
     NEED_TEXT("BuildDataPath", 1);
     NEED_TEXT("BuildDataPath", 2);
     NEED_TEXT("BuildDataPath", 3);
+    const unsigned kLanguageRoom = 64;
     unsigned long long needed = TextLength(a[1].i32) + TextLength(a[2].i32) + TextLength(a[3].i32) + 4 + kLanguageRoom;
     if (a[0].i32 == 0 || needed > ModulesMemory()->size - (unsigned)a[0].i32)
         return GlueImportError("BuildDataPath", "the path runs past the module memory");

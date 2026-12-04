@@ -44632,7 +44632,6 @@ address,function,file,kind,target
 ,BuildDataPathImport,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
 ,BuildDataPathImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
 ,BuildDataPathImport,src/wasm/module_glue.cpp,function,
-,BuildDataPathImport,src/wasm/module_glue.cpp,global_read,kLanguageRoom
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,GameAllocIgnoreTag
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,SkipTextLines
 ,BuildMissionNameList,src/frontend/campaign_menu.cpp,call,strcpy

@@ -2019,9 +2019,10 @@ def through_key(target: str, through: dict) -> str | None:
 RECORDED_IMPORT = re.compile(r"^\s*i (\w+\.\w+)\b", re.M)
 
 
-def recorded_imports(sub: str) -> set[str]:
+@functools.lru_cache(maxsize=None)
+def recorded_imports(sub: str) -> frozenset[str]:
     """The imports the recordings of a subsystem carry as `i` lines (tests/replay/<sub>/)."""
-    return {m for path in sorted((ROOT / "tests/replay" / sub).glob("*.txt")) for m in RECORDED_IMPORT.findall(path.read_text())}
+    return frozenset(m for path in sorted((ROOT / "tests/replay" / sub).glob("*.txt")) for m in RECORDED_IMPORT.findall(path.read_text()))
 
 
 def seam_calls(functions: list[str], by_function: dict, members: list[tuple[str, str]]) -> set[str]:

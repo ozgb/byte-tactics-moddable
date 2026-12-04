@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T08:30:06+00:00",
- "interfaces": 158,
+ "generated": "2026-12-04T09:30:07+00:00",
+ "interfaces": 159,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -749,7 +749,7 @@
    "label": "Battle view",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "10 of 13 kit prerequisites closed",
+   "kit_note": "11 of 13 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -771,7 +771,7 @@
      "live": true
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
@@ -782,12 +782,6 @@
       "title": "Gate: Leave out the cache letters 3.1c evicts",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1564",
       "claimed": false
-     },
-     {
-      "number": 1565,
-      "title": "Gate: Refuse a presentation module's other imports",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1565",
-      "claimed": true
      },
      {
       "number": 1571,

@@ -517,7 +517,7 @@ class Echo(unittest.TestCase):
                 return run
             raise AssertionError("the host run is replaced")
 
-        def host(exe, scenario, game_dir, files, feed=None, module=None):
+        def host(exe, scenario, game_dir, files, feed=None, module=None, seconds=gate.SECONDS):
             put.update({name: path.read_bytes() for name, path in files.items() if name.startswith("savegame/")})
             gate.assert_clean(files)
             return {}
@@ -553,7 +553,7 @@ class Echo(unittest.TestCase):
         def played(exe, scenario, game_dir, dump, timeout=None, **kw):
             raise tracediff.Error("the saver crashed")
 
-        def host(exe, scenario, game_dir, files, feed=None, module=None):
+        def host(exe, scenario, game_dir, files, feed=None, module=None, seconds=gate.SECONDS):
             return {}
 
         stored = gate.Stored(scopes="", sound=None, ui=None, commands=None, display=None)
@@ -945,6 +945,37 @@ class TimeLimit(unittest.TestCase):
             run.execute(session / "template", session / "game")
         error = tracediff.Error(f"playtest.py failed (exit 1):\nlogs and screenshots: {session.relative_to(gate.ROOT)}/\n")
         self.assertEqual(gate.run_error(error, False).text, "the run reached the time limit of 0 s")
+
+    def test_only_a_long_recording_has_a_longer_limit(self) -> None:
+        for name, seconds in (("long-greenhaven-8p", 2700), ("long-great-divide-2p", 2700), ("mission-timer", 1810),
+                              ("skirmish4-long", 1350), ("eight-pincushion-teams", 900), (TINY, 900)):
+            self.assertEqual(gate.run_seconds(gate.load_stored(name).scopes), seconds, name)
+        self.assertEqual({gate.run_seconds(gate.load_stored(name).scopes) for name in gate.tier(gate.recorded())}, {gate.SECONDS})
+
+    def test_the_feed_and_the_host_run_of_a_scenario_get_its_limit_and_a_saver_its_own(self) -> None:
+        limits: list[tuple[str, float]] = []
+
+        def played(exe, scenario, game_dir, dump, timeout=None, **kw):
+            run = Path(tempfile.mkdtemp(prefix="limit-", dir=gate.scratch_root())) / "run"
+            run.mkdir()
+            kind = "feed" if kw.get("testrecord") else "host" if kw.get("testpresent") else "saver"
+            limits.append((kind, timeout))
+            if kind == "saver":
+                for name in tracediff.SAVE_FILES:
+                    (run / name).parent.mkdir(parents=True, exist_ok=True)
+                    (run / name).write_bytes(b"save")
+            return run
+
+        def unpacked(name, where):
+            (where / gate.RECORDING).write_bytes(b"recording")
+            return where / gate.RECORDING
+
+        rows = "".join(f"{n}\n" for n in range(1, 40001))
+        stored = gate.Stored(scopes=f"{gate.SCOPES_HEADER}\n{rows}tail 0 0\n", sound=None, ui=None, commands=None, display=None)
+        with mock.patch.object(tracediff, "play", played), mock.patch.object(gate, "load_stored", lambda name: stored), \
+                mock.patch.object(gate, "judge", lambda *args, **kw: {}), mock.patch.object(gate, "unpack_recording", unpacked):
+            gate.check_scenario(Path("TotalA.exe"), "load-midgame", None, gate.SCOPES, True, None)
+        self.assertEqual(sorted(limits), [("feed", 2000), ("host", 2000), ("saver", 900), ("saver", 900)])
 
     def test_a_saver_stopped_at_its_limit_is_not_answered_as_the_modules(self) -> None:
         error = gate.SaverError(f"load-midgame: load save-midgame: save-midgame failed:\nFAIL  save-midgame-modern (15:00) {self.REASON}\n")

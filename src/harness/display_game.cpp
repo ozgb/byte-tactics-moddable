@@ -686,7 +686,7 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
         attrs[n++] = 'h';
     if ((typeFlags & 0x81000) != 0)
         attrs[n++] = 'v';
-    if (strcmp(kind, "model") == 0 && !rebuild && picture != 0 && (flags & 0x20000000) != 0 && RdP(state, 20) == 0
+    if (kind[0] == 'm' && !rebuild && picture != 0 && (flags & 0x20000000) != 0 && RdP(state, 20) == 0
         && (RdU8(g_game, GAME_VISUAL_FLAGS) & 4) != 0 && (typeFlags & 0x42000000) == 0
         && (RdS(owner, 166) != 0 || (short)((unsigned)RdI(owner, 110) >> 16) >= RdU8(g_game, GAME_SEA_LEVEL)))
         attrs[n++] = 'r';

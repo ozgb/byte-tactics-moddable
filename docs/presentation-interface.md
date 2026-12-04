@@ -167,7 +167,7 @@ its own data are in its window and the presentation memory, and it reads the vie
 `env.__indirect_function_table` is its own, not the table the other modules share: of the same size, with every entry empty
 when it loads but those of its own range, `[528, 560)`, which its element segments and the loader fill at the same indices as
 in a shared table (`docs/module-abi.md`, section 2.3). A `call_indirect` on any other entry traps, so the calls above are the
-only way the module reaches the engine.
+only calls the module can make into the engine.
 
 **`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
 `SpriteBlend`), in the order the module makes them, and the calls that frame them.

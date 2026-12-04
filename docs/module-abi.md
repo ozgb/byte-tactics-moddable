@@ -53,7 +53,8 @@ Contents:
 ## 2. The shared memory and table
 
 Every module runs in **one linear memory and one function table** that the loader creates before
-any module is loaded. Modules do not create or grow them.
+any module is loaded, except that the presentation module has a function table of its own (section 2.3 and section 17). Modules
+do not create or grow them.
 
 ### 2.1 The memory
 
@@ -1423,7 +1424,7 @@ Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `
 
 **What it shares.** The memory, not the table. Its `env.memory` is the one memory of every module of the game (section 2.1), and
 its `env.__indirect_function_table` is a table of its own of the same size, with its range at the same indices (section 2.3). The
-only way it reaches the engine is an import of the five groups below, which the host checks on each call.
+only calls it can make into the engine are the imports of the five groups below, which the host checks on each call.
 
 **What it may import.** Five groups, and nothing else besides `env.memory` and `env.__indirect_function_table`. Unlike a
 subsystem's module, whose imports the build checks (section 5.2), a presentation module is checked by the host itself: it

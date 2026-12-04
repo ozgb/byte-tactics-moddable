@@ -85,9 +85,9 @@ its players, instead of leaving the choice to the rule. It prints the chosen sce
 functions of the cover as a share of the union.
 
 Unstable functions. A row with `functions` and `dead` 0 and a reason starting `unstable:` marks a live function whose
-lines or branches depend on timing (a sampler on GetTicks, a wait on a lock another thread holds). The function
-is counted as before, but its lines and branches are left out of its subsystem's totals and covered counts. The rows are written by hand, and
-`--write` keeps them. `--write` and `--check` fail when a marked (subsystem, function, file, decorated) row
+lines, branches or entry depend on timing (a sampler on GetTicks, a wait on a lock another thread holds, a timer
+callback such a sampler starts). It is left out of every count of its subsystem, its functions included, since a run
+may not enter it at all. The rows are written by hand, and `--write` keeps them. `--write` and `--check` fail when a marked (subsystem, function, file, decorated) row
 matches no live function of the export.
 
 Functions counted apart. A never-entered row with `dead` 0 and a reason starting `kit:` or `demo:` marks a live function
@@ -115,6 +115,15 @@ the row with the same subsystem, function, file and decorated name; a new row ha
 (every subsystem but presentation, platform and seams) every never-entered row needs a reason: `--write` (after
 writing) and `--check` fail and list the rows without. Percentages are derived. `--check` fails when a subsystem's function, line or
 branch fraction is below the file's, or the file is missing; rises and new functions only print a note.
+
+data/coverage_functions.csv: the per-function baseline that `--write` writes beside data/coverage.csv: one row per
+entered, counted function (no unstable, dead or never-entered ones) with its lines, lines hit, branch sides and sides
+covered, and its unhit lines (`3 5-7`) and untaken sides (`line:column:true`), both as offsets from the function's first
+line, so an edit elsewhere in its file changes nothing. When `--check` finds a fall it prints, for each subsystem that
+fell, the functions that lost coverage against this file: for a function with the same number of lines and sides, the
+lines no longer hit and the sides no longer taken, as line numbers of the source measured; else the function that is no
+longer entered, gone, new, or resized with more left unhit or a lower share hit. It says so when the file's sums are not those of
+data/coverage.csv.
 """
 
 import argparse
@@ -141,6 +150,7 @@ import tracediff
 ROOT = Path(__file__).resolve().parent.parent
 SUBSYSTEMS = ROOT / "data/subsystems.csv"
 OUT = ROOT / "data/coverage.csv"
+FUNCTIONS = ROOT / "data/coverage_functions.csv"
 RUN_DIR = ROOT / "build/coverage-run"
 NATIVE = ROOT / "src/seams/native.cpp"
 NATIVE_FILE = "native.cpp"
@@ -153,6 +163,8 @@ STATE = "state"
 EXCLUDED_PREFIXES = ("src/harness/", "build/", "toolchain/")
 COLUMNS = ["subsystem", "function", "file", "functions", "functions_entered", "lines", "lines_hit",
            "branches", "branches_covered", "decorated", "dead", "reason"]
+FUNCTION_COLUMNS = ["subsystem", "function", "file", "decorated", "lines", "lines_hit", "branches", "branches_covered",
+                    "missed_lines", "missed_sides"]
 SORTED = tuple(sorted(set(coupling.SIM_SUBSYSTEMS) | {"files", "game", "network", "state"}))
 METRICS = (("functions", "functions", "functions_entered"), ("lines", "lines", "lines_hit"),
            ("branches", "branches", "branches_covered"))
@@ -191,6 +203,9 @@ class Function:
     branches: int
     branches_covered: int
     dead: bool = False
+    first: int = 0
+    missed_lines: tuple[int, ...] = ()
+    missed_sides: tuple[tuple[int, int, str], ...] = ()
 
 
 @dataclass
@@ -221,6 +236,7 @@ class Totals:
     never_entered: list[tuple[str, str, str]] = field(default_factory=list)
     dead_functions: list[tuple[str, str, str]] = field(default_factory=list)
     reasons: dict[tuple[str, str, str], str] = field(default_factory=dict)
+    details: dict[tuple[str, str], Function] = field(default_factory=dict, compare=False)
 
     def add(self, fn: Function) -> None:
         """Add one function to the sums."""
@@ -329,9 +345,13 @@ def merge_copies(copies: list[Copy], live: set[str] | None = None) -> Function:
             sides[pos] = (old[0] or taken, old[1] or other)
     first = copies[0]
     dead = live is not None and not any(c.entered or c.counter in live for c in copies)
+    start = min(lines, default=0)
+    missed = tuple(sorted(line - start for line, count in lines.items() if count <= 0))
+    untaken = tuple(sorted((pos[0] - start, pos[1], side) for pos, covered in sides.items()
+                           for side, hit in zip(("true", "false"), covered) if not hit))
     return Function(first.name, first.file, any(c.entered for c in copies), len(lines),
                     sum(1 for n in lines.values() if n > 0), 2 * len(sides),
-                    sum(a + b for a, b in sides.values()), dead)
+                    sum(a + b for a, b in sides.values()), dead, start, missed, untaken)
 
 
 def read_subsystems(path: Path = SUBSYSTEMS) -> tuple[dict[tuple[str, str], str], dict[str, set[str]]]:
@@ -362,7 +382,7 @@ def summarize(export: dict, by_key: dict[tuple[str, str], str], by_name: dict[st
               live: set[str] | None = None,
               unstable: dict[tuple[str, str, str, str], str] | None = None,
               apart: dict[tuple[str, str, str, str], str] | None = None) -> tuple[dict[str, Totals], int, int]:
-    """(subsystem -> Totals, entries excluded, functions unassigned) of an llvm-cov export, counting each (file, decorated name) once. Dead functions (see merge_copies) are listed and counted apart, and left out of the sums. A function named by an unstable key (subsystem, function, file, decorated) counts as before but with no lines or branches, and is listed in its subsystem's unstable and reasons. A never-entered function defined under src/wasm/ is listed in apart as well, whatever the file says. A never-entered function named by an apart key (a `kit:` or `demo:` row) is listed in its subsystem's apart and reasons, and left out of the sums as a dead function is; an entered one counts as before and is listed in apart_entered."""
+    """(subsystem -> Totals, entries excluded, functions unassigned) of an llvm-cov export, counting each (file, decorated name) once. Dead functions (see merge_copies) are listed and counted apart, and left out of the sums. A function named by an unstable key (subsystem, function, file, decorated) is listed in its subsystem's unstable and reasons, and left out of the sums, whether this run entered it or not. A never-entered function defined under src/wasm/ is listed in apart as well, whatever the file says. A never-entered function named by an apart key (a `kit:` or `demo:` row) is listed in its subsystem's apart and reasons, and left out of the sums as a dead function is; an entered one counts as before and is listed in apart_entered."""
     groups: dict[tuple[str, str], list[Copy]] = {}
     missed: dict[str, list[tuple[str, str, str]]] = {}
     dead: dict[str, list[tuple[str, str, str]]] = {}
@@ -397,11 +417,13 @@ def summarize(export: dict, by_key: dict[tuple[str, str], str], by_name: dict[st
                 t.reasons[key[1:]] = apart[key]
                 continue
         if unstable and key in unstable:
-            fn.lines = fn.lines_hit = fn.branches = fn.branches_covered = 0
             t.unstable.append(key[1:])
             t.reasons[key[1:]] = unstable[key]
+            continue
         t.add(fn)
-        if not fn.entered:
+        if fn.entered:
+            t.details[(fn.file, path_free(decorated))] = fn
+        else:
             missed.setdefault(subsystem, []).append((fn.name, fn.file, decorated))
     for subsystem, rows in missed.items():
         totals[subsystem].never_entered = sorted(rows)
@@ -474,6 +496,110 @@ def read_csv(path: Path) -> dict[str, Totals]:
                 if row.get("reason"):
                     t.reasons[key] = row["reason"]
     return totals
+
+
+def spans(numbers: list[int]) -> str:
+    """The sorted numbers as space-separated runs: `3 5-7`."""
+    runs: list[list[int]] = []
+    for n in numbers:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return " ".join(str(a) if a == b else f"{a}-{b}" for a, b in runs)
+
+
+def read_spans(text: str) -> tuple[int, ...]:
+    """The numbers of a spans() string."""
+    found: list[int] = []
+    for run in text.split():
+        first, _, last = run.partition("-")
+        found += range(int(first), int(last or first) + 1)
+    return tuple(found)
+
+
+def write_functions(totals: dict[str, Totals], path: Path) -> None:
+    """Write one row per entered, counted function: its counts, its unhit lines and its untaken branch sides, both as offsets from its first line."""
+    rows = []
+    for subsystem, t in totals.items():
+        for (file, decorated), fn in t.details.items():
+            rows.append([subsystem, fn.name, file, decorated, fn.lines, fn.lines_hit, fn.branches, fn.branches_covered,
+                         spans(list(fn.missed_lines)), " ".join("%d:%d:%s" % side for side in fn.missed_sides)])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(FUNCTION_COLUMNS)
+        w.writerows(sorted(rows, key=lambda r: (r[0], r[2], r[1], r[3])))
+
+
+def read_functions(path: Path) -> dict[str, dict[tuple[str, str], Function]]:
+    """subsystem -> (file, decorated) -> Function of the file write_functions wrote; `first` is unknown and left 0."""
+    found: dict[str, dict[tuple[str, str], Function]] = {}
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            sides = tuple((int(line), int(col), side) for line, col, side in
+                          (word.split(":") for word in row["missed_sides"].split()))
+            found.setdefault(row["subsystem"], {})[(row["file"], row["decorated"])] = Function(
+                row["function"], row["file"], True, int(row["lines"]), int(row["lines_hit"]), int(row["branches"]),
+                int(row["branches_covered"]), False, 0, read_spans(row["missed_lines"]), sides)
+    return found
+
+
+def function_changes(before: dict[tuple[str, str], Function], was: Totals, now: Totals) -> list[str]:
+    """One line per function of a subsystem that can have lowered its coverage since the per-function baseline: lines or sides lost by a function of unchanged size, no longer entered, resized with more left unhit or a lower share hit, new, or gone."""
+    old_never = {(file, path_free(d)) for _, file, d in was.never_entered}
+    new_never = {(file, path_free(d)): name for name, file, d in now.never_entered}
+    lost, changed = [], []
+    for key in sorted(set(before) | set(now.details)):
+        old, new = before.get(key), now.details.get(key)
+        if old and new:
+            head = f"  {new.name} ({new.file})"
+            counts = (f"lines {old.lines_hit}/{old.lines} -> {new.lines_hit}/{new.lines}, "
+                      f"branch sides {old.branches_covered}/{old.branches} -> {new.branches_covered}/{new.branches}")
+            if (old.lines, old.branches) == (new.lines, new.branches):
+                lines = sorted(set(new.missed_lines) - set(old.missed_lines))
+                sides = sorted(set(new.missed_sides) - set(old.missed_sides))
+                if not lines and not sides:
+                    continue
+                parts = [counts]
+                if lines:
+                    parts.append("lines no longer hit: " + spans([new.first + n for n in lines]))
+                if sides:
+                    parts.append("sides no longer taken: " + ", ".join(
+                        f"{new.first + line}:{col} {side}" for line, col, side in sides))
+                lost.append(f"{head}: " + "; ".join(parts))
+            elif (new.lines - new.lines_hit > old.lines - old.lines_hit
+                  or new.branches - new.branches_covered > old.branches - old.branches_covered
+                  or new.lines_hit * old.lines < old.lines_hit * new.lines
+                  or new.branches_covered * old.branches < old.branches_covered * new.branches):
+                changed.append(f"{head}: changed size, more unhit or a lower share hit: {counts}")
+        elif old:
+            state = "no longer entered" if key in new_never else "gone from the counts"
+            changed.append(f"  {old.name} ({old.file}): {state}, had {old.lines_hit} lines hit and "
+                           f"{old.branches_covered} branch sides taken")
+        elif key not in old_never and (new.lines_hit < new.lines or new.branches_covered < new.branches):
+            changed.append(f"  {new.name} ({new.file}): new, lines {new.lines_hit}/{new.lines}, "
+                           f"branch sides {new.branches_covered}/{new.branches}")
+    changed += [f"  {name} ({file}): new and never entered" for (file, d), name in sorted(new_never.items())
+                if (file, d) not in old_never and (file, d) not in before]
+    return lost + changed
+
+
+def fallen_functions(falls: list[str], want: dict[str, Totals], got: dict[str, Totals], path: Path) -> str:
+    """For each subsystem with a fall, the functions that function_changes names against the per-function baseline at path."""
+    if not path.is_file():
+        return f"coverage: no {path.name}, so the functions that lost coverage are not named; --write writes it"
+    baseline = read_functions(path)
+    parts = []
+    for subsystem in sorted({fall.split()[0] for fall in falls}):
+        before = baseline.get(subsystem, {})
+        was, now = want[subsystem], got.get(subsystem, Totals())
+        parts.append(f"{subsystem} functions that lost coverage:")
+        if (sum(f.lines_hit for f in before.values()), sum(f.branches_covered for f in before.values())) != (
+                was.lines_hit, was.branches_covered):
+            parts.append(f"  ({path.name} is not of the same measurement as coverage.csv here, so this list may be wrong)")
+        parts += function_changes(before, was, now) or ["  none by name"]
+    return "\n".join(parts)
 
 
 def unstable_keys(totals: dict[str, Totals]) -> dict[tuple[str, str, str, str], str]:
@@ -616,6 +742,11 @@ def table(totals: dict[str, Totals]) -> str:
     widths = [max(len(r[i]) for r in rows) for i in range(len(head))]
     return "\n".join("  ".join(c.ljust(w) if i == 0 else c.rjust(w) for i, (c, w) in enumerate(zip(r, widths)))
                      for r in rows)
+
+
+def shown(path: Path) -> str:
+    """The path relative to the repository when it is inside it."""
+    return str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
 
 
 def windows_path(path: Path) -> str:
@@ -1021,7 +1152,8 @@ def main() -> None:
         if OUT.is_file():
             carry_reasons(totals, old)
         write_csv(totals, OUT)
-        print(f"wrote {OUT.relative_to(ROOT)}")
+        write_functions(totals, FUNCTIONS)
+        print(f"wrote {shown(OUT)} and {shown(FUNCTIONS)}")
         if unreasoned(totals):
             sys.exit(unreasoned(totals))
     if args.check:
@@ -1034,7 +1166,8 @@ def main() -> None:
         if notes:
             print("coverage rose or is new: run with --write to update the baseline")
         if falls:
-            sys.exit("\n".join(filter(None, ["coverage fell:\n" + "\n".join(falls), unreasoned(totals)])))
+            sys.exit("\n".join(filter(None, ["coverage fell:\n" + "\n".join(falls),
+                                            fallen_functions(falls, old, totals, FUNCTIONS), unreasoned(totals)])))
         if unreasoned(totals):
             sys.exit(unreasoned(totals))
         print("coverage: no subsystem fell")

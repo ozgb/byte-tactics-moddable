@@ -38,8 +38,8 @@ the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut
 `differs` or `refused`), per scope `equal` or the first difference (scenario, frame, tick, scope and item, never the stored
 value), for `refused` the first refused scenario's name and its refusal when it is a form of tools/presentationrefusal.py,
 and in `failed` each scenario the host could not run, with the host's message only when it is one of the forms the kit
-documents (a frame too big for the scratch area, or `the game exited with code N`) and a fixed text otherwise, the others
-judged as usual. A run in which no scenario ran to its end and the module refused none answers with an error and the reason
+documents (a frame too big for the scratch area, `the run reached the time limit of N s`, or `the game exited with code
+N`) and a fixed text otherwise, the others judged as usual. A run in which no scenario ran to its end and the module refused none answers with an error and the reason
 `no-run`.
 
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
@@ -113,6 +113,7 @@ ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
 FAILED_FORMS = (
     presentationrefusal.TOO_BIG,
+    presentationrefusal.TIME_LIMIT,
     re.compile(r"the game exited with code -?[0-9]{1,10}"),
 )
 FAILED_TEXT = "the host could not run the scenario"

@@ -1795,17 +1795,20 @@ class PresentationRequestTests(unittest.TestCase):
     def test_a_scenario_the_host_could_not_run_is_listed_and_the_others_judged(self):
         message = "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536"
         source = ["testpresent: presentation_glue.cpp:1180: assertion s_feed.loadRecord failed",
+                  "the run reached the time limit of 900 s in s_feed",
                   "testmode: PlayerView::DrawGame (game.cpp:42)", "testmode: cannot read C:/HOST-PATH/x",
                   message + " in s_feed", "the game exited with code 2 at game.cpp:42"]
         self.write_script({"format": 1, "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
             {"scenario": "console-burnall-big-map", "error": message},
             {"scenario": "ai-antinuke-pair", "error": "the game exited with code 2"},
+            {"scenario": "long-greenhaven-8p", "error": "the run reached the time limit of 900 s"},
             *({"scenario": f"s{i}", "error": text} for i, text in enumerate(source))]})
         self.request("x1", "all\n")
         answer = self.answer("x1")
         self.assertEqual(answer, {"gate": "presentationgate", "id": "x1", "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
             {"scenario": "console-burnall-big-map", "error": message},
             {"scenario": "ai-antinuke-pair", "error": "the game exited with code 2"},
+            {"scenario": "long-greenhaven-8p", "error": "the run reached the time limit of 900 s"},
             *({"scenario": f"s{i}", "error": bk.FAILED_TEXT} for i in range(len(source)))]})
         for secret in ("HOST-PATH", "presentation_glue", "s_feed", "PlayerView", "DrawGame", "game.cpp"):
             self.assertNotIn(secret, json.dumps(answer))

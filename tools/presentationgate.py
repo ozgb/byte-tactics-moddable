@@ -911,14 +911,19 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     return result
 
 
+TIMED_OUT = re.compile(rf"(?:{re.escape(contain.CAP_REASON)}.*; )?line [0-9]+ \(waitexit ([0-9]+)\): the game still runs after \1s")
+
+
 @dataclass
 class FailedRun:
-    """What a failed run left: its wine logs, the host's refusal and failure files and the game's exit code."""
+    """What a failed run left: its wine logs, the host's refusal and failure files, the game's exit code and, when the
+    playtest stopped the game at its time limit, that limit in seconds."""
 
     log: str = ""
     refusal: str = ""
     failure: str = ""
     exited: int | None = None
+    limit: int | None = None
 
 
 def failed_run(error: tracediff.Error, remove: bool = True) -> FailedRun:
@@ -931,16 +936,19 @@ def failed_run(error: tracediff.Error, remove: bool = True) -> FailedRun:
     directory = ROOT / found[-1]
     log, refusal, failure = ("".join(path.read_text(errors="replace") for path in directory.glob(f"*/{name}"))
                              for name in ("wine.log", presentationrefusal.FILE, presentationrefusal.FAILURE))
-    exited = None
+    exited, limit = None, None
     for path in directory.glob("*/result.json"):
         try:
-            code = json.loads(path.read_text())["exit_codes"][0]
-        except (OSError, ValueError, LookupError, TypeError):
+            result = json.loads(path.read_text())
+            reached = TIMED_OUT.fullmatch(str(result.get("reason", "")))
+            limit = int(reached[1]) if reached else None
+            code = result["exit_codes"][0]
+        except (OSError, ValueError, LookupError, TypeError, AttributeError):
             continue
         exited = code if type(code) is int else None
     if remove:
         shutil.rmtree(directory, ignore_errors=True)
-    return FailedRun(log, refusal, failure, exited)
+    return FailedRun(log, refusal, failure, exited, limit)
 
 
 def refusal_line(error: tracediff.Error) -> str | None:
@@ -969,16 +977,20 @@ def module_failure(run: FailedRun) -> str:
     """The text of a module run's failure, from what the host and the playtest wrote and never from the log."""
     if presentationrefusal.TOO_BIG.fullmatch(run.failure):
         return run.failure
+    if run.limit is not None:
+        return presentationrefusal.time_limit(run.limit)
     return f"the game exited with code {run.exited}" if run.exited else "the run failed"
 
 
 def run_error(error: tracediff.Error, module: bool) -> RunError:
     """The RunError of a scenario whose run `error` reports. With a module, the failure's text and the refusal come from files
-    the host writes, and the run directory is removed; a native run keeps its logs and screenshots, and its text is the host's
-    last fatal line in the log."""
+    the host and the playtest write, and the run directory is removed; a native run keeps its logs and screenshots, and its
+    text is the host's last fatal line in the log. Either says so when the run reached its time limit."""
     run = failed_run(error, remove=module)
     if module:
         return RunError(module_failure(run), presentationrefusal.of_host(run.refusal))
+    if run.limit is not None:
+        return RunError(presentationrefusal.time_limit(run.limit))
     exited = re.search(r"the game exited with code \d+", str(error))
     return RunError(host_line(run.log) or (exited[0] if exited else str(error).strip().splitlines()[0] if str(error).strip()
                                            else "the run failed"))

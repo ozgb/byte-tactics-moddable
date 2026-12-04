@@ -1125,6 +1125,19 @@ const GlueImport kImports[] = {
 
 const unsigned kImportCount = sizeof kImports / sizeof kImports[0];
 
+bool SameName(const char* want, const char* have, size_t size)
+{
+    return strlen(want) == size && memcmp(want, have, size) == 0;
+}
+
+int __cdecl Listed(void*, const char* group, size_t groupSize, const char* name, size_t nameSize)
+{
+    for (unsigned i = 0; i < kImportCount; i++)
+        if (SameName(kImports[i].module, group, groupSize) && SameName(kImports[i].name, name, nameSize))
+            return 1;
+    return 0;
+}
+
 const char* s_refused;
 
 const char* Refused(const char* error)
@@ -1361,10 +1374,13 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
             ModulesFatal(text);
         }
     }
-    wl_module* module = wl_load_module_bytes(loader, kName, bytes, (size_t)length);
+    int unlisted = 0;
+    wl_module* module = wl_load_module_listed(loader, kName, bytes, (size_t)length, Listed, nullptr, &unlisted);
     free(bytes);
     if (module == nullptr) {
-        if (s_refused != nullptr)
+        if (unlisted)
+            WriteHostFile("refusal.txt", "load: the module has an import the interface does not list");
+        else if (s_refused != nullptr)
             WriteHostFile("refusal.txt", s_refused);
         sprintf(text, "%s: %s", kName, wl_error(loader));
         OneLine(text);

@@ -26,6 +26,7 @@ typedef void* (WL_CALL *wl_symbol_fn)(void* library, const char* name);
 typedef void (WL_CALL *wl_close_fn)(void* library);
 typedef void (WL_CALL *wl_trap_fn)(void* user, const char* module, const char* message);
 typedef const char* (WL_CALL *wl_import_fn)(void* user, wasmtime_val_raw_t* args_and_results);
+typedef int (WL_CALL *wl_listed_fn)(void* user, const char* group, size_t group_size, const char* name, size_t name_size);
 
 typedef struct wl_config {
     const char* dll_path;
@@ -84,6 +85,8 @@ void WL_CALL wl_trap_missing_imports(wl_loader* loader, int enable);
 
 wl_module* WL_CALL wl_load_module(wl_loader* loader, const char* name, const char* wasm_path);
 wl_module* WL_CALL wl_load_module_bytes(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size);
+wl_module* WL_CALL wl_load_module_listed(wl_loader* loader, const char* name, const unsigned char* wasm, size_t size, wl_listed_fn listed,
+                                         void* user, int* unlisted);
 
 const char* WL_CALL wl_module_name(const wl_module* module);
 size_t WL_CALL wl_slot_count(const wl_module* module);

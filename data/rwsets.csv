@@ -60279,6 +60279,12 @@ address,function,file,kind,target
 ,ListDirectory,src/files/files_api.h,indirect_call,"indirect via void (*)(const char *, int, FileNameList *) __attribute__((stdcall)) [FilesSeam::ListDirectory]"
 ,ListDirectoryNative,src/seams/native.cpp,call,ListDirectory
 ,ListDirectoryNative,src/seams/native.cpp,function,
+,Listed,src/wasm/presentation_glue.cpp,call,SameName
+,Listed,src/wasm/presentation_glue.cpp,field_read,GlueImport::module
+,Listed,src/wasm/presentation_glue.cpp,field_read,GlueImport::name
+,Listed,src/wasm/presentation_glue.cpp,function,
+,Listed,src/wasm/presentation_glue.cpp,global_read,kImportCount
+,Listed,src/wasm/presentation_glue.cpp,global_read,kImports
 ,LoadAIProfiles,src/ai/ai_player.cpp,call,GameFreeThunk
 ,LoadAIProfiles,src/ai/ai_player.cpp,call,HAPI_LoadFile
 ,LoadAIProfiles,src/ai/ai_player.cpp,call,ParseDownloadableAiWeightScripts
@@ -65701,7 +65707,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_error
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_export_func
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_get_layout
-,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_load_module_bytes
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_load_module_listed
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_module_int
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,deref_write,*char
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_escape,Feed::pageBits
@@ -65753,6 +65759,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,Close
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,End
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,Finish
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,Listed
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,RunImport
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,function,
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_escape,s_error
@@ -73169,6 +73176,9 @@ address,function,file,kind,target
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::target
 ,SameKey,src/harness/block_scan.cpp,field_read,Row::targetTag
 ,SameKey,src/harness/block_scan.cpp,function,
+,SameName,src/wasm/presentation_glue.cpp,call,memcmp
+,SameName,src/wasm/presentation_glue.cpp,call,strlen
+,SameName,src/wasm/presentation_glue.cpp,function,
 ,SamePos,src/weapons/weapons.cpp,field_read,Vec3::x
 ,SamePos,src/weapons/weapons.cpp,field_read,Vec3::y
 ,SamePos,src/weapons/weapons.cpp,field_read,Vec3::z

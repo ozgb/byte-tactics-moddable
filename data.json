@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T05:30:06+00:00",
+ "generated": "2026-12-04T06:30:06+00:00",
  "interfaces": 157,
  "core_pin": 64,
  "milestones": {
@@ -749,7 +749,7 @@
    "label": "Battle view",
    "group": "presentation",
    "kit": "partial",
-   "kit_note": "8 of 12 kit prerequisites closed",
+   "kit_note": "9 of 12 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -781,12 +781,6 @@
       "number": 1556,
       "title": "Gate: Take oraclegate's refusal from the host",
       "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1556",
-      "claimed": true
-     },
-     {
-      "number": 1559,
-      "title": "Gate: Check a submitted module's export types",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1559",
       "claimed": true
      },
      {

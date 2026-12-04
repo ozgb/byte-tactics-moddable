@@ -1,4 +1,5 @@
 import contextlib
+import json
 import os
 import shutil
 import socket
@@ -375,6 +376,83 @@ class Capped(unittest.TestCase):
             self.assertIn(contain.CAP_REASON, run.reason)
             self.assertFalse(reference.should_retry(f"FAIL  allied-victory (0:01) {run.reason}"))
 
+
+
+def template_state(template: Path) -> dict:
+    """Every entry of `template`: its mode, time of change, and bytes or link target."""
+    found = {}
+    for path in [template, *sorted(template.rglob("*"))]:
+        info = path.lstat()
+        body = os.readlink(path) if path.is_symlink() else path.read_bytes() if path.is_file() else None
+        found[path.relative_to(template).as_posix()] = (info.st_mode, info.st_mtime_ns, body)
+    return found
+
+
+@contextlib.contextmanager
+def replayer_route():
+    """The replayer route's contained directory, as tools/oraclegate.py makes it, with a stand-in for the template Wine prefix."""
+    import oraclegate
+    with tempfile.TemporaryDirectory() as top, tempfile.TemporaryDirectory() as made:
+        template = Path(made) / "prefix"
+        (template / "drive_c").mkdir(parents=True)
+        (template / "dosdevices").mkdir()
+        (template / "dosdevices/c:").symlink_to("../drive_c")
+        (template / "drive_c/dll").write_text("dll")
+        (template / "system.reg").write_text("reg")
+        (template / "small").write_text("small")
+        with (template / "big").open("wb") as f:
+            f.truncate(contain.LINK_SIZE)
+        with mock.patch.dict(os.environ, {contain.FLAG: "1"}), mock.patch.object(oraclegate.playtest, "template_prefix", return_value=template):
+            yield oraclegate, oraclegate.contained_work(Path(top) / "contain"), template
+
+
+class ReplayerRoute(unittest.TestCase):
+    def test_nothing_of_the_prefix_is_copied_on_the_host(self):
+        with replayer_route() as (oraclegate, work, template), mock.patch.object(contain, "program", return_value="bwrap"), \
+                mock.patch.object(contain.subprocess, "run") as run:
+            cmd, _ = oraclegate.confined_wine(["wine", "x"], work)
+            self.assertEqual(list(work.iterdir()), [])
+            self.assertEqual(run.call_count, 0)
+            spec = json.loads(cmd[-1])
+            self.assertEqual((spec["trees"], spec["read_only"]), ({"prefix": str(template)}, []))
+
+    @unittest.skipUnless(CONTAINER, "bubblewrap cannot make a container here")
+    def test_each_run_gets_a_fresh_prefix_and_cannot_write_the_template(self):
+        with replayer_route() as (oraclegate, work, template):
+            mounted = f"{contain.TREES}/prefix"
+            code = (
+                "import os\n"
+                "os.chdir(os.environ['WINEPREFIX'])\n"
+                "print(*(open(n).read() for n in ('system.reg', 'small', 'drive_c/dll', 'dosdevices/c:/dll')), os.path.getsize('big'))\n"
+                "for name in ('system.reg', 'small', 'drive_c/new'):\n"
+                "    open(name, 'w').write('changed')\n"
+                "def tried(what, action, *args):\n"
+                "    try:\n"
+                "        action(*args)\n"
+                "        print('did', what, args[0])\n"
+                "    except OSError:\n"
+                "        pass\n"
+                "def write(path, mode='r+'):\n"
+                "    with open(path, mode) as f:\n"
+                "        f.write('changed')\n"
+                f"for path in ('drive_c/dll', 'big', 'dosdevices/c:/dll', {mounted + '/system.reg'!r}, {mounted + '/drive_c/dll'!r}, {str(template / 'system.reg')!r}):\n"
+                "    tried('write', write, path)\n"
+                "    tried('chmod', os.chmod, path, 0o777)\n"
+                "    tried('touch', os.utime, path)\n"
+                f"for path in ({mounted + '/system.reg'!r}, {mounted + '/drive_c/dll'!r}):\n"
+                "    tried('unlink', os.unlink, path)\n"
+                "    tried('rename', os.rename, path, path + '.old')\n"
+                f"tried('create', write, {mounted + '/new'!r}, 'w')\n"
+                f"tried('create', write, {str(template / 'new')!r}, 'w')\n"
+            )
+            before = template_state(template)
+            for _ in range(2):
+                cmd, env = oraclegate.confined_wine([*PYTHON, code], work)
+                r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+                self.assertEqual(r.stdout, f"reg small dll dll {contain.LINK_SIZE}\n", r.stderr)
+                self.assertIsNone(contain.outcome(work))
+            self.assertEqual(template_state(template), before)
+            self.assertEqual(sorted(p.name for p in work.iterdir()), [contain.REPORT])
 
 
 class Faults(unittest.TestCase):

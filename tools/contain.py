@@ -12,7 +12,9 @@ files. A container that cannot be set up is a `Refused`, and the caller runs not
 
 What it can write is one tmpfs of `Caps.work` bytes and `Caps.inodes` files, holding the copy of `work`, `/tmp` and
 `/dev/shm`; every other path is read-only. The copy has the files of `work` below `LINK_SIZE` and those of `writable`;
-the rest, and everything under the directories of `link`, are links to the host's files, mounted read-only. It may have
+the rest, and everything under the directories of `link`, are links to the host's files, mounted read-only. A host
+directory of `trees` appears in the copy at its path below `work` and is staged the same way, from the directory itself:
+nothing of it is first copied into `work`, and the directory is mounted read-only. It may have
 `Caps.tasks` processes and threads, and `Caps.output` bytes of stdout and stderr reach the caller. The paths of `keep`
 (files or directories below `work`) are copied back into `work`, `Caps.kept` bytes at most, when the command ends or
 `stop` is called; those of `live` are also followed while it runs. Nothing else it wrote reaches the host's disk.
@@ -61,6 +63,7 @@ CAP_EXIT = 97
 CAP_REASON = "the contained run hit a cap"
 REPORT = "contain.json"
 STAGE = "/bt-stage"
+TREES = "/bt-tree"
 PRLIMIT = "/usr/bin/prlimit"
 LOOK_SECONDS = 0.05
 FOLLOW_SECONDS = 0.25
@@ -114,19 +117,22 @@ def program() -> str:
 
 def command(argv: list[str], work: Path, read_only: Iterable[Path] = (), env: Mapping[str, str] | None = None,
             cwd: Path | None = None, keep: Iterable[str] = (), live: Iterable[str] = (), link: Iterable[str] = (),
-            writable: Iterable[str] = (), stoppable: bool = False, caps: Caps | None = None) -> tuple[list[str], dict[str, str]]:
+            writable: Iterable[str] = (), stoppable: bool = False, caps: Caps | None = None,
+            trees: Mapping[str, Path] | None = None) -> tuple[list[str], dict[str, str]]:
     """The argv that runs `argv` in the capped container and the environment to start it with.
 
     `work` is the directory the process gets a writable copy of, at the same path (it is HOME), `read_only` the inputs, `env`
     the variables the process gets besides PATH, LANG, TMPDIR and HOME; none of the host's. `cwd` defaults to `work`. `keep`,
-    `live`, `link` and `writable` are paths below `work` (see the module). With `stoppable` the caller starts the command with
-    a pipe as its stdin, and `stop` ends the run and has its files copied back."""
+    `live`, `link` and `writable` are paths below `work` (see the module). `trees` maps paths below `work`, which `work` itself
+    must not have, to the host directories staged there. With `stoppable` the caller starts the command with a pipe as its
+    stdin, and `stop` ends the run and has its files copied back."""
     work = Path(os.path.abspath(work))
     report_path(work).unlink(missing_ok=True)
     spec = {
         "argv": list(argv), "work": str(work), "read_only": [os.path.abspath(p) for p in read_only],
         "env": {**BASE_ENV, "HOME": str(work), **(env or {})}, "cwd": os.path.abspath(cwd) if cwd else str(work),
         "keep": list(keep), "live": list(live), "link": list(link), "writable": list(writable), "stoppable": stoppable,
+        "trees": {rel: os.path.abspath(source) for rel, source in (trees or {}).items()},
         "caps": asdict(caps or CAPS), "bwrap": program(),
     }
     holder = [spec["bwrap"], "--unshare-user", "--unshare-pid", "--die-with-parent", "--cap-add", "CAP_SYS_ADMIN",
@@ -152,6 +158,8 @@ def inner_command(spec: dict, cage: Path) -> list[str]:
     for path in spec["read_only"]:
         for at in dict.fromkeys((path, os.path.realpath(path))):
             args += ["--ro-bind", path, at]
+    for rel, source in spec["trees"].items():
+        args += ["--ro-bind", source, f"{TREES}/{rel}"]
     args += ["--ro-bind", work, STAGE, "--bind", str(cage / "work"), work, "--remount-ro", "/dev", "--remount-ro", "/", "--chdir", spec["cwd"]]
     for key, value in spec["env"].items():
         args += ["--setenv", key, value]
@@ -206,11 +214,6 @@ def check(probe: list[str] | None = None) -> None:
     if r.returncode != 0 or problem:
         raise Refused(f"the container did not start (exit {r.returncode}): {(r.stdout + r.stderr).strip()[-300:] or problem}")
     _checked = True
-
-
-def reflink_copy(src: Path, dst: Path) -> None:
-    """A real copy of the tree `src` at `dst` (sharing blocks where the filesystem can), for a `dst` on another filesystem."""
-    subprocess.run(["cp", "-a", "--reflink=auto", str(src), str(dst)], check=True)
 
 
 def open_below(root: Path, rel: str | Path, flags: int) -> int:
@@ -359,27 +362,33 @@ def drop_capabilities() -> None:
         raise OSError(ctypes.get_errno(), "cannot drop the capabilities")
 
 
-def stage(work: Path, tree: Path, link: Iterable[str], writable: Iterable[str]) -> None:
-    """Make `tree` the process's copy of `work`: new directories, the same links, copies of the files below LINK_SIZE and of
-    `writable`, and links to `work` as mounted at STAGE for the others and for every file under a directory of `link`."""
+def stage(work: Path, tree: Path, link: Iterable[str], writable: Iterable[str], trees: Mapping[str, str]) -> None:
+    """Make `tree` the process's copy of `work` and of the directories of `trees` at their paths below it: new directories,
+    the same links, copies of the files below LINK_SIZE and of `writable`, and links to the source as mounted (`work` at
+    STAGE, a tree below TREES) for the others and for every file under a directory of `link`."""
     linked = tuple(f"{d}/" for d in link)
     written = set(writable)
     tree.mkdir()
-    for here, dirs, files in os.walk(work):
-        rel = Path(here).relative_to(work)
-        for name in [*dirs, *files]:
-            source, part = Path(here) / name, (rel / name).as_posix()
-            if part == REPORT:
-                continue
-            if source.is_symlink():
-                os.symlink(os.readlink(source), tree / part)
-            elif source.is_dir():
-                (tree / part).mkdir()
-            elif source.is_file():
-                if part in written or (source.stat().st_size < LINK_SIZE and not part.startswith(linked)):
-                    shutil.copy2(source, tree / part)
-                else:
-                    os.symlink(f"{STAGE}/{part}", tree / part)
+    sources = [("", work, STAGE), *((top, Path(source), f"{TREES}/{top}") for top, source in trees.items())]
+    for top, root, mounted in sources:
+        if top:
+            (tree / top).mkdir(parents=True)
+        for here, dirs, files in os.walk(root):
+            rel = Path(here).relative_to(root)
+            for name in [*dirs, *files]:
+                source, own = Path(here) / name, (rel / name).as_posix()
+                part = (Path(top) / own).as_posix()
+                if part == REPORT:
+                    continue
+                if source.is_symlink():
+                    os.symlink(os.readlink(source), tree / part)
+                elif source.is_dir():
+                    (tree / part).mkdir()
+                elif source.is_file():
+                    if part in written or (source.stat().st_size < LINK_SIZE and not part.startswith(linked)):
+                        shutil.copy2(source, tree / part)
+                    else:
+                        os.symlink(f"{mounted}/{own}", tree / part)
 
 
 def remove(path: Path) -> None:
@@ -582,7 +591,7 @@ class Holder:
         try:
             (self.cage / "tmp").mkdir()
             (self.cage / "shm").mkdir()
-            stage(self.work, self.cage / "work", self.spec["link"], self.spec["writable"])
+            stage(self.work, self.cage / "work", self.spec["link"], self.spec["writable"], self.spec["trees"])
         except OSError:
             self.look_at_tmpfs()
             if not self.hits:

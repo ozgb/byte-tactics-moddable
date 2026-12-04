@@ -14,7 +14,7 @@ Each scenario and scope prints one line, `equal` or `differs: <first difference>
 prints one line instead, `<scenario>: error (<the host's message>)`, or `<scenario>: refused (<the refusal>)` when a module
 ended it (below), and the other scenarios still run. The exit status is 0 when every compared scope is equal, 1 when one
 differs and 2 on an error, a scenario's included. `--jobs N` hosts N scenarios at once, each holding one of the machine's
-run slots.
+run slots. Each run has a time limit ("The time limit of a run").
 
 ## How it works
 
@@ -45,6 +45,57 @@ What a presentation is **judged on** is the comparison below, per scope, with th
   among the frame's item lines, of its `interface` items. An item inside the battle view that is one of them is replayed
   as `interface`. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
   say `equal` in every scope, and it must say `differs` for the three faults below.
+
+## The time limit of a run
+
+A run of the host has a limit of wall-clock time: **900 s, or one second for every 20 frames of the scenario's recording
+when that is longer**. Four recordings are long enough for more than 900 s:
+
+| Recording | Frames | Limit of a run |
+| --- | --- | --- |
+| `long-great-divide-2p`, `long-greenhaven-8p` | 54002 | 2700 s |
+| `mission-timer` | 36212 | 1810 s |
+| `skirmish4-long` | 27002 | 1350 s |
+
+Every other recording, each one of the gate tier included, has 900 s. `--list` prints the frames.
+
+The limit is on one run, from the start of the game's process to its end: the game's start, the match load, every frame (the
+module's `Load`, `Frame` and `Shutdown` and the host's recording of what they send) and the copying back of the run's files.
+It is wall-clock time, so what else the machine is doing counts: a request hosts two scenarios at once, beside whatever
+other gates play. The comparison with the stored data comes after the run and is in no limit.
+
+- A module request runs each scenario once, and the limit is that run's.
+- A scenario that loads a save first plays the scenario that makes the save. That saver run is a run of its own with a limit
+  of its own, 900 s: its time does not count against the scenario's, no module is loaded in it, and a saver run that fails,
+  by reaching its limit too, is answered `the host could not run the scenario`.
+- A native proof (`--native`) runs a scenario twice, the native play that makes the feed and then the host, each with the
+  scenario's limit.
+
+A run that reaches its limit is stopped, and no scope of that scenario is judged: the gate log says `<scenario>: error (the
+run reached the time limit of N s)`, the verdict of a request lists the scenario in `failed` with the error `the run reached
+the time limit of N s`, and the other scenarios are judged as usual. A refusal, or a frame too big for the scratch area,
+that the host reported before the run was stopped is answered in its place. A whole request has a limit of its own
+(`host-timeout`, "Submitting a module").
+
+**How fast a module has to be.** Every limit comes to about 50 ms or more for each frame of its recording, on average over
+the run and with the host's own work in that time. Measured on 2026-12-04 on a machine of 20 threads: a request over all
+127 recordings with a first `battle` module, and the native proof over the same recordings, each hosting two scenarios at
+once, at low scheduling priority, beside other gates (one-minute load 2 to 10 during the module request, 3 to 20 during the
+native proof). The longest runs, in seconds of the run:
+
+| Recording | Limit | The module's run | Native: the feed run | Native: the host run |
+| --- | --- | --- | --- | --- |
+| `long-greenhaven-8p` | 2700 | 847 | 662 | 183 |
+| `long-great-divide-2p` | 2700 | 674 | 332 | 162 |
+| `features-forest-fire` | 900 | 274 | 79 | 23 |
+| `eight-pincushion-teams` | 900 | 273 | 117 | 30 |
+| `mission-timer` | 1810 | 239 | 275 | 142 |
+| `skirmish4-long` | 1350 | 198 | 195 | 65 |
+
+Every other run took 137 s or less with the module and 172 s or less natively. The whole request took 41 minutes and the
+native proof 53. So that module used less than a third of the limit on every recording. A limit of 900 s for every recording
+would have left it 53 s to spare on `long-greenhaven-8p`, too little for a busy machine, which is why the long recordings
+have more.
 
 ## The four scopes
 
@@ -308,9 +359,10 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   module's own output.
 - `failed` (only when there is one): each scenario the host could not run to its end (a scenario whose saver run failed
   included), in name order, as `scenario` and `error`,
-  one of two forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
-  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, as the host writes it to `failure.txt`, or
-  `the game exited with code N`), and
+  one of three forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
+  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, as the host writes it to `failure.txt`;
+  `the run reached the time limit of N s`, the module's run of that scenario was stopped at its limit, "The time limit of a
+  run"; or `the game exited with code N`), and
   `the host could not run the scenario` for any other failure, so no other text crosses. It makes the verdict
   `differs`, and the other scenarios are judged as usual, so one scenario the host can't run hides none of the others. It is
   present only when the host ran at least one other scenario to its end.
@@ -320,7 +372,8 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   and a text not on the list is `import NAME: refused`.
 - `scenario` (`refused` only, and absent when the run stopped outside a scenario): the first refused scenario in name order.
 
-A fault of the host that stops the whole run, not of the module, and the gate's timeout, are answered with an `error` and a
+A fault of the host that stops the whole run, not of the module, and the gate's timeout (on the whole request, 4 hours
+unless the host sets another; the limit of each run is above) are answered with an `error` and a
 `reason` (`host-runtime`, `host-replayer`, `host-timeout`, or `unknown`) and no other text, never with a verdict. When no scenario
 ran to its end (each failed in the host, in a saver run or in the module without a refusal), the answer is an `error` with the
 reason `no-run`, `no scenario ran to its end`, which says nothing of whose fault it is. A refusal in any scenario makes the verdict `refused`, with the first refusal in

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-04T18:41:07+00:00",
- "interfaces": 164,
+ "generated": "2026-12-04T19:41:07+00:00",
+ "interfaces": 165,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -798,8 +798,8 @@
    "id": "interface",
    "label": "In-game interface",
    "group": "presentation",
-   "kit": "partial",
-   "kit_note": "4 of 5 kit prerequisites closed",
+   "kit": "ready",
+   "kit_note": "presentation gate",
    "recordings": null,
    "spec": "draft",
    "spec_pin": null,
@@ -821,19 +821,12 @@
      "live": false
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "draft",
    "kit_deps": {
     "total": 5,
-    "open": [
-     {
-      "number": 1567,
-      "title": "Presentation: Give the module the game speed",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1567",
-      "claimed": true
-     }
-    ]
+    "open": []
    },
    "blocked_by": [
     {

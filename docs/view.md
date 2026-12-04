@@ -505,6 +505,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Feature::height` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `Feature::metal` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `Feature::over` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
+| `Feature::shadowAnim` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `Feature::shadowTable` | Loaded data: the feature definition named by `ViewFeature.featureIndex`, through the files service. |
 | `FeatureAnimEntry::bytes_10` | `ViewFeature.frame`, `shadowFrame` and `ViewFeature.model` (Features). |
 | `FeatureAnimEntry::bytes_8` | `ViewFeature.frame`, `shadowFrame` and `ViewFeature.model` (Features). |
@@ -619,8 +620,8 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Unit::def` | `ViewUnit.unitDefIndex` (Units). |
 | `Unit::f2c` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::f48` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
-| `Unit::f_1f` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
-| `Unit::f_3b` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
+| `Unit::f_1f` | `ViewUnitMore.weapons` (More of a unit): the `flags` of the unit's weapon slot 0, which the range rings and the weapon coverage overlay of `+showranges` test. |
+| `Unit::f_3b` | `ViewUnitMore.weapons` (More of a unit): the `flags` of the unit's weapon slot 1, which the range rings and the weapon coverage overlay of `+showranges` test. |
 | `Unit::f_57` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::field_18` | `ViewUnit.weaponBuild` (Units), with the weapon definitions as loaded data, and `ViewUnitMore.weapons` (More of a unit). |
 | `Unit::field_1e` | `ViewUnit.stockpile` (Units) and `ViewUnitMore.weapons` (More of a unit). |
@@ -669,7 +670,9 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `UnitDef::id` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::ids` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::kamikazeUnsigned` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
+| `UnitDef::kamikazedistance` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::maneuverleashUnsigned` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
+| `UnitDef::maneuverleashlength` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::maxHealth` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::metalCost` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
 | `UnitDef::mincloakdistance` | Loaded data: the unit definition named by `ViewUnit.unitDefIndex`, through the files service. |
@@ -711,7 +714,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `bits_2a44` | Left out: network state, class platform in part: it picks the music's mood and the network lines, neither of which the display log, the sound log or a command records. |
 | `bits_37f2f` | Presentation state ("What is not sim"). |
 | `bits_38a51` | Presentation state: the driver's pause request and the lag marker ("What is not sim"). |
-| `block` | Left out: read only by the options menu, which copies the options it may restore; no display, sound or command depends on it during play. |
+| `block` | Left out: copied only by the options menu, which keeps the options it may restore; no display, sound or command depends on the copy during play. The status panel reads its first two bytes, `maxUnitsSetting`, which are `PlayerView.maxUnits` (Score). |
 | `cells` | `PlayerView.features` (the features of the cells), `mapWidth`, `mapHeight` and `PlayerView.cells` (Occupancy); a cell's height is shown only by the debug strip. |
 | `commanderDeath` | `PlayerView.commanderDeath` (Score). |
 | `count_1491b` | `PlayerView.debris` (Explosions and debris). |

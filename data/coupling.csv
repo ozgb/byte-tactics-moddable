@@ -2046,11 +2046,11 @@ harness,platform,call,host_cursor_get,1
 harness,platform,call,host_event_create,1
 harness,platform,call,host_event_set,1
 harness,platform,call,host_event_wait,1
-harness,platform,call,host_exit,9
+harness,platform,call,host_exit,10
 harness,platform,call,host_file_exe_path,1
 harness,platform,call,host_image_range,1
 harness,platform,call,host_inject_event,1
-harness,platform,call,host_log,13
+harness,platform,call,host_log,14
 harness,platform,call,host_mem_alloc,1
 harness,platform,call,host_mem_commit,1
 harness,platform,call,host_mem_free,1

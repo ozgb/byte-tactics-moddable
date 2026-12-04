@@ -180,6 +180,36 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def drawn(self, name: str, *kinds: str) -> list[list[str]]:
+        """The fields of the list items of these kinds that the fixture drew."""
+        run = play(name, TINY, display="all")
+        try:
+            lines = (run / "displaylist.txt").read_text().splitlines()
+            return [line.split() for line in lines if line.split()[0] in kinds]
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_freeing_a_surface_leaves_the_others_as_they_were(self):
+        items = self.drawn("free_then_create", "fill", "pixels")
+        self.assertEqual([" ".join(fields[:6]) for fields in items], [
+            "fill ta 0 0 64 64", "fill tb 0 0 64 64", "fill tc 0 0 64 64", "fill tb 0 0 8 8", "fill td 0 0 64 64",
+            "pixels tc 10 10 14 14", "fill te 0 0 64 64", "fill xb 0 0 64 64", "fill xb 0 0 8 8", "fill xc 0 0 64 64",
+            "pixels xc 10 10 14 14", "pixels screen 128 32 192 96", "pixels screen 192 32 256 96",
+            "pixels screen 256 32 320 96", "pixels screen 320 32 384 96", "fill ?64x66 0 0 64 64", "fill ?66x64 0 0 8 8"])
+        tb, like_tb, tc, like_tc = [fields[6].rsplit(":", 1)[1] for fields in items if fields[:2] == ["pixels", "screen"]]
+        self.assertEqual(tb, like_tb)
+        self.assertEqual(tc, like_tc)
+        self.assertNotEqual(tb, tc)
+
+    def test_two_surfaces_of_the_longest_name(self):
+        name = "n" * 127
+        self.assertEqual([fields[1] for fields in self.drawn("long_surface_name_twice", "fill")], [f"{name}#2", name])
+
+    def test_a_picture_may_take_the_name_of_a_file_frame(self):
+        names = [fields[6] for fields in self.drawn("picture_over_file_frame", "sprite")]
+        self.assertEqual([names[0], names[2]], ["anims/trees.gaf:leaf1:0", "anims/trees.gaf:leaf2:0"])
+        self.assertRegex(names[1], r"^\?4x4:")
+
     def test_a_clip_past_the_target_draws_inside_it(self):
         for name in ("clip_past_target", "clip_past_target_blit_text"):
             run = play(name)
@@ -276,7 +306,8 @@ class Hosted(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
-                                      "fuel_loop", "reach_shared_table", *RAW, *UNLISTED_IMPORTS]:
+                                      "fuel_loop", "reach_shared_table", "free_then_create", "long_surface_name_twice",
+                                      "picture_over_file_frame", *RAW, *UNLISTED_IMPORTS]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

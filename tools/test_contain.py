@@ -39,8 +39,12 @@ def usable() -> bool:
         contain._checked = False
         contain.check(probe=["/usr/bin/true"])
         return True
-    except contain.Refused:
+    except contain.Refused as e:
+        print(f"test_contain: no container can be made here, so its tests are skipped: {e}", file=sys.stderr)
         return False
+
+
+CONTAINER = usable()
 
 
 class FailClosed(unittest.TestCase):
@@ -65,7 +69,7 @@ class FailClosed(unittest.TestCase):
                     contain.check()
 
 
-@unittest.skipUnless(usable(), "bubblewrap cannot make a container here")
+@unittest.skipUnless(CONTAINER, "bubblewrap cannot make a container here")
 class Confined(unittest.TestCase):
     def test_stand_in_sees_none_of_the_host(self):
         server = socket.socket()
@@ -190,7 +194,7 @@ class Confined(unittest.TestCase):
             self.assertFalse((work / "prefix/drive_c/new").exists())
 
 
-@unittest.skipUnless(usable(), "bubblewrap cannot make a container here")
+@unittest.skipUnless(CONTAINER, "bubblewrap cannot make a container here")
 class Capped(unittest.TestCase):
     """Stand-ins that go past a small cap. Each has a bound of its own, a few times the cap, so a cap that failed could not harm the host."""
 
@@ -266,13 +270,16 @@ class Capped(unittest.TestCase):
             "time.sleep(5)\n"
         )
         self.assertLessEqual(72, 3 * SMALL.tasks)
-        with work_dir() as work:
-            r = run_in(code, work, caps=SMALL)
-            self.assertHit(r, work, "processes and threads")
-            self.assertLessEqual(contain.usage(work)["peak"]["tasks"], SMALL.tasks)
-            made = r.stdout.splitlines()[0]
+        for _ in range(5):
+            with work_dir() as work:
+                r = run_in(code, work, caps=SMALL)
+                self.assertHit(r, work, "processes and threads")
+                self.assertLessEqual(contain.usage(work)["peak"]["tasks"], SMALL.tasks)
+            made = r.stdout.partition("\n")[0]
             if made.isdigit():
-                self.assertTrue(SMALL.tasks // 2 < int(made) < SMALL.tasks, made)
+                break
+        self.assertTrue(made.isdigit(), "the watcher ended every run before it said what the kernel let it start: " + r.stdout[-500:])
+        self.assertTrue(SMALL.tasks // 2 < int(made) < SMALL.tasks, made)
 
     def test_writing_too_much_output_ends_the_run(self):
         code = (

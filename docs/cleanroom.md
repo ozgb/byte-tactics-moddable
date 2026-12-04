@@ -199,26 +199,43 @@ the contained process crosses to the session; only the fixed-form result does.
 
 | Limit | Per game or replayer run |
 | --- | --- |
-| Bytes it can hold in its work directory, `/tmp` and `/dev/shm` together | 4 GiB |
+| Bytes it can hold in its work directory, `/tmp` and `/dev/shm` together | 3 GiB |
 | Files and directories there | 100,000 |
 | Processes and threads | 1,024 |
 | Bytes of standard output and standard error | 64 MiB |
 | Bytes copied back from the run to the host's disk | 3 GiB |
 
 Every other path is read-only, so the first two rows are all it can write: they are one size-limited tmpfs (memory and
-swap, not disk) that goes with the run. Standard output and error reach the host through a pipe that stops at its limit.
-Of what the run wrote, only the files the gate reads are copied back. The limits leave room above the run with the largest
+swap, not disk) that goes with the run. Standard output and error reach the host through a pipe. Of what the run wrote,
+only the files the gate reads are copied back. The limits leave room above the run with the largest
 stored output, the longest scenario of the full suite with its recording: it holds 1.6 GB in the tmpfs, in about 2,500
 files, copies 1.5 GB back (a little over 1 GiB of it the recording), writes 22 KB of output and runs about 60 processes
 and threads on a host with 20 processors.
 
 A second, trusted bubblewrap container holds the tmpfs and watches the run; the module's process runs in a container
-inside it and can neither see the watcher nor change a limit. The kernel enforces the limits on bytes, files, processes and
-output. A run that reaches one is killed, nothing is copied back from it, and it is reported as a failed run, never as
-equal and never tried again: on the replayer route and in the module gate's first, short run of the game as
-`reason: host-runtime`, elsewhere as the failure of the run. A run that leaves no report of its limits (the watcher was cut off) fails the same way. Disk, files and processes are
-noticed by looking several times a second, so a run that reaches one of those limits and gives it back between two looks is
-held to it but not reported; whatever the kernel refused it is still missing from its results.
+inside it and can neither see the watcher nor change a limit. The limits are enforced in two ways:
+
+- bytes (the size of the tmpfs), files and directories (its number of inodes) and processes and threads (a limit counted
+  in the run's user namespace): the kernel refuses what would go over, and the watcher, looking several times a second,
+  ends a run that is at one of them;
+- output and the bytes copied back: the kernel limits neither. The watcher passes the output on up to its limit, drops
+  what is over it and ends the run, and it counts what it copies back.
+
+A run that reaches a limit is killed, nothing is copied back from it, and it is reported as a failed run, never as equal
+and never tried again: on the replayer route and in the module gate's first, short run of the game as
+`reason: host-runtime`, elsewhere as the failure of the run. A run that leaves no report of its limits (the watcher was
+cut off) fails the same way. A run that reaches the limit on bytes, files or processes and gives it back between two looks
+is held to it but not reported; whatever the kernel refused it is still missing from its results. When the gate itself
+runs as root, the kernel does not apply the limit on processes and threads (user ID 0 is exempt from it), so only the
+watcher's looking holds it.
+
+The limits are per run, and the tmpfs is the host's memory. The scenarios of the scenario route are played at most one
+game per run slot of the machine at a time (half its processors and at most 10 slots, unless the host sets another
+number), so with 10 slots those games can hold 30 GiB (10 x 3 GiB) of memory and swap between them. Other runs take no
+slot, and each gate running adds them to that: a module gate its first run (one, up to 3 GiB), then the games that
+record its replayed scenarios, two at once (up to 6 GiB), or on the recordings route its replayer runs, one at a time;
+and a presentation gate two runs at once unless told otherwise (up to 6 GiB). What a run copies back is memory too when
+the run's directory is itself on a tmpfs, up to 3 GiB a run until it is deleted.
 
 When the containers cannot be set up (no `bwrap`, user namespaces refused, or any other start failure) the gate runs nothing
 and answers with an error and `reason: host-runtime`.
@@ -226,10 +243,9 @@ and answers with an error and `reason: host-runtime`.
 What containment does not cover: the process still holds the compiled engine and the game data it needs, so a module can read
 them (the engine is the reference's, not the stored values; the retail data is the host's own copy). The module can still
 use the shared memory and the function tables as before: that is the interface, not a leak. A run may spend its time budget
-and use the host's CPU and memory: the tmpfs is memory, and the process's own memory has no limit. The limits are per run,
-so runs side by side add up, and what the gate keeps of failed runs stays on the host's disk. The kernel is shared: a flaw
-in it, or in bubblewrap or Wine, is not contained (the microVM of the core gate is the stronger boundary, and not used here
-because the game runs only under Wine).
+and use the host's CPU and memory: the process's own memory has no limit, and what the gate keeps of failed runs stays on
+the host's disk. The kernel is shared: a flaw in it, or in bubblewrap or Wine, is not contained (the microVM of the core
+gate is the stronger boundary, and not used here because the game runs only under Wine).
 
 ## Credentials
 

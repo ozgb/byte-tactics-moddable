@@ -49,9 +49,9 @@ from pathlib import Path
 FLAG = "BT_CONTAIN"
 FILE_CAP = 1 << 30
 COPY_CAP = 2 << 30
-TREE_CAP = 4 << 30
+TREE_CAP = 3 << 30
 CRASH_CAP = 64 << 10
-WORK_CAP = 4 << 30
+WORK_CAP = 3 << 30
 INODE_CAP = 100_000
 TASK_CAP = 1024
 OUTPUT_CAP = 64 << 20

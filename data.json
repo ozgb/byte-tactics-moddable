@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T02:30:06+00:00",
+ "generated": "2026-12-04T03:30:06+00:00",
  "interfaces": 156,
  "core_pin": 64,
  "milestones": {
@@ -800,10 +800,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "e3b583c",
-     "round": 15,
-     "at": "2026-12-03T23:37:11Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7395785232"
+     "head": "436abba",
+     "round": 18,
+     "at": "2026-12-04T03:21:22Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7399984491"
     },
     "completeness": {
      "head": "8febceb",

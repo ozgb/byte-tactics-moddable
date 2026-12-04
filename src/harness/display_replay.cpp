@@ -428,6 +428,8 @@ static void SurfaceFor(Target* t, Surface* s, int x0, int y0, int x1, int y1)
 
 static int* GafFile(const char* path)
 {
+    if (strlen(path) >= sizeof s_gafs[0].path)
+        ReplayFail("a picture file name is longer than 259 bytes", nullptr);
     for (int i = 0; i < s_gafCount; i++) {
         if (strcmp(s_gafs[i].path, path) == 0)
             return s_gafs[i].base;

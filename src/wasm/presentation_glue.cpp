@@ -1044,6 +1044,8 @@ IMPORT(FilesFindClose)
 IMPORT(FilesCountDirectoryEntries)
 {
     TEXT("CountDirectoryEntries", 0, path);
+    if (strlen(path) > 255)
+        return GlueImportError("CountDirectoryEntries", "the path is longer than 255 bytes");
     a[0].i32 = g_seams.files->CountDirectoryEntries(path, a[1].i32);
     return nullptr;
 }

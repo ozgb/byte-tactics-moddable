@@ -31,6 +31,7 @@ WHOLE = frozenset([
     "a string is longer than 65536 bytes",
     "a string of the match is outside the module memory",
     "a string runs past the module memory",
+    "a picture file name is longer than 259 bytes",
     "a name is missing",
     "a sound name has a byte outside 0x20 to 0x7e",
     "a sound name is longer than 255 bytes",

@@ -1060,7 +1060,7 @@ static void PictureText(const char* p, int n)
 static void AddPictureLine(const char* name, const unsigned char* pixels, int width, int height, int pitch, int xOffset,
                            int yOffset, int transparency)
 {
-    char head[600];
+    char head[1100];
     sprintf(head, "%s %d %d %d ", name, xOffset, yOffset, transparency);
     unsigned long long key = HashRun((const unsigned char*)head, (unsigned)strlen(head));
     if (key == 0)
@@ -1105,7 +1105,7 @@ static void AddPictureLine(const char* name, const unsigned char* pixels, int wi
 
 static void PutPictureName(const DlPicture* p)
 {
-    char text[400];
+    char text[1024];
     int g = GafLookup(p->key);
     if (g >= 0) {
         DlPutRaw(s_nameBytes + s_gaf[g].file);
@@ -1160,7 +1160,7 @@ static void LogPixels(Region* r, int x0, int y0, int width, int height, const un
     if (DlBegin("pixels", &d, x0, y0, x0 + width, y0 + height, nullptr) >= 0) {
         char hash[24];
         HexHash(hash, HashRun(copy, (unsigned)(width * height)));
-        char text[400];
+        char text[1024];
         sprintf(text, " @%s:%dx%d:%s", s_nameBytes + r->name, width, height, hash);
         DlPutRaw(text);
         AddPictureLine(text + 1, copy, width, height, width, 0, 0, 0);

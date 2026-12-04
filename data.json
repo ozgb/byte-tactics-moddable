@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T00:30:05+00:00",
+ "generated": "2026-12-04T01:30:06+00:00",
  "interfaces": 156,
  "core_pin": 64,
  "milestones": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "7 of 10 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -759,7 +759,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
@@ -771,12 +771,31 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 7,
-    "open": []
+    "total": 10,
+    "open": [
+     {
+      "number": 1555,
+      "title": "Gate: Name a refused call after a long backtrace",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1555",
+      "claimed": true
+     },
+     {
+      "number": 1556,
+      "title": "Gate: Take oraclegate's refusal from the host",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1556",
+      "claimed": true
+     },
+     {
+      "number": 1559,
+      "title": "Gate: Check a submitted module's export types",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1559",
+      "claimed": true
+     }
+    ]
    },
    "blocked_by": [],
    "progress": {
@@ -833,7 +852,7 @@
      "number": 1287,
      "title": "Spec: Write the battle view spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-     "claimed": true
+     "claimed": false
     }
    ],
    "progress": {
@@ -1036,7 +1055,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": true
+    "claimed": false
    },
    {
     "number": 1288,
@@ -1064,20 +1083,6 @@
    "number": 1400,
    "title": "Scenarios: Show the battle view rules no list reaches",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1400",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1555,
-   "title": "Gate: Name a refused call after a long backtrace",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1555",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1556,
-   "title": "Gate: Take oraclegate's refusal from the host",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1556",
    "claimed": true,
    "blocked_by": []
   }

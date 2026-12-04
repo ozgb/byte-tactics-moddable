@@ -203,13 +203,14 @@ the contained process crosses to the session; only the fixed-form result does.
 | Files and directories there | 100,000 |
 | Processes and threads | 1,024 |
 | Bytes of standard output and standard error | 64 MiB |
-| Bytes copied back from the run to the host's disk | 2 GiB |
+| Bytes copied back from the run to the host's disk | 3 GiB |
 
 Every other path is read-only, so the first two rows are all it can write: they are one size-limited tmpfs (memory and
 swap, not disk) that goes with the run. Standard output and error reach the host through a pipe that stops at its limit.
-Of what the run wrote, only the files the gate reads are copied back. The largest output of a stored run is a little over
-1 GiB (the recording of the longest scenario of the full suite), and a run uses a few hundred processes and threads at
-most and far less output than its limit.
+Of what the run wrote, only the files the gate reads are copied back. The limits leave room above the run with the largest
+stored output, the longest scenario of the full suite with its recording: it holds 1.6 GB in the tmpfs, in about 2,500
+files, copies 1.5 GB back (a little over 1 GiB of it the recording), writes 22 KB of output and runs about 60 processes
+and threads on a host with 20 processors.
 
 A second, trusted bubblewrap container holds the tmpfs and watches the run; the module's process runs in a container
 inside it and can neither see the watcher nor change a limit. The kernel enforces the limits on bytes, files, processes and

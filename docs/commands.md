@@ -169,7 +169,9 @@ again: a run from the file delivers no `input` lines, so its menus never start t
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
 it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) are out of the trace and the view,
-so every run from the file has its scenario's `tick` rows. No scenario is listed. `ui-dialogs` ends in the exit menu after tick
+so every run from the file has its scenario's `tick` rows. `view-speed` is listed: its speed keys ask the driver for the game speed
+(`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 

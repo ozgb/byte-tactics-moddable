@@ -1097,6 +1097,39 @@ class RealGateTests(unittest.TestCase):
     def test_the_host_reasons_are_oraclegates(self):
         self.assertEqual(bk.HOST_REASONS, og.HOST_ERRORS)
 
+    def test_the_refusal_texts_and_classes_are_oraclegates(self):
+        self.assertEqual(bk.REFUSAL_TEXT, og.REFUSAL_TEXT)
+        self.assertEqual(bk.REFUSAL_CLASSES, {"module-load": og.LOAD_CLASSES, "module-trap": og.STOP_CLASSES})
+
+    def refused(self, fields, gate="oraclegate"):
+        path = Path(self.tmp.name) / "refused.json"
+        path.write_text(json.dumps({"format": 5, "subsystem": "x", "verdict": "refused", **fields}))
+        return bk.filter_result(path, "i", 2, gate)
+
+    def test_a_loader_refusal_crosses_as_the_brokers_own_sentence(self):
+        forged = "x before the match: module x: compile failed: HOST-SECRET"
+        result = self.refused({"stage": "load", "reason": "module-trap", "class": "fatal", "message": forged, "extra": "HOST-SECRET"})
+        self.assertEqual({k: result[k] for k in ("stage", "reason", "class", "message")},
+                         {"stage": "load", "reason": "module-trap", "class": "fatal", "message": "the module was stopped before the match: fatal"})
+        self.assertNotIn("HOST-SECRET", json.dumps(result))
+
+    def test_a_refusal_of_another_form_crosses_without_its_text(self):
+        for fields in ({"message": "HOST-SECRET"}, {"stage": "load", "reason": "module-trap", "class": "HOST-SECRET", "message": "HOST-SECRET"},
+                       {"stage": "load", "reason": ["HOST-SECRET"], "class": "fatal"}, {"stage": "load", "reason": "module-trap", "class": ["HOST-SECRET"]},
+                       {"stage": "check-module", "message": ["HOST-SECRET"]}, {"stage": "other", "message": "HOST-SECRET"}):
+            result = self.refused(fields)
+            self.assertEqual((result["stage"], result["reason"], result["message"]), ("load", "unknown", "the module was refused"), fields)
+            self.assertNotIn("HOST-SECRET", json.dumps(result))
+
+    def test_check_modules_problems_cross(self):
+        result = self.refused({"stage": "check-module", "message": "x: has no stack pointer" + "y" * 3000})
+        self.assertEqual(result["message"], ("x: has no stack pointer" + "y" * 3000)[:bk.CHECK_MODULE_LIMIT])
+        self.assertNotIn("reason", result)
+
+    def test_a_core_refusal_is_not_cut(self):
+        result = self.refused({"message": "the core is not an executable"}, "coregate")
+        self.assertEqual(result["message"], "the core is not an executable")
+
     def test_filter_refuses_symlinks_non_objects_and_big_files(self):
         d = Path(self.tmp.name)
         target = d / "t.json"
@@ -1806,6 +1839,9 @@ class PresentationRequestTests(unittest.TestCase):
         listed = "import Target: a name has a byte the display log spells with %: below 0x21 or above 0x7e"
         for i, (text, passed) in enumerate(((listed, listed),
                                             ("import Pixels: a picture name without its frame", "import Pixels: a picture name without its frame"),
+                                            ("load: the module has an import the interface does not list",
+                                             "load: the module has an import the interface does not list"),
+                                            ("load: the module has an import SECRET", "the module was refused"),
                                             ("import Pixels: a picture name without its frame: SECRET", "the module was refused"),
                                             ("import Send: SECRET", "the module was refused"))):
             self.write_script({"format": 1, "verdict": "refused", "refusal": text})

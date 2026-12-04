@@ -770,7 +770,7 @@ unsigned GlueHandleOf(void* native)
             char text[200];
             sprintf(text, "%s: the handle table is full", ActiveName());
             if (s_importDepth == 0)
-                ModulesFatal(text);
+                ModulesFatalOf("glue", ActiveName(), text);
             RecordFatal(text);
             return 0;
         }
@@ -817,7 +817,7 @@ void GlueStop(GlueModule* glue, unsigned slot, const char* what)
 {
     char text[200];
     sprintf(text, "slot %s: %s", glue->def->slots[slot], what);
-    ModulesFatal(text);
+    ModulesFatalOf("glue", glue->def->name, text);
 }
 
 void PrepareTable(GlueModule* glue)
@@ -1026,7 +1026,7 @@ void GlueCall(GlueModule* glue, unsigned slot, wasmtime_val_raw_t* a, size_t cou
         char text[200];
         sprintf(text, "%s: wl_call returned with a fatal pending\n", glue->def->name);
         host_log(text);
-        ModulesFatal(s_fatalText);
+        ModulesFatalOf("fatal", glue->def->name, s_fatalText);
     }
     if (s_slotDepth == 0) {
         if (s_timing) {

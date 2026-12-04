@@ -136,7 +136,9 @@ command by `--secret-env` and never written to disk (see Credentials).
   gate's timeout with an `error` and `reason: host-timeout`; a recording that failed to run has its own `reason` in the
   result, which says whether the fault is the host's or the module's.
   The result is the one of `docs/module-abi.md` section 15: `verdict` `equal` when every scenario and recording is
-  equal.
+  equal. A `refused` result crosses with check-module's problems, or with the refusal's `reason` and `class` and the
+  broker's own fixed sentence for them, never the loader's text (section 15, "What a refusal says"); any other form of
+  `refused` crosses as `reason: unknown`.
   A core request is `/srv/outbox/ID/core` (an x86_64 Linux executable), `/srv/outbox/ID/module.wasm` (its
   wind_meteors module) and `ready`. The broker opens the files the same way and checks that the core has the ELF magic and
   is at most 256 MiB, and that the module has the wasm magic. A request with both `core` and `subsystem` is refused. It
@@ -153,7 +155,7 @@ command by `--secret-env` and never written to disk (see Credentials).
   `tier`) and `ready`, opened and checked the same way; with `core` or `subsystem` as well it is refused. The broker runs
   `tools/presentationgate.py --check --module MODULE --out DIR [--tier]` (with `--game-dir` when the broker has one) in `SESSION/gate/ID/`
   and lets only `out/result.json` cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to the verdict, each scope's `equal` or
-  first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one `import NAME: text`
+  first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one
   line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A request in which no scenario ran to its end (each
   one failed, a saver's failure included) and the module refused none answers with an `error` and `reason: no-run`. A review
   broker answers it with an error.

@@ -350,7 +350,8 @@ check uses (section 14).
    `-modules=<name>[,<name>...]` only the entries named; the others run their native defaults. A name
    that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
    `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
-   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules. Before
+   makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules, and refuses a file that imports
+   anything its manifest entry does not list (section 9.1). Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
    tick the host sets the fuel counter (section 11). A slot call made while an import runs is a nested call, and
@@ -751,7 +752,8 @@ A module's imports are the allowlist below and nothing else.
   arguments, `f32` exactly where the wasm type is f32, `f64` exactly where the wasm type is f64, and `void` exactly where there is no result.
 
 The reference's `imports` check enforces all of this on every built module. It is the check that
-catches non-determinism at the boundary whatever language the module is written in.
+catches non-determinism at the boundary whatever language the module is written in. It refuses an import it cannot read,
+such as one of a compact import section.
 
 ### 9.2 Interface imports
 
@@ -1180,6 +1182,15 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   game run, also cuts at the first line break (`docs/core-gate.md`). A fatal of the
   game's own code reached inside an import (a parse error of a TDF file) ends the game the same way.
 
+- **The stop file.** In test mode the host also writes `modulestop.txt` in the game's directory when the loader refuses a
+  module, a module traps or runs out of fuel in any call the host makes into it (its fuel exports included), a glue
+  error stops it, or a fatal error is pending when a call returns (`FatalError`). Its first
+  line is the host's alone, from fixed words and the manifest's module names: `<kind> <module> <where>`, where `kind` is
+  `load`, `trap`, `fuel`, `glue` or `fatal` and `where` is `before-match` or `tick <tick>`. The lines after it are the message
+  of the log, which can hold text a module chose (an import's refusal that echoes an argument, `FatalError`'s message, an
+  instantiation that ran the module's code). A reader that hands anything on takes it from the first line, never from the
+  log: a module can write a line to the log that looks like any message above.
+
 A conformance run uses these as pass/fail: a module that traps or runs out of fuel in a scenario
 fails it.
 
@@ -1268,8 +1279,9 @@ The recordings route names the replay rules it judged under in `rules`:
    majors are not part of it. When the check could not run (exit 2), the run stops with an error and writes no result.
 2. It copies the runtime files of the modern build (the exe, `wasmtime_host.dll`, `modules.json` and every module as built) into
    `DIR/runtime/`, removing what was there, and puts `MODULE.wasm` in the place of `<subsystem>.wasm`. The manifest is kept.
-3. It starts the game on a ten-tick scenario. A refusal of section 5.2 (and any other error before the match, section 13) ends
-   that start, and the loader's message is the result: `refused`. A module linked at another base inside its window is not
+3. It starts the game on a ten-tick scenario. A refusal of section 5.2 (and a trap, out of fuel or `FatalError` before the
+   match, section 13) ends that start, and the result is `refused`, with the refusal's `reason` and `class` read from the
+   host's `modulestop.txt` (section 13) and never from the log; "What a refusal says" below. A module linked at another base inside its window is not
    refused by either step (section 5.2): it is judged like any other, and differs where its data is not where the loader zeroed
    it.
 4. It plays `tools/reference.py --check --end-of-tick --tier` on that runtime (`--full`: the full `--check --end-of-tick`), and then
@@ -1283,7 +1295,7 @@ The recordings route names the replay rules it judged under in `rules`:
 
 | Field | Meaning |
 | --- | --- |
-| `format` | 4 |
+| `format` | 5 |
 | `scope` | `scenarios` or `recordings`: the route the run took |
 | `budgets` | `judged`, or `not_judged` for a blocked entry's module, judged without its size and fuel budgets |
 | `rules` | with `recordings`: `queries` and `unread_arguments`, the replay rules above |
@@ -1294,15 +1306,22 @@ The recordings route names the replay rules it judged under in `rules`:
 | `module` | `sha256` and `bytes` of the submitted file |
 | `kit` | `interfaces` and `reference_traces`: the newest `interfaces-v*` and `reference-traces-v*` tags |
 | `seconds` | wall time of the run |
-| `message` | with `refused`: the problems `check-module` found or the loader's message, and no `scenarios` or `recordings` |
+| `stage` | with `refused`: `check-module` or `load` (the game's start, step 3) |
+| `message` | with `refused`: with `check-module` the problems it found, with `load` a fixed sentence for the `reason` and `class`; no `scenarios` or `recordings` |
 | `scenarios` | `not_judged` with `recordings`; otherwise by scenario name: `status` (the end-of-tick state) and, for `differs`, `tick`, `phase`, `field` and `value`; `digest` and `view`: `status` `equal`, `differs` with the first `tick` whose digest (or view) differs, or `not_judged`; an `other_checks` entry (`failed`) when every scenario is equal and another check of the run failed, with `reason` `block-pointer` when it was the block pointer check: a fault of the harness's scan of the shared state block, not of the module |
 | `recordings` | by the recording's path below `tests/replay/` without `.txt` (`<subsystem>/<recording>`, or `<subsystem>/long/<recording>`): `status` and, for `differs`, `line`, `tick`, `phase` (the slot), `kind`, `field` and `value`; with `recordings`, `call` (the replayer's call index) in place of `line` and `kind`, and `field` is the replayer's key (a field, `import <n> <name>` or `query <name>`) |
-| `reason`, `class` | in a scenario or recording whose `status` is `failed`: why it did not run to its end, below |
+| `reason`, `class` | in a scenario or recording whose `status` is `failed`: why it did not run to its end, below; at the top level with `refused` and `load`: the refusal's |
 
 A `status` is `equal`, `differs`, `failed` (the scenario did not run to its end) or `not_judged` (the run stopped at the first
 divergence before this scenario was reported). Only the first divergence of a run carries `phase`, `field` and `value` for a
 scenario: the others have their `tick`. A `value` is what the module produced; the reference's value, its memory and anything of
-the build other than the names of the traced fields are never in the file. The raw reports are kept in `DIR/logs/` for the host
+the build other than the names of the traced fields are never in the file. The report is cut into lines at line feeds alone,
+and the divergence is read only from the lines of the divergence report, at their own columns (`first divergence:` at the start of
+a line, `  first differing field:` after two spaces, the first of each) and after the line that opens the report: a run's log can quote text a module
+chose, with a carriage return or another break in it, and such a quote is never read as a divergence. On the recordings
+route a divergence is read only from a replayer run that ended as one (exit 1, its last line the count of failures), and only
+from the lines printed after its last `DIVERGED` line, which come after the module's runs; any other end is `failed`. A
+`value` with a character that is not printable is left out (null), and a `line` or `tick` that is not a number is null. The raw reports are kept in `DIR/logs/` for the host
 and are not part of the result.
 
 **Why a run failed.** A `failed` scenario or recording has a `reason`, one word of a closed set that says whose fault it is.
@@ -1328,6 +1347,19 @@ On the scenario route the reason comes from the first line of the game's stop me
 `out_of_fuel`, `import` and `glue`, but an engine trap's cause is on a later line, so its class there is `trap`, and a run whose
 quoted lines hold no stop message is `unknown`. The recordings route gives the full class.
 
+**What a refusal says.** A refusal at `load` crosses as its `reason` (`module-load` or `module-trap`), its `class` and a
+fixed sentence for the two: `the loader refused the module before the match: <class>` or `the module was stopped before
+the match: <class>`. The classes are those of the table above, with `other` for a load refusal of none of them, and `fatal`
+for any fatal error pending when a call returned, `glue` for a glue error. No text of the loader's message crosses, not the module's names in it either:
+the message can hold text the module chose at run time (`FatalError`'s message, an import's refusal echoing an argument,
+the error of an instantiation that ran the module's code), and a name the host printed cannot be told apart from it. A
+`check-module` refusal crosses with its problems, at most 2000 characters: `check-module` reads the submitted file alone,
+before anything runs, so its text holds only what the submitter wrote. The class is the module's to choose in any case
+(it can trap one way or another), so it carries no more than a verdict does. The clean room's broker rebuilds the
+sentence from `reason` and `class` itself and answers any other form of `refused` with `reason: unknown` and `the module
+was refused`. A run that ended in the probe with no refusal file, or with one that does not say `before-match`, has no
+refusal: the gate stops with an error and writes no result.
+
 **An error of the host.** When the host check of the recordings route fails, the run writes `DIR/result.json` with only
 `format`, `subsystem`, `reason` (`host-runtime` or `host-replayer`) and `error`, a fixed sentence for the reason that says the
 fault is the host's, and exits 2. The clean room's broker answers such a result with an `error` and its `reason`, never
@@ -1337,7 +1369,8 @@ result is an `error` that names only the gate's exit status.
 
 A module that is equal on `state` and differs on `digest` kept the end-of-tick contract with another order of work inside the
 tick: the state at the end of each tick is 3.1c's, and some phase row in between is not. Format 1 had no `digest` and judged
-the scenarios on every row; format 2 had no `view`; format 3 had no `scope` and no recordings route.
+the scenarios on every row; format 2 had no `view`; format 3 had no `scope` and no recordings route; format 4 had no `stage` and gave the loader's
+message as a refusal's `message`.
 
 Exit status: 0 when everything is equal, 1 when something differs or failed, 2 when the loader refused the module or the host
 check failed.
@@ -1382,7 +1415,10 @@ four groups that are structs of its header (`display`, `sound`, `interface` and 
 has the major of `economy.h`), `files` and `view`, the interface of the view it reads (section 2.1); `signatures` has a table for each group.
 Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
 
-**What it may import.** Five groups, and nothing else:
+**What it may import.** Five groups, and nothing else besides `env.memory` and `env.__indirect_function_table`. Unlike a
+subsystem's module, whose imports the build checks (section 5.2), a presentation module is checked by the host itself: it
+refuses, before it instantiates the module, an import of another group, name or kind (`docs/presentation-interface.md`,
+section 4).
 
 | Group | Interface struct | Imports |
 | --- | --- | --- |

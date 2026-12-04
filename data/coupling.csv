@@ -1015,7 +1015,7 @@ game,platform,call,operator delete,6
 game,platform,call,operator new,5
 game,platform,shared_write,Fixed::whole,1
 game,platform,shared_write,Game::logos,1
-game,platform,shared_write,Game::ticks,3
+game,platform,shared_write,Game::ticks,4
 game,platform,shared_write,Point16::x,7
 game,platform,shared_write,Point16::y,7
 game,platform,shared_write,Vec3::x,22
@@ -2111,7 +2111,7 @@ harness,platform,shared_write,FilesSeam::OpenRead,1
 harness,platform,shared_write,FilesSeam::Read,1
 harness,platform,shared_write,FilesSeam::Seek,1
 harness,platform,shared_write,GafFrame::pixelsOrLayers,1
-harness,platform,shared_write,Game::ticks,3
+harness,platform,shared_write,Game::ticks,4
 harness,platform,shared_write,LosRadarSeam::Apply,3
 harness,platform,shared_write,LosRadarSeam::ClampWorldPosToTerrain,4
 harness,platform,shared_write,LosRadarSeam::GetMapCell,4

@@ -20,7 +20,9 @@ Gate mailbox: the agent writes `outbox/ID/module.wasm` and `outbox/ID/subsystem`
 descriptor and checks the opened descriptors, so a swap for a symlink after the check cannot
 redirect a read. It checks the id, the subsystem name, the size and the wasm magic, runs the gate,
 and runs `tools/oraclegate.py` on a copy of the module in `SESSION/gate/ID/`, on the host. Only that run's `result.json`
-crosses, as `inbox/ID.json` by rename; its `logs/` and `runtime/` stay in `SESSION/gate/`.
+crosses, as `inbox/ID.json` by rename; its `logs/` and `runtime/` stay in `SESSION/gate/`. A `refused` result crosses with
+check-module's problems, or with the refusal's reason and class and the broker's own sentence for them (no text of the
+loader's message), else as `reason: unknown`.
 
 Core requests: `outbox/ID/core` (an executable of at most 256 MiB with the ELF magic), `outbox/ID/module.wasm` (its
 wind_meteors module) and `outbox/ID/ready` make a core request, opened and checked the same way; a request with both
@@ -123,6 +125,16 @@ HOST_REASONS = {
     "host-replayer": "the host's build has no replay_native_test.exe (a fault of the host, not of the module)",
 }
 PRESENTATION_REASONS = {**HOST_REASONS, "no-run": "no scenario ran to its end"}
+REFUSAL_TEXT = {
+    "module-load": "the loader refused the module before the match: {}",
+    "module-trap": "the module was stopped before the match: {}",
+}
+REFUSAL_CLASSES = {
+    "module-load": ("compile", "instantiate", "export", "major", "other"),
+    "module-trap": ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "glue", "fatal"),
+}
+CHECK_MODULE_LIMIT = 2000
+REFUSED_KEYS = ("format", "subsystem", "module", "kit", "scope", "budgets", "rules", "suite", "seconds", "verdict")
 DEFAULT_TOKEN_FILE = Path.home() / ".config" / "bt-cleanroom" / "btm-token"
 DEFAULT_REPO = "ozgb/btm"
 DEFAULT_API = "https://api.github.com"
@@ -772,7 +784,22 @@ def filter_result(path, request_id, code, gate="oraclegate", reasons=HOST_REASON
     if "error" in result:
         reason = result.get("reason") if result.get("reason") in reasons else "unknown"
         return {"gate": gate, "id": request_id, "error": reasons.get(reason, "the gate stopped with an error"), "reason": reason}
+    if gate == "oraclegate" and result.get("verdict") == "refused":
+        result = oracle_refusal(result)
     return {**result, "gate": gate, "id": request_id}
+
+
+def oracle_refusal(result):
+    """Cut a refused oraclegate result's refusal to what may cross: check-module's problems, or a loader refusal's reason and
+    class with the broker's own fixed sentence for them. No text of the loader's message crosses."""
+    kept = {k: result[k] for k in REFUSED_KEYS if k in result}
+    message = result.get("message")
+    if result.get("stage") == "check-module" and isinstance(message, str):
+        return {**kept, "stage": "check-module", "message": message[:CHECK_MODULE_LIMIT]}
+    reason, cls = result.get("reason"), result.get("class")
+    if isinstance(reason, str) and reason in REFUSAL_CLASSES and isinstance(cls, str) and cls in REFUSAL_CLASSES[reason]:
+        return {**kept, "stage": "load", "reason": reason, "class": cls, "message": REFUSAL_TEXT[reason].format(cls)}
+    return {**kept, "stage": "load", "reason": "unknown", "message": "the module was refused"}
 
 
 def write_result(inbox, request_id, result):

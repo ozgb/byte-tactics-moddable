@@ -33,7 +33,9 @@ wasm/modules.json (recordings route only): check-module, the replayer and the bl
 
 A scenario or recording that failed to run has a `reason`, one word of a closed set parsed from the run's output (none of its
 text): the host's `host-runtime`, `host-replayer` or `host-timeout`, the module's `module-load` or `module-trap` (each with a
-`class`: the loader's refusal or the trap's kind), or `unknown`. Before the first recording, the recordings route checks the
+`class`: the loader's refusal or the trap's kind), or `unknown`. A refusal at the game's start is `refused` with `stage: load`, its
+`reason` and `class` read from the modulestop.txt the host writes (never from the log, where a module can write a line that looks
+like the loader's), and a fixed sentence for them as `message`; check-module's problems are `refused` with `stage: check-module`. Before the first recording, the recordings route checks the
 host: the replayer and the wasmtime DLL are in the build, and `wine` starts the replayer (its usage line). When that fails it
 plays nothing and writes a result with only `error` (a fixed sentence), `reason`, `format` and `subsystem`, and exits 2.
 
@@ -58,7 +60,7 @@ import replay
 import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
-FORMAT = 4
+FORMAT = 5
 REPLAYER = "replay_native_test.exe"
 MANIFEST = ROOT / "wasm/modules.json"
 RECORDINGS = ROOT / "tests/replay"
@@ -74,13 +76,14 @@ SCENARIO_LINE = re.compile(r"(ok|DIFF)\s+(\S+) \(\d+ ticks, [^)]*\)(?: (.*))?$")
 TICK = re.compile(r"tick (\d+): ")
 DIGEST_DIFFERS = re.compile(r"\[digest differs from tick (\d+)\]")
 VIEW_DIFFERS = re.compile(r"\[view differs from tick (\d+)\]")
-DIVERGENCE_FOR = re.compile(r"tracediff for (\S+): a = ")
+DIVERGENCE_FOR = re.compile(r"tracediff for (\S+): a = the reference at \S+, b = ")
 DIVERGENCE_AT = re.compile(r"first divergence: tick (\d+), phase (\S+)$")
-DIVERGENCE_FIELD = re.compile(r"first differing field: (\S+): a=(.*?) b=(.*)$")
+DIVERGENCE_FIELD = re.compile(r"  first differing field: (\S+): a=(.*?) b=(.*)$")
 FAILED_TO_RUN = re.compile(r"(\S+): failed to run")
 EARLY = re.compile(r"^EARLY (\S+): ended at tick \d+ of \d+ \((.*?)\)(?:, host said [^:]+: (.*?))?(?: \[kept: [^\]]*\])?$")
 BLOCK_POINTER_SUMMARY = re.compile(r"(?:\[\w+\] )?\d+ problems with the pointers out of the block")
-REPLAY_DIVERGED = re.compile(r"^DIVERGED .*: first at call (\d+), (.+)$", re.M)
+REPLAY_DIVERGED = re.compile(r"DIVERGED \S+: first at call (\d+), (.+)")
+REPLAY_FAILED = re.compile(r"replay_native_test: 1 failed")
 REPLAY_IDENTICAL = re.compile(r": \d+ calls, \d+ imports, identical on a second run$", re.M)
 REPLAY_ARRAY_BYTE = re.compile(r"byte (\d+) of \d+: recorded \S*, replayed (\S*), \d+ bytes differ$")
 REPLAY_ARRAY_COUNT = re.compile(r"recorded \d+ elements, replayed (\d+)$")
@@ -106,6 +109,14 @@ LOAD_REFUSALS = (
     ("export", re.compile(r"\bmodule \S+: (?:no function export |no global export |no memory export |export \S+ is not an i32 address)")),
     ("major", re.compile(r"\bmodule \S+: (?:built against interface |majors\.|the adapter for |\S+ \S+ of interface |import \S+ is adapted from major )")),
 )
+REFUSAL_FILE = "modulestop.txt"
+REFUSAL_HEAD = re.compile(r"(load|trap|fuel|fatal|glue) ([A-Za-z0-9_]+) (before-match|tick \d+)")
+REFUSAL_TEXT = {
+    "module-load": "the loader refused the module before the match: {}",
+    "module-trap": "the module was stopped before the match: {}",
+}
+LOAD_CLASSES = ("compile", "instantiate", "export", "major", "other")
+STOP_CLASSES = ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "glue", "fatal")
 TRAP_CLASSES = (
     ("stack", re.compile(r"call stack exhausted")),
     ("unreachable", re.compile(r"unreachable")),
@@ -276,16 +287,28 @@ def prepare_runtime(build: Path, subsystem: str, module: Path, directory: Path) 
     return directory / "TotalA.exe"
 
 
-def refusal(wine_log: str) -> str | None:
-    """The loader's message in the stderr of a run that ended before the match, or None when there is none."""
-    lines = wine_log.splitlines()
-    for start, line in enumerate(lines):
-        if " before the match: " in line and not re.match(r"[0-9a-f]{4}:", line):
-            end = start
-            while end < len(lines) and not re.match(r"[0-9a-f]{4}:", lines[end]):
-                end += 1
-            return "\n".join(lines[start:end]).strip()[:MESSAGE_LIMIT]
-    return None
+def refusal_message(reason: str, cls: str) -> str:
+    """The fixed sentence of a loader refusal's reason and class: the only text of a refusal that crosses."""
+    return REFUSAL_TEXT[reason].format(cls)
+
+
+def refusal(text: str) -> dict | None:
+    """The reason and class of the refusal in the modulestop.txt the host wrote for a run that ended before the match, None for
+    another end. The class is read from the host's message; no text of the message is kept."""
+    head, _, body = text.partition("\n")
+    found = REFUSAL_HEAD.fullmatch(head)
+    if not found or found[3] != "before-match":
+        return None
+    kind = found[1]
+    if kind == "load":
+        cls = next((name for name, pattern in LOAD_REFUSALS if pattern.search(body)), "other")
+        return {"reason": "module-load", "class": cls}
+    if kind == "fuel":
+        return {"reason": "module-trap", "class": "out_of_fuel"}
+    if kind in ("fatal", "glue"):
+        return {"reason": "module-trap", "class": kind}
+    trap = TRAP.match(body.rstrip("\n"))
+    return {"reason": "module-trap", "class": trap_class(trap[1]) if trap else "trap"}
 
 
 def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> str | None:
@@ -301,25 +324,33 @@ def check_module(module: Path, subsystem: str, manifest: Path | None = None) -> 
     return ((r.stdout + r.stderr).strip() or "check-module exited 1")[:MESSAGE_LIMIT]
 
 
-def probe(exe: Path, game_dir: str | None, work: Path) -> str | None:
-    """Start the game on a ten-tick scenario. The loader's message when it refuses the module, None when the game gets through the load."""
+def probe(exe: Path, game_dir: str | None, work: Path) -> dict | None:
+    """Start the game on a ten-tick scenario. The reason and class of the refusal when the loader refuses the module (from the
+    modulestop.txt the host writes, never from the log), None when the game gets through the load."""
     scenario = work / "probe.txt"
     scenario.write_text(PROBE)
-    cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario)]
+    cmd = [sys.executable, str(ROOT / "tools/playtest.py"), "--exe", str(exe), "--testmode", str(scenario), "--collect", REFUSAL_FILE]
     if game_dir:
         cmd += ["--game-dir", game_dir]
     r = subprocess.run(cmd, capture_output=True, text=True)
     (work / "logs").mkdir(exist_ok=True)
     (work / "logs/probe.txt").write_text(r.stdout + r.stderr)
     run = re.search(r"^logs and screenshots: (.+)/$", r.stdout, re.M)
-    message = None
+    found = None
     if run:
-        logs = sorted((ROOT / run[1]).glob("*/wine.log"))
-        message = refusal(logs[0].read_text(errors="replace")) if logs else None
+        files = sorted((ROOT / run[1]).glob(f"*/{REFUSAL_FILE}"))
+        if files:
+            text = read_log(files[0])
+            (work / "logs" / REFUSAL_FILE).write_text(text)
+            found = refusal(text)
         shutil.rmtree(ROOT / run[1], ignore_errors=True)
-    if r.returncode != 0 and message is None:
-        raise Error(f"the probe run failed without a loader message (log: {work / 'logs/probe.txt'})")
-    return message if r.returncode != 0 else None
+    if r.returncode != 0 and found is None:
+        raise Error(f"the probe run failed without a refusal of the loader (log: {work / 'logs/probe.txt'})")
+    return found if r.returncode != 0 else None
+
+
+def clean_int(value) -> int | None:
+    return value if type(value) is int and 0 <= value < 2**31 else None
 
 
 def clean_name(text: str) -> str | None:
@@ -327,7 +358,7 @@ def clean_name(text: str) -> str | None:
 
 
 def clean_value(text: str | None) -> str | None:
-    return None if text is None else text[:VALUE_LIMIT]
+    return None if text is None or not text.isprintable() else text[:VALUE_LIMIT]
 
 
 def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, dict]:
@@ -342,7 +373,7 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
     digests: dict[str, dict] = {}
     views: dict[str, dict] = {}
     current = None
-    lines = output.splitlines()
+    lines = output.split("\n")
     for at, line in enumerate(lines):
         if m := SCENARIO_LINE.match(line):
             name = m[2]
@@ -363,10 +394,10 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
                 verdicts[name] = {"status": "differs", "tick": int(tick[1]) if tick else None, "phase": None, "field": None, "value": None}
         elif m := DIVERGENCE_FOR.match(line):
             current = m[1]
-            blocks[current] = {}
-        elif current and (m := DIVERGENCE_AT.match(line.strip())):
+            blocks.setdefault(current, {})
+        elif current and "tick" not in blocks[current] and (m := DIVERGENCE_AT.match(line)):
             blocks[current].update(tick=int(m[1]), phase=clean_name(m[2]))
-        elif current and (m := DIVERGENCE_FIELD.match(line.strip())) and "field" not in blocks[current]:
+        elif current and "tick" in blocks[current] and (m := DIVERGENCE_FIELD.match(line)) and "field" not in blocks[current]:
             blocks[current].update(field=clean_name(m[1]), value=clean_value(m[3]))
         elif m := EARLY.match(line):
             if m[1] in verdicts:
@@ -391,7 +422,7 @@ def parse_suite(output: str, exit_code: int, expected: list[str]) -> dict[str, d
         v["view"] = views[name] if name in views and v["status"] in ("equal", "differs") else {"status": "not_judged"}
     if exit_code != 0 and all(v["status"] == "equal" for v in verdicts.values()):
         verdicts["other_checks"] = {"status": "failed"}
-        if any(BLOCK_POINTER_SUMMARY.match(line) for line in output.splitlines()):
+        if any(BLOCK_POINTER_SUMMARY.match(line) for line in lines):
             verdicts["other_checks"]["reason"] = "block-pointer"
     return verdicts
 
@@ -403,7 +434,7 @@ def parse_recordings(data: dict[str, dict]) -> dict[str, dict]:
         if v.get("status") == "equal":
             out[name] = {"status": "equal"}
         else:
-            out[name] = {"status": "differs", "line": v.get("line"), "tick": v.get("tick"), "phase": clean_name(v.get("slot") or ""),
+            out[name] = {"status": "differs", "line": clean_int(v.get("line")), "tick": clean_int(v.get("tick")), "phase": clean_name(v.get("slot") or ""),
                          "kind": clean_name(v.get("kind") or ""), "field": clean_name(v.get("field") or ""), "value": clean_value(v.get("value"))}
     return out
 
@@ -427,16 +458,30 @@ def replayed_side(detail: str) -> str | None:
     return tail if sep and head.startswith("recorded ") else None
 
 
-def parse_replay(output: str, exit_code: int) -> dict:
-    """The verdict of one recording from replay_native_test's report: equal, differs at a call (its tick, slot, key and the module's value) or failed."""
+def replay_divergence(output: str, exit_code: int | None) -> tuple[list[str], int, re.Match] | None:
+    """The lines of a replayer run that ended as a divergence (exit 1, the last line its count), with the index and match of
+    its `DIVERGED` line: the last one, which the replayer prints after the module's runs, so no text the module made the
+    host print comes after it. None for any other end."""
+    lines = output.replace("\r\n", "\n").split("\n")
+    while lines and lines[-1] == "":
+        lines.pop()
+    if exit_code != 1 or not lines or not REPLAY_FAILED.fullmatch(lines[-1]):
+        return None
+    marks = [(i, m) for i, line in enumerate(lines) if (m := REPLAY_DIVERGED.fullmatch(line))]
+    return (lines, *marks[-1]) if marks else None
+
+
+def parse_replay(output: str, exit_code: int | None) -> dict:
+    """The verdict of one recording from replay_native_test's report: equal, differs at a call (its tick, slot, key and the module's value) or failed.
+    A divergence is read only from a run that ended as one, and only from what the replayer printed after its runs."""
     output = output.replace("\r\n", "\n")
-    if m := REPLAY_DIVERGED.search(output):
+    if diverged := replay_divergence(output, exit_code):
+        lines, at, m = diverged
         call, key = int(m[1]), m[2]
         found = {"status": "differs", "call": call, "tick": None, "phase": None, "field": clean_key(key), "value": None}
-        lines = output.splitlines()
-        head = re.compile(rf"call {call} (\S+) (\S+) DIFFERS$")
-        for i, line in enumerate(lines):
-            if h := head.match(line):
+        head = re.compile(rf"call {call} (\S+) (\S+) DIFFERS")
+        for i, line in enumerate(lines[at + 1:], at + 1):
+            if h := head.fullmatch(line):
                 found.update(tick=int(h[1]) if h[1].isdigit() else None, phase=clean_name(h[2]))
                 for detail in lines[i + 1:]:
                     if not detail.startswith("    "):
@@ -466,26 +511,34 @@ def digest_of(suite: dict[str, dict], column: str = "digest") -> str:
     return "equal" if "equal" in statuses else "not_judged"
 
 
+def refused(message: str | dict) -> dict:
+    """The fields of a refused verdict: check-module's problems as its text (`stage: check-module`), or a loader refusal's
+    reason and class with their fixed sentence (`stage: load`)."""
+    if isinstance(message, str):
+        return {"verdict": "refused", "stage": "check-module", "message": message}
+    return {"verdict": "refused", "stage": "load", **message, "message": refusal_message(message["reason"], message["class"])}
+
+
 def build_result(subsystem: str, module: Path, full: bool, kit: dict, suite: dict | None, recordings: dict | None,
-                 message: str | None, seconds: float) -> dict:
+                 message: str | dict | None, seconds: float) -> dict:
     """The contents of result.json. Every value comes from a parsed field, none from a report's text."""
     result = {"format": FORMAT, "subsystem": subsystem, "module": {"sha256": sha256(module), "bytes": module.stat().st_size},
               "kit": kit, "scope": "scenarios", "budgets": "judged", "suite": "full" if full else "tier", "seconds": round(seconds)}
     if message is not None:
-        result.update(verdict="refused", message=message)
+        result.update(refused(message))
         return result
     result.update(scenarios=suite or {}, recordings=recordings or {}, verdict=verdict_of(suite or {}, recordings or {}),
                   digest=digest_of(suite or {}), view=digest_of(suite or {}, "view"))
     return result
 
 
-def build_recordings_result(subsystem: str, module: Path, kit: dict, recordings: dict | None, message: str | None, seconds: float,
+def build_recordings_result(subsystem: str, module: Path, kit: dict, recordings: dict | None, message: str | dict | None, seconds: float,
                             budgets: bool = True) -> dict:
     """The contents of result.json for the recordings route. Every value comes from a parsed field, none from a report's text."""
     result = {"format": FORMAT, "subsystem": subsystem, "module": {"sha256": sha256(module), "bytes": module.stat().st_size},
               "kit": kit, "scope": "recordings", "budgets": "judged" if budgets else "not_judged", "rules": RULES, "seconds": round(seconds)}
     if message is not None:
-        result.update(verdict="refused", message=message)
+        result.update(refused(message))
         return result
     result.update(scenarios="not_judged", recordings=recordings or {}, verdict=verdict_of({}, recordings or {}),
                   digest="not_judged", view="not_judged")
@@ -522,14 +575,19 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
                 code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, cwd=ROOT, timeout=REPLAY_TIMEOUT).returncode
         except subprocess.TimeoutExpired:
             code = None
-        recordings[replay.recording_name(path, RECORDINGS)] = parse_replay(log.read_text(errors="replace"), code)
+        recordings[replay.recording_name(path, RECORDINGS)] = parse_replay(read_log(log), code)
     return build_recordings_result(subsystem, module, kit, recordings, None, time.time() - started, budgets)
+
+
+def read_log(path: Path) -> str:
+    """The text of a run's log or report as written: no newline is translated, so a carriage return stays inside its line."""
+    return path.read_bytes().decode("utf-8", errors="replace")
 
 
 def stream(cmd: list[str], log: Path) -> tuple[int, str]:
     with log.open("w") as f:
         r = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, text=True, cwd=ROOT)
-    return r.returncode, log.read_text(errors="replace")
+    return r.returncode, read_log(log)
 
 
 def judge(module: Path, subsystem: str, full: bool, build: Path, out: Path, game_dir: str | None) -> dict:

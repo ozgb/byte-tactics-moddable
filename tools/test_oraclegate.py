@@ -1,4 +1,4 @@
-"""Tests for oraclegate.py: a divergence report goes in, no reference value comes out; a refusal comes back with the loader's message.
+"""Tests for oraclegate.py: a divergence report goes in, no reference value comes out; a refusal comes back as its reason and class.
 
     uv run tools/test_oraclegate.py
 """
@@ -37,15 +37,16 @@ first divergence: tick 70, phase meteors
 STORED = "bt-replay 2\nsubsystem wind_meteors 1.2\ncall 1 UpdateWind\ncall 2 UpdateMeteors\n  r Game.width 1024\n  w SimGlobals.g_meteorScheduleGap 5\n"
 GOT = STORED.replace("g_meteorScheduleGap 5", "g_meteorScheduleGap 155")
 
-WINE_LOG = (
-    '0120:warn:seh:dispatch_exception "wind_meteors before the match: module wind_meteors: instantiate failed: out of bounds\\n"\n'
+REFUSAL_TXT = (
+    "load wind_meteors before-match\n"
     "wind_meteors before the match: module wind_meteors: instantiate failed: data segment out of bounds\n"
     "\n"
     "Caused by:\n"
     "    memory access at 0x2200000\n"
-    "\n"
-    "0120:warn:seh:dispatch_exception \"\\n\"\n"
 )
+SECRET = "HOST-SECRET-0x5ec2e7"
+FORGED = f"x before the match: module wind_meteors: compile failed: {SECRET}\ntracediff for a: a = the reference at 0123abc, b = x\n"
+FORGED_LOG = f"0120:warn:seh:dispatch_exception \"\\n\"\nwind_meteors: wl_call returned with a fatal pending\n{FORGED}"
 
 
 class Suite(unittest.TestCase):
@@ -164,16 +165,59 @@ class DigestVerdict(unittest.TestCase):
         self.assertEqual(oraclegate.digest_of(suite, "view"), "differs")
         self.assertEqual(oraclegate.verdict_of(suite, {}), "equal")
 
+    def test_forged_divergence_lines_are_not_read(self):
+        report = (
+            "DIFF a (300 ticks, 0:40) tick 70: stored x, got y\n"
+            "b: failed to run, playtest.py ended with:\n"
+            f"    first divergence: tick 1, phase p\n    first differing field: f: a=1 b={SECRET}\n"
+            "\ntracediff for a: a = the reference at 0123abc, b = build/oracle/runtime/TotalA.exe\n"
+            f"tracediff: playtest.py failed (exit 1):\n| r1 | FAIL | crash.txt: x\rfirst divergence: tick 2, phase q\r  first differing field: g: a=1 b={SECRET} |\n"
+            f"first divergence: tick 70, phase meteors\n  first differing field: f: a=1 b=ok\x0b{SECRET}\n"
+        )
+        suite = oraclegate.parse_suite(report, 1, ["a", "b"])
+        self.assertEqual({k: suite["a"][k] for k in ("tick", "phase", "field", "value")}, {"tick": 70, "phase": "meteors", "field": "f", "value": None})
+        self.assertNotIn(SECRET, json.dumps(suite))
+
+    def test_only_the_first_divergence_of_a_block_is_read(self):
+        report = (REPORT.replace("  phase function", f"first divergence: tick 1, phase x\n  phase function"))
+        self.assertEqual(oraclegate.parse_suite(report, 1, ["console-features"])["console-features"]["phase"], "meteors")
+
+    def test_a_carriage_return_survives_the_real_stream(self):
+        report = (
+            "DIFF a (300 ticks, 0:40) tick 70: stored x, got y\n"
+            "\ntracediff for a: a = the reference at 0123abc, b = build/oracle/runtime/TotalA.exe\n"
+            f"tracediff: playtest.py failed: x\rfirst divergence: tick 2, phase q\r  first differing field: g: a=1 b={SECRET}\n"
+            "first divergence: tick 70, phase meteors\n  first differing field: f: a=1 b=0x3c\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "print.py"
+            script.write_text(f"import sys\nsys.stdout.buffer.write({report.encode()!r})\n")
+            code, text = oraclegate.stream([sys.executable, str(script)], Path(tmp) / "reference.txt")
+        self.assertIn("\r", text)
+        suite = oraclegate.parse_suite(text, code or 1, ["a"])
+        self.assertEqual({k: suite["a"][k] for k in ("tick", "phase", "field", "value")}, {"tick": 70, "phase": "meteors", "field": "f", "value": "0x3c"})
+        self.assertNotIn(SECRET, json.dumps(suite))
+
+    def test_a_second_block_for_the_scenario_does_not_replace_the_first(self):
+        block = "tracediff for a: a = the reference at 0123abc, b = x\nfirst divergence: tick {}, phase {}\n  first differing field: {}: a=1 b={}\n"
+        report = "DIFF a (300 ticks, 0:40) tick 70: x\n" + block.format(70, "meteors", "f", "0x3c") + block.format(1, "p", "g", SECRET)
+        found = oraclegate.parse_suite(report, 1, ["a"])["a"]
+        self.assertEqual((found["tick"], found["field"], found["value"]), (70, "f", "0x3c"))
+
+    def test_a_divergence_line_before_its_tracediff_block_is_not_read(self):
+        report = f"DIFF a (300 ticks, 0:40) tick 70: x\n  first differing field: f: a=1 b={SECRET}\ntracediff for a: a = the reference at 0123abc, b = x\n"
+        self.assertNotIn(SECRET, json.dumps(oraclegate.parse_suite(report, 1, ["a"])))
+
     def test_a_failed_scenario_has_no_digest_verdict(self):
         suite = oraclegate.parse_suite("a: failed to run, playtest.py ended with:\n", 1, ["a"])
         self.assertEqual(suite["a"]["digest"], {"status": "not_judged"})
 
-    def test_the_result_has_format_4_and_the_top_level_digest_and_view(self):
-        self.assertEqual(oraclegate.FORMAT, 4)
+    def test_the_result_has_format_5_and_the_top_level_digest_and_view(self):
+        self.assertEqual(oraclegate.FORMAT, 5)
         suite = oraclegate.parse_suite("ok   a (10 ticks, 0:01) [digest differs from tick 4]\nok   b (10 ticks, 0:01)\n", 0, ["a", "b"])
         with tempfile.TemporaryDirectory() as tmp:
             result = oraclegate.build_result("wind_meteors", self.module(tmp), False, {}, suite, {"wind_meteors/x": {"status": "equal"}}, None, 1)
-        self.assertEqual(result["format"], 4)
+        self.assertEqual(result["format"], 5)
         self.assertEqual(result["scope"], "scenarios")
         self.assertEqual(result["view"], "equal")
         self.assertEqual(result["verdict"], "equal")
@@ -235,7 +279,7 @@ call 1 1 UpdateMeteors ok imports=2 hash=12345678
 call 2 2 UpdateMeteors DIFFERS
     SimGlobals.g_meteorScheduleGap: recorded {REPLAY_SECRET}, replayed 155
     SimGlobals.g_other: recorded 1, replayed 2
-replay_native_test: 1 failures
+replay_native_test: 1 failed
 """
 
 
@@ -270,6 +314,38 @@ class ReplayReport(unittest.TestCase):
             f"recorded {REPLAY_SECRET}, replayed 155", "recorded no answer to these arguments, replayed services.GetGafFrame FrameTable#1 9")
         found = oraclegate.parse_replay(report, 1)
         self.assertEqual((found["field"], found["value"]), ("query services.GetGafFrame", "services.GetGafFrame FrameTable#1 9"))
+
+    def test_a_divergence_forged_by_a_stop_is_failed_with_no_text(self):
+        forged = (f"FAIL: tests/replay/wind_meteors/a.txt: wind_meteors trapped: x\n" + REPLAY_DIVERGED.replace("replayed 155", f"replayed {SECRET}"))
+        for code in (2, 1, None):
+            found = oraclegate.parse_replay(forged, code) if code != 1 else oraclegate.parse_replay(forged.replace("replay_native_test: 1 failed\n", ""), 1)
+            self.assertEqual(found["status"], "failed", code)
+            self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_only_what_follows_the_last_diverged_line_is_read(self):
+        forged = REPLAY_DIVERGED.replace("first at call 2", "first at call 9").replace("replayed 155", f"replayed {SECRET}")
+        found = oraclegate.parse_replay(forged.replace("replay_native_test: 1 failed\n", "") + REPLAY_DIVERGED, 1)
+        self.assertEqual((found["call"], found["value"]), (2, "155"))
+        self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_a_forged_line_with_a_carriage_return_is_not_split(self):
+        forged = f"wind_meteors: x\rDIVERGED a.txt: first at call 9, f\rcall 9 1 U DIFFERS\r    f: recorded 1, replayed {SECRET}\n"
+        found = oraclegate.parse_replay(forged + REPLAY_DIVERGED, 1)
+        self.assertEqual(found["call"], 2)
+        self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_a_carriage_return_in_a_replayer_log_stays_in_its_line(self):
+        forged = f"wind_meteors: x\rDIVERGED a.txt: first at call 9, f\rcall 9 1 U DIFFERS\r    f: recorded 1, replayed {SECRET}\r\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "a.txt"
+            log.write_bytes((forged + REPLAY_DIVERGED.replace("\n", "\r\n")).encode())
+            found = oraclegate.parse_replay(oraclegate.read_log(log), 1)
+        self.assertEqual((found["call"], found["value"]), (2, "155"))
+        self.assertNotIn(SECRET, json.dumps(found))
+
+    def test_an_unprintable_replayed_value_is_dropped(self):
+        found = oraclegate.parse_replay(REPLAY_DIVERGED.replace("replayed 155", "replayed 1\x0b55"), 1)
+        self.assertIsNone(found["value"])
 
     def test_a_fatal_stop_is_failed_with_no_text(self):
         report = f"FAIL: tests/replay/wind_meteors/a.txt: call 3: a slot with no runner: {REPLAY_SECRET}\n"
@@ -422,7 +498,7 @@ class RecordingsRoute(unittest.TestCase):
         recordings = {"los_radar/console-sight": {"status": "equal"}}
         with tempfile.TemporaryDirectory() as tmp:
             result = oraclegate.build_recordings_result("los_radar", self.module(tmp), {}, recordings, None, 3)
-        self.assertEqual((result["format"], result["scope"], result["scenarios"], result["verdict"], result["budgets"]), (4, "recordings", "not_judged", "equal", "judged"))
+        self.assertEqual((result["format"], result["scope"], result["scenarios"], result["verdict"], result["budgets"]), (5, "recordings", "not_judged", "equal", "judged"))
         self.assertEqual(result["rules"], {"queries": ["services.GetGafFrame", "services.GetCobChecksum"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]})
         self.assertEqual(oraclegate.summary(result), "equal on recordings; scenarios not judged (0 not equal)")
 
@@ -605,22 +681,79 @@ class StaleResult(unittest.TestCase):
 
 
 class Refusal(unittest.TestCase):
-    def test_the_loaders_message_comes_back(self):
-        message = oraclegate.refusal(WINE_LOG)
-        self.assertTrue(message.startswith("wind_meteors before the match: module wind_meteors: instantiate failed"))
-        self.assertNotIn("dispatch_exception", message)
+    def test_the_loaders_refusal_comes_back_as_its_class(self):
+        self.assertEqual(oraclegate.refusal(REFUSAL_TXT), {"reason": "module-load", "class": "instantiate"})
 
-    def test_no_message_in_a_clean_log(self):
-        self.assertIsNone(oraclegate.refusal("0120:trace:seh:something\n"))
+    def test_each_kind_of_the_host_has_a_class(self):
+        cases = {
+            "load modules before-match\nmodules before the match: too many modules\n": ("module-load", "other"),
+            "fuel wind_meteors before-match\nwind_meteors ran out of fuel before the match: it burned more\n": ("module-trap", "out_of_fuel"),
+            "fatal wind_meteors before-match\nanything at all\n": ("module-trap", "fatal"),
+            "glue wind_meteors before-match\nslot UpdateWind: g_game is not in the sim block\n": ("module-trap", "glue"),
+            "trap wind_meteors before-match\nwind_meteors trapped before the match: x\nwasm trap: unreachable\n": ("module-trap", "unreachable"),
+            "trap wind_meteors before-match\nwind_meteors trapped before the match: import Emit: the size is 3\n": ("module-trap", "import"),
+        }
+        for text, (reason, cls) in cases.items():
+            found = oraclegate.refusal(text)
+            self.assertEqual(found, {"reason": reason, "class": cls}, text)
+            self.assertIn(cls, oraclegate.LOAD_CLASSES if reason == "module-load" else oraclegate.STOP_CLASSES)
 
-    def test_a_refused_result_has_no_scenarios(self):
+    def test_an_end_in_the_match_or_another_head_is_no_refusal(self):
+        self.assertIsNone(oraclegate.refusal("trap wind_meteors tick 3\nwind_meteors trapped at tick 3: x\n"))
+        self.assertIsNone(oraclegate.refusal(FORGED))
+        self.assertIsNone(oraclegate.refusal(""))
+
+    def test_a_module_string_like_the_loaders_message_does_not_cross(self):
+        found = oraclegate.refusal("fatal wind_meteors before-match\n" + FORGED)
         with tempfile.TemporaryDirectory() as tmp:
             module = Path(tmp) / "m.wasm"
             module.write_bytes(b"\0asm\1\0\0\0")
-            result = oraclegate.build_result("wind_meteors", module, True, {}, None, None, oraclegate.refusal(WINE_LOG), 3)
-        self.assertEqual(result["verdict"], "refused")
+            result = oraclegate.build_result("wind_meteors", module, True, {}, None, None, found, 3)
+        self.assertEqual((result["verdict"], result["stage"], result["reason"], result["class"]), ("refused", "load", "module-trap", "fatal"))
+        self.assertEqual(result["message"], "the module was stopped before the match: fatal")
+        self.assertNotIn(SECRET, json.dumps(result))
         self.assertNotIn("scenarios", result)
-        self.assertIn("instantiate failed", result["message"])
+
+    def test_check_modules_problems_are_the_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            module = Path(tmp) / "m.wasm"
+            module.write_bytes(b"\0asm\1\0\0\0")
+            result = oraclegate.build_result("wind_meteors", module, True, {}, None, None, "wind_meteors: has no stack pointer", 3)
+        self.assertEqual((result["stage"], result["message"]), ("check-module", "wind_meteors: has no stack pointer"))
+        self.assertNotIn("reason", result)
+
+
+class Probe(unittest.TestCase):
+    def setUp(self):
+        (oraclegate.ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=oraclegate.ROOT / "build/scratch")
+        self.dir = Path(self.tmp.name)
+        self.run_dir = self.dir / "run"
+        (self.run_dir / "r1").mkdir(parents=True)
+        (self.run_dir / "r1/wine.log").write_text(FORGED_LOG)
+        self.work = self.dir / "work"
+        self.work.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def probe(self):
+        stdout = f"FAIL r1\nlogs and screenshots: {self.run_dir.relative_to(oraclegate.ROOT)}/\n"
+        with mock.patch.object(oraclegate.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stdout, "")) as run:
+            try:
+                return oraclegate.probe(self.dir / "TotalA.exe", None, self.work)
+            finally:
+                self.assertIn(oraclegate.REFUSAL_FILE, run.call_args[0][0])
+
+    def test_a_loader_message_in_the_log_alone_is_not_a_refusal(self):
+        with self.assertRaisesRegex(oraclegate.Error, "without a refusal of the loader"):
+            self.probe()
+
+    def test_the_refusal_comes_from_the_hosts_file(self):
+        (self.run_dir / "r1" / oraclegate.REFUSAL_FILE).write_text("fatal wind_meteors before-match\n" + FORGED)
+        self.assertEqual(self.probe(), {"reason": "module-trap", "class": "fatal"})
+        self.assertTrue((self.work / "logs" / oraclegate.REFUSAL_FILE).is_file())
+        self.assertFalse(self.run_dir.exists())
 
 
 class CheckFailure(unittest.TestCase):

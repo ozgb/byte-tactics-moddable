@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import wasm_modules as wm
 
@@ -99,6 +100,20 @@ class InterfaceTests(unittest.TestCase):
 
     def test_env_import_beyond_memory_and_table_fails(self):
         self.assertTrue(wm.check_interface("m", GOOD_IMPORTS + [("env", "emscripten_get_now")], GOOD_EXPORTS, SPEC))
+
+    def test_an_import_printed_in_another_form_fails(self):
+        text = ('(module\n  (import "env" "memory" (memory (;0;) 1))\n  (import "services"\n'
+                '    (item "FatalError" (func (;0;) (type 0) (param i32)))\n  )\n'
+                '  (import "services\\" \\"x" "RandomInt" (func (;1;) (type 0)))\n)\n')
+        _, _, details = wm.interface_of(text)
+        self.assertEqual(details["unread"], 2)
+        problems = wm.check_interface("m", KIND_IMPORTS, GOOD_EXPORTS, SPEC_KINDS, dict(DETAILS, unread=2))
+        self.assertTrue(any("2 imports in a form this check cannot read" in p for p in problems), problems)
+
+    def test_a_compact_import_section_cannot_be_read(self):
+        compact = uleb(1) + uleb(8) + b"services" + uleb(0) + b"\x7f" + uleb(1) + uleb(10) + b"FatalError" + b"\x00\x00"
+        with self.assertRaisesRegex(ValueError, "compact import section"):
+            wm.parse_module(b"\0asm\1\0\0\0" + section(2, compact))
 
     def test_missing_listed_import_fails(self):
         self.assertTrue(wm.check_interface("m", GOOD_IMPORTS[:3], GOOD_EXPORTS, SPEC))
@@ -647,6 +662,22 @@ class RuntimeCopyTests(unittest.TestCase):
                 f.write(b"x")
             self.assertEqual(wm.copy_runtime(game, clean, dest, clean), [])
             self.assertEqual(wm.loaded_modules(game, clean), [])
+
+    def test_a_clean_room_module_that_imports_an_unlisted_call_is_a_problem(self):
+        game = {"tools": {"wasm-tools": "0"}, "modules": [{"name": "alpha", "imports": {"services": ["RandomInt"]}},
+                                                          {"name": "presentation", "imports": {}}]}
+        listed = ([("env", "memory"), ("services", "RandomInt")], [], {"unread": 0})
+        unlisted = ([("services", "FatalError")], [], {"unread": 0})
+        with tempfile.TemporaryDirectory() as clean:
+            self.assertEqual(wm.cleanroom_problems(game, clean), [])
+            for name in ("alpha.wasm", "presentation.wasm"):
+                with open(os.path.join(clean, name), "wb") as f:
+                    f.write(b"x")
+            for found, count in ((listed, 0), (unlisted, 1)):
+                with mock.patch.object(wm, "find_wasm_tools", lambda pin: "wasm-tools"), \
+                        mock.patch.object(wm, "module_interface", lambda tools, path: found):
+                    problems = wm.cleanroom_problems(game, clean)
+                self.assertEqual(len(problems), count, problems)
 
     def test_a_blocked_entry_with_a_size_budget_is_still_not_judged_by_size(self):
         self.assertEqual(wm.check_size({"name": "m", "blocked": True, "size_budget": 10}, 11), [])

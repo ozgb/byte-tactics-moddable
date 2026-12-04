@@ -328,6 +328,7 @@ char* __stdcall Translate(char* text);
 int GetLocalDpid();
 int __stdcall BroadcastPacket(int player, void* data, int size);
 void __stdcall AddMessage(char* text, int key, int value, int last);
+void __stdcall HarnessUiSpeed(int speed);
 
 // FUNCTION: 0x490df0
 void __stdcall SetGameSpeed(int speed, int broadcast)
@@ -350,6 +351,7 @@ void __stdcall SetGameSpeed(int speed, int broadcast)
     g_game->speed_38a4b = speed;
     g_game->effectiveGameSpeed = speed;
     if (broadcast) {
+        HarnessUiSpeed(speed);
         char data[3];
         data[0] = 0x19;
         data[1] = 1;

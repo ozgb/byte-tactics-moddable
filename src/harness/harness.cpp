@@ -4853,6 +4853,14 @@ void __stdcall HarnessUiGroup(const char* what, int group)
     UiListUnits(group, 0);
 }
 
+void __stdcall HarnessUiSpeed(int speed)
+{
+    if (!UiLive())
+        return;
+    UiLineStart("speed");
+    fprintf(s_ui, " %d\n", speed);
+}
+
 static void UiLogInput(const ScriptedInput* in)
 {
     if (s_ui == NULL)

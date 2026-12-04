@@ -49715,6 +49715,7 @@ address,function,file,kind,target
 ,PutDrawing,src/harness/display_game.cpp,call,RdU16
 ,PutDrawing,src/harness/display_game.cpp,call,RdU8
 ,PutDrawing,src/harness/display_game.cpp,call,sprintf
+,PutDrawing,src/harness/display_game.cpp,deref_read,*char
 ,PutDrawing,src/harness/display_game.cpp,deref_read,*float
 ,PutDrawing,src/harness/display_game.cpp,function,
 ,PutDrawing,src/harness/display_game.cpp,global_read,g_game

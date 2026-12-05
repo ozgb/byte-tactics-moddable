@@ -229,6 +229,9 @@ REPLAY_LEFT_OUT: dict[str, str] = {
     "ui-score-panel": "Player.rank: 3.1c's score panel lowers the ranks itself and the reference logs no PLAYERS_COMPACT_RANKS, "
                       "so the run from commands.txt never compacts them (#1614)",
 }
+COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {
+    "ui-score-panel": ("PLAYERS_COMPACT_RANKS", "3.1c's score panel lowers the ranks itself and the reference logs no event for it (#1614)"),
+}
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}
 DISPLAY_LOGS: dict[str, str | None] = {}
@@ -1681,7 +1684,7 @@ def interface_report(scenarios: dict[str, Path], logs: dict[str, str | None], di
     """(the scenarios whose interface commands fail, the report lines).
 
     A scenario with an `input` line (its text from `texts`, default its file) must have a stored file in `directory`
-    equal to the decoded run. A scenario without one must have no stored file and its run no record. A stored file
+    equal to the decoded run, less the lines of the kind COMMANDS_LEFT_OUT names for it (which it must have). A scenario without one must have no stored file and its run no record. A stored file
     with no scenario (among `known`, default every scenario file) fails too.
     """
     known = set(scenario_files()) if known is None else known
@@ -1699,6 +1702,15 @@ def interface_report(scenarios: dict[str, Path], logs: dict[str, str | None], di
                 differing.append(name)
                 lines.append(f"DIFF {name} has no stored interface commands in {relative}")
                 continue
+            if got is not None and name in COMMANDS_LEFT_OUT:
+                kind, reason = COMMANDS_LEFT_OUT[name]
+                kept = [line for line in got.splitlines(keepends=True) if line.split(" ")[1:2] != [kind]]
+                if len(kept) == len(got.splitlines()):
+                    differing.append(name)
+                    lines.append(f"DIFF {name} has no {kind} line to leave out: remove its COMMANDS_LEFT_OUT entry")
+                    continue
+                lines.append(f"left {name} interface: {len(got.splitlines()) - len(kept)} {kind} line(s): {reason}")
+                got = "".join(kept)
             diff = interface_difference(stored.read_text(), got) if got is not None else f"the run wrote no {COMMANDS_FILE}"
             if diff:
                 differing.append(name)

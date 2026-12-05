@@ -1276,6 +1276,7 @@ map,game,shared_write,Game::victoryConditions,4
 map,game,shared_write,Unit::flags,3
 map,game,shared_write,Vec3::x,2
 map,game,shared_write,Vec3::z,2
+map,harness,call,HarnessZeroVec3,1
 map,los_radar,call,GetMapCell,1
 map,los_radar,call,GetMapCellAtPosition,1
 map,los_radar,call,StringRef::Assign,1

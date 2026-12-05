@@ -2114,11 +2114,9 @@ enum {
     UNIT_HEAD = 0xa2,
     ORDER_KIND = 0x4,
     ORDER_TABLE_STRIDE = 0x19,
-    ORDER_TABLE_NAME = 0x15,
     ORDER_LINK = 0x12,
     ORDER_NEXT = 0x4a,
     ORDER_ATTACHED = 0x52,
-    FX_SOURCE = 0x4,
     PATHORDER_FLAGS = 0x8,
     PATHORDER_REF = 0x16,
     AIRMANEUVER_FLAGS = 0x8,
@@ -3051,29 +3049,6 @@ static void NumberUnitHeap(unsigned char* units, unsigned count)
 
 extern Elem_0043c390* g_missionOrderTableBegin;
 
-static const char* OrderKindName(unsigned order)
-{
-    return (const char*)ReadU32At((unsigned)g_missionOrderTableBegin + *(const unsigned char*)(order + ORDER_KIND) * ORDER_TABLE_STRIDE, ORDER_TABLE_NAME);
-}
-
-static int OrderPosYUnset(unsigned order)
-{
-    static const char* const kinds[] = { "MobileBuild", "VTOL_MobileBuild", "Reclaim", "VTOL_Reclaim" };
-    const char* name = OrderKindName(order);
-    for (unsigned i = 0; name != NULL && i < sizeof(kinds) / sizeof(kinds[0]); i++) {
-        if (strcmp(name, kinds[i]) == 0)
-            return 1;
-    }
-    return 0;
-}
-
-static int FxPosYUnset(unsigned fx)
-{
-    unsigned order = ReadU32At(fx, FX_SOURCE);
-    const char* name = order != 0 ? OrderKindName(order) : NULL;
-    return name != NULL && (strcmp(name, "VTOL_MobileBuild") == 0 || strcmp(name, "VTOL_Reclaim") == 0);
-}
-
 static void VisitOrders(unsigned char* units, unsigned count)
 {
     char path[96];
@@ -3090,8 +3065,7 @@ static void VisitOrders(unsigned char* units, unsigned count)
                 if (s_dumpNow)
                     sprintf(path, "units[%u].%s[%u]", i, which == 0 ? "list" : "list2", n);
                 VisitElement(path, (const unsigned char*)order, &kOrderTable);
-                if (!OrderPosYUnset(order))
-                    VisitElement(path, (const unsigned char*)order, &kOrderPosYTable);
+                VisitElement(path, (const unsigned char*)order, &kOrderPosYTable);
                 order = ReadU32At(order, ORDER_NEXT);
             }
             HashByte(0);
@@ -3167,8 +3141,7 @@ static void VisitFx()
             flags = *(const unsigned short*)(fx + PATHORDER_FLAGS);
             DumpElement(path, (const unsigned char*)fx, &kPathOrderTable);
             VisitElement(path, (const unsigned char*)fx, &kPathOrderRefTable);
-            if (!FxPosYUnset(fx))
-                DumpElement(path, (const unsigned char*)fx, &kPathOrderPosYTable);
+            DumpElement(path, (const unsigned char*)fx, &kPathOrderPosYTable);
             if (flags & 0x40)
                 DumpElement(path, (const unsigned char*)fx, &kPathOrderHeadingTable);
             if (flags & 1)
@@ -5588,12 +5561,6 @@ void ViewHostUnitAccount(const unsigned char* unit, float out[4])
 int ViewHostOrderDrawMask(unsigned kind)
 {
     return (int)ReadU32At((unsigned)g_missionOrderTableBegin + kind * ORDER_TABLE_STRIDE, 0xc);
-}
-
-int ViewHostOrderPosYUnset(const unsigned char* order)
-{
-    const char* name = OrderKindName((unsigned)order);
-    return name != NULL && (strcmp(name, "Reclaim") == 0 || strcmp(name, "VTOL_Reclaim") == 0);
 }
 
 const ViewWeaponsReport* ViewHostWeaponsReport(void)

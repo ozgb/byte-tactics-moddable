@@ -651,6 +651,11 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
     int rebuild = RdI(state, 4) == 0;
     int still;
     int n = 0;
+    int noShadow;
+    int structure;
+    int silhouette;
+    int depthPlane;
+    int vehicle;
     if (s_featureType != 0)
         sprintf(key, "f%d", s_featureSpot);
     else
@@ -680,7 +685,19 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
         attrs[n++] = 'z';
     if (RdS(owner, 166) != 0)
         attrs[n++] = 'u';
-    if ((typeFlags & 0x2000000) != 0)
+    noShadow = (typeFlags & 0x2000000) != 0;
+    if (kind[0] == 'm') {
+        structure = (flags & 0x20000000) != 0;
+        silhouette = (typeFlags & 0x40000000) != 0;
+        if (rebuild)
+            depthPlane = (RdU8(owner, 276) & 1) != 0 || *(const float*)(owner + 260) != 0.0f;
+        else
+            depthPlane = picture != 0 && RdP(picture, 20) != 0;
+        vehicle = depthPlane ? !silhouette && !structure : !structure || silhouette;
+        if ((RdU8(g_game, GAME_VISUAL_FLAGS) & 4) == 0 || (vehicle && (RdU8(g_game, GAME_VISUAL_FLAGS) & 8) == 0))
+            noShadow = 1;
+    }
+    if (noShadow)
         attrs[n++] = 'n';
     if ((typeFlags & 0x40000000) != 0)
         attrs[n++] = 'h';
@@ -695,6 +712,8 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
     attrs[n] = '\0';
     DlPutRaw(" ");
     DlPutRaw(attrs);
+    if (attrs[n - 1] == 'r')
+        DlWatchKept((const void* const*)(state + 16));
 }
 
 static void ModelItem(const DlSurface* d, const char* kind, const char* owner, const char* state)

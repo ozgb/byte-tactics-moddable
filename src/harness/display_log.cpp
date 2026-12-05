@@ -358,6 +358,7 @@ static int FindByBlock(const void* block)
 }
 
 static void RetireTargets(const unsigned char* base);
+static int RetiredTargetNamed(int name);
 
 static void RemoveRegion(int index)
 {
@@ -377,7 +378,7 @@ static int SurfaceNameTaken(int name, int index)
         if (i != index && s_regions[i].live != 0 && s_regions[i].surface != 0 && s_regions[i].name == name)
             return 1;
     }
-    return 0;
+    return RetiredTargetNamed(name);
 }
 
 static int UniqueSurfaceName(int name, int index)
@@ -867,6 +868,16 @@ static void RetireTargets(const unsigned char* base)
         if (s_targets[i].base == base)
             s_targets[i].retired = 1;
     }
+}
+
+static int RetiredTargetNamed(int name)
+{
+    int i;
+    for (i = 0; i < s_targetCount; i++) {
+        if (s_targets[i].retired != 0 && s_targets[i].name == name)
+            return 1;
+    }
+    return 0;
 }
 
 static int NewNode(int x0, int y0, int x1, int y1, int layer, int next)

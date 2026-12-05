@@ -285,6 +285,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
-`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 131 scenarios, `displaylists`, `views` and `frames` 34 and `commands` 31).
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 133 scenarios, `displaylists`, `views` and `frames` 36 and `commands` 33).
 
 A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

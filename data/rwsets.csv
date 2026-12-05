@@ -49562,7 +49562,6 @@ address,function,file,kind,target
 ,FillOrderRows,src/harness/view_fill.cpp,call,UnitIdPlusOne
 ,FillOrderRows,src/harness/view_fill.cpp,call,UnitOf
 ,FillOrderRows,src/harness/view_fill.cpp,call,ViewHostOrderDrawMask
-,FillOrderRows,src/harness/view_fill.cpp,call,ViewHostOrderPosYUnset
 ,FillOrderRows,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,FillOrderRows,src/harness/view_fill.cpp,deref_write,*unsigned int
 ,FillOrderRows,src/harness/view_fill.cpp,field_write,ViewOrder::buildDefIndex
@@ -50899,10 +50898,6 @@ address,function,file,kind,target
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_pathOrderVtable
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_pointMarkerVtable
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_ringApproachVtable
-,FxPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,FxPosYUnset,src/harness/harness.cpp,call,ReadRefAt
-,FxPosYUnset,src/harness/harness.cpp,call,strcmp
-,FxPosYUnset,src/harness/harness.cpp,function,
 ,GafCurrentDuration,src/graphics/gaf.cpp,field_read,GafDurationEntry::value
 ,GafCurrentDuration,src/graphics/gaf.cpp,field_read,GafSequencePlayerSigned::index
 ,GafCurrentDuration,src/graphics/gaf.cpp,field_read,GafSequencePlayerSigned::src
@@ -63158,19 +63153,9 @@ address,function,file,kind,target
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,field_read,OrderTableEntry::flags
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,function,
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,global_maybe_written,g_missionOrderTableVec
-,OrderKindName,src/harness/harness.cpp,call,BlockVector::Begin
-,OrderKindName,src/harness/harness.cpp,call,LoadNativeIfLoadData
-,OrderKindName,src/harness/harness.cpp,call,ReadU32At
-,OrderKindName,src/harness/harness.cpp,deref_read,*unsigned char
-,OrderKindName,src/harness/harness.cpp,function,
-,OrderKindName,src/harness/harness.cpp,global_maybe_written,g_missionOrderTableVec
 ,OrderOfOffset,src/movement/movement_targets.cpp,call,get
 ,OrderOfOffset,src/movement/movement_targets.cpp,field_write,Ref<Order>::offset
 ,OrderOfOffset,src/movement/movement_targets.cpp,function,
-,OrderPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,OrderPosYUnset,src/harness/harness.cpp,call,strcmp
-,OrderPosYUnset,src/harness/harness.cpp,function,
-,OrderPosYUnset,src/harness/harness.cpp,global_read,kinds@OrderPosYUnset
 ,OrderTableEntry::operator!=,src/orders/order_type_entry.h,function,
 ,OrderTableEntry::operator<,src/orders/order_type_entry.h,function,
 ,OrderTableEntry::operator==,src/orders/order_type_entry.h,function,
@@ -77971,9 +77956,6 @@ address,function,file,kind,target
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,deref_read,*int
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,function,
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,global_maybe_written,g_missionOrderTableVec
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,strcmp
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,function,
 ,ViewHostPose,src/harness/harness.cpp,call,PrPose
 ,ViewHostPose,src/harness/harness.cpp,function,
 ,ViewHostRef,src/harness/harness.cpp,call,RefAbs
@@ -78344,7 +78326,6 @@ address,function,file,kind,target
 ,VisitFx,src/harness/harness.cpp,call,DumpU32
 ,VisitFx,src/harness/harness.cpp,call,EndSection
 ,VisitFx,src/harness/harness.cpp,call,FxClassOf
-,VisitFx,src/harness/harness.cpp,call,FxPosYUnset
 ,VisitFx,src/harness/harness.cpp,call,HashByte
 ,VisitFx,src/harness/harness.cpp,call,HashU32
 ,VisitFx,src/harness/harness.cpp,call,ReadU32At
@@ -78512,7 +78493,6 @@ address,function,file,kind,target
 ,VisitOrders,src/harness/harness.cpp,call,EndSection
 ,VisitOrders,src/harness/harness.cpp,call,HashByte
 ,VisitOrders,src/harness/harness.cpp,call,HashU32
-,VisitOrders,src/harness/harness.cpp,call,OrderPosYUnset
 ,VisitOrders,src/harness/harness.cpp,call,ReadRefAt
 ,VisitOrders,src/harness/harness.cpp,call,UnitIsLive
 ,VisitOrders,src/harness/harness.cpp,call,VisitElement

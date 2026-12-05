@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/orders-air-fights.txt
 game_seed 416
 crt_seed 1416
 view_seed 2416
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 acfc3da8332a54b9 9f03438d7d5ca28c 73c3ef107ddf30f5
 2 ba140b5baecd3d40 ee7f7ede77eb8516 e9f0b5f3742adf19
 3 b9033a5af43aafbf aae2b376bd5423df 62fc3418742adf19

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/sensors-los-off.txt
 game_seed 407
 crt_seed 1407
 view_seed 2407
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 9324259721710834 05c227e8d1a5ef35 520f92f64d125d24
 2 c7d0c6872f03c50a c862c1242238fc75 7013ac33eafb410b
 3 450463aa344b8915 2a1838264e5dae23 c32a7410eafb410b

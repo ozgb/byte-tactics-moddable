@@ -261,6 +261,19 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "369a44c704efcb474b7acff71214afae13d76eac204611a076ae9585521f925c"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "319b6e2adb272ca10fb5d9d5390b5d3a81cf9e4fb50db55dd0c7980455a7000c"]]
   ]},
+ {"name": "view-follow-held-shot",
+  "calls": [
+   ["draw", "raster/view-follow-held-shot.txt", "90"],
+   ["draw", "raster/view-follow-held-shot.txt", "110"],
+   ["draw", "raster/view-follow-held-shot.txt", "130"],
+   ["draw", "raster/view-follow-held-shot.txt", "145"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "61e499fde763086ad89306f7850a0da5ce4da7025e636cfa29ddcdc546a27716"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "1b51460ae966fba1e61f7cabcfa158ae1b77ba7858ff52c785002694116d710b"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "f3817d3ef61bed6133f0b0c9adf42262f85909857753f3142563b42ecd2b786a"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "63e1d92ae304f493584c73bd8ed3780613055ceb032e2bd3b5b051f2d12eebe5"]]
+  ]},
  {"name": "view-follow-structure",
   "calls": [
    ["draw", "raster/view-follow-structure.txt", "60"],

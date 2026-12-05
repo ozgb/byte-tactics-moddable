@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/quad-fox-holes.txt
 game_seed 156
 crt_seed 1156
 view_seed 2156
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 4804d6c3d75b3233 03fee1bc4b4470ab 4370bce30706f587
 2 c4753df7ef5317f2 ce8fefd025d06796 ee4071ae4df1c3b0
 3 b2c7c9a1614ea0f4 0e5cd6e94cb7c728 37f019b54df1c3b0

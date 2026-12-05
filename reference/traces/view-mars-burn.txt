@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/view-mars-burn.txt
 game_seed 5002
 crt_seed 6002
 view_seed 7002
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 28faf4365df871db 17d03ddd16afdaa5 c6dcec13174e1d91
 2 150fa863d56b6d35 fc84b1c4ab362cb2 2bc7c0341c031d97
 3 752342f6dd203df0 92ec4069ce5fbf97 cf892b351c031d97

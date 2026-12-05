@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/mission-build-unit.txt
 game_seed 463
 crt_seed 1463
 view_seed 2463
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 924c87fd6d73dc32 6d96afc211f670ec da229ca797b76885
 2 f041b483b47dcbe3 ad21e5b4a510044c b316ea4a7a14a463
 3 3d7b3910bd642500 b323972525feb582 37060e0e95ee4ed3

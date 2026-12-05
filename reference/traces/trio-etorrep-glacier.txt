@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/trio-etorrep-glacier.txt
 game_seed 142
 crt_seed 1142
 view_seed 2142
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 7c6bbf0e6312ad75 b7f466df59659d39 2abde0bf07179823
 2 441e44834af4dbbb b1e868e8d8168d20 1d3d57e1a7317511
 3 bb49af666ce76fb6 a42d20eb4598d648 bb2f7db4a7317511

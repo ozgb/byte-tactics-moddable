@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/duel-pass-dark.txt
 game_seed 128
 crt_seed 1128
 view_seed 2128
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 d818b9f04ea161db 85307277d4bd51a2 6bef687d3fce48e7
 2 b6e7dfa7853beb1d f43ebf283394a3cc db99ccaecd6079ae
 3 dc8ec82be198ecf0 34d961c23ebd77ab 77ebca75cd6079ae

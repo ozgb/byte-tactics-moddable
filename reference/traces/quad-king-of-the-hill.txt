@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/quad-king-of-the-hill.txt
 game_seed 163
 crt_seed 1163
 view_seed 2163
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 1a0ce900d9a998de 1ab6e86d06e034a0 ec7698635e6e66dc
 2 f19db4de4d7a04c4 3bd63d60d040a79a 371197ed3d170ce3
 3 d1edee8f650d77ec 8ebe18df391747ba 768811123d170ce3

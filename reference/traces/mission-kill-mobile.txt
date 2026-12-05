@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/mission-kill-mobile.txt
 game_seed 462
 crt_seed 1462
 view_seed 2462
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 99bdbf4a719002c9 22b6dd40bac283e0 2ac3eabf2ea3ae6f
 2 0cda7c4d3c2c3281 34694d1ab1ec5ab3 d35b7219fd58a504
 3 b8b4fa2440a139fc 617396e204b5bffa 04b519bd33dca504

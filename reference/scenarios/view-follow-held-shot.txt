@@ -1,0 +1,27 @@
+# A selected Big Bertha is followed by the camera (t) while it fires one shell at a Core kbot: the camera follows the shell, then stays where it lands for the shell's hold time; 150 ticks.
+game_seed 5025
+crt_seed 6025
+view_seed 7025
+map The Pass
+start_positions fixed
+ticks 150
+player0.controller human
+player0.side Arm
+player0.energy 5000
+player1.controller ai
+player1.side Core
+console 1 +now Film Chris Include Reload Assert
+console 2 +atm
+console 2 +atm
+console 3 +noenergy 0 5000
+console 3 +los
+console 1 +iface 1
+spawn 2 0 ARMBRTHA 600 300
+spawn 2 1 CORAK 600 600
+spawn 2 1 CORAK 620 620
+input 10 mouse move 432 300
+input 11 mouse left down 432 300
+input 12 mouse left up 432 300
+input 20 char t
+order 30 0:ARMBRTHA:1 attack 1:CORAK:1
+frames 90 110 130 145

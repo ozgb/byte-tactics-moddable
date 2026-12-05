@@ -376,6 +376,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | view-defeat | The Pass | 2 | 100 | `+ilose` ends the match at tick 30 and the run goes on for 12 frames: the commander's explosion and the defeat banner, in frames |
 | view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
 | view-fog-edges | Slated Fate | 2 | 515 | A lava map: scrolling several steps, a thermal vent's plume, the fog copies at the map's left and top edges and, after `+edge 0 0`, at its right and bottom edges, camera slots never saved, a unit entering the view moving, in frames |
+| view-follow-held-shot | The Pass | 2 | 150 | The camera follows a selected Big Bertha's shell and stays where it lands for the shell's hold time, in frames |
 | view-follow-structure | The Pass | 2 | 200 | The camera follows a selected laser tower that shoots, in frames |
 | view-los-off-shots | The Pass | 2 | 200 | With line of sight off: smoke and nano beams in view, lightning, and shells of colour 1, in frames |
 | view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
@@ -511,6 +512,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
+| view-follow-held-shot | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
 | view-los-off-shots | judged | - |
 | view-mars-burn | judged | - |

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/orders-factory.txt
 game_seed 302
 crt_seed 1302
 view_seed 2302
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 2f0ec750da6b7194 f0ab96196f564f3d acf3b05b9a65ed51
 2 7548758ff30abac5 dd643499bbe1451d cb1121326048d5f0
 3 77b07fe075783112 0fa1ce068b037d61 c3d41d096048d5f0

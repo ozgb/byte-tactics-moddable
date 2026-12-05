@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/orders-tier2-spider.txt
 game_seed 414
 crt_seed 1414
 view_seed 2414
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8348ced10575cb3f ea2b7ab33933a123 93a463c5e1da19eb
 2 01be036d728350de 3396a6f4f09ad09b fed6b9fd94e03e5a
 3 6646b9a23642de42 a20e9582e527d1dd 4ef3041494e03e5a

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/orders-build-patrol.txt
 game_seed 202
 crt_seed 1202
 view_seed 2202
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 c6e3a7a0ab61928f 236c507a3644e689 f96d5b46327b42cf
 2 d280c1ffec7dcd66 007115f7a59e7af9 a74a894d954aaf3e
 3 a1f8b415cc5bc17d 78e81c81e9fac746 31cea454954aaf3e

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/allied-victory.txt
 game_seed 435
 crt_seed 1435
 view_seed 2435
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 d18fed57d5f9a552 2a327f42d6a62b51 bef05b2915aa7d7b
 2 d7cbfcd2d809f9a9 fa5c9fe1e3270752 aa127e5d1771f500
 3 3db535d192a0c4a3 1338961a4f0ea9ed f0590d8a1771f500

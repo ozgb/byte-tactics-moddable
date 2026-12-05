@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 6fbefac7a15d675b4c89d8b1d22b367e130269dd
+commit 4860245b9bf073649f60b621b5fe40748c82b9ee
 scenario reference/scenarios/mission-capture.txt
 game_seed 464
 crt_seed 1464
 view_seed 2464
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 0b0cc271fe70bc73 406beff5f79761be 9ec914cff819549e
 2 96b0c47a78aa95ee b604c5896fd83876 affa804ba3dd2bca
 3 e3bc9bfc156a92a4 eeeeebe3e3443a4f ec86ef08cfd2d2b5

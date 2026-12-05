@@ -557,7 +557,7 @@ static void FillOrderRows(ViewOrder* rows, unsigned* flagRows, const unsigned ch
         rows[n].count = (unsigned short)R32(order, ORDER_COUNT);
         rows[n].created = R32(order, ORDER_CREATED);
         rows[n].x = RI32(order, ORDER_X);
-        rows[n].y = ViewHostOrderPosYUnset(order) != 0 ? 0 : RI32(order, ORDER_Y);
+        rows[n].y = RI32(order, ORDER_Y);
         rows[n].z = RI32(order, ORDER_Z);
         flagRows[n] = R32(order, ORDER_FLAGS);
         order = RRef(order, ORDER_NEXT);

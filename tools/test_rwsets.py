@@ -3,6 +3,8 @@
     uv run tools/test_rwsets.py
 """
 
+import io
+import os
 import re
 import shutil
 import subprocess
@@ -518,6 +520,18 @@ class ConfigureTest(unittest.TestCase):
         patch = mock.patch.object(rwsets, "ROOT", self.root)
         patch.start()
         self.addCleanup(patch.stop)
+        environment = mock.patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        for name in ("BT_NO_ORIG", "BT_NO_GHIDRA", "BT_NO_ZLIB"):
+            os.environ.pop(name, None)
+        messages = mock.patch("sys.stderr", new_callable=io.StringIO)
+        self.stderr = messages.start()
+        self.addCleanup(messages.stop)
+
+    def original(self):
+        (self.root / "orig").mkdir()
+        (self.root / "orig" / "TotalA.exe").write_bytes(b"MZ")
 
     def configured(self, name, compile_only):
         build = self.root / name
@@ -549,12 +563,66 @@ class ConfigureTest(unittest.TestCase):
         rwsets.configure(Path("relative"))
         self.assertEqual(self.cache(build)["BT_COMPILE_ONLY"], "OFF")
 
-    def test_a_new_directory_is_compile_only(self):
+    def configure_recording(self, build):
+        with mock.patch.object(rwsets.subprocess, "run", wraps=subprocess.run) as run:
+            rwsets.configure(build)
+        return run.call_args.args[0], run.call_args.kwargs["env"]
+
+    def test_a_new_directory_without_the_original_is_compile_only(self):
         build = self.root / "new"
-        rwsets.configure(build)
+        _, env = self.configure_recording(build)
         cache = self.cache(build)
         self.assertEqual(cache["BT_COMPILE_ONLY"], "ON")
         self.assertEqual(cache["CMAKE_EXPORT_COMPILE_COMMANDS"], "ON")
+        self.assertEqual([env[n] for n in ("BT_NO_ORIG", "BT_NO_GHIDRA", "BT_NO_ZLIB")], ["1", "1", "1"])
+        self.assertEqual(self.stderr.getvalue(), "")
+
+    def test_a_link_to_a_missing_original_is_no_original(self):
+        (self.root / "orig").mkdir()
+        (self.root / "orig" / "TotalA.exe").symlink_to(self.root / "nowhere")
+        build = self.root / "new"
+        rwsets.configure(build)
+        self.assertEqual(self.cache(build)["BT_COMPILE_ONLY"], "ON")
+
+    def test_a_new_directory_beside_the_original_is_a_game_build(self):
+        self.original()
+        build = self.root / "new"
+        command, env = self.configure_recording(build)
+        cache = self.cache(build)
+        self.assertEqual(cache["BT_COMPILE_ONLY"], "OFF")
+        self.assertEqual(cache["CMAKE_EXPORT_COMPILE_COMMANDS"], "ON")
+        self.assertIn("CMAKE_TOOLCHAIN_FILE", cache)
+        self.assertIn("build.ninja", [p.name for p in build.iterdir()])
+        self.assertIsNone(env)
+        self.assertFalse([a for a in command if "BT_" in a])
+        self.assertEqual(self.stderr.getvalue(), "")
+
+    def test_a_compile_only_directory_beside_the_original_is_reported_and_kept(self):
+        self.original()
+        build = self.configured("stale", "ON")
+        rwsets.configure(build)
+        self.assertEqual(self.cache(build)["BT_COMPILE_ONLY"], "ON")
+        self.assertIn("compile-only", self.stderr.getvalue())
+        self.assertIn("-DBT_COMPILE_ONLY=OFF", self.stderr.getvalue())
+
+    def test_a_compile_only_directory_with_a_database_is_reported_once(self):
+        self.original()
+        build = self.configured("stale", "1")
+        (build / "compile_commands.json").write_text("[]")
+        before = (build / "CMakeCache.txt").read_text()
+        with mock.patch.object(rwsets.subprocess, "run") as run:
+            rwsets.compile_commands(build, [])
+            rwsets.compile_commands(build, [])
+        run.assert_not_called()
+        self.assertEqual((build / "CMakeCache.txt").read_text(), before)
+        self.assertEqual(self.stderr.getvalue().count("compile-only"), 1)
+
+    def test_a_game_directory_is_not_reported(self):
+        self.original()
+        build = self.configured("game", "OFF")
+        rwsets.configure(build)
+        rwsets.database(build)
+        self.assertEqual(self.stderr.getvalue(), "")
 
 
 class SimMapTest(unittest.TestCase):

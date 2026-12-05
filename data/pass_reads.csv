@@ -101,9 +101,9 @@ players,PathExtra::pendingFree,pathfinding,Pathfinder::Cancel,same-record,3,long
 players,PathPending::nextRequester,pathfinding,Pathfinder::Cancel,other-record,3,long-greenhaven-8p@11430
 players,PathPending::nextUnit,pathfinding,Pathfinder::Cancel,other-record,1,long-greenhaven-8p@27900
 players,PathPending::requester,pathfinding,Pathfinder::Cancel,other-record,3,long-greenhaven-8p@11430
-players,PlayerAI::builders,ai,ScoutTimer::OnTimer,other-record,84,ai-react@90
-players,PlayerAI::centre,ai,FindBuildPosition,other-record,85,ai-react@90
-players,PlayerAI::centre,ai,ScoutTimer::OnTimer,other-record,97,ai-antinuke-intercept@30
+players,PlayerAI::builders,ai,ScoutTimer::OnTimer,other-record,83,ai-react@90
+players,PlayerAI::centre,ai,FindBuildPosition,other-record,84,ai-react@90
+players,PlayerAI::centre,ai,ScoutTimer::OnTimer,other-record,96,ai-antinuke-intercept@30
 players,PlayerAI::centre,ai,SquadScoutTimer::OnTimer,other-record,25,ai-antinuke-intercept@30
 players,PlayerAI::lastTick,ai,UpdatePlayerAI,other-record,125,ai-antinuke-intercept@30
 players,PlayerAI::searchRadius,ai,FindBuildPosition,other-record,30,console-edge@90
@@ -278,7 +278,7 @@ players,unknown_1cd9,players,CountCombatPlayers,same-record,1,allied-victory@30
 players.los,InitPlayerSlot: operator new unsigned char,los_radar,AddLineOfSight,same-record,2,mission-timer@176
 players.los,InitPlayerSlot: operator new unsigned char,los_radar,RemoveLineOfSight,same-record,25,mission-build-unit@1
 players.los,LoadBattleAssets: GameAllocIgnoreTag LosRadar region,los_radar,RemoveLineOfSight,same-record,25,mission-build-unit@1
-players.los,LoadBattleAssets: GameAllocIgnoreTag LosRadar region,los_radar,UpdateLineOfSight,same-record,67,mission-build-unit@1
+players.los,LoadBattleAssets: GameAllocIgnoreTag LosRadar region,los_radar,UpdateLineOfSight,same-record,66,mission-build-unit@1
 players.los,LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,los_radar,RevealAroundUnit,same-record,24,mission-build-unit@1
 players.los,bits_14281,los_radar,RemoveLineOfSight,same-record,17,mission-build-unit@1
 players.los,bits_14281,los_radar,RevealAroundUnit,same-record,2,view-los-off-shots@44
@@ -476,7 +476,7 @@ tail,FrameTimers::acc,game,RunGameSteps,same-record,128,ai-antinuke-intercept@1
 tail,SimEventsCreate: GameAllocIgnoreTag SimEventQueue,presentation,DrainSimEvents,same-record,6,console-burnall-big-map@1
 tail,bits_14281,los_radar,RemoveLineOfSight,same-record,13,mission-build-unit@136
 tail,bits_142f1,los_radar,RemoveLineOfSight,same-record,16,mission-build-unit@136
-tail,bits_142f1,players,UpdateBlink,same-record,29,view-follow-held-shot@24
+tail,bits_142f1,players,UpdateBlink,same-record,28,view-follow-structure@24
 tail,pad_38d81,game,RunGameSteps,same-record,128,ai-antinuke-intercept@1
 tail,unknown_1b8e,seams,WorldPlayerInfo,same-record,4,share-all@1
 units,AddOrder: new Order,orders,OrdersApply,other-record,10,view-fleet@126
@@ -581,9 +581,9 @@ units,ModelState::bitmap,scripts,GetPieceOffset,other-record,30,save-targets@21
 units,ModelState::bitmap,scripts,GetPieceOffset,same-record,1,view-fleet@55
 units,ModelState::bitmap,scripts,PoseModel,other-record,11,view-fleet@5
 units,ModelState::bitmap,scripts,RestorePieceVertices,other-record,27,mission-passes-x@5
-units,ModelState::bitmap,scripts,UnitScript::GetPieceRotation,other-record,63,mission-kill-mobile@1
+units,ModelState::bitmap,scripts,UnitScript::GetPieceRotation,other-record,64,mission-kill-mobile@1
 units,ModelState::bitmap,scripts,UnitScript::GetPieceTranslation,other-record,24,ui-scroll-groups@46
-units,ModelState::bitmap,scripts,UnitScript::SetPieceRotation,other-record,63,mission-kill-mobile@1
+units,ModelState::bitmap,scripts,UnitScript::SetPieceRotation,other-record,64,mission-kill-mobile@1
 units,ModelState::bitmap,scripts,UnitScript::SetPieceTranslation,other-record,26,mission-passes-z@1
 units,ModelState::bitmap,scripts,UnitScript::SetPieceVisible,other-record,5,mission-kill-of-type@3
 units,ModelState::bitmap,weapons,StartExplodePiece,other-record,3,mission-kill-mobile@180
@@ -592,7 +592,7 @@ units,ModelState::cacheDrawCount,scripts,GetPieceOffset,other-record,42,view-fle
 units,ModelState::cacheDrawCount,scripts,PoseModel,other-record,3,mission-build-unit@33
 units,ModelState::cacheDrawCount,scripts,RestorePieceVertices,other-record,25,view-los-off-shots@7
 units,ModelState::cacheDrawCount,scripts,UnitScript::EmitSfx,other-record,5,view-fleet@7
-units,ModelState::cacheDrawCount,scripts,UnitScript::GetPieceRotation,other-record,41,mission-build-unit@2
+units,ModelState::cacheDrawCount,scripts,UnitScript::GetPieceRotation,other-record,42,mission-build-unit@2
 units,ModelState::cacheDrawCount,scripts,UnitScript::GetPieceTranslation,other-record,19,mission-timer@2
 units,ModelState::cacheDrawCount,scripts,UnitScript::SetPieceCached,other-record,50,mission-build-unit@2
 units,ModelState::cacheDrawCount,scripts,UnitScript::SetPieceRotation,other-record,23,view-fleet@10
@@ -639,7 +639,7 @@ units,ModelState::pieces,scripts,GetPieceOffset,same-record,21,view-fleet@64
 units,ModelState::pieces,scripts,RestorePieceVertices,other-record,24,view-fleet@5
 units,ModelState::pieces,scripts,RestorePieceVertices,same-record,2,long-greenhaven-8p@24796
 units,ModelState::pieces,scripts,UnitScript::EmitSfx,other-record,11,view-fleet@7
-units,ModelState::pieces,scripts,UnitScript::GetPieceRotation,other-record,76,mission-build-unit@1
+units,ModelState::pieces,scripts,UnitScript::GetPieceRotation,other-record,77,mission-build-unit@1
 units,ModelState::pieces,scripts,UnitScript::GetPieceTranslation,other-record,55,mission-build-unit@1
 units,ModelState::pieces,scripts,UnitScript::SetPieceCached,other-record,50,mission-build-unit@2
 units,ModelState::pieces,scripts,UnitScript::SetPieceRotation,other-record,66,mission-build-unit@1
@@ -715,9 +715,9 @@ units,MovementNewRingApproach: new RingApproach,movement,MovementApply,other-rec
 units,MovementNewRingApproach: new RingApproach,movement,RingApproach::ContainsUnit,other-record,4,sensors-los-off@3513
 units,MovementNewRingApproach: new RingApproach,movement,SubmitRepath,other-record,1,long-great-divide-2p@29345
 units,NewUnitScript: new UnitScript,scripts,CobScript::AnimatePieces,other-record,16,mission-build-unit@1
-units,NewUnitScript: new UnitScript,scripts,CobScript::QueryScript,other-record,43,load-targets@1
+units,NewUnitScript: new UnitScript,scripts,CobScript::QueryScript,other-record,42,load-targets@1
 units,NewUnitScript: new UnitScript,scripts,CobScript::QueryScript,same-record,1,mission-radius@2280
-units,NewUnitScript: new UnitScript,scripts,CobScript::QueryScriptByIndex,other-record,42,load-targets@1
+units,NewUnitScript: new UnitScript,scripts,CobScript::QueryScriptByIndex,other-record,41,load-targets@1
 units,NewUnitScript: new UnitScript,scripts,CobScript::QueryScriptByIndex,same-record,1,mission-radius@2280
 units,NewUnitScript: new UnitScript,scripts,CobScript::RunScripts,other-record,102,load-midgame@1
 units,NewUnitScript: new UnitScript,scripts,CobScript::RunThread,other-record,99,load-midgame@1
@@ -969,7 +969,7 @@ units,Piece::acceleration,scripts,CobScript::AnimatePieces,same-record,9,ui-scro
 units,Piece::active,scripts,CobScript::AnimatePieces,other-record,84,load-midgame@1
 units,Piece::move,scripts,CobScript::AnimatePieces,other-record,47,mission-kill-of-type@3
 units,Piece::move,scripts,CobScript::AnimatePieces,same-record,8,ui-scroll-groups@87
-units,Piece::moveSpeed,scripts,CobScript::AnimatePieces,other-record,76,mission-build-unit@1
+units,Piece::moveSpeed,scripts,CobScript::AnimatePieces,other-record,75,mission-build-unit@1
 units,Piece::moveSpeed,scripts,CobScript::AnimatePieces,same-record,7,ui-scroll-groups@87
 units,Piece::moveSpeed,scripts,CobScript::RunThread,other-record,24,mission-kill-of-type@3
 units,Piece::spin,scripts,CobScript::AnimatePieces,other-record,40,mission-timer@51
@@ -1195,13 +1195,13 @@ units,Unit::f2c,weapons,WeaponCanReachPos,other-record,2,view-los-off-shots@91
 units,Unit::f48,weapons,UpdateUnitWeapons,other-record,50,mission-timer@51
 units,Unit::f48,weapons,UpdateUnitWeapons,same-record,62,conditions-shore-to-shore@6
 units,Unit::f_1f,orders,StandingFireOrder,other-record,1,orders-tier2-core@15
-units,Unit::f_1f,targeting,GetWeaponTargetPos,other-record,33,load-targets@1
+units,Unit::f_1f,targeting,GetWeaponTargetPos,other-record,32,load-targets@1
 units,Unit::f_1f,targeting,Unit::ChooseWeapon,other-record,12,edges-economy-targeting@42
-units,Unit::f_1f,weapons,FireBallisticProjectile,other-record,11,view-mars-burn@13
+units,Unit::f_1f,weapons,FireBallisticProjectile,other-record,10,view-mars-burn@13
 units,Unit::f_1f,weapons,FireDroppedWeapon,other-record,2,view-fleet@302
 units,Unit::f_1f,weapons,FireLineOfSightProjectile,other-record,28,view-los-off-shots@22
 units,Unit::f_1f,weapons,FireLineOfSightWeapon,other-record,7,view-los-off-shots@38
-units,Unit::f_1f,weapons,FireTurretWeapon,other-record,34,view-fleet@8
+units,Unit::f_1f,weapons,FireTurretWeapon,other-record,33,view-fleet@8
 units,Unit::f_1f,weapons,FireVLaunchProjectile,other-record,5,mission-radius@1644
 units,Unit::f_1f,weapons,FireVLaunchWeapon,other-record,5,mission-radius@1644
 units,Unit::f_1f,weapons,InitUnitWeaponSlots,other-record,27,mission-timer@51
@@ -1227,7 +1227,7 @@ units,Unit::f_57,orders,StandingFireOrder,other-record,4,orders-air-repair@15
 units,Unit::f_57,weapons,InitUnitWeaponSlots,other-record,26,ui-build-menu@87
 units,Unit::f_57,weapons,Unit::ClaimWeapons,other-record,32,mission-capture@1
 units,Unit::f_57,weapons,Unit::ClaimWeapons,same-record,62,conditions-shore-to-shore@6
-units,Unit::f_57,weapons,Unit::ReleaseWeapons,other-record,89,mission-capture@1
+units,Unit::f_57,weapons,Unit::ReleaseWeapons,other-record,88,mission-capture@1
 units,Unit::f_57,weapons,Unit::ReleaseWeapons,same-record,4,units-transport-ship@89
 units,Unit::f_57,weapons,UpdateUnitWeapons,other-record,93,load-midgame@1
 units,Unit::f_57,weapons,UpdateUnitWeapons,same-record,62,conditions-shore-to-shore@6
@@ -1248,9 +1248,9 @@ units,Unit::flags,los_radar,IsUnitVisibleToPlayer,same-record,2,ten-ring-atoll@2
 units,Unit::flags,map,RemoveUnitFromMap,other-record,38,mission-build-unit@1
 units,Unit::flags,map,RemoveUnitFromMap,same-record,3,view-fleet@54
 units,Unit::flags,map,SetYardOpen,other-record,21,mission-timer@50
-units,Unit::flags,movement,UnitMotion::UpdateMoveRate,other-record,48,mission-build-unit@1
+units,Unit::flags,movement,UnitMotion::UpdateMoveRate,other-record,47,mission-build-unit@1
 units,Unit::flags,movement,UnitMotion::UpdateMoveRate,same-record,1,view-fleet@30
-units,Unit::flags,movement,UnitMotion::UpdatePosition,other-record,50,mission-build-unit@1
+units,Unit::flags,movement,UnitMotion::UpdatePosition,other-record,49,mission-build-unit@1
 units,Unit::flags,movement,UnitMotion::UpdatePosition,same-record,1,view-fleet@30
 units,Unit::flags,orders,??$ForEachUnitInRange@V<lambda_0>@?0??VtolRepairPatrolOrder@@YGHPAUUnit@@PAUOrder@@I@Z@@@YGXPBUVec3@@HV<lambda_0>@?0??VtolRepairPatrolOrder@@YGHPAUUnit@@PAUOrder@@I@Z@@Z,other-record,4,mission-kill-of-type@128
 units,Unit::flags,orders,??$ForEachUnitInRange@V<lambda_0>@?0??VtolRepairPatrolOrder@@YGHPAUUnit@@PAUOrder@@I@Z@@@YGXPBUVec3@@HV<lambda_0>@?0??VtolRepairPatrolOrder@@YGHPAUUnit@@PAUOrder@@I@Z@@Z,same-record,3,skirmish4-long@24415
@@ -1290,7 +1290,7 @@ units,Unit::flags,scripts,UnitScript::AttachUnit,same-record,1,units-transport@4
 units,Unit::flags,scripts,UnitScript::DropUnit,same-record,1,units-transport@4481
 units,Unit::flags,scripts,UnitScript::GetUnitValue,other-record,1,view-fleet@6
 units,Unit::flags,scripts,UnitScript::GetUnitValue,same-record,2,units-transport-ship@120
-units,Unit::flags,targeting,FindBestTargetIfFireAtWill,other-record,29,mission-build-unit@3
+units,Unit::flags,targeting,FindBestTargetIfFireAtWill,other-record,28,mission-build-unit@3
 units,Unit::flags,targeting,FindWeaponTarget,other-record,13,mission-build-unit@36
 units,Unit::flags,units,AddBuildProgress,other-record,28,mission-timer@52
 units,Unit::flags,units,AddBuildProgress,same-record,8,mission-kill-of-type@188
@@ -1307,7 +1307,7 @@ units,Unit::flags,units,KillUnit,other-record,22,mission-build-unit@1
 units,Unit::flags,units,KillUnit,same-record,2,orders-guard-reclaim@350
 units,Unit::flags,units,SetUnitPosition,other-record,19,mission-capture@2
 units,Unit::flags,units,SetUnitPosition,same-record,24,view-fleet@54
-units,Unit::flags,units,SfxOccupyTracker::UpdateSfxOccupy,other-record,48,mission-build-unit@1
+units,Unit::flags,units,SfxOccupyTracker::UpdateSfxOccupy,other-record,47,mission-build-unit@1
 units,Unit::flags,units,SfxOccupyTracker::UpdateSfxOccupy,same-record,1,view-fleet@30
 units,Unit::flags,units,Unit::CanReclaim,other-record,2,view-fleet@91
 units,Unit::flags,units,Unit::CanRepair,other-record,5,edges-targeting-lead@121
@@ -1317,11 +1317,11 @@ units,Unit::flags,units,Unit::SetStateBits,same-record,2,orders-factory@729
 units,Unit::flags,units,UnitsApply,other-record,38,mission-build-unit@1
 units,Unit::flags,units,UnitsApply,same-record,16,ui-scroll-groups@570
 units,Unit::flags,units,UnitsApplyAttackedSpeech,other-record,9,mission-kill-mobile@180
-units,Unit::flags,units,UpdateUnitBody,other-record,86,mission-build-unit@1
+units,Unit::flags,units,UpdateUnitBody,other-record,85,mission-build-unit@1
 units,Unit::flags,units,UpdateUnitBody,same-record,56,conditions-shore-to-shore@6
-units,Unit::flags,units,UpdateUnitHeight,other-record,48,mission-build-unit@1
+units,Unit::flags,units,UpdateUnitHeight,other-record,47,mission-build-unit@1
 units,Unit::flags,units,UpdateUnitHeight,same-record,1,view-fleet@30
-units,Unit::flags,units,UpdateUnitTail,other-record,86,mission-build-unit@1
+units,Unit::flags,units,UpdateUnitTail,other-record,85,mission-build-unit@1
 units,Unit::flags,units,UpdateUnitTail,same-record,55,conditions-shore-to-shore@6
 units,Unit::flags,weapons,ApplyUnitDamage,other-record,15,view-pause-pieces@155
 units,Unit::flags,weapons,ApplyUnitDamage,same-record,3,edges-targeting-lead@261
@@ -1364,7 +1364,7 @@ units,Unit::heading,movement,UnitMotion::ApplyBankAndPitch,other-record,15,missi
 units,Unit::heading,movement,UnitMotion::SteerAircraft,other-record,16,mission-capture@1
 units,Unit::heading,movement,UnitMotion::SteerGroundUnit,other-record,30,mission-build-unit@1
 units,Unit::heading,movement,UnitMotion::UpdatePosition,other-record,12,edges-targeting-lead@49
-units,Unit::heading,movement,UnitMotion::UpdateVelocityFromHeading,other-record,45,mission-build-unit@1
+units,Unit::heading,movement,UnitMotion::UpdateVelocityFromHeading,other-record,44,mission-build-unit@1
 units,Unit::heading,movement,UnitMotion::UpdateVelocityFromHeading,same-record,21,ui-build-menu@87
 units,Unit::heading,orders,AirStrikeOrder,other-record,2,view-fleet@323
 units,Unit::heading,orders,AirToAirOrder,other-record,2,view-los-off-shots@98
@@ -1457,12 +1457,12 @@ units,Unit::list,orders,GetBuiltOrder,same-record,15,ui-scroll-groups@570
 units,Unit::list,orders,GetOrderFlags,other-record,8,mission-build-unit@71
 units,Unit::list,orders,Insert,other-record,9,edges-economy-targeting@42
 units,Unit::list,orders,InsertOrderAfterMarked,other-record,16,mission-kill-of-type@183
-units,Unit::list,orders,InsertOrderBefore,other-record,41,mission-build-unit@1
+units,Unit::list,orders,InsertOrderBefore,other-record,40,mission-build-unit@1
 units,Unit::list,orders,IssueAttackOrder,other-record,9,edges-economy-targeting@42
 units,Unit::list,orders,IssueRepairOrder,other-record,3,skirmish4-long@18061
 units,Unit::list,orders,MoveOrderToTail,other-record,7,edges-targeting-lead@61
 units,Unit::list,orders,RemoveAndDelete,other-record,6,view-pause-pieces@155
-units,Unit::list,orders,RunOrders,other-record,88,mission-build-unit@1
+units,Unit::list,orders,RunOrders,other-record,87,mission-build-unit@1
 units,Unit::list,orders,RunOrders,same-record,62,conditions-shore-to-shore@6
 units,Unit::list2,orders,DeleteOrder,other-record,3,mission-kill-mobile@180
 units,Unit::list2,orders,DeleteOrders,other-record,3,mission-kill-mobile@180
@@ -1510,9 +1510,9 @@ units,Unit::motion,units,UnitsApply,same-record,25,mission-timer@51
 units,Unit::motion,units,UpdateUnitHeight,other-record,22,mission-timer@51
 units,Unit::motion,units,UpdateUnitHeight,same-record,4,units-transport@2115
 units,Unit::motion,weapons,BreakPieceIntoDebris,other-record,11,edges-economy-targeting@117
-units,Unit::netDirtyFlags,orders,RunOrders,other-record,101,mission-build-unit@1
+units,Unit::netDirtyFlags,orders,RunOrders,other-record,100,mission-build-unit@1
 units,Unit::netDirtyFlags,orders,RunOrders,same-record,62,conditions-shore-to-shore@28
-units,Unit::netDirtyFlags,units,UnitsApply,other-record,97,mission-build-unit@1
+units,Unit::netDirtyFlags,units,UnitsApply,other-record,96,mission-build-unit@1
 units,Unit::netDirtyFlags,units,UnitsApply,same-record,62,conditions-shore-to-shore@28
 units,Unit::netDirtyFlags,units,UnitsApplyScriptValue,other-record,42,mission-build-unit@1
 units,Unit::netDirtyFlags,units,UnitsApplyScriptValue,same-record,2,view-bars-builds@265
@@ -1524,7 +1524,7 @@ units,Unit::pitch,scripts,GetPieceOffset,other-record,34,view-fleet@6
 units,Unit::pitch,scripts,UpdateObjectState,other-record,20,mission-capture@1
 units,Unit::pitch,units,CreateUnitCorpse,other-record,5,mission-build-unit@1
 units,Unit::pitch,weapons,FireLineOfSightWeapon,other-record,5,view-los-off-shots@38
-units,Unit::pos,los_radar,GetVisibleEnemiesInRadius,other-record,18,mission-build-unit@33
+units,Unit::pos,los_radar,GetVisibleEnemiesInRadius,other-record,17,mission-build-unit@33
 units,Unit::pos,los_radar,IsUnitVisibleToPlayer,other-record,14,mission-capture@5
 units,Unit::pos,los_radar,RemoveUnitLineOfSight,other-record,16,mission-build-unit@1
 units,Unit::pos,map,CanPlaceFootprintAt,other-record,8,view-fleet@140
@@ -1542,7 +1542,7 @@ units,Unit::pos,movement,PackedGoal::TickTowardGoal,other-record,17,mission-capt
 units,Unit::pos,movement,PathOrder::IsComplete,other-record,17,mission-capture@1
 units,Unit::pos,movement,UnitMotion::SteerAircraft,other-record,17,mission-capture@1
 units,Unit::pos,movement,UnitMotion::SteerGroundUnit,other-record,30,mission-build-unit@1
-units,Unit::pos,movement,UnitMotion::UpdatePosition,other-record,41,mission-build-unit@1
+units,Unit::pos,movement,UnitMotion::UpdatePosition,other-record,40,mission-build-unit@1
 units,Unit::pos,movement,UnitMotion::UpdatePosition,same-record,1,view-fleet@30
 units,Unit::pos,orders,??0Order@@QAE@EHHHHH@Z,other-record,19,mission-capture@1
 units,Unit::pos,orders,AirStrikeOrder,other-record,3,view-fleet@8
@@ -1699,7 +1699,7 @@ units,Unit::unitDefIndex,units,AlignUnitToGround,other-record,14,mission-build-u
 units,Unit::unitDefIndex,units,AlignUnitToGround,same-record,4,units-transport@2115
 units,Unit::unitDefIndex,units,CreateUnit,other-record,6,mission-kill-of-type@99
 units,Unit::unitDefIndex,units,CreateUnit,same-record,5,mission-kill-of-type@99
-units,Unit::unknown_10a,units,SfxOccupyTracker::UpdateSfxOccupy,other-record,46,mission-build-unit@1
+units,Unit::unknown_10a,units,SfxOccupyTracker::UpdateSfxOccupy,other-record,45,mission-build-unit@1
 units,Unit::unknown_14,weapons,FireBallisticProjectile,other-record,1,skirmish4-long@24706
 units,Unit::unknown_1a,weapons,FireTurretWeapon,other-record,16,edges-economy-targeting@36
 units,Unit::unknown_1c,weapons,FireBallisticProjectile,other-record,5,view-fleet@71
@@ -1724,7 +1724,7 @@ units,Unit::weapon2Target,targeting,ApplyTargetingEvent,other-record,4,mission-k
 units,Unit::yFraction,los_radar,IsUnitVisibleToPlayer,other-record,14,mission-capture@5
 units,Unit::yFraction,movement,PathOrder::IsComplete,other-record,16,mission-capture@1
 units,Unit::yFraction,movement,UnitMotion::SteerAircraft,other-record,17,mission-capture@1
-units,Unit::yFraction,movement,UnitMotion::UpdatePosition,other-record,41,mission-build-unit@1
+units,Unit::yFraction,movement,UnitMotion::UpdatePosition,other-record,40,mission-build-unit@1
 units,Unit::yFraction,movement,UnitMotion::UpdatePosition,same-record,1,view-fleet@30
 units,Unit::yFraction,orders,??0Order@@QAE@EHHHHH@Z,other-record,19,mission-capture@1
 units,Unit::yFraction,orders,AirStrikeOrder,other-record,3,view-fleet@184
@@ -1770,7 +1770,7 @@ units,Unit::yWhole,units,Unit::CanRepair,same-record,3,skirmish4-long@25498
 units,Unit::yWhole,weapons,WeaponCanReachPos,other-record,7,view-fleet@7
 units,Unit::yWhole,weapons,WeaponCanReachUnit,other-record,6,view-fleet@6
 units,Unit::zBufferFlag,units,InitUnitFromType,other-record,5,mission-kill-of-type@99
-units,Unit::zFraction,los_radar,GetVisibleEnemiesInRadius,other-record,18,mission-build-unit@33
+units,Unit::zFraction,los_radar,GetVisibleEnemiesInRadius,other-record,17,mission-build-unit@33
 units,Unit::zFraction,los_radar,IsUnitVisibleToPlayer,other-record,14,mission-capture@5
 units,Unit::zFraction,map,CanPlaceFootprintAt,other-record,8,view-fleet@140
 units,Unit::zFraction,map,GetGroundHeight,other-record,12,mission-build-unit@1
@@ -1784,7 +1784,7 @@ units,Unit::zFraction,movement,PackedGoal::TickTowardGoal,other-record,17,missio
 units,Unit::zFraction,movement,PathOrder::IsComplete,other-record,17,mission-capture@1
 units,Unit::zFraction,movement,UnitMotion::SteerAircraft,other-record,17,mission-capture@1
 units,Unit::zFraction,movement,UnitMotion::SteerGroundUnit,other-record,30,mission-build-unit@1
-units,Unit::zFraction,movement,UnitMotion::UpdatePosition,other-record,41,mission-build-unit@1
+units,Unit::zFraction,movement,UnitMotion::UpdatePosition,other-record,40,mission-build-unit@1
 units,Unit::zFraction,movement,UnitMotion::UpdatePosition,same-record,1,view-fleet@30
 units,Unit::zFraction,orders,??0Order@@QAE@EHHHHH@Z,other-record,19,mission-capture@1
 units,Unit::zFraction,orders,AirStrikeOrder,other-record,3,view-fleet@184
@@ -1833,17 +1833,17 @@ units,Unit::zFraction,weapons,StartExplodePiece,other-record,12,mission-kill-mob
 units,Unit::zFraction,weapons,WeaponCanReachPos,other-record,21,view-fleet@7
 units,Unit::zFraction,weapons,WeaponCanReachUnit,other-record,18,view-fleet@6
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::FillWaypointWorldPos,other-record,29,mission-capture@2
-units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::HasReadyWaypoints,other-record,50,mission-build-unit@1
+units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::HasReadyWaypoints,other-record,49,mission-build-unit@1
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::HasReadyWaypoints,same-record,22,ui-build-menu@87
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::SetPathOrder,other-record,29,mission-build-unit@1
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::SetPathOrder,same-record,1,skirmish4-long@25574
-units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::TickTowardGoal,other-record,51,mission-build-unit@1
+units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::TickTowardGoal,other-record,50,mission-build-unit@1
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,AiSearchGoal::TickTowardGoal,same-record,22,ui-build-menu@87
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,MovementApply,other-record,28,mission-build-unit@1
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,MovementUnitTarget,other-record,23,mission-build-unit@1
 units,UnitMotion::UnitMotion: new PackedPosGoal,movement,UnitMotion::DestroyObject,other-record,12,edges-economy-targeting@117
-units,UnitMotion::UnitMotion: new PackedPosGoal,movement,UnitMotion::SteerGroundUnit,other-record,51,mission-build-unit@1
-units,UnitMotion::UnitMotion: new PackedPosGoal,movement,UnitMotion::UpdateMotion,other-record,51,mission-build-unit@1
+units,UnitMotion::UnitMotion: new PackedPosGoal,movement,UnitMotion::SteerGroundUnit,other-record,50,mission-build-unit@1
+units,UnitMotion::UnitMotion: new PackedPosGoal,movement,UnitMotion::UpdateMotion,other-record,50,mission-build-unit@1
 units,UnitMotion::UnitMotion: new PatrolGoal,movement,LiteGoal::TickTowardGoal,other-record,19,mission-kill-of-type@1
 units,UnitMotion::UnitMotion: new PatrolGoal,movement,LiteGoal::TickTowardGoal,same-record,12,orders-air@1025
 units,UnitMotion::UnitMotion: new PatrolGoal,movement,MovementApply,other-record,11,mission-capture@1
@@ -1861,9 +1861,9 @@ units,UnitMotion::flags,movement,UnitMotion::SetFlightMode,other-record,10,missi
 units,UnitMotion::flags,movement,UnitMotion::SetFlightMode,same-record,7,orders-air@1501
 units,UnitMotion::flags,movement,UnitMotion::SteerAircraft,other-record,22,mission-timer@1
 units,UnitMotion::flags,movement,UnitMotion::SteerAircraft,same-record,13,mission-timer@51
-units,UnitMotion::flags,movement,UnitMotion::UpdateMoveRate,other-record,47,mission-build-unit@1
+units,UnitMotion::flags,movement,UnitMotion::UpdateMoveRate,other-record,46,mission-build-unit@1
 units,UnitMotion::flags,movement,UnitMotion::UpdateMoveRate,same-record,26,mission-timer@51
-units,UnitMotion::flags,movement,UnitMotion::UpdatePosition,other-record,47,mission-build-unit@1
+units,UnitMotion::flags,movement,UnitMotion::UpdatePosition,other-record,46,mission-build-unit@1
 units,UnitMotion::flags,movement,UnitMotion::UpdatePosition,same-record,26,mission-timer@51
 units,UnitMotion::flags,orders,PrepVtolClimb,other-record,10,mission-capture@1
 units,UnitMotion::flags,orders,PrepVtolClimb,same-record,5,orders-air@1501
@@ -1887,7 +1887,7 @@ units,UnitMotion::pathLockStamp,map,FootprintValue,same-record,4,units-transport
 units,UnitMotion::pathLockStamp,map,RefreshPassMapsForUnit,other-record,33,mission-capture@1
 units,UnitMotion::speed,movement,UnitMotion::SteerAircraft,other-record,18,mission-capture@1
 units,UnitMotion::speed,movement,UnitMotion::SteerGroundUnit,other-record,40,mission-build-unit@1
-units,UnitMotion::speed,movement,UnitMotion::UpdateVelocityFromHeading,other-record,68,mission-build-unit@1
+units,UnitMotion::speed,movement,UnitMotion::UpdateVelocityFromHeading,other-record,67,mission-build-unit@1
 units,UnitMotion::speed,movement,UnitMotion::UpdateVelocityFromHeading,same-record,21,ui-build-menu@87
 units,UnitMotion::speed,weapons,FireDroppedWeapon,other-record,2,view-fleet@302
 units,UnitMotion::velocity,movement,UnitMotion::SteerAircraft,other-record,18,mission-capture@1
@@ -2164,7 +2164,7 @@ units.players,ModelState::count,scripts,RestorePieceVertices,other-record,22,vie
 units.players,ModelState::count,scripts,TransformPieces,other-record,17,view-los-off-shots@24
 units.players,ModelState::count,scripts,UnitScript::GetPieceRotation,other-record,7,sensors-los-off@1707
 units.players,ModelState::count,scripts,UnitScript::GetPieceTranslation,other-record,19,view-acid-plants@63
-units.players,ModelState::count,scripts,UnitScript::SetPieceRotation,other-record,35,conditions-dark-side@19
+units.players,ModelState::count,scripts,UnitScript::SetPieceRotation,other-record,34,conditions-dark-side@19
 units.players,ModelState::count,scripts,UnitScript::SetPieceTranslation,other-record,19,view-acid-plants@63
 units.players,ModelState::count,weapons,BreakPieceIntoDebris,other-record,3,mission-kill-mobile@180
 units.players,ModelState::count,weapons,StartExplodePiece,other-record,4,mission-kill-mobile@180
@@ -2180,8 +2180,8 @@ units.players,ModelState::owner,scripts,UnitScript::GetPieceRotation,other-recor
 units.players,ModelState::owner,scripts,UnitScript::GetPieceTranslation,other-record,6,ten-ring-atoll@3915
 units.players,ModelState::owner,scripts,UnitScript::GetUnitValue,other-record,38,mission-capture@1
 units.players,ModelState::owner,scripts,UnitScript::SetPieceCached,other-record,7,ten-ring-atoll@3303
-units.players,ModelState::owner,scripts,UnitScript::SetPieceRotation,other-record,42,mission-capture@10
-units.players,ModelState::owner,scripts,UnitScript::SetPieceTranslation,other-record,43,mission-capture@10
+units.players,ModelState::owner,scripts,UnitScript::SetPieceRotation,other-record,41,mission-capture@10
+units.players,ModelState::owner,scripts,UnitScript::SetPieceTranslation,other-record,42,mission-capture@10
 units.players,ModelState::owner,scripts,UnitScript::SetUnitValue,other-record,29,mission-defeat-passes-x@51
 units.players,ModelState::owner,weapons,StartExplodePiece,other-record,1,long-greenhaven-8p@22219
 units.players,ModelState::pieces,scripts,FreeObjectState,other-record,5,mission-kill-of-type@1
@@ -2196,7 +2196,7 @@ units.players,ModelState::pieces,scripts,UnitScript::SetPieceCached,other-record
 units.players,ModelState::pieces,scripts,UnitScript::SetPieceRotation,other-record,53,mission-kill-of-type@1
 units.players,ModelState::pieces,scripts,UnitScript::SetPieceRotation,same-record,1,view-acid-plants@390
 units.players,ModelState::pieces,scripts,UnitScript::SetPieceShaded,other-record,1,mission-build-unit@1
-units.players,ModelState::pieces,scripts,UnitScript::SetPieceTranslation,other-record,67,mission-capture@1
+units.players,ModelState::pieces,scripts,UnitScript::SetPieceTranslation,other-record,66,mission-capture@1
 units.players,ModelState::pieces,scripts,UnitScript::SetPieceTranslation,same-record,1,view-acid-plants@150
 units.players,ModelState::pieces,scripts,UnitScript::SetPieceVisible,other-record,9,mission-capture@2
 units.players,ModelState::pos,scripts,FreeObjectState,other-record,7,console-units@150
@@ -2208,9 +2208,9 @@ units.players,ModelState::pos,scripts,UnitScript::GetPieceRotation,other-record,
 units.players,ModelState::pos,scripts,UnitScript::GetPieceRotation,same-record,3,view-acid-plants@181
 units.players,ModelState::pos,scripts,UnitScript::GetPieceTranslation,other-record,24,mission-build-unit@19
 units.players,ModelState::pos,scripts,UnitScript::SetPieceCached,other-record,19,mission-build-unit@2
-units.players,ModelState::pos,scripts,UnitScript::SetPieceRotation,other-record,61,mission-capture@4
+units.players,ModelState::pos,scripts,UnitScript::SetPieceRotation,other-record,60,mission-capture@4
 units.players,ModelState::pos,scripts,UnitScript::SetPieceRotation,same-record,3,view-acid-plants@150
-units.players,ModelState::pos,scripts,UnitScript::SetPieceTranslation,other-record,48,mission-capture@4
+units.players,ModelState::pos,scripts,UnitScript::SetPieceTranslation,other-record,47,mission-capture@4
 units.players,ModelState::pos,scripts,UnitScript::SetPieceVisible,other-record,3,orders-attack-nomove-range@104
 units.players,ModelState::pos,scripts,UpdateObjectState,other-record,7,edges-targeting-lead@267
 units.players,ModelState::root,scripts,FreeObjectState,other-record,5,console-units@150
@@ -2223,7 +2223,7 @@ units.players,ModelState::root,scripts,UnitScript::GetPieceRotation,other-record
 units.players,ModelState::root,scripts,UnitScript::GetPieceTranslation,other-record,26,mission-build-unit@19
 units.players,ModelState::root,scripts,UnitScript::SetPieceCached,other-record,11,ai-react@63
 units.players,ModelState::root,scripts,UnitScript::SetPieceRotation,other-record,15,mission-timer@62
-units.players,ModelState::root,scripts,UnitScript::SetPieceTranslation,other-record,46,mission-build-unit@19
+units.players,ModelState::root,scripts,UnitScript::SetPieceTranslation,other-record,45,mission-build-unit@19
 units.players,ModelState::root,scripts,UpdateObjectState,other-record,32,view-los-off-shots@24
 units.players,ModelState::shadow,scripts,FreeObjectState,other-record,9,console-units@150
 units.players,ModelState::shadow,scripts,GetPieceAngles,other-record,14,mission-timer@52
@@ -2232,7 +2232,7 @@ units.players,ModelState::shadow,scripts,RestorePieceVertices,other-record,17,vi
 units.players,ModelState::shadow,scripts,UnitScript::GetPieceRotation,other-record,22,mission-defeat-all-units@2
 units.players,ModelState::shadow,scripts,UnitScript::GetPieceRotation,same-record,1,sensors-sonar-jam@56
 units.players,ModelState::shadow,scripts,UnitScript::GetPieceTranslation,other-record,3,ten-ring-atoll@3899
-units.players,ModelState::shadow,scripts,UnitScript::SetPieceRotation,other-record,47,mission-defeat-all-units@2
+units.players,ModelState::shadow,scripts,UnitScript::SetPieceRotation,other-record,46,mission-defeat-all-units@2
 units.players,ModelState::shadow,scripts,UnitScript::SetPieceRotation,same-record,1,sensors-sonar-jam@56
 units.players,ModelState::shadow,scripts,UnitScript::SetPieceTranslation,other-record,3,ten-ring-atoll@3899
 units.players,MovementLoadTarget: new ApproachRadius,movement,AiSearchGoal::TickTowardGoal,other-record,1,load-midgame@1159
@@ -2564,7 +2564,7 @@ units.players,Unit::cobStateFlags,scripts,UnitScript::GetUnitValue,other-record,
 units.players,Unit::cobStateFlags,units,InitUnitFromType,other-record,10,trio-dark-side@841
 units.players,Unit::cobStateFlags,units,UnitsApplyScriptValue,other-record,12,quad-lava-highground@196
 units.players,Unit::current,targeting,ApplyTargetingEvent,other-record,13,edges-economy-targeting@50
-units.players,Unit::current,targeting,GetWeaponTargetPos,other-record,59,view-fleet@6
+units.players,Unit::current,targeting,GetWeaponTargetPos,other-record,58,view-fleet@6
 units.players,Unit::current,targeting,GetWeaponTargetUnit,other-record,21,view-los-off-shots@29
 units.players,Unit::def,ai,AiApply,other-record,1,edges-economy-targeting@245
 units.players,Unit::def,los_radar,IsUnitVisibleToPlayer,other-record,7,mission-defeat-all-units@186
@@ -2662,7 +2662,7 @@ units.players,Unit::f_57,weapons,InitUnitWeaponSlots,other-record,3,mission-pass
 units.players,Unit::f_57,weapons,Unit::ClaimWeapons,other-record,5,orders-guard-attacked@61
 units.players,Unit::f_57,weapons,Unit::ReleaseWeapons,other-record,5,mission-capture@1
 units.players,Unit::f_57,weapons,UpdateUnitWeapons,other-record,114,ai-antinuke-intercept@1
-units.players,Unit::field_18,weapons,UpdateUnitWeapons,other-record,68,load-targets@1
+units.players,Unit::field_18,weapons,UpdateUnitWeapons,other-record,67,load-targets@1
 units.players,Unit::field_20,targeting,ApplyTargetingEvent,other-record,8,six-yerrot-mountains@1185
 units.players,Unit::field_20,targeting,GetWeaponTargetPos,other-record,4,mission-capture@499
 units.players,Unit::flags,game,RecordUnitSpeech,other-record,4,eight-pincushion-teams@6932
@@ -3165,7 +3165,7 @@ units.players,UnitMotion::obj,movement,UnitMotion::UpdateMotion,other-record,20,
 units.players,UnitMotion::p2,movement,UnitMotion::ApplyBankAndPitch,other-record,5,view-los-off-shots@53
 units.players,UnitMotion::pathLockStamp,map,FootprintValue,other-record,20,mission-build-unit@71
 units.players,UnitMotion::pathLockStamp,map,RefreshPassMapsForUnit,other-record,49,mission-capture@17
-units.players,UnitMotion::speed,movement,UnitMotion::SteerGroundUnit,other-record,77,load-midgame@1
+units.players,UnitMotion::speed,movement,UnitMotion::SteerGroundUnit,other-record,76,load-midgame@1
 units.players,UnitMotion::speed,movement,UnitMotion::UpdateVelocityFromHeading,other-record,124,ai-antinuke-intercept@1
 units.players,UnitMotion::velocity,targeting,GetWeaponTargetPos,other-record,1,long-greenhaven-8p@35889
 units.players,UnitScript::state,scripts,UnitScript::EmitSfx,other-record,5,ten-ring-atoll@3580
@@ -3247,7 +3247,7 @@ units.players,projectileCount,weapons,FireDroppedWeapon,same-record,1,long-green
 units.players,projectileCount,weapons,FireLineOfSightProjectile,same-record,14,edges-economy-targeting@70
 units.players,projectileCount,weapons,FireVLaunchProjectile,same-record,1,mission-radius@1671
 units.players,projectileCount,weapons,RemoveUnitProjectiles,same-record,5,view-los-off-shots@44
-units.players,unknown_1b8e,game,SchedUnitsPhase,same-record,82,mission-build-unit@1
+units.players,unknown_1b8e,game,SchedUnitsPhase,same-record,81,mission-build-unit@1
 units.players,unknown_1b8e,los_radar,IsPointVisible,same-record,1,ai-squads@301
 units.players,unknown_1b8e,los_radar,IsUnitVisibleToPlayer,same-record,6,edges-targeting-lead@155
 units.players,unknown_1b8e,los_radar,IsVisibleByMask,same-record,5,mission-defeat-all-units@186
@@ -3274,7 +3274,7 @@ units.players,unknown_1b8e,units,ApplyUnitDeath,same-record,6,view-los-off-shots
 units.players,unknown_1b8e,units,FinishConstruction,same-record,2,long-greenhaven-8p@14221
 units.players,unknown_1b8e,units,KillUnit,same-record,11,mission-build-unit@1
 units.players,unknown_1b8e,units,Unit::SetStateBits,same-record,3,view-los-off-shots@62
-units.players,unknown_1b8e,units,UpdateUnitBody,same-record,82,mission-build-unit@1
+units.players,unknown_1b8e,units,UpdateUnitBody,same-record,81,mission-build-unit@1
 units.players,unknown_1b8e,weapons,DamageUnit,same-record,9,edges-economy-targeting@40
 units.players,unknown_1b8e,weapons,DetonateProjectile,same-record,2,orders-air-repair@382
 units.players,unknown_1cd9,ai,AiApply,same-record,3,edges-economy-targeting@245

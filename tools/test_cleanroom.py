@@ -30,6 +30,7 @@ import manifest as mf
 import proxy as px
 
 import oraclegate as og
+import presentationgate as pg
 
 
 class AllowlistTests(unittest.TestCase):
@@ -1719,6 +1720,7 @@ class PushTests(unittest.TestCase):
 
 class PresentationRequestTests(unittest.TestCase):
     DIFFERENCE = {"scenario": "ui-dialogs", "frame": 12, "tick": 40, "scope": "interface", "item": "line 7"}
+    LATER = {"scenario": "view-speed", "frame": None, "tick": None, "scope": "interface", "item": "frame"}
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -1727,6 +1729,8 @@ class PresentationRequestTests(unittest.TestCase):
         self.script = Path(self.tmp.name) / "fake_presentation_gate.py"
         self.write_script({"format": 1, "verdict": "differs", "gate": "forged", "id": "forged", "scopes": {
             "battle": "equal", "interface": {**self.DIFFERENCE, "what": "stored STORED-VALUE, got x"}, "sound": "equal"},
+            "differences": {"interface": [{**self.DIFFERENCE, "what": "stored STORED-VALUE, got x"},
+                                          {**self.LATER, "what": "got MODULE-STRING", "log": "HOST-LOG"}]},
             "log": "STORED-LOG"})
 
     def write_script(self, result):
@@ -1761,9 +1765,10 @@ class PresentationRequestTests(unittest.TestCase):
         answer = self.answer("p1")
         self.assertEqual(sorted(p.name for p in (self.session / "inbox").iterdir()), ["p1.json"])
         self.assertEqual(answer, {"gate": "presentationgate", "id": "p1", "verdict": "differs", "scopes": {
-            "battle": "equal", "interface": self.DIFFERENCE, "sound": "equal"}})
+            "battle": "equal", "interface": self.DIFFERENCE, "sound": "equal"},
+            "differences": {"interface": [self.DIFFERENCE, self.LATER]}})
         text = (self.session / "inbox" / "p1.json").read_text()
-        for secret in ("STORED-VALUE", "STORED-LOG", "SECRET-LOG", "STDOUT-ONLY", "forged"):
+        for secret in ("STORED-VALUE", "STORED-LOG", "SECRET-LOG", "STDOUT-ONLY", "MODULE-STRING", "HOST-LOG", "forged"):
             self.assertNotIn(secret, text)
         work = self.session / "gate" / "p1"
         argv = json.loads((work / "argv.json").read_text())
@@ -1795,17 +1800,20 @@ class PresentationRequestTests(unittest.TestCase):
     def test_a_scenario_the_host_could_not_run_is_listed_and_the_others_judged(self):
         message = "testpresent: frame 2: presentation: frame 2: the input arrays take 194016 bytes and the scratch area holds 65536"
         source = ["testpresent: presentation_glue.cpp:1180: assertion s_feed.loadRecord failed",
+                  "the run reached the time limit of 900 s in s_feed",
                   "testmode: PlayerView::DrawGame (game.cpp:42)", "testmode: cannot read C:/HOST-PATH/x",
                   message + " in s_feed", "the game exited with code 2 at game.cpp:42"]
         self.write_script({"format": 1, "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
             {"scenario": "console-burnall-big-map", "error": message},
             {"scenario": "ai-antinuke-pair", "error": "the game exited with code 2"},
+            {"scenario": "long-greenhaven-8p", "error": "the run reached the time limit of 900 s"},
             *({"scenario": f"s{i}", "error": text} for i, text in enumerate(source))]})
         self.request("x1", "all\n")
         answer = self.answer("x1")
         self.assertEqual(answer, {"gate": "presentationgate", "id": "x1", "verdict": "differs", "scopes": {"sound": "equal"}, "failed": [
             {"scenario": "console-burnall-big-map", "error": message},
             {"scenario": "ai-antinuke-pair", "error": "the game exited with code 2"},
+            {"scenario": "long-greenhaven-8p", "error": "the run reached the time limit of 900 s"},
             *({"scenario": f"s{i}", "error": bk.FAILED_TEXT} for i in range(len(source)))]})
         for secret in ("HOST-PATH", "presentation_glue", "s_feed", "PlayerView", "DrawGame", "game.cpp"):
             self.assertNotIn(secret, json.dumps(answer))
@@ -1818,6 +1826,82 @@ class PresentationRequestTests(unittest.TestCase):
             answer = self.answer(f"x{i + 2}")
             self.assertEqual(answer["error"], "the gate stopped with an error", result)
             self.assertNotIn("HOST-PATH", json.dumps(answer))
+
+    def test_every_differing_scenario_of_the_gates_own_result_crosses_and_no_string_of_the_run(self):
+        names = ["ui-build-place", "ui-debug-keys", "view-acid-plants", "view-speed", "zz-trapped"]
+        results = {
+            "ui-build-place": {"battle": pg.Difference(35, 35, "ordered", "stored a, got MODULE-STRING"), "sound": None},
+            "ui-debug-keys": {"battle": None, "sound": pg.Difference(None, None, "line 4", "sound line 4: got `MODULE-STRING`")},
+            "view-acid-plants": {"battle": pg.Difference(None, None, "frame", "got MODULE-STRING"), "sound": None},
+            "view-speed": {"battle": pg.Difference(7, 9, "count", "stored 1, got 2"), "sound": None},
+            "zz-trapped": pg.RunError("HOST-LOG of the run"),
+        }
+        self.write_script(pg.result_json(names, results))
+        self.request("d1", "all\n")
+        answer = self.answer("d1")
+
+        def line(scenario, frame, tick, scope, item):
+            return {"scenario": scenario, "frame": frame, "tick": tick, "scope": scope, "item": item}
+
+        battle = [line("ui-build-place", 35, 35, "battle", "ordered"), line("view-acid-plants", None, None, "battle", "frame"),
+                  line("view-speed", 7, 9, "battle", "count")]
+        sound = [line("ui-debug-keys", None, None, "sound", "line 4")]
+        self.assertEqual(answer, {"gate": "presentationgate", "id": "d1", "verdict": "differs",
+                                  "scopes": {"battle": battle[0], "sound": sound[0]},
+                                  "differences": {"battle": battle, "sound": sound},
+                                  "failed": [{"scenario": "zz-trapped", "error": bk.FAILED_TEXT}]})
+        for secret in ("MODULE-STRING", "HOST-LOG", "stored"):
+            self.assertNotIn(secret, json.dumps(answer))
+
+    def test_a_refusal_carries_no_list_of_differences(self):
+        self.write_script({"format": 1, "verdict": "refused", "refusal": "fuel: the module ran out of fuel",
+                           "differences": {"battle": [{**self.DIFFERENCE, "scope": "battle"}]}, "failed": [
+                               {"scenario": "ui-dialogs", "error": "the game exited with code 2"}]})
+        self.request("rd")
+        self.assertEqual(self.answer("rd"), {"gate": "presentationgate", "id": "rd", "verdict": "refused",
+                                             "refusal": "fuel: the module ran out of fuel"})
+
+    def test_a_list_of_differences_of_another_form_is_an_error(self):
+        first, later = self.DIFFERENCE, self.LATER
+        for i, differences in enumerate((
+                None,
+                [first, later],
+                {},
+                {"interface": []},
+                {"interface": first},
+                {"interface": [later]},
+                {"interface": [later, first]},
+                {"interface": [first, first]},
+                {"interface": [first, {**later, "scope": "battle"}]},
+                {"interface": [first, {**later, "item": "stored /home/HOST-PATH"}]},
+                {"interface": [first, {**later, "item": "line 7\n"}]},
+                {"interface": [first, {**later, "scenario": "/HOST-PATH"}]},
+                {"interface": [first, {**later, "tick": "HOST-PATH"}]},
+                {"interface": [first, "HOST-PATH"]},
+                {"interface": [first], "battle": [{**first, "scope": "battle"}]},
+                {"interface": [first], "HOST-PATH": [first]})):
+            result = {"verdict": "differs", "scopes": {"battle": "equal", "interface": first}}
+            if differences is not None:
+                result["differences"] = differences
+            self.write_script(result)
+            self.request(f"dl{i}")
+            answer = self.answer(f"dl{i}")
+            self.assertEqual(answer.get("error"), "the gate stopped with an error", differences)
+            self.assertNotIn("HOST-PATH", json.dumps(answer))
+        self.write_script({"verdict": "equal", "scopes": {"battle": "equal"}, "differences": {"battle": [{**first, "scope": "battle"}]}})
+        self.request("dle")
+        self.assertEqual(self.answer("dle")["error"], "the gate stopped with an error")
+
+    def test_a_verdict_over_every_recording_differing_in_every_scope_crosses_whole(self):
+        names = sorted(p.stem for p in bk.SCENARIOS.glob("*.txt"))
+        results = {name: {scope: pg.Difference(2**31 - 1, 2**31 - 1, "setup line 123456", "x") for scope in bk.PRESENTATION_SCOPES}
+                   for name in names}
+        self.write_script(pg.result_json(names, results))
+        self.request("all", "all\n")
+        answer = self.answer("all")
+        self.assertEqual({scope: [d["scenario"] for d in found] for scope, found in answer["differences"].items()},
+                         {scope: names for scope in bk.PRESENTATION_SCOPES})
+        self.assertLess((self.session / "gate" / "all" / "out" / "result.json").stat().st_size, bk.MAX_RESULT // 4)
 
     def test_no_scenario_run_to_its_end_is_an_error_that_blames_no_one(self):
         self.write_script({"format": 1, "error": "no scenario ran to its end", "reason": "no-run"})

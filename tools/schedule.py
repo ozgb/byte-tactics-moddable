@@ -1856,7 +1856,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="regenerate the page")
     mode.add_argument("--check", action="store_true", help="fail if the page is stale or an input is not covered")
-    parser.add_argument("--build-dir", type=Path, default=DEFAULT_BUILD_DIR, help="a compile-only build with compile commands")
+    parser.add_argument("--build-dir", type=Path, default=DEFAULT_BUILD_DIR, help="a build directory with compile commands")
     parser.add_argument("--doc", type=Path, default=DOC)
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     args = parser.parse_args(argv)

@@ -246,6 +246,8 @@ e7899d86fc4536cb3bd432d9e4235de3a76b64c17d08068180d0d791082b22d6  35232  referen
 fb561ca8aaf1ce6a9eb212ac1bb3a80fcc8e30f8198bb63798a95c82250bf448  22404  reference/presentation/view-overlays/scopes.txt.xz  recordings-38b225f905a539c9
 2c0bbe35d4b8ee479c117c4916b3f187d3985369bcdf83d997b21b6fe628c7d9  181252  reference/presentation/view-pause-pieces/presentation.bin.xz  recordings-512a58064246f02c
 577ccf630c558e166ffcb1790b7b267027f8f87548c1270ad4d2d29c2435293f  8668  reference/presentation/view-pause-pieces/scopes.txt.xz  recordings-512a58064246f02c
+3d53a1a0279f8ce22973cf46e0bf12f19c907bf4cfc36f04086ce07bf4a1d658  5556  reference/presentation/view-shadow-again/presentation.bin.xz  recordings-0acfd179027e8862
+745260c1415c819a79fa3ce6a2927b33998eac889737dd538ecbaa263324a875  2600  reference/presentation/view-shadow-again/scopes.txt.xz  recordings-0acfd179027e8862
 1e00393124ad5b53ca79104661d2ad6297a3b456dd759c1d3c584be1102ecb90  2688  reference/presentation/view-speed/presentation.bin.xz  recordings-512a58064246f02c
 1e007a153d291a8c74a28968969f5851a9d44907fa05fcc38d04fed9ac31d77a  2464  reference/presentation/view-speed/scopes.txt.xz  recordings-512a58064246f02c
 a0a83196bc14d15efbd9dacd5a89008bed72d16817960a90349a55da530aeb1d  82368  reference/presentation/view-steps-pieces/presentation.bin.xz  recordings-512a58064246f02c

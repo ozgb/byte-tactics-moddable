@@ -14,7 +14,7 @@ Each scenario and scope prints one line, `equal` or `differs: <first difference>
 prints one line instead, `<scenario>: error (<the host's message>)`, or `<scenario>: refused (<the refusal>)` when a module
 ended it (below), and the other scenarios still run. The exit status is 0 when every compared scope is equal, 1 when one
 differs and 2 on an error, a scenario's included. `--jobs N` hosts N scenarios at once, each holding one of the machine's
-run slots.
+run slots. Each run has a time limit ("The time limit of a run").
 
 ## How it works
 
@@ -46,6 +46,57 @@ What a presentation is **judged on** is the comparison below, per scope, with th
   as `interface`. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
   say `equal` in every scope, and it must say `differs` for the three faults below.
 
+## The time limit of a run
+
+A run of the host has a limit of wall-clock time: **900 s, or one second for every 20 frames of the scenario's recording
+when that is longer**. Four recordings are long enough for more than 900 s:
+
+| Recording | Frames | Limit of a run |
+| --- | --- | --- |
+| `long-great-divide-2p`, `long-greenhaven-8p` | 54002 | 2700 s |
+| `mission-timer` | 36212 | 1810 s |
+| `skirmish4-long` | 27002 | 1350 s |
+
+Every other recording, each one of the gate tier included, has 900 s. `--list` prints the frames.
+
+The limit is on one run, from the start of the game's process to its end: the game's start, the match load, every frame (the
+module's `Load`, `Frame` and `Shutdown` and the host's recording of what they send) and the copying back of the run's files.
+It is wall-clock time, so what else the machine is doing counts: a request hosts two scenarios at once, beside whatever
+other gates play. The comparison with the stored data comes after the run and is in no limit.
+
+- A module request runs each scenario once, and the limit is that run's.
+- A scenario that loads a save first plays the scenario that makes the save. That saver run is a run of its own with a limit
+  of its own, 900 s: its time does not count against the scenario's, no module is loaded in it, and a saver run that fails,
+  by reaching its limit too, is answered `the host could not run the scenario`.
+- A native proof (`--native`) runs a scenario twice, the native play that makes the feed and then the host, each with the
+  scenario's limit.
+
+A run that reaches its limit is stopped, and no scope of that scenario is judged: the gate log says `<scenario>: error (the
+run reached the time limit of N s)`, the verdict of a request lists the scenario in `failed` with the error `the run reached
+the time limit of N s`, and the other scenarios are judged as usual. A refusal, or a frame too big for the scratch area,
+that the host reported before the run was stopped is answered in its place. A whole request has a limit of its own
+(`host-timeout`, "Submitting a module").
+
+**How fast a module has to be.** Every limit comes to about 50 ms or more for each frame of its recording, on average over
+the run and with the host's own work in that time. Measured on 2026-12-04 on a machine of 20 threads: a request over all
+127 recordings with a first `battle` module, and the native proof over the same recordings, each hosting two scenarios at
+once, at low scheduling priority, beside other gates (one-minute load 2 to 10 during the module request, 3 to 20 during the
+native proof). The longest runs, in seconds of the run:
+
+| Recording | Limit | The module's run | Native: the feed run | Native: the host run |
+| --- | --- | --- | --- | --- |
+| `long-greenhaven-8p` | 2700 | 847 | 662 | 183 |
+| `long-great-divide-2p` | 2700 | 674 | 332 | 162 |
+| `features-forest-fire` | 900 | 274 | 79 | 23 |
+| `eight-pincushion-teams` | 900 | 273 | 117 | 30 |
+| `mission-timer` | 1810 | 239 | 275 | 142 |
+| `skirmish4-long` | 1350 | 198 | 195 | 65 |
+
+Every other run took 137 s or less with the module and 172 s or less natively. The whole request took 41 minutes and the
+native proof 53. So that module used less than a third of the limit on every recording. A limit of 900 s for every recording
+would have left it 53 s to spare on `long-greenhaven-8p`, too little for a busy machine, which is why the long recordings
+have more.
+
 ## The four scopes
 
 A frame's items are in exactly one of `battle`, `interface` and `frontend` (`docs/presentation-recordings.md`, "The rule"):
@@ -61,9 +112,9 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 120 scenarios that start in a match 91 have `1 view 1` and no more until something draws. 26 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
-(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-midgame` and
-`load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (900 and 150), `901 view 1` and `151 view 1`. The 943 draws of
+(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 126 scenarios that start in a match 97 have `1 view 1` and no more until something draws. 26 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`,
+`load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 900 and 150), `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
 (one). **The two draws of tick 2 are the music's**, made when the match the menus started finishes loading: the
 music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then
@@ -89,10 +140,10 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 122 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 128 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  122. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  128. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `endgame-army`, which starts
   in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11
@@ -168,7 +219,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 122 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 128 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -200,6 +251,10 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   Judging a module never uses it: the module is compared with the stored `scopes.txt`.
 - A native run has the engine's own presentation behind the recorders, not a module behind the interface, so a gap of the
   view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
+- `view-shadow-again` is left out of the native proof (`LEFT_OUT`): in its frame 42 the game frees the options dialog's
+  `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
+  draws both on one target and one item's layer differs (#1603). A module run on that recording meets the same difference,
+  since the host keys targets by name whatever feeds it, so a module that is right still differs there until #1603 lands.
 
 ## Running a module
 
@@ -306,11 +361,18 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   "The first difference" above names it). `frame` and `tick` come from the stored data alone, so a line only the module's run
   has gives `null`. It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
+- `differences` (only when a scope differs): for each scope that is not `equal` in `scopes`, and no other, a list of the
+  first difference of every scenario that differs in that scope, in name order, each in the form of `scopes` (`scenario`,
+  `frame`, `tick`, `scope` and `item`). The first of a list is the one `scopes` gives. A scenario of the request that is
+  neither in a scope's list nor in `failed` is `equal` in that scope. A difference known to stay therefore hides none
+  that comes after it in name order. Over every stored recording the lists can hold several hundred entries, and the
+  answer is one line of JSON.
 - `failed` (only when there is one): each scenario the host could not run to its end (a scenario whose saver run failed
   included), in name order, as `scenario` and `error`,
-  one of two forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
-  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, as the host writes it to `failure.txt`, or
-  `the game exited with code N`), and
+  one of three forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
+  take X bytes and the scratch area holds Y`, a frame too big for the scratch area, as the host writes it to `failure.txt`;
+  `the run reached the time limit of N s`, the module's run of that scenario was stopped at its limit, "The time limit of a
+  run"; or `the game exited with code N`), and
   `the host could not run the scenario` for any other failure, so no other text crosses. It makes the verdict
   `differs`, and the other scenarios are judged as usual, so one scenario the host can't run hides none of the others. It is
   present only when the host ran at least one other scenario to its end.
@@ -320,7 +382,10 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   and a text not on the list is `import NAME: refused`.
 - `scenario` (`refused` only, and absent when the run stopped outside a scenario): the first refused scenario in name order.
 
-A fault of the host that stops the whole run, not of the module, and the gate's timeout, are answered with an `error` and a
+A `refused` verdict and an `error` have neither `scopes` nor `differences`.
+
+A fault of the host that stops the whole run, not of the module, and the gate's timeout (on the whole request, 4 hours
+unless the host sets another; the limit of each run is above) are answered with an `error` and a
 `reason` (`host-runtime`, `host-replayer`, `host-timeout`, or `unknown`) and no other text, never with a verdict. When no scenario
 ran to its end (each failed in the host, in a saver run or in the module without a refusal), the answer is an `error` with the
 reason `no-run`, `no scenario ran to its end`, which says nothing of whose fault it is. A refusal in any scenario makes the verdict `refused`, with the first refusal in

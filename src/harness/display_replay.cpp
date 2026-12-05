@@ -57,12 +57,15 @@ static const int kMaxWords = 4096;
 static const int kMaxGafs = 256;
 static const int kMaxFonts = 32;
 static const int kMaxKinds = 64;
+static const int kTargetName = 160;
 
 struct Target {
-    char name[128];
+    int live;
+    char name[kTargetName];
     int width;
     int height;
     unsigned char* pixels;
+    unsigned bytes;
 };
 
 static int s_record = 0;
@@ -89,7 +92,6 @@ struct Skipped {
 };
 
 static Target s_targets[kMaxTargets];
-static int s_targetCount;
 static LoadedGaf s_gafs[kMaxGafs];
 static int s_gafCount;
 static LoadedFont s_fonts[kMaxFonts];
@@ -186,33 +188,44 @@ static void Skip(const char* kind)
 
 static Target* FindTarget(const char* name)
 {
-    for (int i = 0; i < s_targetCount; i++) {
-        if (strcmp(s_targets[i].name, name) == 0)
+    for (int i = 0; i < kMaxTargets; i++) {
+        if (s_targets[i].live != 0 && strcmp(s_targets[i].name, name) == 0)
             return &s_targets[i];
     }
     return nullptr;
 }
 
-static void Grow(const char* name, int width, int height)
+static Target* NewTarget(const char* name)
+{
+    if (strlen(name) >= sizeof s_targets[0].name)
+        ReplayFail("the name is longer than 159 bytes", nullptr);
+    for (int i = 0; i < kMaxTargets; i++) {
+        Target* t = &s_targets[i];
+        if (t->live != 0)
+            continue;
+        memset(t, 0, sizeof *t);
+        t->live = 1;
+        strcpy(t->name, name);
+        return t;
+    }
+    ReplayFail("too many targets", nullptr);
+}
+
+static Target* Grow(const char* name, int width, int height)
 {
     Target* t = FindTarget(name);
-    if (t == nullptr) {
-        if (s_targetCount >= kMaxTargets)
-            ReplayFail("too many targets", nullptr);
-        t = &s_targets[s_targetCount++];
-        strncpy(t->name, name, sizeof t->name - 1);
-        t->width = 0;
-        t->height = 0;
-    }
+    if (t == nullptr)
+        t = NewTarget(name);
     if (width > t->width)
         t->width = width;
     if (height > t->height)
         t->height = height;
+    return t;
 }
 
 static void BaseName(const char* spelled, char* base, int cap, int* number)
 {
-    char escaped[128];
+    char escaped[kTargetName];
     strncpy(escaped, spelled, sizeof escaped - 1);
     escaped[sizeof escaped - 1] = '\0';
     *number = 1;
@@ -287,17 +300,28 @@ static int FillPcx(Target* t)
     return 1;
 }
 
+static void FreeTargetPixels(Target* t)
+{
+    if (s_record != 0 && t->pixels != nullptr)
+        DlForget(t->pixels, t->bytes);
+    free(t->pixels);
+    t->pixels = nullptr;
+    t->bytes = 0;
+}
+
 static void AllocTarget(Target* t)
 {
-    free(t->pixels);
-    t->pixels = (unsigned char*)calloc((size_t)t->width * t->height + 64, 1);
+    FreeTargetPixels(t);
+    unsigned bytes = (unsigned)t->width * (unsigned)t->height + 64;
+    t->pixels = (unsigned char*)calloc(bytes, 1);
     if (t->pixels == nullptr)
         ReplayFail("no memory for the target ", t->name);
+    t->bytes = bytes;
     if (s_record != 0)
         NotePcx(t->name);
     int filled = s_record != 0 && FillPcx(t);
     if (s_record != 0 && t->name[0] != '?') {
-        char base[128];
+        char base[kTargetName];
         int number;
         BaseName(t->name, base, sizeof base, &number);
         DlRegisterSurface(t, t->pixels, t->width, t->height, t->width, base);
@@ -408,8 +432,10 @@ static void Measure(char* text)
             *next = '\n';
         line = next != nullptr ? next + 1 : nullptr;
     }
-    for (int i = 0; i < s_targetCount; i++)
-        AllocTarget(&s_targets[i]);
+    for (int i = 0; i < kMaxTargets; i++) {
+        if (s_targets[i].live != 0)
+            AllocTarget(&s_targets[i]);
+    }
 }
 
 static void SurfaceFor(Target* t, Surface* s, int x0, int y0, int x1, int y1)
@@ -454,6 +480,7 @@ static int* GafFile(const char* path)
 struct NamedPicture {
     char* name;
     GafFrame* frame;
+    int owned;
 };
 
 static const int kMaxPictures = 1 << 16;
@@ -469,7 +496,7 @@ static NamedPicture* FindPicture(const char* name)
     return nullptr;
 }
 
-static GafFrame* KeepPicture(const char* name, GafFrame* frame)
+static GafFrame* KeepPicture(const char* name, GafFrame* frame, int owned)
 {
     NamedPicture* known = FindPicture(name);
     if (known == nullptr) {
@@ -480,13 +507,15 @@ static GafFrame* KeepPicture(const char* name, GafFrame* frame)
         strcpy(known->name, name);
     }
     known->frame = frame;
+    known->owned = owned;
     return frame;
 }
 
 static void ForgetTargetPictures(const char* target)
 {
-    char name[160];
-    sprintf(name, "target:%s", target);
+    char name[kTargetName + 8];
+    _snprintf(name, sizeof name - 1, "target:%s", target);
+    name[sizeof name - 1] = '\0';
     NamedPicture* known = FindPicture(name);
     if (known != nullptr) {
         free(known->frame);
@@ -508,7 +537,7 @@ void DdPicture(const char* name, int width, int height, int xoffset, int yoffset
     if (pixels != nullptr)
         memcpy(f->pixelsOrLayers, pixels, (size_t)width * height);
     NamedPicture* old = FindPicture(name);
-    if (old != nullptr && old->frame != nullptr) {
+    if (old != nullptr && old->owned != 0 && old->frame != nullptr) {
         if (s_record != 0)
             DlFree(old->frame);
         free(old->frame);
@@ -528,7 +557,7 @@ void DdPicture(const char* name, int width, int height, int xoffset, int yoffset
         Unescape(text, base, sizeof base);
         DlRegisterFrame(f, f->pixelsOrLayers, width, height, base);
     }
-    KeepPicture(name, f);
+    KeepPicture(name, f, 1);
 }
 
 static void DefinePicture(char** w, int n, const char* line)
@@ -579,7 +608,7 @@ static GafFrame* Picture(const char* name)
         f->height = (unsigned short)from->height;
         f->pixelsOrLayers = from->pixels;
         f->transparency = 0xff;
-        return KeepPicture(name, f);
+        return KeepPicture(name, f, 1);
     }
     char text[400];
     strncpy(text, name, sizeof text - 1);
@@ -627,7 +656,7 @@ static GafFrame* Picture(const char* name)
                 }
                 frame = copy;
             }
-            return KeepPicture(name, frame);
+            return KeepPicture(name, frame, moved);
         }
     }
     ReplayFail("no such picture ", name);
@@ -972,7 +1001,10 @@ static void DrawPendingModel()
             if (each->picture == nullptr)
                 ReplayFail("a kept picture that was never made: ", f->key);
             RestorePicture(each->picture, each->pictureSize, &st->bitmap);
-            RestorePicture(each->shadow, each->shadowSize, &st->shadow);
+            if (HasAttr(f->attrs, 'r'))
+                st->shadow = nullptr;
+            else
+                RestorePicture(each->shadow, each->shadowSize, &st->shadow);
             st->cacheDrawCount = 1;
         } else {
             st->bitmap = nullptr;
@@ -1164,13 +1196,13 @@ void DdTargetCreate(const char* name, int width, int height)
     int number;
     BaseName(name, base, sizeof base, &number);
     if (number >= 2) {
-        char escaped[128];
+        char escaped[kTargetName];
         strncpy(escaped, name, sizeof escaped - 1);
         escaped[sizeof escaped - 1] = '\0';
         char* hash = strrchr(escaped, '#');
         *hash = '\0';
         for (int m = 1; m < number; m++) {
-            char spelled[140];
+            char spelled[kTargetName + 12];
             if (m == 1)
                 strcpy(spelled, escaped);
             else
@@ -1179,8 +1211,7 @@ void DdTargetCreate(const char* name, int width, int height)
                 DdTargetCreate(spelled, width, height);
         }
     }
-    Grow(name, width, height);
-    AllocTarget(FindTarget(name));
+    AllocTarget(Grow(name, width, height));
 }
 
 void DdTargetFree(const char* name)
@@ -1193,10 +1224,8 @@ void DdTargetFree(const char* name)
     ForgetTargetPictures(t->name);
     if (s_cur == t)
         s_cur = nullptr;
-    free(t->pixels);
-    for (int i = (int)(t - s_targets); i + 1 < s_targetCount; i++)
-        s_targets[i] = s_targets[i + 1];
-    s_targetCount--;
+    FreeTargetPixels(t);
+    memset(t, 0, sizeof *t);
 }
 
 void DdTarget(const char* name)

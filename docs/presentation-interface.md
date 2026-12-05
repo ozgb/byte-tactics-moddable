@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.8). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.9). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -196,7 +196,7 @@ after the import's name names the fault. A `Clip` is not refused: the host cuts 
 target draws as the whole target, for every item including `Blit` and `Text`, and a clip with nothing left inside the target draws nothing.
 
 The calls pass plain data, never a line of a log: the host writes the log text from the values. A model's `cache` is a
-`DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`), and its `key` is a `DisplayModelKey` and a
+`DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`; `NEW_SHADOW`, the log's `r`, since 1.9), and its `key` is a `DisplayModelKey` and a
 number. A `Shard`'s face is a picture name, or a colour when the picture is null. A float (`build`, `light`) is the IEEE 754
 single whose 8 hexadecimal digits the log holds, so a module gives the same bits as 3.1c and the digests do not change. What
 stays a string is a name the log itself spells as a name (`docs/display-log.md`, "Names"): a picture, a target, a font, a
@@ -273,6 +273,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
-`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 122 scenarios, the others 24).
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 128 scenarios, `displaylists`, `views` and `frames` 30 and `commands` 28).
 
 A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

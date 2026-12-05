@@ -573,10 +573,10 @@ const char* ModelLine(const char* import, const char* kind, wasmtime_val_raw_t* 
         return GlueImportError(import, "no target is set");
     char draw[16];
     int drawAt = 0;
-    static const char letters[8] = { 's', 'm', 't', 'z', 'u', 'n', 'h', 'v' };
-    if ((item.draw & ~255) != 0)
+    static const char letters[9] = { 's', 'm', 't', 'z', 'u', 'n', 'h', 'v', 'r' };
+    if ((item.draw & ~511) != 0)
         return GlueImportError(import, "draw has a bit that is not a DisplayModelDraw");
-    for (int bit = 0; bit < 8; bit++)
+    for (int bit = 0; bit < 9; bit++)
         if ((item.draw & (1 << bit)) != 0)
             draw[drawAt++] = letters[bit];
     if (drawAt == 0)
@@ -1318,8 +1318,6 @@ void Close(void*)
 {
 }
 
-PhFeed s_phFeed;
-
 }
 
 int __stdcall PresentationGlueOutOfFuel(unsigned* budget)
@@ -1424,10 +1422,14 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.difficulty = (int)header->difficulty;
     s_feed.loadRecord.side = (int)header->side;
     memcpy(s_feed.pageBits, header->pageBits, header->pageBitCount * sizeof(PresentationPageBits));
-    memset(&s_phFeed, 0, sizeof s_phFeed);
-    s_phFeed.begin = Begin;
-    s_phFeed.end = End;
-    s_phFeed.finish = Finish;
-    s_phFeed.close = Close;
-    return &s_phFeed;
+    PhFeed* feed = (PhFeed*)calloc(1, sizeof(PhFeed));
+    if (feed == nullptr) {
+        *error = "no memory for the module feed";
+        return nullptr;
+    }
+    feed->begin = Begin;
+    feed->end = End;
+    feed->finish = Finish;
+    feed->close = Close;
+    return feed;
 }

@@ -155,8 +155,8 @@ Presentation must not feed the simulation except through the player view. The ro
 | presentation | los_radar | `bits_142f1` | players | mission-build-unit@4 | Camera moves and radar clicks set the camera-moved bit of the view dirty flags byte, and the radar picture sets the map-changed and blink bits; line-of-sight recalculation and reveal (los_radar) OR the map-changed and a further bit into it, a read-modify-write gated on the viewing player; no branch on it in simulation code was found. The flags redraw the minimap and are per machine. |
 | presentation | los_radar | `bits_142f1` | tail | mission-build-unit@62 | Camera moves and radar clicks set the camera-moved bit of the view dirty flags byte, and the radar picture sets the map-changed and blink bits; line-of-sight recalculation and reveal (los_radar) OR the map-changed and a further bit into it, a read-modify-write gated on the viewing player; no branch on it in simulation code was found. The flags redraw the minimap and are per machine. |
 | presentation | los_radar | `bits_142f1` | units | conditions-shore-to-shore@6 | Camera moves and radar clicks set the camera-moved bit of the view dirty flags byte, and the radar picture sets the map-changed and blink bits; line-of-sight recalculation and reveal (los_radar) OR the map-changed and a further bit into it, a read-modify-write gated on the viewing player; no branch on it in simulation code was found. The flags redraw the minimap and are per machine. |
-| presentation | los_radar | `scrollX` | presentation | view-follow-held-shot@22 | The camera scroll position, written by the scroll and camera functions and read by the fog tile builder (los_radar code that the fog drawing calls) to place the fog tiles. It is local to one machine: a sim read of it would be a multiplayer desync risk in 3.1c itself. |
-| presentation | los_radar | `scrollY` | presentation | view-follow-held-shot@22 | The camera scroll position, written by the scroll and camera functions and read by the fog tile builder (los_radar code that the fog drawing calls) to place the fog tiles. It is local to one machine: a sim read of it would be a multiplayer desync risk in 3.1c itself. |
+| presentation | los_radar | `scrollX` | presentation | view-follow-structure@22 | The camera scroll position, written by the scroll and camera functions and read by the fog tile builder (los_radar code that the fog drawing calls) to place the fog tiles. It is local to one machine: a sim read of it would be a multiplayer desync risk in 3.1c itself. |
+| presentation | los_radar | `scrollY` | presentation | view-follow-structure@22 | The camera scroll position, written by the scroll and camera functions and read by the fog tile builder (los_radar code that the fog drawing calls) to place the fog tiles. It is local to one machine: a sim read of it would be a multiplayer desync risk in 3.1c itself. |
 | presentation | map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | explosions | view-los-off-shots@45 | The map cell grid (one 13-byte cell per map square; its allocation has no type, so the log keeps it as one item). Drawing the battlefield clears the draw-after-units bit (bit 2) of the flags byte of each visible cell every frame and sets it again under a tall feature, a read-modify-write of the byte (in allied-victory every write of drawing to the grid falls on that byte); map reads cells of the grid in phase explosions, so a read of any byte of the grid after a frame shows as a read of that write. Only drawing reads the draw-after-units bit, and the bits the simulation reads (the feature bit, the footprint bit and the owner) are written back unchanged, so no value flows to the simulation. The bit follows the view of one machine. |
 | presentation | map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | features | view-mars-burn@30 | The map cell grid (one 13-byte cell per map square; its allocation has no type, so the log keeps it as one item). Drawing the battlefield clears the draw-after-units bit (bit 2) of the flags byte of each visible cell every frame and sets it again under a tall feature, a read-modify-write of the byte (in allied-victory every write of drawing to the grid falls on that byte); map reads cells of the grid in phase features, so a read of any byte of the grid after a frame shows as a read of that write. Only drawing reads the draw-after-units bit, and the bits the simulation reads (the feature bit, the footprint bit and the owner) are written back unchanged, so no value flows to the simulation. The bit follows the view of one machine. |
 | presentation | map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | players | ai-react@60 | The map cell grid (one 13-byte cell per map square; its allocation has no type, so the log keeps it as one item). Drawing the battlefield clears the draw-after-units bit (bit 2) of the flags byte of each visible cell every frame and sets it again under a tall feature, a read-modify-write of the byte (in allied-victory every write of drawing to the grid falls on that byte); map reads cells of the grid in phase players, so a read of any byte of the grid after a frame shows as a read of that write. Only drawing reads the draw-after-units bit, and the bits the simulation reads (the feature bit, the footprint bit and the owner) are written back unchanged, so no value flows to the simulation. The bit follows the view of one machine. |
@@ -322,7 +322,7 @@ None.
 | writes to ai | `unknown_1b8e` | players | 118 | ai-antinuke-intercept@30 |
 | writes to units | `unknown_1b8e` | players | 117 | ai-antinuke-intercept@30 |
 | writes to targeting | `unknown_1b8e` | players | 50 | mission-capture@30 |
-| writes to units | `unknown_1b8e` | units | 31 | view-mars-burn@13 |
+| writes to units | `unknown_1b8e` | units | 30 | view-mars-burn@13 |
 | writes to players | `pad_1df4` | players | 24 | ai-squads@30 |
 | writes to units | `unknown_1cd9` | units | 22 | orders-air-repair@41 |
 | writes to weapons | `unknown_1b8e` | units | 22 | view-mars-burn@13 |
@@ -653,9 +653,9 @@ The 15 groups with the most rows are shown.
 | reads from los_radar | `Unit::flags` | players | 119 | ai-antinuke-intercept@30 |
 | reads from economy | `unknown_1b8e` | players | 118 | ai-antinuke-intercept@30 |
 | reads from units | `Unit::flags` | players | 107 | ai-react@29 |
-| reads from map | `g_lastPlaceMetalSum` | players | 75 | ai-react@90 |
-| reads from orders | `Order::flags_42` | players | 75 | ai-react@90 |
-| reads from orders | `Unit::list` | players | 74 | mission-kill-of-type@30 |
+| reads from map | `g_lastPlaceMetalSum` | players | 74 | ai-react@90 |
+| reads from orders | `Order::flags_42` | players | 74 | ai-react@90 |
+| reads from orders | `Unit::list` | players | 73 | mission-kill-of-type@30 |
 | reads from units | `unknown_1b8e` | units | 24 | mission-build-unit@1 |
 | reads from economy | `pad_1df4` | players | 16 | allied-victory@30 |
 | reads from units | `Unit::def` | units | 14 | mission-build-unit@71 |
@@ -721,10 +721,10 @@ Cannot be cut from, with the edge of the most runs:
 | weapons | ordered | ai -> weapons | `rng.parkMiller` | projectiles | 4 | orders-guard-attacked@150 |
 | targeting | ordered | targeting -> ai | `rng.parkMiller` | players | 6 | mission-build-unit@60 |
 | los_radar | immediate | los_radar -> ai | `Unit::flags` | players | 119 | ai-antinuke-intercept@30 |
-| orders | immediate | orders -> ai | `Order::flags_42` | players | 75 | ai-react@90 |
+| orders | immediate | orders -> ai | `Order::flags_42` | players | 74 | ai-react@90 |
 | units | immediate | units -> ai | `Unit::flags` | players | 107 | ai-react@29 |
 | players | ordered | ai -> players | `rng.parkMiller` | players | 1 | commander-respawn@360 |
-| map | immediate | map -> ai | `g_lastPlaceMetalSum` | players | 75 | ai-react@90 |
+| map | immediate | map -> ai | `g_lastPlaceMetalSum` | players | 74 | ai-react@90 |
 
 ### Phase boundaries
 
@@ -772,14 +772,14 @@ The rows themselves are in data/phase_dependencies.csv.
 | players | `SquadManager::FindNearestEnemyUnit` | 7 | 5 | `Unit::activateFlags` | 7 |
 | units | `SetUnitSquad` | 6 | 4 | `Unit::group` | 17 |
 | players | `BuildTimer::OnTimer` | 5 | 2 | `Unit::flags` | 53 |
-| players | `ScoutTimer::OnTimer` | 5 | 0 | `PlayerAI::centre` | 97 |
+| players | `ScoutTimer::OnTimer` | 5 | 0 | `PlayerAI::centre` | 96 |
 | units | `AiApply` | 4 | 3 | `unknown_1b8e` | 11 |
 | units.players | `SetUnitSquad` | 4 | 2 | `Unit::group` | 16 |
 | players | `AssaultTimer::RebalanceAssaultGroupByCentroid` | 3 | 0 | `SquadManager::SquadManager: new EscortTimer` | 28 |
 | players | `SetUnitSquad` | 3 | 1 | `Group::units` | 31 |
 | units.players | `AiApply` | 3 | 2 | `pad_1df4` | 4 |
 | players | `AssaultTimer::OnTimer` | 2 | 0 | `Group::units` | 10 |
-| players | `FindBuildPosition` | 2 | 0 | `PlayerAI::centre` | 85 |
+| players | `FindBuildPosition` | 2 | 0 | `PlayerAI::centre` | 84 |
 | players | `OrderSquad` | 2 | 1 | `pad_1df4` | 12 |
 
 The 15 groups with the most rows are shown.
@@ -923,11 +923,11 @@ It has no deferrable edge.
 | reads from units | `Unit::def` | units | 75 | conditions-shore-to-shore@6 |
 | reads from units | `Unit::yFraction` | units | 75 | conditions-shore-to-shore@6 |
 | reads from scripts | `Unit::script` | units | 64 | conditions-shore-to-shore@6 |
-| writes to los_radar | `Projectile::position` | projectiles | 48 | console-burnall-big-map@2 |
+| writes to los_radar | `Projectile::position` | projectiles | 47 | console-burnall-big-map@2 |
 | reads from map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 38 | console-ilose@30 |
 | reads from units | `Unit::flags` | units | 38 | view-los-off-shots@22 |
-| writes to targeting | `Unit::f_1f` | units | 38 | load-targets@1 |
 | reads from units | `unknown_1b8e` | units | 37 | console-ilose@30 |
+| writes to targeting | `Unit::f_1f` | units | 37 | load-targets@1 |
 | reads from scripts | `ModelState::pieces` | units | 34 | view-los-off-shots@44 |
 | reads from scripts | `Vec3::x` | units | 34 | view-los-off-shots@44 |
 | writes to map | `Debris::pos` | explosions | 34 | view-los-off-shots@44 |
@@ -1004,8 +1004,8 @@ Cannot be cut from, with the edge of the most runs:
 | economy | immediate | economy -> weapons | `unknown_1b8e` | units | 22 | view-mars-burn@13 |
 | features | immediate | features -> weapons | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 29 | console-ilose@30 |
 | ai | ordered | ai -> weapons | `rng.parkMiller` | projectiles | 4 | orders-guard-attacked@150 |
-| targeting | immediate | weapons -> targeting | `Unit::f_1f` | units | 38 | load-targets@1 |
-| los_radar | immediate | weapons -> los_radar | `Projectile::position` | projectiles | 48 | console-burnall-big-map@2 |
+| targeting | immediate | weapons -> targeting | `Unit::f_1f` | units | 37 | load-targets@1 |
+| los_radar | immediate | weapons -> los_radar | `Projectile::position` | projectiles | 47 | console-burnall-big-map@2 |
 | orders | ordered | orders -> weapons | `rng.parkMiller` | units | 20 | mission-build-unit@46 |
 | units | immediate | units -> weapons | `Unit::pos` | units | 76 | conditions-shore-to-shore@6 |
 | map | immediate | map -> weapons | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 38 | console-ilose@30 |
@@ -1060,14 +1060,14 @@ The rows themselves are in data/phase_dependencies.csv.
 | units.players | `FireTurretWeapon` | 16 | 0 | `Unit::type` | 22 |
 | units.players | `UpdateUnitWeapons` | 16 | 2 | `Unit::f_1f` | 125 |
 | units | `ApplyAreaDamage` | 14 | 7 | `Unit::pos` | 14 |
-| units | `FireTurretWeapon` | 13 | 0 | `Unit::f_1f` | 34 |
+| units | `FireTurretWeapon` | 13 | 0 | `Unit::f_1f` | 33 |
 | units | `BreakPieceIntoDebris` | 11 | 3 | `Unit::pos` | 13 |
 | units.players | `ApplyAreaDamage` | 10 | 3 | `Unit::pos` | 7 |
 | units.players | `BreakPieceIntoDebris` | 10 | 2 | `Unit::pos` | 11 |
 | projectiles | `ApplyAreaDamage` | 9 | 2 | `Projectile::attacker` | 9 |
 | units.players | `WeaponCanReachUnit` | 9 | 3 | `Unit::pos` | 20 |
 | units | `DamageUnit` | 8 | 5 | `Unit::killCount` | 6 |
-| units | `FireBallisticProjectile` | 8 | 1 | `Unit::f_1f` | 11 |
+| units | `FireBallisticProjectile` | 8 | 1 | `Unit::f_1f` | 10 |
 
 The 15 groups with the most rows are shown.
 
@@ -1111,11 +1111,11 @@ The 15 groups with the most rows are shown.
 
 | direction | item | phase | runs | example |
 |---|---|---|---|---|
-| reads from units | `Unit::flags` | units | 73 | display-chat-dither@3 |
+| reads from units | `Unit::flags` | units | 72 | display-chat-dither@3 |
 | reads from economy | `unknown_1b8e` | players | 50 | mission-capture@30 |
-| writes to orders | `Unit::netDirtyFlags` | units | 43 | view-fleet@6 |
-| reads from units | `Unit::netDirtyFlags` | units | 43 | view-fleet@6 |
-| reads from weapons | `Unit::f_1f` | units | 38 | load-targets@1 |
+| writes to orders | `Unit::netDirtyFlags` | units | 42 | view-fleet@6 |
+| reads from units | `Unit::netDirtyFlags` | units | 42 | view-fleet@6 |
+| reads from weapons | `Unit::f_1f` | units | 37 | load-targets@1 |
 | writes to units | `Unit::netDirtyFlags` | units | 30 | view-fleet@6 |
 | reads from units | `Unit::unitDefIndex` | units | 20 | mission-build-unit@71 |
 | reads from units | `Unit::def` | units | 19 | mission-build-unit@75 |
@@ -1183,10 +1183,10 @@ Cannot be cut from, with the edge of the most runs:
 |---|---|---|---|---|---|---|
 | economy | immediate | economy -> targeting | `unknown_1b8e` | players | 50 | mission-capture@30 |
 | ai | ordered | targeting -> ai | `rng.parkMiller` | players | 6 | mission-build-unit@60 |
-| weapons | immediate | weapons -> targeting | `Unit::f_1f` | units | 38 | load-targets@1 |
+| weapons | immediate | weapons -> targeting | `Unit::f_1f` | units | 37 | load-targets@1 |
 | los_radar | immediate | los_radar -> targeting | `Unit::flags` | players | 4 | mission-radius@1530 |
-| orders | immediate | targeting -> orders | `Unit::netDirtyFlags` | units | 43 | view-fleet@6 |
-| units | immediate | units -> targeting | `Unit::flags` | units | 73 | display-chat-dither@3 |
+| orders | immediate | targeting -> orders | `Unit::netDirtyFlags` | units | 42 | view-fleet@6 |
+| units | immediate | units -> targeting | `Unit::flags` | units | 72 | display-chat-dither@3 |
 | map | ordered | map -> targeting | `rng.parkMiller` | units | 2 | long-great-divide-2p@29979 |
 | scripts | ordered | scripts -> targeting | `rng.parkMiller` | units | 4 | view-fleet@52 |
 | movement | immediate | movement -> targeting | `Unit::motion` | units | 14 | view-los-off-shots@74 |
@@ -1220,7 +1220,7 @@ The rows themselves are in data/phase_dependencies.csv.
 
 | pass | function | rows | same-record | top item | runs |
 |---|---|---|---|---|---|
-| units.players | `GetWeaponTargetPos` | 17 | 2 | `Unit::current` | 59 |
+| units.players | `GetWeaponTargetPos` | 17 | 2 | `Unit::current` | 58 |
 | units | `GetWeaponTargetPos` | 15 | 2 | `Unit::current` | 42 |
 | units.players | `FindWeaponTarget` | 12 | 6 | `Unit::flags` | 15 |
 | units | `FindWeaponTarget` | 7 | 3 | `Unit::flags` | 13 |
@@ -1232,7 +1232,7 @@ The rows themselves are in data/phase_dependencies.csv.
 | projectiles | `ApplyTargetingEvent` | 2 | 0 | `Unit::netDirtyFlags` | 3 |
 | units | `GetWeaponTargetUnit` | 2 | 0 | `Unit::current` | 17 |
 | projectiles | `GetWeaponTargetUnit` | 1 | 0 | `Unit::field_20` | 1 |
-| units | `FindBestTargetIfFireAtWill` | 1 | 0 | `Unit::flags` | 29 |
+| units | `FindBestTargetIfFireAtWill` | 1 | 0 | `Unit::flags` | 28 |
 | units | `Unit::ChooseWeapon` | 1 | 0 | `Unit::f_1f` | 12 |
 | units.players | `FindBestTargetIfFireAtWill` | 1 | 0 | `Unit::flags` | 64 |
 
@@ -1275,14 +1275,14 @@ The 15 groups with the most rows are shown.
 | reads from economy | `unknown_1b8e` | players | 121 | ai-antinuke-intercept@30 |
 | writes to ai | `Unit::flags` | players | 119 | ai-antinuke-intercept@30 |
 | writes to units | `Unit::flags` | players | 119 | ai-antinuke-intercept@30 |
-| reads from units | `Unit::pos` | units | 96 | mission-build-unit@1 |
+| reads from units | `Unit::pos` | units | 95 | mission-build-unit@1 |
 | reads from units | `Unit::def` | units | 75 | mission-build-unit@1 |
 | reads from map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 71 | mission-build-unit@1 |
 | writes to map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 70 | mission-build-unit@1 |
-| reads from weapons | `Projectile::position` | projectiles | 48 | console-burnall-big-map@2 |
+| reads from weapons | `Projectile::position` | projectiles | 47 | console-burnall-big-map@2 |
 | reads from units | `unknown_1b8e` | units | 40 | mission-build-unit@1 |
-| reads from units | `Unit::zFraction` | units | 37 | mission-capture@1 |
 | reads from units | `Unit::flags` | players | 36 | console-edge@29 |
+| reads from units | `Unit::zFraction` | units | 36 | mission-capture@1 |
 | writes to units | `bits_14281` | units | 35 | mission-build-unit@1 |
 | reads from units | `unknown_1cd9` | units | 29 | console-iwin@30 |
 | reads from units | `Unit::flags` | units | 28 | mission-capture@1 |
@@ -1357,7 +1357,7 @@ Cannot be cut from, with the edge of the most runs:
 | economy | immediate | economy -> los_radar | `unknown_1b8e` | players | 121 | ai-antinuke-intercept@30 |
 | features | immediate | los_radar -> features | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 22 | mission-build-unit@1 |
 | ai | immediate | los_radar -> ai | `Unit::flags` | players | 119 | ai-antinuke-intercept@30 |
-| weapons | immediate | weapons -> los_radar | `Projectile::position` | projectiles | 48 | console-burnall-big-map@2 |
+| weapons | immediate | weapons -> los_radar | `Projectile::position` | projectiles | 47 | console-burnall-big-map@2 |
 | targeting | immediate | los_radar -> targeting | `Unit::flags` | players | 4 | mission-radius@1530 |
 | orders | immediate | los_radar -> orders | `Unit::flags` | players | 3 | skirmish4-long@15900 |
 | units | immediate | units -> los_radar | `Unit::activateFlags` | players | 122 | ai-antinuke-intercept@30 |
@@ -1468,9 +1468,9 @@ The 15 groups with the most rows are shown.
 |---|---|---|---|---|
 | reads from units | `Unit::netDirtyFlags` | units | 128 | mission-build-unit@1 |
 | reads from units | `Order::target` | units | 80 | mission-build-unit@1 |
-| writes to ai | `Order::flags_42` | players | 75 | ai-react@90 |
 | reads from units | `Unit::flags` | units | 75 | mission-kill-of-type@1 |
-| writes to ai | `Unit::list` | players | 74 | mission-kill-of-type@30 |
+| writes to ai | `Order::flags_42` | players | 74 | ai-react@90 |
+| writes to ai | `Unit::list` | players | 73 | mission-kill-of-type@30 |
 | reads from units | `Unit::cobStateFlags` | units | 66 | conditions-shore-to-shore@6 |
 | reads from units | `Unit::def` | units | 64 | mission-build-unit@1 |
 | reads from units | `Unit::speed` | units | 64 | conditions-shore-to-shore@6 |
@@ -1482,7 +1482,7 @@ The 15 groups with the most rows are shown.
 | reads from units | `unknown_1b8e` | units | 49 | mission-build-unit@1 |
 | writes to movement | `Order::flags_42` | units | 48 | mission-build-unit@1 |
 | reads from units | `unknown_1cd9` | units | 46 | mission-timer@51 |
-| reads from targeting | `Unit::netDirtyFlags` | units | 43 | view-fleet@6 |
+| reads from targeting | `Unit::netDirtyFlags` | units | 42 | view-fleet@6 |
 | writes to movement | `Order::unit` | units | 36 | mission-build-unit@1 |
 | writes to movement | `Unit::list` | units | 36 | mission-build-unit@1 |
 | reads from units | `Unit::carrier` | units | 28 | mission-timer@51 |
@@ -1558,9 +1558,9 @@ Cannot be cut from, with the edge of the most runs:
 |---|---|---|---|---|---|---|
 | economy | immediate | economy -> orders | `unknown_1b8e` | units | 19 | view-fleet@29 |
 | features | immediate | orders -> features | `Order::pos` | units | 6 | mission-kill-of-type@128 |
-| ai | immediate | orders -> ai | `Order::flags_42` | players | 75 | ai-react@90 |
+| ai | immediate | orders -> ai | `Order::flags_42` | players | 74 | ai-react@90 |
 | weapons | ordered | orders -> weapons | `rng.parkMiller` | units | 20 | mission-build-unit@46 |
-| targeting | immediate | targeting -> orders | `Unit::netDirtyFlags` | units | 43 | view-fleet@6 |
+| targeting | immediate | targeting -> orders | `Unit::netDirtyFlags` | units | 42 | view-fleet@6 |
 | los_radar | immediate | los_radar -> orders | `Unit::flags` | players | 3 | skirmish4-long@15900 |
 | units | immediate | units -> orders | `Unit::netDirtyFlags` | units | 128 | mission-build-unit@1 |
 | map | immediate | map -> orders | `Unit::spatialBucket` | units | 6 | view-los-off-shots@62 |
@@ -1622,7 +1622,7 @@ The rows themselves are in data/phase_dependencies.csv.
 
 | pass | function | rows | same-record | top item | runs |
 |---|---|---|---|---|---|
-| units | `RunOrders` | 23 | 12 | `Unit::netDirtyFlags` | 101 |
+| units | `RunOrders` | 23 | 12 | `Unit::netDirtyFlags` | 100 |
 | units | `RepairUnitOrder` | 20 | 6 | `Order::progress` | 4 |
 | units | `VtolMobileBuildOrder` | 17 | 3 | `Unit::carrier` | 5 |
 | units.players | `RepairUnitOrder` | 15 | 0 | `Order::progress` | 3 |
@@ -1709,19 +1709,19 @@ The 15 groups with the most rows are shown.
 | writes to los_radar | `Unit::activateFlags` | players | 122 | ai-antinuke-intercept@30 |
 | reads from los_radar | `Unit::flags` | players | 119 | ai-antinuke-intercept@30 |
 | reads from economy | `unknown_1b8e` | players | 117 | ai-antinuke-intercept@30 |
-| reads from map | `Unit::flags` | units | 111 | mission-build-unit@1 |
+| reads from map | `Unit::flags` | units | 110 | mission-build-unit@1 |
 | writes to ai | `Unit::flags` | players | 107 | ai-react@29 |
-| writes to movement | `Unit::flags` | units | 107 | load-midgame@1 |
-| writes to map | `Unit::flags` | units | 101 | mission-build-unit@1 |
-| writes to los_radar | `Unit::pos` | units | 96 | mission-build-unit@1 |
-| writes to map | `Unit::cell` | units | 96 | mission-build-unit@1 |
-| writes to map | `Unit::pos` | units | 96 | load-midgame@1 |
-| writes to map | `Unit::zFraction` | units | 96 | load-midgame@1 |
-| writes to movement | `Unit::heading` | units | 96 | load-midgame@1 |
+| writes to movement | `Unit::flags` | units | 106 | load-midgame@1 |
+| writes to map | `Unit::flags` | units | 100 | mission-build-unit@1 |
+| writes to los_radar | `Unit::pos` | units | 95 | mission-build-unit@1 |
+| writes to map | `Unit::cell` | units | 95 | mission-build-unit@1 |
+| writes to map | `Unit::pos` | units | 95 | load-midgame@1 |
+| writes to map | `Unit::zFraction` | units | 95 | load-midgame@1 |
+| writes to movement | `Unit::heading` | units | 95 | load-midgame@1 |
 | writes to movement | `Unit::def` | units | 86 | mission-build-unit@1 |
-| writes to movement | `Unit::pos` | units | 86 | mission-build-unit@1 |
-| writes to movement | `Unit::yFraction` | units | 86 | mission-build-unit@1 |
-| writes to movement | `Unit::zFraction` | units | 86 | mission-build-unit@1 |
+| writes to movement | `Unit::pos` | units | 85 | mission-build-unit@1 |
+| writes to movement | `Unit::yFraction` | units | 85 | mission-build-unit@1 |
+| writes to movement | `Unit::zFraction` | units | 85 | mission-build-unit@1 |
 | writes to orders | `Order::target` | units | 80 | mission-build-unit@1 |
 | writes to scripts | `Unit::pos` | units | 77 | mission-capture@1 |
 | writes to scripts | `Unit::yFraction` | units | 77 | mission-capture@1 |
@@ -1735,7 +1735,7 @@ The 15 groups with the most rows are shown.
 | writes to weapons | `Unit::def` | units | 75 | conditions-shore-to-shore@6 |
 | writes to weapons | `Unit::yFraction` | units | 75 | conditions-shore-to-shore@6 |
 | writes to movement | `Unit::pitch` | units | 73 | mission-build-unit@1 |
-| writes to targeting | `Unit::flags` | units | 73 | display-chat-dither@3 |
+| writes to targeting | `Unit::flags` | units | 72 | display-chat-dither@3 |
 | writes to map | `Unit::def` | units | 67 | mission-build-unit@1 |
 | writes to scripts | `Unit::heading` | units | 67 | mission-capture@1 |
 | writes to orders | `Unit::cobStateFlags` | units | 66 | conditions-shore-to-shore@6 |
@@ -1796,13 +1796,13 @@ Cannot be cut from, with the edge of the most runs:
 | features | immediate | features -> units | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 10 | mission-build-unit@1 |
 | ai | immediate | units -> ai | `Unit::flags` | players | 107 | ai-react@29 |
 | weapons | immediate | units -> weapons | `Unit::pos` | units | 76 | conditions-shore-to-shore@6 |
-| targeting | immediate | units -> targeting | `Unit::flags` | units | 73 | display-chat-dither@3 |
+| targeting | immediate | units -> targeting | `Unit::flags` | units | 72 | display-chat-dither@3 |
 | los_radar | immediate | units -> los_radar | `Unit::activateFlags` | players | 122 | ai-antinuke-intercept@30 |
 | orders | immediate | units -> orders | `Unit::netDirtyFlags` | units | 128 | mission-build-unit@1 |
 | players | immediate | units -> players | `Unit::def` | units | 7 | mission-build-unit@1 |
-| map | immediate | map -> units | `Unit::flags` | units | 111 | mission-build-unit@1 |
+| map | immediate | map -> units | `Unit::flags` | units | 110 | mission-build-unit@1 |
 | scripts | immediate | units -> scripts | `Unit::pos` | units | 77 | mission-capture@1 |
-| movement | immediate | units -> movement | `Unit::flags` | units | 107 | load-midgame@1 |
+| movement | immediate | units -> movement | `Unit::flags` | units | 106 | load-midgame@1 |
 
 ### Phase boundaries
 
@@ -1856,7 +1856,7 @@ The rows themselves are in data/phase_dependencies.csv.
 | units | `CreateUnitCorpse` | 8 | 0 | `Unit::def` | 15 |
 | units.players | `CreateUnitCorpse` | 8 | 0 | `Unit::heading` | 9 |
 | units | `AddBuildProgress` | 7 | 3 | `Unit::flags` | 28 |
-| units | `SfxOccupyTracker::UpdateSfxOccupy` | 7 | 3 | `Unit::flags` | 48 |
+| units | `SfxOccupyTracker::UpdateSfxOccupy` | 7 | 3 | `Unit::flags` | 47 |
 | units | `Unit::CanRepair` | 7 | 3 | `Unit::flags` | 5 |
 
 The 15 groups with the most rows are shown.
@@ -1999,7 +1999,7 @@ The rows themselves are in data/phase_dependencies.csv.
 | units.players | `MissionConditions::NotifyUnitDied` | 2 | 2 | `MissionConditions::RegisterConditions: new DefeatUnitTypeKilled` | 1 |
 | players | `MissionConditions::CheckVictory` | 1 | 1 | `unknown_1b8e` | 6 |
 | players | `UpdatePlayerHead` | 1 | 1 | `pad_1df4` | 2 |
-| tail | `UpdateBlink` | 1 | 1 | `bits_142f1` | 29 |
+| tail | `UpdateBlink` | 1 | 1 | `bits_142f1` | 28 |
 | units | `DefeatAllUnitsKilledOfType::OnUnitDied` | 1 | 0 | `Unit::def` | 3 |
 | units | `DefeatUnitTypeKilled::OnUnitDied` | 1 | 0 | `Unit::def` | 1 |
 | units | `VictoryKillAllMobileUnits::VisitUnit` | 1 | 0 | `Unit::motion` | 1 |
@@ -2042,12 +2042,12 @@ The 15 groups with the most rows are shown.
 
 | direction | item | phase | runs | example |
 |---|---|---|---|---|
-| writes to units | `Unit::flags` | units | 111 | mission-build-unit@1 |
-| reads from units | `Unit::flags` | units | 101 | mission-build-unit@1 |
-| reads from units | `Unit::cell` | units | 96 | mission-build-unit@1 |
-| reads from units | `Unit::pos` | units | 96 | load-midgame@1 |
-| reads from units | `Unit::zFraction` | units | 96 | load-midgame@1 |
-| writes to ai | `g_lastPlaceMetalSum` | players | 75 | ai-react@90 |
+| writes to units | `Unit::flags` | units | 110 | mission-build-unit@1 |
+| reads from units | `Unit::flags` | units | 100 | mission-build-unit@1 |
+| reads from units | `Unit::cell` | units | 95 | mission-build-unit@1 |
+| reads from units | `Unit::pos` | units | 95 | load-midgame@1 |
+| reads from units | `Unit::zFraction` | units | 95 | load-midgame@1 |
+| writes to ai | `g_lastPlaceMetalSum` | players | 74 | ai-react@90 |
 | writes to los_radar | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 71 | mission-build-unit@1 |
 | reads from los_radar | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 70 | mission-build-unit@1 |
 | reads from units | `Unit::def` | units | 67 | mission-build-unit@1 |
@@ -2127,12 +2127,12 @@ Cannot be cut from, with the edge of the most runs:
 |---|---|---|---|---|---|---|
 | economy | immediate | economy -> map | `unknown_1b8e` | units | 5 | view-los-off-shots@44 |
 | features | immediate | features -> map | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 42 | mission-build-unit@1 |
-| ai | immediate | map -> ai | `g_lastPlaceMetalSum` | players | 75 | ai-react@90 |
+| ai | immediate | map -> ai | `g_lastPlaceMetalSum` | players | 74 | ai-react@90 |
 | weapons | immediate | map -> weapons | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 38 | console-ilose@30 |
 | targeting | ordered | map -> targeting | `rng.parkMiller` | units | 2 | long-great-divide-2p@29979 |
 | los_radar | immediate | map -> los_radar | `LoadTntMap: GameAllocIgnoreTag PLOT MEMORY` | units | 71 | mission-build-unit@1 |
 | orders | immediate | map -> orders | `Unit::spatialBucket` | units | 6 | view-los-off-shots@62 |
-| units | immediate | map -> units | `Unit::flags` | units | 111 | mission-build-unit@1 |
+| units | immediate | map -> units | `Unit::flags` | units | 110 | mission-build-unit@1 |
 | scripts | immediate | map -> scripts | `Unit::cobStateFlags` | units | 26 | mission-timer@50 |
 | movement | immediate | movement -> map | `Unit::motion` | units | 36 | mission-timer@51 |
 
@@ -2349,15 +2349,15 @@ The rows themselves are in data/phase_dependencies.csv.
 | units.players | `UnitScript::EmitSfx` | 14 | 3 | `ModelState::owner` | 10 |
 | units | `UnitScript::EmitSfx` | 13 | 0 | `Unit::pos` | 16 |
 | units.players | `UnitScript::GetPieceRotation` | 13 | 3 | `ModelState::pieces` | 54 |
-| units.players | `UnitScript::SetPieceRotation` | 13 | 3 | `ModelState::pos` | 61 |
+| units.players | `UnitScript::SetPieceRotation` | 13 | 3 | `ModelState::pos` | 60 |
 | units | `CobScript::AnimatePieces` | 12 | 4 | `Piece::active` | 84 |
 | units | `GetPieceAngles` | 12 | 3 | `Unit::bank` | 29 |
 | units | `UnitScript::SetPieceRotation` | 12 | 2 | `ModelState::pieces` | 66 |
 | units.players | `GetSweetSpot` | 12 | 4 | `ModelState::root` | 30 |
-| units | `UnitScript::GetPieceRotation` | 11 | 1 | `ModelState::pieces` | 76 |
+| units | `UnitScript::GetPieceRotation` | 11 | 1 | `ModelState::pieces` | 77 |
 | units | `UnitScript::GetPieceTranslation` | 11 | 1 | `ModelState::pieces` | 55 |
 | units | `UnitScript::SetPieceTranslation` | 11 | 1 | `ModelState::pieces` | 58 |
-| units.players | `UnitScript::SetPieceTranslation` | 11 | 1 | `ModelState::pieces` | 67 |
+| units.players | `UnitScript::SetPieceTranslation` | 11 | 1 | `ModelState::pieces` | 66 |
 
 The 15 groups with the most rows are shown.
 
@@ -2385,12 +2385,12 @@ None.
 
 | direction | item | phase | runs | example |
 |---|---|---|---|---|
-| reads from units | `Unit::flags` | units | 107 | load-midgame@1 |
-| reads from units | `Unit::heading` | units | 96 | load-midgame@1 |
+| reads from units | `Unit::flags` | units | 106 | load-midgame@1 |
+| reads from units | `Unit::heading` | units | 95 | load-midgame@1 |
 | reads from units | `Unit::def` | units | 86 | mission-build-unit@1 |
-| reads from units | `Unit::pos` | units | 86 | mission-build-unit@1 |
-| reads from units | `Unit::yFraction` | units | 86 | mission-build-unit@1 |
-| reads from units | `Unit::zFraction` | units | 86 | mission-build-unit@1 |
+| reads from units | `Unit::pos` | units | 85 | mission-build-unit@1 |
+| reads from units | `Unit::yFraction` | units | 85 | mission-build-unit@1 |
+| reads from units | `Unit::zFraction` | units | 85 | mission-build-unit@1 |
 | reads from units | `Unit::cell` | units | 75 | mission-capture@1 |
 | reads from units | `Unit::pitch` | units | 73 | mission-build-unit@1 |
 | reads from units | `Unit::footprint` | units | 62 | conditions-dark-side@19 |
@@ -2472,7 +2472,7 @@ Cannot be cut from, with the edge of the most runs:
 | weapons | immediate | movement -> weapons | `UnitMotion::velocity` | units | 29 | view-los-off-shots@44 |
 | targeting | immediate | movement -> targeting | `Unit::motion` | units | 14 | view-los-off-shots@74 |
 | orders | immediate | orders -> movement | `Order::flags_42` | units | 48 | mission-build-unit@1 |
-| units | immediate | units -> movement | `Unit::flags` | units | 107 | load-midgame@1 |
+| units | immediate | units -> movement | `Unit::flags` | units | 106 | load-midgame@1 |
 | players | immediate | movement -> players | `Unit::motion` | units | 1 | mission-kill-mobile@180 |
 | map | immediate | movement -> map | `Unit::motion` | units | 36 | mission-timer@51 |
 
@@ -2504,7 +2504,7 @@ No draws.
 
 | pass | function | rows | same-record | top item | runs |
 |---|---|---|---|---|---|
-| units | `UnitMotion::UpdatePosition` | 23 | 11 | `Unit::flags` | 50 |
+| units | `UnitMotion::UpdatePosition` | 23 | 11 | `Unit::flags` | 49 |
 | units.players | `UnitMotion::UpdatePosition` | 15 | 3 | `Unit::flags` | 86 |
 | units | `SubmitRepath` | 14 | 0 | `ApproachRadius::pos` | 12 |
 | units.players | `SubmitRepath` | 14 | 0 | `MovementNewPointMarker: new PointMarker` | 8 |
@@ -2514,9 +2514,9 @@ No draws.
 | units | `AiSearchGoal::SetPathOrder` | 10 | 2 | `UnitMotion::UnitMotion: new PackedPosGoal` | 29 |
 | units | `PackedGoal::TickTowardGoal` | 10 | 0 | `Unit::pos` | 17 |
 | units | `PathOrder::IsComplete` | 10 | 0 | `Unit::pos` | 17 |
-| units | `UnitMotion::UpdateVelocityFromHeading` | 10 | 5 | `UnitMotion::speed` | 68 |
-| units | `AiSearchGoal::TickTowardGoal` | 9 | 2 | `UnitMotion::UnitMotion: new PackedPosGoal` | 51 |
-| units | `UnitMotion::SteerGroundUnit` | 9 | 2 | `UnitMotion::UnitMotion: new PackedPosGoal` | 51 |
+| units | `UnitMotion::UpdateVelocityFromHeading` | 10 | 5 | `UnitMotion::speed` | 67 |
+| units | `AiSearchGoal::TickTowardGoal` | 9 | 2 | `UnitMotion::UnitMotion: new PackedPosGoal` | 50 |
+| units | `UnitMotion::SteerGroundUnit` | 9 | 2 | `UnitMotion::UnitMotion: new PackedPosGoal` | 50 |
 | units.players | `AiSearchGoal::SetPathOrder` | 8 | 0 | `UnitMotion::UnitMotion: new PackedPosGoal` | 33 |
 | units.players | `AiSearchGoal::TickTowardGoal` | 8 | 0 | `UnitMotion::UnitMotion: new PackedPosGoal` | 83 |
 

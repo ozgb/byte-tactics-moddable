@@ -14,13 +14,13 @@ Debris::angle_y,platform,ui-action,,per-player-filter,16
 Debris::angle_z,harness,ui-action,,per-player-filter,16
 Debris::angle_z,platform,ui-action,,per-player-filter,16
 Debris::flags,weapons,unknown,,per-player-filter,2
-Debris::obj,presentation,ui-action,,per-player-filter,34
+Debris::obj,presentation,ui-action,,per-player-filter,33
 Debris::obj,weapons,unknown,,per-player-filter,2
-Debris::pos,presentation,ui-action,,per-player-filter,64
-Debris::ref1,game,ui-action,,per-player-filter,13
-Debris::ref1,presentation,ui-action,SIM_EVENT_WATCH_MODE_NOTICE,per-player-filter,34
-Debris::ref2,game,ui-action,,per-player-filter,13
-Debris::ref2,presentation,ui-action,SIM_EVENT_WATCH_MODE_NOTICE,per-player-filter,34
+Debris::pos,presentation,ui-action,,per-player-filter,63
+Debris::ref1,game,ui-action,,per-player-filter,12
+Debris::ref1,presentation,ui-action,SIM_EVENT_WATCH_MODE_NOTICE,per-player-filter,33
+Debris::ref2,game,ui-action,,per-player-filter,12
+Debris::ref2,presentation,ui-action,SIM_EVENT_WATCH_MODE_NOTICE,per-player-filter,33
 Debris::vel,weapons,unknown,,per-player-filter,2
 DebrisCache::InitSimCache: GameAllocIgnoreTag CMemoryCache CCH,presentation,ui-action,,per-player-filter,31
 DebrisCache::InitSimCache: GameAllocIgnoreTag CMemoryCache CCH,weapons,unknown,,per-player-filter,2
@@ -54,7 +54,7 @@ Feature::animTable,presentation,every-frame,,per-player-filter,125
 Feature::anims,features,unknown,,per-player-filter,5
 Feature::dead,units,unknown,,per-player-filter,2
 Feature::drawn,presentation,ui-action,,per-player-filter,0
-Feature::energy,presentation,ui-action,,per-player-filter,74
+Feature::energy,presentation,ui-action,,per-player-filter,75
 Feature::flags16,features,unknown,,per-player-filter,5
 Feature::flags16,map,unknown,,per-player-filter,3
 Feature::flags16,presentation,every-frame,,per-player-filter,126
@@ -65,7 +65,7 @@ Feature::footprint,presentation,every-frame,,per-player-filter,126
 Feature::footprintX,presentation,ui-action,,per-player-filter,0
 Feature::footprintZ,presentation,every-frame,,per-player-filter,126
 Feature::height,presentation,every-frame,,per-player-filter,126
-Feature::metal,presentation,ui-action,,per-player-filter,74
+Feature::metal,presentation,ui-action,,per-player-filter,75
 Feature::name,harness,every-frame,,per-player-filter,13
 Feature::object,features,unknown,,per-player-filter,5
 Feature::over,presentation,ui-action,,per-player-filter,0
@@ -111,12 +111,12 @@ InitPlayerSlot: operator new unsigned char,los_radar,ui-action,,own,128
 InitPlayerSlot: operator new unsigned char,map,unknown,,own,2
 InitPlayerSlot: operator new unsigned char,presentation,every-frame,,own,93
 IssueAttackOrder: new Order #3,orders,unknown,,all-players,1
-LoadBattleAssets: GameAllocIgnoreTag Economy region,economy,unknown,,all-players,19
+LoadBattleAssets: GameAllocIgnoreTag Economy region,economy,unknown,,all-players,18
 LoadBattleAssets: GameAllocIgnoreTag LosRadar region,los_radar,unknown,,all-players,5
 LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,los_radar,every-frame,,all-players,128
 LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,map,unknown,,all-players,2
 LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,orders,unknown,,all-players,9
-LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,presentation,unknown,,all-players,10
+LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,presentation,unknown,,all-players,9
 LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,features,every-frame,,all-players,128
 LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,map,every-frame,,all-players,128
 LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,orders,ui-action,,all-players,9
@@ -291,19 +291,19 @@ PlayerAI::weights,unknown,unknown,,all-players,5
 PlayerInfoEntry::info,presentation,unknown,,own,0
 Pool::entries,features,unknown,,all-players,5
 Pool::entries,presentation,every-frame,,all-players,30
-Projectile::active,presentation,every-frame,,per-player-filter,48
+Projectile::active,presentation,every-frame,,per-player-filter,47
 Projectile::angles,harness,after-event,SIM_EVENT_NANO_PARTICLES,per-player-filter,2
 Projectile::angles,platform,after-event,SIM_EVENT_NANO_PARTICLES,per-player-filter,2
 Projectile::angles,presentation,ui-action,,per-player-filter,17
 Projectile::groundHeightAvg,presentation,ui-action,,per-player-filter,0
-Projectile::position,los_radar,every-frame,,per-player-filter,7
-Projectile::position,presentation,every-frame,,per-player-filter,48
+Projectile::position,los_radar,every-frame,,per-player-filter,6
+Projectile::position,presentation,every-frame,,per-player-filter,47
 Projectile::propellerSpin,presentation,ui-action,,per-player-filter,2
-Projectile::radius,presentation,ui-action,,per-player-filter,28
-Projectile::spawnTick,presentation,ui-action,,per-player-filter,14
+Projectile::radius,presentation,ui-action,,per-player-filter,27
+Projectile::spawnTick,presentation,ui-action,,per-player-filter,13
 Projectile::start,presentation,ui-action,,per-player-filter,28
 Projectile::time,presentation,ui-action,,per-player-filter,14
-Projectile::type,presentation,ui-action,,per-player-filter,41
+Projectile::type,presentation,ui-action,,per-player-filter,40
 Rec::field_6,map,unknown,,all-players,5
 SideDef::energyColor,presentation,ui-action,,all-players,0
 SideDef::font,presentation,ui-action,,all-players,0
@@ -320,7 +320,7 @@ SquadManager::SquadManager: new SquadTimer,ai,unknown,,all-players,5
 SquadManager::timers,ai,unknown,,all-players,5
 UiOptionFlags::clock,presentation,ui-action,,all-players,0
 Unit::activateFlags,harness,every-frame,,per-player-filter,126
-Unit::activateFlags,los_radar,ui-action,,per-player-filter,23
+Unit::activateFlags,los_radar,ui-action,,per-player-filter,22
 Unit::activateFlags,network,unknown,,per-player-filter,1
 Unit::activateFlags,presentation,every-frame,,per-player-filter,126
 Unit::activateFlags,units,unknown,,per-player-filter,1
@@ -350,27 +350,27 @@ Unit::cloakOn,presentation,unknown,,per-player-filter,0
 Unit::current,targeting,unknown,,per-player-filter,3
 Unit::def,ai,unknown,,per-player-filter,3
 Unit::def,harness,every-frame,,per-player-filter,126
-Unit::def,los_radar,ui-action,,per-player-filter,27
-Unit::def,orders,unknown,,per-player-filter,18
+Unit::def,los_radar,ui-action,,per-player-filter,26
+Unit::def,orders,unknown,,per-player-filter,17
 Unit::def,presentation,every-frame,SIM_EVENT_UNIT_SPEECH,per-player-filter,128
 Unit::def,units,unknown,,per-player-filter,5
 Unit::def,weapons,unknown,,per-player-filter,2
-Unit::f2c,presentation,ui-action,,per-player-filter,19
+Unit::f2c,presentation,ui-action,,per-player-filter,18
 Unit::f48,orders,unknown,,per-player-filter,1
-Unit::f48,presentation,ui-action,,per-player-filter,19
+Unit::f48,presentation,ui-action,,per-player-filter,18
 Unit::f_1f,network,unknown,,per-player-filter,1
-Unit::f_1f,presentation,ui-action,,per-player-filter,3
+Unit::f_1f,presentation,ui-action,,per-player-filter,2
 Unit::f_1f,weapons,unknown,,per-player-filter,13
 Unit::f_3b,presentation,ui-action,,per-player-filter,1
 Unit::f_3b,weapons,unknown,,per-player-filter,13
 Unit::f_57,presentation,ui-action,,per-player-filter,9
 Unit::f_57,weapons,unknown,,per-player-filter,13
-Unit::field_18,presentation,ui-action,,per-player-filter,2
+Unit::field_18,presentation,ui-action,,per-player-filter,1
 Unit::field_1e,network,unknown,,per-player-filter,1
 Unit::field_1e,presentation,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,1
 Unit::fireOrder,presentation,unknown,,per-player-filter,0
 Unit::flags,harness,every-frame,,per-player-filter,41
-Unit::flags,los_radar,ui-action,,per-player-filter,23
+Unit::flags,los_radar,ui-action,,per-player-filter,22
 Unit::flags,map,unknown,,per-player-filter,5
 Unit::flags,orders,unknown,,per-player-filter,12
 Unit::flags,players,unknown,,per-player-filter,3
@@ -386,7 +386,7 @@ Unit::heading,harness,every-frame,,per-player-filter,97
 Unit::heading,platform,every-frame,,per-player-filter,24
 Unit::heading,scripts,every-frame,,per-player-filter,126
 Unit::health,network,unknown,,per-player-filter,1
-Unit::health,presentation,ui-action,,per-player-filter,19
+Unit::health,presentation,ui-action,,per-player-filter,18
 Unit::health,units,unknown,,per-player-filter,5
 Unit::health,weapons,unknown,,per-player-filter,3
 Unit::id,harness,every-frame,,per-player-filter,29
@@ -397,13 +397,13 @@ Unit::id,presentation,every-frame,SIM_EVENT_UNIT_SPEECH,per-player-filter,126
 Unit::id,units,unknown,,per-player-filter,7
 Unit::id,weapons,unknown,,per-player-filter,3
 Unit::immobile,presentation,ui-action,,per-player-filter,0
-Unit::killCount,presentation,ui-action,,per-player-filter,19
+Unit::killCount,presentation,ui-action,,per-player-filter,18
 Unit::killCount,weapons,unknown,,per-player-filter,3
 Unit::lastAttackerSlot,network,unknown,,per-player-filter,5
 Unit::lastAttackerSlot,units,unknown,,per-player-filter,6
-Unit::list,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,24
+Unit::list,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,23
 Unit::list,presentation,ui-action,,per-player-filter,8
-Unit::list2,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,24
+Unit::list2,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,23
 Unit::mode,presentation,ui-action,,per-player-filter,0
 Unit::motion,harness,every-frame,,per-player-filter,29
 Unit::motion,map,unknown,,per-player-filter,5
@@ -418,11 +418,11 @@ Unit::pitch,harness,every-frame,,per-player-filter,97
 Unit::pitch,platform,every-frame,,per-player-filter,24
 Unit::pitch,scripts,every-frame,,per-player-filter,126
 Unit::player,ai,unknown,,per-player-filter,10
-Unit::player,los_radar,ui-action,,per-player-filter,38
+Unit::player,los_radar,ui-action,,per-player-filter,37
 Unit::player,network,unknown,,per-player-filter,7
 Unit::player,orders,unknown,,per-player-filter,15
 Unit::player,players,unknown,,per-player-filter,3
-Unit::player,presentation,ui-action,,per-player-filter,35
+Unit::player,presentation,ui-action,,per-player-filter,34
 Unit::player,units,unknown,,per-player-filter,6
 Unit::player,weapons,unknown,,per-player-filter,3
 Unit::playerIndex,harness,every-frame,,per-player-filter,126
@@ -431,7 +431,7 @@ Unit::playerIndex,presentation,every-frame,SIM_EVENT_SELECTION_ORDERS_DIRTY,per-
 Unit::playerIndex,units,unknown,,per-player-filter,6
 Unit::playerIndex,weapons,unknown,,per-player-filter,2
 Unit::pos,harness,every-frame,,per-player-filter,126
-Unit::pos,los_radar,every-frame,,per-player-filter,41
+Unit::pos,los_radar,every-frame,,per-player-filter,40
 Unit::pos,map,every-frame,,per-player-filter,126
 Unit::pos,orders,unknown,,per-player-filter,7
 Unit::pos,presentation,every-frame,SIM_EVENT_FOCUS_COMMANDER,per-player-filter,126
@@ -439,7 +439,7 @@ Unit::pos,scripts,unknown,,per-player-filter,2
 Unit::pos,units,unknown,,per-player-filter,4
 Unit::pos,weapons,unknown,,per-player-filter,2
 Unit::postTransferHoldoff,orders,unknown,,per-player-filter,8
-Unit::postTransferHoldoff,presentation,ui-action,,per-player-filter,19
+Unit::postTransferHoldoff,presentation,ui-action,,per-player-filter,18
 Unit::prevHealthPercent,units,unknown,,per-player-filter,2
 Unit::script,presentation,every-frame,,per-player-filter,126
 Unit::script,scripts,unknown,,per-player-filter,4
@@ -458,17 +458,17 @@ Unit::state,presentation,every-frame,,per-player-filter,126
 Unit::state,scripts,every-frame,,per-player-filter,126
 Unit::state,units,unknown,,per-player-filter,5
 Unit::state,weapons,unknown,,per-player-filter,2
-Unit::unitDefIndex,game,unknown,,per-player-filter,22
+Unit::unitDefIndex,game,unknown,,per-player-filter,21
 Unit::unitDefIndex,harness,every-frame,,per-player-filter,31
 Unit::unitDefIndex,orders,unknown,,per-player-filter,2
 Unit::unitDefIndex,presentation,every-frame,,per-player-filter,128
 Unit::unitDefIndex,units,unknown,,per-player-filter,1
 Unit::unknown_4c,presentation,ui-action,,per-player-filter,9
 Unit::weapon,orders,unknown,,per-player-filter,4
-Unit::weapon,presentation,ui-action,,per-player-filter,19
+Unit::weapon,presentation,ui-action,,per-player-filter,18
 Unit::xWhole,presentation,every-frame,,per-player-filter,128
 Unit::yFraction,harness,every-frame,,per-player-filter,126
-Unit::yFraction,los_radar,ui-action,,per-player-filter,23
+Unit::yFraction,los_radar,ui-action,,per-player-filter,22
 Unit::yFraction,presentation,every-frame,SIM_EVENT_FOCUS_COMMANDER,per-player-filter,126
 Unit::yFraction,scripts,unknown,,per-player-filter,2
 Unit::yFraction,units,unknown,,per-player-filter,4
@@ -478,7 +478,7 @@ Unit::yWhole,presentation,every-frame,,per-player-filter,128
 Unit::zBufferFlag,harness,every-frame,,per-player-filter,29
 Unit::zBufferFlag,presentation,every-frame,,per-player-filter,126
 Unit::zFraction,harness,every-frame,,per-player-filter,126
-Unit::zFraction,los_radar,every-frame,,per-player-filter,37
+Unit::zFraction,los_radar,every-frame,,per-player-filter,36
 Unit::zFraction,map,every-frame,,per-player-filter,126
 Unit::zFraction,orders,unknown,,per-player-filter,7
 Unit::zFraction,presentation,every-frame,SIM_EVENT_FOCUS_COMMANDER,per-player-filter,126
@@ -487,7 +487,7 @@ Unit::zFraction,units,unknown,,per-player-filter,4
 Unit::zFraction,weapons,unknown,,per-player-filter,2
 Unit::zWhole,presentation,every-frame,,per-player-filter,128
 UnitDef::attackrunlength,presentation,ui-action,,all-players,1
-UnitDef::buildMenuPageCount,presentation,ui-action,,all-players,18
+UnitDef::buildMenuPageCount,presentation,ui-action,,all-players,17
 UnitDef::buildRange,presentation,ui-action,,all-players,1
 UnitDef::corpse,units,unknown,,all-players,2
 UnitDef::data,units,unknown,,all-players,5
@@ -505,8 +505,8 @@ UnitDef::flags1,orders,unknown,,all-players,9
 UnitDef::flags1,presentation,every-frame,,all-players,126
 UnitDef::flags1,units,unknown,,all-players,1
 UnitDef::flags2,ai,unknown,,all-players,3
-UnitDef::flags2,orders,unknown,,all-players,17
-UnitDef::flags2,presentation,ui-action,,all-players,20
+UnitDef::flags2,orders,unknown,,all-players,16
+UnitDef::flags2,presentation,ui-action,,all-players,19
 UnitDef::flags2,units,unknown,,all-players,1
 UnitDef::footprintz,map,unknown,,all-players,2
 UnitDef::footprintz,presentation,unknown,,all-players,2
@@ -518,7 +518,7 @@ UnitDef::kamikazeUnsigned,presentation,ui-action,,all-players,0
 UnitDef::kamikazedistance,presentation,ui-action,,all-players,1
 UnitDef::maneuverleashUnsigned,presentation,ui-action,,all-players,0
 UnitDef::maneuverleashlength,presentation,ui-action,,all-players,1
-UnitDef::maxHealth,presentation,ui-action,,all-players,19
+UnitDef::maxHealth,presentation,ui-action,,all-players,18
 UnitDef::maxHealth,units,unknown,,all-players,2
 UnitDef::maxslope,map,unknown,,all-players,2
 UnitDef::maxwaterdepth,map,unknown,,all-players,2
@@ -527,24 +527,24 @@ UnitDef::mincloakdistance,presentation,ui-action,,all-players,6
 UnitDef::minwaterdepth,map,unknown,,all-players,2
 UnitDef::mobile,presentation,ui-action,,all-players,4
 UnitDef::modelMaxX,presentation,every-frame,,all-players,128
-UnitDef::modelMaxY,los_radar,ui-action,,all-players,23
+UnitDef::modelMaxY,los_radar,ui-action,,all-players,22
 UnitDef::modelMaxYHigh,los_radar,unknown,,all-players,5
 UnitDef::modelMaxYHigh,orders,unknown,,all-players,1
 UnitDef::modelMaxYHigh,presentation,every-frame,,all-players,128
 UnitDef::modelMaxYHigh,units,unknown,,all-players,4
 UnitDef::modelMaxZ,presentation,every-frame,,all-players,128
-UnitDef::modelMinX,los_radar,ui-action,,all-players,23
+UnitDef::modelMinX,los_radar,ui-action,,all-players,22
 UnitDef::modelMinX,presentation,every-frame,,all-players,128
 UnitDef::modelMinY,presentation,every-frame,,all-players,128
-UnitDef::modelMinZ,los_radar,ui-action,,all-players,23
+UnitDef::modelMinZ,los_radar,ui-action,,all-players,22
 UnitDef::modelMinZ,presentation,every-frame,,all-players,128
-UnitDef::modelSizeX,los_radar,ui-action,,all-players,5
-UnitDef::modelSizeX,presentation,unknown,,all-players,19
+UnitDef::modelSizeX,los_radar,ui-action,,all-players,4
+UnitDef::modelSizeX,presentation,unknown,,all-players,18
 UnitDef::modelSizeXHigh,presentation,ui-action,,all-players,0
-UnitDef::modelSizeY,los_radar,ui-action,,all-players,5
-UnitDef::modelSizeY,presentation,unknown,,all-players,19
-UnitDef::modelSizeZ,los_radar,ui-action,,all-players,5
-UnitDef::modelSizeZ,presentation,unknown,,all-players,19
+UnitDef::modelSizeY,los_radar,ui-action,,all-players,4
+UnitDef::modelSizeY,presentation,unknown,,all-players,18
+UnitDef::modelSizeZ,los_radar,ui-action,,all-players,4
+UnitDef::modelSizeZ,presentation,unknown,,all-players,18
 UnitDef::movementclass,presentation,ui-action,,all-players,0
 UnitDef::name,harness,ui-action,,all-players,2
 UnitDef::name,presentation,ui-action,,all-players,2
@@ -575,7 +575,7 @@ UnitScript::state,scripts,unknown,,all-players,2
 UnitTypeSet::bits,presentation,ui-action,,all-players,4
 WeaponDef::areaOfEffect,presentation,ui-action,,all-players,1
 WeaponDef::areaOfEffect,weapons,unknown,,all-players,2
-WeaponDef::colour,presentation,ui-action,,all-players,29
+WeaponDef::colour,presentation,ui-action,,all-players,28
 WeaponDef::colour2,presentation,ui-action,,all-players,27
 WeaponDef::coverage,presentation,ui-action,,all-players,1
 WeaponDef::energyPerShot,orders,unknown,,all-players,1
@@ -589,10 +589,10 @@ WeaponDef::model,presentation,ui-action,,all-players,23
 WeaponDef::model,weapons,unknown,,all-players,5
 WeaponDef::modelName,weapons,unknown,,all-players,5
 WeaponDef::range,presentation,ui-action,,all-players,1
-WeaponDef::reloadTime,presentation,ui-action,,all-players,19
+WeaponDef::reloadTime,presentation,ui-action,,all-players,18
 WeaponDef::shakeDuration,weapons,unknown,,all-players,2
 WeaponDef::shakeMagnitude,weapons,unknown,,all-players,2
-WeaponDef::shotKind,presentation,ui-action,,all-players,41
+WeaponDef::shotKind,presentation,ui-action,,all-players,40
 WeaponDef::soundHit,weapons,unknown,,all-players,2
 WeaponDef::table,weapons,unknown,,all-players,5
 baseX,los_radar,every-frame,,all-players,128
@@ -607,11 +607,11 @@ bits_14281,units,unknown,,all-players,5
 bits_2a44,game,every-frame,,all-players,128
 bits_2a44,network,ui-action,,all-players,11
 bits_2a44,presentation,every-frame,,all-players,128
-bits_37f2f,game,ui-action,,all-players,4
+bits_37f2f,game,ui-action,,all-players,5
 bits_37f2f,presentation,every-frame,SIM_EVENT_SCREEN_SHAKE,all-players,128
 bits_38a51,game,every-frame,,all-players,128
 bits_38a51,presentation,every-frame,,all-players,128
-block,presentation,ui-action,,all-players,3
+block,presentation,ui-action,,all-players,4
 cells,los_radar,every-frame,,all-players,128
 cells,map,every-frame,,all-players,128
 cells,presentation,every-frame,,all-players,128
@@ -622,8 +622,8 @@ count_14277,los_radar,unknown,,all-players,4
 count_1491b,presentation,every-frame,,all-players,128
 count_1491b,weapons,unknown,,all-players,2
 defs,presentation,ui-action,,all-players,13
-defs,units,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,all-players,17
-difficulty,game,ui-action,,all-players,4
+defs,units,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,all-players,18
+difficulty,game,ui-action,,all-players,5
 endGameFlags,presentation,ui-action,,all-players,0
 eyes,los_radar,unknown,,own,5
 featureCount,features,unknown,,per-player-filter,5
@@ -642,14 +642,14 @@ flags_2a44,presentation,ui-action,,all-players,0
 flags_38d75,game,every-frame,,all-players,26
 flags_38d75,presentation,every-frame,,all-players,128
 g_emptyText,mission,unknown,,all-players,1
-g_emptyText,presentation,unknown,,all-players,9
+g_emptyText,presentation,unknown,,all-players,10
 g_explodedPieces,harness,unknown,,per-player-filter,1
 g_explodedPieces,presentation,every-frame,,per-player-filter,128
 g_explodedPieces,weapons,unknown,,per-player-filter,2
 g_lastPlaceHeight,presentation,unknown,,all-players,2
 g_lastPlaceMetalSum,map,unknown,,all-players,2
 g_losTables,los_radar,unknown,,all-players,4
-g_missionOrderTableVec,orders,ui-action,,all-players,19
+g_missionOrderTableVec,orders,ui-action,,all-players,18
 g_missionOrderTableVec,presentation,ui-action,,all-players,8
 g_missionOrderTableVec@src/orders/order_list.cpp,presentation,ui-action,,all-players,0
 g_playerAI,ai,unknown,,all-players,5
@@ -694,7 +694,7 @@ pad_14213,features,unknown,,all-players,5
 pad_14273,los_radar,every-frame,,all-players,128
 pad_14273,map,unknown,,all-players,2
 pad_14273,orders,unknown,,all-players,9
-pad_14273,presentation,unknown,,all-players,10
+pad_14273,presentation,unknown,,all-players,9
 pad_1df4,ai,unknown,,own,5
 pad_1df4,harness,every-frame,,own,4
 pad_1df4,los_radar,ui-action,,own,4
@@ -718,7 +718,7 @@ playerIndex,presentation,every-frame,,own,128
 playerIndex,units,unknown,,own,5
 projectileCount,presentation,every-frame,,per-player-filter,128
 projectileCount,weapons,unknown,,per-player-filter,5
-projectiles,presentation,every-frame,,per-player-filter,48
+projectiles,presentation,every-frame,,per-player-filter,47
 projectiles,weapons,unknown,,per-player-filter,5
 seaLevel,los_radar,every-frame,,all-players,128
 seaLevel,map,unknown,,all-players,3
@@ -742,12 +742,12 @@ uiOptionFlags,presentation,unknown,,all-players,0
 uiOptionFlags_37f2f_1,presentation,after-event,SIM_EVENT_SCREEN_SHAKE,all-players,0
 unit,features,unknown,,per-player-filter,5
 unit,presentation,every-frame,,per-player-filter,13
-unitDefCount,units,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,all-players,17
-units,game,unknown,,per-player-filter,22
+unitDefCount,units,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,all-players,18
+units,game,unknown,,per-player-filter,21
 units,harness,ui-action,,per-player-filter,5
 units,los_radar,unknown,,per-player-filter,5
 units,presentation,every-frame,,per-player-filter,128
-units,seams,unknown,,per-player-filter,19
+units,seams,unknown,,per-player-filter,18
 units,units,unknown,,per-player-filter,5
 units,weapons,unknown,,per-player-filter,3
 unitsEnd,game,unknown,,per-player-filter,5

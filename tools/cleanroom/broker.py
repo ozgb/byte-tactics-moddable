@@ -36,11 +36,12 @@ and `outbox/ID/ready` make a presentation request, opened and checked the same w
 [--game-dir DIR]` in `SESSION/gate/ID/` on the host (`tier` judges the gate tier, `all` every stored recording) and lets only
 the result.json cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to a fixed form: the verdict (`equal`,
 `differs` or `refused`), per scope `equal` or the first difference (scenario, frame, tick, scope and item, never the stored
-value), for `refused` the first refused scenario's name and its refusal when it is a form of tools/presentationrefusal.py,
-and in `failed` each scenario the host could not run, with the host's message only when it is one of the forms the kit
-documents (a frame too big for the scratch area, or `the game exited with code N`) and a fixed text otherwise, the others
-judged as usual. A run in which no scenario ran to its end and the module refused none answers with an error and the reason
-`no-run`.
+value), in `differences`, for each scope that differs, the first difference of each scenario that differs in it, in name
+order and in the same form, for `refused` the first refused scenario's name and its refusal when it is a form of
+tools/presentationrefusal.py, and in `failed` each scenario the host could not run, with the host's message only when it
+is one of the forms the kit documents (a frame too big for the scratch area, `the run reached the time limit of N s`, or
+`the game exited with code N`) and a fixed text otherwise, the others judged as usual. A run in which no scenario ran to
+its end and the module refused none answers with an error and the reason `no-run`.
 
 Review hand-over: with `--review` the broker serves a code review session. It pushes nothing, answers every gate
 request with an error (a reviewer never submits), and takes the report the session writes to `outbox/review.md`:
@@ -109,10 +110,11 @@ SCENARIOS = ROOT / "reference" / "scenarios"
 PRESENTATION_MODES = ("tier", "all")
 PRESENTATION_VERDICTS = ("equal", "differs", "refused")
 PRESENTATION_SCOPES = ("battle", "interface", "frontend", "sound", "display")
-ITEM_RE = re.compile(r"^[A-Za-z0-9 _.:-]{1,64}$")
+ITEM_RE = re.compile(r"[A-Za-z0-9 _.:-]{1,64}")
 SCENARIO_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
 FAILED_FORMS = (
     presentationrefusal.TOO_BIG,
+    presentationrefusal.TIME_LIMIT,
     re.compile(r"the game exited with code -?[0-9]{1,10}"),
 )
 FAILED_TEXT = "the host could not run the scenario"
@@ -710,7 +712,7 @@ def first_difference(value):
         return None
     scenario, scope, item = value.get("scenario"), value.get("scope"), value.get("item")
     if not (isinstance(scenario, str) and SCENARIO_RE.fullmatch(scenario) and scope in PRESENTATION_SCOPES
-            and isinstance(item, str) and ITEM_RE.match(item)):
+            and isinstance(item, str) and ITEM_RE.fullmatch(item)):
         return None
     numbers = {}
     for key in ("frame", "tick"):
@@ -721,8 +723,21 @@ def first_difference(value):
     return {"scenario": scenario, "frame": numbers["frame"], "tick": numbers["tick"], "scope": scope, "item": item}
 
 
+def scope_differences(value, scope, first):
+    """Return the fixed form of a differing scope's list, each scenario's first difference in name order and `first` the
+    first of them, or None when it is not one."""
+    if not isinstance(value, list):
+        return None
+    kept = [first_difference(entry) for entry in value]
+    if not kept or any(entry is None or entry["scope"] != scope for entry in kept) or kept[0] != first:
+        return None
+    names = [entry["scenario"] for entry in kept]
+    return kept if all(a < b for a, b in zip(names, names[1:])) else None
+
+
 def presentation_result(result, request_id):
-    """Cut a presentation gate's result to the verdict, each scope's `equal` or first difference, and a refusal line.
+    """Cut a presentation gate's result to the verdict, each scope's `equal` or first difference, each differing scenario's
+    first difference per scope, and a refusal line.
 
     Anything else in it, the stored values a difference came from included, is dropped; a result of another form is an error."""
     if "error" in result:
@@ -754,6 +769,14 @@ def presentation_result(result, request_id):
             if value is None:
                 return bad
         kept["scopes"][scope] = value
+    differing = {scope: value for scope, value in kept["scopes"].items() if value != "equal"}
+    differences = result.get("differences", {})
+    if not isinstance(differences, dict) or differences.keys() != differing.keys():
+        return bad
+    if differing:
+        kept["differences"] = {scope: scope_differences(differences[scope], scope, first) for scope, first in differing.items()}
+        if None in kept["differences"].values():
+            return bad
     failed = result.get("failed", [])
     if not isinstance(failed, list):
         return bad

@@ -159,8 +159,9 @@ command by `--secret-env` and never written to disk (see Credentials).
   `tier`) and `ready`, opened and checked the same way; with `core` or `subsystem` as well it is refused. The broker runs
   `tools/presentationgate.py --check --module MODULE --out DIR [--tier]` (with `--game-dir` when the broker has one) in `SESSION/gate/ID/`
   and lets only `out/result.json` cross, as `inbox/ID.json` with `"gate": "presentationgate"`, cut to the verdict, each scope's `equal` or
-  first difference (scenario, frame, tick, scope, item: never a stored value) and, for a refused module, the one
-  line of the refusal (`docs/presentation-gate.md`, "Submitting a module"). A request in which no scenario ran to its end (each
+  first difference, for a differing scope each differing scenario's first difference (scenario, frame, tick, scope, item:
+  never a stored value) and, for a refused module, the one line of the refusal (`docs/presentation-gate.md`,
+  "Submitting a module"). A request in which no scenario ran to its end (each
   one failed, a saver's failure included) and the module refused none answers with an `error` and `reason: no-run`. A review
   broker answers it with an error. The gate gives the host the module as `submitted.wasm` (a request's file is always `module.wasm`, but a direct
   `presentationgate.py --check --module` run may name it like a runtime module), and the

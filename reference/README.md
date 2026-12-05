@@ -12,8 +12,21 @@ against MSVC 5's `INCLUDE` and `LIB` directories, and
 A harness or engine change lands on both branches: cherry-pick the same commit
 to `reference`, run `uv run tools/reference.py HEAD --traces` there, and tag a
 new `reference-traces-v<n>` when a digest changes. `uv run tools/reference.py --traces`
-on `moddable` does the second step in a worktree of `origin/reference`
+on `moddable` does the second step in a worktree of the commit it records from
 (`build/reference/branch`) and copies the traces into `reference/traces/`.
+
+A `moddable` pull request records from the reference commit `moddable`'s data
+came from (the `commit` line of its stored traces) plus its own reference
+change, never from `origin/reference`'s head: a reference pull request merges
+into `reference` once it is approved, without waiting for its `moddable` side,
+so the head may hold changes `moddable` doesn't have. To make the commit, branch
+from the stored `commit`, cherry-pick the issue's reference commits onto that
+branch and push the branch, so that others can build the commit the traces name.
+Then run `--traces --reference <rev>` (a pull request with no reference change of
+its own passes the stored `commit`). When another re-record lands on `moddable`
+first, merge `moddable`, make the commit again from the new `commit` plus your
+own change, and record again. Without `--reference`, `--traces` records from
+`origin/reference`'s head, and refuses unless that head is the stored `commit`.
 
 `--traces` also copies the frames the branch wrote (`reference/frames/<scenario>/<tick>.bin`, for the scenarios with a `frames` line) into this tree's `reference/frames/`, replacing the old set.
 `--check` compares each such scenario's run frames byte for byte with them (docs/frame-dump.md); a missing stored frame fails.
@@ -614,12 +627,13 @@ trace format data (`data/layout_refs.csv`, `data/trace_schema.json`,
 it. The merges that did are the ones the nightly full suite runs for
 (below).
 
-`--traces` writes every trace with the reference branch's sha as `commit`. `--check` plays
+`--traces` writes every trace with the sha of the commit it records from as `commit`. `--check` plays
 every scenario (`--parallel N` at a time, default half the CPUs and at most 6, or 10 with `--both-modes`), prints one line per scenario with its run time
 and a total, and exits 0 when every digest equals the stored one. It exits 1
 when a trace has no scenario or a scenario has no trace, and on a difference:
 it builds the reference from the commit the trace records (a commit of the
-`reference` branch or of `moddable` before the cut, built with its own tools and
+`reference` branch, of a branch made from it to record, or of `moddable` before
+the cut, built with its own tools and
 cached in `build/reference/<sha>`), prints the `tools/tracediff.py` report for the first
 differing scenario and exits 1. `--check --exe <path>` checks the given exe, and its report is `tracediff.py` run on the reference exe and
 that exe: the first differing tick, phase, field and the function the phase runs.

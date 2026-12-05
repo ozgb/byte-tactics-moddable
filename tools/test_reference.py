@@ -1067,7 +1067,7 @@ class ScanRunTest(unittest.TestCase):
     def test_traces_passes_the_rate_to_the_reference_branch(self):
         cmds = []
         with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch.object(reference, "reference_branch", lambda: Path(tmp)), \
+                mock.patch.object(reference, "reference_branch", lambda rev: Path(tmp)), \
                 mock.patch.object(reference.subprocess, "run", lambda cmd, **k: cmds.append(cmd) or mock.Mock(returncode=1)), \
                 contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             reference.write_traces(None, 4, 10)
@@ -1092,6 +1092,67 @@ class ScanRunTest(unittest.TestCase):
     def test_without_retry_any_a_game_fault_fails_at_once(self):
         timeouts, _, _ = self.run_scenario({}, 1, False, ["x: dialog-r6025 pure virtual"])
         self.assertEqual(len(timeouts), 1)
+
+
+class ReferenceCommitTest(unittest.TestCase):
+    HEAD = "a" * 40
+    STORED = "b" * 40
+    OWN = "c" * 40
+
+    def record(self, stored, *argv):
+        """Run main() with origin/reference at HEAD, `own` naming OWN and one stored trace per commit of `stored`, the
+        reference's run failing: the exit message, the (directory, commit) checkouts and the directories of the runs."""
+        checkouts, runs = [], []
+        names = {"origin/reference": self.HEAD, "own": self.OWN}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            traces = root / "reference/traces"
+            traces.mkdir(parents=True)
+            for n, commit in enumerate(stored):
+                (traces / f"{n}.txt").write_text(f"bt-digest 10\ntrace_format bt-trace 10\ncommit {commit}\nscenario s\n")
+            with mock.patch.object(reference, "ROOT", root), mock.patch.object(reference, "TRACES", traces), \
+                    mock.patch.object(reference, "git"), mock.patch.object(reference, "resolve", names.__getitem__), \
+                    mock.patch.object(reference, "prepare_worktree", lambda d, sha: checkouts.append((d.relative_to(root), sha))), \
+                    mock.patch.object(reference.subprocess, "run",
+                                      lambda cmd, cwd, **k: runs.append(cwd.relative_to(root)) or mock.Mock(returncode=1)), \
+                    mock.patch.object(sys, "argv", ["reference.py", "--traces", *argv]), \
+                    self.assertRaises(SystemExit) as raised:
+                reference.main()
+        return str(raised.exception.code), checkouts, runs
+
+    def test_the_option_picks_the_commit_whatever_the_head_and_the_stored_commit(self):
+        branch = Path("build/reference/branch")
+        for stored in ([self.STORED], [self.HEAD]):
+            message, checkouts, runs = self.record(stored, "--reference", "own")
+            self.assertEqual((checkouts, runs), ([(branch, self.OWN)], [branch]))
+            self.assertIn("failed on the reference branch", message)
+
+    def test_a_head_that_is_not_the_stored_commit_is_refused_before_any_checkout(self):
+        message, checkouts, runs = self.record([self.STORED, self.STORED])
+        self.assertEqual((checkouts, runs), ([], []))
+        self.assertIn(self.STORED, message)
+        self.assertIn("pass --reference", message)
+
+    def test_traces_that_do_not_all_name_the_head_are_refused(self):
+        for stored in ([self.HEAD, self.STORED], []):
+            message, checkouts, runs = self.record(stored)
+            self.assertEqual((checkouts, runs), ([], []))
+            self.assertIn("pass --reference", message)
+
+    def test_the_head_is_recorded_while_the_stored_traces_name_it(self):
+        _, checkouts, _ = self.record([self.HEAD, self.HEAD])
+        self.assertEqual(checkouts, [(Path("build/reference/branch"), self.HEAD)])
+
+    def test_the_stored_traces_name_a_commit(self):
+        self.assertEqual({len(commit) for commit in reference.stored_commits()}, {40})
+        self.assertEqual(len(reference.stored_commits()), 1)
+
+    def test_reference_needs_traces(self):
+        with mock.patch.object(sys, "argv", ["reference.py", "--check", "--exe", __file__, "--reference", "own"]), \
+                contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as raised:
+            reference.main()
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("--reference needs --traces", err.getvalue())
 
 
 class EarlyExitTest(unittest.TestCase):

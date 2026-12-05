@@ -2,7 +2,7 @@
 
     uv run tools/reference.py --check --exe build/modern/TotalA.exe    # every scenario: the gate of the changes in reference/README.md, "Gate"
     uv run tools/reference.py --check --exe build/modern/TotalA.exe --tier     # the pull request gate: the scenarios of GATE_TIER
-    uv run tools/reference.py --traces          # rewrite reference/traces/ from the reference branch
+    uv run tools/reference.py --traces --reference <rev>   # rewrite reference/traces/ from that reference commit
 
 `--check --exe` plays every scenario in reference/scenarios/ (`--parallel N` at a
 time, default half the CPUs and at most 6 (10 with `--both-modes`), under Wine through tools/playtest.py)
@@ -65,11 +65,13 @@ lines to every scenario: at the end of tick T the run copies the sim block and c
 (modules run natively; with WASM modules the block is scrambled and restored in place). The traces must equal the stored ones,
 and the block pointers are scanned and checked as in any full `--check`.
 
-`--traces` checks out origin/reference in build/reference/branch, runs that
-branch's own `tools/reference.py HEAD --traces` there (it links the matching
+`--traces` checks out the commit of `--reference <rev>` in build/reference/branch, runs that
+commit's own `tools/reference.py HEAD --traces` there (it links the matching
 build with the original compiler and plays the scenarios), and copies the
 traces it wrote into reference/traces/, the sound logs it wrote into reference/sounds/ (if it wrote any), the UI logs it wrote into reference/ui/, the interface commands it wrote into reference/commands/, the sim event logs it wrote into reference/events/ (if it wrote any), the display digests and lists it wrote into reference/display/ and reference/displaylists/ (if it wrote any), the
 frames it wrote into reference/frames/ (if it wrote any), the views of those frames (views/<tick>.bin) into reference/views/ (if it wrote any) and the saves it wrote into reference/saves/ (if it wrote any).
+Without `--reference` the commit is origin/reference's head, refused unless it is the commit the
+stored traces name: the head may hold changes this tree lacks (reference/README.md).
 Set WINEARCH=win64 for Wine; `--game-dir` names the game's
 install.
 """
@@ -2439,10 +2441,29 @@ def build_cached(sha: str) -> Path:
     return directory
 
 
-def reference_branch() -> Path:
+def stored_commits() -> set[str]:
+    """The commits the headers of reference/traces/ name."""
+    return {match[1] for path in TRACES.glob("*.txt") if (match := re.search(r"^commit (\S+)$", path.read_text(), re.M))}
+
+
+def reference_commit(rev: str | None) -> str:
+    """The commit --traces records from: that of `rev`, else origin/reference's head while the stored traces name it."""
+    if rev is not None:
+        return resolve(rev)
+    head = resolve("origin/reference")
+    stored = stored_commits()
+    if stored != {head}:
+        fail(f"origin/reference's head {head} is not the commit of the stored traces "
+             f"({', '.join(sorted(stored)) or 'none named'}), so it may hold changes this tree lacks: pass --reference <rev>, "
+             "the stored commit plus this pull request's own reference change (reference/README.md)")
+    return head
+
+
+def reference_branch(rev: str | None = None) -> Path:
     git("fetch", "-q", "origin", "reference", check=False)
+    sha = reference_commit(rev)
     directory = ROOT / "build/reference/branch"
-    prepare_worktree(directory, resolve("origin/reference"))
+    prepare_worktree(directory, sha)
     return directory
 
 
@@ -2597,8 +2618,8 @@ def copy_setup(directory: Path) -> None:
     print(f"{len(logs)} setup logs copied to {SETUPS.relative_to(ROOT)}")
 
 
-def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | None = None) -> None:
-    directory = reference_branch()
+def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | None = None, rev: str | None = None) -> None:
+    directory = reference_branch(rev)
     branch_scenarios = directory / "reference/scenarios"
     shutil.rmtree(branch_scenarios, ignore_errors=True)
     shutil.copytree(SCENARIOS, branch_scenarios)
@@ -2645,6 +2666,8 @@ def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--traces", action="store_true", help="rewrite reference/traces/ from the reference branch")
+    ap.add_argument("--reference", metavar="REV",
+                    help="--traces: the commit to record from, checked out in build/reference/branch (default: origin/reference's head, refused unless the stored traces name it)")
     ap.add_argument("--check", action="store_true", help="play every scenario and compare with reference/traces/")
     ap.add_argument("--tier", action="store_true",
                     help="--check: play only GATE_TIER, the pull request gate (not the gate of the changes that need the full suite)")
@@ -2690,6 +2713,8 @@ def main() -> None:
         ap.error("--parallel takes 1 or more")
     if args.traces == args.check:
         ap.error("give one of --traces and --check")
+    if args.reference is not None and not args.traces:
+        ap.error("--reference needs --traces")
     if args.poison and not args.check:
         ap.error("--poison needs --check")
     if args.native_modules and not args.check:
@@ -2741,7 +2766,7 @@ def main() -> None:
     if args.exe and not args.check:
         ap.error("--exe needs --check")
     if args.traces:
-        write_traces(args.game_dir, args.parallel, args.ticks_per_second)
+        write_traces(args.game_dir, args.parallel, args.ticks_per_second, args.reference)
         return
     if not args.exe:
         ap.error("--check needs --exe: the gate is the modern build, --exe build/modern/TotalA.exe")

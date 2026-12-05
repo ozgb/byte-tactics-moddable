@@ -88,9 +88,12 @@ A **pose** is 16 bytes, a `PresentationPose`:
 
 **The poses** are what the ticks did to the models' kept pose. The simulation poses a unit's model inside a tick: the
 sweet-spot query that aims a shot at it (`GetSweetSpot`), a piece blown off it, and a script that emits an effect
-from the unit. The draw compares the turn the model was last posed at with the unit's turn, and makes the model's
-picture anew when they differ by 8 or more about an axis (and drops the kept picture of a coloured model), so a pose in
-the tick decides whether the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
+from the unit. The draw of a `model` or `cargo` item compares the turn the model was last posed at with the unit's turn,
+and poses the model at the unit's turn when they differ by 8 or more about an axis (the difference of the two 16-bit
+angles taken as signed). It then drops the model's kept picture too, so that the picture is made anew, only when the
+model's root piece has the cached bit (`VIEW_PIECE_CACHED`, `docs/view.md`, "Pieces"): without that bit on the root piece
+the turn alone neither drops the picture nor has it made anew. So on a model with it, a pose in the tick decides whether
+the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
 unit whose model the tick left posed at another turn than the frame before left it, or whose kept picture the tick
 dropped, the frame has one pose: the turn at the end of the tick and whether the picture was dropped. A model the tick
 made has no turn before it, so a pose of it is one at another turn than 0. In `ui-dialogs` frames 73 to 92 the

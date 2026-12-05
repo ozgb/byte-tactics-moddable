@@ -288,7 +288,7 @@ enum DisplayModelDraw {
     DISPLAY_MODEL_DRAW_SEA_SHADOW = 16,
     // No shadow.
     DISPLAY_MODEL_DRAW_NO_SHADOW = 32,
-    // Its shadow is cut at the water's level.
+    // Its shadow is the model's silhouette less the pixels of depth byte 125 or less, whatever the sea's level; a finished model without DISPLAY_MODEL_DRAW_DEPTH has the whole silhouette.
     DISPLAY_MODEL_DRAW_WATER_SHADOW = 64,
     // No outline shadow.
     DISPLAY_MODEL_DRAW_NO_OUTLINE = 128,

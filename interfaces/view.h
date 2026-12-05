@@ -677,7 +677,7 @@ struct PlayerView {
     unsigned int playHeight;
     // The game speed the viewer's machine set, 1 to 20 with 10 the normal speed: the speed keys and the options menu's slider change it, and so does another machine's change in a network match.
     unsigned short gameSpeed;
-    // The game speed the game runs at, which the status panel shows: gameSpeed, except while the frame pacer slows the game for a machine that lags or the options menu holds it at 10.
+    // The game speed the game runs at, which the status panel shows: gameSpeed, except while the frame pacer holds it lower because this machine could not keep up.
     unsigned short effectiveGameSpeed;
 };
 

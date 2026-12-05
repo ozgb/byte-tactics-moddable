@@ -1318,8 +1318,6 @@ void Close(void*)
 {
 }
 
-PhFeed s_phFeed;
-
 }
 
 int __stdcall PresentationGlueOutOfFuel(unsigned* budget)
@@ -1424,10 +1422,14 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.difficulty = (int)header->difficulty;
     s_feed.loadRecord.side = (int)header->side;
     memcpy(s_feed.pageBits, header->pageBits, header->pageBitCount * sizeof(PresentationPageBits));
-    memset(&s_phFeed, 0, sizeof s_phFeed);
-    s_phFeed.begin = Begin;
-    s_phFeed.end = End;
-    s_phFeed.finish = Finish;
-    s_phFeed.close = Close;
-    return &s_phFeed;
+    PhFeed* feed = (PhFeed*)calloc(1, sizeof(PhFeed));
+    if (feed == nullptr) {
+        *error = "no memory for the module feed";
+        return nullptr;
+    }
+    feed->begin = Begin;
+    feed->end = End;
+    feed->finish = Finish;
+    feed->close = Close;
+    return feed;
 }

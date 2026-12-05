@@ -875,6 +875,15 @@ static void RetireTargets(const unsigned char* base)
     }
 }
 
+void DlForget(const unsigned char* pixels, unsigned bytes)
+{
+    DlLock lock;
+    for (int i = 0; i < s_targetCount; i++) {
+        if (s_targets[i].base >= pixels && s_targets[i].base < pixels + bytes)
+            s_targets[i].retired = 1;
+    }
+}
+
 static int NewNode(int x0, int y0, int x1, int y1, int layer, int next)
 {
     if (s_nodeUsed >= kMaxNodes)

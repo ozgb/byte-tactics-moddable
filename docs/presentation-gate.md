@@ -112,9 +112,9 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 120 scenarios that start in a match 91 have `1 view 1` and no more until something draws. 26 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
-(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-midgame` and
-`load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (900 and 150), `901 view 1` and `151 view 1`. The 943 draws of
+(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 126 scenarios that start in a match 97 have `1 view 1` and no more until something draws. 26 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`,
+`load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 900 and 150), `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
 (one). **The two draws of tick 2 are the music's**, made when the match the menus started finishes loading: the
 music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then
@@ -140,7 +140,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 122 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 128 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
   122. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
@@ -219,7 +219,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 122 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 128 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -253,7 +253,8 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
 - `view-shadow-again` is left out of the native proof (`LEFT_OUT`): in its frame 42 the game frees the options dialog's
   `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
-  draws both on one target and one item's layer differs (#1603).
+  draws both on one target and one item's layer differs (#1603). A module run on that recording meets the same difference,
+  since the host keys targets by name whatever feeds it, so a module that is right still differs there until #1603 lands.
 
 ## Running a module
 

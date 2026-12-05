@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/ui-score-panel.txt
 game_seed 5040
 crt_seed 6040
 view_seed 7040
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 baf9351832756e8d aa582ec5e84e7a69 9bce6505e2aefc5f
 2 54c8bba3bbaa95b8 353f9af03fcac800 f201171e9f8f8f13
 3 dcc09b65df78229b 975ebbce7c4707ee f787d26e2604d6b8

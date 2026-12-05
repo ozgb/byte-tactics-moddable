@@ -627,6 +627,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
 | ui-message-keys | left out | has `input` lines: it needs the presentation |

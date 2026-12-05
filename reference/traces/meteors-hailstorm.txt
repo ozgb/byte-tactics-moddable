@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/meteors-hailstorm.txt
 game_seed 404
 crt_seed 1404
 view_seed 2404
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 c52866f542a97003 3912864687191e14 6e0ed0fe892b325b
 2 8c262fcbe3e81ce9 894332a5ea57df5c e433d4416f5c5b08
 3 efe0fae2cba60550 04e6acef017a11dd ff87394c6f5c5b08

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/conditions-dark-side.txt
 game_seed 405
 crt_seed 1405
 view_seed 2405
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 99680aaf3735f955 0b8ffcf994dbc5ee bce6ceb472a0b7b6
 2 dfbf4ba24235b0ee e5f3e48c7a0bafb5 c30c600218ae66b1
 3 f12b7c2d622c58e9 5f290e711afbb63d 1527019f18ae66b1

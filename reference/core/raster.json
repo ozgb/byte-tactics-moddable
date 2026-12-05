@@ -141,6 +141,23 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "8a01dba4232a08e53f90cae0ed4df24a85cf39ee2d9becc3b9f86e83e3c810ab"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "f9ce9ca91f7acae6e3794546286cba6155a6a215790c7266fc74c2cfc742358b"]]
   ]},
+ {"name": "ui-held-timers",
+  "calls": [
+   ["draw", "raster/ui-held-timers.txt", "133"],
+   ["draw", "raster/ui-held-timers.txt", "145"],
+   ["draw", "raster/ui-held-timers.txt", "189"],
+   ["draw", "raster/ui-held-timers.txt", "207"],
+   ["draw", "raster/ui-held-timers.txt", "240"],
+   ["draw", "raster/ui-held-timers.txt", "262"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ba90eeeeb047fa1df79a5eaec84aedb665e914fb36fa6688cd0aab200214f274"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "1b2c938a89f07afcde27b37e00eeff1a5205138b4b970e3c993b6a8cb234dbe1"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "599d5cd0ba77d3b98e87d765c16b473feaf0480c6a2565242b1162d45362ddab"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "6ea7029b74f76b088835716d47f66ae6aac9d119a9aaa3710fdb3a377801e6bf"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4897fc7dc9cc6e3356c07515bfc50f5f089e8810a998abcef7fde6471baaa626"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "26412cdc72633595db2007f787a40329bc33dace1d517e62065614ce265564ae"]]
+  ]},
  {"name": "ui-message-keys",
   "calls": [
    ["draw", "raster/ui-message-keys.txt", "25"],

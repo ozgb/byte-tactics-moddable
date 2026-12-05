@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/eight-full-moon.txt
 game_seed 205
 crt_seed 1205
 view_seed 2205
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 5c0ffc25fd5c693b e418820dd777d0e1 20ac929a28217267
 2 8988f6d1cf9a88d5 fed61b85e7fc88c5 dd7056eb232bf84f
 3 98bd85e0da16f8ba d0a2797a7d930bd7 965ce654232bf84f

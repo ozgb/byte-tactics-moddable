@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/view-follow-structure.txt
 game_seed 5006
 crt_seed 6006
 view_seed 7006
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 aa0bc09f5855f157 1c2b57cfc008ad0e 49be43de32f1905b
 2 eaab6255a7379f4a 75a31f912c8dfb7a 20144d3757bf1710
 3 8fda4d7c91a974ed d68d362d11cbd1c3 0671d7a457bf1710

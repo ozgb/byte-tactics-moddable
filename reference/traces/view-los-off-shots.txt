@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/view-los-off-shots.txt
 game_seed 5012
 crt_seed 6012
 view_seed 7012
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 0586f173cf612579 818804a17825437e eddae6b238a78f09
 2 309cf335995cd257 c30b493a699a67be d5632f0705e9eb96
 3 367f9832460320a6 271983b93beb79a3 5dec0e427cde0d36

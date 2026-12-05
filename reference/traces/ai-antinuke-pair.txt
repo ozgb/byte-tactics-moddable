@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/ai-antinuke-pair.txt
 game_seed 1338
 crt_seed 2338
 view_seed 3338
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 86f2462dd45c553e b483ce572dc7ccff ecd05295c311f425
 2 37bba73b184f2db1 d1b9a6c272944abb efcc2a5f8059752c
 3 a93310076ac3defe 094fc2279dba6424 06673c7a8059752c

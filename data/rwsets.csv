@@ -50297,6 +50297,11 @@ address,function,file,kind,target
 ,RetireTargets,src/harness/display_log.cpp,global_read,s_targetCount@src/harness/display_log.cpp
 ,RetireTargets,src/harness/display_log.cpp,global_read,s_targets@src/harness/display_log.cpp
 ,RetireTargets,src/harness/display_log.cpp,global_write,s_targets@src/harness/display_log.cpp
+,RetiredTargetNamed,src/harness/display_log.cpp,field_read,TargetSlot::name
+,RetiredTargetNamed,src/harness/display_log.cpp,field_read,TargetSlot::retired
+,RetiredTargetNamed,src/harness/display_log.cpp,function,
+,RetiredTargetNamed,src/harness/display_log.cpp,global_read,s_targetCount@src/harness/display_log.cpp
+,RetiredTargetNamed,src/harness/display_log.cpp,global_read,s_targets@src/harness/display_log.cpp
 ,RunScriptedConsole,src/harness/harness.cpp,call,ConsoleWordAllowed
 ,RunScriptedConsole,src/harness/harness.cpp,call,ConsoleWordIsUnitType
 ,RunScriptedConsole,src/harness/harness.cpp,call,ExecuteCommandLine
@@ -51113,6 +51118,7 @@ address,function,file,kind,target
 ,SumZ_0043e180,src/units/unit_scripts.cpp,field_read,Rec_0043e180::b
 ,SumZ_0043e180,src/units/unit_scripts.cpp,function,
 ,Surface::Surface,src/graphics/surface.h,function,
+,SurfaceNameTaken,src/harness/display_log.cpp,call,RetiredTargetNamed
 ,SurfaceNameTaken,src/harness/display_log.cpp,field_read,Region::live
 ,SurfaceNameTaken,src/harness/display_log.cpp,field_read,Region::name
 ,SurfaceNameTaken,src/harness/display_log.cpp,field_read,Region::surface

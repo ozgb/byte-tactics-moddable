@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 8
+#define PRESENTATION_VERSION_MINOR 9
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -291,7 +291,9 @@ enum DisplayModelDraw {
     // Its shadow is cut at the water's level.
     DISPLAY_MODEL_DRAW_WATER_SHADOW = 64,
     // No outline shadow.
-    DISPLAY_MODEL_DRAW_NO_OUTLINE = 128
+    DISPLAY_MODEL_DRAW_NO_OUTLINE = 128,
+    // A kept picture with no shadow picture: the shadow is made from this item's pose.
+    DISPLAY_MODEL_DRAW_NEW_SHADOW = 256
 };
 
 // What a model is drawn for (the kind of DisplayModelItem.key).

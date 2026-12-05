@@ -1,0 +1,85 @@
+bt-event-digest 2
+log bt-events 1
+0 load 7 0bc33e0b0dedccb8
+0 tick 7 ccffe8e3ce25e5fd 575d8ec6abe9c420
+1 players 1 c286db33074f3096
+1 tick 1 29305a35c9d95b58 29213e26155cfd33
+2 net 4 5c0b7f0002ea47db
+2 players 1 e0dd00cd663ff21d
+2 tick 5 a40f4a2ee0f5dba4 6fb9c6f4500d8438
+3 players 1 a3d7fd27733853f8
+3 tick 1 a0b8f0b0f3ba8f08 6da526220f2e350d
+4 players 1 ba465d19e9e6daef
+4 tick 1 ba3b074c2c59a4ae 66da9dbe2da582f8
+5 players 1 c2cc5c71162ff38a
+5 tick 1 19ab94dff018ae30 52f1f5aa75f0b56f
+6 players 1 31532d805f7332d1
+6 tick 1 80b11baff691fee8 6032d9430f00619a
+7 players 1 22c687702606e63c
+7 tick 1 aff8866f64549df0 43bbfed678b45c49
+8 players 1 b9de38b268b06d33
+8 tick 1 e8c536c693cd5e8c c9788ee734f76974
+9 players 1 2f8e8fdcff0fcaee
+9 tick 1 ba1bd071941be2b8 f2c6dace8eaf8d5b
+10 players 1 1b4fc9ebfbb29bcd
+10 tick 1 b848ec65b761509c 9623aaf41f98eebb
+11 players 1 84b0605a90ec60cd
+11 tick 1 359f2175c9135e68 27cac32a8fcaefbb
+12 players 1 ee03fe81455699cd
+12 tick 1 09ccc12eceab59d6 d1376e590e6594bb
+13 players 1 0036c46acaebbecd
+13 tick 1 562ef92b4b4e7488 09795ae6401f65bb
+14 players 1 96086c139ad5bfcd
+14 tick 1 3cf8daa79929d668 62bc5daaf66cfabb
+15 players 1 9ac45514cf6fa4cd
+15 tick 1 1b3e9ff54e36d578 66356bae3738cbbb
+16 players 1 81984f5ac3daddcd
+16 tick 1 d5e64b33f9f26bdc b74fc3847caf50bb
+17 players 1 82043ecc1f02c2cd
+17 tick 1 d039bc460ff4e546 c49baa65e5e171bb
+18 players 1 b1cdd733465a73cd
+18 tick 1 a097930201502dac cca72d3ca3a9f6bb
+19 players 1 4f3cac9c130cb8cd
+19 tick 1 ee3e82518f9fd0ac d61ecdbcedf917bb
+20 players 1 d893f7cc49d67fd8
+20 tick 1 f4aac6789fb887c4 8c25bf79aafb8208
+21 players 1 0555a8fe1dca84d8
+21 tick 1 fd8ffaea4dbf0c2a b89bc764ab3ee308
+22 players 1 1afa43148b5875d8
+22 tick 1 4c7a6b7ed813e72c 3a660f7d296be008
+23 players 1 e5b3317e7475bad8
+23 tick 1 b0147d6097bbc46a 5d49a4c0b28fc108
+24 players 1 3b80a432836833d8
+24 tick 1 a5098eac242754c4 45121de9075d8e08
+25 players 1 9c30def62f3bd8d8
+25 tick 1 72b048f26e58ddd6 7490574a7f39ff08
+26 players 1 6fb564e8c02b09d8
+26 tick 1 12c1b5a64323112c 63b6db8398d8ac08
+27 players 1 fefab2928fa30ed8
+27 tick 1 451767cd963d360e a1f3fefefe623d08
+28 players 1 20b8241c2bf4b7d8
+28 tick 1 2d49398c7dbdab2a eb8fb430131d4a08
+29 players 1 c3eb6a94ff25dcd8
+29 tick 1 317f42112c1677d6 08e0bcca7fecab08
+30 players 2 6087db018553c9d0
+30 tick 2 619c064f40fa9668 faa961c31449a906
+31 players 1 100b712fe638e94f
+31 tick 1 1f205b722e7d4fe8 90506c6a182f4425
+32 players 1 d9e223d7f7354a4f
+32 tick 1 3029161708441116 be8f61d739ff0925
+33 players 1 7036dcfd4b5f0f4f
+33 tick 1 77b841d7ea970ba6 89fb48d95bb14a25
+34 players 1 18134862402c384f
+34 tick 1 6ab64762c2fc8486 bd6eeadd39774f25
+35 players 1 86c99c5672a33d4f
+35 tick 1 816f916c1034b244 832775e05e2a3025
+36 players 1 671395503c19ee4f
+36 tick 1 70a79d03369e05e8 9b07b06a20ee3525
+37 players 1 e28bbcc96487f34f
+37 tick 1 ea258faac20457a4 d8302fb03a19e625
+38 players 1 949f506e7737dc4f
+38 tick 1 74a7a68764a4df36 ac46af83064bbb25
+39 players 1 6e26b558a85aa14f
+39 tick 1 6ad8c944fd79a75c f6bb12f4b13cac25
+40 players 1 3fbc6e072eefdf4a
+40 tick 1 c13bc7f98238cb16 a6492c94532885ca

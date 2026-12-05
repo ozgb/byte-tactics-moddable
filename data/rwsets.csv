@@ -61815,10 +61815,13 @@ address,function,file,kind,target
 ,ModelItem,src/harness/display_game.cpp,field_read,Game::playerIndex
 ,ModelItem,src/harness/display_game.cpp,field_read,Game::scrollX
 ,ModelItem,src/harness/display_game.cpp,field_read,Game::scrollY
+,ModelItem,src/harness/display_game.cpp,field_read,Game::seaLevel
+,ModelItem,src/harness/display_game.cpp,field_read,Game::visualFlags
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelPiece::object
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelState::bitmap
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelState::cacheDrawCount
 ,ModelItem,src/harness/display_game.cpp,field_read,ModelState::root
+,ModelItem,src/harness/display_game.cpp,field_read,ModelState::shadow
 ,ModelItem,src/harness/display_game.cpp,field_read,Player::info
 ,ModelItem,src/harness/display_game.cpp,field_read,PlayerInfo::color
 ,ModelItem,src/harness/display_game.cpp,field_read,UnitDef::flags1

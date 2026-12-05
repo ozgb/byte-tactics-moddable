@@ -1001,7 +1001,10 @@ static void DrawPendingModel()
             if (each->picture == nullptr)
                 ReplayFail("a kept picture that was never made: ", f->key);
             RestorePicture(each->picture, each->pictureSize, &st->bitmap);
-            RestorePicture(each->shadow, each->shadowSize, &st->shadow);
+            if (HasAttr(f->attrs, 'r'))
+                st->shadow = nullptr;
+            else
+                RestorePicture(each->shadow, each->shadowSize, &st->shadow);
             st->cacheDrawCount = 1;
         } else {
             st->bitmap = nullptr;

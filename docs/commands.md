@@ -706,8 +706,10 @@ the slider of the options menu (F2) asks for its value, 1 at the least and 20 at
 (`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
 the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
 keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
-slider's request prints none, since the slider sets the speed before it asks, except at its end (21), which prints the line
-for 20 ("Game Speed +10"). `ui-dialogs` moves the slider, `ui-message-keys` drags it to its end, and `view-speed` presses the keys.
+slider's request prints none, since the slider sets the speed to its value before it asks, except at its end (21): it sets 21
+and then asks for 20, so the line `Game Speed  +10` is printed and the record is `speed 20`. `ui-dialogs` opens the options
+menu's Interface screen, which runs the slider's handler and asks for the current speed (10), `ui-message-keys` drags the
+slider to its end, and `view-speed` presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

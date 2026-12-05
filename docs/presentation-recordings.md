@@ -196,8 +196,10 @@ in `display.txt`, then the digest of each scope, then the sounds:
 The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items
 alone: `ordered` is `HB` of them in the order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines
 sorted bytewise. The layer of an item is the one it has in the whole frame, so a scope's digest depends on the items of the
-other scopes that it overlaps. A scope with no item in a frame has the count 0 and the digest of no bytes,
-`cbf29ce484222325`, for both.
+other scopes that it overlaps. A scope with no item in a frame has the count 0. Its digests are those of no bytes,
+`cbf29ce484222325`, only when no frame or cursor line falls in it: in a frame with a view, `interface` also hashes the frame
+and cursor lines (below), so with no item its count is 0 and its digests are those of the two lines (`view-overlays`, frames
+214 to 218).
 
 **The rule.** Every item of a frame is in exactly one scope; the writer stops the run when one is in none.
 

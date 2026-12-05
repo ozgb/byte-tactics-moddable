@@ -157,7 +157,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | Ctrl selection keys: C (commander), Z (same types), A (idle), S (visible), V (a category) | ui-scroll-groups |
 | Pause and resume (the Pause key) | ui-dialogs |
 | The options menu (F2): the interface type (the option the tick reads) and the text lines, saved with OK | ui-dialogs |
-| The options menu's game speed slider at its end (21): the speed 20 and "Game Speed +10" | ui-message-keys |
+| The options menu's game speed slider at its end (21): the speed 20 and `Game Speed  +10` | ui-message-keys |
 | The message log's keys: F3 aims the camera at the next message's unit, F12 empties the log | ui-message-keys |
 | The exit menu: Cancel, Exit Game with No and with Yes (PLAYERS_LEAVE_GAME) | ui-dialogs |
 | The score option (F4, code 229): the score panel slides up and down; a defeated player's place closed with the panel up (PLAYERS_COMPACT_RANKS) | ui-score-panel |

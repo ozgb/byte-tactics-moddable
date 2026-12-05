@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-05T08:41:05+00:00",
+ "generated": "2026-12-05T09:41:06+00:00",
  "interfaces": 169,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 92,
-   "total": 93
+   "total": 95
   },
   "180": {
    "done": 56,
@@ -859,10 +859,10 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "draft",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
@@ -876,7 +876,7 @@
      "title": "Add: Frontend and dialogs spec for presentation",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/110",
-     "live": false
+     "live": true
     }
    ],
    "kit_active": false,
@@ -1071,8 +1071,15 @@
    "number": 1588,
    "title": "Spec: host-display keeps a shadow 3.1c can remake",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1588",
-   "claimed": true,
-   "blocked_by": []
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1603,
+     "title": "Fix: Mark a surface remade in the same frame",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1603",
+     "claimed": true
+    }
+   ]
   },
   {
    "number": 1613,
@@ -1106,8 +1113,29 @@
    "number": 1620,
    "title": "Docs: Four kit sentences the data contradicts",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1620",
-   "claimed": true,
-   "blocked_by": []
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1604,
+     "title": "Presentation: Store the in-game interface's gaps",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1604",
+     "claimed": true
+    }
+   ]
+  },
+  {
+   "number": 1624,
+   "title": "Kit: tell presentation when debug keys are allowed",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1624",
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1604,
+     "title": "Presentation: Store the in-game interface's gaps",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1604",
+     "claimed": true
+    }
+   ]
   }
  ]
 }

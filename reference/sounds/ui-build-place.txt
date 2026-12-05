@@ -5,4 +5,6 @@ bt-sound 1
 35 play OKTOBUILD -585 - - -
 52 play ADDBUILD -585 - - -
 61 play OKTOBUILD -585 - - -
+72 play ADDBUILD -585 - - -
+81 play NOTOKTOBUILD -585 - - -
 138 play_file nanlath1.WAV -585 - - -

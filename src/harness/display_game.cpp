@@ -695,6 +695,8 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
     attrs[n] = '\0';
     DlPutRaw(" ");
     DlPutRaw(attrs);
+    if (attrs[n - 1] == 'r')
+        DlWatchKept((const void* const*)(state + 16));
 }
 
 static void ModelItem(const DlSurface* d, const char* kind, const char* owner, const char* state)

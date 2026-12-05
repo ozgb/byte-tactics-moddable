@@ -4408,12 +4408,13 @@ platform,harness,call,DdGetClip,1
 platform,harness,call,DdGray,1
 platform,harness,call,DdLens,1
 platform,harness,call,DdLine,1
-platform,harness,call,DdModelFlush,38
+platform,harness,call,DdModelFlush,39
 platform,harness,call,DdModelLine,1
 platform,harness,call,DdOutline,1
 platform,harness,call,DdOutlineLit,1
 platform,harness,call,DdPalette,1
 platform,harness,call,DdPicture,1
+platform,harness,call,DdPictureFromTarget,1
 platform,harness,call,DdPixel,1
 platform,harness,call,DdPixels,1
 platform,harness,call,DdPolygon,1
@@ -4431,7 +4432,7 @@ platform,harness,call,DdSpriteOpaque,1
 platform,harness,call,DdSpriteShadow,1
 platform,harness,call,DdTarget,2
 platform,harness,call,DdTargetCreate,2
-platform,harness,call,DdTargetExists,4
+platform,harness,call,DdTargetExists,5
 platform,harness,call,DdTargetFree,1
 platform,harness,call,DdTerrain,1
 platform,harness,call,DdText,1
@@ -4444,6 +4445,7 @@ platform,harness,call,PhInterfaceConsole,1
 platform,harness,call,PhInterfaceGroup,1
 platform,harness,call,PhInterfaceGroupsel,1
 platform,harness,call,PhInterfacePause,1
+platform,harness,call,PhInterfaceRestoreSpeed,1
 platform,harness,call,PhInterfaceScroll,1
 platform,harness,call,PhInterfaceSelect,1
 platform,harness,call,PhInterfaceSpeed,1

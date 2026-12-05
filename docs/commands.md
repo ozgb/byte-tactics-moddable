@@ -165,13 +165,13 @@ traces of the run that wrote it, without the presentation and without the scenar
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
 run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
-`commands.txt` must decode to `reference/commands/<scenario>.txt`. `REPLAY_LEFT_OUT` in that tool lists the
+`commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. `ui-score-panel` is listed with `PLAYERS_COMPACT_RANKS` (#1614). `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
 it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) are out of the trace and the view,
 so every run from the file has its scenario's `tick` rows. `view-speed` is listed: its speed keys ask the driver for the game speed
 (`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
-(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-dialogs` ends in the exit menu after tick
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `ui-score-panel` is listed because its file has no `PLAYERS_COMPACT_RANKS`: 3.1c's score panel lowers `Player.rank` itself, the reference build logs no event for it, and the run from the file never compacts the ranks, so it differs from tick 202 (#1614). `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 
@@ -629,9 +629,12 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
+| ui-message-keys | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
+| ui-score-panel | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-view-place | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
@@ -676,7 +679,8 @@ at once. These are the events it publishes, besides the group commands of a clic
 - **The chat line** (Enter): a line that starts with `+` runs as a console line (section 3) and publishes what that
   command publishes (section 4) as the interface's events; any other line is a chat message and publishes nothing.
 - **The score panel**, on a frame it draws, when its pass over its own copy of the players' ranks closed a gap:
-  PLAYERS_COMPACT_RANKS (`docs/view.md`, "Players, economy and score"). No scenario shows the panel yet.
+  PLAYERS_COMPACT_RANKS (`docs/view.md`, "Players, economy and score"). `ui-score-panel` closes a gap at tick 151, but the
+  reference build logs no event for it until #1614, so no stored log holds it.
 
 The interface's events, the paths that publish them and the scenarios whose stored logs
 (`reference/commands/<scenario>.txt`) hold them. Every event of the first column is in a stored log, and no stored log
@@ -699,11 +703,13 @@ holds an interface event the table does not list.
 
 The speed keys and the options menu's slider publish no event either. `+` and `=` ask for the game speed one above the
 current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
-the slider of the options menu (F2) asks for its value, 1 at the least. Each asks the driver with `InterfaceCalls.Speed`
+and the game speed slider of the options menu (F2) asks for its value as below. Each asks the driver with `InterfaceCalls.Speed`
 (`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
 the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
-keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
-slider's request prints none, since the slider sets the speed before it asks. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
+keys' request changes the speed, and when the view's `gameSpeed` changes to a speed that neither its `Speed` nor its
+`RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271). `ui-dialogs` opens the Interface screen
+without moving the slider (its one record, `speed 10`), `ui-message-keys` drags the slider to its end, and `view-speed`
+presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

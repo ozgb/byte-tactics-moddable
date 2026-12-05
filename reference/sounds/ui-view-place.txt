@@ -1,0 +1,6 @@
+bt-sound 1
+0 stop_all - - - - -
+32 play ADDBUILD -585 - - -
+71 play NOTOKTOBUILD -585 - - -
+81 play NOTOKTOBUILD -585 - - -
+110 play NOTOKTOBUILD -585 - - -

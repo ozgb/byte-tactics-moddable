@@ -543,6 +543,26 @@ class InterfaceLogTest(unittest.TestCase):
         self.assertEqual(differing, ["gone"])
         self.assertIn("DIFF gone stored interface commands have no scenario of that name", lines[0])
 
+    def test_report_leaves_out_the_named_kind_and_judges_the_rest(self):
+        got = self.DECODED + "151 PLAYERS_COMPACT_RANKS unit -\n"
+        with mock.patch.dict(reference.COMMANDS_LEFT_OUT, {"a": ("PLAYERS_COMPACT_RANKS", "why (#1)")}, clear=True):
+            differing, lines = self.report({"a": self.DECODED}, {"a": self.WITH_INPUT}, {"a": got})
+            self.assertEqual(differing, [])
+            self.assertEqual(lines, ["left a interface: 1 PLAYERS_COMPACT_RANKS line(s): why (#1)",
+                                     "interface commands: 1 of 1 equal, 0 differ"])
+            differing, _ = self.report({"a": self.DECODED}, {"a": self.WITH_INPUT}, {"a": got.replace("38", "39")})
+            self.assertEqual(differing, ["a"])
+
+    def test_report_an_entry_with_nothing_to_leave_out_fails(self):
+        with mock.patch.dict(reference.COMMANDS_LEFT_OUT, {"a": ("PLAYERS_COMPACT_RANKS", "why (#1)")}, clear=True):
+            differing, lines = self.report({"a": self.DECODED}, {"a": self.WITH_INPUT}, {"a": self.DECODED})
+        self.assertEqual(differing, ["a"])
+        self.assertIn("remove its COMMANDS_LEFT_OUT entry", lines[0])
+
+    def test_each_commands_left_out_entry_names_a_scenario_with_input(self):
+        for name in reference.COMMANDS_LEFT_OUT:
+            self.assertTrue(interfacelog.has_input((reference.SCENARIOS / f"{name}.txt").read_text()), name)
+
 
 class FrameTest(unittest.TestCase):
     WIDTH, HEIGHT = 4, 3

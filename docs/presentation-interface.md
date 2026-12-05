@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.9). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.10). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -178,6 +178,7 @@ only calls the module can make into the engine.
 | `Palette` | the 1024 bytes the frame line's palette hash is made of |
 | `TargetCreate`, `TargetFree`, `Target`, `Clip` | the surfaces, the one items draw on, and its clip rectangle, which cuts the area of each item |
 | `Picture` | a picture the module made, which no file holds (the `picture` lines of the list) |
+| `PictureFromTarget` | a picture the host makes from a rectangle of a surface, as drawn so far (version 1.10; the `picture` lines of the list) |
 | `Cursor` | the cursor line that closes the frame |
 | one for each kind of the table of kinds of `docs/display-log.md`, `pixels` and `cargo` included | the item |
 
@@ -185,11 +186,22 @@ The item calls carry the fields of the kind's row in that table, in its order. S
 area and which have it from their fields. A draw whose area would be empty may be made or left out. A model is a
 `DisplayModelItem` with its pieces.
 
+`PictureFromTarget(name, source, sx0, sy0, sx1, sy1)` (version 1.10) makes the picture `name` from the pixels of the
+surface `source` in the rectangle `sx0 sy0` to `sx1 sy1`, both corners included, as the items drawn on it so far have left
+them, with origin offsets 0 and transparent index 0. It is a picture as `Picture` makes one, under the same name rules, and
+the list holds it the same way: a `pixels` item that draws it names it from the surface it draws on, its size and the hash of
+its bytes, and the `picture` line with the copied bytes comes before the first item that uses it. A copy that the game makes of a surface, such as
+the options panel's `FLIPSURFACE` (`ui-dialogs`, frame 33), is made with it, so the module never draws its own items to find
+their pixels. `source` names a surface as `Copy`'s does (the newest live surface of the name).
+
 **What the host refuses.** A display call that cannot be drawn ends the run with an import refusal (`import <name>: ...`), not with
 a crash, and the gate reports it as the module's error: `TargetCreate` with a width or height outside 1 to 16384
 (`the size is outside 1 to 16384`) or a name longer than 127 bytes (`the name is longer than 127 bytes`); `Model` or `Cargo` with a
 type and model name too long for the host's line (`the type and model names are longer than the host's line allows`);
-`Pixels` whose picture is not defined or does not fit its target; `Copy` whose source rectangle is not inside its source
+`Pixels` whose picture is not defined or does not fit its target; `PictureFromTarget` whose source no `TargetCreate` made
+(`no surface of that name has been made`) or whose rectangle is not inside its source (`a picture whose rectangle is outside
+its target`), or whose name is refused as `Picture`'s is (a pointer outside the module memory, a string that runs past it or is
+longer than 65536 bytes); `Copy` whose source rectangle is not inside its source
 surface or whose destination is not inside the clip; `Terrain` of another map than the one the session plays, or whose scroll and size are not inside the map; a picture, model, font or
 surface that was never made or that exceeds the host's tables (64 surfaces); `Cargo` with no model before it. The refusal text
 after the import's name names the fault. A `Clip` is not refused: the host cuts it to the target's surface, so a clip larger than the
@@ -225,8 +237,8 @@ and the module does not send it.
 paces the driver and no tick reads it, so, like `Pause`, it is a request and not an event. The driver clamps it to 1 to 20, sets
 the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`) for the next frame and tells the other machines, and writes no
 chat line. The module prints the "Game Speed" line itself: when the keys' request changes the speed, and when the view's
-`gameSpeed` changes without its asking (another machine's change). The slider's request prints none, since the slider sets
-the speed before it asks. The host writes the UI log's `speed` record from the call, stamped with the tick of the frame.
+`gameSpeed` changes to a speed that neither its `Speed` nor its `RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271).
+`ui-dialogs` opens the Interface screen (frame 36), so its one `speed` record asks for the speed it has, 10. The host writes the UI log's `speed` record from `Speed`, stamped with the tick of the frame, and nothing for `RestoreSpeed`.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's
@@ -273,6 +285,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
-`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 128 scenarios, `displaylists`, `views` and `frames` 30 and `commands` 28).
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 131 scenarios, `displaylists`, `views` and `frames` 34 and `commands` 31).
 
 A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

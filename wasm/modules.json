@@ -104,7 +104,8 @@
       "Cargo": [["linear"], "void"],
       "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
       "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
-      "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
+      "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"],
+      "PictureFromTarget": [["linear", "linear", "int", "int", "int", "int"], "void"]
     },
     "economy": {
       "RegionSize": [["linear"], "int"],
@@ -173,7 +174,8 @@
       "Pause": [["int"], "void"],
       "Console": [["linear"], "void"],
       "StartMatch": [["linear"], "int"],
-      "Speed": [["int"], "void"]
+      "Speed": [["int"], "void"],
+      "RestoreSpeed": [["int"], "void"]
     },
     "los_radar": {
       "GetMapCell": [["int", "int"], "block"],
@@ -1549,7 +1551,8 @@
           "Cargo": [["linear"], "void"],
           "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
           "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
-          "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
+          "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"],
+          "PictureFromTarget": [["linear", "linear", "int", "int", "int", "int"], "void"]
         },
         "sound": {
           "Play": [["linear", "int", "int", "int", "int", "int"], "void"],
@@ -1570,7 +1573,8 @@
           "Pause": [["int"], "void"],
           "Console": [["linear"], "void"],
           "StartMatch": [["linear"], "int"],
-          "Speed": [["int"], "void"]
+          "Speed": [["int"], "void"],
+          "RestoreSpeed": [["int"], "void"]
         },
         "commands": {
           "Send": [["linear", "int"], "void"]

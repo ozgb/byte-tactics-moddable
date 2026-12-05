@@ -92,6 +92,9 @@ FRAMES_PER_SECOND = 20
 LEFT_OUT: dict[str, str] = {
     "view-shadow-again": "a surface remade in the same frame under its old name is not marked in the display list (#1603)",
 }
+LEFT_OUT_SCOPES: dict[tuple[str, str], str] = {
+    ("ui-score-panel", "interface"): "the reference logs no PLAYERS_COMPACT_RANKS: 3.1c's score panel lowers the ranks itself (#1614)",
+}
 
 
 class Error(Exception):
@@ -122,6 +125,13 @@ class Difference:
 
 
 @dataclass
+class ScopeLeftOut:
+    """A scope the native proof does not judge in one scenario, with the reason (LEFT_OUT_SCOPES)."""
+
+    reason: str
+
+
+@dataclass
 class RunError:
     """A scenario the host could not run to its end: the host's message, and the module's refusal when the module ended it."""
 
@@ -132,7 +142,7 @@ class RunError:
         return f"refused ({self.refusal})" if self.refusal else f"error ({self.text})"
 
 
-Result = dict[str, Difference | None | str] | str | RunError
+Result = dict[str, Difference | ScopeLeftOut | None | str] | str | RunError
 
 
 @dataclass
@@ -697,8 +707,10 @@ def commands_difference(stored: Stored, got: dict[str, str], rows: list[ScopeRow
     return compare_text_logs(stored.commands, decoded, "commands", rows)
 
 
-def render(result: Difference | None | str) -> str:
-    """`equal` (with a note when a comparison was skipped) or `differs: <first difference>`."""
+def render(result: Difference | ScopeLeftOut | None | str) -> str:
+    """`equal` (with a note when a comparison was skipped), `left out (<reason>)` or `differs: <first difference>`."""
+    if isinstance(result, ScopeLeftOut):
+        return f"left out ({result.reason})"
     if result is None:
         return "equal"
     if isinstance(result, str):
@@ -840,6 +852,22 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
     return judge(stored, got, scopes, native=native)
 
 
+def left_out_scopes(name: str, result: dict[str, Difference | None | str], native: bool) -> Result:
+    """`result` with each scope of `name` that LEFT_OUT_SCOPES names marked left out, in the native proof; such a scope that is
+    equal is a difference, so that its entry is removed."""
+    if not native:
+        return result
+
+    def judged(scope: str, value: Difference | None | str) -> Difference | ScopeLeftOut | None | str:
+        if (name, scope) not in LEFT_OUT_SCOPES:
+            return value
+        if isinstance(value, Difference):
+            return ScopeLeftOut(LEFT_OUT_SCOPES[name, scope])
+        return Difference(None, None, "LEFT_OUT_SCOPES", "the scope is equal: remove its entry")
+
+    return {scope: judged(scope, value) for scope, value in result.items()}
+
+
 def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,
                   jobs: int = 2, slot: Callable[[], contextlib.AbstractContextManager] = contextlib.nullcontext
                   ) -> dict[str, Result]:
@@ -852,7 +880,7 @@ def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tup
             return name, LEFT_OUT[name]
         with slot():
             try:
-                return name, check_scenario(exe, name, game_dir, scopes, native, module)
+                return name, left_out_scopes(name, check_scenario(exe, name, game_dir, scopes, native, module), native)
             except tracediff.Error as e:
                 return name, run_error(e, module is not None)
             except SaverError as e:

@@ -194,7 +194,7 @@ ally's unit not at all. Radar does not put a unit in `units`; it makes a blip.
 | `id`, `unitDefIndex`, `owner` | `units[i].id`, `unitDefIndex`, `playerIndex` | every unit in the table |
 | `relation` | the owner against `viewer`, `controller` and `players[viewer].allied`; `VIEW_RELATION_SELECTABLE` when bit 0x20 of `units[i].flags` is set, `buildLeft` is 0, `postTransferHoldoff` is 0 and the unit is carried by none or by a carrier with bit 0x40000000 set | every unit |
 | `x`, `y`, `z`, `heading`, `pitch` | `units[i].pos.x`, `pos.y`, `pos.z`, `heading`, `pitch` | every unit |
-| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits (bits 22 to 25) are cleared too, the presentation derives them ("What is not sim"); for a unit not own, only bits 0x200 (sonar has it) and 0x10000000 (alive) | as said |
+| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits (bits 22 to 25) are cleared too, the presentation derives them ("What is not sim"); for a unit not own, only bits 0 and 1 (the unit's mode: 1 on the ground, 2 in the air; version 2.7), 0x200 (sonar has it) and 0x10000000 (alive) | as said |
 | `activateFlags`, `immobile` | `units[i].activateFlags`, and the unit's mobility | every unit |
 | `ground` | 1 when the unit's mode is 1: it draws in the first pass, under projectiles | every unit |
 | `health` | `units[i].health` | every unit; the bar of a unit not the viewer's is drawn only when its definition allows it |
@@ -254,8 +254,12 @@ The simulation decides the radar bits; jamming clears them, and an ally's jammer
 `orders` holds the queued orders of the controller's units, each unit's in the order they run (section 8.9): the kind,
 the unit to build, the target and the place. The overlays of the selected units (build footprints, paths, range rings,
 weapon coverage) draw from them. A target not in `units` is drawn at its last seen place, which presentation keeps.
-An order's `y` is 0 when its kind is `MobileBuild`, `VTOL_MobileBuild`, `Reclaim` or `VTOL_Reclaim`: those orders never
-write their `pos.y`, which the trace leaves out for the same reason (`docs/trace-format.md`, section 8.9).
+An order's `y` is its `pos.y`, except that it is 0 when its kind is `Reclaim` or `VTOL_Reclaim`: the patrols that make
+those orders copy a height they never set, so it differs between runs (#1613). A `MobileBuild` or `VTOL_MobileBuild` order gives
+its `y` (version 2.8): a build placed through the interface or by a scenario's `order ... build` writes the build site's height,
+as 16.16 fixed point, so a module draws the order's trail from it (`view-bars-builds`), and a unit's command string and
+the computer player's scouts write 0. The trace leaves the `pos.y` of all four kinds out (`docs/trace-format.md`,
+section 8.9).
 
 An order's `count` is its count field, the number of units a build order queues. `orderFlags[i]` is the flags word of `orders[i]`
 (bit 0x100 marks a build order whose count the build menu sums); a row of the second order list (`ViewUnitMore.firstOrder2`) has
@@ -636,7 +640,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Unit::killCount` | `ViewUnit.killCount` (Units). |
 | `Unit::list` | `PlayerView.orders` and `ViewUnit.orderKind`, `orderTarget` (Orders); the table of order kinds is loaded data. |
 | `Unit::list2` | `ViewUnitMore.firstOrder2` and `orderCount2` through `PlayerView.orders` (More of a unit, Orders). |
-| `Unit::mode` | `ViewUnit.ground` (Units). |
+| `Unit::mode` | `ViewUnit.ground`, and bits 0 and 1 of `ViewUnit.flags` for every unit (Units). |
 | `Unit::motion` | `PlayerView.pieces` through `ViewUnit.firstPiece` and `pieceCount` (Units): the pose the model is drawn in. |
 | `Unit::moveOrder` | `ViewUnit.moveOrder` (Units). |
 | `Unit::player` | `ViewUnit.owner` (Units). |

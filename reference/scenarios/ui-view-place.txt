@@ -1,0 +1,36 @@
+# Arm commander on The Pass with line of sight on: the commander is selected, then the console's view command makes the computer player the viewer; ARMSOLAR picked from the commander's build menu shows its placement box invalid at every site the pointer takes, and the clicks in the battle view (ticks 71 and 110) and on the minimap (tick 81) give notoktobuild; 130 ticks.
+game_seed 5030
+crt_seed 6030
+view_seed 7030
+map The Pass
+start_positions fixed
+ticks 130
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+input 10 mouse move 384 240
+input 11 mouse left down 384 240
+input 12 mouse left up 384 240
+console 20 +view 1
+input 30 mouse move 32 187
+input 31 mouse left down 32 187
+input 32 mouse left up 32 187
+input 40 mouse move 464 300
+input 50 mouse move 300 400
+input 60 mouse move 384 240
+input 70 mouse move 464 380
+input 71 mouse left down 464 380
+input 72 mouse left up 464 380
+input 80 mouse move 40 40
+input 81 mouse left down 40 40
+input 82 mouse move 60 50
+input 83 mouse move 80 70
+input 84 mouse move 100 90
+input 85 mouse left up 100 90
+input 95 mouse move 384 240
+input 105 mouse move 300 300
+input 110 mouse left down 300 300
+input 111 mouse left up 300 300
+frames 25 35 45 55 65 75 90 100 115

@@ -1,0 +1,292 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+64 view 2
+72 view 3
+76 view 4
+77 view 5
+80 view 6
+83 view 9
+84 view 11
+86 view 12
+87 view 13
+88 view 15
+89 view 20
+90 view 22
+91 view 24
+92 view 27
+93 view 31
+94 view 33
+95 view 38
+96 view 43
+97 view 50
+98 view 54
+99 view 57
+100 view 60
+101 view 68
+102 view 75
+103 view 82
+104 view 89
+105 view 93
+106 view 104
+107 view 111
+108 view 119
+109 view 129
+110 view 138
+111 view 147
+112 view 152
+113 view 163
+114 view 171
+115 view 185
+116 view 196
+117 view 224
+118 view 305
+119 view 386
+120 view 467
+121 view 551
+122 view 638
+123 view 733
+124 view 843
+125 input key down 115
+125 view 947
+126 input key up 115
+126 view 1044
+127 view 1152
+128 view 1262
+129 view 1378
+130 view 1493
+131 view 1644
+132 view 1767
+133 view 1879
+134 view 2014
+135 view 2126
+136 view 2248
+137 view 2378
+138 view 2519
+139 view 2641
+140 view 2773
+141 view 2910
+142 view 3044
+143 view 3184
+144 view 3315
+145 view 3459
+146 view 3598
+147 view 3738
+148 view 3883
+149 view 4023
+150 scroll 298 18
+150 view 4164
+151 scroll 307 34
+151 view 4305
+152 scroll 307 36
+152 view 4442
+153 scroll 293 27
+153 view 4582
+154 scroll 303 36
+154 view 4721
+155 scroll 290 43
+155 view 4852
+156 scroll 296 38
+156 view 5000
+157 scroll 288 31
+157 view 5124
+158 scroll 293 24
+158 view 5248
+159 scroll 295 26
+159 view 5394
+160 scroll 298 26
+160 view 5525
+161 scroll 304 26
+161 view 5647
+162 scroll 297 30
+162 view 5777
+163 scroll 301 30
+163 view 5914
+164 scroll 303 30
+164 view 6056
+165 scroll 302 38
+165 view 6169
+166 scroll 301 38
+166 view 6285
+167 scroll 297 33
+167 view 6415
+168 scroll 298 28
+168 view 6537
+169 scroll 296 32
+169 view 6667
+170 scroll 301 35
+170 view 6791
+171 scroll 302 37
+171 view 6909
+172 scroll 302 31
+172 view 7039
+173 scroll 300 29
+173 view 7163
+174 scroll 304 28
+174 view 7280
+175 scroll 306 32
+175 view 7395
+176 scroll 303 32
+176 view 7512
+177 view 7631
+178 view 7749
+179 view 7865
+180 input key down 115
+180 view 7978
+181 input key up 115
+181 view 8098
+182 view 8209
+183 view 8338
+184 view 8445
+185 view 8562
+186 view 8679
+187 view 8794
+188 view 8897
+189 view 8995
+190 input mouse move 384 240
+190 view 9109
+191 input mouse left down 384 240
+191 view 9216
+192 input mouse left up 384 240
+192 view 9327
+193 view 9426
+193 select 1
+194 view 9520
+195 view 9622
+196 view 9719
+197 view 9817
+198 view 9915
+199 view 10008
+200 input char 46
+200 view 10105
+201 view 10192
+202 view 10301
+203 view 10393
+204 view 10485
+205 view 10576
+206 view 10664
+207 view 10760
+208 view 10849
+209 view 10925
+210 input char 46
+210 view 11024
+211 view 11110
+212 view 11188
+213 view 11288
+214 view 11374
+215 view 11451
+216 view 11541
+217 view 11634
+218 view 11713
+219 view 11793
+220 input char 44
+220 view 11873
+221 view 11960
+222 view 12023
+223 view 12080
+224 view 12160
+225 view 12220
+226 view 12283
+227 view 12339
+228 view 12406
+229 view 12471
+230 input mouse move 94 358
+230 view 12529
+231 input mouse left down 94 358
+231 view 12586
+232 input mouse left up 94 358
+232 view 12649
+233 view 12717
+234 view 12769
+235 view 12823
+236 view 12887
+237 view 12945
+238 view 12995
+239 view 13053
+240 input mouse move 30 358
+240 view 13108
+241 input mouse left down 30 358
+241 view 13157
+242 input mouse left up 30 358
+242 view 13217
+243 view 13268
+244 view 13314
+245 view 13359
+246 view 13410
+247 view 13467
+248 view 13510
+249 view 13558
+250 input char 44
+250 view 13599
+251 view 13651
+252 view 13708
+253 view 13747
+254 view 13793
+255 view 13839
+256 view 13886
+257 view 13933
+258 view 13979
+259 view 14024
+260 input char 44
+260 view 14069
+261 view 14118
+262 view 14159
+263 view 14205
+264 view 14249
+265 view 14297
+266 view 14338
+267 view 14382
+268 view 14424
+269 view 14469
+270 input key down 113
+270 view 14503
+271 input key up 113
+271 view 14541
+271 input mouse move 61 248
+271 input mouse left down 61 248
+271 input mouse left up 61 248
+271 input mouse move 61 249
+271 input mouse left down 61 249
+271 speed 10
+271 input mouse left up 61 249
+271 input mouse move 200 159
+271 input mouse left down 200 159
+271 input mouse move 160 159
+271 speed 1
+271 input mouse left up 160 159
+271 input mouse move 61 434
+271 input mouse left down 61 434
+271 input mouse left up 61 434
+271 input mouse move 62 434
+271 input mouse left down 62 434
+271 input mouse left up 62 434
+272 view 14920
+273 view 14963
+274 view 15012
+275 view 15047
+276 view 15086
+277 view 15131
+278 view 15231
+279 view 15274
+280 view 15305
+281 view 15369
+282 view 15434
+283 view 15485
+284 view 15529
+285 view 15578
+286 view 15637
+287 view 15687
+288 view 15735
+289 view 15789
+290 view 15839
+291 view 15883
+292 view 15924
+293 view 15970
+294 view 16010
+295 view 16046
+296 view 16091
+297 view 16134
+298 view 16172
+299 view 16205
+300 view 16246

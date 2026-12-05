@@ -310,6 +310,18 @@ IMPORT(DisplayPicture)
     return nullptr;
 }
 
+IMPORT(DisplayPictureFromTarget)
+{
+    FLUSH();
+    TEXT("PictureFromTarget", 0, name);
+    TEXT("PictureFromTarget", 1, source);
+    const char* from = LogTarget(source);
+    if (!DdTargetExists(from))
+        return GlueImportError("PictureFromTarget", "no surface of that name has been made");
+    DdPictureFromTarget(name, from, a[2].i32, a[3].i32, a[4].i32, a[5].i32);
+    return nullptr;
+}
+
 IMPORT(DisplayCursor)
 {
     FLUSH();
@@ -794,6 +806,12 @@ IMPORT(InterfaceSpeed)
     return nullptr;
 }
 
+IMPORT(InterfaceRestoreSpeed)
+{
+    PhInterfaceRestoreSpeed(a[0].i32);
+    return nullptr;
+}
+
 IMPORT(InterfaceConsole)
 {
     TEXT("Console", 0, line);
@@ -1097,6 +1115,7 @@ const GlueImport kImports[] = {
     {"display", "Projectile", "iiiiiiii>", DisplayProjectile},
     {"display", "Debris", "iiiiiiii>", DisplayDebris},
     {"display", "Shard", "iiiiiiiii>", DisplayShard},
+    {"display", "PictureFromTarget", "iiiiii>", DisplayPictureFromTarget},
     {"sound", "Play", "iiiiii>", SoundPlay},
     {"sound", "Loop", "iiiiii>", SoundLoop},
     {"sound", "PlayFile", "ii>", SoundPlayFile},
@@ -1114,6 +1133,7 @@ const GlueImport kImports[] = {
     {"interface", "Console", "i>", InterfaceConsole},
     {"interface", "StartMatch", "i>i", InterfaceStartMatch},
     {"interface", "Speed", "i>", InterfaceSpeed},
+    {"interface", "RestoreSpeed", "i>", InterfaceRestoreSpeed},
     {"commands", "Send", "ii>", CommandsSend},
     {"files", "OpenRead", "i>i", FilesOpenRead},
     {"files", "Close", "i>i", FilesClose},

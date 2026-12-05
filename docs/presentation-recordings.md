@@ -15,7 +15,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 128 scenarios take 133 MiB packed (1,980 MiB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 131 scenarios take 133 MiB packed (1,981 MiB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256 and by the release that holds it (one release for the files each regeneration changed), and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings"). `tools/recordings.py push` uploads a new release through the bwai sandbox's `gh-release` on a host that has it, and with `gh`, only ever adding, on a host that does not.
 
 ## presentation.bin
@@ -193,11 +193,14 @@ in `display.txt`, then the digest of each scope, then the sounds:
 | `fc fo fs` | The same for `frontend`. |
 | `sc sh` | The number of sound requests asked since the frame before, and `sh`: the 64-bit FNV-1a hash, taken one byte at a time (offset `cbf29ce484222325`, prime `100000001b3`), of their lines of the sound log (`docs/sound-log.md`), each with its line feed, in the order they were asked. It is not `HB`, which takes eight bytes at a time: the recorder keeps a hash of its own for the sounds. A frame with no request has the offset, `cbf29ce484222325`, which is also `HB` of no bytes. A stored `sh` and the `tail`'s are reproduced by that rule from the stored sound log of `reference/sounds/` and the frame's `sc`. |
 
-The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items
-alone: `ordered` is `HB` of them in the order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines
-sorted bytewise. The layer of an item is the one it has in the whole frame, so a scope's digest depends on the items of the
-other scopes that it overlaps. A scope with no item in a frame has the count 0 and the digest of no bytes,
-`cbf29ce484222325`, for both.
+The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items,
+and for the scope that owns the frame's chrome its frame and cursor lines too (below): `ordered` is `HB` of them in the
+order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines sorted bytewise. The count is of the
+items alone. The layer of an item is the one it has in the whole frame, so a scope's digest depends on the items of the
+other scopes that it overlaps. A scope with no item in a frame has the count 0. Its digests are those of no bytes,
+`cbf29ce484222325`, only when it does not own the chrome: the scope that does, `interface` in a frame with a view and
+`frontend` in a frame with none, has with no item the digests of its frame and cursor lines (`view-overlays` frames 214 to
+218 for `interface`, `view-victory` frames 34 to 36 for `frontend`).
 
 **The rule.** Every item of a frame is in exactly one scope; the writer stops the run when one is in none.
 
@@ -212,6 +215,11 @@ a view and `frontend` in a frame with none. They are hashed into that scope's `o
 first, the cursor line last), so `battle` has only items.
 
 The last line is `tail <sc> <sh>`: the sounds asked after the last frame was drawn, in the form of `sc` and `sh`.
+A run that ends by quitting (`ui-dialogs`, through the exit menu's `Yes` in its last frame) has no `tail` line: the game
+leaves before the recorder closes. The sound requests it makes after its last frame (`ui-dialogs`: `MessageArrived`,
+`xplomed2`, `MessageArrived`) fall under the tail's rule: the presentation gate leaves them out (`docs/presentation-gate.md`,
+"The tail's sound requests"), the whole-game `--check` compares them in the stored sound log, and a module whose `Frame`
+returns 1 there is not judged on them.
 
 The sounds of a scenario are the sum of the `sc` counts and the tail's; `sh` digests only the lines of one frame, so the
 whole log is judged by `reference/sounds` and the frames' own digests by this file.

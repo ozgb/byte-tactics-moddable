@@ -714,8 +714,9 @@ unit's `head` is no longer hashed here (it is units', record 54, section 8.38).
 
 The order's kind is the u8 at offset 4, and its **kind name** is the name the game's order kind table
 gives that number. `posYUnset(o)` is true when the kind name is `MobileBuild`, `VTOL_MobileBuild`,
-`Reclaim` or `VTOL_Reclaim`: those orders never write their `pos.y` (the field of the table
-`OrderPosY`), so it is not hashed.
+`Reclaim` or `VTOL_Reclaim`, and then `pos.y` (the field of the table `OrderPosY`) is not hashed. The reclaim kinds' patrol
+writers copy a height they never set; every writer of the two build kinds now sets it, and the view gives it
+(`docs/view.md`, "Orders"), but the trace keeps the rule it was cut with.
 
 ### 8.10 motions and goals (section 21)
 

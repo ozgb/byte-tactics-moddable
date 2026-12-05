@@ -663,6 +663,36 @@ class NativeProof(unittest.TestCase):
         self.assertTrue(any(isinstance(v, gate.Difference) for v in result.values()))
 
 
+class LeftOutScopes(unittest.TestCase):
+    def test_the_native_proof_marks_the_scope_and_judges_the_others(self) -> None:
+        name, scope = next(iter(gate.LEFT_OUT_SCOPES))
+        got = gate.left_out_scopes(name, {scope: gate.Difference(1, 1, "line 2", "x"), "sound": None}, native=True)
+        self.assertIsInstance(got[scope], gate.ScopeLeftOut)
+        self.assertIsNone(got["sound"])
+        ok, lines = gate.report([name], {name: got})
+        self.assertTrue(ok)
+        self.assertIn(f"{name} {scope}: left out ({gate.LEFT_OUT_SCOPES[name, scope]})", lines)
+        self.assertEqual(gate.result_json([name], {name: got})["verdict"], "equal")
+
+    def test_an_equal_left_out_scope_is_a_difference(self) -> None:
+        name, scope = next(iter(gate.LEFT_OUT_SCOPES))
+        for equal in (None, "1 tail request left out"):
+            got = gate.left_out_scopes(name, {scope: equal}, native=True)
+            self.assertIsInstance(got[scope], gate.Difference)
+            self.assertIn("remove its entry", str(got[scope]))
+            self.assertFalse(gate.report([name], {name: got})[0])
+
+    def test_a_module_run_judges_every_scope(self) -> None:
+        name, scope = next(iter(gate.LEFT_OUT_SCOPES))
+        result = {scope: gate.Difference(1, 1, "line 2", "x")}
+        self.assertEqual(gate.left_out_scopes(name, result, native=False), result)
+
+    def test_each_names_a_stored_recording_and_a_scope(self) -> None:
+        for name, scope in gate.LEFT_OUT_SCOPES:
+            self.assertTrue((gate.PRESENTATIONS / name).is_dir(), name)
+            self.assertIn(scope, gate.SCOPES)
+
+
 class ResultJson(unittest.TestCase):
     def test_the_first_difference_of_each_scope_without_the_stored_value(self) -> None:
         results = {

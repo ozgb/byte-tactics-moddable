@@ -126,7 +126,7 @@ interface did with the input.
 | `select` | `<units>` | The local player's selected units, at tick 1 and at the end of any tick where the selection differs from the last `select` line. The selection is view state, which no trace row hashes: this record is what a presentation is judged on. |
 | `group` | `<n> <units>` | Control group `n` was made: the units now in it. |
 | `groupsel` | `<n> <units>` | Control group `n` was recalled: the units in it before the selection changed. |
-| `speed` | `<speed>` | The interface asked for the game speed `speed` (1 to 20, 10 the normal speed): a speed key (`+` or `=` up, `-` or `_` down) or the options menu's slider. It is a request to the driver, not a command, so `commands.txt` has no line for it; the speed it sets is in the next frame's view (`docs/view.md`). |
+| `speed` | `<speed>` | The interface asked for the game speed `speed` (1 to 20, 10 the normal speed): a speed key (`+` or `=` up, `-` or `_` down) or the options menu's game speed slider, which asks for its value when the menu's Interface screen opens, when its knob moves and at each step of its arrows, and for 20 at its right end (21). The menu's Cancel, which puts the speed back with `RestoreSpeed`, writes none. It is a request to the driver, not a command, so `commands.txt` has no line for it; the speed it sets is in the next frame's view (`docs/view.md`). |
 
 Format 1 also had `command`, `order`, `qbuild` and `cancel` records, for what the interface
 sent. Format 2 leaves them to `commands.txt`:

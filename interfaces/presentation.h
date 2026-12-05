@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 9
+#define PRESENTATION_VERSION_MINOR 10
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -450,6 +450,8 @@ struct DisplayCalls {
     void (__stdcall* Debris)(const char* piece, int colour, int ox, int oy, int oz, int ax, int ay, int az);
     // The shard item: a box made from one face of a piece, its eight corners (24 integers, x y z of each, 16.16 fixed point) about its centre; the faces are drawn with the picture, or, when picture is null, in the palette colour.
     void (__stdcall* Shard)(const char* picture, int colour, int ox, int oy, int oz, int ax, int ay, int az, const int* corners);
+    // Makes the picture called name from the rectangle sx0 sy0 to sx1 sy1 (both included) of the target source as drawn so far, with origin offsets 0 and transparent index 0.
+    void (__stdcall* PictureFromTarget)(const char* name, const char* source, int sx0, int sy0, int sx1, int sy1);
 };
 
 // What the host plays for a frame: the sound requests of the sound log (docs/sound-log.md), in the order the module makes them. A name is the logical name of a sound or a file name. Hooks: none.
@@ -492,6 +494,8 @@ struct InterfaceCalls {
     int (__stdcall* StartMatch)(const PresentationMatch* match);
     // Asks the driver to set the game speed (1 to 20, 10 the normal speed); the driver clamps it to that range, sets the view's gameSpeed and effectiveGameSpeed from the next frame and tells the other machines, and writes no chat line: the module prints its own (docs/commands.md, section 8). The host writes the UI log's speed record with the value asked for.
     void (__stdcall* Speed)(int speed);
+    // Sets the game speed back to speed (1 to 20) as the options menu's Cancel does: as Speed, but with no speed record, no chat line and nothing told to the other machines.
+    void (__stdcall* RestoreSpeed)(int speed);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

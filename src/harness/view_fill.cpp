@@ -249,6 +249,7 @@ enum {
     UNIT_FLAGS_MENU = 0x03c00000,
     UNIT_FLAGS_SONAR = 0x200,
     UNIT_FLAGS_SENSED = 0x300,
+    UNIT_FLAGS_MODE = 0x3,
     ACTIVATE_CLOAKED = 4,
     END_FLAGS_KEPT = 0x64,
     EVENT_LIMIT = 4096
@@ -647,7 +648,7 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
     out->ground = (flags & 3) == 1;
     flags &= ~(unsigned)(UNIT_FLAGS_SELECTION | UNIT_FLAGS_VISIT | UNIT_FLAGS_MENU);
     if (!own)
-        flags &= UNIT_FLAGS_SONAR | UNIT_FLAG_ALIVE;
+        flags &= UNIT_FLAGS_MODE | UNIT_FLAGS_SONAR | UNIT_FLAG_ALIVE;
     out->flags = flags;
     out->activateFlags = unit[UNIT_ACTIVATE];
     out->recentlyDamaged = unit[UNIT_DAMAGED];

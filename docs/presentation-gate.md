@@ -140,10 +140,10 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 128 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 131 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  128. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  131. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `endgame-army`, which starts
   in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11
@@ -153,7 +153,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
   more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
   that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`,
   `ui-share-chat`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
-  `ui-scroll-groups`, `ui-antinuke-range`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
+  `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
   `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `los-radar-cloak`, `save-camera`,
   `ui-debug-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
@@ -219,7 +219,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 128 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 131 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -255,6 +255,11 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
   draws both on one target and one item's layer differs (#1603). A module run on that recording meets the same difference,
   since the host keys targets by name whatever feeds it, so a module that is right still differs there until #1603 lands.
+- The `interface` scope of `ui-score-panel` is left out of the native proof (`LEFT_OUT_SCOPES`, where a left-out scope that
+  comes out equal is a difference until its entry is removed); its other scopes are
+  judged. The engine publishes `PLAYERS_COMPACT_RANKS` when the score panel closes a rank gap (tick 151), but 3.1c's
+  panel lowers the ranks itself and the reference build logs no event for it, so the stored command log lacks the
+  line. A module that is right differs there in the same way until #1614 logs it.
 
 ## Running a module
 
@@ -264,7 +269,7 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 like one, `wind_meteors.wasm` say, cannot take that module's place), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
 on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
-`commands`, `files`: 70 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
+`commands`, `files`: 73 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
 imports of the other modules, so before it instantiates the file the host refuses one that imports anything but these calls,
 the memory and the table (`docs/presentation-interface.md`, section 4). It shares the memory with the other modules but not the
 table: the module gets a table of its own, of the same size and with its range at the same indices, so no entry of another
@@ -336,7 +341,10 @@ and `uv run tools/test_presentationhost.py` hosts each on the recording of `disp
 and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault
 of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three
 header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts the earlier refusal; `trap_unreachable`, `fuel_loop`
-and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call; `refuse_deep` is refused
+and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call; the three
+`refuse_picturefromtarget_*` fixtures are refused by `PictureFromTarget` for a source no `TargetCreate` made, a rectangle outside its
+source and a name outside the module memory, and `picture_from_target` copies a rectangle of a surface it filled and draws it with
+`Pixels`, whose `picture` and `pixels` lines the test asserts; `refuse_deep` is refused
 under a backtrace too long for the log, and `forged_refusal` puts refusals of its own into the log, which are not read. The
 fixtures of `tests/presentation/raw` are built without the fuel pass and write their own `__fuel_set` and `__fuel_get`:
 `fuel_set_forged` traps in `__fuel_set` under a name that imitates a host line, `fuel_get_calls` makes a refused call from
@@ -418,8 +426,8 @@ The recording holds a frame's inputs and nothing else, so a frame-driven module 
 
 - **The stamp of an `input` record** of the UI log. The host stamps an input with the tick of the frame that handles it. The native run stamps an `input T.F` event with the tick it was queued at, the frame before. The gate accepts an `input` record whose two stamps are the frame's tick or the tick before it, and compares the stamp as any other field otherwise: an input delivered later than that differs.
 - **The stamp of a unit list.** The host's `select`, `group`, `groupsel` and `speed` records are stamped with the tick of the frame that carries them, since the calls take no tick. The native run stamps a `select` with the tick whose end changed the selection, which with `steps_per_frame` above 1 can be a tick with no frame (`view-steps`: `1 select -`, carried by the frame of tick 3). The gate stamps each stored unit list and `speed` record with the tick of the first frame at or after its own (`frame_driven_ui`).
-- **Sounds asked after the last frame** that the `tail` row of `scopes.txt` does not count (`ui-dialogs` has three at tick 61). The gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`).
-- **The tail's sound requests.** A run stops at its last tick, or with `after_end` at its last frame after the end, and draws no frame after it, so the requests made after its last frame (the `tail` row of `scopes.txt`) have no frame to come in: in a game the next frame plays them. The `sound` scope leaves out the tail's requests of both sides and does not compare the tail row, for every scenario by rule.
+- **Sounds asked after the last frame of a run that quits.** A run that ends by quitting has no `tail` row (`ui-dialogs`, through the exit menu's `Yes`: `docs/presentation-recordings.md`), so the requests it makes after its last frame (three at tick 61) are counted nowhere in `scopes.txt`. They fall under the tail's rule below: the gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`), the whole-game `--check` compares them, and a module whose `Frame` returns 1 at that `Yes` is not judged on them.
+- **The tail's sound requests.** A run stops at its last tick, or with `after_end` at its last frame after the end, or quits, and draws no frame after it, so the requests made after its last frame (the `tail` row of `scopes.txt`) have no frame to come in: in a game the next frame plays them. The `sound` scope leaves out the tail's requests of both sides and does not compare the tail row, for every scenario by rule.
 - **Scripted qbuild sounds.** The scenario script gives an `order ... qbuild`, and the recording holds no input for it, where a player's order comes through an input a module sees. Of such an order a module sees only a unit of the viewer's (`local_player`, 0 when unset), and a stockpile weapon's build (`MAKENUKE`, `MAKEANTI`) is no queue of units. The `sound` scope leaves out, by `reference/scenarios/<name>.txt` alone, as many `play ADDBUILD` lines stamped at the tick of such an order as there are such orders at that tick from the stored log, so a host line there is a difference. The qbuild of a viewer's unit is compared: `orders-factory`, `orders-air` and `units-transport` leave out nothing. A native proof (`--native`) leaves out no scripted qbuild request: the native run plays the scenario's script, so its host plays them all.
 - **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`: `frontend-skirmish`, `frontend-endgame`) frames 1 to 3 have no view, input or match event, as in a scenario run, but frame 2 carries no load events, and the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other. A module tells the two kinds of run apart by `PresentationLoad.map` (`docs/presentation-interface.md`, section 2), empty only for a session that starts at the menus: `frontend-skirmish` and `frontend-endgame` are the stored recordings whose header map is empty, the other 108 hold the map their match loads.
 - **UI records after the last frame.** A run without `after_end` ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).

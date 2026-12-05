@@ -46061,6 +46061,16 @@ address,function,file,kind,target
 ,DdPicture,src/harness/display_replay.cpp,field_write,GafFrame::yOffset
 ,DdPicture,src/harness/display_replay.cpp,function,
 ,DdPicture,src/harness/display_replay.cpp,global_read,s_record@src/harness/display_replay.cpp
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,DdPicture
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,FindTarget
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,ReplayFail
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,free
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,malloc
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,memcpy
+,DdPictureFromTarget,src/harness/display_replay.cpp,field_read,Target::height
+,DdPictureFromTarget,src/harness/display_replay.cpp,field_read,Target::pixels
+,DdPictureFromTarget,src/harness/display_replay.cpp,field_read,Target::width
+,DdPictureFromTarget,src/harness/display_replay.cpp,function,
 ,DdPixel,src/harness/display_replay.cpp,call,CurrentSurface
 ,DdPixel,src/harness/display_replay.cpp,call,DrawPixel
 ,DdPixel,src/harness/display_replay.cpp,function,
@@ -46962,6 +46972,14 @@ address,function,file,kind,target
 ,DisplayPicture,src/wasm/presentation_glue.cpp,call,Text
 ,DisplayPicture,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,DisplayPicture,src/wasm/presentation_glue.cpp,function,
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,DdModelFlush
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,DdPictureFromTarget
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,DdTargetExists
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,GlueImportError
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,LogTarget
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,Text
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,function,
 ,DisplayPixel,src/wasm/presentation_glue.cpp,call,DdModelFlush
 ,DisplayPixel,src/wasm/presentation_glue.cpp,call,DdPixel
 ,DisplayPixel,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -59615,6 +59633,9 @@ address,function,file,kind,target
 ,InterfacePause,src/wasm/presentation_glue.cpp,call,PhInterfacePause
 ,InterfacePause,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfacePause,src/wasm/presentation_glue.cpp,function,
+,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,call,PhInterfaceRestoreSpeed
+,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,function,
 ,InterfaceScroll,src/wasm/presentation_glue.cpp,call,PhInterfaceScroll
 ,InterfaceScroll,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfaceScroll,src/wasm/presentation_glue.cpp,function,
@@ -64365,6 +64386,11 @@ address,function,file,kind,target
 ,PhInterfacePause,src/harness/presentation_host.cpp,function,
 ,PhInterfacePause,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhInterfacePause,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [PhSinks::Log]
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,call,sprintf
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,field_read,PhSinks::Log
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,function,
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [PhSinks::Log]
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,field_read,PhSinks::UiScroll
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,function,
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
@@ -77945,7 +77971,8 @@ address,function,file,kind,target
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,deref_read,*int
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,function,
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,global_maybe_written,g_missionOrderTableVec
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,OrderPosYUnset
+,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,OrderKindName
+,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,strcmp
 ,ViewHostOrderPosYUnset,src/harness/harness.cpp,function,
 ,ViewHostPose,src/harness/harness.cpp,call,PrPose
 ,ViewHostPose,src/harness/harness.cpp,function,

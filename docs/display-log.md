@@ -26,17 +26,25 @@ A frame is identified by its number, counted from 1 for the first frame the run 
 by its tick, the value of the tick counter when the frame is drawn (0 before the first
 tick). The frame's **steps** are the number of game ticks run since the frame before it
 (since the start of the run for the first frame): this is the frame time, an input of the
-presentation. In test mode every frame of the battle view follows the ticks of one pass,
-`steps_per_frame` of them (`docs/scenario-format.md`).
+presentation. In test mode a frame of the battle view follows the ticks of one pass of the
+main loop, `steps_per_frame` of them (`docs/scenario-format.md`), unless the ticks are
+stopped, by a pause or while the in-game menu or a panel or dialog it leads to is open: such
+a pass runs none, and its frame has 0 steps.
 
 What the presentation draws is a function of the state at the end of the frame's last tick,
 the sim events of the ticks since the last frame, the raw input and the frame time. The
 particles, the smoke, the camera shake and follow, and the animation of pictures that loop
 (GAF sequences) are stepped once for each tick, not for each frame: a frame after `n` steps
-shows them `n` steps on. A frame drawn between two ticks, with 0 steps, which a test-mode
-run of the battle view never draws, holds the same items as the frame before it except for
-what depends on the input and the frame alone: the cursor, a scroll by the mouse or the
-keys, and the messages that expire by frame.
+shows them `n` steps on. A frame with 0 steps, drawn between two ticks or while the ticks
+are stopped, steps none of these and expires no message. It draws the whole view again, but
+its items need not be those of the frame before: the input can change them (the cursor, a
+scroll, a menu or dialog, the pause picture), and the drawing itself moves some things on
+once a frame, whether or not a tick ran, among them the stocks the resource panel counts
+towards the player's and the smoke and flame that each exploded piece which trails them
+makes anew. Stored lists draw the battle view with 0 steps in `ui-dialogs` (frames 15 to 19,
+a pause; 30 to 52, the options panel; 93 to 123, the exit menu), `view-shadow-again` (frames
+25 to 51, the options panel), `view-overlays` (frames 214 to 218, a pause) and
+`view-pause-pieces` (frames 170 to 174, a pause).
 
 Debug mode (F11) draws the frame rate in the info panel, as `FRATE: <n>`, the number of times
 the panel asked for it in the last second. A test-mode run counts that second on the frames it
@@ -213,7 +221,8 @@ The fields of a `model`:
   silhouette: on a model with `z` every pixel of depth byte 125 or less is made the key (a
   cut by the depth byte, not by the sea's level), and on a model without `z` and with
   `build` `00000000` it is the whole silhouette, uncut; `v` no outline shadow, which stops
-  the `h` shadow; `r` 3.1c holds no shadow picture
+  the `h` shadow only on a model without `z` and with `build` `00000000` (with `z` the `h`
+  shadow is drawn all the same); `r` 3.1c holds no shadow picture
   for the item's key at that point and makes one from this item's pose, which the key keeps
   for its later items. It appears exactly when all of these hold: the item is a `model`
   item (never `cargo`) with `cache` `k`, and the letter `s`, so a structure drawn from its

@@ -257,6 +257,7 @@ void OpenControlDialog();
 void OpenAlliesDialog();
 void __stdcall HandleMain2LayoutEvent(Gui* gadget);
 unsigned int GetTicks();
+unsigned int __stdcall HarnessMenuTicks(unsigned int live);
 int GetScreenWidth();
 int __stdcall IsKeyDown(int key);
 void __stdcall FadeRectangle(void* surface, Rect* rect, int level);
@@ -892,8 +893,8 @@ void __stdcall FlashScorePanelKillLoss(int param_1, int param_2)
 // FUNCTION: 0x4948e0
 void __stdcall DrawScorePanel(void* surface)
 {
-    if (g_scorePanelFlashDecayTick < (int)GetTicks()) {
-        g_scorePanelFlashDecayTick = GetTicks() + 1;
+    if (g_scorePanelFlashDecayTick < (int)HarnessMenuTicks(GetTicks())) {
+        g_scorePanelFlashDecayTick = HarnessMenuTicks(GetTicks()) + 1;
         for (int i = 0; i < 10; i++) {
             if (g_scorePanelKillFlash[i] > 0)
                 g_scorePanelKillFlash[i] -= 2;

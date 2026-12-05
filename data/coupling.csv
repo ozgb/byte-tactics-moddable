@@ -2625,7 +2625,7 @@ presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessGetCursorPos,5
 presentation,harness,call,HarnessKeyState,1
-presentation,harness,call,HarnessMenuTicks,2
+presentation,harness,call,HarnessMenuTicks,7
 presentation,harness,call,HarnessPanelMilliseconds,1
 presentation,harness,call,HarnessSetCursorPos,1
 presentation,harness,call,HarnessSoundEvent,6

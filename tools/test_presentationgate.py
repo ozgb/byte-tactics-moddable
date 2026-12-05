@@ -9,6 +9,7 @@ draw each differ.
 
 from __future__ import annotations
 
+import importlib.util
 import lzma
 import os
 import json
@@ -950,6 +951,9 @@ class TimeLimit(unittest.TestCase):
         for name, seconds in (("long-greenhaven-8p", 2700), ("long-great-divide-2p", 2700), ("mission-timer", 1810),
                               ("skirmish4-long", 1350), ("eight-pincushion-teams", 900), (TINY, 900)):
             self.assertEqual(gate.run_seconds(gate.load_stored(name).scopes), seconds, name)
+
+    @unittest.skipUnless(importlib.util.find_spec("fcntl"), "the gate tier is read from tools/reference.py, which imports fcntl")
+    def test_the_gate_tier_keeps_the_ordinary_limit(self) -> None:
         self.assertEqual({gate.run_seconds(gate.load_stored(name).scopes) for name in gate.tier(gate.recorded())}, {gate.SECONDS})
 
     def test_the_feed_and_the_host_run_of_a_scenario_get_its_limit_and_a_saver_its_own(self) -> None:

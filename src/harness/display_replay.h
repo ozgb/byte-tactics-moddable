@@ -26,6 +26,7 @@ int DdTargetExists(const char* name);
 void DdModelFlush(void);
 void DdClip(int x0, int y0, int x1, int y1);
 void DdPicture(const char* name, int width, int height, int xoffset, int yoffset, int transparent, const unsigned char* pixels);
+void DdPictureFromTarget(const char* name, const char* source, int sx0, int sy0, int sx1, int sy1);
 void DdCursor(const char* picture, int x, int y);
 void DdSprite(const char* picture, int x, int y);
 void DdSpriteOpaque(const char* picture, int x, int y);

@@ -560,6 +560,24 @@ void DdPicture(const char* name, int width, int height, int xoffset, int yoffset
     KeepPicture(name, f, 1);
 }
 
+void DdPictureFromTarget(const char* name, const char* source, int sx0, int sy0, int sx1, int sy1)
+{
+    Target* from = FindTarget(source);
+    if (from == nullptr)
+        return;
+    if (sx0 < 0 || sy0 < 0 || sx1 < sx0 || sy1 < sy0 || sx1 >= from->width || sy1 >= from->height)
+        ReplayFail("a picture whose rectangle is outside its target: ", source);
+    int width = sx1 - sx0 + 1;
+    int height = sy1 - sy0 + 1;
+    unsigned char* bytes = (unsigned char*)malloc((size_t)width * height);
+    if (bytes == nullptr)
+        ReplayFail("no memory for a picture", nullptr);
+    for (int y = 0; y < height; y++)
+        memcpy(bytes + (size_t)y * width, from->pixels + (size_t)(sy0 + y) * from->width + sx0, (size_t)width);
+    DdPicture(name, width, height, 0, 0, 0, bytes);
+    free(bytes);
+}
+
 static void DefinePicture(char** w, int n, const char* line)
 {
     if (n < 6)

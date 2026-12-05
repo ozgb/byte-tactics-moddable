@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "Cursor"}
+FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "PictureFromTarget", "Cursor"}
 INTERFACE_EXTRA = {"Pause", "Console", "StartMatch"}
 NOT_IN_CSV = {"pixels", "cargo"}
 HOST_INPUT = {"INTERFACE_TYPE"}

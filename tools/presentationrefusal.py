@@ -22,7 +22,7 @@ UNLISTED = "refused"
 IMPORTS = frozenset("""
 FrameBegin FrameEnd Palette TargetCreate TargetFree Target Clip Picture Cursor Sprite SpriteOpaque SpriteBlend SpriteGray
 SpriteShadow SpriteLit SpriteErase Lens Quad Blit Copy Clear Fill Fade Gray Dither Outline OutlineLit Line Pixel Circle
-CircleDashed Polygon Text Pixels Terrain Model Cargo Projectile Debris Shard Play Loop PlayFile Wav WavLoop WavFile StopAll
+CircleDashed Polygon Text Pixels Terrain Model Cargo Projectile Debris Shard PictureFromTarget Play Loop PlayFile Wav WavLoop WavFile StopAll
 StopStream Scroll View Select Group Groupsel Pause Console StartMatch Speed Send OpenRead Close Seek Tell Read Length LengthByName
 ReadAt MatchWildcard FindFirst FindNext FindClose CountDirectoryEntries
 """.split())
@@ -101,6 +101,7 @@ CUT = (
     "a debris piece with too many corners",
     "a kept picture that was never made",
     "a picture line whose pixels do not fit its size",
+    "a picture whose rectangle is outside its target",
     "a picture name without its entry",
     "a picture name without its frame",
     "a picture with no picture line",

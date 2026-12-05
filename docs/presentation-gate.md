@@ -336,7 +336,10 @@ and `uv run tools/test_presentationhost.py` hosts each on the recording of `disp
 and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault
 of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three
 header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts the earlier refusal; `trap_unreachable`, `fuel_loop`
-and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call; `refuse_deep` is refused
+and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call; the three
+`refuse_picturefromtarget_*` fixtures are refused by `PictureFromTarget` for a source no `TargetCreate` made, a rectangle outside its
+source and a name outside the module memory, and `picture_from_target` copies a rectangle of a surface it filled and draws it with
+`Pixels`, whose `picture` and `pixels` lines the test asserts; `refuse_deep` is refused
 under a backtrace too long for the log, and `forged_refusal` puts refusals of its own into the log, which are not read. The
 fixtures of `tests/presentation/raw` are built without the fuel pass and write their own `__fuel_set` and `__fuel_get`:
 `fuel_set_forged` traps in `__fuel_set` under a name that imitates a host line, `fuel_get_calls` makes a refused call from

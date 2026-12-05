@@ -61,6 +61,9 @@ REFUSALS = {
     "refuse_deep": "import TargetCreate: the size is outside 1 to 16384",
     "refuse_sound_byte": "import Play: a sound name has a byte outside 0x20 to 0x7e",
     "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
+    "refuse_picturefromtarget_unknown": "import PictureFromTarget: no surface of that name has been made",
+    "refuse_picturefromtarget_rect": "import PictureFromTarget: a picture whose rectangle is outside its target: src",
+    "refuse_picturefromtarget_name": "import PictureFromTarget: pointer argument 0 is outside the module memory",
 }
 RAW = ("raw/fuel_set_forged", "raw/fuel_get_calls", "raw/fuel_get_traps")
 UNLISTED_IMPORTS = ("refuse_import_service", "refuse_import_start", "refuse_import_interface", "refuse_import_name",
@@ -222,6 +225,21 @@ class Hosted(unittest.TestCase):
         self.assertEqual([names[0], names[2]], ["anims/trees.gaf:leaf1:0", "anims/trees.gaf:leaf2:0"])
         self.assertRegex(names[1], r"^\?4x4:")
 
+    def test_a_picture_from_a_target_copies_its_rectangle_and_draws(self):
+        run = play("picture_from_target", TINY, display="all")
+        try:
+            lines = (run / "displaylist.txt").read_text().splitlines()
+            pictures = [line.split() for line in lines if line.startswith("picture ")]
+            self.assertTrue(pictures, "no picture line")
+            self.assertTrue(pictures[0][1].startswith("@screen:6x4:"), pictures[0][1])
+            self.assertEqual(pictures[0][2:], ["0", "0", "0", "030909090303" * 3 + "030303030303"])
+            pixels = [line.split() for line in lines if line.startswith("pixels screen ")]
+            self.assertTrue(pixels, "no pixels item")
+            self.assertEqual(pixels[0][2:6], ["20", "30", "26", "34"])
+            self.assertEqual(pixels[0][6], pictures[0][1])
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_a_clip_past_the_target_draws_inside_it(self):
         for name in ("clip_past_target", "clip_past_target_blit_text"):
             run = play(name)
@@ -317,7 +335,7 @@ class Hosted(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
+        for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "long_surface_name_twice",
                                       "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
                                       "refuse_surface_name_freed", *RAW, *UNLISTED_IMPORTS]:

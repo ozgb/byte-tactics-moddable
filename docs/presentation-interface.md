@@ -141,7 +141,9 @@ whose area is empty, so a module may make such a draw or leave it out.
 - **From the fields.** The sprite calls, `Lens`, `Quad`, `Polygon`, `Line`, `Pixel`, the circles, `Blit`, `Copy` and `Text`
   have the area the display log gives from their fields (the picture's rectangle, the bounding box of the corners, the
   string's box, the copied rectangle), cut to the clip. A `Text` whose box is not inside the clip is not drawn: the host
-  leaves it out.
+  leaves it out. Inside is stricter than for a rectangle: the box's right edge (`x` plus the string's width) must be below
+  the clip's `x1` and its bottom edge (`y` plus the font's height) below `y1`, so a string flush with either is not
+  drawn.
 - **The clip.** `Model`, `Cargo`, `Projectile`, `Debris` and `Shard` have the clip rectangle of the target as their area, so
   the module sets it with `Clip` before them. `Terrain` takes its rectangle (the view of the map) in the call, and `Clear`
   has the whole target. `Pixels` has the rectangle of its picture at `x0 y0`.

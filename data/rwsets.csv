@@ -23251,6 +23251,7 @@ address,function,file,kind,target
 0x47e890,VisitObjectsInRange,src/map/terrain.cpp,indirect_call,virtual DamagedAllyCollector::CollectDamagedAlly
 0x47ea40,PickRandomReclaimableResourcesInRadius,src/map/terrain.cpp,call,GetCellFeature
 0x47ea40,PickRandomReclaimableResourcesInRadius,src/map/terrain.cpp,call,GetMapCellAtPosition
+0x47ea40,PickRandomReclaimableResourcesInRadius,src/map/terrain.cpp,call,HarnessZeroVec3
 0x47ea40,PickRandomReclaimableResourcesInRadius,src/map/terrain.cpp,call,RandomInt
 0x47ea40,PickRandomReclaimableResourcesInRadius,src/map/terrain.cpp,call,operator delete
 0x47ea40,PickRandomReclaimableResourcesInRadius,src/map/terrain.cpp,call,operator new
@@ -44581,7 +44582,6 @@ address,function,file,kind,target
 ,FillOrderRows,src/harness/view_fill.cpp,call,UnitIdPlusOne
 ,FillOrderRows,src/harness/view_fill.cpp,call,UnitOf
 ,FillOrderRows,src/harness/view_fill.cpp,call,ViewHostOrderDrawMask
-,FillOrderRows,src/harness/view_fill.cpp,call,ViewHostOrderPosYUnset
 ,FillOrderRows,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,FillOrderRows,src/harness/view_fill.cpp,deref_write,*unsigned int
 ,FillOrderRows,src/harness/view_fill.cpp,field_write,ViewOrder::buildDefIndex
@@ -45655,10 +45655,6 @@ address,function,file,kind,target
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_pathOrderVtable
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_pointMarkerVtable
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_ringApproachVtable
-,FxPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,FxPosYUnset,src/harness/harness.cpp,call,ReadU32At
-,FxPosYUnset,src/harness/harness.cpp,call,strcmp
-,FxPosYUnset,src/harness/harness.cpp,function,
 ,GafFind,src/harness/display_log.cpp,call,PtrHash
 ,GafFind,src/harness/display_log.cpp,field_read,GafRecord::dead
 ,GafFind,src/harness/display_log.cpp,field_read,GafRecord::key
@@ -48749,14 +48745,6 @@ address,function,file,kind,target
 ,OrderFx::OrderFx,src/orders/order_targets.cpp,field_write,OrderFx::vtable
 ,OrderFx::OrderFx,src/orders/order_targets.cpp,function,
 ,OrderFx::OrderFx,src/orders/order_targets.cpp,global_escape,g_orderFxVtable
-,OrderKindName,src/harness/harness.cpp,call,ReadU32At
-,OrderKindName,src/harness/harness.cpp,deref_read,*unsigned char
-,OrderKindName,src/harness/harness.cpp,function,
-,OrderKindName,src/harness/harness.cpp,global_read,g_missionOrderTableBegin
-,OrderPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,OrderPosYUnset,src/harness/harness.cpp,call,strcmp
-,OrderPosYUnset,src/harness/harness.cpp,function,
-,OrderPosYUnset,src/harness/harness.cpp,global_read,kinds@OrderPosYUnset
 ,OrderTakesNoTarget,src/harness/harness.cpp,function,
 ,OrderTarget,src/orders/vtol_orders.cpp,field_read,Link_004895c0::owner
 ,OrderTarget,src/orders/vtol_orders.cpp,function,
@@ -52547,9 +52535,6 @@ address,function,file,kind,target
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,call,ReadU32At
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,function,
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,global_read,g_missionOrderTableBegin
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,strcmp
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,function,
 ,ViewHostPose,src/harness/harness.cpp,call,PrPose
 ,ViewHostPose,src/harness/harness.cpp,function,
 ,ViewHostRef,src/harness/harness.cpp,function,
@@ -52888,7 +52873,6 @@ address,function,file,kind,target
 ,VisitFx,src/harness/harness.cpp,call,DumpPrefix
 ,VisitFx,src/harness/harness.cpp,call,EndSection
 ,VisitFx,src/harness/harness.cpp,call,FxClassOf
-,VisitFx,src/harness/harness.cpp,call,FxPosYUnset
 ,VisitFx,src/harness/harness.cpp,call,HashByte
 ,VisitFx,src/harness/harness.cpp,call,HashU32
 ,VisitFx,src/harness/harness.cpp,call,ReadU32At
@@ -53048,7 +53032,6 @@ address,function,file,kind,target
 ,VisitOrders,src/harness/harness.cpp,call,EndSection
 ,VisitOrders,src/harness/harness.cpp,call,HashByte
 ,VisitOrders,src/harness/harness.cpp,call,HashU32
-,VisitOrders,src/harness/harness.cpp,call,OrderPosYUnset
 ,VisitOrders,src/harness/harness.cpp,call,ReadU32At
 ,VisitOrders,src/harness/harness.cpp,call,UnitIsLive
 ,VisitOrders,src/harness/harness.cpp,call,VisitElement

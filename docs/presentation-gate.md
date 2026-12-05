@@ -251,10 +251,6 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   Judging a module never uses it: the module is compared with the stored `scopes.txt`.
 - A native run has the engine's own presentation behind the recorders, not a module behind the interface, so a gap of the
   view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
-- `view-shadow-again` is left out of the native proof (`LEFT_OUT`): in its frame 42 the game frees the options dialog's
-  `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
-  draws both on one target and one item's layer differs (#1603). A module run on that recording meets the same difference,
-  since the host keys targets by name whatever feeds it, so a module that is right still differs there until #1603 lands.
 - The `interface` scope of `ui-score-panel` is left out of the native proof (`LEFT_OUT_SCOPES`, where a left-out scope that
   comes out equal is a difference until its entry is removed); its other scopes are
   judged. The engine publishes `PLAYERS_COMPACT_RANKS` when the score panel closes a rank gap (tick 151), but 3.1c's
@@ -334,7 +330,9 @@ is not a `PresentationCommandKind` (`the kind is not a PresentationCommandKind`)
 
 `CountDirectoryEntries` refuses a path longer than 255 bytes (`import CountDirectoryEntries: the path is longer than 255 bytes`). A picture
 name that names a picture file (`file:entry:index`) refuses a file part of 260 bytes or more, at the import that uses the name
-(`import Sprite: a picture file name is longer than 259 bytes`; the cursor's name is refused at `FrameEnd`).
+(`import Sprite: a picture file name is longer than 259 bytes`; the cursor's name is refused at `FrameEnd`). A `target:` picture
+whose surface name is longer than 159 bytes is refused at the import that uses it (`import Sprite: the name is longer than
+159 bytes`).
 
 The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls

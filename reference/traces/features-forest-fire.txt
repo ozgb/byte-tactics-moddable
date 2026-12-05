@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/features-forest-fire.txt
 game_seed 1436
 crt_seed 2436
 view_seed 3436
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 90584497dd394683 3056dfe1e00a35e1 1f393ba1ae7341d2
 2 fcd3882f1fcca395 e7db63767a1d058b 7b399fc909278b2f
 3 4f21b896265c9dc5 09e5c6bf43fe9bd3 f5ccbdd009278b2f

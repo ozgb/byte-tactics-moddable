@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/los-off-mapped-ai.txt
 game_seed 408
 crt_seed 1408
 view_seed 2408
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 51d7a4e7d4136329 a02f2f2e833a69b4 5012b4bbb9b9a0ef
 2 77b87a0260f9c6cf 490817c2eb3dc086 3b3767f98328c416
 3 377e3c62d5c9bc5a 73a5d7f094519a87 911c84008328c416

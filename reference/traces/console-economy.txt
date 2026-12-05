@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/console-economy.txt
 game_seed 451
 crt_seed 1451
 view_seed 2451
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 55d371aeeb821050 2e571b78d314b430 62c3de5abfc6588d
 2 7d7da79a5c3bf6d8 676e2fca15363f86 af2558cab8b14afc
 3 4c2b4da6d90c7750 03c66a913823259b 1bfd3f0db8b14afc

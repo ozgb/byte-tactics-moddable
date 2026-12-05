@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/ui-held-timers.txt
 game_seed 5160
 crt_seed 6160
 view_seed 7160
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 9c53467c8bad26fa f6eb8fd1aac163d7 d9477063028deee2
 2 66770ed7706039ab d9c51c5510a697e6 dad8f3fd8cd6c5a2
 3 999e5ddd2b73f2e2 3466dc5a1d2e7767 166059f376f15dc2

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/ui-left-click-orders.txt
 game_seed 314
 crt_seed 1314
 view_seed 2314
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 87800cd1a8f99d3d 2f92ad61bf224778 f9c319bd042b6367
 2 1631a8c116dfb55c 72fa0363b69d1fca 2dbf8ae96889ffb6
 3 ad48c199e68fab35 58e61f2dad9b3cc8 3a0d2be86889ffb6

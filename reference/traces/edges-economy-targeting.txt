@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/edges-economy-targeting.txt
 game_seed 856
 crt_seed 1856
 view_seed 2856
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 a3ed3998733adc90 8eb2dba9a9fe12b7 43b45befedc85605
 2 1ad311be673e6277 7b93c266af781483 3fccb241d822e470
 3 2fbe9b20ae2cfaef d292a617c3aaa4c3 f5bc0232d822e470

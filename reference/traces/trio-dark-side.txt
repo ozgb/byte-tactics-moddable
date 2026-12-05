@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/trio-dark-side.txt
 game_seed 135
 crt_seed 1135
 view_seed 2135
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 7ce8690a3c150fbd 582079e56d7d79c9 70c692f6629207d8
 2 3574e23050ddfd18 b1139ba18f628738 7cce63fc43c5359f
 3 c6f5a17dc43f1bef 5426a41be4d0919e 6182272343c5359f

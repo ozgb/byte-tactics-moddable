@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/commander-death.txt
 game_seed 434
 crt_seed 1434
 view_seed 2434
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 f90cf3810b8ae4b5 1e9c425fed32bbf7 144e5e940c6015d1
 2 329a671f52006dbb debc2f6df15f50d3 f8630126f2555370
 3 22f15f985d306a21 5257a657e47db703 627b4cb5f2555370

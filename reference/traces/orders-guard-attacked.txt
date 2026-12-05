@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/orders-guard-attacked.txt
 game_seed 418
 crt_seed 1418
 view_seed 2418
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 1b7c2347c19a1a1a 5c5f812b4069998a 7f7e727d72abe0cf
 2 28c5184816ead64e 5a4e244b5334de60 55e65d8358c01d3e
 3 0da72e71ab0c0132 006b052f2edec6e4 9a12d62a58c01d3e

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
+commit 0d8033adb2a9542521a1eecaa440551698a9be52
 scenario reference/scenarios/orders-guard-reclaim.txt
 game_seed 203
 crt_seed 1203
 view_seed 2203
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 56f37c0d480d8bbb 7e982e5b2945ff80 95a8df1d84f142cf
 2 2f1410f433e85c97 bef5d602a0557486 0c703fc86404af3e
 3 8217bf2b02a4937d d016514e5f497269 63b0bfaf6404af3e

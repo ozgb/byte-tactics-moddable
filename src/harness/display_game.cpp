@@ -647,6 +647,8 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
     attrs[n] = '\0';
     DlPutRaw(" ");
     DlPutRaw(attrs);
+    if (attrs[n - 1] == 'r')
+        DlWatchKept((const void* const*)&state->bitmap);
     PutPieces(state);
     DlEnd();
 }

@@ -1,0 +1,187 @@
+# A Core advanced vehicle plant first in the drawing order on The Pass, with 154 more units and structures on screen: the in-game options turn the shadows off, which empties the picture memory, the next frame fills it to 584 bytes short of its end, and Undo Changes turns the shadows on again, so the plant's new shadow does not fit at the end, takes the room of the plant's own kept picture at the start, and 3.1c makes that picture again from the frame's pose; 30 ticks.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 30
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+spawn 2 0 CORAVP 450 120
+spawn 2 0 CORKROG 450 200
+spawn 2 0 ARMSY 510 200
+spawn 2 0 CORSY 570 200
+spawn 2 0 ARMFUS 630 200
+spawn 2 0 CORFUS 690 200
+spawn 2 0 ARMBRTHA 750 200
+spawn 2 0 CORINT 450 240
+spawn 2 0 ARMCSA 510 240
+spawn 2 0 CORVP 570 240
+spawn 2 0 ARMVP 630 240
+spawn 2 0 ARMLAB 690 240
+spawn 2 0 CORLAB 750 240
+spawn 2 0 ARMAP 450 280
+spawn 2 0 CORAP 510 280
+spawn 2 0 ARMPLAT 570 280
+spawn 2 0 CORPLAT 630 280
+spawn 2 0 ARMSILO 690 280
+spawn 2 0 CORSILO 750 280
+spawn 2 0 ARMAAP 570 320
+spawn 2 0 CORAAP 630 320
+spawn 2 0 ARMAVP 690 320
+spawn 2 0 CORAVP 750 320
+spawn 2 0 ARMALAB 450 360
+spawn 2 0 CORALAB 510 360
+spawn 2 0 ARMASY 570 360
+spawn 2 0 CORASY 630 360
+spawn 2 0 ARMMOHO 690 360
+spawn 2 0 CORMOHO 750 360
+spawn 2 0 CORKROG 457 205
+spawn 2 0 ARMSY 517 205
+spawn 2 0 CORSY 577 205
+spawn 2 0 ARMFUS 637 205
+spawn 2 0 CORFUS 697 205
+spawn 2 0 ARMBRTHA 757 205
+spawn 2 0 CORINT 457 245
+spawn 2 0 ARMCSA 517 245
+spawn 2 0 CORVP 577 245
+spawn 2 0 ARMVP 637 245
+spawn 2 0 ARMLAB 697 245
+spawn 2 0 CORLAB 757 245
+spawn 2 0 ARMAP 457 285
+spawn 2 0 CORAP 517 285
+spawn 2 0 ARMPLAT 577 285
+spawn 2 0 CORPLAT 637 285
+spawn 2 0 ARMSILO 697 285
+spawn 2 0 CORSILO 757 285
+spawn 2 0 ARMAAP 577 325
+spawn 2 0 CORAAP 637 325
+spawn 2 0 ARMAVP 697 325
+spawn 2 0 CORAVP 757 325
+spawn 2 0 ARMALAB 457 365
+spawn 2 0 CORALAB 517 365
+spawn 2 0 ARMASY 577 365
+spawn 2 0 CORASY 637 365
+spawn 2 0 ARMMOHO 697 365
+spawn 2 0 CORMOHO 757 365
+spawn 2 0 CORKROG 464 210
+spawn 2 0 ARMSY 524 210
+spawn 2 0 CORSY 584 210
+spawn 2 0 ARMFUS 644 210
+spawn 2 0 CORFUS 704 210
+spawn 2 0 ARMBRTHA 764 210
+spawn 2 0 CORINT 464 250
+spawn 2 0 ARMCSA 524 250
+spawn 2 0 CORVP 584 250
+spawn 2 0 ARMVP 644 250
+spawn 2 0 ARMLAB 704 250
+spawn 2 0 CORLAB 764 250
+spawn 2 0 ARMAP 464 290
+spawn 2 0 CORAP 524 290
+spawn 2 0 ARMPLAT 584 290
+spawn 2 0 CORPLAT 644 290
+spawn 2 0 ARMSILO 704 290
+spawn 2 0 CORSILO 764 290
+spawn 2 0 ARMAAP 584 330
+spawn 2 0 CORAAP 644 330
+spawn 2 0 ARMAVP 704 330
+spawn 2 0 CORAVP 764 330
+spawn 2 0 ARMALAB 464 370
+spawn 2 0 CORALAB 524 370
+spawn 2 0 ARMASY 584 370
+spawn 2 0 CORASY 644 370
+spawn 2 0 ARMMOHO 704 370
+spawn 2 0 CORMOHO 764 370
+spawn 2 0 CORKROG 471 215
+spawn 2 0 ARMSY 531 215
+spawn 2 0 CORSY 591 215
+spawn 2 0 ARMFUS 651 215
+spawn 2 0 CORFUS 711 215
+spawn 2 0 ARMBRTHA 771 215
+spawn 2 0 CORINT 471 255
+spawn 2 0 ARMCSA 531 255
+spawn 2 0 CORVP 591 255
+spawn 2 0 ARMVP 651 255
+spawn 2 0 ARMLAB 711 255
+spawn 2 0 CORLAB 771 255
+spawn 2 0 ARMAP 471 295
+spawn 2 0 CORAP 531 295
+spawn 2 0 ARMPLAT 591 295
+spawn 2 0 CORPLAT 651 295
+spawn 2 0 ARMSILO 711 295
+spawn 2 0 CORSILO 771 295
+spawn 2 0 ARMAAP 591 335
+spawn 2 0 CORAAP 651 335
+spawn 2 0 ARMAVP 711 335
+spawn 2 0 CORAVP 771 335
+spawn 2 0 ARMALAB 471 375
+spawn 2 0 CORALAB 531 375
+spawn 2 0 ARMASY 591 375
+spawn 2 0 CORASY 651 375
+spawn 2 0 ARMMOHO 711 375
+spawn 2 0 CORMOHO 771 375
+spawn 2 0 CORKROG 478 220
+spawn 2 0 ARMSY 538 220
+spawn 2 0 CORSY 598 220
+spawn 2 0 ARMFUS 658 220
+spawn 2 0 CORFUS 718 220
+spawn 2 0 ARMBRTHA 778 220
+spawn 2 0 CORINT 478 260
+spawn 2 0 ARMCSA 538 260
+spawn 2 0 CORVP 598 260
+spawn 2 0 ARMVP 658 260
+spawn 2 0 ARMLAB 718 260
+spawn 2 0 CORLAB 778 260
+spawn 2 0 ARMAP 478 300
+spawn 2 0 CORAP 538 300
+spawn 2 0 ARMPLAT 598 300
+spawn 2 0 CORPLAT 658 300
+spawn 2 0 ARMSILO 718 300
+spawn 2 0 CORSILO 778 300
+spawn 2 0 ARMAAP 598 340
+spawn 2 0 CORAAP 658 340
+spawn 2 0 ARMAVP 718 340
+spawn 2 0 CORAVP 778 340
+spawn 2 0 ARMALAB 478 380
+spawn 2 0 CORALAB 538 380
+spawn 2 0 ARMASY 598 380
+spawn 2 0 CORASY 658 380
+spawn 2 0 ARMMOHO 718 380
+spawn 2 0 CORMOHO 778 380
+spawn 2 0 CORSY 480 220
+spawn 2 0 CORSY 530 220
+spawn 2 0 CORSY 580 220
+spawn 2 0 CORSY 630 220
+spawn 2 0 CORSY 680 220
+spawn 2 0 CORSY 730 220
+spawn 2 0 CORSY 480 300
+spawn 2 0 CORSY 530 300
+spawn 2 0 CORSY 580 300
+spawn 2 0 CORSY 630 300
+spawn 2 0 CORSY 680 300
+spawn 2 0 CORSY 730 300
+spawn 2 0 CORAP 700 380
+spawn 2 0 ARMCSA 520 380
+input 20 key down f2
+input 21 key up f2
+input 21.2 mouse move 61 248
+input 21.3 mouse left down 61 248
+input 21.4 mouse left up 61 248
+input 21.6 mouse move 61 291
+input 21.7 mouse left down 61 291
+input 21.8 mouse left up 61 291
+input 21.10 mouse move 200 289
+input 21.11 mouse left down 200 289
+input 21.12 mouse left up 200 289
+input 21.16 mouse move 200 441
+input 21.17 mouse left down 200 441
+input 21.18 mouse left up 200 441
+input 21.22 mouse move 61 392
+input 21.23 mouse left down 61 392
+input 21.24 mouse left up 61 392
+input 21.26 mouse move 62 434
+input 21.27 mouse left down 62 434
+input 21.28 mouse left up 62 434
+frames 20 25

@@ -1765,7 +1765,7 @@ void __stdcall ResetListBox(Gui* obj, int index)
     }
     int h = e->height;
     e->height = h - h % (step + 2);
-    e->u.list.sortKey = GetTicks();
+    e->u.list.sortKey = HarnessMenuTicks(GetTicks());
 }
 #include "../debug/debug_lib.h"
 void __stdcall TruncateTextWithEllipsis(int a1, char* text, int a3, int a4, int a5);
@@ -2122,8 +2122,8 @@ ret1:
         }
         obj->changed = 1;
     } else if (point.y < r.y0) {
-        if (me->u.list.firstRow > 0 && me->u.list.sortKey < (int)GetTicks()) {
-            me->u.list.sortKey = GetTicks() + 2;
+        if (me->u.list.firstRow > 0 && me->u.list.sortKey < (int)HarnessMenuTicks(GetTicks())) {
+            me->u.list.sortKey = HarnessMenuTicks(GetTicks()) + 2;
             if (me->u.list.selected > me->u.list.firstRow)
                 me->u.list.selected = me->u.list.firstRow;
             me->u.list.firstRow--;
@@ -2141,8 +2141,8 @@ ret1:
             goto finish;
         }
     } else if (point.y > r.y1) {
-        if (me->u.list.firstRow < me->u.list.maxFirstRow && me->u.list.sortKey < (int)GetTicks()) {
-            me->u.list.sortKey = GetTicks() + 2;
+        if (me->u.list.firstRow < me->u.list.maxFirstRow && me->u.list.sortKey < (int)HarnessMenuTicks(GetTicks())) {
+            me->u.list.sortKey = HarnessMenuTicks(GetTicks()) + 2;
             me->u.list.firstRow++;
             me->u.list.selected = me->u.list.firstRow + step - 1;
             if (me->u.list.lines != 0) {
@@ -3623,9 +3623,9 @@ int __stdcall HandleButtonInput(Gui* obj, int index, int param_3)
             return 0;
         }
         if (entry->status != 0 && (entry->attribs & 0x2000)) {
-            if (DAT_0051fbb0 == GetTicks())
+            if (DAT_0051fbb0 == HarnessMenuTicks(GetTicks()))
                 goto fail;
-            DAT_0051fbb0 = GetTicks();
+            DAT_0051fbb0 = HarnessMenuTicks(GetTicks());
             if (DAT_0051fbac > 0) {
                 DAT_0051fbac -= 1;
                 return 0;
@@ -4489,7 +4489,7 @@ int __stdcall RenderLayer(Gui* menu, unsigned int flags)
                         fh = GetGafFrame(g_guiContext->language->glyphs, 0x49)->height + 2;
                     int hh = base[i].height;
                     base[i].height = (short)(hh - ((int)base[i].height) % (fh + 2));
-                    base[i].u.list.sortKey = GetTicks();
+                    base[i].u.list.sortKey = HarnessMenuTicks(GetTicks());
                 }
                 if (force || (flags & 0x40))
                     DrawListBox(menu, i);

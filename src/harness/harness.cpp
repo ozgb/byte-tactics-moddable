@@ -1919,6 +1919,8 @@ static void VisitSharePackets();
 static void WriteTickRow();
 static void WriteViewRow();
 static int s_stepEnded = 0;
+static void TakeRanks();
+static void LogCompactedRanks();
 
 void HarnessAfterStep()
 {
@@ -1947,6 +1949,7 @@ void HarnessAfterStep()
     UiEndOfTick();
     s_ifaceOpen = 1;
     s_stepEnded = 1;
+    TakeRanks();
 }
 
 static void FinishRun(int early, const char* last);
@@ -2065,6 +2068,7 @@ enum {
     FEATURE_STRIDE = 0x100,
     PIECE_STRIDE = 0x34,
     PLAYER_STRIDE = 0x14b,
+    PLAYER_RANK = 0x148,
     SPOT_STRIDE = 0x30,
     DEBRIS_STRIDE = 0x54,
     SPOT_CAPACITY = 0x800,
@@ -3307,6 +3311,28 @@ static unsigned char* PlayerAt(unsigned slot)
     return GameAt(GAME_PLAYERS) + slot * PLAYER_STRIDE;
 }
 
+static unsigned char s_stepEndRanks[MAX_PLAYERS];
+static int s_stepEndRanksTaken = 0;
+
+static void TakeRanks()
+{
+    for (int i = 0; i < MAX_PLAYERS; i++)
+        s_stepEndRanks[i] = PlayerAt(i)[PLAYER_RANK];
+    s_stepEndRanksTaken = 1;
+}
+
+static void LogCompactedRanks()
+{
+    if (!s_stepEndRanksTaken || s_iface == NULL || !s_ifaceOpen)
+        return;
+    for (int i = 0; i < MAX_PLAYERS; i++) {
+        if (PlayerAt(i)[PLAYER_RANK] < s_stepEndRanks[i]) {
+            fprintf(s_iface, "%u PLAYERS_COMPACT_RANKS unit -\n", GameU32(GAME_TICK));
+            return;
+        }
+    }
+}
+
 struct VectorSpec {
     const char* name;
     unsigned offset;
@@ -4509,6 +4535,12 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         mask |= 2;
     if (_stricmp(c->word, "plan") == 0 || _stricmp(c->word, "weight") == 0 || _stricmp(c->word, "limit") == 0)
         mask |= 8;
+    unsigned char savedPoint[12];
+    short savedCellX = *(short*)GameAt(0x2c8e);
+    short savedCellZ = *(short*)GameAt(0x2c90);
+    unsigned short savedFeature = *(unsigned short*)GameAt(0x2cbc);
+    unsigned short debugKeysBefore = (unsigned short)(*(unsigned short*)GameAt(0x37f2f) & 2);
+    memcpy(savedPoint, GameAt(0x2caa), sizeof savedPoint);
     {
         int cursor[3];
         WorldPosition(640, 260, cursor);
@@ -4518,6 +4550,12 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         *(unsigned short*)GameAt(0x2cbc) = (unsigned short)GetCellFeature(GetMapCell(*(short*)GameAt(0x2c8e), *(short*)GameAt(0x2c90)));
     }
     ExecuteCommandLine(text, mask);
+    memcpy(GameAt(0x2caa), savedPoint, sizeof savedPoint);
+    *(short*)GameAt(0x2c8e) = savedCellX;
+    *(short*)GameAt(0x2c90) = savedCellZ;
+    *(unsigned short*)GameAt(0x2cbc) = savedFeature;
+    if ((*(unsigned short*)GameAt(0x37f2f) & 2) != debugKeysBefore)
+        PrDebugKeysEvent(debugKeysBefore == 0);
 }
 
 int __stdcall HarnessSharing()
@@ -4599,6 +4637,7 @@ void HarnessBeforeStep()
 {
     if (!s_testMode)
         return;
+    LogCompactedRanks();
     s_eventPhase = 0;
     s_ifaceOpen = 0;
     if (s_matchOver) {
@@ -5367,6 +5406,7 @@ static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         if (!interfaceStamped) {
             interfaceStamped = 1;
             PrSetInterfaceType((int)GameU32(GAME_INTERFACE_TYPE));
+            PrSetDebugKeys(s_debugKeys || (*(unsigned short*)GameAt(0x37f2f) & 2) != 0);
         }
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
         if (PrRecording() && PrHasView())

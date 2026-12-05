@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-defeat-passes-x.txt
 game_seed 469
 crt_seed 1469
 view_seed 2469
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 a8c18e9745dbdad9 d899521f69836c72 65e1c6d0b200cd64
 2 24c4bf1b61738967 eb65433e0ddf8b6b 344607cf36b0da2e
 3 001c9f5c60f28912 0b9f183de79a46a6 7be4f8bd4129ff0f

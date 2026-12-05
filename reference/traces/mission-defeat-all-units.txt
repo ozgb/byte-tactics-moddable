@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-defeat-all-units.txt
 game_seed 467
 crt_seed 1467
 view_seed 2467
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 dede2e90fc60b144 18a5a4379fae2916 74b275084e861fd2
 2 117aa8b2326480ea 8c3cae7c1c5fd8d8 bb0b09bcddf753d5
 3 a84ebbf523836079 a081d5c37b62ba2d a216e860f70c003c

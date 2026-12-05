@@ -5,7 +5,7 @@ scenario reference/scenarios/ui-right-click.txt
 game_seed 313
 crt_seed 1313
 view_seed 2313
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 aeaf128c3109544d c8b4180aaeca824f a8716ad357723455
 2 3e06fa7abc485460 9751ff8690cc0ef9 82a149760e2df16a
 3 51564022861697e1 6fbfb64e8bd4fcad bcf504690e2df16a

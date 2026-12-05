@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-passes-x.txt
 game_seed 466
 crt_seed 1466
 view_seed 2466
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 d1e249dcb0318332 2c7ec12f8ce5d0a3 8e003a8c909c284f
 2 546151d9ab7071b1 f9a026e95b267df9 fae3dc07898b494b
 3 9bd100ed3dd87ede d06c265a884fe6df ed5646f41dff4869

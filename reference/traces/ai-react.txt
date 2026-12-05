@@ -5,7 +5,7 @@ scenario reference/scenarios/ai-react.txt
 game_seed 1326
 crt_seed 2326
 view_seed 3326
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 e3c23fb3da2ee5dc 01fcc9d5deb33ba6 99621b9a3cc32fbb
 2 26ff4490902d0e52 6ba1466957ab34cf fb462618c45d994e
 3 8b4c9955c0eea1b6 a9c30b542a7ed56d d1b1749f93c95a13

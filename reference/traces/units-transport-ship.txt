@@ -5,7 +5,7 @@ scenario reference/scenarios/units-transport-ship.txt
 game_seed 402
 crt_seed 1402
 view_seed 2402
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 ca7267a971697010 a24abfe0acf1e837 d6d8a648fdea60e9
 2 b53adda0e9a58a87 7d46ffe9c7244366 8252d915d1f2b77e
 3 c20e02692fe94522 25500b456a5a8cf1 6ffebef2d1f2b77e

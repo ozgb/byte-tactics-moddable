@@ -5,7 +5,7 @@ scenario reference/scenarios/sensors-floating-teeth-los-off.txt
 game_seed 422
 crt_seed 1422
 view_seed 2422
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 f488d17cb5182d1a d82299907a3cb30f 00cdc6f909157391
 2 7b997e9ffe10bc79 bbafc96db1ba87be b32450930e4048e6
 3 b3e01ef51829291e 91951b5c2617eb11 3eb5ba340e4048e6

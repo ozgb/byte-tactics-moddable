@@ -5,7 +5,7 @@ scenario reference/scenarios/ten-ring-atoll.txt
 game_seed 233
 crt_seed 1233
 view_seed 2233
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 cd7d5db5aa177295 d4c1b52a7bb1e604 df93c16b4783032d
 2 1749ed595a37356c 134c33285ebcc032 92399fc29c827fa3
 3 d46673bdf778a14d 7ff70d5c7aee801e 9aa562579c827fa3

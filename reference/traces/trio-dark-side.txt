@@ -5,7 +5,7 @@ scenario reference/scenarios/trio-dark-side.txt
 game_seed 135
 crt_seed 1135
 view_seed 2135
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8634af67bee46b25 582079e56d7d79c9 b4d8c32bc04407d8
 2 7ad6a3d49f2f7c7c b1139ba18f628738 6dff3dd0f557359f
 3 2980a3e213d8fc10 5426a41be4d0919e b9243c23f557359f

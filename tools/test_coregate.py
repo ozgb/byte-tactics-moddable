@@ -812,6 +812,7 @@ FRAMES_FIRST_STORED = (
      "view-mars-burn", "view-overlays", "view-steps", "view-victory"),
     ("view-bars-builds", "view-los-off-shots", "view-pause-pieces", "view-speed", "view-steps-pieces"),
     ("view-shadow-again",),
+    ("view-follow-held-shot",),
 )
 
 

@@ -5,7 +5,7 @@ scenario reference/scenarios/sensors-floating-teeth.txt
 game_seed 422
 crt_seed 1422
 view_seed 2422
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 5d311d48497accf3 309409d67c1c6fa5 e47c460b09157391
 2 14b4ba7525ecbae4 df86ab1718e5a5d8 dca606f10e4048e6
 3 c36699288a58e957 be3541cd6bd707d3 c93a110e0e4048e6

@@ -5,7 +5,7 @@ scenario reference/scenarios/display-chat-dither.txt
 game_seed 1053
 crt_seed 2053
 view_seed 3053
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 af8ec4a74b0de7bc c8a8e410cbc6f982 ae34c81997ecdf83
 2 8a75c07300b8ee78 17979cc209a5ea38 11fd6667d1b1d006
 3 ca03745bb4182187 31a1045a7dad070e ebf9860c419d78b4

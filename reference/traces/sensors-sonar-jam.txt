@@ -5,7 +5,7 @@ scenario reference/scenarios/sensors-sonar-jam.txt
 game_seed 421
 crt_seed 1421
 view_seed 2421
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 b75b55933dd96836 017f972c27cb416f 324509e4ab56b30b
 2 33e17def513ad209 104b9486722cb46b 83aa6692cc076212
 3 082d467f9dd6f968 ee3ffe88ce07b7b9 c4cb3d31cc076212

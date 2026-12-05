@@ -5,7 +5,7 @@ scenario reference/scenarios/view-los-off-shots.txt
 game_seed 5012
 crt_seed 6012
 view_seed 7012
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 5a9ac3e39a87553c 818804a17825437e feccfd40d5bd8f09
 2 75a1a2be8a77ce47 c30b493a699a67be dd4571fb931837c9
 3 a35c9d9e3993736e 271983b93beb79a3 945abc082a562149

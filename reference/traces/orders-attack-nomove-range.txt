@@ -5,7 +5,7 @@ scenario reference/scenarios/orders-attack-nomove-range.txt
 game_seed 412
 crt_seed 1412
 view_seed 2412
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 693282499335fdd1 e1cc033a468773e5 5753df38311786f3
 2 f4fc224a6fe790aa 401b13380065fa25 0bb08de49b17ea63
 3 7bf54e15fc72501c 84afbb3794f49759 ac3c23c59b17ea63

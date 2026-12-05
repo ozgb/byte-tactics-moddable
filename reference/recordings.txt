@@ -234,6 +234,8 @@ a5167b55ed0b821da4f47122f8346e4cacb3b9dce1926bc0eab6423a82dc65c7  464728  refere
 162d2172d82320d338ca19f27aec729f9b6e04977fe2a386cf33c8d6511d6dde  15584  reference/presentation/view-fleet/scopes.txt.xz  recordings-35a24ac47a62acdb
 2a61cfb1d553eb1431ccbb9f8c8177033288fcd493f0ed16a7623c79ba52b9cd  18820  reference/presentation/view-fog-edges/presentation.bin.xz  recordings-512a58064246f02c
 8f36fefd6dbdd24c400d8e101330d6d9465c53ff6b25a09a69968268bbf26f69  12592  reference/presentation/view-fog-edges/scopes.txt.xz  recordings-35a24ac47a62acdb
+bfa43e2538686e571e845e19f479b89356a38c7db016eb0106b731165b65eced  9092  reference/presentation/view-follow-held-shot/presentation.bin.xz  recordings-6cd692d27b1caf69
+7fca122aa23aae0a026e84d6fb01469c14ba01f8d47c84bc8f7fa4bc47948176  5520  reference/presentation/view-follow-held-shot/scopes.txt.xz  recordings-6cd692d27b1caf69
 582f5a0f5a24262a03ddb2e6f13e1f02bf82a3cd7818d976f69b542df24aa7b4  50496  reference/presentation/view-follow-structure/presentation.bin.xz  recordings-512a58064246f02c
 ff7155e6ea2722d5655f080605d692598491d3e3203e0af1b3bf4b57fd736835  7932  reference/presentation/view-follow-structure/scopes.txt.xz  recordings-35a24ac47a62acdb
 e0911dc707d8b7acc9064a0a9eac32c1a56312ed96d687029a3cc00d23523a97  247720  reference/presentation/view-los-off-shots/presentation.bin.xz  recordings-512a58064246f02c

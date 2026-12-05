@@ -5,7 +5,7 @@ scenario reference/scenarios/ten-lava-run.txt
 game_seed 226
 crt_seed 1226
 view_seed 2226
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 6601c136c117030b 5c42e35c17d712e8 47538514fb7d5caa
 2 48ab22d746c9fccd 2144092e759d55b2 7497a5b29dfcc893
 3 af6f242c06bcc6ff 7857b1900f55d65a f620f2ff9dfcc893

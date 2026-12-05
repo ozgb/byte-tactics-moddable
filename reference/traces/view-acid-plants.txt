@@ -5,7 +5,7 @@ scenario reference/scenarios/view-acid-plants.txt
 game_seed 5001
 crt_seed 6001
 view_seed 7001
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 bdda7bbf67fb8235 0974dddc461db0be e3f11da1d3fed570
 2 d336104ea3d7239e d7957cfa09038552 68ce2ff43385ce63
 3 b18de50d3e84edcb 94f06d5baf757818 027781c85fc53d1b

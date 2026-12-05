@@ -5,7 +5,7 @@ scenario reference/scenarios/duel-coast-to-coast.txt
 game_seed 114
 crt_seed 1114
 view_seed 2114
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 bdd0011b83e456c1 493bad4870010557 b7eee9740cc53793
 2 34cd31895c791579 d15007d1b7f9a0d1 c19ab639a98c29d2
 3 1372e79c37efe0fd 580622bbfeb642c7 c651bb2aa98c29d2

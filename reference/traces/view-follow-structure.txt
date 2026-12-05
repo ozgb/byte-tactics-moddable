@@ -5,7 +5,7 @@ scenario reference/scenarios/view-follow-structure.txt
 game_seed 5006
 crt_seed 6006
 view_seed 7006
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 a4575bd1a68697e5 1c2b57cfc008ad0e 5368275db33f905b
 2 0e73b9f7a32d1a6d 75a31f912c8dfb7a e923d0e044160fb3
 3 265c2ef7659d7449 d68d362d11cbd1c3 6853ef5744160fb3

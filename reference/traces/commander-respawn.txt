@@ -5,7 +5,7 @@ scenario reference/scenarios/commander-respawn.txt
 game_seed 436
 crt_seed 1436
 view_seed 2436
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 d33f325f5e37ee33 d71b33dbb2bc5834 5c41d53f16b52a72
 2 8bbb6b26b87f386a d1dcf6007930b340 2df3d3fe00a0c7af
 3 8f0952143a671f8c a67cddd541ec84a0 38871a7300a0c7af

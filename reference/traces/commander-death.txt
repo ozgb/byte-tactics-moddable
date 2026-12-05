@@ -5,7 +5,7 @@ scenario reference/scenarios/commander-death.txt
 game_seed 434
 crt_seed 1434
 view_seed 2434
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 bee660bf41ccaed2 1e9c425fed32bbf7 f6d3d0f27a1215d1
 2 2c88622743bcdf00 debc2f6df15f50d3 7183bdaded635370
 3 1713cd1cb5dd1c21 5257a657e47db703 77e519a8ed635370

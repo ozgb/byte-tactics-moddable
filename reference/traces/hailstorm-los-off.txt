@@ -5,7 +5,7 @@ scenario reference/scenarios/hailstorm-los-off.txt
 game_seed 409
 crt_seed 1409
 view_seed 2409
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 1f44de3a60093b47 386e7c1d4e21519c b3558e98535169a1
 2 3c57fc5950d8de07 65439de121aa49ac ec66afe30c386b52
 3 df1cb2e18c1c0180 90a53ace67a7d8a6 749be9a20c386b52

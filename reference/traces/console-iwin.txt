@@ -5,7 +5,7 @@ scenario reference/scenarios/console-iwin.txt
 game_seed 455
 crt_seed 1455
 view_seed 2455
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 0f922c1c326b7280 e468883474c08be2 686cbd8cb7661cb5
 2 ccd7e2b216def294 d44c8baff31b6b84 20df46954d611164
 3 31c7586926d4c83e f9975550ddf47848 d926fd904d611164

@@ -5,7 +5,7 @@ scenario reference/scenarios/ai-antinuke-pair.txt
 game_seed 1338
 crt_seed 2338
 view_seed 3338
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 1e5e60fbf8a3a8b4 b483ce572dc7ccff 7809d9fcfc5bf425
 2 d19a6b5ba6b9e20d d1b9a6c272944abb be7c3483c507752c
 3 4c3a4488b41367c1 094fc2279dba6424 213cc4d2c507752c

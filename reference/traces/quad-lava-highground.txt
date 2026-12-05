@@ -5,7 +5,7 @@ scenario reference/scenarios/quad-lava-highground.txt
 game_seed 170
 crt_seed 1170
 view_seed 2170
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 9aef0c46b93e5872 8b525f51295c47ed 0edf85f97bd3e5c2
 2 273d71b9bfad0258 824467d66120428c a9697d1247f9d3dd
 3 4854ad88f8c1c313 1d8e3660122e0f7f 8d5ffc8747f9d3dd

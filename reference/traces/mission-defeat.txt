@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-defeat.txt
 game_seed 432
 crt_seed 1432
 view_seed 2432
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8462e7e1e18f0583 2786a51d7cea2f29 efacf996e3eb9803
 2 092172a9e681165b f0afbfcb1dcff0c4 30d6b33d1f977312
 3 fda00e5c270437a5 2b59867cc7b44b77 f320e35a43837312

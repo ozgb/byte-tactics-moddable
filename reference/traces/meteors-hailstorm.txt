@@ -5,7 +5,7 @@ scenario reference/scenarios/meteors-hailstorm.txt
 game_seed 404
 crt_seed 1404
 view_seed 2404
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 7a567ce22924fd66 3912864687191e14 9474075b9469325b
 2 f7e8d88e2f3f8309 894332a5ea57df5c b9844d9934da5b08
 3 7b0c441070dcdfd7 04e6acef017a11dd ca35a23834da5b08

@@ -5,7 +5,7 @@ scenario reference/scenarios/quad-two-continents.txt
 game_seed 177
 crt_seed 1177
 view_seed 2177
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 6a43dc9bfebe8199 c0118e59f139d964 e92a85e299c6337f
 2 be2960ac0c201031 be04734075993af3 2e432b8ed70d56bf
 3 4366ca332f062ed7 37e1aa6cb5744184 6eb1c3c5d70d56bf

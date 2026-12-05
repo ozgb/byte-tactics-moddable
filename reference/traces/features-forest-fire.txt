@@ -5,7 +5,7 @@ scenario reference/scenarios/features-forest-fire.txt
 game_seed 1436
 crt_seed 2436
 view_seed 3436
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 9f81675a85e7f5ac 3056dfe1e00a35e1 a75620ef71c141d2
 2 4581a52eaeae9076 e7db63767a1d058b 2b6e6bc818a58b2f
 3 db84e04d05f747a2 09e5c6bf43fe9bd3 cd09451b18a58b2f

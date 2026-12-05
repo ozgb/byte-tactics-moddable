@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-kill-of-type.txt
 game_seed 461
 crt_seed 1461
 view_seed 2461
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8739e3cc5235689b 29117881667dba97 24ca49c30bf195f2
 2 f0bc17b9a73a21a6 f68bffae8d5300ac 9cd76a3a219fc871
 3 bfd36413f3e4cbaa 9edcf6ec52c4fd9e d3c68a261b8df43c

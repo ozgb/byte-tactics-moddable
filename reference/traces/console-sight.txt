@@ -5,7 +5,7 @@ scenario reference/scenarios/console-sight.txt
 game_seed 454
 crt_seed 1454
 view_seed 2454
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 18b5e29d1a994c3b ecc2a35e09e749ef 686cbd8cb7661cb5
 2 51149095f5f51cb0 c831761f7c8dbf6b 20df46954d611164
 3 5f1e31221f800008 3826b8b48bb4acb7 d926fd904d611164

@@ -5,7 +5,7 @@ scenario reference/scenarios/ui-drag-select.txt
 game_seed 312
 crt_seed 1312
 view_seed 2312
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 3ffab0ce62bfe884 9e29d60dfef70601 5df1acd557723455
 2 554f3caf6274a4ea dc9cb73b2ae16acc 1408dbd30b52f76c
 3 6f3527636888ad47 175bae300f00ee5b a21e9d40efd94ce4

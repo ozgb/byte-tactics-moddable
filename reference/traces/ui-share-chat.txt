@@ -5,7 +5,7 @@ scenario reference/scenarios/ui-share-chat.txt
 game_seed 320
 crt_seed 1320
 view_seed 2320
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 56ef4251f7955a27 4f1c0f2c86f091ab 2ae25eb52254f8b4
 2 06d579fc16ffb976 b50664dbb41fe58a 9d335b0e65721707
 3 fa947a344dcfa65e d96bdf6d896095dd c4e612a4ce6f5f0a

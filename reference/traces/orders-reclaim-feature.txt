@@ -5,7 +5,7 @@ scenario reference/scenarios/orders-reclaim-feature.txt
 game_seed 976
 crt_seed 1976
 view_seed 2976
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 f57f06fa254ee68c 6645fd48476139d7 d381bfddb727769d
 2 ce47025aa31b5d3b d1c265532285d92f 72dec93e47735a21
 3 8915233de61ad8d4 eb123303a516e93e 291d79f747735a21

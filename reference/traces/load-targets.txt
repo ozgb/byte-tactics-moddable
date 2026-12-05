@@ -5,7 +5,7 @@ scenario reference/scenarios/load-targets.txt
 game_seed 1
 crt_seed 1
 view_seed 1
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 151 09963c74959b8d75 95eee0ca4218c06f b5902d69d1626702
 152 5b3e7d207cdaa0da 840ca9421a2945e7 fd6d6a7e29dbffb3
 153 41fb9ef451d89c05 5602ce2e116a15c3 bb39131008a0c093

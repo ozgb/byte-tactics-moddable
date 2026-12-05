@@ -5,7 +5,7 @@ scenario reference/scenarios/orders-tier2-vader.txt
 game_seed 413
 crt_seed 1413
 view_seed 2413
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 e7b90cf91c51bab8 3e593182f67c3fa5 684537fe4054b341
 2 b2a7db49df7b4bb5 3529ca195aa699cd 3cedf2c98a118d60
 3 e630b4353c81c786 b5d4544be49cbd2b d0fc2a9c8a118d60

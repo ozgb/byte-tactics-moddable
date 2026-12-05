@@ -5,7 +5,7 @@ scenario reference/scenarios/los-off-mapped-ai.txt
 game_seed 408
 crt_seed 1408
 view_seed 2408
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 2dc87ff8025fd19e a02f2f2e833a69b4 4659fb92e543a0ef
 2 037729680e962679 490817c2eb3dc086 8f168b10af6ec416
 3 21d0a7e36f5e1760 73a5d7f094519a87 bb98175faf6ec416

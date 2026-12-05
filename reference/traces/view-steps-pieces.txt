@@ -5,7 +5,7 @@ scenario reference/scenarios/view-steps-pieces.txt
 game_seed 5013
 crt_seed 6013
 view_seed 7013
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 2db7f4e7ea281547 ad9914c642c05de4 feccfd40d5bd8f09
 2 085e287dd0c301a9 3ff64eaf099afa23 91b51a9b6ed6bba8
 3 21e3f57f16f1d9f4 57147547148d5f5b d0cf193faad0033d

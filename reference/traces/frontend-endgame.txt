@@ -5,7 +5,7 @@ scenario reference/scenarios/frontend-endgame.txt
 game_seed 1498
 crt_seed 2498
 view_seed 3498
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 ac64ca36a8790e45 4038dc9d09e12120 cf3848c279e29630
 2 625085cc0edbe958 f2e5a0fb49ba9c84 20198f16ccf2388e
 3 a77a84fd1990accc 7ba5b7416bf8c733 ed296065ccf2388e

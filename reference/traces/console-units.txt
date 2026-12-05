@@ -5,7 +5,7 @@ scenario reference/scenarios/console-units.txt
 game_seed 453
 crt_seed 1453
 view_seed 2453
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 9a6daa599d618eb3 96639a55fe78a18d 64febe6723aca6fd
 2 e6169248c7e197b6 496b6fc8cd01bd91 0ed039f03c273cec
 3 54426e9492708d12 584b97455d3bd152 9e62e3fb3c273cec

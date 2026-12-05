@@ -5,7 +5,7 @@ scenario reference/scenarios/orders-air-repair.txt
 game_seed 417
 crt_seed 1417
 view_seed 2417
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 126d15880cbb81a2 7f39ee054da89890 73c3ef107ddf30f5
 2 069ea6e7ff58cad4 1f03a41ca588ea2a e9f0b5f3742adf19
 3 69d36f7d24c3a9cf eec47de32666d53b 62fc3418742adf19

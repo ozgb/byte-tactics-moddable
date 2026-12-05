@@ -5,7 +5,7 @@ scenario reference/scenarios/long-great-divide-2p.txt
 game_seed 240
 crt_seed 1240
 view_seed 2240
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 42fc5790f78cdf3b 02e43d6eb1cb47c2 1b6613fee92f6dea
 2 d23c34b1b735f4a7 920066462fb2cdf6 024951b67f57c367
 3 34a882e4c53b1694 3ae2e646b5bcdf40 35a4f7ed7f57c367

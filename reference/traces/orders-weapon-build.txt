@@ -5,7 +5,7 @@ scenario reference/scenarios/orders-weapon-build.txt
 game_seed 420
 crt_seed 1420
 view_seed 2420
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 ec16e768056cc40f 3d641516dad50ac8 87a65c726cd81bd5
 2 399c3a4539a511f2 107eb461e56bd3aa b702f90fb7bf9784
 3 869763e3346c0021 c11e6cacefe69df8 058b0faeb7bf9784

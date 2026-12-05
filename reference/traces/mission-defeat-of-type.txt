@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-defeat-of-type.txt
 game_seed 468
 crt_seed 1468
 view_seed 2468
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 cfa6140bd4917129 fff295550bc48148 9fac2b5efbbe6571
 2 0f29cea9ca9770ef 5fa0d704f5b4ae19 a607ed5ef4aff4ec
 3 25e1b24290f33b96 e58ca8917e568ea8 2e41a2513313f4ec

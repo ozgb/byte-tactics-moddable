@@ -5,7 +5,7 @@ scenario reference/scenarios/console-features.txt
 game_seed 452
 crt_seed 1452
 view_seed 2452
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 7baaaac8a7218b0a 531ddc1b90e40f39 64febe6723aca6fd
 2 3c35148c9ecda943 9045c3d2fd7d3ddd 0ed039f03c273cec
 3 183d03ba42a6e90f 06e551d7ba610ff6 9e62e3fb3c273cec

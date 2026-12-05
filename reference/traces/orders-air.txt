@@ -5,7 +5,7 @@ scenario reference/scenarios/orders-air.txt
 game_seed 303
 crt_seed 1303
 view_seed 2303
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 200c2d69437b446e d424642e70cc8795 ef0fdf31ede82d51
 2 1bfe11e57c89a8a6 e85103a10e7e1b6d 2be96137b28695f0
 3 6f169a6a382b9b65 df18c44ff8281871 a9589302b28695f0

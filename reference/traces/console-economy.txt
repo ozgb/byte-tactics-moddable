@@ -5,7 +5,7 @@ scenario reference/scenarios/console-economy.txt
 game_seed 451
 crt_seed 1451
 view_seed 2451
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 ccc9935332f766fe 2e571b78d314b430 02680eebe1ec588d
 2 9285deb9a891767a 676e2fca15363f86 3582f96e5a634afc
 3 21c9600c101f80ce 03c66a913823259b 75e2025d5a634afc

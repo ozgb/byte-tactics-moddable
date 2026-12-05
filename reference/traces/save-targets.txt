@@ -5,7 +5,7 @@ scenario reference/scenarios/save-targets.txt
 game_seed 419
 crt_seed 1419
 view_seed 2419
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 bd4acf65562b54c3 149b4957698d0c5e 34abc6f262559ad1
 2 49401e168bac8a33 6534337f2eea3630 43743b69765c8d18
 3 174ff7dad173c1d9 2f230fa75fcc35f6 c8590e3c765c8d18

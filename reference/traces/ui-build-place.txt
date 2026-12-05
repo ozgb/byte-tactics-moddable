@@ -5,7 +5,7 @@ scenario reference/scenarios/ui-build-place.txt
 game_seed 318
 crt_seed 1318
 view_seed 2318
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 0dcb3d6b50d8bc6b 40291aaa232d78be de4ca0841bbae85b
 2 6c681c9bfb95541f 385172becf3fb814 b9a12bcfa009534a
 3 ca8f3a383debf08b 595005a8ffa99c4c f0b3648ea009534a

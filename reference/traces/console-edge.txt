@@ -5,7 +5,7 @@ scenario reference/scenarios/console-edge.txt
 game_seed 457
 crt_seed 1457
 view_seed 2457
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 788e7f075e03f401 2e74beadf252a59e 330ab97bb4ea2cc5
 2 fdd24c7afd7e1631 187ea473b5f2e044 0fac2a4e1f26b5b0
 3 0d44f38d1a67a9d3 1cbc49d9a001165a 8bc52d751f26b5b0

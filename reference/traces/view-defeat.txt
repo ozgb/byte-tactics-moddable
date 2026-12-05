@@ -5,7 +5,7 @@ scenario reference/scenarios/view-defeat.txt
 game_seed 5009
 crt_seed 6009
 view_seed 7009
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 1de1417b28fd21bf 98d0353c09db4866 b0e311f40e818107
 2 b9a86f8564efd424 5d7a6ff72158f428 af8eed3645d81dd6
 3 6ca10c20b6c5d7cb a120c64a99026948 685d907145d81dd6

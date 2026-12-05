@@ -5,7 +5,7 @@ scenario reference/scenarios/los-radar-cloak.txt
 game_seed 1
 crt_seed 2275
 view_seed 3275
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 dae9b8d97b31c9d3 24851b2ede4aafdd 9e1b853993b942d2
 2 18ef3c1b63ec56a6 177dd7dbda787dff 59fa3b2e21a010a9
 3 29187c51dfba71e2 c134b49adbd24019 55e43c13a5446349

@@ -5,7 +5,7 @@ scenario reference/scenarios/view-pause-pieces.txt
 game_seed 5014
 crt_seed 6014
 view_seed 7014
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 4d27e683ad42a2c7 3fad1a5fb4eaeaa0 01fb30cffbfaa089
 2 a0be0fae896eab15 5e4675b1c6476b7f 4cbf3393d9719046
 3 347b8aee12e78f2f 5bae2fc765e20623 7643855edb31eab7

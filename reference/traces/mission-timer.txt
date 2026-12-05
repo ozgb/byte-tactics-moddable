@@ -5,7 +5,7 @@ scenario reference/scenarios/mission-timer.txt
 game_seed 471
 crt_seed 1471
 view_seed 2471
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 1fb2f881e2472751 84696b57ee1940dc 956ce51e6eaa8176
 2 96282e9f0e701791 2107c5ecbeb9093d 3f0bc6a0c0c726dc
 3 4fbae93f5c29c9dc aebb6937d4da6dc5 626016fb32b6f7fc

@@ -5,7 +5,7 @@ scenario reference/scenarios/frontend-skirmish.txt
 game_seed 1122
 crt_seed 2122
 view_seed 3122
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 82b93226b15fe495 0bd5e6bfadf6c6b1 8268f08bc21c8fa6
 2 ac37ac941a5a1b9d 7d70d48b5f7138d3 7c74c0c6ba7e1128
 3 ed299d51f585646a d0685bac8d89dc5d 7f7d45c9ba7e1128

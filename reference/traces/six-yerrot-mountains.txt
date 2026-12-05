@@ -5,7 +5,7 @@ scenario reference/scenarios/six-yerrot-mountains.txt
 game_seed 198
 crt_seed 1198
 view_seed 2198
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 09dd8b15629f0402 e52e9297992a4de1 2a7f08acf09668cb
 2 dda7981370623d83 656ffe7f61a8bb3a 894bb472a4030860
 3 ffa3d8f833bf9ded 233ac56164afb855 b34d413fa4030860

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T19:41:06+00:00",
+ "generated": "2026-12-05T20:41:07+00:00",
  "interfaces": 172,
  "core_pin": 64,
  "milestones": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "partial",
-   "kit_note": "14 of 15 kit prerequisites closed",
+   "kit": "ready",
+   "kit_note": "presentation gate",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -778,19 +778,12 @@
      "live": true
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
     "total": 15,
-    "open": [
-     {
-      "number": 1637,
-      "title": "Fix: Keep a module's text in the battle view",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1637",
-      "claimed": true
-     }
-    ]
+    "open": []
    },
    "blocked_by": [],
    "progress": {

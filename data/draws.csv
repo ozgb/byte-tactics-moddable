@@ -12,7 +12,7 @@ players,rng.parkMiller,ai,PlayerAI::FindRandomPlacementCell,5,3,938,1777,depends
 players,rng.parkMiller,ai,ScoutTimer::OnTimer,1,1,1,19,fixed,,long-greenhaven-8p@12420
 players,rng.parkMiller,ai,SpatialTimer::OnTimer,3,1,3,14162,depends-on-earlier,unresolved:image;SquadManager::countdown;Unit::flags;unknown_1b8e,ai-antinuke-intercept@30
 players,rng.parkMiller,ai,SquadScoutTimer::OnTimer,2,1,8,3090,depends-on-earlier,unresolved:image;SquadManager::countdown;SquadManager::SquadManager: new BuildTimer;unknown_1b8e,ai-antinuke-intercept@30
-players,rng.parkMiller,ai,UpdatePlayerAI,10,1,1,13411,fixed,,ai-antinuke-intercept@30
+players,rng.parkMiller,ai,UpdatePlayerAI,10,1,1,13412,fixed,,ai-antinuke-intercept@30
 players,rng.parkMiller,players,UpdatePlayerBody,1,2,2,1,fixed,,commander-respawn@360
 players,rng.parkMiller,targeting,FindWeaponTarget,3,1,250,1779,depends-on-earlier,unresolved:image;SquadManager::cursor;SquadManager::countdown;Unit::current,edges-economy-targeting@31
 players,rng.parkMiller,units,InitUnitFromType,1,1,1,1,fixed,,commander-respawn@360
@@ -38,7 +38,7 @@ units,rng.parkMiller,orders,ResurrectOrder,1,1,1,1,fixed,,orders-tier2-core@427
 units,rng.parkMiller,orders,RunOrders,3,1,1,748,fixed,,orders-attack-nomove@21
 units,rng.parkMiller,orders,SelfDestructOrder,190,1,1,20,fixed,,view-pause-pieces@155
 units,rng.parkMiller,orders,StandbyMineOrder,1,1,1,9,fixed,,edges-economy-targeting@7
-units,rng.parkMiller,orders,StandbyOrder,80,1,1,31708,fixed,,ai-antinuke-intercept@3
+units,rng.parkMiller,orders,StandbyOrder,80,1,1,31709,fixed,,ai-antinuke-intercept@3
 units,rng.parkMiller,orders,SuppressOrder,2,1,1,35,fixed,,edges-economy-targeting@11
 units,rng.parkMiller,orders,VtolFollowOrder,18,1,1,17,fixed,,mission-timer@1
 units,rng.parkMiller,orders,VtolLandIfCanOrder,2,1,25,120,depends-on-earlier,f14353;unresolved:image;Unit::f_1f;Unit::f_57,view-fleet@140

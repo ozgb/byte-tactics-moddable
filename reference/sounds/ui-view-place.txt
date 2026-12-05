@@ -4,3 +4,5 @@ bt-sound 1
 71 play NOTOKTOBUILD -585 - - -
 81 play NOTOKTOBUILD -585 - - -
 110 play NOTOKTOBUILD -585 - - -
+116 play_file solar2.WAV -585 - - -
+130 play OKTOBUILD -585 - - -

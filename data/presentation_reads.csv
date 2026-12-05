@@ -108,7 +108,7 @@ InfoModeFlags::b0,presentation,ui-action,,all-players,0
 InfoModeFlags::b1,presentation,ui-action,,all-players,0
 InfoModeFlags::raw,presentation,ui-action,,all-players,0
 InitPlayerSlot: operator new unsigned char,los_radar,ui-action,,own,132
-InitPlayerSlot: operator new unsigned char,map,unknown,,own,2
+InitPlayerSlot: operator new unsigned char,map,unknown,,own,3
 InitPlayerSlot: operator new unsigned char,presentation,every-frame,,own,95
 IssueAttackOrder: new Order #3,orders,unknown,,all-players,1
 LoadBattleAssets: GameAllocIgnoreTag Economy region,economy,unknown,,all-players,22
@@ -197,9 +197,9 @@ ModelState::root,scripts,every-frame,,per-player-filter,130
 ModelState::root,weapons,unknown,,per-player-filter,2
 ModelState::shadow,harness,every-frame,,per-player-filter,130
 ModelState::shadow,platform,every-frame,,per-player-filter,130
-ModelState::shadow,presentation,every-frame,,per-player-filter,83
+ModelState::shadow,presentation,every-frame,,per-player-filter,84
 ModelState::shadow,scripts,every-frame,,per-player-filter,130
-ModelState::shadow,unknown,unknown,,per-player-filter,62
+ModelState::shadow,unknown,unknown,,per-player-filter,63
 ModelState::shadow,weapons,unknown,,per-player-filter,2
 MovementNewApproachRadius: new ApproachRadius,movement,unknown,,all-players,4
 MovementNewPointMarker: new PointMarker,movement,unknown,,all-players,2
@@ -208,7 +208,7 @@ NewUnitScript: new UnitScript,seams,unknown,,all-players,5
 Order::attached,orders,unknown,,per-player-filter,7
 Order::created,presentation,ui-action,,per-player-filter,5
 Order::flags,orders,unknown,,per-player-filter,8
-Order::flags_42,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,11
+Order::flags_42,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,12
 Order::kind,orders,ui-action,,per-player-filter,12
 Order::kind,presentation,ui-action,,per-player-filter,6
 Order::next,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,10
@@ -219,7 +219,7 @@ Order::radius,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,5
 Order::subFlags,orders,unknown,,per-player-filter,6
 Order::target,orders,ui-action,,per-player-filter,13
 Order::target,presentation,ui-action,,per-player-filter,5
-Order::target,units,unknown,,per-player-filter,10
+Order::target,units,unknown,,per-player-filter,11
 Order::type,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,5
 Order::type,presentation,ui-action,,per-player-filter,3
 Order::unit,movement,unknown,,per-player-filter,6
@@ -360,11 +360,11 @@ Unit::f48,orders,unknown,,per-player-filter,1
 Unit::f48,presentation,ui-action,,per-player-filter,22
 Unit::f_1f,network,unknown,,per-player-filter,1
 Unit::f_1f,presentation,ui-action,,per-player-filter,2
-Unit::f_1f,weapons,unknown,,per-player-filter,13
+Unit::f_1f,weapons,unknown,,per-player-filter,14
 Unit::f_3b,presentation,ui-action,,per-player-filter,1
-Unit::f_3b,weapons,unknown,,per-player-filter,13
+Unit::f_3b,weapons,unknown,,per-player-filter,14
 Unit::f_57,presentation,ui-action,,per-player-filter,12
-Unit::f_57,weapons,unknown,,per-player-filter,13
+Unit::f_57,weapons,unknown,,per-player-filter,14
 Unit::field_18,presentation,ui-action,,per-player-filter,1
 Unit::field_1e,network,unknown,,per-player-filter,1
 Unit::field_1e,presentation,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,1
@@ -408,7 +408,7 @@ Unit::list2,orders,ui-action,SIM_EVENT_BUILD_MENU_UPDATE,per-player-filter,26
 Unit::mode,presentation,ui-action,,per-player-filter,0
 Unit::motion,harness,every-frame,,per-player-filter,34
 Unit::motion,map,unknown,,per-player-filter,5
-Unit::motion,movement,unknown,,per-player-filter,13
+Unit::motion,movement,unknown,,per-player-filter,14
 Unit::motion,orders,unknown,,per-player-filter,16
 Unit::motion,presentation,every-frame,,per-player-filter,129
 Unit::motion,units,unknown,,per-player-filter,5
@@ -427,7 +427,7 @@ Unit::player,presentation,ui-action,,per-player-filter,38
 Unit::player,units,unknown,,per-player-filter,6
 Unit::player,weapons,unknown,,per-player-filter,3
 Unit::playerIndex,harness,every-frame,,per-player-filter,130
-Unit::playerIndex,orders,unknown,,per-player-filter,9
+Unit::playerIndex,orders,unknown,,per-player-filter,10
 Unit::playerIndex,presentation,every-frame,SIM_EVENT_SELECTION_ORDERS_DIRTY,per-player-filter,131
 Unit::playerIndex,units,unknown,,per-player-filter,6
 Unit::playerIndex,weapons,unknown,,per-player-filter,2
@@ -504,7 +504,7 @@ UnitDef::f14e,map,unknown,,all-players,3
 UnitDef::f14e,units,unknown,,all-players,5
 UnitDef::fbiChecksum,presentation,unknown,,all-players,0
 UnitDef::flags1,harness,every-frame,,all-players,34
-UnitDef::flags1,orders,unknown,,all-players,9
+UnitDef::flags1,orders,unknown,,all-players,10
 UnitDef::flags1,presentation,every-frame,,all-players,130
 UnitDef::flags1,units,unknown,,all-players,1
 UnitDef::flags2,ai,unknown,,all-players,3
@@ -524,11 +524,11 @@ UnitDef::maneuverleashUnsigned,presentation,ui-action,,all-players,0
 UnitDef::maneuverleashlength,presentation,ui-action,,all-players,1
 UnitDef::maxHealth,presentation,ui-action,,all-players,21
 UnitDef::maxHealth,units,unknown,,all-players,2
-UnitDef::maxslope,map,unknown,,all-players,2
-UnitDef::maxwaterdepth,map,unknown,,all-players,2
+UnitDef::maxslope,map,unknown,,all-players,3
+UnitDef::maxwaterdepth,map,unknown,,all-players,3
 UnitDef::metalCost,presentation,ui-action,,all-players,5
 UnitDef::mincloakdistance,presentation,ui-action,,all-players,6
-UnitDef::minwaterdepth,map,unknown,,all-players,2
+UnitDef::minwaterdepth,map,unknown,,all-players,3
 UnitDef::mobile,presentation,ui-action,,all-players,5
 UnitDef::modelMaxX,presentation,every-frame,,all-players,132
 UnitDef::modelMaxY,los_radar,ui-action,,all-players,25
@@ -565,8 +565,8 @@ UnitDef::soundcategory,presentation,ui-action,SIM_EVENT_UNIT_SPEECH,all-players,
 UnitDef::unitname,harness,every-frame,,all-players,130
 UnitDef::weaponHashXor,units,unknown,,all-players,1
 UnitDef::weapons,orders,unknown,,all-players,3
-UnitMotion::UnitMotion: new PackedPosGoal,movement,unknown,,per-player-filter,13
-UnitMotion::obj,movement,unknown,,per-player-filter,13
+UnitMotion::UnitMotion: new PackedPosGoal,movement,unknown,,per-player-filter,14
+UnitMotion::obj,movement,unknown,,per-player-filter,14
 UnitMotion::pathLockStamp,map,unknown,,per-player-filter,5
 UnitMotion::speed,harness,every-frame,,per-player-filter,34
 UnitMotion::speed,presentation,every-frame,,per-player-filter,129
@@ -605,7 +605,7 @@ bits,game,unknown,,all-players,132
 bits,players,unknown,,all-players,1
 bits,presentation,every-frame,,all-players,132
 bits_14281,los_radar,ui-action,,all-players,124
-bits_14281,map,unknown,,all-players,2
+bits_14281,map,unknown,,all-players,3
 bits_14281,presentation,every-frame,SIM_EVENT_FOCUS_COMMANDER,all-players,132
 bits_14281,units,unknown,,all-players,5
 bits_2a44,game,every-frame,,all-players,132
@@ -651,8 +651,8 @@ g_emptyText,presentation,unknown,,all-players,13
 g_explodedPieces,harness,unknown,,per-player-filter,1
 g_explodedPieces,presentation,every-frame,,per-player-filter,132
 g_explodedPieces,weapons,unknown,,per-player-filter,2
-g_lastPlaceHeight,presentation,unknown,,all-players,2
-g_lastPlaceMetalSum,map,unknown,,all-players,2
+g_lastPlaceHeight,presentation,unknown,,all-players,3
+g_lastPlaceMetalSum,map,unknown,,all-players,3
 g_losTables,los_radar,unknown,,all-players,4
 g_missionOrderTableVec,orders,ui-action,,all-players,22
 g_missionOrderTableVec,presentation,ui-action,,all-players,8
@@ -669,7 +669,7 @@ list_391ed,mission,unknown,,all-players,1
 list_391ed,players,unknown,,all-players,6
 loaded,presentation,unknown,,all-players,0
 localPlayer,harness,ui-action,,own,5
-localPlayer,orders,unknown,,own,9
+localPlayer,orders,unknown,,own,10
 localPlayer,presentation,every-frame,SIM_EVENT_SELECTION_ORDERS_DIRTY,own,132
 localPlayer,weapons,unknown,,own,2
 losTable,los_radar,unknown,,own,1
@@ -692,7 +692,7 @@ p1b8a,players,unknown,,own,1
 p1b8a,presentation,every-frame,SIM_EVENT_FORCES_DESTROYED,own,128
 p1b8a,units,unknown,,own,4
 p1b8a,weapons,unknown,,own,1
-p1cd5,harness,every-frame,,own,19
+p1cd5,harness,every-frame,,own,20
 p1cd5,presentation,every-frame,SIM_EVENT_FORCES_DESTROYED,own,34
 p1cd5,seams,unknown,,own,2
 p1cd5,units,unknown,,own,2
@@ -706,7 +706,7 @@ pad_1df4,ai,unknown,,own,5
 pad_1df4,harness,every-frame,,own,5
 pad_1df4,los_radar,ui-action,,own,4
 pad_1df4,network,unknown,,own,2
-pad_1df4,orders,unknown,,own,3
+pad_1df4,orders,unknown,,own,4
 pad_1df4,players,unknown,,own,6
 pad_1df4,presentation,every-frame,SIM_EVENT_FORCES_DESTROYED,own,28
 pad_1df4,seams,unknown,,own,2
@@ -728,7 +728,7 @@ projectileCount,weapons,unknown,,per-player-filter,5
 projectiles,presentation,every-frame,,per-player-filter,49
 projectiles,weapons,unknown,,per-player-filter,5
 seaLevel,los_radar,every-frame,,all-players,132
-seaLevel,map,unknown,,all-players,3
+seaLevel,map,unknown,,all-players,4
 seaLevel,orders,unknown,,all-players,1
 seaLevel,presentation,every-frame,,all-players,130
 seaLevel,weapons,unknown,,all-players,2
@@ -741,7 +741,7 @@ ticks,los_radar,unknown,,all-players,4
 ticks,map,unknown,,all-players,5
 ticks,movement,unknown,,all-players,6
 ticks,network,ui-action,,all-players,43
-ticks,orders,unknown,,all-players,10
+ticks,orders,unknown,,all-players,11
 ticks,presentation,every-frame,SIM_EVENT_UNIT_SPEECH,all-players,132
 types,presentation,every-frame,,all-players,28
 types,units,unknown,,all-players,5
@@ -759,7 +759,7 @@ units,seams,unknown,,per-player-filter,22
 units,units,unknown,,per-player-filter,5
 units,weapons,unknown,,per-player-filter,3
 unitsEnd,game,unknown,,per-player-filter,5
-unitsEnd,orders,unknown,,per-player-filter,9
+unitsEnd,orders,unknown,,per-player-filter,10
 unitsEnd,presentation,every-frame,,per-player-filter,132
 unknown_1b8e,ai,unknown,,own,10
 unknown_1b8e,economy,unknown,,own,2

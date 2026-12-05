@@ -38,7 +38,7 @@
     "state_writer": 1,
     "targeting": 4,
     "units": 7,
-    "view": 2,
+    "view": 3,
     "weapons": 4,
     "wind_meteors": 3,
     "econworld": 5,
@@ -1498,7 +1498,7 @@
         "interface": 1,
         "commands": 1,
         "files": 3,
-        "view": 2
+        "view": 3
       },
       "data_base": 688128,
       "table_base": 528,

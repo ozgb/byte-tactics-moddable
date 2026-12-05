@@ -632,7 +632,17 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
         attrs[n++] = 'z';
     if (owner->unitDefIndex != 0)
         attrs[n++] = 'u';
-    if ((typeFlags & 0x2000000) != 0)
+    int noShadow = (typeFlags & 0x2000000) != 0;
+    if (kind[0] == 'm') {
+        int structure = (owner->flags & 0x20000000) != 0;
+        int silhouette = (typeFlags & 0x40000000) != 0;
+        int depthPlane = rebuild ? (owner->zBufferFlag & 1) != 0 || owner->buildLeft != 0.0f
+                                 : picture != nullptr && picture->scratch != nullptr;
+        int vehicle = depthPlane ? !silhouette && !structure : !structure || silhouette;
+        if ((g_game->visualFlags & 4) == 0 || (vehicle && (g_game->visualFlags & 8) == 0))
+            noShadow = 1;
+    }
+    if (noShadow)
         attrs[n++] = 'n';
     if ((typeFlags & 0x40000000) != 0)
         attrs[n++] = 'h';

@@ -1128,6 +1128,7 @@ void __cdecl operator delete(void* p);
 void* __stdcall GetMapCellAtPosition(Vec3* pos);
 unsigned short __stdcall GetCellFeature(void* cell);
 int __stdcall RandomInt(int range);
+void HarnessZeroVec3(void* v);
 
 // FUNCTION: 0x47ea40
 int __stdcall PickRandomReclaimableResourcesInRadius(Vec3* center, Fixed radius, Vec3** out1, float* val1, Vec3** out2, float* val2)
@@ -1139,6 +1140,7 @@ int __stdcall PickRandomReclaimableResourcesInRadius(Vec3* center, Fixed radius,
     Entry_0047ea40* b = (Entry_0047ea40*)operator new(max * sizeof(Entry_0047ea40));
     int half = radius.value / 2;
     Vec3 pos;
+    HarnessZeroVec3(&pos);
     for (pos.z = center->z - half; pos.z <= center->z + half; pos.z += 0x300000) {
         for (pos.x = center->x - half; pos.x <= center->x + half; pos.x += 0x300000) {
             void* cell = GetMapCellAtPosition(&pos);

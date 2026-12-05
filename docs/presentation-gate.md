@@ -361,6 +361,12 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   "The first difference" above names it). `frame` and `tick` come from the stored data alone, so a line only the module's run
   has gives `null`. It holds no stored value: to see what differs, run the scenario's recording against the
   module's own output.
+- `differences` (only when a scope differs): for each scope that is not `equal` in `scopes`, and no other, a list of the
+  first difference of every scenario that differs in that scope, in name order, each in the form of `scopes` (`scenario`,
+  `frame`, `tick`, `scope` and `item`). The first of a list is the one `scopes` gives. A scenario of the request that is
+  neither in a scope's list nor in `failed` is `equal` in that scope. A difference known to stay therefore hides none
+  that comes after it in name order. Over every stored recording the lists can hold several hundred entries, and the
+  answer is one line of JSON.
 - `failed` (only when there is one): each scenario the host could not run to its end (a scenario whose saver run failed
   included), in name order, as `scenario` and `error`,
   one of three forms, matched whole (`testpresent: frame F: presentation: frame F: the input arrays
@@ -375,6 +381,8 @@ The answer is `/srv/inbox/ID.json`, with `"gate": "presentationgate"` and the re
   number the module chose (`a picture name without its frame: ...`, `unknown handle ...` and the like), the answer ends before it,
   and a text not on the list is `import NAME: refused`.
 - `scenario` (`refused` only, and absent when the run stopped outside a scenario): the first refused scenario in name order.
+
+A `refused` verdict and an `error` have neither `scopes` nor `differences`.
 
 A fault of the host that stops the whole run, not of the module, and the gate's timeout (on the whole request, 4 hours
 unless the host sets another; the limit of each run is above) are answered with an `error` and a

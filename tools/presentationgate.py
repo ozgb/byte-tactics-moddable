@@ -893,7 +893,8 @@ def check(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, 
 
 
 def result_json(names: list[str], results: dict[str, Result]) -> dict:
-    """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order.
+    """The result of a run for a broker: the verdict and, per scope, `equal` or the first difference in `names`' order, and in
+    `differences`, for each scope that differs, the first difference of each scenario that differs in it, in `names`' order.
 
     A difference is its scenario, frame, tick, scope and item; what the stored data held is not in it. A scenario the module
     ended makes the verdict `refused`, with the first refusal in `names`' order and its scenario. A scenario the host could not
@@ -907,17 +908,21 @@ def result_json(names: list[str], results: dict[str, Result]) -> dict:
     if errors and not any(isinstance(results[name], dict) for name in names):
         return {"format": 1, "error": "no scenario ran to its end", "reason": "no-run"}
     scopes: dict[str, str | dict] = {}
+    differences: dict[str, list[dict]] = {}
     for name in names:
         result = results[name]
         if not isinstance(result, dict):
             continue
         for scope, value in result.items():
-            if isinstance(value, Difference) and not isinstance(scopes.get(scope), dict):
-                scopes[scope] = {"scenario": name, "frame": value.frame, "tick": value.tick, "scope": scope, "item": value.item}
-            else:
-                scopes.setdefault(scope, "equal")
+            scopes.setdefault(scope, "equal")
+            if isinstance(value, Difference):
+                differences.setdefault(scope, []).append(
+                    {"scenario": name, "frame": value.frame, "tick": value.tick, "scope": scope, "item": value.item})
+    scopes.update({scope: found[0] for scope, found in differences.items()})
     verdict = "equal" if all(v == "equal" for v in scopes.values()) and scopes and not errors else "differs"
     result: dict = {"format": 1, "verdict": verdict, "scopes": scopes}
+    if differences:
+        result["differences"] = differences
     if errors:
         result["failed"] = [{"scenario": name, "error": e.text} for name, e in errors.items()]
     return result
@@ -1025,7 +1030,7 @@ def main() -> int:
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--module", type=Path, help="a presentation module (.wasm) the host loads")
     group.add_argument("--native", action="store_true", help="the presentation is the engine's own: feed the host a native run's output")
-    ap.add_argument("--out", type=Path, help="write result.json here (with --check --module): the verdict and each scope's first difference")
+    ap.add_argument("--out", type=Path, help="write result.json here (with --check --module): the verdict and each differing scenario's first difference per scope")
     ap.add_argument("--jobs", type=int, default=2, help="scenarios hosted at once (default 2)")
     args = ap.parse_args()
     if args.check == args.list:

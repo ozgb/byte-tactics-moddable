@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-05T14:41:06+00:00",
+ "generated": "2026-12-05T15:41:05+00:00",
  "interfaces": 171,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 92,
-   "total": 95
+   "total": 96
   },
   "180": {
    "done": 56,
@@ -845,10 +845,16 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "56c093e",
-     "round": 8,
-     "at": "2026-12-04T23:47:39Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7427488298"
+     "head": "65b4115",
+     "round": 67,
+     "at": "2026-12-05T15:25:44Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7440415901"
+    },
+    "completeness": {
+     "head": "65b4115",
+     "round": 21,
+     "at": "2026-12-05T15:35:28Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7440559769"
     }
    }
   },
@@ -1099,6 +1105,13 @@
    "number": 1628,
    "title": "Kit: give presentation the controller's units",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1628",
+   "claimed": false,
+   "blocked_by": []
+  },
+  {
+   "number": 1632,
+   "title": "Kit: host facts the in-game interface reads",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1632",
    "claimed": false,
    "blocked_by": []
   }

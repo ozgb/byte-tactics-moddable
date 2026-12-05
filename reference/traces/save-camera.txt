@@ -1,6 +1,6 @@
 bt-digest 10
 trace_format bt-trace 10
-commit a51332441b66401eda95c9243b14c8bed4af76ef
+commit 5b4206c74e660963ee92c5eb4c09ca314a67e168
 scenario reference/scenarios/save-camera.txt
 game_seed 5007
 crt_seed 6007

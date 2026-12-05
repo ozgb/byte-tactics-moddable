@@ -53,6 +53,14 @@ draws, not on the wall clock: each time the counter reads its clock, the clock h
 first), so the rate drawn at a frame is the same on every run. 3.1c draws the same text with
 the rate of the wall clock.
 
+Three timers of the interface count thirtieths of a second: the decay of the score panel's kill
+and loss flashes, the scroll of a list box while the held pointer is above or below it (with the
+scroll mark the list's layout sets), and the repeat of a held slider end button. In a test-mode
+run they read the frame clock, in a match as in the menus: at frame `f` of the run it reads
+33 × (`f` − 1) × 30 ÷ 1000, rounded down. So the flash a frame draws, the row a held list shows
+and the knob a held button has moved are the same on every run. 3.1c times all three by the wall
+clock.
+
 ## Files
 
 A test-mode run writes `display.txt` beside `trace.txt`: the digest of every frame (below).

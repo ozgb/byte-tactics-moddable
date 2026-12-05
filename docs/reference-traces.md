@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v87` is the fixed target for anyone writing a new
+The git tag `reference-traces-v88` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v87`**.
+code as a base. This page names the current tag: **`reference-traces-v88`**.
 
 ## What the tag holds
 
@@ -12,7 +12,7 @@ code as a base. This page names the current tag: **`reference-traces-v87`**.
   format is in `docs/trace-format.md`, the scenario format in `docs/scenario-format.md`, the hashed fields in
   `data/trace_schema.json`, and the coverage decisions in
   `data/trace_coverage.csv`.
-- The scenario list: `reference/scenarios/`, 131 scenarios, each with its own
+- The scenario list: `reference/scenarios/`, 132 scenarios, each with its own
   seeds and tick count.
 - The digests: `reference/traces/<scenario>.txt`, one 64-bit digest and one 64-bit end-of-tick state per tick
   for each scenario, and with the next free reference-traces tag after the merge also the hash of that tick's `view` row.
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v87`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v87
+git checkout reference-traces-v88
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v87`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v88`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -221,8 +221,9 @@ and the kit at `interfaces-v71`, on the commit of `reference-traces-v57`, pairs 
 the kits from `interfaces-v160` (on the commit of `reference-traces-v83`) to `interfaces-v165` pair with it,
 the kits `interfaces-v166` (on the commit of `reference-traces-v84`) and `interfaces-v167` pair with it,
 the kits `interfaces-v168` and `interfaces-v169` pair with `reference-traces-v85`,
-the kits from the next `interfaces` tag after v169 up to the commit of `reference-traces-v87` pair with `reference-traces-v86`,
-and those from the next `interfaces` tag after that pair with `reference-traces-v87`, until the next `reference-traces` tag.
+the kits `interfaces-v170` and `interfaces-v171` pair with `reference-traces-v86`,
+the kits from the next `interfaces` tag after v171 up to the commit of `reference-traces-v88` pair with `reference-traces-v87`,
+and those from the next `interfaces` tag after that pair with `reference-traces-v88`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -566,7 +567,8 @@ and those from the next `interfaces` tag after that pair with `reference-traces-
 - `reference-traces-v84` (#1567): the 122 scenarios of v83 and five that show the game speed and battle view rules no stored list reached: `view-speed` (the speed keys `=`, `+` and `-` with the status panel up: "Game Speed +1", "+2" and "+1" on the panel and in the chat), `view-bars-builds` (a drag box dragged left and up, the build footprints of kinds 25 and 54, hit point bars in `UiColour[14]` and `UiColour[12]`, of width 0, and a dying unit), `view-los-off-shots` (smoke and nano beams with line of sight off, a shell in colour 1), `view-steps-pieces` (3 ticks a drawn frame with exploded pieces) and `view-pause-pieces` (paused frames that hold pieces), with their digests, UI logs, sound logs, events, display digests, presentation recordings, frames, views and display lists, and the interface command logs of `view-bars-builds`, `view-pause-pieces` and `view-speed`. Of the 122, every stored trace has new digest and `view` columns and the same `state` column, and every stored view and every `presentation.bin` is new: view 2.6 (`PlayerView.gameSpeed` and `effectiveGameSpeed`, in the four bytes of padding that ended the struct, `sizeof(PlayerView)` 17393800). The UI log of `ui-dialogs` gains `21 speed 10`, the options menu's slider (the `speed` record, `docs/ui-log.md`). Their other UI logs, sound logs, events, interface commands, display digests, display lists, frames, setup logs and saves are unchanged, and each stored trace has new `commit` and `fpu_control_word` lines. The core gate's raster vectors gain the five new scenarios, two of them held out (`data/raster_heldout.csv`); its other vectors are those of v83. Its kit is `interfaces-v166`.
 - `reference-traces-v85` (#1590): the 127 scenarios of v84 and `view-shadow-again` (the in-game options turn the shadows off, which empties the picture memory, and Undo Changes turns them back on without emptying it, so the next kept pictures of a radar tower and a solar collector carry the display list's new draw letter `r`: 3.1c makes their shadow again from that frame's pose), with its digests, UI log, sound log, events, display digest, presentation recording, frames, views, display list and interface command log. Of the 127, each stored trace has a new `commit` line and nothing else changed: no other display list holds an `r`. The display list gains the letter `r` (`docs/display-log.md`), and the presentation interface 1.9 its bit `DISPLAY_MODEL_DRAW_NEW_SHADOW`. The core gate's raster vectors gain `view-shadow-again`, not held out; its other vectors are those of v84. Its kit is the next `interfaces` tag after v167.
 - `reference-traces-v86` (#1604): the 128 scenarios of v85 and three that show interface rules no stored list held: `ui-message-keys` (the message log's keys 228 and 237 with lines in the log, and the options menu's game speed slider at its end, 21, which asks for 20 and prints `Game Speed  +10`), `ui-view-place` (a build placement after the console's `view` command with line of sight on) and `ui-score-panel` (the score option, the ranks closed after a defeat with the panel up, the build menu's page steps, and the options menu's Cancel after a slider move); `ui-build-place` gains a display list, a refused site and the right button's end of order mode 14. The view 2.8 gives every unit's mode bits (2.7) and the height of a `MobileBuild` or `VTOL_MobileBuild` order (2.8), and the presentation interface 1.10 gains `PictureFromTarget` and `RestoreSpeed`. Of the 128, every stored trace has new digest and `view` columns and the same `state` column, and every stored view and every `presentation.bin` is new (every line of `reference/recordings.txt` for a `presentation.bin` changes). Their scope digests, UI logs, sound logs, events, interface commands, display digests, display lists, frames, setup logs and saves are unchanged, except that `ui-build-place`'s UI log, sound log, display digest and `scopes.txt` gain its new steps. Each stored trace has a new `commit` line and the same `fpu_control_word` line. The core gate's raster vectors gain the four scenarios with new frames, `ui-build-place`, `ui-message-keys`, `ui-score-panel` and `ui-view-place`, two of them held out (`data/raster_heldout.csv`); its other vectors are those of v85. Its kit is the next `interfaces` tag after v169.
-- `reference-traces-v87` (#1613): the 131 scenarios of v86, recorded from `issue-1613-record` (a9555f126: the reference commit of v86, a51332441, with #1629 cherry-picked). The reclaim scan's place starts at height 0 in test mode, so a repair patrol's `Reclaim` or `VTOL_Reclaim` order has `y` 0, and the trace hashes the `pos.y` of every order and every path order (the `OrderPosY` and `PathOrderPosY` tables are no longer skipped for the build and reclaim kinds). View 2.9 gives the `y` of every order. Every stored trace has new digest and `view` columns and a new `commit` line; the `state` column is new in the 81 scenarios whose orders or path orders carry a height the trace did not hash before. Every stored view and every `presentation.bin` is new, and the saves of `save-camera`, `save-midgame` and `save-targets` are rewritten. Their scope digests, UI logs, sound logs, events, interface commands, display digests, display lists, frames and setup logs are unchanged, and each stored trace keeps its `fpu_control_word` line. The core gate's raster vectors are those of v86.
+- `reference-traces-v87` (#1606): the 131 scenarios of v86 and `ui-held-timers` (game type 3: with the score option on, a kill whose kill and loss flashes decay; in the share dialog the player list held below and above its edge, and the metal slider's more end held past its 15 steps, after which a click on a player and on OK gives the metal it chose), with its digests, UI log, sound log, events, display digest, presentation recording, frames, views, display list and interface command log. In a test-mode run the decay of the score panel's flashes, the scroll of a list box past its edge and the repeat of a held slider end button now read the frame clock (`docs/display-log.md`). Of the 131, each stored trace has new `commit` and `fpu_control_word` lines and nothing else changed; their other stored data, saves included, is that of v86. The core gate's raster vectors gain `ui-held-timers`, not held out; its other vectors are those of v86. Its kit is the next `interfaces` tag after v171.
+- `reference-traces-v88` (#1613): ENTRY
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

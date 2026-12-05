@@ -5711,7 +5711,7 @@ presentation,harness,call,HarnessEventLogOpen,1
 presentation,harness,call,HarnessEventText,1
 presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
-presentation,harness,call,HarnessMenuTicks,2
+presentation,harness,call,HarnessMenuTicks,7
 presentation,harness,call,HarnessNoteModel,1
 presentation,harness,call,HarnessPanelMilliseconds,1
 presentation,harness,call,HarnessSimEventOtherThread,1

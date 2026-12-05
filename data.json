@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T11:41:05+00:00",
+ "generated": "2026-12-05T12:41:05+00:00",
  "interfaces": 169,
  "core_pin": 64,
  "milestones": {
@@ -812,8 +812,8 @@
    "id": "interface",
    "label": "In-game interface",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "5 of 6 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -835,12 +835,19 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "draft",
    "kit_deps": {
-    "total": 5,
-    "open": []
+    "total": 6,
+    "open": [
+     {
+      "number": 1604,
+      "title": "Presentation: Store the in-game interface's gaps",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1604",
+      "claimed": true
+     }
+    ]
    },
    "blocked_by": [],
    "progress": {

@@ -4630,6 +4630,12 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         mask |= 2;
     if (_stricmp(c->word, "plan") == 0 || _stricmp(c->word, "weight") == 0 || _stricmp(c->word, "limit") == 0)
         mask |= 8;
+    unsigned char savedPoint[12];
+    short savedCellX = *(short*)GameAt(0x2c8e);
+    short savedCellZ = *(short*)GameAt(0x2c90);
+    unsigned short savedFeature = *(unsigned short*)GameAt(0x2cbc);
+    unsigned short debugKeysBefore = (unsigned short)(g_game->uiOptionFlags & 2);
+    memcpy(savedPoint, GameAt(0x2caa), sizeof savedPoint);
     {
         int cursor[3];
         WorldPosition(640, 260, cursor);
@@ -4639,6 +4645,12 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         *(unsigned short*)GameAt(0x2cbc) = (unsigned short)g_seams.features->GetCellFeature(g_seams.los_radar->GetMapCell(*(short*)GameAt(0x2c8e), *(short*)GameAt(0x2c90)));
     }
     ExecuteCommandLine(text, mask);
+    memcpy(GameAt(0x2caa), savedPoint, sizeof savedPoint);
+    *(short*)GameAt(0x2c8e) = savedCellX;
+    *(short*)GameAt(0x2c90) = savedCellZ;
+    *(unsigned short*)GameAt(0x2cbc) = savedFeature;
+    if ((g_game->uiOptionFlags & 2) != debugKeysBefore)
+        PrDebugKeysEvent(debugKeysBefore == 0);
 }
 
 #include "../units/units.h"
@@ -5282,6 +5294,10 @@ static void PresentUiInput(unsigned tick, int kind, int a, int b)
         g_game->interfaceType = a;
         return;
     }
+    if (kind == 10) {
+        g_game->uiOptionFlags_37f2f.bit1 = a != 0;
+        return;
+    }
     if (kind < 1 || kind > 8) {
         Fail("testpresent: an input event of a kind the recording does not define\n");
         return;
@@ -5346,6 +5362,8 @@ static void PresentFrameBegin(const PhFrameRecord* record)
             PrInput(types[kind], record->inputs[i].a, kind >= 4 ? record->inputs[i].b : 0);
         else if (kind == 9)
             PrInterfaceEvent(record->inputs[i].a);
+        else if (kind == 10)
+            PrDebugKeysEvent(record->inputs[i].a);
     }
     if (record->view == nullptr)
         return;
@@ -5499,6 +5517,7 @@ static void PresentHandOver()
     PhReadHeader(data, &recorded);
     PrOpen(recorded.viewSeed, recorded.crtSeed);
     PrSetInterfaceType((int)recorded.interfaceType);
+    PrSetDebugKeys((int)recorded.debugKeys);
     {
         static ViewPageBit bits[5001];
         for (unsigned i = 0; i < recorded.pageBitCount; i++) {
@@ -5568,6 +5587,7 @@ static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         if (!interfaceStamped) {
             interfaceStamped = true;
             PrSetInterfaceType(g_game->interfaceType);
+            PrSetDebugKeys(s_debugKeys || (g_game->uiOptionFlags & 2) != 0);
         }
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
         if (PrRecording() && PrHasView())

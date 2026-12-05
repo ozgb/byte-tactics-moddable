@@ -1155,6 +1155,58 @@ class ReferenceCommitTest(unittest.TestCase):
         self.assertIn("--reference needs --traces", err.getvalue())
 
 
+class RecordedCommitTest(unittest.TestCase):
+    """Real repositories: an origin whose record/1 branch was pushed after the clone was made, so the clone lacks its commit."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name).resolve()
+        self.origin, self.clone = self.tmp / "origin", self.tmp / "clone"
+        isolated = mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"})
+        isolated.start()
+        self.addCleanup(isolated.stop)
+        self.git(self.tmp, "init", "-q", "-b", "reference", str(self.origin))
+        self.commit()
+        self.git(self.tmp, "clone", "-q", "--no-local", str(self.origin), str(self.clone))
+        self.git(self.origin, "checkout", "-q", "-b", "record/1")
+        self.recorded = self.commit()
+
+    def git(self, cwd, *args):
+        identity = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false")
+        return subprocess.run(["git", "-C", str(cwd), *identity, *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self):
+        self.git(self.origin, "commit", "-q", "--allow-empty", "-m", "c")
+        return self.git(self.origin, "rev-parse", "HEAD")
+
+    @contextlib.contextmanager
+    def in_the_clone(self):
+        real = reference.git
+        with mock.patch.object(reference, "ROOT", self.clone), mock.patch.object(reference, "build", lambda d, sha: None), \
+                mock.patch.object(reference, "git", lambda *a, cwd=self.clone, **k: real(*a, cwd=cwd, **k)):
+            yield
+
+    def test_a_divergence_report_builds_a_commit_only_a_recording_branch_has(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git(self.clone, "cat-file", "-e", f"{self.recorded}^{{commit}}")
+        played = []
+        with self.in_the_clone(), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as raised, \
+                mock.patch.object(reference, "tracediff_command", lambda ref, *a: played.append(ref) or [sys.executable, "-c", ""]):
+            reference.report_divergence("a", {"a": ({"commit": self.recorded},)}, Path("x.exe"), {"a": Path("s.txt")}, False, None)
+        directory = self.clone / "build/reference" / self.recorded
+        self.assertEqual((raised.exception.code, played), (1, [directory / "TotalA.exe"]))
+        self.assertEqual(self.git(directory, "rev-parse", "HEAD"), self.recorded)
+
+    def test_a_commit_origin_does_not_have_fails_naming_it(self):
+        missing = "0123456789" * 4
+        with self.in_the_clone(), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            reference.build_cached(missing)
+        self.assertIn(missing, str(raised.exception.code))
+        self.assertIn("record/<issue>", str(raised.exception.code))
+        self.assertFalse((self.clone / "build/reference" / missing).exists())
+
+
 class EarlyExitTest(unittest.TestCase):
     HEADER = "bt-trace 10\ngame_seed 1\ncrt_seed 1\nview_seed 1\n"
 

@@ -19,7 +19,7 @@ records, except that the traces of a scenario of REPLAY_LEFT_OUT are reported an
 A run that ends before the stored trace does is reported as `EARLY <scenario>: ended at tick T of N (<exit code, signal or timeout>)`, with
 the host's fatal line if the run left one, and fails the check without running tracediff (reference/README.md).
 On the first difference it builds the reference from the commit the trace
-records, prints tools/tracediff.py's report for that scenario and exits 1. A
+records (fetched from origin when the repository lacks it), prints tools/tracediff.py's report for that scenario and exits 1. A
 missing or extra trace or scenario exits 1. `--tier` restricts `--check` to the
 scenarios named in GATE_TIER, the pull request gate (tools/coverage.py --tier checks that they cover enough).
 
@@ -2274,8 +2274,6 @@ def report_divergence(name: str, expected: dict[str, tuple], exe: Path, scenario
     """Run tracediff on the scenario `name` against the reference build of its stored trace (on the `tick` rows alone with `end_of_tick`), then exit 1."""
     sha = expected[name][0].get("commit", "unknown")
     print(f"\ntracediff for {name}: a = the reference at {sha}, b = {exe}", flush=True)
-    if resolve_quiet(sha) is None:
-        fail(f"{name}: the trace's commit {sha} is not in this repository")
     ref_dir = build_cached(sha)
     subprocess.run(tracediff_command(ref_dir / "TotalA.exe", exe, scenarios[name], poison, game_dir, end_of_tick))
     sys.exit(1)
@@ -2286,8 +2284,6 @@ def report_event_records(name: str, mode: str, expected: dict[str, tuple], exe: 
     """Play the reference build of the scenario's stored trace and the exe on `name`, and print the first record of their event logs that differs (under the end-of-tick rule of docs/events-log.md with `end_of_tick`)."""
     sha = expected[name][0].get("commit", "unknown")
     print(f"\nevent records for {name}: a = the reference at {sha}, b = {exe} ({mode})", flush=True)
-    if resolve_quiet(sha) is None:
-        fail(f"{name}: the trace's commit {sha} is not in this repository")
     ref_dir = build_cached(sha)
     if mode == "native":
         os.environ["BT_NATIVE_MODULES"] = "1"
@@ -2300,8 +2296,6 @@ def report_display_items(name: str, mode: str, tick: int, expected: dict[str, tu
     """Play the reference build of the scenario's stored trace and the exe on `name` with `-testdisplay <tick>`, and print the first item of their display lists that differs (under the end-of-tick rule of docs/display-log.md with `end_of_tick`)."""
     sha = expected[name][0].get("commit", "unknown")
     print(f"\ndisplay items for {name} at tick {tick}: a = the reference at {sha}, b = {exe} ({mode})", flush=True)
-    if resolve_quiet(sha) is None:
-        fail(f"{name}: the trace's commit {sha} is not in this repository")
     ref_dir = build_cached(sha)
     if mode == "native":
         os.environ["BT_NATIVE_MODULES"] = "1"
@@ -2429,11 +2423,23 @@ def resolve_quiet(ref: str) -> str | None:
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+def require_commit(sha: str) -> None:
+    """Fetch the commit `sha` from origin when the repository lacks it, or fail naming it."""
+    if resolve_quiet(sha) is not None:
+        return
+    fetched = git("fetch", "-q", "origin", sha, check=False, capture=True)
+    if resolve_quiet(sha) is None:
+        sys.stderr.write(fetched.stderr)
+        fail(f"the commit {sha} is not in this repository and `git fetch origin {sha}` did not get it: the record/<issue> "
+             "branch that traces were recorded from is kept after its pull request merges (reference/README.md)")
+
+
 def build_cached(sha: str) -> Path:
     """build/reference/<sha>, built if it holds no exe of that commit."""
     directory = ROOT / "build/reference" / sha
     stamp = directory / "commit.txt"
     if not (directory / "TotalA.exe").is_file() or not stamp.is_file() or stamp.read_text().strip() != sha:
+        require_commit(sha)
         for name in OUTPUTS:
             (directory / name).unlink(missing_ok=True)
         prepare_worktree(directory, sha)

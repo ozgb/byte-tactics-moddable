@@ -20,12 +20,15 @@ came from (the `commit` line of its stored traces) plus its own reference
 change, never from `origin/reference`'s head: a reference pull request merges
 into `reference` once it is approved, without waiting for its `moddable` side,
 so the head may hold changes `moddable` doesn't have. To make the commit, branch
-from the stored `commit`, cherry-pick the issue's reference commits onto that
-branch and push the branch, so that others can build the commit the traces name.
-Then run `--traces --reference <rev>` (a pull request with no reference change of
-its own passes the stored `commit`). When another re-record lands on `moddable`
-first, merge `moddable`, make the commit again from the new `commit` plus your
-own change, and record again. Without `--reference`, `--traces` records from
+`record/<issue>` from the stored `commit`, cherry-pick the issue's reference
+commits onto it and push it. That branch is kept after the pull request merges,
+since the traces name its commit: on a difference `--check` builds that commit,
+fetching it from `origin` when the clone lacks it. Then run `--traces
+--reference <rev>` (a pull request with no reference change of its own passes the
+stored `commit`). When another re-record lands on `moddable` first, merge
+`moddable`, make the commit again from the new `commit` plus your own change, on
+a new branch such as `record/<issue>-2` (a pushed one is not rewritten), and
+record again. Without `--reference`, `--traces` records from
 `origin/reference`'s head, and refuses unless that head is the stored `commit`.
 
 `--traces` also copies the frames the branch wrote (`reference/frames/<scenario>/<tick>.bin`, for the scenarios with a `frames` line) into this tree's `reference/frames/`, replacing the old set.
@@ -635,8 +638,8 @@ every scenario (`--parallel N` at a time, default half the CPUs and at most 6, o
 and a total, and exits 0 when every digest equals the stored one. It exits 1
 when a trace has no scenario or a scenario has no trace, and on a difference:
 it builds the reference from the commit the trace records (a commit of the
-`reference` branch, of a branch made from it to record, or of `moddable` before
-the cut, built with its own tools and
+`reference` branch, of a `record/<issue>` branch, or of `moddable` before the
+cut, fetched from `origin` when the clone lacks it, built with its own tools and
 cached in `build/reference/<sha>`), prints the `tools/tracediff.py` report for the first
 differing scenario and exits 1. `--check --exe <path>` checks the given exe, and its report is `tracediff.py` run on the reference exe and
 that exe: the first differing tick, phase, field and the function the phase runs.

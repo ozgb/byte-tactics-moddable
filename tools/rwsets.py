@@ -12,9 +12,12 @@ the flags CMake uses (from compile_commands.json), as `-fsyntax-only -Xclang
 be built. libtooling was not needed: the dump has the referenced declaration of
 every name, the type of every expression and the cast kinds, which is all the
 reads, writes and calls need. Nothing is compiled or linked. A build directory
-without compile_commands.json is configured to get one: with
-`-DBT_COMPILE_ONLY=ON` when it has no CMakeCache.txt yet, and otherwise by
-adding only `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, so a game build stays one.
+without compile_commands.json is configured to get one. When it has no
+CMakeCache.txt yet, it becomes the game build of AGENTS.md step 4, or, in a
+checkout without orig/TotalA.exe (CI), a compile-only one
+(`-DBT_COMPILE_ONLY=ON`, with BT_NO_ORIG, BT_NO_GHIDRA and BT_NO_ZLIB set).
+Otherwise only `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` is added, so it stays the
+build it was; a compile-only one beside orig/TotalA.exe is reported on stderr.
 Needs LLVM 22.1.8 (cmake/clang-cl-i686.cmake). --check regenerates the file in
 memory, writes nothing and exits 1 with the first differing lines when it
 differs from the committed file.
@@ -132,6 +135,9 @@ from sources import ANNOTATION, ROOT
 
 DEFAULT_BUILD_DIR = ROOT / "build/rwsets"
 RWSETS = ROOT / "data/rwsets.csv"
+ORIGINAL = "orig/TotalA.exe"
+CACHED_COMPILE_ONLY = re.compile(r"^BT_COMPILE_ONLY:\w+=(?:ON|1|TRUE|YES|Y)$", re.M | re.I)
+REPORTED: set[Path] = set()
 MARKER_DISTANCE = 14
 COLUMNS = ["address", "function", "file", "kind", "target"]
 MODE_KINDS = {"R": ["read"], "W": ["write"], "RW": ["read", "write"], "MW": ["maybe_written"],
@@ -279,24 +285,48 @@ def view_target(pointer: dict) -> str | None:
     return None
 
 
+def report_compile_only(build_dir: Path) -> None:
+    """Say once on stderr that build_dir is compile-only although the checkout has the original a game build needs."""
+    directory = ROOT / build_dir
+    cache = directory / "CMakeCache.txt"
+    if directory in REPORTED or not (ROOT / ORIGINAL).is_file() or not cache.is_file():
+        return
+    if CACHED_COMPILE_ONLY.search(cache.read_text(errors="replace")):
+        REPORTED.add(directory)
+        print(f"rwsets: {directory} is a compile-only build (BT_COMPILE_ONLY=ON) although {ORIGINAL} is present; "
+              f"it is left as it is and cannot build the game. To make it a game build: "
+              f"cmake -S {ROOT} -B {directory} -DBT_COMPILE_ONLY=OFF", file=sys.stderr)
+
+
 def configure(build_dir: Path) -> None:
-    """Give build_dir a compilation database; only a directory not configured yet becomes compile-only."""
+    """Give build_dir a compilation database; a new directory is a game build, or compile-only without the original."""
     command = ["cmake", "-S", str(ROOT), "-B", str(build_dir), "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"]
     env = None
-    if not (ROOT / build_dir / "CMakeCache.txt").exists():
-        command += ["-G", "Ninja", "-DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-i686.cmake", "-DBT_COMPILE_ONLY=ON"]
-        env = dict(os.environ, BT_NO_ORIG="1", BT_NO_GHIDRA="1", BT_NO_ZLIB="1")
+    if (ROOT / build_dir / "CMakeCache.txt").exists():
+        report_compile_only(build_dir)
+    else:
+        command += ["-G", "Ninja", "-DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-i686.cmake"]
+        if not (ROOT / ORIGINAL).is_file():
+            command.append("-DBT_COMPILE_ONLY=ON")
+            env = dict(os.environ, BT_NO_ORIG="1", BT_NO_GHIDRA="1", BT_NO_ZLIB="1")
     subprocess.run(command, check=True, cwd=ROOT, env=env, stdout=subprocess.DEVNULL)
+
+
+def database(build_dir: Path) -> Path:
+    """build_dir's compile_commands.json, configuring the directory when it has none."""
+    path = build_dir / "compile_commands.json"
+    if path.exists():
+        report_compile_only(build_dir)
+    else:
+        configure(build_dir)
+    return path
 
 
 def compile_commands(build_dir: Path, only: list[str]) -> list[tuple[str, list[str], str]]:
     """(relative source, clang-cl argv for the AST dump, directory) for every file under src/."""
-    database = build_dir / "compile_commands.json"
-    if not database.exists():
-        configure(build_dir)
     out = []
     src_root = os.path.realpath(ROOT / "src") + os.sep
-    for entry in json.loads(database.read_text()):
+    for entry in json.loads(database(build_dir).read_text()):
         path = os.path.realpath(entry["file"])
         if not path.startswith(src_root):
             continue

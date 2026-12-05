@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T04:41:06+00:00",
+ "generated": "2026-12-05T05:41:06+00:00",
  "interfaces": 167,
  "core_pin": 64,
  "milestones": {
@@ -759,7 +759,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -1036,7 +1036,7 @@
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": false
+    "claimed": true
    },
    {
     "number": 1288,

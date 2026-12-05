@@ -80,6 +80,7 @@ void DlFontName(const void* font, char* out, int cap);
 void DlCutRect(const DlSurface* dst, int* x0, int* y0, int* x1, int* y1);
 int DlBegin(const char* kind, const DlSurface* dst, int x0, int y0, int x1, int y1, const unsigned char* reads);
 void DlEnd();
+void DlWatchKept(const void* const* picture);
 void DlPutRaw(const char* text);
 void DlPutInt(int value);
 void DlPutHex8(unsigned value);

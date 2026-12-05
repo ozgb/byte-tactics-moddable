@@ -216,7 +216,7 @@ static void TestReader()
     unsigned char* p = file;
     memcpy(p, "BTPR", 4);
     p += 4;
-    *p++ = 3;
+    *p++ = 4;
     *p++ = 0;
     *p++ = 0;
     *p++ = 0;
@@ -292,12 +292,12 @@ static void TestReader()
           "frame 3 has its pose");
     Check(PhReaderNext(&reader, &record, &error) == 0, "the file ends");
     PhReaderClose(&reader);
-    file[4] = 2;
+    file[4] = 3;
     rewind(stream);
     fwrite(file, 1, 8, stream);
     rewind(stream);
-    Check(!PhReaderOpen(&reader, stream, (unsigned)(p - file), &error) && strcmp(error, "the version is not 3") == 0,
-          "a version 2 recording is refused");
+    Check(!PhReaderOpen(&reader, stream, (unsigned)(p - file), &error) && strcmp(error, "the version is not 4") == 0,
+          "a version 3 recording is refused");
     fclose(stream);
     remove("presentation_host_test.bin");
     free(file);

@@ -33,6 +33,7 @@ struct PhHeader {
     int cameraZ;
     char map[PH_MAP_NAME];
     unsigned interfaceType;
+    unsigned debugKeys;
     unsigned pageBitCount;
     PresentationPageBits pageBits[PH_PAGE_BITS_MAX];
 };

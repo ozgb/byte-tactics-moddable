@@ -25,7 +25,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
-| 4 | 2 | Version, 3 |
+| 4 | 2 | Version, 4 |
 | 6 | 1 | `difficulty`: the match's difficulty, 0, 1 or 2 (`PresentationLoad.difficulty`): the setup's `difficulty` value, or the saved game's for a `load` scenario; 0 for a run that starts at the menus |
 | 7 | 1 | `side`: the viewed player's side, 0 to 4, its position in the game's side data (`PresentationLoad.side`): the viewed player's side for a run that starts in a match, a `load` scenario included; 0 for a run that starts at the menus |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
@@ -36,7 +36,9 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | 24 | 4 | `cameraX`, a 32-bit signed integer: the saved game's camera scroll x in pixels, 0 unless `fromSave` is 1 |
 | 28 | 4 | `cameraZ`, a 32-bit signed integer: the saved game's camera scroll z in pixels, 0 unless `fromSave` is 1 |
 | 32 | 256 | The map's name, null padded (`PresentationLoad.map`) |
-| 288 | 4 | `interfaceType`: the interface type the session starts with (`PresentationLoad.interfaceType`), written when the first frame record is written |
+| 288 | 1 | `interfaceType`: the interface type the session starts with (`PresentationLoad.interfaceType`), written when the first frame record is written |
+| 289 | 1 | `debugKeys`: 1 when debug keys are allowed at load (`PresentationLoad.debugKeys`): the scenario's `debug_keys 1`, otherwise bit 0x2 of `uiOptionFlags` as the registry set it; written when the first frame record is written. |
+| 290 | 2 | Reserved, 0 |
 | 292 | 4 | `pageBitCount`: the entries of the page bits list in use (`PresentationLoad.pageBitCount`), 0 unless `fromSave` is 1 |
 | 296 | 20004 | 5001 entries of a 16-bit unit index (`ViewUnit.id`) and a 16-bit page bits value (`PresentationPageBits`), the first `pageBitCount` used and the rest zero |
 
@@ -100,10 +102,11 @@ made has no turn before it, so a pose of it is one at another turn than 0. In `u
 commander's letters alternate between `n` and `k` with `dropped`, and its turn equals the pose's, while the view's
 turns alone would give `n` in every frame.
 
-A reader refuses a file whose version is not 3. Version 1 had the 16-byte header and no frame sections after the events;
-version 2 had this header and the frame of version 1; version 3 has this header and the frame above, whose radar
-snapshots and poses neither older version has. `tools/presentationrec.py` and `tools/presentationgate.py` stop with
-`version <n>, not 3`, and the host's reader with `the version is not 3`.
+A reader refuses a file whose version is not 4. Version 1 had the 16-byte header and no frame sections after the events;
+version 2 had this header and the frame of version 1; version 3 had the frame above, whose radar snapshots and poses
+neither older version has, and this header with `interfaceType` as 4 bytes at 288 and no `debugKeys`; version 4 has this
+header and the frame above. `tools/presentationrec.py` and `tools/presentationgate.py` stop with `version <n>, not 4`,
+and the host's reader with `the version is not 4`.
 
 **The view.** The view of a frame is the serialisation S of the `PlayerView` at the end of the frame's last tick
 (`docs/view.md`, "The recorded view"). Its mode says how the record holds it:
@@ -180,7 +183,7 @@ of the announcements.
 input"), in the order it was queued, which the frame handles: the events of `input <tick>` lines come with the first frame
 drawn after that tick's simulation, and the events of `input <tick>.<frame>` lines with the frame after that frame. `kind` is
 a `PresentationInputKind`; `a` is the key code, the character or the window x, and `b` the window y (0 for a key or a
-character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0. Every stored scenario's `+iface` line runs at tick 1, so its event comes after the loading frame that carries the load's events, with the first frame drawn after tick 1.
+character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0. Every stored scenario's `+iface` line runs at tick 1, so its event comes after the loading frame that carries the load's events, with the first frame drawn after tick 1. Kind 10 (`PRESENTATION_INPUT_DEBUG_KEYS`) is a host event too: a scenario's `console` line changed bit 0x2 of `uiOptionFlags`, which allows debug keys, to `a` (1 set, 0 clear; the `now` cheat of `docs/commands.md`, section 3), delivered as kind 9 is; `b` is 0. The 35 stored scenarios that type the cheat code do it at tick 1.
 
 ## scopes.txt
 

@@ -75,7 +75,8 @@ void PhReadHeader(const unsigned char* data, PhHeader* header)
     header->cameraZ = (int)Read32(data + 28);
     memcpy(header->map, data + 32, PH_MAP_NAME);
     header->map[PH_MAP_NAME - 1] = '\0';
-    header->interfaceType = Read32(data + 288);
+    header->interfaceType = data[288];
+    header->debugKeys = data[289];
     header->pageBitCount = Read32(data + 292);
     if (header->pageBitCount > PH_PAGE_BITS_MAX)
         header->pageBitCount = PH_PAGE_BITS_MAX;
@@ -111,8 +112,8 @@ int PhReaderOpen(PhReader* reader, FILE* file, unsigned size, const char** error
         *error = "the file does not start with BTPR";
         return 0;
     }
-    if (head[4] != 3 || head[5] != 0) {
-        *error = "the version is not 3";
+    if (head[4] != 4 || head[5] != 0) {
+        *error = "the version is not 4";
         return 0;
     }
     if (head[6] > 2) {

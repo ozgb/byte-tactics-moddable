@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.11). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.12). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -36,7 +36,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
 | `Shutdown` | once, after the last frame, outside the tick | nothing |
 
-`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.6):
+`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.6, `debugKeys` since 1.12):
 
 | Field | Meaning |
 | --- | --- |
@@ -48,6 +48,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
 | `difficulty` | The match's difficulty, since 1.4: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it (game type 1: Easy, Medium and Hard order different lists of types), and the view does not hold the difficulty. |
 | `side` | The viewed player's side, since 1.6: its position in the game's side data (0 to 4, the order that `PresentationPlayer.side` names are looked up in), for a match that starts the session, whether from a scenario's setup or from a saved game. It decides the side's layout layer of the in-game interface (frame 2) and the side's light bars (frame 3), which no input of frames 1 to 3 otherwise carries (the view is null until frame 4). 0 for a session that starts at the menus: there the module knows the side from its own `StartMatch` record, and the field is not read. |
+| `debugKeys` | Since 1.12: 1 when debug keys are allowed at load, bit 0x2 of `uiOptionFlags` (`docs/view.md`, "What is not sim"): 1 for a scenario with `debug_keys 1`, otherwise the registry's value, which is 0 in every stored run. It decides whether F11 turns on debug mode, what the `\` key does, and how the `~` key is taken (`docs/commands.md`, section 8). A change from outside the module later comes as `PRESENTATION_INPUT_DEBUG_KEYS`. |
 
 The input of a frame:
 
@@ -122,7 +123,7 @@ anew. That turn is not a fact of the view, which gives the unit's turn at the en
 each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
 module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
-The raw input is the eight events of the UI log (and, besides, `PRESENTATION_INPUT_INTERFACE_TYPE`, a host event: a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click, and it reaches the module in the frame that follows the tick): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+The raw input is the eight events of the UI log (and, besides, two host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
 window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
 

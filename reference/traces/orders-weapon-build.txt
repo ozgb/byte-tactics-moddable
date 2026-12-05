@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit a51332441b66401eda95c9243b14c8bed4af76ef
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/orders-weapon-build.txt
 game_seed 420
 crt_seed 1420
 view_seed 2420
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 ea8e0c531ae90bdb 3d641516dad50ac8 1ef1f03404761bd5
 2 3cdfd539b2c45a4c 107eb461e56bd3aa 99c9b93835c19784
 3 55c1b45c9ac01ebb c11e6cacefe69df8 0aea463b35c19784

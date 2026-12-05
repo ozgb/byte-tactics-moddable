@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit a51332441b66401eda95c9243b14c8bed4af76ef
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/mission-passes-x.txt
 game_seed 466
 crt_seed 1466
 view_seed 2466
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 7de20d0926398334 2c7ec12f8ce5d0a3 9a97ab00783a284f
 2 f67e7d2a394765da f9a026e95b267df9 3b35c490f499494b
 3 b7c0a3dc40912881 d06c265a884fe6df ab15310ab0754869

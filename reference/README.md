@@ -174,6 +174,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The message log's keys: F3 aims the camera at the next message's unit, F12 empties the log | ui-message-keys |
 | The exit menu: Cancel, Exit Game with No and with Yes (PLAYERS_LEAVE_GAME) | ui-dialogs |
 | The score option (F4, code 229): the score panel slides up and down; a defeated player's place closed with the panel up (PLAYERS_COMPACT_RANKS) | ui-score-panel |
+| The interface's timers in thirtieths of a second: the score panel's kill and loss flashes, the share dialog's player list held below and above its edge, and the metal slider's end button held past its 15 steps, then the chosen metal given to a player | ui-held-timers |
 | Build menu pages: the `.` and `,` characters and the NEXT and PREV buttons (`nextbuildmenu`) | ui-score-panel |
 | The options menu's Cancel after a slider move: the speed back with no `speed` record | ui-score-panel |
 | The debug hotkeys `=` and `]` (F11, with `debug_keys 1`) | ui-debug-keys |
@@ -386,6 +387,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
 | ui-drag-select | The Pass | 2 | 200 | Scripted box selection with and without Shift |
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
+| ui-held-timers | Lava Run | 10 | 270 | Game type 3: with the score option on, six Peewees kill a Weasel and the kill and loss flashes decay; in the share dialog the player list, held below and above its edge, scrolls, and the metal slider's more end, held past 15 steps, repeats, and a click on a player and on OK gives the metal it chose, in frames |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
 | ui-message-keys | The Pass | 2 | 160 | Two of the commander's lines in the message log (self-destruct started and ended), F3 three times (the camera aims at the commander), F12 empties the log, and the options menu's game speed slider dragged to its end (speed 20, "Game Speed +10"), in frames |
@@ -523,6 +525,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
 | ui-message-keys | left out | has `input` lines: it needs the presentation |
@@ -822,7 +825,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 402,687 that the suite's 131 scenarios play (10.7%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 402,957 that the suite's 132 scenarios play (10.7%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

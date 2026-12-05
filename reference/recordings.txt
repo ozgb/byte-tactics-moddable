@@ -210,6 +210,8 @@ dc2db02f344cb5038bceca8c0c04ceefd71d0c72474c413b242af4d074560569  6852  referenc
 7f595ce1f50c15bba411bcd6ac0d30a77cee7b5965553f9e61b32dff0f10fa5b  4308  reference/presentation/ui-drag-select/scopes.txt.xz  recordings-7f
 7dfeac94b6259e83b34ad5d8bb1d29dd4a5566a8082eed0041e09bfa227fed9e  19632  reference/presentation/ui-groups/presentation.bin.xz  recordings-3b46eb59b997880b
 1e2202b949048f27bd904424832a40f250e065e1f5d0fbe1728b26db480d530e  10208  reference/presentation/ui-groups/scopes.txt.xz  recordings-1e
+b782f83155c39b164c3508d126c9387b09f3e1a92ff3ab649d6f667d8173b0f2  91904  reference/presentation/ui-held-timers/presentation.bin.xz  recordings-7600f9263882329d
+017646ef07c1d38351ae9893f26b7e643226f1b0199eacc515d56f9fa27891fa  11168  reference/presentation/ui-held-timers/scopes.txt.xz  recordings-7600f9263882329d
 e1c69444ee98a027746c691814994f222bd8a79f081cc169f84162ff7efd59bb  18904  reference/presentation/ui-keys/presentation.bin.xz  recordings-3b46eb59b997880b
 98f1c1cec1f3c90bd22d61b4f1296fb8f1a9d284d33221c4fd3d8ec620e6b758  12024  reference/presentation/ui-keys/scopes.txt.xz  recordings-35a24ac47a62acdb
 cac0ab3ba2d65117e9031c88770f1da41a3131937d63a21dd1140225961ec709  12640  reference/presentation/ui-left-click-orders/presentation.bin.xz  recordings-3b46eb59b997880b

@@ -30758,6 +30758,7 @@ address,function,file,kind,target
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,GetScreenWidth
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,GetTextPixelWidth
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,GetTicks
+0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,HarnessMenuTicks
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,IsKeyDown
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,PlaySoundByName
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,PlayersPublishCompactRanks
@@ -34164,6 +34165,7 @@ address,function,file,kind,target
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,GetFontHeight
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,GetGafFrame
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,GetTicks
+0x4a30c0,ResetListBox,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,SetFont
 0x4a30c0,ResetListBox,src/gui/gui.cpp,deref_escape,*Gadget
 0x4a30c0,ResetListBox,src/gui/gui.cpp,deref_read,*unsigned short
@@ -34258,6 +34260,7 @@ address,function,file,kind,target
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,GetGadgetRect
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,GetHandleListBoxInputLineHeight
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,GetTicks
+0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,HasMouseKeyFlags
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,IsDoubleClickMessage
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,IsMouseButtonMessage
@@ -34834,6 +34837,7 @@ address,function,file,kind,target
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,FindKind
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,GetGadgetRect
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,GetTicks
+0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,HasMouseKeyFlags
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,IsKeyDown
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,IsMouseButtonMessage
@@ -35082,6 +35086,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,GetTicks
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,HAPI_FileLengthByName
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,HAPI_LoadFile
+0x4a81e0,RenderLayer,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,LoadGaf
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,PopKey
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,SetFont

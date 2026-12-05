@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit a51332441b66401eda95c9243b14c8bed4af76ef
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/orders-tier2-core.txt
 game_seed 415
 crt_seed 1415
 view_seed 2415
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 b0c71ebf18a9436a 5f294c596aa60a3d 4222e8e49793d4b6
 2 73b89998a12396f3 3a8c364db01f8e49 a855b84fb9a71cfd
 3 863c9e9871aaf074 ba186ef87acc6af9 089e7548b9a71cfd

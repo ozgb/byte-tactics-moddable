@@ -813,6 +813,7 @@ FRAMES_FIRST_STORED = (
     ("view-bars-builds", "view-los-off-shots", "view-pause-pieces", "view-speed", "view-steps-pieces"),
     ("view-shadow-again",),
     ("ui-build-place", "ui-message-keys", "ui-score-panel", "ui-view-place"),
+    ("view-picture-again", "view-shadows-off"),
 )
 
 

@@ -61,7 +61,7 @@ ModelState::owner,ModelState::owner,130,CMemoryCache::DrawObjectPicture|CMemoryC
 ModelState::pieces,ModelState::pieces,130,CMemoryCache::DrawObjectPicture|CMemoryCache::DrawPieceEdges|CMemoryCache::DrawShadowShape|CMemoryCache::MeasureShadow|CMemoryCache::MergeIntoComposite|UnitTable::BuildObjectPicture|UnitTable::DrawLitPieces|UnitTable::DrawPieces
 ModelState::pos,ModelState::pos,127,CMemoryCache::DrawPieceEdges|CMemoryCache::DrawShadowShape|CMemoryCache::MeasureShadow|CMemoryCache::MergeIntoComposite|UnitTable::BuildObjectPicture|UnitTable::DrawLitPieces|UnitTable::DrawPieces
 ModelState::root,ModelState::root,126,CMemoryCache::DrawPieceEdges|CMemoryCache::DrawShadowShape|CMemoryCache::MeasureShadow|CMemoryCache::MergeIntoComposite|UnitTable::BuildObjectPicture|UnitTable::DrawLitPieces|UnitTable::DrawPieces
-ModelState::shadow,ModelState::shadow,83,CMemoryCache::BuildShadow|CMemoryCache::DrawObjectPicture|CMemoryCache::DrawPieceEdges|CMemoryCache::DrawShadowShape|CMemoryCache::MeasureShadow|CMemoryCache::MergeIntoComposite|UnitTable::BuildObjectPicture|UnitTable::DrawLitPieces|UnitTable::DrawPieces
+ModelState::shadow,ModelState::shadow,84,CMemoryCache::BuildShadow|CMemoryCache::DrawObjectPicture|CMemoryCache::DrawPieceEdges|CMemoryCache::DrawShadowShape|CMemoryCache::MeasureShadow|CMemoryCache::MergeIntoComposite|UnitTable::BuildObjectPicture|UnitTable::DrawLitPieces|UnitTable::DrawPieces
 Order::created,Order::created,5,DrawBuildFootprint|DrawPathAnim
 Order::flags_42,Order::flags_42,0,DrawWeaponCoverage
 Order::kind,Order::kind,6,DrawOrderOverlays|DrawWeaponCoverage
@@ -251,7 +251,7 @@ flags_2a44,flags_2a44,0,CountAllianceInHandleBattleRoomClick|CountAllianceInOpen
 flags_38d75,flags_38d75,132,UpdateCdCategoryByActivity
 g_emptyText,g_emptyText,13,??0StringRef@@QAE@PBD@Z|BuildScreenshotPath|SaveScreenshot
 g_explodedPieces,g_explodedPieces,132,DrawExplodedPieces|DrawExplosions
-g_lastPlaceHeight,g_lastPlaceHeight,2,GetBuildSiteHeight
+g_lastPlaceHeight,g_lastPlaceHeight,3,GetBuildSiteHeight
 g_missionOrderTableVec,g_missionOrderTableVec,8,DrawOrderOverlays|DrawWeaponCoverage
 g_missionOrderTableVec@src/orders/order_list.cpp,"g_missionOrderTableVec, second copy",0,DrawOrderOverlays
 g_quirks,g_quirks,0,OpenLogoSelectDialog

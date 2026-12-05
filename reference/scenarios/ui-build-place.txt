@@ -1,4 +1,4 @@
-# The commander's build menu: ARMSOLAR placed at two sites with Shift, then ARMWIN at a third.
+# The commander's build menu: ARMSOLAR placed at two sites with Shift, then ARMWIN at a third; ARMSOLAR picked again is refused at an invalid site (notoktobuild, tick 81), and the right button ends the order mode.
 game_seed 318
 crt_seed 1318
 view_seed 2318
@@ -30,3 +30,13 @@ input 52 mouse left up 96 187
 input 60 mouse move 464 380
 input 61 mouse left down 464 380
 input 62 mouse left up 464 380
+input 70 mouse move 32 187
+input 71 mouse left down 32 187
+input 72 mouse left up 32 187
+input 80 mouse move 384 240
+input 81 mouse left down 384 240
+input 82 mouse left up 384 240
+input 90 mouse move 400 300
+input 91 mouse right down 400 300
+input 92 mouse right up 400 300
+frames 22 26 33 36 62 72 82 92 95

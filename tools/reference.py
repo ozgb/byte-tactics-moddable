@@ -222,6 +222,8 @@ REPLAY_SUFFIX = "+commands"
 REPLAY_LEFT_OUT: dict[str, str] = {
     "view-speed": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the speed keys ask the driver "
                   "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1567)",
+    "ui-message-keys": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the options menu's slider asks the driver "
+                       "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1604)",
 }
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}

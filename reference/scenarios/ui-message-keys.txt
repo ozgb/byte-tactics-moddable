@@ -1,0 +1,58 @@
+# Arm commander on The Pass: Ctrl+D starts the self-destruct countdown and Ctrl+D ends it, which puts two of the commander's lines in the message log; a minimap drag moves the camera away, F3 three times steps through the log's units (the camera aims back at the commander), F12 empties the log and F3 then finds nothing; the options menu's GAME slider dragged to its end (21) sets the speed 20 and puts "Game Speed +10" in the log; 160 ticks.
+game_seed 5020
+crt_seed 6020
+view_seed 7020
+map The Pass
+start_positions fixed
+ticks 160
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+input 10 mouse move 384 240
+input 11 mouse left down 384 240
+input 12 mouse left up 384 240
+input 20 key down ctrl
+input 21 key down d
+input 22 key up d
+input 23 key up ctrl
+input 50 key down ctrl
+input 51 key down d
+input 52 key up d
+input 53 key up ctrl
+input 60 mouse move 40 40
+input 61 mouse left down 40 40
+input 62 mouse move 60 50
+input 63 mouse move 80 70
+input 64 mouse move 100 90
+input 65 mouse left up 100 90
+input 80 key down f3
+input 81 key up f3
+input 88 key down f3
+input 89 key up f3
+input 95 key down f3
+input 96 key up f3
+input 100 key down f12
+input 101 key up f12
+input 110 key down f3
+input 111 key up f3
+input 120 key down f2
+input 121 key up f2
+input 121.2 mouse move 61 248
+input 121.3 mouse left down 61 248
+input 121.4 mouse left up 61 248
+input 121.6 mouse move 61 249
+input 121.7 mouse left down 61 249
+input 121.8 mouse left up 61 249
+input 121.10 mouse move 200 159
+input 121.11 mouse left down 200 159
+input 121.13 mouse move 300 159
+input 121.15 mouse left up 300 159
+input 121.18 mouse move 61 392
+input 121.19 mouse left down 61 392
+input 121.20 mouse left up 61 392
+input 121.22 mouse move 62 434
+input 121.23 mouse left down 62 434
+input 121.24 mouse left up 62 434
+frames 25 55 66 82 90 97 102 112 125 140

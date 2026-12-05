@@ -166,7 +166,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | Build menu of a factory: +1, +5 with Shift, -1, -5 | ui-build-menu, ui-scroll-groups |
 | Build menu of a builder: sites placed, with Shift | ui-build-place |
 | Build menu of a builder: a site refused (notoktobuild), the right button ending the order mode | ui-build-place |
-| Build placement after the console's `view` command, with line of sight on | ui-view-place |
+| Build placement after the console's `view` command, with line of sight on: sites hidden from the viewer refused, a site the viewer sees and the controller has no eye on accepted on top of a unit | ui-view-place |
 | Minimap: a click scrolls, a drag scrolls, a click in an order mode orders | ui-left-click-orders, ui-right-click, ui-scroll-groups |
 | Scrolling by the screen edge and by the arrow keys | ui-scroll-groups |
 | Camera save (Ctrl+F5) and restore (F5), follow (`n`, `t`) | ui-scroll-groups |
@@ -397,7 +397,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-score-panel | The Pass | 3 | 300 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, and the options menu's game speed slider is dragged to 1 and Cancel puts the speed back to 10 with no `speed` record, in frames 117 to 290 |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
-| ui-view-place | The Pass | 2 | 130 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames |
+| ui-view-place | The Pass | 2 | 150 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames, then a site on a Core solar collector that the viewer sees and the controller has no eye on, which is accepted |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
 | view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |

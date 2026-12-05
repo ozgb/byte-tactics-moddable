@@ -174,7 +174,7 @@ class DiffTest(unittest.TestCase):
         b = bytearray(a)
         b[vb.header_size() + 7] = 1
         found = vb.first_difference(a, bytes(b))
-        self.assertEqual(found[0], "players[0].reserved")
+        self.assertEqual(found[0], "players[0].controllerAllied")
         pad = bytearray(a)
         pad[vb.header_size() + struct.calcsize("<8B4HIHH10f2I") + 0] = 0
         self.assertIsNone(vb.first_difference(a, bytes(pad)))

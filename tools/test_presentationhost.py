@@ -240,6 +240,28 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def scoped(self, name: str) -> tuple[set[tuple[str, ...]], set[str]]:
+        """The (battle, interface, frontend) item counts of the fixture's frames, and the kind and area of its fill and text items."""
+        run = play(name, TINY, display="all")
+        try:
+            rows, _ = gate.parse_scopes((run / "scopes.txt").read_text())
+            counts = {tuple(row.digests[scope][0] for scope in gate.DIGEST_SCOPES) for row in rows}
+            lines = [line.split() for line in (run / "displaylist.txt").read_text().splitlines()]
+            return counts, {" ".join(fields[:6]) for fields in lines if fields[0] in ("fill", "text")}
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_a_text_under_the_battle_view_clip_is_a_battle_item(self):
+        counts, items = self.scoped("text_under_battle_clip")
+        self.assertEqual(counts, {("3", "0", "0"), ("0", "0", "3")})
+        self.assertEqual(items, {"fill screen 200 100 210 110", "text screen 300 200 306 211", "text screen 300 220 306 231"})
+
+    def test_a_text_flush_with_the_clips_right_or_bottom_edge_is_no_item(self):
+        counts, items = self.scoped("text_at_clip_edge")
+        self.assertEqual(counts, {("2", "2", "0"), ("0", "0", "4")})
+        self.assertEqual(items, {"text screen 633 120 639 131", "text screen 320 436 326 447", "text screen 633 220 639 231",
+                                 "text screen 40 468 46 479"})
+
     def test_a_clip_past_the_target_draws_inside_it(self):
         for name in ("clip_past_target", "clip_past_target_blit_text"):
             run = play(name)
@@ -338,7 +360,8 @@ class Fixtures(unittest.TestCase):
         for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "long_surface_name_twice",
                                       "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
-                                      "refuse_surface_name_freed", *RAW, *UNLISTED_IMPORTS]:
+                                      "refuse_surface_name_freed", "text_under_battle_clip", "text_at_clip_edge", *RAW,
+                                      *UNLISTED_IMPORTS]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

@@ -78,6 +78,7 @@
 0x478790 UpdateSolarSystem
 0x478e80 OpenMissionBriefing
 0x47bd70 AnnounceForcesDestroyed
+0x47ea40 PickRandomReclaimableResourcesInRadius
 0x47f0c0 PlaySoundByIndex
 0x47f300 PlaySoundAt
 0x47f610 PlaySoundAtByName

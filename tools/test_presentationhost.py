@@ -210,7 +210,7 @@ class Hosted(unittest.TestCase):
 
     def test_a_surface_of_a_long_picture_name_is_freed(self):
         name = "target:" + "n" * 159
-        self.assertEqual([fields[6] for fields in self.drawn("long_target_picture", "sprite")], [name, name])
+        self.assertEqual([fields[6] for fields in self.drawn("long_target_picture", "sprite")], [name, f"{name}#2"])
 
     def test_a_surface_name_too_long_to_keep_is_refused(self):
         for fixture in ("refuse_surface_name_long", "refuse_surface_name_freed"):

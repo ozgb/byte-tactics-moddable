@@ -255,7 +255,7 @@ The simulation decides the radar bits; jamming clears them, and an ally's jammer
 the unit to build, the target and the place. The overlays of the selected units (build footprints, paths, range rings,
 weapon coverage) draw from them. A target not in `units` is drawn at its last seen place, which presentation keeps.
 An order's `y` is its `pos.y`, except that it is 0 when its kind is `Reclaim` or `VTOL_Reclaim`: the patrols that make
-those orders copy a height they never set, so it differs between runs. A `MobileBuild` or `VTOL_MobileBuild` order gives
+those orders copy a height they never set, so it differs between runs (#1613). A `MobileBuild` or `VTOL_MobileBuild` order gives
 its `y` (version 2.8): a build placed through the interface or by a scenario's `order ... build` writes the site's height,
 `boxStartHeight << 16`, so a module draws the order's trail from it (`view-bars-builds`), and a unit's command string and
 the computer player's scouts write 0. The trace leaves the `pos.y` of all four kinds out (`docs/trace-format.md`,

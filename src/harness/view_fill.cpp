@@ -266,6 +266,8 @@ static const unsigned char* s_mask;
 static unsigned s_maskWords;
 static const unsigned char* s_explored;
 static unsigned s_exploredSize;
+static const unsigned char* s_eye;
+static unsigned s_eyeSize;
 static int s_seaLevel;
 static const unsigned char* s_units;
 static unsigned s_poolCount;
@@ -467,6 +469,8 @@ static void FillPlayers(PlayerView* v)
             out->watching = (info[INFO_FLAGS] & INFO_WATCHING) != 0;
         }
         out->allied = viewer != 0 && viewer[PLAYER_ALLIED + i] != 0;
+        if (s_controller != s_viewer && s_controller < VIEW_MAX_PLAYERS)
+            out->controllerAllied = PlayerAt(s_controller)[PLAYER_ALLIED + i] != 0;
         out->rank = p[PLAYER_RANK];
         out->kills = R16(p, PLAYER_KILLS);
         out->losses = R16(p, PLAYER_LOSSES);
@@ -490,10 +494,12 @@ static void FillPlayers(PlayerView* v)
         memcpy(&out->totalEnergyProduced, p + PLAYER_ENERGY_PRODUCED, 8);
         memcpy(&out->metalWasted, p + PLAYER_METAL_WASTED, 8);
         memcpy(&out->energyWasted, p + PLAYER_ENERGY_WASTED, 8);
+        if (i == s_viewer || i == s_controller) {
+            out->metal = RF32(p, PLAYER_METAL);
+            out->energy = RF32(p, PLAYER_ENERGY);
+        }
         if (i != s_viewer)
             continue;
-        out->metal = RF32(p, PLAYER_METAL);
-        out->energy = RF32(p, PLAYER_ENERGY);
         out->metalIncome = RF32(p, PLAYER_METAL_INCOME);
         out->metalUsage = RF32(p, PLAYER_METAL_USAGE);
         out->energyIncome = RF32(p, PLAYER_ENERGY_INCOME);
@@ -608,24 +614,25 @@ static unsigned WeaponBuildPercent(const unsigned char* unit)
     return 0;
 }
 
-static void FillUnitMore(ViewUnitMore* more, const unsigned char* unit, int own)
+static void FillUnitMore(ViewUnitMore* more, const unsigned char* unit, int held)
 {
     unsigned k;
     for (k = 0; k < VIEW_WEAPON_SLOTS; k++) {
         const unsigned char* slot = unit + UNIT_WEAPONS + k * UNIT_WEAPON_STRIDE;
         more->weapons[k].reload = R16(slot, UNIT_SLOT_RELOAD);
         more->weapons[k].flags = slot[UNIT_SLOT_FLAGS];
-        if (own)
+        if (held)
             more->weapons[k].stockpile = slot[UNIT_SLOT_STOCKPILE];
     }
     more->nextCargo = (unsigned short)UnitIdPlusOne(UnitOf(RRef(unit, UNIT_CARGO_NEXT)));
 }
 
-static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
+static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit, int unseen)
 {
     unsigned owner = unit[UNIT_OWNER];
     unsigned flags = R32(unit, UNIT_FLAGS);
     int own = owner == s_viewer;
+    int held = own || owner == s_controller;
     const unsigned char* viewerRow = s_viewer < VIEW_MAX_PLAYERS ? PlayerAt(s_viewer) : 0;
     const unsigned char* carrier = UnitOf(RRef(unit, UNIT_CARRIER));
     const unsigned char* first = RRef(unit, UNIT_LIST);
@@ -643,10 +650,12 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
     if ((flags & UNIT_FLAG_SELECTABLE) != 0 && build == 0.0f && R32(unit, UNIT_HOLDOFF) == 0
         && (carrier == 0 || (R32(carrier, UNIT_FLAGS) & UNIT_FLAG_CARGO_SELECTABLE) != 0))
         relation |= VIEW_RELATION_SELECTABLE;
+    if (unseen)
+        relation |= VIEW_RELATION_UNSEEN;
     out->relation = (unsigned char)relation;
     out->ground = (flags & 3) == 1;
     flags &= ~(unsigned)(UNIT_FLAGS_SELECTION | UNIT_FLAGS_VISIT | UNIT_FLAGS_MENU);
-    if (!own)
+    if (!held)
         flags &= UNIT_FLAGS_MODE | UNIT_FLAGS_SONAR | UNIT_FLAG_ALIVE;
     out->flags = flags;
     out->activateFlags = unit[UNIT_ACTIVATE];
@@ -676,8 +685,8 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
         const unsigned char* motion = RRef(unit, UNIT_MOTION);
         out->moved = motion != 0 && R32(motion, MOTION_MOVING) != 0;
     }
-    FillUnitMore(ViewUnitMoreOf(v, out), unit, own);
-    if (own) {
+    FillUnitMore(ViewUnitMoreOf(v, out), unit, held);
+    if (held) {
         unsigned raw = R32(unit, UNIT_FLAGS);
         out->group = (unsigned char)R32(unit, UNIT_GROUP);
         out->weaponBuild = (unsigned char)WeaponBuildPercent(unit);
@@ -688,7 +697,8 @@ static void FillUnit(PlayerView* v, ViewUnit* out, const unsigned char* unit)
         out->fireOrder = (unsigned char)((raw >> 20) & 3);
         out->cloakOrder = (unsigned char)((raw >> 11) & 1);
     }
-    FillPieces(v, out, unit);
+    if (!unseen)
+        FillPieces(v, out, unit);
     if (owner == s_controller) {
         FillOrders(v, out, first);
         FillOrders2(v, out, RRef(unit, UNIT_LIST2));
@@ -733,18 +743,20 @@ static void FillUnits(PlayerView* v)
         const unsigned char* unit = UnitAt(i);
         const unsigned char* def;
         ViewUnit* out;
+        int unseen;
         if (R16(unit, UNIT_DEF_INDEX) == 0)
             continue;
         FillBlip(v, unit, radarEnabled);
         def = DefAt(R16(unit, UNIT_DEF_INDEX));
-        if (unit[UNIT_OWNER] != s_viewer && (def == 0 || !UnitDrawn(unit, def)))
+        unseen = unit[UNIT_OWNER] != s_viewer && (def == 0 || !UnitDrawn(unit, def));
+        if (unseen && unit[UNIT_OWNER] != s_controller)
             continue;
         out = ViewAddUnit(v);
         if (out == 0) {
             ViewHostFail("testmode: the view's units table is full\n");
             return;
         }
-        FillUnit(v, out, unit);
+        FillUnit(v, out, unit, unseen);
     }
 }
 
@@ -1344,6 +1356,8 @@ static void FillSight(PlayerView* v)
             if (s_explored != 0 && k < s_exploredSize && s_explored[k] != 0)
                 state = VIEW_SIGHT_IN_SIGHT;
         }
+        if (s_eye != 0 && k < s_eyeSize && s_eye[k] != 0)
+            state |= VIEW_SIGHT_CONTROLLER_EYE;
         v->sight[k] = (unsigned char)state;
     }
 }
@@ -1413,6 +1427,14 @@ void ViewFill(PlayerView* v)
         s_exploredSize = R32(viewer, PLAYER_EXPLORED_SIZE);
         if (s_explored == 0 || s_exploredSize > CELL_LIMIT)
             s_exploredSize = 0;
+    }
+    s_eye = 0;
+    s_eyeSize = 0;
+    if (s_controller != s_viewer && s_controller < VIEW_MAX_PLAYERS) {
+        s_eye = RRef(PlayerAt(s_controller), PLAYER_EXPLORED);
+        s_eyeSize = R32(PlayerAt(s_controller), PLAYER_EXPLORED_SIZE);
+        if (s_eye == 0 || s_eyeSize > CELL_LIMIT)
+            s_eyeSize = 0;
     }
     s_mask = RRef(s_game, GAME_VISIBILITY);
     width = R32(s_game, GAME_MAP_WIDTH);

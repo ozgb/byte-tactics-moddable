@@ -43166,18 +43166,22 @@ address,function,file,kind,target
 ,DisplayFrame,src/harness/harness.cpp,call,DlFrameEnd
 ,DisplayFrame,src/harness/harness.cpp,call,DlIsOn
 ,DisplayFrame,src/harness/harness.cpp,call,Fail
+,DisplayFrame,src/harness/harness.cpp,call,GameAt
 ,DisplayFrame,src/harness/harness.cpp,call,GameU32
 ,DisplayFrame,src/harness/harness.cpp,call,HarnessFrameEnd
 ,DisplayFrame,src/harness/harness.cpp,call,PrFrame
 ,DisplayFrame,src/harness/harness.cpp,call,PrHasView
 ,DisplayFrame,src/harness/harness.cpp,call,PrRecording
 ,DisplayFrame,src/harness/harness.cpp,call,PrScopes
+,DisplayFrame,src/harness/harness.cpp,call,PrSetDebugKeys
 ,DisplayFrame,src/harness/harness.cpp,call,PrSetInterfaceType
 ,DisplayFrame,src/harness/harness.cpp,call,ViewScanPoses
 ,DisplayFrame,src/harness/harness.cpp,call,sprintf
+,DisplayFrame,src/harness/harness.cpp,deref_read,*unsigned short
 ,DisplayFrame,src/harness/harness.cpp,function,
 ,DisplayFrame,src/harness/harness.cpp,global_read,interfaceStamped@DisplayFrame
 ,DisplayFrame,src/harness/harness.cpp,global_read,kFrameClockStepMs@src/harness/harness.cpp
+,DisplayFrame,src/harness/harness.cpp,global_read,s_debugKeys@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,s_displayAll@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,s_displayFrames@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,s_displaySteps@src/harness/harness.cpp
@@ -46032,6 +46036,7 @@ address,function,file,kind,target
 ,HarnessAfterStep,src/harness/harness.cpp,call,Fail
 ,HarnessAfterStep,src/harness/harness.cpp,call,MakeDirectoryPath
 ,HarnessAfterStep,src/harness/harness.cpp,call,SaveGameFile
+,HarnessAfterStep,src/harness/harness.cpp,call,TakeRanks
 ,HarnessAfterStep,src/harness/harness.cpp,call,UiEndOfTick
 ,HarnessAfterStep,src/harness/harness.cpp,call,VisitSharePackets
 ,HarnessAfterStep,src/harness/harness.cpp,call,fclose
@@ -46066,6 +46071,7 @@ address,function,file,kind,target
 ,HarnessBeforeStep,src/harness/harness.cpp,call,GameU32
 ,HarnessBeforeStep,src/harness/harness.cpp,call,IssueScriptedOrder
 ,HarnessBeforeStep,src/harness/harness.cpp,call,IssueScriptedSpawn
+,HarnessBeforeStep,src/harness/harness.cpp,call,LogCompactedRanks
 ,HarnessBeforeStep,src/harness/harness.cpp,call,PrInterfaceEvent
 ,HarnessBeforeStep,src/harness/harness.cpp,call,RunScriptedConsole
 ,HarnessBeforeStep,src/harness/harness.cpp,call,_stricmp
@@ -47823,6 +47829,15 @@ address,function,file,kind,target
 ,LodRaw_00481930,src/map/line_of_sight.cpp,function,
 ,Lod_00481930,src/map/line_of_sight.cpp,call,LodRaw_00481930
 ,Lod_00481930,src/map/line_of_sight.cpp,function,
+,LogCompactedRanks,src/harness/harness.cpp,call,GameU32
+,LogCompactedRanks,src/harness/harness.cpp,call,PlayerAt
+,LogCompactedRanks,src/harness/harness.cpp,call,fprintf
+,LogCompactedRanks,src/harness/harness.cpp,deref_read,*unsigned char
+,LogCompactedRanks,src/harness/harness.cpp,function,
+,LogCompactedRanks,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
+,LogCompactedRanks,src/harness/harness.cpp,global_read,s_ifaceOpen@src/harness/harness.cpp
+,LogCompactedRanks,src/harness/harness.cpp,global_read,s_stepEndRanks@src/harness/harness.cpp
+,LogCompactedRanks,src/harness/harness.cpp,global_read,s_stepEndRanksTaken@src/harness/harness.cpp
 ,LogDebris,src/harness/display_game.cpp,call,DisplayLogDebris
 ,LogDebris,src/harness/display_game.cpp,call,PointInRect
 ,LogDebris,src/harness/display_game.cpp,call,RdI
@@ -49342,6 +49357,8 @@ address,function,file,kind,target
 ,PrClose,src/harness/presentation_record.cpp,global_read,s_soundHash@src/harness/presentation_record.cpp
 ,PrClose,src/harness/presentation_record.cpp,global_write,s_bin@src/harness/presentation_record.cpp
 ,PrClose,src/harness/presentation_record.cpp,global_write,s_scopes@src/harness/presentation_record.cpp
+,PrDebugKeysEvent,src/harness/presentation_record.cpp,call,PrHostEvent
+,PrDebugKeysEvent,src/harness/presentation_record.cpp,function,
 ,PrEvent,src/harness/presentation_record.cpp,call,Fail
 ,PrEvent,src/harness/presentation_record.cpp,call,operator=
 ,PrEvent,src/harness/presentation_record.cpp,deref_read,*ViewMessage
@@ -49411,6 +49428,14 @@ address,function,file,kind,target
 ,PrGrow,src/harness/presentation_record.cpp,function,
 ,PrHasView,src/harness/presentation_record.cpp,function,
 ,PrHasView,src/harness/presentation_record.cpp,global_read,s_hasView@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,call,Fail
+,PrHostEvent,src/harness/presentation_record.cpp,function,
+,PrHostEvent,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_read,s_inputCount@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputA@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,call,Fail
 ,PrInput,src/harness/presentation_record.cpp,function,
 ,PrInput,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
@@ -49419,14 +49444,8 @@ address,function,file,kind,target
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,call,Fail
+,PrInterfaceEvent,src/harness/presentation_record.cpp,call,PrHostEvent
 ,PrInterfaceEvent,src/harness/presentation_record.cpp,function,
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_read,s_inputCount@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputA@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,function,
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_cur@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_curSize@src/harness/presentation_record.cpp
@@ -49516,8 +49535,13 @@ address,function,file,kind,target
 ,PrScopes,src/harness/presentation_record.cpp,global_read,s_soundHash@src/harness/presentation_record.cpp
 ,PrScopes,src/harness/presentation_record.cpp,global_write,s_soundCount@src/harness/presentation_record.cpp
 ,PrScopes,src/harness/presentation_record.cpp,global_write,s_soundHash@src/harness/presentation_record.cpp
+,PrSetDebugKeys,src/harness/presentation_record.cpp,call,Fail
+,PrSetDebugKeys,src/harness/presentation_record.cpp,call,fputc
+,PrSetDebugKeys,src/harness/presentation_record.cpp,call,fseek
+,PrSetDebugKeys,src/harness/presentation_record.cpp,function,
+,PrSetDebugKeys,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,call,Fail
-,PrSetInterfaceType,src/harness/presentation_record.cpp,call,Put32
+,PrSetInterfaceType,src/harness/presentation_record.cpp,call,fputc
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,call,fseek
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,function,
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
@@ -50348,6 +50372,7 @@ address,function,file,kind,target
 ,RunScriptedConsole,src/harness/harness.cpp,call,GameAt
 ,RunScriptedConsole,src/harness/harness.cpp,call,GetCellFeature
 ,RunScriptedConsole,src/harness/harness.cpp,call,GetMapCell
+,RunScriptedConsole,src/harness/harness.cpp,call,PrDebugKeysEvent
 ,RunScriptedConsole,src/harness/harness.cpp,call,WorldPosition
 ,RunScriptedConsole,src/harness/harness.cpp,call,_stricmp
 ,RunScriptedConsole,src/harness/harness.cpp,call,memcpy
@@ -51221,6 +51246,11 @@ address,function,file,kind,target
 ,TakeFrame,src/network/packets.cpp,field_read,Frame::tick
 ,TakeFrame,src/network/packets.cpp,field_read,FrameQueue::buffer
 ,TakeFrame,src/network/packets.cpp,function,
+,TakeRanks,src/harness/harness.cpp,call,PlayerAt
+,TakeRanks,src/harness/harness.cpp,deref_read,*unsigned char
+,TakeRanks,src/harness/harness.cpp,function,
+,TakeRanks,src/harness/harness.cpp,global_write,s_stepEndRanks@src/harness/harness.cpp
+,TakeRanks,src/harness/harness.cpp,global_write,s_stepEndRanksTaken@src/harness/harness.cpp
 ,TdfFieldVector::DestroyAll,src/util/tdf_4c54f0.cpp,call,TdfField::~TdfField
 ,TdfFieldVector::DestroyAll,src/util/tdf_4c54f0.cpp,call,operator delete
 ,TdfFieldVector::DestroyAll,src/util/tdf_4c54f0.cpp,field_read,std::vector<TdfField>::_First

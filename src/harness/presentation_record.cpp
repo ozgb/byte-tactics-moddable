@@ -14,7 +14,7 @@ enum {
     PR_MODE_SAME = 3,
     PR_MATCH_LOADED = 1,
     PR_MATCH_ENDED = 2,
-    PR_VERSION = 3,
+    PR_VERSION = 4,
     PR_MAP_BYTES = 256,
     PR_DIFFICULTY_AT = 6,
     PR_FROM_SAVE_AT = 20,
@@ -22,7 +22,9 @@ enum {
     PR_PAGE_COUNT_AT = 292,
     PR_PAGE_BITS_AT = 296,
     PR_PAGE_BITS_MAX = 5001,
+    PR_DEBUG_KEYS_AT = 289,
     PR_INTERFACE_KIND = 9,
+    PR_DEBUG_KEYS_KIND = 10,
     PR_MAX_INPUTS = 256,
     PR_MAX_EVENTS = 16 * VIEW_MAX_MESSAGES,
     PR_RUN_GAP = 8
@@ -181,7 +183,20 @@ void PrSetInterfaceType(int type)
         Fail("testmode: cannot update the header of presentation.bin\n");
         return;
     }
-    Put32((unsigned)type);
+    fputc((unsigned char)type, s_bin);
+    if (fseek(s_bin, 0, SEEK_END) != 0)
+        Fail("testmode: cannot update the header of presentation.bin\n");
+}
+
+void PrSetDebugKeys(int on)
+{
+    if (s_bin == NULL)
+        return;
+    if (fseek(s_bin, PR_DEBUG_KEYS_AT, SEEK_SET) != 0) {
+        Fail("testmode: cannot update the header of presentation.bin\n");
+        return;
+    }
+    fputc(on != 0, s_bin);
     if (fseek(s_bin, 0, SEEK_END) != 0)
         Fail("testmode: cannot update the header of presentation.bin\n");
 }
@@ -207,7 +222,7 @@ void PrSetPageBits(const ViewPageBit* bits, unsigned count)
         Fail("testmode: cannot update the header of presentation.bin\n");
 }
 
-void PrInterfaceEvent(int type)
+static void PrHostEvent(int kind, int a)
 {
     if (s_bin == NULL)
         return;
@@ -215,10 +230,20 @@ void PrInterfaceEvent(int type)
         Fail("testmode: more input events in a frame than the presentation recording holds\n");
         return;
     }
-    s_inputKind[s_inputCount] = PR_INTERFACE_KIND;
-    s_inputA[s_inputCount] = type;
+    s_inputKind[s_inputCount] = kind;
+    s_inputA[s_inputCount] = a;
     s_inputB[s_inputCount] = 0;
     s_inputCount++;
+}
+
+void PrInterfaceEvent(int type)
+{
+    PrHostEvent(PR_INTERFACE_KIND, type);
+}
+
+void PrDebugKeysEvent(int on)
+{
+    PrHostEvent(PR_DEBUG_KEYS_KIND, on != 0);
 }
 
 static void PutHash(unsigned __int64 h)

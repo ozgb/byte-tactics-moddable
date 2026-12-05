@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-05T17:41:06+00:00",
- "interfaces": 171,
+ "generated": "2026-12-05T18:41:08+00:00",
+ "interfaces": 172,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 92,
+   "done": 93,
    "total": 96
   },
   "180": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "14 of 15 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -778,20 +778,27 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 14,
-    "open": []
+    "total": 15,
+    "open": [
+     {
+      "number": 1637,
+      "title": "Fix: Keep a module's text in the battle view",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1637",
+      "claimed": true
+     }
+    ]
    },
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "38ec7a7",
-     "round": 39,
-     "at": "2026-12-05T08:36:40Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7435013434"
+     "head": "b3b7fac",
+     "round": 40,
+     "at": "2026-12-05T18:29:34Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7443172258"
     },
     "completeness": {
      "head": "d7558bb",
@@ -842,7 +849,14 @@
     "total": 6,
     "open": []
    },
-   "blocked_by": [],
+   "blocked_by": [
+    {
+     "number": 1287,
+     "title": "Spec: Write the battle view spec for btm",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
+     "claimed": true
+    }
+   ],
    "progress": {
     "source-review": {
      "head": "ee430a8",
@@ -1105,21 +1119,7 @@
    "number": 1628,
    "title": "Kit: give presentation the controller's units",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1628",
-   "claimed": false,
-   "blocked_by": []
-  },
-  {
-   "number": 1632,
-   "title": "Kit: host facts the in-game interface reads",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1632",
-   "claimed": false,
-   "blocked_by": []
-  },
-  {
-   "number": 1633,
-   "title": "Kit: stamp calls made before a frame's tick",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1633",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   }
  ]

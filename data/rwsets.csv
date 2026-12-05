@@ -44646,6 +44646,7 @@ address,function,file,kind,target
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::color
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::commanderKills
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::commanderLosses
+,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::controllerAllied
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::displayTimer
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::energy
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::energyCapacity
@@ -44669,6 +44670,7 @@ address,function,file,kind,target
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::watching
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayerName::name
 ,FillPlayers,src/harness/view_fill.cpp,function,
+,FillPlayers,src/harness/view_fill.cpp,global_read,s_controller@src/harness/view_fill.cpp
 ,FillPlayers,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
 ,FillProjectiles,src/harness/view_fill.cpp,call,InSightAt
 ,FillProjectiles,src/harness/view_fill.cpp,call,R16
@@ -44729,6 +44731,8 @@ address,function,file,kind,target
 ,FillSight,src/harness/view_fill.cpp,function,
 ,FillSight,src/harness/view_fill.cpp,global_read,s_explored@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_exploredSize@src/harness/view_fill.cpp
+,FillSight,src/harness/view_fill.cpp,global_read,s_eye@src/harness/view_fill.cpp
+,FillSight,src/harness/view_fill.cpp,global_read,s_eyeSize@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_mask@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_maskWords@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
@@ -44804,6 +44808,7 @@ address,function,file,kind,target
 ,FillUnits,src/harness/view_fill.cpp,call,ViewHostFail
 ,FillUnits,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,FillUnits,src/harness/view_fill.cpp,function,
+,FillUnits,src/harness/view_fill.cpp,global_read,s_controller@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_poolCount@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_units@src/harness/view_fill.cpp
@@ -52437,8 +52442,11 @@ address,function,file,kind,target
 ,ViewFill,src/harness/view_fill.cpp,call,ViewSetGrid
 ,ViewFill,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,ViewFill,src/harness/view_fill.cpp,function,
+,ViewFill,src/harness/view_fill.cpp,global_read,s_controller@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_explored@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_exploredSize@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_read,s_eye@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_read,s_eyeSize@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_gridHeight@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_gridWidth@src/harness/view_fill.cpp
@@ -52448,6 +52456,8 @@ address,function,file,kind,target
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_defs@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_explored@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_exploredSize@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_write,s_eye@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_write,s_eyeSize@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_game@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_gridHeight@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_gridWidth@src/harness/view_fill.cpp

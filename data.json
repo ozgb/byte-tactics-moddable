@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-05T05:41:06+00:00",
- "interfaces": 167,
+ "generated": "2026-12-05T06:41:07+00:00",
+ "interfaces": 168,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -798,6 +798,13 @@
      "round": 5,
      "at": "2026-12-04T16:23:36Z",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7417340344"
+    },
+    "gate": {
+     "head": "f36cc0e",
+     "equal": 100,
+     "of": 127,
+     "at": "2026-12-05T05:41:59Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7432817702"
     }
    }
   },
@@ -1064,12 +1071,33 @@
    "number": 1588,
    "title": "Spec: host-display keeps a shadow 3.1c can remake",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1588",
+   "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1613,
+   "title": "Fix: Zero the reclaim patrol's unset position",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1613",
    "claimed": false,
    "blocked_by": [
     {
-     "number": 1590,
-     "title": "Add: Mark a shadow made again in the display list",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1590",
+     "number": 1604,
+     "title": "Presentation: Store the in-game interface's gaps",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1604",
+     "claimed": true
+    }
+   ]
+  },
+  {
+   "number": 1614,
+   "title": "Harness: console lines move the hover feature",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1614",
+   "claimed": false,
+   "blocked_by": [
+    {
+     "number": 1604,
+     "title": "Presentation: Store the in-game interface's gaps",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1604",
      "claimed": true
     }
    ]

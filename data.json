@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T03:41:05+00:00",
+ "generated": "2026-12-05T04:41:06+00:00",
  "interfaces": 167,
  "core_pin": 64,
  "milestones": {
@@ -748,8 +748,8 @@
    "id": "battle",
    "label": "Battle view",
    "group": "presentation",
-   "kit": "partial",
-   "kit_note": "13 of 14 kit prerequisites closed",
+   "kit": "ready",
+   "kit_note": "presentation gate",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -778,19 +778,12 @@
      "live": true
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
     "total": 14,
-    "open": [
-     {
-      "number": 1600,
-      "title": "Gate: Fix the use after free in the display replay",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1600",
-      "claimed": true
-     }
-    ]
+    "open": []
    },
    "blocked_by": [],
    "progress": {

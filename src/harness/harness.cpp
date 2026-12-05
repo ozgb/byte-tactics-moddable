@@ -5823,7 +5823,8 @@ int ViewHostOrderDrawMask(unsigned kind)
 
 int ViewHostOrderPosYUnset(const unsigned char* order)
 {
-    return OrderPosYUnset((unsigned)order);
+    const char* name = OrderKindName((unsigned)order);
+    return name != NULL && (strcmp(name, "Reclaim") == 0 || strcmp(name, "VTOL_Reclaim") == 0);
 }
 
 const ViewWeaponsReport* ViewHostWeaponsReport(void)

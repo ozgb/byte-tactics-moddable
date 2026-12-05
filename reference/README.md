@@ -149,12 +149,16 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | A factory in a control group: the unit it builds joins | ui-scroll-groups |
 | Build menu of a factory: +1, +5 with Shift, -1, -5 | ui-build-menu, ui-scroll-groups |
 | Build menu of a builder: sites placed, with Shift | ui-build-place |
+| Build menu of a builder: a site refused (notoktobuild), the right button ending the order mode | ui-build-place |
+| Build placement after the console's `view` command, with line of sight on | ui-view-place |
 | Minimap: a click scrolls, a drag scrolls, a click in an order mode orders | ui-left-click-orders, ui-right-click, ui-scroll-groups |
 | Scrolling by the screen edge and by the arrow keys | ui-scroll-groups |
 | Camera save (Ctrl+F5) and restore (F5), follow (`n`, `t`) | ui-scroll-groups |
 | Ctrl selection keys: C (commander), Z (same types), A (idle), S (visible), V (a category) | ui-scroll-groups |
 | Pause and resume (the Pause key) | ui-dialogs |
 | The options menu (F2): the interface type (the option the tick reads) and the text lines, saved with OK | ui-dialogs |
+| The options menu's game speed slider at its end (21): the speed 20 and "Game Speed +10" | ui-message-keys |
+| The message log's keys: F3 aims the camera at the next message's unit, F12 empties the log | ui-message-keys |
 | The exit menu: Cancel, Exit Game with No and with Yes (PLAYERS_LEAVE_GAME) | ui-dialogs |
 | The debug hotkeys `=` and `]` (F11, with `debug_keys 1`) | ui-debug-keys |
 | The share dialog of game type 3 (`h`): metal, energy, the selected units and the map | ui-share-chat |
@@ -360,7 +364,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | trio-etorrep-glacier | Etorrep Glacier | 3 | 3600 | Three Core players on Etorrep Glacier, random start positions, two minutes |
 | ui-antinuke-range | The Pass | 2 | 3620 | A human Core anti-nuke builds one missile and is selected: the minimap draws its coverage as a dashed circle (`circle_dashed`) |
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
-| ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`) |
+| ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
 | ui-debug-keys | The Pass | 2 | 80 | Scripted debug mode (F11, `debug_keys 1`) and its hotkeys: `=` fills every player's stores, `]` makes the unit under the cursor forget its attacker, the frame rate in frames |
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
@@ -368,8 +372,10 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
+| ui-message-keys | The Pass | 2 | 160 | Two of the commander's lines in the message log (self-destruct started and ended), F3 three times (the camera aims at the commander), F12 empties the log, and the options menu's game speed slider dragged to its end (speed 20, "Game Speed +10"), in frames |
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
+| ui-view-place | The Pass | 2 | 130 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
 | view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
@@ -502,9 +508,11 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
+| ui-message-keys | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-view-place | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |

@@ -629,9 +629,11 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
+| ui-message-keys | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-view-place | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
@@ -699,11 +701,12 @@ holds an interface event the table does not list.
 
 The speed keys and the options menu's slider publish no event either. `+` and `=` ask for the game speed one above the
 current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
-the slider of the options menu (F2) asks for its value, 1 at the least. Each asks the driver with `InterfaceCalls.Speed`
+the slider of the options menu (F2) asks for its value, 1 at the least and 20 at the most. Each asks the driver with `InterfaceCalls.Speed`
 (`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
 the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
 keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
-slider's request prints none, since the slider sets the speed before it asks. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
+slider's request prints none, since the slider sets the speed before it asks, except at its end (21), which prints the line
+for 20 ("Game Speed +10"). `ui-dialogs` moves the slider, `ui-message-keys` drags it to its end, and `view-speed` presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

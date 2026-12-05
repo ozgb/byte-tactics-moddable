@@ -162,6 +162,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The exit menu: Cancel, Exit Game with No and with Yes (PLAYERS_LEAVE_GAME) | ui-dialogs |
 | The score option (F4, code 229): the score panel slides up and down; a defeated player's place closed with the panel up (PLAYERS_COMPACT_RANKS) | ui-score-panel |
 | Build menu pages: the `.` and `,` characters and the NEXT and PREV buttons (`nextbuildmenu`) | ui-score-panel |
+| The options menu's Cancel after a slider move: the speed back with no `speed` record | ui-score-panel |
 | The debug hotkeys `=` and `]` (F11, with `debug_keys 1`) | ui-debug-keys |
 | The share dialog of game type 3 (`h`): metal, energy, the selected units and the map | ui-share-chat |
 | The chat line (Enter): a message | ui-share-chat |
@@ -376,7 +377,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
 | ui-message-keys | The Pass | 2 | 160 | Two of the commander's lines in the message log (self-destruct started and ended), F3 three times (the camera aims at the commander), F12 empties the log, and the options menu's game speed slider dragged to its end (speed 20, "Game Speed +10"), in frames |
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
-| ui-score-panel | The Pass | 3 | 280 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, in frames 117 to 263 |
+| ui-score-panel | The Pass | 3 | 300 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, and the options menu's game speed slider is dragged to 1 and Cancel puts the speed back to 10 with no `speed` record, in frames 117 to 290 |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
 | ui-view-place | The Pass | 2 | 130 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
@@ -807,7 +808,8 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,096 ticks of the 402,667 that the suite's 131 scenarios play (10.7%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 43,116 ticks of the 402,687 that the suite's 131 scenarios play (10.7%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -868,7 +870,7 @@ shots with line of sight off, a shell in colour 1), `view-bars-builds` 113 (drag
 hit point bars in other colours and of width 0) and `view-speed` 30 (the speed keys and the status panel at another speed).
 `view-steps-pieces` and `view-pause-pieces` add none and stay out.
 
-`ui-message-keys` and `ui-score-panel` (#1604) are in it by hand, 440 ticks together. On the coverage build
+`ui-message-keys` and `ui-score-panel` (#1604) are in it by hand, 460 ticks together. On the coverage build
 `ui-message-keys` adds 61 lines to the other 56 (the slider at its end, the message log's keys and the camera aimed at a
 message's unit) and `ui-score-panel` 145 to those 57 (the score panel, the ranks closed after a defeat and the build menu's
 page steps). `ui-view-place` adds 5 and stays out.

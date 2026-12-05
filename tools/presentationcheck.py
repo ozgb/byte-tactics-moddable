@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "PictureFromTarget", "Cursor"}
-INTERFACE_EXTRA = {"Pause", "Console", "StartMatch"}
+INTERFACE_EXTRA = {"Pause", "Console", "StartMatch", "RestoreSpeed"}
 NOT_IN_CSV = {"pixels", "cargo"}
 HOST_INPUT = {"INTERFACE_TYPE"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}

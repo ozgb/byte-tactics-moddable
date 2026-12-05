@@ -575,6 +575,13 @@ void PhInterfaceSpeed(int speed)
     s_sinks->UiSpeed(s_frameTick, speed);
 }
 
+void PhInterfaceRestoreSpeed(int speed)
+{
+    char text[80];
+    sprintf(text, "testpresent: RestoreSpeed(%d)\n", speed);
+    s_sinks->Log(text);
+}
+
 void PhInterfaceConsole(const char* line)
 {
     char shown[512];

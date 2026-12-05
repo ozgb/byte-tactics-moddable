@@ -702,14 +702,13 @@ holds an interface event the table does not list.
 
 The speed keys and the options menu's slider publish no event either. `+` and `=` ask for the game speed one above the
 current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
-the slider of the options menu (F2) asks for its value, 1 at the least and 20 at the most. Each asks the driver with `InterfaceCalls.Speed`
+and the game speed slider of the options menu (F2) asks for its value as below. Each asks the driver with `InterfaceCalls.Speed`
 (`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
 the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
-keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
-slider's request prints none, since the slider sets the speed to its value before it asks, except at its end (21): it sets 21
-and then asks for 20, so the line `Game Speed  +10` is printed and the record is `speed 20`. `ui-dialogs` opens the options
-menu's Interface screen, which runs the slider's handler and asks for the current speed (10), `ui-message-keys` drags the
-slider to its end, and `view-speed` presses the keys.
+keys' request changes the speed, and when the view's `gameSpeed` changes to a speed that neither its `Speed` nor its
+`RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271). `ui-dialogs` opens the Interface screen
+without moving the slider (its one record, `speed 10`), `ui-message-keys` drags the slider to its end, and `view-speed`
+presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

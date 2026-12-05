@@ -237,10 +237,8 @@ and the module does not send it.
 paces the driver and no tick reads it, so, like `Pause`, it is a request and not an event. The driver clamps it to 1 to 20, sets
 the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`) for the next frame and tells the other machines, and writes no
 chat line. The module prints the "Game Speed" line itself: when the keys' request changes the speed, and when the view's
-`gameSpeed` changes without its asking (another machine's change). The slider's request prints none, since the slider sets
-the speed to its value before it asks, except at its end (21): there the slider sets 21 and then asks for 20, which differs, so
-the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The options menu's Interface
-screen runs the slider's handler when it opens, so it asks for the current speed then (`ui-dialogs`, frame 36). The host writes the UI log's `speed` record from the call, stamped with the tick of the frame.
+`gameSpeed` changes to a speed that neither its `Speed` nor its `RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271).
+`ui-dialogs` opens the Interface screen (frame 36), so its one `speed` record asks for the speed it has, 10. The host writes the UI log's `speed` record from `Speed`, stamped with the tick of the frame, and nothing for `RestoreSpeed`.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's

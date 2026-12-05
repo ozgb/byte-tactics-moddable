@@ -174,7 +174,8 @@
       "Pause": [["int"], "void"],
       "Console": [["linear"], "void"],
       "StartMatch": [["linear"], "int"],
-      "Speed": [["int"], "void"]
+      "Speed": [["int"], "void"],
+      "RestoreSpeed": [["int"], "void"]
     },
     "los_radar": {
       "GetMapCell": [["int", "int"], "block"],
@@ -1572,7 +1573,8 @@
           "Pause": [["int"], "void"],
           "Console": [["linear"], "void"],
           "StartMatch": [["linear"], "int"],
-          "Speed": [["int"], "void"]
+          "Speed": [["int"], "void"],
+          "RestoreSpeed": [["int"], "void"]
         },
         "commands": {
           "Send": [["linear", "int"], "void"]

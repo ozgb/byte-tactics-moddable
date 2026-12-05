@@ -494,6 +494,8 @@ struct InterfaceCalls {
     int (__stdcall* StartMatch)(const PresentationMatch* match);
     // Asks the driver to set the game speed (1 to 20, 10 the normal speed); the driver clamps it to that range, sets the view's gameSpeed and effectiveGameSpeed from the next frame and tells the other machines, and writes no chat line: the module prints its own (docs/commands.md, section 8). The host writes the UI log's speed record with the value asked for.
     void (__stdcall* Speed)(int speed);
+    // Sets the game speed back to speed (1 to 20) as the options menu's Cancel does: as Speed, but with no speed record, no chat line and nothing told to the other machines.
+    void (__stdcall* RestoreSpeed)(int speed);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

@@ -143,7 +143,7 @@ scenario's run has finished, must give the scenario's stored traces, and its int
 stored file. Its lines follow the scenario lines, with `<K> of <N> runs from commands.txt equal` after the total. A
 scenario of `REPLAY_LEFT_OUT` (in `tools/reference.py`, each with its reason) has its run reported as `left`: its
 records are judged, its traces are not, and it neither stops the other runs nor keeps its trace; an entry whose run
-is equal fails until it is removed. The lines of the event kind that `COMMANDS_LEFT_OUT` names for a scenario are left out of its interface records, in both of its runs, and reported as `left` (`ui-score-panel`, `PLAYERS_COMPACT_RANKS`, #1614); an entry whose run has none fails until it is removed. A run from `commands.txt` that differs gets no tracediff, since the reference
+is equal fails until it is removed. The lines of the event kind that `COMMANDS_LEFT_OUT` names for a scenario are left out of its interface records, in both of its runs, and reported as `left`; an entry whose run has none fails until it is removed. A run from `commands.txt` that differs gets no tracediff, since the reference
 build has no such run: compare its kept trace with the scenario's own (`tools/tracediff.py --traces`). Only a plain
 `--check` (with or without `--tier`, `--both-modes`, `--poison` or `--end-of-tick`) plays them.
 

@@ -228,12 +228,8 @@ REPLAY_LEFT_OUT: dict[str, str] = {
                   "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1567)",
     "ui-message-keys": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the options menu's slider asks the driver "
                        "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1604)",
-    "ui-score-panel": "Player.rank: 3.1c's score panel lowers the ranks itself and the reference logs no PLAYERS_COMPACT_RANKS, "
-                      "so the run from commands.txt never compacts them (#1614)",
 }
-COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {
-    "ui-score-panel": ("PLAYERS_COMPACT_RANKS", "3.1c's score panel lowers the ranks itself and the reference logs no event for it (#1614)"),
-}
+COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {}
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}
 DISPLAY_LOGS: dict[str, str | None] = {}

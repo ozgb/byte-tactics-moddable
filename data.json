@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T07:41:06+00:00",
+ "generated": "2026-12-05T08:41:05+00:00",
  "interfaces": 169,
  "core_pin": 64,
  "milestones": {
@@ -788,10 +788,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "d7558bb",
-     "round": 35,
-     "at": "2026-12-05T06:55:30Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7433734109"
+     "head": "38ec7a7",
+     "round": 39,
+     "at": "2026-12-05T08:36:40Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7435013434"
     },
     "completeness": {
      "head": "d7558bb",
@@ -984,7 +984,7 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": 97,
-   "impl": "built",
+   "impl": "building",
    "active": true,
    "issue": {
     "number": 1291,
@@ -994,6 +994,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 115,
+     "title": "Implementer: impl/host-display-v168",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/115",
+     "live": true
+    },
     {
      "number": 114,
      "title": "Docs: Pin host-display to v168 and add r",
@@ -1013,13 +1020,6 @@
      "title": "Update: State the 32-bit wrap and raster-made",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/83",
-     "live": false
-    },
-    {
-     "number": 78,
-     "title": "Implementer: impl/host-display",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/78",
      "live": false
     }
    ],
@@ -1101,6 +1101,13 @@
      "claimed": true
     }
    ]
+  },
+  {
+   "number": 1620,
+   "title": "Docs: Four kit sentences the data contradicts",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1620",
+   "claimed": true,
+   "blocked_by": []
   }
  ]
 }

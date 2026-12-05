@@ -114,6 +114,7 @@
 0x491b60 ShutdownIngameSystems
 0x4933e0 GiveSelectedUnitsToPlayer
 0x4934b0 HandleShareDialogEvent
+0x4948e0 DrawScorePanel
 0x495230 UpdateFramePacing
 0x495490 RunGameSteps
 0x4956c0 HandleDebugHotkey
@@ -124,6 +125,10 @@
 0x49be60 DrawProjectiles
 0x49e830 GameMain
 0x49f6c0 PlayWavFromDisk
+0x4a30c0 ResetListBox
+0x4a3780 HandleListBoxInput
+0x4a6ae0 HandleButtonInput
+0x4a81e0 RenderLayer
 0x4a9fd0 UpdateMenu
 0x4aa850 SetCurrentGuiContext
 0x4b5cc0 WindowProc

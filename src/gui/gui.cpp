@@ -2349,7 +2349,6 @@ struct Pad_a2e40_3 { int field; };
 struct Pad_a2e40_4 { int field; };
 extern int Pad_a2e40_e0;
 extern int Pad_a2e40_e1;
-extern int Pad_a2e40_e2;
 
 // FUNCTION: 0x4a2e40
 void __stdcall SetListBoxScrollByName(Dialog_4a2e40* param_1, char* param_2, int param_3) {
@@ -2449,6 +2448,7 @@ void __stdcall SetFont(int id);
 int GetFontHeight();
 char* __stdcall GetGafFrame(void* glyphs, int c);
 unsigned int __cdecl GetTicks();
+unsigned int __stdcall HarnessMenuTicks(unsigned int live);
 // FUNCTION: 0x4a30c0
 void __stdcall ResetListBox(Dialog_004a04f0* obj, int index)
 {
@@ -2478,7 +2478,7 @@ void __stdcall ResetListBox(Dialog_004a04f0* obj, int index)
     }
     int h = e->height;
     e->height = h - h % (step + 2);
-    e->u.list.sortKey = GetTicks();
+    e->u.list.sortKey = HarnessMenuTicks(GetTicks());
 }
 void* __cdecl GameAllocIgnoreTag(const char* name, unsigned int size);
 char* __stdcall SkipTextLines(char* text, int n);
@@ -3011,8 +3011,8 @@ ret1:
         }
         obj->changed = 1;
     } else if (point.y < r.y0) {
-        if (me->u.list.firstRow > 0 && me->u.list.sortKey < (int)GetTicks()) {
-            me->u.list.sortKey = GetTicks() + 2;
+        if (me->u.list.firstRow > 0 && me->u.list.sortKey < (int)HarnessMenuTicks(GetTicks())) {
+            me->u.list.sortKey = HarnessMenuTicks(GetTicks()) + 2;
             if (me->u.list.selected > me->u.list.firstRow)
                 me->u.list.selected = me->u.list.firstRow;
             me->u.list.firstRow--;
@@ -3030,8 +3030,8 @@ ret1:
             goto finish;
         }
     } else if (point.y > r.y1) {
-        if (me->u.list.firstRow < me->u.list.maxFirstRow && me->u.list.sortKey < (int)GetTicks()) {
-            me->u.list.sortKey = GetTicks() + 2;
+        if (me->u.list.firstRow < me->u.list.maxFirstRow && me->u.list.sortKey < (int)HarnessMenuTicks(GetTicks())) {
+            me->u.list.sortKey = HarnessMenuTicks(GetTicks()) + 2;
             me->u.list.firstRow++;
             me->u.list.selected = me->u.list.firstRow + step - 1;
             if (me->u.list.field_c2 != 0) {
@@ -5043,9 +5043,9 @@ int __stdcall HandleButtonInput(Gui* obj, int index, int param_3)
         }
         // Keep this if / else-if / else chain: it gives the original block layout.
         if (entry->status != 0 && (entry->attribs & 0x2000)) {
-            if (DAT_0051fbb0 == GetTicks())
+            if (DAT_0051fbb0 == HarnessMenuTicks(GetTicks()))
                 goto fail;
-            DAT_0051fbb0 = GetTicks();
+            DAT_0051fbb0 = HarnessMenuTicks(GetTicks());
             if (DAT_0051fbac > 0) {
                 DAT_0051fbac -= 1;
                 return 0;
@@ -5979,7 +5979,7 @@ int __stdcall RenderLayer(Gui* menu, unsigned int flags)
                         fh = GetGafFrame(g_guiContext->language->glyphs, 0x49)->height + 2;
                     int hh = base[i].height;
                     base[i].height = (short)(hh - ((int)base[i].height) % (fh + 2));
-                    base[i].u.list.sortKey = GetTicks();
+                    base[i].u.list.sortKey = HarnessMenuTicks(GetTicks());
                 }
                 if (force || (flags & 0x40))
                     DrawListBox(menu, i);
@@ -6137,6 +6137,7 @@ static inline Gadget* entry_at(Gui* obj, int index)
 // Note: the upper clamp still uses field_136 - 1, as the copy-paste source of
 // this function did, even though this side scrolls the other way.
 
+struct Pad_a9780_0 { int field; };
 // FUNCTION: 0x4a9780
 void __stdcall IncrementKnobPos(Gui* obj, int index)
 {

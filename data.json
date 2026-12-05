@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T16:41:05+00:00",
+ "generated": "2026-12-05T17:41:06+00:00",
  "interfaces": 171,
  "core_pin": 64,
  "milestones": {
@@ -823,7 +823,7 @@
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": true,
+    "claimed": false,
     "state": "OPEN"
    },
    "prs": [
@@ -845,16 +845,16 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "65b4115",
-     "round": 67,
-     "at": "2026-12-05T15:25:44Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7440415901"
+     "head": "ee430a8",
+     "round": 73,
+     "at": "2026-12-05T17:38:50Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7442362434"
     },
     "completeness": {
-     "head": "65b4115",
-     "round": 21,
-     "at": "2026-12-05T15:35:28Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7440559769"
+     "head": "0bc3cc4",
+     "round": 22,
+     "at": "2026-12-05T17:15:09Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7441983552"
     }
    }
   },
@@ -897,7 +897,7 @@
      "number": 1288,
      "title": "Spec: Write the in-game interface spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-     "claimed": true
+     "claimed": false
     }
    ],
    "progress": {
@@ -1055,7 +1055,7 @@
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": true
+    "claimed": false
    },
    {
     "number": 1289,
@@ -1112,6 +1112,13 @@
    "number": 1632,
    "title": "Kit: host facts the in-game interface reads",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1632",
+   "claimed": false,
+   "blocked_by": []
+  },
+  {
+   "number": 1633,
+   "title": "Kit: stamp calls made before a frame's tick",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1633",
    "claimed": false,
    "blocked_by": []
   }

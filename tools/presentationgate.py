@@ -853,11 +853,19 @@ def check_scenario(exe: Path, name: str, game_dir: str | None, scopes: tuple[str
 
 
 def left_out_scopes(name: str, result: dict[str, Difference | None | str], native: bool) -> Result:
-    """`result` with each scope of `name` that LEFT_OUT_SCOPES names marked left out, in the native proof."""
+    """`result` with each scope of `name` that LEFT_OUT_SCOPES names marked left out, in the native proof; such a scope that is
+    equal is a difference, so that its entry is removed."""
     if not native:
         return result
-    return {scope: ScopeLeftOut(LEFT_OUT_SCOPES[name, scope]) if (name, scope) in LEFT_OUT_SCOPES else value
-            for scope, value in result.items()}
+
+    def judged(scope: str, value: Difference | None | str) -> Difference | ScopeLeftOut | None | str:
+        if (name, scope) not in LEFT_OUT_SCOPES:
+            return value
+        if isinstance(value, Difference):
+            return ScopeLeftOut(LEFT_OUT_SCOPES[name, scope])
+        return Difference(None, None, "LEFT_OUT_SCOPES", "the scope is equal: remove its entry")
+
+    return {scope: judged(scope, value) for scope, value in result.items()}
 
 
 def check_results(exe: Path, game_dir: str | None, names: list[str], scopes: tuple[str, ...], native: bool, module: Path | None,

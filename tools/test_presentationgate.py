@@ -674,6 +674,14 @@ class LeftOutScopes(unittest.TestCase):
         self.assertIn(f"{name} {scope}: left out ({gate.LEFT_OUT_SCOPES[name, scope]})", lines)
         self.assertEqual(gate.result_json([name], {name: got})["verdict"], "equal")
 
+    def test_an_equal_left_out_scope_is_a_difference(self) -> None:
+        name, scope = next(iter(gate.LEFT_OUT_SCOPES))
+        for equal in (None, "1 tail request left out"):
+            got = gate.left_out_scopes(name, {scope: equal}, native=True)
+            self.assertIsInstance(got[scope], gate.Difference)
+            self.assertIn("remove its entry", str(got[scope]))
+            self.assertFalse(gate.report([name], {name: got})[0])
+
     def test_a_module_run_judges_every_scope(self) -> None:
         name, scope = next(iter(gate.LEFT_OUT_SCOPES))
         result = {scope: gate.Difference(1, 1, "line 2", "x")}

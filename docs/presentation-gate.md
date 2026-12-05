@@ -255,7 +255,8 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
   draws both on one target and one item's layer differs (#1603). A module run on that recording meets the same difference,
   since the host keys targets by name whatever feeds it, so a module that is right still differs there until #1603 lands.
-- The `interface` scope of `ui-score-panel` is left out of the native proof (`LEFT_OUT_SCOPES`); its other scopes are
+- The `interface` scope of `ui-score-panel` is left out of the native proof (`LEFT_OUT_SCOPES`, where a left-out scope that
+  comes out equal is a difference until its entry is removed); its other scopes are
   judged. The engine publishes `PLAYERS_COMPACT_RANKS` when the score panel closes a rank gap (tick 151), but 3.1c's
   panel lowers the ranks itself and the reference build logs no event for it, so the stored command log lacks the
   line. A module that is right differs there in the same way until #1614 logs it.

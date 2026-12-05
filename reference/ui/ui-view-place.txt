@@ -26,3 +26,7 @@ bt-ui 2
 105 input mouse move 300 300
 110 input mouse left down 300 300
 111 input mouse left up 300 300
+117 view 3
+120 input mouse move 604 420
+130 input mouse left down 604 420
+131 input mouse left up 604 420

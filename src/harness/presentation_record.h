@@ -14,6 +14,8 @@ void PrMatchLoaded(const char* map, int fromSave, int cameraX, int cameraZ, int 
 void PrSetInterfaceType(int type);
 void PrSetPageBits(const ViewPageBit* bits, unsigned count);
 void PrInterfaceEvent(int type);
+void PrSetDebugKeys(int on);
+void PrDebugKeysEvent(int on);
 void PrClose();
 void PrInput(unsigned hostEventType, int a, int b);
 void PrView(const unsigned char* view, unsigned size);

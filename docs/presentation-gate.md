@@ -143,7 +143,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
 `--list` prints, for each of the 128 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  122. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  128. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `endgame-army`, which starts
   in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11

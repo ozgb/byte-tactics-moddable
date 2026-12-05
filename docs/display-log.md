@@ -216,7 +216,7 @@ The fields of a `model`:
   the `h` shadow; `r` 3.1c holds no shadow picture
   for the item's key at that point and makes one from this item's pose, which the key keeps
   for its later items. It appears exactly when all of these hold: the item is a `model`
-  item (never `cargo`) with `cache` `k` and the letter `s`, so a structure drawn from its
+  item (never `cargo`) with `cache` `k`, and the letter `s`, so a structure drawn from its
   kept picture; the shadow detail setting is on; the item has neither `n` nor `h`; it has
   `u`, or the whole part of `wy` (`wy` divided by 65536, rounded down) is at least the map's
   sea level; and the key's shadow picture is gone (3.1c dropped it from its picture memory,

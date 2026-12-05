@@ -352,11 +352,8 @@ def visible(files: dict, tu: str) -> dict[str, set]:
 
 def translation_units(build_dir: Path) -> dict[str, dict]:
     """The compile_commands.json entries of the files under src/ and link/, by relative path."""
-    database = build_dir / "compile_commands.json"
-    if not database.exists():
-        rwsets.configure(build_dir)
     out = {}
-    for entry in json.loads(database.read_text()):
+    for entry in json.loads(rwsets.database(build_dir).read_text()):
         rel = os.path.relpath(os.path.realpath(entry["file"]), ROOT)
         if rel.startswith(("src/", "link/")):
             out[rel] = entry

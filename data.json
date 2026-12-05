@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T13:41:09+00:00",
+ "generated": "2026-12-05T14:41:06+00:00",
  "interfaces": 171,
  "core_pin": 64,
  "milestones": {
@@ -1093,6 +1093,13 @@
    "title": "Harness: console lines move the hover feature and the debug-keys bit",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1614",
    "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1628,
+   "title": "Kit: give presentation the controller's units",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1628",
+   "claimed": false,
    "blocked_by": []
   }
  ]

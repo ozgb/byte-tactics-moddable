@@ -153,7 +153,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
   more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
   that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`,
   `ui-share-chat`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
-  `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
+  `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
   `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `los-radar-cloak`, `save-camera`,
   `ui-debug-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and

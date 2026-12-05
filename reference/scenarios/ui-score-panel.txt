@@ -1,0 +1,40 @@
+# Arm commander on The Pass with three players: after a kill (tick 117), F4 (code 229) turns the score option on and the panel slides up, +kill 1 defeats player 1 and the panel compacts the ranks (tick 151), F4 slides the panel down, then the build menu steps its pages with the . and , characters and the NEXT and PREV buttons; 280 ticks.
+game_seed 5040
+crt_seed 6040
+view_seed 7040
+map The Pass
+start_positions fixed
+ticks 280
+player_slots 3
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+player2.controller ai
+player2.side Core
+console 1 +now Film Chris Include Reload Assert
+console 1 +iface 1
+spawn 2 0 ARMPW 500 300
+spawn 2 0 ARMPW 540 320
+spawn 2 0 ARMPW 580 300
+spawn 2 2 CORAK 700 300
+input 125 key down f4
+input 126 key up f4
+console 150 +kill 1
+input 180 key down f4
+input 181 key up f4
+input 190 mouse move 384 240
+input 191 mouse left down 384 240
+input 192 mouse left up 384 240
+input 200 char .
+input 210 char .
+input 220 char ,
+input 230 mouse move 94 358
+input 231 mouse left down 94 358
+input 232 mouse left up 94 358
+input 240 mouse move 30 358
+input 241 mouse left down 30 358
+input 242 mouse left up 30 358
+input 250 char ,
+input 260 char ,
+frames 117 132 140 152 160 185 203 213 223 234 244 253 263

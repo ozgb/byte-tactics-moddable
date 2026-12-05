@@ -195,6 +195,7 @@ GATE_TIER = (
     "ui-keys",
     "ui-left-click-orders",
     "ui-message-keys",
+    "ui-score-panel",
     "ui-scroll-groups",
     "ui-share-chat",
     "units-transport-ship",

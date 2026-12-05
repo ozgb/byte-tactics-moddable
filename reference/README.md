@@ -806,8 +806,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 56 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 42,656 ticks of the 402,097 that the suite's 128 scenarios play (10.6%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 43,096 ticks of the 402,667 that the suite's 131 scenarios play (10.7%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -867,6 +867,11 @@ build they add 371 lines to the other 53: measured one at a time against those 5
 shots with line of sight off, a shell in colour 1), `view-bars-builds` 113 (drag boxes to the left and up, build footprints,
 hit point bars in other colours and of width 0) and `view-speed` 30 (the speed keys and the status panel at another speed).
 `view-steps-pieces` and `view-pause-pieces` add none and stay out.
+
+`ui-message-keys` and `ui-score-panel` (#1604) are in it by hand, 440 ticks together. On the coverage build
+`ui-message-keys` adds 61 lines to the other 56 (the slider at its end, the message log's keys and the camera aimed at a
+message's unit) and `ui-score-panel` 145 to those 57 (the score panel, the ranks closed after a defeat and the build menu's
+page steps). `ui-view-place` adds 5 and stays out.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the

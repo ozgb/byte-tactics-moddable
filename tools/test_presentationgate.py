@@ -675,6 +675,9 @@ class ResultJson(unittest.TestCase):
         self.assertEqual(got["scopes"]["battle"], {"scenario": "b", "frame": 1, "tick": 1, "scope": "battle", "item": "count"})
         self.assertEqual(got["scopes"]["sound"], {"scenario": "a", "frame": 3, "tick": 9, "scope": "sound", "item": "line 2"})
         self.assertEqual(got["scopes"]["display"], "equal")
+        self.assertEqual(got["differences"], {
+            "sound": [got["scopes"]["sound"], {"scenario": "b", "frame": 1, "tick": 1, "scope": "sound", "item": "line 1"}],
+            "battle": [got["scopes"]["battle"]]})
         self.assertNotIn("stored", str(got))
 
     def test_every_scope_equal_is_equal(self) -> None:

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T23:41:06+00:00",
+ "generated": "2026-12-05T00:41:06+00:00",
  "interfaces": 167,
  "core_pin": 64,
  "milestones": {
@@ -815,7 +815,7 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "draft",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
    "active": true,
@@ -832,7 +832,7 @@
      "title": "Add: In-game interface spec for presentation",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/99",
-     "live": false
+     "live": true
     }
    ],
    "kit_active": false,
@@ -845,10 +845,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "1b6b44e",
-     "round": 5,
-     "at": "2026-12-03T08:57:56Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7372985536"
+     "head": "56c093e",
+     "round": 8,
+     "at": "2026-12-04T23:47:39Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7427488298"
     }
    }
   },

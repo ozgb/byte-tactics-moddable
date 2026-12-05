@@ -235,7 +235,9 @@ publishes as the interface's events, so the module never parses it. A chat line 
 and the module does not send it.
 `Speed` (version 1.8) asks the driver for a game speed, the speed keys' and the options menu's slider's request: the game speed
 paces the driver and no tick reads it, so, like `Pause`, it is a request and not an event. The driver clamps it to 1 to 20, sets
-the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`) for the next frame and tells the other machines, and writes no
+the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`), which the view shows from the next frame that runs a tick (a
+frame that runs no tick, as while the game is paused, holds the view of the frame before: in `ui-message-keys` `Speed(20)` is
+asked in frame 137, the views of frames 137 to 147 hold 10 and the view of frame 148 holds 20), tells the other machines, and writes no
 chat line. The module prints the "Game Speed" line itself: when the keys' request changes the speed, and when the view's
 `gameSpeed` changes to a speed that neither its `Speed` nor its `RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271).
 `ui-dialogs` opens the Interface screen (frame 36), so its one `speed` record asks for the speed it has, 10. The host writes the UI log's `speed` record from `Speed`, stamped with the tick of the frame, and nothing for `RestoreSpeed`.

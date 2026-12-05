@@ -43,7 +43,8 @@ section 8.1). They are equal from the match's start. The console's `control` com
 The simulation also reads both fields (line of sight, unit flags, which messages a command raises), so both are game
 state: `control` and `view` publish PLAYERS_SET_CONTROL and PLAYERS_SET_VIEW, and players writes the fields when it
 applies them. While `view` has made them differ, 3.1c draws the viewer's units with the controller's
-input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` is clear on them.
+input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` is clear on them. The input keeps acting on
+the controller's units, seen or not, and the view holds them for it since version 3.0 ("The controller's units").
 
 ## The world
 
@@ -53,7 +54,7 @@ input, so the viewer's own units cannot be selected: `VIEW_RELATION_CONTROLLED` 
 | `mapWidth`, `mapHeight` | the map's size in cells, the u32 at the game record's `width` and `height` (section 8.2) | all |
 | `baseWidth`, `baseHeight` | the map's full size in pixels, the game record's base size; the match start and the `+edge` console command set `playWidth` and `playHeight` below them | all |
 | `playWidth`, `playHeight` | the playable size in pixels, the game record's playable width and height, which the camera, the minimap and the pointer are held to | all (version 2.5) |
-| `gameSpeed`, `effectiveGameSpeed` | the game speed, 1 to 20 with 10 the normal speed: `gameSpeed` the one the viewer's machine set (the speed keys and the options menu's slider ask for it with `InterfaceCalls.Speed`, `docs/presentation-interface.md`; another machine's change sets it too), `effectiveGameSpeed` the one the game runs at, which the status panel shows. They are the driver's (platform state, which no trace row hashes). Whatever sets the speed, the options menu included, sets both, so they differ only after the frame pacer has lowered `effectiveGameSpeed` because this machine could not keep up, until it raises it back or the speed is set again: it counts one up for each unpaused pass of the main loop that owes more than 5 ticks (the most a pass runs) and one down for each other, and starts again from 0 when the count reaches 11, lowering `effectiveGameSpeed` by one (not below 1), or -101, raising it by one (not above `gameSpeed`). Another machine that lags by 900 ticks or more slows the game without changing either, and test mode runs no pacer | all (version 2.6) |
+| `gameSpeed`, `effectiveGameSpeed` | the game speed, 1 to 20 with 10 the normal speed: `gameSpeed` the one the viewer's machine set (the speed keys and the options menu's slider ask for it with `InterfaceCalls.Speed`, `docs/presentation-interface.md`; another machine's change sets it too), `effectiveGameSpeed` the one the game runs at, which the status panel shows. A speed a presentation asks for is in the view from the next frame that runs a tick: a frame that runs no tick, as while the game is paused, holds the view of the frame before (`ui-message-keys`: `Speed(20)` is asked in frame 137, the views of frames 137 to 147 hold 10 and the view of frame 148 holds 20). They are the driver's (platform state, which no trace row hashes). Whatever sets the speed, the options menu included, sets both, so they differ only after the frame pacer has lowered `effectiveGameSpeed` because this machine could not keep up, until it raises it back or the speed is set again: it counts one up for each unpaused pass of the main loop that owes more than 5 ticks (the most a pass runs) and one down for each other, and starts again from 0 when the count reaches 11, lowering `effectiveGameSpeed` by one (not below 1), or -101, raising it by one (not above `gameSpeed`). Another machine that lags by 900 ticks or more slows the game without changing either, and test mode runs no pacer | all (version 2.6) |
 | `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
@@ -116,6 +117,11 @@ The fields of `PlayerView` before `players`, its header, take 104 bytes (`versio
 `chatNames`, `playWidth`, `playHeight`, `gameSpeed` and `effectiveGameSpeed`; version 2.6 put the last two in the 4 bytes of
 padding that ended the struct, so its size did not change). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
+**Version 3.0** is a major, because two of its additions change what a reader of 2.x takes from fields it already used: a
+cell of `sight` may have `VIEW_SIGHT_CONTROLLER_EYE` set above its `ViewSight` ("Sight"), and `units` holds rows with
+`VIEW_RELATION_UNSEEN`, which the viewer may not draw ("The controller's units"). `ViewPlayer.controllerAllied`, in the
+byte that was reserved, and the controller's `metal` and `energy` came with it. No field moved and no struct changed size.
+
 **S.** The serialisation of a filled block is the concatenation of
 
 1. the header: the bytes of `PlayerView` from offset 0 up to the `players` member;
@@ -167,6 +173,13 @@ on the `view` rows: equal where 3.1c's are.
   viewer's eyes on the cell) is not 0;
 - else `VIEW_SIGHT_MAPPED`.
 
+The `ViewSight` of a cell is in the bits `VIEW_SIGHT_STATE_MASK` of its byte. While the controller is not the viewer
+(version 3.0), the byte also has `VIEW_SIGHT_CONTROLLER_EYE` set when the controller's explored grid
+(`players[controller].explored[k]`) is not 0 at the cell, whatever the viewer knows of it; it is clear on every cell while
+the controller is the viewer. Everything this page says of a cell being hidden, mapped or in sight is of its `ViewSight`, and a
+presentation reads it through the mask. Of the controller's sight 3.1c's interface reads only that eye: the build site test
+("Occupancy") and the weapon coverage marker of an order's target ("Orders").
+
 With mapping off the mask starts all set, and with line of sight off the explored grid holds 1 everywhere, so nothing is
 hidden. The fog drawn over the map follows from `sight` and `sightOptions`: black over a hidden cell, grey over a
 mapped cell when line of sight is on. The radar picture's cells (`SIM_EVENT_RADAR_MAPPED`) are the same three states, numbered differently: 0 hidden, 1 in sight, 2 mapped, where `ViewSight` has 0 hidden, 1 mapped, 2 in sight.
@@ -179,6 +192,8 @@ simulation copies when the sharing of mapping is on.
 A unit is in `units` when it is live (`units[i].unitDefIndex` not 0) and one of these holds:
 
 - its owner is the viewer;
+- its owner is the controller (version 3.0: before it, a unit of a controller that was not the viewer was in `units` only
+  by the next rule);
 - it is not cloaked (mask 0x4 of `units[i].activateFlags` clear), it is not under water unless sonar has it (the top of
   its model, its `y` plus the definition's highest model point, is at or above the sea level, or bit 0x200 of
   `units[i].flags` is set), and one of four corners of its model's box is in sight. With `lo` the unit's position plus the definition's lowest model
@@ -186,36 +201,54 @@ A unit is in `units` when it is live (`units[i].unitDefIndex` not 0) and one of 
   (`lo.x`, `hi.y`, `lo.z`), (`lo.x + size.x`, `hi.y`, `lo.z`), (`lo.x + size.x`, `hi.y - size.y`, `lo.z + size.z`) and
   (`lo.x`, `hi.y - size.y`, `lo.z + size.z`).
 
-An ally's units pass by the second rule only: 3.1c draws an ally's unit only in the viewer's own sight, and a cloaked
+A unit of the controller's that is not the viewer's and that the third rule does not pass has `VIEW_RELATION_UNSEEN`
+set in `relation`: it has a row for the controller's input alone ("The controller's units"). An ally's units pass by the third
+rule only (or the second, for a controller that is the viewer's ally): 3.1c draws an ally's unit only in the viewer's own sight, and a cloaked
 ally's unit not at all. Radar does not put a unit in `units`; it makes a blip.
 
 | Field | Source | Visibility |
 |---|---|---|
 | `id`, `unitDefIndex`, `owner` | `units[i].id`, `unitDefIndex`, `playerIndex` | every unit in the table |
-| `relation` | the owner against `viewer`, `controller` and `players[viewer].allied`; `VIEW_RELATION_SELECTABLE` when bit 0x20 of `units[i].flags` is set, `buildLeft` is 0, `postTransferHoldoff` is 0 and the unit is carried by none or by a carrier with bit 0x40000000 set | every unit |
+| `relation` | the owner against `viewer`, `controller` and `players[viewer].allied`; `VIEW_RELATION_SELECTABLE` when bit 0x20 of `units[i].flags` is set, `buildLeft` is 0, `postTransferHoldoff` is 0 and the unit is carried by none or by a carrier with bit 0x40000000 set; `VIEW_RELATION_UNSEEN` as said above | every unit |
 | `x`, `y`, `z`, `heading`, `pitch` | `units[i].pos.x`, `pos.y`, `pos.z`, `heading`, `pitch` | every unit |
-| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits (bits 22 to 25) are cleared too, the presentation derives them ("What is not sim"); for a unit not own, only bits 0 and 1 (the unit's mode: 1 on the ground, 2 in the air; version 2.7), 0x200 (sonar has it) and 0x10000000 (alive) | as said |
+| `flags` | `units[i].flags` with bit 0x10 (the selection) and bits 6 and 7 (`selectState`, its visit mark) cleared; the build menu's page bits (bits 22 to 25) are cleared too, the presentation derives them ("What is not sim"); for a unit neither the viewer's nor the controller's, only bits 0 and 1 (the unit's mode: 1 on the ground, 2 in the air; version 2.7), 0x200 (sonar has it) and 0x10000000 (alive) | as said |
 | `activateFlags`, `immobile` | `units[i].activateFlags`, and the unit's mobility | every unit |
 | `ground` | 1 when the unit's mode is 1: it draws in the first pass, under projectiles | every unit |
 | `health` | `units[i].health` | every unit; the bar of a unit not the viewer's is drawn only when its definition allows it |
 | `buildLeft` | `units[i].buildLeft` | every unit |
 | `carrier` | the unit's carrier; a carried unit is drawn with it | every unit |
 | `recentlyDamaged` | `units[i].recentlyDamagedTimer` | every unit |
-| `group` | `units[i].group`, the control group, drawn as a digit under the unit | the viewer's own units; 0 for the rest |
-| `stockpile` | `units[i].weapons[0]`'s stockpiled shots (the byte 0x1e into the unit), which the build menu draws beside a stockpiled weapon | the viewer's own units; 0 for the rest |
+| `group` | `units[i].group`, the control group, drawn as a digit under a unit of the viewer's | the viewer's and the controller's units; 0 for the rest |
+| `stockpile` | `units[i].weapons[0]`'s stockpiled shots (the byte 0x1e into the unit), which the build menu draws beside a stockpiled weapon | the viewer's and the controller's units; 0 for the rest |
 | `moved`, `bank` | `moved` is 1 when a mobile unit's motion says it moved (the draw's `m` letter) and 0 for a structure; `bank` is the unit's turn about x, a 16-bit angle | every unit |
 | `killCount`, `orderKind`, `metalMake`, `metalUse`, `energyMake`, `energyUse` | `units[i].killCount`; the kind of its first order (section 8.9); its resources (section 8.16) | every unit |
-| `weaponBuild`, `orderTarget`, `moveOrder`, `fireOrder`, `cloakOrder` | the stockpile progress of its weapon slots, `progress * 100 / reload` of the first weapon-build order, clamped to 0 to 255, and 0 when no such order names a slot 0 to 2 with a weapon, a reload of 0 or a progress of 0 or less; its first order's target, only when bit 0x8 of the order's flags is set, as 3.1c's presentation reads it, and 0 otherwise; its standing orders | the viewer's own units; 0 for the rest |
+| `weaponBuild`, `orderTarget`, `moveOrder`, `fireOrder`, `cloakOrder` | the stockpile progress of its weapon slots, `progress * 100 / reload` of the first weapon-build order, clamped to 0 to 255, and 0 when no such order names a slot 0 to 2 with a weapon, a reload of 0 or a progress of 0 or less; its first order's target, only when bit 0x8 of the order's flags is set, as 3.1c's presentation reads it, and 0 otherwise; its standing orders | the viewer's and the controller's units; 0 for the rest |
 | `firstOrder`, `orderCount` | its orders (section 8.9); `firstOrder` is 0 when the count is 0 | the controller's units; 0 for the rest |
-| `firstPiece`, `pieceCount` | the posed pieces of its model, from the scripts' state (section 8.12); `firstPiece` is 0 when the count is 0 | every unit |
+| `firstPiece`, `pieceCount` | the posed pieces of its model, from the scripts' state (section 8.12); `firstPiece` is 0 when the count is 0 | every unit without `VIEW_RELATION_UNSEEN`; 0 and 0 for a unit with it |
 
-The unit panel shows a unit under the cursor that is not in `units`, a blip, as "Unidentified object", with the prefix
-"S: " when the blip's `VIEW_BLIP_SONAR` is set and "R: " when it is clear, and nothing else.
-A unit's target in the panel is named only when the target is itself in `units`.
+The unit panel shows a unit under the cursor that the viewer does not see, a blip whose unit is not in `units` or is in it
+with `VIEW_RELATION_UNSEEN`, as "Unidentified object", with the prefix "S: " when the blip's `VIEW_BLIP_SONAR` is set and "R: "
+when it is clear, and nothing else. A unit's target in the panel is named only when the target is itself in `units` without
+`VIEW_RELATION_UNSEEN`.
 
-**Control groups.** `group` is the group a unit of the viewer's was put in, 1 to 9, and 0 for none. The view gives it
-only for the viewer's own units, which are the only ones whose group 3.1c draws. Putting units in a group is a command
-of the controller (`docs/commands.md`).
+**Control groups.** `group` is the group a unit was put in, 1 to 9, and 0 for none. The view gives it for the viewer's units,
+which are the only ones whose group 3.1c draws, and for the controller's, whose groups the input makes and recalls
+(`docs/commands.md`).
+
+### The controller's units
+
+While the controller is not the viewer, every live unit of the controller's is in `units` with `VIEW_RELATION_CONTROLLED`, and
+with the fields a unit of the viewer's has: its `flags` under the viewer's cut, `group`, `stockpile`, `weaponBuild`,
+`orderTarget`, `moveOrder`, `fireOrder`, `cloakOrder`, the slots' `stockpile` in `unitsMore`, and its orders. A controller's
+unit that is not in `units` is dead (or the match no longer has it): going out of the viewer's sight takes no row away.
+
+A unit with `VIEW_RELATION_UNSEEN` is one 3.1c does not draw: it has no pieces, no selection box, no hit point bar and no
+group digit (bars and digits are only the viewer's units' anyway), a click or the pointer in the battle view does not find
+it, the key that selects every unit on screen (Ctrl+S) passes over it, and the unit panel does not identify it. Everything
+else the input does with its own units includes it, as 3.1c asks no sight there: the drag box (which tests where the unit
+would be on screen), the other selection keys and the control groups, the `n` and `t` keys that bring the view to a unit,
+the order cursor and the orders given to the selection, the side panel and the build menu of a selected unit, and the order
+overlays that Shift shows. Selecting a unit of a controller that is not the viewer plays no speech.
 
 ### More of a unit
 
@@ -224,7 +257,7 @@ of the controller (`docs/commands.md`).
 | Field | Source | Visibility |
 |---|---|---|
 | `weapons[k].reload`, `weapons[k].flags` | the reload timer and the flags byte of the unit's weapon slot `k` (0 to 2); bit 0x2 of the flags is the one the unit panel tests | every unit |
-| `weapons[k].stockpile` | the shots the slot has stockpiled | the viewer's own units; 0 for the rest |
+| `weapons[k].stockpile` | the shots the slot has stockpiled | the viewer's and the controller's units; 0 for the rest |
 | `nextCargo` | the id plus one of the next unit in the chain the unit is on, 0 for the last: for a carried unit the chain is its carrier's cargo; for any other it is the list of the units in its 128 by 128 square of the map (units outside every square share one list), and the unit named may have no row in the view | every unit |
 | `reserved`, `reserved2`, `reserved3` | unused, zero | every unit |
 | `firstOrder2`, `orderCount2` | the unit's second order list (`Unit::list2`), rows of `orders` like `firstOrder` and `orderCount`; `firstOrder2` is 0 when the count is 0 | the controller's units; 0 for the rest |
@@ -254,6 +287,11 @@ The simulation decides the radar bits; jamming clears them, and an ally's jammer
 `orders` holds the queued orders of the controller's units, each unit's in the order they run (section 8.9): the kind,
 the unit to build, the target and the place. The overlays of the selected units (build footprints, paths, range rings,
 weapon coverage) draw from them. A target not in `units` is drawn at its last seen place, which presentation keeps.
+The weapon coverage marker of an order's target asks whether the ordering unit's owner, the controller, sees the target, which
+is the rule of "Units" with the controller in the viewer's place: its own units always; no cloaked unit of another; none under
+water without sonar; else one of the four corners, where with line of sight on a corner counts on a cell the controller has an
+eye on (`VIEW_SIGHT_IN_SIGHT` while the controller is the viewer, `VIEW_SIGHT_CONTROLLER_EYE` while it is not), and with line
+of sight off on a cell whose `ViewSight` is not `VIEW_SIGHT_HIDDEN`.
 An order's `y` is its `pos.y`, except that it is 0 when its kind is `Reclaim` or `VTOL_Reclaim`: the patrols that make
 those orders copy a height they never set, so it differs between runs (#1613). A `MobileBuild` or `VTOL_MobileBuild` order gives
 its `y` (version 2.8): a build placed through the interface or by a scenario's `order ... build` writes the build site's height,
@@ -390,12 +428,14 @@ record.
 |---|---|---|
 | `active`, `type`, `side`, `color`, `watching` | `players[i].active`, `type` (1 human on this machine, 2 computer, 3 any player of another machine, human or computer), and the side, colour and watch flag of the player's setup: `watching` is the lobby's watch setting (bit 0x80 of the setup's flags), which a match load does not read to make a player only watch | all |
 | `allied` | `players[viewer].allied[i]` | all |
+| `controllerAllied` | `players[controller].allied[i]`, which the order cursor reads for a selected unit's target and the chat dialog for the controller's allies; zero while the controller is the viewer, when `allied` says it | all (version 3.0) |
 | `firstUnit`, `unitSlots` | the first slot of the player's range of unit slots (`firstIndex`), the base of a command's unit bit set, and the number of slots in the range, from `firstIndex` to `lastIndex` inclusive; 0 and 0 when the player has no range | all |
 | `playerNames[i]` | the player's name (`name` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding | all |
 | `chatNames[i]` | the name the player's chat lines carry, `<name> text` (`fullName` of `players[i]`), `VIEW_PLAYER_NAME` bytes with zero padding: may differ from `playerNames[i]` in a multiplayer match (game type 3; `ui-share-chat` has `Player 0 Second` against `Player 0 First`), in a campaign or a skirmish the same for each player of the match | all (version 2.4) |
 | `kills`, `losses`, `commanderKills`, `commanderLosses`, `unitsCreated`, `unitCount`, `rank` | `players[i]` of the same name | all: the score panel shows every player still in the match |
 | `metalCapacity`, `energyCapacity` | `players[i]` of the same name | all (version 2.2) |
-| `metal`, `energy`, their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
+| `metal`, `energy` | `players[i]` of the same name: the stored amounts, which the resource bars show for the viewer; the order cursor of a weapon that spends them and the share dialog's sliders read the controller's | the viewer's and the controller's rows (the controller's since version 3.0); 0 in the others |
+| their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
 | `displayTimer` | `players[i].displayTimer`: the income and usage readout refreshes when it changes | the viewer's row only |
 | `totalMetalProduced`, `totalEnergyProduced`, `metalWasted`, `energyWasted` | `players[i]` of the same name | all, for the end-game screen |
 
@@ -415,6 +455,13 @@ runs the same pass on its ranks.
 `VIEW_MAX_CELLS`, which sets `VIEW_TRUNCATED_CELLS`), what the build site test reads of it: the cell's unit (the unit id, 0 for
 none) in the low 15 bits (`VIEW_CELL_UNIT_MASK`), and `VIEW_CELL_FLAG` when bit 2 (mask 2) of the cell's flags is set. The cells
 are given whatever the viewer has seen, as the test reads them. `cellCount` is 0 when the map has no cells.
+
+The build placement of the interface tests a site for the controller, and reads one cell of `sight`, at the centre of the site's
+footprint: a site whose cell is outside the grid or `VIEW_SIGHT_HIDDEN` is refused. With line of sight on, the cells' units and
+`VIEW_CELL_FLAG` refuse a site only when the controller has an eye on that cell: `VIEW_SIGHT_IN_SIGHT` while the controller is
+the viewer, `VIEW_SIGHT_CONTROLLER_EYE` while it is not. With line of sight off they always do. The features and the terrain
+refuse a site whatever the sight. So after `view`, a site the viewer sees and the controller has no eye on is accepted on top of
+a unit (`ui-view-place`, tick 130, a site on a Core solar collector).
 
 ## Messages
 
@@ -561,17 +608,17 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `PieceFrame::fillColor` | `PlayerView.debrisVertices`, `debrisFaces`, `debrisIndices` and `textures` (Explosions and debris): the geometry a debris or exploded piece is drawn from. |
 | `Player::active` | `ViewPlayer.active`, `type` (Players). |
 | `Player::alliance` | `ViewPlayer.allied` (Players). |
-| `Player::allied` | `ViewPlayer.allied` (Players). |
+| `Player::allied` | `ViewPlayer.allied` and `controllerAllied` (Players). |
 | `Player::alliedBy` | Left out: read only by the menus and setup screens, before or after play; the match setup supplies it, not the view. |
 | `Player::commanderKills` | `ViewPlayer.commanderKills` (Score). |
 | `Player::commanderLosses` | `ViewPlayer.commanderLosses` (Score). |
 | `Player::displayTimer` | `ViewPlayer.displayTimer` (Economy). |
-| `Player::energy` | `ViewPlayer.energy`, the viewer's only (Economy). |
+| `Player::energy` | `ViewPlayer.energy`, the viewer's and the controller's (Economy). |
 | `Player::energyCapacity` | `ViewPlayer.energyCapacity`, for every player (Economy). |
 | `Player::energyIncome` | `ViewPlayer.energyIncome`, the viewer's only (Economy). |
 | `Player::energyUsage` | `ViewPlayer.energyUsage`, the viewer's only (Economy). |
 | `Player::energyWasted` | `ViewPlayer.energyWasted` (Score: the end-game screen). |
-| `Player::explored` | `PlayerView.sight` (Sight). |
+| `Player::explored` | `PlayerView.sight` (Sight): the viewer's, and in `VIEW_SIGHT_CONTROLLER_EYE` the controller's. |
 | `Player::exploredHeight` | `PlayerView.sight` (Sight). |
 | `Player::exploredWidth` | `PlayerView.sight` (Sight). |
 | `Player::firstIndex` | `ViewPlayer.firstUnit` and `unitSlots` (Players), and `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
@@ -583,7 +630,7 @@ need the debug bits), only by the menus and setup screens, or only by a cache pr
 | `Player::lastIndex` | `ViewPlayer.firstUnit` and `unitSlots` (Players), and `ViewUnit.relation` (Units): the controller's units are the ones with `VIEW_RELATION_CONTROLLED`. |
 | `Player::losses` | `ViewPlayer.losses` (Score). |
 | `Player::messages` | Left out: only the debug overlays draw it, which need the debug masks 0x1 and 0x2 of `endGameFlags` (presentation state); with them clear no display, sound or command depends on it. |
-| `Player::metal` | `ViewPlayer.metal`, the viewer's only (Economy). |
+| `Player::metal` | `ViewPlayer.metal`, the viewer's and the controller's (Economy). |
 | `Player::metalCapacity` | `ViewPlayer.metalCapacity`, for every player (Economy). |
 | `Player::metalIncome` | `ViewPlayer.metalIncome`, the viewer's only (Economy). |
 | `Player::metalUsage` | `ViewPlayer.metalUsage`, the viewer's only (Economy). |

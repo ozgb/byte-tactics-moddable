@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit a51332441b66401eda95c9243b14c8bed4af76ef
+commit cc83ebf8cf1183f13fd56e250e7491db030f7dec
 scenario reference/scenarios/eight-greenhaven.txt
 game_seed 212
 crt_seed 1212
 view_seed 2212
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 6aea593b23946ff7 49294202ce59ac26 bdc7c02cead6b5eb
 2 e0336fe4528c219b 666380be376bcdf5 edb792126ec18c56
 3 080a320365237a38 c3510ceba6f19632 07fd87676ec18c56

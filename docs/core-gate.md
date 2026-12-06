@@ -663,7 +663,7 @@ and comes with the wind_meteors module the `host` group runs it against.
 - one machine for the gate run, with no network device, made from the clean-room image;
 - one directory of the host shared with it, at the same path inside the machine: the inputs directory, the core and its
   module, and the files the core writes;
-- with `--game-dir`, the retail game directory, mounted read-only at its own path in that machine, for the gate run alone
+- with `--game-dir`, the retail game directory, mounted read-only at `/game` in that machine (the core is given that path, whatever the host path holds), for the gate run alone
   (the raster group). It is checked apart from the share: it exists, is a directory, has no colon in its path, and neither
   holds, lies inside nor overlaps this repository, the share or a forbidden home path (`~/.ssh`, `~/.config/gh`, ...), except
   that it may be `~/.ta` or inside it. Nothing else of the host is visible in the machine;

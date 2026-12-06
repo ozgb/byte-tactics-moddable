@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-06T09:41:06+00:00",
+ "generated": "2026-12-06T10:41:06+00:00",
  "interfaces": 179,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 97,
-   "total": 100
+   "done": 93,
+   "total": 96
   },
   "180": {
    "done": 56,
@@ -20,8 +20,8 @@
    "kit": "ready",
    "kit_note": "core gate",
    "recordings": null,
-   "spec": "done",
-   "spec_pin": 64,
+   "spec": "draft",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -127,8 +127,8 @@
    "kit": "ready",
    "kit_note": "scenario gate",
    "recordings": 3,
-   "spec": "stale",
-   "spec_pin": 59,
+   "spec": "none",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": null,
@@ -170,8 +170,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "done",
-   "spec_pin": 124,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -219,8 +219,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "done",
-   "spec_pin": 75,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -268,8 +268,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 12,
-   "spec": "done",
-   "spec_pin": 74,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -303,8 +303,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 2,
-   "spec": "done",
-   "spec_pin": 75,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -338,8 +338,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 5,
-   "spec": "done",
-   "spec_pin": 68,
+   "spec": "none",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -373,8 +373,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 14,
-   "spec": "done",
-   "spec_pin": 69,
+   "spec": "none",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -408,8 +408,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 12,
-   "spec": "done",
-   "spec_pin": 110,
+   "spec": "none",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -443,8 +443,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 6,
-   "spec": "done",
-   "spec_pin": 123,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -492,8 +492,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 6,
-   "spec": "done",
-   "spec_pin": 123,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -541,8 +541,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 10,
-   "spec": "done",
-   "spec_pin": 135,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -590,8 +590,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "done",
-   "spec_pin": 103,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -625,8 +625,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 12,
-   "spec": "done",
-   "spec_pin": 112,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -667,8 +667,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 20,
-   "spec": "done",
-   "spec_pin": 109,
+   "spec": "none",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -716,8 +716,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "done",
-   "spec_pin": 111,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -800,11 +800,11 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7434150691"
     },
     "gate": {
-     "head": "0e5dfa5",
-     "equal": 128,
+     "head": "505115c",
+     "equal": 129,
      "of": 132,
-     "at": "2026-12-06T07:50:28Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7453950691"
+     "at": "2026-12-06T12:38:49Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7457532166"
     }
    }
   },
@@ -929,8 +929,8 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "done",
-   "spec_pin": 148,
+   "spec": "active",
+   "spec_pin": null,
    "impl": "built",
    "active": false,
    "issue": {
@@ -972,7 +972,7 @@
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "merged",
+   "spec_state": "none",
    "kit_deps": {
     "total": 2,
     "open": []
@@ -995,10 +995,10 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "done",
-   "spec_pin": 97,
-   "impl": "building",
-   "active": true,
+   "spec": "active",
+   "spec_pin": null,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1291,
     "title": "Spec: Write the host display, audio and input spec for btm",
@@ -1010,16 +1010,16 @@
     {
      "number": 115,
      "title": "Implementer: impl/host-display-v168",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/115",
-     "live": true
+     "live": false
     },
     {
      "number": 114,
      "title": "Docs: Pin host-display to v168 and add r",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/114",
-     "live": true
+     "live": false
     },
     {
      "number": 85,
@@ -1038,7 +1038,7 @@
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "merged",
+   "spec_state": "none",
    "kit_deps": {
     "total": 0,
     "open": []
@@ -1080,13 +1080,6 @@
   ]
  },
  "kit_loose": [
-  {
-   "number": 1588,
-   "title": "Spec: host-display keeps a shadow 3.1c can remake",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1588",
-   "claimed": true,
-   "blocked_by": []
-  },
   {
    "number": 1613,
    "title": "Fix: Zero the reclaim patrol's unset position",

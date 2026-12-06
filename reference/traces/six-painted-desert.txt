@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/six-painted-desert.txt
 game_seed 191
 crt_seed 1191
 view_seed 2191
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 a9ac2d0e316b74fd 412dc1cb613de394 964145ec093c422a
 2 ce21b8654dc0d024 3d70edeea94b3261 25edc393422205fc
 3 de1d34fb7f249394 6c20871bb3394bd6 5a8bee1c422205fc

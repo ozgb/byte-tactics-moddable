@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/endgame-army.txt
 game_seed 1550
 crt_seed 2550
 view_seed 3550
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 e7635004c9bdff62 5b59104b2e77b62f cb96c4e6f38749d0
 2 a952b0b3f86fcc9f 3c67fa9e7934c2ab 0c3314d709d23c31
 3 0b3a90e3d65fa4ca 50e29a67517b79bb 23d3d42edb27c999

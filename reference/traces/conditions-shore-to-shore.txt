@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/conditions-shore-to-shore.txt
 game_seed 406
 crt_seed 1406
 view_seed 2406
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 7d28d8d97f56e3a7 f5d9161318a2ca22 748310d6eba05722
 2 ef1abe2f959cc828 8ba15cda1b6029f6 c40377c06bc87637
 3 b56499f71b55c037 a12b1f0f21e0a561 a2781a5d6bc87637

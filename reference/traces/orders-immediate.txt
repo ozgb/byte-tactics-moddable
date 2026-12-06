@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/orders-immediate.txt
 game_seed 301
 crt_seed 1301
 view_seed 2301
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 4f91861e7f96351e e406137d6a921a30 09d34963dd097ef6
 2 cbcda65879945220 82d77950184d837a 8f86a8b301527431
 3 8c0359dc2c5334e4 de609ff56903bbd2 6d50431a01527431

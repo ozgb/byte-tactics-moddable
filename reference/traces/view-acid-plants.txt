@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/view-acid-plants.txt
 game_seed 5001
 crt_seed 6001
 view_seed 7001
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 1cbf085c471b8637 0974dddc461db0be 3d05bc5d3d5fd67d
 2 e8369c7674118eb7 d7957cfa09038552 a50ea04c46067bbb
 3 5a8610dfd6c2dc64 94f06d5baf757818 e558cae54cf7fb23

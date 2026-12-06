@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/view-fog-edges.txt
 game_seed 5003
 crt_seed 6003
 view_seed 7003
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 f86aaa9a8fd5c8d6 5096f943d1cee4e9 444913ae9734eec6
 2 a06ad4d84ce68175 2feb10f5d0df1ef3 cb1b00ab6a3b2184
 3 22ec815b20aca0b9 cb5ce2dac1339103 d8530abc6a3b2184

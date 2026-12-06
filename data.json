@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-06T05:41:08+00:00",
- "interfaces": 174,
+ "generated": "2026-12-06T06:41:06+00:00",
+ "interfaces": 176,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 93,
-   "total": 97
+   "done": 96,
+   "total": 98
   },
   "180": {
    "done": 56,
@@ -788,10 +788,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "0dfe116",
-     "round": 46,
-     "at": "2026-12-05T23:23:18Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7447534674"
+     "head": "d6989a5",
+     "round": 49,
+     "at": "2026-12-06T06:23:36Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7452946705"
     },
     "completeness": {
      "head": "d7558bb",
@@ -1084,7 +1084,7 @@
    "number": 1588,
    "title": "Spec: host-display keeps a shadow 3.1c can remake",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1588",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   },
   {

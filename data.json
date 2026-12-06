@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T10:41:06+00:00",
+ "generated": "2026-12-06T14:49:15+00:00",
  "interfaces": 179,
  "core_pin": 64,
  "milestones": {
@@ -20,8 +20,8 @@
    "kit": "ready",
    "kit_note": "core gate",
    "recordings": null,
-   "spec": "draft",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 64,
    "impl": "built",
    "active": false,
    "issue": {
@@ -127,8 +127,8 @@
    "kit": "ready",
    "kit_note": "scenario gate",
    "recordings": 3,
-   "spec": "none",
-   "spec_pin": null,
+   "spec": "stale",
+   "spec_pin": 59,
    "impl": "built",
    "active": false,
    "issue": null,
@@ -170,8 +170,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 124,
    "impl": "built",
    "active": false,
    "issue": {
@@ -219,8 +219,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 75,
    "impl": "built",
    "active": false,
    "issue": {
@@ -268,8 +268,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 12,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 74,
    "impl": "built",
    "active": false,
    "issue": {
@@ -303,8 +303,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 2,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 75,
    "impl": "built",
    "active": false,
    "issue": {
@@ -338,8 +338,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 5,
-   "spec": "none",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 68,
    "impl": "built",
    "active": false,
    "issue": {
@@ -373,8 +373,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 14,
-   "spec": "none",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 69,
    "impl": "built",
    "active": false,
    "issue": {
@@ -408,8 +408,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 12,
-   "spec": "none",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 110,
    "impl": "built",
    "active": false,
    "issue": {
@@ -443,8 +443,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 6,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 123,
    "impl": "built",
    "active": false,
    "issue": {
@@ -492,8 +492,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 6,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 123,
    "impl": "built",
    "active": false,
    "issue": {
@@ -541,8 +541,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 10,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 135,
    "impl": "built",
    "active": false,
    "issue": {
@@ -590,8 +590,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 103,
    "impl": "built",
    "active": false,
    "issue": {
@@ -625,8 +625,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 12,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 112,
    "impl": "built",
    "active": false,
    "issue": {
@@ -667,8 +667,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 20,
-   "spec": "none",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 109,
    "impl": "built",
    "active": false,
    "issue": {
@@ -716,8 +716,8 @@
    "kit": "ready",
    "kit_note": "recordings gate",
    "recordings": 9,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 111,
    "impl": "built",
    "active": false,
    "issue": {
@@ -929,8 +929,8 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 148,
    "impl": "built",
    "active": false,
    "issue": {
@@ -972,7 +972,7 @@
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "none",
+   "spec_state": "merged",
    "kit_deps": {
     "total": 2,
     "open": []
@@ -995,8 +995,8 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
+   "spec": "done",
+   "spec_pin": 178,
    "impl": "built",
    "active": false,
    "issue": {
@@ -1038,7 +1038,7 @@
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "none",
+   "spec_state": "merged",
    "kit_deps": {
     "total": 0,
     "open": []

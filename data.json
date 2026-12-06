@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-06T21:49:06+00:00",
- "interfaces": 180,
+ "generated": "2026-12-06T22:49:08+00:00",
+ "interfaces": 181,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -1079,13 +1079,5 @@
    "sound"
   ]
  },
- "kit_loose": [
-  {
-   "number": 1614,
-   "title": "Harness: console lines move the hover feature and the debug-keys bit",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1614",
-   "claimed": true,
-   "blocked_by": []
-  }
- ]
+ "kit_loose": []
 }

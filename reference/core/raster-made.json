@@ -34,6 +34,13 @@
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "37159b4a82e519cfa8192d5e4d434b4a8810b5d120fbdda0838fd587710cedb2"]]
   ]},
+ {"name": "model-noz-cache-build",
+  "calls": [
+   ["draw", "raster-made/model-noz-cache-build.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "f9f981b7eb8db0e06b48690e4ab478a40122e5e2955120f56ee0344b80127b4f"]]
+  ]},
  {"name": "model-noz-cache",
   "calls": [
    ["draw", "raster-made/model-noz-cache.txt", "20"]
@@ -110,6 +117,41 @@
   ],
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "81c3b6a2453d857f9045d8b1d37c7041b1a11b6e63c8a80526b383b93b1778d8"]]
+  ]},
+ {"name": "model-structure-picture-again",
+  "calls": [
+   ["draw", "raster-made/model-structure-picture-again.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "525e9aa637c35de403e340e6025fc8750db933a0e76e1f4c6065abdb5171f6b2"]]
+  ]},
+ {"name": "model-structure-shadow-again",
+  "calls": [
+   ["draw", "raster-made/model-structure-shadow-again.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "6c471e89d4fd9ae452596ffd000e6e15fc7c63d6f9673c4e5881b4c2d0e3b08f"]]
+  ]},
+ {"name": "polygon-side-turns-back",
+  "calls": [
+   ["draw", "raster-made/polygon-side-turns-back.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "eceb4d19a1fbe806409aec5ac8077582313b4351f2fa75b9392f42de61d67a49"]]
+  ]},
+ {"name": "quad-side-turns-back",
+  "calls": [
+   ["draw", "raster-made/quad-side-turns-back.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "b1cb80c0f6159e956976b367e24f4278fb3edd7a9cd42c02d598b70acbbda803"]]
+  ]},
+ {"name": "shard-flat",
+  "calls": [
+   ["draw", "raster-made/shard-flat.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "f980a1973d308e45d79ff6bfe080a10bf509b561a09006ec698d02fd84318edb"]]
   ]},
  {"name": "wrap-circle",
   "calls": [

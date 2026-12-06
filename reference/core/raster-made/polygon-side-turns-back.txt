@@ -1,0 +1,5 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+polygon screen 140 100 261 201 150 200,100 260,200 220,170 140,200 160,130 140,160
+cursor - - -

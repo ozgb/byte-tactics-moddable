@@ -378,8 +378,16 @@ def compare(a: Path, b: Path) -> list[str]:
     return found
 
 
-def plan_for(subsystems: list[str], names: list[str] | None) -> dict[str, list[str]]:
-    """Scenario name -> the subsystems to record in it. Without names, the scenarios with a stored recording."""
+def plan_for(subsystems: list[str], names: list[str] | None, check: bool = False) -> dict[str, list[str]]:
+    """Scenario name -> the subsystems to record in it. Without names, the scenarios with a stored recording; with names and check, only the stored ones of them."""
+    if names and check:
+        plan: dict[str, list[str]] = {}
+        for n in names:
+            stem = scenario_path(n).stem
+            plan[n] = [s for s in subsystems if any(p.stem == stem for p in scenario_recordings(s))]
+            if not plan[n]:
+                raise Error(f"{n} has no stored recording in {', '.join(subsystems)}")
+        return plan
     if names:
         return {n: list(subsystems) for n in names}
     plan: dict[str, list[str]] = {}
@@ -438,7 +446,7 @@ def main() -> int:
                 print(f"{subsystem}/{name}: {len(text.encode('latin-1'))} bytes, {text.count(chr(10) + 'call ') + 1} calls")
             return 0
         (ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
-        plan = plan_for(subsystems, args.scenario)
+        plan = plan_for(subsystems, args.scenario, check=True)
         with tempfile.TemporaryDirectory(prefix="replay-", dir=ROOT / "build/scratch") as tmp:
             hangs: dict[tuple[str, str], str] = {}
             record(exe, plan, args.game_dir, args.native_modules, None, Path(tmp), args.parallel, hangs=hangs)

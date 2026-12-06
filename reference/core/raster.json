@@ -284,6 +284,15 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9e5ca284876c0946579f8b262cc434e5ee9e27bba125db94273c27c0c83084c2"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4b4805943092deda2c045b5d8e95dca68375e3767dcef46feb8755d83e4bc51f"]]
   ]},
+ {"name": "view-anti-alias-off",
+  "calls": [
+   ["draw", "raster/view-anti-alias-off.txt", "20"],
+   ["draw", "raster/view-anti-alias-off.txt", "28"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3f2679dfa0cbf0b2a5b30fd46ab24f838c58d8863dfd204f1dd1f6845968da81"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "96792a600b9f4682bfa2646a55ca9b2f16c35a6c7ef198374126114846f029e7"]]
+  ]},
  {"name": "view-bars-builds",
   "calls": [
    ["draw", "raster/view-bars-builds.txt", "20"],
@@ -457,6 +466,15 @@
   "results": [
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "07f8ac0eeed1d7ea73c9d56009c97c591067fa2009d3ee0aa2118d48250e97e5"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "acb0b2eb94a3991b377d2801889fc755d55fa0d501d5a53bfc32aba7f765da04"]]
+  ]},
+ {"name": "view-shading-off",
+  "calls": [
+   ["draw", "raster/view-shading-off.txt", "20"],
+   ["draw", "raster/view-shading-off.txt", "28"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3f2679dfa0cbf0b2a5b30fd46ab24f838c58d8863dfd204f1dd1f6845968da81"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "f215f32b1f31c0c4a38f784aae380ff93a0abfbbdfe6a5c299dba9d44480da9f"]]
   ]},
  {"name": "view-shadow-again",
   "calls": [

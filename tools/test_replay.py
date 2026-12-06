@@ -250,6 +250,20 @@ class Subsystems(unittest.TestCase):
         self.assertEqual(replay.plan_for(["wind_meteors"], None)["meteors-hailstorm"], ["wind_meteors"])
         self.assertEqual(replay.plan_for(["targeting"], ["x"]), {"x": ["targeting"]})
 
+    def test_names_with_check_plan_only_the_stored_recordings(self):
+        self.assertEqual(replay.plan_for(["wind_meteors", "economy"], ["meteors-hailstorm"], check=True), {"meteors-hailstorm": ["wind_meteors"]})
+        self.assertEqual(replay.plan_for(["wind_meteors", "economy"], ["x"], check=False), {"x": ["wind_meteors", "economy"]})
+        self.assertEqual(replay.plan_for(["wind_meteors", "economy"], ["x"]), {"x": ["wind_meteors", "economy"]})
+
+    def test_names_with_check_and_a_subsystem_intersect_it(self):
+        self.assertEqual(replay.plan_for(["wind_meteors"], ["meteors-hailstorm"], check=True), {"meteors-hailstorm": ["wind_meteors"]})
+        with self.assertRaisesRegex(replay.Error, "meteors-hailstorm has no stored recording in economy"):
+            replay.plan_for(["economy"], ["meteors-hailstorm"], check=True)
+
+    def test_an_unknown_name_is_an_error_with_check(self):
+        with self.assertRaisesRegex(replay.Error, "no scenario nonesuch"):
+            replay.plan_for(["wind_meteors"], ["nonesuch"], check=True)
+
 
 class Long(unittest.TestCase):
     """A recording in a directory below tests/replay/<subsystem>/ (long/) is checked, recorded and compared at its path."""

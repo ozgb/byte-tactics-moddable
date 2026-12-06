@@ -163,7 +163,9 @@ changes need a gate. Say in the pull request which one you ran.
 A change that can alter a seam call (the harness's view fill, a seam's callers, a
 scenario) also runs `uv run tools/replay.py --check --exe build/modern/TotalA.exe
 --game-dir ~/.ta` on the recordings it can reach, or on all of them, and the pull
-request reports the result. CI catches only a scenario edit that leaves its
+request reports the result. With scenario names (`... --game-dir ~/.ta <scenario>`)
+it plays only the stored recordings of those scenarios, and a name with none is an
+error; `--subsystem` narrows it further. CI catches only a scenario edit that leaves its
 recording unchanged (`tools/replaystale.py`); a change in what code calls through a
 seam shows only when the game is played.
 

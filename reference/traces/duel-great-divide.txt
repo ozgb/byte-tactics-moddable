@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/duel-great-divide.txt
 game_seed 107
 crt_seed 1107
 view_seed 2107
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 a48331deffde87d7 e82c172861e6f777 931abdd36addbe41
 2 ca7b95cf94ea5020 2b585e31dc639ed9 a1998f697cf192aa
 3 e76681c4c6d3d466 e1ee766978132f98 d319ecd87cf192aa

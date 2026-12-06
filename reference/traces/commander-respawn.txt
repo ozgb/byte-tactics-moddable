@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/commander-respawn.txt
 game_seed 436
 crt_seed 1436
 view_seed 2436
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 26ac40d85b3321a4 d71b33dbb2bc5834 f584895902f52e6d
 2 5e93ef35b96a195a d1dcf6007930b340 36f2dac22f85496e
 3 5ebfebb16187bc45 a67cddd541ec84a0 129013df2f85496e

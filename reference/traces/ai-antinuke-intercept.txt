@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/ai-antinuke-intercept.txt
 game_seed 975
 crt_seed 1975
 view_seed 2975
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 659d9cadc30ad4be 76d6d45ca96948ca 9fe9ea007fcd32cc
 2 83fd5826869c500d 3062696484cdaf3c 7f7bc34a8ef3763f
 3 ea619fdb5b6df4c7 a1fbacf689ac94aa 6b7043918ef3763f

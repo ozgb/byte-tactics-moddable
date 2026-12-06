@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/ten-ring-atoll.txt
 game_seed 233
 crt_seed 1233
 view_seed 2233
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 2518a45bd9282775 d4c1b52a7bb1e604 eb35ddd7b15a67b0
 2 52c925506f7cd050 134c33285ebcc032 d9fc646634a215b8
 3 31c826bdb63c65e7 7ff70d5c7aee801e 08b0167b34a215b8

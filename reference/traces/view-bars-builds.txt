@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/view-bars-builds.txt
 game_seed 5011
 crt_seed 6011
 view_seed 7011
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 515617dfea3aa489 3546140685403439 a1551313eda9d858
 2 a2ac1d2c19ea1814 59615be620a81c21 b183725d842cc99f
 3 9d6ed8e24a59fcc2 cc5fe255f5f80930 584707ad0b128a3e

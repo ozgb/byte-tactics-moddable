@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/mission-kill-of-type.txt
 game_seed 461
 crt_seed 1461
 view_seed 2461
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 33184fdfcdb6c4f8 da6a9792065e7287 0abdfce02affc531
 2 e3c033c8db5c68c8 5f8531caaae0e74c f4d85566c2abbb32
 3 077a7c373f3fd52a 0d34c66ccd443fde afa126ec4588b6df

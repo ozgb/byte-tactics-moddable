@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/view-shadow-again.txt
 game_seed 319
 crt_seed 1319
 view_seed 2319
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8d0158af9e442a8e db513a5340b0ef96 10314604769db904
 2 e0f662a75e7210c8 998995706298a10d cf20a4257f268f65
 3 1dded4c552b1e997 2583aaaccfcaab35 248db4e7d5202cd4

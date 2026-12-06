@@ -10599,6 +10599,21 @@ call 110 UnitAccount
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
   o out.metalUseprev f32:0x00000000
+call 110 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
+  o out.metalUseprev f32:0x00000000
 call 111 UnitAccount
   a unit Unit#1
   i econworld.UnitSlot Unit#1 = 1
@@ -10613,6 +10628,21 @@ call 111 UnitAccount
   o out.metalUsepaid f32:0x00000000
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
+  o out.metalUseprev f32:0x00000000
+call 111 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
   o out.metalUseprev f32:0x00000000
 call 112 UnitAccount
   a unit Unit#1
@@ -10629,6 +10659,21 @@ call 112 UnitAccount
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
   o out.metalUseprev f32:0x00000000
+call 112 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
+  o out.metalUseprev f32:0x00000000
 call 113 UnitAccount
   a unit Unit#1
   i econworld.UnitSlot Unit#1 = 1
@@ -10643,6 +10688,21 @@ call 113 UnitAccount
   o out.metalUsepaid f32:0x00000000
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
+  o out.metalUseprev f32:0x00000000
+call 113 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
   o out.metalUseprev f32:0x00000000
 call 114 UnitAccount
   a unit Unit#1
@@ -10659,6 +10719,21 @@ call 114 UnitAccount
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
   o out.metalUseprev f32:0x00000000
+call 114 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
+  o out.metalUseprev f32:0x00000000
 call 115 UnitAccount
   a unit Unit#1
   i econworld.UnitSlot Unit#1 = 1
@@ -10673,6 +10748,21 @@ call 115 UnitAccount
   o out.metalUsepaid f32:0x00000000
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
+  o out.metalUseprev f32:0x00000000
+call 115 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
   o out.metalUseprev f32:0x00000000
 call 116 UnitAccount
   a unit Unit#1
@@ -10689,6 +10779,21 @@ call 116 UnitAccount
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
   o out.metalUseprev f32:0x00000000
+call 116 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
+  o out.metalUseprev f32:0x00000000
 call 117 UnitAccount
   a unit Unit#1
   i econworld.UnitSlot Unit#1 = 1
@@ -10703,6 +10808,21 @@ call 117 UnitAccount
   o out.metalUsepaid f32:0x00000000
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
+  o out.metalUseprev f32:0x00000000
+call 117 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
   o out.metalUseprev f32:0x00000000
 call 118 UnitAccount
   a unit Unit#1
@@ -10719,6 +10839,21 @@ call 118 UnitAccount
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
   o out.metalUseprev f32:0x00000000
+call 118 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
+  o out.metalUseprev f32:0x00000000
 call 119 UnitAccount
   a unit Unit#1
   i econworld.UnitSlot Unit#1 = 1
@@ -10733,6 +10868,21 @@ call 119 UnitAccount
   o out.metalUsepaid f32:0x00000000
   o out.metalStall f32:0x00000000
   o out.metalMakeprev f32:0x3f800000
+  o out.metalUseprev f32:0x00000000
+call 119 UnitAccount
+  a unit Unit#251
+  i econworld.UnitSlot Unit#251 = 251
+  o out.energyMake f32:0x00000000
+  o out.energyUse f32:0x00000000
+  o out.energyUsepaid f32:0x00000000
+  o out.energyStall f32:0x00000000
+  o out.energyMakeprev f32:0x418c0000
+  o out.energyUseprev f32:0x3f800000
+  o out.metalMake f32:0x00000000
+  o out.metalUse f32:0x00000000
+  o out.metalUsepaid f32:0x00000000
+  o out.metalStall f32:0x00000000
+  o out.metalMakeprev f32:0x3f333333
   o out.metalUseprev f32:0x00000000
 call 120 UpdatePlayerEconomy
   a player 0

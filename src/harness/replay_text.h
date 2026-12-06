@@ -30,12 +30,16 @@ private:
 
 class ReplayKnown {
 public:
-    constexpr ReplayKnown() : count(0), slotCount(0), entries(nullptr), slots(nullptr), capacity(0) {}
+    constexpr ReplayKnown() : count(0), slotCount(0), entries(nullptr), slots(nullptr), capacity(0), generation(1), columns(nullptr), columnCount(0), columnCapacity(0) {}
     void Reset();
     bool Changed(const char* name, const char* value);
     void Set(const char* name, const char* value);
     const char* Get(const char* name) const;
     char* Edit(const char* name);
+    int* Column(unsigned field, unsigned elements);
+    int Index(const char* name) const;
+    bool Stamped(int at, unsigned raw) const;
+    void Stamp(int at, unsigned raw);
 
 private:
     ReplayKnown(const ReplayKnown&);
@@ -43,6 +47,14 @@ private:
     struct Entry {
         char* name;
         char* value;
+        unsigned raw;
+        bool stamped;
+    };
+    struct ColumnCache {
+        unsigned field;
+        unsigned elements;
+        unsigned generation;
+        int* at;
     };
     int Find(const char* name) const;
     void Grow();
@@ -51,6 +63,10 @@ private:
     Entry* entries;
     int* slots;
     int capacity;
+    unsigned generation;
+    ColumnCache* columns;
+    unsigned columnCount;
+    unsigned columnCapacity;
 };
 
 class ReplayOrdinals {

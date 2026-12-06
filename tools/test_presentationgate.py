@@ -77,7 +77,7 @@ class ScopeRule(unittest.TestCase):
 
     def test_version_1_recording_is_refused(self) -> None:
         old = b"BTPR" + bytes([1, 0, 0, 0]) + bytes(8)
-        with self.assertRaisesRegex(gate.Error, "version 1, not 3"):
+        with self.assertRaisesRegex(gate.Error, "version 1, not 4"):
             gate.view_flags(old)
 
     def test_empty_scope_has_the_empty_digest(self) -> None:
@@ -220,9 +220,10 @@ class Stamps(unittest.TestCase):
         sound = "bt-sound 1\n" + (f"{sound_stamp} play A 0 - - -\n" if sound_stamp is not None else "")
         return {gate.SCOPES_FILE: self.scopes, gate.UI_FILE: ui, gate.SOUND_FILE: sound}
 
-    def judged(self, stored_stamp: int, got_stamp: int, scope: str) -> gate.Difference | None | str:
+    def judged(self, stored_stamp: int, got_stamp: int, scope: str, listing: str = "") -> gate.Difference | None | str:
         sounds = scope == "sound"
-        scopes = gate.scopes_from_list(SYNTHETIC.replace("frame 2 1 1 aa", "frame 2 10 1 aa"), VIEWS,
+        listing = listing or SYNTHETIC.replace("frame 2 1 1 aa", "frame 2 10 1 aa")
+        scopes = gate.scopes_from_list(listing, VIEWS,
                                        {2: ("1", "00000000000000ff" if stored_stamp else "00000000000000fe")} if sounds else None)
         stored = gate.Stored(scopes, f"bt-sound 1\n{stored_stamp} play A 0 - - -\n" if sounds else None,
                              f"bt-ui 2\n{stored_stamp} input mouse move 1 2\n" if not sounds else None, None, None)
@@ -242,8 +243,19 @@ class Stamps(unittest.TestCase):
     def test_sound_stamp_is_the_frame_tick_or_the_one_before_and_sh_is_not_compared(self) -> None:
         for stored, got in ((10, 10), (9, 10)):
             self.assertIsNone(self.judged(stored, got, "sound"), (stored, got))
-        for stored, got in ((10, 60), (8, 10)):
+        for stored, got in ((10, 60), (8, 9), (0, 10)):
             self.assertIsInstance(self.judged(stored, got, "sound"), gate.Difference, (stored, got))
+
+    def test_sound_stamp_is_the_first_frame_at_or_after_it_across_a_frame_of_several_ticks(self) -> None:
+        listing = SYNTHETIC.replace("frame 1 0 0 aa", "frame 1 3 3 aa").replace("frame 2 1 1 aa", "frame 2 6 3 aa")
+        for stored, got in ((4, 6), (5, 6), (6, 6), (1, 3)):
+            self.assertIsNone(self.judged(stored, got, "sound", listing), (stored, got))
+        for stored, got in ((2, 6), (3, 6), (4, 3), (4, 7)):
+            self.assertIsInstance(self.judged(stored, got, "sound", listing), gate.Difference, (stored, got))
+
+    def test_input_stamp_is_not_carried_across_a_frame_of_several_ticks(self) -> None:
+        listing = SYNTHETIC.replace("frame 1 0 0 aa", "frame 1 3 3 aa").replace("frame 2 1 1 aa", "frame 2 6 3 aa")
+        self.assertIsInstance(self.judged(4, 6, "interface", listing), gate.Difference)
 
     def test_sound_count_still_compared(self) -> None:
         stored = gate.scopes_from_list(SYNTHETIC, VIEWS, {2: ("1", "00000000000000ff")})
@@ -664,6 +676,11 @@ class NativeProof(unittest.TestCase):
 
 
 class LeftOutScopes(unittest.TestCase):
+    def setUp(self) -> None:
+        patch = mock.patch.dict(gate.LEFT_OUT_SCOPES, {("a", "interface"): "why (#1)"}, clear=True)
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_the_native_proof_marks_the_scope_and_judges_the_others(self) -> None:
         name, scope = next(iter(gate.LEFT_OUT_SCOPES))
         got = gate.left_out_scopes(name, {scope: gate.Difference(1, 1, "line 2", "x"), "sound": None}, native=True)
@@ -687,6 +704,8 @@ class LeftOutScopes(unittest.TestCase):
         result = {scope: gate.Difference(1, 1, "line 2", "x")}
         self.assertEqual(gate.left_out_scopes(name, result, native=False), result)
 
+
+class LeftOutScopesStored(unittest.TestCase):
     def test_each_names_a_stored_recording_and_a_scope(self) -> None:
         for name, scope in gate.LEFT_OUT_SCOPES:
             self.assertTrue((gate.PRESENTATIONS / name).is_dir(), name)

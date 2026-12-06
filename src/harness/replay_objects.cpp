@@ -2180,14 +2180,42 @@ private:
     unsigned repeat;
 };
 
+unsigned RawWord(const ReplayObjectField& f, const void* object)
+{
+    const unsigned char* at = (const unsigned char*)object + f.offset;
+    switch (f.kind) {
+    case RK_I16:
+        return (unsigned)(int)*(const short*)at;
+    case RK_U16:
+        return *(const unsigned short*)at;
+    case RK_U8:
+        return *at;
+    default:
+        return *(const unsigned*)at;
+    }
+}
+
+bool PlainKey(unsigned kind)
+{
+    const ReplayObjectKind& k = kReplayObjectKinds[kind];
+    return k.table != RT_ORDER && k.scope != RS_INDEX && k.polyCount == 0 && k.insideCount == 0 && ReplayVtable(kind) == nullptr
+        && !ReplayLoadSideKind(kind) && OutsideKind(kind) == kReplayObjectKindCount && PolyFamilyOf(kind) == kReplayObjectKindCount;
+}
+
 void CaptureColumn(ReplayText& out, ReplayKnown& known, ReplayObjectTable& table, unsigned kind, unsigned char* base, unsigned elements, unsigned stride, const ReplayObjectField& f,
                    char tag, ReplayText& key, ReplayText& value)
 {
     ElementRun run(out, tag, f);
+    int* cached = PlainKey(kind) ? known.Column((unsigned)(&f - kReplayObjectFields), elements) : nullptr;
     for (unsigned e = 0; e < elements; e++) {
         void* object = base + e * stride;
+        bool live = ReplayFieldLive(f, object);
+        if (cached != nullptr && live && cached[e] != 0 && known.Stamped(cached[e] - 1, RawWord(f, object))) {
+            run.End();
+            continue;
+        }
         ReplayObjectFieldKey(key, table, true, kind, object, f);
-        if (!ReplayFieldLive(f, object)) {
+        if (!live) {
             run.End();
             if (known.Get(key.Data()) != nullptr)
                 known.Set(key.Data(), "");
@@ -2198,6 +2226,11 @@ void CaptureColumn(ReplayText& out, ReplayKnown& known, ReplayObjectTable& table
             run.Add(key.Data(), value.Data());
         else
             run.End();
+        if (cached != nullptr) {
+            int at = known.Index(key.Data());
+            known.Stamp(at, RawWord(f, object));
+            cached[e] = at + 1;
+        }
     }
     run.End();
 }

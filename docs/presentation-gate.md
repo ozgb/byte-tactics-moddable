@@ -109,7 +109,7 @@ other, so the four together are the whole of it:
 | `battle` | The items of the battle view: terrain, units, features, projectiles, explosions, fog, selection boxes, drawn on `screen` inside `128 32 640 448`. | The `bc bo bs` columns of `scopes.txt`, against the stored `scopes.txt`. |
 | `interface` | The panels, minimap, menus and dialogs drawn over a battle, the items on other targets, the frame line and the cursor line of a frame with a view; the UI log; the commands the interface sends. | The `ic io is` columns; `ui.txt` against `reference/ui`; `commands.txt`, decoded by `tools/interfacelog.py`, against `reference/commands`. |
 | `frontend` | The items of the frames with no view: the loading screens before every match and the frontend's menus; the frame and cursor lines of those frames. | The `fc fo fs` columns. |
-| `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
+| `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, a line's stamp allowed to be its frame's tick, the tick before it, or the tick of the first frame at or after the stored stamp, as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
 (`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 132 scenarios that start in a match 102 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
@@ -251,11 +251,6 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   Judging a module never uses it: the module is compared with the stored `scopes.txt`.
 - A native run has the engine's own presentation behind the recorders, not a module behind the interface, so a gap of the
   view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
-- The `interface` scope of `ui-score-panel` is left out of the native proof (`LEFT_OUT_SCOPES`, where a left-out scope that
-  comes out equal is a difference until its entry is removed); its other scopes are
-  judged. The engine publishes `PLAYERS_COMPACT_RANKS` when the score panel closes a rank gap (tick 151), but 3.1c's
-  panel lowers the ranks itself and the reference build logs no event for it, so the stored command log lacks the
-  line. A module that is right differs there in the same way until #1614 logs it.
 
 ## Running a module
 
@@ -286,7 +281,7 @@ What the host puts in the module's memory:
   `console-burnall-big-map`, the load's events and radar snapshots on the largest map), and the next are 162120 (frame 6813 of
   `six-yerrot-mountains`) and 152980 (frame 2 of `mission-defeat-passes-x`). A frame whose input and arrays do not fit ends the run
   with `frame N: the input arrays take X bytes and the scratch area holds Y`.
-- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`), `difficulty` and `side`, passed to `Load`
+- **The load record.** `PresentationLoad` at the same place: the recording header's `viewSeed`, `width`, `height`, `crtSeed`, `fromSave`, `cameraX`, `cameraZ`, `map`, `interfaceType`, the page bits (`pageBitCount` and `pageBits`), `difficulty`, `side` and `debugKeys`, passed to `Load`
   once, before the first frame is hosted.
 
 `Frame` runs once for each recorded frame, `Shutdown` after the last, and a `Frame` that returns 1 ends the run after that frame. The
@@ -431,6 +426,6 @@ The recording holds a frame's inputs and nothing else, so a frame-driven module 
 - **UI records after the last frame.** A run without `after_end` ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).
 - **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
 - **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.
-- **Sound stamps.** A native sound asked by a mouse selection is stamped one tick before the frame's tick, and a module's `Play` carries no tick, so the host stamps with the frame's tick. In the `sound` scope the gate accepts a sound line whose two stamps are the frame's tick or the tick before it, and compares the stamp otherwise. Because the `sh` digest of `scopes.txt` covers the stamps, the `sound` scope compares the `sc` count and the sound log lines and not `sh`, so a stamp one tick off does not fail a correct module.
+- **Sound stamps.** A native sound asked by a mouse selection is stamped one tick before the frame's tick, and a module's `Play` carries no tick, so the host stamps with the frame's tick. With `steps_per_frame` above 1 a frame covers several ticks, and the native run stamps a sound at the tick that asked it, which can be any tick of the frame (`view-steps`, frame 8: stored tick 13, frame tick 15). In the `sound` scope the gate accepts a sound line whose two stamps are the frame's tick or the tick before it, or whose host stamp is the tick of the first frame at or after its stored stamp (the rule `frame_driven_ui` applies to unit lists), and compares the stamp otherwise. Because the `sh` digest of `scopes.txt` covers the stamps, the `sound` scope compares the `sc` count and the sound log lines and not `sh`, so a stamp one tick off does not fail a correct module.
 - **A recording with no frames** is a difference in every scope: with no frame there is no tick to relate a log line to.
 - **A missing stored UI or sound log** is a difference in its scope. A run in which no scenario is compared fails.

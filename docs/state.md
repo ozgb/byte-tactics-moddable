@@ -57,12 +57,12 @@ Known limits:
 
 ## Counts
 
-As of the last read of `data/state_classes.csv` (2943 rows). `tools/stateclasses.py --counts-write` rewrites this table, and the workflow that regenerates the generated docs runs it after merges (pull requests do not):
+As of the last read of `data/state_classes.csv` (2942 rows). `tools/stateclasses.py --counts-write` rewrites this table, and the workflow that regenerates the generated docs runs it after merges (pull requests do not):
 
 | kind | sim | view | platform | mixed | const | total |
 |---|---|---|---|---|---|---|
 | global | 47 | 353 | 287 | 0 | 61 | 748 |
-| static | 7 | 28 | 1013 | 0 | 71 | 1119 |
+| static | 7 | 28 | 1012 | 0 | 71 | 1118 |
 | game-region | 112 | 491 | 130 | 49 | 0 | 782 |
 | heap | 154 | 48 | 92 | 0 | 0 | 294 |
 
@@ -121,7 +121,7 @@ Crossings left during play, each waiting on another decision:
   `Unit.flags`: bit 0x400000, the build menu rather than the orders, and the page number. Only presentation reads
   them, but the trace still hashes them, since the mask covers only the selection bits (0x10 and 0xc0). `InitUnitFromType`
   (units.cpp) sets them too, for every builder with more than one menu page, so a mask would change nearly every
-  trace. No run played from its command log (`docs/commands.md`, section 2.2) differs on them.
+  trace. A run played from its command log (`docs/commands.md`, section 2.2) that steps the build menu's pages differs on them: `ui-score-panel` is in `REPLAY_LEFT_OUT` for that (#1662).
 - The selection (`Unit.flags` bit 0x10, its visit mark `selectState` and the other selection fields) is written by
   the selection functions of selection.cpp; #1050 and #1132 take the two bit fields out of the judged state ("The
   selection" below).

@@ -1248,7 +1248,7 @@ int __stdcall PickRandomReclaimableResourcesInRadius(Vec3* center, Fixed radius,
     ReclaimableResource* a = (ReclaimableResource*)SimAlloc(max * sizeof(ReclaimableResource));
     ReclaimableResource* b = (ReclaimableResource*)SimAlloc(max * sizeof(ReclaimableResource));
     int half = radius.value / 2;
-    Vec3 pos;
+    Vec3 pos = { 0, 0, 0 };
     for (pos.z = center->z - half; pos.z <= center->z + half; pos.z += 0x300000) {
         for (pos.x = center->x - half; pos.x <= center->x + half; pos.x += 0x300000) {
             void* cell = g_seams.los_radar->GetMapCellAtPosition(&pos);

@@ -695,7 +695,7 @@ game,harness,shared_write,Game::mode_391f1,1
 game,harness,shared_write,Game::numPlayers,2
 game,harness,shared_write,Game::playerIndex,5
 game,harness,shared_write,Game::ticks,5
-game,harness,shared_write,Game::uiOptionFlags,1
+game,harness,shared_write,Game::uiOptionFlags,2
 game,harness,shared_write,Handle::src,1
 game,harness,shared_write,LoadingFlags::value,1
 game,harness,shared_write,Player::allied,1
@@ -1744,7 +1744,7 @@ harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
-harness,game,call,LoadNativeIfLoadData,11
+harness,game,call,LoadNativeIfLoadData,10
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -5226,7 +5226,7 @@ players,harness,shared_write,Game::endGameFlags,2
 players,harness,shared_write,Game::endGameVictory,2
 players,harness,shared_write,Game::localPlayer,4
 players,harness,shared_write,Game::playerIndex,5
-players,harness,shared_write,Game::uiOptionFlags,1
+players,harness,shared_write,Game::uiOptionFlags,2
 players,harness,shared_write,Player::allied,1
 players,harness,shared_write,Player::alliedBy,1
 players,harness,shared_write,Player::energyCapacity,1
@@ -5740,7 +5740,7 @@ presentation,harness,shared_write,Game::difficulty,3
 presentation,harness,shared_write,Game::endGameVictory,2
 presentation,harness,shared_write,Game::interfaceType,3
 presentation,harness,shared_write,Game::numPlayers,2
-presentation,harness,shared_write,Game::uiOptionFlags,1
+presentation,harness,shared_write,Game::uiOptionFlags,2
 presentation,harness,shared_write,MissionType::index,1
 presentation,harness,shared_write,ModelState::cacheDrawCount,2
 presentation,harness,shared_write,Object3do::child,3

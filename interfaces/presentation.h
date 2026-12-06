@@ -32,7 +32,9 @@ enum PresentationInputKind {
     // The right button goes up at the window position a, b.
     PRESENTATION_INPUT_MOUSE_RIGHT_UP = 8,
     // A host event, not raw input: a scenario's +iface console line set the interface type to a (0 left click, 1 right click).
-    PRESENTATION_INPUT_INTERFACE_TYPE = 9
+    PRESENTATION_INPUT_INTERFACE_TYPE = 9,
+    // A host event, not raw input: something other than the module (a scenario's console line with the cheat code of docs/commands.md section 3) set bit 0x2 of uiOptionFlags, which allows debug keys, to a (1 set, 0 clear).
+    PRESENTATION_INPUT_DEBUG_KEYS = 10
 };
 
 // The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.
@@ -186,6 +188,8 @@ struct PresentationLoad {
     int difficulty;
     // The viewed player's side, as its position in the game's side data (0 to 4, the order PresentationPlayer.side names are looked up in); 0 for a session that starts at the menus, where the module knows it from its own StartMatch record. It decides the layout layer of the in-game interface and the light bars.
     int side;
+    // 1 when debug keys are allowed at load (bit 0x2 of uiOptionFlags): set by a scenario's debug_keys 1, otherwise the registry's value; later changes from outside the module come as PRESENTATION_INPUT_DEBUG_KEYS.
+    int debugKeys;
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.

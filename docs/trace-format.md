@@ -701,7 +701,7 @@ for each live unit u, in index order, i its index:
         n = 0
         while o != 0 and n < 4096:
             HT(Order, o)                    # dump: units[i].list[n].<field>, or list2[n]; the table without the fields below
-            if not posYUnset(o): HT(OrderPosY, o)
+            HT(OrderPosY, o)
             o = ref at o+0x4a;  n += 1
         H8(0)
 END
@@ -712,11 +712,8 @@ Since format 8 the table `Order` hashes `unit`, the link (`linkOwner`, `linkNext
 record 52 (section 8.36) reports them. The walk, `H32(i)`, the two chains and their markers are unchanged, and the
 unit's `head` is no longer hashed here (it is units', record 54, section 8.38).
 
-The order's kind is the u8 at offset 4, and its **kind name** is the name the game's order kind table
-gives that number. `posYUnset(o)` is true when the kind name is `MobileBuild`, `VTOL_MobileBuild`,
-`Reclaim` or `VTOL_Reclaim`, and then `pos.y` (the field of the table `OrderPosY`) is not hashed. The reclaim kinds' patrol
-writers copy a height they never set; every writer of the two build kinds now sets it, and the view gives it
-(`docs/view.md`, "Orders"), but the trace keeps the rule it was cut with.
+The order's kind is the u8 at offset 4. `pos.y` (the field of the table `OrderPosY`) is hashed for every kind since
+#1613: every writer of an order's place sets its height, the reclaim patrols' scan included (`docs/view.md`, "Orders").
 
 ### 8.10 motions and goals (section 21)
 
@@ -773,7 +770,7 @@ ring approach (2):    HT(RingApproach, f)
 point marker (3):     HT(PointMarker, f)
 path order (4):       flags = u16 at f+8
                       HT(PathOrder, f)
-                      if fxPosYSet(f):            HT(PathOrderPosY, f)
+                      HT(PathOrderPosY, f)
                       if flags AND 0x40:          HT(PathOrderHeading, f)
                       if flags AND 1:             HT(PathOrderPiece, f)
                       if (flags AND 0x82) == 2:   HT(PathOrderFollow, f)
@@ -781,8 +778,6 @@ air maneuver (5):     flags = u16 at f+8
                       HT(AirManeuverOrder, f)
                       if flags AND 1:             HT(AirManeuverOrderHeading, f)
 ```
-`fxPosYSet(f)`: the source order is the ref at `f+4`; the `PathOrderPosY` table is dumped unless that
-order exists and its kind name is `VTOL_MobileBuild` or `VTOL_Reclaim`.
 Dump: `orderFx[id].<field>`.
 
 Since format 8 section 22 hashes only, for a path order (a move target), the table `PathOrderRef` (a
@@ -2070,8 +2065,7 @@ To recompute a hash from the dump:
   damage table and category mask each have a presence byte (or are in a loop that skips them), which is
   1 exactly when their lines are in the block. A `0` presence byte has no line. A script's presence byte is the
   exception: it comes from record 55's lines, not from lines of a hashed table (section 8.12).
-- The conditional tables of sections 8.9, 8.11 and 8.10 (`OrderPosY`, `PathOrderPosY`,
-  `PathOrderHeading`, `PathOrderPiece`, `PathOrderFollow`, `AirManeuverOrderHeading`,
+- The conditional tables of sections 8.11 and 8.10 (`PathOrderHeading`, `PathOrderPiece`, `PathOrderFollow`, `AirManeuverOrderHeading`,
   `LiteGoalState`) and `MissionStartRest` are hashed exactly when the table's fields are present
   at the same path.
 - `SpotObject` against `SpotAnim` is told by the names of the fields at the path: the line after
@@ -2089,9 +2083,7 @@ To recompute a hash from the dump:
   original never initialised, which stays hashed and which the zero fill defines. A digest that
   differs only in a poison run is therefore expected for the second kind.
 - **Skips.** A field the original never writes is left out through `excluded`, a `mask`, or one of
-  the conditional tables of the sections above: the `pos.y` of `MobileBuild`, `VTOL_MobileBuild`,
-  `Reclaim` and `VTOL_Reclaim` orders; the `pos.y` of a path order whose source order is
-  `VTOL_MobileBuild` or `VTOL_Reclaim`; the `followOffset` of a path order unless
+  the conditional tables of the sections above: the `followOffset` of a path order unless
   `(flags AND 0x82) == 2`; bit 2 of the AI search goal flags (the mask `0x0b`); the start resource
   fields of players 3 to 10 of a mission that is not a campaign mission (`MissionStartRest`); and
   the bits the masks drop. The list of these, with the evidence, is in `docs/reference-traces.md`

@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v90` is the fixed target for anyone writing a new
+The git tag `reference-traces-v92` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v90`**.
+code as a base. This page names the current tag: **`reference-traces-v92`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v90`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v90
+git checkout reference-traces-v92
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -80,10 +80,6 @@ one can diverge without a logic bug.
 - Some fields that 3.1c leaves unset are skipped from the hash, because their
   value is whatever the memory held. Do not trace them,
   and do not rely on them. The list at this tag is:
-  - `Order.pos.y` of `MobileBuild`, `VTOL_MobileBuild`, `Reclaim` and
-    `VTOL_Reclaim` orders.
-  - `PathOrder.pos.y` when the order that made it is `VTOL_MobileBuild` or
-    `VTOL_Reclaim`.
   - `PathOrder.followOffset` when the order's flags have bit 0x80 set (the
     constructor for these orders never writes it, and nothing reads it then).
   - `AiSearchGoal` flags bit 2 (the constructor never sets it; only the net
@@ -213,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v90`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v92`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -230,7 +226,10 @@ the kits `interfaces-v172`, on the commit of `reference-traces-v87`, and `interf
 the kit `interfaces-v174`, on the commit of `reference-traces-v88`, pairs with it,
 the kits from the next `interfaces` tag after v174 to `interfaces-v176` pair with `reference-traces-v89`,
 the kit `interfaces-v177`, on the commit of `reference-traces-v90`, pairs with it,
-and those from the next `interfaces` tag after v177 pair with `reference-traces-v90`, until the next `reference-traces` tag.
+the kit `interfaces-v178` pairs with `reference-traces-v90`,
+the kit `interfaces-v179` pairs with `reference-traces-v90`,
+the kit `interfaces-v180`, on the commit of `reference-traces-v91`, pairs with it,
+and those from the next `interfaces` tag after v180 pair with `reference-traces-v92`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -578,6 +577,8 @@ and those from the next `interfaces` tag after v177 pair with `reference-traces-
 - `reference-traces-v88` (#1628): the 132 scenarios of v87. The view 3.0 gives presentation the controller's units while the controller is not the viewer: every live unit of the controller's in `units` (`VIEW_RELATION_UNSEEN` marks those the viewer may not draw), the controller's stored metal and energy and its alliances, and its eye on each cell of `sight` (`VIEW_SIGHT_CONTROLLER_EYE`, `docs/view.md`). `ui-view-place` runs 150 ticks in place of 130: a Core solar collector comes at tick 116, and a click on it in build mode at tick 130 is accepted, on top of it: the controller has no eye on the site, so the build site test passes over what occupies it. Of the 132, every stored trace has new digest and `view` columns and, but for `ui-view-place`, the same `state` column; every stored view and every `presentation.bin` is new, and the views of the other scenarios differ only in the version. `ui-view-place`'s views, scope digests, UI log, sound log, events, display digest and interface command log gain the controller's units and the new steps. The other scenarios' scope digests, UI logs, sound logs, events, display digests and interface commands, and all display lists, frames, setup logs, saves and core gate vectors, are those of v87. Each stored trace has a new `commit` line and the same `fpu_control_word` line. The commit line names bbcee341a (`record/1628-2`: cc83ebf8c, the commit v87 names, with the view 3.0 fill alone). Its kit is the next `interfaces` tag after v173.
 - `reference-traces-v89` (#1603), recorded from `record/1603-2` (f111dead8: `record/1628-2`, the commit v88 names, with #1616 merged on top): the 132 scenarios of v88 and two that show display list rules no stored list reached: `view-picture-again` (a plant first in the drawing order with 154 more units and structures on screen: the shadows go off, the next frame fills the picture memory to 584 bytes short of its end, and Undo Changes turns the shadows on, so the plant's new shadow takes its kept picture's room and 3.1c makes the picture again, the display list's new draw letter `p`) and `view-shadows-off` (the in-game options turn the shadows off and the menu closes, so every model item carries `n`), with their digests, UI logs, sound logs, events, interface commands, display digests, presentation recordings, frames, views and display lists. The display list names a surface made in a frame that freed one of the same name after drawing on it `#n` (`docs/display-log.md`, "Names"), and writes `n` on every model item drawn with no shadow, the shadow options included. Of the 132, the display digests, scope digests and `scopes.txt` of `ai-squads`, `frontend-endgame`, `frontend-skirmish`, `ui-click-select`, `ui-dialogs`, `ui-drag-select`, `ui-groups`, `ui-score-panel`, `ui-scroll-groups`, `view-bars-builds`, `view-overlays` and `view-shadow-again` are new, and so are the display lists of the seven of them with one (`ui-click-select`, `ui-dialogs`, `ui-score-panel`, `ui-scroll-groups`, `view-bars-builds`, `view-overlays` and `view-shadow-again`): a `#n` name, and in `view-shadow-again` also the `n` of the frames drawn while the shadows are off. Their digests, UI logs, sound logs, events, interface commands, frames, views, setup logs, saves and `presentation.bin` files are unchanged. Each stored trace has a new `commit` line, and those of the 132 have `fpu_control_word 0x9001F` for `0xD001F` (the recording machine's x87 control word). The presentation interface 1.11 gains `DISPLAY_MODEL_DRAW_NEW_PICTURE`. The core gate's raster vectors gain the two new scenarios, `view-shadows-off` held out (`data/raster_heldout.csv`); its other vectors are those of v88. Its kit is the next `interfaces` tag after v174.
 - `reference-traces-v90` (#1622): the 134 scenarios of v89 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged (the traces are still those recorded from f111dead8), and the core gate's vectors of v89 with new ones added and none changed (`docs/core-gate.md`): the raster-made group's 6 new vectors (26 in all), `reference/core/raster-made.json` and `reference/core/raster-made/`, and the frames they are judged against in `reference/rastermade/frames/`: `model-structure-shadow-again`, `model-structure-picture-again`, `polygon-side-turns-back`, `quad-side-turns-back`, `model-noz-cache-build` and `shard-flat`. Its kit is `interfaces-v177`.
+- `reference-traces-v91` (#1613): the 134 scenarios of v90. A repair patrol's `Reclaim` and `VTOL_Reclaim` orders now have their height zeroed, so `Order.pos.y` and `PathOrder.pos.y` are hashed for every kind, and the view gives every order's `y` (view 3.1). Recorded from `record/1613-3` (8fe9318c3: f111dead8, the commit v89 and v90 name, with #1629's two commits and the view 3.1 line of #1643). Each stored trace has new digest and `view` columns and a new `commit` line, and the `state` column is new in 83 of them. All 167 views and the 134 presentation recordings are new. Their other stored data (saves, which decode equal, and UI, sound, event, command, display and setup logs, display lists, frames) is that of v90, as are the core gate's raster and raster-made vectors. Its kit is the next `interfaces` tag after v178.
+- `reference-traces-v92` (#1614): the 134 scenarios of v91. A `console` line no longer moves the cursor: the harness puts back the cursor's world point, cell and hover feature once the line has run. The reference harness logs `PLAYERS_COMPACT_RANKS` when a player's rank went down between steps, and a recording's header and inputs carry the debug-keys bit (presentation 1.12, recording version 4). Recorded from `record/1614-3` (9401a0f0a: 8fe9318c3, the commit v91 names, with #1631's two commits). Each stored trace has a new `commit` line and nothing else changed. All 134 presentation recordings are new (version 4). The display digests of the 54 scenarios with a `console` line or `debug_keys 1` change, as do 26 of their display lists, and `ui-score-panel`'s interface commands gain `151 PLAYERS_COMPACT_RANKS unit -`. Their other stored data (saves, which decode equal, and UI, sound, event and setup logs, frames, views) is that of v91, as are the core gate's raster and raster-made vectors. Its kit is the next `interfaces` tag after v180.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

@@ -2612,11 +2612,9 @@ enum {
     UNIT_HEAD = 0xa2,
     ORDER_KIND = 0x4,
     ORDER_TABLE_STRIDE = 0x19,
-    ORDER_TABLE_NAME = 0x15,
     ORDER_LINK = 0x12,
     ORDER_NEXT = 0x4a,
     ORDER_ATTACHED = 0x52,
-    FX_SOURCE = 0x4,
     PATHORDER_FLAGS = 0x8,
     PATHORDER_REF = 0x16,
     AIRMANEUVER_FLAGS = 0x8,
@@ -3985,29 +3983,6 @@ static void NumberUnitHeap(unsigned char* units, unsigned count)
     }
 }
 
-static const char* OrderKindName(unsigned order)
-{
-    return (const char*)LoadNativeIfLoadData(ReadU32At((unsigned)g_missionOrderTableVec.Begin() + *(const unsigned char*)(order + ORDER_KIND) * ORDER_TABLE_STRIDE, ORDER_TABLE_NAME));
-}
-
-static int OrderPosYUnset(unsigned order)
-{
-    static const char* const kinds[] = { "MobileBuild", "VTOL_MobileBuild", "Reclaim", "VTOL_Reclaim" };
-    const char* name = OrderKindName(order);
-    for (unsigned i = 0; name != NULL && i < sizeof(kinds) / sizeof(kinds[0]); i++) {
-        if (strcmp(name, kinds[i]) == 0)
-            return 1;
-    }
-    return 0;
-}
-
-static int FxPosYUnset(unsigned fx)
-{
-    unsigned order = ReadRefAt(fx, FX_SOURCE);
-    const char* name = order != 0 ? OrderKindName(order) : NULL;
-    return name != NULL && (strcmp(name, "VTOL_MobileBuild") == 0 || strcmp(name, "VTOL_Reclaim") == 0);
-}
-
 static void VisitOrders(unsigned char* units, unsigned count)
 {
     char path[96];
@@ -4024,8 +3999,7 @@ static void VisitOrders(unsigned char* units, unsigned count)
                 if (s_dumpNow)
                     sprintf(path, "units[%u].%s[%u]", i, which == 0 ? "list" : "list2", n);
                 VisitElement(path, (const unsigned char*)order, &kOrderTable);
-                if (!OrderPosYUnset(order))
-                    VisitElement(path, (const unsigned char*)order, &kOrderPosYTable);
+                VisitElement(path, (const unsigned char*)order, &kOrderPosYTable);
                 order = ReadRefAt(order, ORDER_NEXT);
             }
             HashByte(0);
@@ -4106,8 +4080,7 @@ static void VisitFx()
             flags = *(const unsigned short*)(fx + PATHORDER_FLAGS);
             DumpElement(path, (const unsigned char*)fx, &kPathOrderTable);
             VisitElement(path, (const unsigned char*)fx, &kPathOrderRefTable);
-            if (!FxPosYUnset(fx))
-                DumpElement(path, (const unsigned char*)fx, &kPathOrderPosYTable);
+            DumpElement(path, (const unsigned char*)fx, &kPathOrderPosYTable);
             if (flags & 0x40)
                 DumpElement(path, (const unsigned char*)fx, &kPathOrderHeadingTable);
             if (flags & 1)
@@ -4630,6 +4603,12 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         mask |= 2;
     if (_stricmp(c->word, "plan") == 0 || _stricmp(c->word, "weight") == 0 || _stricmp(c->word, "limit") == 0)
         mask |= 8;
+    unsigned char savedPoint[12];
+    short savedCellX = *(short*)GameAt(0x2c8e);
+    short savedCellZ = *(short*)GameAt(0x2c90);
+    unsigned short savedFeature = *(unsigned short*)GameAt(0x2cbc);
+    unsigned short debugKeysBefore = (unsigned short)(g_game->uiOptionFlags & 2);
+    memcpy(savedPoint, GameAt(0x2caa), sizeof savedPoint);
     {
         int cursor[3];
         WorldPosition(640, 260, cursor);
@@ -4639,6 +4618,12 @@ static void RunScriptedConsole(const ScriptedConsole* c)
         *(unsigned short*)GameAt(0x2cbc) = (unsigned short)g_seams.features->GetCellFeature(g_seams.los_radar->GetMapCell(*(short*)GameAt(0x2c8e), *(short*)GameAt(0x2c90)));
     }
     ExecuteCommandLine(text, mask);
+    memcpy(GameAt(0x2caa), savedPoint, sizeof savedPoint);
+    *(short*)GameAt(0x2c8e) = savedCellX;
+    *(short*)GameAt(0x2c90) = savedCellZ;
+    *(unsigned short*)GameAt(0x2cbc) = savedFeature;
+    if ((g_game->uiOptionFlags & 2) != debugKeysBefore)
+        PrDebugKeysEvent(debugKeysBefore == 0);
 }
 
 #include "../units/units.h"
@@ -5282,6 +5267,10 @@ static void PresentUiInput(unsigned tick, int kind, int a, int b)
         g_game->interfaceType = a;
         return;
     }
+    if (kind == 10) {
+        g_game->uiOptionFlags_37f2f.bit1 = a != 0;
+        return;
+    }
     if (kind < 1 || kind > 8) {
         Fail("testpresent: an input event of a kind the recording does not define\n");
         return;
@@ -5346,6 +5335,8 @@ static void PresentFrameBegin(const PhFrameRecord* record)
             PrInput(types[kind], record->inputs[i].a, kind >= 4 ? record->inputs[i].b : 0);
         else if (kind == 9)
             PrInterfaceEvent(record->inputs[i].a);
+        else if (kind == 10)
+            PrDebugKeysEvent(record->inputs[i].a);
     }
     if (record->view == nullptr)
         return;
@@ -5499,6 +5490,7 @@ static void PresentHandOver()
     PhReadHeader(data, &recorded);
     PrOpen(recorded.viewSeed, recorded.crtSeed);
     PrSetInterfaceType((int)recorded.interfaceType);
+    PrSetDebugKeys((int)recorded.debugKeys);
     {
         static ViewPageBit bits[5001];
         for (unsigned i = 0; i < recorded.pageBitCount; i++) {
@@ -5568,6 +5560,7 @@ static void DisplayFrame(const unsigned char* palette, const DlPicture* cursor, 
         if (!interfaceStamped) {
             interfaceStamped = true;
             PrSetInterfaceType(g_game->interfaceType);
+            PrSetDebugKeys(s_debugKeys || (g_game->uiOptionFlags & 2) != 0);
         }
         PrFrame(s_displayFrames + 1, tick, s_displaySteps);
         if (PrRecording() && PrHasView())
@@ -5819,12 +5812,6 @@ void ViewHostUnitAccount(const unsigned char* unit, float out[4])
 int ViewHostOrderDrawMask(unsigned kind)
 {
     return *(const int*)((const unsigned char*)g_missionOrderTableVec.Begin() + kind * ORDER_TABLE_STRIDE + 0xc);
-}
-
-int ViewHostOrderPosYUnset(const unsigned char* order)
-{
-    const char* name = OrderKindName((unsigned)order);
-    return name != NULL && (strcmp(name, "Reclaim") == 0 || strcmp(name, "VTOL_Reclaim") == 0);
 }
 
 const ViewWeaponsReport* ViewHostWeaponsReport(void)

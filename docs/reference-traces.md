@@ -80,10 +80,6 @@ one can diverge without a logic bug.
 - Some fields that 3.1c leaves unset are skipped from the hash, because their
   value is whatever the memory held. Do not trace them,
   and do not rely on them. The list at this tag is:
-  - `Order.pos.y` of `MobileBuild`, `VTOL_MobileBuild`, `Reclaim` and
-    `VTOL_Reclaim` orders.
-  - `PathOrder.pos.y` when the order that made it is `VTOL_MobileBuild` or
-    `VTOL_Reclaim`.
   - `PathOrder.followOffset` when the order's flags have bit 0x80 set (the
     constructor for these orders never writes it, and nothing reads it then).
   - `AiSearchGoal` flags bit 2 (the constructor never sets it; only the net

@@ -644,6 +644,8 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
 {
     char key[16];
     char attrs[16];
+    char lit[4];
+    int litCount;
     const char* picture = (const char*)RdP(state, 16);
     const char* def = (const char*)RdP(owner, 146);
     unsigned flags = (unsigned)RdI(owner, 272);
@@ -707,13 +709,22 @@ static void PutDrawing(const char* kind, const char* owner, const char* state)
         && (RdU8(g_game, GAME_VISUAL_FLAGS) & 4) != 0 && (typeFlags & 0x42000000) == 0
         && (RdS(owner, 166) != 0 || (short)((unsigned)RdI(owner, 110) >> 16) >= RdU8(g_game, GAME_SEA_LEVEL)))
         attrs[n++] = 'r';
-    if (n == 0)
+    litCount = 0;
+    if ((flags & 0x20000000) != 0) {
+        if ((RdU8(g_game, GAME_VISUAL_FLAGS) & 0x20) == 0)
+            lit[litCount++] = 'l';
+        if ((RdU8(g_game, GAME_VISUAL_FLAGS) & 2) == 0)
+            lit[litCount++] = 'a';
+    }
+    lit[litCount] = '\0';
+    if (n == 0 && litCount == 0)
         attrs[n++] = '-';
     attrs[n] = '\0';
     DlPutRaw(" ");
     DlPutRaw(attrs);
-    if (attrs[n - 1] == 'r')
+    if (n > 0 && attrs[n - 1] == 'r')
         DlWatchKept((const void* const*)(state + 16));
+    DlPutRaw(lit);
 }
 
 static void ModelItem(const DlSurface* d, const char* kind, const char* owner, const char* state)

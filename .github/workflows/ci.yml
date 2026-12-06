@@ -59,6 +59,14 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: python3 tools/determinismlint.py "origin/$BASE_REF...HEAD"
 
+      - name: Replay recordings of a changed scenario are recorded again
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python3 tools/test_replaystale.py
+          python3 tools/replaystale.py "origin/$BASE_REF...HEAD"
+
       - name: No direct calls between sim subsystems
         run: python3 tools/coupling.py --seams
 

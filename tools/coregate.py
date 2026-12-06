@@ -605,7 +605,7 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_d
             mounted = game_dir if "raster" in groups else None
             with coresandbox.Sandbox(image, share, game_dir=mounted) as box:
                 result = judge(lambda inputs: [*box.prefix(), "/bin/sh", "-c", 'cd "$0" && exec "$@"', str(inputs),
-                                               str(exe)], module, groups, scratch=share, game_dir=box.game_dir, skip=skip)
+                                               str(exe)], module, groups, scratch=share, game_dir=box.core_game_dir, skip=skip)
         except coresandbox.SandboxRefused as e:
             return {**refused("the sandbox could not start: %s" % e), "core": about}
     finally:

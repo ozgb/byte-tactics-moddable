@@ -629,6 +629,12 @@ cells, which the made game directory does not hold, so the frames depend on that
 | `model-archive-order` | a texture named in two archives of one archive's `textures` directory, stored in the order opposite to their names: the first stored (`zord.gaf`, colour 90) is the picture drawn, and a listing sorted by name draws the other |
 | `wrap-polygon-outside` | `polygon` items whose corners are all left (or all right) of the area, with edges longer than 32767 pixels: the extent test of the fill leaves them out and draws nothing, where a host that fills them draws the columns the 32-bit wrap puts inside the area; a third item with one corner inside the area is drawn |
 | `dither-wide` | `dither` over areas up to 360 pixels wider than the 640-pixel target, with a width of 0, 1, 2 and 3 mod 4 and both phases: the area is cut to the target, and nothing lands on the next rows |
+| `model-structure-shadow-again` | a structure's `k` item with `r` after an `n` item of its key at another turn: the shadow is made again from the `r` item's own turn, drawn for it and kept for the next `k` item of the key (the last item), where a host that keeps the shadow the key had draws another shadow; the kept picture is not changed |
+| `model-structure-picture-again` | the same with `rp`: the kept picture is made again from the `r` item's turn as well, used for it and for the next `k` item of the key, so that those two draw another picture than in `model-structure-shadow-again` |
+| `polygon-side-turns-back` | a `polygon` of six corners whose left side goes up between two edges that go down, so that more than one edge of the side has some rows: the side's records are matched to the rows in the order the walk gives them, which differs from taking, at each row, the record of the last (or the first) edge that has the row, and from taking the edge that has the row once the side is ended at the first corner of the greatest `y`; it cannot differ from numbering the records in walk order after that end, which gives the same records |
+| `quad-side-turns-back` | the same for a `quad` with a single corner of the greatest `y` (a texture of the made `textures/madetex.gaf`, the whole picture mapped), where the records also carry the source position; it judges the same readings as `polygon-side-turns-back` |
+| `model-noz-cache-build` | a `model` item with `cache` `-` and `draw` `-` (no picture) whose `build` is not `00000000`, and a `cargo` item after it, twice: the item's own pieces are drawn live as with a `build` of `00000000`, with no build effect, and the cargo draws nothing |
+| `shard-flat` | `shard` items whose face is `#<colour>` (a face of one colour), in two turns and two colours |
 
 Input that the game never meets is not here: an oversized shadow, a malformed 3DO, `lz77` output past its size, and a bound
 per item are left to Milestone 3 (#392), and the gate's 120 second limit is the only bound.
@@ -657,7 +663,7 @@ and comes with the wind_meteors module the `host` group runs it against.
 - one machine for the gate run, with no network device, made from the clean-room image;
 - one directory of the host shared with it, at the same path inside the machine: the inputs directory, the core and its
   module, and the files the core writes;
-- with `--game-dir`, the retail game directory, mounted read-only at its own path in that machine, for the gate run alone
+- with `--game-dir`, the retail game directory, mounted read-only at `/game` in that machine (the core is given that path, whatever the host path holds), for the gate run alone
   (the raster group). It is checked apart from the share: it exists, is a directory, has no colon in its path, and neither
   holds, lies inside nor overlaps this repository, the share or a forbidden home path (`~/.ssh`, `~/.config/gh`, ...), except
   that it may be `~/.ta` or inside it. Nothing else of the host is visible in the machine;

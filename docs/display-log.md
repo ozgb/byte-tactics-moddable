@@ -256,7 +256,14 @@ The fields of a `model`:
   this item when its `cache` is `n`, else at the key's last item that made it, one whose
   `cache` is `n` or that has `p`. An item with `p` reads the picture it had before it made
   it again; the items after it read the new one. The options menu's shadow switch sets
-  both settings at once.
+  both settings at once. `l` and `a` come after `p`, and are on an item with `s` (a structure)
+  exactly when the setting is off at the item: `l` the shading setting, so the picture of the
+  structure has every face in its flat colour and none lit by the light, and `a` the
+  anti-alias setting, so the picture is drawn at its own size and not at twice the size and
+  scaled down. They mark every item with `s`, not only the items that make the picture
+  (`cache` `n`, or `p`), since a kept picture is always the one made under the settings the
+  item names: changing either setting, in the options menu or by a console command, empties
+  the picture memory. A model item without `s` is drawn the same with either setting.
 - `pieces`: one field for each piece, in the order of the model's script, then the pieces
   the script does not name; the game draws them last first:
   `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:

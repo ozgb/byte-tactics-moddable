@@ -652,13 +652,23 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
         && (g_game->visualFlags & 4) != 0 && (typeFlags & 0x42000000) == 0
         && (owner->unitDefIndex != 0 || (short)(owner->pos_y >> 16) >= g_game->seaLevel))
         attrs[n++] = 'r';
-    if (n == 0)
+    char lit[4];
+    int litCount = 0;
+    if ((owner->flags & 0x20000000) != 0) {
+        if ((g_game->visualFlags & 0x20) == 0)
+            lit[litCount++] = 'l';
+        if ((g_game->visualFlags & 2) == 0)
+            lit[litCount++] = 'a';
+    }
+    lit[litCount] = '\0';
+    if (n == 0 && litCount == 0)
         attrs[n++] = '-';
     attrs[n] = '\0';
     DlPutRaw(" ");
     DlPutRaw(attrs);
-    if (attrs[n - 1] == 'r')
+    if (n > 0 && attrs[n - 1] == 'r')
         DlWatchKept((const void* const*)&state->bitmap);
+    DlPutRaw(lit);
     PutPieces(state);
     DlEnd();
 }

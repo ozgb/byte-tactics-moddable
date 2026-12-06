@@ -78,7 +78,7 @@ class PresentationCheck(unittest.TestCase):
         self.assertIn("model draw: w is in the docs and not in the header", presentationcheck.check(self.tmp))
 
     def test_draw_constant_without_letter(self):
-        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_DRAW_NEW_PICTURE = 512\n", "DISPLAY_MODEL_DRAW_NEW_PICTURE = 512,\n    DISPLAY_MODEL_DRAW_WET = 1024\n")
+        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_DRAW_NO_ANTI_ALIAS = 2048\n", "DISPLAY_MODEL_DRAW_NO_ANTI_ALIAS = 2048,\n    DISPLAY_MODEL_DRAW_WET = 4096\n")
         self.assertIn("model draw constants: WET is in the header and not in the docs", presentationcheck.check(self.tmp))
 
     def test_draw_bit_moved(self):
@@ -104,6 +104,7 @@ class PresentationCheck(unittest.TestCase):
         self.assertEqual(f.format_draw(1 | 32), "sn")
         self.assertEqual(f.format_draw(255), "smtzunhv")
         self.assertEqual(f.format_draw(256 | 1), "sr")
+        self.assertEqual(f.format_draw(1024 | 2048 | 1), "sla")
         self.assertEqual((f.format_key(0, 12), f.format_key(1, 345)), ("12", "f345"))
         self.assertEqual((f.format_units([5, 2, 9]), f.format_units([])), ("2,5,9", "-"))
 

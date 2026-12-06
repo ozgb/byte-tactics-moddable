@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/view-speed.txt
 game_seed 5010
 crt_seed 6010
 view_seed 7010
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 7665bce6da1246a8 90d6270d5714d3bc f392d301b9acd858
 2 910d66c0fc7ae1f3 64bdf999b8840236 f1a4da8475c89963
 3 026d924c8d1d18a9 7383b4defdd348af 2315ac3375c89963

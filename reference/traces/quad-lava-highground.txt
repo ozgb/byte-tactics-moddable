@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/quad-lava-highground.txt
 game_seed 170
 crt_seed 1170
 view_seed 2170
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 07a5ea7f38ae01d9 8b525f51295c47ed 2ed2756029a10559
 2 0ec77ecf82be4f3c 824467d66120428c 377d859c1bd2c120
 3 72bd43ccf0d04022 1d8e3660122e0f7f 9ef706811bd2c120

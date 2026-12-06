@@ -78,7 +78,7 @@ class PresentationCheck(unittest.TestCase):
         self.assertIn("model draw: w is in the docs and not in the header", presentationcheck.check(self.tmp))
 
     def test_draw_constant_without_letter(self):
-        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_DRAW_NEW_SHADOW = 256\n", "DISPLAY_MODEL_DRAW_NEW_SHADOW = 256,\n    DISPLAY_MODEL_DRAW_WET = 512\n")
+        self.edit("interfaces/presentation.h", "DISPLAY_MODEL_DRAW_NEW_PICTURE = 512\n", "DISPLAY_MODEL_DRAW_NEW_PICTURE = 512,\n    DISPLAY_MODEL_DRAW_WET = 1024\n")
         self.assertIn("model draw constants: WET is in the header and not in the docs", presentationcheck.check(self.tmp))
 
     def test_draw_bit_moved(self):

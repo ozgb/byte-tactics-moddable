@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/view-fleet.txt
 game_seed 5004
 crt_seed 6004
 view_seed 7004
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 e4e2435f409ae4dd a1fa4f75305860e6 87226db849036966
 2 9ec52af9b317fc5c 61cc1cda38df94be c83230a4faf30bb9
 3 b3a0d240fe2fe14a 4f1a3e3eb702c2f3 cb6f3524d4c478b5

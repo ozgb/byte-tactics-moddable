@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/console-iwin.txt
 game_seed 455
 crt_seed 1455
 view_seed 2455
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 aca8d6a5935966a2 e468883474c08be2 d178b0b17ac0478a
 2 d6ec5d05e142be5c d44c8baff31b6b84 e6cfeb638981f365
 3 41e5f1dab83929ce f9975550ddf47848 9fd3439e8981f365

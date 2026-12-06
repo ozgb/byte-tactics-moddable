@@ -814,6 +814,7 @@ FRAMES_FIRST_STORED = (
     ("view-shadow-again",),
     ("ui-build-place", "ui-message-keys", "ui-score-panel", "ui-view-place"),
     ("ui-held-timers",),
+    ("view-picture-again", "view-shadows-off"),
 )
 
 

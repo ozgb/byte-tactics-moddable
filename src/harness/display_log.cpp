@@ -59,16 +59,31 @@ int DlOnOtherThread()
     return g_dlOn != 0 && !OnOwner();
 }
 
+static const void* const* s_keptSlot = nullptr;
+static int s_keptItem = -1;
+static int s_keptMark = 0;
+static int s_keptGone = 0;
+static int s_keptRemade = 0;
+
+static void PollKept();
+static void FinishKept();
+
 void DlEnter()
 {
-    if (g_dlOn != 0 && OnOwner())
+    if (g_dlOn != 0 && OnOwner()) {
+        PollKept();
         g_dlDepth++;
+    }
 }
 
 void DlLeave()
 {
-    if (g_dlOn != 0 && OnOwner())
+    if (g_dlOn != 0 && OnOwner()) {
         g_dlDepth--;
+        PollKept();
+        if (g_dlDepth == 0)
+            FinishKept();
+    }
 }
 
 int DlOffsetX()
@@ -356,6 +371,7 @@ static int FindByBlock(const void* block)
 }
 
 static void RetireTargets(const unsigned char* base);
+static int RetiredTargetNamed(int name);
 
 static void RemoveRegion(int index)
 {
@@ -375,7 +391,7 @@ static int SurfaceNameTaken(int name, int index)
         if (i != index && s_regions[i].live != 0 && s_regions[i].surface != 0 && s_regions[i].name == name)
             return 1;
     }
-    return 0;
+    return RetiredTargetNamed(name);
 }
 
 static int UniqueSurfaceName(int name, int index)
@@ -875,6 +891,15 @@ static void RetireTargets(const unsigned char* base)
     }
 }
 
+static int RetiredTargetNamed(int name)
+{
+    for (int i = 0; i < s_targetCount; i++) {
+        if (s_targets[i].retired != 0 && s_targets[i].name == name)
+            return 1;
+    }
+    return 0;
+}
+
 void DlForget(const unsigned char* pixels, unsigned bytes)
 {
     DlLock lock;
@@ -1282,6 +1307,7 @@ void DlRestart()
     s_picturePendingCount = 0;
     s_pictureUsed = 0;
     s_itemCount = 0;
+    s_keptSlot = nullptr;
     s_textUsed = 0;
     s_targetCount = 0;
     s_bucketUsed = 0;
@@ -1432,11 +1458,53 @@ int DlBegin(const char* kind, const DlSurface* dst, int x0, int y0, int x1, int 
     return layer;
 }
 
+void DlWatchKept(const void* const* picture)
+{
+    s_keptSlot = picture;
+    s_keptItem = s_itemCount;
+    s_keptMark = s_textUsed;
+    s_keptGone = 0;
+    s_keptRemade = 0;
+}
+
+static void PollKept()
+{
+    if (s_keptSlot == nullptr || s_keptItem >= s_itemCount)
+        return;
+    if (*s_keptSlot == nullptr)
+        s_keptGone = 1;
+    else if (s_keptGone != 0)
+        s_keptRemade = 1;
+}
+
+static void FinishKept()
+{
+    DlLock lock;
+    if (s_keptSlot == nullptr)
+        return;
+    PollKept();
+    if (s_keptRemade != 0 && s_keptItem < s_itemCount) {
+        Reserve(1);
+        memmove(s_text + s_keptMark + 1, s_text + s_keptMark, (size_t)(s_textUsed - s_keptMark));
+        s_text[s_keptMark] = 'p';
+        s_textUsed++;
+        s_items[s_keptItem].end++;
+        for (int i = s_keptItem + 1; i < s_itemCount; i++) {
+            s_items[i].start++;
+            s_items[i].lineOff++;
+            s_items[i].end++;
+        }
+    }
+    s_keptSlot = nullptr;
+    s_keptItem = -1;
+}
+
 void DlEnd()
 {
     if (s_dropItem != 0) {
         s_textUsed = s_curStart;
         s_dropItem = 0;
+        s_keptSlot = nullptr;
         return;
     }
     DlPutRaw("\n");
@@ -1705,6 +1773,7 @@ void DlFrameEnd(unsigned number, unsigned tick, unsigned steps, const unsigned c
     SnapshotSurfaces();
     s_pixelsChecked = 0;
     s_itemCount = 0;
+    s_keptSlot = nullptr;
     s_textUsed = 0;
     s_targetCount = 0;
     s_bucketUsed = 0;

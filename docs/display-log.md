@@ -137,11 +137,15 @@ replaced by `%` and two uppercase hexadecimal digits (a space is `%20`). An empt
   A picture whose pixels are a drawing surface (`target:` below) is `target:<target>`.
 - A picture known by neither is `?<width>x<height>:<hash>`.
 - A **target**, the surface an item draws on, is the name the game gave the surface when it
-  made it, as a name. When a surface the game has not yet freed already has that name, the
-  new one is `<name>#<n>` with the smallest `n` from 2 that no surface the game has not yet
-  freed has (two dialogs open at once each keep a `SAVE%20UNDER`, the second
-  `SAVE%20UNDER#2`). A surface made in pixels that were freed earlier in the frame is a
-  new target, whatever its name and size. The surface of the frame, the one the frame dump writes and the frame's
+  made it, as a name. A name is taken while a surface the game has not yet freed has it,
+  and until the end of the frame when a surface that has it was freed earlier in the frame
+  after an item of the frame drew on it or read it. When the name is taken, the new
+  surface is `<name>#<n>` with the smallest `n` from 2 whose name is not taken (two dialogs
+  open at once each keep a `SAVE%20UNDER`, the second `SAVE%20UNDER#2`; the options dialog
+  made again in the frame that drew it and freed it is `VISUALRT.GUI#2`), so no two
+  surfaces have one name in a frame. A surface keeps its name until the game frees it. A
+  surface made in pixels that were freed earlier in the frame is a new target, whatever
+  its name and size. The surface of the frame, the one the frame dump writes and the frame's
   items mostly draw on, is `screen`. A surface the game made without a name is
   `?<width>x<height>`.
 - A **font** is the name the game loads it by (`comix`), in lower case, or the side's font
@@ -238,7 +242,21 @@ The fields of a `model`:
   `u`, or the whole part of `wy` (`wy` divided by 65536, rounded down) is at least the map's
   sea level; and the key's shadow picture is gone (3.1c dropped it from its picture memory,
   or never made it while the detail was off). The letter states what 3.1c does: what a host does with it is for the
-  host's own spec, not this page.
+  host's own spec, not this page. `p` comes right after `r`, on some of its items: 3.1c cut
+  the new shadow by the key's kept picture as it was, and then placing the shadow in its
+  picture memory took that picture's room, so 3.1c makes the kept picture again from this
+  item's pose and draws the model from the new one, which the key keeps for its later
+  items. The writer adds the letter once the item is drawn. `n` is on a `model` item exactly when 3.1c
+  draws it with no shadow for one of these reasons, and on a `cargo` item for the first
+  alone: its type has no shadow; the shadow detail setting is off; or the setting for the
+  shadows of units is off and the item draws its shadow by that setting, which it does when
+  it has neither `s` nor `h`, or when it has `h` and its picture has no depth plane (an
+  item with `h` whose picture has one draws its shadow without that setting). The picture
+  has a depth plane when it was made with `z` or with a `build` other than `00000000`: at
+  this item when its `cache` is `n`, else at the key's last item that made it, one whose
+  `cache` is `n` or that has `p`. An item with `p` reads the picture it had before it made
+  it again; the items after it read the new one. The options menu's shadow switch sets
+  both settings at once.
 - `pieces`: one field for each piece, in the order of the model's script, then the pieces
   the script does not name; the game draws them last first:
   `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:

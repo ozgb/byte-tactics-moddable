@@ -585,10 +585,10 @@ const char* ModelLine(const char* import, const char* kind, wasmtime_val_raw_t* 
         return GlueImportError(import, "no target is set");
     char draw[16];
     int drawAt = 0;
-    static const char letters[9] = { 's', 'm', 't', 'z', 'u', 'n', 'h', 'v', 'r' };
-    if ((item.draw & ~511) != 0)
+    static const char letters[10] = { 's', 'm', 't', 'z', 'u', 'n', 'h', 'v', 'r', 'p' };
+    if ((item.draw & ~1023) != 0)
         return GlueImportError(import, "draw has a bit that is not a DisplayModelDraw");
-    for (int bit = 0; bit < 9; bit++)
+    for (int bit = 0; bit < 10; bit++)
         if ((item.draw & (1 << bit)) != 0)
             draw[drawAt++] = letters[bit];
     if (drawAt == 0)

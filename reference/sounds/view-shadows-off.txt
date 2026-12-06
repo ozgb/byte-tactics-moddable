@@ -1,0 +1,8 @@
+bt-sound 1
+0 stop_all - - - - -
+21 play OPTIONS -585 - - -
+21 play PANEL -585 - - -
+21 play OPTIONS -585 - - -
+21 play OPTIONS -585 - - -
+21 play OPTIONS -585 - - -
+21 play OPTIONS -585 - - -

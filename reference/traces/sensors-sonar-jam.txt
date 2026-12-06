@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/sensors-sonar-jam.txt
 game_seed 421
 crt_seed 1421
 view_seed 2421
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 ed713ca338d12498 017f972c27cb416f a99094a4b013b114
 2 31e33a0b552c89df 104b9486722cb46b 9e88bfcf010b4b87
 3 fd73ce23a89c443b ee3ffe88ce07b7b9 4e64398e010b4b87

@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/ui-view-place.txt
 game_seed 5030
 crt_seed 6030
 view_seed 7030
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 3876dc970678918b 725baf59336947bb a527828ef625fb8c
 2 cc666f9ec451503a e1e7a94a74a36f13 5cb4fb77d9b56317
 3 3ceed113915bf5b7 7cf4ee7c5ca8a25a b8c4b97ad9b56317

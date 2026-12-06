@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/orders-air-repair.txt
 game_seed 417
 crt_seed 1417
 view_seed 2417
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 33ab4164fb5b0b68 7f39ee054da89890 f1c98d6aab45c908
 2 ce93542d47a2b36e 1f03a41ca588ea2a b91287b374c91f18
 3 0d05d41782d65ca5 eec47de32666d53b a659238074c91f18

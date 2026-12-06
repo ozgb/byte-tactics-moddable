@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/load-camera.txt
 game_seed 5007
 crt_seed 6007
 view_seed 7007
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 101 486eb4eeeb1a0b53 4f3697d2e4c5340d fdf5b66a79e0c237
 102 67958087f5c05470 617088c41008fa6e 20cd174cd481c5a6
 103 0922c4f7bbe8d634 740b45729303be7d c2460a31d481c5a6

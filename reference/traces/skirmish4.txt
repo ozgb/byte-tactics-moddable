@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/skirmish4.txt
 game_seed 2
 crt_seed 2
 view_seed 1
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 7ad8271b0931d7dd ada450ed2ceb6c06 b1636333150c2542
 2 556c5a7ff309fea1 89d2c62184ad3a6c 2138456804efc2ab
 3 ca1eddc17d28ad3f ecc85b92e67d6e0c d094466f04efc2ab

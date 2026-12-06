@@ -305,6 +305,7 @@ def lists() -> dict[str, str]:
                         "circle_dashed screen 0 200 640 480 320 40000 39800 100 90 3"],
     }
     out.update(more_lists())
+    out.update(host_rule_lists())
     return {name: frame_text(items) for name, items in out.items()}
 
 
@@ -333,6 +334,52 @@ def more_lists() -> dict[str, list[str]]:
                                  "polygon screen 0 100 640 301 150 -61729,130 -54545,253 400,241"],
         "dither-wide": dither,
     }
+
+
+def box_area(corners: list[tuple[int, int]]) -> str:
+    xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+    return "%d %d %d %d" % (min(xs), min(ys), max(xs) + 1, max(ys) + 1)
+
+
+def corner_text(corners: list[tuple[int, int]]) -> str:
+    return " ".join("%d,%d" % c for c in corners)
+
+
+TURNING_POLYGON = [(200, 100), (260, 200), (220, 170), (140, 200), (160, 130), (140, 160)]
+TURNING_QUAD = [(450, 100), (530, 190), (460, 140), (400, 160)]
+FLAT_SHARDS = [
+    "shard screen 128 32 640 448 #200 22423502 303018 15210363 717 23 -689 -256833,-119372,1281296 "
+    "-129577,145187,1183741 182266,145187,-1176781 84710,-119372,-1304037 144427,-145187,-1296148 "
+    "241983,119372,-1168892 -69860,119372,1191630 -197116,-145187,1289185",
+    "shard screen 128 32 640 448 #33 22512805 332714 15254368 -717 46 300 -1262562,-119372,-254358 "
+    "-1165006,145187,-127102 1158046,145187,179791 1285303,-119372,82234 1277414,-145187,141951 "
+    "1150157,119372,239508 -1172895,119372,-67385 -1270451,-145187,-194641",
+]
+
+
+def host_rule_lists() -> dict[str, list[str]]:
+    """The lists of #1622: rules of the host that no stored list and no earlier made list reaches (a shadow made again at
+    an `r` item, with and without `p`; a side of a two-sided fill that turns back; a model with no picture and a build,
+    with its cargo; a flat shard)."""
+    m = model_line
+    flat = b"madeflat"
+    turned = (0, 16384, 0)
+    out = {
+        name: [m(flat, "model", 150, 240, "s1", "s", "n", FLAT_MIXED),
+               m(flat, "model", 250, 240, "s1", "s", "k", FLAT_MIXED),
+               m(flat, "model", 350, 240, "s1", letters, "k", FLAT_MIXED, turn=turned),
+               m(flat, "model", 450, 240, "s1", "s", "k", FLAT_MIXED)]
+        for name, letters in (("model-structure-shadow-again", "sr"), ("model-structure-picture-again", "srp"))
+    }
+    out["polygon-side-turns-back"] = ["polygon screen %s 150 %s" % (box_area(TURNING_POLYGON), corner_text(TURNING_POLYGON))]
+    out["quad-side-turns-back"] = ["quad screen %s textures/madetex.gaf:madestill:0 %s -"
+                                   % (box_area(TURNING_QUAD), corner_text(TURNING_QUAD))]
+    out["model-noz-cache-build"] = [m(flat, "model", 200, 240, "19", "-", "-", FLAT_MIXED, build="3f000000"),
+                                    m(flat, "cargo", 230, 220, "20", "-", "n", FLAT_LIVE),
+                                    m(flat, "model", 400, 240, "21", "-", "-", FLAT_MIXED, build="3e4ccccd"),
+                                    m(flat, "cargo", 430, 220, "22", "-", "n", FLAT_LIVE)]
+    out["shard-flat"] = FLAT_SHARDS
+    return out
 
 
 def check(out: Path) -> list[str]:

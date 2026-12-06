@@ -583,6 +583,8 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 uv run tools/reference.py --check --both-modes --exe build/modern/TotalA.exe --game-dir ~/.ta   # every scenario, in both module modes: the full gate
 ```
 
+A change that can alter a seam call (the harness's view fill, a seam's callers, a scenario) also runs `uv run tools/replay.py --check --exe build/modern/TotalA.exe --game-dir ~/.ta` on the recordings it can reach, or on all of them, and the pull request reports the result: no pull request gate plays the recordings, and the nightly run finds a stale one only afterwards (#1644). CI itself fails a pull request that edits a scenario with a stored recording and leaves that recording unchanged (`tools/replaystale.py`), naming the recording and the command that records it again; a change in what the code calls through a seam is not visible in the diff, so only the replay check finds it.
+
 A pull request that adds a seam slot also runs `uv run tools/coverage.py --exe build/coverage/TotalA.exe --game-dir ~/.ta --check`, because the tier doesn't run it (that is how #860 missed a fall in the seams row).
 
 The gate is the modern build's `--check`: every scenario it plays must report equal. There are two tiers:

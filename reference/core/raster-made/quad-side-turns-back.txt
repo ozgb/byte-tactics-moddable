@@ -1,0 +1,5 @@
+bt-display 1.2
+frame 1 20 20 971dd8faecadbfa5
+clear screen 0 0 640 480 3
+quad screen 400 100 531 191 textures/madetex.gaf:madestill:0 450,100 530,190 460,140 400,160 -
+cursor - - -

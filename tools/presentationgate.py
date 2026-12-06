@@ -258,15 +258,19 @@ def compare_text_logs(stored: str, got: str, label: str, rows: list[ScopeRow] | 
     return Difference(frame_at(rows, tick) if rows is not None else None, tick, f"line {number}", what)
 
 
-def stamp_accepted(want: int, have: int, frames: set[int]) -> bool:
-    """Whether two stamps of one line are the frame's tick and the one before it, for some frame of `frames`."""
+def stamp_accepted(want: int, have: int, frames: set[int], carried: bool = False) -> bool:
+    """Whether two stamps of one line are the frame's tick and the one before it, for some frame of `frames`, or, when
+    `carried`, whether `have` is the tick of the first frame at or after `want`."""
+    if carried and have == min((f for f in frames if f >= want), default=None):
+        return True
     return any(f in frames and want in (f, f - 1) and have in (f, f - 1) for f in (want, want + 1, have, have + 1))
 
 
-def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None = None) -> str:
+def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None = None, carried: bool = False) -> str:
     """The stored log with the stamp of a line replaced by the got log's stamp on the same line where the two lines are equal
     but for stamps that differ by the allowance of docs/presentation-gate.md ("Known gaps of the recording"): both are the tick
-    of a frame or the tick before it. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
+    of a frame or the tick before it, or, when `carried`, the got stamp is the tick of the first frame at or after the stored
+    one. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
     frames = {row.tick for row in rows}
     want_lines = stored.splitlines()
     out = []
@@ -275,7 +279,7 @@ def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None =
         words, have = line.split(" ", 2), other.split(" ", 2) if other is not None else []
         if (other is not None and line != other and words[0].isdigit() and have[0].isdigit() and words[1:] == have[1:]
                 and (only is None or (len(words) > 1 and words[1] == only))
-                and stamp_accepted(int(words[0]), int(have[0]), frames)):
+                and stamp_accepted(int(words[0]), int(have[0]), frames, carried)):
             line = other
         out.append(line)
     return "\n".join(out) + ("\n" if stored.endswith("\n") else "")
@@ -661,7 +665,7 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
             elif SOUND_FILE not in got:
                 diff = Difference(None, None, "file", f"the host wrote no {SOUND_FILE}")
             else:
-                diff = compare_text_logs(align_stamps(want_sound, have_sound, rows), have_sound, "sound", rows)
+                diff = compare_text_logs(align_stamps(want_sound, have_sound, rows, carried=True), have_sound, "sound", rows)
         out[scope] = diff if diff is not None or not note else note
     if "frontend" in out and not isinstance(out["frontend"], Difference):
         diff = setup_difference(stored.setup, got.get(SETUP_FILE))

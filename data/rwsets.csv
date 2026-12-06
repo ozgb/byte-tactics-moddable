@@ -47942,6 +47942,7 @@ address,function,file,kind,target
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::scrollY
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::ticks
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::unitTable
+,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::visualFlags
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,ModelFields::attrs
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,ModelFields::cache
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,ModelFields::colour
@@ -47970,6 +47971,7 @@ address,function,file,kind,target
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::scrollX
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::scrollY
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::ticks
+,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::visualFlags
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,ModelState::bitmap
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,ModelState::cacheDrawCount
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,ModelState::shadow

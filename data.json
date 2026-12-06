@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-06T04:41:06+00:00",
+ "generated": "2026-12-06T05:41:08+00:00",
  "interfaces": 174,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 93,
-   "total": 96
+   "total": 97
   },
   "180": {
    "done": 56,
@@ -1085,14 +1085,7 @@
    "title": "Spec: host-display keeps a shadow 3.1c can remake",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1588",
    "claimed": false,
-   "blocked_by": [
-    {
-     "number": 1603,
-     "title": "Fix: Mark a surface remade in the same frame",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1603",
-     "claimed": true
-    }
-   ]
+   "blocked_by": []
   },
   {
    "number": 1613,

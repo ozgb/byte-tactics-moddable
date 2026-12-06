@@ -253,8 +253,10 @@ The fields of a `model`:
   it has neither `s` nor `h`, or when it has `h` and its picture has no depth plane (an
   item with `h` whose picture has one draws its shadow without that setting). The picture
   has a depth plane when it was made with `z` or with a `build` other than `00000000`: at
-  this item when its `cache` is `n`, else at the key's last item whose `cache` is `n`. The
-  options menu's shadow switch sets both settings at once.
+  this item when its `cache` is `n`, else at the key's last item that made it, one whose
+  `cache` is `n` or that has `p`. An item with `p` reads the picture it had before it made
+  it again; the items after it read the new one. The options menu's shadow switch sets
+  both settings at once.
 - `pieces`: one field for each piece, in the order of the model's script, then the pieces
   the script does not name; the game draws them last first:
   `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:

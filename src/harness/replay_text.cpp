@@ -196,8 +196,61 @@ void ReplayKnown::Reset()
         free(entries[i].value);
     }
     count = 0;
+    generation++;
     if (slots != nullptr)
         memset(slots, 0, slotCount * sizeof(int));
+}
+
+int ReplayKnown::Index(const char* name) const
+{
+    return Find(name);
+}
+
+bool ReplayKnown::Stamped(int at, unsigned raw) const
+{
+    return entries[at].stamped && entries[at].raw == raw;
+}
+
+void ReplayKnown::Stamp(int at, unsigned raw)
+{
+    entries[at].raw = raw;
+    entries[at].stamped = true;
+}
+
+int* ReplayKnown::Column(unsigned field, unsigned elements)
+{
+    unsigned at = 0;
+    while (at < columnCount && columns[at].field != field)
+        at++;
+    if (at == columnCount) {
+        if (columns == nullptr || columnCount == columnCapacity) {
+            unsigned wanted = columnCapacity == 0 ? 16 : columnCapacity * 2;
+            ColumnCache* grown = (ColumnCache*)realloc(columns, wanted * sizeof(ColumnCache));
+            if (grown == nullptr) {
+                abort();
+                return nullptr;
+            }
+            columns = grown;
+            columnCapacity = wanted;
+        }
+        columnCount++;
+        columns[at].field = field;
+        columns[at].elements = 0;
+        columns[at].generation = 0;
+        columns[at].at = nullptr;
+    }
+    ColumnCache& found = columns[at];
+    if (found.at == nullptr || found.elements != elements || found.generation != generation) {
+        free(found.at);
+        found.at = (int*)calloc(elements == 0 ? 1 : elements, sizeof(int));
+        if (found.at == nullptr) {
+            abort();
+            return nullptr;
+        }
+        found.elements = elements;
+        found.generation = generation;
+    }
+    return found.at;
 }
 
 int ReplayKnown::Find(const char* name) const
@@ -249,6 +302,8 @@ const char* ReplayKnown::Get(const char* name) const
 char* ReplayKnown::Edit(const char* name)
 {
     int at = Find(name);
+    if (at >= 0)
+        entries[at].stamped = false;
     return at < 0 ? nullptr : entries[at].value;
 }
 
@@ -268,6 +323,7 @@ void ReplayKnown::Set(const char* name, const char* value)
         if (strcmp(entries[at].value, value) != 0) {
             free(entries[at].value);
             entries[at].value = KnownCopy(value);
+            entries[at].stamped = false;
         }
         return;
     }
@@ -275,6 +331,7 @@ void ReplayKnown::Set(const char* name, const char* value)
     at = count++;
     entries[at].name = KnownCopy(name);
     entries[at].value = KnownCopy(value);
+    entries[at].stamped = false;
     unsigned i = KnownHash(name) & (slotCount - 1);
     while (slots[i] != 0)
         i = (i + 1) & (slotCount - 1);

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T14:49:15+00:00",
+ "generated": "2026-12-06T15:49:08+00:00",
  "interfaces": 179,
  "core_pin": 64,
  "milestones": {
@@ -788,10 +788,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "adf11db",
-     "round": 51,
-     "at": "2026-12-06T08:42:03Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7454569951"
+     "head": "c50a226",
+     "round": 54,
+     "at": "2026-12-06T15:18:53Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7459743142"
     },
     "completeness": {
      "head": "d7558bb",
@@ -800,11 +800,11 @@
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7434150691"
     },
     "gate": {
-     "head": "505115c",
-     "equal": 129,
+     "head": "da31caf",
+     "equal": 120,
      "of": 132,
-     "at": "2026-12-06T12:38:49Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7457532166"
+     "at": "2026-12-06T15:13:34Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287#issuecomment-7459667377"
     }
    }
   },
@@ -1080,13 +1080,6 @@
   ]
  },
  "kit_loose": [
-  {
-   "number": 1613,
-   "title": "Fix: Zero the reclaim patrol's unset position",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1613",
-   "claimed": true,
-   "blocked_by": []
-  },
   {
    "number": 1614,
    "title": "Harness: console lines move the hover feature and the debug-keys bit",

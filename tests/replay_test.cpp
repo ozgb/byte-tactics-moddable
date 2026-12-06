@@ -79,6 +79,39 @@ static void TestKnown()
     Check(k.Changed("a", "2"), "reset forgets");
 }
 
+static void TestKnownStamp()
+{
+    ReplayKnown k;
+    k.Set("Cell#4.metal", "9");
+    int at = k.Index("Cell#4.metal");
+    Check(at >= 0 && !k.Stamped(at, 9), "a new entry is not stamped");
+    k.Stamp(at, 9);
+    Check(k.Stamped(at, 9) && !k.Stamped(at, 8), "a stamp holds the word it was made with");
+    k.Set("Cell#4.metal", "9");
+    Check(k.Stamped(at, 9), "setting the same value keeps the stamp");
+    Check(!k.Changed("Cell#4.metal", "9") && k.Stamped(at, 9), "an unchanged value keeps the stamp");
+    Check(k.Changed("Cell#4.metal", "5") && !k.Stamped(at, 9), "a changed value clears the stamp");
+    k.Stamp(at, 5);
+    k.Set("Cell#4.metal", "");
+    Check(!k.Stamped(at, 5), "setting another value clears the stamp");
+    k.Stamp(at, 5);
+    k.Edit("Cell#4.metal");
+    Check(!k.Stamped(at, 5), "editing a value in place clears the stamp");
+}
+
+static void TestKnownColumn()
+{
+    ReplayKnown k;
+    int* a = k.Column(3, 10);
+    a[4] = 77;
+    Check(k.Column(3, 10)[4] == 77, "a column keeps what it was given");
+    Check(k.Column(4, 10)[4] == 0, "another field has its own column");
+    Check(k.Column(3, 12)[4] == 0, "a column of another length starts again");
+    k.Column(3, 12)[4] = 5;
+    k.Reset();
+    Check(k.Column(3, 12)[4] == 0, "reset forgets the columns");
+}
+
 static void TestKnownMany()
 {
     ReplayKnown k;
@@ -161,6 +194,8 @@ int main()
     TestGrowth();
     TestKnown();
     TestKnownMany();
+    TestKnownStamp();
+    TestKnownColumn();
     TestKnownGrows();
     TestOrdinals();
     TestOrdinalsMany();

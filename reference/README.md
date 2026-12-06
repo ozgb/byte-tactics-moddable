@@ -400,6 +400,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-view-place | The Pass | 2 | 150 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames, then a site on a Core solar collector that the viewer sees and the controller has no eye on, which is accepted |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
+| view-anti-alias-off | The Pass | 2 | 30 | The in-game options turn the anti-alias off and the menu closes: every structure item reads `a`, in frames |
 | view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
 | view-defeat | The Pass | 2 | 100 | `+ilose` ends the match at tick 30 and the run goes on for 12 frames: the commander's explosion and the defeat banner, in frames |
 | view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
@@ -410,6 +411,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
 | view-pause-pieces | The Pass | 2 | 260 | Four self-destructed units' exploded pieces, with trail bits, in frames the Pause key stops, in frames |
 | view-picture-again | The Pass | 2 | 30 | A plant first in the drawing order with 154 more units on screen: the shadows go off and Undo Changes turns them on with the picture memory near full, so the plant's new shadow takes its kept picture's room and 3.1c makes the picture again (the display list's `p`), in frames |
+| view-shading-off | The Pass | 2 | 30 | The in-game options turn the shading off and the menu closes: every structure item reads `l`, in frames |
 | view-shadow-again | The Pass | 2 | 40 | The in-game options turn the shadows off and Undo Changes turns them back on: kept pictures whose shadow is made again from the frame's pose (the display list's `r`), in frames |
 | view-shadows-off | The Pass | 2 | 30 | The in-game options turn the shadows off and the menu closes: every model item reads `n`, in frames |
 | view-speed | The Pass | 2 | 80 | The speed keys raise and lower the game speed with the status panel up: the panel's speed, the chat lines and the UI log's `speed` records, in frames |
@@ -542,6 +544,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-anti-alias-off | left out | has `input` lines: it needs the presentation |
 | view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
@@ -552,6 +555,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | view-overlays | left out | has `input` lines: it needs the presentation |
 | view-pause-pieces | left out | has `input` lines: it needs the presentation |
 | view-picture-again | left out | has `input` lines: it needs the presentation |
+| view-shading-off | left out | has `input` lines: it needs the presentation |
 | view-shadow-again | left out | has `input` lines: it needs the presentation |
 | view-shadows-off | left out | has `input` lines: it needs the presentation |
 | view-speed | left out | has `input` lines: it needs the presentation |

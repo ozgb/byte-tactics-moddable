@@ -121,7 +121,7 @@ Crossings left during play, each waiting on another decision:
   `Unit.flags`: bit 0x400000, the build menu rather than the orders, and the page number. Only presentation reads
   them, but the trace still hashes them, since the mask covers only the selection bits (0x10 and 0xc0). `InitUnitFromType`
   (units.cpp) sets them too, for every builder with more than one menu page, so a mask would change nearly every
-  trace. No run played from its command log (`docs/commands.md`, section 2.2) differs on them.
+  trace. A run played from its command log (`docs/commands.md`, section 2.2) that steps the build menu's pages differs on them: `ui-score-panel` is in `REPLAY_LEFT_OUT` for that (#1662).
 - The selection (`Unit.flags` bit 0x10, its visit mark `selectState` and the other selection fields) is written by
   the selection functions of selection.cpp; #1050 and #1132 take the two bit fields out of the judged state ("The
   selection" below).

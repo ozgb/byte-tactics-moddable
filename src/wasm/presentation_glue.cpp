@@ -1438,6 +1438,7 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.cameraZ = header->cameraZ;
     memcpy(s_feed.loadRecord.map, header->map, sizeof s_feed.loadRecord.map);
     s_feed.loadRecord.interfaceType = (int)header->interfaceType;
+    s_feed.loadRecord.debugKeys = (int)header->debugKeys;
     s_feed.loadRecord.pageBitCount = (int)header->pageBitCount;
     s_feed.loadRecord.difficulty = (int)header->difficulty;
     s_feed.loadRecord.side = (int)header->side;

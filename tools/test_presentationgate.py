@@ -77,7 +77,7 @@ class ScopeRule(unittest.TestCase):
 
     def test_version_1_recording_is_refused(self) -> None:
         old = b"BTPR" + bytes([1, 0, 0, 0]) + bytes(8)
-        with self.assertRaisesRegex(gate.Error, "version 1, not 3"):
+        with self.assertRaisesRegex(gate.Error, "version 1, not 4"):
             gate.view_flags(old)
 
     def test_empty_scope_has_the_empty_digest(self) -> None:
@@ -676,6 +676,11 @@ class NativeProof(unittest.TestCase):
 
 
 class LeftOutScopes(unittest.TestCase):
+    def setUp(self) -> None:
+        patch = mock.patch.dict(gate.LEFT_OUT_SCOPES, {("a", "interface"): "why (#1)"}, clear=True)
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_the_native_proof_marks_the_scope_and_judges_the_others(self) -> None:
         name, scope = next(iter(gate.LEFT_OUT_SCOPES))
         got = gate.left_out_scopes(name, {scope: gate.Difference(1, 1, "line 2", "x"), "sound": None}, native=True)
@@ -699,6 +704,8 @@ class LeftOutScopes(unittest.TestCase):
         result = {scope: gate.Difference(1, 1, "line 2", "x")}
         self.assertEqual(gate.left_out_scopes(name, result, native=False), result)
 
+
+class LeftOutScopesStored(unittest.TestCase):
     def test_each_names_a_stored_recording_and_a_scope(self) -> None:
         for name, scope in gate.LEFT_OUT_SCOPES:
             self.assertTrue((gate.PRESENTATIONS / name).is_dir(), name)

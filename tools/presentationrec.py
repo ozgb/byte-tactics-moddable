@@ -17,10 +17,10 @@ from pathlib import Path
 from typing import Iterator
 
 MAGIC = b"BTPR"
-VERSION = 3
+VERSION = 4
 MAP_NAME = 256
 PAGE_BITS_MAX = 5001
-HEADER = struct.Struct(f"<4sHBBIHHIIii{MAP_NAME}sII{PAGE_BITS_MAX}I")
+HEADER = struct.Struct(f"<4sHBBIHHIIii{MAP_NAME}sBBHI{PAGE_BITS_MAX}I")
 FRAME = struct.Struct("<ccBBIIIIIII")
 MODE_NONE, MODE_WHOLE, MODE_DELTA, MODE_SAME = 0, 1, 2, 3
 INPUT_BYTES = 12
@@ -48,6 +48,7 @@ class Header:
     page_bits: list[tuple[int, int]]
     difficulty: int = 0
     side: int = 0
+    debug_keys: int = 0
 
 
 @dataclass
@@ -76,7 +77,7 @@ def header(data: bytes) -> Header:
         raise Error(f"version {struct.unpack_from('<H', data, 4)[0]}, not {VERSION}")
     if len(data) < HEADER.size:
         raise Error("the file is shorter than its header")
-    magic, version, difficulty, side, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, count, *entries = (
+    magic, version, difficulty, side, seed, width, height, crt_seed, from_save, camera_x, camera_z, name, interface_type, debug_keys, reserved, count, *entries = (
         HEADER.unpack_from(data))
     if magic != MAGIC:
         raise Error("the file does not start with BTPR")
@@ -86,13 +87,17 @@ def header(data: bytes) -> Header:
         raise Error(f"difficulty {difficulty}, not 0, 1 or 2")
     if side > 4:
         raise Error(f"side {side}, not 0 to 4")
+    if debug_keys > 1:
+        raise Error(f"debug keys {debug_keys}, not 0 or 1")
+    if reserved:
+        raise Error("the header's reserved bytes after the debug keys are not zero")
     if count > PAGE_BITS_MAX:
         raise Error(f"{count} page bits, more than the header holds")
     if any(entries[count:]):
         raise Error("the header's page bits after the count are not zero")
     bits = [(e & 0xffff, e >> 16) for e in entries[:count]]
     return Header(seed, width, height, crt_seed, from_save, camera_x, camera_z, name.rstrip(b"\0").decode("latin-1"),
-                  interface_type, count, bits, difficulty, side)
+                  interface_type, count, bits, difficulty, side, debug_keys)
 
 
 def frames(data: bytes) -> Iterator[Frame]:
@@ -191,6 +196,7 @@ def main() -> None:
     head = header(data)
     print(f"view seed {head.view_seed}, crt seed {head.crt_seed}, {head.width}x{head.height}, map {head.map!r},"
           f" from save {head.from_save}, camera {head.camera_x},{head.camera_z}, interface type {head.interface_type},"
+          f" debug keys {head.debug_keys},"
           f" page bits {head.page_bit_count}")
     for unit, bits in head.page_bits:
         print(f"  unit {unit} page bits {bits}")

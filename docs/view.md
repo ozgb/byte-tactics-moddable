@@ -292,12 +292,13 @@ is the rule of "Units" with the controller in the viewer's place: its own units 
 water without sonar; else one of the four corners, where with line of sight on a corner counts on a cell the controller has an
 eye on (`VIEW_SIGHT_IN_SIGHT` while the controller is the viewer, `VIEW_SIGHT_CONTROLLER_EYE` while it is not), and with line
 of sight off on a cell whose `ViewSight` is not `VIEW_SIGHT_HIDDEN`.
-An order's `y` is its `pos.y`, except that it is 0 when its kind is `Reclaim` or `VTOL_Reclaim`: the patrols that make
-those orders copy a height they never set, so it differs between runs (#1613). A `MobileBuild` or `VTOL_MobileBuild` order gives
-its `y` (version 2.8): a build placed through the interface or by a scenario's `order ... build` writes the build site's height,
-as 16.16 fixed point, so a module draws the order's trail from it (`view-bars-builds`), and a unit's command string and
-the computer player's scouts write 0. The trace leaves the `pos.y` of all four kinds out (`docs/trace-format.md`,
-section 8.9).
+An order's `y` is its `pos.y`, for every kind. A `MobileBuild` or `VTOL_MobileBuild` order gives it since version 2.8: a
+build placed through the interface or by a scenario's `order ... build` writes the build site's height, as 16.16 fixed
+point, so a module draws the order's trail from it (`view-bars-builds`), and a unit's command string and the computer
+player's scouts write 0. A `Reclaim` or `VTOL_Reclaim` order gives it since version 3.1: the repair patrols that make
+those orders take the place from the scan for reclaimable features, which leaves the height 0 (3.1c never set it, #1613),
+and an order given through the interface writes the height of the place clicked. The trace hashes the `pos.y` of every
+kind too (`docs/trace-format.md`, section 8.9).
 
 An order's `count` is its count field, the number of units a build order queues. `orderFlags[i]` is the flags word of `orders[i]`
 (bit 0x100 marks a build order whose count the build menu sums); a row of the second order list (`ViewUnitMore.firstOrder2`) has

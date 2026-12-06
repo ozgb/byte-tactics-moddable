@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/mission-timer.txt
 game_seed 471
 crt_seed 1471
 view_seed 2471
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 c23f6b6ddb518ae3 84696b57ee1940dc d8c4325ba9ccb8c7
 2 c47134fd01198af4 2107c5ecbeb9093d 3a5e0dd3de2a3f25
 3 7338646490fbf242 aebb6937d4da6dc5 51c1a8c7c651e5d1

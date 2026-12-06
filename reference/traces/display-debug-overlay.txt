@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/display-debug-overlay.txt
 game_seed 1054
 crt_seed 2054
 view_seed 3054
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 2a5c2c8e166afd31 4a1dd704632cc5ce fce658a2c70fd240
 2 52462f6e411534e3 5996184fd874ef20 4a200684e6ba62ab
 3 3b2c42fcb5bba8d8 6e4478e3f8828a8f 89267ae7e6ba62ab

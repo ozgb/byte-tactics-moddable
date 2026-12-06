@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/sensors-floating-teeth-los-off.txt
 game_seed 422
 crt_seed 1422
 view_seed 2422
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 b1f224d713112a64 d82299907a3cb30f e0f456de9cad779a
 2 ebf0a654510c6282 bbafc96db1ba87be f335ba12e59158c3
 3 c62e768f9ef1fa5a 91951b5c2617eb11 e48f5cbbe59158c3

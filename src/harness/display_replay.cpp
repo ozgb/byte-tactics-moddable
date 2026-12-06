@@ -1030,6 +1030,10 @@ static void DrawPendingModel()
             st->cacheDrawCount = 1;
         }
     }
+    if (m->cache == 'k' && HasAttr(m->attrs, 'r') && HasAttr(m->attrs, 'p')) {
+        RestorePicture(slot->picture, slot->pictureSize, &state->bitmap);
+        ((CMemoryCache*)g_game->unitTable)->cur = (CacheChunk*)((char*)state->bitmap - 8);
+    }
     info->color = (unsigned char)m->colour;
     g_game->ticks = (int)s_tick;
     g_game->scrollX = (m->wx >> 16) - (m->x - 0x80);

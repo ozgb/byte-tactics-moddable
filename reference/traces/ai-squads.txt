@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/ai-squads.txt
 game_seed 1336
 crt_seed 2325
 view_seed 3325
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 9656c9a35d354381 30da6552a944c568 5b58c1f4167046aa
 2 9ce7df8446c8b159 07a8797508cf8c85 63d10d7e2db46ceb
 3 727ea6b0a4148601 1775354c8feb50c2 fbaae1d508834fde

@@ -112,7 +112,7 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, stamps allowed as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 126 scenarios that start in a match 97 have `1 view 1` and no more until something draws. 26 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 132 scenarios that start in a match 102 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
 (`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`,
 `load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 900 and 150), `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
@@ -140,10 +140,10 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 132 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 134 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  132. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  134. `frontend-skirmish` and `frontend-endgame` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `endgame-army`, which starts
   in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11
@@ -219,7 +219,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 132 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 134 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -251,10 +251,6 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
   Judging a module never uses it: the module is compared with the stored `scopes.txt`.
 - A native run has the engine's own presentation behind the recorders, not a module behind the interface, so a gap of the
   view (a read the module cannot make) shows only when a clean-room module cannot reach `equal`.
-- `view-shadow-again` is left out of the native proof (`LEFT_OUT`): in its frame 42 the game frees the options dialog's
-  `VISUALRT.GUI` and makes it again under the same name, and the display list does not mark the new surface, so the host
-  draws both on one target and one item's layer differs (#1603). A module run on that recording meets the same difference,
-  since the host keys targets by name whatever feeds it, so a module that is right still differs there until #1603 lands.
 - The `interface` scope of `ui-score-panel` is left out of the native proof (`LEFT_OUT_SCOPES`, where a left-out scope that
   comes out equal is a difference until its entry is removed); its other scopes are
   judged. The engine publishes `PLAYERS_COMPACT_RANKS` when the score panel closes a rank gap (tick 151), but 3.1c's
@@ -334,7 +330,9 @@ is not a `PresentationCommandKind` (`the kind is not a PresentationCommandKind`)
 
 `CountDirectoryEntries` refuses a path longer than 255 bytes (`import CountDirectoryEntries: the path is longer than 255 bytes`). A picture
 name that names a picture file (`file:entry:index`) refuses a file part of 260 bytes or more, at the import that uses the name
-(`import Sprite: a picture file name is longer than 259 bytes`; the cursor's name is refused at `FrameEnd`).
+(`import Sprite: a picture file name is longer than 259 bytes`; the cursor's name is refused at `FrameEnd`). A `target:` picture
+whose surface name is longer than 159 bytes is refused at the import that uses it (`import Sprite: the name is longer than
+159 bytes`).
 
 The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls

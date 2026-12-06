@@ -409,7 +409,9 @@ seeds) and runs deterministically: two runs give identical traces.
 | view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
 | view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
 | view-pause-pieces | The Pass | 2 | 260 | Four self-destructed units' exploded pieces, with trail bits, in frames the Pause key stops, in frames |
+| view-picture-again | The Pass | 2 | 30 | A plant first in the drawing order with 154 more units on screen: the shadows go off and Undo Changes turns them on with the picture memory near full, so the plant's new shadow takes its kept picture's room and 3.1c makes the picture again (the display list's `p`), in frames |
 | view-shadow-again | The Pass | 2 | 40 | The in-game options turn the shadows off and Undo Changes turns them back on: kept pictures whose shadow is made again from the frame's pose (the display list's `r`), in frames |
+| view-shadows-off | The Pass | 2 | 30 | The in-game options turn the shadows off and the menu closes: every model item reads `n`, in frames |
 | view-speed | The Pass | 2 | 80 | The speed keys raise and lower the game speed with the status panel up: the panel's speed, the chat lines and the UI log's `speed` records, in frames |
 | view-steps | Mounds of Mars | 2 | 120 | The Mars flamethrowers with `steps_per_frame 3`: the particles and the burning feature step several ticks a drawn frame, in frames |
 | view-steps-pieces | The Pass | 2 | 261 | Four self-destructed units' exploded pieces with `steps_per_frame 3`, in frames |
@@ -549,7 +551,9 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
 | view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-picture-again | left out | has `input` lines: it needs the presentation |
 | view-shadow-again | left out | has `input` lines: it needs the presentation |
+| view-shadows-off | left out | has `input` lines: it needs the presentation |
 | view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
 | view-steps-pieces | judged | - |
@@ -828,7 +832,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 402,957 that the suite's 132 scenarios play (10.7%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 403,037 that the suite's 134 scenarios play (10.7%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

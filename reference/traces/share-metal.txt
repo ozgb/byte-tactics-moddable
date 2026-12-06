@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit bbcee341ad1d61317e53dee9d2d4cfba2e4cfb2b
+commit f111dead8818f7dc5ce23231641f34825da54b5f
 scenario reference/scenarios/share-metal.txt
 game_seed 953
 crt_seed 1953
 view_seed 2953
-fpu_control_word 0xD001F
+fpu_control_word 0x9001F
 1 dc55542fb2ae214f 4fd3ed63c829a93a 694e7868f1b32c0b
 2 db53158e7a02cb69 b3cc798623d2d805 3967df1837ca8e6a
 3 7362b1daf26ed911 7d78a89b53d70e3a 0f3206eb37ca8e6a

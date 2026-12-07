@@ -5,11 +5,15 @@ orders-air-fights
 ui-antinuke-range
 ui-click-select
 ui-dialogs
+ui-message-keys
 ui-share-chat
+ui-view-place
 view-acid-plants
 view-fleet
 view-follow-structure
 view-los-off-shots
 view-overlays
+view-shading-off
+view-shadows-off
 view-speed
 view-victory

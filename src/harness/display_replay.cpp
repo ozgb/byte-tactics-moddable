@@ -560,6 +560,24 @@ void DdPicture(const char* name, int width, int height, int xoffset, int yoffset
     KeepPicture(name, f, 1);
 }
 
+void DdPictureFromTarget(const char* name, const char* source, int sx0, int sy0, int sx1, int sy1)
+{
+    Target* from = FindTarget(source);
+    if (from == nullptr)
+        return;
+    if (sx0 < 0 || sy0 < 0 || sx1 < sx0 || sy1 < sy0 || sx1 >= from->width || sy1 >= from->height)
+        ReplayFail("a picture whose rectangle is outside its target: ", source);
+    int width = sx1 - sx0 + 1;
+    int height = sy1 - sy0 + 1;
+    unsigned char* bytes = (unsigned char*)malloc((size_t)width * height);
+    if (bytes == nullptr)
+        ReplayFail("no memory for a picture", nullptr);
+    for (int y = 0; y < height; y++)
+        memcpy(bytes + (size_t)y * width, from->pixels + (size_t)(sy0 + y) * from->width + sx0, (size_t)width);
+    DdPicture(name, width, height, 0, 0, 0, bytes);
+    free(bytes);
+}
+
 static void DefinePicture(char** w, int n, const char* line)
 {
     if (n < 6)
@@ -1012,6 +1030,12 @@ static void DrawPendingModel()
             st->cacheDrawCount = 1;
         }
     }
+    if (m->cache == 'k' && HasAttr(m->attrs, 'r') && HasAttr(m->attrs, 'p')) {
+        RestorePicture(slot->picture, slot->pictureSize, &state->bitmap);
+        ((CMemoryCache*)g_game->unitTable)->cur = (CacheChunk*)((char*)state->bitmap - 8);
+    }
+    unsigned short oldVisual = g_game->visualFlags;
+    g_game->visualFlags = (unsigned short)((oldVisual & ~0x22) | (HasAttr(m->attrs, 'l') ? 0 : 0x20) | (HasAttr(m->attrs, 'a') ? 0 : 2));
     info->color = (unsigned char)m->colour;
     g_game->ticks = (int)s_tick;
     g_game->scrollX = (m->wx >> 16) - (m->x - 0x80);
@@ -1041,6 +1065,7 @@ static void DrawPendingModel()
         st->bitmap = nullptr;
         st->shadow = nullptr;
     }
+    g_game->visualFlags = oldVisual;
     info->color = oldColour;
     g_game->ticks = (int)oldTicks;
     g_game->scrollX = oldScrollX;
@@ -1545,11 +1570,8 @@ void DdPolygon(int colour, const int* corners, int count)
         FillPolygon(&s, points, count, (unsigned char)colour);
 }
 
-void DdText(const char* font, int fore, int back, int key, int x, int y, const char* text)
+static void TextOn(Surface* s, const char* font, int fore, int back, int key, int x, int y, const char* text)
 {
-    Surface s;
-    if (!CurrentSurface(&s))
-        return;
     Display* d = GetDisplay();
     Font* oldFont = d->font;
     int oldFore = d->foreColor, oldBack = d->backColor, oldKey = d->keyColor;
@@ -1557,13 +1579,28 @@ void DdText(const char* font, int fore, int back, int key, int x, int y, const c
     d->foreColor = fore;
     d->backColor = back;
     d->keyColor = key;
-    s.clip.right = s_useX1;
-    s.clip.bottom = s_useY1;
-    DrawString(&s, (unsigned char*)text, x, y, -1);
+    DrawString(s, (unsigned char*)text, x, y, -1);
     d->font = oldFont;
     d->foreColor = oldFore;
     d->backColor = oldBack;
     d->keyColor = oldKey;
+}
+
+void DdText(const char* font, int fore, int back, int key, int x, int y, const char* text)
+{
+    Surface s;
+    if (CurrentSurface(&s))
+        TextOn(&s, font, fore, back, key, x, y, text);
+}
+
+static void TextFillingItsArea(const char* font, int fore, int back, int key, int x, int y, const char* text)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    s.clip.right = s_useX1;
+    s.clip.bottom = s_useY1;
+    TextOn(&s, font, fore, back, key, x, y, text);
 }
 
 void DdPixels(int x0, int y0, const char* picture)
@@ -1780,7 +1817,7 @@ static void DrawItem(char** w, int n)
     } else if (strcmp(kind, "text") == 0 && n >= 13) {
         char text[400];
         Unescape(w[12], text, sizeof text);
-        DdText(w[6], atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]), text);
+        TextFillingItsArea(w[6], atoi(w[7]), atoi(w[8]), atoi(w[9]), atoi(w[10]), atoi(w[11]), text);
     } else if (strcmp(kind, "model") == 0 || strcmp(kind, "cargo") == 0) {
         Skip(kind);
     } else if (strcmp(kind, "projectile") == 0 && n >= 13) {

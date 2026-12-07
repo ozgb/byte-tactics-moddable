@@ -165,13 +165,13 @@ traces of the run that wrote it, without the presentation and without the scenar
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
 run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
-`commands.txt` must decode to `reference/commands/<scenario>.txt`. `REPLAY_LEFT_OUT` in that tool lists the
+`commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. No scenario is listed. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
-it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) are out of the trace and the view,
-so every run from the file has its scenario's `tick` rows. `view-speed` is listed: its speed keys ask the driver for the game speed
+it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
+so every run from the file has its scenario's `tick` rows: a page step is no command, and the run from the file stays on the page it started on without a row showing it. `view-speed` is listed: its speed keys ask the driver for the game speed
 (`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
-(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-dialogs` ends in the exit menu after tick
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 
@@ -196,13 +196,17 @@ The text after the tick and the `+` of a `console` line (at most 79 characters) 
 - **The cheat code.** The command `now` sets bit 0x2 of `uiOptionFlags` when its line has exactly six words and they
   are `now Film Chris Include Reload Assert` (the five after the command are compared exactly, in that case), and clears
   that bit otherwise. The bit is not part of the hashed word (the trace keeps bits 3 and 7 to 10 of `uiOptionFlags`).
+  The presentation module is told when a console line changes it, by the input event `PRESENTATION_INPUT_DEBUG_KEYS`
+  in the frame that follows (`docs/presentation-interface.md`).
   A scenario types the code in its first `console` line, and the classes are read again at each line.
 - **The cursor.** Before each console line the cursor is at the world position 640 260: the position is 640 and
   260 world units, the height is the ground height there (the map's `GetGroundHeight`) but not less than the sea
   level, and the cell it points at is the cell of 16 by 16 world units that holds it, cell (40, 16). The cell's feature
   is what `GetCellFeature` answers for that cell: the feature type of the feature on it, following a cell of a larger
   feature's footprint back to the feature's own cell, and 0xffff when the cell has none. The cursor is a
-  fixed input of a command, not state: a command that moves it (`move`) changes nothing a later line sees.
+  fixed input of a command, not state: the harness sets the point, the cell and the feature for the command and puts
+  back what they held before when it returns, so the game's state holds no trace of them, and a command that moves
+  the cursor (`move`) changes nothing a later line or frame sees.
 - **The local player.** `localPlayer` is the slot whose view the game shows (the scenario's `local_player`), and
   `playerIndex` is the slot the interface shows resources and conditions of; they are equal until `control` or `view`
   changes them. A command that says "the local player" or "the viewing player" reads that field when delivered.
@@ -368,11 +372,11 @@ Each command below says its guards and then its events, in publication order. "T
 
 ### 4.4 Commands that touch only the presentation
 
-- **`now`.** Sets or clears bit 0x2 of `uiOptionFlags` as section 3 says. It decides which later lines run; it changes
-  nothing else, and the bit is not hashed.
+- **`now`.** Sets or clears bit 0x2 of `uiOptionFlags` as section 3 says. It decides which later lines run and whether
+  the debug keys are allowed (section 8); it changes nothing else, and the bit is not hashed.
 - **`iface <n>`.** The interface type, 0 for left-click orders and 1 for right-click orders.
-- **`move <dx> <dz>`.** Moves the cursor by dx and dz cells (16 world units each), for that line only; the next
-  console line puts the cursor back.
+- **`move <dx> <dz>`.** Moves the cursor by dx and dz cells (16 world units each), for that line only; the
+  harness puts the cursor back when the line returns.
 - **`drop <n>`.** Sets bit 0x1 of `uiOptionFlags` to whether argument 1 is 0 (network timeouts); not hashed.
 - **`assert`, `dprint`, `mem`, `zbuffer`.** Nothing.
 
@@ -627,14 +631,19 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
+| ui-message-keys | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
+| ui-score-panel | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-view-place | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-anti-alias-off | left out | has `input` lines: it needs the presentation |
 | view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
@@ -645,7 +654,10 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
 | view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-picture-again | left out | has `input` lines: it needs the presentation |
+| view-shading-off | left out | has `input` lines: it needs the presentation |
 | view-shadow-again | left out | has `input` lines: it needs the presentation |
+| view-shadows-off | left out | has `input` lines: it needs the presentation |
 | view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
 | view-steps-pieces | judged | - |
@@ -665,7 +677,8 @@ at once. These are the events it publishes, besides the group commands of a clic
 - **The dialog a defeated player gets**, its second choice (stop watching): PLAYERS_LEAVE_GAME. The first choice
   (keep watching) changes nothing the simulation reads.
 - **The debug hotkeys**, with debug mode on: F11 turns it on when bit 1 of `uiOptionFlags` is set, which 3.1c sets
-  only from the registry (a scenario sets it with `debug_keys 1`, docs/scenario-format.md). The key that fills every
+  from the registry at start and with the cheat code `now` (section 3); a scenario sets it with `debug_keys 1`
+  (docs/scenario-format.md) or a `console` line with the cheat code. The key that fills every
   player's stores publishes, for each player that exists in slot order, PLAYERS_SET_STORE with `resource` 0, `add` 0 and
   `amount` the player's energy capacity, then the same with `resource` 1 and its metal capacity; the key that makes the
   unit under the cursor forget its attacker publishes UNITS_FORGET_ATTACKER with that unit, when there is one.
@@ -677,7 +690,10 @@ at once. These are the events it publishes, besides the group commands of a clic
 - **The chat line** (Enter): a line that starts with `+` runs as a console line (section 3) and publishes what that
   command publishes (section 4) as the interface's events; any other line is a chat message and publishes nothing.
 - **The score panel**, on a frame it draws, when its pass over its own copy of the players' ranks closed a gap:
-  PLAYERS_COMPACT_RANKS (`docs/view.md`, "Players, economy and score"). No scenario shows the panel yet.
+  PLAYERS_COMPACT_RANKS (`docs/view.md`, "Players, economy and score"). 3.1c's panel lowers `Player.rank` itself, and
+  the reference build logs the event when a player's rank went down between the end of one step and the start of the
+  next, stamped with the next step's tick. So in a stored log the line comes after the other interface commands of the
+  same frame. `ui-score-panel` closes a gap at tick 151.
 
 The interface's events, the paths that publish them and the scenarios whose stored logs
 (`reference/commands/<scenario>.txt`) hold them. Every event of the first column is in a stored log, and no stored log
@@ -691,7 +707,7 @@ holds an interface event the table does not list.
 | `ORDERS_GROUP_BUILD` | a build site placed from the build menu | ui-build-place |
 | `ORDERS_GROUP_COMMAND` | a click order, a command key and a click, a minimap order, the self-destruct key | ui-dialogs, ui-groups, ui-keys, ui-left-click-orders, ui-right-click, ui-scroll-groups |
 | `ORDERS_QUEUE_BUILD` | the build menu of a factory | ui-build-menu, ui-scroll-groups |
-| `PLAYERS_COMPACT_RANKS` | the score panel, on a frame it draws | none |
+| `PLAYERS_COMPACT_RANKS` | the score panel, on a frame it draws | ui-score-panel |
 | `PLAYERS_GIVE_UNIT` | the share dialog | ui-share-chat |
 | `PLAYERS_LEAVE_GAME` | the quit dialog, the defeated player's dialog | ui-dialogs |
 | `PLAYERS_SET_STORE` | the debug hotkey `=` | ui-debug-keys |
@@ -700,11 +716,13 @@ holds an interface event the table does not list.
 
 The speed keys and the options menu's slider publish no event either. `+` and `=` ask for the game speed one above the
 current, `-` and `_` one below, except while debug mode is on, while the local player watches, and at the bounds 20 and 1;
-the slider of the options menu (F2) asks for its value, 1 at the least. Each asks the driver with `InterfaceCalls.Speed`
+and the game speed slider of the options menu (F2) asks for its value as below. Each asks the driver with `InterfaceCalls.Speed`
 (`docs/presentation-interface.md`), which the UI log records as a `speed` record (`docs/ui-log.md`): the game speed paces
 the driver, and no tick reads it. The driver writes no chat line: the module prints the "Game Speed" line itself when the
-keys' request changes the speed, and when the view's `gameSpeed` changes without its asking (another machine's change). The
-slider's request prints none, since the slider sets the speed before it asks. `ui-dialogs` moves the slider, and `view-speed` presses the keys.
+keys' request changes the speed, and when the view's `gameSpeed` changes to a speed that neither its `Speed` nor its
+`RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271). `ui-dialogs` opens the Interface screen
+without moving the slider (its one record, `speed 10`), `ui-message-keys` drags the slider to its end, and `view-speed`
+presses the keys.
 
 The pause request (bit 0 of `otherFlags`) is the driver's: it decides whether ticks run, and the tick reads it only in
 the network's timeout check, which runs on the wall clock. The bit of `mapFlags` that the camera clears (bit 3) says

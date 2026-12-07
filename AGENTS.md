@@ -160,6 +160,15 @@ no slot and no key lock, for runs that are not gates). Run either on a fresh pre
 `build/playtest/prefix` first). `reference/README.md`, "Gate", says which
 changes need a gate. Say in the pull request which one you ran.
 
+A change that can alter a seam call (the harness's view fill, a seam's callers, a
+scenario) also runs `uv run tools/replay.py --check --exe build/modern/TotalA.exe
+--game-dir ~/.ta` on the recordings it can reach, or on all of them, and the pull
+request reports the result. With scenario names (`... --game-dir ~/.ta <scenario>`)
+it plays only the stored recordings of those scenarios, and a name with none is an
+error; `--subsystem` narrows it further. CI catches only a scenario edit that leaves its
+recording unchanged (`tools/replaystale.py`); a change in what code calls through a
+seam shows only when the game is played.
+
 Pull requests do not regenerate `docs/subsystems.md` or the count table of
 `docs/state.md`, and CI does not check them there. After each push to
 `moddable`, the `Regenerate docs` workflow regenerates both

@@ -1,0 +1,47 @@
+# Ten players on Lava Run in game type 3: F4 turns the score option on, six Peewees kill a Weasel (the kill and loss flashes decay, from tick 133), then in the share dialog the player list is held below and above its edge (it scrolls a row at a time, ticks 183 to 207) and the metal slider's more end is held past the 15 steps before its repeat (ticks 222 to 262), and a click on a player and on OK then gives the metal it chose (tick 268); 270 ticks.
+game_seed 5160
+crt_seed 6160
+view_seed 7160
+game_type 3
+map Lava Run
+start_positions fixed
+ticks 270
+player0.controller human
+player0.side Arm
+player1.side Core
+player2.side Arm
+player3.side Core
+player4.side Arm
+player5.side Core
+player6.side Arm
+player7.side Core
+player8.side Arm
+player9.side Core
+console 1 +now Film Chris Include Reload Assert
+console 1 +iface 1
+spawn 2 0 ARMPW 3300 400
+spawn 2 0 ARMPW 3340 420
+spawn 2 0 ARMPW 3380 400
+spawn 2 0 ARMPW 3320 370
+spawn 2 0 ARMPW 3370 450
+spawn 2 0 ARMPW 3420 370
+spawn 2 1 CORFAV 3490 400
+input 5 key down f4
+input 6 key up f4
+input 175 char h
+input 180 mouse move 384 115
+input 181 mouse left down 384 115
+input 182 mouse move 384 240
+input 200 mouse move 384 70
+input 216 mouse left up 384 70
+input 220 mouse move 488 247
+input 221 mouse left down 488 247
+input 222 mouse move 488 300
+input 262 mouse left up 488 300
+input 263 mouse move 384 115
+input 264 mouse left down 384 115
+input 265 mouse left up 384 115
+input 266 mouse move 437 378
+input 267 mouse left down 437 378
+input 268 mouse left up 437 378
+frames 133 145 189 207 240 262

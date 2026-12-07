@@ -61,6 +61,9 @@ REFUSALS = {
     "refuse_deep": "import TargetCreate: the size is outside 1 to 16384",
     "refuse_sound_byte": "import Play: a sound name has a byte outside 0x20 to 0x7e",
     "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
+    "refuse_picturefromtarget_unknown": "import PictureFromTarget: no surface of that name has been made",
+    "refuse_picturefromtarget_rect": "import PictureFromTarget: a picture whose rectangle is outside its target: src",
+    "refuse_picturefromtarget_name": "import PictureFromTarget: pointer argument 0 is outside the module memory",
 }
 RAW = ("raw/fuel_set_forged", "raw/fuel_get_calls", "raw/fuel_get_traps")
 UNLISTED_IMPORTS = ("refuse_import_service", "refuse_import_start", "refuse_import_interface", "refuse_import_name",
@@ -207,7 +210,7 @@ class Hosted(unittest.TestCase):
 
     def test_a_surface_of_a_long_picture_name_is_freed(self):
         name = "target:" + "n" * 159
-        self.assertEqual([fields[6] for fields in self.drawn("long_target_picture", "sprite")], [name, name])
+        self.assertEqual([fields[6] for fields in self.drawn("long_target_picture", "sprite")], [name, f"{name}#2"])
 
     def test_a_surface_name_too_long_to_keep_is_refused(self):
         for fixture in ("refuse_surface_name_long", "refuse_surface_name_freed"):
@@ -221,6 +224,43 @@ class Hosted(unittest.TestCase):
         names = [fields[6] for fields in self.drawn("picture_over_file_frame", "sprite")]
         self.assertEqual([names[0], names[2]], ["anims/trees.gaf:leaf1:0", "anims/trees.gaf:leaf2:0"])
         self.assertRegex(names[1], r"^\?4x4:")
+
+    def test_a_picture_from_a_target_copies_its_rectangle_and_draws(self):
+        run = play("picture_from_target", TINY, display="all")
+        try:
+            lines = (run / "displaylist.txt").read_text().splitlines()
+            pictures = [line.split() for line in lines if line.startswith("picture ")]
+            self.assertTrue(pictures, "no picture line")
+            self.assertTrue(pictures[0][1].startswith("@screen:6x4:"), pictures[0][1])
+            self.assertEqual(pictures[0][2:], ["0", "0", "0", "030909090303" * 3 + "030303030303"])
+            pixels = [line.split() for line in lines if line.startswith("pixels screen ")]
+            self.assertTrue(pixels, "no pixels item")
+            self.assertEqual(pixels[0][2:6], ["20", "30", "26", "34"])
+            self.assertEqual(pixels[0][6], pictures[0][1])
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def scoped(self, name: str) -> tuple[set[tuple[str, ...]], set[str]]:
+        """The (battle, interface, frontend) item counts of the fixture's frames, and the kind and area of its fill and text items."""
+        run = play(name, TINY, display="all")
+        try:
+            rows, _ = gate.parse_scopes((run / "scopes.txt").read_text())
+            counts = {tuple(row.digests[scope][0] for scope in gate.DIGEST_SCOPES) for row in rows}
+            lines = [line.split() for line in (run / "displaylist.txt").read_text().splitlines()]
+            return counts, {" ".join(fields[:6]) for fields in lines if fields[0] in ("fill", "text")}
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_a_text_under_the_battle_view_clip_is_a_battle_item(self):
+        counts, items = self.scoped("text_under_battle_clip")
+        self.assertEqual(counts, {("3", "0", "0"), ("0", "0", "3")})
+        self.assertEqual(items, {"fill screen 200 100 210 110", "text screen 300 200 306 211", "text screen 300 220 306 231"})
+
+    def test_a_text_flush_with_the_clips_right_or_bottom_edge_is_no_item(self):
+        counts, items = self.scoped("text_at_clip_edge")
+        self.assertEqual(counts, {("2", "2", "0"), ("0", "0", "4")})
+        self.assertEqual(items, {"text screen 633 120 639 131", "text screen 320 436 326 447", "text screen 633 220 639 231",
+                                 "text screen 40 468 46 479"})
 
     def test_a_clip_past_the_target_draws_inside_it(self):
         for name in ("clip_past_target", "clip_past_target_blit_text"):
@@ -317,10 +357,11 @@ class Hosted(unittest.TestCase):
 
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
+        for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "long_surface_name_twice",
                                       "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
-                                      "refuse_surface_name_freed", *RAW, *UNLISTED_IMPORTS]:
+                                      "refuse_surface_name_freed", "text_under_battle_clip", "text_at_clip_edge", *RAW,
+                                      *UNLISTED_IMPORTS]:
             self.assertTrue((FIXTURES / f"{name}.wat").is_file(), name)
             self.assertTrue((FIXTURES / f"{name}.wasm").is_file(), name)
 

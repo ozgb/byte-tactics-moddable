@@ -211,6 +211,7 @@ class Fake(unittest.TestCase):
             def __init__(self, image, share, game_dir=None):
                 seen.append(Path(share))
                 self.game_dir = game_dir
+                self.core_game_dir = Path("/game") if game_dir is not None else None
 
             def __enter__(self):
                 return self
@@ -619,6 +620,7 @@ class Raster(unittest.TestCase):
             def __init__(self, image, share, game_dir=None):
                 mounts.append(game_dir)
                 self.game_dir = game_dir
+                self.core_game_dir = Path("/game") if game_dir is not None else None
 
             def __enter__(self):
                 return self
@@ -642,7 +644,7 @@ class Raster(unittest.TestCase):
             coregate.judge_submitted(core, self.module, self.where / "image", ("hash", "raster"), game)
         self.assertEqual(mounts, [None, game])
         self.assertIsNone(judged.call_args_list[0].kwargs["game_dir"])
-        self.assertEqual(judged.call_args_list[1].kwargs["game_dir"], game)
+        self.assertEqual(judged.call_args_list[1].kwargs["game_dir"], Path("/game"))
 
     def test_the_trusted_adapter_answers_from_the_stored_frames(self) -> None:
         import coreadapter
@@ -812,6 +814,10 @@ FRAMES_FIRST_STORED = (
      "view-mars-burn", "view-overlays", "view-steps", "view-victory"),
     ("view-bars-builds", "view-los-off-shots", "view-pause-pieces", "view-speed", "view-steps-pieces"),
     ("view-shadow-again",),
+    ("ui-build-place", "ui-message-keys", "ui-score-panel", "ui-view-place"),
+    ("ui-held-timers",),
+    ("view-picture-again", "view-shadows-off"),
+    ("view-anti-alias-off", "view-shading-off"),
     ("view-follow-held-shot",),
 )
 

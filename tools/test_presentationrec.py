@@ -8,7 +8,7 @@ import unittest
 
 import presentationrec as rec
 
-HEADER = b"BTPR" + struct.pack("<HBBIHHIIii", 3, 2, 4, 7, 640, 480, 9, 1, -3, 4) + b"Coast to Coast".ljust(256, b"\0") + struct.pack("<II", 1, 2) + struct.pack("<HHHH", 5, 3, 9, 0xf).ljust(5001 * 4, b"\0")
+HEADER = b"BTPR" + struct.pack("<HBBIHHIIii", 4, 2, 4, 7, 640, 480, 9, 1, -3, 4) + b"Coast to Coast".ljust(256, b"\0") + struct.pack("<BBHI", 1, 1, 0, 2) + struct.pack("<HHHH", 5, 3, 9, 0xf).ljust(5001 * 4, b"\0")
 
 
 def frame(number: int, tick: int, mode: int, view: bytes = b"", inputs=(), events=(), match: int = 0, radar=(), poses=()) -> bytes:
@@ -42,7 +42,11 @@ class Recording(unittest.TestCase):
         self.assertEqual((head.view_seed, head.width, head.height), (7, 640, 480))
         self.assertEqual((head.crt_seed, head.from_save, head.camera_x, head.camera_z, head.map), (9, 1, -3, 4, "Coast to Coast"))
         self.assertEqual((head.interface_type, head.page_bit_count, head.page_bits), (1, 2, [(5, 3), (9, 15)]))
-        self.assertEqual((head.difficulty, head.side), (2, 4))
+        self.assertEqual((head.difficulty, head.side, head.debug_keys), (2, 4, 1))
+        with self.assertRaisesRegex(rec.Error, "debug keys 2"):
+            rec.header(HEADER[:289] + struct.pack("<B", 2) + HEADER[290:])
+        with self.assertRaisesRegex(rec.Error, "reserved"):
+            rec.header(HEADER[:290] + struct.pack("<B", 1) + HEADER[291:])
         with self.assertRaises(rec.Error):
             rec.header(HEADER[:4] + struct.pack("<H", 1) + HEADER[6:])
         with self.assertRaisesRegex(rec.Error, "difficulty 3"):
@@ -55,12 +59,14 @@ class Recording(unittest.TestCase):
             rec.header(b"BTPX" + HEADER[4:])
 
     def test_older_versions_are_refused(self) -> None:
-        with self.assertRaisesRegex(rec.Error, "version 2, not 3"):
+        with self.assertRaisesRegex(rec.Error, "version 3, not 4"):
+            rec.header(b"BTPR" + struct.pack("<HH", 3, 0) + bytes(20300))
+        with self.assertRaisesRegex(rec.Error, "version 2, not 4"):
             rec.header(b"BTPR" + struct.pack("<HH", 2, 0) + bytes(20300))
         old = b"BTPR" + struct.pack("<HHIHH", 1, 0, 7, 640, 480)
-        with self.assertRaisesRegex(rec.Error, "version 1, not 3"):
+        with self.assertRaisesRegex(rec.Error, "version 1, not 4"):
             rec.header(old)
-        with self.assertRaisesRegex(rec.Error, "version 1, not 3"):
+        with self.assertRaisesRegex(rec.Error, "version 1, not 4"):
             list(rec.frames(old + frame(1, 0, 0)))
 
     def test_views_are_rebuilt(self) -> None:

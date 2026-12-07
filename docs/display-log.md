@@ -26,17 +26,25 @@ A frame is identified by its number, counted from 1 for the first frame the run 
 by its tick, the value of the tick counter when the frame is drawn (0 before the first
 tick). The frame's **steps** are the number of game ticks run since the frame before it
 (since the start of the run for the first frame): this is the frame time, an input of the
-presentation. In test mode every frame of the battle view follows the ticks of one pass,
-`steps_per_frame` of them (`docs/scenario-format.md`).
+presentation. In test mode a frame of the battle view follows the ticks of one pass of the
+main loop, `steps_per_frame` of them (`docs/scenario-format.md`), unless the ticks are
+stopped, by a pause or while the in-game menu or a panel or dialog it leads to is open: such
+a pass runs none, and its frame has 0 steps.
 
 What the presentation draws is a function of the state at the end of the frame's last tick,
 the sim events of the ticks since the last frame, the raw input and the frame time. The
 particles, the smoke, the camera shake and follow, and the animation of pictures that loop
 (GAF sequences) are stepped once for each tick, not for each frame: a frame after `n` steps
-shows them `n` steps on. A frame drawn between two ticks, with 0 steps, which a test-mode
-run of the battle view never draws, holds the same items as the frame before it except for
-what depends on the input and the frame alone: the cursor, a scroll by the mouse or the
-keys, and the messages that expire by frame.
+shows them `n` steps on. A frame with 0 steps, drawn between two ticks or while the ticks
+are stopped, steps none of these and expires no message. It draws the whole view again, but
+its items need not be those of the frame before: the input can change them (the cursor, a
+scroll, a menu or dialog, the pause picture), and the drawing itself moves some things on
+once a frame, whether or not a tick ran, among them the stocks the resource panel counts
+towards the player's and the smoke and flame that each exploded piece which trails them
+makes anew. Stored lists draw the battle view with 0 steps in `ui-dialogs` (frames 15 to 19,
+a pause; 30 to 52, the options panel; 93 to 123, the exit menu), `view-shadow-again` (frames
+25 to 51, the options panel), `view-overlays` (frames 214 to 218, a pause) and
+`view-pause-pieces` (frames 170 to 174, a pause).
 
 Debug mode (F11) draws the frame rate in the info panel, as `FRATE: <n>`, the number of times
 the panel asked for it in the last second. A test-mode run counts that second on the frames it
@@ -44,6 +52,14 @@ draws, not on the wall clock: each time the counter reads its clock, the clock h
 33 milliseconds for each frame drawn since the last read (since the start of the run for the
 first), so the rate drawn at a frame is the same on every run. 3.1c draws the same text with
 the rate of the wall clock.
+
+Three timers of the interface count thirtieths of a second: the decay of the score panel's kill
+and loss flashes, the scroll of a list box while the held pointer is above or below it (with the
+scroll mark the list's layout sets), and the repeat of a held slider end button. In a test-mode
+run they read the frame clock, in a match as in the menus: at frame `f` of the run it reads
+33 × (`f` − 1) × 30 ÷ 1000, rounded down. So the flash a frame draws, the row a held list shows
+and the knob a held button has moved are the same on every run. 3.1c times all three by the wall
+clock.
 
 ## Files
 
@@ -121,11 +137,15 @@ replaced by `%` and two uppercase hexadecimal digits (a space is `%20`). An empt
   A picture whose pixels are a drawing surface (`target:` below) is `target:<target>`.
 - A picture known by neither is `?<width>x<height>:<hash>`.
 - A **target**, the surface an item draws on, is the name the game gave the surface when it
-  made it, as a name. When a surface the game has not yet freed already has that name, the
-  new one is `<name>#<n>` with the smallest `n` from 2 that no surface the game has not yet
-  freed has (two dialogs open at once each keep a `SAVE%20UNDER`, the second
-  `SAVE%20UNDER#2`). A surface made in pixels that were freed earlier in the frame is a
-  new target, whatever its name and size. The surface of the frame, the one the frame dump writes and the frame's
+  made it, as a name. A name is taken while a surface the game has not yet freed has it,
+  and until the end of the frame when a surface that has it was freed earlier in the frame
+  after an item of the frame drew on it or read it. When the name is taken, the new
+  surface is `<name>#<n>` with the smallest `n` from 2 whose name is not taken (two dialogs
+  open at once each keep a `SAVE%20UNDER`, the second `SAVE%20UNDER#2`; the options dialog
+  made again in the frame that drew it and freed it is `VISUALRT.GUI#2`), so no two
+  surfaces have one name in a frame. A surface keeps its name until the game frees it. A
+  surface made in pixels that were freed earlier in the frame is a new target, whatever
+  its name and size. The surface of the frame, the one the frame dump writes and the frame's
   items mostly draw on, is `screen`. A surface the game made without a name is
   `?<width>x<height>`.
 - A **font** is the name the game loads it by (`comix`), in lower case, or the side's font
@@ -213,7 +233,8 @@ The fields of a `model`:
   silhouette: on a model with `z` every pixel of depth byte 125 or less is made the key (a
   cut by the depth byte, not by the sea's level), and on a model without `z` and with
   `build` `00000000` it is the whole silhouette, uncut; `v` no outline shadow, which stops
-  the `h` shadow; `r` 3.1c holds no shadow picture
+  the `h` shadow only on a model without `z` and with `build` `00000000` (with `z` the `h`
+  shadow is drawn all the same); `r` 3.1c holds no shadow picture
   for the item's key at that point and makes one from this item's pose, which the key keeps
   for its later items. It appears exactly when all of these hold: the item is a `model`
   item (never `cargo`) with `cache` `k`, and the letter `s`, so a structure drawn from its
@@ -221,7 +242,34 @@ The fields of a `model`:
   `u`, or the whole part of `wy` (`wy` divided by 65536, rounded down) is at least the map's
   sea level; and the key's shadow picture is gone (3.1c dropped it from its picture memory,
   or never made it while the detail was off). The letter states what 3.1c does: what a host does with it is for the
-  host's own spec, not this page.
+  host's own spec, not this page. `p` comes right after `r`, on some of its items: 3.1c cut
+  the new shadow by the key's kept picture as it was, and then placing the shadow in its
+  picture memory took that picture's room, so 3.1c makes the kept picture again from this
+  item's pose and draws the model from the new one, which the key keeps for its later
+  items. The writer adds the letter once the item is drawn. `n` is on a `model` item exactly when 3.1c
+  draws it with no shadow for one of these reasons, and on a `cargo` item for the first
+  alone: its type has no shadow; the shadow detail setting is off; or the setting for the
+  shadows of units is off and the item draws its shadow by that setting, which it does when
+  it has neither `s` nor `h`, or when it has `h` and its picture has no depth plane (an
+  item with `h` whose picture has one draws its shadow without that setting). The picture
+  has a depth plane when it was made with `z` or with a `build` other than `00000000`: at
+  this item when its `cache` is `n`, else at the key's last item that made it, one whose
+  `cache` is `n` or that has `p`. An item with `p` reads the picture it had before it made
+  it again; the items after it read the new one. The options menu's shadow switch sets
+  both settings at once. `l` and `a` come after `p`, and state an option on each item with `s` (a structure) at that
+  item's frame: `l` is on it exactly when the shading setting is off, and `a` exactly when the
+  anti-alias setting is off. A picture made on that frame (`cache` `n`, or `p`) is made under
+  that state: with shading off the picture of the structure has every face in its flat colour
+  and none lit by the light, and with anti-alias off the picture is drawn at its own size and
+  not at twice the size and scaled down. The letters state the option, not that a picture is
+  made: they are on every item with `s` while the option is off, not only on the items that
+  make the picture. A kept picture (`k`) keeps the state it was made under, which is the
+  letters of the item where it was made, and a host keeps the picture it made then and does
+  not make it again because the letters changed. The setting's own button in the options menu
+  (Shading, Anti-Alias) and the console commands that change either setting empty the picture
+  memory. Undo Changes and Restore Defaults change the setting without emptying it, so after
+  them a kept picture can be under the other state than the letters on its item. A model item
+  without `s` carries neither letter, and is drawn the same with either setting.
 - `pieces`: one field for each piece, in the order of the model's script, then the pieces
   the script does not name; the game draws them last first:
   `<name>,<flags>,<tx>,<ty>,<tz>,<mx>,<my>,<mz>`:

@@ -12,8 +12,24 @@ against MSVC 5's `INCLUDE` and `LIB` directories, and
 A harness or engine change lands on both branches: cherry-pick the same commit
 to `reference`, run `uv run tools/reference.py HEAD --traces` there, and tag a
 new `reference-traces-v<n>` when a digest changes. `uv run tools/reference.py --traces`
-on `moddable` does the second step in a worktree of `origin/reference`
+on `moddable` does the second step in a worktree of the commit it records from
 (`build/reference/branch`) and copies the traces into `reference/traces/`.
+
+A `moddable` pull request records from the reference commit `moddable`'s data
+came from (the `commit` line of its stored traces) plus its own reference
+change, never from `origin/reference`'s head: a reference pull request merges
+into `reference` once it is approved, without waiting for its `moddable` side,
+so the head may hold changes `moddable` doesn't have. To make the commit, branch
+`record/<issue>` from the stored `commit`, cherry-pick the issue's reference
+commits onto it and push it. That branch is kept after the pull request merges,
+since the traces name its commit: on a difference `--check` builds that commit,
+fetching it from `origin` when the clone lacks it. Then run `--traces
+--reference <rev>` (a pull request with no reference change of its own passes the
+stored `commit`). When another re-record lands on `moddable` first, merge
+`moddable`, make the commit again from the new `commit` plus your own change, on
+a new branch such as `record/<issue>-2` (a pushed one is not rewritten), and
+record again. Without `--reference`, `--traces` records from
+`origin/reference`'s head, and refuses unless that head is the stored `commit`.
 
 `--traces` also copies the frames the branch wrote (`reference/frames/<scenario>/<tick>.bin`, for the scenarios with a `frames` line) into this tree's `reference/frames/`, replacing the old set.
 `--check` compares each such scenario's run frames byte for byte with them (docs/frame-dump.md); a missing stored frame fails.
@@ -127,7 +143,7 @@ scenario's run has finished, must give the scenario's stored traces, and its int
 stored file. Its lines follow the scenario lines, with `<K> of <N> runs from commands.txt equal` after the total. A
 scenario of `REPLAY_LEFT_OUT` (in `tools/reference.py`, each with its reason) has its run reported as `left`: its
 records are judged, its traces are not, and it neither stops the other runs nor keeps its trace; an entry whose run
-is equal fails until it is removed. A run from `commands.txt` that differs gets no tracediff, since the reference
+is equal fails until it is removed. The lines of the event kind that `COMMANDS_LEFT_OUT` names for a scenario are left out of its interface records, in both of its runs, and reported as `left`; an entry whose run has none fails until it is removed. A run from `commands.txt` that differs gets no tracediff, since the reference
 build has no such run: compare its kept trace with the scenario's own (`tools/tracediff.py --traces`). Only a plain
 `--check` (with or without `--tier`, `--both-modes`, `--poison` or `--end-of-tick`) plays them.
 
@@ -149,13 +165,21 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | A factory in a control group: the unit it builds joins | ui-scroll-groups |
 | Build menu of a factory: +1, +5 with Shift, -1, -5 | ui-build-menu, ui-scroll-groups |
 | Build menu of a builder: sites placed, with Shift | ui-build-place |
+| Build menu of a builder: a site refused (notoktobuild), the right button ending the order mode | ui-build-place |
+| Build placement after the console's `view` command, with line of sight on: sites hidden from the viewer refused, a site the viewer sees and the controller has no eye on accepted on top of a unit | ui-view-place |
 | Minimap: a click scrolls, a drag scrolls, a click in an order mode orders | ui-left-click-orders, ui-right-click, ui-scroll-groups |
 | Scrolling by the screen edge and by the arrow keys | ui-scroll-groups |
 | Camera save (Ctrl+F5) and restore (F5), follow (`n`, `t`) | ui-scroll-groups |
 | Ctrl selection keys: C (commander), Z (same types), A (idle), S (visible), V (a category) | ui-scroll-groups |
 | Pause and resume (the Pause key) | ui-dialogs |
 | The options menu (F2): the interface type (the option the tick reads) and the text lines, saved with OK | ui-dialogs |
+| The options menu's game speed slider at its end (21): the speed 20 and `Game Speed  +10` | ui-message-keys |
+| The message log's keys: F3 aims the camera at the next message's unit, F12 empties the log | ui-message-keys |
 | The exit menu: Cancel, Exit Game with No and with Yes (PLAYERS_LEAVE_GAME) | ui-dialogs |
+| The score option (F4, code 229): the score panel slides up and down; a defeated player's place closed with the panel up (PLAYERS_COMPACT_RANKS) | ui-score-panel |
+| The interface's timers in thirtieths of a second: the score panel's kill and loss flashes, the share dialog's player list held below and above its edge, and the metal slider's end button held past its 15 steps, then the chosen metal given to a player | ui-held-timers |
+| Build menu pages: the `.` and `,` characters and the NEXT and PREV buttons (`nextbuildmenu`) | ui-score-panel |
+| The options menu's Cancel after a slider move: the speed back with no `speed` record | ui-score-panel |
 | The debug hotkeys `=` and `]` (F11, with `debug_keys 1`) | ui-debug-keys |
 | The share dialog of game type 3 (`h`): metal, energy, the selected units and the map | ui-share-chat |
 | The chat line (Enter): a message | ui-share-chat |
@@ -360,18 +384,23 @@ seeds) and runs deterministically: two runs give identical traces.
 | trio-etorrep-glacier | Etorrep Glacier | 3 | 3600 | Three Core players on Etorrep Glacier, random start positions, two minutes |
 | ui-antinuke-range | The Pass | 2 | 3620 | A human Core anti-nuke builds one missile and is selected: the minimap draws its coverage as a dashed circle (`circle_dashed`) |
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
-| ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`) |
+| ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
 | ui-debug-keys | The Pass | 2 | 80 | Scripted debug mode (F11, `debug_keys 1`) and its hotkeys: `=` fills every player's stores, `]` makes the unit under the cursor forget its attacker, the frame rate in frames |
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
 | ui-drag-select | The Pass | 2 | 200 | Scripted box selection with and without Shift |
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
+| ui-held-timers | Lava Run | 10 | 270 | Game type 3: with the score option on, six Peewees kill a Weasel and the kill and loss flashes decay; in the share dialog the player list, held below and above its edge, scrolls, and the metal slider's more end, held past 15 steps, repeats, and a click on a player and on OK gives the metal it chose, in frames |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
+| ui-message-keys | The Pass | 2 | 160 | Two of the commander's lines in the message log (self-destruct started and ended), F3 three times (the camera aims at the commander), F12 empties the log, and the options menu's game speed slider dragged to its end (speed 20, "Game Speed +10"), in frames |
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
+| ui-score-panel | The Pass | 3 | 300 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, and the options menu's game speed slider is dragged to 1 and Cancel puts the speed back to 10 with no `speed` record, in frames 117 to 290 |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
+| ui-view-place | The Pass | 2 | 150 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames, then a site on a Core solar collector that the viewer sees and the controller has no eye on, which is accepted |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
+| view-anti-alias-off | The Pass | 2 | 30 | The in-game options turn the anti-alias off and the menu closes: every structure item reads `a`, in frames |
 | view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
 | view-defeat | The Pass | 2 | 100 | `+ilose` ends the match at tick 30 and the run goes on for 12 frames: the commander's explosion and the defeat banner, in frames |
 | view-fleet | Hundred Isles | 2 | 340 | Ships, submarines, hovercraft, aircraft, transports and a carrier with their cargo, a teleport, a cloaked and a sonar-seen unit, every kind of shot but the D-gun's and more than 400 nano beams, in frames |
@@ -382,7 +411,10 @@ seeds) and runs deterministically: two runs give identical traces.
 | view-mars-burn | Mounds of Mars | 2 | 150 | Flamethrowers set a Mars plant alight: its flames, shadow entry and crisp; then the commander's D-gun, in frames |
 | view-overlays | The Pass | 2 | 480 | Damage bars, group digits, the clock, range rings, chat expiry, the placement box, build footprints, the drag box, the area ring, a banked selection box, the paused banner, debug overlay modes 1 to 4 and the status panel, in frames |
 | view-pause-pieces | The Pass | 2 | 260 | Four self-destructed units' exploded pieces, with trail bits, in frames the Pause key stops, in frames |
+| view-picture-again | The Pass | 2 | 30 | A plant first in the drawing order with 154 more units on screen: the shadows go off and Undo Changes turns them on with the picture memory near full, so the plant's new shadow takes its kept picture's room and 3.1c makes the picture again (the display list's `p`), in frames |
+| view-shading-off | The Pass | 2 | 30 | The in-game options turn the shading off and the menu closes: every structure item reads `l`, in frames |
 | view-shadow-again | The Pass | 2 | 40 | The in-game options turn the shadows off and Undo Changes turns them back on: kept pictures whose shadow is made again from the frame's pose (the display list's `r`), in frames |
+| view-shadows-off | The Pass | 2 | 30 | The in-game options turn the shadows off and the menu closes: every model item reads `n`, in frames |
 | view-speed | The Pass | 2 | 80 | The speed keys raise and lower the game speed with the status panel up: the panel's speed, the chat lines and the UI log's `speed` records, in frames |
 | view-steps | Mounds of Mars | 2 | 120 | The Mars flamethrowers with `steps_per_frame 3`: the particles and the burning feature step several ticks a drawn frame, in frames |
 | view-steps-pieces | The Pass | 2 | 261 | Four self-destructed units' exploded pieces with `steps_per_frame 3`, in frames |
@@ -501,14 +533,19 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
+| ui-message-keys | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
+| ui-score-panel | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-view-place | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-anti-alias-off | left out | has `input` lines: it needs the presentation |
 | view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
@@ -519,7 +556,10 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | view-mars-burn | judged | - |
 | view-overlays | left out | has `input` lines: it needs the presentation |
 | view-pause-pieces | left out | has `input` lines: it needs the presentation |
+| view-picture-again | left out | has `input` lines: it needs the presentation |
+| view-shading-off | left out | has `input` lines: it needs the presentation |
 | view-shadow-again | left out | has `input` lines: it needs the presentation |
+| view-shadows-off | left out | has `input` lines: it needs the presentation |
 | view-speed | left out | has `input` lines: it needs the presentation |
 | view-steps | judged | - |
 | view-steps-pieces | judged | - |
@@ -548,6 +588,8 @@ rm -r build/playtest/prefix     # a fresh prefix; tools/playtest.py makes it aga
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta   # the pull request gate
 uv run tools/reference.py --check --both-modes --exe build/modern/TotalA.exe --game-dir ~/.ta   # every scenario, in both module modes: the full gate
 ```
+
+A change that can alter a seam call (the harness's view fill, a seam's callers, a scenario) also runs `uv run tools/replay.py --check --exe build/modern/TotalA.exe --game-dir ~/.ta` on the recordings it can reach, or on all of them, and the pull request reports the result (`replay.py --check ... <scenario>` plays only the stored recordings of that scenario, `--subsystem` narrows it, and a name with none is an error): no pull request gate plays the recordings, and the nightly run finds a stale one only afterwards (#1644). CI itself fails a pull request that edits a scenario with a stored recording and leaves that recording unchanged (`tools/replaystale.py`), naming the recording and the command that records it again; a change in what the code calls through a seam is not visible in the diff, so only the replay check finds it.
 
 A pull request that adds a seam slot also runs `uv run tools/coverage.py --exe build/coverage/TotalA.exe --game-dir ~/.ta --check`, because the tier doesn't run it (that is how #860 missed a fall in the seams row).
 
@@ -603,12 +645,13 @@ trace format data (`data/layout_refs.csv`, `data/trace_schema.json`,
 it. The merges that did are the ones the nightly full suite runs for
 (below).
 
-`--traces` writes every trace with the reference branch's sha as `commit`. `--check` plays
+`--traces` writes every trace with the sha of the commit it records from as `commit`. `--check` plays
 every scenario (`--parallel N` at a time, default half the CPUs and at most 6, or 10 with `--both-modes`), prints one line per scenario with its run time
 and a total, and exits 0 when every digest equals the stored one. It exits 1
 when a trace has no scenario or a scenario has no trace, and on a difference:
 it builds the reference from the commit the trace records (a commit of the
-`reference` branch or of `moddable` before the cut, built with its own tools and
+`reference` branch, of a `record/<issue>` branch, or of `moddable` before the
+cut, fetched from `origin` when the clone lacks it, built with its own tools and
 cached in `build/reference/<sha>`), prints the `tools/tracediff.py` report for the first
 differing scenario and exits 1. `--check --exe <path>` checks the given exe, and its report is `tracediff.py` run on the reference exe and
 that exe: the first differing tick, phase, field and the function the phase runs.
@@ -796,8 +839,8 @@ it compares the runs that differed.
 uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-dir ~/.ta
 ```
 
-`--tier` is the same `--check` restricted to the 56 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 42,656 ticks of the 402,097 that the suite's 128 scenarios play (10.6%), none longer than 9000.
+`--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
+`tools/reference.py`, 43,116 ticks of the 403,097 that the suite's 136 scenarios play (10.7%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how
@@ -857,6 +900,11 @@ build they add 371 lines to the other 53: measured one at a time against those 5
 shots with line of sight off, a shell in colour 1), `view-bars-builds` 113 (drag boxes to the left and up, build footprints,
 hit point bars in other colours and of width 0) and `view-speed` 30 (the speed keys and the status panel at another speed).
 `view-steps-pieces` and `view-pause-pieces` add none and stay out.
+
+`ui-message-keys` and `ui-score-panel` (#1604) are in it by hand, 460 ticks together. On the coverage build
+`ui-message-keys` adds 61 lines to the other 56 (the slider at its end, the message log's keys and the camera aimed at a
+message's unit) and `ui-score-panel` 145 to those 57 (the score panel, the ranks closed after a defeat and the build menu's
+page steps). `ui-view-place` adds 5 and stays out.
 
 `uv run tools/coverage.py --exe build/coverage/TotalA.exe --choose-tier` (`--runs DIR`, `--max-ticks N`, `--eight NAME`) plays
 nothing: it reproduces this rule from the per-scenario profiles a coverage run left in `build/coverage-run/` and prints the

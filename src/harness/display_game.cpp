@@ -632,7 +632,17 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
         attrs[n++] = 'z';
     if (owner->unitDefIndex != 0)
         attrs[n++] = 'u';
-    if ((typeFlags & 0x2000000) != 0)
+    int noShadow = (typeFlags & 0x2000000) != 0;
+    if (kind[0] == 'm') {
+        int structure = (owner->flags & 0x20000000) != 0;
+        int silhouette = (typeFlags & 0x40000000) != 0;
+        int depthPlane = rebuild ? (owner->zBufferFlag & 1) != 0 || owner->buildLeft != 0.0f
+                                 : picture != nullptr && picture->scratch != nullptr;
+        int vehicle = depthPlane ? !silhouette && !structure : !structure || silhouette;
+        if ((g_game->visualFlags & 4) == 0 || (vehicle && (g_game->visualFlags & 8) == 0))
+            noShadow = 1;
+    }
+    if (noShadow)
         attrs[n++] = 'n';
     if ((typeFlags & 0x40000000) != 0)
         attrs[n++] = 'h';
@@ -642,11 +652,23 @@ static void ModelItem(const DlSurface* d, const char* kind, UnitDrawView* owner,
         && (g_game->visualFlags & 4) != 0 && (typeFlags & 0x42000000) == 0
         && (owner->unitDefIndex != 0 || (short)(owner->pos_y >> 16) >= g_game->seaLevel))
         attrs[n++] = 'r';
-    if (n == 0)
+    char lit[4];
+    int litCount = 0;
+    if ((owner->flags & 0x20000000) != 0) {
+        if ((g_game->visualFlags & 0x20) == 0)
+            lit[litCount++] = 'l';
+        if ((g_game->visualFlags & 2) == 0)
+            lit[litCount++] = 'a';
+    }
+    lit[litCount] = '\0';
+    if (n == 0 && litCount == 0)
         attrs[n++] = '-';
     attrs[n] = '\0';
     DlPutRaw(" ");
     DlPutRaw(attrs);
+    if (n > 0 && attrs[n - 1] == 'r')
+        DlWatchKept((const void* const*)&state->bitmap);
+    DlPutRaw(lit);
     PutPieces(state);
     DlEnd();
 }

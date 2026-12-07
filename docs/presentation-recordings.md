@@ -15,7 +15,7 @@ same traces, display digests and logs. A run that plays commands back (`-testcom
 (`-testreplay`) writes neither file.
 
 The reference stores both xz compressed (preset 9 extreme) in `reference/presentation/<scenario>/`, as
-`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 128 scenarios take 133 MiB packed (1,980 MiB unpacked). `--check` compares each run's two
+`presentation.bin.xz` and `scopes.txt.xz`, for every scenario with a stored display digest. The 136 scenarios take 133 MiB packed (1,982 MiB unpacked). `--check` compares each run's two
 files byte for byte with the unpacked stored ones. The files are not in git: `reference/recordings.txt` names each by sha256 and by the release that holds it (one release for the files each regeneration changed), and `tools/recordings.py fetch` places them (`reference/README.md`, "Presentation recordings"). `tools/recordings.py push` uploads a new release through the bwai sandbox's `gh-release` on a host that has it, and with `gh`, only ever adding, on a host that does not.
 
 ## presentation.bin
@@ -25,7 +25,7 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | Offset | Size | Content |
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTPR` |
-| 4 | 2 | Version, 3 |
+| 4 | 2 | Version, 4 |
 | 6 | 1 | `difficulty`: the match's difficulty, 0, 1 or 2 (`PresentationLoad.difficulty`): the setup's `difficulty` value, or the saved game's for a `load` scenario; 0 for a run that starts at the menus |
 | 7 | 1 | `side`: the viewed player's side, 0 to 4, its position in the game's side data (`PresentationLoad.side`): the viewed player's side for a run that starts in a match, a `load` scenario included; 0 for a run that starts at the menus |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
@@ -36,7 +36,9 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | 24 | 4 | `cameraX`, a 32-bit signed integer: the saved game's camera scroll x in pixels, 0 unless `fromSave` is 1 |
 | 28 | 4 | `cameraZ`, a 32-bit signed integer: the saved game's camera scroll z in pixels, 0 unless `fromSave` is 1 |
 | 32 | 256 | The map's name, null padded (`PresentationLoad.map`) |
-| 288 | 4 | `interfaceType`: the interface type the session starts with (`PresentationLoad.interfaceType`), written when the first frame record is written |
+| 288 | 1 | `interfaceType`: the interface type the session starts with (`PresentationLoad.interfaceType`), written when the first frame record is written |
+| 289 | 1 | `debugKeys`: 1 when debug keys are allowed at load (`PresentationLoad.debugKeys`): the scenario's `debug_keys 1`, otherwise bit 0x2 of `uiOptionFlags` as the registry set it; written when the first frame record is written. |
+| 290 | 2 | Reserved, 0 |
 | 292 | 4 | `pageBitCount`: the entries of the page bits list in use (`PresentationLoad.pageBitCount`), 0 unless `fromSave` is 1 |
 | 296 | 20004 | 5001 entries of a 16-bit unit index (`ViewUnit.id`) and a 16-bit page bits value (`PresentationPageBits`), the first `pageBitCount` used and the rest zero |
 
@@ -88,19 +90,23 @@ A **pose** is 16 bytes, a `PresentationPose`:
 
 **The poses** are what the ticks did to the models' kept pose. The simulation poses a unit's model inside a tick: the
 sweet-spot query that aims a shot at it (`GetSweetSpot`), a piece blown off it, and a script that emits an effect
-from the unit. The draw compares the turn the model was last posed at with the unit's turn, and makes the model's
-picture anew when they differ by 8 or more about an axis (and drops the kept picture of a coloured model), so a pose in
-the tick decides whether the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
+from the unit. The draw of a `model` or `cargo` item compares the turn the model was last posed at with the unit's turn,
+and poses the model at the unit's turn when they differ by 8 or more about an axis (the difference of the two 16-bit
+angles taken as signed). It then drops the model's kept picture too, so that the picture is made anew, only when the
+model's root piece has the cached bit (`VIEW_PIECE_CACHED`, `docs/view.md`, "Pieces"): without that bit on the root piece
+the turn alone neither drops the picture nor has it made anew. So on a model with it, a pose in the tick decides whether
+the next frame draws the model anew (`n`) or from its kept picture (`k`). For each tick and each
 unit whose model the tick left posed at another turn than the frame before left it, or whose kept picture the tick
 dropped, the frame has one pose: the turn at the end of the tick and whether the picture was dropped. A model the tick
 made has no turn before it, so a pose of it is one at another turn than 0. In `ui-dialogs` frames 73 to 92 the
 commander's letters alternate between `n` and `k` with `dropped`, and its turn equals the pose's, while the view's
 turns alone would give `n` in every frame.
 
-A reader refuses a file whose version is not 3. Version 1 had the 16-byte header and no frame sections after the events;
-version 2 had this header and the frame of version 1; version 3 has this header and the frame above, whose radar
-snapshots and poses neither older version has. `tools/presentationrec.py` and `tools/presentationgate.py` stop with
-`version <n>, not 3`, and the host's reader with `the version is not 3`.
+A reader refuses a file whose version is not 4. Version 1 had the 16-byte header and no frame sections after the events;
+version 2 had this header and the frame of version 1; version 3 had the frame above, whose radar snapshots and poses
+neither older version has, and this header with `interfaceType` as 4 bytes at 288 and no `debugKeys`; version 4 has this
+header and the frame above. `tools/presentationrec.py` and `tools/presentationgate.py` stop with `version <n>, not 4`,
+and the host's reader with `the version is not 4`.
 
 **The view.** The view of a frame is the serialisation S of the `PlayerView` at the end of the frame's last tick
 (`docs/view.md`, "The recorded view"). Its mode says how the record holds it:
@@ -177,7 +183,7 @@ of the announcements.
 input"), in the order it was queued, which the frame handles: the events of `input <tick>` lines come with the first frame
 drawn after that tick's simulation, and the events of `input <tick>.<frame>` lines with the frame after that frame. `kind` is
 a `PresentationInputKind`; `a` is the key code, the character or the window x, and `b` the window y (0 for a key or a
-character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0. Every stored scenario's `+iface` line runs at tick 1, so its event comes after the loading frame that carries the load's events, with the first frame drawn after tick 1.
+character). A key event of the Alt key is a key event like the others. Kind 9 (`PRESENTATION_INPUT_INTERFACE_TYPE`) is a host event, not raw input: a scenario's `+iface` console line set the interface type to `a` (0 left click, 1 right click), and it is delivered in the frame that follows the tick; `b` is 0. Every stored scenario's `+iface` line runs at tick 1, so its event comes after the loading frame that carries the load's events, with the first frame drawn after tick 1. Kind 10 (`PRESENTATION_INPUT_DEBUG_KEYS`) is a host event too: a scenario's `console` line changed bit 0x2 of `uiOptionFlags`, which allows debug keys, to `a` (1 set, 0 clear; the `now` cheat of `docs/commands.md`, section 3), delivered as kind 9 is; `b` is 0. The 35 stored scenarios that type the cheat code do it at tick 1.
 
 ## scopes.txt
 
@@ -193,11 +199,14 @@ in `display.txt`, then the digest of each scope, then the sounds:
 | `fc fo fs` | The same for `frontend`. |
 | `sc sh` | The number of sound requests asked since the frame before, and `sh`: the 64-bit FNV-1a hash, taken one byte at a time (offset `cbf29ce484222325`, prime `100000001b3`), of their lines of the sound log (`docs/sound-log.md`), each with its line feed, in the order they were asked. It is not `HB`, which takes eight bytes at a time: the recorder keeps a hash of its own for the sounds. A frame with no request has the offset, `cbf29ce484222325`, which is also `HB` of no bytes. A stored `sh` and the `tail`'s are reproduced by that rule from the stored sound log of `reference/sounds/` and the frame's `sc`. |
 
-The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items
-alone: `ordered` is `HB` of them in the order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines
-sorted bytewise. The layer of an item is the one it has in the whole frame, so a scope's digest depends on the items of the
-other scopes that it overlaps. A scope with no item in a frame has the count 0 and the digest of no bytes,
-`cbf29ce484222325`, for both.
+The digests are those of the display log (`docs/display-log.md`, "The digest"), taken over the lines of the scope's items,
+and for the scope that owns the frame's chrome its frame and cursor lines too (below): `ordered` is `HB` of them in the
+order the presentation drew them, and `set` is `HB` of their `<layer> <item>` lines sorted bytewise. The count is of the
+items alone. The layer of an item is the one it has in the whole frame, so a scope's digest depends on the items of the
+other scopes that it overlaps. A scope with no item in a frame has the count 0. Its digests are those of no bytes,
+`cbf29ce484222325`, only when it does not own the chrome: the scope that does, `interface` in a frame with a view and
+`frontend` in a frame with none, has with no item the digests of its frame and cursor lines (`view-overlays` frames 214 to
+218 for `interface`, `view-victory` frames 34 to 36 for `frontend`).
 
 **The rule.** Every item of a frame is in exactly one scope; the writer stops the run when one is in none.
 
@@ -212,6 +221,11 @@ a view and `frontend` in a frame with none. They are hashed into that scope's `o
 first, the cursor line last), so `battle` has only items.
 
 The last line is `tail <sc> <sh>`: the sounds asked after the last frame was drawn, in the form of `sc` and `sh`.
+A run that ends by quitting (`ui-dialogs`, through the exit menu's `Yes` in its last frame) has no `tail` line: the game
+leaves before the recorder closes. The sound requests it makes after its last frame (`ui-dialogs`: `MessageArrived`,
+`xplomed2`, `MessageArrived`) fall under the tail's rule: the presentation gate leaves them out (`docs/presentation-gate.md`,
+"The tail's sound requests"), the whole-game `--check` compares them in the stored sound log, and a module whose `Frame`
+returns 1 there is not judged on them.
 
 The sounds of a scenario are the sum of the `sc` counts and the tail's; `sh` digests only the lines of one frame, so the
 whole log is judged by `reference/sounds` and the frames' own digests by this file.

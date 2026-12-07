@@ -33,6 +33,7 @@ struct PhHeader {
     int cameraZ;
     char map[PH_MAP_NAME];
     unsigned interfaceType;
+    unsigned debugKeys;
     unsigned pageBitCount;
     PresentationPageBits pageBits[PH_PAGE_BITS_MAX];
 };
@@ -120,6 +121,7 @@ void PhInterfacePause(int paused);
 void PhInterfaceConsole(const char* line);
 int PhInterfaceStartMatch(const PresentationMatch* match);
 void PhInterfaceSpeed(int speed);
+void PhInterfaceRestoreSpeed(int speed);
 void PhSetExpectedSetup(const char* digest);
 const char* PhSetupWritten(void);
 unsigned PhSetupDigest(const char* text);

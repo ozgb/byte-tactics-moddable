@@ -2,9 +2,9 @@
 #define INTERFACES_VIEW_H
 
 // Major version of the view, changed when a field moves, changes size or goes away.
-#define VIEW_VERSION_MAJOR 2
+#define VIEW_VERSION_MAJOR 3
 // Minor version of the view, changed when a field is added in space the block left unused or after its last member, a field drops bits, or a field that held the wrong value is corrected.
-#define VIEW_VERSION_MINOR 6
+#define VIEW_VERSION_MINOR 1
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -55,6 +55,11 @@ enum ViewSight : unsigned char {
     VIEW_SIGHT_IN_SIGHT = 2,
 };
 
+// The bits of a cell of PlayerView.sight that hold its ViewSight.
+#define VIEW_SIGHT_STATE_MASK 0x03
+// Set in a cell of PlayerView.sight, only while the controller is not the viewer, when the controller has an eye on the cell.
+#define VIEW_SIGHT_CONTROLLER_EYE 0x80
+
 // Bits of ViewUnit.relation.
 enum ViewRelation : unsigned char {
     // The unit is the viewer's own.
@@ -65,6 +70,8 @@ enum ViewRelation : unsigned char {
     VIEW_RELATION_CONTROLLED = 4,
     // The controller's input may select the unit now: it is selectable, finished, not just given away and not carried.
     VIEW_RELATION_SELECTABLE = 8,
+    // A unit of the controller's that the viewer's rule of visibility does not show: it has a row, and it is not drawn.
+    VIEW_RELATION_UNSEEN = 16,
 };
 
 // Bits of ViewBlip.flags.
@@ -161,8 +168,8 @@ struct ViewPlayer {
     unsigned char watching;
     // The player's place on the score panel, 0 first.
     unsigned char rank;
-    // Unused, zero.
-    unsigned char reserved;
+    // 1 when the controller is not the viewer and is allied to this player; zero while the controller is the viewer.
+    unsigned char controllerAllied;
     // Units killed.
     unsigned short kills;
     // Units lost.
@@ -177,9 +184,9 @@ struct ViewPlayer {
     unsigned short unitCount;
     // The first slot of the player's range of unit slots, the base of a command's unit bit set.
     unsigned short firstUnit;
-    // Metal stored; zero for a player other than the viewer.
+    // Metal stored; zero for a player other than the viewer and the controller.
     float metal;
-    // Energy stored; zero for a player other than the viewer.
+    // Energy stored; zero for a player other than the viewer and the controller.
     float energy;
     // Metal storage, for every player.
     float metalCapacity;
@@ -211,7 +218,7 @@ struct ViewPlayer {
     double energyWasted;
 };
 
-// One unit the viewer may draw: own units, and other units in the viewer's sight.
+// One unit of the view: the viewer's units, the controller's units, and other units in the viewer's sight.
 struct ViewUnit {
     // The unit's id, the same while it lives.
     unsigned short id;
@@ -221,7 +228,7 @@ struct ViewUnit {
     unsigned char owner;
     // ViewRelation bits.
     unsigned char relation;
-    // The unit's control group, 0 for none; zero for a unit not the viewer's own.
+    // The unit's control group, 0 for none; zero for a unit not the viewer's or the controller's.
     unsigned char group;
     // 1 when the unit draws in the first pass, under projectiles; 0 when it draws over them.
     unsigned char ground;
@@ -231,15 +238,15 @@ struct ViewUnit {
     unsigned char activateFlags;
     // Ticks left of the damage flash of its blip.
     unsigned char recentlyDamaged;
-    // The progress of a stockpiled weapon in percent; zero for a unit not the viewer's own.
+    // The progress of a stockpiled weapon in percent; zero for a unit not the viewer's or the controller's.
     unsigned char weaponBuild;
     // The kind of the unit's current order, for every unit.
     unsigned char orderKind;
-    // The unit's move order (hold, manoeuvre, roam); zero for a unit not the viewer's own.
+    // The unit's move order (hold, manoeuvre, roam); zero for a unit not the viewer's or the controller's.
     unsigned char moveOrder;
-    // The unit's fire order (hold, return, at will); zero for a unit not the viewer's own.
+    // The unit's fire order (hold, return, at will); zero for a unit not the viewer's or the controller's.
     unsigned char fireOrder;
-    // 1 when the unit is ordered to cloak; zero for a unit not the viewer's own.
+    // 1 when the unit is ordered to cloak; zero for a unit not the viewer's or the controller's.
     unsigned char cloakOrder;
     // 1 when the unit cannot move.
     unsigned char immobile;
@@ -261,11 +268,11 @@ struct ViewUnit {
     float buildLeft;
     // The carrying unit's id plus one, 0 when not carried.
     unsigned short carrier;
-    // The id of the target of the unit's current order plus one, 0 for none or a unit not the viewer's own.
+    // The id of the target of the unit's current order plus one, 0 for none or a unit not the viewer's or the controller's.
     unsigned short orderTarget;
     // The first of the unit's pieces in PlayerView.pieces.
     unsigned int firstPiece;
-    // The number of the unit's pieces.
+    // The number of the unit's pieces; zero for a unit with VIEW_RELATION_UNSEEN.
     unsigned int pieceCount;
     // The first of the unit's queued orders in PlayerView.orders; zero for a unit not the controller's.
     unsigned int firstOrder;
@@ -279,7 +286,7 @@ struct ViewUnit {
     float energyMake;
     // Energy the unit uses a tick, for every unit.
     float energyUse;
-    // The shots its first weapon has stockpiled; zero for a unit not the viewer's own.
+    // The shots its first weapon has stockpiled; zero for a unit not the viewer's or the controller's.
     unsigned char stockpile;
     // 1 when a mobile unit's motion says it moved, the draw's m letter; 0 for a structure.
     unsigned char moved;
@@ -519,7 +526,7 @@ struct ViewWeaponSlot {
     unsigned int reload;
     // The slot's flags; bit 0x2 is the one the unit panel tests.
     unsigned char flags;
-    // The shots the slot has stockpiled; zero for a unit not the viewer's own.
+    // The shots the slot has stockpiled; zero for a unit not the viewer's or the controller's.
     unsigned char stockpile;
     // Unused, zero.
     unsigned short reserved;
@@ -653,7 +660,7 @@ struct PlayerView {
     ViewTexture textures[VIEW_MAX_TEXTURES];
     // The tick's messages, in the order the simulation raised them.
     ViewMessage messages[VIEW_MAX_MESSAGES];
-    // The viewer's sight of each grid cell, a ViewSight, row by row over gridWidth.
+    // The viewer's sight of each grid cell, a ViewSight in VIEW_SIGHT_STATE_MASK, row by row over gridWidth; VIEW_SIGHT_CONTROLLER_EYE besides.
     unsigned char sight[VIEW_MAX_GRID_CELLS];
     // The map's full width in pixels; the +edge console command sets playWidth below it.
     unsigned int baseWidth;
@@ -677,7 +684,7 @@ struct PlayerView {
     unsigned int playHeight;
     // The game speed the viewer's machine set, 1 to 20 with 10 the normal speed: the speed keys and the options menu's slider change it, and so does another machine's change in a network match.
     unsigned short gameSpeed;
-    // The game speed the game runs at, which the status panel shows: gameSpeed, except while the frame pacer slows the game for a machine that lags or the options menu holds it at 10.
+    // The game speed the game runs at, which the status panel shows: gameSpeed, except while the frame pacer holds it lower because this machine could not keep up.
     unsigned short effectiveGameSpeed;
 };
 

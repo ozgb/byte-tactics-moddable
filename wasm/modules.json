@@ -38,7 +38,7 @@
     "state_writer": 1,
     "targeting": 4,
     "units": 7,
-    "view": 2,
+    "view": 3,
     "weapons": 4,
     "wind_meteors": 3,
     "econworld": 5,
@@ -104,7 +104,8 @@
       "Cargo": [["linear"], "void"],
       "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
       "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
-      "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
+      "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"],
+      "PictureFromTarget": [["linear", "linear", "int", "int", "int", "int"], "void"]
     },
     "economy": {
       "RegionSize": [["linear"], "int"],
@@ -173,7 +174,8 @@
       "Pause": [["int"], "void"],
       "Console": [["linear"], "void"],
       "StartMatch": [["linear"], "int"],
-      "Speed": [["int"], "void"]
+      "Speed": [["int"], "void"],
+      "RestoreSpeed": [["int"], "void"]
     },
     "los_radar": {
       "GetMapCell": [["int", "int"], "block"],
@@ -1496,7 +1498,7 @@
         "interface": 1,
         "commands": 1,
         "files": 3,
-        "view": 2
+        "view": 3
       },
       "data_base": 688128,
       "table_base": 528,
@@ -1549,7 +1551,8 @@
           "Cargo": [["linear"], "void"],
           "Projectile": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
           "Debris": [["linear", "int", "int", "int", "int", "int", "int", "int"], "void"],
-          "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"]
+          "Shard": [["linear", "int", "int", "int", "int", "int", "int", "int", "linear"], "void"],
+          "PictureFromTarget": [["linear", "linear", "int", "int", "int", "int"], "void"]
         },
         "sound": {
           "Play": [["linear", "int", "int", "int", "int", "int"], "void"],
@@ -1570,7 +1573,8 @@
           "Pause": [["int"], "void"],
           "Console": [["linear"], "void"],
           "StartMatch": [["linear"], "int"],
-          "Speed": [["int"], "void"]
+          "Speed": [["int"], "void"],
+          "RestoreSpeed": [["int"], "void"]
         },
         "commands": {
           "Send": [["linear", "int"], "void"]

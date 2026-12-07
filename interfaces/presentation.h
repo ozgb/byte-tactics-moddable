@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 9
+#define PRESENTATION_VERSION_MINOR 13
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -32,7 +32,9 @@ enum PresentationInputKind {
     // The right button goes up at the window position a, b.
     PRESENTATION_INPUT_MOUSE_RIGHT_UP = 8,
     // A host event, not raw input: a scenario's +iface console line set the interface type to a (0 left click, 1 right click).
-    PRESENTATION_INPUT_INTERFACE_TYPE = 9
+    PRESENTATION_INPUT_INTERFACE_TYPE = 9,
+    // A host event, not raw input: something other than the module (a scenario's console line with the cheat code of docs/commands.md section 3) set bit 0x2 of uiOptionFlags, which allows debug keys, to a (1 set, 0 clear).
+    PRESENTATION_INPUT_DEBUG_KEYS = 10
 };
 
 // The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.
@@ -186,6 +188,8 @@ struct PresentationLoad {
     int difficulty;
     // The viewed player's side, as its position in the game's side data (0 to 4, the order PresentationPlayer.side names are looked up in); 0 for a session that starts at the menus, where the module knows it from its own StartMatch record. It decides the layout layer of the in-game interface and the light bars.
     int side;
+    // 1 when debug keys are allowed at load (bit 0x2 of uiOptionFlags): set by a scenario's debug_keys 1, otherwise the registry's value; later changes from outside the module come as PRESENTATION_INPUT_DEBUG_KEYS.
+    int debugKeys;
 };
 
 // One raw input event, delivered to the frame that follows the tick it is queued at.
@@ -288,12 +292,18 @@ enum DisplayModelDraw {
     DISPLAY_MODEL_DRAW_SEA_SHADOW = 16,
     // No shadow.
     DISPLAY_MODEL_DRAW_NO_SHADOW = 32,
-    // Its shadow is cut at the water's level.
+    // Its shadow is the model's silhouette less the pixels of depth byte 125 or less, whatever the sea's level; a finished model without DISPLAY_MODEL_DRAW_DEPTH has the whole silhouette.
     DISPLAY_MODEL_DRAW_WATER_SHADOW = 64,
     // No outline shadow.
     DISPLAY_MODEL_DRAW_NO_OUTLINE = 128,
     // A kept picture with no shadow picture: the shadow is made from this item's pose.
-    DISPLAY_MODEL_DRAW_NEW_SHADOW = 256
+    DISPLAY_MODEL_DRAW_NEW_SHADOW = 256,
+    // With NEW_SHADOW: making the shadow took the kept picture's room, so the kept picture is made again from this item's pose.
+    DISPLAY_MODEL_DRAW_NEW_PICTURE = 512,
+    // A structure while the shading option is off: its pictures made since the option changed have no shading.
+    DISPLAY_MODEL_DRAW_NO_SHADING = 1024,
+    // A structure while the anti-alias option is off: its pictures made since the option changed are not anti-aliased.
+    DISPLAY_MODEL_DRAW_NO_ANTI_ALIAS = 2048
 };
 
 // What a model is drawn for (the kind of DisplayModelItem.key).
@@ -450,6 +460,8 @@ struct DisplayCalls {
     void (__stdcall* Debris)(const char* piece, int colour, int ox, int oy, int oz, int ax, int ay, int az);
     // The shard item: a box made from one face of a piece, its eight corners (24 integers, x y z of each, 16.16 fixed point) about its centre; the faces are drawn with the picture, or, when picture is null, in the palette colour.
     void (__stdcall* Shard)(const char* picture, int colour, int ox, int oy, int oz, int ax, int ay, int az, const int* corners);
+    // Makes the picture called name from the rectangle sx0 sy0 to sx1 sy1 (both included) of the target source as drawn so far, with origin offsets 0 and transparent index 0.
+    void (__stdcall* PictureFromTarget)(const char* name, const char* source, int sx0, int sy0, int sx1, int sy1);
 };
 
 // What the host plays for a frame: the sound requests of the sound log (docs/sound-log.md), in the order the module makes them. A name is the logical name of a sound or a file name. Hooks: none.
@@ -490,8 +502,10 @@ struct InterfaceCalls {
     void (__stdcall* Console)(const char* line);
     // Asks the core to start a match from the setup; returns 0 when it is accepted, and 1 when the host refuses it and changes nothing: while a match is loaded (the menus are the only place a match starts), or for a map or side it has no data for, or fewer start positions than slots; the match loads before a later frame, which says so in its matchEvent.
     int (__stdcall* StartMatch)(const PresentationMatch* match);
-    // Asks the driver to set the game speed (1 to 20, 10 the normal speed); the driver clamps it to that range, sets the view's gameSpeed and effectiveGameSpeed from the next frame and tells the other machines, and writes no chat line: the module prints its own (docs/commands.md, section 8). The host writes the UI log's speed record with the value asked for.
+    // Asks the driver to set the game speed (1 to 20, 10 the normal speed); the driver clamps it to that range, sets the view's gameSpeed and effectiveGameSpeed from the next frame that runs a tick and tells the other machines, and writes no chat line: the module prints its own (docs/commands.md, section 8). The host writes the UI log's speed record with the value asked for.
     void (__stdcall* Speed)(int speed);
+    // Sets the game speed back to speed (1 to 20) as the options menu's Cancel does: as Speed, but with no speed record, no chat line and nothing told to the other machines.
+    void (__stdcall* RestoreSpeed)(int speed);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

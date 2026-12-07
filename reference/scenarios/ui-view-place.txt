@@ -1,0 +1,40 @@
+# Arm commander selected on The Pass with line of sight on, then +view 1: ARMSOLAR sites give notoktobuild (ticks 71, 81, 110); at tick 130 a site on a Core solar collector, seen by the viewer and not by the controller, gives oktobuild; 150 ticks.
+game_seed 5030
+crt_seed 6030
+view_seed 7030
+map The Pass
+start_positions fixed
+ticks 150
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+input 10 mouse move 384 240
+input 11 mouse left down 384 240
+input 12 mouse left up 384 240
+console 20 +view 1
+input 30 mouse move 32 187
+input 31 mouse left down 32 187
+input 32 mouse left up 32 187
+input 40 mouse move 464 300
+input 50 mouse move 300 400
+input 60 mouse move 384 240
+input 70 mouse move 464 380
+input 71 mouse left down 464 380
+input 72 mouse left up 464 380
+input 80 mouse move 40 40
+input 81 mouse left down 40 40
+input 82 mouse move 60 50
+input 83 mouse move 80 70
+input 84 mouse move 100 90
+input 85 mouse left up 100 90
+input 95 mouse move 384 240
+input 105 mouse move 300 300
+input 110 mouse left down 300 300
+input 111 mouse left up 300 300
+spawn 116 1 CORSOLAR 780 420
+input 120 mouse move 604 420
+input 130 mouse left down 604 420
+input 131 mouse left up 604 420
+frames 25 35 45 55 65 75 90 100 115

@@ -1404,9 +1404,21 @@ class CoreGameMountTests(unittest.TestCase):
         fake = FakeSmolvm()
         with cs.Sandbox(self.image, self.share, runner=fake, game_dir=self.game) as box:
             self.assertEqual(box.game_dir, self.game)
+            self.assertEqual(box.core_game_dir, Path("/game"))
         create = fake.calls[0]
         mounts = [create[i + 1] for i, a in enumerate(create) if a == "-v"]
-        self.assertEqual(mounts, [f"{self.share}:{self.share}", f"{self.game}:{self.game}:ro"])
+        self.assertEqual(mounts, [f"{self.share}:{self.share}", f"{self.game}:/game:ro"])
+
+    def test_a_game_path_with_a_space_is_mounted_at_the_fixed_guest_path(self):
+        spaced = self.dir / "Total Annihilation"
+        spaced.mkdir()
+        fake = FakeSmolvm()
+        with cs.Sandbox(self.image, self.share, runner=fake, game_dir=spaced) as box:
+            self.assertEqual(box.core_game_dir, Path("/game"))
+        create = fake.calls[0]
+        self.assertIn(f"{spaced}:/game:ro", create)
+        self.assertNotIn(f"{spaced}:{spaced}:ro", create)
+        cs.check_argv(create, str(self.share), spaced)
 
     def test_without_a_game_dir_there_is_one_mount(self):
         argv = cs.create_argv("n", "/i", "/s")

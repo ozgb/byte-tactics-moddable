@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.9). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.13). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -36,7 +36,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `Frame` | once for each frame the run draws | a `PresentationFrameInput`; returns 0 to go on, 1 when the module is done |
 | `Shutdown` | once, after the last frame, outside the tick | nothing |
 
-`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.6):
+`PresentationLoad` holds `viewSeed`, `width`, `height` and, since 1.2 (`difficulty` since 1.4, `side` since 1.6, `debugKeys` since 1.12):
 
 | Field | Meaning |
 | --- | --- |
@@ -48,6 +48,7 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 | `pageBitCount`, `pageBits` | The build menu's page bits of a loaded saved game: `pageBitCount` entries of `PresentationPageBits` (`unit` is `ViewUnit.id`, `bits` the unit's page bits, bits 22 to 25 of its flags, shifted down to bit 0), every live unit of the saved game in unit order, filled once at load; 0 entries when the session does not start from a save. The view clears these bits from `ViewUnit.flags`, and the module derives page 1 for a unit whose type has more than one page from loaded data. |
 | `difficulty` | The match's difficulty, since 1.4: 0, 1 or 2, the setting of the scenario's setup or of the saved game; 0 for a session that starts at the menus. A mission's features are placed from the schema its file offers for it (game type 1: Easy, Medium and Hard order different lists of types), and the view does not hold the difficulty. |
 | `side` | The viewed player's side, since 1.6: its position in the game's side data (0 to 4, the order that `PresentationPlayer.side` names are looked up in), for a match that starts the session, whether from a scenario's setup or from a saved game. It decides the side's layout layer of the in-game interface (frame 2) and the side's light bars (frame 3), which no input of frames 1 to 3 otherwise carries (the view is null until frame 4). 0 for a session that starts at the menus: there the module knows the side from its own `StartMatch` record, and the field is not read. |
+| `debugKeys` | Since 1.12: 1 when debug keys are allowed at load, bit 0x2 of `uiOptionFlags` (`docs/view.md`, "What is not sim"): 1 for a scenario with `debug_keys 1`, otherwise the registry's value, which is 0 in every stored run. It decides whether F11 turns on debug mode, what the `\` key does, and how the `~` key is taken (`docs/commands.md`, section 8). A change from outside the module later comes as `PRESENTATION_INPUT_DEBUG_KEYS`. |
 
 The input of a frame:
 
@@ -122,7 +123,7 @@ anew. That turn is not a fact of the view, which gives the unit's turn at the en
 each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
 module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
-The raw input is the eight events of the UI log (and, besides, `PRESENTATION_INPUT_INTERFACE_TYPE`, a host event: a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click, and it reaches the module in the frame that follows the tick): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+The raw input is the eight events of the UI log (and, besides, two host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
 window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
 
@@ -141,7 +142,9 @@ whose area is empty, so a module may make such a draw or leave it out.
 - **From the fields.** The sprite calls, `Lens`, `Quad`, `Polygon`, `Line`, `Pixel`, the circles, `Blit`, `Copy` and `Text`
   have the area the display log gives from their fields (the picture's rectangle, the bounding box of the corners, the
   string's box, the copied rectangle), cut to the clip. A `Text` whose box is not inside the clip is not drawn: the host
-  leaves it out.
+  leaves it out. Inside is stricter than for a rectangle: the box's right edge (`x` plus the string's width) must be below
+  the clip's `x1` and its bottom edge (`y` plus the font's height) below `y1`, so a string flush with either is not
+  drawn.
 - **The clip.** `Model`, `Cargo`, `Projectile`, `Debris` and `Shard` have the clip rectangle of the target as their area, so
   the module sets it with `Clip` before them. `Terrain` takes its rectangle (the view of the map) in the call, and `Clear`
   has the whole target. `Pixels` has the rectangle of its picture at `x0 y0`.
@@ -178,6 +181,7 @@ only calls the module can make into the engine.
 | `Palette` | the 1024 bytes the frame line's palette hash is made of |
 | `TargetCreate`, `TargetFree`, `Target`, `Clip` | the surfaces, the one items draw on, and its clip rectangle, which cuts the area of each item |
 | `Picture` | a picture the module made, which no file holds (the `picture` lines of the list) |
+| `PictureFromTarget` | a picture the host makes from a rectangle of a surface, as drawn so far (version 1.10; the `picture` lines of the list) |
 | `Cursor` | the cursor line that closes the frame |
 | one for each kind of the table of kinds of `docs/display-log.md`, `pixels` and `cargo` included | the item |
 
@@ -185,18 +189,29 @@ The item calls carry the fields of the kind's row in that table, in its order. S
 area and which have it from their fields. A draw whose area would be empty may be made or left out. A model is a
 `DisplayModelItem` with its pieces.
 
+`PictureFromTarget(name, source, sx0, sy0, sx1, sy1)` (version 1.10) makes the picture `name` from the pixels of the
+surface `source` in the rectangle `sx0 sy0` to `sx1 sy1`, both corners included, as the items drawn on it so far have left
+them, with origin offsets 0 and transparent index 0. It is a picture as `Picture` makes one, under the same name rules, and
+the list holds it the same way: a `pixels` item that draws it names it from the surface it draws on, its size and the hash of
+its bytes, and the `picture` line with the copied bytes comes before the first item that uses it. A copy that the game makes of a surface, such as
+the options panel's `FLIPSURFACE` (`ui-dialogs`, frame 33), is made with it, so the module never draws its own items to find
+their pixels. `source` names a surface as `Copy`'s does (the newest live surface of the name).
+
 **What the host refuses.** A display call that cannot be drawn ends the run with an import refusal (`import <name>: ...`), not with
 a crash, and the gate reports it as the module's error: `TargetCreate` with a width or height outside 1 to 16384
 (`the size is outside 1 to 16384`) or a name longer than 127 bytes (`the name is longer than 127 bytes`); `Model` or `Cargo` with a
 type and model name too long for the host's line (`the type and model names are longer than the host's line allows`);
-`Pixels` whose picture is not defined or does not fit its target; `Copy` whose source rectangle is not inside its source
+`Pixels` whose picture is not defined or does not fit its target; `PictureFromTarget` whose source no `TargetCreate` made
+(`no surface of that name has been made`) or whose rectangle is not inside its source (`a picture whose rectangle is outside
+its target`), or whose name is refused as `Picture`'s is (a pointer outside the module memory, a string that runs past it or is
+longer than 65536 bytes); `Copy` whose source rectangle is not inside its source
 surface or whose destination is not inside the clip; `Terrain` of another map than the one the session plays, or whose scroll and size are not inside the map; a picture, model, font or
 surface that was never made or that exceeds the host's tables (64 surfaces); `Cargo` with no model before it. The refusal text
 after the import's name names the fault. A `Clip` is not refused: the host cuts it to the target's surface, so a clip larger than the
 target draws as the whole target, for every item including `Blit` and `Text`, and a clip with nothing left inside the target draws nothing.
 
 The calls pass plain data, never a line of a log: the host writes the log text from the values. A model's `cache` is a
-`DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`; `NEW_SHADOW`, the log's `r`, since 1.9), and its `key` is a `DisplayModelKey` and a
+`DisplayModelCache`, its `draw` is `DisplayModelDraw` bits (0 is the log's `-`; `NEW_SHADOW`, the log's `r`, since 1.9; `NEW_PICTURE`, the log's `p`, since 1.11; `NO_SHADING`, the log's `l`, and `NO_ANTI_ALIAS`, the log's `a`, since 1.13), and its `key` is a `DisplayModelKey` and a
 number. A `Shard`'s face is a picture name, or a colour when the picture is null. A float (`build`, `light`) is the IEEE 754
 single whose 8 hexadecimal digits the log holds, so a module gives the same bits as 3.1c and the digests do not change. What
 stays a string is a name the log itself spells as a name (`docs/display-log.md`, "Names"): a picture, a target, a font, a
@@ -223,10 +238,12 @@ publishes as the interface's events, so the module never parses it. A chat line 
 and the module does not send it.
 `Speed` (version 1.8) asks the driver for a game speed, the speed keys' and the options menu's slider's request: the game speed
 paces the driver and no tick reads it, so, like `Pause`, it is a request and not an event. The driver clamps it to 1 to 20, sets
-the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`) for the next frame and tells the other machines, and writes no
+the view's `gameSpeed` and `effectiveGameSpeed` (`docs/view.md`), which the view shows from the next frame that runs a tick (a
+frame that runs no tick, as while the game is paused, holds the view of the frame before: in `ui-message-keys` `Speed(20)` is
+asked in frame 137, the views of frames 137 to 147 hold 10 and the view of frame 148 holds 20), tells the other machines, and writes no
 chat line. The module prints the "Game Speed" line itself: when the keys' request changes the speed, and when the view's
-`gameSpeed` changes without its asking (another machine's change). The slider's request prints none, since the slider sets
-the speed before it asks. The host writes the UI log's `speed` record from the call, stamped with the tick of the frame.
+`gameSpeed` changes to a speed that neither its `Speed` nor its `RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271).
+`ui-dialogs` opens the Interface screen (frame 36), so its one `speed` record asks for the speed it has, 10. The host writes the UI log's `speed` record from `Speed`, stamped with the tick of the frame, and nothing for `RestoreSpeed`.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's
@@ -273,6 +290,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 A presentation module is judged on its display lists, its sound log, its UI log and its commands (the gate of #1286): the
 view and the input in, and those four out. The stored data is `reference/display`, `reference/displaylists`,
-`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 128 scenarios, `displaylists`, `views` and `frames` 30 and `commands` 28).
+`reference/views`, `reference/frames`, `reference/sounds`, `reference/ui` and `reference/commands` (`display`, `sounds` and `ui` cover 136 scenarios, `displaylists`, `views` and `frames` 39 and `commands` 36).
 
 A module is judged on the stored recordings by `tools/presentationgate.py` (`docs/presentation-gate.md`).

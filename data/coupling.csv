@@ -695,7 +695,7 @@ game,harness,shared_write,Game::mode_391f1,1
 game,harness,shared_write,Game::numPlayers,2
 game,harness,shared_write,Game::playerIndex,5
 game,harness,shared_write,Game::ticks,5
-game,harness,shared_write,Game::uiOptionFlags,1
+game,harness,shared_write,Game::uiOptionFlags,2
 game,harness,shared_write,Handle::src,1
 game,harness,shared_write,LoadingFlags::value,1
 game,harness,shared_write,Player::allied,1
@@ -1744,7 +1744,7 @@ harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
-harness,game,call,LoadNativeIfLoadData,11
+harness,game,call,LoadNativeIfLoadData,10
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -4408,12 +4408,13 @@ platform,harness,call,DdGetClip,1
 platform,harness,call,DdGray,1
 platform,harness,call,DdLens,1
 platform,harness,call,DdLine,1
-platform,harness,call,DdModelFlush,38
+platform,harness,call,DdModelFlush,39
 platform,harness,call,DdModelLine,1
 platform,harness,call,DdOutline,1
 platform,harness,call,DdOutlineLit,1
 platform,harness,call,DdPalette,1
 platform,harness,call,DdPicture,1
+platform,harness,call,DdPictureFromTarget,1
 platform,harness,call,DdPixel,1
 platform,harness,call,DdPixels,1
 platform,harness,call,DdPolygon,1
@@ -4431,7 +4432,7 @@ platform,harness,call,DdSpriteOpaque,1
 platform,harness,call,DdSpriteShadow,1
 platform,harness,call,DdTarget,2
 platform,harness,call,DdTargetCreate,2
-platform,harness,call,DdTargetExists,4
+platform,harness,call,DdTargetExists,5
 platform,harness,call,DdTargetFree,1
 platform,harness,call,DdTerrain,1
 platform,harness,call,DdText,1
@@ -4444,6 +4445,7 @@ platform,harness,call,PhInterfaceConsole,1
 platform,harness,call,PhInterfaceGroup,1
 platform,harness,call,PhInterfaceGroupsel,1
 platform,harness,call,PhInterfacePause,1
+platform,harness,call,PhInterfaceRestoreSpeed,1
 platform,harness,call,PhInterfaceScroll,1
 platform,harness,call,PhInterfaceSelect,1
 platform,harness,call,PhInterfaceSpeed,1
@@ -5224,7 +5226,7 @@ players,harness,shared_write,Game::endGameFlags,2
 players,harness,shared_write,Game::endGameVictory,2
 players,harness,shared_write,Game::localPlayer,4
 players,harness,shared_write,Game::playerIndex,5
-players,harness,shared_write,Game::uiOptionFlags,1
+players,harness,shared_write,Game::uiOptionFlags,2
 players,harness,shared_write,Player::allied,1
 players,harness,shared_write,Player::alliedBy,1
 players,harness,shared_write,Player::energyCapacity,1
@@ -5709,7 +5711,7 @@ presentation,harness,call,HarnessEventLogOpen,1
 presentation,harness,call,HarnessEventText,1
 presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
-presentation,harness,call,HarnessMenuTicks,2
+presentation,harness,call,HarnessMenuTicks,7
 presentation,harness,call,HarnessNoteModel,1
 presentation,harness,call,HarnessPanelMilliseconds,1
 presentation,harness,call,HarnessSimEventOtherThread,1
@@ -5738,7 +5740,7 @@ presentation,harness,shared_write,Game::difficulty,3
 presentation,harness,shared_write,Game::endGameVictory,2
 presentation,harness,shared_write,Game::interfaceType,3
 presentation,harness,shared_write,Game::numPlayers,2
-presentation,harness,shared_write,Game::uiOptionFlags,1
+presentation,harness,shared_write,Game::uiOptionFlags,2
 presentation,harness,shared_write,MissionType::index,1
 presentation,harness,shared_write,ModelState::cacheDrawCount,2
 presentation,harness,shared_write,Object3do::child,3

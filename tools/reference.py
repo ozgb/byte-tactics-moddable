@@ -2,7 +2,7 @@
 
     uv run tools/reference.py --check --exe build/modern/TotalA.exe    # every scenario: the gate of the changes in reference/README.md, "Gate"
     uv run tools/reference.py --check --exe build/modern/TotalA.exe --tier     # the pull request gate: the scenarios of GATE_TIER
-    uv run tools/reference.py --traces          # rewrite reference/traces/ from the reference branch
+    uv run tools/reference.py --traces --reference <rev>   # rewrite reference/traces/ from that reference commit
 
 `--check --exe` plays every scenario in reference/scenarios/ (`--parallel N` at a
 time, default half the CPUs and at most 6 (10 with `--both-modes`), under Wine through tools/playtest.py)
@@ -19,7 +19,7 @@ records, except that the traces of a scenario of REPLAY_LEFT_OUT are reported an
 A run that ends before the stored trace does is reported as `EARLY <scenario>: ended at tick T of N (<exit code, signal or timeout>)`, with
 the host's fatal line if the run left one, and fails the check without running tracediff (reference/README.md).
 On the first difference it builds the reference from the commit the trace
-records, prints tools/tracediff.py's report for that scenario and exits 1. A
+records (fetched from origin when the repository lacks it), prints tools/tracediff.py's report for that scenario and exits 1. A
 missing or extra trace or scenario exits 1. `--tier` restricts `--check` to the
 scenarios named in GATE_TIER, the pull request gate (tools/coverage.py --tier checks that they cover enough).
 
@@ -65,11 +65,13 @@ lines to every scenario: at the end of tick T the run copies the sim block and c
 (modules run natively; with WASM modules the block is scrambled and restored in place). The traces must equal the stored ones,
 and the block pointers are scanned and checked as in any full `--check`.
 
-`--traces` checks out origin/reference in build/reference/branch, runs that
-branch's own `tools/reference.py HEAD --traces` there (it links the matching
+`--traces` checks out the commit of `--reference <rev>` in build/reference/branch, runs that
+commit's own `tools/reference.py HEAD --traces` there (it links the matching
 build with the original compiler and plays the scenarios), and copies the
 traces it wrote into reference/traces/, the sound logs it wrote into reference/sounds/ (if it wrote any), the UI logs it wrote into reference/ui/, the interface commands it wrote into reference/commands/, the sim event logs it wrote into reference/events/ (if it wrote any), the display digests and lists it wrote into reference/display/ and reference/displaylists/ (if it wrote any), the
 frames it wrote into reference/frames/ (if it wrote any), the views of those frames (views/<tick>.bin) into reference/views/ (if it wrote any) and the saves it wrote into reference/saves/ (if it wrote any).
+Without `--reference` the commit is origin/reference's head, refused unless it is the commit the
+stored traces name: the head may hold changes this tree lacks (reference/README.md).
 Set WINEARCH=win64 for Wine; `--game-dir` names the game's
 install.
 """
@@ -194,6 +196,8 @@ GATE_TIER = (
     "ui-groups",
     "ui-keys",
     "ui-left-click-orders",
+    "ui-message-keys",
+    "ui-score-panel",
     "ui-scroll-groups",
     "ui-share-chat",
     "units-transport-ship",
@@ -222,7 +226,10 @@ REPLAY_SUFFIX = "+commands"
 REPLAY_LEFT_OUT: dict[str, str] = {
     "view-speed": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the speed keys ask the driver "
                   "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1567)",
+    "ui-message-keys": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the options menu's slider asks the driver "
+                       "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1604)",
 }
+COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {}
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}
 DISPLAY_LOGS: dict[str, str | None] = {}
@@ -1675,7 +1682,7 @@ def interface_report(scenarios: dict[str, Path], logs: dict[str, str | None], di
     """(the scenarios whose interface commands fail, the report lines).
 
     A scenario with an `input` line (its text from `texts`, default its file) must have a stored file in `directory`
-    equal to the decoded run. A scenario without one must have no stored file and its run no record. A stored file
+    equal to the decoded run, less the lines of the kind COMMANDS_LEFT_OUT names for it (which it must have). A scenario without one must have no stored file and its run no record. A stored file
     with no scenario (among `known`, default every scenario file) fails too.
     """
     known = set(scenario_files()) if known is None else known
@@ -1693,6 +1700,15 @@ def interface_report(scenarios: dict[str, Path], logs: dict[str, str | None], di
                 differing.append(name)
                 lines.append(f"DIFF {name} has no stored interface commands in {relative}")
                 continue
+            if got is not None and name in COMMANDS_LEFT_OUT:
+                kind, reason = COMMANDS_LEFT_OUT[name]
+                kept = [line for line in got.splitlines(keepends=True) if line.split(" ")[1:2] != [kind]]
+                if len(kept) == len(got.splitlines()):
+                    differing.append(name)
+                    lines.append(f"DIFF {name} has no {kind} line to leave out: remove its COMMANDS_LEFT_OUT entry")
+                    continue
+                lines.append(f"left {name} interface: {len(got.splitlines()) - len(kept)} {kind} line(s): {reason}")
+                got = "".join(kept)
             diff = interface_difference(stored.read_text(), got) if got is not None else f"the run wrote no {COMMANDS_FILE}"
             if diff:
                 differing.append(name)
@@ -2254,8 +2270,6 @@ def report_divergence(name: str, expected: dict[str, tuple], exe: Path, scenario
     """Run tracediff on the scenario `name` against the reference build of its stored trace (on the `tick` rows alone with `end_of_tick`), then exit 1."""
     sha = expected[name][0].get("commit", "unknown")
     print(f"\ntracediff for {name}: a = the reference at {sha}, b = {exe}", flush=True)
-    if resolve_quiet(sha) is None:
-        fail(f"{name}: the trace's commit {sha} is not in this repository")
     ref_dir = build_cached(sha)
     subprocess.run(tracediff_command(ref_dir / "TotalA.exe", exe, scenarios[name], poison, game_dir, end_of_tick))
     sys.exit(1)
@@ -2266,8 +2280,6 @@ def report_event_records(name: str, mode: str, expected: dict[str, tuple], exe: 
     """Play the reference build of the scenario's stored trace and the exe on `name`, and print the first record of their event logs that differs (under the end-of-tick rule of docs/events-log.md with `end_of_tick`)."""
     sha = expected[name][0].get("commit", "unknown")
     print(f"\nevent records for {name}: a = the reference at {sha}, b = {exe} ({mode})", flush=True)
-    if resolve_quiet(sha) is None:
-        fail(f"{name}: the trace's commit {sha} is not in this repository")
     ref_dir = build_cached(sha)
     if mode == "native":
         os.environ["BT_NATIVE_MODULES"] = "1"
@@ -2280,8 +2292,6 @@ def report_display_items(name: str, mode: str, tick: int, expected: dict[str, tu
     """Play the reference build of the scenario's stored trace and the exe on `name` with `-testdisplay <tick>`, and print the first item of their display lists that differs (under the end-of-tick rule of docs/display-log.md with `end_of_tick`)."""
     sha = expected[name][0].get("commit", "unknown")
     print(f"\ndisplay items for {name} at tick {tick}: a = the reference at {sha}, b = {exe} ({mode})", flush=True)
-    if resolve_quiet(sha) is None:
-        fail(f"{name}: the trace's commit {sha} is not in this repository")
     ref_dir = build_cached(sha)
     if mode == "native":
         os.environ["BT_NATIVE_MODULES"] = "1"
@@ -2409,11 +2419,23 @@ def resolve_quiet(ref: str) -> str | None:
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+def require_commit(sha: str) -> None:
+    """Fetch the commit `sha` from origin when the repository lacks it, or fail naming it."""
+    if resolve_quiet(sha) is not None:
+        return
+    fetched = git("fetch", "-q", "origin", sha, check=False, capture=True)
+    if resolve_quiet(sha) is None:
+        sys.stderr.write(fetched.stderr)
+        fail(f"the commit {sha} is not in this repository and `git fetch origin {sha}` did not get it: the record/<issue> "
+             "branch that traces were recorded from is kept after its pull request merges (reference/README.md)")
+
+
 def build_cached(sha: str) -> Path:
     """build/reference/<sha>, built if it holds no exe of that commit."""
     directory = ROOT / "build/reference" / sha
     stamp = directory / "commit.txt"
     if not (directory / "TotalA.exe").is_file() or not stamp.is_file() or stamp.read_text().strip() != sha:
+        require_commit(sha)
         for name in OUTPUTS:
             (directory / name).unlink(missing_ok=True)
         prepare_worktree(directory, sha)
@@ -2421,10 +2443,29 @@ def build_cached(sha: str) -> Path:
     return directory
 
 
-def reference_branch() -> Path:
+def stored_commits() -> set[str]:
+    """The commits the headers of reference/traces/ name."""
+    return {match[1] for path in TRACES.glob("*.txt") if (match := re.search(r"^commit (\S+)$", path.read_text(), re.M))}
+
+
+def reference_commit(rev: str | None) -> str:
+    """The commit --traces records from: that of `rev`, else origin/reference's head while the stored traces name it."""
+    if rev is not None:
+        return resolve(rev)
+    head = resolve("origin/reference")
+    stored = stored_commits()
+    if stored != {head}:
+        fail(f"origin/reference's head {head} is not the commit of the stored traces "
+             f"({', '.join(sorted(stored)) or 'none named'}), so it may hold changes this tree lacks: pass --reference <rev>, "
+             "the stored commit plus this pull request's own reference change (reference/README.md)")
+    return head
+
+
+def reference_branch(rev: str | None = None) -> Path:
     git("fetch", "-q", "origin", "reference", check=False)
+    sha = reference_commit(rev)
     directory = ROOT / "build/reference/branch"
-    prepare_worktree(directory, resolve("origin/reference"))
+    prepare_worktree(directory, sha)
     return directory
 
 
@@ -2579,8 +2620,8 @@ def copy_setup(directory: Path) -> None:
     print(f"{len(logs)} setup logs copied to {SETUPS.relative_to(ROOT)}")
 
 
-def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | None = None) -> None:
-    directory = reference_branch()
+def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | None = None, rev: str | None = None) -> None:
+    directory = reference_branch(rev)
     branch_scenarios = directory / "reference/scenarios"
     shutil.rmtree(branch_scenarios, ignore_errors=True)
     shutil.copytree(SCENARIOS, branch_scenarios)
@@ -2627,6 +2668,8 @@ def write_traces(game_dir: str | None, parallel: int, ticks_per_second: float | 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--traces", action="store_true", help="rewrite reference/traces/ from the reference branch")
+    ap.add_argument("--reference", metavar="REV",
+                    help="--traces: the commit to record from, checked out in build/reference/branch (default: origin/reference's head, refused unless the stored traces name it)")
     ap.add_argument("--check", action="store_true", help="play every scenario and compare with reference/traces/")
     ap.add_argument("--tier", action="store_true",
                     help="--check: play only GATE_TIER, the pull request gate (not the gate of the changes that need the full suite)")
@@ -2672,6 +2715,8 @@ def main() -> None:
         ap.error("--parallel takes 1 or more")
     if args.traces == args.check:
         ap.error("give one of --traces and --check")
+    if args.reference is not None and not args.traces:
+        ap.error("--reference needs --traces")
     if args.poison and not args.check:
         ap.error("--poison needs --check")
     if args.native_modules and not args.check:
@@ -2723,7 +2768,7 @@ def main() -> None:
     if args.exe and not args.check:
         ap.error("--exe needs --check")
     if args.traces:
-        write_traces(args.game_dir, args.parallel, args.ticks_per_second)
+        write_traces(args.game_dir, args.parallel, args.ticks_per_second, args.reference)
         return
     if not args.exe:
         ap.error("--check needs --exe: the gate is the modern build, --exe build/modern/TotalA.exe")

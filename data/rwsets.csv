@@ -30758,6 +30758,7 @@ address,function,file,kind,target
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,GetScreenWidth
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,GetTextPixelWidth
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,GetTicks
+0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,HarnessMenuTicks
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,IsKeyDown
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,PlaySoundByName
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,call,PlayersPublishCompactRanks
@@ -34164,6 +34165,7 @@ address,function,file,kind,target
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,GetFontHeight
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,GetGafFrame
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,GetTicks
+0x4a30c0,ResetListBox,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a30c0,ResetListBox,src/gui/gui.cpp,call,SetFont
 0x4a30c0,ResetListBox,src/gui/gui.cpp,deref_escape,*Gadget
 0x4a30c0,ResetListBox,src/gui/gui.cpp,deref_read,*unsigned short
@@ -34258,6 +34260,7 @@ address,function,file,kind,target
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,GetGadgetRect
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,GetHandleListBoxInputLineHeight
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,GetTicks
+0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,HasMouseKeyFlags
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,IsDoubleClickMessage
 0x4a3780,HandleListBoxInput,src/gui/gui.cpp,call,IsMouseButtonMessage
@@ -34834,6 +34837,7 @@ address,function,file,kind,target
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,FindKind
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,GetGadgetRect
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,GetTicks
+0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,HasMouseKeyFlags
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,IsKeyDown
 0x4a6ae0,HandleButtonInput,src/gui/gui.cpp,call,IsMouseButtonMessage
@@ -35082,6 +35086,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,GetTicks
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,HAPI_FileLengthByName
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,HAPI_LoadFile
+0x4a81e0,RenderLayer,src/gui/gui.cpp,call,HarnessMenuTicks
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,LoadGaf
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,PopKey
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,SetFont
@@ -44760,14 +44765,23 @@ address,function,file,kind,target
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ElementRun::Add
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ElementRun::End
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ElementRun::~ElementRun
+,CaptureColumn,src/harness/replay_objects.cpp,call,PlainKey
+,CaptureColumn,src/harness/replay_objects.cpp,call,RawWord
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayFieldLive
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayFormatObjectField
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Changed
+,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Column
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Get
+,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Index
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Set
+,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Stamp
+,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayKnown::Stamped
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayObjectFieldKey
 ,CaptureColumn,src/harness/replay_objects.cpp,call,ReplayText::Data
+,CaptureColumn,src/harness/replay_objects.cpp,deref_read,*int
+,CaptureColumn,src/harness/replay_objects.cpp,deref_write,*int
 ,CaptureColumn,src/harness/replay_objects.cpp,function,
+,CaptureColumn,src/harness/replay_objects.cpp,global_escape,kReplayObjectFields@src/harness/replay_schema.h
 ,CaptureFace,src/harness/replay_objects.cpp,call,InImage
 ,CaptureFace,src/harness/replay_objects.cpp,call,ReplayAddObjectName
 ,CaptureFace,src/harness/replay_objects.cpp,call,ReplayText::Data
@@ -46061,6 +46075,16 @@ address,function,file,kind,target
 ,DdPicture,src/harness/display_replay.cpp,field_write,GafFrame::yOffset
 ,DdPicture,src/harness/display_replay.cpp,function,
 ,DdPicture,src/harness/display_replay.cpp,global_read,s_record@src/harness/display_replay.cpp
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,DdPicture
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,FindTarget
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,ReplayFail
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,free
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,malloc
+,DdPictureFromTarget,src/harness/display_replay.cpp,call,memcpy
+,DdPictureFromTarget,src/harness/display_replay.cpp,field_read,Target::height
+,DdPictureFromTarget,src/harness/display_replay.cpp,field_read,Target::pixels
+,DdPictureFromTarget,src/harness/display_replay.cpp,field_read,Target::width
+,DdPictureFromTarget,src/harness/display_replay.cpp,function,
 ,DdPixel,src/harness/display_replay.cpp,call,CurrentSurface
 ,DdPixel,src/harness/display_replay.cpp,call,DrawPixel
 ,DdPixel,src/harness/display_replay.cpp,function,
@@ -46213,22 +46237,8 @@ address,function,file,kind,target
 ,DdTerrain,src/harness/display_replay.cpp,function,
 ,DdTerrain,src/harness/display_replay.cpp,global_read,g_game
 ,DdText,src/harness/display_replay.cpp,call,CurrentSurface
-,DdText,src/harness/display_replay.cpp,call,DrawString
-,DdText,src/harness/display_replay.cpp,call,FontNamed
-,DdText,src/harness/display_replay.cpp,call,GetDisplay
-,DdText,src/harness/display_replay.cpp,field_read,Display::backColor
-,DdText,src/harness/display_replay.cpp,field_read,Display::font
-,DdText,src/harness/display_replay.cpp,field_read,Display::foreColor
-,DdText,src/harness/display_replay.cpp,field_read,Display::keyColor
-,DdText,src/harness/display_replay.cpp,field_write,Display::backColor
-,DdText,src/harness/display_replay.cpp,field_write,Display::font
-,DdText,src/harness/display_replay.cpp,field_write,Display::foreColor
-,DdText,src/harness/display_replay.cpp,field_write,Display::keyColor
-,DdText,src/harness/display_replay.cpp,field_write,Rect::bottom
-,DdText,src/harness/display_replay.cpp,field_write,Rect::right
+,DdText,src/harness/display_replay.cpp,call,TextOn
 ,DdText,src/harness/display_replay.cpp,function,
-,DdText,src/harness/display_replay.cpp,global_read,s_useX1@src/harness/display_replay.cpp
-,DdText,src/harness/display_replay.cpp,global_read,s_useY1@src/harness/display_replay.cpp
 ,DeactivateConditionsNative,src/game/victory.cpp,call,MissionConditions::Deactivate
 ,DeactivateConditionsNative,src/game/victory.cpp,function,
 ,DebrisCache::AllocBytes,src/weapons/debris_cache.cpp,call,Release
@@ -46544,17 +46554,20 @@ address,function,file,kind,target
 ,DisplayFrame,src/harness/harness.cpp,call,PrHasView
 ,DisplayFrame,src/harness/harness.cpp,call,PrRecording
 ,DisplayFrame,src/harness/harness.cpp,call,PrScopes
+,DisplayFrame,src/harness/harness.cpp,call,PrSetDebugKeys
 ,DisplayFrame,src/harness/harness.cpp,call,PrSetInterfaceType
 ,DisplayFrame,src/harness/harness.cpp,call,PresentHandOver
 ,DisplayFrame,src/harness/harness.cpp,call,ViewScanPoses
 ,DisplayFrame,src/harness/harness.cpp,call,sprintf
 ,DisplayFrame,src/harness/harness.cpp,field_read,Game::interfaceType
+,DisplayFrame,src/harness/harness.cpp,field_read,Game::uiOptionFlags
 ,DisplayFrame,src/harness/harness.cpp,function,
 ,DisplayFrame,src/harness/harness.cpp,global_escape,s_frameTicks@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_escape,s_replayPath@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,g_game
 ,DisplayFrame,src/harness/harness.cpp,global_read,interfaceStamped@DisplayFrame
 ,DisplayFrame,src/harness/harness.cpp,global_read,kFrameClockStepMs@src/harness/harness.cpp
+,DisplayFrame,src/harness/harness.cpp,global_read,s_debugKeys@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,s_displayAll@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,s_displayFrames@src/harness/harness.cpp
 ,DisplayFrame,src/harness/harness.cpp,global_read,s_displaySteps@src/harness/harness.cpp
@@ -46962,6 +46975,14 @@ address,function,file,kind,target
 ,DisplayPicture,src/wasm/presentation_glue.cpp,call,Text
 ,DisplayPicture,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,DisplayPicture,src/wasm/presentation_glue.cpp,function,
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,DdModelFlush
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,DdPictureFromTarget
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,DdTargetExists
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,GlueImportError
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,LogTarget
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,call,Text
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,function,
 ,DisplayPixel,src/wasm/presentation_glue.cpp,call,DdModelFlush
 ,DisplayPixel,src/wasm/presentation_glue.cpp,call,DdPixel
 ,DisplayPixel,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -47202,8 +47223,10 @@ address,function,file,kind,target
 ,DlEnd,src/harness/display_log.cpp,global_write,s_dropItem@src/harness/display_log.cpp
 ,DlEnd,src/harness/display_log.cpp,global_write,s_itemCount@src/harness/display_log.cpp
 ,DlEnd,src/harness/display_log.cpp,global_write,s_items@src/harness/display_log.cpp
+,DlEnd,src/harness/display_log.cpp,global_write,s_keptSlot@src/harness/display_log.cpp
 ,DlEnd,src/harness/display_log.cpp,global_write,s_textUsed@src/harness/display_log.cpp
 ,DlEnter,src/harness/display_log.cpp,call,OnOwner
+,DlEnter,src/harness/display_log.cpp,call,PollKept
 ,DlEnter,src/harness/display_log.cpp,function,
 ,DlEnter,src/harness/display_log.cpp,global_read,g_dlDepth@src/harness/display_log.cpp
 ,DlEnter,src/harness/display_log.cpp,global_read,g_dlOn@src/harness/display_log.cpp
@@ -47273,6 +47296,7 @@ address,function,file,kind,target
 ,DlFrameEnd,src/harness/display_log.cpp,global_read,s_textUsed@src/harness/display_log.cpp
 ,DlFrameEnd,src/harness/display_log.cpp,global_write,s_bucketUsed@src/harness/display_log.cpp
 ,DlFrameEnd,src/harness/display_log.cpp,global_write,s_itemCount@src/harness/display_log.cpp
+,DlFrameEnd,src/harness/display_log.cpp,global_write,s_keptSlot@src/harness/display_log.cpp
 ,DlFrameEnd,src/harness/display_log.cpp,global_write,s_nodeUsed@src/harness/display_log.cpp
 ,DlFrameEnd,src/harness/display_log.cpp,global_write,s_order@src/harness/display_log.cpp
 ,DlFrameEnd,src/harness/display_log.cpp,global_write,s_picturePendingCount@src/harness/display_log.cpp
@@ -47354,7 +47378,9 @@ address,function,file,kind,target
 ,DlLastScopes,src/harness/display_log.cpp,call,memcpy
 ,DlLastScopes,src/harness/display_log.cpp,function,
 ,DlLastScopes,src/harness/display_log.cpp,global_escape,s_scopes@src/harness/display_log.cpp
+,DlLeave,src/harness/display_log.cpp,call,FinishKept
 ,DlLeave,src/harness/display_log.cpp,call,OnOwner
+,DlLeave,src/harness/display_log.cpp,call,PollKept
 ,DlLeave,src/harness/display_log.cpp,function,
 ,DlLeave,src/harness/display_log.cpp,global_read,g_dlDepth@src/harness/display_log.cpp
 ,DlLeave,src/harness/display_log.cpp,global_read,g_dlOn@src/harness/display_log.cpp
@@ -47527,6 +47553,7 @@ address,function,file,kind,target
 ,DlRestart,src/harness/display_log.cpp,global_write,s_bucketUsed@src/harness/display_log.cpp
 ,DlRestart,src/harness/display_log.cpp,global_write,s_dropItem@src/harness/display_log.cpp
 ,DlRestart,src/harness/display_log.cpp,global_write,s_itemCount@src/harness/display_log.cpp
+,DlRestart,src/harness/display_log.cpp,global_write,s_keptSlot@src/harness/display_log.cpp
 ,DlRestart,src/harness/display_log.cpp,global_write,s_nodeUsed@src/harness/display_log.cpp
 ,DlRestart,src/harness/display_log.cpp,global_write,s_picturePendingCount@src/harness/display_log.cpp
 ,DlRestart,src/harness/display_log.cpp,global_write,s_pictureUsed@src/harness/display_log.cpp
@@ -47580,6 +47607,14 @@ address,function,file,kind,target
 ,DlWants,src/harness/display_log.cpp,function,
 ,DlWants,src/harness/display_log.cpp,global_read,g_dlDepth@src/harness/display_log.cpp
 ,DlWants,src/harness/display_log.cpp,global_read,g_dlOn@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,function,
+,DlWatchKept,src/harness/display_log.cpp,global_read,s_itemCount@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,global_read,s_textUsed@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,global_write,s_keptGone@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,global_write,s_keptItem@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,global_write,s_keptMark@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,global_write,s_keptRemade@src/harness/display_log.cpp
+,DlWatchKept,src/harness/display_log.cpp,global_write,s_keptSlot@src/harness/display_log.cpp
 ,DlWritten,src/harness/display_log.cpp,call,CheckRegion
 ,DlWritten,src/harness/display_log.cpp,call,DlLock::~DlLock
 ,DlWritten,src/harness/display_log.cpp,call,FindByBlock
@@ -47840,13 +47875,13 @@ address,function,file,kind,target
 ,DrawItem,src/harness/display_replay.cpp,call,DdShard
 ,DrawItem,src/harness/display_replay.cpp,call,DdTarget
 ,DrawItem,src/harness/display_replay.cpp,call,DdTerrain
-,DrawItem,src/harness/display_replay.cpp,call,DdText
 ,DrawItem,src/harness/display_replay.cpp,call,FindTarget
 ,DrawItem,src/harness/display_replay.cpp,call,Picture
 ,DrawItem,src/harness/display_replay.cpp,call,ReplayFail
 ,DrawItem,src/harness/display_replay.cpp,call,Skip
 ,DrawItem,src/harness/display_replay.cpp,call,Sprite
 ,DrawItem,src/harness/display_replay.cpp,call,TargetFor
+,DrawItem,src/harness/display_replay.cpp,call,TextFillingItsArea
 ,DrawItem,src/harness/display_replay.cpp,call,Unescape
 ,DrawItem,src/harness/display_replay.cpp,call,atoi
 ,DrawItem,src/harness/display_replay.cpp,call,strchr
@@ -47919,6 +47954,7 @@ address,function,file,kind,target
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::scrollY
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::ticks
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::unitTable
+,DrawPendingModel,src/harness/display_replay.cpp,field_read,Game::visualFlags
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,ModelFields::attrs
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,ModelFields::cache
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,ModelFields::colour
@@ -47943,9 +47979,11 @@ address,function,file,kind,target
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,Player::info
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,PlayerInfo::color
 ,DrawPendingModel,src/harness/display_replay.cpp,field_read,UnitDrawView::def
+,DrawPendingModel,src/harness/display_replay.cpp,field_write,CMemoryCache::cur
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::scrollX
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::scrollY
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::ticks
+,DrawPendingModel,src/harness/display_replay.cpp,field_write,Game::visualFlags
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,ModelState::bitmap
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,ModelState::cacheDrawCount
 ,DrawPendingModel,src/harness/display_replay.cpp,field_write,ModelState::shadow
@@ -49544,7 +49582,6 @@ address,function,file,kind,target
 ,FillOrderRows,src/harness/view_fill.cpp,call,UnitIdPlusOne
 ,FillOrderRows,src/harness/view_fill.cpp,call,UnitOf
 ,FillOrderRows,src/harness/view_fill.cpp,call,ViewHostOrderDrawMask
-,FillOrderRows,src/harness/view_fill.cpp,call,ViewHostOrderPosYUnset
 ,FillOrderRows,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,FillOrderRows,src/harness/view_fill.cpp,deref_write,*unsigned int
 ,FillOrderRows,src/harness/view_fill.cpp,field_write,ViewOrder::buildDefIndex
@@ -49621,6 +49658,7 @@ address,function,file,kind,target
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::color
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::commanderKills
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::commanderLosses
+,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::controllerAllied
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::displayTimer
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::energy
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::energyCapacity
@@ -49644,6 +49682,7 @@ address,function,file,kind,target
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayer::watching
 ,FillPlayers,src/harness/view_fill.cpp,field_write,ViewPlayerName::name
 ,FillPlayers,src/harness/view_fill.cpp,function,
+,FillPlayers,src/harness/view_fill.cpp,global_read,s_controller@src/harness/view_fill.cpp
 ,FillPlayers,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
 ,FillProjectiles,src/harness/view_fill.cpp,call,InSightAt
 ,FillProjectiles,src/harness/view_fill.cpp,call,R16
@@ -49692,6 +49731,8 @@ address,function,file,kind,target
 ,FillSight,src/harness/view_fill.cpp,function,
 ,FillSight,src/harness/view_fill.cpp,global_read,s_explored@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_exploredSize@src/harness/view_fill.cpp
+,FillSight,src/harness/view_fill.cpp,global_read,s_eye@src/harness/view_fill.cpp
+,FillSight,src/harness/view_fill.cpp,global_read,s_eyeSize@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_mask@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_maskWords@src/harness/view_fill.cpp
 ,FillSight,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
@@ -49767,6 +49808,7 @@ address,function,file,kind,target
 ,FillUnits,src/harness/view_fill.cpp,call,ViewHostFail
 ,FillUnits,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,FillUnits,src/harness/view_fill.cpp,function,
+,FillUnits,src/harness/view_fill.cpp,global_read,s_controller@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_poolCount@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_units@src/harness/view_fill.cpp
@@ -50177,6 +50219,30 @@ address,function,file,kind,target
 ,FinishImport,src/harness/replay.cpp,global_read,s_call
 ,FinishImport,src/harness/replay.cpp,global_read,s_importCount
 ,FinishImport,src/harness/replay.cpp,global_write,s_importCount
+,FinishKept,src/harness/display_log.cpp,call,DlLock::~DlLock
+,FinishKept,src/harness/display_log.cpp,call,PollKept
+,FinishKept,src/harness/display_log.cpp,call,Reserve
+,FinishKept,src/harness/display_log.cpp,call,memmove
+,FinishKept,src/harness/display_log.cpp,field_read,Item::end
+,FinishKept,src/harness/display_log.cpp,field_read,Item::lineOff
+,FinishKept,src/harness/display_log.cpp,field_read,Item::start
+,FinishKept,src/harness/display_log.cpp,field_write,Item::end
+,FinishKept,src/harness/display_log.cpp,field_write,Item::lineOff
+,FinishKept,src/harness/display_log.cpp,field_write,Item::start
+,FinishKept,src/harness/display_log.cpp,function,
+,FinishKept,src/harness/display_log.cpp,global_escape,s_text@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_itemCount@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_items@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_keptItem@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_keptMark@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_keptRemade@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_keptSlot@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_read,s_textUsed@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_write,s_items@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_write,s_keptItem@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_write,s_keptSlot@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_write,s_text@src/harness/display_log.cpp
+,FinishKept,src/harness/display_log.cpp,global_write,s_textUsed@src/harness/display_log.cpp
 ,FinishNested,src/harness/replay.cpp,call,ReplayText::AddText
 ,FinishNested,src/harness/replay.cpp,call,ReplayText::Free
 ,FinishNested,src/harness/replay.cpp,function,
@@ -50881,10 +50947,6 @@ address,function,file,kind,target
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_pathOrderVtable
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_pointMarkerVtable
 ,FxClassOf,src/harness/harness.cpp,global_escape,g_ringApproachVtable
-,FxPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,FxPosYUnset,src/harness/harness.cpp,call,ReadRefAt
-,FxPosYUnset,src/harness/harness.cpp,call,strcmp
-,FxPosYUnset,src/harness/harness.cpp,function,
 ,GafCurrentDuration,src/graphics/gaf.cpp,field_read,GafDurationEntry::value
 ,GafCurrentDuration,src/graphics/gaf.cpp,field_read,GafSequencePlayerSigned::index
 ,GafCurrentDuration,src/graphics/gaf.cpp,field_read,GafSequencePlayerSigned::src
@@ -59615,6 +59677,9 @@ address,function,file,kind,target
 ,InterfacePause,src/wasm/presentation_glue.cpp,call,PhInterfacePause
 ,InterfacePause,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfacePause,src/wasm/presentation_glue.cpp,function,
+,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,call,PhInterfaceRestoreSpeed
+,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,function,
 ,InterfaceScroll,src/wasm/presentation_glue.cpp,call,PhInterfaceScroll
 ,InterfaceScroll,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfaceScroll,src/wasm/presentation_glue.cpp,function,
@@ -61793,6 +61858,7 @@ address,function,file,kind,target
 ,ModelItem,src/harness/display_game.cpp,call,DlModelName
 ,ModelItem,src/harness/display_game.cpp,call,DlPutName
 ,ModelItem,src/harness/display_game.cpp,call,DlPutRaw
+,ModelItem,src/harness/display_game.cpp,call,DlWatchKept
 ,ModelItem,src/harness/display_game.cpp,call,LoadNative
 ,ModelItem,src/harness/display_game.cpp,call,PutHexFloat
 ,ModelItem,src/harness/display_game.cpp,call,PutInt
@@ -61804,6 +61870,7 @@ address,function,file,kind,target
 ,ModelItem,src/harness/display_game.cpp,deref_read,*char
 ,ModelItem,src/harness/display_game.cpp,deref_read,*int
 ,ModelItem,src/harness/display_game.cpp,field_escape,Game::players_1b63
+,ModelItem,src/harness/display_game.cpp,field_escape,ModelState::bitmap
 ,ModelItem,src/harness/display_game.cpp,field_escape,UnitDef::unitname
 ,ModelItem,src/harness/display_game.cpp,field_read,DlSurface::clipBottom
 ,ModelItem,src/harness/display_game.cpp,field_read,DlSurface::clipLeft
@@ -63137,19 +63204,9 @@ address,function,file,kind,target
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,field_read,OrderTableEntry::flags
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,function,
 ,OrderKindFromSavedIndex,src/orders/order_queue.cpp,global_maybe_written,g_missionOrderTableVec
-,OrderKindName,src/harness/harness.cpp,call,BlockVector::Begin
-,OrderKindName,src/harness/harness.cpp,call,LoadNativeIfLoadData
-,OrderKindName,src/harness/harness.cpp,call,ReadU32At
-,OrderKindName,src/harness/harness.cpp,deref_read,*unsigned char
-,OrderKindName,src/harness/harness.cpp,function,
-,OrderKindName,src/harness/harness.cpp,global_maybe_written,g_missionOrderTableVec
 ,OrderOfOffset,src/movement/movement_targets.cpp,call,get
 ,OrderOfOffset,src/movement/movement_targets.cpp,field_write,Ref<Order>::offset
 ,OrderOfOffset,src/movement/movement_targets.cpp,function,
-,OrderPosYUnset,src/harness/harness.cpp,call,OrderKindName
-,OrderPosYUnset,src/harness/harness.cpp,call,strcmp
-,OrderPosYUnset,src/harness/harness.cpp,function,
-,OrderPosYUnset,src/harness/harness.cpp,global_read,kinds@OrderPosYUnset
 ,OrderTableEntry::operator!=,src/orders/order_type_entry.h,function,
 ,OrderTableEntry::operator<,src/orders/order_type_entry.h,function,
 ,OrderTableEntry::operator==,src/orders/order_type_entry.h,function,
@@ -64365,6 +64422,11 @@ address,function,file,kind,target
 ,PhInterfacePause,src/harness/presentation_host.cpp,function,
 ,PhInterfacePause,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhInterfacePause,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [PhSinks::Log]
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,call,sprintf
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,field_read,PhSinks::Log
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,function,
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,PhInterfaceRestoreSpeed,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [PhSinks::Log]
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,field_read,PhSinks::UiScroll
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,function,
 ,PhInterfaceScroll,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
@@ -64442,6 +64504,7 @@ address,function,file,kind,target
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::cameraX
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::cameraZ
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::crtSeed
+,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::debugKeys
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::difficulty
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::fromSave
 ,PhReadHeader,src/harness/presentation_host.cpp,field_write,PhHeader::height
@@ -64830,6 +64893,17 @@ address,function,file,kind,target
 ,PlaceEvent,src/map/features.cpp,field_write,Vec3::z
 ,PlaceEvent,src/map/features.cpp,function,
 ,Plain,src/harness/view_fill.cpp,function,
+,PlainKey,src/harness/replay_objects.cpp,call,OutsideKind
+,PlainKey,src/harness/replay_objects.cpp,call,PolyFamilyOf
+,PlainKey,src/harness/replay_objects.cpp,call,ReplayLoadSideKind
+,PlainKey,src/harness/replay_objects.cpp,call,ReplayVtable
+,PlainKey,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::insideCount
+,PlainKey,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::polyCount
+,PlainKey,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::scope
+,PlainKey,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::table
+,PlainKey,src/harness/replay_objects.cpp,function,
+,PlainKey,src/harness/replay_objects.cpp,global_read,kReplayObjectKindCount@src/harness/replay_schema.h
+,PlainKey,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,PlayPositional,src/sound/sound.cpp,call,HarnessSoundEvent
 ,PlayPositional,src/sound/sound.cpp,call,Sound::Is3DEnabled
 ,PlayPositional,src/sound/sound.cpp,call,Sound::PlaySampleSet
@@ -65189,6 +65263,14 @@ address,function,file,kind,target
 ,PollGetGames,src/frontend/multi.cpp,call,PeekKey
 ,PollGetGames,src/frontend/multi.cpp,call,PopKey
 ,PollGetGames,src/frontend/multi.cpp,function,
+,PollKept,src/harness/display_log.cpp,deref_read,*void
+,PollKept,src/harness/display_log.cpp,function,
+,PollKept,src/harness/display_log.cpp,global_read,s_itemCount@src/harness/display_log.cpp
+,PollKept,src/harness/display_log.cpp,global_read,s_keptGone@src/harness/display_log.cpp
+,PollKept,src/harness/display_log.cpp,global_read,s_keptItem@src/harness/display_log.cpp
+,PollKept,src/harness/display_log.cpp,global_read,s_keptSlot@src/harness/display_log.cpp
+,PollKept,src/harness/display_log.cpp,global_write,s_keptGone@src/harness/display_log.cpp
+,PollKept,src/harness/display_log.cpp,global_write,s_keptRemade@src/harness/display_log.cpp
 ,PolyFamilyOf,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::polyCount
 ,PolyFamilyOf,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::polyFirst
 ,PolyFamilyOf,src/harness/replay_objects.cpp,function,
@@ -65295,6 +65377,8 @@ address,function,file,kind,target
 ,PrClose,src/harness/presentation_record.cpp,global_read,s_soundHash@src/harness/presentation_record.cpp
 ,PrClose,src/harness/presentation_record.cpp,global_write,s_bin@src/harness/presentation_record.cpp
 ,PrClose,src/harness/presentation_record.cpp,global_write,s_scopes@src/harness/presentation_record.cpp
+,PrDebugKeysEvent,src/harness/presentation_record.cpp,call,PrHostEvent
+,PrDebugKeysEvent,src/harness/presentation_record.cpp,function,
 ,PrEvent,src/harness/presentation_record.cpp,call,Fail
 ,PrEvent,src/harness/presentation_record.cpp,call,operator=
 ,PrEvent,src/harness/presentation_record.cpp,deref_read,*ViewMessage
@@ -65364,6 +65448,14 @@ address,function,file,kind,target
 ,PrGrow,src/harness/presentation_record.cpp,function,
 ,PrHasView,src/harness/presentation_record.cpp,function,
 ,PrHasView,src/harness/presentation_record.cpp,global_read,s_hasView@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,call,Fail
+,PrHostEvent,src/harness/presentation_record.cpp,function,
+,PrHostEvent,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_read,s_inputCount@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputA@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
+,PrHostEvent,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,call,Fail
 ,PrInput,src/harness/presentation_record.cpp,function,
 ,PrInput,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
@@ -65372,14 +65464,8 @@ address,function,file,kind,target
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
 ,PrInput,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,call,Fail
+,PrInterfaceEvent,src/harness/presentation_record.cpp,call,PrHostEvent
 ,PrInterfaceEvent,src/harness/presentation_record.cpp,function,
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_read,s_inputCount@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputA@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputB@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
-,PrInterfaceEvent,src/harness/presentation_record.cpp,global_write,s_inputKind@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,function,
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_cur@src/harness/presentation_record.cpp
 ,PrLoadBegins,src/harness/presentation_record.cpp,global_write,s_curSize@src/harness/presentation_record.cpp
@@ -65469,8 +65555,13 @@ address,function,file,kind,target
 ,PrScopes,src/harness/presentation_record.cpp,global_read,s_soundHash@src/harness/presentation_record.cpp
 ,PrScopes,src/harness/presentation_record.cpp,global_write,s_soundCount@src/harness/presentation_record.cpp
 ,PrScopes,src/harness/presentation_record.cpp,global_write,s_soundHash@src/harness/presentation_record.cpp
+,PrSetDebugKeys,src/harness/presentation_record.cpp,call,Fail
+,PrSetDebugKeys,src/harness/presentation_record.cpp,call,fputc
+,PrSetDebugKeys,src/harness/presentation_record.cpp,call,fseek
+,PrSetDebugKeys,src/harness/presentation_record.cpp,function,
+,PrSetDebugKeys,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,call,Fail
-,PrSetInterfaceType,src/harness/presentation_record.cpp,call,Put32
+,PrSetInterfaceType,src/harness/presentation_record.cpp,call,fputc
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,call,fseek
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,function,
 ,PrSetInterfaceType,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
@@ -65567,6 +65658,7 @@ address,function,file,kind,target
 ,PresentFail,src/harness/harness.cpp,call,Fail
 ,PresentFail,src/harness/harness.cpp,function,
 ,PresentFrameBegin,src/harness/harness.cpp,call,DlSetMatch
+,PresentFrameBegin,src/harness/harness.cpp,call,PrDebugKeysEvent
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrEvent
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrInput
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrInterfaceEvent
@@ -65630,6 +65722,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,call,PrClose
 ,PresentHandOver,src/harness/harness.cpp,call,PrLoadBegins
 ,PresentHandOver,src/harness/harness.cpp,call,PrOpen
+,PresentHandOver,src/harness/harness.cpp,call,PrSetDebugKeys
 ,PresentHandOver,src/harness/harness.cpp,call,PrSetInterfaceType
 ,PresentHandOver,src/harness/harness.cpp,call,PrSetPageBits
 ,PresentHandOver,src/harness/harness.cpp,call,PresentExpectedSetup
@@ -65650,6 +65743,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhFeed::close
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhFeed::state
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::crtSeed
+,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::debugKeys
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::interfaceType
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::pageBitCount
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::viewSeed
@@ -65727,9 +65821,12 @@ address,function,file,kind,target
 ,PresentUiInput,src/harness/harness.cpp,field_write,ScriptedInput::type
 ,PresentUiInput,src/harness/harness.cpp,field_write,ScriptedInput::x
 ,PresentUiInput,src/harness/harness.cpp,field_write,ScriptedInput::y
+,PresentUiInput,src/harness/harness.cpp,field_write,UiOptionFlags::bit1
 ,PresentUiInput,src/harness/harness.cpp,function,
 ,PresentUiInput,src/harness/harness.cpp,global_read,g_game
 ,PresentUiInput,src/harness/harness.cpp,global_read,types@PresentUiInput
+,PresentUiInput,src/harness/harness.cpp,mask_member,Game::uiOptionFlags_37f2f 0x2
+,PresentUiInput,src/harness/harness.cpp,member_write,Game::uiOptionFlags_37f2f
 ,PresentUiScroll,src/harness/harness.cpp,call,UiLineStartAt
 ,PresentUiScroll,src/harness/harness.cpp,call,fprintf
 ,PresentUiScroll,src/harness/harness.cpp,function,
@@ -65816,6 +65913,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::cameraX
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::cameraZ
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::crtSeed
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::debugKeys
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::difficulty
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::fromSave
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_read,PhHeader::height
@@ -65838,6 +65936,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::cameraX
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::cameraZ
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::crtSeed
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::debugKeys
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::difficulty
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::fromSave
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,field_write,PresentationLoad::height
@@ -66228,6 +66327,13 @@ address,function,file,kind,target
 ,RateUnitTypeForWeights,src/ai/ai_player.cpp,field_read,UnitDef::makesMetal
 ,RateUnitTypeForWeights,src/ai/ai_player.cpp,field_read,UnitDef::metalCost
 ,RateUnitTypeForWeights,src/ai/ai_player.cpp,function,
+,RawWord,src/harness/replay_objects.cpp,deref_read,*short
+,RawWord,src/harness/replay_objects.cpp,deref_read,*unsigned char
+,RawWord,src/harness/replay_objects.cpp,deref_read,*unsigned int
+,RawWord,src/harness/replay_objects.cpp,deref_read,*unsigned short
+,RawWord,src/harness/replay_objects.cpp,field_read,ReplayObjectField::kind
+,RawWord,src/harness/replay_objects.cpp,field_read,ReplayObjectField::offset
+,RawWord,src/harness/replay_objects.cpp,function,
 ,ReachPosLineOfFire,src/weapons/weapons.cpp,call,SolveLaunchAngle
 ,ReachPosLineOfFire,src/weapons/weapons.cpp,call,operator-
 ,ReachPosLineOfFire,src/weapons/weapons.cpp,field_read,Fixed::value
@@ -71951,9 +72057,31 @@ address,function,file,kind,target
 ,ReplayKnown::Changed,src/harness/replay_text.cpp,field_read,Entry::value
 ,ReplayKnown::Changed,src/harness/replay_text.cpp,field_read,ReplayKnown::entries
 ,ReplayKnown::Changed,src/harness/replay_text.cpp,function,
+,ReplayKnown::Column,src/harness/replay_text.cpp,call,abort
+,ReplayKnown::Column,src/harness/replay_text.cpp,call,calloc
+,ReplayKnown::Column,src/harness/replay_text.cpp,call,free
+,ReplayKnown::Column,src/harness/replay_text.cpp,call,realloc
+,ReplayKnown::Column,src/harness/replay_text.cpp,deref_read,*ColumnCache
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ColumnCache::at
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ColumnCache::elements
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ColumnCache::field
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ColumnCache::generation
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ReplayKnown::columnCapacity
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ReplayKnown::columnCount
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ReplayKnown::columns
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_read,ReplayKnown::generation
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ColumnCache::at
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ColumnCache::elements
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ColumnCache::field
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ColumnCache::generation
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ReplayKnown::columnCapacity
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ReplayKnown::columnCount
+,ReplayKnown::Column,src/harness/replay_text.cpp,field_write,ReplayKnown::columns
+,ReplayKnown::Column,src/harness/replay_text.cpp,function,
 ,ReplayKnown::Edit,src/harness/replay_text.cpp,call,ReplayKnown::Find
 ,ReplayKnown::Edit,src/harness/replay_text.cpp,field_read,Entry::value
 ,ReplayKnown::Edit,src/harness/replay_text.cpp,field_read,ReplayKnown::entries
+,ReplayKnown::Edit,src/harness/replay_text.cpp,field_write,Entry::stamped
 ,ReplayKnown::Edit,src/harness/replay_text.cpp,function,
 ,ReplayKnown::Find,src/harness/replay_text.cpp,call,KnownHash
 ,ReplayKnown::Find,src/harness/replay_text.cpp,call,strcmp
@@ -71985,6 +72113,8 @@ address,function,file,kind,target
 ,ReplayKnown::Grow,src/harness/replay_text.cpp,field_write,ReplayKnown::slotCount
 ,ReplayKnown::Grow,src/harness/replay_text.cpp,field_write,ReplayKnown::slots
 ,ReplayKnown::Grow,src/harness/replay_text.cpp,function,
+,ReplayKnown::Index,src/harness/replay_text.cpp,call,ReplayKnown::Find
+,ReplayKnown::Index,src/harness/replay_text.cpp,function,
 ,ReplayKnown::ReplayKnown,src/harness/replay_text.h,function,
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,call,free
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,call,memset
@@ -71992,9 +72122,11 @@ address,function,file,kind,target
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,field_read,Entry::value
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,field_read,ReplayKnown::count
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,field_read,ReplayKnown::entries
+,ReplayKnown::Reset,src/harness/replay_text.cpp,field_read,ReplayKnown::generation
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,field_read,ReplayKnown::slotCount
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,field_read,ReplayKnown::slots
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,field_write,ReplayKnown::count
+,ReplayKnown::Reset,src/harness/replay_text.cpp,field_write,ReplayKnown::generation
 ,ReplayKnown::Reset,src/harness/replay_text.cpp,function,
 ,ReplayKnown::Set,src/harness/replay_text.cpp,call,KnownCopy
 ,ReplayKnown::Set,src/harness/replay_text.cpp,call,KnownHash
@@ -72010,9 +72142,18 @@ address,function,file,kind,target
 ,ReplayKnown::Set,src/harness/replay_text.cpp,field_read,ReplayKnown::slotCount
 ,ReplayKnown::Set,src/harness/replay_text.cpp,field_read,ReplayKnown::slots
 ,ReplayKnown::Set,src/harness/replay_text.cpp,field_write,Entry::name
+,ReplayKnown::Set,src/harness/replay_text.cpp,field_write,Entry::stamped
 ,ReplayKnown::Set,src/harness/replay_text.cpp,field_write,Entry::value
 ,ReplayKnown::Set,src/harness/replay_text.cpp,field_write,ReplayKnown::count
 ,ReplayKnown::Set,src/harness/replay_text.cpp,function,
+,ReplayKnown::Stamp,src/harness/replay_text.cpp,field_read,ReplayKnown::entries
+,ReplayKnown::Stamp,src/harness/replay_text.cpp,field_write,Entry::raw
+,ReplayKnown::Stamp,src/harness/replay_text.cpp,field_write,Entry::stamped
+,ReplayKnown::Stamp,src/harness/replay_text.cpp,function,
+,ReplayKnown::Stamped,src/harness/replay_text.cpp,field_read,Entry::raw
+,ReplayKnown::Stamped,src/harness/replay_text.cpp,field_read,Entry::stamped
+,ReplayKnown::Stamped,src/harness/replay_text.cpp,field_read,ReplayKnown::entries
+,ReplayKnown::Stamped,src/harness/replay_text.cpp,function,
 ,ReplayLengthOf,src/harness/replay_objects.cpp,call,FactorValue
 ,ReplayLengthOf,src/harness/replay_objects.cpp,field_read,ReplayLength::first
 ,ReplayLengthOf,src/harness/replay_objects.cpp,field_read,ReplayLength::second
@@ -72876,6 +73017,11 @@ address,function,file,kind,target
 ,RetireTargets,src/harness/display_log.cpp,global_read,s_targetCount@src/harness/display_log.cpp
 ,RetireTargets,src/harness/display_log.cpp,global_read,s_targets@src/harness/display_log.cpp
 ,RetireTargets,src/harness/display_log.cpp,global_write,s_targets@src/harness/display_log.cpp
+,RetiredTargetNamed,src/harness/display_log.cpp,field_read,TargetSlot::name
+,RetiredTargetNamed,src/harness/display_log.cpp,field_read,TargetSlot::retired
+,RetiredTargetNamed,src/harness/display_log.cpp,function,
+,RetiredTargetNamed,src/harness/display_log.cpp,global_read,s_targetCount@src/harness/display_log.cpp
+,RetiredTargetNamed,src/harness/display_log.cpp,global_read,s_targets@src/harness/display_log.cpp
 ,RingApproach::GetGoalArea,src/movement/order_targets.cpp,call,memset
 ,RingApproach::GetGoalArea,src/movement/order_targets.cpp,field_read,Point16::x
 ,RingApproach::GetGoalArea,src/movement/order_targets.cpp,field_read,Point16::y
@@ -73200,12 +73346,14 @@ address,function,file,kind,target
 ,RunScriptedConsole,src/harness/harness.cpp,call,ExecuteCommandLine
 ,RunScriptedConsole,src/harness/harness.cpp,call,FailLine
 ,RunScriptedConsole,src/harness/harness.cpp,call,GameAt
+,RunScriptedConsole,src/harness/harness.cpp,call,PrDebugKeysEvent
 ,RunScriptedConsole,src/harness/harness.cpp,call,WorldPosition
 ,RunScriptedConsole,src/harness/harness.cpp,call,_stricmp
 ,RunScriptedConsole,src/harness/harness.cpp,call,memcpy
 ,RunScriptedConsole,src/harness/harness.cpp,call,sprintf
 ,RunScriptedConsole,src/harness/harness.cpp,call,strcpy
 ,RunScriptedConsole,src/harness/harness.cpp,deref_read,*short
+,RunScriptedConsole,src/harness/harness.cpp,deref_read,*unsigned short
 ,RunScriptedConsole,src/harness/harness.cpp,deref_write,*short
 ,RunScriptedConsole,src/harness/harness.cpp,deref_write,*unsigned short
 ,RunScriptedConsole,src/harness/harness.cpp,field_read,FeaturesSeam::GetCellFeature
@@ -75638,6 +75786,7 @@ address,function,file,kind,target
 ,SurfaceFor,src/harness/display_replay.cpp,field_write,Surface::pixels
 ,SurfaceFor,src/harness/display_replay.cpp,field_write,Surface::width
 ,SurfaceFor,src/harness/display_replay.cpp,function,
+,SurfaceNameTaken,src/harness/display_log.cpp,call,RetiredTargetNamed
 ,SurfaceNameTaken,src/harness/display_log.cpp,field_read,Region::live
 ,SurfaceNameTaken,src/harness/display_log.cpp,field_read,Region::name
 ,SurfaceNameTaken,src/harness/display_log.cpp,field_read,Region::surface
@@ -76013,10 +76162,29 @@ address,function,file,kind,target
 ,TextError,src/wasm/module_glue.cpp,field_read,ModuleMemory::size
 ,TextError,src/wasm/module_glue.cpp,function,
 ,TextError,src/wasm/module_glue.cpp,global_read,kMaxText
+,TextFillingItsArea,src/harness/display_replay.cpp,call,CurrentSurface
+,TextFillingItsArea,src/harness/display_replay.cpp,call,TextOn
+,TextFillingItsArea,src/harness/display_replay.cpp,field_write,Rect::bottom
+,TextFillingItsArea,src/harness/display_replay.cpp,field_write,Rect::right
+,TextFillingItsArea,src/harness/display_replay.cpp,function,
+,TextFillingItsArea,src/harness/display_replay.cpp,global_read,s_useX1@src/harness/display_replay.cpp
+,TextFillingItsArea,src/harness/display_replay.cpp,global_read,s_useY1@src/harness/display_replay.cpp
 ,TextLength,src/wasm/module_glue.cpp,call,ModulesMemory
 ,TextLength,src/wasm/module_glue.cpp,call,strlen
 ,TextLength,src/wasm/module_glue.cpp,field_read,ModuleMemory::base
 ,TextLength,src/wasm/module_glue.cpp,function,
+,TextOn,src/harness/display_replay.cpp,call,DrawString
+,TextOn,src/harness/display_replay.cpp,call,FontNamed
+,TextOn,src/harness/display_replay.cpp,call,GetDisplay
+,TextOn,src/harness/display_replay.cpp,field_read,Display::backColor
+,TextOn,src/harness/display_replay.cpp,field_read,Display::font
+,TextOn,src/harness/display_replay.cpp,field_read,Display::foreColor
+,TextOn,src/harness/display_replay.cpp,field_read,Display::keyColor
+,TextOn,src/harness/display_replay.cpp,field_write,Display::backColor
+,TextOn,src/harness/display_replay.cpp,field_write,Display::font
+,TextOn,src/harness/display_replay.cpp,field_write,Display::foreColor
+,TextOn,src/harness/display_replay.cpp,field_write,Display::keyColor
+,TextOn,src/harness/display_replay.cpp,function,
 ,TheMission,src/seams/native.cpp,call,get
 ,TheMission,src/seams/native.cpp,field_read,Game::net
 ,TheMission,src/seams/native.cpp,function,
@@ -77816,8 +77984,11 @@ address,function,file,kind,target
 ,ViewFill,src/harness/view_fill.cpp,call,ViewSetGrid
 ,ViewFill,src/harness/view_fill.cpp,deref_read,*unsigned char
 ,ViewFill,src/harness/view_fill.cpp,function,
+,ViewFill,src/harness/view_fill.cpp,global_read,s_controller@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_explored@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_exploredSize@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_read,s_eye@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_read,s_eyeSize@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_gridHeight@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_read,s_gridWidth@src/harness/view_fill.cpp
@@ -77827,6 +77998,8 @@ address,function,file,kind,target
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_defs@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_explored@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_exploredSize@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_write,s_eye@src/harness/view_fill.cpp
+,ViewFill,src/harness/view_fill.cpp,global_write,s_eyeSize@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_game@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_gridHeight@src/harness/view_fill.cpp
 ,ViewFill,src/harness/view_fill.cpp,global_write,s_gridWidth@src/harness/view_fill.cpp
@@ -77945,8 +78118,6 @@ address,function,file,kind,target
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,deref_read,*int
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,function,
 ,ViewHostOrderDrawMask,src/harness/harness.cpp,global_maybe_written,g_missionOrderTableVec
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,call,OrderPosYUnset
-,ViewHostOrderPosYUnset,src/harness/harness.cpp,function,
 ,ViewHostPose,src/harness/harness.cpp,call,PrPose
 ,ViewHostPose,src/harness/harness.cpp,function,
 ,ViewHostRef,src/harness/harness.cpp,call,RefAbs
@@ -78317,7 +78488,6 @@ address,function,file,kind,target
 ,VisitFx,src/harness/harness.cpp,call,DumpU32
 ,VisitFx,src/harness/harness.cpp,call,EndSection
 ,VisitFx,src/harness/harness.cpp,call,FxClassOf
-,VisitFx,src/harness/harness.cpp,call,FxPosYUnset
 ,VisitFx,src/harness/harness.cpp,call,HashByte
 ,VisitFx,src/harness/harness.cpp,call,HashU32
 ,VisitFx,src/harness/harness.cpp,call,ReadU32At
@@ -78485,7 +78655,6 @@ address,function,file,kind,target
 ,VisitOrders,src/harness/harness.cpp,call,EndSection
 ,VisitOrders,src/harness/harness.cpp,call,HashByte
 ,VisitOrders,src/harness/harness.cpp,call,HashU32
-,VisitOrders,src/harness/harness.cpp,call,OrderPosYUnset
 ,VisitOrders,src/harness/harness.cpp,call,ReadRefAt
 ,VisitOrders,src/harness/harness.cpp,call,UnitIsLive
 ,VisitOrders,src/harness/harness.cpp,call,VisitElement

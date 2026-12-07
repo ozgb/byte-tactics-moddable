@@ -7,7 +7,7 @@ The machine has no network device and one mount, `share`, read-write at the same
 inside, so a path means the same on both sides. The share follows the mount rules of launch.py: it
 is not, does not contain and does not lie inside this repository (except under build/scratch), and
 overlaps no forbidden home path. With a `game_dir` (the core gate's raster group) the retail game directory is the one
-other mount, read-only at its own path, for this machine alone; it is checked apart (`check_game`): the existing
+other mount, read-only at `GUEST_GAME`, for this machine alone; it is checked apart (`check_game`): the existing
 directory, no colon in its path, neither holding nor inside this repository, the share or a forbidden home path, except
 that it may be `~/.ta` or inside it. A refusal raises SandboxRefused before or instead of running anything.
 """
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import launch
 
+GUEST_GAME = "/game"
 ELF_MAGIC = b"\x7fELF"
 ELFCLASS64 = 2
 ELFDATA2LSB = 1
@@ -63,14 +64,14 @@ def is_core_executable(path):
 
 
 def create_argv(name, image, share, smolvm=launch.SMOLVM, cpus=4, mem=4096, game_dir=None):
-    """Return the `smolvm machine create` argv of a core sandbox: the share at its own path, and the game directory read-only."""
+    """Return the `smolvm machine create` argv of a core sandbox: the share at its own path, and the game directory read-only at `GUEST_GAME`."""
     argv = [
         str(smolvm), "machine", "create", "--name", name, "--from", str(image),
         "--cpus", str(cpus), "--mem", str(mem),
         "-v", f"{share}:{share}",
     ]
     if game_dir is not None:
-        argv += ["-v", f"{game_dir}:{game_dir}:ro"]
+        argv += ["-v", f"{game_dir}:{GUEST_GAME}:ro"]
     return argv
 
 
@@ -80,7 +81,7 @@ def check_argv(argv, share, game_dir=None):
         if flag in argv:
             raise SandboxRefused(f"forbidden flag {flag}")
     mounts = [argv[i + 1] for i, a in enumerate(argv) if a in ("-v", "--volume")]
-    want = [f"{share}:{share}"] + ([f"{game_dir}:{game_dir}:ro"] if game_dir is not None else [])
+    want = [f"{share}:{share}"] + ([f"{game_dir}:{GUEST_GAME}:ro"] if game_dir is not None else [])
     if mounts != want:
         raise SandboxRefused(f"unexpected mounts: {mounts}")
 
@@ -96,6 +97,11 @@ class Sandbox:
         self.runner = runner
         self.name = f"core-{os.getpid()}-{os.urandom(3).hex()}"
         self.created = False
+
+    @property
+    def core_game_dir(self):
+        """The game directory as the core sees it: a fixed path, since the guest cannot restore a mount whose path holds a space."""
+        return Path(GUEST_GAME) if self.game_dir is not None else None
 
     def run(self, *args):
         return self.runner([str(self.smolvm), *args], capture_output=True, text=True)

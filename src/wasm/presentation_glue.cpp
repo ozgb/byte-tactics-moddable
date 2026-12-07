@@ -310,6 +310,18 @@ IMPORT(DisplayPicture)
     return nullptr;
 }
 
+IMPORT(DisplayPictureFromTarget)
+{
+    FLUSH();
+    TEXT("PictureFromTarget", 0, name);
+    TEXT("PictureFromTarget", 1, source);
+    const char* from = LogTarget(source);
+    if (!DdTargetExists(from))
+        return GlueImportError("PictureFromTarget", "no surface of that name has been made");
+    DdPictureFromTarget(name, from, a[2].i32, a[3].i32, a[4].i32, a[5].i32);
+    return nullptr;
+}
+
 IMPORT(DisplayCursor)
 {
     FLUSH();
@@ -573,10 +585,10 @@ const char* ModelLine(const char* import, const char* kind, wasmtime_val_raw_t* 
         return GlueImportError(import, "no target is set");
     char draw[16];
     int drawAt = 0;
-    static const char letters[9] = { 's', 'm', 't', 'z', 'u', 'n', 'h', 'v', 'r' };
-    if ((item.draw & ~511) != 0)
+    static const char letters[12] = { 's', 'm', 't', 'z', 'u', 'n', 'h', 'v', 'r', 'p', 'l', 'a' };
+    if ((item.draw & ~4095) != 0)
         return GlueImportError(import, "draw has a bit that is not a DisplayModelDraw");
-    for (int bit = 0; bit < 9; bit++)
+    for (int bit = 0; bit < 12; bit++)
         if ((item.draw & (1 << bit)) != 0)
             draw[drawAt++] = letters[bit];
     if (drawAt == 0)
@@ -791,6 +803,12 @@ IMPORT(InterfacePause)
 IMPORT(InterfaceSpeed)
 {
     PhInterfaceSpeed(a[0].i32);
+    return nullptr;
+}
+
+IMPORT(InterfaceRestoreSpeed)
+{
+    PhInterfaceRestoreSpeed(a[0].i32);
     return nullptr;
 }
 
@@ -1097,6 +1115,7 @@ const GlueImport kImports[] = {
     {"display", "Projectile", "iiiiiiii>", DisplayProjectile},
     {"display", "Debris", "iiiiiiii>", DisplayDebris},
     {"display", "Shard", "iiiiiiiii>", DisplayShard},
+    {"display", "PictureFromTarget", "iiiiii>", DisplayPictureFromTarget},
     {"sound", "Play", "iiiiii>", SoundPlay},
     {"sound", "Loop", "iiiiii>", SoundLoop},
     {"sound", "PlayFile", "ii>", SoundPlayFile},
@@ -1114,6 +1133,7 @@ const GlueImport kImports[] = {
     {"interface", "Console", "i>", InterfaceConsole},
     {"interface", "StartMatch", "i>i", InterfaceStartMatch},
     {"interface", "Speed", "i>", InterfaceSpeed},
+    {"interface", "RestoreSpeed", "i>", InterfaceRestoreSpeed},
     {"commands", "Send", "ii>", CommandsSend},
     {"files", "OpenRead", "i>i", FilesOpenRead},
     {"files", "Close", "i>i", FilesClose},
@@ -1418,6 +1438,7 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
     s_feed.loadRecord.cameraZ = header->cameraZ;
     memcpy(s_feed.loadRecord.map, header->map, sizeof s_feed.loadRecord.map);
     s_feed.loadRecord.interfaceType = (int)header->interfaceType;
+    s_feed.loadRecord.debugKeys = (int)header->debugKeys;
     s_feed.loadRecord.pageBitCount = (int)header->pageBitCount;
     s_feed.loadRecord.difficulty = (int)header->difficulty;
     s_feed.loadRecord.side = (int)header->side;

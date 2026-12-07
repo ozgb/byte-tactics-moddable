@@ -13,6 +13,7 @@
 
 #include "../../interfaces/seams.h"
 #include "../../interfaces/rand_stream.h"
+#include "../harness/harness.h"
 
 #include "../graphics/display.h"
 
@@ -708,8 +709,8 @@ void __stdcall FlashScorePanelKillLoss(int param_1, int param_2)
 // FUNCTION: 0x4948e0
 void __stdcall DrawScorePanel(void* surface)
 {
-    if (g_scorePanelFlashDecayTick < (int)GetTicks()) {
-        g_scorePanelFlashDecayTick = GetTicks() + 1;
+    if (g_scorePanelFlashDecayTick < (int)HarnessMenuTicks(GetTicks())) {
+        g_scorePanelFlashDecayTick = HarnessMenuTicks(GetTicks()) + 1;
         for (int i = 0; i < 10; i++) {
             if (g_scorePanelKillFlash[i] > 0)
                 g_scorePanelKillFlash[i] -= 2;
@@ -955,7 +956,6 @@ void OpenMain2Layout()
 }
 
 #include "../../interfaces/ref.h"
-#include "../harness/harness.h"
 #include "../game/scheduler.h"
 #include "../util/engine_services.h"
 #if BT_ACCESS_LOG

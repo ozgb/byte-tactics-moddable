@@ -676,7 +676,7 @@ class TailWriteTest(unittest.TestCase):
 
 
 class SelectionTest(unittest.TestCase):
-    """The selection (bit 0x10 of a unit's flags), its visit mark (bits 6 and 7) and the debug bits (bits 0 and 1 of endGameFlags) are view state: setting them between two ticks changes no row (#1050, #1132)."""
+    """The selection (bit 0x10 of a unit's flags), its visit mark (bits 6 and 7), the build menu's bit 0x400000 and its page (bits 23 to 25) and the debug bits (bits 0 and 1 of endGameFlags) are view state: setting them between two ticks changes no row (#1050, #1132, #1662)."""
 
     FIXTURE = Path(__file__).resolve().parent / "testdata/tracerehash/orders-build-patrol-24"
 
@@ -705,6 +705,18 @@ class SelectionTest(unittest.TestCase):
             got = self.rows_with_flags(bit)
             for phase, value in got.items():
                 self.assertEqual(value, self.trace[(24, phase)], (bit, phase))
+
+    def test_the_build_menu_page_bits_change_no_row(self):
+        for bit in (0x400000, 0x800000, 0x1000000, 0x2000000, 0x3C00000):
+            got = self.rows_with_flags(bit)
+            for phase, value in got.items():
+                self.assertEqual(value, self.trace[(24, phase)], (bit, phase))
+
+    def test_the_bits_beside_the_page_bits_change_the_rows(self):
+        for bit in (0x200000, 0x4000000):
+            got = self.rows_with_flags(bit)
+            for phase in ("units", "tick"):
+                self.assertNotEqual(got[phase], self.trace[(24, phase)], (bit, phase))
 
     def test_the_debug_bits_change_no_row(self):
         self.assertEqual(int(dict(self.blocks[(24, "tick")])["game.endGameFlags"], 16) & 3, 0)

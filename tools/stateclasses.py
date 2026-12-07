@@ -247,8 +247,7 @@ PRESENTATION_WRITE_KINDS = ("field_write", "member_write", "global_write")
 
 MATCH_SETUP = "match setup before the first tick"
 SELECTION = "the selection bit, view state masked out of the trace"
-BUILD_MENU_PAGE = ("a crossing left: the build-menu page bits of Unit::flags (0x400000 and the page), which unit creation "
-                   "sets too, still hashed (docs/state.md)")
+BUILD_MENU_PAGE = "the build-menu page bits of Unit::flags (0x400000 and the page), view state masked out of the trace"
 BATTLE_ROOM = "battle room setup, outside a match"
 POSTER = "a crossing left: the poster key turns these bits off and back on around drawing the whole map (docs/state.md)"
 PRESENTATION_SIM_WRITES = [

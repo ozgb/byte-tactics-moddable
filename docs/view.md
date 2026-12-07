@@ -494,7 +494,7 @@ Presentation reads these and owns them; they are presentation state, not facts o
 
 - the selection: bit 0x10 of `Unit.flags`, taken out of the judged state by #1050, and the selection state bits 6 and
   7 (`selectState`), taken out by #1132; the view clears all three from `ViewUnit.flags` (version 2.1);
-- the build menu's page bits, bits 22 to 25 of `Unit.flags`: the view clears them. The module derives page 1 for a unit whose type has more than one page from loaded data, and a loaded save's bits are `PresentationLoad.pageBits`;
+- the build menu's page bits, bits 22 to 25 of `Unit.flags`, taken out of the judged state by #1662: the view clears them. The module derives page 1 for a unit whose type has more than one page from loaded data, and a loaded save's bits are `PresentationLoad.pageBits`;
 - the camera, its position and the screen shake's offset;
 - the unit and the feature under the cursor (the hover unit), and the hot spots of the radar picture's blips;
 - the order mode the cursor is in, and the build placement's height;

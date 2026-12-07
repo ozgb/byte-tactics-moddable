@@ -168,10 +168,10 @@ again: a run from the file delivers no `input` lines, so its menus never start t
 `commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. No scenario is listed. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
-it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) are out of the trace and the view,
-so every run from the file has its scenario's `tick` rows. `view-speed` is listed: its speed keys ask the driver for the game speed
+it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
+so every run from the file has its scenario's `tick` rows: a page step is no command, and the run from the file stays on the page it started on without a row showing it. `view-speed` is listed: its speed keys ask the driver for the game speed
 (`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
-(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `ui-score-panel` is listed because its page steps (`.` at tick 200, then `,` and the NEXT and PREV buttons) write the build-menu page bits of `Unit.flags`, which no command carries: its run from the file stays on page 1 and differs in `units[1].flags` from tick 202 (#1662). `ui-dialogs` ends in the exit menu after tick
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 

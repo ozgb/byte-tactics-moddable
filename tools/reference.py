@@ -228,8 +228,6 @@ REPLAY_LEFT_OUT: dict[str, str] = {
                   "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1567)",
     "ui-message-keys": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the options menu's slider asks the driver "
                        "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1604)",
-    "ui-score-panel": "Unit.flags build-menu page bits (0x400000 and bits 23 to 25): the page steps write the unit's flags, "
-                      "which is no command, so the run from commands.txt stays on page 1 from tick 202 (#1662)",
 }
 COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {}
 EVENT_LOGS: dict[str, str | None] = {}

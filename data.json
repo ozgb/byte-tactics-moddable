@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T08:49:06+00:00",
+ "generated": "2026-12-07T09:49:06+00:00",
  "interfaces": 182,
  "core_pin": 64,
  "milestones": {
@@ -872,10 +872,10 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
+   "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": true,
+   "active": false,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
@@ -889,7 +889,7 @@
      "title": "Add: Frontend and dialogs spec for presentation",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/110",
-     "live": true
+     "live": false
     }
    ],
    "kit_active": false,

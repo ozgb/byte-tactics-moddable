@@ -1,0 +1,34 @@
+# Arm radar tower, solar collector, commander and kbots on The Pass: the in-game options turn the anti-alias off and the menu closes without Undo Changes, so the structures' pictures are made at their own size and the display list's `a` is on every structure item, with a frame stored before and after; 30 ticks.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 30
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+spawn 2 0 ARMRAD 600 260
+spawn 2 0 ARMSOLAR 680 340
+spawn 2 0 ARMPW 540 330
+spawn 2 0 ARMROCK 760 280
+spawn 2 0 ARMFLASH 500 260
+input 20 key down f2
+input 21 key up f2
+input 21.2 mouse move 61 248
+input 21.3 mouse left down 61 248
+input 21.4 mouse left up 61 248
+input 21.6 mouse move 61 291
+input 21.7 mouse left down 61 291
+input 21.8 mouse left up 61 291
+input 21.10 mouse move 200 246
+input 21.11 mouse left down 200 246
+input 21.12 mouse left up 200 246
+input 21.16 mouse move 61 392
+input 21.17 mouse left down 61 392
+input 21.18 mouse left up 61 392
+input 21.26 mouse move 62 434
+input 21.27 mouse left down 62 434
+input 21.28 mouse left up 62 434
+frames 20 28

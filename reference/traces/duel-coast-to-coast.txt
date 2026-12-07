@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/duel-coast-to-coast.txt
 game_seed 114
 crt_seed 1114
 view_seed 2114
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 3468cf71fd9ed89d 493bad4870010557 188439f0bcd59546
 2 9295a806aa901aa4 d15007d1b7f9a0d1 544d6fb5c4efd615
 3 f870f016ce3a13f1 580622bbfeb642c7 adc388bec4efd615

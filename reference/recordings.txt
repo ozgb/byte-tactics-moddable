@@ -234,6 +234,8 @@ b3c589b3833186bf93e3f99215bdaef95866edb2694a38b4606d7397c3e7596a  107408  refere
 aaee4f6e499993eea5b5565836147191b55bcee6cc324964f396441c2b010676  164356  reference/presentation/units-transport/scopes.txt.xz  recordings-aa
 d2111252b15e2b5b100244c24a557f4ddb8ed0c7b3e66538178581e7641d7a88  152012  reference/presentation/view-acid-plants/presentation.bin.xz  recordings-39c48a44a28a14a5
 34969d754eebe1f5b3450725c15432f79f9a352447ccc81350fc0bec1fe9b54a  24404  reference/presentation/view-acid-plants/scopes.txt.xz  recordings-39c48a44a28a14a5
+c39c7f44641888e6953244d1f3069df7661db221600b2fdef4eb8dd3e62d3922  4164  reference/presentation/view-anti-alias-off/presentation.bin.xz  recordings-4157d6cc08f08226
+3c5952708330e439468c8f77623f8cb38d75c71f91d4d2c7e2b87ce03125c7ac  2216  reference/presentation/view-anti-alias-off/scopes.txt.xz  recordings-4157d6cc08f08226
 fb0dfef497c2aaaec5b6d580dc80a920e23110015c0b4e7c38b4755746c27115  193620  reference/presentation/view-bars-builds/presentation.bin.xz  recordings-39c48a44a28a14a5
 8e84aefe3b3bc80a4db2101c2c213e2acf59b72b2f19f967ae84186400152e27  13796  reference/presentation/view-bars-builds/scopes.txt.xz  recordings-39c48a44a28a14a5
 12d594b779f2f0edc512a46b5cadd0879fbb2f9f800931e4bccdb63adc8343b8  2892  reference/presentation/view-defeat/presentation.bin.xz  recordings-39c48a44a28a14a5
@@ -254,6 +256,8 @@ fb0dfef497c2aaaec5b6d580dc80a920e23110015c0b4e7c38b4755746c27115  193620  refere
 c3d8b24d83e8a3f9b0cb758c5f49b38f2c54efdcb1bb277aca981abead893df7  8672  reference/presentation/view-pause-pieces/scopes.txt.xz  recordings-39c48a44a28a14a5
 53c58b35a893561a500dd47e8822e83aed1918f7a74492606dc73724029e4786  14708  reference/presentation/view-picture-again/presentation.bin.xz  recordings-39c48a44a28a14a5
 c4ca232f1f4cc6caf9593c2f5fcba4e449cebeb4d0cfdf88257b4ddba437dc05  2212  reference/presentation/view-picture-again/scopes.txt.xz  recordings-c494c47a0b417134
+ec7d16379fd4785d9133e01cff834daa684d02b6b9c042e4987434ccc36de4ce  4164  reference/presentation/view-shading-off/presentation.bin.xz  recordings-4157d6cc08f08226
+219777f33af0792dcc80f16a4072a312c28138a9eb2608c80312e5467c40b489  2220  reference/presentation/view-shading-off/scopes.txt.xz  recordings-4157d6cc08f08226
 a1df4177515b50490bd5b63b8da57e8136d9f530fe9c163843dbeda9030b00c0  5556  reference/presentation/view-shadow-again/presentation.bin.xz  recordings-39c48a44a28a14a5
 5bfda2803b106f62db5b1ad4cc3131d83abea9f919eddaf65f37274e8be9831c  2596  reference/presentation/view-shadow-again/scopes.txt.xz  recordings-c494c47a0b417134
 8caa6a53d4dcea2afc525512c7e08cb1dbc9511391ebb3c1670df7df765c7b20  4160  reference/presentation/view-shadows-off/presentation.bin.xz  recordings-39c48a44a28a14a5

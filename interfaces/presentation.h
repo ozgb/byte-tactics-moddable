@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 12
+#define PRESENTATION_VERSION_MINOR 13
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -299,7 +299,11 @@ enum DisplayModelDraw {
     // A kept picture with no shadow picture: the shadow is made from this item's pose.
     DISPLAY_MODEL_DRAW_NEW_SHADOW = 256,
     // With NEW_SHADOW: making the shadow took the kept picture's room, so the kept picture is made again from this item's pose.
-    DISPLAY_MODEL_DRAW_NEW_PICTURE = 512
+    DISPLAY_MODEL_DRAW_NEW_PICTURE = 512,
+    // A structure while the shading option is off: its pictures made since the option changed have no shading.
+    DISPLAY_MODEL_DRAW_NO_SHADING = 1024,
+    // A structure while the anti-alias option is off: its pictures made since the option changed are not anti-aliased.
+    DISPLAY_MODEL_DRAW_NO_ANTI_ALIAS = 2048
 };
 
 // What a model is drawn for (the kind of DisplayModelItem.key).

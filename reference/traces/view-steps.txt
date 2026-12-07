@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/view-steps.txt
 game_seed 5002
 crt_seed 6002
 view_seed 7002
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 c7d3e112483a3ae2 17d03ddd16afdaa5 bf01207ce748e0c4
 2 311c1e4b95f3ac86 fc84b1c4ab362cb2 78ae32bf032b47e2
 3 c5be002baa09f19e 92ec4069ce5fbf97 28fae698032b47e2

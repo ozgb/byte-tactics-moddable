@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/save-targets.txt
 game_seed 419
 crt_seed 1419
 view_seed 2419
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 a642e09302cc47f2 149b4957698d0c5e 45486b74ea97515e
 2 4d0ba06026a4c44d 6534337f2eea3630 afe63d2449a375c1
 3 b3db4664eddfcb34 2f230fa75fcc35f6 dc44465f49a375c1

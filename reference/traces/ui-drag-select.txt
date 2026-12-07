@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/ui-drag-select.txt
 game_seed 312
 crt_seed 1312
 view_seed 2312
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 e7bf30ff00d14b21 9e29d60dfef70601 d1413e0f8cbf5eaa
 2 1c5a1b70200475c0 dc9cb73b2ae16acc b1c8d829e9ba2cad
 3 3edb1084b01cea3d 175bae300f00ee5b 464f601aba7de875

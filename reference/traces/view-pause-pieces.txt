@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/view-pause-pieces.txt
 game_seed 5014
 crt_seed 6014
 view_seed 7014
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 bbfb879cb8fbcbbb 3fad1a5fb4eaeaa0 ff89a1b869a66346
 2 f3a044da96ee37f3 5e4675b1c6476b7f bf6adad53cb3955f
 3 cecf33a7a1519735 5bae2fc765e20623 25fb9c71e4264e16

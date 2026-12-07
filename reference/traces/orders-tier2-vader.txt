@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/orders-tier2-vader.txt
 game_seed 413
 crt_seed 1413
 view_seed 2413
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 dd0ca28f057cf5c7 3e593182f67c3fa5 7b5cfd727d2a663e
 2 2343a6a72df34fda 3529ca195aa699cd fd8ba8cf0e79bc79
 3 96161f9034e64c02 b5d4544be49cbd2b 0aa450e60e79bc79

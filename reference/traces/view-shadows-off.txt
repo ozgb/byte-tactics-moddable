@@ -1,11 +1,11 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 9401a0f0af2a34e977ee9106c9f1071de269263f
+commit d0e0c46fd79ddd3c113f6287edef97af572164ef
 scenario reference/scenarios/view-shadows-off.txt
 game_seed 319
 crt_seed 1319
 view_seed 2319
-fpu_control_word 0x9001F
+fpu_control_word 0xD001F
 1 8d0158af9e442a8e db513a5340b0ef96 10314604769db904
 2 ba5c6c4b745e8cf2 8041eb2e6c2b4fdf 53506025b0a88550
 3 371cd7c2e8249b90 1adcc7603c46980f fcd13279ee640870

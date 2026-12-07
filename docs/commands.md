@@ -643,6 +643,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
+| view-anti-alias-off | left out | has `input` lines: it needs the presentation |
 | view-bars-builds | left out | has `input` lines: it needs the presentation |
 | view-defeat | judged | - |
 | view-fleet | judged | - |
@@ -653,6 +654,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | view-overlays | left out | has `input` lines: it needs the presentation |
 | view-pause-pieces | left out | has `input` lines: it needs the presentation |
 | view-picture-again | left out | has `input` lines: it needs the presentation |
+| view-shading-off | left out | has `input` lines: it needs the presentation |
 | view-shadow-again | left out | has `input` lines: it needs the presentation |
 | view-shadows-off | left out | has `input` lines: it needs the presentation |
 | view-speed | left out | has `input` lines: it needs the presentation |

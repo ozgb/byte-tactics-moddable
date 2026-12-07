@@ -1034,6 +1034,8 @@ static void DrawPendingModel()
         RestorePicture(slot->picture, slot->pictureSize, &state->bitmap);
         ((CMemoryCache*)g_game->unitTable)->cur = (CacheChunk*)((char*)state->bitmap - 8);
     }
+    unsigned short oldVisual = g_game->visualFlags;
+    g_game->visualFlags = (unsigned short)((oldVisual & ~0x22) | (HasAttr(m->attrs, 'l') ? 0 : 0x20) | (HasAttr(m->attrs, 'a') ? 0 : 2));
     info->color = (unsigned char)m->colour;
     g_game->ticks = (int)s_tick;
     g_game->scrollX = (m->wx >> 16) - (m->x - 0x80);
@@ -1063,6 +1065,7 @@ static void DrawPendingModel()
         st->bitmap = nullptr;
         st->shadow = nullptr;
     }
+    g_game->visualFlags = oldVisual;
     info->color = oldColour;
     g_game->ticks = (int)oldTicks;
     g_game->scrollX = oldScrollX;

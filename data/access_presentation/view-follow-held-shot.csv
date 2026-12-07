@@ -8,11 +8,14 @@ Debris::ref2,game,LoadGetGafSequenceFrame,debris,0,
 Debris::ref2,presentation,DrawExplosions,debris,0,
 Debris::ref2,presentation,GetGafSequenceFrame,debris,0,
 Feature::animTable,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
+Feature::energy,presentation,DrawUnitInfoPanel,LoadFeatureType: realloc Feature,0,-
 Feature::flags16,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
 Feature::flagsHigh,presentation,DrawBattleFrame,LoadFeatureType: realloc Feature,1,
+Feature::flagsHigh,presentation,DrawUnitInfoPanel,LoadFeatureType: realloc Feature,0,-
 Feature::footprint,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
 Feature::footprintZ,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
 Feature::height,presentation,DrawBattleFrame,LoadFeatureType: realloc Feature,1,
+Feature::metal,presentation,DrawUnitInfoPanel,LoadFeatureType: realloc Feature,0,-
 Feature::shadowTable,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
 InitPlayerSlot: operator new unsigned char,los_radar,BuildFogTiles,InitPlayerSlot: operator new unsigned char,0,
 LoadBattleAssets: GameAllocIgnoreTag Economy region,economy,EconomyUnitAccount,LoadBattleAssets: GameAllocIgnoreTag Economy region,0,
@@ -306,6 +309,7 @@ cells,presentation,DrawBattleFrame,cells,1,
 count_1491b,presentation,DrawExplosions,count_1491b,1,
 features,presentation,BlitFeatureGaf,features,1,
 features,presentation,DrawBattleFrame,features,1,
+features,presentation,DrawUnitInfoPanel,features,0,-
 flags_38d75,game,MainFrameTick,flags_38d75,1,
 flags_38d75,presentation,UpdateCdCategoryByActivity,flags_38d75,1,
 g_explodedPieces,presentation,DrawExplosions,g_explodedPieces,1,

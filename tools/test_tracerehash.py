@@ -712,6 +712,12 @@ class SelectionTest(unittest.TestCase):
             for phase, value in got.items():
                 self.assertEqual(value, self.trace[(24, phase)], (bit, phase))
 
+    def test_the_bits_beside_the_page_bits_change_the_rows(self):
+        for bit in (0x200000, 0x4000000):
+            got = self.rows_with_flags(bit)
+            for phase in ("units", "tick"):
+                self.assertNotEqual(got[phase], self.trace[(24, phase)], (bit, phase))
+
     def test_the_debug_bits_change_no_row(self):
         self.assertEqual(int(dict(self.blocks[(24, "tick")])["game.endGameFlags"], 16) & 3, 0)
         for bit in (1, 2):

@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-07T09:49:06+00:00",
- "interfaces": 182,
+ "generated": "2026-12-07T10:49:08+00:00",
+ "interfaces": 183,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 96,
+   "done": 97,
    "total": 98
   },
   "180": {
@@ -751,36 +751,36 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 180,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1287,
     "title": "Spec: Write the battle view spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 113,
      "title": "Implementer: impl/presentation-battle",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/113",
-     "live": true
+     "live": false
     },
     {
      "number": 96,
      "title": "Spec: Battle view of the presentation module",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/96",
-     "live": true
+     "live": false
     }
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "open",
+   "spec_state": "merged",
    "kit_deps": {
     "total": 15,
     "open": []
@@ -842,14 +842,7 @@
     "total": 6,
     "open": []
    },
-   "blocked_by": [
-    {
-     "number": 1287,
-     "title": "Spec: Write the battle view spec for btm",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-     "claimed": true
-    }
-   ],
+   "blocked_by": [],
    "progress": {
     "source-review": {
      "head": "ee430a8",
@@ -1053,12 +1046,6 @@
   "claimed": false,
   "blocked_by": [
    {
-    "number": 1287,
-    "title": "Spec: Write the battle view spec for btm",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1287",
-    "claimed": true
-   },
-   {
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
@@ -1074,8 +1061,9 @@
  },
  "presentation_size": {
   "total": 1430,
-  "merged": 137,
+  "merged": 519,
   "parts": [
+   "battle",
    "sound"
   ]
  },

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T10:49:08+00:00",
+ "generated": "2026-12-07T11:49:16+00:00",
  "interfaces": 183,
  "core_pin": 64,
  "milestones": {
@@ -823,7 +823,7 @@
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -897,7 +897,7 @@
      "number": 1288,
      "title": "Spec: Write the in-game interface spec for btm",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-     "claimed": false
+     "claimed": true
     }
    ],
    "progress": {
@@ -1049,7 +1049,7 @@
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": false
+    "claimed": true
    },
    {
     "number": 1289,

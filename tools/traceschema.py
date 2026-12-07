@@ -259,7 +259,7 @@ HEAP_TYPES: list[tuple[str, str]] = [
 
 MASKS: dict[tuple[str, int], tuple[int, str]] = {
     ("ExplodedPiece", 0x28): (0x3F, "bits 6 to 31 are never written; StartExplodePiece copies them from an uninitialised stack header"),
-    ("Unit", 0x110): (0xFC3FFF2F, "bit 0x10 is the selection and bits 6 and 7 (selectState) its visit mark, and bit 0x400000 (the build menu rather than the orders) and bits 23 to 25 (its page) the build menu, view state: presentation sets and reads them, and the tick only clears the selection"),
+    ("Unit", 0x110): (0xFC3FFF2F, "bit 0x10 is the selection and bits 6 and 7 (selectState) its visit mark, and bit 22 (the build menu rather than the orders) and bits 23 to 25 (its page) the build menu, view state: presentation sets and reads them, and the tick only clears the selection"),
     ("Order", 0x42): (0xFFDFFFFF, "bit 0x200000 is set by DrawWeaponCoverage (markers.cpp:564) and read only there (markers.cpp:556)"),
     ("UnitMotion", 0x2E): (0x07, "bits 3 to 7 are never written; the constructor sets mode and flag (order_list.cpp:2096)"),
     ("AiSearchGoal", 0x64): (0x0B, "bits 4 to 7 are never written; bit 2 is unset by the constructor and read only after SerializeNetUnitState writes it"),

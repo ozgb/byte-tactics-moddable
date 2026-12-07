@@ -648,6 +648,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | view-defeat | judged | - |
 | view-fleet | judged | - |
 | view-fog-edges | left out | has `input` lines: it needs the presentation |
+| view-follow-held-shot | left out | has `input` lines: it needs the presentation |
 | view-follow-structure | left out | has `input` lines: it needs the presentation |
 | view-los-off-shots | judged | - |
 | view-mars-burn | judged | - |

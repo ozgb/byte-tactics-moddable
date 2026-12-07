@@ -818,6 +818,7 @@ FRAMES_FIRST_STORED = (
     ("ui-held-timers",),
     ("view-picture-again", "view-shadows-off"),
     ("view-anti-alias-off", "view-shading-off"),
+    ("view-follow-held-shot",),
 )
 
 

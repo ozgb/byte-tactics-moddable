@@ -117,11 +117,6 @@ Crossings left during play, each waiting on another decision:
   draws the whole map and turns them back on with a second `RecalculateLineOfSight`. A presentation that draws from the
   view (#1052) needs neither. It also clears and restores the clock, bit 6 of `uiOptionFlags`, a view bit, but by
   assignment, which the mask cannot bound, so the table lists that write too.
-- `DispatchOrdersPanelPageFlags` and `StepBuildMenuPageBack` (control_panel.cpp) write the build-menu page bits of
-  `Unit.flags`: bit 0x400000, the build menu rather than the orders, and the page number. Only presentation reads
-  them, but the trace still hashes them, since the mask covers only the selection bits (0x10 and 0xc0). `InitUnitFromType`
-  (units.cpp) sets them too, for every builder with more than one menu page, so a mask would change nearly every
-  trace. A run played from its command log (`docs/commands.md`, section 2.2) that steps the build menu's pages differs on them: `ui-score-panel` is in `REPLAY_LEFT_OUT` for that (#1662).
 - The selection (`Unit.flags` bit 0x10, its visit mark `selectState` and the other selection fields) is written by
   the selection functions of selection.cpp; #1050 and #1132 take the two bit fields out of the judged state ("The
   selection" below).
@@ -205,7 +200,7 @@ covers the save and load code as it covers the tick's.
 The selection is view state (#1047, decided by the human on 2026-11-24), though it is a bit of the simulation's unit
 record: `selected`, bit 0x10 of `Unit.flags` (+0x110). It stays there in this repository, as 3.1c lays it out; moving
 it is work for the re-implementation. The trace masks it out of the `Unit` table (`tools/traceschema.py`, mask
-0xffffff2f, with the visit mark below), so no row hashes it (the phase rows, `world` and the end-of-tick `tick` row), and two runs that differ
+0xfc3fff2f, with the visit mark and the build menu's page bits below), so no row hashes it (the phase rows, `world` and the end-of-tick `tick` row), and two runs that differ
 only in what is selected have equal traces. The save keeps the bit as 3.1c writes it. What a presentation is judged on
 is the UI log's `select` record (`docs/ui-log.md`), and the group command a click sends carries its units
 (`OrdersGroupCommand`), so the simulation never needs the selection to carry out an order.
@@ -222,7 +217,7 @@ Who touches the bit:
 - The harness reads it for the UI log's `select` record.
 
 Bits 6 and 7 of `Unit.flags` (`selectState`) are the selection's visit mark: the units that focusing the next unit has
-visited. They are view state for the same reason, and the trace masks them too (mask 0xffffff2f, #1132). Without the
+visited. They are view state for the same reason, and the trace masks them too (#1132). Without the
 mask, each `ui-` scenario played from its command log (`docs/commands.md`, section 2.2) differed from its own run in
 them alone: the run from the log replays the commands, not the clicks that set the mark.
 
@@ -231,6 +226,15 @@ Who touches the visit mark:
   `FindNextUnmarkedLocalUnit`, `FocusNextLocalUnit` and `FocusCommander` (selection.cpp). The view leaves it out of
   `ViewUnit.flags` (`docs/view.md`, view 2.1).
 - Game logic writes it once, and reads it nowhere: `LoadUnit` (unit_save.cpp) restores it from the save.
+
+Bit 0x400000 of `Unit.flags` (the build menu rather than the orders) and bits 23 to 25 (the build menu's page number) are
+view state as well, and the trace masks them too (mask 0xfc3fff2f, #1662). The page steps and the orders panel's dispatch
+(`DispatchOrdersPanelPageFlags`, `StepBuildMenuPage`, `StepBuildMenuPageBack` and `OpenBuildMenuPage`, control_panel.cpp)
+write them, and so does the first page of a builder with more than one menu page (`InitUnitFromType`, units.cpp); only
+presentation reads them, and the tick never does. 3.1c never sends a page step to the other players, so each machine's bits are
+its own, and no command carries them: a run played from its command log that steps the build menu's pages stays on the page it
+started on, and equals its scenario's own run because the trace leaves them out. The view clears them from `ViewUnit.flags`
+(`docs/view.md`), as it clears the selection and the visit mark.
 
 ## The debug bits of endGameFlags
 

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09T18:54:19+00:00",
- "interfaces": 184,
+ "generated": "2026-12-09T19:58:05+00:00",
+ "interfaces": 185,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -1091,13 +1091,6 @@
    "number": 1669,
    "title": "Kit: the type of a factory's queued build is not in the view",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1669",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1670,
-   "title": "Kit: the gate rejects the stamp of a speech line in a frame of several steps",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1670",
    "claimed": true,
    "blocked_by": []
   },

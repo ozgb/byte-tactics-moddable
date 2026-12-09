@@ -228,6 +228,10 @@ REPLAY_LEFT_OUT: dict[str, str] = {
                   "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1567)",
     "ui-message-keys": "PlayerView.gameSpeed and effectiveGameSpeed in the view row: the options menu's slider asks the driver "
                        "(InterfaceCalls.Speed), which is no command, so the run from commands.txt keeps the speed 10 (#1604)",
+    "view-follow-structure": "PlayerView.followShot, followHold, followX, followY and followZ in the view row: the key that has the "
+                             "camera follow a unit is no command, so in the run from commands.txt no shot is followed (#1671)",
+    "view-follow-held-shot": "PlayerView.followShot, followHold, followX, followY and followZ in the view row: the key that has the "
+                             "camera follow a unit is no command, so in the run from commands.txt no shot is followed (#1671)",
 }
 COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {}
 EVENT_LOGS: dict[str, str | None] = {}

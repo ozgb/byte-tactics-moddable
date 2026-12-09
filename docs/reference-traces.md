@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v95` is the fixed target for anyone writing a new
+The git tag `reference-traces-v96` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v95`**.
+code as a base. This page names the current tag: **`reference-traces-v96`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v95`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v95
+git checkout reference-traces-v96
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v95`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v96`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -232,7 +232,8 @@ the kit `interfaces-v180`, on the commit of `reference-traces-v91`, pairs with i
 the kit `interfaces-v181`, on the commit of `reference-traces-v92`, pairs with it,
 the kit `interfaces-v182`, on the commit of `reference-traces-v93`, pairs with it,
 the kit `interfaces-v183`, on the commit of `reference-traces-v94`, pairs with it,
-and those from the next `interfaces` tag after v183 pair with `reference-traces-v95`, until the next `reference-traces` tag.
+the kits `interfaces-v184` and `interfaces-v185`, on the commits of `reference-traces-v95` and after it, pair with it,
+and those from the next `interfaces` tag after v185 pair with `reference-traces-v96`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -585,6 +586,7 @@ and those from the next `interfaces` tag after v183 pair with `reference-traces-
 - `reference-traces-v93` (#1623), recorded from `record/1623` (d0e0c46fd: `record/1614-3`, the commit v92 names, with #1650's reference commit): the 134 scenarios of v92 and two that show the draw options of a structure's picture: `view-shading-off` and `view-anti-alias-off` (the options menu's Shading and Anti-Alias buttons, with a frame stored before and after the click), with their digests, UI logs, sound logs, events, interface command logs, display digests, display lists, presentation recordings, frames and views. The display list marks a `model` item with `s` by `l` while the shading option is off and by `a` while the anti-alias option is off, on every such item and not only on those that make a picture (`docs/display-log.md`); with both options on, every stored list is that of v92. The presentation interface 1.13 gains `DISPLAY_MODEL_DRAW_NO_SHADING` and `DISPLAY_MODEL_DRAW_NO_ANTI_ALIAS`. Each stored trace has a new `commit` line, and `fpu_control_word 0xD001F` for `0x9001F` (the recording machine's x87 control word, both of which pass). Every other stored line of the 134 scenarios, and their saves (kept as stored), UI logs, sound logs, events, interface commands, display digests, display lists, frames, views, setup logs and recordings, are those of v92. The core gate's raster vectors gain the two new scenarios, `view-shading-off` held out (`data/raster_heldout.csv`); its other vectors are those of v92. Its kit is the next `interfaces` tag after v181.
 - `reference-traces-v94` (#1662), recorded from `record/1662` (d5251977f: `record/1623`'s d0e0c46fd, the commit v93 names, with the reference commit that masks the build menu's page bits): the 136 scenarios of v93. The build menu's bit and its page, bits 22 to 25 of a unit's `flags` (the bit that says the unit shows its build menu rather than its orders, and the page number), are view state like the selection and its visit mark: only the presentation reads them, the tick never does, and no command carries a page step, so a run played from its command log stays on the page it started on. The `Unit` table's mask on `flags` is now 0xfc3fff2f (`data/trace_schema.json`), so no row hashes them, and `ui-score-panel` played from its command log gives its own traces. The view already left them out, so the `view` column of every stored trace, the views and the presentation recordings are those of v93. The digest and `state` columns change at every tick in 130 of the 136 scenarios (the units that start with a build menu of more than one page have the bits set), and stay as they were in the six mission scenarios `mission-defeat`, `mission-defeat-all-units`, `mission-defeat-of-type`, `mission-defeat-passes-x`, `mission-radius` and `mission-victory`; each stored trace has a new `commit` line. Every other stored line, and the saves (kept as stored: the re-made ones decode equal), UI logs, sound logs, events, interface commands, display digests, display lists, frames, views, setup logs and recordings, are those of v93, as are the core gate's vectors but for the `hash` group: its `rows` results change in seven vectors (`edges-economy-targeting-200`, `orders-attack-nomove-1`, `orders-air-fights-700`, `orders-guard-attacked-300`, `meteors-earthquake-102`, `blocks-reordered` and `pathfinder-no-section-17`), since a row hashes the dump with the schema's mask, and the other vectors and groups are those of v93. The trace format is still `bt-trace 10`. Its kit is the next `interfaces` tag after v182.
 - `reference-traces-v95` (#1597), recorded from `record/1662` (d5251977f: the commit v94 names, with no reference change of its own): the 137 scenarios, the 136 of v94 and `view-follow-held-shot` (a selected Big Bertha followed by the camera fires one shell: the camera follows the shell, then stays where it lands for the shell's hold time, 150 ticks and 4 frames), with its digests, UI log, sound log, events, display digest, presentation recording, frames, views, display list and interface command log. The other scenarios' stored files are those of v94, and the three saves are kept as stored (the re-made ones decode equal). The core gate's raster vectors gain `view-follow-held-shot`, not held out; its other vectors are those of v94. Its kit is the next `interfaces` tag after v183.
+- `reference-traces-v96` (#1669, #1671): the 137 scenarios of v95. View 3.2 fills `ViewOrder.buildDefIndex` for every order with flag 0x100 (a factory's queued build, a stockpile order) and adds `followShot`, `followHold`, `followX`, `followY` and `followZ` to `PlayerView`, the point the camera follows while it follows a shot (`docs/view.md`), so `sizeof(PlayerView)` is 17393816. Recorded from `record/1669` (317bcf2f7: d5251977f, the commit v95 names, with the view 3.2 fill alone). Each stored trace has new digest and `view` columns and a new `commit` line, with the same `state` column; every stored view and presentation recording is new and the three saves are re-made. Their other stored data (UI, sound, event, command, display and setup logs, display lists, frames) is that of v95, as are the core gate's vectors. Its kit is the next `interfaces` tag after v185.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

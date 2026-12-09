@@ -171,7 +171,7 @@ its records judged, its traces are reported as `left` and not judged, and an ent
 it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
 so every run from the file has its scenario's `tick` rows: a page step is no command, and the run from the file stays on the page it started on without a row showing it. `view-speed` is listed: its speed keys ask the driver for the game speed
 (`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
-(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `ui-dialogs` ends in the exit menu after tick
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `view-follow-structure` and `view-follow-held-shot` are listed because the key that has the camera follow a unit is no command: the run from the file follows no shot, so its `view` row differs in `PlayerView.followShot`, `followHold`, `followX`, `followY` and `followZ` from the first tick a followed unit fires, with the same `tick` rows. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 

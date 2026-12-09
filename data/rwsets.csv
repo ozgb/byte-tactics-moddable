@@ -49531,6 +49531,16 @@ address,function,file,kind,target
 ,FillFeatures,src/harness/view_fill.cpp,function,
 ,FillFeatures,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,FillFeatures,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
+,FillFollow,src/harness/view_fill.cpp,call,R16
+,FillFollow,src/harness/view_fill.cpp,call,RI32
+,FillFollow,src/harness/view_fill.cpp,call,RRef
+,FillFollow,src/harness/view_fill.cpp,field_write,PlayerView::followHold
+,FillFollow,src/harness/view_fill.cpp,field_write,PlayerView::followShot
+,FillFollow,src/harness/view_fill.cpp,field_write,PlayerView::followX
+,FillFollow,src/harness/view_fill.cpp,field_write,PlayerView::followY
+,FillFollow,src/harness/view_fill.cpp,field_write,PlayerView::followZ
+,FillFollow,src/harness/view_fill.cpp,function,
+,FillFollow,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
 ,FillFormat,src/host/win32/sound.cpp,field_read,WAVEFORMATEX::nBlockAlign
 ,FillFormat,src/host/win32/sound.cpp,field_write,WAVEFORMATEX::cbSize
 ,FillFormat,src/host/win32/sound.cpp,field_write,WAVEFORMATEX::nAvgBytesPerSec
@@ -49813,6 +49823,7 @@ address,function,file,kind,target
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_poolCount@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_units@src/harness/view_fill.cpp
 ,FillUnits,src/harness/view_fill.cpp,global_read,s_viewer@src/harness/view_fill.cpp
+,FillWorld,src/harness/view_fill.cpp,call,FillFollow
 ,FillWorld,src/harness/view_fill.cpp,call,R16
 ,FillWorld,src/harness/view_fill.cpp,call,R32
 ,FillWorld,src/harness/view_fill.cpp,call,RI32

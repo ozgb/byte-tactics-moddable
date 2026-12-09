@@ -243,15 +243,24 @@ class Stamps(unittest.TestCase):
     def test_sound_stamp_is_the_frame_tick_or_the_one_before_and_sh_is_not_compared(self) -> None:
         for stored, got in ((10, 10), (9, 10)):
             self.assertIsNone(self.judged(stored, got, "sound"), (stored, got))
-        for stored, got in ((10, 60), (8, 9), (0, 10)):
+        for stored, got in ((10, 60), (8, 9), (0, 60)):
             self.assertIsInstance(self.judged(stored, got, "sound"), gate.Difference, (stored, got))
 
-    def test_sound_stamp_is_the_first_frame_at_or_after_it_across_a_frame_of_several_ticks(self) -> None:
+    def test_sound_stamp_is_the_first_frame_at_or_after_or_strictly_after_it_across_a_frame_of_several_ticks(self) -> None:
         listing = SYNTHETIC.replace("frame 1 0 0 aa", "frame 1 3 3 aa").replace("frame 2 1 1 aa", "frame 2 6 3 aa")
-        for stored, got in ((4, 6), (5, 6), (6, 6), (1, 3)):
+        for stored, got in ((4, 6), (5, 6), (6, 6), (1, 3), (3, 6)):
             self.assertIsNone(self.judged(stored, got, "sound", listing), (stored, got))
-        for stored, got in ((2, 6), (3, 6), (4, 3), (4, 7)):
+        for stored, got in ((2, 6), (4, 3), (4, 7), (6, 3)):
             self.assertIsInstance(self.judged(stored, got, "sound", listing), gate.Difference, (stored, got))
+
+    def test_the_stamp_strictly_after_adds_nothing_for_a_frame_of_one_tick(self) -> None:
+        frames = set(range(8))
+        for want in range(10):
+            for have in range(10):
+                before = any(f in frames and want in (f, f - 1) and have in (f, f - 1) for f in (want, want + 1, have, have + 1))
+                after = gate.stamp_accepted(want, have, frames, carried=True)
+                self.assertEqual(before or have == min((f for f in frames if f >= want), default=None), after, (want, have))
+                self.assertEqual(before, gate.stamp_accepted(want, have, frames), (want, have))
 
     def test_input_stamp_is_not_carried_across_a_frame_of_several_ticks(self) -> None:
         listing = SYNTHETIC.replace("frame 1 0 0 aa", "frame 1 3 3 aa").replace("frame 2 1 1 aa", "frame 2 6 3 aa")

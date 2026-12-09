@@ -1,8 +1,8 @@
 """Writes data.json for the clean-room progress page: one conduit per module, from this repo to ozgb/btm."""
 
-import base64
 import json
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -55,11 +55,57 @@ SUBSYSTEMS = [
 ]
 
 
+# Without a gh of its own, the sandbox reaches GitHub through the broker. The broker allows `gh pr`,
+# `gh issue` and `gh-safe` for these repositories but not `gh api`, so nothing below uses `gh api`.
+GH = ["gh"] if shutil.which("gh") else ["bwai-outside", "gh"]
+# ozgb/btm is public; a bare clone answers what its contents API would.
+BTM_CACHE = Path.home() / ".cache" / "progress-btm.git"
+ISSUES = {}
+
+
 def gh(*args):
-    out = subprocess.run(["gh", *args], capture_output=True, text=True)
+    args = list(args)
+    if "-R" in args:  # the broker's rules match `gh <noun> -R <repo> <verb>`, so -R goes right after the noun
+        i = args.index("-R")
+        args = [args[0], *args[i:i + 2], *args[1:i], *args[i + 2:]]
+    out = subprocess.run([*GH, *args], capture_output=True, text=True)
     if out.returncode:
         return None
     return json.loads(out.stdout) if out.stdout.strip() else None
+
+
+def btm_sync():
+    if not BTM_CACHE.is_dir():
+        BTM_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["git", "clone", "-q", "--bare", "--filter=blob:none", f"https://github.com/{BTM}.git",
+                        str(BTM_CACHE)], check=True)
+    subprocess.run(["git", "-C", str(BTM_CACHE), "fetch", "-q", "origin", "+refs/heads/main:refs/heads/main"],
+                   check=True)
+
+
+def btm_tree(path=""):
+    out = subprocess.run(["git", "-C", str(BTM_CACHE), "ls-tree", "main", *([path + "/"] if path else [])],
+                         capture_output=True, text=True, check=True).stdout
+    return [{"type": "dir" if meta.split()[1] == "tree" else "file", "name": name.rsplit("/", 1)[-1]}
+            for meta, name in (line.split("\t", 1) for line in out.splitlines())]
+
+
+def issue_rec(n):
+    """One issue of HERE in the shape the REST API gives, which the rest of this file reads."""
+    if n not in ISSUES:
+        i = gh("issue", "view", str(n), "-R", HERE, "--json", "number,title,state,assignees,labels,url")
+        ISSUES[n] = i and {"number": i["number"], "title": i["title"], "state": i["state"].lower(),
+                           "html_url": i["url"], "assignees": i["assignees"], "labels": i["labels"]}
+    return ISSUES[n]
+
+
+def linked(verb, issue):
+    """Issues that `gh-safe <verb> <issue>` lists, or None when it cannot say."""
+    out = subprocess.run(["gh-safe", "-R", HERE, verb, str(issue)], capture_output=True, text=True)
+    if out.returncode:
+        return None
+    recs = [issue_rec(int(m.group(1))) for m in re.finditer(r"^#(\d+) ", out.stdout, re.M)]
+    return None if None in recs else recs
 
 
 def ts(s):
@@ -79,11 +125,11 @@ def trusted_poster(comment):
 
 
 def comments(issue):
-    out = subprocess.run(["gh", "api", f"repos/{HERE}/issues/{issue}/comments?per_page=100", "--paginate",
-                          "--jq", ".[] | @json"], capture_output=True, text=True)
-    if out.returncode:
+    got = gh("issue", "view", str(issue), "-R", HERE, "--json", "comments")
+    if got is None:
         return None
-    return [json.loads(line) for line in out.stdout.split("\n") if line.strip()]
+    return [{"created_at": c["createdAt"], "html_url": c["url"], "body": c["body"],
+             "author_association": c["authorAssociation"]} for c in got["comments"]]
 
 
 def progress_line(text, part):
@@ -123,7 +169,7 @@ def progress(issue, part):
 
 
 def blockers(issue):
-    deps = gh("api", f"repos/{HERE}/issues/{issue}/dependencies/blocked_by")
+    deps = linked("blocked-by", issue)
     if deps is None:
         return None
     return [{"number": d["number"], "title": d["title"], "url": d["html_url"], "claimed": bool(d["assignees"]),
@@ -136,10 +182,10 @@ def still_open(deps):
 
 
 def spec_pin(name):
-    meta = gh("api", f"repos/{BTM}/contents/specs/{name}")
-    if meta is None:
+    shown = subprocess.run(["git", "-C", str(BTM_CACHE), "show", f"main:specs/{name}"], capture_output=True, text=True)
+    if shown.returncode:
         return None
-    text = base64.b64decode(meta["content"]).decode()
+    text = shown.stdout
     pins = [int(n) for n in re.findall(r"interfaces-v(\d+)", text)]
     return max(pins) if pins else 0
 
@@ -148,12 +194,13 @@ def main(out):
     now = datetime.now(timezone.utc)
     prs = gh("pr", "list", "-R", BTM, "--state", "all", "--limit", "200",
              "--json", "number,headRefName,state,isDraft,updatedAt,title,url") or []
-    specs = {e["name"] for e in gh("api", f"repos/{BTM}/contents/specs") or []}
-    dirs = {e["name"] for e in gh("api", f"repos/{BTM}/contents") or [] if e["type"] == "dir"}
+    btm_sync()
+    specs = {e["name"] for e in btm_tree("specs")}
+    dirs = {e["name"] for e in btm_tree() if e["type"] == "dir"}
     milestones = {}
     for n in (2, 180):
-        s = gh("api", f"repos/{HERE}/issues/{n}", "--jq", ".sub_issues_summary") or {}
-        milestones[str(n)] = {"done": s.get("completed", 0), "total": s.get("total", 0)}
+        subs = linked("sub-issues", n) or []
+        milestones[str(n)] = {"done": sum(i["state"] == "closed" for i in subs), "total": len(subs)}
     recordings_route = (gh("issue", "view", "1209", "-R", HERE, "--json", "state") or {}).get("state") == "CLOSED"
     tag = subprocess.run(["git", "-C", str(ROOT), "tag", "-l", "interfaces-v*", "--sort=-v:refname"],
                          capture_output=True, text=True).stdout.split()
@@ -232,7 +279,7 @@ def main(out):
     for pid, label, issue, slug, btm_dir, gate in PRESENTATION:
         if gate not in gates:
             closed = (gh("issue", "view", str(gate), "-R", HERE, "--json", "state") or {}).get("state") == "CLOSED"
-            parts = [] if closed else gh("api", f"repos/{HERE}/issues/{gate}/sub_issues") or []
+            parts = [] if closed else linked("sub-issues", gate) or []
             # Work on the gate happens in this repo, so it is lit from the gate's own parts.
             working = [p for p in parts if p["state"] == "open" and p["assignees"]]
             done = sum(p["state"] == "closed" for p in parts)
@@ -281,7 +328,7 @@ def main(out):
     shown = part_issues | {WHOLE_GAME} | {d["number"] for r in rows for d in (r.get("kit_deps") or {}).get("open", [])}
     loose = [{"number": i["number"], "title": i["title"], "url": i["html_url"], "claimed": bool(i["assignees"]),
               "blocked_by": still_open(blockers(i["number"]))}
-             for i in gh("api", f"repos/{HERE}/issues/1284/sub_issues?per_page=100") or []
+             for i in linked("sub-issues", 1284) or []
              if i["state"] == "open" and i["number"] not in shown
              and "parked" not in [label["name"] for label in i["labels"]]]
     merged = [r["id"] for r in rows if r["id"] in SIZES and r["impl"] in ("built", "building")]

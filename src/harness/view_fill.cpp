@@ -13,6 +13,9 @@ enum {
     GAME_PLAYER_INDEX = 0x2a43,
     GAME_PROJECTILE_COUNT = 0x141f3,
     GAME_PROJECTILES = 0x141f7,
+    GAME_TRACKED = 0x142f7,
+    GAME_TRACKED_POS = 0x1433f,
+    GAME_TRACKED_HOLD = 0x1434b,
     GAME_SPOT_ENTRIES = 0x1420b,
     GAME_FEATURE_COUNT = 0x14253,
     GAME_GRAVITY = 0x14263,
@@ -155,6 +158,7 @@ enum {
     ORDER_CREATED = 0x46,
     ORDER_NEXT = 0x4a,
     ORDER_CHAIN_LIMIT = 4096,
+    ORDER_BUILD_COUNT = 0x100,
     ORDER_WEAPON_BUILD = 0x80000,
     ORDER_TARGET_SHOWN = 0x8
 };
@@ -423,6 +427,23 @@ static int UnitDrawn(const unsigned char* unit, const unsigned char* def)
     return InSightAt(x, y, z);
 }
 
+static void FillFollow(PlayerView* v)
+{
+    const unsigned char* shot = RRef(s_game, GAME_TRACKED);
+    unsigned hold = R16(s_game, GAME_TRACKED_HOLD);
+    if (hold != 0) {
+        v->followHold = (unsigned short)hold;
+        v->followX = RI32(s_game, GAME_TRACKED_POS);
+        v->followY = RI32(s_game, GAME_TRACKED_POS + 4);
+        v->followZ = RI32(s_game, GAME_TRACKED_POS + 8);
+    } else if (shot != 0) {
+        v->followShot = 1;
+        v->followX = RI32(shot, PROJECTILE_X);
+        v->followY = RI32(shot, PROJECTILE_X + 4);
+        v->followZ = RI32(shot, PROJECTILE_X + 8);
+    }
+}
+
 static void FillWorld(PlayerView* v)
 {
     const unsigned char* mission = RRef(s_game, GAME_MISSION);
@@ -444,6 +465,7 @@ static void FillWorld(PlayerView* v)
     v->playHeight = R32(s_game, GAME_PLAY_HEIGHT);
     v->gameSpeed = R16(s_game, GAME_SPEED);
     v->effectiveGameSpeed = R16(s_game, GAME_EFFECTIVE_SPEED);
+    FillFollow(v);
     v->seaLevel = s_game[GAME_SEA_LEVEL];
     v->windX = RI32(s_game, GAME_WIND_X);
     v->windZ = RI32(s_game, GAME_WIND_Z);
@@ -556,7 +578,7 @@ static void FillOrderRows(ViewOrder* rows, unsigned* flagRows, const unsigned ch
     unsigned n;
     for (n = 0; n < count; n++) {
         rows[n].kind = order[ORDER_KIND];
-        if ((ViewHostOrderDrawMask(order[ORDER_KIND]) & 1) != 0)
+        if ((ViewHostOrderDrawMask(order[ORDER_KIND]) & 1) != 0 || (R32(order, ORDER_FLAGS) & ORDER_BUILD_COUNT) != 0)
             rows[n].buildDefIndex = R16(order, ORDER_ID);
         rows[n].target = (unsigned short)UnitIdPlusOne(UnitOf(RRef(order, ORDER_TARGET)));
         rows[n].count = (unsigned short)R32(order, ORDER_COUNT);

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T10:31:01+00:00",
+ "generated": "2026-12-09T11:32:10+00:00",
  "interfaces": 184,
  "core_pin": 64,
  "milestones": {
@@ -845,10 +845,10 @@
    "blocked_by": [],
    "progress": {
     "source-review": {
-     "head": "9c75e31",
-     "round": 78,
-     "at": "2026-12-07T12:16:16Z",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7481721912"
+     "head": "bcbf606",
+     "round": 79,
+     "at": "2026-12-09T11:11:43Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7549098592"
     },
     "completeness": {
      "head": "9c75e31",
@@ -1056,6 +1056,18 @@
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
     "claimed": false
+   },
+   {
+    "number": 1669,
+    "title": "Kit: the type of a factory's queued build is not in the view",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1669",
+    "claimed": true
+   },
+   {
+    "number": 1671,
+    "title": "Kit: the position of a followed shot while it is out of sight",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1671",
+    "claimed": true
    }
   ]
  },
@@ -1072,21 +1084,21 @@
    "number": 1669,
    "title": "Kit: the type of a factory's queued build is not in the view",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1669",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   },
   {
    "number": 1670,
    "title": "Kit: the gate rejects the stamp of a speech line in a frame of several steps",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1670",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   },
   {
    "number": 1671,
    "title": "Kit: the position of a followed shot while it is out of sight",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1671",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   }
  ]

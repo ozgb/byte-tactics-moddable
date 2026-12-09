@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T11:32:10+00:00",
+ "generated": "2026-12-09T18:54:19+00:00",
  "interfaces": 184,
  "core_pin": 64,
  "milestones": {
@@ -817,7 +817,7 @@
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1288,
@@ -827,6 +827,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 116,
+     "title": "Implementer: impl/presentation-interface",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/116",
+     "live": true
+    },
     {
      "number": 99,
      "title": "Add: In-game interface spec for presentation",

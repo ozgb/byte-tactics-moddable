@@ -80,7 +80,7 @@ do not create or grow them.
   one, starts where the region below it ends. The presentation memory, when the manifest has one, starts where the view ends, and the last region ends the memory: its base plus its size equals
   `memory_pages * 65536`. The load data's bytes are read-only: the class word table at its
   start, then the load data (section 7.1). The view region is where the host puts the `PlayerView` of a frame
-  for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 17393800 bytes,
+  for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 17393816 bytes,
   which the 266 pages hold, with or without a state block (and so with or without a core: its place does not depend on
   `block_base`). The host writes it before each frame, and a module reads it and never writes it.
   The presentation memory is the 64 MiB that only the presentation module reads and writes (section 17): the host never writes it, no other module touches it, and the module allocates inside it itself, since the ABI gives it no heap.

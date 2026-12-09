@@ -4,7 +4,7 @@
 // Major version of the view, changed when a field moves, changes size or goes away.
 #define VIEW_VERSION_MAJOR 3
 // Minor version of the view, changed when a field is added in space the block left unused or after its last member, a field drops bits, or a field that held the wrong value is corrected.
-#define VIEW_VERSION_MINOR 1
+#define VIEW_VERSION_MINOR 2
 
 // The players a match can have; index 10, no player, never has a row.
 #define VIEW_MAX_PLAYERS 10
@@ -320,7 +320,7 @@ struct ViewOrder {
     unsigned char kind;
     // Unused, zero.
     unsigned char reserved;
-    // The unit definition the order builds; zero for another kind.
+    // The unit definition a build order builds, or the weapon slot a stockpile order fills, for an order whose orderFlags has bit 0x100, and for a mobile build order; zero for another.
     unsigned short buildDefIndex;
     // The id of the order's target unit plus one, 0 for none.
     unsigned short target;
@@ -686,6 +686,16 @@ struct PlayerView {
     unsigned short gameSpeed;
     // The game speed the game runs at, which the status panel shows: gameSpeed, except while the frame pacer holds it lower because this machine could not keep up.
     unsigned short effectiveGameSpeed;
+    // 1 while the camera follows a shot in flight, whose position is followX, followY and followZ; 0 otherwise.
+    unsigned short followShot;
+    // The ticks the camera still holds the place a followed shot ended at, counted after this tick's camera step; 0 when it holds none.
+    unsigned short followHold;
+    // The x of the camera's followed point, 16.16 fixed point: the shot's position while followShot is 1, the held place while followHold is not 0, else 0.
+    int followX;
+    // The y of the camera's followed point, 16.16 fixed point.
+    int followY;
+    // The z of the camera's followed point, 16.16 fixed point.
+    int followZ;
 };
 
 #endif

@@ -55,6 +55,7 @@ the controller's units, seen or not, and the view holds them for it since versio
 | `baseWidth`, `baseHeight` | the map's full size in pixels, the game record's base size; the match start and the `+edge` console command set `playWidth` and `playHeight` below them | all |
 | `playWidth`, `playHeight` | the playable size in pixels, the game record's playable width and height, which the camera, the minimap and the pointer are held to | all (version 2.5) |
 | `gameSpeed`, `effectiveGameSpeed` | the game speed, 1 to 20 with 10 the normal speed: `gameSpeed` the one the viewer's machine set (the speed keys and the options menu's slider ask for it with `InterfaceCalls.Speed`, `docs/presentation-interface.md`; another machine's change sets it too), `effectiveGameSpeed` the one the game runs at, which the status panel shows. A speed a presentation asks for is in the view from the next frame that runs a tick: a frame that runs no tick, as while the game is paused, holds the view of the frame before (`ui-message-keys`: `Speed(20)` is asked in frame 137, the views of frames 137 to 147 hold 10 and the view of frame 148 holds 20). They are the driver's (platform state, which no trace row hashes). Whatever sets the speed, the options menu included, sets both, so they differ only after the frame pacer has lowered `effectiveGameSpeed` because this machine could not keep up, until it raises it back or the speed is set again: it counts one up for each unpaused pass of the main loop that owes more than 5 ticks (the most a pass runs) and one down for each other, and starts again from 0 when the count reaches 11, lowering `effectiveGameSpeed` by one (not below 1), or -101, raising it by one (not above `gameSpeed`). Another machine that lags by 900 ticks or more slows the game without changing either, and test mode runs no pacer | all (version 2.6) |
+| `followShot`, `followHold`, `followX`, `followY`, `followZ` | the point the camera follows after a shot (version 3.2). The game follows the first shot a unit fires while the camera follows that unit (the `t` key), and keeps the place the shot ended at for the weapon's hold time, which the camera holds before it returns to the unit. `followHold` is the ticks of the hold left after this tick's camera step; while it is not 0 the point is the held place, whatever else is tracked, as the camera takes it first. Else `followShot` is 1 while a shot is followed, and the point is its position, which `projectiles` need not list: the shot may be out of sight. Else all five are 0. The camera's step of a tick runs before the view is filled and takes the held place when the hold was not 0 before it, so the last held tick shows `followHold` 0 and no point: a module holds the place of the tick before when that tick's `followHold` was 1 (`view-follow-held-shot`: the shell is followed at ticks 70 to 101, `followHold` is 29 at tick 102 and 1 at tick 130, and the place is held through tick 131) | all |
 | `cellCount` | the cells of the occupancy grid in the view, `mapWidth * mapHeight` cut at `VIEW_MAX_CELLS` | all |
 | `gridWidth`, `gridHeight` | `players[viewer].exploredWidth` and `exploredHeight` | all |
 | `seaLevel` | `Game.seaLevel`, set when the map loads and changed by the map's events (section 8.28); no row hashes it | all |
@@ -110,12 +111,12 @@ and its size rounded up to that alignment, little-endian, `float` and `double` a
 between members and at the end of a struct are zero. The sizes in bytes: `ViewPlayer` 104, `ViewUnit` 84, `ViewPiece` 20,
 `ViewOrder` 24, `ViewBlip` 16, `ViewFeature` 32, `ViewProjectile` 48, `ViewDebris` 44, `ViewExplodedPiece` 40,
 `ViewDebrisVertex` 12, `ViewDebrisFace` 16, `ViewTexture` 32, `ViewWeaponSlot` 8, `ViewUnitMore` 40, `ViewPlayerName` 32,
-`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393800.
+`ViewMessage` 28; a debris index is 2 bytes, an `orderFlags` entry 4 and a `cells` entry 2. `sizeof(PlayerView)` is 17393816.
 The fields of `PlayerView` before `players`, its header, take 104 bytes (`versionMajor` at 0, `tick` at 4, `mapWidth` at 20,
 `unitCount` at 52, `debrisVertexCount` at 84, `textureCount` at 96, `messageCount` at 100). The fields from `baseWidth` up to `unitsMore`, the tail header, take 332 bytes
-(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). The fields after `cells`, the trailer, take 332 bytes (ten
-`chatNames`, `playWidth`, `playHeight`, `gameSpeed` and `effectiveGameSpeed`; version 2.6 put the last two in the 4 bytes of
-padding that ended the struct, so its size did not change). `tools/viewblock.py` reads the layout from the header file and decodes any block.
+(`baseWidth`, `baseHeight`, ten `playerNames` and `cellCount`). The fields after `cells`, the trailer, take 348 bytes (ten
+`chatNames`, `playWidth`, `playHeight`, `gameSpeed`, `effectiveGameSpeed`, `followShot`, `followHold`, `followX`, `followY` and
+`followZ`; version 2.6 put `gameSpeed` and `effectiveGameSpeed` in the 4 bytes of padding that ended the struct, and version 3.2 added the last five after them). `tools/viewblock.py` reads the layout from the header file and decodes any block.
 
 **Version 3.0** is a major, because two of its additions change what a reader of 2.x takes from fields it already used: a
 cell of `sight` may have `VIEW_SIGHT_CONTROLLER_EYE` set above its `ViewSight` ("Sight"), and `units` holds rows with
@@ -134,11 +135,12 @@ byte that was reserved, and the controller's `metal` and `energy` came with it. 
    written cut, "Capacities");
 5. the tail header: the 332 bytes of `PlayerView` from `baseWidth` up to the `unitsMore` member;
 6. `unitsMore[0..unitCount)`, `orderFlags[0..orderCount)` and `cells[0..cellCount)`, in this order;
-7. the trailer: the 332 bytes of `PlayerView` from `chatNames` to its end (version 2.4; `playWidth` and `playHeight`
-   since 2.5, `gameSpeed` and `effectiveGameSpeed` since 2.6, in what was padding).
+7. the trailer: the 348 bytes of `PlayerView` from `chatNames` to its end (version 2.4; `playWidth` and `playHeight`
+   since 2.5, `gameSpeed` and `effectiveGameSpeed` since 2.6, in what was padding; `followShot`, `followHold`, `followX`,
+   `followY` and `followZ` since 3.2).
 
 A count is never above its table's capacity ("Capacities"). The tables are written whole, each element as its struct: a field
-that is `reserved` is zero and is part of S. S is 1808 bytes (104, ten players, the 332 of the tail header and the 332 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
+that is `reserved` is zero and is part of S. S is 1824 bytes (104, ten players, the 332 of the tail header and the 348 of the trailer) when no table has a row and the grid is empty, and under 17.4 million at the capacities.
 
 **The `view` row.** `<tick> view <16 hex>` follows the `tick` row of the same tick, and is the trace hash
 (`docs/trace-format.md`, section 3) from the offset basis of S taken as one run: 8-byte little-endian words with the word step
@@ -303,6 +305,13 @@ kind too (`docs/trace-format.md`, section 8.9).
 An order's `count` is its count field, the number of units a build order queues. `orderFlags[i]` is the flags word of `orders[i]`
 (bit 0x100 marks a build order whose count the build menu sums); a row of the second order list (`ViewUnitMore.firstOrder2`) has
 its flags there too.
+
+An order's `buildDefIndex` is the order's id field when `orderFlags` has bit 0x100 (version 3.2), and for a `MobileBuild`
+or `VTOL_MobileBuild` order whatever its flags, and 0 for the others: the unit type of a `BuildingBuild` (a factory's queued
+build), `MobileBuild` or `VTOL_MobileBuild` order, and the weapon slot of a stockpile order (kind 13). The build button of a unit
+type shows `+` and the sum of the `count` of the orders of the unit's two lists that have bit 0x100 and that id, as 3.1c sums it, so the sum needs nothing the interface kept: an order a script, a loaded game or another machine made
+counts too. Before version 3.2 only the two mobile build kinds had it, which the draw mask of the order table picks, and the
+`BuildingBuild` and stockpile orders gave 0.
 
 ## Features
 

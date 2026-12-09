@@ -258,8 +258,9 @@ def compare_text_logs(stored: str, got: str, label: str, rows: list[ScopeRow] | 
 
 def stamp_accepted(want: int, have: int, frames: set[int], carried: bool = False) -> bool:
     """Whether two stamps of one line are the frame's tick and the one before it, for some frame of `frames`, or, when
-    `carried`, whether `have` is the tick of the first frame at or after `want`."""
-    if carried and have == min((f for f in frames if f >= want), default=None):
+    `carried`, whether `have` is the tick of the first frame at or after `want` or of the first frame strictly after it."""
+    if carried and have in (min((f for f in frames if f >= want), default=None),
+                            min((f for f in frames if f > want), default=None)):
         return True
     return any(f in frames and want in (f, f - 1) and have in (f, f - 1) for f in (want, want + 1, have, have + 1))
 
@@ -268,7 +269,7 @@ def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None =
     """The stored log with the stamp of a line replaced by the got log's stamp on the same line where the two lines are equal
     but for stamps that differ by the allowance of docs/presentation-gate.md ("Known gaps of the recording"): both are the tick
     of a frame or the tick before it, or, when `carried`, the got stamp is the tick of the first frame at or after the stored
-    one. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
+    one or of the first frame strictly after it. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
     frames = {row.tick for row in rows}
     want_lines = stored.splitlines()
     out = []

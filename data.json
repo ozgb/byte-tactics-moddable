@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T10:28:47+00:00",
+ "generated": "2026-12-09T10:31:01+00:00",
  "interfaces": 184,
  "core_pin": 64,
  "milestones": {
@@ -1067,5 +1067,27 @@
    "sound"
   ]
  },
- "kit_loose": []
+ "kit_loose": [
+  {
+   "number": 1669,
+   "title": "Kit: the type of a factory's queued build is not in the view",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1669",
+   "claimed": false,
+   "blocked_by": []
+  },
+  {
+   "number": 1670,
+   "title": "Kit: the gate rejects the stamp of a speech line in a frame of several steps",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1670",
+   "claimed": false,
+   "blocked_by": []
+  },
+  {
+   "number": 1671,
+   "title": "Kit: the position of a followed shot while it is out of sight",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1671",
+   "claimed": false,
+   "blocked_by": []
+  }
+ ]
 }

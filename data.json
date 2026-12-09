@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09T22:00:05+00:00",
- "interfaces": 185,
+ "generated": "2026-12-09T23:01:04+00:00",
+ "interfaces": 186,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -1063,18 +1063,6 @@
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
     "claimed": false
-   },
-   {
-    "number": 1669,
-    "title": "Kit: the type of a factory's queued build is not in the view",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1669",
-    "claimed": true
-   },
-   {
-    "number": 1671,
-    "title": "Kit: the position of a followed shot while it is out of sight",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1671",
-    "claimed": true
    }
   ]
  },
@@ -1086,20 +1074,5 @@
    "sound"
   ]
  },
- "kit_loose": [
-  {
-   "number": 1669,
-   "title": "Kit: the type of a factory's queued build is not in the view",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1669",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1671,
-   "title": "Kit: the position of a followed shot while it is out of sight",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1671",
-   "claimed": true,
-   "blocked_by": []
-  }
- ]
+ "kit_loose": []
 }

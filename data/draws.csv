@@ -4,7 +4,7 @@ features,rng.parkMiller,ai,AiApply,1,1,1,1,fixed,,orders-guard-attacked@270
 features,rng.parkMiller,features,SpreadFire,11,1,11,359,depends-on-earlier,FeatureAnimEntry::bytes_10;FeatureAnimEntry::state;unresolved:image;SimEventsCreate: GameAllocIgnoreTag SimEventQueue,edges-targeting-lead@261
 features,rng.parkMiller,features,StartFeatureBurning,9,1,6,292,depends-on-earlier,FeatureAnimEntry::bytes_10;FeatureAnimEntry::state;unresolved:image;SimEventsCreate: GameAllocIgnoreTag SimEventQueue,edges-targeting-lead@261
 features.anim,rng.parkMiller,features,ScanFeatureCell,1,1,1,6579,fixed,,duel-great-divide@4
-meteors,rng.crtHoldrand,wind_meteors,UpdateMeteors,1,2,6,663,start-state,,console-burnall-big-map@1
+meteors,rng.crtHoldrand,wind_meteors,UpdateMeteors,1,2,6,662,start-state,,console-burnall-big-map@1
 players,rng.parkMiller,ai,BuildTimer::OnTimer,2,1,4,80,depends-on-earlier,unresolved:block;unresolved:image;Unit::flags;unknown_1b8e,ai-react@30
 players,rng.parkMiller,ai,ChooseBuildOption,10,1,144,2629,depends-on-earlier,unresolved:image;unknown_1b8e;unresolved:block;PlayerAI::centre,mission-kill-of-type@30
 players,rng.parkMiller,ai,FindBuildPosition,9,1,10,1631,depends-on-earlier,unresolved:image;unknown_1b8e;unresolved:block;PlayerAI::centre,ai-squads@90
@@ -12,7 +12,7 @@ players,rng.parkMiller,ai,PlayerAI::FindRandomPlacementCell,5,3,938,1777,depends
 players,rng.parkMiller,ai,ScoutTimer::OnTimer,1,1,1,19,fixed,,long-greenhaven-8p@12420
 players,rng.parkMiller,ai,SpatialTimer::OnTimer,3,1,3,14168,depends-on-earlier,unresolved:image;SquadManager::countdown;Unit::flags;unknown_1b8e,ai-antinuke-intercept@30
 players,rng.parkMiller,ai,SquadScoutTimer::OnTimer,2,1,8,3095,depends-on-earlier,unresolved:image;SquadManager::countdown;SquadManager::SquadManager: new BuildTimer;unknown_1b8e,ai-antinuke-intercept@30
-players,rng.parkMiller,ai,UpdatePlayerAI,10,1,1,13471,fixed,,ai-antinuke-intercept@30
+players,rng.parkMiller,ai,UpdatePlayerAI,10,1,1,13469,fixed,,ai-antinuke-intercept@30
 players,rng.parkMiller,players,UpdatePlayerBody,1,2,2,1,fixed,,commander-respawn@360
 players,rng.parkMiller,targeting,FindWeaponTarget,3,1,250,1779,depends-on-earlier,unresolved:image;SquadManager::cursor;SquadManager::countdown;Unit::current,edges-economy-targeting@31
 players,rng.parkMiller,units,InitUnitFromType,1,1,1,1,fixed,,commander-respawn@360
@@ -38,7 +38,7 @@ units,rng.parkMiller,orders,ResurrectOrder,1,1,1,1,fixed,,orders-tier2-core@427
 units,rng.parkMiller,orders,RunOrders,3,1,1,748,fixed,,orders-attack-nomove@21
 units,rng.parkMiller,orders,SelfDestructOrder,190,1,1,27,fixed,,ui-big-selection-b@155
 units,rng.parkMiller,orders,StandbyMineOrder,1,1,1,9,fixed,,edges-economy-targeting@7
-units,rng.parkMiller,orders,StandbyOrder,160,1,1,31879,fixed,,ai-antinuke-intercept@3
+units,rng.parkMiller,orders,StandbyOrder,160,1,1,31873,fixed,,ai-antinuke-intercept@3
 units,rng.parkMiller,orders,SuppressOrder,2,1,1,35,fixed,,edges-economy-targeting@11
 units,rng.parkMiller,orders,VtolFollowOrder,18,1,1,17,fixed,,mission-timer@1
 units,rng.parkMiller,orders,VtolLandIfCanOrder,2,1,25,120,depends-on-earlier,f14353;unresolved:image;Unit::f_1f;Unit::f_57,view-fleet@140
@@ -53,5 +53,5 @@ units,rng.parkMiller,units,InitUnitFromType,3,1,2,1964,depends-on-earlier,f14353
 units,rng.parkMiller,weapons,BreakPieceIntoDebris,21,16,392,158,depends-on-earlier,f14353;unresolved:image;Unit::f_1f;Unit::f_57,view-los-off-shots@44
 units,rng.parkMiller,weapons,ExplodeUnitPiece,52,6,96,205,depends-on-earlier,f14353;unresolved:image;Unit::f_1f;Unit::f_57,view-los-off-shots@44
 units,rng.parkMiller,weapons,FireTurretWeapon,3,2,4,2387,depends-on-earlier,f14353;unresolved:image;Unit::f_1f;Unit::field_18,mission-build-unit@39
-wind,rng.crtHoldrand,wind_meteors,UpdateWindOnStream,1,1,1,1522,fixed,,ai-antinuke-intercept@1
-wind,rng.parkMiller,wind_meteors,UpdateWindOnStream,1,2,2,1445,fixed,,ai-antinuke-intercept@1
+wind,rng.crtHoldrand,wind_meteors,UpdateWindOnStream,1,1,1,1521,fixed,,ai-antinuke-intercept@1
+wind,rng.parkMiller,wind_meteors,UpdateWindOnStream,1,2,2,1444,fixed,,ai-antinuke-intercept@1

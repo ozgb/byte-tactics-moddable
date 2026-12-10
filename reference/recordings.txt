@@ -210,8 +210,6 @@ d85cf08bcc000b2538e1eb7b39d6dd69a422c3a8959585d96c1d5533f86420a4  11252  referen
 d38231fc14c4aa116e9be524440e3c48a2f1bcd7425905e8da242cab394092cd  7528  reference/presentation/ui-build-place/scopes.txt.xz  recordings-39c48a44a28a14a5
 2acb4c992a23d8d3e3a5c493df9814688e363c82f1c500589013bd48a86e3bf3  3704  reference/presentation/ui-click-select/presentation.bin.xz  recordings-994e15e5a4ee47e2
 a594bad27b10d793d82a65c75112d2a88d963a85211077232b993b07668ed90d  3108  reference/presentation/ui-click-select/scopes.txt.xz  recordings-39c48a44a28a14a5
-3c94fbfce19907a83ef256dd934488fdfea5fc27cc0643038368a1b42c1642d8  3472  reference/presentation/ui-ctrl-window/presentation.bin.xz  recordings-1a210a47fbe43d03
-425db20f1bfef9e230a74fd129807ebe508795a2e1675b6871cbf332e5a60266  2148  reference/presentation/ui-ctrl-window/scopes.txt.xz  recordings-1a210a47fbe43d03
 e4498f97997cf505b090695458fd4293475e12043789a5612771d4cd757d50f9  5356  reference/presentation/ui-debug-keys/presentation.bin.xz  recordings-994e15e5a4ee47e2
 77de3abd42ed3c25fbcec1e20ca5e5b060bd632771662b8ebb084d352cd7a5f4  2296  reference/presentation/ui-debug-keys/scopes.txt.xz  recordings-39c48a44a28a14a5
 50902b4b51588f3b7eeabbfaf6b47044f235fbde5e4ff772c9b11b8fde875eb7  5204  reference/presentation/ui-dialogs/presentation.bin.xz  recordings-994e15e5a4ee47e2

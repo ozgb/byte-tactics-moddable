@@ -252,7 +252,6 @@ startPos,presentation,DrawUnitInfoPanel,startPos,0,
 ticks,game,RunGameSteps,ticks,1,
 ticks,harness,HarnessCommandEvent,ticks,0,-
 ticks,harness,HarnessDisplayFrame,ticks,1,
-ticks,harness,HarnessFrameDrawn,ticks,0,
 ticks,network,ExpireOldestMessage,ticks,0,
 ticks,presentation,DrawProjectiles,ticks,1,
 types,presentation,HitTestUnitScreenHull,types,0,

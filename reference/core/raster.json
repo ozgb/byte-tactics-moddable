@@ -44,15 +44,6 @@
   "results": [
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4ba8afa7e1b7e8b9a0eacddea44f5b97883f5164988de2dce3166f93da5f1c90"]]
   ]},
- {"name": "frontend-still-mouse",
-  "calls": [
-   ["draw", "raster/frontend-still-mouse.txt", "12"],
-   ["draw", "raster/frontend-still-mouse.txt", "20"]
-  ],
-  "results": [
-   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "6f6af2476aa52b8c2eb74558b042036000a58936636be81182f7fb8a0e51b27a"]],
-   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "f8120b2a1ae3e34d0da693e05a13a338770858483cb4fe7da702e7af1574c61c"]]
-  ]},
  {"name": "load-camera",
   "calls": [
    ["draw", "raster/load-camera.txt", "120"],

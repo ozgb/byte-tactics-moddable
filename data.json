@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10T19:25:06+00:00",
- "interfaces": 189,
+ "generated": "2026-12-10T20:27:05+00:00",
+ "interfaces": 190,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -876,8 +876,8 @@
    "id": "frontend",
    "label": "Frontend & dialogs",
    "group": "presentation",
-   "kit": "partial",
-   "kit_note": "8 of 9 kit prerequisites closed",
+   "kit": "ready",
+   "kit_note": "presentation gate",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -906,19 +906,12 @@
      "live": true
     }
    ],
-   "kit_active": true,
+   "kit_active": false,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
     "total": 9,
-    "open": [
-     {
-      "number": 1688,
-      "title": "Fix: Keep a freed surface's name taken to frame end",
-      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1688",
-      "claimed": true
-     }
-    ]
+    "open": []
    },
    "blocked_by": [],
    "progress": {
@@ -1070,12 +1063,6 @@
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
-    "claimed": true
-   },
-   {
-    "number": 1688,
-    "title": "Fix: Keep a freed surface's name taken to frame end",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1688",
     "claimed": true
    }
   ]

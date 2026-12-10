@@ -1,0 +1,10 @@
+bt-ui 2
+101 input key down 113
+101 scroll 2563 1088
+101 view 1
+101 select -
+102 input key up 113
+102 input mouse move 62 434
+102 input mouse left down 62 434
+102 input mouse left up 62 434
+110 input mouse move 60 60

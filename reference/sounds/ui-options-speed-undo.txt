@@ -1,0 +1,12 @@
+bt-sound 1
+0 stop_all - - - - -
+11 play OPTIONS -585 - - -
+11 play PANEL -585 - - -
+11 play OPTIONS -585 - - -
+11 play OPTIONS -585 - - -
+11 play OPTIONS -585 - - -
+11 play OPTIONS -585 - - -
+11 play OPTIONS -585 - - -
+11 play OPTIONS -585 - - -
+28 play IMMEDIATEORDERS -585 - - -
+32 play_file kcarmmov.WAV -585 - - -

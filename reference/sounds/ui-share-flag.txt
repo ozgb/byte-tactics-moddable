@@ -1,0 +1,9 @@
+bt-sound 1
+0 stop_all - - - - -
+6 play SMALLBUTTON -585 - - -
+10 play BIGBUTTON -585 - - -
+17 play OPTIONS -585 - - -
+22 play OPTIONS -585 - - -
+52 play OPTIONS -585 - - -
+57 play OPTIONS -585 - - -
+62 play OPTIONS -585 - - -

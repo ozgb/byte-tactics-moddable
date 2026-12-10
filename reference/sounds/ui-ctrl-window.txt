@@ -1,0 +1,4 @@
+bt-sound 1
+0 stop_all - - - - -
+15 play SelectMultipleUnits -585 - - -
+41 play CREATESQUAD -585 - - -

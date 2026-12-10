@@ -1,2 +1,3 @@
 bt-interface 1
+18 PLAYERS_SET_WATCHING unit - player 0 watching 1
 383 PLAYERS_LEAVE_GAME unit -

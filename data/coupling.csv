@@ -2640,6 +2640,7 @@ presentation,harness,call,HarnessUiLeaveGame,1
 presentation,harness,call,HarnessUiOrder,2
 presentation,harness,call,HarnessUiQueue,1
 presentation,harness,call,HarnessUiSetStore,1
+presentation,harness,call,HarnessUiSetWatching,1
 presentation,harness,call,HarnessUiShareMap,1
 presentation,harness,call,HarnessUiSquads,1
 presentation,harness,call,HarnessUiTransfer,1

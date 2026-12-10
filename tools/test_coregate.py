@@ -819,7 +819,7 @@ FRAMES_FIRST_STORED = (
     ("view-picture-again", "view-shadows-off"),
     ("view-anti-alias-off", "view-shading-off"),
     ("view-follow-held-shot",),
-    ("frontend-still-mouse", "load-input", "ui-big-selection", "ui-big-selection-b", "ui-download-pages",
+    ("load-input", "ui-big-selection", "ui-big-selection-b", "ui-download-pages",
      "ui-options-music-page", "ui-options-sound-pages", "ui-options-speed-undo", "ui-options-visual-restore",
      "ui-restart-dialog", "ui-share-flag", "ui-unit-info", "ui-watch-notice", "ui-watch-prompt"),
 )

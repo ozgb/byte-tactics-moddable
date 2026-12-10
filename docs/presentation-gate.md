@@ -115,9 +115,9 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, a line's stamp allowed to be its frame's tick, the tick before it, or the tick of the first frame at or after the stored stamp, as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 132 scenarios that start in a match 102 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
-(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`,
-`load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 900 and 150), `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
+(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`, and that of `frontend-endgame` `1 view 863` and `2 view 865`, where of the 149 of the 152 recordings that start in a match 118 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`, `load-input`,
+`load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 100, 900 and 150), `101 view 1`, `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
 (one). **The two draws of tick 2 are the music's**, made when the match the menus started finishes loading: the
 music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then
@@ -312,21 +312,18 @@ the log, so the file gives a module nothing to echo. The gate compares `startmat
 differing line is reported as `setup line N` (`differs: item setup line 3: stored ..., got ...`). A module that never calls `StartMatch`
 is not judged on it: the recorded match plays all the same, and `matchEvent` is `PRESENTATION_MATCH_LOADED` on its first frame.
 
-**The names of surfaces.** A module names a surface as the game does (`docs/display-log.md`, "Names"), and never spells a log suffix. When
-it makes a surface of a name that a live surface of the module already has (`TargetCreate` of `SAVE%20UNDER` while one is up), the
-glue gives the new one the log name `SAVE%20UNDER#2` (the smallest `#n` from 2 that no live surface has), and `Target`, `TargetFree`,
-`Copy`, the source of `Blit` and the `target:` pictures of a name mean the newest live surface of that name, as the dialogs of the game nest, so a module
-frees the second before the first. `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in
-`#n` is taken as given, and makes the lower ones if the glue has none.
-
-The stored lists name surfaces by a wider rule than the glue's. The game's log (`docs/display-log.md`, "A target") renames a
-surface when a live surface has the name, and also when a surface of the name was freed earlier in the same frame, after an item of the
-frame drew on it or read it: the name stays taken until the end of the frame. In frame 23 of `frontend-skirmish` the main menu's
-`SAVE%20UNDER` is freed and then `SINGLE.GUI`'s is made, and the list names the second `SAVE%20UNDER#2`; `VISUALRT.GUI#2` of the
-options dialog made again in the frame that drew and freed it is the same rule. The glue implements the live rule only: it forgets a surface
-when the module frees it, so a surface of that name made later in the frame gets the plain name, and the glue never spells the
-suffix of a name freed in the same frame. A module that frees a surface and makes another of its name in one frame is therefore logged
-by the live rule, and its name differs there from the one a list of the wider rule has.
+**The names of surfaces.** A module names a surface as the game does (`docs/display-log.md`, "Names"), and never spells a log suffix. The
+host gives each surface the log name the game's rule gives (`docs/display-log.md`, "A target"): a name is taken while a live surface has it,
+and until the end of the frame when a surface of the name was freed earlier in that frame after an item of the frame drew on it or read it,
+and a surface made of a taken name is `<name>#<n>` with the smallest `n` from 2 that is not taken. So `TargetCreate` of `SAVE%20UNDER` while
+one is up gives the new one the log name `SAVE%20UNDER#2`, and so does `TargetCreate` of it after a `TargetFree` of the first in the same
+frame, if an item of the frame drew on the first or read it before it was freed (in frame 23 of `frontend-skirmish` the main menu's
+`SAVE%20UNDER` is freed and then `SINGLE.GUI`'s is made, and the list names the second `SAVE%20UNDER#2`). A surface freed with no item of the
+frame on it leaves its name free, and no name stays taken into the next frame: a surface made after `FrameEnd` has the plain name again.
+`Target`, `TargetFree`, `Copy`, the source of `Blit` and the `target:` pictures of a name mean the newest live surface of that name, as the
+dialogs of the game nest, so a module frees the second before the first, and a name freed this frame means no surface (`Target` of it is
+refused). `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in `#n` is taken as given, and
+makes the lower ones if the host has none.
 
 `Send` refuses in this order, and the first fault is the one reported: a pointer outside the module's memory
 (`pointer argument 0 is outside the module memory`), an event that runs past it (`the event runs past the module memory`), a kind that

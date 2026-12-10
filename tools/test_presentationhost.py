@@ -183,6 +183,24 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def test_a_name_freed_in_a_frame_stays_taken_to_the_frames_end(self):
+        run = play("free_then_same_name", TINY, display="all")
+        try:
+            frames: list[list[str]] = []
+            for line in (run / "displaylist.txt").read_text().splitlines():
+                fields = line.split()
+                if fields[0] == "frame":
+                    frames.append([])
+                elif fields[0] == "fill":
+                    frames[-1].append(fields[1])
+                elif fields[0] == "blit":
+                    frames[-1].append(fields[6])
+            under = "SAVE%20UNDER"
+            names = [under, f"{under}#3", f"{under}#2", f"{under}#4", f"{under}#5", f"{under}#6"]
+            self.assertEqual(frames, [names, names])
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def drawn(self, name: str, *kinds: str) -> list[list[str]]:
         """The fields of the list items of these kinds that the fixture drew."""
         run = play(name, TINY, display="all")
@@ -358,7 +376,7 @@ class Hosted(unittest.TestCase):
 class Fixtures(unittest.TestCase):
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
-                                      "fuel_loop", "reach_shared_table", "free_then_create", "long_surface_name_twice",
+                                      "fuel_loop", "reach_shared_table", "free_then_create", "free_then_same_name", "long_surface_name_twice",
                                       "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
                                       "refuse_surface_name_freed", "text_under_battle_clip", "text_at_clip_edge", *RAW,
                                       *UNLISTED_IMPORTS]:

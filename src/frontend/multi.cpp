@@ -540,6 +540,7 @@ void __stdcall SetCursorMode(int value);
 #include "../graphics/object_pool.h"
 int __stdcall LoadReporterDll(unsigned int* a, unsigned int* b);
 #include "../network/net_game.h"
+#include "../game/players_events.h"
 #include "../graphics/palette.h"
 void __stdcall RemapPaletteToClosestIndices(void* menu, void* palette, void* param_3);
 #include "../network/net_game.h"
@@ -2221,13 +2222,12 @@ void __stdcall HandleControlDialogClick(Gui* gui)
             }
         }
         if (IsCurrentGadgetNamed(gui, "WATCHING")) {
-            info->watching = !info->watching;
+            PlayersPublishSetWatching(SCHED_ENGINE, g_game->localPlayer, !info->watching);
             PlaySoundByName("Options", 0);
             info = g_game->players_1b63[g_game->localPlayer].info;
             SetButtonStageByName(&g_game->gui, "WATCHING", info->watching);
             SetButtonStageByName(&g_game->gui, "GAMEOPEN", !info->closed);
             MarkChanged((Gui *)(&g_game->gui));
-            BroadcastPlayerInfo();
         } else if (IsCurrentGadgetNamed(gui, "OK")) {
             UpdateNetGameInfo();
             PlaySoundByName("Options", 0);

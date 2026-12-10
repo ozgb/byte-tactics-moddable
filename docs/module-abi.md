@@ -1544,7 +1544,7 @@ traps as section 7.2 says.
 **`Send`'s size rule.** The payload of `Send(event, size)` is the event struct of its kind, and the size is that struct's `sizeof`: the
 payload struct the owning interface's header names for the kind (`AiSetSquad`, `LosRadarShareMap`, `OrdersCancel`, `OrdersQueueBuild`,
 `OrdersGroupCommand` for both `ORDERS_GROUP_COMMAND` and `ORDERS_GROUP_BUILD`, `PlayersGiveUnit`, `PlayersSetStore`,
-`PlayersTransfer`), or the interface's event header alone for a kind that has no payload struct (`PLAYERS_COMPACT_RANKS`,
+`PlayersSetWatching`, `PlayersTransfer`), or the interface's event header alone for a kind that has no payload struct (`PLAYERS_COMPACT_RANKS`,
 `PLAYERS_LEAVE_GAME`, `UNITS_FORGET_ATTACKER`: `PlayersEventHeader`, `UnitsEventHeader`). The host refuses a size other than that
 one, larger or smaller, as an import error, `the size is not the payload's size of its kind`, the text section 9.3 gives `Emit` for the
 same refusal. It comes last: the host refuses first a pointer outside the module's memory, then an event that runs past it, then a kind that is not a

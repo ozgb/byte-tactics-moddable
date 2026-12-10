@@ -126,6 +126,16 @@ inline void PlayersPublishCompactRanks(int outbox)
     EmitFrom(outbox, &event, sizeof(event));
 }
 
+inline void PlayersPublishSetWatching(int outbox, int player, int watching)
+{
+    PlayersSetWatching event;
+    memset(&event, 0, sizeof(event));
+    event.h.kind = PLAYERS_SET_WATCHING;
+    event.player = player;
+    event.watching = watching;
+    EmitFrom(outbox, &event, sizeof(event));
+}
+
 template <class U>
 inline void PlayersPublishGiveUnit(int outbox, U* unit, int player, const OwnershipTransferPacket* record)
 {

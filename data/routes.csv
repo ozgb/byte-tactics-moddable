@@ -27,6 +27,7 @@ engine,PLAYERS_LEAVE_GAME,202,players,synchronous
 engine,PLAYERS_SET_CONTROL,203,players,synchronous
 engine,PLAYERS_SET_VIEW,204,players,synchronous
 engine,PLAYERS_COMPACT_RANKS,205,players,synchronous
+engine,PLAYERS_SET_WATCHING,206,players,synchronous
 players,PLAYERS_EFFECT_KILL_UNIT,208,units,synchronous
 players,PLAYERS_EFFECT_SEND_UNIT,209,units,synchronous
 players,PLAYERS_EFFECT_CAPTURE_UNIT,210,units,synchronous

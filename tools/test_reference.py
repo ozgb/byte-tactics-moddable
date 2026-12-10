@@ -1583,12 +1583,6 @@ class ReplayTest(unittest.TestCase):
             self.assertTrue(reference.interfacelog.has_input(menus.read_text()))
             self.assertEqual(reference.with_replays({**scenarios, "menus": menus}), {"clicks+commands": scenarios["clicks"]})
 
-    def test_a_scenario_of_replay_not_played_is_not_replayed(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            scenarios = self.scenarios(Path(tmp))
-            with mock.patch.object(reference, "REPLAY_NOT_PLAYED", {"clicks": "why"}):
-                self.assertEqual(reference.with_replays(scenarios), {})
-
     def play(self, scenarios, writes="bt-commands 3\nunits 1 2\nend 0\n", fail=(), modes=(None,)):
         calls = []
         lock = threading.Lock()
@@ -1684,10 +1678,6 @@ class ReplayTest(unittest.TestCase):
         for name in reference.REPLAY_LEFT_OUT:
             self.assertIn(name, scenarios)
             self.assertTrue(interfacelog.has_input(scenarios[name].read_text()), name)
-        for name in reference.REPLAY_NOT_PLAYED:
-            self.assertIn(name, scenarios)
-            self.assertTrue(interfacelog.has_input(scenarios[name].read_text()), name)
-            self.assertNotIn(name, reference.REPLAY_LEFT_OUT)
 
 
 class GateTierTest(unittest.TestCase):

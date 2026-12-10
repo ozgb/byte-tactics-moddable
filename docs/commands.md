@@ -171,7 +171,7 @@ its records judged, its traces are reported as `left` and not judged, and an ent
 it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
 so every run from the file has its scenario's `tick` rows: a page step is no command, and the run from the file stays on the page it started on without a row showing it. `view-speed` is listed: its speed keys ask the driver for the game speed
 (`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
-(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `view-follow-structure` and `view-follow-held-shot` are listed because the key that has the camera follow a unit is no command: the run from the file follows no shot, so its `view` row differs in `PlayerView.followShot`, `followHold`, `followX`, `followY` and `followZ` from the first tick a followed unit fires, with the same `tick` rows. `ui-share-flag` is listed because the Control dialog's Watching button flips the local player's `PlayerInfo.watching` and no command carries it (the player record goes out to the other machines, none in a test-mode run): the run from the file keeps the flag off, and its state differs from tick 18. `REPLAY_NOT_PLAYED` in that tool lists the scenarios that have no run from the file at all: `ui-watch-prompt` needs that flag set to get the watch prompt, so a run from the file ends the match without the prompt and without the `PLAYERS_LEAVE_GAME` of its second choice. `ui-dialogs` ends in the exit menu after tick
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `view-follow-structure` and `view-follow-held-shot` are listed because the key that has the camera follow a unit is no command: the run from the file follows no shot, so its `view` row differs in `PlayerView.followShot`, `followHold`, `followX`, `followY` and `followZ` from the first tick a followed unit fires, with the same `tick` rows. The Control dialog's Watching button is a command (PLAYERS_SET_WATCHING, section 8), so `ui-share-flag` and `ui-watch-prompt` play from the file with the flag set at tick 18, and the watch prompt of the second opens. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 
@@ -631,6 +631,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
+| ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-download-pages | left out | has `input` lines: it needs the presentation |
@@ -701,6 +702,11 @@ at once. These are the events it publishes, besides the group commands of a clic
   slider, then with `resource` 0 and the energy slider, both with `announce` 1; then, when the units button is on,
   PLAYERS_GIVE_UNIT with that player and no record for each selected unit that is not a commander, not being built and
   not carried or carrying; then, when the map button is on, LOS_RADAR_SHARE_MAP from the local player to that player.
+- **The Control dialog** (game type 3, the tab menu), its Watching button: PLAYERS_SET_WATCHING for the local player with
+  `watching` 1 when the player's flag is off and 0 when it is on, so that the event sets the flag to the value the button
+  shows (`PlayerView.watching`, `interfaces/view.h`) and a run from the file sets it again. The core stores the flag and
+  sends the player's record to the other machines, as 3.1c's button does in the same call (none in a test-mode run). The
+  dialog's other buttons publish nothing the simulation reads.
 - **The chat line** (Enter): a line that starts with `+` runs as a console line (section 3) and publishes what that
   command publishes (section 4) as the interface's events; any other line is a chat message and publishes nothing.
 - **The score panel**, on a frame it draws, when its pass over its own copy of the players' ranks closed a gap:
@@ -725,6 +731,7 @@ holds an interface event the table does not list.
 | `PLAYERS_GIVE_UNIT` | the share dialog | ui-share-chat |
 | `PLAYERS_LEAVE_GAME` | the quit dialog, the defeated player's dialog | ui-dialogs |
 | `PLAYERS_SET_STORE` | the debug hotkey `=` | ui-debug-keys |
+| `PLAYERS_SET_WATCHING` | the Control dialog's Watching button | ui-share-flag, ui-watch-prompt |
 | `PLAYERS_TRANSFER` | the share dialog | ui-share-chat |
 | `UNITS_FORGET_ATTACKER` | the debug hotkey `]` | ui-debug-keys |
 

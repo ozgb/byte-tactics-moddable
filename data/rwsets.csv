@@ -13997,12 +13997,12 @@ address,function,file,kind,target
 0x446450,UpdateWatchingGadgets,src/frontend/multi.cpp,field_read,PlayerInfo::watching
 0x446450,UpdateWatchingGadgets,src/frontend/multi.cpp,function,
 0x446450,UpdateWatchingGadgets,src/frontend/multi.cpp,global_read,g_game
-0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,BroadcastPlayerInfo
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,ClearSelectedGadget
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,IsCurrentGadgetNamed
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,MarkChanged
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,OpenRejectDialog
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,PlaySoundByName
+0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,PlayersPublishSetWatching
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,RejectPlayer
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,SetButtonStageByName
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,UpdateNetGameInfo
@@ -14020,7 +14020,6 @@ address,function,file,kind,target
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,field_read,PlayerInfo::bit6
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,field_read,PlayerInfo::closed
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,field_read,PlayerInfo::watching
-0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,field_write,PlayerInfo::watching
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,function,
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,global_read,g_game
 0x4466b0,OpenControlDialog,src/frontend/multi.cpp,call,LoadGuiLayer
@@ -65007,6 +65006,7 @@ address,function,file,kind,target
 ,PlayersApply,src/game/players_events.cpp,field_maybe_written,Game::players
 ,PlayersApply,src/game/players_events.cpp,field_read,Game::list_391ed
 ,PlayersApply,src/game/players_events.cpp,field_read,Game::uiOptionFlags
+,PlayersApply,src/game/players_events.cpp,field_read,NetworkSeam::BroadcastPlayerInfo
 ,PlayersApply,src/game/players_events.cpp,field_read,Player::active
 ,PlayersApply,src/game/players_events.cpp,field_read,Player::index
 ,PlayersApply,src/game/players_events.cpp,field_read,Player::info
@@ -65025,12 +65025,15 @@ address,function,file,kind,target
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersSetStore::resource
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersSetType::player
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersSetType::type
+,PlayersApply,src/game/players_events.cpp,field_read,PlayersSetWatching::player
+,PlayersApply,src/game/players_events.cpp,field_read,PlayersSetWatching::watching
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersTransfer::amount
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersTransfer::announce
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersTransfer::from
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersTransfer::resource
 ,PlayersApply,src/game/players_events.cpp,field_read,PlayersTransfer::to
 ,PlayersApply,src/game/players_events.cpp,field_read,Quirks::rankCompactionPerTick
+,PlayersApply,src/game/players_events.cpp,field_read,Seams::network
 ,PlayersApply,src/game/players_events.cpp,field_write,<anon>::flag2
 ,PlayersApply,src/game/players_events.cpp,field_write,<anon>::flag5
 ,PlayersApply,src/game/players_events.cpp,field_write,<anon>::flag6
@@ -65040,10 +65043,13 @@ address,function,file,kind,target
 ,PlayersApply,src/game/players_events.cpp,field_write,Game::uiOptionFlags
 ,PlayersApply,src/game/players_events.cpp,field_write,Player::type
 ,PlayersApply,src/game/players_events.cpp,field_write,PlayerInfo::kind
+,PlayersApply,src/game/players_events.cpp,field_write,PlayerInfo::watching
 ,PlayersApply,src/game/players_events.cpp,field_write,Ref<Unit>::offset
 ,PlayersApply,src/game/players_events.cpp,function,
 ,PlayersApply,src/game/players_events.cpp,global_read,g_game
 ,PlayersApply,src/game/players_events.cpp,global_read,g_quirks
+,PlayersApply,src/game/players_events.cpp,global_read,g_seams
+,PlayersApply,src/game/players_events.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [NetworkSeam::BroadcastPlayerInfo]
 ,PlayersApply,src/game/players_events.cpp,mask_member,Game::bits 0x64
 ,PlayersApply,src/game/players_events.cpp,member_write,Game::bits
 ,PlayersAttach,src/game/players.cpp,call,SimBlockTrack
@@ -65127,6 +65133,12 @@ address,function,file,kind,target
 ,PlayersPublishSetView,src/game/players_events.h,field_write,PlayersEventHeader::kind
 ,PlayersPublishSetView,src/game/players_events.h,field_write,PlayersSetPlayer::player
 ,PlayersPublishSetView,src/game/players_events.h,function,
+,PlayersPublishSetWatching,src/game/players_events.h,call,EmitFrom
+,PlayersPublishSetWatching,src/game/players_events.h,call,memset
+,PlayersPublishSetWatching,src/game/players_events.h,field_write,PlayersEventHeader::kind
+,PlayersPublishSetWatching,src/game/players_events.h,field_write,PlayersSetWatching::player
+,PlayersPublishSetWatching,src/game/players_events.h,field_write,PlayersSetWatching::watching
+,PlayersPublishSetWatching,src/game/players_events.h,function,
 ,PlayersPublishTransfer,src/game/players_events.h,call,EmitFrom
 ,PlayersPublishTransfer,src/game/players_events.h,call,memset
 ,PlayersPublishTransfer,src/game/players_events.h,field_write,PlayersEventHeader::kind

@@ -769,6 +769,7 @@ static int PayloadSize(int kind)
     case PRESENTATION_COMMAND_PLAYERS_GIVE_UNIT: return (int)sizeof(PlayersGiveUnit);
     case PRESENTATION_COMMAND_PLAYERS_LEAVE_GAME: return (int)sizeof(PlayersEventHeader);
     case PRESENTATION_COMMAND_PLAYERS_SET_STORE: return (int)sizeof(PlayersSetStore);
+    case PRESENTATION_COMMAND_PLAYERS_SET_WATCHING: return (int)sizeof(PlayersSetWatching);
     case PRESENTATION_COMMAND_PLAYERS_TRANSFER: return (int)sizeof(PlayersTransfer);
     case PRESENTATION_COMMAND_UNITS_FORGET_ATTACKER: return (int)sizeof(UnitsEventHeader);
     }

@@ -3042,7 +3042,7 @@ int __stdcall GluePlayersApply(const PlayersEventHeader* event, unsigned int siz
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    unsigned eventSize = size > GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(sizeof(PlayersEventHeader), sizeof(PlayersGiveUnit)), sizeof(PlayersKillUnits)), sizeof(PlayersTransfer)), sizeof(PlayersSetStore)), sizeof(PlayersSetType)), sizeof(PlayersEndGame)), sizeof(PlayersSetCheats)), sizeof(PlayersSetPlayer)), sizeof(PlayersSetPlayer)) ? (unsigned)GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(sizeof(PlayersEventHeader), sizeof(PlayersGiveUnit)), sizeof(PlayersKillUnits)), sizeof(PlayersTransfer)), sizeof(PlayersSetStore)), sizeof(PlayersSetType)), sizeof(PlayersEndGame)), sizeof(PlayersSetCheats)), sizeof(PlayersSetPlayer)), sizeof(PlayersSetPlayer)) : (unsigned)size;
+    unsigned eventSize = size > GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(sizeof(PlayersEventHeader), sizeof(PlayersGiveUnit)), sizeof(PlayersKillUnits)), sizeof(PlayersTransfer)), sizeof(PlayersSetStore)), sizeof(PlayersSetType)), sizeof(PlayersEndGame)), sizeof(PlayersSetCheats)), sizeof(PlayersSetPlayer)), sizeof(PlayersSetPlayer)), sizeof(PlayersSetWatching)) ? (unsigned)GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(GlueMax(sizeof(PlayersEventHeader), sizeof(PlayersGiveUnit)), sizeof(PlayersKillUnits)), sizeof(PlayersTransfer)), sizeof(PlayersSetStore)), sizeof(PlayersSetType)), sizeof(PlayersEndGame)), sizeof(PlayersSetCheats)), sizeof(PlayersSetPlayer)), sizeof(PlayersSetPlayer)), sizeof(PlayersSetWatching)) : (unsigned)size;
     slotArgs[0].i32 = (int)GlueIn(glue, 0, event, eventSize, 1);
     slotArgs[1].i32 = (int)eventSize;
     GlueCall(glue, 0, slotArgs, 2);
@@ -6716,6 +6716,7 @@ const GlueRoute kGlueRoutes[] = {
     {SCHED_ENGINE, 203},
     {SCHED_ENGINE, 204},
     {SCHED_ENGINE, 205},
+    {SCHED_ENGINE, 206},
     {SCHED_ENGINE, 226},
     {SCHED_ENGINE, 227},
     {SCHED_ENGINE, 228},

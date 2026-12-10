@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10T13:19:08+00:00",
- "interfaces": 186,
+ "generated": "2026-12-10T14:20:05+00:00",
+ "interfaces": 187,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -1069,7 +1069,7 @@
     "number": 1680,
     "title": "Kit: Let presentation set the Watching flag",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1680",
-    "claimed": false
+    "claimed": true
    }
   ]
  },
@@ -1087,14 +1087,14 @@
    "number": 1680,
    "title": "Kit: Let presentation set the Watching flag",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1680",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   },
   {
    "number": 1681,
    "title": "Fix: Feed a window's keys in order in the gate",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1681",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   }
  ]

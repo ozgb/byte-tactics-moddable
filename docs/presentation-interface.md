@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.13). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.14). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -250,6 +250,7 @@ events of `docs/commands.md`, section 8, and the host refuses any other kind, an
 payload struct (`docs/module-abi.md`, section 17). A click on the ground with a selection sends
 one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
 the event is delivered at once, as that section's rule of delivery says.
+The in-game Control dialog's Watching button (game type 3, the host's tab menu) sends `PRESENTATION_COMMAND_PLAYERS_SET_WATCHING` (version 1.14), a `PlayersSetWatching` (`interfaces/players.h`, 5.5): `player` is the view's `controller`, and `watching` is 1 when that player's `PlayerView.watching` is 0 and 0 when it is 1, so the event sets the flag to the value the button then shows. It is a command and not a request like `Speed`, because the flag is state that the players phase reads (the watch check) and that the stored traces hash: the core stores it at the point of the click, before the next tick, sends the player's record to the other machines (none in a test-mode run), and `commands.txt` holds the event as `PLAYERS_SET_WATCHING` (`docs/commands.md`, section 8), so a run from the file sets it too. The view the module was given for the frame of the click does not hold the new flag, and the next frame's view does, so the module draws the button as it sent it in the frame of the click, as 3.1c's dialog does; the button's sound and redraw are the module's.
 
 **The match** (`StartMatch`, in the `interface` group): the frontend starts a match with one call that takes a `PresentationMatch`,
 the match the module set up in its menus. The record has a field for each key of the setup log (`docs/scenario-format.md`,

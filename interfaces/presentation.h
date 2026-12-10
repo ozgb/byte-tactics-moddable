@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 13
+#define PRESENTATION_VERSION_MINOR 14
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -59,6 +59,8 @@ enum PresentationCommandKind {
     PRESENTATION_COMMAND_PLAYERS_LEAVE_GAME = PLAYERS_LEAVE_GAME,
     // The debug hotkey that fills every player's stores.
     PRESENTATION_COMMAND_PLAYERS_SET_STORE = PLAYERS_SET_STORE,
+    // The in-game Control dialog's Watching button sets or clears the local player's Watching flag, and the core tells the other machines.
+    PRESENTATION_COMMAND_PLAYERS_SET_WATCHING = PLAYERS_SET_WATCHING,
     // The share dialog transfers metal or energy to a player.
     PRESENTATION_COMMAND_PLAYERS_TRANSFER = PLAYERS_TRANSFER,
     // The debug hotkey that makes the unit under the cursor forget its attacker.

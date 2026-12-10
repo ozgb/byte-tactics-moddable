@@ -5521,6 +5521,7 @@ PlayersPublishSetControl,src/game/players_events.h,game,file:src/game/players,ga
 PlayersPublishSetStore,src/game/players_events.h,game,file:src/game/players,game
 PlayersPublishSetType,src/game/players_events.h,game,file:src/game/players,game
 PlayersPublishSetView,src/game/players_events.h,game,file:src/game/players,game
+PlayersPublishSetWatching,src/game/players_events.h,players,file:src/game/players,
 PlayersPublishTransfer,src/game/players_events.h,game,file:src/game/players,game
 PlayersRegionSize,src/game/players.cpp,players,file:src/game/players,
 PlayersShutdown,src/game/players.cpp,players,file:src/game/players,

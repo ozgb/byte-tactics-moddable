@@ -179,6 +179,14 @@ int __stdcall PlayersApply(const PlayersEventHeader* event, unsigned int size)
         g_game->playerIndex = (unsigned char)e->player;
         return 1;
     }
+    case PLAYERS_SET_WATCHING: {
+        const PlayersSetWatching* e = reinterpret_cast<const PlayersSetWatching*>(event);
+        if ((unsigned)e->player > 9 || g_game->players[e->player].active == 0)
+            return 0;
+        g_game->players[e->player].info->watching = e->watching != 0;
+        g_seams.network->BroadcastPlayerInfo();
+        return 1;
+    }
     case PLAYERS_DEACTIVATE_CONDITIONS:
         g_game->list_391ed->Deactivate();
         return 1;

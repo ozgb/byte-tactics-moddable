@@ -769,6 +769,7 @@ static int PayloadSize(int kind)
     case PRESENTATION_COMMAND_PLAYERS_GIVE_UNIT: return (int)sizeof(PlayersGiveUnit);
     case PRESENTATION_COMMAND_PLAYERS_LEAVE_GAME: return (int)sizeof(PlayersEventHeader);
     case PRESENTATION_COMMAND_PLAYERS_SET_STORE: return (int)sizeof(PlayersSetStore);
+    case PRESENTATION_COMMAND_PLAYERS_SET_WATCHING: return (int)sizeof(PlayersSetWatching);
     case PRESENTATION_COMMAND_PLAYERS_TRANSFER: return (int)sizeof(PlayersTransfer);
     case PRESENTATION_COMMAND_UNITS_FORGET_ATTACKER: return (int)sizeof(UnitsEventHeader);
     }
@@ -907,7 +908,7 @@ static const char* FeedUi(FeedLines* f, unsigned tick)
             return NULL;
         while (*end == ' ')
             end++;
-        if (strncmp(end, "speed ", 6) == 0 && f->uiInputs > s_inputsWritten)
+        if (strncmp(end, "input ", 6) != 0 && f->uiInputs > s_inputsWritten)
             return NULL;
         f->uiValid = 0;
         char* rest = strchr(end, ' ');

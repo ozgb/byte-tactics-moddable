@@ -1,5 +1,5 @@
 bt-replay 2
-subsystem players 5.4
+subsystem players 5.5
 call 0 RegionSize
   a info (2)
   o result 84
@@ -2902,6 +2902,7 @@ call 0 Apply
   r Unit#250.motion null
   r PlayerInfo#1.kind 1
   r PlayerInfo#1.side 0
+  r PlayerInfo#1.flags 0
   r Unit#251.cell (0,0)
   r Unit#251.footprint (0,0)
   r Unit#251.unitDefIndex 0
@@ -5654,6 +5655,7 @@ call 0 Apply
   r Unit#500.motion null
   r PlayerInfo#2.kind 2
   r PlayerInfo#2.side 1
+  r PlayerInfo#2.flags 0
   r Unit#501.cell (0,0)
   r Unit#501.footprint (0,0)
   r Unit#501.unitDefIndex 0
@@ -8406,6 +8408,7 @@ call 0 Apply
   r Unit#750.motion null
   r PlayerInfo#3.kind 0
   r PlayerInfo#3.side 0
+  r PlayerInfo#3.flags 0
   r Unit#751.cell (0,0)
   r Unit#751.footprint (0,0)
   r Unit#751.unitDefIndex 0
@@ -11158,6 +11161,7 @@ call 0 Apply
   r Unit#1000.motion null
   r PlayerInfo#4.kind 0
   r PlayerInfo#4.side 0
+  r PlayerInfo#4.flags 0
   r Unit#1001.cell (0,0)
   r Unit#1001.footprint (0,0)
   r Unit#1001.unitDefIndex 0
@@ -13910,6 +13914,7 @@ call 0 Apply
   r Unit#1250.motion null
   r PlayerInfo#5.kind 0
   r PlayerInfo#5.side 0
+  r PlayerInfo#5.flags 0
   r Unit#1251.cell (0,0)
   r Unit#1251.footprint (0,0)
   r Unit#1251.unitDefIndex 0
@@ -16662,6 +16667,7 @@ call 0 Apply
   r Unit#1500.motion null
   r PlayerInfo#6.kind 0
   r PlayerInfo#6.side 0
+  r PlayerInfo#6.flags 0
   r Unit#1501.cell (0,0)
   r Unit#1501.footprint (0,0)
   r Unit#1501.unitDefIndex 0
@@ -19414,6 +19420,7 @@ call 0 Apply
   r Unit#1750.motion null
   r PlayerInfo#7.kind 0
   r PlayerInfo#7.side 0
+  r PlayerInfo#7.flags 0
   r Unit#1751.cell (0,0)
   r Unit#1751.footprint (0,0)
   r Unit#1751.unitDefIndex 0
@@ -22166,6 +22173,7 @@ call 0 Apply
   r Unit#2000.motion null
   r PlayerInfo#8.kind 0
   r PlayerInfo#8.side 0
+  r PlayerInfo#8.flags 0
   r Unit#2001.cell (0,0)
   r Unit#2001.footprint (0,0)
   r Unit#2001.unitDefIndex 0
@@ -24918,6 +24926,7 @@ call 0 Apply
   r Unit#2250.motion null
   r PlayerInfo#9.kind 0
   r PlayerInfo#9.side 0
+  r PlayerInfo#9.flags 0
   r Unit#2251.cell (0,0)
   r Unit#2251.footprint (0,0)
   r Unit#2251.unitDefIndex 0
@@ -27670,6 +27679,7 @@ call 0 Apply
   r Unit#2500.motion null
   r PlayerInfo#10.kind 0
   r PlayerInfo#10.side 0
+  r PlayerInfo#10.flags 0
   r UnitDef#0.unitname "None"
   a event.kind 194
   a event.unit Unit#1
@@ -28331,47 +28341,38 @@ call 0 UpdatePlayerBody
   r Unit#269.flags 0x90240001
   r Unit#270.flags 0x90240001
   r PlayerInfo#2.flags_97_wide 0
-  r PlayerInfo#2.flags 0
   r PlayerInfo#2.flags_9d_wide 0
   r PlayerInfo#2.energy 0
   r PlayerInfo#2.metal 0
   r PlayerInfo#3.flags_97_wide 0
-  r PlayerInfo#3.flags 0
   r PlayerInfo#3.flags_9d_wide 0
   r PlayerInfo#3.energy 0
   r PlayerInfo#3.metal 0
   r PlayerInfo#4.flags_97_wide 0
-  r PlayerInfo#4.flags 0
   r PlayerInfo#4.flags_9d_wide 0
   r PlayerInfo#4.energy 0
   r PlayerInfo#4.metal 0
   r PlayerInfo#5.flags_97_wide 0
-  r PlayerInfo#5.flags 0
   r PlayerInfo#5.flags_9d_wide 0
   r PlayerInfo#5.energy 0
   r PlayerInfo#5.metal 0
   r PlayerInfo#6.flags_97_wide 0
-  r PlayerInfo#6.flags 0
   r PlayerInfo#6.flags_9d_wide 0
   r PlayerInfo#6.energy 0
   r PlayerInfo#6.metal 0
   r PlayerInfo#7.flags_97_wide 0
-  r PlayerInfo#7.flags 0
   r PlayerInfo#7.flags_9d_wide 0
   r PlayerInfo#7.energy 0
   r PlayerInfo#7.metal 0
   r PlayerInfo#8.flags_97_wide 0
-  r PlayerInfo#8.flags 0
   r PlayerInfo#8.flags_9d_wide 0
   r PlayerInfo#8.energy 0
   r PlayerInfo#8.metal 0
   r PlayerInfo#9.flags_97_wide 0
-  r PlayerInfo#9.flags 0
   r PlayerInfo#9.flags_9d_wide 0
   r PlayerInfo#9.energy 0
   r PlayerInfo#9.metal 0
   r PlayerInfo#10.flags_97_wide 0
-  r PlayerInfo#10.flags 0
   r PlayerInfo#10.flags_9d_wide 0
   r PlayerInfo#10.energy 0
   r PlayerInfo#10.metal 0

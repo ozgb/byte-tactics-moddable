@@ -320,6 +320,7 @@ p1b8a,harness,ModelItem,p1b8a,1,
 p1b8a,network,BuildGameInfo,p1b8a,0,-
 p1b8a,network,IsHostLocal,p1b8a,0,-
 p1b8a,network,UpdateNetGameInfo,p1b8a,0,-
+p1b8a,players,PlayersApply,p1b8a,0,-
 p1b8a,presentation,DrawBattleFrame,p1b8a,1,
 p1b8a,presentation,DrawUnitInfoPanel,p1b8a,0,
 p1b8a,presentation,HandleControlDialogClick,p1b8a,0,-

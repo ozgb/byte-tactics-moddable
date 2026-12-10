@@ -3929,7 +3929,7 @@ class EventForms(unittest.TestCase):
         files, errors, model = generate()
         self.assertEqual(errors, [])
         slot = model["subsystems"]["players"]["slots"]["Apply"]
-        self.assertEqual([k["kind"] for k in slot["kindWrites"]], ["PLAYERS_SET_STORE"])
+        self.assertEqual([k["kind"] for k in slot["kindWrites"]], ["PLAYERS_SET_STORE", "PLAYERS_SET_WATCHING"])
         self.assertIn("kReplayPlayersApplyObjWrites197", files[rs.SCHEMA_H])
         self.assertIn("{ RSL_PLAYERS_APPLY, 197, &kReplayKindSlots[0] }", files[rs.SCHEMA_H])
         self.assertIn("SlotScope scope(RSL_PLAYERS_APPLY, SUB_PLAYERS, roots, true, a0 != nullptr && a1 >= sizeof(*a0) ? (int)a0->kind : -1);", files[rs.HOOKS_H])

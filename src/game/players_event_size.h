@@ -24,6 +24,8 @@ inline unsigned int PlayersEventSize(int kind)
     case PLAYERS_SET_CONTROL:
     case PLAYERS_SET_VIEW:
         return sizeof(PlayersSetPlayer);
+    case PLAYERS_SET_WATCHING:
+        return sizeof(PlayersSetWatching);
     case PLAYERS_EFFECT_KILL_UNIT:
         return sizeof(PlayersKillUnit);
     case PLAYERS_EFFECT_SEND_UNIT:

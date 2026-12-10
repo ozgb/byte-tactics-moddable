@@ -1510,6 +1510,7 @@ SchedPublish,PathfindingOnMapCellsChanged,"route table entry, s_routes (src/game
 SchedDeliver,PathfindingOnMapCellsChanged,"route table entry, s_routes (src/game/routes.cpp) read through SchedRoutes, SchedRoute::handler called by SchedDeliver (src/game/scheduler.cpp)"
 PathfindingOnMapCellsChanged,PathfindingCellsChanged,"seam slot filled by InstallNativeSeams, PathfindingSeam::CellsChanged, PathfindingOnMapCellsChanged (src/game/routes.cpp), src/seams/native.cpp"
 PathfindingOnMapCellsChanged,HpaCellsChanged,"seam slot filled by PathfindingHpaSeam, PathfindingSeam::CellsChanged, PathfindingOnMapCellsChanged (src/game/routes.cpp), src/ai/pathfind_hpa.cpp"
+PlayersApply,BroadcastPlayerInfo,"seam slot filled by InstallNativeSeams, NetworkSeam::BroadcastPlayerInfo, PlayersApply (src/game/players_events.cpp), src/seams/native.cpp"
 PlayersInbox,PlayersApply,"seam slot filled by InstallNativeSeams, PlayersSeam::Apply, PlayersInbox (src/seams/players_world.cpp), src/seams/native.cpp"
 SchedPlayersPhase,UpdatePlayerAI,"seam slot filled by InstallNativeSeams, AiSeam::UpdatePlayerAI, SchedPlayersPhase (src/game/scheduler.cpp), src/seams/native.cpp"
 SchedPublish,PlayersInbox,"route table entry, s_routes (src/game/routes.cpp) read through SchedRoutes, SchedRoute::handler called by SchedPublish (src/game/scheduler.cpp)"

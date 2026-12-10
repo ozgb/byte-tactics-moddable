@@ -189,6 +189,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The menus before the battle: the main menu to a skirmish, the map from the list, an option changed | frontend-skirmish |
 | A match started from the menus and played with a still mouse: the pointer is where the cursor was | frontend-still-mouse |
 | Input in the first frames after a load | load-input |
+| Two key events of one frame window while the game is paused: Ctrl is read as the frame leaves it, so a group is made or not | ui-ctrl-window |
 | Selections of more than 64 units: a box select, Ctrl+Z over their types, groups of 161 and 101 units, a recall with Alt that leaves more than 64 units outside the group | ui-big-selection |
 | A unit that dies in the frame of a box select, of Ctrl+A, of a category key and of a group recall | ui-big-selection-b |
 | F1 (code 226): the unit info dialog over a build button and over a unit, with Shift and over the ground | ui-unit-info |
@@ -401,6 +402,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
 | ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
+| ui-ctrl-window | The Pass | 2 | 70 | While the game is paused two key events of one frame window reach the game together: Ctrl is read as the frame leaves it, so 1 with Ctrl released in the same window makes no group, and 2 with Ctrl pressed in the same window makes group 2 |
 | ui-debug-keys | The Pass | 2 | 80 | Scripted debug mode (F11, `debug_keys 1`) and its hotkeys: `=` fills every player's stores, `]` makes the unit under the cursor forget its attacker, the frame rate in frames |
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
 | ui-download-pages | The Pass | 2 | 60 | A selected Arm lab steps to page 2 of its build menu (`.`), whose buttons are the units named by `download/*.TDF` entries of the game's archives (ARMWAR, ARMFLEA), and queues one of each, in frames |
@@ -558,6 +560,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
+| ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-download-pages | left out | has `input` lines: it needs the presentation |
@@ -879,7 +882,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 404,827 that the suite's 151 scenarios play (10.7%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 404,897 that the suite's 152 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

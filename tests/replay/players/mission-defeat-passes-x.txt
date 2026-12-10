@@ -1,5 +1,5 @@
 bt-replay 2
-subsystem players 5.4
+subsystem players 5.5
 call 0 RegionSize
   a info (2)
   o result 84
@@ -27676,6 +27676,16 @@ call 0 Apply
   a size 8
   w Game.playerIndex 0
   w Game.localPlayer 0
+  w PlayerInfo#1.flags 0
+  w PlayerInfo#2.flags 0
+  w PlayerInfo#3.flags 0
+  w PlayerInfo#4.flags 0
+  w PlayerInfo#5.flags 0
+  w PlayerInfo#6.flags 0
+  w PlayerInfo#7.flags 0
+  w PlayerInfo#8.flags 0
+  w PlayerInfo#9.flags 0
+  w PlayerInfo#10.flags 0
   o result 1
 call 0 Apply
   r Unit#2.cell (273,222)
@@ -28331,47 +28341,38 @@ call 0 UpdatePlayerBody
   r Unit#269.flags 0x90240001
   r Unit#270.flags 0x90240001
   r PlayerInfo#2.flags_97_wide 0
-  r PlayerInfo#2.flags 0
   r PlayerInfo#2.flags_9d_wide 0
   r PlayerInfo#2.energy 0
   r PlayerInfo#2.metal 0
   r PlayerInfo#3.flags_97_wide 0
-  r PlayerInfo#3.flags 0
   r PlayerInfo#3.flags_9d_wide 0
   r PlayerInfo#3.energy 0
   r PlayerInfo#3.metal 0
   r PlayerInfo#4.flags_97_wide 0
-  r PlayerInfo#4.flags 0
   r PlayerInfo#4.flags_9d_wide 0
   r PlayerInfo#4.energy 0
   r PlayerInfo#4.metal 0
   r PlayerInfo#5.flags_97_wide 0
-  r PlayerInfo#5.flags 0
   r PlayerInfo#5.flags_9d_wide 0
   r PlayerInfo#5.energy 0
   r PlayerInfo#5.metal 0
   r PlayerInfo#6.flags_97_wide 0
-  r PlayerInfo#6.flags 0
   r PlayerInfo#6.flags_9d_wide 0
   r PlayerInfo#6.energy 0
   r PlayerInfo#6.metal 0
   r PlayerInfo#7.flags_97_wide 0
-  r PlayerInfo#7.flags 0
   r PlayerInfo#7.flags_9d_wide 0
   r PlayerInfo#7.energy 0
   r PlayerInfo#7.metal 0
   r PlayerInfo#8.flags_97_wide 0
-  r PlayerInfo#8.flags 0
   r PlayerInfo#8.flags_9d_wide 0
   r PlayerInfo#8.energy 0
   r PlayerInfo#8.metal 0
   r PlayerInfo#9.flags_97_wide 0
-  r PlayerInfo#9.flags 0
   r PlayerInfo#9.flags_9d_wide 0
   r PlayerInfo#9.energy 0
   r PlayerInfo#9.metal 0
   r PlayerInfo#10.flags_97_wide 0
-  r PlayerInfo#10.flags 0
   r PlayerInfo#10.flags_9d_wide 0
   r PlayerInfo#10.energy 0
   r PlayerInfo#10.metal 0

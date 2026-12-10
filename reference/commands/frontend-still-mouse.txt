@@ -1,0 +1,2 @@
+bt-interface 1
+12 UNITS_FORGET_ATTACKER unit 1

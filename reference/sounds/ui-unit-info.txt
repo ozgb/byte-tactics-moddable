@@ -1,0 +1,6 @@
+bt-sound 1
+0 stop_all - - - - -
+37 play SMLBUTTON -585 - - -
+71 play SMALLBUTTON -585 - - -
+83 play SMLBUTTON -585 - - -
+91 play SMALLBUTTON -585 - - -

@@ -1528,7 +1528,7 @@ the split lies in.
 | movement | units | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
 | orders | ai | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 2 | 2 |
 | orders | movement | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
-| players | los_radar | players.los, each entity | write before calling | the caller, before the first step | `los_radar.Apply` (step 2) |  | by subsystem | 1 | 1 |
+| players | los_radar | players.los, each entity | write before calling | the caller, before the first step | `los_radar.Apply` (step 2) |  | by subsystem | 3 | 2 |
 | scripts | units | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by item | 1 | 0 |
 | scripts | weapons | players.los, each entity | split | `units.Apply` (step 3) | `units.Apply` again, after step 3 | `units.Apply` | by subsystem | 1 | 0 |
 | units | ai | players, each entity | split | `units.Apply` (step 3) | `ai.UpdateSquads` (step 4) |  | by item | 3 | 3 |
@@ -1580,10 +1580,10 @@ it writes and reads, and how many of its edges fall inside one entity's update.
 | pathfinding | 1 / 0 | 1 / 0 | 2 / 3 | 0 / 1 | 0 | 0 | 0 |
 | weapons | 0 / 2 | 8 / 5 | 0 / 2 | 13 / 5 | 19 | 52 | 71 |
 | targeting | 1 / 0 | 3 / 4 | 0 / 0 | 2 / 7 | 3 | 28 | 31 |
-| los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 30 | 40 |
+| los_radar | 0 / 0 | 1 / 14 | 0 / 5 | 0 / 6 | 11 | 32 | 42 |
 | orders | 3 / 0 | 19 / 1 | 1 / 3 | 32 / 7 | 8 | 48 | 56 |
 | units | 1 / 1 | 6 / 6 | 14 / 3 | 19 / 18 | 164 | 24 | 188 |
-| players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 2 | 13 | 13 |
+| players | 1 / 0 | 3 / 0 | 11 / 0 | 8 / 4 | 4 | 13 | 15 |
 | map | 0 / 1 | 3 / 15 | 0 / 2 | 1 / 8 | 16 | 32 | 48 |
 | scripts | 0 / 0 | 1 / 4 | 0 / 7 | 0 / 20 | 16 | 23 | 39 |
 | movement | 0 / 0 | 2 / 1 | 3 / 2 | 10 / 12 | 16 | 27 | 43 |

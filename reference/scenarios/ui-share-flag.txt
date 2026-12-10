@@ -1,0 +1,52 @@
+# Game type 3: the local slot's Watching option is turned on in the tab menu's Control dialog (it is not the placed-in-watch-mode flag), and the share dialog still lists the players and its OK still gives metal, energy, a Peewee and the map.
+game_seed 324
+crt_seed 1324
+view_seed 2324
+game_type 3
+map The Pass
+start_positions fixed
+ticks 70
+player0.controller human
+player0.side Arm
+player0.team 0
+player1.controller human
+player1.side Core
+player1.team 0
+player1.remote 1
+player2.controller ai
+player2.side Core
+console 1 +iface 1
+spawn 2 0 ARMPW 620 280
+input 5 char 0x09
+input 8 mouse move 565 462
+input 9 mouse left down 565 462
+input 10 mouse left up 565 462
+input 15 mouse move 332 342
+input 16 mouse left down 332 342
+input 17 mouse left up 332 342
+input 20 mouse move 332 408
+input 21 mouse left down 332 408
+input 22 mouse left up 332 408
+input 25 mouse move 444 278
+input 26 mouse left down 444 278
+input 27 mouse left up 444 278
+input 30 char h
+input 35 mouse move 384 115
+input 36 mouse left down 384 115
+input 37 mouse left up 384 115
+input 40 mouse move 470 247
+input 41 mouse left down 470 247
+input 42 mouse left up 470 247
+input 45 mouse move 470 281
+input 46 mouse left down 470 281
+input 47 mouse left up 470 281
+input 50 mouse move 437 307
+input 51 mouse left down 437 307
+input 52 mouse left up 437 307
+input 55 mouse move 437 332
+input 56 mouse left down 437 332
+input 57 mouse left up 437 332
+input 60 mouse move 437 378
+input 61 mouse left down 437 378
+input 62 mouse left up 437 378
+frames 18 33

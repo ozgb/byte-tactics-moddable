@@ -1,0 +1,49 @@
+# F1 opens the unit info dialog for the build button or the unit under the cursor and does nothing over bare ground; Shift with F1 opens no dialog; Enter and typed letters while the dialog is open still open the chat line and send the message.
+game_seed 317
+crt_seed 1317
+view_seed 2317
+map The Pass
+start_positions fixed
+ticks 110
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+spawn 2 0 ARMLAB 600 300
+input 10 mouse move 424 300
+input 11 mouse left down 424 300
+input 12 mouse left up 424 300
+input 20 mouse move 96 187
+input 24 key down f1
+input 25 key up f1
+input 35 mouse move 287 299
+input 36 mouse left down 287 299
+input 37 mouse left up 287 299
+input 40 mouse move 96 187
+input 42 key down shift
+input 43 key down f1
+input 44 key up f1
+input 45 key up shift
+input 50 mouse move 300 400
+input 52 key down f1
+input 53 key up f1
+input 56 mouse move 440 300
+input 58 key down f1
+input 59 key up f1
+input 70 char 13
+input 71 char h
+input 72 char i
+input 73 char 13
+input 80 mouse move 287 299
+input 82 mouse left down 287 299
+input 83 mouse left up 287 299
+input 90 char 13
+input 91 char h
+input 92 char i
+input 93 char 13
+input 100 mouse move 440 300
+input 102 key down shift
+input 103 key down f1
+input 104 key up f1
+input 105 key up shift
+frames 109

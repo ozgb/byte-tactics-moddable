@@ -184,8 +184,21 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The share dialog of game type 3 (`h`): metal, energy, the selected units and the map | ui-share-chat |
 | The chat line (Enter): a message | ui-share-chat |
 | The chat line: a `+` console command | none: the console scenarios cover the commands as `console` lines, and the reference hook in `CmdATM` changes the code of other functions of its file |
-| The defeated player's dialog: stop watching (PLAYERS_LEAVE_GAME) | none: a scenario needs the local commander to die and the game to go on |
+| The defeated player's dialog: the watch prompt (a hosted match, the host watching, no computer player alive) and its second choice (PLAYERS_LEAVE_GAME) | ui-watch-prompt |
+| The watch-mode notice: the host's commander lost while a computer player lives | ui-watch-notice |
 | The menus before the battle: the main menu to a skirmish, the map from the list, an option changed | frontend-skirmish |
+| A match started from the menus and played with a still mouse: the pointer is where the cursor was | frontend-still-mouse |
+| Input in the first frames after a load | load-input |
+| Selections of more than 64 units: a box select, Ctrl+Z over their types, groups of 161 and 101 units, a recall with Alt that leaves more than 64 units outside the group | ui-big-selection |
+| A unit that dies in the frame of a box select, of Ctrl+A, of a category key and of a group recall | ui-big-selection-b |
+| F1 (code 226): the unit info dialog over a build button and over a unit, with Shift and over the ground | ui-unit-info |
+| Build menu page 2 of a lab, whose buttons are `download/*.TDF` units | ui-download-pages |
+| The options menu's interface page: Left Click and Unit Chat changed, then Undo | ui-options-speed-undo |
+| The options menu's visual page after console lines (`+dither`, `+tshadow`, `+fshadow`, `+shadow`): Shadows, Undo, Restore and Cancel | ui-options-visual-restore |
+| The options menu's sound page (mode, effects volume, speech, Test, Undo, Restore, Cancel) | ui-options-sound-pages |
+| The options menu's music page with no disc | ui-options-music-page |
+| The share dialog and the tab menu's Watching option of the local slot (game type 3) | ui-share-flag |
+| The exit menu's Restart button: the restart dialog, its Cancel and Resume | ui-restart-dialog |
 | The end of a match: the fade, the end-of-game statistics, and Main Menu back to the main menu | frontend-endgame |
 
 ## Event logs
@@ -383,22 +396,34 @@ seeds) and runs deterministically: two runs give identical traces.
 | trio-dark-side | Dark Side | 3 | 9000 | Three players on Dark Side, fixed start positions, five minutes |
 | trio-etorrep-glacier | Etorrep Glacier | 3 | 3600 | Three Core players on Etorrep Glacier, random start positions, two minutes |
 | ui-antinuke-range | The Pass | 2 | 3620 | A human Core anti-nuke builds one missile and is selected: the minimap draws its coverage as a dashed circle (`circle_dashed`) |
+| ui-big-selection | The Pass | 2 | 96 | A box select of 101 units of three types (more than 64), Ctrl+Z (every unit of their types), Ctrl+2 and Ctrl+1 making groups of 161 and 101 units with the group digits drawn, Ctrl+A, and Alt+2 without Shift replacing a selection of 101 by group 2 (more than 64 units outside the group), then a right-click order, in frames |
+| ui-big-selection-b | The Pass | 2 | 184 | Five units self-destruct, each timed to die in the frame of a box select, Ctrl+A, a group recall, Ctrl+S and a category key (Ctrl+W) over them, so the selection must leave out a unit that has just died, in frames |
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
 | ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
 | ui-debug-keys | The Pass | 2 | 80 | Scripted debug mode (F11, `debug_keys 1`) and its hotkeys: `=` fills every player's stores, `]` makes the unit under the cursor forget its attacker, the frame rate in frames |
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
+| ui-download-pages | The Pass | 2 | 60 | A selected Arm lab steps to page 2 of its build menu (`.`), whose buttons are the units named by `download/*.TDF` entries of the game's archives (ARMWAR, ARMFLEA), and queues one of each, in frames |
 | ui-drag-select | The Pass | 2 | 200 | Scripted box selection with and without Shift |
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
 | ui-held-timers | Lava Run | 10 | 270 | Game type 3: with the score option on, six Peewees kill a Weasel and the kill and loss flashes decay; in the share dialog the player list, held below and above its edge, scrolls, and the metal slider's more end, held past 15 steps, repeats, and a click on a player and on OK gives the metal it chose, in frames |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
 | ui-message-keys | The Pass | 2 | 160 | Two of the commander's lines in the message log (self-destruct started and ended), F3 three times (the camera aims at the commander), F12 empties the log, and the options menu's game speed slider dragged to its end (speed 20, "Game Speed +10"), in frames |
+| ui-options-music-page | The Pass | 2 | 20 | The options menu's music page opened four times with no disc: the track mode, the track type, the disc buttons, the volume, Undo, Restore and Cancel, in frames |
+| ui-options-sound-pages | The Pass | 2 | 55 | The options menu's sound page: the sound mode, the effects volume, speech and Test, Undo, Restore and Cancel (the sound log's `play_file`, `stop_all` and the speech that is left out), in frames |
+| ui-options-speed-undo | The Pass | 2 | 40 | The options menu's interface page: Left Click and Unit Chat changed, then Undo puts back every value (interface type, unit chat), so a right click does not give an order and a left click does, in frames |
+| ui-options-visual-restore | The Pass | 2 | 102 | Console lines typed in the chat line (`+dither`, `+tshadow`, `+fshadow`, `+shadow`), then the visual page's Shadows button, Undo, Restore and Cancel put back the values that the console set, in frames |
+| ui-restart-dialog | Battle Tactics - Arm Long | 2 | 40 | Game type 1: the in-game menu's Exit and Restart buttons open the restart dialog (`RESTART.GUI`, not the exit question), Cancel closes it with no command, and Resume goes on, in frames |
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-score-panel | The Pass | 3 | 300 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, and the options menu's game speed slider is dragged to 1 and Cancel puts the speed back to 10 with no `speed` record, in frames 117 to 290 |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
 | ui-view-place | The Pass | 2 | 150 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames, then a site on a Core solar collector that the viewer sees and the controller has no eye on, which is accepted |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
+| ui-share-flag | The Pass | 3 | 70 | Game type 3: the local slot's Watching option is on (tab menu, Control dialog), and the share dialog still lists the players and its OK still gives metal, energy, a Peewee and the map, in frames |
+| ui-unit-info | The Pass | 2 | 110 | F1 (code 226) over a build button and over a unit opens the unit info dialog, with Shift or over bare ground it opens none, and the chat line still opens while it is up, in frames |
+| ui-watch-notice | The Pass | 3 | 360 | Game type 3: the host's commander is lost while a computer player and a remote player live, so the watch-mode notice opens (sim event `watch_mode_notice`), in frames |
+| ui-watch-prompt | The Pass | 2 | 400 | Game type 3: the host turns Watching on, then its commander is lost with no computer player alive, so the watch prompt opens (sim event `watch_prompt`) and its No button sends PLAYERS_LEAVE_GAME, which ends the run at tick 383, in frames |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
 | view-anti-alias-off | The Pass | 2 | 30 | The in-game options turn the anti-alias off and the menu closes: every structure item reads `a`, in frames |
 | view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
@@ -461,8 +486,10 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | features-forest-fire | judged | - |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-camera | left out | saves or loads a game: save and load are not in the core spec |
+| load-input | left out | has `input` lines: it needs the presentation, and it loads a game: save and load are not in the core spec |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | load-targets | left out | saves or loads a game: save and load are not in the core spec |
 | long-great-divide-2p | judged | - |
@@ -526,22 +553,34 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | trio-dark-side | judged | - |
 | trio-etorrep-glacier | judged | - |
 | ui-antinuke-range | left out | has `input` lines: it needs the presentation |
+| ui-big-selection | left out | has `input` lines: it needs the presentation |
+| ui-big-selection-b | left out | has `input` lines: it needs the presentation |
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
+| ui-download-pages | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
 | ui-message-keys | left out | has `input` lines: it needs the presentation |
+| ui-options-music-page | left out | has `input` lines: it needs the presentation |
+| ui-options-sound-pages | left out | has `input` lines: it needs the presentation |
+| ui-options-speed-undo | left out | has `input` lines: it needs the presentation |
+| ui-options-visual-restore | left out | has `input` lines: it needs the presentation |
+| ui-restart-dialog | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
 | ui-score-panel | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-share-flag | left out | has `input` lines: it needs the presentation |
+| ui-unit-info | left out | has `input` lines: it needs the presentation |
 | ui-view-place | left out | has `input` lines: it needs the presentation |
+| ui-watch-notice | left out | has `input` lines: it needs the presentation |
+| ui-watch-prompt | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
@@ -840,7 +879,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 403,247 that the suite's 137 scenarios play (10.7%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 404,827 that the suite's 151 scenarios play (10.7%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

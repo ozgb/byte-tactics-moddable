@@ -1,0 +1,3 @@
+bt-interface 1
+43 AI_SET_SQUAD unit 8 squad 1
+43 AI_SET_SQUAD unit 9 squad 1

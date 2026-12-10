@@ -1,0 +1,101 @@
+item,reader,function,container,every,after
+Feature::animTable,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
+Feature::energy,presentation,DrawUnitInfoPanel,LoadFeatureType: realloc Feature,0,-
+Feature::flags16,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
+Feature::flagsHigh,presentation,DrawBattleFrame,LoadFeatureType: realloc Feature,1,
+Feature::flagsHigh,presentation,DrawUnitInfoPanel,LoadFeatureType: realloc Feature,0,-
+Feature::footprint,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
+Feature::footprintZ,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
+Feature::height,presentation,DrawBattleFrame,LoadFeatureType: realloc Feature,1,
+Feature::metal,presentation,DrawUnitInfoPanel,LoadFeatureType: realloc Feature,0,-
+Feature::shadowTable,presentation,BlitFeatureGaf,LoadFeatureType: realloc Feature,1,
+InitPlayerSlot: operator new unsigned char,los_radar,BuildFogTiles,InitPlayerSlot: operator new unsigned char,0,-
+LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,los_radar,BuildFogTiles,LoadTntMap: GameAllocIgnoreTag MAPPED MEMORY,0,-
+LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,features,GetCellFeature,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
+LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,map,GetGroundHeight,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
+LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,presentation,BlitFeatureGaf,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
+LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,presentation,DrawBattleFrame,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,1,
+Mission::type,mission,Mission::GetGameType,SetMissionType: new Mission,1,
+Unit::def,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::flags,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::flags,presentation,RefreshSelectionOrders,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::flags,presentation,ResolveCursorModeForSelection,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,
+Unit::unitDefIndex,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::unitDefIndex,presentation,RefreshSelectionOrders,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,0,-
+Unit::xWhole,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::yWhole,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+Unit::zWhole,presentation,CollectVisibleUnitIds,AllocateUnitMemory: GameAllocIgnoreTag UNIT MEMORY,1,
+UnitDef::modelMaxX,presentation,CollectVisibleUnitIds,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
+UnitDef::modelMaxYHigh,presentation,CollectVisibleUnitIds,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
+UnitDef::modelMaxZ,presentation,CollectVisibleUnitIds,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
+UnitDef::modelMinX,presentation,CollectVisibleUnitIds,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
+UnitDef::modelMinY,presentation,CollectVisibleUnitIds,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
+UnitDef::modelMinZ,presentation,CollectVisibleUnitIds,LoadUnitInfo: GameAllocIgnoreTag UnitDef,1,
+baseX,los_radar,ClampWorldPosToTerrain,baseX,1,
+baseY,los_radar,ClampWorldPosToTerrain,baseY,1,
+bits,game,BattleFrame,bits,0,
+bits,presentation,DrawBattleFrame,bits,1,
+bits,presentation,DrawUnitInfoPanel,bits,1,
+bits,presentation,HandleGameKey,bits,0,-
+bits_14281,los_radar,BuildFogTiles,bits_14281,0,-
+bits_14281,presentation,DrawFogOfWar,bits_14281,1,
+bits_2a44,game,MainLoopTick,bits_2a44,1,
+bits_2a44,presentation,HandleInGameOptionsClick,bits_2a44,0,-
+bits_2a44,presentation,UpdateCdCategoryByActivity,bits_2a44,1,
+bits_37f2f,presentation,DrawBattleFrame,bits_37f2f,1,
+bits_38a51,game,MainLoopTick,bits_38a51,1,
+bits_38a51,presentation,DrawBattleFrame,bits_38a51,1,
+bits_38a51,presentation,HandleInGameOptionsClick,bits_38a51,0,-
+bits_38a51,presentation,OpenInGameOptions,bits_38a51,0,-
+cells,los_radar,GetMapCell,cells,1,
+cells,map,GetGroundHeight,cells,1,
+cells,presentation,DrawBattleFrame,cells,1,
+count_1491b,presentation,DrawExplosions,count_1491b,1,
+defs,units,FindUnitTypeId,defs,0,-
+features,presentation,BlitFeatureGaf,features,1,
+features,presentation,DrawBattleFrame,features,1,
+features,presentation,DrawUnitInfoPanel,features,0,-
+flags_38d75,game,MainFrameTick,flags_38d75,1,
+flags_38d75,presentation,UpdateCdCategoryByActivity,flags_38d75,1,
+g_emptyText,presentation,??0StringRef@@QAE@PBD@Z,g_emptyText,0,-
+g_explodedPieces,presentation,DrawExplosions,g_explodedPieces,1,
+height,los_radar,BuildFogTiles,height,0,-
+height,los_radar,GetMapCell,height,1,
+height,map,GetGroundHeight,height,1,
+height,presentation,DrawBattleFrame,height,1,
+localPlayer,presentation,DrawBattleFrame,localPlayer,1,
+localPlayer,presentation,RefreshSelectionOrders,localPlayer,0,-
+localPlayer,presentation,ResolveCursorModeForSelection,localPlayer,0,
+mapHeight,game,UpdateCursorWorldPos,mapHeight,0,
+mapWidth,game,UpdateCursorWorldPos,mapWidth,0,
+net,seams,GetGameTypeNative,net,1,
+p1b8a,presentation,DrawBattleFrame,p1b8a,1,
+p1b8a,presentation,DrawUnitInfoPanel,p1b8a,0,
+pad_14273,los_radar,BuildFogTiles,pad_14273,0,-
+playerIndex,los_radar,BuildFogTiles,playerIndex,0,-
+playerIndex,presentation,CollectVisibleUnitIds,playerIndex,1,
+playerIndex,presentation,DrawBattleFrame,playerIndex,1,
+playerIndex,presentation,DrawUnitInfoPanel,playerIndex,0,
+projectileCount,presentation,DrawProjectiles,projectileCount,1,
+seaLevel,los_radar,ClampWorldPosToTerrain,seaLevel,1,
+startPos,presentation,DrawBattleFrame,startPos,1,
+startPos,presentation,DrawUnitInfoPanel,startPos,0,
+ticks,game,RunGameSteps,ticks,1,
+ticks,harness,DeliverScriptedInput,ticks,0,-
+ticks,harness,HarnessDisplayFrame,ticks,1,
+ticks,harness,HarnessFrameDrawn,ticks,0,
+ticks,harness,HarnessSoundEvent,ticks,0,-
+ticks,presentation,DrawProjectiles,ticks,1,
+unitDefCount,units,FindUnitTypeId,unitDefCount,0,-
+units,presentation,CollectVisibleUnitIds,units,1,
+unitsEnd,presentation,CollectVisibleUnitIds,unitsEnd,1,
+unknown_1b8e,los_radar,BuildFogTiles,unknown_1b8e,0,-
+unknown_1b8e,presentation,DrawBattleFrame,unknown_1b8e,1,
+unknown_1b8e,presentation,RefreshSelectionOrders,unknown_1b8e,0,-
+unknown_1b8e,presentation,ResolveCursorModeForSelection,unknown_1b8e,0,
+width,los_radar,BuildFogTiles,width,0,-
+width,los_radar,GetMapCell,width,1,
+width,map,GetGroundHeight,width,1,
+width,presentation,BlitFeatureGaf,width,1,
+width,presentation,DrawBattleFrame,width,1,
+width,presentation,DrawMapTiles,width,1,

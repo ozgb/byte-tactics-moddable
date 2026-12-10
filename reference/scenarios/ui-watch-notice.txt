@@ -1,0 +1,28 @@
+# Game type 3: the local commander is lost (self-destruct) while a computer player lives and a remote player is in the game, so the watch-mode notice opens, and OK closes it.
+game_seed 321
+crt_seed 1321
+view_seed 2321
+game_type 3
+map The Pass
+start_positions fixed
+ticks 360
+player0.controller human
+player0.side Arm
+player0.team 0
+player1.controller human
+player1.side Core
+player1.team 1
+player1.remote 1
+player2.controller ai
+player2.side Core
+player2.team 2
+order 20 0:ARMCOM:1 selfdestruct
+input 2 mouse move 200 100
+input 3 mouse left down 200 100
+input 4 mouse move 400 250
+input 5 mouse move 560 400
+input 6 mouse left up 560 400
+input 340 mouse move 525 270
+input 341 mouse left down 525 270
+input 342 mouse left up 525 270
+frames 335 345

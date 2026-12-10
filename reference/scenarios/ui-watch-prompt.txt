@@ -1,0 +1,30 @@
+# Game type 3: the host turns Watching on in the tab menu's Control dialog, then its commander self-destructs with no computer player alive and a remote player in the game, so the watch prompt opens and its second choice leaves the game.
+game_seed 323
+crt_seed 1323
+view_seed 2323
+game_type 3
+map The Pass
+start_positions fixed
+ticks 400
+player0.controller human
+player0.side Arm
+player0.team 0
+player1.controller human
+player1.side Core
+player1.team 1
+player1.remote 1
+input 5 char 0x09
+input 8 mouse move 565 462
+input 9 mouse left down 565 462
+input 10 mouse left up 565 462
+input 15 mouse move 332 342
+input 16 mouse left down 332 342
+input 17 mouse left up 332 342
+input 20 mouse move 332 408
+input 21 mouse left down 332 408
+input 22 mouse left up 332 408
+order 30 0:ARMCOM:1 selfdestruct
+input 380 mouse move 392 254
+input 381 mouse left down 392 254
+input 382 mouse left up 392 254
+frames 18 375

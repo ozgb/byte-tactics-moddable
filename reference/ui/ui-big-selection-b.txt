@@ -1,0 +1,107 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+6 view 2
+10 view 3
+14 view 4
+18 view 5
+22 view 6
+30 input mouse move 500 230
+31 input mouse left down 500 230
+32 input mouse move 520 260
+33 input mouse move 540 290
+34 input mouse move 560 310
+35 input mouse left up 560 310
+36 view 7
+36 select 8,9
+40 input key down 17
+40 view 8
+41 input key down 49
+42 input key up 49
+42 group 1 8,9
+43 input key up 17
+44 view 9
+48 view 10
+52 view 11
+66 view 12
+70 view 13
+74 view 14
+78 view 15
+82 view 16
+96 view 17
+100 view 18
+104 view 19
+108 view 20
+112 view 21
+126 view 22
+130 view 23
+134 view 24
+138 view 25
+142 view 26
+156 input mouse move 190 125
+156 view 27
+157 input mouse left down 190 125
+158 input mouse move 220 150
+159 input mouse move 260 190
+160 input mouse move 300 215
+160 view 28
+161 input mouse left up 300 215
+161 view 44
+162 view 114
+162 select 3,4
+163 view 184
+164 view 255
+165 input key down 17
+165 view 325
+166 view 396
+167 input key down 65
+167 view 477
+168 input key up 65
+168 view 589
+169 input key up 17
+169 view 738
+169 select 1,3,4,6,7,8,9
+170 input key down 18
+170 view 892
+171 view 1056
+172 input key down 49
+172 view 1217
+173 input key up 49
+173 scroll 302 35
+173 view 1393
+173 select 1,3,4,6,7,9
+173 groupsel 1 9
+174 input key up 18
+174 scroll 304 33
+174 view 1605
+174 select 9
+175 input key down 17
+175 scroll 303 33
+175 view 1822
+176 input key down 83
+176 scroll 303 32
+176 view 2013
+177 input key up 83
+177 scroll 295 28
+177 view 2210
+178 scroll 297 33
+178 view 2424
+178 select 1,3,4,7,9
+179 scroll 302 28
+179 view 2647
+180 input key down 87
+180 scroll 299 28
+180 view 2870
+181 input key up 87
+181 scroll 300 29
+181 view 3085
+181 select 1,3,4,9
+182 input key up 17
+182 scroll 304 28
+182 view 3332
+182 select 3,4,9
+183 scroll 302 28
+183 view 3579
+184 scroll 303 30
+184 view 3825

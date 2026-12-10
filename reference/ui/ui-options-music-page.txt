@@ -1,0 +1,145 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+3 input key down 113
+4 input key up 113
+4 input mouse move 61 248
+4 input mouse left down 61 248
+4 input mouse left up 61 248
+4 input mouse move 61 207
+4 input mouse left down 61 207
+4 input mouse left up 61 207
+4 input mouse move 200 160
+4 input mouse left down 200 160
+4 input mouse left up 200 160
+4 input mouse move 200 244
+4 input mouse left down 200 244
+4 input mouse left up 200 244
+4 input mouse move 154 285
+4 input mouse left down 154 285
+4 input mouse left up 154 285
+4 input mouse move 217 285
+4 input mouse left down 217 285
+4 input mouse left up 217 285
+4 input mouse move 200 160
+4 input mouse left down 200 160
+4 input mouse left up 200 160
+4 input mouse move 200 203
+4 input mouse left down 200 203
+4 input mouse move 164 203
+4 input mouse left up 164 203
+4 input mouse move 200 244
+4 input mouse left down 200 244
+4 input mouse left up 200 244
+4 input mouse move 200 244
+4 input mouse left down 200 244
+4 input mouse left up 200 244
+4 input mouse move 200 244
+4 input mouse left down 200 244
+4 input mouse left up 200 244
+4 input mouse move 200 244
+4 input mouse left down 200 244
+4 input mouse left up 200 244
+4 input mouse move 200 338
+4 input mouse left down 200 338
+4 input mouse left up 200 338
+4 input mouse move 248 285
+4 input mouse left down 248 285
+4 input mouse left up 248 285
+4 input mouse move 154 285
+4 input mouse left down 154 285
+4 input mouse left up 154 285
+4 input mouse move 217 285
+4 input mouse left down 217 285
+4 input mouse left up 217 285
+4 input mouse move 185 285
+4 input mouse left down 185 285
+4 input mouse left up 185 285
+4 input mouse move 200 441
+4 input mouse left down 200 441
+4 input mouse left up 200 441
+4 input mouse move 200 244
+4 input mouse left down 200 244
+4 input mouse left up 200 244
+4 input mouse move 200 203
+4 input mouse left down 200 203
+4 input mouse move 164 203
+4 input mouse left up 164 203
+4 input mouse move 61 392
+4 input mouse left down 61 392
+4 input mouse left up 61 392
+4 input mouse move 62 434
+4 input mouse left down 62 434
+4 input mouse left up 62 434
+6 input key down 113
+7 input key up 113
+7 input mouse move 61 248
+7 input mouse left down 61 248
+7 input mouse left up 61 248
+7 input mouse move 61 207
+7 input mouse left down 61 207
+7 input mouse left up 61 207
+7 input mouse move 200 160
+7 input mouse left down 200 160
+7 input mouse left up 200 160
+7 input mouse move 200 441
+7 input mouse left down 200 441
+7 input mouse left up 200 441
+7 input mouse move 200 405
+7 input mouse left down 200 405
+7 input mouse left up 200 405
+7 input mouse move 61 392
+7 input mouse left down 61 392
+7 input mouse left up 61 392
+7 input mouse move 62 434
+7 input mouse left down 62 434
+7 input mouse left up 62 434
+9 input key down 113
+10 input key up 113
+10 input mouse move 61 248
+10 input mouse left down 61 248
+10 input mouse left up 61 248
+10 input mouse move 61 207
+10 input mouse left down 61 207
+10 input mouse left up 61 207
+10 input mouse move 200 244
+10 input mouse left down 200 244
+10 input mouse left up 200 244
+10 input mouse move 200 244
+10 input mouse left down 200 244
+10 input mouse left up 200 244
+10 input mouse move 200 203
+10 input mouse left down 200 203
+10 input mouse move 164 203
+10 input mouse left up 164 203
+10 input mouse move 200 160
+10 input mouse left down 200 160
+10 input mouse left up 200 160
+10 input mouse move 61 434
+10 input mouse left down 61 434
+10 input mouse left up 61 434
+10 input mouse move 62 434
+10 input mouse left down 62 434
+10 input mouse left up 62 434
+12 input key down 113
+13 input key up 113
+13 input mouse move 61 248
+13 input mouse left down 61 248
+13 input mouse left up 61 248
+13 input mouse move 61 207
+13 input mouse left down 61 207
+13 input mouse left up 61 207
+13 input mouse move 61 392
+13 input mouse left down 61 392
+13 input mouse left up 61 392
+13 input mouse move 62 434
+13 input mouse left down 62 434
+13 input mouse left up 62 434
+14 input mouse move 200 100
+15 input mouse left down 200 100
+16 input mouse move 400 250
+17 input mouse move 560 400
+18 input mouse left up 560 400
+19 select 1
+20 view 2

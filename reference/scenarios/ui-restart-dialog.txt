@@ -1,0 +1,31 @@
+# Game type 1: the exit menu's Restart button opens the restart dialog (RESTART.GUI, not the exit question), Cancel closes it with no command, and Resume goes on.
+game_seed 472
+crt_seed 1472
+view_seed 2472
+game_type 1
+campaign Battle Tactics - Arm Long
+map Com Pattern Five
+difficulty 0
+ticks 40
+player0.controller human
+player1.controller human
+input 2 mouse move 200 100
+input 3 mouse left down 200 100
+input 4 mouse move 400 250
+input 5 mouse move 560 400
+input 6 mouse left up 560 400
+input 20 key down f2
+input 21 key up f2
+input 21.2 mouse move 61 374
+input 21.3 mouse left down 61 374
+input 21.4 mouse left up 61 374
+input 21.6 mouse move 385 253
+input 21.7 mouse left down 385 253
+input 21.8 mouse left up 385 253
+input 21.10 mouse move 341 317
+input 21.11 mouse left down 341 317
+input 21.12 mouse left up 341 317
+input 21.14 mouse move 61 434
+input 21.15 mouse left down 61 434
+input 21.16 mouse left up 61 434
+frames 30

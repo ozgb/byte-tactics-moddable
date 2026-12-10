@@ -1,0 +1,32 @@
+# The main menu to a skirmish through the menus as frontend-skirmish does, the last menu click on Start and a mouse move onto the commander while the battle loads: with no mouse event in the battle the pointer is still there, so the cursor is the select cursor from the first frame and the debug hotkey ] makes the commander forget its attacker; 30 ticks.
+frontend 1
+game_seed 1122
+crt_seed 2122
+ticks 30
+view_seed 3122
+debug_keys 1
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.70 mouse move 506 187
+input 0.71 mouse left down 506 187
+input 0.72 mouse left up 506 187
+input 0.120 mouse move 322 388
+input 0.121 mouse left down 322 388
+input 0.122 mouse left up 322 388
+input 0.170 mouse move 190 167
+input 0.171 mouse left down 190 167
+input 0.172 mouse left up 190 167
+input 0.190 mouse move 485 346
+input 0.191 mouse left down 485 346
+input 0.192 mouse left up 485 346
+input 0.220 mouse move 500 276
+input 0.221 mouse left down 500 276
+input 0.222 mouse left up 500 276
+input 0.270 mouse move 550 445
+input 0.271 mouse left down 550 445
+input 0.272 mouse left up 550 445
+input 0.274 mouse move 385 155
+input 5 key down f11
+input 6 key up f11
+input 10 char ]

@@ -1,0 +1,56 @@
+# Five Arm units self-destruct on different ticks, and each dies in the tick of a selection: a box over it, Ctrl+A, Alt+1 on a group it was in, Ctrl+S (all on screen) and Ctrl+W (a category); a dead unit is in none of the selections.
+game_seed 3203
+crt_seed 13203
+view_seed 23203
+map The Pass
+start_positions fixed
+ticks 184
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+frames 161 162 168 169 173 174 177 178 181 182
+console 1 +iface 1
+spawn 2 0 ARMPW 400 150
+spawn 2 0 ARMPW 430 150
+spawn 2 0 ARMFLASH 400 180
+spawn 2 0 ARMPW 400 250
+spawn 2 0 ARMFLASH 500 250
+spawn 2 0 ARMPW 600 250
+spawn 2 0 ARMFLASH 700 250
+spawn 2 0 ARMPW 700 290
+order 5 0:ARMPW:1 selfdestruct
+order 9 0:ARMPW:3 selfdestruct
+order 13 0:ARMFLASH:2 selfdestruct
+order 17 0:ARMPW:4 selfdestruct
+order 21 0:ARMFLASH:3 selfdestruct
+input 30 mouse move 500 230
+input 31 mouse left down 500 230
+input 32 mouse move 520 260
+input 33 mouse move 540 290
+input 34 mouse move 560 310
+input 35 mouse left up 560 310
+input 40 key down ctrl
+input 41 key down 1
+input 42 key up 1
+input 43 key up ctrl
+input 156 mouse move 190 125
+input 157 mouse left down 190 125
+input 158 mouse move 220 150
+input 159 mouse move 260 190
+input 160 mouse move 300 215
+input 161 mouse left up 300 215
+input 165 key down ctrl
+input 167 key down a
+input 168 key up a
+input 169 key up ctrl
+input 170 key down alt
+input 172 key down 1
+input 173 key up 1
+input 174 key up alt
+input 175 key down ctrl
+input 176 key down s
+input 177 key up s
+input 180 key down w
+input 181 key up w
+input 182 key up ctrl

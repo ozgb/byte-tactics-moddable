@@ -3,11 +3,17 @@ commander-death
 display-debug-overlay
 orders-air-fights
 ui-antinuke-range
+ui-big-selection
 ui-click-select
 ui-dialogs
+ui-download-pages
 ui-message-keys
+ui-options-sound-pages
+ui-options-visual-restore
 ui-share-chat
+ui-share-flag
 ui-view-place
+ui-watch-notice
 view-acid-plants
 view-fleet
 view-follow-structure

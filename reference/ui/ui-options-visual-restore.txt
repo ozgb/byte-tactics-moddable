@@ -1,0 +1,141 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+2 input mouse move 200 100
+2 view 2
+3 input mouse left down 200 100
+3 view 3
+4 input mouse move 400 250
+5 input mouse move 560 400
+6 input mouse left up 560 400
+7 select 1,2,3
+20 input char 13
+21 input char 43
+22 input char 100
+23 input char 105
+24 input char 116
+25 input char 104
+26 input char 101
+27 input char 114
+28 input char 13
+29 input char 13
+30 input char 43
+31 input char 116
+32 input char 115
+33 input char 104
+34 input char 97
+35 input char 100
+36 input char 111
+37 input char 119
+38 input char 13
+40 input key down 113
+41 input key up 113
+41 input mouse move 61 248
+41 input mouse left down 61 248
+41 input mouse left up 61 248
+41 input mouse move 61 291
+41 input mouse left down 61 291
+41 input mouse left up 61 291
+41 input mouse move 200 288
+41 input mouse left down 200 288
+41 input mouse left up 200 288
+41 input mouse move 200 441
+41 input mouse left down 200 441
+41 input mouse left up 200 441
+41 input mouse move 200 288
+41 input mouse left down 200 288
+41 input mouse left up 200 288
+41 input mouse move 200 405
+41 input mouse left down 200 405
+41 input mouse left up 200 405
+41 input mouse move 61 392
+41 input mouse left down 61 392
+41 input mouse left up 61 392
+41 input mouse move 62 434
+41 input mouse left down 62 434
+41 input mouse left up 62 434
+43 input char 13
+44 input char 43
+45 input char 102
+46 input char 115
+47 input char 104
+48 input char 97
+49 input char 100
+50 input char 111
+51 input char 119
+52 input char 13
+53 input char 13
+54 input char 43
+55 input char 115
+56 input char 104
+57 input char 97
+58 input char 100
+59 input char 111
+60 input char 119
+61 input char 13
+62 input char 13
+63 input char 43
+64 input char 100
+65 input char 105
+66 input char 116
+67 input char 104
+68 input char 101
+69 input char 114
+70 input char 13
+72 input key down 113
+73 input key up 113
+73 input mouse move 61 248
+73 input mouse left down 61 248
+73 input mouse left up 61 248
+73 input mouse move 61 291
+73 input mouse left down 61 291
+73 input mouse left up 61 291
+73 input mouse move 200 441
+73 input mouse left down 200 441
+73 input mouse left up 200 441
+73 input mouse move 200 288
+73 input mouse left down 200 288
+73 input mouse left up 200 288
+73 input mouse move 61 434
+73 input mouse left down 61 434
+73 input mouse left up 61 434
+73 input mouse move 62 434
+73 input mouse left down 62 434
+73 input mouse left up 62 434
+75 input char 13
+76 input char 43
+77 input char 116
+78 input char 115
+79 input char 104
+80 input char 97
+81 input char 100
+82 input char 111
+83 input char 119
+84 input char 13
+85 input char 13
+86 input char 43
+87 input char 100
+88 input char 105
+89 input char 116
+90 input char 104
+91 input char 101
+92 input char 114
+93 input char 13
+95 input key down 113
+96 input key up 113
+96 input mouse move 61 248
+96 input mouse left down 61 248
+96 input mouse left up 61 248
+96 input mouse move 61 291
+96 input mouse left down 61 291
+96 input mouse left up 61 291
+96 input mouse move 200 405
+96 input mouse left down 200 405
+96 input mouse left up 200 405
+96 input mouse move 61 392
+96 input mouse left down 61 392
+96 input mouse left up 61 392
+96 input mouse move 62 434
+96 input mouse left down 62 434
+96 input mouse left up 62 434

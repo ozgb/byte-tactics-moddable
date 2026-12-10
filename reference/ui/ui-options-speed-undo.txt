@@ -1,0 +1,48 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+5 input mouse move 384 240
+6 input mouse left down 384 240
+7 input mouse left up 384 240
+8 select 1
+9 view 2
+10 input key down 113
+11 input key up 113
+11 input mouse move 61 248
+11 input mouse left down 61 248
+11 input mouse left up 61 248
+11 input mouse move 61 249
+11 input mouse left down 61 249
+11 speed 10
+11 input mouse left up 61 249
+11 input mouse move 200 355
+11 input mouse left down 200 355
+11 input mouse left up 200 355
+11 input mouse move 200 237
+11 input mouse left down 200 237
+11 input mouse left up 200 237
+11 input mouse move 200 441
+11 input mouse left down 200 441
+11 input mouse left up 200 441
+11 speed 10
+11 input mouse move 61 392
+11 input mouse left down 61 392
+11 input mouse left up 61 392
+11 input mouse move 62 434
+11 input mouse left down 62 434
+11 input mouse left up 62 434
+20 input mouse move 464 330
+21 input mouse right down 464 330
+22 input mouse right up 464 330
+22 select -
+24 input mouse move 384 240
+25 input mouse left down 384 240
+26 input mouse left up 384 240
+27 select 1
+28 input char 109
+28 view 3
+30 input mouse move 464 330
+31 input mouse left down 464 330
+32 input mouse left up 464 330
+33 view 4

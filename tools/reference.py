@@ -232,6 +232,14 @@ REPLAY_LEFT_OUT: dict[str, str] = {
                              "camera follow a unit is no command, so in the run from commands.txt no shot is followed (#1671)",
     "view-follow-held-shot": "PlayerView.followShot, followHold, followX, followY and followZ in the view row: the key that has the "
                              "camera follow a unit is no command, so in the run from commands.txt no shot is followed (#1671)",
+    "ui-share-flag": "PlayerInfo.watching: the Control dialog's Watching button flips the local player's flag, which is no command "
+                     "(the record is broadcast to the other machines, none in a test-mode run), so in the run from commands.txt "
+                     "the flag stays off and the players' state differs from tick 18 (#1676)",
+}
+REPLAY_NOT_PLAYED: dict[str, str] = {
+    "ui-watch-prompt": "the watch prompt needs the host's watching flag (PlayerInfo.watching), which the Control dialog's Watching "
+                       "button flips and no command carries: with the flag off the run from commands.txt ends the match "
+                       "without the prompt, so the dialog's PLAYERS_LEAVE_GAME never comes (#1676)",
 }
 COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {}
 EVENT_LOGS: dict[str, str | None] = {}
@@ -607,10 +615,10 @@ def with_replays(scenarios: dict[str, Path]) -> dict[str, Path]:
     """The runs from commands.txt of the scenarios with `input` lines, by replay_name, each with its scenario's file.
 
     A scenario with `frontend 1` has none: a run from the file delivers no `input` lines, so its menus never start
-    the match.
+    the match. A scenario of REPLAY_NOT_PLAYED has none either.
     """
     return {replay_name(name): path for name, path in scenarios.items()
-            if interfacelog.has_input(path.read_text()) and not scenario_frontend(path)}
+            if interfacelog.has_input(path.read_text()) and not scenario_frontend(path) and name not in REPLAY_NOT_PLAYED}
 
 
 def default_modes(both_modes: bool) -> tuple[str | None, ...]:

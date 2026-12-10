@@ -171,7 +171,7 @@ its records judged, its traces are reported as `left` and not judged, and an ent
 it is removed. The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
 so every run from the file has its scenario's `tick` rows: a page step is no command, and the run from the file stays on the page it started on without a row showing it. `view-speed` is listed: its speed keys ask the driver for the game speed
 (`InterfaceCalls.Speed`), which is no command, so its run from the file keeps the speed 10 and differs in the `view` row
-(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `view-follow-structure` and `view-follow-held-shot` are listed because the key that has the camera follow a unit is no command: the run from the file follows no shot, so its `view` row differs in `PlayerView.followShot`, `followHold`, `followX`, `followY` and `followZ` from the first tick a followed unit fires, with the same `tick` rows. `ui-dialogs` ends in the exit menu after tick
+(`PlayerView.gameSpeed` and `effectiveGameSpeed`) from tick 32, with the same `tick` rows. `ui-message-keys` is listed for the same reason: the options menu's slider asks for the speed 20 at tick 121. `view-follow-structure` and `view-follow-held-shot` are listed because the key that has the camera follow a unit is no command: the run from the file follows no shot, so its `view` row differs in `PlayerView.followShot`, `followHold`, `followX`, `followY` and `followZ` from the first tick a followed unit fires, with the same `tick` rows. `ui-share-flag` is listed because the Control dialog's Watching button flips the local player's `PlayerInfo.watching` and no command carries it (the player record goes out to the other machines, none in a test-mode run): the run from the file keeps the flag off, and its state differs from tick 18. `REPLAY_NOT_PLAYED` in that tool lists the scenarios that have no run from the file at all: `ui-watch-prompt` needs that flag set to get the watch prompt, so a run from the file ends the match without the prompt and without the `PLAYERS_LEAVE_GAME` of its second choice. `ui-dialogs` ends in the exit menu after tick
 61: its `PLAYERS_LEAVE_GAME` is stamped tick 62, and its run from the file publishes it and ends at `end 61`, with as
 many ticks as the scenario.
 
@@ -559,8 +559,10 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | features-forest-fire | judged | - |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
 | load-camera | left out | saves or loads a game: save and load are not in the core spec |
+| load-input | left out | has `input` lines: it needs the presentation, and it loads a game: save and load are not in the core spec |
 | load-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | load-targets | left out | saves or loads a game: save and load are not in the core spec |
 | long-great-divide-2p | judged | - |
@@ -624,22 +626,34 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | trio-dark-side | judged | - |
 | trio-etorrep-glacier | judged | - |
 | ui-antinuke-range | left out | has `input` lines: it needs the presentation |
+| ui-big-selection | left out | has `input` lines: it needs the presentation |
+| ui-big-selection-b | left out | has `input` lines: it needs the presentation |
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
+| ui-download-pages | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
 | ui-message-keys | left out | has `input` lines: it needs the presentation |
+| ui-options-music-page | left out | has `input` lines: it needs the presentation |
+| ui-options-sound-pages | left out | has `input` lines: it needs the presentation |
+| ui-options-speed-undo | left out | has `input` lines: it needs the presentation |
+| ui-options-visual-restore | left out | has `input` lines: it needs the presentation |
+| ui-restart-dialog | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
 | ui-score-panel | left out | has `input` lines: it needs the presentation |
 | ui-scroll-groups | left out | has `input` lines: it needs the presentation |
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
+| ui-share-flag | left out | has `input` lines: it needs the presentation |
+| ui-unit-info | left out | has `input` lines: it needs the presentation |
 | ui-view-place | left out | has `input` lines: it needs the presentation |
+| ui-watch-notice | left out | has `input` lines: it needs the presentation |
+| ui-watch-prompt | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |

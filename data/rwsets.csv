@@ -12510,6 +12510,7 @@ address,function,file,kind,target
 0x446450,UpdateWatchingGadgets,src/frontend/multi.cpp,global_read,g_game
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,BroadcastPlayerInfo
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,ClearSelectedGadget
+0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,HarnessUiSetWatching
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,IsCurrentGadgetNamed
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,MarkChanged
 0x4464d0,HandleControlDialogClick,src/frontend/multi.cpp,call,OpenRejectDialog
@@ -46635,6 +46636,11 @@ address,function,file,kind,target
 ,HarnessUiSetStore,src/harness/harness.cpp,deref_read,*int
 ,HarnessUiSetStore,src/harness/harness.cpp,function,
 ,HarnessUiSetStore,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
+,HarnessUiSetWatching,src/harness/harness.cpp,call,IfaceLive
+,HarnessUiSetWatching,src/harness/harness.cpp,call,IfaceStart
+,HarnessUiSetWatching,src/harness/harness.cpp,call,fprintf
+,HarnessUiSetWatching,src/harness/harness.cpp,function,
+,HarnessUiSetWatching,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
 ,HarnessUiShareMap,src/harness/harness.cpp,call,GameU32
 ,HarnessUiShareMap,src/harness/harness.cpp,call,IfaceLive
 ,HarnessUiShareMap,src/harness/harness.cpp,call,fprintf

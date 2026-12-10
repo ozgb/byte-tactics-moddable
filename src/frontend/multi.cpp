@@ -1082,6 +1082,7 @@ void __stdcall OpenRejectDialog(int player);
 void __stdcall BroadcastAllyTeam(Player* player);
 int IsHostLocal();
 void __stdcall HandleControlDialogClick(Gui* gadget);
+void __stdcall HarnessUiSetWatching(int player, int watching);
 void __stdcall SetAlliance(int, int, int, int);
 void __stdcall SetAlliance(int a, int b, unsigned char allied, int d);
 void ShowSelectedMapInfo(void);
@@ -3013,6 +3014,7 @@ void __stdcall HandleControlDialogClick(Gui* gui)
         }
         if (IsCurrentGadgetNamed(gui, "WATCHING")) {
             info->watching = !info->watching;
+            HarnessUiSetWatching(g_game->localPlayer, info->watching);
             PlaySoundByName("Options", 0);
             info = g_game->players[g_game->localPlayer].info;
             SetButtonStageByName((Class_004a1080*)&g_game->gui, "WATCHING", info->watching);

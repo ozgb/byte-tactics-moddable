@@ -4838,6 +4838,14 @@ void __stdcall HarnessUiLeaveGame()
     fprintf(s_iface, "\n");
 }
 
+void __stdcall HarnessUiSetWatching(int player, int watching)
+{
+    if (!IfaceLive())
+        return;
+    IfaceStart("PLAYERS_SET_WATCHING", NULL);
+    fprintf(s_iface, " player %d watching %d\n", player, watching);
+}
+
 static void UiListUnits(int group, int selectedOnly)
 {
     unsigned char* u = (unsigned char*)g_game->players[g_game->localPlayer].unitsBegin;

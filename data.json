@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T12:17:09+00:00",
+ "generated": "2026-12-10T13:19:08+00:00",
  "interfaces": 186,
  "core_pin": 64,
  "milestones": {
@@ -881,7 +881,7 @@
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
-   "impl": "none",
+   "impl": "active",
    "active": true,
    "issue": {
     "number": 1289,
@@ -891,6 +891,13 @@
     "state": "OPEN"
    },
    "prs": [
+    {
+     "number": 118,
+     "title": "Implementer: impl/presentation-frontend",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/118",
+     "live": true
+    },
     {
      "number": 110,
      "title": "Add: Frontend and dialogs spec for presentation",
@@ -1057,6 +1064,12 @@
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
     "claimed": true
+   },
+   {
+    "number": 1680,
+    "title": "Kit: Let presentation set the Watching flag",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1680",
+    "claimed": false
    }
   ]
  },
@@ -1071,10 +1084,17 @@
  },
  "kit_loose": [
   {
-   "number": 1676,
-   "title": "Scenarios: Show the interface rules no recording reaches",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1676",
-   "claimed": true,
+   "number": 1680,
+   "title": "Kit: Let presentation set the Watching flag",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1680",
+   "claimed": false,
+   "blocked_by": []
+  },
+  {
+   "number": 1681,
+   "title": "Fix: Feed a window's keys in order in the gate",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1681",
+   "claimed": false,
    "blocked_by": []
   }
  ]

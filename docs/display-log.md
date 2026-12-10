@@ -145,8 +145,8 @@ replaced by `%` and two uppercase hexadecimal digits (a space is `%20`). An empt
   made again in the frame that drew it and freed it is `VISUALRT.GUI#2`, and in frame 23 of
   `frontend-skirmish`, where the main menu's `SAVE%20UNDER` is freed and then `SINGLE.GUI`'s is
   made, the second is `SAVE%20UNDER#2`), so no two surfaces have one name in a frame. A
-  presentation module's host applies only the first part of the rule, the live surfaces
-  (`docs/presentation-gate.md`, "The names of surfaces"). A surface keeps its name until the game frees it. A
+  presentation module's host applies the whole rule (`docs/presentation-gate.md`, "The names
+  of surfaces"). A surface keeps its name until the game frees it. A
   surface made in pixels that were freed earlier in the frame is a new target, whatever
   its name and size. The surface of the frame, the one the frame dump writes and the frame's
   items mostly draw on, is `screen`. A surface the game made without a name is

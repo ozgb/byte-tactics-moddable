@@ -4,7 +4,7 @@ crt_seed 1319
 view_seed 2319
 map The Pass
 start_positions fixed
-ticks 16
+ticks 20
 player0.controller human
 player0.side Arm
 player1.controller ai
@@ -143,4 +143,9 @@ input 13.12 mouse left up 61 392
 input 13.14 mouse move 62 434
 input 13.15 mouse left down 62 434
 input 13.16 mouse left up 62 434
+input 14 mouse move 200 100
+input 15 mouse left down 200 100
+input 16 mouse move 400 250
+input 17 mouse move 560 400
+input 18 mouse left up 560 400
 frames 4 7 10 13 15

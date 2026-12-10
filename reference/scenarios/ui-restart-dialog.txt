@@ -9,6 +9,11 @@ difficulty 0
 ticks 40
 player0.controller human
 player1.controller human
+input 2 mouse move 200 100
+input 3 mouse left down 200 100
+input 4 mouse move 400 250
+input 5 mouse move 560 400
+input 6 mouse left up 560 400
 input 20 key down f2
 input 21 key up f2
 input 21.2 mouse move 61 374

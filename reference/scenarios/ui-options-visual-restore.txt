@@ -12,6 +12,11 @@ player1.side Core
 order 2 0:ARMCOM:1 move 900 600
 spawn 1 0 ARMPW 600 300
 spawn 1 0 ARMSOLAR 640 330
+input 2 mouse move 200 100
+input 3 mouse left down 200 100
+input 4 mouse move 400 250
+input 5 mouse move 560 400
+input 6 mouse left up 560 400
 input 20 char 13
 input 21 char +
 input 22 char d

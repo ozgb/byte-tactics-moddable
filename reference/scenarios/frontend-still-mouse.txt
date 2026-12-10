@@ -30,4 +30,4 @@ input 0.274 mouse move 385 155
 input 5 key down f11
 input 6 key up f11
 input 10 char ]
-frames 2 12 20
+frames 12 20

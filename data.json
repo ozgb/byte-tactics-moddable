@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T15:21:05+00:00",
+ "generated": "2026-12-10T16:22:05+00:00",
  "interfaces": 187,
  "core_pin": 64,
  "milestones": {
@@ -1095,6 +1095,13 @@
    "title": "Fix: Feed a window's keys in order in the gate",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1681",
    "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1684,
+   "title": "Docs: Fix the kit pages the frontend spec found wrong",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1684",
+   "claimed": false,
    "blocked_by": []
   }
  ]

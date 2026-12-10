@@ -567,7 +567,7 @@ static int ConsoleWordAllowed(const char* word)
     return 0;
 }
 
-enum { MAX_INPUTS = 1024 };
+enum { MAX_INPUTS = 4096 };
 
 struct ScriptedInput {
     int lineNo;
@@ -633,7 +633,7 @@ static void ReadInput(int lineNo, char* value)
     if (kind == NULL)
         FailLine(lineNo, "needs <tick> key|char|mouse and its details", "input", "");
     if (s_inputCount >= MAX_INPUTS)
-        FailLine(lineNo, "is past the limit of 1024 input lines", "input", "");
+        FailLine(lineNo, "is past the limit of 4096 input lines", "input", "");
     ScriptedInput* in = &s_inputs[s_inputCount++];
     memset(in, 0, sizeof *in);
     in->lineNo = lineNo;

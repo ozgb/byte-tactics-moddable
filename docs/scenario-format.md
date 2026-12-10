@@ -216,8 +216,8 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
 
 The scenarios of the kit that start at the main menu cover the skirmish menu: from the main menu to a battle of
 two players, a map chosen from the list and an option changed (`frontend-skirmish`), and the end of that battle by
-`iwin`, the end-of-game statistics and the way back to the main menu (`frontend-endgame`, with `after_end`). The
-multiplayer lobby is not covered.
+`iwin`, the end-of-game statistics and the way back to the main menu (`frontend-endgame`, with `after_end`), and a
+battle played with a still mouse after the menus (`frontend-still-mouse`). The multiplayer lobby is not covered.
 
 ### 3.6 The setup log
 

@@ -1433,9 +1433,9 @@ section 4).
 
 | Group | Interface struct | Imports |
 | --- | --- | --- |
-| `display` | `DisplayCalls` | all 40 calls, named as the header names them |
+| `display` | `DisplayCalls` | all 41 calls, named as the header names them |
 | `sound` | `SoundCalls` | all 8 calls |
-| `interface` | `InterfaceCalls` | all 9 calls; `StartMatch` is `[linear] -> int` |
+| `interface` | `InterfaceCalls` | all 10 calls; `StartMatch` is `[linear] -> int` |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
 | `files` | `FilesSeam` | 13 calls, below |
 

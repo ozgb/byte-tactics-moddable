@@ -1,0 +1,139 @@
+# The options panel's sound page over four visits: the mode, unit sounds and volume controls (the grayed ones do nothing while the sound is off), Test, Undo Changes, Restore Defaults, OK and Cancel, with a move order after two of them to show the unit sounds setting in the sound log.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 55
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+input 1 mouse move 384 240
+input 2 mouse left down 384 240
+input 3 mouse left up 384 240
+input 4 key down f2
+input 5 key up f2
+input 5.2 mouse move 61 248
+input 5.3 mouse left down 61 248
+input 5.4 mouse left up 61 248
+input 5.6 mouse move 61 165
+input 5.7 mouse left down 61 165
+input 5.8 mouse left up 61 165
+input 5.10 mouse move 200 160
+input 5.11 mouse left down 200 160
+input 5.12 mouse left up 200 160
+input 5.14 mouse move 200 160
+input 5.15 mouse left down 200 160
+input 5.16 mouse left up 200 160
+input 5.18 mouse move 200 289
+input 5.19 mouse left down 200 289
+input 5.20 mouse left up 200 289
+input 5.22 mouse move 200 244
+input 5.23 mouse left down 200 244
+input 5.24 mouse left up 200 244
+input 5.26 mouse move 200 160
+input 5.27 mouse left down 200 160
+input 5.28 mouse left up 200 160
+input 5.30 mouse move 200 289
+input 5.31 mouse left down 200 289
+input 5.32 mouse left up 200 289
+input 5.34 mouse move 200 244
+input 5.35 mouse left down 200 244
+input 5.36 mouse left up 200 244
+input 5.38 mouse move 195 203
+input 5.39 mouse left down 195 203
+input 5.40 mouse move 160 203
+input 5.41 mouse left up 160 203
+input 5.43 mouse move 200 289
+input 5.44 mouse left down 200 289
+input 5.45 mouse left up 200 289
+input 5.47 mouse move 200 441
+input 5.48 mouse left down 200 441
+input 5.49 mouse left up 200 441
+input 5.51 mouse move 200 244
+input 5.52 mouse left down 200 244
+input 5.53 mouse left up 200 244
+input 5.55 mouse move 195 203
+input 5.56 mouse left down 195 203
+input 5.57 mouse move 160 203
+input 5.58 mouse left up 160 203
+input 5.60 mouse move 61 392
+input 5.61 mouse left down 61 392
+input 5.62 mouse left up 61 392
+input 5.64 mouse move 62 434
+input 5.65 mouse left down 62 434
+input 5.66 mouse left up 62 434
+input 7 char m
+input 9 mouse move 464 330
+input 10 mouse left down 464 330
+input 11 mouse left up 464 330
+input 13 key down f2
+input 14 key up f2
+input 14.2 mouse move 61 248
+input 14.3 mouse left down 61 248
+input 14.4 mouse left up 61 248
+input 14.6 mouse move 61 165
+input 14.7 mouse left down 61 165
+input 14.8 mouse left up 61 165
+input 14.10 mouse move 200 160
+input 14.11 mouse left down 200 160
+input 14.12 mouse left up 200 160
+input 14.14 mouse move 200 441
+input 14.15 mouse left down 200 441
+input 14.16 mouse left up 200 441
+input 14.18 mouse move 200 405
+input 14.19 mouse left down 200 405
+input 14.20 mouse left up 200 405
+input 14.22 mouse move 61 392
+input 14.23 mouse left down 61 392
+input 14.24 mouse left up 61 392
+input 14.26 mouse move 62 434
+input 14.27 mouse left down 62 434
+input 14.28 mouse left up 62 434
+input 16 key down f2
+input 17 key up f2
+input 17.2 mouse move 61 248
+input 17.3 mouse left down 61 248
+input 17.4 mouse left up 61 248
+input 17.6 mouse move 61 165
+input 17.7 mouse left down 61 165
+input 17.8 mouse left up 61 165
+input 17.10 mouse move 200 160
+input 17.11 mouse left down 200 160
+input 17.12 mouse left up 200 160
+input 17.14 mouse move 200 244
+input 17.15 mouse left down 200 244
+input 17.16 mouse left up 200 244
+input 17.18 mouse move 195 203
+input 17.19 mouse left down 195 203
+input 17.20 mouse move 160 203
+input 17.21 mouse left up 160 203
+input 17.23 mouse move 61 434
+input 17.24 mouse left down 61 434
+input 17.25 mouse left up 61 434
+input 17.27 mouse move 62 434
+input 17.28 mouse left down 62 434
+input 17.29 mouse left up 62 434
+input 40 char m
+input 42 mouse move 380 200
+input 43 mouse left down 380 200
+input 44 mouse left up 380 200
+input 47 key down f2
+input 48 key up f2
+input 48.2 mouse move 61 248
+input 48.3 mouse left down 61 248
+input 48.4 mouse left up 61 248
+input 48.6 mouse move 61 165
+input 48.7 mouse left down 61 165
+input 48.8 mouse left up 61 165
+input 48.10 mouse move 200 289
+input 48.11 mouse left down 200 289
+input 48.12 mouse left up 200 289
+input 48.14 mouse move 61 392
+input 48.15 mouse left down 61 392
+input 48.16 mouse left up 61 392
+input 48.18 mouse move 62 434
+input 48.19 mouse left down 62 434
+input 48.20 mouse left up 62 434
+frames 5 14 17 48 54

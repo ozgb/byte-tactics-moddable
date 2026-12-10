@@ -1,0 +1,49 @@
+# The commander is selected, then on the options panel's interface page the button interface and unit chat buttons are changed and Undo Changes puts both back, so after the panel closes a right click only clears the selection, a left-click move order works, and the reopened page shows the first unit chat setting.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 40
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 0
+input 5 mouse move 384 240
+input 6 mouse left down 384 240
+input 7 mouse left up 384 240
+input 10 key down f2
+input 11 key up f2
+input 11.2 mouse move 61 248
+input 11.3 mouse left down 61 248
+input 11.4 mouse left up 61 248
+input 11.6 mouse move 61 249
+input 11.7 mouse left down 61 249
+input 11.8 mouse left up 61 249
+input 11.10 mouse move 200 355
+input 11.11 mouse left down 200 355
+input 11.12 mouse left up 200 355
+input 11.14 mouse move 200 237
+input 11.15 mouse left down 200 237
+input 11.16 mouse left up 200 237
+input 11.18 mouse move 200 441
+input 11.19 mouse left down 200 441
+input 11.20 mouse left up 200 441
+input 11.22 mouse move 61 392
+input 11.23 mouse left down 61 392
+input 11.24 mouse left up 61 392
+input 11.26 mouse move 62 434
+input 11.27 mouse left down 62 434
+input 11.28 mouse left up 62 434
+input 20 mouse move 464 330
+input 21 mouse right down 464 330
+input 22 mouse right up 464 330
+input 24 mouse move 384 240
+input 25 mouse left down 384 240
+input 26 mouse left up 384 240
+input 28 char m
+input 30 mouse move 464 330
+input 31 mouse left down 464 330
+input 32 mouse left up 464 330
+frames 11 20 39

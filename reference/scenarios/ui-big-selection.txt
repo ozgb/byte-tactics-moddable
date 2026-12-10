@@ -1,0 +1,215 @@
+# A box select of 101 units of three types (more than 64): Ctrl+Z adds every unit of their types, Ctrl+2 and Ctrl+1 make groups of 161 and 101 (the digits show with the bars on), Ctrl+A selects all, and Alt+2 without Shift replaces a selection of 101 by group 2, which then gets a move.
+game_seed 3201
+crt_seed 13201
+view_seed 23201
+map The Pass
+start_positions fixed
+ticks 96
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+frames 23 24 33 34 53 54 63 64 83 84 94
+console 1 +iface 1
+spawn 2 0 ARMPW 340 70
+spawn 2 0 ARMPW 364 70
+spawn 2 0 ARMPW 388 70
+spawn 2 0 ARMPW 412 70
+spawn 2 0 ARMPW 436 70
+spawn 2 0 ARMPW 460 70
+spawn 2 0 ARMPW 484 70
+spawn 2 0 ARMPW 508 70
+spawn 2 0 ARMFLASH 532 70
+spawn 2 0 ARMFLASH 556 70
+spawn 2 0 ARMFLASH 340 94
+spawn 2 0 ARMFLASH 364 94
+spawn 2 0 ARMFLASH 388 94
+spawn 2 0 ARMFLASH 412 94
+spawn 2 0 ARMFLASH 436 94
+spawn 2 0 ARMFLASH 460 94
+spawn 2 0 ARMFLASH 484 94
+spawn 2 0 ARMFLASH 508 94
+spawn 2 0 ARMFLASH 532 94
+spawn 2 0 ARMFLASH 556 94
+spawn 2 0 ARMFLASH 340 118
+spawn 2 0 ARMFLASH 364 118
+spawn 2 0 ARMFLASH 388 118
+spawn 2 0 ARMFLASH 412 118
+spawn 2 0 ARMFLASH 436 118
+spawn 2 0 ARMFLASH 460 118
+spawn 2 0 ARMFLASH 484 118
+spawn 2 0 ARMFLASH 508 118
+spawn 2 0 ARMFLASH 532 118
+spawn 2 0 ARMFLASH 556 118
+spawn 2 0 ARMFLASH 340 142
+spawn 2 0 ARMFLASH 364 142
+spawn 2 0 ARMFLASH 388 142
+spawn 2 0 ARMFLASH 412 142
+spawn 2 0 ARMFLASH 436 142
+spawn 2 0 ARMFLASH 460 142
+spawn 2 0 ARMFLASH 484 142
+spawn 2 0 ARMFLASH 508 142
+spawn 2 0 ARMFLASH 532 142
+spawn 2 0 ARMFLASH 556 142
+spawn 2 0 ARMFLASH 340 166
+spawn 2 0 ARMFLASH 364 166
+spawn 2 0 ARMFLASH 388 166
+spawn 2 0 ARMFLASH 412 166
+spawn 2 0 ARMFLASH 436 166
+spawn 2 0 ARMFLASH 460 166
+spawn 2 0 ARMFLASH 484 166
+spawn 2 0 ARMFLASH 508 166
+spawn 2 0 ARMFLASH 532 166
+spawn 2 0 ARMFLASH 556 166
+spawn 2 0 ARMFLASH 340 190
+spawn 2 0 ARMFLASH 364 190
+spawn 2 0 ARMFLASH 388 190
+spawn 2 0 ARMFLASH 412 190
+spawn 2 0 ARMFLASH 436 190
+spawn 2 0 ARMFLASH 460 190
+spawn 2 0 ARMFLASH 484 190
+spawn 2 0 ARMFLASH 508 190
+spawn 2 0 ARMFLASH 532 190
+spawn 2 0 ARMFLASH 556 190
+spawn 2 0 ARMFLASH 340 214
+spawn 2 0 ARMFLASH 364 214
+spawn 2 0 ARMFLASH 388 214
+spawn 2 0 ARMFLASH 412 214
+spawn 2 0 ARMFLASH 436 214
+spawn 2 0 ARMFLASH 460 214
+spawn 2 0 ARMFLASH 484 214
+spawn 2 0 ARMFLASH 508 214
+spawn 2 0 ARMFLASH 532 214
+spawn 2 0 ARMFLASH 556 214
+spawn 2 0 ARMFLASH 340 238
+spawn 2 0 ARMFLASH 364 238
+spawn 2 0 ARMFLASH 388 238
+spawn 2 0 ARMFLASH 412 238
+spawn 2 0 ARMFLASH 436 238
+spawn 2 0 ARMFLASH 460 238
+spawn 2 0 ARMFLASH 484 238
+spawn 2 0 ARMFLASH 508 238
+spawn 2 0 ARMFLASH 532 238
+spawn 2 0 ARMFLASH 556 238
+spawn 2 0 ARMFLASH 340 262
+spawn 2 0 ARMFLASH 364 262
+spawn 2 0 ARMFLASH 388 262
+spawn 2 0 ARMFLASH 412 262
+spawn 2 0 ARMFLASH 436 262
+spawn 2 0 ARMFLASH 460 262
+spawn 2 0 ARMFLASH 484 262
+spawn 2 0 ARMFLASH 508 262
+spawn 2 0 ARMSTUMP 532 262
+spawn 2 0 ARMSTUMP 556 262
+spawn 2 0 ARMSTUMP 340 286
+spawn 2 0 ARMSTUMP 364 286
+spawn 2 0 ARMSTUMP 388 286
+spawn 2 0 ARMSTUMP 412 286
+spawn 2 0 ARMSTUMP 436 286
+spawn 2 0 ARMSTUMP 460 286
+spawn 2 0 ARMSTUMP 484 286
+spawn 2 0 ARMSTUMP 508 286
+spawn 2 0 ARMSTUMP 532 286
+spawn 2 0 ARMSTUMP 556 286
+spawn 2 0 ARMPW 340 340
+spawn 2 0 ARMPW 364 340
+spawn 2 0 ARMPW 388 340
+spawn 2 0 ARMPW 412 340
+spawn 2 0 ARMPW 436 340
+spawn 2 0 ARMPW 460 340
+spawn 2 0 ARMPW 484 340
+spawn 2 0 ARMPW 508 340
+spawn 2 0 ARMPW 532 340
+spawn 2 0 ARMPW 556 340
+spawn 2 0 ARMPW 580 340
+spawn 2 0 ARMPW 604 340
+spawn 2 0 ARMPW 628 340
+spawn 2 0 ARMPW 652 340
+spawn 2 0 ARMPW 676 340
+spawn 2 0 ARMPW 700 340
+spawn 2 0 ARMPW 724 340
+spawn 2 0 ARMPW 748 340
+spawn 2 0 ARMPW 772 340
+spawn 2 0 ARMPW 796 340
+spawn 2 0 ARMFLASH 340 364
+spawn 2 0 ARMFLASH 364 364
+spawn 2 0 ARMFLASH 388 364
+spawn 2 0 ARMFLASH 412 364
+spawn 2 0 ARMFLASH 436 364
+spawn 2 0 ARMFLASH 460 364
+spawn 2 0 ARMFLASH 484 364
+spawn 2 0 ARMFLASH 508 364
+spawn 2 0 ARMFLASH 532 364
+spawn 2 0 ARMFLASH 556 364
+spawn 2 0 ARMFLASH 580 364
+spawn 2 0 ARMFLASH 604 364
+spawn 2 0 ARMFLASH 628 364
+spawn 2 0 ARMFLASH 652 364
+spawn 2 0 ARMFLASH 676 364
+spawn 2 0 ARMFLASH 700 364
+spawn 2 0 ARMFLASH 724 364
+spawn 2 0 ARMFLASH 748 364
+spawn 2 0 ARMFLASH 772 364
+spawn 2 0 ARMFLASH 796 364
+spawn 2 0 ARMSTUMP 340 388
+spawn 2 0 ARMSTUMP 364 388
+spawn 2 0 ARMSTUMP 388 388
+spawn 2 0 ARMSTUMP 412 388
+spawn 2 0 ARMSTUMP 436 388
+spawn 2 0 ARMSTUMP 460 388
+spawn 2 0 ARMSTUMP 484 388
+spawn 2 0 ARMSTUMP 508 388
+spawn 2 0 ARMSTUMP 532 388
+spawn 2 0 ARMSTUMP 556 388
+spawn 2 0 ARMSTUMP 580 388
+spawn 2 0 ARMSTUMP 604 388
+spawn 2 0 ARMSTUMP 628 388
+spawn 2 0 ARMSTUMP 652 388
+spawn 2 0 ARMSTUMP 676 388
+spawn 2 0 ARMSTUMP 700 388
+spawn 2 0 ARMSTUMP 724 388
+spawn 2 0 ARMSTUMP 748 388
+spawn 2 0 ARMSTUMP 772 388
+spawn 2 0 ARMSTUMP 796 388
+input 5 char `
+input 10 mouse move 150 60
+input 11 mouse left down 150 60
+input 12 mouse move 200 100
+input 13 mouse move 300 200
+input 14 mouse move 400 300
+input 15 mouse left up 400 300
+input 20 key down ctrl
+input 21 key down z
+input 22 key up z
+input 23 key up ctrl
+input 30 key down ctrl
+input 31 key down 2
+input 32 key up 2
+input 33 key up ctrl
+input 40 mouse move 150 60
+input 41 mouse left down 150 60
+input 42 mouse move 200 100
+input 43 mouse move 300 200
+input 44 mouse move 400 300
+input 45 mouse left up 400 300
+input 50 key down ctrl
+input 51 key down 1
+input 52 key up 1
+input 53 key up ctrl
+input 60 key down ctrl
+input 61 key down a
+input 62 key up a
+input 63 key up ctrl
+input 70 mouse move 150 60
+input 71 mouse left down 150 60
+input 72 mouse move 200 100
+input 73 mouse move 300 200
+input 74 mouse move 400 300
+input 75 mouse left up 400 300
+input 80 key down alt
+input 81 key down 2
+input 82 key up 2
+input 83 key up alt
+input 91 mouse move 600 200
+input 92 mouse right down 600 200
+input 93 mouse right up 600 200

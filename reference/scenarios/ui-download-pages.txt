@@ -1,0 +1,24 @@
+# A finished Arm lab is selected and the . character steps its build menu to the second page, which only the download entries of the archives fill (ARMWAR from the base data, ARMFLEA from a unit pack): a click on each of its two buttons queues that unit; 60 ticks.
+game_seed 5071
+crt_seed 6071
+view_seed 7071
+map The Pass
+start_positions fixed
+ticks 60
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+spawn 2 0 ARMLAB 600 300
+input 10 mouse move 424 300
+input 11 mouse left down 424 300
+input 12 mouse left up 424 300
+input 20 char .
+input 30 mouse move 32 187
+input 31 mouse left down 32 187
+input 32 mouse left up 32 187
+input 40 mouse move 96 187
+input 41 mouse left down 96 187
+input 42 mouse left up 96 187
+frames 15 25 35 50

@@ -1,0 +1,144 @@
+# Console lines (+dither, +fshadow, +shadow, +tshadow) change the shadow and dithered fog settings between visits to the options panel's visual page, which then clicks Shadows, Undo Changes, Restore Defaults and Cancel, so each puts back what the game holds and not a copy the panel kept.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 102
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+order 2 0:ARMCOM:1 move 900 600
+spawn 1 0 ARMPW 600 300
+spawn 1 0 ARMSOLAR 640 330
+input 20 char 13
+input 21 char +
+input 22 char d
+input 23 char i
+input 24 char t
+input 25 char h
+input 26 char e
+input 27 char r
+input 28 char 13
+input 29 char 13
+input 30 char +
+input 31 char t
+input 32 char s
+input 33 char h
+input 34 char a
+input 35 char d
+input 36 char o
+input 37 char w
+input 38 char 13
+input 40 key down f2
+input 41 key up f2
+input 41.2 mouse move 61 248
+input 41.3 mouse left down 61 248
+input 41.4 mouse left up 61 248
+input 41.6 mouse move 61 291
+input 41.7 mouse left down 61 291
+input 41.8 mouse left up 61 291
+input 41.10 mouse move 200 288
+input 41.11 mouse left down 200 288
+input 41.12 mouse left up 200 288
+input 41.14 mouse move 200 441
+input 41.15 mouse left down 200 441
+input 41.16 mouse left up 200 441
+input 41.18 mouse move 200 288
+input 41.19 mouse left down 200 288
+input 41.20 mouse left up 200 288
+input 41.22 mouse move 200 405
+input 41.23 mouse left down 200 405
+input 41.24 mouse left up 200 405
+input 41.26 mouse move 61 392
+input 41.27 mouse left down 61 392
+input 41.28 mouse left up 61 392
+input 41.30 mouse move 62 434
+input 41.31 mouse left down 62 434
+input 41.32 mouse left up 62 434
+input 43 char 13
+input 44 char +
+input 45 char f
+input 46 char s
+input 47 char h
+input 48 char a
+input 49 char d
+input 50 char o
+input 51 char w
+input 52 char 13
+input 53 char 13
+input 54 char +
+input 55 char s
+input 56 char h
+input 57 char a
+input 58 char d
+input 59 char o
+input 60 char w
+input 61 char 13
+input 62 char 13
+input 63 char +
+input 64 char d
+input 65 char i
+input 66 char t
+input 67 char h
+input 68 char e
+input 69 char r
+input 70 char 13
+input 72 key down f2
+input 73 key up f2
+input 73.2 mouse move 61 248
+input 73.3 mouse left down 61 248
+input 73.4 mouse left up 61 248
+input 73.6 mouse move 61 291
+input 73.7 mouse left down 61 291
+input 73.8 mouse left up 61 291
+input 73.10 mouse move 200 441
+input 73.11 mouse left down 200 441
+input 73.12 mouse left up 200 441
+input 73.14 mouse move 200 288
+input 73.15 mouse left down 200 288
+input 73.16 mouse left up 200 288
+input 73.18 mouse move 61 434
+input 73.19 mouse left down 61 434
+input 73.20 mouse left up 61 434
+input 73.22 mouse move 62 434
+input 73.23 mouse left down 62 434
+input 73.24 mouse left up 62 434
+input 75 char 13
+input 76 char +
+input 77 char t
+input 78 char s
+input 79 char h
+input 80 char a
+input 81 char d
+input 82 char o
+input 83 char w
+input 84 char 13
+input 85 char 13
+input 86 char +
+input 87 char d
+input 88 char i
+input 89 char t
+input 90 char h
+input 91 char e
+input 92 char r
+input 93 char 13
+input 95 key down f2
+input 96 key up f2
+input 96.2 mouse move 61 248
+input 96.3 mouse left down 61 248
+input 96.4 mouse left up 61 248
+input 96.6 mouse move 61 291
+input 96.7 mouse left down 61 291
+input 96.8 mouse left up 61 291
+input 96.10 mouse move 200 405
+input 96.11 mouse left down 200 405
+input 96.12 mouse left up 200 405
+input 96.14 mouse move 61 392
+input 96.15 mouse left down 61 392
+input 96.16 mouse left up 61 392
+input 96.18 mouse move 62 434
+input 96.19 mouse left down 62 434
+input 96.20 mouse left up 62 434
+frames 5 101

@@ -1,0 +1,146 @@
+# The options panel's music page over four visits (there is no disc in the drive): the music switch, volume, play order and track type controls, the disc buttons (the grayed ones do nothing while the music is off), Undo Changes, Restore Defaults, OK and Cancel.
+game_seed 319
+crt_seed 1319
+view_seed 2319
+map The Pass
+start_positions fixed
+ticks 16
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+input 3 key down f2
+input 4 key up f2
+input 4.2 mouse move 61 248
+input 4.3 mouse left down 61 248
+input 4.4 mouse left up 61 248
+input 4.6 mouse move 61 207
+input 4.7 mouse left down 61 207
+input 4.8 mouse left up 61 207
+input 4.10 mouse move 200 160
+input 4.11 mouse left down 200 160
+input 4.12 mouse left up 200 160
+input 4.14 mouse move 200 244
+input 4.15 mouse left down 200 244
+input 4.16 mouse left up 200 244
+input 4.18 mouse move 154 285
+input 4.19 mouse left down 154 285
+input 4.20 mouse left up 154 285
+input 4.22 mouse move 217 285
+input 4.23 mouse left down 217 285
+input 4.24 mouse left up 217 285
+input 4.26 mouse move 200 160
+input 4.27 mouse left down 200 160
+input 4.28 mouse left up 200 160
+input 4.30 mouse move 200 203
+input 4.31 mouse left down 200 203
+input 4.32 mouse move 164 203
+input 4.33 mouse left up 164 203
+input 4.35 mouse move 200 244
+input 4.36 mouse left down 200 244
+input 4.37 mouse left up 200 244
+input 4.39 mouse move 200 244
+input 4.40 mouse left down 200 244
+input 4.41 mouse left up 200 244
+input 4.43 mouse move 200 244
+input 4.44 mouse left down 200 244
+input 4.45 mouse left up 200 244
+input 4.47 mouse move 200 244
+input 4.48 mouse left down 200 244
+input 4.49 mouse left up 200 244
+input 4.51 mouse move 200 338
+input 4.52 mouse left down 200 338
+input 4.53 mouse left up 200 338
+input 4.55 mouse move 248 285
+input 4.56 mouse left down 248 285
+input 4.57 mouse left up 248 285
+input 4.59 mouse move 154 285
+input 4.60 mouse left down 154 285
+input 4.61 mouse left up 154 285
+input 4.63 mouse move 217 285
+input 4.64 mouse left down 217 285
+input 4.65 mouse left up 217 285
+input 4.67 mouse move 185 285
+input 4.68 mouse left down 185 285
+input 4.69 mouse left up 185 285
+input 4.71 mouse move 200 441
+input 4.72 mouse left down 200 441
+input 4.73 mouse left up 200 441
+input 4.75 mouse move 200 244
+input 4.76 mouse left down 200 244
+input 4.77 mouse left up 200 244
+input 4.79 mouse move 200 203
+input 4.80 mouse left down 200 203
+input 4.81 mouse move 164 203
+input 4.82 mouse left up 164 203
+input 4.84 mouse move 61 392
+input 4.85 mouse left down 61 392
+input 4.86 mouse left up 61 392
+input 4.88 mouse move 62 434
+input 4.89 mouse left down 62 434
+input 4.90 mouse left up 62 434
+input 6 key down f2
+input 7 key up f2
+input 7.2 mouse move 61 248
+input 7.3 mouse left down 61 248
+input 7.4 mouse left up 61 248
+input 7.6 mouse move 61 207
+input 7.7 mouse left down 61 207
+input 7.8 mouse left up 61 207
+input 7.10 mouse move 200 160
+input 7.11 mouse left down 200 160
+input 7.12 mouse left up 200 160
+input 7.14 mouse move 200 441
+input 7.15 mouse left down 200 441
+input 7.16 mouse left up 200 441
+input 7.18 mouse move 200 405
+input 7.19 mouse left down 200 405
+input 7.20 mouse left up 200 405
+input 7.22 mouse move 61 392
+input 7.23 mouse left down 61 392
+input 7.24 mouse left up 61 392
+input 7.26 mouse move 62 434
+input 7.27 mouse left down 62 434
+input 7.28 mouse left up 62 434
+input 9 key down f2
+input 10 key up f2
+input 10.2 mouse move 61 248
+input 10.3 mouse left down 61 248
+input 10.4 mouse left up 61 248
+input 10.6 mouse move 61 207
+input 10.7 mouse left down 61 207
+input 10.8 mouse left up 61 207
+input 10.10 mouse move 200 244
+input 10.11 mouse left down 200 244
+input 10.12 mouse left up 200 244
+input 10.14 mouse move 200 244
+input 10.15 mouse left down 200 244
+input 10.16 mouse left up 200 244
+input 10.18 mouse move 200 203
+input 10.19 mouse left down 200 203
+input 10.20 mouse move 164 203
+input 10.21 mouse left up 164 203
+input 10.23 mouse move 200 160
+input 10.24 mouse left down 200 160
+input 10.25 mouse left up 200 160
+input 10.27 mouse move 61 434
+input 10.28 mouse left down 61 434
+input 10.29 mouse left up 61 434
+input 10.31 mouse move 62 434
+input 10.32 mouse left down 62 434
+input 10.33 mouse left up 62 434
+input 12 key down f2
+input 13 key up f2
+input 13.2 mouse move 61 248
+input 13.3 mouse left down 61 248
+input 13.4 mouse left up 61 248
+input 13.6 mouse move 61 207
+input 13.7 mouse left down 61 207
+input 13.8 mouse left up 61 207
+input 13.10 mouse move 61 392
+input 13.11 mouse left down 61 392
+input 13.12 mouse left up 61 392
+input 13.14 mouse move 62 434
+input 13.15 mouse left down 62 434
+input 13.16 mouse left up 62 434
+frames 4 7 10 13 15

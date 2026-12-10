@@ -1,0 +1,13 @@
+# The game saved by save-camera at tick 100, loaded: the options menu opens in the first tick after the load, so its items are drawn in the first frames, Resume closes it, and the frames that follow have a view; 130 ticks.
+game_seed 5007
+crt_seed 6007
+view_seed 7007
+ticks 130
+load save-camera
+input 101 key down f2
+input 102 key up f2
+input 102.2 mouse move 62 434
+input 102.3 mouse left down 62 434
+input 102.4 mouse left up 62 434
+input 110 mouse move 60 60
+frames 101 102 105 120

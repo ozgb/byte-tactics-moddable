@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10T18:24:06+00:00",
- "interfaces": 187,
+ "generated": "2026-12-10T19:25:06+00:00",
+ "interfaces": 189,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -876,8 +876,8 @@
    "id": "frontend",
    "label": "Frontend & dialogs",
    "group": "presentation",
-   "kit": "ready",
-   "kit_note": "presentation gate",
+   "kit": "partial",
+   "kit_note": "8 of 9 kit prerequisites closed",
    "recordings": null,
    "spec": "active",
    "spec_pin": null,
@@ -906,12 +906,19 @@
      "live": true
     }
    ],
-   "kit_active": false,
+   "kit_active": true,
    "gate_parts": [],
    "spec_state": "open",
    "kit_deps": {
-    "total": 8,
-    "open": []
+    "total": 9,
+    "open": [
+     {
+      "number": 1688,
+      "title": "Fix: Keep a freed surface's name taken to frame end",
+      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1688",
+      "claimed": true
+     }
+    ]
    },
    "blocked_by": [],
    "progress": {
@@ -1066,9 +1073,9 @@
     "claimed": true
    },
    {
-    "number": 1680,
-    "title": "Kit: Let presentation set the Watching flag",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1680",
+    "number": 1688,
+    "title": "Fix: Keep a freed surface's name taken to frame end",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1688",
     "claimed": true
    }
   ]
@@ -1082,27 +1089,5 @@
    "sound"
   ]
  },
- "kit_loose": [
-  {
-   "number": 1680,
-   "title": "Kit: Let presentation set the Watching flag",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1680",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1681,
-   "title": "Fix: Feed a window's keys in order in the gate",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1681",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1684,
-   "title": "Docs: Fix the kit pages the frontend spec found wrong",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1684",
-   "claimed": false,
-   "blocked_by": []
-  }
- ]
+ "kit_loose": []
 }

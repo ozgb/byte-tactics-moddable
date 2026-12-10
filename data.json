@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T06:08:04+00:00",
+ "generated": "2026-12-10T07:09:04+00:00",
  "interfaces": 186,
  "core_pin": 64,
  "milestones": {
@@ -815,36 +815,36 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 186,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1288,
     "title": "Spec: Write the in-game interface spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 116,
      "title": "Implementer: impl/presentation-interface",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/116",
-     "live": true
+     "live": false
     },
     {
      "number": 99,
      "title": "Add: In-game interface spec for presentation",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/99",
-     "live": true
+     "live": false
     }
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "draft",
+   "spec_state": "merged",
    "kit_deps": {
     "total": 6,
     "open": []
@@ -862,6 +862,13 @@
      "round": 23,
      "at": "2026-12-07T12:29:58Z",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7482063000"
+    },
+    "gate": {
+     "head": "28af3a7",
+     "equal": 135,
+     "of": 137,
+     "at": "2026-12-10T06:53:02Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288#issuecomment-7577913543"
     }
    }
   },
@@ -875,12 +882,12 @@
    "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
-    "claimed": false,
+    "claimed": true,
     "state": "OPEN"
    },
    "prs": [
@@ -899,14 +906,7 @@
     "total": 8,
     "open": []
    },
-   "blocked_by": [
-    {
-     "number": 1288,
-     "title": "Spec: Write the in-game interface spec for btm",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-     "claimed": true
-    }
-   ],
+   "blocked_by": [],
    "progress": {
     "source-review": {
      "head": "242c37d",
@@ -1053,26 +1053,29 @@
   "claimed": false,
   "blocked_by": [
    {
-    "number": 1288,
-    "title": "Spec: Write the in-game interface spec for btm",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1288",
-    "claimed": true
-   },
-   {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
-    "claimed": false
+    "claimed": true
    }
   ]
  },
  "presentation_size": {
   "total": 1430,
-  "merged": 519,
+  "merged": 837,
   "parts": [
    "battle",
+   "interface",
    "sound"
   ]
  },
- "kit_loose": []
+ "kit_loose": [
+  {
+   "number": 1676,
+   "title": "Scenarios: Show the interface rules no recording reaches",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1676",
+   "claimed": true,
+   "blocked_by": []
+  }
+ ]
 }

@@ -908,7 +908,7 @@ static const char* FeedUi(FeedLines* f, unsigned tick)
             return NULL;
         while (*end == ' ')
             end++;
-        if (strncmp(end, "speed ", 6) == 0 && f->uiInputs > s_inputsWritten)
+        if (strncmp(end, "input ", 6) != 0 && f->uiInputs > s_inputsWritten)
             return NULL;
         f->uiValid = 0;
         char* rest = strchr(end, ' ');

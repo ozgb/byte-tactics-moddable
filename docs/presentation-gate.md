@@ -45,6 +45,9 @@ What a presentation is **judged on** is the comparison below, per scope, with th
   among the frame's item lines, of its `interface` items. An item inside the battle view that is one of them is replayed
   as `interface`. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
   say `equal` in every scope, and it must say `differs` for the three faults below.
+  The host writes an `input` record of the UI log from the frame of the recording that carries the event, and feeds every other
+  record of `ui.txt` only once the `input` records before it in the feeder's file are written, so a window of one tick that the
+  recording splits into two frames keeps its order (`ui-ctrl-window`: the `group` that the second key makes follows that key's `input` line).
 
 ## The time limit of a run
 

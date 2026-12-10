@@ -2902,6 +2902,7 @@ call 0 Apply
   r Unit#250.motion null
   r PlayerInfo#1.kind 1
   r PlayerInfo#1.side 0
+  r PlayerInfo#1.flags 0
   r Unit#251.cell (0,0)
   r Unit#251.footprint (0,0)
   r Unit#251.unitDefIndex 0
@@ -5654,6 +5655,7 @@ call 0 Apply
   r Unit#500.motion null
   r PlayerInfo#2.kind 2
   r PlayerInfo#2.side 1
+  r PlayerInfo#2.flags 0
   r Unit#501.cell (0,0)
   r Unit#501.footprint (0,0)
   r Unit#501.unitDefIndex 0
@@ -8406,6 +8408,7 @@ call 0 Apply
   r Unit#750.motion null
   r PlayerInfo#3.kind 0
   r PlayerInfo#3.side 0
+  r PlayerInfo#3.flags 0
   r Unit#751.cell (0,0)
   r Unit#751.footprint (0,0)
   r Unit#751.unitDefIndex 0
@@ -11158,6 +11161,7 @@ call 0 Apply
   r Unit#1000.motion null
   r PlayerInfo#4.kind 0
   r PlayerInfo#4.side 0
+  r PlayerInfo#4.flags 0
   r Unit#1001.cell (0,0)
   r Unit#1001.footprint (0,0)
   r Unit#1001.unitDefIndex 0
@@ -13910,6 +13914,7 @@ call 0 Apply
   r Unit#1250.motion null
   r PlayerInfo#5.kind 0
   r PlayerInfo#5.side 0
+  r PlayerInfo#5.flags 0
   r Unit#1251.cell (0,0)
   r Unit#1251.footprint (0,0)
   r Unit#1251.unitDefIndex 0
@@ -16662,6 +16667,7 @@ call 0 Apply
   r Unit#1500.motion null
   r PlayerInfo#6.kind 0
   r PlayerInfo#6.side 0
+  r PlayerInfo#6.flags 0
   r Unit#1501.cell (0,0)
   r Unit#1501.footprint (0,0)
   r Unit#1501.unitDefIndex 0
@@ -19414,6 +19420,7 @@ call 0 Apply
   r Unit#1750.motion null
   r PlayerInfo#7.kind 0
   r PlayerInfo#7.side 0
+  r PlayerInfo#7.flags 0
   r Unit#1751.cell (0,0)
   r Unit#1751.footprint (0,0)
   r Unit#1751.unitDefIndex 0
@@ -22166,6 +22173,7 @@ call 0 Apply
   r Unit#2000.motion null
   r PlayerInfo#8.kind 0
   r PlayerInfo#8.side 0
+  r PlayerInfo#8.flags 0
   r Unit#2001.cell (0,0)
   r Unit#2001.footprint (0,0)
   r Unit#2001.unitDefIndex 0
@@ -24918,6 +24926,7 @@ call 0 Apply
   r Unit#2250.motion null
   r PlayerInfo#9.kind 0
   r PlayerInfo#9.side 0
+  r PlayerInfo#9.flags 0
   r Unit#2251.cell (0,0)
   r Unit#2251.footprint (0,0)
   r Unit#2251.unitDefIndex 0
@@ -27670,22 +27679,13 @@ call 0 Apply
   r Unit#2500.motion null
   r PlayerInfo#10.kind 0
   r PlayerInfo#10.side 0
+  r PlayerInfo#10.flags 0
   r UnitDef#0.unitname "None"
   a event.kind 194
   a event.unit Unit#1
   a size 8
   w Game.playerIndex 0
   w Game.localPlayer 0
-  w PlayerInfo#1.flags 0
-  w PlayerInfo#2.flags 0
-  w PlayerInfo#3.flags 0
-  w PlayerInfo#4.flags 0
-  w PlayerInfo#5.flags 0
-  w PlayerInfo#6.flags 0
-  w PlayerInfo#7.flags 0
-  w PlayerInfo#8.flags 0
-  w PlayerInfo#9.flags 0
-  w PlayerInfo#10.flags 0
   o result 1
 call 0 Apply
   r Unit#2.cell (273,222)

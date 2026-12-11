@@ -5586,6 +5586,7 @@ static inline void ClearGlyphOffsets(GafEntry* g)
     }
 }
 
+#include "../harness/display_hook.h"
 // FUNCTION: 0x4a81e0
 int __stdcall RenderLayer(Gui* menu, unsigned int flags)
 {
@@ -5892,6 +5893,7 @@ int __stdcall RenderLayer(Gui* menu, unsigned int flags)
             strcat(buf2, entries[i].u.text);
             strcat(buf2, ".FNT");
             entries[i].u.list.filebuf = HAPI_LoadFile(buf2, 0);
+            DlNote(DL_FONT, entries[i].u.list.filebuf, entries[i].u.text);
             break;
 
         case 8:

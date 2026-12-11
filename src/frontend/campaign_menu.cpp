@@ -1167,6 +1167,9 @@ void __stdcall OpenNewGameMenu(int param_1)
 
 int HarnessViewRand();
 
+unsigned int __stdcall HarnessMenuTicks(unsigned int live);
+unsigned int __stdcall HarnessPanelMilliseconds(unsigned int live);
+
 // FUNCTION: 0x478790
 void __stdcall UpdateSolarSystem(Gui* arg1, Gadget* arg2)
 {
@@ -1213,11 +1216,11 @@ void __stdcall UpdateSolarSystem(Gui* arg1, Gadget* arg2)
         for (int j = 0; j < *(unsigned short*)arg2->hotspotGaf; j++)
             total += ((GafFrame*)GetGafFrame((unsigned short*)arg2->hotspotGaf, j))->width;
 
-        if (g_briefingPanoramaNextTick < (int)GetTicks()) {
+        if (g_briefingPanoramaNextTick < (int)HarnessMenuTicks(GetTicks())) {
             g_briefingPanoramaScrollX++;
             if ((int)g_briefingPanoramaScrollX >= total)
                 g_briefingPanoramaScrollX = 0;
-            g_briefingPanoramaNextTick = GetTicks() + 2;
+            g_briefingPanoramaNextTick = HarnessMenuTicks(GetTicks()) + 2;
         }
 
         MarkLayerChanged(arg1);
@@ -1230,7 +1233,7 @@ void __stdcall UpdateSolarSystem(Gui* arg1, Gadget* arg2)
         void* gaf = arg2->hotspotGaf;
         surface = arg1->layer->entries->surface;
 
-        int now = (int)GetTicks();
+        int now = (int)HarnessMenuTicks(GetTicks());
         int idx = now / 3 % *(unsigned short*)gaf;
         arg2->frame = (short)idx;
         GafFrame* f = (GafFrame*)GetGafFrame((unsigned short*)gaf, arg2->frame);
@@ -1273,8 +1276,8 @@ void __stdcall UpdateSolarSystem(Gui* arg1, Gadget* arg2)
 void __stdcall UpdatePlanet(Gui* arg1, Gadget* arg2)
 {
     void* surface = arg1->layer->entries->surface;
-    if (g_briefingPlanetNextTick <= GetTickCount()) {
-        g_briefingPlanetNextTick = GetTickCount() + 0x19;
+    if (g_briefingPlanetNextTick <= HarnessPanelMilliseconds(GetTickCount())) {
+        g_briefingPlanetNextTick = HarnessPanelMilliseconds(GetTickCount()) + 0x19;
         if (g_game->sound->IsStreamActive() == 0) {
             if (GetButtonStageByName(arg1, "SHUTUP")) {
                 SetButtonStageByName(arg1, "SHUTUP", 0);
@@ -1294,7 +1297,7 @@ void __stdcall UpdatePlanet(Gui* arg1, Gadget* arg2)
             rect.top = y1;
             rect.bottom = y2;
 
-            if (GetTicks() != g_briefingPlanetLastTick) {
+            if (HarnessMenuTicks(GetTicks()) != g_briefingPlanetLastTick) {
                 StepGafSequence(&g_briefingPlanetFrameCursor);
                 arg2->frame = g_briefingPlanetFrameCursor.index;
             }

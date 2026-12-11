@@ -22058,6 +22058,7 @@ address,function,file,kind,target
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetGafFrame
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetTextKeyColor
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetTicks
+0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,HarnessMenuTicks
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,HarnessViewRand
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,MarkChanged
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,MarkLayerChanged
@@ -22116,6 +22117,8 @@ address,function,file,kind,target
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetGafFrame
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetTickCount
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetTicks
+0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,HarnessMenuTicks
+0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,HarnessPanelMilliseconds
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,MarkChanged
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,MarkLayerChanged
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,SetButtonStageByName
@@ -32435,6 +32438,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,AssignQuickKey
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,ChangeExtension
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,ClearGlyphOffsets
+0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DlNote
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawButton
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawGadgetGlyph
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawGadgetSelectionBox
@@ -32484,6 +32488,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_escape,Gadget::range
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_escape,Gui::str_9b6
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_escape,Gui::str_bb6
+0x4a81e0,RenderLayer,src/gui/gui.cpp,field_maybe_written,<anon>::text
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_read,<anon>::archive
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_read,<anon>::background
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_read,<anon>::count
@@ -50778,6 +50783,7 @@ address,function,file,kind,target
 ,SetUpSkirmish,src/harness/harness.cpp,call,Mission::GetCampaignName
 ,SetUpSkirmish,src/harness/harness.cpp,call,Mission::LoadCampaign
 ,SetUpSkirmish,src/harness/harness.cpp,call,Mission::LoadMissionByName
+,SetUpSkirmish,src/harness/harness.cpp,call,RegisterDataArchives
 ,SetUpSkirmish,src/harness/harness.cpp,call,ResetPlayerSlots
 ,SetUpSkirmish,src/harness/harness.cpp,call,ScenarioTable
 ,SetUpSkirmish,src/harness/harness.cpp,call,SeedNetworkHost

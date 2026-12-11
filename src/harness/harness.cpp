@@ -1442,6 +1442,8 @@ static void EnterLoadingFrontend()
     g_game->field_2bc0 = 2;
 }
 
+void RegisterDataArchives();
+
 static void SetUpSkirmish()
 {
     Table_0047ae60* t = ScenarioTable();
@@ -1494,6 +1496,7 @@ static void SetUpSkirmish()
     g_game->difficulty = t->difficulty;
 
     if (s_gameType == 1) {
+        RegisterDataArchives();
         mission->LoadCampaign(s_campaign);
         if (mission->GetCampaignName() == NULL) {
             char msg[600];

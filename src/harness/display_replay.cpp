@@ -2035,6 +2035,35 @@ static void ResolvePalette(const char* hash)
             }
             found = PaletteHashIs(candidate, hash);
         }
+        for (int k = 0; !found && k < s_pcxCount; k++) {
+            int length = HAPI_FileLengthByName(s_pcxNames[k]);
+            unsigned char* file = length >= 769 ? (unsigned char*)HAPI_LoadFile(s_pcxNames[k], nullptr) : nullptr;
+            if (file == nullptr)
+                continue;
+            const unsigned char* rgb = file + length - 768;
+            unsigned char target[1024];
+            int delta[1024];
+            memset(target, 0, sizeof target);
+            memset(candidate, 0, sizeof candidate);
+            for (int i = 0; i < 256; i++) {
+                for (int c = 0; c < 3; c++) {
+                    target[i * 4 + c] = rgb[i * 3 + c];
+                    delta[i * 4 + c] = target[i * 4 + c] == 0 ? 0 : (target[i * 4 + c] / 5 > 1 ? target[i * 4 + c] / 5 : 1);
+                }
+                delta[i * 4 + 3] = 0;
+            }
+            for (int step = 0; !found && step < 256; step++) {
+                int same = 1;
+                for (int j = 0; j < 1024; j++) {
+                    int v = candidate[j] + delta[j];
+                    candidate[j] = (unsigned char)(v > target[j] ? target[j] : v);
+                    same = same && candidate[j] == target[j];
+                }
+                found = PaletteHashIs(candidate, hash);
+                if (same)
+                    break;
+            }
+        }
         if (!found)
             ReplayFail("no palette is known with the hash ", hash);
     }

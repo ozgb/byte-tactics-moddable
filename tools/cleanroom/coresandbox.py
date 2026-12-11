@@ -6,7 +6,7 @@
 The machine has no network device and one mount, `share`, read-write at the same absolute path
 inside, so a path means the same on both sides. The share follows the mount rules of launch.py: it
 is not, does not contain and does not lie inside this repository (except under build/scratch), and
-overlaps no forbidden home path. With a `game_dir` (the core gate's raster group) the retail game directory is the one
+overlaps no forbidden home path. With a `game_dir` (the core gate's raster and play groups) the retail game directory is the one
 other mount, read-only at `GUEST_GAME`, for this machine alone; it is checked apart (`check_game`): the existing
 directory, no colon in its path, neither holding nor inside this repository, the share or a forbidden home path, except
 that it may be `~/.ta` or inside it. A refusal raises SandboxRefused before or instead of running anything.

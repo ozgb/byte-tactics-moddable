@@ -2,8 +2,8 @@
 
 The core gate judges an engine core by what it does itself, before any module of the game exists: the hash of the
 state, the random streams, the sim event queue, the delivery of commands, the module loader, fuel, hosting a module
-against its recordings, the files service, the console lines a core reads alone, the results of the runtime, and the frames a core draws from the stored display lists and from made ones. It does not play a scenario. The same gate judges a core on scenarios
-later (the scenario mode, below), with the same command line and the same result.
+against its recordings, the files service, the console lines a core reads alone, the results of the runtime, and the frames a core draws from the stored display lists and from made ones. The same gate also judges a core that plays a scenario
+(the scenario mode, below), with the same command line and the same result.
 
 The vectors are in `reference/core/` and `reference/files/` (the kit's copy of `reference/core/raster.json` lacks the held-out scenarios, "raster" below), and the runtime's in `tests/runtime/vectors/` (the kit's
 `runtime/vectors/`). Each was made by the in-repo engine, and a vector the
@@ -31,6 +31,9 @@ The files group is the one exception: the gate runs it as the files gate runs a 
 The raster group is the other: `CORE raster --game DIR CALLS OUT`, with the retail game directory as `DIR` ("raster", below).
 The `raster-made` group runs the same way, with a made game directory as `DIR` ("raster-made", below).
 
+The play group is run once for each scenario, as `CORE play --game DIR scenarios/NAME.txt --out play/NAME`, and the core writes files
+into that directory instead of an `OUT` ("The scenario mode", below).
+
 A call is its name and its arguments, separated by tab characters. A line of `OUT` is the call's name, a tab, and its
 value as JSON. The gate compares parsed values, so spacing within the JSON is free, but the types must match: an integer
 is written as one (`1`, not `1.0` or `true`), and `null` is not `0`. Every number in a call is decimal, and may be
@@ -57,6 +60,7 @@ the wrong call, or a missing one, is `differs`.
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
 | `raster` | drawing the stored display lists (`docs/display-log.md`) with the retail game data into frames, judged by their hashes and, where they differ, the frame itself |
 | `raster-made` | drawing made display lists, over a made game directory, into frames, judged as `raster` is: the cases the stored lists do not reach |
+| `play` | playing a scenario of `docs/commands.md`, section 7, and writing its trace, events and, with the presentation module, the display, sound, UI, command and setup logs ("The scenario mode") |
 
 A vector file is `reference/core/<group>.json`: `{"format", "group", "vectors"}`, where each vector is `{"name",
 "calls", "results"}`: the calls, each a list of strings, and the `[call, value]` the in-repo engine wrote for each.
@@ -642,15 +646,61 @@ per item are left to Milestone 3 (#392), and the gate's 120 second limit is the 
 ## The scenario mode
 
 ```sh
-CORE play SCENARIO --out DIR
+CORE play --game DIR scenarios/NAME.txt --out play/NAME
 ```
 
-plays a scenario of `reference/scenarios/` (`docs/scenario-format.md`) in a test-mode run and writes `DIR/trace.txt`
-(`docs/trace-format.md`, section 2) and `DIR/events.txt` (the sim event log, `docs/events-log.md`). The gate compares
-each with the stored digests: the trace on its `state` column (the `tick` row), and the event log on the `tick` lines of
-its digest, for the scenarios of `docs/commands.md`, section 7, marked judged. It is stated now and judged later: until a
-core can play a scenario (it needs the modules of every subsystem), the result reports it `not_judged`, and no vector of
-it is stored.
+plays the scenario `NAME` of `reference/scenarios/` (`docs/scenario-format.md`) in a test-mode run and writes its files into
+the directory after `--out`, which exists and is empty. `DIR` is the retail game directory of the gate's `--game-dir`,
+given as for `raster` ("raster", above): read-only, and the gate gives it to the core for this run alone. The scenario file
+is one of the gate's inputs, copied to `scenarios/NAME.txt` of the inputs directory, and `DIR`'s data is what the match
+loads. Each run has a limit of 900 seconds, and any other failure is as in "How a run can fail", with `failed` for the whole
+scenario. A run that exceeds the limit is `failed` and its directory is never read (the gate only looks whether it holds a
+`trace.txt` or an `events.txt`), though the core may go on running in the machine until the gate run ends and deletes it:
+that changes no verdict, since the gate takes a file of a core on trust for nothing but its comparison with the stored one. After 3
+runs have timed out the gate stops the group: the scenarios it has not started are `failed` (`not run: 3 runs timed out`), so a
+core that hangs on every scenario costs the gate about 15 minutes, not one limit for each scenario.
+
+**What the core writes.** Each file is a kind of the group, and the gate judges a kind by the stored file of the same
+scenario:
+
+| Kind | File | Compared with | How |
+| --- | --- | --- | --- |
+| `trace` | `trace.txt` (`docs/trace-format.md`, section 2) | `reference/traces/NAME.txt` | the `tick` rows against the `state` column of the digest (section 9), one tick at a time: the first tick whose row differs, or is missing or extra, with `field` `state` (`tick` when the tick numbers differ). The other rows are not read |
+| `events` | `events.txt`: the digest of the sim event log (`docs/events-log.md`, "The digest"), not the log | `reference/events/NAME.txt` | the two header lines and the `tick` lines, as `--end-of-tick` of that page does; the core makes the digest itself (the gate does not see its log), and the lines of the runs are not compared, so the phase of an event is free and the core may leave those lines out. The first line must be `bt-event-digest 2` |
+| `display` | `display.txt` (`docs/display-log.md`, "The digest") | `reference/display/NAME.txt` | the two header lines and, for each frame, its number, tick, count and `set`; `ordered` is not compared |
+| `sound` | `sound.txt` (`docs/sound-log.md`) | `reference/sounds/NAME.txt` | line by line, byte by byte |
+| `ui` | `ui.txt` (`docs/ui-log.md`) | `reference/ui/NAME.txt` | line by line, byte by byte |
+| `commands` | `commands.txt` (`docs/commands.md`, section 2) | `reference/commands/NAME.txt` | the interface records decoded (section 2.1, `tools/interfacelog.py`) against the stored ones, line by line. A scenario with no stored file has no `input` line, and its decoded records must be none (`bt-interface 1` alone). The scripted lines are not compared |
+| `setup` | `setup.txt` (`docs/scenario-format.md`, section 3.6) | `reference/setup/NAME.txt` | byte by byte, for the scenarios the menus start (`frontend 1`), the only ones that store one; for the others the file is not judged |
+
+`trace.txt` and `events.txt` are the core's own, the files of a core without the presentation module. A core that plays
+with the presentation module also writes the other five. A file a core does not write is `not_judged` for that kind (and a
+kind is `not_judged` when no scenario judged it), never `differs`, so a core without presentation is judged on traces and
+events alone. A missing `trace.txt` or `events.txt` is `failed` (`no trace.txt`). A file that is not a regular file (a
+link, a directory), is larger than 64 MiB (the largest the in-repo engine writes is a `trace.txt` of 15.6 MiB, and the largest events digest is 6.2 MiB), has more than 4 million lines (the largest, a `trace.txt`, has 0.54 million) or is malformed (a `bt-trace` file with a row that is none, an `events.txt` whose first line is not `bt-event-digest 2`, a `commands.txt` that does not decode) is `failed` for that kind, with the reason.
+
+**The scenarios.** The gate plays every scenario that `docs/commands.md`, section 7, marks `judged`. A core that plays with the
+presentation module is also played on the scenarios that section leaves out only for their `input` lines (the scenarios
+with an `input` line and no `save` or `load` line, among them the ones the menus start): the gate plays them after the
+first, when the core wrote a `display.txt` for any of them, and otherwise leaves them unplayed. The scenarios that save or
+load a game are not played. `--scenario NAME` (repeatable) plays only the scenarios it names, of either list.
+
+**The result.** `play` is `equal` when every kind judged is, else `failed` when one is, else `differs`. Its entry in
+`groups` has `vectors`, the number of scenarios played, and `kinds`: by kind, the `status` and the number of `vectors`
+judged (a kind judged by no scenario is `{"status": "not_judged"}`). The vector `play/NAME/KIND` has `status` and, for
+`differs`, the `tick` where it is known, the `field` that differs (`state` for a trace; for a digest, `tick`, `phase`, `count`,
+`ordered`, `set`, `frame` or `header`; otherwise `line`), the `line` of the file (every kind but the trace), and `value`, what the core wrote
+there (`missing` for a line it lacks). For `failed`, `reason`; a run that failed has the vector `play/NAME` with it.
+The stored value is never in the file.
+
+A core that has no scenario mode answers each run with nothing (or an error). When `play` was not asked for by name
+(`--group play`) and no run, whatever its exit status, left a `trace.txt` or an `events.txt`, the group is `not_judged` with a `reason`, and the
+gate's verdict is that of the other groups; with `--group play` the same core is `failed`. A core that has a scenario mode and
+crashes on every scenario after writing one of the two files is judged, and `failed`.
+
+The gate needs `--game-dir` as `raster` does: a default run without it reports `play` as `not_judged`, and the group does not
+count in the verdict; `--group play` without it is `failed`, with that reason. `--trusted` plays the scenarios with the in-repo
+engine, so the group of a trusted run is the engine equal to its own stored data.
 
 ## Running a core the gate doesn't trust
 
@@ -664,7 +714,7 @@ and comes with the wind_meteors module the `host` group runs it against.
 - one directory of the host shared with it, at the same path inside the machine: the inputs directory, the core and its
   module, and the files the core writes;
 - with `--game-dir`, the retail game directory, mounted read-only at `/game` in that machine (the core is given that path, whatever the host path holds), for the gate run alone
-  (the raster group). It is checked apart from the share: it exists, is a directory, has no colon in its path, and neither
+  (the raster and play groups). It is checked apart from the share: it exists, is a directory, has no colon in its path, and neither
   holds, lies inside nor overlaps this repository, the share or a forbidden home path (`~/.ssh`, `~/.config/gh`, ...), except
   that it may be `~/.ta` or inside it. Nothing else of the host is visible in the machine;
 - each run of the core is one command executed in the machine, with a time limit of 120 seconds;
@@ -711,8 +761,8 @@ writes `DIR/result.json` (default `build/core-gate/result.json`) in the fields o
 | `kit` | `interfaces` and `reference_traces`: the newest `interfaces-v*` and `reference-traces-v*` tags |
 | `seconds` | wall time of the run |
 | `message` | with `refused`: why the core was not run |
-| `groups` | by group: `status` and the number of `vectors`; `files` also has `groups`, the files gate's own groups, or a `reason` when the files gate could not run; `play` is `not_judged`, and so is `raster` in a default run without `--game-dir`; `raster` is `failed`, with a `reason`, when asked for without one |
-| `vectors` | by `<group>/<vector>` (the files group's as `files/<group>/<vector>`): `status` and, for `differs`, `line` (the first call that differs, from 1), `call` and `value` (what the core wrote, or `missing`), and for a `raster` vector whose frame the gate compared, `where` ("raster" above); for `failed`, `reason` |
+| `groups` | by group: `status` and the number of `vectors`; `files` also has `groups`, the files gate's own groups, or a `reason` when the files gate could not run; `play` also has `kinds`, by kind of file, and is `not_judged` with `raster` in a default run without `--game-dir`; each of them is `failed`, with a `reason`, when asked for without one |
+| `vectors` | by `<group>/<vector>` (the files group's as `files/<group>/<vector>`): `status` and, for `differs`, `line` (the first call that differs, from 1), `call` and `value` (what the core wrote, or `missing`), and for a `raster` vector whose frame the gate compared, `where` ("raster" above); a `play` vector is `play/<scenario>/<kind>` ("The scenario mode", above); for `failed`, `reason` |
 
 A group is `failed` when one of its vectors is, else `differs` when one differs. The verdict is `failed` when a group
 is, else `differs` when one differs, and a `not_judged` group does not count, so the verdict is `not_judged` when no group was judged. The verdict is `refused` when the core is not an

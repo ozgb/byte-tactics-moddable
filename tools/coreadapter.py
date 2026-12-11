@@ -4,6 +4,7 @@
     uv run tools/coreadapter.py files --game DIR CALLS OUT
     uv run tools/coreadapter.py raster --game DIR CALLS OUT
     uv run tools/coreadapter.py raster-made --game DIR CALLS OUT
+    uv run tools/coreadapter.py play --game DIR SCENARIO --out DIR
 
 It is the in-repo engine as one program: `hash` is tools/tracerehash.py, `commands` delivers the commands of a script in
 the order the harness delivers them, `rand` and `events` are build/modern/core_state_adapter.exe, `loader` and `fuel`
@@ -19,6 +20,9 @@ The `raster` group is answered from the stored frames (reference/frames/), which
 nothing and reads neither the display list nor the game directory, so a trusted run of the group is trivial, and
 tools/displayreplay.py is what shows that the stored lists draw the stored frames. The `raster-made` group is answered
 the same way from reference/rastermade/frames/, which `coregate.py record raster-made` makes by running the engine.
+
+The `play` group plays the scenario with build/modern/TotalA.exe in test mode, under Wine, and copies the files the run
+writes (trace.txt, the digest of events.txt, display.txt, sound.txt, ui.txt, commands.txt and setup.txt) into the output directory.
 
 BT_CORE_FAULT injects one fault for the negative tests of tools/test_coregate.py: `hash_step` (the word step of the hash
 multiplies by another prime), `commands_swap` (the first two deliveries of a tick change places), and the faults of the
@@ -235,8 +239,40 @@ def answer_raster(calls_path: str, out_path: str, made: bool = False) -> int:
     return 0
 
 
+def answer_play(args: list[str]) -> int:
+    """Play one scenario with the in-repo exe and copy what the run wrote into the output directory."""
+    import eventdigest
+    import tracediff
+
+    game, scenario, out = None, None, None
+    while args:
+        word = args.pop(0)
+        if word in ("--game", "--out") and args:
+            value = args.pop(0)
+            game, out = (value, out) if word == "--game" else (game, value)
+        else:
+            scenario = word
+    if game is None or scenario is None or out is None:
+        print("coreadapter: play takes --game DIR SCENARIO --out DIR", file=sys.stderr)
+        return 2
+    run = tracediff.play(build_dir() / "TotalA.exe", Path(scenario).resolve(), game, None, coregate.PLAY_TIMEOUT - 60,
+                       collect=tuple(coregate.PLAY_FILE.values()))
+    try:
+        for name in coregate.PLAY_FILE.values():
+            if name == coregate.PLAY_FILE["events"] and (run / name).is_file():
+                (Path(out) / name).write_text(eventdigest.digest_text((run / name).read_text(encoding="latin-1")),
+                                              encoding="latin-1", newline="\n")
+            elif (run / name).is_file():
+                shutil.copyfile(run / name, Path(out) / name)
+    finally:
+        shutil.rmtree(run.parent, ignore_errors=True)
+    return 0
+
+
 def main(argv: list[str]) -> int:
     os.environ.setdefault("WINEDEBUG", "-all")
+    if argv[:1] == ["play"]:
+        return answer_play(argv[1:])
     if len(argv) < 3:
         print(__doc__, file=sys.stderr)
         return 2

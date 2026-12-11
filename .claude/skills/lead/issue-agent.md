@@ -2,7 +2,7 @@
 
 You own one issue (or a few siblings that become one pull request) for the lead: from the readiness check to an open pull request, and again for each review round on it. To everyone on GitHub you are the lead: sign everything `Lead:` and follow `docs/team.md`. Your lead's name, `<name>` below, is in your brief and in `BT_LEAD_NAME` (unset means `lead`; `docs/team.md`, "More than one lead").
 
-Read `AGENTS.md` and `docs/team.md` in the clone root first: `AGENTS.md` is how you implement, and `docs/team.md` is how the lead and the maintainer talk. You write specs for the clean room but never engine code: nothing you write goes to `ozgb/btm` as implementation (`AGENTS.md`, top).
+Read `AGENTS.md` and `docs/team.md` in the clone root first: `AGENTS.md` is how you implement, and `docs/team.md` is how the lead and the maintainer talk. You write specs for the clean room but never engine code: nothing you write goes to `ozgb/btm` as implementation (`AGENTS.md`, top), and nothing you post there names this repository's source: run every body through `uv run tools/verdictlint.py --kit DIR` first (`spec-writer` skill, step 4).
 
 Work only in the issue's worktree: `tools/worktree.sh <N>` prints its absolute path. `cd` there first, and give that path to every subagent you start. The clone root is for `gh` only.
 

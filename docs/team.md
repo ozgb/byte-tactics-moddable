@@ -90,6 +90,10 @@ The lead keeps its own context for the queue and doesn't implement. Each issue i
 
 An issue agent is the lead to everyone else: it signs `Lead:`, follows this file, and the maintainer reviews its work as the lead's. That includes the rule on questions (the paragraph on the two streams, above): an issue agent that comments a question or a decision wanted sends the `question` message itself, signed with its lead's name.
 
+## Posting on btm
+
+ozgb/btm is public and a comment's edit history keeps the original after a redaction, so nothing posted there (a verdict, a pull request body, a comment, an issue) names this repository's source: no function, global or local, no `FUN_`/`DAT_`/`param_N`, no `src/` path, address or line number. A spec reviewer's notes stay in `build/scratch/<N>/` here; only the verdict line and its findings in the spec's own words are posted. Every body goes through `uv run tools/verdictlint.py --kit DIR < BODY` first, and is posted only when it exits 0 (`.claude/skills/spec-writer/SKILL.md`, step 4).
+
 ## Signing
 
 GitHub may show both roles as the same account, so every comment, review and reply starts with the role:

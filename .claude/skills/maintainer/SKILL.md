@@ -40,7 +40,7 @@ V SET bt:cursor:maintainer <id>                      # the newest id you read, o
 
 Act on each new message in the steps below, and answer the lead named in its `from`. To answer, or to tell the leads about a verdict, a merge or a new issue: `V XADD bt:to-lead '*' from maintainer [to <name>] type <review|merged|decision|issue|note> ref '#N' body 'Maintainer: ...'`. Add `to <name>` when the note concerns one lead's claim or pull request: the name is in its claim comment (`lead <name>`) or its pull request's `Lead: <name>` line, and is `lead` when neither names one. Leave `to` out for a note every lead should read, such as a change to #2. A message doesn't replace GitHub: reviews, labels and decisions still go there.
 
-A `question` message points at a comment on the issue or pull request it names: answer it there, then tell the lead on `bt:to-lead`. A message can be missing, so on every cycle also read the latest comment of each claimed issue (`tools/available.py --claims`) for a question that has no message.
+A `question` message points at a comment on the issue or pull request it names: answer it there, then tell the lead on `bt:to-lead`. A message can be missing, so on every cycle also read the latest comment of each claimed issue, those marked `claimed (lead <name>)` in the plain `uv run tools/available.py` listing (it shows every lead's claims), for a question that has no message.
 
 ### 1. Review pull requests
 

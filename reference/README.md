@@ -201,6 +201,9 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The share dialog and the tab menu's Watching option of the local slot (game type 3) | ui-share-flag |
 | The exit menu's Restart button: the restart dialog, its Cancel and Resume | ui-restart-dialog |
 | The end of a match: the fade, the end-of-game statistics, and Main Menu back to the main menu | frontend-endgame |
+| The options menu's music page reached from the menus: the track type and mode buttons, Undo Changes, Restore Defaults and Cancel | frontend-menu-settings |
+| The new game screen's side and difficulty: kept through Previous Menu, and put back by the skirmish screen | frontend-menu-settings |
+| The options panel's speed page in watch mode: the Game slider, Undo Changes and Restore Defaults ask for no speed | ui-watch-speed |
 
 ## Event logs
 
@@ -426,6 +429,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-unit-info | The Pass | 2 | 110 | F1 (code 226) over a build button and over a unit opens the unit info dialog, with Shift or over bare ground it opens none, and the chat line still opens while it is up, in frames |
 | ui-watch-notice | The Pass | 3 | 360 | Game type 3: the host's commander is lost while a computer player and a remote player live, so the watch-mode notice opens (sim event `watch_mode_notice`), in frames |
 | ui-watch-prompt | The Pass | 2 | 400 | Game type 3: the host turns Watching on, then its commander is lost with no computer player alive, so the watch prompt opens (sim event `watch_prompt`) and its No button sends PLAYERS_LEAVE_GAME, which ends the run at tick 383, in frames |
+| ui-watch-speed | The Pass | 3 | 400 | Game type 3 after the watch-mode notice: the options panel's speed page in watch mode, the Game slider moved, Undo Changes and Restore Defaults pressed, and no `speed` record in the UI log, frames of ticks 335 and 345 stored |
 | view-acid-plants | Gasplant Plain | 2 | 580 | An acid map: gas plants a laser sets alight, a reclaimed plant, animating acid plants, model wrecks and the smudge a reclaimed wreck leaves, in frames |
 | view-anti-alias-off | The Pass | 2 | 30 | The in-game options turn the anti-alias off and the menu closes: every structure item reads `a`, in frames |
 | view-bars-builds | The Pass | 2 | 300 | Hit point bars in all three colours, at width 0 and on a dying unit, the build sites of a construction kbot not selected and of a construction aircraft, and a drag box dragged up and to the left, in frames |
@@ -487,6 +491,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
@@ -584,6 +589,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-view-place | left out | has `input` lines: it needs the presentation |
 | ui-watch-notice | left out | has `input` lines: it needs the presentation |
 | ui-watch-prompt | left out | has `input` lines: it needs the presentation |
+| ui-watch-speed | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |
@@ -882,7 +888,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 404,897 that the suite's 152 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 405,327 that the suite's 154 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

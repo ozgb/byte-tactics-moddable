@@ -1,0 +1,50 @@
+# Game type 3: the local commander is lost (self-destruct) while a computer player lives and a remote player is in the game, so the watch-mode notice opens and OK closes it; then the player, in watch mode, opens the options panel's interface page, moves the Game slider, presses Undo Changes and Restore Defaults, and closes the panel: no speed is requested.
+game_seed 324
+crt_seed 1324
+view_seed 2324
+game_type 3
+map The Pass
+start_positions fixed
+ticks 400
+player0.controller human
+player0.side Arm
+player0.team 0
+player1.controller human
+player1.side Core
+player1.team 1
+player1.remote 1
+player2.controller ai
+player2.side Core
+player2.team 2
+order 20 0:ARMCOM:1 selfdestruct
+input 2 mouse move 200 100
+input 3 mouse left down 200 100
+input 4 mouse move 400 250
+input 5 mouse move 560 400
+input 6 mouse left up 560 400
+input 340 mouse move 525 270
+input 341 mouse left down 525 270
+input 342 mouse left up 525 270
+input 345 key down f2
+input 346.1 key up f2
+input 346.3 mouse move 61 248
+input 346.4 mouse left down 61 248
+input 346.5 mouse left up 61 248
+input 346.7 mouse move 61 249
+input 346.8 mouse left down 61 249
+input 346.9 mouse left up 61 249
+input 346.11 mouse move 200 160
+input 346.12 mouse left down 200 160
+input 346.13 mouse move 164 160
+input 346.14 mouse left up 164 160
+input 346.16 mouse move 200 441
+input 346.17 mouse left down 200 441
+input 346.18 mouse left up 200 441
+input 346.20 mouse move 200 407
+input 346.21 mouse left down 200 407
+input 346.22 mouse left up 200 407
+input 346.24 mouse move 61 392
+input 346.25 mouse left down 61 392
+input 346.26 mouse left up 61 392
+input 347 mouse move 300 300
+frames 335 345

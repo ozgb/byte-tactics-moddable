@@ -52,6 +52,14 @@ Get phase 2 from the `spec-reviewer` skill: a fresh reviewer, never you, with th
 
 Then push the branch and open the pull request on ozgb/btm, with phase 2's verdict as its first comment.
 
+**What a post on btm may carry.** ozgb/btm is public, and a comment's edit history keeps what it first said, so a redaction is not a deletion. Post only the text to post that the reviewer handed over: the verdict line and each finding in the spec's own words. Never post the reviewer's notes, and never quote the source: no function, global or local of this repository, no `FUN_`/`DAT_`/`param_N`, no `src/` path, address or line number. The notes stay in `build/scratch/<N>/`. Before every post on btm (a verdict of either phase, a pull request body, a comment, an issue), run the check on the exact text and post it only when it exits 0:
+
+```sh
+uv run tools/verdictlint.py --kit DIR < BODY      # DIR: the kit export; refuses a name, path or address of the source
+```
+
+When it reports a line, restate that finding in the spec's own words and run it again; don't edit the name out of a sentence that still points at the source.
+
 This step is done when the pull request is open with an `approve` from phase 2.
 
 ## 5. Completeness review in the sandbox
@@ -62,7 +70,7 @@ For a core, phase 1 uses [`phase1-core-prompt.md`](../spec-reviewer/phase1-core-
 
 This step is done when phase 1 gives `approve`, or every point it raised is answered in a pushed, phase-2-approved revision.
 
-For a presentation part (#1287 to #1290), comment the progress line (`docs/presentation-gate.md`, "Reporting progress") on the part's issue each time you post a phase 2 or phase 1 verdict, and after each gate run of the module over every stored recording (step 6), with its `equal` count for the part's scope.
+For a presentation part (#1287 to #1290), comment the progress line (`docs/presentation-gate.md`, "Reporting progress") on the part's issue each time you post a phase 2 or phase 1 verdict (the post run through `tools/verdictlint.py` first), and after each gate run of the module over every stored recording (step 6), with its `equal` count for the part's scope.
 
 ## 6. The implementer
 

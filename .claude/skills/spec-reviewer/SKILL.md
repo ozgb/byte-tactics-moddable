@@ -29,7 +29,12 @@ Run it as a fresh agent: a subagent whose prompt holds the spec's path, the sour
 
 The phase is done when every changed passage (or, for a new spec, every passage) has been read beside its source, and each finding is marked must-fix or optional.
 
-Post the verdict on the spec's btm pull request. For a revision that isn't pushed yet, give it to the spec writer, who posts it with the push.
+Return two things, and keep them apart, because ozgb/btm is public and a comment's edit history keeps what it first said:
+
+- **Your notes**, which name what you checked against: functions, globals, locals, `FUN_`/`DAT_`/`param_N`, paths, addresses and line numbers of this repository. They stay here, in `build/scratch/<N>/` of the spec writer's worktree, and are never posted.
+- **The text to post**: the `Spec reviewer:` line, each finding stated in the spec's own words (its section and the behaviour that is wrong, missing or leaked, with what is wrong in it quoted only as the spec says it) with no name, path, address or line number from this repository, and the closing `approve` or `changes` line. A leak is reported by where it is in the spec and what kind it is (a helper breakdown, a decompiler name, a copied stretch), not by quoting the source.
+
+Run `uv run tools/verdictlint.py --kit DIR < TEXT` on the text to post (DIR: the kit export) and fix every line it reports before you hand it over. Give the text to post to the spec writer, who posts it; it is the only part of the verdict that goes on btm, whether with the push of a revision or on a pull request already open.
 
 ## Phase 1: completeness
 
@@ -47,4 +52,4 @@ Run it in the sandbox, so that the reviewer can't reach this repository.
 
 The reviewer replays every recording against a scratch implementation of its own that is never kept. That replay is what finds the gaps a reading misses: failure paths, what a copy leaves behind, how a pointer is stored.
 
-The phase is done when the report has a verdict line and the proxy log is all on the allowlist. Post the report on the spec's btm pull request as the phase 1 verdict, with any points that are kit gaps marked as such, for the spec writer to file.
+The phase is done when the report has a verdict line and the proxy log is all on the allowlist. Give the report to the spec writer to post on the spec's btm pull request as the phase 1 verdict (it holds nothing of the source, but is run through `tools/verdictlint.py` like every post on btm), with any points that are kit gaps marked as such, for the spec writer to file.

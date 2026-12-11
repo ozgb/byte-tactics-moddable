@@ -1,6 +1,7 @@
 #include "win_types.h"
 #include "../../interfaces/host.h"
 #include "../harness/harness.h"
+#include "../harness/display_game.h"
 
 #include "../graphics/display.h"
 #include "../graphics/draw.h"
@@ -4402,6 +4403,7 @@ int __stdcall RenderLayer(Gui* menu, unsigned int flags)
             strcat(buf2, entries[i].u.text);
             strcat(buf2, ".FNT");
             entries[i].u.list.filebuf = HAPI_LoadFile(buf2, 0);
+            DisplayLogFont((Font*)entries[i].u.list.filebuf, entries[i].u.text);
             break;
 
         case 8:

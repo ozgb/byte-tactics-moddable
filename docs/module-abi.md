@@ -26,6 +26,7 @@ Contents:
 15. [Judging a module](#15-judging-a-module)
 16. [Appendix: values in the manifests](#16-appendix-values-in-the-manifests)
 17. [The presentation module](#17-the-presentation-module)
+18. [The load](#18-the-load)
 
 ## 1. Conventions
 
@@ -78,8 +79,8 @@ do not create or grow them.
 
   The load data region starts at the block's ceiling, `block_base + block_max`. The view region, when the manifest has
   one, starts where the region below it ends. The presentation memory, when the manifest has one, starts where the view ends, and the last region ends the memory: its base plus its size equals
-  `memory_pages * 65536`. The load data's bytes are read-only: the class word table at its
-  start, then the load data (section 7.1). The view region is where the host puts the `PlayerView` of a frame
+  `memory_pages * 65536`. The load data's bytes are read-only once the load has ended: the class word table at its
+  start, then the load data (section 7.1); section 18 says who writes it and when. The view region is where the host puts the `PlayerView` of a frame
   for the presentation module (section 17): the whole struct of `interfaces/view.h`, `sizeof(PlayerView)` = 17393816 bytes,
   which the 266 pages hold, with or without a state block (and so with or without a core: its place does not depend on
   `block_base`). The host writes it before each frame, and a module reads it and never writes it.
@@ -609,6 +610,7 @@ one byte of the record's layout; it is not an argument kind.
   `ModelState.bitmap`, a unit's cached picture: that frame is not load data but the presentation's,
   which draws it and may replace it while the match runs, and units only tests whether the field is
   null.
+- **A module that loads its own data writes these layouts itself** (section 18.7). The tables above and below are what a model, a frame table or a compiled script must look like in the region when a second module, or the engine, reads it through a block field: the layout of 3.1c's loaded copy, node offsets included, since a recording names a model's node by its offset in that copy. Data that only one module reads has no published layout.
 - **The class word table starts the `load_data` region.** Some block objects are told apart only by
   their first word, which in the engine is the address of their class's code: a native address that
   differs from one build to the next, so the kit cannot give it. The host writes the build's words,
@@ -803,6 +805,7 @@ signatures are below.
 | `SimAllocTagged` | `[linear, int] -> linear` | allocates as `SimAlloc` does (arguments: tag, size); the tag is a NUL-terminated name of the allocation, which the recordings carry and which changes nothing |
 | `SimFree` | `[linear] -> void` | returns an allocation of `SimAlloc`, `SimAllocTagged` or `SimRealloc`, by the address they returned, to the block; null does nothing |
 | `SimRealloc` | `[linear, int] -> linear` | resizes an allocation (arguments: its address, the new size in bytes) and returns its address, 8-byte aligned as `SimAlloc`'s, which may move: the bytes up to the smaller of the two sizes are kept, those past the old size are zeroed, and a moved allocation's old address is returned to the block as `SimFree` returns it; a null address allocates as `SimAlloc` does; a size of 0 frees the allocation as `SimFree` does and returns null; a size the block cannot hold ends the game (section 13) |
+| `LoadAlloc` | `[int] -> linear` | allocates the size in bytes in the load region (section 18.4), zeroed and 8-byte aligned, and returns its address; the allocation is never freed (the host drops the whole region at the end of a match); it is legal only while a load slot or a reload runs (section 18), and a call at any other time ends the game with `load_data: LoadAlloc outside a load`; a size the region cannot hold ends the game with `load_data: the region is full`; a size of 0 returns a new address, as `SimAlloc` does |
 | `RecordSimEvent` | `[int, int, linear, int] -> void` | appends a sim event to the sim event queue of the block (arguments: kind, flags, the arguments as an array of 32-bit words, their count): one record per six arguments, at least one, each with the kind, the tick and the next six arguments (zero past the count), every record after the first with the flags and the continuation flag; the kinds, their arguments and the flags are in `docs/sim-events.md`; a queue that has no room ends the game in test mode, and otherwise drops the event and counts it in the queue's dropped count |
 | `SimCaptureAlloc` | `[int, linear] -> linear` | reserves the size in bytes, rounded up to 8, in the radar arena of the block (`docs/sim-events.md`, "Radar events"), zeroes it, writes its offset in the arena to the 32-bit word at the second argument and returns its address; the offset is what a radar event records, and it holds until the drain that hands over that event empties the arena; an arena that has no room ends the game in test mode, and otherwise returns 0, writes nothing and counts it in the arena's dropped count |
 | `GetGafFrame` | `[linear, int] -> linear` | returns the frame of the given index of a frame table (a GAF animation's frames: its count, a 16-bit word at the start, and 8-byte entries from offset 40, each the frame's address and its duration in ticks), or 0 when the index is negative or not below the count; the table and the frame are load data (section 7.1), so the result is an address outside the block that the module reads and never writes; it is a pure query (its result depends on its arguments alone and it changes nothing), so a module may call it as often as it likes and in any order: a replay answers each call by its arguments, and does not compare how many calls there are or where they fall among the other imports (section 15) |
@@ -951,13 +954,18 @@ needs the language prefix of the translation table, which no import gives. Map's
 no window or scratch area has to hold one. Map's entry imports no `files.Bank*` service for the same reason: the
 saved-game bank is used only by those slots.
 
-**The load-class slots.** A load-class engine slot loads or frees what a subsystem builds before tick 0, and no
-recording covers it; ozgb/btm#43 tracks moving them into the modules. Ai's are `ResetAIPlayers`, `LoadProfiles`,
+**The load-class slots.** A load-class slot loads or frees what a subsystem builds before tick 0, and no recording
+covers it yet. A subsystem's load-class slots are the slots of its own interface that its manifest entry keeps in
+`engine` (section 6) while its module does not export them; a module that exports them is called at their steps of the
+load, in the order of `docs/schedule.md`, "The load", and section 18 is the contract of that call. Until a subsystem's
+module exports them, the host runs the native default. Ai's are `ResetAIPlayers`, `LoadProfiles`,
 `ParseDownloadableAiWeightScripts` and `ReparseAiWeightScriptsIfLimitNotSticky`: they read the AI script files and run
-the command parser over them, which no import gives. Ai's `Apply` takes `RELOAD_PROFILES` without them: the module resets
-the unit tables of every active computer player and returns 1. The console publishes it outside the tick, where it is
-delivered at once, and then calls `LoadProfiles`. Ai's `DumpPlayerAI` stays in the engine too, as a dump query: it writes its report to a file, and no
-service writes one.
+the command parser over them. Ai's `Apply` takes `RELOAD_PROFILES` without them: the module resets the unit tables of
+every active computer player and returns 1. The console publishes it outside the tick, where it is delivered at once,
+and then calls `LoadProfiles` (section 18.6). Ai's `DumpPlayerAI` stays in the engine, as a dump query: it writes its
+report to a file, and no service writes one. The slots that read or write a saved game's banks (`LoadUnits`, `LoadUnit`,
+`LoadState` of weapons, `LoadPlayers`, `LoadConditions`, `LoadMappingData` and the others of their class) are outside
+the load contract of section 18 and stay engine slots.
 
 `tools/speclint.py` reads the first two columns of this table from the kit's copy of this page: a spec may name a
 recorded call of the first column (to say which recorded line an import makes) as well as its import.
@@ -981,7 +989,7 @@ The services interface is at major 4 and minor 6 in the header (`SERVICES_VERSIO
 of the dump's events and wind_meteors' publishing import the payload's size, and 2.1 and 2.2 added the recorders of orders, movement,
 units and scripts. Major 3 splits the header: `interfaces/services.h` keeps the imports above, the TDF and bank
 members become free functions under their import names, the strings they only read become const, the size
-of `TdfRecord_GetFieldString` becomes an `int`, and the rest moves to the engine header. Since the import names and kinds stay, a module built against major 2 imports the same functions. Major 4 replaces that wind_meteors-only import with the general `Emit` (same kinds, `[linear, int] -> void`; the host takes the outbox from the calling module's entry). A module built against major 3 imports the old service, which no longer exists, so it must be rebuilt against major 4; no adapter covers a renamed import. Minor 1 adds the allocation services (`SimAlloc`, `SimAllocTagged`, `SimFree`), the sim event services (`RecordSimEvent`, `SimCaptureAlloc`) and the player slot services (`GetSlotDpid`, `FindSlotByDpid`), services the recordings of the subsystems other than wind_meteors import, so that each module's manifest entry can list them. Minor 2 adds the GAF services (`GetGafFrame`, `InitGafSequence`, `StepGafSequence`), which the recordings of features, los_radar and weapons import, with `linear` kinds: the frame tables they take are load data in the shared memory (section 7.1). Minor 3 adds `GetGafSequenceFrame`, which features imports to read the frame a smoke spot's cursor shows, with a `linear` cursor and result. Minor 4 adds `SimRealloc`, with which scripts' `SetCob` sizes a script's statics and pieces, so that the recordings carry the reallocation as an import line. Minor 5 adds `SchedPassDeliver`, with which a phase driver of a module delivers the events queued for a scheduler module between its slots. Minor 6 adds `GetCobChecksum`, with which scripts reads the checksum of a unit type's compiled script, which it cannot compute from the loaded copy (section 7.1).
+of `TdfRecord_GetFieldString` becomes an `int`, and the rest moves to the engine header. Since the import names and kinds stay, a module built against major 2 imports the same functions. Major 4 replaces that wind_meteors-only import with the general `Emit` (same kinds, `[linear, int] -> void`; the host takes the outbox from the calling module's entry). A module built against major 3 imports the old service, which no longer exists, so it must be rebuilt against major 4; no adapter covers a renamed import. Minor 1 adds the allocation services (`SimAlloc`, `SimAllocTagged`, `SimFree`), the sim event services (`RecordSimEvent`, `SimCaptureAlloc`) and the player slot services (`GetSlotDpid`, `FindSlotByDpid`), services the recordings of the subsystems other than wind_meteors import, so that each module's manifest entry can list them. Minor 2 adds the GAF services (`GetGafFrame`, `InitGafSequence`, `StepGafSequence`), which the recordings of features, los_radar and weapons import, with `linear` kinds: the frame tables they take are load data in the shared memory (section 7.1). Minor 3 adds `GetGafSequenceFrame`, which features imports to read the frame a smoke spot's cursor shows, with a `linear` cursor and result. Minor 4 adds `SimRealloc`, with which scripts' `SetCob` sizes a script's statics and pieces, so that the recordings carry the reallocation as an import line. Minor 5 adds `SchedPassDeliver`, with which a phase driver of a module delivers the events queued for a scheduler module between its slots. Minor 6 adds `GetCobChecksum`, with which scripts reads the checksum of a unit type's compiled script, which it cannot compute from the loaded copy (section 7.1). Minor 7 adds `LoadAlloc`, with which a module that loads its own data allocates it in the load region (section 18).
 
 `tools/abidiff.py` judges `services.h` entry by entry: every free function and non-virtual member function, keyed
 `Class::Method` (the name a module imports is `Class_Method`) or by its plain name, with its return type, parameter
@@ -1170,7 +1178,7 @@ Every error or trap ends the game, in this version. There is no recovery and no 
 - **Load data errors** end the game with the text itself (not a trap text): `load_data: <hex> is not a load
   address` (a GAF service was given an address of the memory that is no copy the host made), `load_data: the load
   data changed at tick <tick>` (a module wrote a byte of a copy or of the class word table, which it must never do),
-  `load_data: the region is full`, `load_data: the class words come first in the region` (the host wrote the class
+  `load_data: the region is full` (the host's copy or a `LoadAlloc` the region cannot hold), `load_data: LoadAlloc outside a load` (section 18.4), `load_data: the class words come first in the region` (the host wrote the class
   word table after mapping load data, or twice) and `load_data: out of memory`; a manifest without a `load_data` region fails at start-up with
   `the manifest has no load_data region`, and a class word table longer than the host holds with `the class word table
   is too long`.
@@ -1549,3 +1557,122 @@ payload struct the owning interface's header names for the kind (`AiSetSquad`, `
 one, larger or smaller, as an import error, `the size is not the payload's size of its kind`, the text section 9.3 gives `Emit` for the
 same refusal. It comes last: the host refuses first a pointer outside the module's memory, then an event that runs past it, then a kind that is not a
 `PresentationCommandKind`. No hook runs for a kind, and no table in the entry lists the kinds: the enum of the header is the list.
+
+## 18. The load
+
+What a module that loads its own data does, when the core calls it, what it may use and what it must leave. The order of
+the calls is `docs/schedule.md`, "The load"; what judges a load is in `docs/core-gate.md`. This section is the contract
+of Milestone 2: where it says a later milestone revisits a point, nothing here depends on how it does.
+
+### 18.1 The load slots
+
+- **The slots of the load are the existing load-class slots,** the slots of a subsystem's own interface that
+  `docs/schedule.md` lists as the 27 steps of the load of a match, with the start-up slot `orders.RegisterAllOrderTypes`.
+  There is no slot of a module that loads all of it: a core calls a module at each of its steps, in the table's order,
+  and no other order. Folding the steps into fewer slots is for a later milestone.
+- **A slot is the module's when the module exports it** (section 6) and the engine's while the entry keeps it in
+  `engine`.
+- **The slots that read or write a saved game** (`LoadUnits`, `LoadUnit`, `LoadState` of weapons, `LoadPlayers`,
+  `LoadConditions`, `LoadMappingData` and the others of their class) are not part of this contract. They stay engine
+  slots; no scenario the core is judged on saves or loads a game.
+
+### 18.2 The lifetimes
+
+| Lifetime | When | What runs |
+| --- | --- | --- |
+| process | once, before the first match | `orders.RegisterAllOrderTypes`. It draws nothing and publishes nothing |
+| match load | before tick 1, outside any tick | the 27 steps, then the start units, then the players phase on the load stream (`docs/schedule.md`). What a step publishes with `Emit` is delivered at once |
+| reload | during play, between ticks | `UNITS_RELOAD_TYPE` in units' `Apply`, and `ai.LoadProfiles` after `AI_RELOAD_PROFILES` (section 18.6) |
+| match end | after the last tick | nothing of a module. The engine drops the state block and the load region; the `Free` slots of the engine are not module slots, since no trace row sees what they do |
+
+### 18.3 What a load slot may use
+
+- **The files service** (`files.h`, section 9.2), by name: the namespace of archives and loose files is the host's, and the
+  host parses no format. Parsing, TDF included, is the module's own code.
+- **The load stream** of the random generator: `GameRand` with the load stream (1). Only the load draws from it, in the
+  order `docs/schedule.md`, "Draws from the load stream", gives.
+- **Memory:** the block's allocator for working memory (`SimAlloc`, `SimAllocTagged`, `SimRealloc`, `SimFree`: a parser's
+  heap, freed before the slot returns), and `LoadAlloc` for what the module keeps (section 18.4). The window and the
+  stack are the manifest's (section 2.2) and bind a load slot as they bind any slot: a manifest whose window or stack is
+  too small for a parser changes with the module that needs it, not here.
+- **Other subsystems:** the interface imports the module's entry lists, of the subsystems whose step comes earlier (the
+  last column of the table in `docs/schedule.md` says what each step reads of another), the block reads of
+  `docs/schedule.md`, and `Emit`.
+- **Fuel:** a load slot burns from the load window of section 11.3, one window for all the calls before tick 1, under the
+  entry's `fuel_budget`.
+- **Not:** the slots of a tick (`Apply` of an event, an update pass), a clock, or any file function but the files
+  service. A trap, out of fuel or `FatalError` in a load slot ends the game before the match (section 13).
+
+### 18.4 The load region and `LoadAlloc`
+
+- **One region.** The load region is the `load_data` region of section 2.1: outside the block, the synchronisation hash and
+  saved games, and derived from the files. It starts with the class word table, which the host writes before the first
+  slot runs; `LoadAlloc` allocates after it.
+- **What goes where.** What a trace row walks lives in the block at the kit's layout: the unit and weapon definitions
+  with their damage tables, the move classes, the mission record, the map's cells and the features, which the `tick` row
+  of tick 1 hashes (`docs/trace-format.md`, sections 8.18 to 8.20). What no trace row walks lives in the load region:
+  models, frame tables, compiled scripts, name strings and sight masks. A module never moves a definition into the region.
+- **`LoadAlloc(size)`** returns zeroed, 8-byte-aligned bytes of the region from a bump pointer, and never frees. It is
+  legal only inside a load slot (the match load) or a reload (section 18.6); at any other time it ends the game with
+  `load_data: LoadAlloc outside a load`. A region that cannot hold the size ends the game with `load_data: the region is
+  full` (section 13). The host resets the region at the end of a match.
+- **Addresses are absolute and stay put.** A pointer inside the region, and a block field that holds a region address,
+  is a linear address (section 7.1), not an offset. It stays valid because the manifest fixes the region's base and a
+  module allocates in the load's fixed order, so every run over the same files gives the same addresses (a reload
+  changes them from then on). A module keeps a region address only in a block field that the layouts of section 7.1 name
+  for it, or inside the region itself. A later milestone revisits this together with the layout of models (section 18.7).
+- **The size of the region** is the manifest's `load_data`, 64 MiB in the game manifest. It holds an eager load of every
+  unit type, which the host's own copies, made when a field first points at a file, never needed to; the first module
+  specs state the sizes they need, and the manifest changes with them.
+
+### 18.5 The seal
+
+A WebAssembly memory has no read-only pages, so nothing traps a write to the region. The host seals it instead.
+
+- **The seal** is a hash of the class word table and the used part of the region, taken when the match load ends (after
+  the players phase of the load) and again whenever a reload ends.
+- **The check:** in a test-mode run the host hashes the same bytes after each tick and ends the game on a difference,
+  with `load_data: the load data changed at tick <tick>` (section 13). A live run does not check.
+- **What the seal leaves out:** the picture and sequence words of a textured face of a model (section 7.1), which the
+  game rewrites once a tick. They stay with the model's owner, outside the seal; which bytes they are is settled with the
+  module that owns the models.
+
+### 18.6 Reload
+
+The load data changes during play in two cases, and in no other.
+
+- **`UNITS_RELOAD_TYPE`** (`docs/units-interface.md`, section 5). The owner applies it whole, inside its own `Apply`: it
+  kills the units of the type, reads the unit's definition again from its file, and loads the type's other data again
+  (the compiled script, through the module that owns scripts' data; the model is kept). Where the data of the type lives
+  in another module (the corpse feature types the definition names, `features.FindOrLoadFeatureType`), it calls that
+  module's load slot synchronously, as a slot call made while an import runs (section 9.3). One `Apply` is atomic: no
+  query sees a type half loaded.
+- **`AI_RELOAD_PROFILES`.** Ai's `Apply` resets the unit tables of the active computer players, and the core then calls
+  `ai.LoadProfiles` between the same two ticks, as the console does.
+
+While a reload runs, `LoadAlloc` is legal; the old copy of what it replaces stays in the region (the bump allocator never
+frees), so the number of reloads in a match is bounded by the region. When the outermost call returns, the host seals
+again (section 18.5). A reload reads files during play: a host that cannot read a file at that moment does not run the
+`reload` command.
+
+### 18.7 Shared data
+
+- **One owner loads each kind of file.** A module that reads data it did not load reads it through the address a block
+  field holds (section 7.1): units owns unit types' models, features its feature types' models and frame tables,
+  los_radar the sight masks, weapons the frame tables of its explosions and effects.
+- **Data that two modules read has the kit's layout** (the tables of section 7.1: 3.1c's loaded copy, node offsets
+  included, because a recording names a model's node by its offset). **Data that one module reads has that module's own
+  layout** and no published table. Models keep 3.1c's layout and absolute pointers in this milestone; a later milestone
+  revisits both together, and the frame tables' layout with them.
+- **Script data.** Scripts loads the compiled script of a unit type and keeps it in a layout of its own, and `SetCob` and
+  `CreatePlayerObjectState` take the unit type in place of the script table; units asks scripts to load a type's script
+  from its per-type loop, where 3.1c loads it, so the order of the load does not change. The interface changes with
+  #1718. Until it lands, the argument is still the address of section 7.1, and the table of the compiled script is still
+  published there.
+
+### 18.8 How a load is judged
+
+`docs/core-gate.md`, "The scenario mode" and "What judges a load", states it. In short: a core that plays a match is
+judged by its traces (the tick-1 row hashes what the load leaves in the block), and a module by a recorded load of its
+subsystem: the block it writes, its imports in order, its `Emit` payloads, its draws and its results, never the
+region's bytes and never `LoadAlloc`'s addresses.

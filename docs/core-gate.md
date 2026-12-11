@@ -702,6 +702,29 @@ The gate needs `--game-dir` as `raster` does: a default run without it reports `
 count in the verdict; `--group play` without it is `failed`, with that reason. `--trusted` plays the scenarios with the in-repo
 engine, so the group of a trusted run is the engine equal to its own stored data.
 
+### What judges a load
+
+The load of a match (`docs/module-abi.md`, section 18; the order is `docs/schedule.md`, "The load") is judged twice, and by
+nothing else.
+
+- **A core that plays a match: `CORE play`.** The match a scenario starts is loaded by the core from the game directory
+  (`--game`), and the verdict is the traces and events above. Tick 1's `tick` row hashes what the load leaves in the
+  block (the unit and weapon definitions with their damage tables, the mission record, the move classes, and the map and
+  features of the world sections: `docs/trace-format.md`, sections 8.18 to 8.20), and every later row what the load made
+  the tick read. A load that differs shows as `state` at tick 1, or at the first tick that reads it. The core's load
+  is judged the same whether the load is the engine's native code or the modules'.
+- **A module: a recorded load of its subsystem.** A subsystem's load-class slots are recorded as the first calls of its
+  recordings, in the order of the load, each with the files it read (name, size and sha256, never the bytes, which the
+  gate serves from the `--game-dir` as `raster` does). The module is judged on the block it writes (the `w` lines), its
+  imports in order (queries aside), the payloads of its `Emit`, its draws from the load stream and its results. It is not
+  judged on the bytes of the load region or on what `LoadAlloc` returns, and not on how often it is called. That is the
+  verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route). No
+  load recording is stored yet (#1719), so until it is, a load-class slot of a module is judged by `CORE play` alone.
+
+What nothing judges: a unit type no scenario builds, a model or a script nothing reads, the contents of the load region, and
+the seal and `LoadAlloc`'s legal window (`docs/module-abi.md`, sections 18.4 and 18.5), which no vector of the `host` group
+exercises.
+
 ## Running a core the gate doesn't trust
 
 **The form.** A core is one file: an x86_64 Linux executable (ELF, 64-bit, little-endian, machine 62), statically linked

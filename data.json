@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T07:39:05+00:00",
+ "generated": "2026-12-11T08:41:05+00:00",
  "interfaces": 191,
  "core_pin": 64,
  "milestones": {
@@ -752,7 +752,7 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 180,
+   "spec_pin": 186,
    "impl": "built",
    "active": false,
    "issue": {
@@ -816,7 +816,7 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 186,
+   "spec_pin": 191,
    "impl": "built",
    "active": false,
    "issue": {
@@ -879,36 +879,36 @@
    "kit": "ready",
    "kit_note": "presentation gate",
    "recordings": null,
-   "spec": "active",
-   "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "spec": "done",
+   "spec_pin": 191,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
     "claimed": true,
-    "state": "OPEN"
+    "state": "CLOSED"
    },
    "prs": [
     {
      "number": 118,
      "title": "Implementer: impl/presentation-frontend",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/118",
-     "live": true
+     "live": false
     },
     {
      "number": 110,
      "title": "Add: Frontend and dialogs spec for presentation",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/110",
-     "live": true
+     "live": false
     }
    ],
    "kit_active": false,
    "gate_parts": [],
-   "spec_state": "open",
+   "spec_state": "merged",
    "kit_deps": {
     "total": 10,
     "open": []
@@ -937,7 +937,7 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 148,
+   "spec_pin": 186,
    "impl": "built",
    "active": false,
    "issue": {
@@ -1060,25 +1060,20 @@
   "claimed": false,
   "blocked_by": [
    {
-    "number": 1289,
-    "title": "Spec: Write the frontend and dialogs spec for btm",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
-    "claimed": true
-   },
-   {
     "number": 1692,
     "title": "Spec: Amend the battle, interface and sound specs for four scenarios",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1692",
-    "claimed": false
+    "claimed": true
    }
   ]
  },
  "presentation_size": {
   "total": 1430,
-  "merged": 837,
+  "merged": 1430,
   "parts": [
    "battle",
    "interface",
+   "frontend",
    "sound"
   ]
  },
@@ -1094,15 +1089,8 @@
    "number": 1692,
    "title": "Spec: Amend the battle, interface and sound specs for four scenarios",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1692",
-   "claimed": false,
-   "blocked_by": [
-    {
-     "number": 1289,
-     "title": "Spec: Write the frontend and dialogs spec for btm",
-     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289",
-     "claimed": true
-    }
-   ]
+   "claimed": true,
+   "blocked_by": []
   }
  ]
 }

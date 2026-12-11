@@ -65680,6 +65680,13 @@ address,function,file,kind,target
 ,PresentExpectedSetup,src/harness/harness.cpp,global_maybe_written,s_presentPath@src/harness/harness.cpp
 ,PresentFail,src/harness/harness.cpp,call,Fail
 ,PresentFail,src/harness/harness.cpp,function,
+,PresentFeedUnits,src/harness/harness.cpp,call,fclose
+,PresentFeedUnits,src/harness/harness.cpp,call,fgets
+,PresentFeedUnits,src/harness/harness.cpp,call,fopen
+,PresentFeedUnits,src/harness/harness.cpp,call,sprintf
+,PresentFeedUnits,src/harness/harness.cpp,call,sscanf
+,PresentFeedUnits,src/harness/harness.cpp,function,
+,PresentFeedUnits,src/harness/harness.cpp,global_maybe_written,s_feedPath@src/harness/harness.cpp
 ,PresentFrameBegin,src/harness/harness.cpp,call,DlSetMatch
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrDebugKeysEvent
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrEvent
@@ -65734,7 +65741,6 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,call,DlRestart
 ,PresentHandOver,src/harness/harness.cpp,call,DlSetMatch
 ,PresentHandOver,src/harness/harness.cpp,call,Fail
-,PresentHandOver,src/harness/harness.cpp,call,GameRef
 ,PresentHandOver,src/harness/harness.cpp,call,PhNativeFeedOpen
 ,PresentHandOver,src/harness/harness.cpp,call,PhReadHeader
 ,PresentHandOver,src/harness/harness.cpp,call,PhRun
@@ -65749,6 +65755,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,call,PrSetInterfaceType
 ,PresentHandOver,src/harness/harness.cpp,call,PrSetPageBits
 ,PresentHandOver,src/harness/harness.cpp,call,PresentExpectedSetup
+,PresentHandOver,src/harness/harness.cpp,call,PresentFeedUnits
 ,PresentHandOver,src/harness/harness.cpp,call,PresentReopen
 ,PresentHandOver,src/harness/harness.cpp,call,PresentWriteSetup
 ,PresentHandOver,src/harness/harness.cpp,call,PresentationModuleFeedOpen
@@ -65772,7 +65779,6 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,field_read,PhHeader::viewSeed
 ,PresentHandOver,src/harness/harness.cpp,field_read,PresentationPageBits::bits
 ,PresentHandOver,src/harness/harness.cpp,field_read,PresentationPageBits::unit
-,PresentHandOver,src/harness/harness.cpp,field_read,Ref<Unit>::offset
 ,PresentHandOver,src/harness/harness.cpp,field_write,ViewPageBit::bits
 ,PresentHandOver,src/harness/harness.cpp,field_write,ViewPageBit::unit
 ,PresentHandOver,src/harness/harness.cpp,fn_ref,DdFeedLine
@@ -65802,6 +65808,7 @@ address,function,file,kind,target
 ,PresentHandOver,src/harness/harness.cpp,global_maybe_written,s_ui@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_maybe_written,s_uiBuffer@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,header@PresentHandOver
+,PresentHandOver,src/harness/harness.cpp,global_read,kPresentUnitsOffset@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_commands@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_displayAll@src/harness/harness.cpp
 ,PresentHandOver,src/harness/harness.cpp,global_read,s_feedPath@src/harness/harness.cpp

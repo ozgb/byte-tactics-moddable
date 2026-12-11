@@ -50,7 +50,9 @@ and its second, written before the first command, is
     units <offset> <stride>
 
 the offset of unit 0 of the unit table in the state block and the size of a unit record, both in decimal: what a
-reader needs to turn a unit ref of a payload into a unit index. Every later line but the last is one command, in the order the
+reader needs to turn a unit ref of a payload into a unit index. A run that plays a presentation module is the exception:
+it writes the constant `units 3315584 280` of the host, not the table's offset (below, "A unit ref written by a
+presentation module"). Every later line but the last is one command, in the order the
 commands were delivered: a scripted `spawn`, `order` or `console` line, or one event the interface published:
 
     <tick> <key> <line> <count>[ <KIND> <hex>]...
@@ -87,9 +89,13 @@ Format 1 had neither the `units` line nor the interface's records, and format 2 
 
 **A unit ref written by a presentation module.** A module that sends a command (`docs/presentation-interface.md`,
 `CommandCalls.Send`) writes each unit field of the payload (`OrdersGroupCommand.target`, the header's `unit` and the
-others that name a unit) as the ref the host decodes: the `units` line's offset plus its stride times the unit's
-index, which is `ViewUnit.id`, and 0 for no unit. The host writes the line, and its two numbers are the same in every
-run of the host: `units 3315584 280` in every stored run, so a ref is `3315584 + 280 * id`.
+others that name a unit) as `3315584 + 280 * id`, where `id` is `ViewUnit.id` and 0 is no unit. That is an encoding of
+the unit's index, decoded as `(ref - offset) / stride` by the `units` line (section 2.1), and not an address: the host only
+records it. In a run that plays a module the host writes the line as a constant, `units 3315584 280`, the same whatever the
+run, and not the offset of the unit table in the build's block: a run the menus start (`frontend 1`) has its table at
+another offset, and a module cannot tell the two apart. A native proof (`--native`) replays refs that its feeder, a native
+run, wrote, so it writes the feeder's own line: `units 3315584 280` for a match the harness sets up, and `units 3381424 280`
+for one the menus set up.
 
 A core is played from the file by section 2.2: each line's events, at its tick, in the file's order, ending where the
 `end` line says.
@@ -142,7 +148,8 @@ traces of the run that wrote it, without the presentation and without the scenar
   scenario's `spawn`, `order`, `console` and `input` lines but delivers none of them; every other line of the scenario
   acts as usual.
 - **The units line** must equal the build's (status 2 otherwise): a payload holds a unit as a ref into that build's
-  block (section 2.1), so the file is played on the build that wrote it.
+  block (section 2.1), so the file is played on the build that wrote it. A file a module run wrote has the host's
+  constant line, so a build whose table is elsewhere (a run the menus start) refuses it.
 - **Delivery.** At the start of each tick, before its first phase, the run takes the file's lines of that tick in the
   file's order, which is the order of section 1 (the interface's records first, then the scripted lines). For each
   line it publishes each `<KIND> <hex>` pair's bytes, in order, to the engine's outbox, as one command: the kind is

@@ -27,7 +27,7 @@ ai,harness,shared_write,AiSeam::UpdatePlayerAI,2
 ai,harness,shared_write,AiSeam::UpdateSquads,2
 ai,harness,shared_write,Point16::x,1
 ai,harness,shared_write,Point16::y,1
-ai,harness,shared_write,Ref<Unit>::offset,3
+ai,harness,shared_write,Ref<Unit>::offset,2
 ai,harness,shared_write,Unit::group,1
 ai,harness,shared_write,Vec3::x,9
 ai,harness,shared_write,Vec3::y,6
@@ -183,7 +183,7 @@ economy,harness,shared_write,Player::metalCapacity,1
 economy,harness,shared_write,Player::shareEnergy,1
 economy,harness,shared_write,Player::shareMetal,1
 economy,harness,shared_write,PlayerInfo::shareMetal,1
-economy,harness,shared_write,Ref<Unit>::offset,3
+economy,harness,shared_write,Ref<Unit>::offset,2
 economy,los_radar,shared_write,PlayerInfo::flags_97_wide,2
 economy,los_radar,shared_write,Ref<Unit>::offset,2
 economy,map,shared_write,Ref<Unit>::offset,2
@@ -327,7 +327,7 @@ features,harness,shared_write,Game::features,1
 features,harness,shared_write,Handle::src,1
 features,harness,shared_write,Point16::x,1
 features,harness,shared_write,Point16::y,1
-features,harness,shared_write,Ref<Unit>::offset,3
+features,harness,shared_write,Ref<Unit>::offset,2
 features,harness,shared_write,Vec3::x,9
 features,harness,shared_write,Vec3::y,6
 features,harness,shared_write,Vec3::z,9
@@ -2788,7 +2788,7 @@ los_radar,harness,shared_write,Point16::x,1
 los_radar,harness,shared_write,Point16::y,1
 los_radar,harness,shared_write,RadarDrawCapture::projectileCount,1
 los_radar,harness,shared_write,RadarDrawCapture::unitCount,1
-los_radar,harness,shared_write,Ref<Unit>::offset,3
+los_radar,harness,shared_write,Ref<Unit>::offset,2
 los_radar,harness,shared_write,Vec3::x,9
 los_radar,harness,shared_write,Vec3::y,6
 los_radar,harness,shared_write,Vec3::z,9
@@ -3016,7 +3016,7 @@ map,harness,shared_write,PassMap::lastTick,1
 map,harness,shared_write,PassMap::width,2
 map,harness,shared_write,Point16::x,1
 map,harness,shared_write,Point16::y,1
-map,harness,shared_write,Ref<Unit>::offset,3
+map,harness,shared_write,Ref<Unit>::offset,2
 map,harness,shared_write,Vec3::x,9
 map,harness,shared_write,Vec3::y,6
 map,harness,shared_write,Vec3::z,9
@@ -3328,7 +3328,7 @@ movement,game,shared_write,Vec3::y,2
 movement,game,shared_write,Vec3::z,4
 movement,harness,shared_write,Point16::x,1
 movement,harness,shared_write,Point16::y,1
-movement,harness,shared_write,Ref<Unit>::offset,3
+movement,harness,shared_write,Ref<Unit>::offset,2
 movement,harness,shared_write,Vec3::x,9
 movement,harness,shared_write,Vec3::y,6
 movement,harness,shared_write,Vec3::z,9
@@ -3891,7 +3891,7 @@ orders,game,shared_write,Vec3::z,4
 orders,harness,shared_write,MissionType::index,1
 orders,harness,shared_write,Point16::x,1
 orders,harness,shared_write,Point16::y,1
-orders,harness,shared_write,Ref<Unit>::offset,3
+orders,harness,shared_write,Ref<Unit>::offset,2
 orders,harness,shared_write,Vec3::x,9
 orders,harness,shared_write,Vec3::y,6
 orders,harness,shared_write,Vec3::z,9
@@ -5244,7 +5244,7 @@ players,harness,shared_write,PlayerInfo::side,1
 players,harness,shared_write,PlayersEventHeader::kind,1
 players,harness,shared_write,Point16::x,1
 players,harness,shared_write,Point16::y,1
-players,harness,shared_write,Ref<Unit>::offset,3
+players,harness,shared_write,Ref<Unit>::offset,2
 players,harness,shared_write,Vec3::x,9
 players,harness,shared_write,Vec3::y,6
 players,harness,shared_write,Vec3::z,9
@@ -6308,7 +6308,7 @@ scripts,harness,shared_write,ModelState::cacheDrawCount,2
 scripts,harness,shared_write,ModelState::count,3
 scripts,harness,shared_write,ModelState::pieces,2
 scripts,harness,shared_write,ModelState::root,2
-scripts,harness,shared_write,Ref<Unit>::offset,3
+scripts,harness,shared_write,Ref<Unit>::offset,2
 scripts,harness,shared_write,Vec3::x,9
 scripts,harness,shared_write,Vec3::y,6
 scripts,harness,shared_write,Vec3::z,9
@@ -6759,7 +6759,7 @@ seams,harness,shared_write,PlayersSeam::UpdatePlayers,2
 seams,harness,shared_write,PlayersSeam::UpdatePlayersFinish,2
 seams,harness,shared_write,Point16::x,1
 seams,harness,shared_write,Point16::y,1
-seams,harness,shared_write,Ref<Unit>::offset,3
+seams,harness,shared_write,Ref<Unit>::offset,2
 seams,harness,shared_write,ScriptsSeam::Apply,2
 seams,harness,shared_write,ScriptsSeam::CreateObjectState,2
 seams,harness,shared_write,ScriptsSeam::CreatePlayerObjectState,2
@@ -7443,7 +7443,7 @@ targeting,game,shared_write,Ref<Unit>::offset,7
 targeting,game,shared_write,Vec3::x,4
 targeting,game,shared_write,Vec3::y,2
 targeting,game,shared_write,Vec3::z,4
-targeting,harness,shared_write,Ref<Unit>::offset,3
+targeting,harness,shared_write,Ref<Unit>::offset,2
 targeting,harness,shared_write,Vec3::x,9
 targeting,harness,shared_write,Vec3::y,6
 targeting,harness,shared_write,Vec3::z,9
@@ -7674,7 +7674,7 @@ units,harness,shared_write,Player::unitsBegin,2
 units,harness,shared_write,Player::unitsEnd,2
 units,harness,shared_write,Point16::x,1
 units,harness,shared_write,Point16::y,1
-units,harness,shared_write,Ref<Unit>::offset,3
+units,harness,shared_write,Ref<Unit>::offset,2
 units,harness,shared_write,Unit::group,1
 units,harness,shared_write,Unit::selected,2
 units,harness,shared_write,Unit::state,1
@@ -8316,7 +8316,7 @@ weapons,harness,shared_write,GafFrame::xOffset,6
 weapons,harness,shared_write,GafFrame::yOffset,6
 weapons,harness,shared_write,GafRef::pic,3
 weapons,harness,shared_write,GafRef::src,2
-weapons,harness,shared_write,Ref<Unit>::offset,3
+weapons,harness,shared_write,Ref<Unit>::offset,2
 weapons,harness,shared_write,Vec3::x,9
 weapons,harness,shared_write,Vec3::y,6
 weapons,harness,shared_write,Vec3::z,9

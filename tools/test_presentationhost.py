@@ -136,6 +136,14 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def test_the_units_line_is_the_same_in_every_run(self):
+        for scenario in (TINY, "frontend-skirmish"):
+            run = play("calls", scenario)
+            try:
+                self.assertEqual((run / "commands.txt").read_text().splitlines()[:2], ["bt-commands 3", "units 3315584 280"], scenario)
+            finally:
+                shutil.rmtree(run.parent, ignore_errors=True)
+
     def answers(self, name: str, scenario: str) -> tuple[list[str], str | None]:
         """The sound names a start_match fixture played (accepted for an answer of 0, refused for 1), and the setup log the host wrote."""
         run = play(name, scenario)

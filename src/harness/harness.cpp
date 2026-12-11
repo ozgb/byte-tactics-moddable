@@ -5405,6 +5405,22 @@ static void PresentWriteSetup()
         Fail("testpresent: cannot write startmatch.txt\n");
 }
 
+static const unsigned kPresentUnitsOffset = 3315584;
+
+static bool PresentFeedUnits(unsigned* offset, unsigned* stride)
+{
+    char path[sizeof s_feedPath + 16];
+    sprintf(path, "%s/commands.txt", s_feedPath);
+    FILE* f = fopen(path, "rb");
+    if (f == nullptr)
+        return false;
+    char line[128];
+    bool found = fgets(line, sizeof line, f) != nullptr && fgets(line, sizeof line, f) != nullptr
+                 && sscanf(line, "units %u %u", offset, stride) == 2;
+    fclose(f);
+    return found;
+}
+
 static void PresentHandOver()
 {
     FILE* in = fopen(s_presentPath, "rb");
@@ -5484,7 +5500,16 @@ static void PresentHandOver()
         return;
     }
     fputs("bt-commands 3\n", s_commands);
-    fprintf(s_commands, "units %u %u\n", Ref<Unit>((Unit*)GameRef(GAME_UNITS)).offset, (unsigned)UNIT_STRIDE);
+    unsigned unitsOffset = kPresentUnitsOffset;
+    unsigned unitsStride = (unsigned)UNIT_STRIDE;
+    if (s_feedPath[0] != '\0' && !PresentFeedUnits(&unitsOffset, &unitsStride)) {
+        Fail("testpresent: -testfeed: commands.txt has no units line\n");
+        feed->close(feed->state);
+        free(feed);
+        fclose(in);
+        return;
+    }
+    fprintf(s_commands, "units %u %u\n", unitsOffset, unitsStride);
     s_commandUnitsWritten = true;
     PhHeader recorded;
     PhReadHeader(data, &recorded);

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T11:47:06+00:00",
+ "generated": "2026-12-11T12:49:06+00:00",
  "interfaces": 192,
  "core_pin": 64,
  "milestones": {
@@ -9,7 +9,7 @@
   },
   "180": {
    "done": 56,
-   "total": 60
+   "total": 65
   }
  },
  "rows": [
@@ -1064,6 +1064,12 @@
     "title": "Spec: Amend the battle, interface and sound specs for four scenarios",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1692",
     "claimed": true
+   },
+   {
+    "number": 1703,
+    "title": "Spec: The engine core plays a match and drives presentation",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1703",
+    "claimed": false
    }
   ]
  },

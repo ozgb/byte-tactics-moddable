@@ -92,7 +92,6 @@ public:
 };
 
 void __stdcall BuildDataPath(char* out, const char* dir, const char* name, const char* ext);
-void __stdcall HarnessUiMeteors(const char* kind, const void* params);
 void __stdcall ShowErrorBox(const char* text, const char* caption);
 char* __stdcall FindTranslation(char* name);
 int __stdcall GetLocalizedString(TdfFile* obj, char* buf, const char* key, int size, char* def);
@@ -976,14 +975,11 @@ int Mission::LoadMission(char* map)
         meteor.interval = GetFloat(parser.current, "MeteorInterval");
         if (meteor.radius == 0 || meteor.density == 0.0f || meteor.duration == 0.0f || meteor.interval == 0.0f)
             g_seams.wind_meteors->LoadMeteorDefaults(&meteor);
-        HarnessUiMeteors("WIND_METEORS_ENABLE", NULL);
         g_seams.wind_meteors->EnableMeteors();
     } else {
-        HarnessUiMeteors("WIND_METEORS_DISABLE", NULL);
         g_seams.wind_meteors->DisableMeteors();
         g_seams.wind_meteors->LoadMeteorDefaults(&meteor);
     }
-    HarnessUiMeteors("WIND_METEORS_PARAMS", &meteor);
     g_seams.wind_meteors->SetMeteorParams(&meteor);
     LoadMissionData(schema, &parser);
     return 1;

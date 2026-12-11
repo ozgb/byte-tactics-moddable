@@ -4849,16 +4849,6 @@ void __stdcall HarnessUiSetWatching(int player, int watching)
     fprintf(s_iface, " player %d watching %d\n", player, watching);
 }
 
-void __stdcall HarnessUiMeteors(const char* kind, const void* params)
-{
-    if (!IfaceLive())
-        return;
-    fprintf(s_iface, "%u %s", GameU32(GAME_TICK) + 1, kind);
-    if (params != NULL)
-        IfaceBytes("params", params, 0x30);
-    fprintf(s_iface, "\n");
-}
-
 static void UiListUnits(int group, int selectedOnly)
 {
     unsigned char* u = (unsigned char*)g_game->players[g_game->localPlayer].unitsBegin;

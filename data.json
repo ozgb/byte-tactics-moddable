@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T18:58:08+00:00",
- "interfaces": 195,
+ "generated": "2026-12-11T20:00:08+00:00",
+ "interfaces": 196,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -8,7 +8,7 @@
    "total": 99
   },
   "180": {
-   "done": 59,
+   "done": 60,
    "total": 73
   }
  },
@@ -1070,6 +1070,12 @@
     "title": "Spec: Amend the frontend spec for menu settings and endmission",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1710",
     "claimed": true
+   },
+   {
+    "number": 1723,
+    "title": "Fix: Bring the presentation module under its stack",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1723",
+    "claimed": true
    }
   ]
  },
@@ -1085,16 +1091,16 @@
  },
  "kit_loose": [
   {
-   "number": 1709,
-   "title": "Add: Presentation vectors for three interface cases",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1709",
+   "number": 1710,
+   "title": "Spec: Amend the frontend spec for menu settings and endmission",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1710",
    "claimed": true,
    "blocked_by": []
   },
   {
-   "number": 1710,
-   "title": "Spec: Amend the frontend spec for menu settings and endmission",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1710",
+   "number": 1723,
+   "title": "Fix: Bring the presentation module under its stack",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1723",
    "claimed": true,
    "blocked_by": []
   }

@@ -62,6 +62,9 @@ before these steps. After them come the start units (a skirmish's commanders or 
 and then the players phase once, through `players.UpdatePlayersOnStream` on the load stream. The last column names
 what a step reads that an earlier step of another subsystem made; a later step that reads it must stay after it.
 
+The steps and their order are the contract of a module that loads (`docs/module-abi.md`, section 18): a step is a slot of
+a subsystem's own interface, and the core calls each in this order. There is no slot that loads a whole module.
+
 | step | entry point | what it reads that an earlier step of another subsystem made |
 |---|---|---|
 | 1 | `features.LoadFeatureFileList` | nothing: it reads every feature definition file and keeps them until `features.FreeFeatureFileList` |
@@ -115,6 +118,28 @@ Seeds), and only the load draws from it, in this order:
 
 Nothing else draws from the load stream: the tick draws from the main stream, and no row of the trace hashes the load
 stream (`docs/core-gate.md`, rand), so a wrong count of draws shows only in the start positions of the third item.
+
+### What the steps promise
+
+- **The steps are Milestone 2's contract.** Whether a later milestone folds them into fewer slots is its own decision
+  (ozgb/btm#41); until then the 27 steps of the table are the load, slot by slot, and a core calls no other order.
+- **Three times a slot of the load runs, besides the match load.** `orders.RegisterAllOrderTypes` runs once, when the
+  process starts, before any match. A reload during play runs inside the owner's `Apply` (`UNITS_RELOAD_TYPE`) or
+  between two ticks (`ai.LoadProfiles` after `AI_RELOAD_PROFILES`); it is applied whole, as
+  `docs/module-abi.md`, section 18.6, says. The end of a match is not a step: the engine drops the state block and the
+  load region, and no trace row sees the `Free` slots that 3.1c runs there.
+- **What a step may use:** the files service (`files.h`), the load stream (`GameRand` of the load stream), the block's
+  allocator (`SimAlloc` and its family), the load region's allocator (`docs/module-abi.md`, section 18.4), the slots of
+  an earlier step's subsystem that its row in the table names, and `Emit`, whose effects are delivered at once. It runs
+  no `Apply` of a tick and reads no clock.
+- **What a step leaves.** What a trace row walks (the definitions, the move classes, the mission record, the map's
+  cells, the features) is in the block at the kit's layout, and tick 1's `tick` row hashes it (sections 29 to 31 of
+  `docs/trace-format.md` are in tick 1 only). What no row walks (models, frame tables, compiled scripts, name strings,
+  sight masks) is in the load region, which the host seals after the last step and checks after each tick of a test-mode
+  run.
+- **Saved games are not part of the load.** The slots that read a saved game's banks (`LoadUnits`, `LoadUnit`,
+  `LoadState` of weapons, `LoadPlayers` and the others of their class) are outside this contract: no scenario the core
+  is judged on saves or loads.
 
 ## Passes
 

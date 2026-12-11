@@ -115,7 +115,7 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, a line's stamp allowed to be its frame's tick, the tick before it, or the tick of the first frame at or after the stored stamp, as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`, that of `frontend-endgame` `1 view 863` and `2 view 865` and that of `frontend-menu-settings` `1 view 887` and `2 view 889`, where of the 150 of the 154 recordings that start in a match 119 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`, that of `frontend-endgame` `1 view 863` and `2 view 865`, that of `frontend-endmission` `1 view 909` and `2 view 911` and that of `frontend-menu-settings` `1 view 887` and `2 view 889`, where of the 150 of the 155 recordings that start in a match 119 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
 (`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`, `load-input`,
 `load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 100, 900 and 150), `101 view 1`, `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
@@ -143,12 +143,12 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 154 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 155 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  154. `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  155. `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
-  (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `frontend-menu-settings` (`frontend 1`) has 833: it plays the options panel's music page and the new game screen
+  (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `frontend-endmission` (`frontend 1`, game type 1) has 162 before its match, from the main menu through New Campaign and the briefing to Start, and 270 after it, from the glamour screen's fade in from black through the end mission screen and the next mission's briefing to the main menu. `frontend-menu-settings` (`frontend 1`) has 833: it plays the options panel's music page and the new game screen
   before its skirmish. `endgame-army`, which starts
   in its match, has 3 after the end of it, the first with the removal's events. `view-victory` and `view-defeat` have 11
   after the end of theirs, 4 of them with `frontend` items.
@@ -158,12 +158,12 @@ that tick. A digest says that a frame differs, not which item: when the host als
   that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-build-menu`, `ui-build-place`,
   `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
   `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
-  `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-menu-settings`, `frontend-still-mouse`, `los-radar-cloak`, `save-camera`,
+  `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `los-radar-cloak`, `save-camera`,
   `ui-debug-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
   combat scenarios: `long-great-divide-2p` and `long-greenhaven-8p` (over 2,400 frames with sounds each), `skirmish4-long`,
   `orders-guard-attacked`, `edges-targeting-lead`, `mission-radius`, `edges-economy-targeting`, `save-targets`, `load-targets`,
-  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish`, `frontend-menu-settings` and `frontend-still-mouse` carry the menus' sounds, and `frontend-endgame` the statistics screen's.
+  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish`, `frontend-menu-settings` and `frontend-still-mouse` carry the menus' sounds, `frontend-endgame` the statistics screen's, and `frontend-endmission` the glamour screen's and the end mission screen's.
 
 ## The known gaps of the view
 
@@ -209,7 +209,7 @@ The 11 menu rows are the ones that matter here: `Player::alliedBy`, `Player::id`
 `Player::rejectReason`, `PlayerInfoEntry::info`, `UnitDef::fbiChecksum`, `UnitDef::norestrict`, `difficulty`, `g_quirks` and
 `sides`. The view says that they are read only by the menus and setup screens, and that the match setup supplies them. The
 `frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, the 275 menu
-frames of each of `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse`, the 833 of `frontend-menu-settings`, the 126 end-of-game frames of `frontend-endgame`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
+frames of each of `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse`, the 162 of `frontend-endmission`, the 833 of `frontend-menu-settings`, the 126 end-of-game frames of `frontend-endgame`, the 270 end-of-mission frames of `frontend-endmission`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
 
 | Rows | Reached by `frontend`? | Handled |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 154 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 155 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
@@ -300,7 +300,7 @@ and its exit code from the playtest's result, never from the log, which cuts a l
 (the line of `Console`, the names in the backtrace). A control character of a `Console` line or of a trap's message is logged as
 a space.
 
-**The match the menus start.** A recording of a scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-menu-settings` and `frontend-still-mouse`) holds the match the menus
+**The match the menus start.** A recording of a scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings` and `frontend-still-mouse`) holds the match the menus
 set up, and the module sets it up again with `StartMatch`. The host answers 0 to the one call of such a recording that is the first one
 whose setup log equals the scenario's, and 1 to every other call, with the setup it refused unchanged: a call in a recording whose
 match no menu starts (a refusal, as 3.1c starts a match only from its menus), a call after the host accepted one, a call while a match is
@@ -432,7 +432,7 @@ The recording holds a frame's inputs and nothing else, so a frame-driven module 
 - **Sounds asked after the last frame of a run that quits.** A run that ends by quitting has no `tail` row (`ui-dialogs`, through the exit menu's `Yes`: `docs/presentation-recordings.md`), so the requests it makes after its last frame (three at tick 61) are counted nowhere in `scopes.txt`. They fall under the tail's rule below: the gate compares the stored sound log cut to the requests `scopes.txt` counts (`accounted_sounds`), the whole-game `--check` compares them, and a module whose `Frame` returns 1 at that `Yes` is not judged on them.
 - **The tail's sound requests.** A run stops at its last tick, or with `after_end` at its last frame after the end, or quits, and draws no frame after it, so the requests made after its last frame (the `tail` row of `scopes.txt`) have no frame to come in: in a game the next frame plays them. The `sound` scope leaves out the tail's requests of both sides and does not compare the tail row, for every scenario by rule.
 - **Scripted qbuild sounds.** The scenario script gives an `order ... qbuild`, and the recording holds no input for it, where a player's order comes through an input a module sees. Of such an order a module sees only a unit of the viewer's (`local_player`, 0 when unset), and a stockpile weapon's build (`MAKENUKE`, `MAKEANTI`) is no queue of units. The `sound` scope leaves out, by `reference/scenarios/<name>.txt` alone, as many `play ADDBUILD` lines stamped at the tick of such an order as there are such orders at that tick from the stored log, so a host line there is a difference. The qbuild of a viewer's unit is compared: `orders-factory`, `orders-air` and `units-transport` leave out nothing. A native proof (`--native`) leaves out no scripted qbuild request: the native run plays the scenario's script, so its host plays them all.
-- **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-menu-settings` and `frontend-still-mouse`) frames 1 to 3 have no view, input or match event, as in a scenario run, but frame 2 carries no load events, and the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other. A module tells the two kinds of run apart by `PresentationLoad.map` (`docs/presentation-interface.md`, section 2), empty only for a session that starts at the menus: `frontend-skirmish`, `frontend-endgame`, `frontend-menu-settings` and `frontend-still-mouse` are the stored recordings whose header map is empty, the other 150 of the 154 hold the map their match loads.
+- **The harness's StopAll.** The stored `stop_all` at frame 2 is the harness's scenario start. In a run that starts in the menus (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings` and `frontend-still-mouse`) frames 1 to 3 have no view, input or match event, as in a scenario run, but frame 2 carries no load events, and the game's own StopAll is at the match load. The `sound` scope leaves out the `stop_all` of tick 0 in frame 2 of such a run, and compares it in every other. A module tells the two kinds of run apart by `PresentationLoad.map` (`docs/presentation-interface.md`, section 2), empty only for a session that starts at the menus: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings` and `frontend-still-mouse` are the stored recordings whose header map is empty, the other 150 of the 155 hold the map their match loads.
 - **UI records after the last frame.** A run without `after_end` ends at the tick that ends the match and draws no frame after it, so the `view` record of that tick has no frame to carry it. The gate cuts the stored UI log to the records stamped at or before the last frame's tick (`frame_driven_ui`).
 - **The `end` line of `commands.txt`**, which is not derivable from the recording: the gate decodes interface events only and never reads it.
 - **A native `scopes.txt` with no `tail` line** (a run that ends at the quit dialog) is read as a tail of no sounds.

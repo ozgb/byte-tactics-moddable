@@ -165,7 +165,9 @@ campaign difficulty does: 0 prefers `Easy`, 1 `Medium`, 2 `Hard`, and each falls
 mission decides `commander_death`, `mapping`, `line_of_sight`, `los_type`, `start_positions`,
 `player<N>.metal` and `player<N>.energy`, so a scenario that sets one is an error. `game_type 1` without
 `campaign`, and `campaign` without `game_type 1`, are errors. The mission's conditions are checked for the
-human slot `local_player` names. Any mission map of the install can be used.
+human slot `local_player` names. Any mission map of the install can be used. The run registers the data archives before
+it loads the campaign, as the menus do at their first click, so the missions of `Arm Campaign` and the other campaigns
+of `ccmiss.ccx` load too. A mission that cannot be loaded is reported as `no mission named`, whatever the cause.
 
 **Game type 3** runs the multiplayer rules without a network. The run fills in the lobby state the game
 expects: every named slot is a connected player, the local slot is the host, `player<N>.team` makes the
@@ -218,9 +220,10 @@ The scenarios of the kit that start at the main menu cover the skirmish menu: fr
 two players, a map chosen from the list and an option changed (`frontend-skirmish`), and the end of that battle by
 `iwin`, the end-of-game statistics and the way back to the main menu (`frontend-endgame`, with `after_end`), and a
 battle played with a still mouse after the menus (`frontend-still-mouse`), and the options panel's music page and the new game
-screen's side and difficulty (`frontend-menu-settings`). The multiplayer lobby and the campaign's briefing screens are not covered:
-the briefing's planet animation reads the machine's clock in test mode too, so no stored run of it could repeat
-(#1695 makes it read the frame clock, and then a campaign mission's end can be a scenario).
+screen's side and difficulty (`frontend-menu-settings`), and the end of a campaign mission from the menus (`frontend-endmission`: New Campaign and
+Start, `iwin`, the glamour screen's key press, a click on Start while the end-of-mission bars grow, the next briefing and Previous, Difficulty and
+Main Menu). The multiplayer lobby is not covered. The campaign briefing's panorama and planet read the frame clock in test mode, so a run
+through it repeats.
 
 ### 3.6 The setup log
 
@@ -252,6 +255,10 @@ first tick of the run's.
   `random` the shuffle comes from the game-logic generator, so the seeds decide it.
 
 The stored setup logs of the kit are those of the scenarios with `frontend 1`, in `reference/setup/<scenario>.txt`.
+The log of a campaign mission started from the menus (`game_type 1`) has no readback: the mission's own file decides
+its slots, so the log names none, and its `map` is the name the menus leave in the match table (`Canal Crossing`), not
+the mission's name in the campaign (`1: A Hero Returns`), which is what a `game_type 1` scenario's `map` takes. The
+readback check skips such a log.
 
 ## 4. Scripted lines
 

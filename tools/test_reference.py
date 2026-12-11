@@ -736,6 +736,10 @@ class SetupLogTest(unittest.TestCase):
             text = reference.readback_scenario(scenario, self.SETUP)
         self.assertEqual(text, self.SETUP + "game_seed 5\ncrt_seed 6\nview_seed 7\nticks 1\n")
 
+    def test_a_campaign_mission_s_setup_log_has_no_readback(self):
+        self.assertTrue(reference.has_readback(self.SETUP))
+        self.assertFalse(reference.has_readback("# bt-setup 1\ngame_type 1\ncampaign Arm Campaign\nmap Canal Crossing\n"))
+
     def test_copy_setup_replaces_the_stored_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

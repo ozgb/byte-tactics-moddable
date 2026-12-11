@@ -9488,7 +9488,6 @@ address,function,file,kind,target
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,GameFreeThunk
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,GetFloat
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,GetLocalizedString
-0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,HarnessUiMeteors
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,Mission::BuildCampaignFilePath
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,Mission::GetNameSlot
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,Mission::LoadBriefing
@@ -32439,6 +32438,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,AssignQuickKey
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,ChangeExtension
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,ClearGlyphOffsets
+0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DlNote
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawButton
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawGadgetGlyph
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawGadgetSelectionBox
@@ -32488,6 +32488,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_escape,Gadget::range
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_escape,Gui::str_9b6
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_escape,Gui::str_bb6
+0x4a81e0,RenderLayer,src/gui/gui.cpp,field_maybe_written,<anon>::text
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_read,<anon>::archive
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_read,<anon>::background
 0x4a81e0,RenderLayer,src/gui/gui.cpp,field_read,<anon>::count
@@ -46625,12 +46626,6 @@ address,function,file,kind,target
 ,HarnessUiLeaveGame,src/harness/harness.cpp,call,fprintf
 ,HarnessUiLeaveGame,src/harness/harness.cpp,function,
 ,HarnessUiLeaveGame,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
-,HarnessUiMeteors,src/harness/harness.cpp,call,GameU32
-,HarnessUiMeteors,src/harness/harness.cpp,call,IfaceBytes
-,HarnessUiMeteors,src/harness/harness.cpp,call,IfaceLive
-,HarnessUiMeteors,src/harness/harness.cpp,call,fprintf
-,HarnessUiMeteors,src/harness/harness.cpp,function,
-,HarnessUiMeteors,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
 ,HarnessUiOrder,src/harness/harness.cpp,function,
 ,HarnessUiQueue,src/harness/harness.cpp,call,IfaceBytes
 ,HarnessUiQueue,src/harness/harness.cpp,call,IfaceLive

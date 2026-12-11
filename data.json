@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T15:53:05+00:00",
+ "generated": "2026-12-11T16:55:05+00:00",
  "interfaces": 193,
  "core_pin": 64,
  "milestones": {
@@ -9,7 +9,7 @@
   },
   "180": {
    "done": 56,
-   "total": 68
+   "total": 69
   }
  },
  "rows": [
@@ -1069,7 +1069,7 @@
     "number": 1706,
     "title": "Spec: Draw models with lighting or anti-aliasing off",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1706",
-    "claimed": false
+    "claimed": true
    },
    {
     "number": 1710,

@@ -666,7 +666,7 @@ scenario:
 | Kind | File | Compared with | How |
 | --- | --- | --- | --- |
 | `trace` | `trace.txt` (`docs/trace-format.md`, section 2) | `reference/traces/NAME.txt` | the `tick` rows against the `state` column of the digest (section 9), one tick at a time: the first tick whose row differs, or is missing or extra, with `field` `state` (`tick` when the tick numbers differ). The other rows are not read |
-| `events` | `events.txt` (`docs/events-log.md`) | `reference/events/NAME.txt` | the gate makes the digest of the log (`tools/eventdigest.py`) and compares its two header lines and its `tick` lines, as `--end-of-tick` of that page does; the lines of the runs are not compared, so the phase of an event is free |
+| `events` | `events.txt`: the digest of the sim event log (`docs/events-log.md`, "The digest"), not the log | `reference/events/NAME.txt` | the two header lines and the `tick` lines, as `--end-of-tick` of that page does; the core makes the digest itself (the gate does not see its log), and the lines of the runs are not compared, so the phase of an event is free and the core may leave those lines out. The first line must be `bt-event-digest 2` |
 | `display` | `display.txt` (`docs/display-log.md`, "The digest") | `reference/display/NAME.txt` | the two header lines and, for each frame, its number, tick, count and `set`; `ordered` is not compared |
 | `sound` | `sound.txt` (`docs/sound-log.md`) | `reference/sounds/NAME.txt` | line by line, byte by byte |
 | `ui` | `ui.txt` (`docs/ui-log.md`) | `reference/ui/NAME.txt` | line by line, byte by byte |
@@ -677,8 +677,7 @@ scenario:
 with the presentation module also writes the other five. A file a core does not write is `not_judged` for that kind (and a
 kind is `not_judged` when no scenario judged it), never `differs`, so a core without presentation is judged on traces and
 events alone. A missing `trace.txt` or `events.txt` is `failed` (`no trace.txt`). A file that is not a regular file (a
-link, a directory), is larger than 64 MiB (512 MiB for `events.txt`, the full log, whose largest in the stored scenarios is 419 MiB), has more than 4 million lines (the largest has 1.1 million) or is malformed (a `bt-trace` file with a row that is none, a log `eventdigest.py`
-refuses, a `commands.txt` that does not decode) is `failed` for that kind, with the reason.
+link, a directory), is larger than 64 MiB (the largest the in-repo engine writes is a `trace.txt` of 15.6 MiB, and the largest events digest is 6.2 MiB), has more than 4 million lines (the largest, a `trace.txt`, has 0.54 million) or is malformed (a `bt-trace` file with a row that is none, an `events.txt` whose first line is not `bt-event-digest 2`, a `commands.txt` that does not decode) is `failed` for that kind, with the reason.
 
 **The scenarios.** The gate plays every scenario that `docs/commands.md`, section 7, marks `judged`. A core that plays with the
 presentation module is also played on the scenarios that section leaves out only for their `input` lines (the scenarios

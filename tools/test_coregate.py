@@ -914,10 +914,10 @@ COMMANDS_RUN = "bt-commands 3\nunits 100 10\n1 interface - 1 KIND_999 0a0b\nend 
 COMMANDS_NONE = "bt-commands 3\nunits 100 10\nend 1\n"
 COMMANDS = "bt-interface 1\n1 KIND_999 payload 0a0b\n"
 SETUP = "# bt-setup 1\nmap X\n"
-CHANGES = {"trace": ("1 tick " + STATE, "1 tick 00000000000000a2"), "events": ("0x0 1 2", "0x0 1 3"),
+CHANGES = {"trace": ("1 tick " + STATE, "1 tick 00000000000000a2"), "events": ("1 tick 1 ", "1 tick 2 "),
            "display": ("d" * 16, "e" * 16), "sound": ("stop_all", "stop_al1"), "ui": ("scroll 3 4", "scroll 3 5"),
            "commands": ("0a0b", "0a0c"), "setup": ("map X", "map Y")}
-OUTPUTS = {"trace": TRACE, "events": EVENTS, "display": DISPLAY, "sound": SOUND, "ui": UI, "commands": COMMANDS_RUN,
+OUTPUTS = {"trace": TRACE, "events": eventdigest.digest_text(EVENTS), "display": DISPLAY, "sound": SOUND, "ui": UI, "commands": COMMANDS_RUN,
            "setup": SETUP}
 PLAY_FAKE = """
 import os, shutil, sys
@@ -951,7 +951,7 @@ for kind, file in %(files)r.items():
     if mode == "big-" + kind:
         text += "x" * 5000
     if mode == "badtick-" + kind:
-        text += "\\n\xb2 1 2 3 4\\n" + "1" * 5000 + " 1 2 3 4\\n"
+        text += "\\n\xb2 1 2 3 4\\n" + "1" * 5000 + " 1 2 3 4\\n\xb2 tick 1 2 3\\n" + "1" * 5000 + " tick 1 2 3\\n"
     with open(os.path.join(out, file), "w", newline="", encoding="latin-1") as f:
         f.write(text)
 if mode == "write-crash":
@@ -1041,7 +1041,8 @@ class Play(unittest.TestCase):
 
         self.assertEqual(first("trace"), {"status": "differs", "tick": 1, "field": "state", "value": "00000000000000a2"})
         self.assertEqual(first("events")["tick"], 1)
-        self.assertIn(first("events")["field"], ("count", "ordered", "set"))
+        self.assertEqual(first("events")["field"], "count")
+        self.assertEqual(first("events")["value"], "2")
         self.assertEqual(first("display"), {"status": "differs", "line": 4, "field": "set", "value": "e" * 16, "tick": 1})
         self.assertEqual(first("sound"), {"status": "differs", "line": 2, "field": "line", "value": "0 stop_al1 - - - - -",
                                           "tick": 0})
@@ -1093,15 +1094,13 @@ class Play(unittest.TestCase):
 
     def test_a_file_over_the_limit_fails_its_kind(self) -> None:
         for kind in ("trace", "events", "sound"):
-            result = self.play("big-" + kind, ("alpha",), PLAY_LIMIT=1000, PLAY_LIMITS={"events": 1000})
+            result = self.play("big-" + kind, ("alpha",), PLAY_LIMIT=1000)
             self.assertEqual(result["vectors"]["play/alpha/" + kind],
                              {"status": "failed", "reason": "%s is larger than 1000 bytes" % coregate.PLAY_FILE[kind]})
             self.assertEqual(result["vectors"]["play/alpha/ui"]["status"], "equal")
         result = self.play("badtick-ui", ("alpha",), PLAY_LINES=2)
         self.assertEqual(result["vectors"]["play/alpha/ui"],
                          {"status": "failed", "reason": "ui.txt has more than 2 lines"})
-        result = self.play("big-events", ("alpha",), PLAY_LIMIT=1000)
-        self.assertNotIn("larger", result["vectors"]["play/alpha/events"].get("reason", ""))
 
     def test_a_run_that_times_out_fails_and_is_not_read(self) -> None:
         result = self.play("hang", ("alpha",), PLAY_TIMEOUT=1)
@@ -1132,6 +1131,29 @@ class Play(unittest.TestCase):
             result = self.play("badtick-" + kind, ("beta",))
             self.assertIn(result["vectors"]["play/beta/" + kind]["status"], ("differs", "failed"), kind)
             self.assertLess(len(json.dumps(result["vectors"]["play/beta/" + kind])), 1000, kind)
+
+    def test_the_full_log_is_not_the_digest(self) -> None:
+        with mock.patch.object(coregate, "REFERENCE", self.reference):
+            found = coregate.play_compare("events", "alpha", EVENTS)
+        self.assertEqual(found, {"status": "failed", "reason": "malformed events.txt: the first line is not `bt-event-digest 2`"})
+
+    def test_the_trusted_adapter_writes_the_digest_of_the_log(self) -> None:
+        import coreadapter
+        import tracediff
+        run = self.tmp / "adapter" / "run"
+        run.mkdir(parents=True)
+        (run / "trace.txt").write_text(TRACE)
+        (run / "events.txt").write_text(EVENTS)
+        (run / "sound.txt").write_text(SOUND)
+        out = self.tmp / "adapter-out"
+        out.mkdir()
+        with mock.patch.object(tracediff, "play", return_value=run) as played:
+            self.assertEqual(coreadapter.answer_play(["--game", "/game", "scenarios/alpha.txt", "--out", str(out)]), 0)
+        self.assertEqual(played.call_args.args[4], coregate.PLAY_TIMEOUT - 60)
+        self.assertEqual((out / "events.txt").read_text(), eventdigest.digest_text(EVENTS))
+        self.assertEqual((out / "trace.txt").read_text(), TRACE)
+        self.assertEqual(sorted(os.listdir(out)), ["events.txt", "sound.txt", "trace.txt"])
+        self.assertFalse(run.parent.exists())
 
     def test_a_header_line_that_differs_has_no_tick(self) -> None:
         with mock.patch.object(coregate, "REFERENCE", self.reference):

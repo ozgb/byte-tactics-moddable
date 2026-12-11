@@ -22,7 +22,7 @@ tools/displayreplay.py is what shows that the stored lists draw the stored frame
 the same way from reference/rastermade/frames/, which `coregate.py record raster-made` makes by running the engine.
 
 The `play` group plays the scenario with build/modern/TotalA.exe in test mode, under Wine, and copies the files the run
-writes (trace.txt, events.txt, display.txt, sound.txt, ui.txt, commands.txt and setup.txt) into the output directory.
+writes (trace.txt, the digest of events.txt, display.txt, sound.txt, ui.txt, commands.txt and setup.txt) into the output directory.
 
 BT_CORE_FAULT injects one fault for the negative tests of tools/test_coregate.py: `hash_step` (the word step of the hash
 multiplies by another prime), `commands_swap` (the first two deliveries of a tick change places), and the faults of the
@@ -241,6 +241,7 @@ def answer_raster(calls_path: str, out_path: str, made: bool = False) -> int:
 
 def answer_play(args: list[str]) -> int:
     """Play one scenario with the in-repo exe and copy what the run wrote into the output directory."""
+    import eventdigest
     import tracediff
 
     game, scenario, out = None, None, None
@@ -258,7 +259,10 @@ def answer_play(args: list[str]) -> int:
                        collect=tuple(coregate.PLAY_FILE.values()))
     try:
         for name in coregate.PLAY_FILE.values():
-            if (run / name).is_file():
+            if name == coregate.PLAY_FILE["events"] and (run / name).is_file():
+                (Path(out) / name).write_text(eventdigest.digest_text((run / name).read_text(encoding="latin-1")),
+                                              encoding="latin-1", newline="\n")
+            elif (run / name).is_file():
                 shutil.copyfile(run / name, Path(out) / name)
     finally:
         shutil.rmtree(run.parent, ignore_errors=True)

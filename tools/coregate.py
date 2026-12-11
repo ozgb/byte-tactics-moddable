@@ -111,8 +111,8 @@ PLAY_REQUIRED = ("trace", "events")
 PLAY_TIMEOUT = 900
 PLAY_MAX_TIMEOUTS = 3
 PLAY_LIMIT = 64 << 20
-PLAY_LIMITS = {"events": 512 << 20}
 PLAY_LINES = 4_000_000
+EVENT_DIGEST = eventdigest.DIGEST_HEADER
 PLAY_SHOWN = 256
 TICK = re.compile(r"[0-9]{1,18}")
 REFERENCE = ROOT / "reference"
@@ -429,15 +429,13 @@ def play_compare(kind: str, name: str, text: str) -> dict:
     if kind == "trace":
         return trace_difference(text, name)
     if kind == "events":
-        try:
-            digest = eventdigest.digest_text(text)
-        except eventdigest.Error as e:
-            return {"status": "failed", "reason": cut("malformed events.txt: %s" % e)}
+        if not text.startswith(EVENT_DIGEST + "\n"):
+            return {"status": "failed", "reason": "malformed events.txt: the first line is not `%s`" % EVENT_DIGEST}
 
         def tick_line(n: int, line: str) -> bool:
             return n <= 2 or line.split(" ", 2)[1:2] == [eventdigest.TICK_PHASE]
 
-        return play_difference(line_items(stored, tick_line), line_items(digest, tick_line),
+        return play_difference(line_items(stored, tick_line), line_items(text, tick_line),
                                ("tick", "phase", "count", "ordered", "set"), 0, 2)
     if kind == "display":
         return play_difference(displaylog.kept_lines(stored, True), displaylog.kept_lines(text, True),
@@ -462,7 +460,7 @@ def play_verdicts(name: str, dir_fd: int) -> tuple[dict[str, dict], bool]:
     wrote = False
     for kind in PLAY_KINDS:
         try:
-            text = read_play_file(dir_fd, PLAY_FILE[kind], PLAY_LIMITS.get(kind, PLAY_LIMIT))
+            text = read_play_file(dir_fd, PLAY_FILE[kind], PLAY_LIMIT)
         except NotRegular:
             out[kind] = {"status": "failed", "reason": "%s is not a regular file" % PLAY_FILE[kind]}
             continue

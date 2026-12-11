@@ -1,0 +1,106 @@
+bt-ui 2
+1 scroll 304 32
+1 view 1
+1 select -
+2 input mouse move 200 100
+3 input mouse left down 200 100
+4 input mouse move 400 250
+5 input mouse move 560 400
+6 input mouse left up 560 400
+7 select 1
+8 view 2
+21 view 3
+51 view 4
+81 view 5
+111 view 6
+141 view 7
+171 scroll 310 47
+171 view 12
+171 select -
+172 scroll 297 40
+172 view 14
+173 scroll 302 26
+173 view 16
+174 scroll 296 31
+174 view 18
+175 scroll 312 41
+175 view 20
+176 scroll 301 48
+176 view 22
+177 scroll 303 35
+177 view 25
+178 scroll 299 25
+178 view 28
+179 scroll 290 34
+179 view 30
+180 scroll 306 24
+180 view 33
+181 scroll 308 38
+181 view 35
+182 scroll 310 35
+182 view 37
+183 scroll 311 27
+183 view 40
+184 scroll 300 22
+184 view 42
+185 scroll 306 24
+185 view 46
+186 scroll 299 25
+186 view 49
+187 scroll 297 21
+187 view 51
+188 scroll 295 20
+188 view 53
+189 scroll 302 21
+189 view 56
+190 scroll 305 23
+190 view 59
+191 scroll 304 29
+191 view 61
+192 scroll 300 33
+192 view 65
+193 scroll 301 35
+193 view 67
+194 scroll 301 33
+194 view 69
+195 scroll 299 31
+195 view 71
+196 scroll 301 33
+196 view 75
+197 view 77
+198 scroll 301 32
+198 view 79
+199 scroll 301 31
+199 view 82
+200 scroll 302 31
+200 view 85
+201 scroll 303 31
+203 view 86
+204 view 87
+208 view 89
+213 view 90
+340 input mouse move 525 270
+341 input mouse left down 525 270
+342 input mouse left up 525 270
+345 input key down 113
+346 input key up 113
+346 input mouse move 61 248
+346 input mouse left down 61 248
+346 input mouse left up 61 248
+346 input mouse move 61 249
+346 input mouse left down 61 249
+346 input mouse left up 61 249
+346 input mouse move 200 160
+346 input mouse left down 200 160
+346 input mouse move 164 160
+346 input mouse left up 164 160
+346 input mouse move 200 441
+346 input mouse left down 200 441
+346 input mouse left up 200 441
+346 input mouse move 200 407
+346 input mouse left down 200 407
+346 input mouse left up 200 407
+346 input mouse move 61 392
+346 input mouse left down 61 392
+346 input mouse left up 61 392
+347 input mouse move 300 300

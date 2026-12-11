@@ -438,6 +438,15 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ab78275574f66d9d4eb9c01240d5498faca30fca659bc03706f40ba3f0e47288"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "75b22fa952cf32ce5eb55d8a5173e5c6e0f16c2c45b6f82ef9a4de270da9af02"]]
   ]},
+ {"name": "ui-watch-speed",
+  "calls": [
+   ["draw", "raster/ui-watch-speed.txt", "335"],
+   ["draw", "raster/ui-watch-speed.txt", "345"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e3ab22f097f657145f747a3bd5c5b49d5fc95bb436f62c7625df4f3bfda1dabc"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "0a86aa2a1cb9bebf180487ccbf735fd29f1a646a7023bb5435eb32a15fc931ff"]]
+  ]},
  {"name": "view-acid-plants",
   "calls": [
    ["draw", "raster/view-acid-plants.txt", "78"],

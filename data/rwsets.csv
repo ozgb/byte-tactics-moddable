@@ -35064,6 +35064,7 @@ address,function,file,kind,target
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,AssignQuickKey
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,ChangeExtension
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,ClearGlyphOffsets
+0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DisplayLogFont
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawButton
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawGadgetGlyph
 0x4a81e0,RenderLayer,src/gui/gui.cpp,call,DrawGadgetSelectionBox
@@ -56474,6 +56475,7 @@ address,function,file,kind,target
 ,HarnessCommandEvent,src/harness/harness.cpp,global_read,s_commandOpen@src/harness/harness.cpp
 ,HarnessCommandEvent,src/harness/harness.cpp,global_read,s_commands@src/harness/harness.cpp
 ,HarnessCommandEvent,src/harness/harness.cpp,global_read,s_interfaceOpen@src/harness/harness.cpp
+,HarnessCommandEvent,src/harness/harness.cpp,global_read,s_matchOver@src/harness/harness.cpp
 ,HarnessCommandEvent,src/harness/harness.cpp,global_write,s_commandEvents@src/harness/harness.cpp
 ,HarnessCommandEvent,src/harness/harness.cpp,global_write,s_commandLength@src/harness/harness.cpp
 ,HarnessConditionClass,src/game/victory.cpp,deref_read,*void

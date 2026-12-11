@@ -4,6 +4,7 @@ memory = 4096
 storage = 20
 init = [
   "apk add --no-cache rust=1.87.0-r1 cargo=1.87.0-r1 rust-wasm=1.87.0-r1 python3 git nodejs npm socat ca-certificates bash",
+  "apk add --no-cache pkgconf alsa-lib-dev=1.2.14-r0 xvfb=21.1.19-r0 xvfb-run xauth mesa-vulkan-swrast=25.1.9-r0 mesa-dri-gallium mesa-egl mesa-gl vulkan-loader=1.4.313.0-r0 vulkan-tools libx11 libxcursor libxi libxrandr libxkbcommon libxkbcommon-x11 libxcb wayland-libs-client wayland-libs-cursor wayland-libs-egl",
   "for p in lld22 lld22-libs llvm22-libs; do wget -q -O /tmp/$p.apk https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/$p-22.1.8-r1.apk; done",
   "printf '%s\\n' '9416ac99651160880ba351c53e47386d3d8b61f91de67059832f9fb2badd30ea  /tmp/lld22.apk' '809a0bb1a7c69d0617f55909f81382954293be6ee157934179b1ec688fe4a99f  /tmp/lld22-libs.apk' '68b8aaf30be477d3e315a3c678c4d46be222cdf8f055be462278576dfea184e4  /tmp/llvm22-libs.apk' | sha256sum -c -",
   "apk add --no-cache --allow-untrusted /tmp/lld22-libs.apk /tmp/llvm22-libs.apk",

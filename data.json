@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T20:00:08+00:00",
- "interfaces": 196,
+ "generated": "2026-12-11T21:01:08+00:00",
+ "interfaces": 197,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -23,7 +23,7 @@
    "spec": "done",
    "spec_pin": 64,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1207,
     "title": "Engine core: Run the clean-room implementer",
@@ -44,7 +44,7 @@
      "title": "Update: Move the core specs to interfaces-v82",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/76",
-     "live": false
+     "live": true
     },
     {
      "number": 52,
@@ -69,10 +69,10 @@
    "kit": "ready",
    "kit_note": "runtime vectors",
    "recordings": null,
-   "spec": "draft",
+   "spec": "active",
    "spec_pin": null,
    "impl": "none",
-   "active": false,
+   "active": true,
    "issue": null,
    "prs": [
     {
@@ -80,7 +80,7 @@
      "title": "Add: Specify the runtime",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/38",
-     "live": false
+     "live": true
     }
    ]
   },
@@ -882,7 +882,7 @@
    "spec": "done",
    "spec_pin": 191,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
@@ -891,6 +891,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 131,
+     "title": "Update: Amend the frontend spec for two scenarios",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/131",
+     "live": true
+    },
     {
      "number": 118,
      "title": "Implementer: impl/presentation-frontend",

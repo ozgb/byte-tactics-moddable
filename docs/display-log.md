@@ -264,8 +264,8 @@ The fields of a `model`:
   both settings at once. `l` and `a` come after `p`, and state an option on each item with `s` (a structure) at that
   item's frame: `l` is on it exactly when the shading setting is off, and `a` exactly when the
   anti-alias setting is off. A picture made on that frame (`cache` `n`, or `p`) is made under
-  that state: with shading off the picture of the structure has every face in its flat colour
-  and none lit by the light, and with anti-alias off the picture is drawn at its own size and
+  that state: with shading off the picture of the structure is drawn with the plain fills (a flat
+  face in its colour, a textured face with its texels) and no face is lit by the light, and with anti-alias off the picture is drawn at its own size and
   not at twice the size and scaled down. The letters state the option, not that a picture is
   made: they are on every item with `s` while the option is off, not only on the items that
   make the picture. A kept picture (`k`) keeps the state it was made under, which is the

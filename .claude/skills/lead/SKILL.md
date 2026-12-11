@@ -27,7 +27,9 @@ V XREVRANGE bt:to-lead + - COUNT 10                  # when it is empty
 V SET "bt:cursor:${BT_LEAD_NAME:-lead}" <id>         # the newest id you read, once you have read them
 ```
 
-Act on each new message with no `to` field or with `to <name>`, in the steps below, and skip those addressed `to` another lead. To answer, or to tell the maintainer what you took: `V XADD bt:to-maintainer '*' from <name> type <note|done|pause> ref '#N' body 'Lead: ...'`. A message doesn't replace GitHub: reviews, claims and questions for the human still go there. When Redis can't be reached (`V` exits 2, or `~/.local/share/bt-upstash/rest.env` is missing), work from GitHub alone and say so in your report.
+Act on each new message with no `to` field or with `to <name>`, in the steps below, and skip those addressed `to` another lead. To answer, or to tell the maintainer what you took: `V XADD bt:to-maintainer '*' from <name> type <note|done|pause|question> ref '#N' body 'Lead: ...'`. A message doesn't replace GitHub: reviews, claims and questions for the human still go there.
+
+Whenever you or an issue agent comment a question, a finding that needs a decision or "decision wanted" on an issue or a pull request, also send one `question` message with `ref` that issue or pull request and a one-line body naming the comment (`docs/team.md`, the Redis paragraph). The comment stays where the answer is given; the message only makes sure it is seen. When Redis can't be reached (`V` exits 2, or `~/.local/share/bt-upstash/rest.env` is missing), work from GitHub alone and say so in your report.
 
 When a message says a pull request of yours merged, or an issue of yours closed without one, remove the issue's worktrees once no agent of yours still works in them: `tools/worktree.sh --remove <N>` (`docs/team.md`, "Removing worktrees"). It keeps what isn't safe to remove and says why: an issue still open, another pull request of it still open, unsaved or unpushed work, a running process.
 

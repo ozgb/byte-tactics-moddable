@@ -491,6 +491,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |

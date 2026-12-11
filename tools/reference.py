@@ -1990,15 +1990,21 @@ def check_readbacks(exe: Path, game_dir: str | None, parallel: int, scenarios: d
     print whether its first tick equals the stored trace's; the number that differ or fail to run."""
     played: dict[str, Path] = {}
     want: dict[str, tuple] = {}
+    skipped: list[str] = []
     directory.mkdir(parents=True, exist_ok=True)
     for name, path in scenarios.items():
         stored = SETUPS / f"{name}.txt"
-        if not scenario_frontend(path) or not stored.is_file() or not expected[name][1] or not has_readback(stored.read_text()):
+        if not scenario_frontend(path) or not stored.is_file() or not expected[name][1]:
+            continue
+        if not has_readback(stored.read_text()):
+            skipped.append(name)
             continue
         readback = directory / f"{name}{READBACK_SUFFIX}.txt"
         readback.write_text(readback_scenario(path, stored.read_text()))
         played[readback.stem] = readback
         want[readback.stem] = (expected[name][0], expected[name][1][:1])
+    if skipped:
+        print(f"setup readbacks skipped: campaign ({', '.join(skipped)})")
     if not played:
         return 0
     failed: dict[str, str] = {}

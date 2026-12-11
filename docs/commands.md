@@ -50,7 +50,9 @@ and its second, written before the first command, is
     units <offset> <stride>
 
 the offset of unit 0 of the unit table in the state block and the size of a unit record, both in decimal: what a
-reader needs to turn a unit ref of a payload into a unit index. Every later line but the last is one command, in the order the
+reader needs to turn a unit ref of a payload into a unit index. A run that plays a presentation module is the exception:
+it writes the constant `units 3315584 280` of the host, not the table's offset (below, "A unit ref written by a
+presentation module"). Every later line but the last is one command, in the order the
 commands were delivered: a scripted `spawn`, `order` or `console` line, or one event the interface published:
 
     <tick> <key> <line> <count>[ <KIND> <hex>]...
@@ -146,7 +148,8 @@ traces of the run that wrote it, without the presentation and without the scenar
   scenario's `spawn`, `order`, `console` and `input` lines but delivers none of them; every other line of the scenario
   acts as usual.
 - **The units line** must equal the build's (status 2 otherwise): a payload holds a unit as a ref into that build's
-  block (section 2.1), so the file is played on the build that wrote it. A file a module run wrote has the host's constant line, so a build whose table is elsewhere (a run the menus start) refuses it.
+  block (section 2.1), so the file is played on the build that wrote it. A file a module run wrote has the host's
+  constant line, so a build whose table is elsewhere (a run the menus start) refuses it.
 - **Delivery.** At the start of each tick, before its first phase, the run takes the file's lines of that tick in the
   file's order, which is the order of section 1 (the interface's records first, then the scripted lines). For each
   line it publishes each `<KIND> <hex>` pair's bytes, in order, to the engine's outbox, as one command: the kind is

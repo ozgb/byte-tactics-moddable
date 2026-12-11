@@ -621,7 +621,7 @@ cells, which the made game directory does not hold, so the frames depend on that
 | `model-noz-cloak` | `cloak` 1 on this path, a unit and a structure |
 | `model-noz-animated` | an animated texture on a live piece, with `m` (the frame of the clock) and without (frame 0) |
 | `model-noz-lit-textured` | the lit textured fills of a structure's kept piece and live piece, where the shade rows of the face's vertices, interpolated across it, are applied to every texel; they run on the doubled picture, which has a depth plane, so this is not Q5.7 of the display spec (a lit textured fill into a picture with no depth plane), which no made list reaches with the options on |
-| `model-noz-wide` | Q5.6 of the display spec: a texture 128 wide into a picture with no depth plane, whose spans are drawn twice, in the plain mode (a unit, kept and live) and in the lit mode (a structure) |
+| `model-noz-wide` | Q5.6 of the display spec: a texture 128 wide into a picture with no depth plane, whose spans are drawn twice, in the plain fills (a unit's kept and live piece, and the live piece of a structure) |
 | `model-noz-cargo` | a `cargo` item after a model on this path |
 | `model-disk-order` | a texture named in two archives of the `textures` directory, `armx.gaf` and `arm_x.gaf`, which the build writes in the order opposite to their names (a listing of the disk sorts by name with the letters folded to upper case, so `armx` comes first and its picture is the one drawn: `docs/files-gate.md`, "The order of a disk listing") |
 | `model-high-byte-name` | a model whose name holds the byte 0xE9, `caf%E9`, which only an archive can hold on every host |

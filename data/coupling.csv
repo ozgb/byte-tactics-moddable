@@ -2042,6 +2042,7 @@ harness,platform,call,ModulesHideSwitch,1
 harness,platform,call,ModulesMemory,1
 harness,platform,call,PresentationModuleFeedOpen,1
 harness,platform,call,RectInsideRect,1
+harness,platform,call,RegisterDataArchives,1
 harness,platform,call,RotateByAngles,1
 harness,platform,call,host_cursor_get,1
 harness,platform,call,host_event_create,1
@@ -5716,9 +5717,9 @@ presentation,harness,call,HarnessEventLogOpen,1
 presentation,harness,call,HarnessEventText,1
 presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
-presentation,harness,call,HarnessMenuTicks,7
+presentation,harness,call,HarnessMenuTicks,9
 presentation,harness,call,HarnessNoteModel,1
-presentation,harness,call,HarnessPanelMilliseconds,1
+presentation,harness,call,HarnessPanelMilliseconds,2
 presentation,harness,call,HarnessSimEventOtherThread,1
 presentation,harness,call,HarnessSimEventPhase,1
 presentation,harness,call,HarnessSoundEvent,6

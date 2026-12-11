@@ -23951,6 +23951,7 @@ address,function,file,kind,target
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetGafFrame
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetTextKeyColor
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetTicks
+0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,HarnessMenuTicks
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,HarnessViewRand
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,MarkChanged
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,MarkLayerChanged
@@ -24011,6 +24012,8 @@ address,function,file,kind,target
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetButtonStageByName
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetGafFrame
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetTicks
+0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,HarnessMenuTicks
+0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,HarnessPanelMilliseconds
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,MarkChanged
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,MarkLayerChanged
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,SetButtonStageByName
@@ -74563,6 +74566,7 @@ address,function,file,kind,target
 ,SetUpSkirmish,src/harness/harness.cpp,call,FindSide
 ,SetUpSkirmish,src/harness/harness.cpp,call,HideSoftwareCursor
 ,SetUpSkirmish,src/harness/harness.cpp,call,InitMissionStatus
+,SetUpSkirmish,src/harness/harness.cpp,call,RegisterDataArchives
 ,SetUpSkirmish,src/harness/harness.cpp,call,ResetPlayerSlots
 ,SetUpSkirmish,src/harness/harness.cpp,call,ScenarioTable
 ,SetUpSkirmish,src/harness/harness.cpp,call,SeedNetworkHost

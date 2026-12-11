@@ -31,6 +31,11 @@ tools/cleanroom/build-image.sh build/scratch/cleanroom-image
 wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8 and Claude Code 2.1.311 (npm).
 `wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`, with `lld22-libs` and `llvm22-libs`
 installed beside the `lld20` that `rust-wasm` needs; each apk is checked against its sha256, since edge drops old revisions.
+The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),
+`xvfb` with `xvfb-run` and `xauth` (a virtual X server) and `xdotool` (to send it keys and mouse events), `mesa-vulkan-swrast` (the lavapipe Vulkan driver), `mesa-dri-gallium`
+with `mesa-egl` and `mesa-gl` (llvmpipe for the GL path of `wgpu`), `vulkan-loader`, `vulkan-tools` (`vulkaninfo`, to see
+which adapters a session has) and the X11, xkbcommon and Wayland client libraries that `winit` loads at run time.
+The VM has no sound device and no GPU, so a session runs the host on `llvmpipe` or `lavapipe` and with no audio output.
 The build is the only step with network, and it runs in a throwaway build machine whose network is
 opened by `--net` on the command line, not by the Smolfile: smolvm bakes a machine's network setting
 into the packed image, and `launch.py` switches it off again for every session. The result is

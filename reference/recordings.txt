@@ -64,6 +64,8 @@ f138c2179ecbf9db7528c17e93841fe93250ce3169473c0e3eb2c9805aba3042  1356  referenc
 6197c062441898bd930662968d0254a6e991249b22c11a8961f1fc6bbcd2288b  142268  reference/presentation/features-forest-fire/scopes.txt.xz  recordings-39c48a44a28a14a5
 967a6fdda23042c351f889a7b3c2e749d11d098f4d100c2c32d22513c66d057d  2552  reference/presentation/frontend-endgame/presentation.bin.xz  recordings-994e15e5a4ee47e2
 a69566d7039ef7f230ac565c7f33e1bb1b473ab4ad68e959fb09f5c5cc4e6288  6116  reference/presentation/frontend-endgame/scopes.txt.xz  recordings-39c48a44a28a14a5
+d4245ba8adbbc8b9f7372a9c4ebfdb87624fdd73a31fc097cf4d15eaccba58b4  18000  reference/presentation/frontend-endmission/presentation.bin.xz  recordings-55915b9c672ac135
+18c25cc12f1be13895288d25e24de65ef29abc57b2a5943fb043a14b3847408b  7488  reference/presentation/frontend-endmission/scopes.txt.xz  recordings-6ed71207ae0bcea4
 b8ed3a6525147399ed4c45f2e3aa7a34360e9b2a605a57151e72f40caeeb1e79  2616  reference/presentation/frontend-menu-settings/presentation.bin.xz  recordings-2f442b6cae021b79
 8afd58a2abb4ee7f6fd057b8eb173b69a3ff7344b70a362b5048f15c35a86c2a  10256  reference/presentation/frontend-menu-settings/scopes.txt.xz  recordings-2f442b6cae021b79
 5de17e247dd622f0373e0b5e0a8a897b5248f3c7c08c11ff47bbbbe05d78f0c0  3760  reference/presentation/frontend-skirmish/presentation.bin.xz  recordings-994e15e5a4ee47e2

@@ -1,0 +1,27 @@
+bt-sound 1
+0 loop BGM -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play SMLBUTTON -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play BIGBUTTON -585 - - -
+0 stop_stream - - - - -
+0 stop_all - - - - -
+30 stop_stream - - - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play BIGBUTTON -585 - - -
+30 stop_stream - - - - -
+30 play PREVIOUS -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play SKIRMISH -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play ENDGAMESTATBAR -585 - - -
+30 play BIGBUTTON -585 - - -
+30 loop BGM -585 - - -

@@ -1,0 +1,35 @@
+# The menus to the first mission of Arm Campaign through New Campaign and Start, ended by iwin at tick 30: the glamour screen takes a key press while it fades and another after it, the end mission screen takes a click on Start while its bars grow (the briefing of the next mission opens and Previous returns), a click on Difficulty and then a click on Main Menu, back to the main menu.
+frontend 1
+game_seed 1602
+crt_seed 2602
+view_seed 3602
+ticks 100
+after_end 270
+console 1 +now Film Chris Include Reload Assert
+console 30 +iwin
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.52 mouse move 506 145
+input 0.53 mouse left down 506 145
+input 0.54 mouse left up 506 145
+input 0.94 mouse move 533 430
+input 0.95 mouse left down 533 430
+input 0.96 mouse left up 533 430
+input 0.156 mouse move 547 447
+input 0.157 mouse left down 547 447
+input 0.158 mouse left up 547 447
+input 30.5 char 13
+input 30.100 char 13
+input 30.130 mouse move 520 325
+input 30.131 mouse left down 520 325
+input 30.132 mouse left up 520 325
+input 30.150 mouse move 535 404
+input 30.151 mouse left down 535 404
+input 30.152 mouse left up 535 404
+input 30.185 mouse move 520 452
+input 30.186 mouse left down 520 452
+input 30.187 mouse left up 520 452
+input 30.200 mouse move 520 405
+input 30.201 mouse left down 520 405
+input 30.202 mouse left up 520 405

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11T08:41:05+00:00",
+ "generated": "2026-12-11T09:43:06+00:00",
  "interfaces": 191,
  "core_pin": 64,
  "milestones": {
@@ -1089,6 +1089,13 @@
    "number": 1692,
    "title": "Spec: Amend the battle, interface and sound specs for four scenarios",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1692",
+   "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1695,
+   "title": "Harness: Pace the campaign briefing by the frame clock",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1695",
    "claimed": true,
    "blocked_by": []
   }

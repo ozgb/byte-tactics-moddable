@@ -115,7 +115,7 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, a line's stamp allowed to be its frame's tick, the tick before it, or the tick of the first frame at or after the stored stamp, as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`,, that of `frontend-endgame` `1 view 863` and `2 view 865` and that of `frontend-menu-settings` `1 view 887` and `2 view 889`, where of the 150 of the 154 recordings that start in a match 119 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`, that of `frontend-endgame` `1 view 863` and `2 view 865` and that of `frontend-menu-settings` `1 view 887` and `2 view 889`, where of the 150 of the 154 recordings that start in a match 119 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
 (`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`, `load-input`,
 `load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 100, 900 and 150), `101 view 1`, `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
@@ -163,7 +163,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
 - `sound`: every scenario asks for sounds (at least the stop at load). The ones that ask for many are the long and
   combat scenarios: `long-great-divide-2p` and `long-greenhaven-8p` (over 2,400 frames with sounds each), `skirmish4-long`,
   `orders-guard-attacked`, `edges-targeting-lead`, `mission-radius`, `edges-economy-targeting`, `save-targets`, `load-targets`,
-  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish` and `frontend-still-mouse` carry the menus' sounds, and `frontend-endgame` the statistics screen's.
+  `conditions-dark-side` and `mission-build-unit`; `frontend-skirmish`, `frontend-menu-settings` and `frontend-still-mouse` carry the menus' sounds, and `frontend-endgame` the statistics screen's.
 
 ## The known gaps of the view
 
@@ -209,7 +209,7 @@ The 11 menu rows are the ones that matter here: `Player::alliedBy`, `Player::id`
 `Player::rejectReason`, `PlayerInfoEntry::info`, `UnitDef::fbiChecksum`, `UnitDef::norestrict`, `difficulty`, `g_quirks` and
 `sides`. The view says that they are read only by the menus and setup screens, and that the match setup supplies them. The
 `frontend` scope compares the frames with no view: the 3 loading frames of each scenario, which draw no menu, the 275 menu
-frames of each of `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse`, the 126 end-of-game frames of `frontend-endgame`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
+frames of each of `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse`, the 833 of `frontend-menu-settings`, the 126 end-of-game frames of `frontend-endgame`, the 3 of `endgame-army` and the 11 each of `view-victory` and `view-defeat`.
 
 | Rows | Reached by `frontend`? | Handled |
 | --- | --- | --- |

@@ -217,9 +217,10 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
 The scenarios of the kit that start at the main menu cover the skirmish menu: from the main menu to a battle of
 two players, a map chosen from the list and an option changed (`frontend-skirmish`), and the end of that battle by
 `iwin`, the end-of-game statistics and the way back to the main menu (`frontend-endgame`, with `after_end`), and a
-battle played with a still mouse after the menus (`frontend-still-mouse`), the options panel's music page and the new game
+battle played with a still mouse after the menus (`frontend-still-mouse`), and the options panel's music page and the new game
 screen's side and difficulty (`frontend-menu-settings`). The multiplayer lobby and the campaign's briefing screens are not covered:
-the briefing's planet animation reads the machine's clock (`host_time_ms`) in test mode too, so no stored run of it could repeat.
+the briefing's planet animation reads the machine's clock (`host_time_ms`) in test mode too, so no stored run of it could repeat
+(#1695 makes it read the frame clock, and then a campaign mission's end can be a scenario).
 
 ### 3.6 The setup log
 

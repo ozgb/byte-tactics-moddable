@@ -235,7 +235,8 @@ the kit `interfaces-v183`, on the commit of `reference-traces-v94`, pairs with i
 the kits `interfaces-v184` and `interfaces-v185`, on the commits of `reference-traces-v95` and after it, pair with it,
 the kit `interfaces-v186`, on the commit of `reference-traces-v96`, pairs with it,
 the kit `interfaces-v187`, after the commit of `reference-traces-v97`, pairs with it,
-the kits `interfaces-v188` to `interfaces-v191`, on the commits after `reference-traces-v98`, pair with it,
+the kit `interfaces-v188`, on the commit of `reference-traces-v98`, pairs with it,
+the kits `interfaces-v189` to `interfaces-v191`, after the commit of `reference-traces-v98`, pair with it,
 and those from the next `interfaces` tag after v191 pair with `reference-traces-v99`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the

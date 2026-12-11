@@ -94,6 +94,8 @@ hash of the frame's palette, the 1024 bytes of the frame dump's palette (four by
 of the 256 entries: red, green, blue, then 0), as 16 lowercase hexadecimal digits (the hash
 is the one of `docs/trace-format.md`, section 3, applied once to the bytes, written
 `HB(bytes)`).
+A palette that no palette file holds is a fade: the end mission screen brings the palette of its glamour picture up from
+black in steps of a fifth of each component (at least 1), and a replay finds the step whose hash a frame names.
 
 A `picture` line gives the pixels of a picture the game made (`@` or `?` below), which no
 file holds: its name, its x and y offset (where its origin is from its top left corner), the

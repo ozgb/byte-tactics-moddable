@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T13:51:06+00:00",
- "interfaces": 192,
+ "generated": "2026-12-11T14:52:06+00:00",
+ "interfaces": 193,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -9,7 +9,7 @@
   },
   "180": {
    "done": 56,
-   "total": 65
+   "total": 66
   }
  },
  "rows": [
@@ -1070,6 +1070,12 @@
     "title": "Spec: The engine core plays a match and drives presentation",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1703",
     "claimed": false
+   },
+   {
+    "number": 1706,
+    "title": "Spec: Draw models with lighting or anti-aliasing off",
+    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1706",
+    "claimed": false
    }
   ]
  },
@@ -1088,13 +1094,6 @@
    "number": 1692,
    "title": "Spec: Amend the battle, interface and sound specs for four scenarios",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1692",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
-   "number": 1695,
-   "title": "Harness: Pace the campaign briefing by the frame clock",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1695",
    "claimed": true,
    "blocked_by": []
   }

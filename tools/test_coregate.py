@@ -929,13 +929,16 @@ if mode == "crash":
     os.abort()
 if mode == "exit":
     sys.exit(3)
+if mode == "hang":
+    import time
+    time.sleep(30)
 for kind, file in %(files)r.items():
     src = os.path.join(answers, name, file)
     if not os.path.exists(src) or mode == "silent" or (mode == "bare" and kind not in ("trace", "events")):
         continue
     if mode == "no-" + kind:
         continue
-    text = open(src, newline="").read()
+    text = open(src, newline="", encoding="latin-1").read()
     if mode == "change-" + kind:
         old, new = %(changes)r[kind]
         assert old in text
@@ -945,8 +948,14 @@ for kind, file in %(files)r.items():
         continue
     if mode == "junk-" + kind:
         text = "junk\\n"
-    with open(os.path.join(out, file), "w", newline="") as f:
+    if mode == "big-" + kind:
+        text += "x" * 5000
+    if mode == "badtick-" + kind:
+        text += "\\n\xb2 1 2 3 4\\n" + "1" * 5000 + " 1 2 3 4\\n"
+    with open(os.path.join(out, file), "w", newline="", encoding="latin-1") as f:
         f.write(text)
+if mode == "write-crash":
+    sys.exit(3)
 """
 
 
@@ -990,12 +999,13 @@ class Play(unittest.TestCase):
         shutil.rmtree(cls.tmp)
 
     def play(self, mode: str = "", scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",),
-             target: Path | None = None) -> dict:
+             target: Path | None = None, jobs: int = 8, **limits) -> dict:
         env = {**os.environ, "FAKE_MODE": mode, "FAKE_ANSWERS": str(self.answers), "FAKE_TARGET": str(target)}
         with mock.patch.object(coregate, "REFERENCE", self.reference), mock.patch.object(coregate, "COMMANDS_DOC", self.table), \
-                mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"):
+                mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"), \
+                mock.patch.multiple(coregate, **{"PLAY_SHOWN": coregate.PLAY_SHOWN, **limits}):
             return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, ("play",), env=env,
-                                  game_dir=Path("/game"), scenarios=scenarios, required=required)
+                                  game_dir=Path("/game"), scenarios=scenarios, required=required, jobs=jobs)
 
     def test_the_stored_outputs_are_equal(self) -> None:
         result = self.play()
@@ -1080,6 +1090,53 @@ class Play(unittest.TestCase):
             self.assertEqual(result["vectors"], {})
             self.assertEqual(result["verdict"], "not_judged")
             self.assertEqual(self.play(mode)["verdict"], "failed", mode)
+
+    def test_a_file_over_the_limit_fails_its_kind(self) -> None:
+        for kind in ("trace", "events", "sound"):
+            result = self.play("big-" + kind, ("alpha",), PLAY_LIMIT=1000, PLAY_LIMITS={"events": 1000})
+            self.assertEqual(result["vectors"]["play/alpha/" + kind],
+                             {"status": "failed", "reason": "%s is larger than 1000 bytes" % coregate.PLAY_FILE[kind]})
+            self.assertEqual(result["vectors"]["play/alpha/ui"]["status"], "equal")
+        result = self.play("badtick-ui", ("alpha",), PLAY_LINES=2)
+        self.assertEqual(result["vectors"]["play/alpha/ui"],
+                         {"status": "failed", "reason": "ui.txt has more than 2 lines"})
+        result = self.play("big-events", ("alpha",), PLAY_LIMIT=1000)
+        self.assertNotIn("larger", result["vectors"]["play/alpha/events"].get("reason", ""))
+
+    def test_a_run_that_times_out_fails_and_is_not_read(self) -> None:
+        result = self.play("hang", ("alpha",), PLAY_TIMEOUT=1)
+        self.assertEqual(result["vectors"], {"play/alpha": {"status": "failed", "reason": "timed out after 1 s"}})
+        self.assertEqual(result["verdict"], "failed")
+
+    def test_the_group_stops_after_a_few_timeouts(self) -> None:
+        result = self.play("hang", ("alpha", "beta"), jobs=1, PLAY_TIMEOUT=1, PLAY_MAX_TIMEOUTS=1)
+        self.assertEqual(result["vectors"]["play/alpha"]["reason"], "timed out after 1 s")
+        self.assertEqual(result["vectors"]["play/beta"], {"status": "failed", "reason": "not run: 1 runs timed out"})
+        self.assertEqual(result["groups"]["play"]["status"], "failed")
+
+    def test_a_core_that_writes_and_then_crashes_is_judged(self) -> None:
+        result = self.play("write-crash", required=())
+        self.assertEqual(result["groups"]["play"]["status"], "failed")
+        self.assertEqual(result["vectors"]["play/alpha"], {"status": "failed", "reason": "exit status 3"})
+        self.assertEqual(result["verdict"], "failed")
+
+    def test_a_tick_word_that_is_no_number_does_not_crash_the_gate(self) -> None:
+        extra = coregate.line_items("a\n\n\xb2")
+        self.assertEqual(coregate.play_difference(coregate.line_items("a\n"), extra),
+                         {"status": "differs", "line": 3, "field": "line", "value": "\xb2"})
+        long = coregate.play_difference(coregate.line_items("a\n"), coregate.line_items("a\n\n" + "1" * 5000))
+        self.assertEqual(long["status"], "differs")
+        self.assertNotIn("tick", long)
+        self.assertLess(len(long["value"]), 300)
+        for kind in ("events", "display", "sound", "ui", "commands", "trace"):
+            result = self.play("badtick-" + kind, ("beta",))
+            self.assertIn(result["vectors"]["play/beta/" + kind]["status"], ("differs", "failed"), kind)
+            self.assertLess(len(json.dumps(result["vectors"]["play/beta/" + kind])), 1000, kind)
+
+    def test_a_header_line_that_differs_has_no_tick(self) -> None:
+        with mock.patch.object(coregate, "REFERENCE", self.reference):
+            found = coregate.play_compare("display", "alpha", DISPLAY.replace("bt-display-digest 1", "bt-display-digest 2"))
+        self.assertEqual(found, {"status": "differs", "line": 1, "field": "header", "value": "bt-display-digest 2"})
 
     def test_a_link_is_not_followed(self) -> None:
         marker = Path(tempfile.mkdtemp(dir=self.tmp)) / "marker"

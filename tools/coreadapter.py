@@ -254,7 +254,7 @@ def answer_play(args: list[str]) -> int:
     if game is None or scenario is None or out is None:
         print("coreadapter: play takes --game DIR SCENARIO --out DIR", file=sys.stderr)
         return 2
-    run = tracediff.play(build_dir() / "TotalA.exe", Path(scenario).resolve(), game, None, coregate.PLAY_TIMEOUT,
+    run = tracediff.play(build_dir() / "TotalA.exe", Path(scenario).resolve(), game, None, coregate.PLAY_TIMEOUT - 60,
                        collect=tuple(coregate.PLAY_FILE.values()))
     try:
         for name in coregate.PLAY_FILE.values():

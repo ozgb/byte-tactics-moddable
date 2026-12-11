@@ -653,8 +653,12 @@ plays the scenario `NAME` of `reference/scenarios/` (`docs/scenario-format.md`) 
 the directory after `--out`, which exists and is empty. `DIR` is the retail game directory of the gate's `--game-dir`,
 given as for `raster` ("raster", above): read-only, and the gate gives it to the core for this run alone. The scenario file
 is one of the gate's inputs, copied to `scenarios/NAME.txt` of the inputs directory, and `DIR`'s data is what the match
-loads. A run has a limit of 900 seconds, and any other failure is as in "How a run can fail", with `failed` for the whole
-scenario.
+loads. Each run has a limit of 900 seconds, and any other failure is as in "How a run can fail", with `failed` for the whole
+scenario. A run that exceeds the limit is `failed` and its directory is never read (the gate only looks whether it holds a
+`trace.txt` or an `events.txt`), though the core may go on running in the machine until the gate run ends and deletes it:
+that changes no verdict, since the gate takes a file of a core on trust for nothing but its comparison with the stored one. After 3
+runs have timed out the gate stops the group: the scenarios it has not started are `failed` (`not run: 3 runs timed out`), so a
+core that hangs on every scenario costs the gate about 15 minutes, not one limit for each scenario.
 
 **What the core writes.** Each file is a kind of the group, and the gate judges a kind by the stored file of the same
 scenario:
@@ -673,7 +677,7 @@ scenario:
 with the presentation module also writes the other five. A file a core does not write is `not_judged` for that kind (and a
 kind is `not_judged` when no scenario judged it), never `differs`, so a core without presentation is judged on traces and
 events alone. A missing `trace.txt` or `events.txt` is `failed` (`no trace.txt`). A file that is not a regular file (a
-link, a directory), is larger than 1 GiB or is malformed (a `bt-trace` file with a row that is none, a log `eventdigest.py`
+link, a directory), is larger than 64 MiB (512 MiB for `events.txt`, the full log, whose largest in the stored scenarios is 419 MiB), has more than 4 million lines (the largest has 1.1 million) or is malformed (a `bt-trace` file with a row that is none, a log `eventdigest.py`
 refuses, a `commands.txt` that does not decode) is `failed` for that kind, with the reason.
 
 **The scenarios.** The gate plays every scenario that `docs/commands.md`, section 7, marks `judged`. A core that plays with the
@@ -691,13 +695,13 @@ there (`missing` for a line it lacks). For `failed`, `reason`; a run that failed
 The stored value is never in the file.
 
 A core that has no scenario mode answers each run with nothing (or an error). When `play` was not asked for by name
-(`--group play`) and no run wrote a `trace.txt` or an `events.txt`, the group is `not_judged` with a `reason`, and the
-gate's verdict is that of the other groups; with `--group play` the same core is `failed`.
+(`--group play`) and no run, whatever its exit status, left a `trace.txt` or an `events.txt`, the group is `not_judged` with a `reason`, and the
+gate's verdict is that of the other groups; with `--group play` the same core is `failed`. A core that has a scenario mode and
+crashes on every scenario after writing one of the two files is judged, and `failed`.
 
 The gate needs `--game-dir` as `raster` does: a default run without it reports `play` as `not_judged`, and the group does not
 count in the verdict; `--group play` without it is `failed`, with that reason. `--trusted` plays the scenarios with the in-repo
-engine (`build/modern/TotalA.exe`, under Wine, as `tools/playtest.py` does), so the group of a trusted run is the engine
-equal to its own stored data.
+engine, so the group of a trusted run is the engine equal to its own stored data.
 
 ## Running a core the gate doesn't trust
 

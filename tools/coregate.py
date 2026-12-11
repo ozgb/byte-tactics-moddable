@@ -56,6 +56,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -108,7 +109,12 @@ PLAY_STORED = {"trace": "traces", "events": "events", "display": "display", "sou
                "commands": "commands", "setup": "setup"}
 PLAY_REQUIRED = ("trace", "events")
 PLAY_TIMEOUT = 900
-PLAY_LIMIT = 1 << 30
+PLAY_MAX_TIMEOUTS = 3
+PLAY_LIMIT = 64 << 20
+PLAY_LIMITS = {"events": 512 << 20}
+PLAY_LINES = 4_000_000
+PLAY_SHOWN = 256
+TICK = re.compile(r"[0-9]{1,18}")
 REFERENCE = ROOT / "reference"
 COMMANDS_DOC = ROOT / "docs" / "commands.md"
 HEX16 = re.compile(r"[0-9a-f]{16}")
@@ -303,8 +309,28 @@ def run_play(argv: list[str], inputs: Path, name: str, game: str, env=None) -> s
     return None if proc.returncode == 0 else "exit status %d" % proc.returncode
 
 
-def read_play_file(dir_fd: int, name: str) -> str | None:
-    """A file of a scenario's output directory through its descriptor, following no link: None when absent."""
+def cut(text: str) -> str:
+    """Text the core wrote, cut to what a result may carry."""
+    return text if len(text) <= PLAY_SHOWN else text[:PLAY_SHOWN] + "..."
+
+
+def wrote_scenario_file(dir_fd: int) -> bool:
+    """Whether the directory holds a trace.txt or an events.txt, of any kind (nothing of it is read)."""
+    for kind in PLAY_REQUIRED:
+        try:
+            os.stat(PLAY_FILE[kind], dir_fd=dir_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            pass
+        return True
+    return False
+
+
+def read_play_file(dir_fd: int, name: str, limit: int = PLAY_LIMIT) -> str | None:
+    """A file of a scenario's output directory through its descriptor, following no link: None when absent.
+
+    A file of more than `limit` bytes is a ValueError."""
     try:
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
     except FileNotFoundError:
@@ -315,12 +341,12 @@ def read_play_file(dir_fd: int, name: str) -> str | None:
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode):
             raise NotRegular()
-        if st.st_size > PLAY_LIMIT:
-            raise ValueError("%s is larger than %d bytes" % (name, PLAY_LIMIT))
+        if st.st_size > limit:
+            raise ValueError("%s is larger than %d bytes" % (name, limit))
         with os.fdopen(fd, "rb", closefd=False) as f:
-            data = f.read(PLAY_LIMIT + 1)
-        if len(data) > PLAY_LIMIT:
-            raise ValueError("%s is larger than %d bytes" % (name, PLAY_LIMIT))
+            data = f.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("%s is larger than %d bytes" % (name, limit))
         return data.decode("latin-1")
     finally:
         os.close(fd)
@@ -335,7 +361,7 @@ def tick_states(text: str) -> list[tuple[int, str]]:
     started = False
     for number, line in enumerate(lines[1:], 2):
         words = line.split(" ")
-        if len(words) == 3 and words[0].isdigit() and HEX16.fullmatch(words[2]):
+        if len(words) == 3 and TICK.fullmatch(words[0]) and HEX16.fullmatch(words[2]):
             started = True
             if words[1] == "tick":
                 rows.append((int(words[0]), words[2]))
@@ -351,7 +377,7 @@ def trace_difference(text: str, name: str) -> dict:
         want = [(tick, state) for tick, _, state, _ in tracedigest.parse_digest(path)[1]]
         got = tick_states(text)
     except (tracedigest.Error, ValueError) as e:
-        return {"status": "failed", "reason": "malformed trace.txt: %s" % e}
+        return {"status": "failed", "reason": cut("malformed trace.txt: %s" % e)}
     for i, (tick, state) in enumerate(want):
         if i >= len(got):
             return {"status": "differs", "tick": tick, "field": "state", "value": "missing"}
@@ -373,27 +399,27 @@ def play_difference(want, got, names: tuple[str, ...] = (), tick_at: int | None 
                     ignore: tuple[int, ...] = ()) -> dict:
     """equal, or differs at the first line whose compared part differs: its `line` number in the file, its `tick`, the
     `field` (a word of the line by `names`, or `line`) and the `value` the core wrote there (`missing` for a line it lacks)."""
-    def tick_of(line: str) -> dict:
-        words = line.split(" ")
-        return {"tick": int(words[tick_at])} if tick_at is not None and len(words) > tick_at and words[tick_at].isdigit() else {}
+    def tick_of(number: int, line: str) -> dict:
+        words = line.split(" ", tick_at + 1) if tick_at is not None else []
+        return {"tick": int(words[tick_at])} if number > header and len(words) > tick_at and TICK.fullmatch(words[tick_at]) else {}
 
     for (number, a, ka), (_, b, kb) in zip(want, got):
         if ka != kb:
-            field, value = "line", b
+            field, value = "line", cut(b)
             if number <= header:
                 field = "header"
             elif names and len(a.split(" ")) == len(b.split(" ")):
                 for i, (x, y) in enumerate(zip(a.split(" "), b.split(" "))):
                     if x != y and i not in ignore:
-                        field, value = (names[i] if i < len(names) else "word %d" % (i + 1)), y
+                        field, value = (names[i] if i < len(names) else "word %d" % (i + 1)), cut(y)
                         break
-            return {"status": "differs", "line": number, "field": field, "value": value, **tick_of(a)}
+            return {"status": "differs", "line": number, "field": field, "value": value, **tick_of(number, a)}
     if len(want) != len(got):
         if len(want) > len(got):
             number, line, _ = want[len(got)]
-            return {"status": "differs", "line": number, "field": "line", "value": "missing", **tick_of(line)}
+            return {"status": "differs", "line": number, "field": "line", "value": "missing", **tick_of(number, line)}
         number, line, _ = got[len(want)]
-        return {"status": "differs", "line": number, "field": "line", "value": line, **tick_of(line)}
+        return {"status": "differs", "line": number, "field": "line", "value": cut(line), **tick_of(number, line)}
     return {"status": "equal"}
 
 
@@ -406,7 +432,7 @@ def play_compare(kind: str, name: str, text: str) -> dict:
         try:
             digest = eventdigest.digest_text(text)
         except eventdigest.Error as e:
-            return {"status": "failed", "reason": "malformed events.txt: %s" % e}
+            return {"status": "failed", "reason": cut("malformed events.txt: %s" % e)}
 
         def tick_line(n: int, line: str) -> bool:
             return n <= 2 or line.split(" ", 2)[1:2] == [eventdigest.TICK_PHASE]
@@ -420,7 +446,7 @@ def play_compare(kind: str, name: str, text: str) -> dict:
         try:
             decoded = interfacelog.decode(text, json.loads(SCHEMA.read_text()))
         except ValueError as e:
-            return {"status": "failed", "reason": "malformed commands.txt: %s" % e}
+            return {"status": "failed", "reason": cut("malformed commands.txt: %s" % e)}
         wanted = stored if stored is not None else interfacelog.INTERFACE_HEADER + "\n"
         return play_difference(line_items(wanted), line_items(decoded))
     if stored is None:
@@ -436,19 +462,25 @@ def play_verdicts(name: str, dir_fd: int) -> tuple[dict[str, dict], bool]:
     wrote = False
     for kind in PLAY_KINDS:
         try:
-            text = read_play_file(dir_fd, PLAY_FILE[kind])
+            text = read_play_file(dir_fd, PLAY_FILE[kind], PLAY_LIMITS.get(kind, PLAY_LIMIT))
         except NotRegular:
             out[kind] = {"status": "failed", "reason": "%s is not a regular file" % PLAY_FILE[kind]}
             continue
         except ValueError as e:
-            out[kind] = {"status": "failed", "reason": str(e)}
+            out[kind] = {"status": "failed", "reason": cut(str(e))}
             continue
         if text is None:
             out[kind] = ({"status": "failed", "reason": "no %s" % PLAY_FILE[kind]} if kind in PLAY_REQUIRED
                          else {"status": "not_judged"})
+        elif text.count("\n") > PLAY_LINES:
+            wrote = wrote or kind in PLAY_REQUIRED
+            out[kind] = {"status": "failed", "reason": "%s has more than %d lines" % (PLAY_FILE[kind], PLAY_LINES)}
         else:
             wrote = wrote or kind in PLAY_REQUIRED
-            out[kind] = play_compare(kind, name, text)
+            try:
+                out[kind] = play_compare(kind, name, text)
+            except Exception as e:
+                out[kind] = {"status": "failed", "reason": cut("could not judge %s: %s" % (PLAY_FILE[kind], e))}
     return out, wrote
 
 
@@ -457,7 +489,9 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
     """Run the core on the scenarios and judge what it wrote: (the vectors, the group's status).
 
     A core that has no scenario mode answers every run with nothing, or with an error: when `required` is false (the
-    group was not asked for by name) and no run wrote a trace.txt or an events.txt, the group is `not_judged` and has no vectors.
+    group was not asked for by name) and no run, whatever its exit status, left a trace.txt or an events.txt, the group
+    is `not_judged` and has no vectors. After PLAY_MAX_TIMEOUTS runs time out the rest are not run and are `failed`; the
+    directory of a run that failed is never read, it is only looked at for those two names.
 
     The scenarios of `judged` are played first. The ones that need the presentation are played after them, when the core
     wrote a display digest for one of the first (it plays with the presentation module) or when `only` names them."""
@@ -465,15 +499,28 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
     by_kind: dict[str, list[str]] = {kind: [] for kind in PLAY_KINDS}
     played: list[str] = []
     wrote_any = False
+    timeouts: list[str] = []
+    lock = threading.Lock()
+
+    def run(name: str) -> str | None:
+        with lock:
+            if len(timeouts) >= PLAY_MAX_TIMEOUTS:
+                return "not run: %d runs timed out" % len(timeouts)
+        failure = run_play(argv, inputs, name, game, env)
+        if failure is not None and failure.startswith("timed out"):
+            with lock:
+                timeouts.append(name)
+        return failure
 
     def play_all(names: list[str]) -> bool:
         nonlocal wrote_any
         shown = False
         with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-            failures = list(pool.map(lambda n: run_play(argv, inputs, n, game, env), names))
+            failures = list(pool.map(run, names))
         for name, failure in zip(names, failures):
             played.append(name)
             if failure is not None:
+                wrote_any = wrote_any or wrote_scenario_file(fds[name])
                 vectors["play/" + name] = {"status": "failed", "reason": failure}
                 for kind in PLAY_REQUIRED:
                     by_kind[kind].append("failed")

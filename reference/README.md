@@ -204,6 +204,8 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | The options menu's music page reached from the menus: the track type and mode buttons, Undo Changes, Restore Defaults and Cancel | frontend-menu-settings |
 | The new game screen's side and difficulty: kept through Previous Menu, and put back by the skirmish screen | frontend-menu-settings |
 | The options panel's speed page in watch mode: the Game slider, Undo Changes and Restore Defaults ask for no speed | ui-watch-speed |
+| Two key codes pending together while the game is paused: the page that the first opens drops the second, and two control groups come in the order of their keys | ui-pending-keys |
+| The digit keys 3 and 9 on a lab with three build pages | ui-pending-keys |
 
 ## Event logs
 
@@ -419,6 +421,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-options-sound-pages | The Pass | 2 | 55 | The options menu's sound page: the sound mode, the effects volume, speech and Test, Undo, Restore and Cancel (the sound log's `play_file`, `stop_all` and the speech that is left out), in frames |
 | ui-options-speed-undo | The Pass | 2 | 40 | The options menu's interface page: Left Click and Unit Chat changed, then Undo puts back every value (interface type, unit chat), so a right click does not give an order and a left click does, in frames |
 | ui-options-visual-restore | The Pass | 2 | 102 | Console lines typed in the chat line (`+dither`, `+tshadow`, `+fshadow`, `+shadow`), then the visual page's Shadows button, Undo, Restore and Cancel put back the values that the console set, in frames |
+| ui-pending-keys | The Pass | 2 | 60 | A finished Arm lab selected, then the game paused twice: a page key (`.`) whose page opens and drops the code that `,` made behind it, two control groups (Ctrl+1, Ctrl+2) made in the order of their keys, and the digits 9 (no third page of a lab, nothing) and 3 (page 2), in frames |
 | ui-restart-dialog | Battle Tactics - Arm Long | 2 | 40 | Game type 1: the in-game menu's Exit and Restart buttons open the restart dialog (`RESTART.GUI`, not the exit question), Cancel closes it with no command, and Resume goes on, in frames |
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-score-panel | The Pass | 3 | 300 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, and the options menu's game speed slider is dragged to 1 and Cancel puts the speed back to 10 with no `speed` record, in frames 117 to 290 |
@@ -580,6 +583,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-options-sound-pages | left out | has `input` lines: it needs the presentation |
 | ui-options-speed-undo | left out | has `input` lines: it needs the presentation |
 | ui-options-visual-restore | left out | has `input` lines: it needs the presentation |
+| ui-pending-keys | left out | has `input` lines: it needs the presentation |
 | ui-restart-dialog | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
 | ui-score-panel | left out | has `input` lines: it needs the presentation |
@@ -889,7 +893,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 405,327 that the suite's 154 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 405,417 that the suite's 156 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

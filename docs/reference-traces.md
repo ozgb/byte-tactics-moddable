@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v100` is the fixed target for anyone writing a new
+The git tag `reference-traces-v101` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v100`**.
+code as a base. This page names the current tag: **`reference-traces-v101`**.
 
 ## What the tag holds
 
@@ -12,7 +12,7 @@ code as a base. This page names the current tag: **`reference-traces-v100`**.
   format is in `docs/trace-format.md`, the scenario format in `docs/scenario-format.md`, the hashed fields in
   `data/trace_schema.json`, and the coverage decisions in
   `data/trace_coverage.csv`.
-- The scenario list: `reference/scenarios/`, 155 scenarios, each with its own
+- The scenario list: `reference/scenarios/`, 156 scenarios, each with its own
   seeds and tick count.
 - The digests: `reference/traces/<scenario>.txt`, one 64-bit digest and one 64-bit end-of-tick state per tick
   for each scenario, and with the next free reference-traces tag after the merge also the hash of that tick's `view` row.
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v100`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v100
+git checkout reference-traces-v101
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v100`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v101`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -238,7 +238,9 @@ the kit `interfaces-v187`, after the commit of `reference-traces-v97`, pairs wit
 the kit `interfaces-v188`, on the commit of `reference-traces-v98`, pairs with it,
 the kits `interfaces-v189` to `interfaces-v191`, after the commit of `reference-traces-v98`, pair with it,
 the kit `interfaces-v192`, on the commit of `reference-traces-v99`, pairs with it,
-and those from the next `interfaces` tag after v192 pair with `reference-traces-v100`, until the next `reference-traces` tag.
+the kit `interfaces-v193`, on the commit of `reference-traces-v100`, pairs with it,
+the kits `interfaces-v194` and `interfaces-v195`, after the commit of `reference-traces-v100`, pair with it,
+and those from the next `interfaces` tag after v195 pair with `reference-traces-v101`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -596,6 +598,7 @@ and those from the next `interfaces` tag after v192 pair with `reference-traces-
 - `reference-traces-v98` (#1680, #1681), recorded from `record/1680` (9729f0d9a: `record/1669`'s 317bcf2f7, the commit v97 names, with the reference commit that logs `PLAYERS_SET_WATCHING`): the 152 scenarios, the 151 of v97 and `ui-ctrl-window` again (two key events of one frame window reach the game while it is paused: Ctrl is read as the frame leaves the window, so a group is made or not), with its digests, UI log, sound log, event log, command log, display digest, presentation recording and scopes. The Control dialog's Watching button now publishes `PLAYERS_SET_WATCHING` (players 5.5, presentation 1.14) in place of writing the flag itself, and the reference logs the same event through its harness: `ui-share-flag` and `ui-watch-prompt` gain the line `18 PLAYERS_SET_WATCHING unit - player 0 watching 1` in their command logs. Every stored trace has a new `commit` line with the same digests, and every other stored file of the 151 is that of v97 (the three saves are re-made and decode equal). Two vectors of the core gate's `host` group, `class_word_condition` and `class_word_condition_base` (`reference/core/host/`), replay a players recording and take its `subsystem players 5.5` line; their calls and values are unchanged. Its kit is the next `interfaces` tag after v187.
 - `reference-traces-v99` (#1690), recorded from `record/1680` (9729f0d9a, the commit v98 names, with no reference change of its own): the 154 scenarios, the 152 of v98 and two that reach the frontend's and the interface's rules no earlier one did: the options panel's music page opened from the menus and the new game screen's side and difficulty kept through Previous Menu and put back by the skirmish screen (`frontend-menu-settings`, a menus-started skirmish), and the options panel's speed page in watch mode, where the Game slider, Undo Changes and Restore Defaults ask for no speed (`ui-watch-speed`), with their digests, UI logs, sound logs, event logs, command logs, display digests, setup log, display list, frames, views and presentation recordings. Every stored trace, view, frame and recording of the 152 is that of v98. The core gate's raster vectors gain `ui-watch-speed`, not held out. Its kit is the next `interfaces` tag after v191.
 - `reference-traces-v100` (#1695), recorded from `record/1695` (aa5cc34f8: `record/1680`'s 9729f0d9a, the commit v99 names, with the reference commits of the issue): the 155 scenarios, the 154 of v99 and `frontend-endmission` (New Campaign and Start from the main menu, `iwin` at tick 30, a key press on the glamour screen, Start while the bars grow, Previous, Difficulty and Main Menu: 30 ticks), with its digests, setup log, UI log, sound log, event log, command log, display digest and presentation recording. In test mode the campaign briefing's panorama and planet read the frame clock, so a run drawn from the menus repeats, and the font of a GUI list gadget is named in the display list (it was `?`, which a replay could not load). The modern build no longer records the events a mission load publishes after the match is over (`docs/commands.md`, section 1), so neither build has a record of the three `WIND_METEORS_DISABLE` and `WIND_METEORS_PARAMS` pairs that the loads of the next missions publish after tick 30. A `game_type 1` scenario registers the data archives before it loads its campaign, so the missions of `Arm Campaign` load. Every stored trace has a new `commit` line with the same digests, and every other stored file of the 154 is that of v99 (the three saves are re-made and decode equal). Its kit is the next `interfaces` tag after v192.
+- `reference-traces-v101` (#1709), recorded from `record/1695` (aa5cc34f8, the commit v100 names, with no reference change of its own): the 156 scenarios, the 155 of v100 and `ui-pending-keys` (a finished Arm lab selected, then the game paused twice: the page key `.` made by the frame that runs the last tick opens the lab's second page and the full draw of that page drops `,`, the code the first stopped frame made; `Ctrl+1` and `Ctrl+2` in the same window make groups 1 and 2 in the order of their keys; and the digits `9`, which a lab with three pages does not take, and `3`, which opens its page 2: 60 ticks), with its digests, UI log, sound log, event log, command log, display digest and presentation recording. Every stored trace has the same digests and `commit` line as in v100, and every other stored file is that of v100. Its kit is the next `interfaces` tag after v195.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

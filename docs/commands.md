@@ -657,6 +657,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-options-sound-pages | left out | has `input` lines: it needs the presentation |
 | ui-options-speed-undo | left out | has `input` lines: it needs the presentation |
 | ui-options-visual-restore | left out | has `input` lines: it needs the presentation |
+| ui-pending-keys | left out | has `input` lines: it needs the presentation |
 | ui-restart-dialog | left out | has `input` lines: it needs the presentation |
 | ui-right-click | left out | has `input` lines: it needs the presentation |
 | ui-score-panel | left out | has `input` lines: it needs the presentation |

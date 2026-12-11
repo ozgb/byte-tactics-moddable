@@ -165,7 +165,9 @@ campaign difficulty does: 0 prefers `Easy`, 1 `Medium`, 2 `Hard`, and each falls
 mission decides `commander_death`, `mapping`, `line_of_sight`, `los_type`, `start_positions`,
 `player<N>.metal` and `player<N>.energy`, so a scenario that sets one is an error. `game_type 1` without
 `campaign`, and `campaign` without `game_type 1`, are errors. The mission's conditions are checked for the
-human slot `local_player` names. Any mission map of the install can be used.
+human slot `local_player` names. Any mission map of the install can be used. The run registers the data archives before
+it loads the campaign, as the menus do at their first click, so the missions of `Arm Campaign` and the other campaigns
+of `ccmiss.ccx` load too. A mission that cannot be loaded is reported as `no mission named`, whatever the cause.
 
 **Game type 3** runs the multiplayer rules without a network. The run fills in the lobby state the game
 expects: every named slot is a connected player, the local slot is the host, `player<N>.team` makes the
@@ -249,6 +251,10 @@ first tick of the run's.
   `random` the shuffle comes from the game-logic generator, so the seeds decide it.
 
 The stored setup logs of the kit are those of the scenarios with `frontend 1`, in `reference/setup/<scenario>.txt`.
+The log of a campaign mission started from the menus (`game_type 1`) has no readback: the mission's own file decides
+its slots, so the log names none, and its `map` is the name the menus leave in the match table (`Canal Crossing`), not
+the mission's name in the campaign (`1: A Hero Returns`), which is what a `game_type 1` scenario's `map` takes. The
+readback check skips such a log.
 
 ## 4. Scripted lines
 

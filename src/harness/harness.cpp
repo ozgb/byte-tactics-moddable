@@ -8,6 +8,7 @@
 #include <stdarg.h>
 #include "../../interfaces/host.h"
 #include "../util/engine_services.h"
+#include "../game/cd_check.h"
 #include "../../interfaces/economy.h"
 #include "../../interfaces/orders.h"
 #include "../../interfaces/presentation.h"
@@ -1511,6 +1512,7 @@ static void SetUpSkirmish()
     if (s_gameType == 3)
         SeedNetworkTable();
     if (s_gameType == 1) {
+        RegisterDataArchives();
         g_seams.mission->LoadCampaign(s_campaign);
         if (g_seams.mission->GetCampaignName() == nullptr) {
             char msg[600];

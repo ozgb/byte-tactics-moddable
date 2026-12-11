@@ -1,0 +1,90 @@
+# From the main menu: the single player menu's options panel on the music page (track type and mode, Undo Changes, Restore Defaults, Cancel), the new game screen's side and difficulty kept through Previous Menu and put back by the skirmish screen, then a skirmish on Coast To Coast.
+frontend 1
+game_seed 1601
+crt_seed 2601
+view_seed 3601
+ticks 30
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.52 mouse move 506 229
+input 0.53 mouse left down 506 229
+input 0.54 mouse left up 506 229
+input 0.94 mouse move 128 142
+input 0.95 mouse left down 128 142
+input 0.96 mouse left up 128 142
+input 0.126 mouse move 340 323
+input 0.127 mouse left down 340 323
+input 0.128 mouse left up 340 323
+input 0.138 mouse move 341 225
+input 0.139 mouse left down 341 225
+input 0.140 mouse left up 341 225
+input 0.150 mouse move 341 225
+input 0.151 mouse left down 341 225
+input 0.152 mouse left up 341 225
+input 0.162 mouse move 341 225
+input 0.163 mouse left down 341 225
+input 0.164 mouse left up 341 225
+input 0.184 mouse move 340 323
+input 0.185 mouse left down 340 323
+input 0.186 mouse left up 340 323
+input 0.196 mouse move 538 415
+input 0.197 mouse left down 538 415
+input 0.198 mouse left up 538 415
+input 0.212 mouse move 538 375
+input 0.213 mouse left down 538 375
+input 0.214 mouse left up 538 375
+input 0.228 mouse move 341 225
+input 0.229 mouse left down 341 225
+input 0.230 mouse left up 341 225
+input 0.254 mouse move 538 335
+input 0.255 mouse left down 538 335
+input 0.256 mouse left up 538 335
+input 0.286 mouse move 506 145
+input 0.287 mouse left down 506 145
+input 0.288 mouse left up 506 145
+input 0.328 mouse move 503 260
+input 0.329 mouse left down 503 260
+input 0.330 mouse left up 503 260
+input 0.346 mouse move 515 337
+input 0.347 mouse left down 515 337
+input 0.348 mouse left up 515 337
+input 0.364 mouse move 520 381
+input 0.365 mouse left down 520 381
+input 0.366 mouse left up 520 381
+input 0.406 mouse move 506 145
+input 0.407 mouse left down 506 145
+input 0.408 mouse left up 506 145
+input 0.448 mouse move 520 381
+input 0.449 mouse left down 520 381
+input 0.450 mouse left up 520 381
+input 0.490 mouse move 506 187
+input 0.491 mouse left down 506 187
+input 0.492 mouse left up 506 187
+input 0.532 mouse move 536 389
+input 0.533 mouse left down 536 389
+input 0.534 mouse left up 536 389
+input 0.574 mouse move 506 145
+input 0.575 mouse left down 506 145
+input 0.576 mouse left up 506 145
+input 0.616 mouse move 520 381
+input 0.617 mouse left down 520 381
+input 0.618 mouse left up 520 381
+input 0.658 mouse move 506 187
+input 0.659 mouse left down 506 187
+input 0.660 mouse left up 506 187
+input 0.700 mouse move 322 388
+input 0.701 mouse left down 322 388
+input 0.702 mouse left up 322 388
+input 0.742 mouse move 190 167
+input 0.743 mouse left down 190 167
+input 0.744 mouse left up 190 167
+input 0.764 mouse move 485 346
+input 0.765 mouse left down 485 346
+input 0.766 mouse left up 485 346
+input 0.796 mouse move 500 276
+input 0.797 mouse left down 500 276
+input 0.798 mouse left up 500 276
+input 0.828 mouse move 550 445
+input 0.829 mouse left down 550 445
+input 0.830 mouse left up 550 445

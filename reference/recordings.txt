@@ -64,6 +64,8 @@ f138c2179ecbf9db7528c17e93841fe93250ce3169473c0e3eb2c9805aba3042  1356  referenc
 6197c062441898bd930662968d0254a6e991249b22c11a8961f1fc6bbcd2288b  142268  reference/presentation/features-forest-fire/scopes.txt.xz  recordings-39c48a44a28a14a5
 967a6fdda23042c351f889a7b3c2e749d11d098f4d100c2c32d22513c66d057d  2552  reference/presentation/frontend-endgame/presentation.bin.xz  recordings-994e15e5a4ee47e2
 a69566d7039ef7f230ac565c7f33e1bb1b473ab4ad68e959fb09f5c5cc4e6288  6116  reference/presentation/frontend-endgame/scopes.txt.xz  recordings-39c48a44a28a14a5
+b8ed3a6525147399ed4c45f2e3aa7a34360e9b2a605a57151e72f40caeeb1e79  2616  reference/presentation/frontend-menu-settings/presentation.bin.xz  recordings-2f442b6cae021b79
+8afd58a2abb4ee7f6fd057b8eb173b69a3ff7344b70a362b5048f15c35a86c2a  10256  reference/presentation/frontend-menu-settings/scopes.txt.xz  recordings-2f442b6cae021b79
 5de17e247dd622f0373e0b5e0a8a897b5248f3c7c08c11ff47bbbbe05d78f0c0  3760  reference/presentation/frontend-skirmish/presentation.bin.xz  recordings-994e15e5a4ee47e2
 7cc494f49b7db00def172556b8d82ca3b97b5c2ba7c021c407d5ff48bd3a8dd2  7860  reference/presentation/frontend-skirmish/scopes.txt.xz  recordings-c494c47a0b417134
 9c12706bbf1fababe9929c5e423b0c25bf59a8c8d52a2d8b1a6c9263bd7bf179  2600  reference/presentation/frontend-still-mouse/presentation.bin.xz  recordings-1a210a47fbe43d03
@@ -258,6 +260,8 @@ fbaaab32bf0c6cb7e57c11566b5d0da0b68655c3b33333f45a158d3df6d70bb8  2364  referenc
 5ffd769fdf940b92a22cf1b5576ea9c9b3d2fa1801ba0a7c3c42083df044763d  8200  reference/presentation/ui-watch-notice/scopes.txt.xz  recordings-da76f5885fe72279
 a7d6f33d6a7ab6342f5baefa5b998ff78f97ffb811d1e7eab5708d60dc278231  8888  reference/presentation/ui-watch-prompt/presentation.bin.xz  recordings-1a210a47fbe43d03
 a947997a15ecd597291ca4b1546d4038d4dde54dfdca2d256d357551edc8faab  8496  reference/presentation/ui-watch-prompt/scopes.txt.xz  recordings-1a210a47fbe43d03
+8fc324dbf070a8595b0e7d74f6ab2d2a5e4b31010311d9233c2c9364149a6b6d  11220  reference/presentation/ui-watch-speed/presentation.bin.xz  recordings-2f442b6cae021b79
+546b9c3cf487133e6af2a048d2e77181121805196e988fb199f770a3b5e7fa12  9536  reference/presentation/ui-watch-speed/scopes.txt.xz  recordings-2f442b6cae021b79
 ab57b190b0c150e4c0ffe114f9a7b9f3330b04e1fa4e7cd4a7c3b781849c679e  17076  reference/presentation/units-transport-ship/presentation.bin.xz  recordings-994e15e5a4ee47e2
 aeb379ecf249c8ab469c85a6e8b36735a1e512ed8f01fe136e8ff305a502a24d  7180  reference/presentation/units-transport-ship/scopes.txt.xz  recordings-ae
 33439418ba93544d6393324cae1152058d5d579ff822426dfbb4e5441a014dfb  107960  reference/presentation/units-transport/presentation.bin.xz  recordings-994e15e5a4ee47e2

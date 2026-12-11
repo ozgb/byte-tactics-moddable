@@ -170,7 +170,7 @@ traces of the run that wrote it, without the presentation and without the scenar
   what the check below finds.
 
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
-run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-still-mouse`) is not played
+run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-menu-settings`, `frontend-still-mouse`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
 `commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. No scenario is listed. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
@@ -565,6 +565,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-skirmish | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-still-mouse | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | hailstorm-los-off | judged | - |
@@ -662,6 +663,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-view-place | left out | has `input` lines: it needs the presentation |
 | ui-watch-notice | left out | has `input` lines: it needs the presentation |
 | ui-watch-prompt | left out | has `input` lines: it needs the presentation |
+| ui-watch-speed | left out | has `input` lines: it needs the presentation |
 | units-transport | judged | - |
 | units-transport-ship | judged | - |
 | view-acid-plants | judged | - |

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T16:55:05+00:00",
- "interfaces": 193,
+ "generated": "2026-12-11T17:56:08+00:00",
+ "interfaces": 194,
  "core_pin": 64,
  "milestones": {
   "2": {
@@ -8,8 +8,8 @@
    "total": 99
   },
   "180": {
-   "done": 56,
-   "total": 69
+   "done": 57,
+   "total": 70
   }
  },
  "rows": [
@@ -1005,7 +1005,7 @@
    "spec": "done",
    "spec_pin": 178,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1291,
     "title": "Spec: Write the host display, audio and input spec for btm",
@@ -1014,6 +1014,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 126,
+     "title": "Update: Draw structures with the options off",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/126",
+     "live": true
+    },
     {
      "number": 115,
      "title": "Implementer: impl/host-display-v168",
@@ -1033,13 +1040,6 @@
      "title": "Docs: Host display spec for kit v97",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/85",
-     "live": false
-    },
-    {
-     "number": 83,
-     "title": "Update: State the 32-bit wrap and raster-made",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/83",
      "live": false
     }
    ],
@@ -1094,7 +1094,7 @@
    "number": 1709,
    "title": "Add: Presentation vectors for three interface cases",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1709",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   },
   {

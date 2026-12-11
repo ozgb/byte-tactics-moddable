@@ -9488,6 +9488,7 @@ address,function,file,kind,target
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,GameFreeThunk
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,GetFloat
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,GetLocalizedString
+0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,HarnessUiMeteors
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,Mission::BuildCampaignFilePath
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,Mission::GetNameSlot
 0x435da0,Mission::LoadMission,src/map/map_list.cpp,call,Mission::LoadBriefing
@@ -22058,6 +22059,7 @@ address,function,file,kind,target
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetGafFrame
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetTextKeyColor
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,GetTicks
+0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,HarnessMenuTicks
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,HarnessViewRand
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,MarkChanged
 0x478790,UpdateSolarSystem,src/frontend/campaign_menu.cpp,call,MarkLayerChanged
@@ -22116,6 +22118,8 @@ address,function,file,kind,target
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetGafFrame
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetTickCount
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,GetTicks
+0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,HarnessMenuTicks
+0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,HarnessPanelMilliseconds
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,MarkChanged
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,MarkLayerChanged
 0x478b40,UpdatePlanet,src/frontend/campaign_menu.cpp,call,SetButtonStageByName
@@ -46621,6 +46625,12 @@ address,function,file,kind,target
 ,HarnessUiLeaveGame,src/harness/harness.cpp,call,fprintf
 ,HarnessUiLeaveGame,src/harness/harness.cpp,function,
 ,HarnessUiLeaveGame,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
+,HarnessUiMeteors,src/harness/harness.cpp,call,GameU32
+,HarnessUiMeteors,src/harness/harness.cpp,call,IfaceBytes
+,HarnessUiMeteors,src/harness/harness.cpp,call,IfaceLive
+,HarnessUiMeteors,src/harness/harness.cpp,call,fprintf
+,HarnessUiMeteors,src/harness/harness.cpp,function,
+,HarnessUiMeteors,src/harness/harness.cpp,global_read,s_iface@src/harness/harness.cpp
 ,HarnessUiOrder,src/harness/harness.cpp,function,
 ,HarnessUiQueue,src/harness/harness.cpp,call,IfaceBytes
 ,HarnessUiQueue,src/harness/harness.cpp,call,IfaceLive
@@ -50778,6 +50788,7 @@ address,function,file,kind,target
 ,SetUpSkirmish,src/harness/harness.cpp,call,Mission::GetCampaignName
 ,SetUpSkirmish,src/harness/harness.cpp,call,Mission::LoadCampaign
 ,SetUpSkirmish,src/harness/harness.cpp,call,Mission::LoadMissionByName
+,SetUpSkirmish,src/harness/harness.cpp,call,RegisterDataArchives
 ,SetUpSkirmish,src/harness/harness.cpp,call,ResetPlayerSlots
 ,SetUpSkirmish,src/harness/harness.cpp,call,ScenarioTable
 ,SetUpSkirmish,src/harness/harness.cpp,call,SeedNetworkHost

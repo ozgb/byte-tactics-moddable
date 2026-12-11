@@ -1028,6 +1028,7 @@ harness,platform,call,HapiBank::OpenAccount,1
 harness,platform,call,IsMemSet,1
 harness,platform,call,MakeDirectoryPath,3
 harness,platform,call,RectInsideRect,1
+harness,platform,call,RegisterDataArchives,1
 harness,platform,call,WindowProc,1
 harness,players,call,HarnessConditionClass,1
 harness,players,call,ResetPlayerSlots,1
@@ -1276,6 +1277,7 @@ map,game,shared_write,Game::victoryConditions,4
 map,game,shared_write,Unit::flags,3
 map,game,shared_write,Vec3::x,2
 map,game,shared_write,Vec3::z,2
+map,harness,call,HarnessUiMeteors,1
 map,harness,call,HarnessZeroVec3,1
 map,los_radar,call,GetMapCell,1
 map,los_radar,call,GetMapCellAtPosition,1
@@ -2626,8 +2628,8 @@ presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessGetCursorPos,5
 presentation,harness,call,HarnessKeyState,1
-presentation,harness,call,HarnessMenuTicks,7
-presentation,harness,call,HarnessPanelMilliseconds,1
+presentation,harness,call,HarnessMenuTicks,9
+presentation,harness,call,HarnessPanelMilliseconds,2
 presentation,harness,call,HarnessSetCursorPos,1
 presentation,harness,call,HarnessSoundEvent,6
 presentation,harness,call,HarnessTestMode,4

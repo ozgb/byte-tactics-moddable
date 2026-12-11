@@ -242,6 +242,8 @@ d78283f7b3118d6aeefe581d9de5ed5fefeac8620a346c500a254d228094a1b0  3108  referenc
 3940281a4f056c570abf2a0f9f27949cbe8b10809cb452e9f0cfbe27a9bdbacf  2184  reference/presentation/ui-options-speed-undo/scopes.txt.xz  recordings-1a210a47fbe43d03
 8c79e52bf3b268bafc929c4226cd14a5b448e6eac040dab9d5d118f4e0acd6b5  7440  reference/presentation/ui-options-visual-restore/presentation.bin.xz  recordings-da76f5885fe72279
 347cde7a75176d76141967952dd42f9e7e356f6aa416478c0a8445bb9ca2a981  6600  reference/presentation/ui-options-visual-restore/scopes.txt.xz  recordings-da76f5885fe72279
+28fa2b9bf69fa47c45318297ef59c595e4b14ce40f20415a01f07492abc3c636  4756  reference/presentation/ui-pending-keys/presentation.bin.xz  recordings-a80d5e115837e8b3
+f5aab979e6aad1b3bfd220c9c1fac2476b3e590344ab74cd75a05b275b318c3d  1972  reference/presentation/ui-pending-keys/scopes.txt.xz  recordings-a80d5e115837e8b3
 cd8ad537f7bb68d99712cd5ecfb8b3bee3b11f4f89a48669ee61b852e5e3d34e  13620  reference/presentation/ui-restart-dialog/presentation.bin.xz  recordings-da76f5885fe72279
 90745129f984fd0bb4d580ac23eadd22ae81cb62bb3aec6c10b4090adf726272  2244  reference/presentation/ui-restart-dialog/scopes.txt.xz  recordings-da76f5885fe72279
 078d55e00f9f1bafd59fe55ed13f02699a649f126746118d39c832fe3768fa3d  10752  reference/presentation/ui-right-click/presentation.bin.xz  recordings-994e15e5a4ee47e2

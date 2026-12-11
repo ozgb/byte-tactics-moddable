@@ -1,0 +1,7 @@
+bt-sound 1
+0 stop_all - - - - -
+21 play NEXTBUILDMENU -585 - - -
+31 play NEXTBUILDMENU -585 - - -
+35 play NEXTBUILDMENU -585 - - -
+41 play CREATESQUAD -585 - - -
+41 play CREATESQUAD -585 - - -

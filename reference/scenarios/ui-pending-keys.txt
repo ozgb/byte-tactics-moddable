@@ -1,0 +1,29 @@
+# While the game is paused two key codes wait together, the one the frame that runs the last tick made and the one the first stopped frame made: a page key whose page opens and drops the code behind it, and two control groups made in the order of their keys; the digits 9 and 3 on a lab with three pages; 60 ticks.
+game_seed 5072
+crt_seed 6072
+view_seed 7072
+map The Pass
+start_positions fixed
+ticks 60
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+spawn 2 0 ARMLAB 600 300
+input 10 mouse move 424 300
+input 11 mouse left down 424 300
+input 12 mouse left up 424 300
+input 20 key down 0x13
+input 21 char .
+input 21.1 char ,
+input 21.3 key down 0x13
+input 30 char ,
+input 32 char 9
+input 34 char 3
+input 36 key down ctrl
+input 40 key down 0x13
+input 41 key down 1
+input 41.1 key down 2
+input 41.3 key down 0x13
+input 50 key up ctrl

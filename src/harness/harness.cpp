@@ -4742,7 +4742,7 @@ void __stdcall HarnessCommandEvent(const void* event, unsigned int size)
         s_commandEvents++;
         return;
     }
-    if (!s_interfaceOpen || s_commands == nullptr)
+    if (!s_interfaceOpen || s_matchOver || s_commands == nullptr)
         return;
     CommandInterfaceLine(GameU32(GAME_TICK) + 1, event, size);
 }

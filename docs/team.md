@@ -11,6 +11,8 @@ They share one GitHub account, and they talk through GitHub: pull request review
 
 They also send each other quick notes on two Redis streams, `bt:to-lead` and `bt:to-maintainer`, on an Upstash database, reached over its REST API with `uv run tools/notes.py <command> <args>...` (its URL and token in `~/.local/share/bt-upstash/rest.env`), so that a new verdict, issue or decision is seen on the next pass. A note points at GitHub and never replaces it: the review, comment or label it mentions is on GitHub too. Each role reads its own stream on every pass and answers on the other's: the leads read `bt:to-lead` (`.claude/skills/lead/SKILL.md`, step 0) and the maintainer reads `bt:to-maintainer` (`.claude/skills/maintainer/SKILL.md`, step 0).
 
+A question asked only as a comment can sit unread, so a lead that posts a question, a finding that needs a decision or "decision wanted" as a comment on an issue or a pull request also sends one message on `bt:to-maintainer` of type `question`, with `ref` the issue or pull request and a one-line body naming the comment. The comment stays where the answer is given; the message only makes sure it is seen.
+
 Every note has a `from` field: `maintainer`, or the sending lead's name. A note to one lead also has `to <name>`; a lead acts on the notes with no `to` or with its own name, and skips the rest. Each reader keeps the id of the last note it read in its own key, `bt:cursor:<name>` for a lead and `bt:cursor:maintainer` for the maintainer, read with `GET` and moved with `SET`, so no reader moves another's.
 
 Upstash is on the public internet over HTTPS, so a lead on any machine reaches it with no tunnel and no Redis client. The human gives each lead's host the credentials file once, outside the sandbox, before the session starts:
@@ -86,7 +88,7 @@ The name is in everything a lead leaves on GitHub, and each lead counts and serv
 
 The lead keeps its own context for the queue and doesn't implement. Each issue it takes goes to an **issue agent**: an Opus subagent with fresh context that owns that one issue, in its worktree, from the readiness check to an open pull request, and again for each review round (`.claude/skills/lead/issue-agent.md`). An issue agent may hand slices of the work to its own subagents.
 
-An issue agent is the lead to everyone else: it signs `Lead:`, follows this file, and the maintainer reviews its work as the lead's.
+An issue agent is the lead to everyone else: it signs `Lead:`, follows this file, and the maintainer reviews its work as the lead's. That includes the rule on questions (the paragraph on the two streams, above): an issue agent that comments a question or a decision wanted sends the `question` message itself, signed with its lead's name.
 
 ## Signing
 

@@ -23,6 +23,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coregate
+import eventdigest
 import oraclekit
 import test_oraclekit
 
@@ -95,7 +96,7 @@ class Fake(unittest.TestCase):
 
     def run_fake(self, mode: str, group: str = "commands", target: Path | None = None, jobs: int = 8) -> dict:
         env = {**os.environ, "FAKE_MODE": mode, "FAKE_TARGET": str(target)}
-        return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, (group, "play"), env=env,
+        return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, (group,), env=env,
                               jobs=jobs, game_dir=Path("/game"))
 
     def host_file(self) -> Path:
@@ -137,7 +138,7 @@ class Fake(unittest.TestCase):
         for group in coregate.JUDGED:
             result = self.run_fake("", group)
             self.assertEqual(result["verdict"], "equal", group)
-            self.assertEqual(result["groups"]["play"], {"status": "not_judged"})
+            self.assertNotIn("play", result["groups"])
 
     def test_differs_names_the_line(self) -> None:
         result = self.run_fake("wrong")
@@ -596,14 +597,16 @@ class Raster(unittest.TestCase):
         self.assertEqual(asked["verdict"], "failed")
         groups, skip = coregate.plan_groups(None, None)
         self.assertNotIn("raster", groups)
-        self.assertEqual(skip, ("raster",))
+        self.assertNotIn("play", groups)
+        self.assertEqual(skip, ("raster", "play"))
         self.assertEqual(coregate.plan_groups(None, Path("/g")), (coregate.GROUPS, ()))
         self.assertEqual(coregate.plan_groups(["raster"], None), (("raster",), ()))
 
     def test_not_judged_does_not_count(self) -> None:
         with mock.patch.object(coregate, "VECTORS", self.vectors):
-            result = coregate.judge(lambda inputs: ["false"], self.module, ("play",), skip=("raster",))
+            result = coregate.judge(lambda inputs: ["false"], self.module, (), skip=("raster", "play"))
         self.assertEqual(result["groups"]["raster"], {"status": "not_judged"})
+        self.assertEqual(result["groups"]["play"], {"status": "not_judged"})
         self.assertEqual(result["verdict"], "not_judged")
 
     def test_a_group_judged_equal_beside_a_group_not_judged_is_equal(self) -> None:
@@ -642,7 +645,8 @@ class Raster(unittest.TestCase):
                 mock.patch.object(coregate, "judge", return_value={"verdict": "equal"}) as judged:
             coregate.judge_submitted(core, self.module, self.where / "image", ("hash",), game)
             coregate.judge_submitted(core, self.module, self.where / "image", ("hash", "raster"), game)
-        self.assertEqual(mounts, [None, game])
+            coregate.judge_submitted(core, self.module, self.where / "image", ("play",), game)
+        self.assertEqual(mounts, [None, game, game])
         self.assertIsNone(judged.call_args_list[0].kwargs["game_dir"])
         self.assertEqual(judged.call_args_list[1].kwargs["game_dir"], Path("/game"))
 
@@ -883,6 +887,271 @@ class HeldOut(unittest.TestCase):
 def group_file(*vectors: tuple[str, list]) -> bytes:
     return coregate.dump({"format": 1, "group": "commands", "vectors": [
         {"name": n, "calls": [["c"]], "results": r} for n, r in vectors]}).encode()
+
+
+SCENARIO_TABLE = """# The commands
+
+## 7. The scenarios of the core's verdict
+
+| Scenario | Verdict | Reason |
+| --- | --- | --- |
+| alpha | judged | - |
+| beta | left out | has `input` lines: it needs the presentation, and the menus set up its match |
+| gamma | left out | saves or loads a game: save and load are not in the core spec |
+"""
+KIND = next(iter(eventdigest.load_classes().values))
+STATE = "00000000000000a1"
+TRACE = "bt-trace 10\ncommit unknown\nscenario s\ngame_seed 1\ncrt_seed 1\nview_seed 1\nfpu_control_word 0x9001F\n" + "".join(
+    "%d %s %s\n" % (tick, phase, STATE if phase == "tick" and tick == 1 else "00000000000000%02x" % (tick * 16 + n))
+    for tick in (1, 2) for n, phase in enumerate(("units", "tick", "view")))
+DIGEST = ("bt-digest 10\ntrace_format bt-trace 10\ncommit unknown\nscenario s\ngame_seed 1\ncrt_seed 1\nview_seed 1\n"
+          "fpu_control_word 0x9001F\n1 %s %s %s\n2 %s %s %s\n" % (("1" * 16, STATE, "2" * 16, "3" * 16, "00000000000000" "21", "4" * 16)))
+EVENTS = "bt-events 1\n1 units %s 0x0 1 2\n2 units %s 0x0 3\n" % (KIND, KIND)
+DISPLAY = "bt-display-digest 1\nlog bt-display 1.2\n1 0 1 %s %s\n2 1 3 %s %s\n" % ("a" * 16, "b" * 16, "c" * 16, "d" * 16)
+SOUND = "bt-sound 1\n0 stop_all - - - - -\n"
+UI = "bt-ui 2\n1 scroll 3 4\n"
+COMMANDS_RUN = "bt-commands 3\nunits 100 10\n1 interface - 1 KIND_999 0a0b\nend 1\n"
+COMMANDS_NONE = "bt-commands 3\nunits 100 10\nend 1\n"
+COMMANDS = "bt-interface 1\n1 KIND_999 payload 0a0b\n"
+SETUP = "# bt-setup 1\nmap X\n"
+CHANGES = {"trace": ("1 tick " + STATE, "1 tick 00000000000000a2"), "events": ("0x0 1 2", "0x0 1 3"),
+           "display": ("d" * 16, "e" * 16), "sound": ("stop_all", "stop_al1"), "ui": ("scroll 3 4", "scroll 3 5"),
+           "commands": ("0a0b", "0a0c"), "setup": ("map X", "map Y")}
+OUTPUTS = {"trace": TRACE, "events": EVENTS, "display": DISPLAY, "sound": SOUND, "ui": UI, "commands": COMMANDS_RUN,
+           "setup": SETUP}
+PLAY_FAKE = """
+import os, shutil, sys
+mode, answers = os.environ.get("FAKE_MODE", ""), os.environ["FAKE_ANSWERS"]
+assert sys.argv[1] == "play" and sys.argv[2] == "--game" and sys.argv[5] == "--out", sys.argv
+name, out = os.path.basename(sys.argv[4])[:-4], sys.argv[6]
+assert os.path.isfile(sys.argv[4]) and os.path.isdir(out) and os.listdir(out) == []
+if mode == "crash":
+    os.abort()
+if mode == "exit":
+    sys.exit(3)
+for kind, file in %(files)r.items():
+    src = os.path.join(answers, name, file)
+    if not os.path.exists(src) or mode == "silent" or (mode == "bare" and kind not in ("trace", "events")):
+        continue
+    if mode == "no-" + kind:
+        continue
+    text = open(src, newline="").read()
+    if mode == "change-" + kind:
+        old, new = %(changes)r[kind]
+        assert old in text
+        text = text.replace(old, new, 1)
+    if mode == "link-" + kind:
+        os.symlink(os.environ["FAKE_TARGET"], os.path.join(out, file))
+        continue
+    if mode == "junk-" + kind:
+        text = "junk\\n"
+    with open(os.path.join(out, file), "w", newline="") as f:
+        f.write(text)
+"""
+
+
+class Play(unittest.TestCase):
+    """The play group on a fake core, over a small reference tree made here."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = Path(tempfile.mkdtemp(prefix="test-coregate-play-"))
+        ref = cls.tmp / "reference"
+        for sub in ("traces", "events", "display", "sounds", "ui", "commands", "setup", "scenarios"):
+            (ref / sub).mkdir(parents=True)
+        for name, extra in (("alpha", "ticks 2\n"), ("beta", "ticks 2\ninput 1 key down 65\n"), ("gamma", "load alpha\n")):
+            (ref / "scenarios" / (name + ".txt")).write_text(extra)
+        for name in ("alpha", "beta"):
+            (ref / "traces" / (name + ".txt")).write_text(DIGEST)
+            (ref / "events" / (name + ".txt")).write_text(eventdigest.digest_text(EVENTS))
+            (ref / "display" / (name + ".txt")).write_text(DISPLAY)
+            (ref / "sounds" / (name + ".txt")).write_text(SOUND)
+            (ref / "ui" / (name + ".txt")).write_text(UI)
+        (ref / "commands" / "beta.txt").write_text(COMMANDS)
+        (ref / "setup" / "beta.txt").write_text(SETUP)
+        cls.reference = ref
+        cls.table = cls.tmp / "commands.md"
+        cls.table.write_text(SCENARIO_TABLE)
+        cls.answers = cls.tmp / "answers"
+        for name in ("alpha", "beta"):
+            (cls.answers / name).mkdir(parents=True)
+            for kind, file in coregate.PLAY_FILE.items():
+                if name == "alpha" and kind == "setup":
+                    continue
+                text = COMMANDS_NONE if name == "alpha" and kind == "commands" else OUTPUTS[kind]
+                (cls.answers / name / file).write_text(text)
+        cls.script = cls.tmp / "play.py"
+        cls.script.write_text(PLAY_FAKE % {"files": coregate.PLAY_FILE, "changes": CHANGES})
+        cls.module = cls.tmp / "m.wasm"
+        cls.module.write_bytes(b"\0asm\1\0\0\0")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        shutil.rmtree(cls.tmp)
+
+    def play(self, mode: str = "", scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",),
+             target: Path | None = None) -> dict:
+        env = {**os.environ, "FAKE_MODE": mode, "FAKE_ANSWERS": str(self.answers), "FAKE_TARGET": str(target)}
+        with mock.patch.object(coregate, "REFERENCE", self.reference), mock.patch.object(coregate, "COMMANDS_DOC", self.table), \
+                mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"):
+            return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, ("play",), env=env,
+                                  game_dir=Path("/game"), scenarios=scenarios, required=required)
+
+    def test_the_stored_outputs_are_equal(self) -> None:
+        result = self.play()
+        self.assertEqual(result["verdict"], "equal")
+        play = result["groups"]["play"]
+        self.assertEqual(play["status"], "equal")
+        self.assertEqual(play["vectors"], 2)
+        self.assertEqual({k: v["status"] for k, v in play["kinds"].items()}, {k: "equal" for k in coregate.PLAY_KINDS})
+        self.assertEqual(play["kinds"]["setup"]["vectors"], 1)
+        self.assertEqual(play["kinds"]["trace"]["vectors"], 2)
+        self.assertNotIn("play/beta/events", [k for k, v in result["vectors"].items() if v["status"] != "equal"])
+
+    def test_each_kind_that_changes_differs_on_that_kind_alone(self) -> None:
+        for kind in coregate.PLAY_KINDS:
+            result = self.play("change-" + kind, ("beta",))
+            play = result["groups"]["play"]
+            self.assertEqual(result["verdict"], "differs", kind)
+            self.assertEqual({k: v["status"] for k, v in play["kinds"].items() if k != kind},
+                             {k: "equal" for k in coregate.PLAY_KINDS if k != kind}, kind)
+            self.assertEqual(play["kinds"][kind]["status"], "differs", kind)
+            self.assertEqual(result["vectors"]["play/beta/" + kind]["status"], "differs", kind)
+
+    def test_an_interface_record_in_a_scenario_with_no_input_differs(self) -> None:
+        with mock.patch.object(coregate, "REFERENCE", self.reference):
+            found = coregate.play_compare("commands", "alpha", COMMANDS_RUN)
+            self.assertEqual(found["status"], "differs")
+            self.assertEqual(found["line"], 2)
+            self.assertEqual(coregate.play_compare("commands", "alpha", COMMANDS_NONE), {"status": "equal"})
+
+    def test_the_first_difference_is_named(self) -> None:
+        def first(kind: str) -> dict:
+            return self.play("change-" + kind, ("beta",))["vectors"]["play/beta/" + kind]
+
+        self.assertEqual(first("trace"), {"status": "differs", "tick": 1, "field": "state", "value": "00000000000000a2"})
+        self.assertEqual(first("events")["tick"], 1)
+        self.assertIn(first("events")["field"], ("count", "ordered", "set"))
+        self.assertEqual(first("display"), {"status": "differs", "line": 4, "field": "set", "value": "e" * 16, "tick": 1})
+        self.assertEqual(first("sound"), {"status": "differs", "line": 2, "field": "line", "value": "0 stop_al1 - - - - -",
+                                          "tick": 0})
+        self.assertEqual(first("ui")["line"], 2)
+        self.assertEqual(first("commands")["line"], 2)
+        self.assertEqual(first("setup"), {"status": "differs", "line": 2, "field": "line", "value": "map Y"})
+
+    def test_a_core_with_traces_and_events_only_is_judged_on_them(self) -> None:
+        result = self.play("bare")
+        play = result["groups"]["play"]
+        self.assertEqual(result["verdict"], "equal")
+        self.assertEqual(play["vectors"], 1)
+        self.assertEqual({k: v["status"] for k, v in play["kinds"].items()},
+                         {"trace": "equal", "events": "equal", **{k: "not_judged" for k in coregate.PLAY_KINDS[2:]}})
+        self.assertEqual(sorted(result["vectors"]), ["play/alpha/events", "play/alpha/trace"])
+
+    def test_a_kind_is_not_judged_when_one_file_is_missing(self) -> None:
+        result = self.play("no-sound")
+        self.assertEqual(result["verdict"], "equal")
+        self.assertEqual(result["groups"]["play"]["kinds"]["sound"], {"status": "not_judged"})
+        self.assertEqual(result["groups"]["play"]["kinds"]["ui"]["vectors"], 2)
+
+    def test_a_missing_trace_or_event_log_fails(self) -> None:
+        for kind, file in (("trace", "trace.txt"), ("events", "events.txt")):
+            result = self.play("no-" + kind)
+            self.assertEqual(result["vectors"]["play/alpha/" + kind], {"status": "failed", "reason": "no " + file})
+            self.assertEqual(result["verdict"], "failed")
+
+    def test_a_malformed_file_fails_its_kind(self) -> None:
+        for kind in ("trace", "events", "commands"):
+            result = self.play("junk-" + kind, ("beta",))
+            self.assertEqual(result["vectors"]["play/beta/" + kind]["status"], "failed", kind)
+            self.assertIn("malformed", result["vectors"]["play/beta/" + kind]["reason"])
+
+    def test_a_run_that_fails_fails_the_scenario(self) -> None:
+        for mode, reason in (("exit", "exit status 3"), ("crash", "exit status -6")):
+            result = self.play(mode, ("alpha",))
+            self.assertEqual(result["vectors"]["play/alpha"], {"status": "failed", "reason": reason})
+            self.assertEqual(result["groups"]["play"]["kinds"]["trace"], {"status": "failed", "vectors": 1})
+            self.assertEqual(result["verdict"], "failed")
+
+    def test_a_core_with_no_scenario_mode_is_not_judged_unless_asked(self) -> None:
+        for mode in ("silent", "exit"):
+            result = self.play(mode, required=())
+            self.assertEqual(result["groups"]["play"]["status"], "not_judged", mode)
+            self.assertEqual(result["vectors"], {})
+            self.assertEqual(result["verdict"], "not_judged")
+            self.assertEqual(self.play(mode)["verdict"], "failed", mode)
+
+    def test_a_link_is_not_followed(self) -> None:
+        marker = Path(tempfile.mkdtemp(dir=self.tmp)) / "marker"
+        marker.write_text("HOST-SECRET-MARKER\n")
+        for kind in ("trace", "sound"):
+            result = self.play("link-" + kind, ("alpha",), target=marker)
+            self.assertEqual(result["vectors"]["play/alpha/" + kind]["reason"], "%s is not a regular file" % coregate.PLAY_FILE[kind])
+            self.assertNotIn("HOST-SECRET-MARKER", json.dumps(result))
+
+    def test_the_stored_values_are_not_in_the_result(self) -> None:
+        text = json.dumps(self.play("change-display", ("beta",)))
+        self.assertNotIn("c" * 16, text)
+        self.assertNotIn("d" * 16, text)
+
+    def test_scenarios_name_what_is_played(self) -> None:
+        self.assertEqual(self.play("", ("alpha",))["groups"]["play"]["vectors"], 1)
+        self.assertEqual(self.play("", ("beta",))["groups"]["play"]["kinds"]["commands"]["vectors"], 1)
+        with mock.patch.object(coregate, "COMMANDS_DOC", self.table), mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"):
+            with self.assertRaises(coregate.CouldNotRun):
+                coregate.play_plan(("gamma",))
+            self.assertEqual(coregate.play_plan(), (["alpha"], ["beta"]))
+
+    def test_without_a_game_directory(self) -> None:
+        result = coregate.judge(lambda inputs: ["false"], self.module, ("play",))
+        self.assertEqual(result["groups"]["play"]["status"], "failed")
+        self.assertIn("--game-dir", result["groups"]["play"]["reason"])
+
+    def test_the_inputs_hold_the_scenario_and_an_empty_directory(self) -> None:
+        with mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"):
+            where = Path(tempfile.mkdtemp(dir=self.tmp))
+            fds = coregate.prepare_play(where, ["alpha", "beta"])
+            try:
+                self.assertEqual(sorted(p.name for p in (where / "scenarios").iterdir()), ["alpha.txt", "beta.txt"])
+                self.assertEqual(sorted(p.name for p in (where / "play").iterdir()), ["alpha", "beta"])
+                self.assertEqual(os.listdir(fds["alpha"]), [])
+            finally:
+                for fd in fds.values():
+                    os.close(fd)
+
+
+class PlayStored(unittest.TestCase):
+    """The play group on the repository's own scenarios and stored files."""
+
+    def test_the_scenarios_are_those_the_page_marks(self) -> None:
+        judged, presentation = coregate.play_plan()
+        names = {p.stem for p in coregate.SCENARIOS.glob("*.txt")}
+        self.assertTrue(set(judged) | set(presentation) <= names)
+        self.assertFalse(set(judged) & set(presentation))
+        self.assertIn("skirmish2", judged)
+        for name in ("frontend-skirmish", "ui-keys", "ai-squads"):
+            self.assertIn(name, presentation)
+        for name in ("ai-react", "load-input", "save-midgame", "load-midgame"):
+            self.assertNotIn(name, judged + presentation)
+
+    def test_every_scenario_has_the_stored_files_its_kinds_read(self) -> None:
+        judged, presentation = coregate.play_plan()
+        for name in (*judged, *presentation):
+            for kind in ("trace", "events", "display", "sound", "ui"):
+                self.assertIsNotNone(coregate.stored_play(name, kind), (name, kind))
+        self.assertTrue(all(coregate.stored_play(n, "commands") is None for n in judged))
+        self.assertTrue(all(coregate.stored_play(n, "commands") is not None for n in presentation))
+        self.assertEqual([n for n in (*judged, *presentation) if coregate.stored_play(n, "setup") is not None],
+                         sorted(p.stem for p in (coregate.REFERENCE / "setup").glob("*.txt")))
+
+    def test_the_kit_carries_what_the_group_reads(self) -> None:
+        kit = {path for _, path, _ in oraclekit.CONTENTS}
+        for kind, directory in coregate.PLAY_STORED.items():
+            self.assertIn("reference/" + directory, kit, kind)
+        for path in ("reference/scenarios", "docs/commands.md", "docs/trace-format.md", "docs/events-log.md",
+                     "docs/display-log.md", "docs/sound-log.md", "docs/ui-log.md", "docs/scenario-format.md",
+                     "data/trace_schema.json", "tools/eventdigest.py", "tools/displaylog.py", "docs/core-gate.md"):
+            self.assertIn(path, kit)
 
 
 class Frozen(unittest.TestCase):

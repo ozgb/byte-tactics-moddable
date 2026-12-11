@@ -21,6 +21,12 @@ Without `--game-dir` a default run reports the group `not_judged` and one that a
 frame with the stored one on the host, and reports where they part (the part, the palette entry or the item and the
 pixel), never a value of either frame. The sandbox mounts the game directory read-only for the run alone.
 
+The `play` group runs as `CORE play --game DIR scenarios/NAME.txt --out play/NAME` on each scenario of docs/commands.md,
+section 7, marked judged, and judges the files the core writes into the directory (docs/core-gate.md, "The scenario
+mode"): the `state` of the trace's `tick` rows, the `tick` lines of the event digest, and, for what the core writes of
+them, the display digest, the sound log, the UI log, the interface commands and the setup log. It needs `--game-dir` as
+`raster` does, and `--scenario NAME` plays only that scenario.
+
 A submitted core runs only inside a machine of the clean-room image with no network (tools/cleanroom/coresandbox.py);
 nothing of the stored values enters it. `--trusted` runs the in-repo engine, tools/coreadapter.py, directly, and takes
 no CORE: a submitted core is never run on the host. `record` writes the vectors of tools/corecases/ from the in-repo
@@ -38,6 +44,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import concurrent.futures
+import contextlib
 import hashlib
 import json
 import lzma
@@ -53,7 +60,12 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import commands as commandsdoc
+import displaylog
+import eventdigest
 import filesgate
+import interfacelog
+import tracedigest
 import wineserver
 from abidiff import frozen_rows
 from filesgate import CouldNotRun, compare, kit_tag, parse_out, same
@@ -89,6 +101,17 @@ HEX = re.compile(r"[0-9a-f]*")
 FIXED = {"i32": "<i", "u32": "<I", "f64": "<Q"}
 BYTES = re.compile(r"bytes([1-9][0-9]*)")
 GROUPS = (*JUDGED, "files", "play")
+PLAY_KINDS = ("trace", "events", "display", "sound", "ui", "commands", "setup")
+PLAY_FILE = {"trace": "trace.txt", "events": "events.txt", "display": "display.txt", "sound": "sound.txt",
+             "ui": "ui.txt", "commands": "commands.txt", "setup": "setup.txt"}
+PLAY_STORED = {"trace": "traces", "events": "events", "display": "display", "sound": "sounds", "ui": "ui",
+               "commands": "commands", "setup": "setup"}
+PLAY_REQUIRED = ("trace", "events")
+PLAY_TIMEOUT = 900
+PLAY_LIMIT = 1 << 30
+REFERENCE = ROOT / "reference"
+COMMANDS_DOC = ROOT / "docs" / "commands.md"
+HEX16 = re.compile(r"[0-9a-f]{16}")
 BASE_BRANCH = "origin/moddable"
 FROZEN = "data/frozen_interfaces.csv"
 
@@ -208,6 +231,272 @@ def run_all(core, inputs: Path, jobs: list[tuple[str, list[str], list[list[str]]
             return runs
     finally:
         os.close(inputs_fd)
+
+
+def play_plan(only: tuple[str, ...] = ()) -> tuple[list[str], list[str]]:
+    """(the scenarios every core plays, those that need the presentation) from docs/commands.md, section 7.
+
+    The first are the ones marked `judged`. The second are the ones left out for their `input` lines alone: a scenario
+    with an `input` line and no `save` or `load` line. `only` names the scenarios to play instead (both lists are cut to it)."""
+    problems: list[str] = []
+    verdicts = commandsdoc.verdicts(COMMANDS_DOC.read_text().splitlines(), "docs/commands.md", problems,
+                                    commandsdoc.VERDICT_HEADING)
+    if problems:
+        raise CouldNotRun("coregate: docs/commands.md: " + "; ".join(problems))
+    judged, presentation = [], []
+    for name, (verdict, _) in sorted(verdicts.items()):
+        path = SCENARIOS / (name + ".txt")
+        if not path.is_file():
+            raise CouldNotRun("coregate: docs/commands.md lists the scenario %s, which reference/scenarios/ lacks" % name)
+        if verdict == "judged":
+            judged.append(name)
+        else:
+            keys = {key for _, key, _ in commandsdoc.scenario_lines(path)}
+            if "input" in keys and not keys & {"save", "load"}:
+                presentation.append(name)
+    unknown = [n for n in only if n not in judged and n not in presentation]
+    if unknown:
+        raise CouldNotRun("coregate: no scenario of the play group is named %s" % ", ".join(unknown))
+    if only:
+        return [n for n in judged if n in only], [n for n in presentation if n in only]
+    return judged, presentation
+
+
+def stored_play(name: str, kind: str) -> str | None:
+    """The stored file of a scenario for a kind of the play group (None when the scenario has none stored)."""
+    path = REFERENCE / PLAY_STORED[kind] / (name + ".txt")
+    if path.is_file():
+        return path.read_text(encoding="latin-1")
+    if kind in ("commands", "setup"):
+        return None
+    raise CouldNotRun("coregate: no stored %s for the scenario %s: %s is missing" % (kind, name, path))
+
+
+def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:
+    """scenarios/<name>.txt and an empty play/<name>/ for each scenario, and a descriptor of each directory, taken before
+    the core first runs (the caller closes them)."""
+    (inputs / "scenarios").mkdir()
+    (inputs / "play").mkdir()
+    fds: dict[str, int] = {}
+    try:
+        for name in names:
+            shutil.copyfile(SCENARIOS / (name + ".txt"), inputs / "scenarios" / (name + ".txt"))
+            (inputs / "play" / name).mkdir()
+            fds[name] = os.open(inputs / "play" / name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except BaseException:
+        for fd in fds.values():
+            os.close(fd)
+        raise
+    return fds
+
+
+def run_play(argv: list[str], inputs: Path, name: str, game: str, env=None) -> str | None:
+    """Run the core on one scenario: None when it exited with status 0, else why the run failed."""
+    try:
+        proc = subprocess.run(argv + ["play", "--game", game, "scenarios/%s.txt" % name, "--out", "play/%s" % name],
+                              cwd=inputs, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              timeout=PLAY_TIMEOUT, env=env)
+    except subprocess.TimeoutExpired:
+        return "timed out after %d s" % PLAY_TIMEOUT
+    except OSError as e:
+        return "could not start the core: %s" % e
+    return None if proc.returncode == 0 else "exit status %d" % proc.returncode
+
+
+def read_play_file(dir_fd: int, name: str) -> str | None:
+    """A file of a scenario's output directory through its descriptor, following no link: None when absent."""
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        raise NotRegular()
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise NotRegular()
+        if st.st_size > PLAY_LIMIT:
+            raise ValueError("%s is larger than %d bytes" % (name, PLAY_LIMIT))
+        with os.fdopen(fd, "rb", closefd=False) as f:
+            data = f.read(PLAY_LIMIT + 1)
+        if len(data) > PLAY_LIMIT:
+            raise ValueError("%s is larger than %d bytes" % (name, PLAY_LIMIT))
+        return data.decode("latin-1")
+    finally:
+        os.close(fd)
+
+
+def tick_states(text: str) -> list[tuple[int, str]]:
+    """The (tick, hash) of each `tick` row of a trace.txt; a ValueError for a file that is not a trace."""
+    lines = text.split("\n")
+    if not lines[0].startswith("bt-trace "):
+        raise ValueError("the first line is not `bt-trace <version>`")
+    rows: list[tuple[int, str]] = []
+    started = False
+    for number, line in enumerate(lines[1:], 2):
+        words = line.split(" ")
+        if len(words) == 3 and words[0].isdigit() and HEX16.fullmatch(words[2]):
+            started = True
+            if words[1] == "tick":
+                rows.append((int(words[0]), words[2]))
+        elif started and line:
+            raise ValueError("line %d is not a trace row" % number)
+    return rows
+
+
+def trace_difference(text: str, name: str) -> dict:
+    """The `state` column of the stored digest against the `tick` rows of the core's trace."""
+    path = REFERENCE / PLAY_STORED["trace"] / (name + ".txt")
+    try:
+        want = [(tick, state) for tick, _, state, _ in tracedigest.parse_digest(path)[1]]
+        got = tick_states(text)
+    except (tracedigest.Error, ValueError) as e:
+        return {"status": "failed", "reason": "malformed trace.txt: %s" % e}
+    for i, (tick, state) in enumerate(want):
+        if i >= len(got):
+            return {"status": "differs", "tick": tick, "field": "state", "value": "missing"}
+        if got[i][0] != tick:
+            return {"status": "differs", "tick": tick, "field": "tick", "value": str(got[i][0])}
+        if got[i][1] != state:
+            return {"status": "differs", "tick": tick, "field": "state", "value": got[i][1]}
+    if len(got) > len(want):
+        return {"status": "differs", "tick": got[len(want)][0], "field": "state", "value": got[len(want)][1]}
+    return {"status": "equal"}
+
+
+def line_items(text: str, keep=None) -> list[tuple[int, str, object]]:
+    """(line number, line, what is compared) for each line of a text that `keep(number, line)` accepts (all by default)."""
+    return [(n, line, line) for n, line in enumerate(text.split("\n"), 1) if keep is None or keep(n, line)]
+
+
+def play_difference(want, got, names: tuple[str, ...] = (), tick_at: int | None = 0, header: int = 0,
+                    ignore: tuple[int, ...] = ()) -> dict:
+    """equal, or differs at the first line whose compared part differs: its `line` number in the file, its `tick`, the
+    `field` (a word of the line by `names`, or `line`) and the `value` the core wrote there (`missing` for a line it lacks)."""
+    def tick_of(line: str) -> dict:
+        words = line.split(" ")
+        return {"tick": int(words[tick_at])} if tick_at is not None and len(words) > tick_at and words[tick_at].isdigit() else {}
+
+    for (number, a, ka), (_, b, kb) in zip(want, got):
+        if ka != kb:
+            field, value = "line", b
+            if number <= header:
+                field = "header"
+            elif names and len(a.split(" ")) == len(b.split(" ")):
+                for i, (x, y) in enumerate(zip(a.split(" "), b.split(" "))):
+                    if x != y and i not in ignore:
+                        field, value = (names[i] if i < len(names) else "word %d" % (i + 1)), y
+                        break
+            return {"status": "differs", "line": number, "field": field, "value": value, **tick_of(a)}
+    if len(want) != len(got):
+        if len(want) > len(got):
+            number, line, _ = want[len(got)]
+            return {"status": "differs", "line": number, "field": "line", "value": "missing", **tick_of(line)}
+        number, line, _ = got[len(want)]
+        return {"status": "differs", "line": number, "field": "line", "value": line, **tick_of(line)}
+    return {"status": "equal"}
+
+
+def play_compare(kind: str, name: str, text: str) -> dict:
+    """The verdict of one file of the core's output for a scenario, against the stored one."""
+    stored = stored_play(name, kind)
+    if kind == "trace":
+        return trace_difference(text, name)
+    if kind == "events":
+        try:
+            digest = eventdigest.digest_text(text)
+        except eventdigest.Error as e:
+            return {"status": "failed", "reason": "malformed events.txt: %s" % e}
+
+        def tick_line(n: int, line: str) -> bool:
+            return n <= 2 or line.split(" ", 2)[1:2] == [eventdigest.TICK_PHASE]
+
+        return play_difference(line_items(stored, tick_line), line_items(digest, tick_line),
+                               ("tick", "phase", "count", "ordered", "set"), 0, 2)
+    if kind == "display":
+        return play_difference(displaylog.kept_lines(stored, True), displaylog.kept_lines(text, True),
+                               ("frame", "tick", "count", "ordered", "set"), 1, 2, (3,))
+    if kind == "commands":
+        try:
+            decoded = interfacelog.decode(text, json.loads(SCHEMA.read_text()))
+        except ValueError as e:
+            return {"status": "failed", "reason": "malformed commands.txt: %s" % e}
+        wanted = stored if stored is not None else interfacelog.INTERFACE_HEADER + "\n"
+        return play_difference(line_items(wanted), line_items(decoded))
+    if stored is None:
+        return {"status": "not_judged"}
+    return play_difference(line_items(stored), line_items(text))
+
+
+def play_verdicts(name: str, dir_fd: int) -> tuple[dict[str, dict], bool]:
+    """(the verdict of each kind of file the core wrote for a scenario, whether it wrote a trace.txt or an events.txt).
+
+    A kind of a file the core did not write is `not_judged`, except the two it must write."""
+    out: dict[str, dict] = {}
+    wrote = False
+    for kind in PLAY_KINDS:
+        try:
+            text = read_play_file(dir_fd, PLAY_FILE[kind])
+        except NotRegular:
+            out[kind] = {"status": "failed", "reason": "%s is not a regular file" % PLAY_FILE[kind]}
+            continue
+        except ValueError as e:
+            out[kind] = {"status": "failed", "reason": str(e)}
+            continue
+        if text is None:
+            out[kind] = ({"status": "failed", "reason": "no %s" % PLAY_FILE[kind]} if kind in PLAY_REQUIRED
+                         else {"status": "not_judged"})
+        else:
+            wrote = wrote or kind in PLAY_REQUIRED
+            out[kind] = play_compare(kind, name, text)
+    return out, wrote
+
+
+def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[str], presentation: list[str], only: bool,
+               game: str, env, workers: int, required: bool = True) -> tuple[dict[str, dict], dict]:
+    """Run the core on the scenarios and judge what it wrote: (the vectors, the group's status).
+
+    A core that has no scenario mode answers every run with nothing, or with an error: when `required` is false (the
+    group was not asked for by name) and no run wrote a trace.txt or an events.txt, the group is `not_judged` and has no vectors.
+
+    The scenarios of `judged` are played first. The ones that need the presentation are played after them, when the core
+    wrote a display digest for one of the first (it plays with the presentation module) or when `only` names them."""
+    vectors: dict[str, dict] = {}
+    by_kind: dict[str, list[str]] = {kind: [] for kind in PLAY_KINDS}
+    played: list[str] = []
+    wrote_any = False
+
+    def play_all(names: list[str]) -> bool:
+        nonlocal wrote_any
+        shown = False
+        with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+            failures = list(pool.map(lambda n: run_play(argv, inputs, n, game, env), names))
+        for name, failure in zip(names, failures):
+            played.append(name)
+            if failure is not None:
+                vectors["play/" + name] = {"status": "failed", "reason": failure}
+                for kind in PLAY_REQUIRED:
+                    by_kind[kind].append("failed")
+                continue
+            verdicts, wrote = play_verdicts(name, fds[name])
+            wrote_any = wrote_any or wrote
+            for kind, v in verdicts.items():
+                if v["status"] == "not_judged":
+                    continue
+                vectors["play/%s/%s" % (name, kind)] = v
+                by_kind[kind].append(v["status"])
+                shown = shown or kind == "display"
+        return shown
+
+    shown = play_all(judged)
+    if presentation and (shown or only):
+        play_all(presentation)
+    if not required and not wrote_any:
+        return {}, {"status": "not_judged", "vectors": 0, "reason": "the core wrote no trace.txt or events.txt for any scenario"}
+    kinds = {kind: {"status": status_of(states), "vectors": len(states)} if states else {"status": "not_judged"}
+             for kind, states in by_kind.items()}
+    states = [s for states in by_kind.values() for s in states]
+    return vectors, {"status": status_of(states) if states else "not_judged", "vectors": len(played), "kinds": kinds}
 
 
 def runtime_layouts() -> dict[str, tuple[list[str], list[str]]]:
@@ -451,14 +740,15 @@ def verdict(calls: list[list[str]], want: list, run: dict) -> dict:
 
 
 NO_GAME_DIR = "the raster group needs the retail game directory: give --game-dir"
+NO_GAME_DIR_PLAY = "the play group needs the retail game directory: give --game-dir"
 
 
 def plan_groups(requested, game_dir) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """(the groups to judge, the groups reported not_judged): a default run leaves raster out without a game directory."""
+    """(the groups to judge, the groups reported not_judged): a default run leaves raster and play out without a game directory."""
     if requested:
         return tuple(requested), ()
     if game_dir is None:
-        return tuple(g for g in GROUPS if g != "raster"), ("raster",)
+        return tuple(g for g in GROUPS if g not in ("raster", "play")), ("raster", "play")
     return GROUPS, ()
 
 
@@ -474,19 +764,31 @@ def dump_where(items: list[str] | None, run: dict | None, want: bytes | None) ->
 
 
 def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=None, jobs: int = 8,
-          game_dir: Path | None = None, skip: tuple[str, ...] = ()) -> dict:
-    """result.json (without `core`) on the stored vectors; `core(inputs)` is the command that runs the core there."""
+          game_dir: Path | None = None, skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",)) -> dict:
+    """result.json (without `core`) on the stored vectors; `core(inputs)` is the command that runs the core there.
+
+    `scenarios` narrows the play group to the scenarios it names. `required` lists the groups the caller asked for by
+    name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`."""
     start = time.time()
     judged = [g for g in JUDGED if g in groups and (g != "raster" or game_dir is not None)]
     data = stored([g for g in JUDGED if g in groups])
+    playing = "play" in groups and game_dir is not None
+    play_required = "play" in required
+    play_names = play_plan(scenarios) if playing else ([], [])
+    for name in (*play_names[0], *play_names[1]):
+        for kind in ("trace", "events", "display", "sound", "ui"):
+            stored_play(name, kind)
     vectors: dict[str, dict] = {}
     group_status: dict[str, dict] = {}
     if scratch is not None:
         scratch.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="coregate-", dir=scratch) as tmp:
+    with tempfile.TemporaryDirectory(prefix="coregate-", dir=scratch) as tmp, contextlib.ExitStack() as stack:
         inputs = Path(tmp) / "inputs"
         (inputs / "runs").mkdir(parents=True)
         make_inputs(inputs, module, "raster" in judged)
+        play_fds = prepare_play(inputs, [*play_names[0], *play_names[1]]) if playing else {}
+        for fd in play_fds.values():
+            stack.callback(os.close, fd)
         if MADE in judged:
             problems = build_made_fixture(inputs / MADE_FIXTURE)
             if problems:
@@ -547,6 +849,12 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
             group_status[g] = {"status": status_of(states), "vectors": len(states)}
         if "raster" in groups and game_dir is None:
             group_status["raster"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR}
+        if "play" in groups and game_dir is None:
+            group_status["play"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR_PLAY}
+        if playing:
+            play_vectors, group_status["play"] = play_group(core(inputs), inputs, play_fds, *play_names, bool(scenarios),
+                                                            str(game_dir), env, jobs, play_required)
+            vectors.update(play_vectors)
         if files_problem is not None:
             group_status["files"] = {"status": "failed", "vectors": 0, "reason": files_problem}
         elif "files" in groups:
@@ -556,9 +864,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
                 inner[fg] = {"status": status_of(states), "vectors": len(states)}
             group_status["files"] = {"status": status_of([s["status"] for s in inner.values()]),
                                      "vectors": sum(s["vectors"] for s in inner.values()), "groups": inner}
-    for g in ("play", *skip):
-        if g == "play" and "play" not in groups:
-            continue
+    for g in skip:
         group_status[g] = {"status": "not_judged"}
     return {
         "format": FORMAT,
@@ -582,7 +888,7 @@ def refused(message: str) -> dict:
 
 
 def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_dir: Path | None = None,
-                    skip: tuple[str, ...] = ()) -> dict:
+                    skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",)) -> dict:
     """result.json for a submitted core, run in a sandbox of the clean-room image, with `game_dir` mounted read-only."""
     sys.path.insert(0, str(ROOT / "tools" / "cleanroom"))
     import coresandbox
@@ -602,10 +908,11 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_d
         exe.write_bytes(data)
         exe.chmod(0o755)
         try:
-            mounted = game_dir if "raster" in groups else None
+            mounted = game_dir if "raster" in groups or "play" in groups else None
             with coresandbox.Sandbox(image, share, game_dir=mounted) as box:
                 result = judge(lambda inputs: [*box.prefix(), "/bin/sh", "-c", 'cd "$0" && exec "$@"', str(inputs),
-                                               str(exe)], module, groups, scratch=share, game_dir=box.core_game_dir, skip=skip)
+                                               str(exe)], module, groups, scratch=share, game_dir=box.core_game_dir, skip=skip,
+                               scenarios=scenarios, required=required)
         except coresandbox.SandboxRefused as e:
             return {**refused("the sandbox could not start: %s" % e), "core": about}
     finally:
@@ -738,9 +1045,12 @@ def report(result: dict, out: Path) -> int:
         return 2
     for g, s in result["groups"].items():
         print("%-10s %s" % (g, s["status"]))
+        for kind, k in s.get("kinds", {}).items():
+            print("  %-8s %s" % (kind, k["status"]))
     for name, v in result["vectors"].items():
         if v["status"] != "equal":
-            print("  %s: %s %s" % (name, v["status"], v.get("line", v.get("reason", ""))))
+            print("  %s: %s %s" % (name, v["status"], " ".join(
+                "%s %s" % (key, v[key]) for key in ("tick", "line", "field", "reason") if key in v)))
     print("coregate: %s, result in %s" % (result["verdict"], out / "result.json"))
     return 0 if result["verdict"] == "equal" else 1
 
@@ -853,7 +1163,8 @@ def main() -> None:
     parser.add_argument("--sandbox", type=Path, metavar="IMAGE")
     parser.add_argument("--trusted", action="store_true")
     parser.add_argument("--group", action="append", choices=GROUPS)
-    parser.add_argument("--game-dir", type=Path, help="the retail game directory the raster group draws with")
+    parser.add_argument("--game-dir", type=Path, help="the retail game directory the raster and play groups run with")
+    parser.add_argument("--scenario", action="append", default=[], metavar="NAME", help="play only this scenario of the play group (repeatable)")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "core-gate")
     parser.add_argument("--check-frozen", action="store_true")
     parser.add_argument("--base", metavar="REF")
@@ -864,6 +1175,8 @@ def main() -> None:
         sys.exit(check_frozen(args.base))
     if args.base:
         parser.error("--base goes with --check-frozen")
+    if args.scenario and args.group and "play" not in args.group:
+        parser.error("--scenario goes with the play group")
     game_dir = args.game_dir.resolve() if args.game_dir else None
     groups, skip = plan_groups(args.group, game_dir)
     os.environ.setdefault("WINEDEBUG", "-all")
@@ -872,11 +1185,13 @@ def main() -> None:
             if args.core or args.sandbox or args.module:
                 parser.error("--trusted runs the in-repo engine and takes no CORE, --sandbox or --module")
             with wineserver.persistent(["wine"]):
-                result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip)
+                result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip, scenarios=tuple(args.scenario),
+                              required=tuple(args.group or ()))
         else:
             if not (args.core and args.sandbox and args.module):
                 parser.error("a core runs only in the sandbox: give CORE, --sandbox IMAGE and --module MODULE.wasm")
-            result = judge_submitted(args.core.resolve(), args.module.resolve(), args.sandbox.resolve(), groups, game_dir, skip)
+            result = judge_submitted(args.core.resolve(), args.module.resolve(), args.sandbox.resolve(), groups, game_dir, skip,
+                                      tuple(args.scenario), tuple(args.group or ()))
     except CouldNotRun as e:
         print(e, file=sys.stderr)
         sys.exit(2)

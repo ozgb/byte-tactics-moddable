@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-11T09:43:06+00:00",
- "interfaces": 191,
+ "generated": "2026-12-11T10:45:06+00:00",
+ "interfaces": 192,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 97,
-   "total": 98
+   "total": 99
   },
   "180": {
    "done": 56,
@@ -1078,13 +1078,6 @@
   ]
  },
  "kit_loose": [
-  {
-   "number": 1690,
-   "title": "Scenarios: Show the frontend rules no recording reaches",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1690",
-   "claimed": true,
-   "blocked_by": []
-  },
   {
    "number": 1692,
    "title": "Spec: Amend the battle, interface and sound specs for four scenarios",

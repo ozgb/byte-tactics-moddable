@@ -1641,7 +1641,7 @@ A WebAssembly memory has no read-only pages, so nothing traps a write to the reg
 
 The load data changes during play in two cases, and in no other.
 
-- **`UNITS_RELOAD_TYPE`** (`docs/units-interface.md`, section 5). The owner applies it whole, inside its own `Apply`: it
+- **`UNITS_RELOAD_TYPE`** (the event of `interfaces/units.h`). The owner applies it whole, inside its own `Apply`: it
   kills the units of the type, reads the unit's definition again from its file, and loads the type's other data again
   (the compiled script, through the module that owns scripts' data; the model is kept). Where the data of the type lives
   in another module (the corpse feature types the definition names, `features.FindOrLoadFeatureType`), it calls that
@@ -1675,4 +1675,5 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
 `docs/core-gate.md`, "The scenario mode" and "What judges a load", states it. In short: a core that plays a match is
 judged by its traces (the tick-1 row hashes what the load leaves in the block), and a module by a recorded load of its
 subsystem: the block it writes, its imports in order, its `Emit` payloads, its draws and its results, never the
-region's bytes and never `LoadAlloc`'s addresses.
+region's bytes and never `LoadAlloc`'s addresses. The in-repo host does not yet implement `LoadAlloc` or the reseal after
+a reload, and no `host` group vector exercises them or the seal; #1719 adds all three.

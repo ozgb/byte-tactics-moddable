@@ -72,6 +72,17 @@ FORMAT = 2
 RNG_FIELDS = ["rng.main", "rng.load", "rng.seed"]
 RNG_CALLS = {"GameRand", "RandomInt"}
 SIZES = {"i32": 4, "u32": 4, "u16": 2, "f32": 4, "u8": 1, "i16": 2, "f64": 8}
+
+
+def elem_size(elem) -> int:
+    """The size in bytes of an `elem` of a byte buffer: a key of SIZES, or a number of bytes (a struct of a fixed size)."""
+    return elem if isinstance(elem, int) else SIZES[elem]
+
+
+def valid_elem(elem) -> bool:
+    return elem in SIZES if isinstance(elem, str) else isinstance(elem, int) and not isinstance(elem, bool) and elem > 0
+
+
 BLOCK_KINDS = {"field_read": "r", "field_write": "w", "global_read": "r", "global_write": "w", "global_maybe_written": "rw"}
 OBJECT_KINDS = {"field_read": "r", "field_write": "w", "field_maybe_written": "rw"}
 FIELD_KINDS = {"i32": "I32", "u32": "U32", "u16": "U16", "i16": "I16", "f32": "F32", "point16": "POINT16", "string": "STRING",
@@ -1509,7 +1520,7 @@ def vector_type(ctype: str) -> str:
 
 def length_parts(a: dict, i: int) -> tuple[list[str], str]:
     """The statements and the C++ expression of the byte length of argument i: another argument, or a path through Game, times `elem`."""
-    scale = SIZES[a["elem"]] if a.get("elem") else 1
+    scale = elem_size(a["elem"]) if a.get("elem") else 1
     if not STATE_PATH.match(str(a["length"])):
         base = "a%d" % a["lengthIndex"]
         return [], base if scale == 1 else "(%s * %d)" % (base, scale)
@@ -1710,10 +1721,10 @@ def check_length(where: str, a: dict, label: str, args: list[dict], errors: list
         errors.append("%s: %s needs a `length` that names another argument or a path through Game" % (where, label))
     elif args[names.index(length)]["type"] not in INTEGER_ARGS:
         errors.append("%s: the length %s of %s is no integer" % (where, length, a["name"]))
-    if "elem" in a and a["elem"] not in SIZES:
-        errors.append("%s: the `elem` of %s is one of %s" % (where, label, ", ".join(sorted(SIZES))))
-    if "resultElem" in a and (a["mode"] != "bytes-out" or a["resultElem"] not in SIZES):
-        errors.append("%s: `resultElem` of %s is on a bytes-out argument and is one of %s" % (where, label, ", ".join(sorted(SIZES))))
+    if "elem" in a and not valid_elem(a["elem"]):
+        errors.append("%s: the `elem` of %s is one of %s, or a number of bytes" % (where, label, ", ".join(sorted(SIZES))))
+    if "resultElem" in a and (a["mode"] != "bytes-out" or not valid_elem(a["resultElem"])):
+        errors.append("%s: `resultElem` of %s is on a bytes-out argument and is one of %s, or a number of bytes" % (where, label, ", ".join(sorted(SIZES))))
 
 
 def check_event_extras(where: str, label: str, a: dict, table: dict, kinds: dict) -> list[str]:
@@ -3357,7 +3368,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
                 decl, count, most, size = view["args"][i]["parts"]
                 L.append('        { %s ImportOutBytes(line, "%s", a%d, %s * %d, %s * %d); }' % (" ".join(decl), a["line"], i, count, size, most, size))
             elif a["mode"] == "bytes-out":
-                L.append('        ImportOutBytes(line, "%s", a%d, (int)result%s, %s);' % (a["line"], i, " * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "", length_parts(a, i)[1]))
+                L.append('        ImportOutBytes(line, "%s", a%d, (int)result%s, %s);' % (a["line"], i, " * %d" % elem_size(a["resultElem"]) if a.get("resultElem") else "", length_parts(a, i)[1]))
                 if "idsOf" in a:
                     L.append('        ImportOutUnitIds(line, a%d, (int)result, a%d, SUB_%s, kReplayReachFields + %d, %d);' % (i, a["lengthIndex"], upper(a["importer"]), a["reachFirst"], a["reachCount"]))
             elif is_scalar_out(a):
@@ -3557,7 +3568,7 @@ def arg_out(a: dict, i: int, phase: str, objects: dict, slot: bool = False) -> l
         if phase == "i":
             return ["ImportPending(line);"]
         if phase == "o":
-            count = "(int)result" + (" * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "")
+            count = "(int)result" + (" * %d" % elem_size(a["resultElem"]) if a.get("resultElem") else "")
             return ['ArgOutBytes(s_tail, "%s", %s, %s, %s);' % (line, var, count, length_parts(a, i)[1])]
     elif mode == "scratch":
         if phase == "i":
@@ -3967,12 +3978,12 @@ def runner(sub: str, slot: str, s: dict, target: str | None = None) -> list[str]
         elif m == "bytes-out":
             g = "g_bytes_%s_%s_%d" % (sub, slot, i)
             size = s["args"][a["lengthIndex"]]
-            scale = " * %d" % SIZES[a["elem"]] if a.get("elem") else ""
+            scale = " * %d" % elem_size(a["elem"]) if a.get("elem") else ""
             head += ["unsigned char* %s;" % g, "int %s_length;" % g]
             L.append('    %s_length = ArgScalar<int>("%s")%s;' % (g, size["line"], scale))
             L.append("    free(%s);\n    %s = (unsigned char*)calloc(%s_length > 0 ? %s_length : 1, 1);" % (g, g, g, g))
             closing.append(line + " ")
-            after.append('    CompareBytes("%s", %s, (int)g_result_%s_%s%s, %s_length);' % (line, g, sub, slot, " * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "", g))
+            after.append('    CompareBytes("%s", %s, (int)g_result_%s_%s%s, %s_length);' % (line, g, sub, slot, " * %d" % elem_size(a["resultElem"]) if a.get("resultElem") else "", g))
             call.append("(%s)%s" % (t, g))
         elif m == "units-buffer":
             g = "g_units_%s_%s_%d" % (sub, slot, i)

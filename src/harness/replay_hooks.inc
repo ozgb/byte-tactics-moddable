@@ -1868,6 +1868,39 @@ void __stdcall RecUnitsUpdateAllUnits()
     }
 }
 
+void __stdcall RecUnitsAllocateUnitMemory()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_UNITS_ALLOCATEUNITMEMORY, SUB_UNITS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_units->AllocateUnitMemory();
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecUnitsLoadUnitTypes()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_UNITS_LOADUNITTYPES, SUB_UNITS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_units->LoadUnitTypes();
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecUnitsLoadDownloadMenus()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_UNITS_LOADDOWNLOADMENUS, SUB_UNITS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_units->LoadDownloadMenus();
+    if (scope.Open()) {
+    }
+}
+
 void __stdcall RecUnitsInitUnitCategories()
 {
     ReplayRoots roots;
@@ -2352,6 +2385,21 @@ void __stdcall RecUnitsUnitRefSetValue(UnitRef* a0, OrderBase* a1)
     }
     if (scope.Open()) {
     }
+}
+
+int __stdcall RecUnitsGetMovementLimits(MapMoveLimits* a0, int a1)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_UNITS_GETMOVEMENTLIMITS, SUB_UNITS, roots);
+    if (scope.Open()) {
+        ArgValue(s_call, "capacity", a1);
+    }
+    int result = s_inner_units->GetMovementLimits(a0, a1);
+    if (scope.Open()) {
+        ArgOutBytes(s_tail, "out", a0, (int)result * 16, (a1 * 16));
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
 }
 
 int __stdcall RecPlayersApply(const PlayersEventHeader* a0, unsigned int a1)
@@ -5042,6 +5090,29 @@ void __stdcall RecNetworkSendUnitStates(Player* a0)
     }
 }
 
+unsigned short __stdcall RecFeaturesFindOrLoadFeatureType(const char* a0)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_FINDORLOADFEATURETYPE, SUB_FEATURES, roots, false);
+    if (scope.Open()) {
+        ArgValue(s_call, "name", (const char*)a0);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.FindOrLoadFeatureType");
+        ImportValue(line, (const char*)a0);
+    }
+    unsigned short result = s_inner_features->FindOrLoadFeatureType(a0);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
+}
+
 void __stdcall RecAiLoadProfiles()
 {
     ReplayRoots roots;
@@ -5230,6 +5301,32 @@ void __stdcall RecScriptsDeleteScript(CobScript* a0)
     }
     if (scope.Open()) {
     }
+}
+
+int __stdcall RecScriptsLoadScript(UnitDef* a0, const char* a1)
+{
+    ReplayRoots roots;
+    roots.Add(ROK_UNITDEF, a0);
+    SlotScope scope(RSL_SCRIPTS_LOADSCRIPT, SUB_SCRIPTS, roots, false);
+    if (scope.Open()) {
+        ArgObject(s_call, "type", ROK_UNITDEF, a0);
+        ArgValue(s_call, "name", (const char*)a1);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i scripts.LoadScript");
+        ImportObject(line, ROK_UNITDEF, a0);
+        ImportValue(line, (const char*)a1);
+    }
+    int result = s_inner_scripts->LoadScript(a0, a1);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
 }
 
 void __stdcall RecMovementApplyPathEvent(const PathfindingEventHeader* a0, unsigned int a1, const PathPoint* a2)
@@ -6379,6 +6476,12 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_NETWORK_SENDUNITSTATES)
             return true;
+        if (slot == RSL_WEAPONS_FINDWEAPONBYNAME)
+            return true;
+        if (slot == RSL_SCRIPTS_LOADSCRIPT)
+            return true;
+        if (slot == RSL_FEATURES_FINDORLOADFEATURETYPE)
+            return true;
         return false;
     case SUB_PLAYERS:
         if (slot == RSL_MISSION_GETGAMETYPE)
@@ -6648,7 +6751,7 @@ void HookSeams(const bool* on)
         s_rec_weapons.UpdateExplosions = RecWeaponsUpdateExplosions;
     if (on[SUB_WEAPONS] || on[SUB_UNITS])
         s_rec_weapons.UpdateUnitWeapons = RecWeaponsUpdateUnitWeapons;
-    if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS])
+    if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS] || on[SUB_UNITS])
         s_rec_weapons.FindWeaponByName = RecWeaponsFindWeaponByName;
     if (on[SUB_WEAPONS] || on[SUB_TARGETING] || on[SUB_ORDERS])
         s_rec_weapons.GetWeaponRange = RecWeaponsGetWeaponRange;
@@ -6743,6 +6846,12 @@ void HookSeams(const bool* on)
     if (on[SUB_UNITS])
         s_rec_units.UpdateAllUnits = RecUnitsUpdateAllUnits;
     if (on[SUB_UNITS])
+        s_rec_units.AllocateUnitMemory = RecUnitsAllocateUnitMemory;
+    if (on[SUB_UNITS])
+        s_rec_units.LoadUnitTypes = RecUnitsLoadUnitTypes;
+    if (on[SUB_UNITS])
+        s_rec_units.LoadDownloadMenus = RecUnitsLoadDownloadMenus;
+    if (on[SUB_UNITS])
         s_rec_units.InitUnitCategories = RecUnitsInitUnitCategories;
     if (on[SUB_UNITS])
         s_rec_units.KillUnit = RecUnitsKillUnit;
@@ -6786,6 +6895,8 @@ void HookSeams(const bool* on)
         s_rec_units.UnitRefGet = RecUnitsUnitRefGet;
     if (on[SUB_UNITS] || on[SUB_ORDERS])
         s_rec_units.UnitRefSetValue = RecUnitsUnitRefSetValue;
+    if (on[SUB_UNITS])
+        s_rec_units.GetMovementLimits = RecUnitsGetMovementLimits;
     if (on[SUB_PLAYERS] || any)
         s_rec_players.Apply = RecPlayersApply;
     if (on[SUB_PLAYERS])
@@ -7074,6 +7185,8 @@ void HookSeams(const bool* on)
         s_rec_network.BroadcastPlayerEconomy = RecNetworkBroadcastPlayerEconomy;
     if (on[SUB_NETWORK] || on[SUB_UNITS])
         s_rec_network.SendUnitStates = RecNetworkSendUnitStates;
+    if (on[SUB_UNITS])
+        s_rec_features.FindOrLoadFeatureType = RecFeaturesFindOrLoadFeatureType;
     if (on[SUB_PLAYERS])
         s_rec_ai.LoadProfiles = RecAiLoadProfiles;
     if (on[SUB_ORDERS] || on[SUB_MOVEMENT])
@@ -7090,6 +7203,8 @@ void HookSeams(const bool* on)
         s_rec_scripts.ObjectStateSize = RecScriptsObjectStateSize;
     if (on[SUB_UNITS])
         s_rec_scripts.DeleteScript = RecScriptsDeleteScript;
+    if (on[SUB_UNITS])
+        s_rec_scripts.LoadScript = RecScriptsLoadScript;
     if (on[SUB_PLAYERS])
         s_rec_movement.ApplyPathEvent = RecMovementApplyPathEvent;
     if (on[SUB_ORDERS])

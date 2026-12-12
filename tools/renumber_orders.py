@@ -1,4 +1,4 @@
-"""Writes a copy of an orders recording whose order table is renumbered, with every order kind it holds renumbered to match.
+"""Writes a copy of an orders recording whose order table is renumbered, with every order kind it holds renumbered to match. The copy has no load call: the table the load call writes is read by its first call.
 
     uv run tools/renumber_orders.py            # writes tests/replay/orders/mission-passes-z-renumbered.txt
     uv run tools/renumber_orders.py --check    # exit 1 when that file is not what the tool writes
@@ -45,8 +45,19 @@ def added(names: list[str], to: list[int], entries: dict) -> dict:
     return lines
 
 
-def renumber(text: str) -> str:
+def fold_load(text: str) -> str:
+    """The source recording without its load call: the order table it writes is read by the first call that follows, as a module that builds its own table is not judged on a table of entries it did not register."""
     lines = text.split("\n")
+    head = [i for i, line in enumerate(lines) if line == "call 0 RegisterAllOrderTypes"]
+    if len(head) != 1:
+        return text
+    end = next(i for i in range(head[0] + 1, len(lines)) if lines[i].startswith("call "))
+    table = ["  r " + line[4:] for line in lines[head[0]:end] if line.startswith("  w SimGlobals.g_missionOrderTableVec")]
+    return "\n".join(lines[:head[0]] + [lines[end]] + table + lines[end + 1:])
+
+
+def renumber(text: str) -> str:
+    lines = fold_load(text).split("\n")
     out = []
     count = None
     i = 0

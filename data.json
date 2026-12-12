@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T10:23:09+00:00",
+ "generated": "2026-12-12T11:25:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 99
   },
   "180": {
-   "done": 64,
+   "done": 65,
    "total": 74
   }
  },
@@ -1026,7 +1026,7 @@
    "spec": "done",
    "spec_pin": 195,
    "impl": "built",
-   "active": false,
+   "active": true,
    "issue": {
     "number": 1291,
     "title": "Spec: Write the host display, audio and input spec for btm",
@@ -1035,6 +1035,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 137,
+     "title": "Update: Settle the unreached cases of 7.8",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/137",
+     "live": true
+    },
     {
      "number": 126,
      "title": "Update: Draw structures with the options off",
@@ -1054,13 +1061,6 @@
      "title": "Docs: Pin host-display to v168 and add r",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/114",
-     "live": false
-    },
-    {
-     "number": 85,
-     "title": "Docs: Host display spec for kit v97",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/85",
      "live": false
     }
    ],
@@ -1100,10 +1100,10 @@
  },
  "kit_loose": [
   {
-   "number": 1725,
-   "title": "Fix: Keep a captured quad whole across a flush",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1725",
-   "claimed": true,
+   "number": 1733,
+   "title": "Add: Vectors for a presentation pass past the capture buffer",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1733",
+   "claimed": false,
    "blocked_by": []
   }
  ]

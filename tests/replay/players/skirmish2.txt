@@ -8,43 +8,329 @@ call 0 Init
   a region 3296912
   a size 84
   w region [84] 0:ffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-call 29 UpdatePlayerHead
-  r region 4:1e 8:1e
+call 0 InitPlayers
+  r Game.width 224
+  r Game.height 102
   r Player#0.active 1
+  r Player#0.flags 0
   r Player#0.type 2
+  r Player#0.exploredSize 0
+  r Player#0.explored null
+  r Player#0.econ null
   r Player#0.index 0
   r Player#1.active 1
+  r Player#1.flags 0
   r Player#1.type 2
+  r Player#1.exploredSize 0
+  r Player#1.explored null
+  r Player#1.econ null
   r Player#1.index 1
   r Player#2.active 0
+  r Player#2.flags 0
   r Player#2.type 0
+  r Player#2.exploredSize 0
+  r Player#2.explored null
+  r Player#2.econ null
   r Player#2.index 10
   r Player#3.active 0
+  r Player#3.flags 0
   r Player#3.type 0
+  r Player#3.exploredSize 0
+  r Player#3.explored null
+  r Player#3.econ null
   r Player#3.index 10
   r Player#4.active 0
+  r Player#4.flags 0
   r Player#4.type 0
+  r Player#4.exploredSize 0
+  r Player#4.explored null
+  r Player#4.econ null
   r Player#4.index 10
   r Player#5.active 0
+  r Player#5.flags 0
   r Player#5.type 0
+  r Player#5.exploredSize 0
+  r Player#5.explored null
+  r Player#5.econ null
   r Player#5.index 10
   r Player#6.active 0
+  r Player#6.flags 0
   r Player#6.type 0
+  r Player#6.exploredSize 0
+  r Player#6.explored null
+  r Player#6.econ null
   r Player#6.index 10
   r Player#7.active 0
+  r Player#7.flags 0
   r Player#7.type 0
+  r Player#7.exploredSize 0
+  r Player#7.explored null
+  r Player#7.econ null
   r Player#7.index 10
   r Player#8.active 0
+  r Player#8.flags 0
   r Player#8.type 0
+  r Player#8.exploredSize 0
+  r Player#8.explored null
+  r Player#8.econ null
   r Player#8.index 10
   r Player#9.active 0
+  r Player#9.flags 0
   r Player#9.type 0
+  r Player#9.exploredSize 0
+  r Player#9.explored null
+  r Player#9.econ null
   r Player#9.index 10
+  i services.SimAlloc 52 = alloc#1
+  i services.Emit (0,0,null) 12
+  i services.SimAlloc 5712 = alloc#2
+  i ai.CreateSquads Player#0
+  i ai.CreateSquadManager Player#0
+  i ai.CreatePlayerAI 0
+  i los_radar.CreateUnitIndex 0
+  i units.CreateFactoryIndex 0
+  i services.SimAlloc 52 = alloc#3
+  o rng.seed 0x23c8a8eb
+  i services.Emit (0,1,null) 12
+  i services.SimAlloc 5712 = alloc#4
+  i ai.CreateSquads Player#1
+  i ai.CreateSquadManager Player#1
+  i ai.CreatePlayerAI 1
+  i los_radar.CreateUnitIndex 1
+  i units.CreateFactoryIndex 1
+  i ai.LoadProfiles
+  f "ai\\default.txt" 16092 a611ffe0bb9be4fa781ce9df40a7e55a4bb785f2c7449070178549197ce68ddf
+  w Player#0.energyIncome f32:0x00000000
+  w Player#0.energyUsage f32:0x00000000
+  w Player#0.energyCapacity f32:0x00000000
+  w Player#0.metalIncome f32:0x00000000
+  w Player#0.metalUsage f32:0x00000000
+  w Player#0.metalCapacity f32:0x00000000
+  w Player#0.totalEnergyProduced f64:0x0000000000000000
+  w Player#0.totalMetalProduced f64:0x0000000000000000
+  w Player#0.totalEnergyConsumed f64:0x0000000000000000
+  w Player#0.totalMetalConsumed f64:0x0000000000000000
+  w Player#0.energyWasted f64:0x0000000000000000
+  w Player#0.metalWasted f64:0x0000000000000000
+  w Player#0.shareMetal f32:0x00000000
+  w Player#0.shareEnergy f32:0x00000000
+  w Player#0.exploredSize 5712
+  w Player#0.explored [5712]
+  w Player#0.exploredWidth 112
+  w Player#0.exploredHeight 51
+  w Player#0.econ UnitResources#1
+  w Player#0.energy f32:0x00000000
+  w Player#0.metal f32:0x00000000
+  w Player#0.kills 0
+  w Player#0.losses 0
+  w Player#0.commanderKills 0
+  w Player#0.commanderLosses 0
+  w Player#1.energyIncome f32:0x00000000
+  w Player#1.energyUsage f32:0x00000000
+  w Player#1.energyCapacity f32:0x00000000
+  w Player#1.metalIncome f32:0x00000000
+  w Player#1.metalUsage f32:0x00000000
+  w Player#1.metalCapacity f32:0x00000000
+  w Player#1.totalEnergyProduced f64:0x0000000000000000
+  w Player#1.totalMetalProduced f64:0x0000000000000000
+  w Player#1.totalEnergyConsumed f64:0x0000000000000000
+  w Player#1.totalMetalConsumed f64:0x0000000000000000
+  w Player#1.energyWasted f64:0x0000000000000000
+  w Player#1.metalWasted f64:0x0000000000000000
+  w Player#1.shareMetal f32:0x00000000
+  w Player#1.shareEnergy f32:0x00000000
+  w Player#1.exploredSize 5712
+  w Player#1.explored [5712]
+  w Player#1.exploredWidth 112
+  w Player#1.exploredHeight 51
+  w Player#1.econ UnitResources#2
+  w Player#1.energy f32:0x00000000
+  w Player#1.metal f32:0x00000000
+  w Player#1.kills 0
+  w Player#1.losses 0
+  w Player#1.commanderKills 0
+  w Player#1.commanderLosses 0
+  w Player#2.energyIncome f32:0x00000000
+  w Player#2.energyUsage f32:0x00000000
+  w Player#2.energyCapacity f32:0x00000000
+  w Player#2.metalIncome f32:0x00000000
+  w Player#2.metalUsage f32:0x00000000
+  w Player#2.metalCapacity f32:0x00000000
+  w Player#2.totalEnergyProduced f64:0x0000000000000000
+  w Player#2.totalMetalProduced f64:0x0000000000000000
+  w Player#2.totalEnergyConsumed f64:0x0000000000000000
+  w Player#2.totalMetalConsumed f64:0x0000000000000000
+  w Player#2.energyWasted f64:0x0000000000000000
+  w Player#2.metalWasted f64:0x0000000000000000
+  w Player#2.shareMetal f32:0x00000000
+  w Player#2.shareEnergy f32:0x00000000
+  w Player#2.exploredWidth 0
+  w Player#2.exploredHeight 0
+  w Player#2.energy f32:0x00000000
+  w Player#2.metal f32:0x00000000
+  w Player#2.kills 0
+  w Player#2.losses 0
+  w Player#2.commanderKills 0
+  w Player#2.commanderLosses 0
+  w Player#3.energyIncome f32:0x00000000
+  w Player#3.energyUsage f32:0x00000000
+  w Player#3.energyCapacity f32:0x00000000
+  w Player#3.metalIncome f32:0x00000000
+  w Player#3.metalUsage f32:0x00000000
+  w Player#3.metalCapacity f32:0x00000000
+  w Player#3.totalEnergyProduced f64:0x0000000000000000
+  w Player#3.totalMetalProduced f64:0x0000000000000000
+  w Player#3.totalEnergyConsumed f64:0x0000000000000000
+  w Player#3.totalMetalConsumed f64:0x0000000000000000
+  w Player#3.energyWasted f64:0x0000000000000000
+  w Player#3.metalWasted f64:0x0000000000000000
+  w Player#3.shareMetal f32:0x00000000
+  w Player#3.shareEnergy f32:0x00000000
+  w Player#3.exploredWidth 0
+  w Player#3.exploredHeight 0
+  w Player#3.energy f32:0x00000000
+  w Player#3.metal f32:0x00000000
+  w Player#3.kills 0
+  w Player#3.losses 0
+  w Player#3.commanderKills 0
+  w Player#3.commanderLosses 0
+  w Player#4.energyIncome f32:0x00000000
+  w Player#4.energyUsage f32:0x00000000
+  w Player#4.energyCapacity f32:0x00000000
+  w Player#4.metalIncome f32:0x00000000
+  w Player#4.metalUsage f32:0x00000000
+  w Player#4.metalCapacity f32:0x00000000
+  w Player#4.totalEnergyProduced f64:0x0000000000000000
+  w Player#4.totalMetalProduced f64:0x0000000000000000
+  w Player#4.totalEnergyConsumed f64:0x0000000000000000
+  w Player#4.totalMetalConsumed f64:0x0000000000000000
+  w Player#4.energyWasted f64:0x0000000000000000
+  w Player#4.metalWasted f64:0x0000000000000000
+  w Player#4.shareMetal f32:0x00000000
+  w Player#4.shareEnergy f32:0x00000000
+  w Player#4.exploredWidth 0
+  w Player#4.exploredHeight 0
+  w Player#4.energy f32:0x00000000
+  w Player#4.metal f32:0x00000000
+  w Player#4.kills 0
+  w Player#4.losses 0
+  w Player#4.commanderKills 0
+  w Player#4.commanderLosses 0
+  w Player#5.energyIncome f32:0x00000000
+  w Player#5.energyUsage f32:0x00000000
+  w Player#5.energyCapacity f32:0x00000000
+  w Player#5.metalIncome f32:0x00000000
+  w Player#5.metalUsage f32:0x00000000
+  w Player#5.metalCapacity f32:0x00000000
+  w Player#5.totalEnergyProduced f64:0x0000000000000000
+  w Player#5.totalMetalProduced f64:0x0000000000000000
+  w Player#5.totalEnergyConsumed f64:0x0000000000000000
+  w Player#5.totalMetalConsumed f64:0x0000000000000000
+  w Player#5.energyWasted f64:0x0000000000000000
+  w Player#5.metalWasted f64:0x0000000000000000
+  w Player#5.shareMetal f32:0x00000000
+  w Player#5.shareEnergy f32:0x00000000
+  w Player#5.exploredWidth 0
+  w Player#5.exploredHeight 0
+  w Player#5.energy f32:0x00000000
+  w Player#5.metal f32:0x00000000
+  w Player#5.kills 0
+  w Player#5.losses 0
+  w Player#5.commanderKills 0
+  w Player#5.commanderLosses 0
+  w Player#6.energyIncome f32:0x00000000
+  w Player#6.energyUsage f32:0x00000000
+  w Player#6.energyCapacity f32:0x00000000
+  w Player#6.metalIncome f32:0x00000000
+  w Player#6.metalUsage f32:0x00000000
+  w Player#6.metalCapacity f32:0x00000000
+  w Player#6.totalEnergyProduced f64:0x0000000000000000
+  w Player#6.totalMetalProduced f64:0x0000000000000000
+  w Player#6.totalEnergyConsumed f64:0x0000000000000000
+  w Player#6.totalMetalConsumed f64:0x0000000000000000
+  w Player#6.energyWasted f64:0x0000000000000000
+  w Player#6.metalWasted f64:0x0000000000000000
+  w Player#6.shareMetal f32:0x00000000
+  w Player#6.shareEnergy f32:0x00000000
+  w Player#6.exploredWidth 0
+  w Player#6.exploredHeight 0
+  w Player#6.energy f32:0x00000000
+  w Player#6.metal f32:0x00000000
+  w Player#6.kills 0
+  w Player#6.losses 0
+  w Player#6.commanderKills 0
+  w Player#6.commanderLosses 0
+  w Player#7.energyIncome f32:0x00000000
+  w Player#7.energyUsage f32:0x00000000
+  w Player#7.energyCapacity f32:0x00000000
+  w Player#7.metalIncome f32:0x00000000
+  w Player#7.metalUsage f32:0x00000000
+  w Player#7.metalCapacity f32:0x00000000
+  w Player#7.totalEnergyProduced f64:0x0000000000000000
+  w Player#7.totalMetalProduced f64:0x0000000000000000
+  w Player#7.totalEnergyConsumed f64:0x0000000000000000
+  w Player#7.totalMetalConsumed f64:0x0000000000000000
+  w Player#7.energyWasted f64:0x0000000000000000
+  w Player#7.metalWasted f64:0x0000000000000000
+  w Player#7.shareMetal f32:0x00000000
+  w Player#7.shareEnergy f32:0x00000000
+  w Player#7.exploredWidth 0
+  w Player#7.exploredHeight 0
+  w Player#7.energy f32:0x00000000
+  w Player#7.metal f32:0x00000000
+  w Player#7.kills 0
+  w Player#7.losses 0
+  w Player#7.commanderKills 0
+  w Player#7.commanderLosses 0
+  w Player#8.energyIncome f32:0x00000000
+  w Player#8.energyUsage f32:0x00000000
+  w Player#8.energyCapacity f32:0x00000000
+  w Player#8.metalIncome f32:0x00000000
+  w Player#8.metalUsage f32:0x00000000
+  w Player#8.metalCapacity f32:0x00000000
+  w Player#8.totalEnergyProduced f64:0x0000000000000000
+  w Player#8.totalMetalProduced f64:0x0000000000000000
+  w Player#8.totalEnergyConsumed f64:0x0000000000000000
+  w Player#8.totalMetalConsumed f64:0x0000000000000000
+  w Player#8.energyWasted f64:0x0000000000000000
+  w Player#8.metalWasted f64:0x0000000000000000
+  w Player#8.shareMetal f32:0x00000000
+  w Player#8.shareEnergy f32:0x00000000
+  w Player#8.exploredWidth 0
+  w Player#8.exploredHeight 0
+  w Player#8.energy f32:0x00000000
+  w Player#8.metal f32:0x00000000
+  w Player#8.kills 0
+  w Player#8.losses 0
+  w Player#8.commanderKills 0
+  w Player#8.commanderLosses 0
+  w Player#9.energyIncome f32:0x00000000
+  w Player#9.energyUsage f32:0x00000000
+  w Player#9.energyCapacity f32:0x00000000
+  w Player#9.metalIncome f32:0x00000000
+  w Player#9.metalUsage f32:0x00000000
+  w Player#9.metalCapacity f32:0x00000000
+  w Player#9.totalEnergyProduced f64:0x0000000000000000
+  w Player#9.totalMetalProduced f64:0x0000000000000000
+  w Player#9.totalEnergyConsumed f64:0x0000000000000000
+  w Player#9.totalMetalConsumed f64:0x0000000000000000
+  w Player#9.energyWasted f64:0x0000000000000000
+  w Player#9.metalWasted f64:0x0000000000000000
+  w Player#9.shareMetal f32:0x00000000
+  w Player#9.shareEnergy f32:0x00000000
+  w Player#9.exploredWidth 0
+  w Player#9.exploredHeight 0
+  w Player#9.energy f32:0x00000000
+  w Player#9.metal f32:0x00000000
+  w Player#9.kills 0
+  w Player#9.losses 0
+  w Player#9.commanderKills 0
+  w Player#9.commanderLosses 0
+call 29 UpdatePlayerHead
+  r region 4:1e 8:1e
   a player 0
   o result 1
 call 29 UpdatePlayerBody
-  r Game.width 224
-  r Game.height 102
   r Game.seaLevel 0
   r Game.mapFlags 15
   r Game.localPlayer 0
@@ -119,7 +405,6 @@ call 29 UpdatePlayerBody
   r Player#2.energyStorageBonus f32:0x00000000
   r Player#2.metalStorageBonus f32:0x00000000
   r Player#2.info PlayerInfo#3
-  r Player#2.flags 0
   r Player#2.unitCount 0
   r Player#2.unitsCreated 0
   r Player#2.allied x:0000010000000000000000
@@ -130,7 +415,6 @@ call 29 UpdatePlayerBody
   r Player#3.energyStorageBonus f32:0x00000000
   r Player#3.metalStorageBonus f32:0x00000000
   r Player#3.info PlayerInfo#4
-  r Player#3.flags 0
   r Player#3.unitCount 0
   r Player#3.unitsCreated 0
   r Player#3.allied x:0000000100000000000000
@@ -141,7 +425,6 @@ call 29 UpdatePlayerBody
   r Player#4.energyStorageBonus f32:0x00000000
   r Player#4.metalStorageBonus f32:0x00000000
   r Player#4.info PlayerInfo#5
-  r Player#4.flags 0
   r Player#4.unitCount 0
   r Player#4.unitsCreated 0
   r Player#4.allied x:0000000001000000000000
@@ -152,7 +435,6 @@ call 29 UpdatePlayerBody
   r Player#5.energyStorageBonus f32:0x00000000
   r Player#5.metalStorageBonus f32:0x00000000
   r Player#5.info PlayerInfo#6
-  r Player#5.flags 0
   r Player#5.unitCount 0
   r Player#5.unitsCreated 0
   r Player#5.allied x:0000000000010000000000
@@ -163,7 +445,6 @@ call 29 UpdatePlayerBody
   r Player#6.energyStorageBonus f32:0x00000000
   r Player#6.metalStorageBonus f32:0x00000000
   r Player#6.info PlayerInfo#7
-  r Player#6.flags 0
   r Player#6.unitCount 0
   r Player#6.unitsCreated 0
   r Player#6.allied x:0000000000000100000000
@@ -174,7 +455,6 @@ call 29 UpdatePlayerBody
   r Player#7.energyStorageBonus f32:0x00000000
   r Player#7.metalStorageBonus f32:0x00000000
   r Player#7.info PlayerInfo#8
-  r Player#7.flags 0
   r Player#7.unitCount 0
   r Player#7.unitsCreated 0
   r Player#7.allied x:0000000000000001000000
@@ -185,7 +465,6 @@ call 29 UpdatePlayerBody
   r Player#8.energyStorageBonus f32:0x00000000
   r Player#8.metalStorageBonus f32:0x00000000
   r Player#8.info PlayerInfo#9
-  r Player#8.flags 0
   r Player#8.unitCount 0
   r Player#8.unitsCreated 0
   r Player#8.allied x:0000000000000000010000
@@ -196,7 +475,6 @@ call 29 UpdatePlayerBody
   r Player#9.energyStorageBonus f32:0x00000000
   r Player#9.metalStorageBonus f32:0x00000000
   r Player#9.info PlayerInfo#10
-  r Player#9.flags 0
   r Player#9.unitCount 0
   r Player#9.unitsCreated 0
   r Player#9.allied x:0000000000000000000100

@@ -741,7 +741,7 @@ nothing else.
   the tick read. A load that differs shows as `state` at tick 1, or at the first tick that reads it. The core's load
   is judged the same whether the load is the engine's native code or the modules'.
 - **A module: a recorded load of its subsystem.** A subsystem's load-class slots are recorded as the first calls of its
-  recordings, in the order of the load, each with the files it read (name, size and sha256, never the bytes, which the
+  load recording (`tests/replay/loads.json`: one recording of each subsystem that has load slots, the others starting after the load), in the order of the load, each with the files it read (name, size and sha256, never the bytes, which the
   gate serves from the `--game-dir` as `raster` does). The module is judged on the block it writes (the `w` lines), its
   imports in order (queries aside), the payloads of its `Emit`, its draws from the load stream and its results. It is not
   judged on the bytes of the load region or on what `LoadAlloc` returns, and not on how often it is called. That is the

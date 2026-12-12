@@ -27,7 +27,7 @@ whenever the module asks, in any count or order) and the arguments no callee rea
 scan passes to `los_radar.GetMapCellAtPosition`, which the scan leaves unset). The scenario route's result has `scope: scenarios`.
 With `--game-dir DIR` the recordings route passes it to the replayer (`replay_native_test.exe --game-dir DIR`), which serves the game files of a
 load slot from DIR and refuses a recording whose `f` lines name a file that is not DIR's (docs/replay-format.md, "Load slots"); a load slot that
-the module runs needs it.
+the module runs needs it. Only the load recording of a subsystem (tests/replay/loads.json) starts with the load calls; the other recordings need no game directory.
 
 A blocked entry's budgets are provisional, measured from a clean-room module in the game, so its module is judged without them: check-module does not judge its size, and the replayer
 runs it with the largest fuel budget (`--no-budgets`, 2147483647 a tick). Its result has `budgets: not_judged`, and the

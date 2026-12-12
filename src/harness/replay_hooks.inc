@@ -1039,6 +1039,28 @@ void __stdcall RecWeaponsAllocWeaponArray()
     }
 }
 
+void __stdcall RecWeaponsLoadWeaponTypes()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_WEAPONS_LOADWEAPONTYPES, SUB_WEAPONS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_weapons->LoadWeaponTypes();
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecWeaponsInitExplosions()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_WEAPONS_INITEXPLOSIONS, SUB_WEAPONS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_weapons->InitExplosions();
+    if (scope.Open()) {
+    }
+}
+
 int __stdcall RecTargetingApply(const TargetingEventHeader* a0, unsigned int a1)
 {
     ReplayRoots roots;
@@ -6557,6 +6579,10 @@ void HookSeams(const bool* on)
         s_rec_weapons.WeaponCanReachPos = RecWeaponsWeaponCanReachPos;
     if (on[SUB_WEAPONS])
         s_rec_weapons.AllocWeaponArray = RecWeaponsAllocWeaponArray;
+    if (on[SUB_WEAPONS])
+        s_rec_weapons.LoadWeaponTypes = RecWeaponsLoadWeaponTypes;
+    if (on[SUB_WEAPONS])
+        s_rec_weapons.InitExplosions = RecWeaponsInitExplosions;
     if (on[SUB_TARGETING])
         s_rec_targeting.Apply = RecTargetingApply;
     if (on[SUB_TARGETING])

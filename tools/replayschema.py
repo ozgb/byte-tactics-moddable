@@ -2274,10 +2274,14 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                     errors.append("%s.%s: `record` is only ever false" % (sub, s["name"]))
                 elif not note.get("reason"):
                     errors.append("%s.%s is not recorded and has no `reason`" % (sub, s["name"]))
+                elif "load" in note:
+                    errors.append("%s.%s is not recorded and has `load`: a load slot is a recorded slot" % (sub, s["name"]))
                 else:
                     unrecorded[s["name"]] = {"reason": note["reason"], "native": note.get("native", s["name"])}
                     if "%s.%s" % (sub, s["name"]) not in imported_any:
                         continue
+            if "load" in note and note["load"] is not True:
+                errors.append("%s.%s: `load` is only ever true" % (sub, s["name"]))
             skipped = s["name"] in unrecorded
             phase = None if skipped else note.get("phase")
             if phase is not None:
@@ -2456,6 +2460,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             }
             if "playsAs" in note:
                 entry["playsAs"] = note["playsAs"]
+            if note.get("load") is True and not skipped:
+                entry["load"] = True
             if note.get("nested") is True:
                 entry["nested"] = True
             if phase is not None:
@@ -3027,8 +3033,8 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         r, w = ref("Reads", s["reads"]), ref("Writes", s["writes"])
         ro, wo = ref("ObjReads", s["objectReads"]), ref("ObjWrites", s["objectWrites"])
         every = ref("AllOf", s["allOf"])
-        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ""
-        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %s, %d, %s, %d%s },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], wo[0], wo[1], every[0], every[1], by_id))
+        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ", nullptr, 0"
+        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %s, %d, %s, %d%s, %d },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], wo[0], wo[1], every[0], every[1], by_id, int(bool(s.get("load")))))
     L += ["};", "static const unsigned kReplaySlotCount = RSL_COUNT;", ""]
     kinded = [(sub, slot, s, k) for sub, slot, s in slot_table(subsystems) for k in s.get("kindWrites", [])]
     L.append("static const ReplaySlotSets kReplayKindSlots[] = {")
@@ -3040,8 +3046,8 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         r, w = ref("Reads", s["reads"]), ref("Writes", s["writes"])
         ro = ref("ObjReads", s["objectReads"])
         every = ref("AllOf", s["allOf"])
-        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ""
-        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %sObjWrites%d, %d, %s, %d%s },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], base, k["value"], len(k["objectWrites"]), every[0], every[1], by_id))
+        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ", nullptr, 0"
+        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %sObjWrites%d, %d, %s, %d%s, %d },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], base, k["value"], len(k["objectWrites"]), every[0], every[1], by_id, int(bool(s.get("load")))))
     if not kinded:
         L.append("    { nullptr },")
     L += ["};", "", "static const ReplayKindSets kReplayKindSets[] = {"]
@@ -3143,6 +3149,10 @@ def render_hooks(ann: dict, model: dict) -> str:
             owners.append("any")
         L.append("    if (%s)" % " || ".join(owners))
         L.append("        s_rec_%s.%s = Rec%s%s;" % (sub, slot, camel(sub), slot))
+    loaders = [sub for sub, spec in subsystems.items() if any(s.get("load") for s in spec["slots"].values())]
+    if loaders:
+        L.append("    if (%s)" % " || ".join("on[SUB_%s]" % upper(sub) for sub in loaders))
+        L.append("        HookLoadFiles(s_rec_files);")
     for sub, spec in subsystems.items():
         if not spec.get("world"):
             L.append("    g_seams.%s = &s_rec_%s;" % (sub, sub))
@@ -3169,7 +3179,7 @@ def render_hooks(ann: dict, model: dict) -> str:
     for sub, region in always:
         L.append("    if (slot == RSL_%s_%s || slot == RSL_%s_%s)" % (upper(sub), upper(region["size"]), upper(sub), upper(region["init"])))
         L.append("        return true;")
-    L += ["    return false;", "}", ""]
+    L += ["    return slot < kReplaySlotCount && kReplaySlots[slot].load != 0;", "}", ""]
     phased = [sub for sub, spec in subsystems.items() if not spec.get("world") and any(s.get("phase") for s in spec["slots"].values())]
     L.append("bool HasPhaseSlot(unsigned sub)")
     L.append("{")

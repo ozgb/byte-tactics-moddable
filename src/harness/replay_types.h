@@ -196,6 +196,7 @@ struct ReplaySlotSets {
     unsigned allOfCount;
     const ReplayIdReach* idReach;
     unsigned idReachCount;
+    unsigned char load;
 };
 
 struct ReplayKindSets {

@@ -221,6 +221,35 @@ class Unrecorded(unittest.TestCase):
         _, errors = build([], ann)
         self.assertTrue(any("Apply has a reason and is recorded" in e for e in errors), errors)
 
+    def test_a_load_mark_goes_with_a_recorded_slot(self):
+        ann = annotations()
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"]["load"] = True
+        model, errors = build([], ann)
+        self.assertFalse([e for e in errors if "`load`" in e or "load mark" in e], errors)
+        self.assertTrue(model["subsystems"]["wind_meteors"]["slots"]["Apply"]["load"])
+        self.assertNotIn("load", model["subsystems"]["wind_meteors"]["slots"]["UpdateWind"])
+
+    def test_a_load_mark_on_an_unrecorded_slot_is_an_error(self):
+        ann = annotations()
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"].update({"record": False, "reason": "load class", "load": True})
+        _, errors = build([], ann)
+        self.assertTrue(any("Apply is not recorded and has `load`" in e for e in errors), errors)
+
+    def test_a_load_mark_is_only_ever_true(self):
+        ann = annotations()
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"]["load"] = False
+        _, errors = build([], ann)
+        self.assertTrue(any("Apply: `load` is only ever true" in e for e in errors), errors)
+
+    def test_a_load_slot_is_always_recorded_and_hooks_the_files_seam(self):
+        ann = annotations()
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"]["load"] = True
+        model, _ = build([], ann)
+        rs.attach_raw_params(model)
+        text = rs.render_hooks(ann, model)
+        self.assertIn("kReplaySlots[slot].load != 0", text)
+        self.assertIn("HookLoadFiles(s_rec_files);", text)
+
     def test_a_root_needs_an_integer_argument_and_a_kind_with_a_table(self):
         ann = annotations()
         ann["subsystems"]["units"]["slots"]["CreateUnit"]["args"]["typeId"]["root"] = "Game"
@@ -283,7 +312,7 @@ class Unrecorded(unittest.TestCase):
         self.assertEqual(spec["slots"].keys() & {"FindWeaponByName"}, set())
         schema = files[rs.SCHEMA_H]
         self.assertIn("RSL_WEAPONS_FINDWEAPONBYNAME,", schema)
-        self.assertIn('{ "FindWeaponByName", SUB_WEAPONS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },', schema)
+        self.assertIn('{ "FindWeaponByName", SUB_WEAPONS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },', schema)
 
     def test_a_missing_argument_annotation_on_an_imported_unrecorded_slot_is_reported(self):
         ann = self.unannotated()
@@ -2254,19 +2283,19 @@ class AllOfKinds(unittest.TestCase):
         text = files[rs.SCHEMA_H]
         self.assertIn("kReplayWeaponsWeaponCanReachUnitAllOf[] = { ROK_PLAYER, ROK_FIXTURELANE };", text)
         slot = [l for l in text.split("\n") if l.startswith('    { "WeaponCanReachUnit", SUB_WEAPONS')][0]
-        self.assertTrue(slot.endswith("kReplayWeaponsWeaponCanReachUnitAllOf, 2 },"), slot)
+        self.assertTrue(slot.endswith("kReplayWeaponsWeaponCanReachUnitAllOf, 2, nullptr, 0, 0 },"), slot)
 
     def test_a_slot_with_one_kind_is_a_list_of_one(self):
         files, _, _ = generate(fixtures=False)
         text = files[rs.SCHEMA_H]
         self.assertIn("kReplayWeaponsFindTargetableProjectileAllOf[] = { ROK_PROJECTILE };", text)
         slot = [l for l in text.split("\n") if l.startswith('    { "FindTargetableProjectile", SUB_WEAPONS')][0]
-        self.assertTrue(slot.endswith("kReplayWeaponsFindTargetableProjectileAllOf, 1 },"), slot)
+        self.assertTrue(slot.endswith("kReplayWeaponsFindTargetableProjectileAllOf, 1, nullptr, 0, 0 },"), slot)
 
     def test_a_slot_with_none_has_no_list(self):
         files, _, _ = generate(fixtures=False)
         slot = [l for l in files[rs.SCHEMA_H].split("\n") if l.startswith('    { "GetWeaponRange", SUB_WEAPONS')][0]
-        self.assertTrue(slot.endswith("nullptr, 0 },"), slot)
+        self.assertTrue(slot.endswith("nullptr, 0, nullptr, 0, 0 },"), slot)
 
     def test_a_kind_with_no_table_is_an_error(self):
         ann = annotations()
@@ -4031,7 +4060,7 @@ class UnitsById(unittest.TestCase):
         self.assertEqual([b["fields"] for b in rs.json_slot(slot, model)["byId"]], [["Cell.occupant", "Cell.occupant2"]])
         schema = files[rs.SCHEMA_H]
         self.assertIn("static const ReplayIdReach kReplayWeaponsUpdateProjectilesIdReach[] = {", schema)
-        self.assertIn("kReplayWeaponsUpdateProjectilesIdReach, 2 },", schema)
+        self.assertIn("kReplayWeaponsUpdateProjectilesIdReach, 2, 0 },", schema)
         self.assertNotIn("kReplayWeaponsUpdateExplosionsIdReach", schema)
 
     def test_a_field_that_is_no_unit_id_is_an_error(self):

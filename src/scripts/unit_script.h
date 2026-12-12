@@ -68,5 +68,7 @@ public:
 
 struct Unit;
 void NewUnitScript(Unit* self);
+class UnitDef;
+int __stdcall LoadUnitScript(UnitDef* type, const char* name);
 
 #endif

@@ -2,7 +2,7 @@
 
 Units sits behind `interfaces/units.h` (version 7.2; 7.2 adds FORGET_ATTACKER; 7.1 adds the console's kinds CREATE, KILL_ALL and RELOAD_TYPE; 7.0 passes `CreateUnit`'s position by pointer and names its `finished` and `id`, writes the units of `GetFactoriesInRadius` to a caller buffer, has `FindMissionUnit` take the caller's table of the mission units' units and return the match after a given unit, in place of a vector, makes `CanLoad`, `CanReclaim`, `CanRepair` and `UnitRefUnlink` stdcall instead of thiscall with no unused register argument, and makes the read-only strings const), the seam over the unit record (`Unit`, 0x118 bytes,
 `src/units/unit.h`) that every simulation module reads, and since #986 it is on the scheduler with scripts
-(`interfaces/scripts.h`, version 3.0; `docs/scripts-interface.md`). 3.1c's code is its default implementation. This
+(`interfaces/scripts.h`, version 4.0; `docs/scripts-interface.md`). 3.1c's code is its default implementation. This
 page is the inventory the interface was cut from, written from the code as it now is:
 - where units sits, and what it is not;
 - what other subsystems did to the unit record in 3.1c, and what each became;
@@ -171,7 +171,7 @@ SetSpeed, `sfx_occupy.cpp`'s setSFXoccupy, `InitUnitScript`'s Create and the dea
 START, published from `SCHED_UNITS` (`ScriptsPublishStart`, `src/game/scripts_events.h`) with 3.1c's arguments.
 
 The calls units keeps into scripts are the life cycle of a unit's script and model state, synchronous slots by their
-contract: `NewUnitScript`, `SetCob`, `CreatePlayerObjectState`, `SetObjectState`, `CreateObjectState` (`InitUnitScript`,
+contract: `NewUnitScript`, `SetCob`, `CreatePlayerObjectState` (both take the unit type), `SetObjectState`, `CreateObjectState` (`InitUnitScript`,
 the unit's creation), `DeleteScript` and `FreeObjectState` (as the unit dies), `LoadScriptState` and `SaveScriptState`
 (a saved game), and the queries with an answer (`QueryScript` "Killed" in `KillUnit`, `GetSweetSpot` in
 `GetWeaponTargetPos`). `RunScripts` left units: the scheduler calls it (section 6).
@@ -368,7 +368,11 @@ definition is read again from its unit file and its COB script is loaded again i
 kept. When the type is 0, or its unit file is gone, the units are killed and nothing is loaded again. No other event,
 slot or step of the tick writes the unit types, so a module may hold them read-only from the end of the load to the
 end of the match, outside that one event. The data stays on the heap, outside the block (#1081); the recording form
-that carries the files the load read is #1094's.
+that carries the files the load read is #1094's. The compiled script is scripts' to load: units calls `scripts.LoadScript`
+with the type and the script's file name from its per-type loop of `LoadUnitTypes`, where 3.1c loaded it, and again from
+`ReloadUnitType`; scripts keeps the script in a layout of its own and stores its address in `UnitDef.data`, which units
+tests for null and passes nowhere (`InitUnitScript` gives `SetCob` and `CreatePlayerObjectState` the type, and scripts reads
+`UnitDef.data` itself). Units frees the data with the unit types, as 3.1c does.
 
 ## 6. Random draws, sim events and the unit loop
 

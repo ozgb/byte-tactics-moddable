@@ -25,6 +25,7 @@
 #include "../game/mission_conditions.h"
 #include "../scripts/object_state.h"
 #include "../units/unit.h"
+#include "../units/unit_def.h"
 #include "../ai/pathfinder.h"
 #include "../ai/squad_manager.h"
 #include "../units/unit_type_set.h"
@@ -437,14 +438,14 @@ static void __stdcall NewUnitScriptNative(Unit* unit)
     NewUnitScript(unit);
 }
 
-static void __stdcall SetCobNative(CobScript* script, ScriptTable* data)
+static void __stdcall SetCobNative(CobScript* script, UnitDef* type)
 {
-    script->SetCob(data);
+    script->SetCob(type);
 }
 
-static ModelState* __stdcall CreatePlayerObjectStateNative(Object3do* model, ScriptTable* data, Unit* owner)
+static ModelState* __stdcall CreatePlayerObjectStateNative(Object3do* model, UnitDef* type, Unit* owner)
 {
-    return CreatePlayerObjectState(model, (ModelBuildList*)data, owner);
+    return CreateTypeObjectState(model, type, owner);
 }
 
 static void __stdcall SetObjectStateNative(UnitScript* script, ModelState* state)
@@ -954,6 +955,7 @@ void InstallNativeSeams()
     s_scripts.LoadScriptState = LoadScriptStateNative;
     s_scripts.DeleteScript = DeleteScriptNative;
     s_scripts.WriteState = ScriptsWriteState;
+    s_scripts.LoadScript = LoadUnitScript;
     s_weapons.UpdateProjectiles = UpdateProjectiles;
     s_weapons.UpdateExplosions = UpdateExplosions;
     s_weapons.Apply = WeaponsApply;

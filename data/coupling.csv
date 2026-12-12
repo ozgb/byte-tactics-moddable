@@ -2671,7 +2671,7 @@ harness,units,shared_write,Seams::mission,4
 harness,units,shared_write,Seams::movement,2
 harness,units,shared_write,Seams::network,6
 harness,units,shared_write,Seams::orders,4
-harness,units,shared_write,Seams::scripts,5
+harness,units,shared_write,Seams::scripts,7
 harness,units,shared_write,Seams::targeting,1
 harness,units,shared_write,Seams::weapons,3
 harness,units,shared_write,UnitDef::flags1,16
@@ -4228,7 +4228,7 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,6
+platform,game,call,LoadAddress,5
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataRegisterCob,1
@@ -4237,7 +4237,7 @@ platform,game,call,LoadDataWriteClassWords,1
 platform,game,call,LoadGetGafFrame,1
 platform,game,call,LoadGetGafSequenceFrame,1
 platform,game,call,LoadInitGafSequence,1
-platform,game,call,LoadNative,6
+platform,game,call,LoadNative,5
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1
@@ -5046,7 +5046,7 @@ platform,units,shared_write,Seams::map,4
 platform,units,shared_write,Seams::mission,4
 platform,units,shared_write,Seams::movement,2
 platform,units,shared_write,Seams::orders,4
-platform,units,shared_write,Seams::scripts,5
+platform,units,shared_write,Seams::scripts,7
 platform,units,shared_write,Seams::targeting,1
 platform,units,shared_write,Seams::weapons,3
 platform,units,shared_write,StringRef::data,4
@@ -6285,8 +6285,8 @@ scripts,files,call,HapiBank::GetBoxSize,1
 scripts,files,call,HapiBank::ReadBox,2
 scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
-scripts,game,call,LoadAddress,1
-scripts,game,call,LoadNative,8
+scripts,game,call,LoadAddress,2
+scripts,game,call,LoadNative,11
 scripts,game,call,LoadNativeIfLoadData,3
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
@@ -6344,8 +6344,10 @@ scripts,orders,shared_write,Unit::script,6
 scripts,orders,shared_write,Vec3::x,57
 scripts,orders,shared_write,Vec3::y,37
 scripts,orders,shared_write,Vec3::z,57
+scripts,platform,call,CobChecksumOf,1
+scripts,platform,call,FreeCobScript,1
 scripts,platform,call,GameFreeThunk,3
-scripts,platform,call,GetCobChecksum,1
+scripts,platform,call,LoadCobScript,1
 scripts,platform,call,RandomInt,1
 scripts,platform,call,RotateByAngles,2
 scripts,platform,call,operator new,2
@@ -6387,6 +6389,7 @@ scripts,units,shared_write,Angles16::heading,10
 scripts,units,shared_write,Angles16::pitch,7
 scripts,units,shared_write,Ref<Unit>::offset,2
 scripts,units,shared_write,Unit::script,5
+scripts,units,shared_write,UnitDef::data,3
 scripts,units,shared_write,Vec3::x,7
 scripts,units,shared_write,Vec3::y,7
 scripts,units,shared_write,Vec3::z,7
@@ -7261,7 +7264,7 @@ seams,scripts,call,CobScript::SaveScriptState,1
 seams,scripts,call,CobScript::SetCob,1
 seams,scripts,call,CobScript::StartScriptWithArgsByIndex,1
 seams,scripts,call,CobScript::~CobScript,1
-seams,scripts,call,CreatePlayerObjectState,1
+seams,scripts,call,CreateTypeObjectState,1
 seams,scripts,call,GetPieceAngles,1
 seams,scripts,call,GetPieceOffset,1
 seams,scripts,call,GetPiecePosition,1
@@ -7331,6 +7334,7 @@ seams,units,shared_write,ScriptsSeam::CreateObjectState,1
 seams,units,shared_write,ScriptsSeam::CreatePlayerObjectState,1
 seams,units,shared_write,ScriptsSeam::DeleteScript,1
 seams,units,shared_write,ScriptsSeam::FreeObjectState,1
+seams,units,shared_write,ScriptsSeam::LoadScript,2
 seams,units,shared_write,ScriptsSeam::NewUnitScript,1
 seams,units,shared_write,ScriptsSeam::QueryScript,1
 seams,units,shared_write,ScriptsSeam::SetCob,1
@@ -7343,7 +7347,7 @@ seams,units,shared_write,Seams::mission,4
 seams,units,shared_write,Seams::movement,2
 seams,units,shared_write,Seams::network,6
 seams,units,shared_write,Seams::orders,4
-seams,units,shared_write,Seams::scripts,5
+seams,units,shared_write,Seams::scripts,7
 seams,units,shared_write,Seams::targeting,1
 seams,units,shared_write,Seams::weapons,3
 seams,units,shared_write,UnitsAttachToPiece::mode,1
@@ -7599,8 +7603,8 @@ units,game,call,EconPublish,3
 units,game,call,EconPublishLoad,1
 units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
-units,game,call,LoadAddress,2
-units,game,call,LoadNative,4
+units,game,call,LoadAddress,1
+units,game,call,LoadNative,3
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
 units,game,call,MovementPublishSetSpeed,1
@@ -7940,13 +7944,12 @@ units,platform,call,ComputeChecksum,1
 units,platform,call,Copy_backward,1
 units,platform,call,FatalError,1
 units,platform,call,FindSlotByDpid,1
-units,platform,call,FreeCobScript,2
+units,platform,call,FreeCobScript,1
 units,platform,call,GameAllocIgnoreTag,3
 units,platform,call,GameFreeThunk,8
 units,platform,call,GameStrdup,1
 units,platform,call,GetLocalizedString,2
 units,platform,call,GetSlotDpid,1
-units,platform,call,LoadCobScript,2
 units,platform,call,MakeFixed,1
 units,platform,call,OvrFile::~OvrFile,1
 units,platform,call,ProtectBlockReadOnly,6
@@ -8115,6 +8118,7 @@ units,presentation,shared_write,Vec3::x,43
 units,presentation,shared_write,Vec3::y,43
 units,presentation,shared_write,Vec3::z,42
 units,scripts,indirect,CobScript::~CobScript,1
+units,scripts,indirect,LoadUnitScript,2
 units,scripts,shared_write,Angles16::bank,2
 units,scripts,shared_write,Angles16::heading,3
 units,scripts,shared_write,Angles16::pitch,3
@@ -8138,6 +8142,7 @@ units,scripts,shared_write,Unit::pos,1
 units,scripts,shared_write,Unit::script,3
 units,scripts,shared_write,Unit::state,2
 units,scripts,shared_write,Unit::unitDefIndex,1
+units,scripts,shared_write,UnitDef::data,3
 units,scripts,shared_write,UnitDef::maxHealth,1
 units,scripts,shared_write,UnitDef::modelMaxY,1
 units,scripts,shared_write,Vec3::x,7

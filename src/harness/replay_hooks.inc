@@ -2877,20 +2877,21 @@ void __stdcall RecScriptsNewUnitScript(Unit* a0)
     }
 }
 
-void __stdcall RecScriptsSetCob(CobScript* a0, ScriptTable* a1)
+void __stdcall RecScriptsSetCob(CobScript* a0, UnitDef* a1)
 {
     ReplayRoots roots;
     roots.Add(ROK_COBSCRIPT, a0);
+    roots.Add(ROK_UNITDEF, a1);
     SlotScope scope(RSL_SCRIPTS_SETCOB, SUB_SCRIPTS, roots);
     if (scope.Open()) {
         ArgObject(s_call, "script", ROK_COBSCRIPT, a0);
-        ArgLoad(s_call, "data", RL_COB, a1);
+        ArgObject(s_call, "type", ROK_UNITDEF, a1);
     }
     ReplayText line;
     if (scope.Import()) {
         line.Add("  i scripts.SetCob");
         ImportObject(line, ROK_COBSCRIPT, a0);
-        ImportLoad(line, RL_COB, a1);
+        ImportObject(line, ROK_UNITDEF, a1);
     }
     s_inner_scripts->SetCob(a0, a1);
     if (scope.Import()) {
@@ -2900,21 +2901,22 @@ void __stdcall RecScriptsSetCob(CobScript* a0, ScriptTable* a1)
     }
 }
 
-ModelState* __stdcall RecScriptsCreatePlayerObjectState(Object3do* a0, ScriptTable* a1, Unit* a2)
+ModelState* __stdcall RecScriptsCreatePlayerObjectState(Object3do* a0, UnitDef* a1, Unit* a2)
 {
     ReplayRoots roots;
+    roots.Add(ROK_UNITDEF, a1);
     roots.Add(ROK_UNIT, a2);
     SlotScope scope(RSL_SCRIPTS_CREATEPLAYEROBJECTSTATE, SUB_SCRIPTS, roots);
     if (scope.Open()) {
         ArgLoad(s_call, "model", RL_MODEL, a0);
-        ArgLoad(s_call, "data", RL_COB, a1);
+        ArgObject(s_call, "type", ROK_UNITDEF, a1);
         ArgObject(s_call, "owner", ROK_UNIT, a2);
     }
     ReplayText line;
     if (scope.Import()) {
         line.Add("  i scripts.CreatePlayerObjectState");
         ImportLoad(line, RL_MODEL, a0);
-        ImportLoad(line, RL_COB, a1);
+        ImportObject(line, ROK_UNITDEF, a1);
         ImportObject(line, ROK_UNIT, a2);
     }
     ModelState* result = s_inner_scripts->CreatePlayerObjectState(a0, a1, a2);

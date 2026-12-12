@@ -13,6 +13,7 @@
 #include "../util/math.h"
 #include "object_state.h"
 #include "../state/load_data.h"
+#include "../units/unit_def.h"
 
 unsigned int __stdcall ObjectStateSize(Object3do* obj)
 {
@@ -74,6 +75,11 @@ ModelState* __stdcall CreatePlayerObjectState(Object3do* obj, ModelBuildList* li
     }
     state->root = LinkStateEntries(state, obj, 0);
     return state;
+}
+
+ModelState* __stdcall CreateTypeObjectState(Object3do* obj, UnitDef* type, Unit* owner)
+{
+    return CreatePlayerObjectState(obj, (ModelBuildList*)LoadNative((unsigned)type->data), owner);
 }
 
 // FUNCTION: 0x45aaa0

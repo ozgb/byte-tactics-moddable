@@ -71,14 +71,19 @@ void __stdcall FreeCobScript(int key)
 }
 
 // FUNCTION: 0x4b26f0
+int __stdcall CobChecksumOf(int key)
+{
+    std::map<int, int>::const_iterator found = s_cobScriptCache.find(key);
+    return found == s_cobScriptCache.end() ? 0 : found->second;
+}
+
 int __stdcall GetCobChecksum(int key)
 {
     ReplayImport call(RI_GET_COB_CHECKSUM);
     call.Ptr((const void*)key);
     if (call.Answered())
         return call.AnsweredInt();
-    std::map<int, int>::const_iterator found = s_cobScriptCache.find(key);
-    return call.Result(found == s_cobScriptCache.end() ? 0 : found->second);
+    return call.Result(CobChecksumOf(key));
 }
 
 // FUNCTION: 0x4b2840 ?begin@?$_Tree@HU?$pair@HH@std@@U_Kfn@?$map@HHU?$less@H@std@@V?$allocator@H@2@@2@U?$less@H@2@V?$allocator@H@2@@std@@QAE?AViterator@12@XZ

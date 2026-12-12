@@ -1,5 +1,5 @@
 subsystem,function,file,functions,functions_entered,lines,lines_hit,branches,branches_covered,decorated,dead,reason
-ai,*,,122,107,1431,1207,736,583,,31,
+ai,*,,122,107,1431,1207,736,584,,31,
 ai,??$AiWriteRawVector@E@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@E@@I@Z,src/ai/ai_player.cpp,1,0,0,0,0,0,??$AiWriteRawVector@E@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@E@@I@Z,0,test-only
 ai,??$AiWriteRawVector@F@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@F@@I@Z,src/ai/ai_player.cpp,1,0,0,0,0,0,??$AiWriteRawVector@F@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@F@@I@Z,0,test-only
 ai,??$AiWriteRawVector@UBuildRatingWeights@@@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@UBuildRatingWeights@@@@I@Z,src/ai/ai_player.cpp,1,0,0,0,0,0,??$AiWriteRawVector@UBuildRatingWeights@@@@YGXPBUStateWriter@@PBD1AAV?$BlockVector@UBuildRatingWeights@@@@I@Z,0,test-only
@@ -50,13 +50,13 @@ ai,UpdatePlayerAIIdle,src/ai/ai_idle.cpp,1,0,0,0,0,0,?UpdatePlayerAIIdle@?A0x@@Y
 ai,UpdateSquadsIdle,src/ai/ai_idle.cpp,1,0,0,0,0,0,?UpdateSquadsIdle@?A0x@@YGXH@Z,0,demo: idle ai
 ai,WriteAiRecords,src/ai/ai_player.cpp,1,0,0,0,0,0,?WriteAiRecords@@YGXPBUStateWriter@@@Z,0,test-only
 ai,std::_Construct,src/ai/ai_player.cpp,0,0,0,0,0,0,?_Construct@std@@YGXPAUPercentByte@@ABU2@@Z,1,
-economy,*,,55,53,694,640,306,227,,3,
+economy,*,,55,53,694,640,306,228,,3,
 economy,CallOnEachReverse,src/game/economy.cpp,0,0,0,0,0,0,?CallOnEachReverse@@YGXPAVArrayElement@@HHP81@AEXXZ@Z,1,
 economy,EconomyWriteState,src/game/economy.cpp,1,0,0,0,0,0,?EconomyWriteState@@YGXPBUStateWriter@@@Z,0,test-only
 economy,InitStartingResourcesFromSkirmish,src/game/main_loop.cpp,0,0,0,0,0,0,?InitStartingResourcesFromSkirmish@@YGXXZ,1,
 economy,RequestMetalOn,src/game/economy.cpp,1,0,0,0,0,0,?RequestMetalOn@@YGHPAUEconAccount@@M@Z,0,no-caller
 economy,SetStartingStorageBonusInline,src/game/main_loop.cpp,0,0,0,0,0,0,?SetStartingStorageBonusInline@@YGXPAUPlayer@@HH@Z,1,
-features,*,,55,55,1093,991,454,353,,4,
+features,*,,55,55,1093,991,454,355,,4,
 features,??$copy@PAGPAG@std@@YGPAGPAG00@Z,src/map/features.cpp,0,0,0,0,0,0,??$copy@PAGPAG@std@@YGPAGPAG00@Z,1,
 features,AssignTdfFileVector,src/map/features.cpp,0,0,0,0,0,0,?AssignTdfFileVector@@YGXPAV?$vector@PAVTdfFile@@V?$allocator@PAVTdfFile@@@std@@@std@@PBV12@@Z,1,
 features,ReplaceFeatureWithBurnt,src/map/features.cpp,0,0,0,0,0,0,?ReplaceFeatureWithBurnt@@YGXPAUFeatureSite@@@Z,1,
@@ -125,7 +125,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,464,371,6874,4470,2644,1202,,26,
+game,*,,464,377,6877,4554,2646,1231,,26,
 game,AllocAtLocked,src/state/block.cpp,0,0,0,0,0,0,?AllocAtLocked@?A0x@@YGPAXII@Z,1,
 game,AppendToDebugFile,src/game/main.cpp,0,0,0,0,0,0,?AppendToDebugFile@@YGXPAD@Z,1,
 game,CampaignFileExists,src/game/campaign.cpp,0,0,0,0,0,0,?CampaignFileExists@@YGHPAD@Z,1,
@@ -135,10 +135,8 @@ game,CmdAntiAlias,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdAntiAlias@@YGXH@
 game,CmdBigBrother,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdBigBrother@@YGXH@Z,0,console
 game,CmdCDPlay,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdCDPlay@@YGXPAVCommandArgs@@@Z,0,console
 game,CmdCDStop,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdCDStop@@YGXH@Z,0,console
-game,CmdClock,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdClock@@YGXH@Z,0,console
 game,CmdContour,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdContour@@YGXPAVCommandArgs@@@Z,0,console
 game,CmdDebugBreak,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdDebugBreak@@YGXPAVCommandArgs@@@Z,0,console
-game,CmdFShadow,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdFShadow@@YGXH@Z,0,console
 game,CmdFilm,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdFilm@@YGXPAVCommandArgs@@@Z,0,console
 game,CmdFilmSpeed,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdFilmSpeed@@YGXPAVCommandArgs@@@Z,0,console
 game,CmdGamma,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdGamma@@YGXPAVCommandArgs@@@Z,0,console
@@ -158,11 +156,9 @@ game,CmdScrollSpeed,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdScrollSpeed@@Y
 game,CmdSelBoxes,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdSelBoxes@@YGXH@Z,0,console
 game,CmdSenderror,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdSenderror@@YGXPAVCommandArgs@@@Z,0,console
 game,CmdShading,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdShading@@YGXH@Z,0,console
-game,CmdShadow,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdShadow@@YGXH@Z,0,console
 game,CmdSing,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdSing@@YGXH@Z,0,console
 game,CmdSound3D,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdSound3D@@YGXH@Z,0,console
 game,CmdSwitchAlt,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdSwitchAlt@@YGXPAVCommandArgs@@@Z,0,console
-game,CmdTShadow,src/game/console_commands.cpp,1,0,0,0,0,0,?CmdTShadow@@YGXH@Z,0,console
 game,ConsoleShareMapping,src/game/console_commands.cpp,1,0,0,0,0,0,?ConsoleShareMapping@@YGXH@Z,0,console
 game,ConsoleShareRadar,src/game/console_commands.cpp,1,0,0,0,0,0,?ConsoleShareRadar@@YGXH@Z,0,console
 game,CreateOffscreenSurface,src/game/game_state.cpp,0,0,0,0,0,0,?CreateOffscreenSurface@@YGXXZ,1,
@@ -205,13 +201,11 @@ game,OffsetWorldPosFromView,src/game/game_load.cpp,0,0,0,0,0,0,?OffsetWorldPosFr
 game,OutOfBlock,src/state/block.cpp,1,0,0,0,0,0,?OutOfBlock@?A0x@@YGXXZ,0,error-path
 game,OutOfMemoryHandler,src/game/main.cpp,1,0,0,0,0,0,?OutOfMemoryHandler@@YGXXZ,0,error-path
 game,PlayerRecordAt,src/game/game_load.cpp,1,0,0,0,0,0,?PlayerRecordAt@@YGPADPAUGame@@H@Z,0,network
-game,PlayersPublishCompactRanks,src/game/players_events.h,1,0,0,0,0,0,?PlayersPublishCompactRanks@@YGXH@Z,0,input
 game,PreBattleFrame,src/game/main_loop.cpp,1,0,0,0,0,0,?PreBattleFrame@@YGXXZ,0,network
 game,QuirksFlipFirstSim,src/quirks/quirks.cpp,1,0,0,0,0,0,?QuirksFlipFirstSim@@YG_NPAUQuirks@@@Z,0,test-only
 game,QuirksNormalise,src/quirks/quirks.cpp,1,0,0,0,0,0,?QuirksNormalise@@YG_NPBDPADH@Z,0,moddable-only
 game,Rebase,src/state/load_data.cpp,1,0,0,0,0,0,?Rebase@?A0x@@YGIABURegistered@?A0x@@II@Z,0,wasm
 game,RecordMessage,src/state/sim_effects.h,1,0,0,0,0,0,?RecordMessage@@YGXW4SimMessageText@@H@Z,0,network
-game,RecordTeleportParticles,src/state/sim_effects.h,1,0,0,0,0,0,?RecordTeleportParticles@@YGXABUVec3@@0HF@Z,0,unset-case
 game,RelocateCob,src/state/load_data.cpp,1,0,0,0,0,0,?RelocateCob@?A0x@@YGXPAEABURegistered@?A0x@@I@Z,0,unset-case
 game,RelocateCobPointers,src/state/load_data.cpp,1,0,0,0,0,0,?RelocateCobPointers@?A0x@@YGXPAEABURegistered@?A0x@@IIIII@Z,0,unset-case
 game,RelocateGaf,src/state/load_data.cpp,1,0,0,0,0,0,?RelocateGaf@?A0x@@YGXPAEABURegistered@?A0x@@I@Z,0,wasm
@@ -245,7 +239,7 @@ game,SwitchValue,src/game/match_setup.cpp,1,0,0,0,0,0,?SwitchValue@?A0x@@YG_NPBD
 game,UpdateBattleHoverMode,src/game/game_state.cpp,0,0,0,0,0,0,?UpdateBattleHoverMode@@YGXH@Z,1,
 game,UpdateBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateBattleRoom@@YGXXZ,0,network
 game,WeaponsPublishRemoteDamage,src/game/weapons_events.h,1,0,0,0,0,0,?WeaponsPublishRemoteDamage@@YGXHPAUUnit@@0HHE@Z,0,network
-los_radar,*,,99,97,2045,1901,1012,779,,22,
+los_radar,*,,99,97,2045,1931,1012,809,,22,
 los_radar,AssignRange,src/map/los_tables.cpp,0,0,0,0,0,0,?AssignRange@@YGXPAUStringValueElem@@00@Z,1,
 los_radar,AssignRangeBack,src/map/los_tables.cpp,0,0,0,0,0,0,?AssignRangeBack@@YGPAUStringValueElem@@PAU1@00@Z,1,
 los_radar,CmdShareMapping,src/game/share_commands.cpp,1,0,0,0,0,0,?CmdShareMapping@@YGHH@Z,0,network
@@ -270,7 +264,7 @@ los_radar,SightTilesRaw,src/map/line_of_sight.cpp,0,0,0,0,0,0,?SightTilesRaw@@YG
 los_radar,StoreDwordIfDst,src/map/los_tables.cpp,0,0,0,0,0,0,?StoreDwordIfDst@@YGXPAH0@Z,1,
 los_radar,ToggleShareLos,src/game/share_commands.cpp,0,0,0,0,0,0,?ToggleShareLos@@YGXH@Z,1,
 los_radar,UpdateAllCellHeightRanges,src/map/line_of_sight.cpp,0,0,0,0,0,0,?UpdateAllCellHeightRanges@@YGXXZ,1,
-map,*,,76,73,1579,1504,854,716,,9,
+map,*,,76,73,1579,1508,854,724,,9,
 map,ClaimFootprintsInArea,src/map/terrain.cpp,0,0,0,0,0,0,?ClaimFootprintsInArea@@YGXUPoint16@@0@Z,1,
 map,FUN_0047caf0,src/map/terrain.cpp,0,0,0,0,0,0,?FUN_0047caf0@@YGXXZ,1,
 map,FindHighestPointOnLine,src/map/terrain.cpp,0,0,0,0,0,0,?FindHighestPointOnLine@@YGHUVec3@@0@Z,1,
@@ -283,7 +277,7 @@ map,MapWriteState,src/map/terrain.cpp,1,0,0,0,0,0,?MapWriteState@@YGXPBUStateWri
 map,PassMap::Resize,src/map/pass_map.cpp,0,0,0,0,0,0,?Resize@PassMap@@QAEXII@Z,1,
 map,PassMap::SetCell,src/map/pass_map.cpp,0,0,0,0,0,0,?SetCell@PassMap@@QAEXHHH@Z,1,
 map,SetWholePart,src/map/terrain.cpp,0,0,0,0,0,0,?SetWholePart@@YGXPAHH@Z,1,
-mission,*,,47,33,866,671,322,203,,1,
+mission,*,,47,37,866,701,322,208,,1,
 mission,MapCacheEntry::MapCacheEntry,src/mission/map_cache_entry.h,1,0,0,0,0,0,??0MapCacheEntry@@QAE@ABVStringRef@@@Z,0,map-check
 mission,MapCacheEntry::MapCacheEntry,src/mission/map_load.cpp,1,0,0,0,0,0,??0MapCacheEntry@@QAE@ABV0@@Z,0,map-check
 mission,MapCacheEntry::SetChecksum,src/mission/map_list.cpp,1,0,0,0,0,0,?SetChecksum@MapCacheEntry@@QAEAAV1@PAVMission@@@Z,0,map-check
@@ -291,14 +285,10 @@ mission,MapCacheEntry::operator?4,src/mission/map_load.cpp,1,0,0,0,0,0,??4MapCac
 mission,Mission::AdvanceMission,src/mission/map_list.cpp,1,0,0,0,0,0,?AdvanceMission@Mission@@QAEHXZ,0,campaign-menu
 mission,Mission::ComputeMapChecksum,src/mission/map_list.cpp,1,0,0,0,0,0,?ComputeMapChecksum@Mission@@QAEHXZ,0,map-check
 mission,Mission::FreeMissionData,src/mission/map_list.cpp,0,0,0,0,0,0,?FreeMissionData@Mission@@QAEXXZ,1,
-mission,Mission::GetBriefing,src/mission/map_list.cpp,1,0,0,0,0,0,?GetBriefing@Mission@@QAEPBDXZ,0,campaign-menu
-mission,Mission::GetMissionIndex,src/mission/map_list.cpp,1,0,0,0,0,0,?GetMissionIndex@Mission@@QAEHXZ,0,campaign-menu
-mission,Mission::GetPlanet,src/mission/map_list.cpp,1,0,0,0,0,0,?GetPlanet@Mission@@QAEPADXZ,0,menu
 mission,Mission::GetTerrainLength,src/mission/map_list.cpp,1,0,0,0,0,0,?GetTerrainLength@Mission@@QAEHXZ,0,map-check
 mission,Mission::GetTerrainSizeTier,src/mission/map_list.cpp,1,0,0,0,0,0,?GetTerrainSizeTier@Mission@@QAEHXZ,0,menu
 mission,Mission::GetTranslatedName,src/mission/map_list.cpp,1,0,0,0,0,0,?GetTranslatedName@Mission@@QAEPBDXZ,0,menu
 mission,Mission::HasMissionName,src/mission/map_list.cpp,1,0,0,0,0,0,?HasMissionName@Mission@@QAE_NXZ,0,menu
-mission,Mission::SelectMission,src/mission/map_list.cpp,1,0,0,0,0,0,?SelectMission@Mission@@QAEHH@Z,0,campaign-menu
 movement,*,,177,118,1743,1210,558,347,,8,
 movement,AiSearchGoal::HasNetUnitState,src/movement/order_targets.cpp,1,0,0,0,0,0,?HasNetUnitState@AiSearchGoal@@UAEHXZ,0,network
 movement,AiSearchGoal::SerializeNetUnitState,src/movement/order_targets.cpp,1,0,0,0,0,0,?SerializeNetUnitState@AiSearchGoal@@UAEXPAVBitWriter@@@Z,0,network
@@ -367,7 +357,7 @@ movement,UnitMotion::ClaimRepath,src/movement/motion.cpp,0,0,0,0,0,0,?ClaimRepat
 movement,UnitMotion::ReadNetState,src/movement/motion.cpp,1,0,0,0,0,0,?ReadNetState@UnitMotion@@QAEXPAVBitReader@@@Z,0,network
 movement,WriteGoal,src/movement/movement_apply.cpp,1,0,0,0,0,0,?WriteGoal@@YGXPBUStateWriter@@PBE@Z,0,test-only
 movement,WritePoints,src/movement/movement_apply.cpp,1,0,0,0,0,0,?WritePoints@@YGXPBUStateWriter@@PBEII@Z,0,test-only
-network,*,,297,66,5276,666,2568,131,,74,
+network,*,,297,68,5276,697,2568,144,,74,
 network,??$copy@PAIPAI@std@@YGPAIPAI00@Z,src/network/unit_sync.cpp,0,0,0,0,0,0,??$copy@PAIPAI@std@@YGPAIPAI00@Z,1,
 network,??$copy@PAVUnitSyncPlayer@@PAV1@@std@@YGPAVUnitSyncPlayer@@PAV1@00@Z,src/network/unit_sync.cpp,1,0,0,0,0,0,??$copy@PAVUnitSyncPlayer@@PAV1@@std@@YGPAVUnitSyncPlayer@@PAV1@00@Z,0,menu
 network,??$copy@PBIPAI@std@@YGPAIPBI0PAI@Z,src/network/unit_sync.cpp,0,0,0,0,0,0,??$copy@PBIPAI@std@@YGPAIPBI0PAI@Z,1,
@@ -427,7 +417,6 @@ network,CountRemotePlayers,src/network/net_game.cpp,0,0,0,0,0,0,?CountRemotePlay
 network,CreateLocalPlayer,src/network/net_game.cpp,1,0,0,0,0,0,?CreateLocalPlayer@@YGHEH@Z,0,menu
 network,CreateNetGame,src/network/net_game.cpp,1,0,0,0,0,0,?CreateNetGame@@YGXXZ,0,network
 network,CreateUnitSync,src/network/unit_sync.cpp,1,0,0,0,0,0,?CreateUnitSync@@YGXH@Z,0,menu
-network,CycleMessageUnits,src/network/net_chat.cpp,1,0,0,0,0,0,?CycleMessageUnits@@YGXXZ,0,input
 network,DefaultPacketHandler,src/network/net_game.cpp,1,0,0,0,0,0,?DefaultPacketHandler@@YGHH@Z,0,network
 network,DeleteUnitSync,src/network/unit_sync.cpp,1,0,0,0,0,0,?DeleteUnitSync@@YIXXZ,0,menu
 network,DequeueByCalls,src/network/packets.cpp,1,0,0,0,0,0,?DequeueByCalls@@YGXPAVPacketChannel@@PAUNetPacketPendingEntry@@@Z,0,network
@@ -598,7 +587,6 @@ network,ReportPacketGap,src/network/net_game.cpp,1,0,0,0,0,0,?ReportPacketGap@@Y
 network,RequestPlayerColor,src/network/net_game.cpp,1,0,0,0,0,0,?RequestPlayerColor@@YGHH@Z,0,menu
 network,Reset,src/network/packets.cpp,0,0,0,0,0,0,?Reset@@YGXPAVPacketChannel@@@Z,1,
 network,ResetNetStats,src/network/net_stats.cpp,0,0,0,0,0,0,?ResetNetStats@@YGXXZ,1,
-network,ScrollToNextMessageUnit,src/network/net_chat.cpp,1,0,0,0,0,0,?ScrollToNextMessageUnit@@YGHXZ,0,input
 network,SendAlliance,src/network/net_game.cpp,0,0,0,0,0,0,?SendAlliance@@YGHHHDH@Z,1,
 network,SendLoadProgress,src/network/net_game.cpp,1,0,0,0,0,0,?SendLoadProgress@@YGXXZ,0,network
 network,SendLobbySyncRequests,src/network/net_game.cpp,1,0,0,0,0,0,?SendLobbySyncRequests@@YGXXZ,0,network
@@ -673,8 +661,7 @@ network,UnitSyncPlayer::operator?4,src/network/unit_sync.cpp,1,0,0,0,0,0,??4Unit
 network,UnitSyncPlayer::~UnitSyncPlayer,src/network/unit_sync_player.cpp,1,0,0,0,0,0,??1UnitSyncPlayer@@QAE@XZ,0,menu
 network,UpdateTimeoutDialog,src/network/net_game.cpp,1,0,0,0,0,0,?UpdateTimeoutDialog@@YGXXZ,0,network
 network,allocator::destroy,src/network/unit_sync.cpp,1,0,0,0,0,0,?destroy@?$allocator@UUnitSyncPacketElem@@@std@@QAEXPAUUnitSyncPacketElem@@@Z,0,menu
-orders,*,,255,243,5273,4513,2960,1943,,18,
-orders,??$OrdersPublishSetPosition@UVec3@@@@YGXPAUUnit@@ABUVec3@@H@Z,src/game/orders_events.h,1,0,0,0,0,0,??$OrdersPublishSetPosition@UVec3@@@@YGXPAUUnit@@ABUVec3@@H@Z,0,unset-case
+orders,*,,255,245,5276,4594,2960,1988,,18,
 orders,Add,src/orders/unit_orders.cpp,0,0,0,0,0,0,?Add@@YG?AUVec3@@ABU1@0@Z,1,
 orders,Angle,src/orders/vtol_orders.cpp,0,0,0,0,0,0,?Angle@@YGFPAUVec3@@0@Z,1,
 orders,ClassifyEighths,src/orders/unit_orders.cpp,0,0,0,0,0,0,?ClassifyEighths@@YGHN@Z,1,
@@ -698,7 +685,6 @@ orders,Point16FromShorts::Point16FromShorts,src/orders/order_list.cpp,0,0,0,0,0,
 orders,ReadyOrder,src/orders/order_list.cpp,1,0,0,0,0,0,?ReadyOrder@@YGHHHH@Z,0,no-caller
 orders,RepairUnitNoMoveOrder,src/orders/unit_orders.cpp,1,0,0,0,0,0,?RepairUnitNoMoveOrder@@YGHPAUUnit@@PAUOrder@@H@Z,0,no-caller
 orders,Sub,src/orders/unit_orders.cpp,0,0,0,0,0,0,?Sub@@YG?AUVec3@@ABU1@0@Z,1,
-orders,Sub,src/orders/unit_orders.cpp,1,0,0,0,0,0,?Sub@@YG?AUVec@@ABU1@0@Z,0,no-caller
 orders,VtolGetRepairedOrder,src/orders/vtol_orders.cpp,1,0,0,0,0,0,?VtolGetRepairedOrder@@YGHPAUUnit@@PAUOrder@@H@Z,0,no-caller
 orders,Whole,src/orders/vtol_orders.cpp,0,0,0,0,0,0,?Whole@@YGFABH@Z,1,
 orders,WriteChain,src/orders/orders_slots.cpp,1,0,0,0,0,0,?WriteChain@@YGXPBUStateWriter@@PAUOrder@@H@Z,0,test-only
@@ -783,7 +769,7 @@ pathfinding,WriteCells,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteCells@?A0x@@YGXPBUS
 pathfinding,WriteNodes,src/ai/pathfind.cpp,1,0,0,0,0,0,?WriteNodes@?A0x@@YGXPBUStateWriter@@PAVPathfinder@@@Z,0,test-only
 pathfinding,WriteRequest,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteRequest@?A0x@@YGXPBUStateWriter@@HHPBUPathRequest@@I@Z,0,demo: hpa
 pathfinding,WriteSearch,src/ai/pathfind_hpa.cpp,1,0,0,0,0,0,?WriteSearch@?A0x@@YGXPBUStateWriter@@PAUHpaView@?A0x@@@Z,0,demo: hpa
-platform,*,,681,374,7712,3154,3218,922,,89,
+platform,*,,682,376,7715,3171,3218,933,,89,
 platform,AbortProgram,src/debug/debug_lib.cpp,1,0,0,0,0,0,?AbortProgram@@YGXXZ,0,
 platform,ActiveName,src/wasm/module_glue.cpp,1,0,0,0,0,0,?ActiveName@?A0x@@YGPBDXZ,0,wasm: the suite plays the modules as native code
 platform,AddAnimplayPointer,src/game/data_files.cpp,0,0,0,0,0,0,?AddAnimplayPointer@@YGXPAX@Z,1,
@@ -884,6 +870,7 @@ platform,DisplayOutline,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayOutli
 platform,DisplayOutlineLit,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayOutlineLit@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,DisplayPalette,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayPalette@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,DisplayPicture,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayPicture@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,DisplayPictureFromTarget,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayPictureFromTarget@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,DisplayPixel,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayPixel@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,DisplayPixels,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayPixels@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,DisplayPolygon,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?DisplayPolygon@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1038,6 +1025,7 @@ platform,FunctionTableAccess,src/host/win32/crash.cpp,1,0,0,0,0,0,?FunctionTable
 platform,GafCursor,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GafCursor@?A0x@@YGPBDPBDI@Z,0,wasm: the suite plays the modules as native code
 platform,GameRandImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GameRandImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GetBlockMap,src/debug/debug_lib.cpp,1,0,0,0,0,0,?GetBlockMap@@YGPAXXZ,0,
+platform,GetCobChecksum,src/util/int_map.cpp,1,0,0,0,0,0,?GetCobChecksum@@YGHH@Z,0,
 platform,GetCobChecksumImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GetCobChecksumImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GetDebugFillPattern,src/debug/debug_lib.cpp,1,0,0,0,0,0,?GetDebugFillPattern@@YGHXZ,0,
 platform,GetDisplayModes,src/graphics/display.cpp,1,0,0,0,0,0,?GetDisplayModes@@YGHPAUDisplayModeTable@@@Z,0,
@@ -1483,7 +1471,7 @@ platform,GlueScratchMark,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueScratchMark@@
 platform,GlueScratchRelease,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueScratchRelease@@YGXI@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsApply,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsApply@?A0x@@YGHPBUScriptsEventHeader@@I@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsCreateObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsCreateObjectState@?A0x@@YGPAUModelState@@PAUObject3do@@@Z,0,wasm: the suite plays the modules as native code
-platform,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsCreatePlayerObjectState@?A0x@@YGPAUModelState@@PAUObject3do@@PAUScriptTable@@PAUUnit@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsCreatePlayerObjectState@?A0x@@YGPAUModelState@@PAUObject3do@@PAVUnitDef@@PAUUnit@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsDeleteScript,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsDeleteScript@?A0x@@YGXPAVCobScript@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsFindScript,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsFindScript@?A0x@@YGHPAVCobScript@@PBD@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsFreeObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsFreeObjectState@?A0x@@YGXPAUModelState@@@Z,0,wasm: the suite plays the modules as native code
@@ -1498,12 +1486,12 @@ platform,GlueScriptsObjectStateSize,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueSc
 platform,GlueScriptsPoseUnitModel,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsPoseUnitModel@?A0x@@YGXPAUUnit@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsQueryScript,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsQueryScript@?A0x@@YGHPAVCobScript@@PBDPAH222@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsRunScripts,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsRunScripts@?A0x@@YGXPAVCobScript@@H@Z,0,wasm: the suite plays the modules as native code
-platform,GlueScriptsSetCob,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsSetCob@?A0x@@YGXPAVCobScript@@PAUScriptTable@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueScriptsSetCob,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsSetCob@?A0x@@YGXPAVCobScript@@PAVUnitDef@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsSetObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsSetObjectState@?A0x@@YGXPAVUnitScript@@PAUModelState@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsStartScriptWithArgsByIndex@?A0x@@YGHPAVCobScript@@HPAUCallback@@HHHHHH@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedApply,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedApply@?A0x@@YGHPBUScriptsEventHeader@@I@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedCreateObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedCreateObjectState@?A0x@@YGPAUModelState@@PAUObject3do@@@Z,0,wasm: the suite plays the modules as native code
-platform,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedCreatePlayerObjectState@?A0x@@YGPAUModelState@@PAUObject3do@@PAUScriptTable@@PAUUnit@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedCreatePlayerObjectState@?A0x@@YGPAUModelState@@PAUObject3do@@PAVUnitDef@@PAUUnit@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedDeleteScript@?A0x@@YGXPAVCobScript@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedFindScript,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedFindScript@?A0x@@YGHPAVCobScript@@PBD@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedFreeObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedFreeObjectState@?A0x@@YGXPAUModelState@@@Z,0,wasm: the suite plays the modules as native code
@@ -1518,7 +1506,7 @@ platform,GlueScriptsTimedObjectStateSize,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?G
 platform,GlueScriptsTimedPoseUnitModel,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedPoseUnitModel@?A0x@@YGXPAUUnit@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedQueryScript,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedQueryScript@?A0x@@YGHPAVCobScript@@PBDPAH222@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedRunScripts,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedRunScripts@?A0x@@YGXPAVCobScript@@H@Z,0,wasm: the suite plays the modules as native code
-platform,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedSetCob@?A0x@@YGXPAVCobScript@@PAUScriptTable@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedSetCob@?A0x@@YGXPAVCobScript@@PAVUnitDef@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedSetObjectState@?A0x@@YGXPAVUnitScript@@PAUModelState@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedStartScriptWithArgsByIndex,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedStartScriptWithArgsByIndex@?A0x@@YGHPAVCobScript@@HPAUCallback@@HHHHHH@Z,0,wasm: the suite plays the modules as native code
 platform,GlueScriptsTimedUpdateObjectState,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueScriptsTimedUpdateObjectState@?A0x@@YGXPAUUnitDrawView@@@Z,0,wasm: the suite plays the modules as native code
@@ -1638,7 +1626,6 @@ platform,HapiBankOpenAccountImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?HapiBan
 platform,HapiBankSetIntegerItemImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?HapiBankSetIntegerItemImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,HasCommandLineSwitch,src/host/win32/crash.cpp,1,0,0,0,0,0,?HasCommandLineSwitch@@YG_NPBD@Z,0,
 platform,HasModuleFile,src/wasm/modules.cpp,1,0,0,0,0,0,?HasModuleFile@?A0x@@YGHPBDPBUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
-platform,HeadlessCursorSet,src/host/win32/headless.cpp,1,0,0,0,0,0,?HeadlessCursorSet@@YGXHH@Z,0,
 platform,HeadlessDisplayIsOpen,src/host/win32/headless.cpp,1,0,0,0,0,0,?HeadlessDisplayIsOpen@@YGHXZ,0,
 platform,HeadlessDisplayModeList,src/host/win32/headless.cpp,1,0,0,0,0,0,?HeadlessDisplayModeList@@YGHPAUhost_display_mode@@HPAH@Z,0,
 platform,HeadlessDisplayScreenSize,src/host/win32/headless.cpp,1,0,0,0,0,0,?HeadlessDisplayScreenSize@@YGXPAH0@Z,0,
@@ -1681,14 +1668,17 @@ platform,InterfaceConsole,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceC
 platform,InterfaceGroup,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceGroup@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,InterfaceGroupsel,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceGroupsel@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,InterfacePause,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfacePause@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,InterfaceRestoreSpeed,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceRestoreSpeed@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,InterfaceScroll,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceScroll@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,InterfaceSelect,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceSelect@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,InterfaceSpeed,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceSpeed@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,InterfaceStartMatch,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceStartMatch@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,InterfaceView,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?InterfaceView@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,IsBackAlign,src/debug/debug_lib.cpp,1,0,0,0,0,0,?IsBackAlign@@YGDXZ,0,
 platform,IsLoadable,src/wasm/modules.cpp,1,0,0,0,0,0,?IsLoadable@?A0x@@YGHPBDPBUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
 platform,IsOutsideStack,src/host/win32/crash.cpp,1,0,0,0,0,0,?IsOutsideStack@@YADPADH@Z,0,
 platform,LinearOffset,src/wasm/module_glue.cpp,1,0,0,0,0,0,?LinearOffset@?A0x@@YGIPBX@Z,0,wasm: the suite plays the modules as native code
+platform,Listed,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?Listed@?A0x@@YAHPAXPBDI1I@Z,0,wasm: the suite plays the modules as native code
 platform,LoadImageHelp,src/host/win32/crash.cpp,1,0,0,0,0,0,?LoadImageHelp@@YADD@Z,0,
 platform,LoadModule,src/wasm/modules.cpp,1,0,0,0,0,0,?LoadModule@?A0x@@YGXPBDPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
 platform,LoadOnline,src/host/win32/net.cpp,1,0,0,0,0,0,?LoadOnline@?A0x@@YGHXZ,0,
@@ -1722,6 +1712,7 @@ platform,MissionTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?MissionTimeNati
 platform,MissionUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?MissionUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
 platform,ModelLine,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?ModelLine@?A0x@@YGPBDPBD0PATwasmtime_val_raw@@PADI@Z,0,wasm: the suite plays the modules as native code
 platform,ModulesFatal,src/wasm/modules.cpp,1,0,0,0,0,0,?ModulesFatal@@YGXPBD@Z,0,wasm: the suite plays the modules as native code
+platform,ModulesFatalOf,src/wasm/modules.cpp,1,0,0,0,0,0,?ModulesFatalOf@@YGXPBD00@Z,0,wasm: the suite plays the modules as native code
 platform,ModulesLoader,src/wasm/modules.cpp,1,0,0,0,0,0,?ModulesLoader@@YGPAUwl_loader@@XZ,0,wasm: the suite plays the modules as native code
 platform,ModulesMemory,src/wasm/modules.cpp,1,0,0,0,0,0,?ModulesMemory@@YGPBUModuleMemory@@XZ,0,wasm: the suite plays the modules as native code
 platform,MovementTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?MovementTimeNative@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
@@ -1733,6 +1724,7 @@ platform,NopAbortHook,src/debug/debug_lib.cpp,1,0,0,0,0,0,?NopAbortHook@@YGXXZ,0
 platform,NopRet,src/util/commands.cpp,0,0,0,0,0,0,?NopRet@@YGXXZ,1,
 platform,NormalizeLineEndings,src/host/win32/crash.cpp,1,0,0,0,0,0,?NormalizeLineEndings@@YAXPADH@Z,0,
 platform,NoteNesting,src/wasm/module_glue.cpp,1,0,0,0,0,0,?NoteNesting@@YGXXZ,0,wasm: the suite plays the modules as native code
+platform,NoteRefusal,src/wasm/modules.cpp,1,0,0,0,0,0,?NoteRefusal@?A0x@@YGXPBD00@Z,0,wasm: the suite plays the modules as native code
 platform,OnTrap,src/wasm/modules.cpp,1,0,0,0,0,0,?OnTrap@?A0x@@YAXPAXPBD1@Z,0,wasm: the suite plays the modules as native code
 platform,OneLine,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?OneLine@?A0x@@YGXPAD@Z,0,wasm: the suite plays the modules as native code
 platform,Optional,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?Optional@?A0x@@YGPBDPBDPATwasmtime_val_raw@@HPAPBD@Z,0,wasm: the suite plays the modules as native code
@@ -1787,6 +1779,7 @@ platform,Routed,src/wasm/module_glue.cpp,1,0,0,0,0,0,?Routed@?A0x@@YGHHH@Z,0,was
 platform,RunImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?RunImport@?A0x@@YGPBDPBUGlueImport@@PATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,RunImport,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?RunImport@?A0x@@YAPBDPAXPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,SameBytes,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SameBytes@?A0x@@YG_NPBE0I@Z,0,wasm: the suite plays the modules as native code
+platform,SameName,src/wasm/presentation_glue.cpp,1,0,0,0,0,0,?SameName@?A0x@@YG_NPBD0I@Z,0,wasm: the suite plays the modules as native code
 platform,SchedPassDeliverImport,src/wasm/module_glue.cpp,1,0,0,0,0,0,?SchedPassDeliverImport@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,ScriptsTimeNative,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?ScriptsTimeNative@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,ScriptsUseSeam,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?ScriptsUseSeam@?A0x@@YGXPAUGlueModule@@@Z,0,wasm: the suite plays the modules as native code
@@ -1875,7 +1868,6 @@ platform,WriteWord,src/wasm/module_glue.cpp,1,0,0,0,0,0,?WriteWord@?A0x@@YGXPAUG
 platform,host_alert,src/host/win32/process.cpp,1,0,0,0,0,0,host_alert,0,
 platform,host_clipboard_text_get,src/host/win32/files.cpp,1,0,0,0,0,0,host_clipboard_text_get,0,
 platform,host_crash_report,src/host/win32/crash.cpp,1,0,0,0,0,0,host_crash_report,0,
-platform,host_cursor_set,src/host/win32/window.cpp,1,0,0,0,0,0,host_cursor_set,0,
 platform,host_debug_break,src/host/win32/process.cpp,1,0,0,0,0,0,host_debug_break,0,
 platform,host_debug_helper,src/host/win32/crash.cpp,1,0,0,0,0,0,host_debug_helper,0,
 platform,host_display_is_open,src/host/win32/display.cpp,1,0,0,0,0,0,host_display_is_open,0,
@@ -1961,16 +1953,13 @@ platform,host_window_close,src/host/win32/window.cpp,1,0,0,0,0,0,host_window_clo
 platform,host_window_has_focus,src/host/win32/window.cpp,1,0,0,0,0,0,host_window_has_focus,0,
 platform,host_window_place,src/host/win32/window.cpp,1,0,0,0,0,0,host_window_place,0,
 platform,host_window_raise,src/host/win32/window.cpp,1,0,0,0,0,0,host_window_raise,0,
-players,*,,163,114,1818,1384,792,523,,10,
+players,*,,164,120,1834,1478,798,577,,10,
 players,??$Partition@PAPAUPlayer@@PAU1@P6GHPAU1@0@Z@@YGPAPAUPlayer@@PAPAU0@0PAU0@P6GH11@Z@Z,src/units/units.cpp,0,0,0,0,0,0,??$Partition@PAPAUPlayer@@PAU1@P6GHPAU1@0@Z@@YGPAPAUPlayer@@PAPAU0@0PAU0@P6GH11@Z@Z,1,
 players,??$QuickSort@PAPAUPlayer@@PAU1@P6GHPAU1@0@Z@@YGXPAPAUPlayer@@0P6GHPAU0@1@Z0@Z,src/units/units.cpp,0,0,0,0,0,0,??$QuickSort@PAPAUPlayer@@PAU1@P6GHPAU1@0@Z@@YGXPAPAUPlayer@@0P6GHPAU0@1@Z0@Z,1,
 players,??$_Iter_swap@PAPAUPlayer@@PAPAU1@PAU1@@std@@YGXPAPAUPlayer@@00@Z,src/units/units.cpp,0,0,0,0,0,0,??$_Iter_swap@PAPAUPlayer@@PAPAU1@PAU1@@std@@YGXPAPAUPlayer@@00@Z,1,
 players,??$_Median@PAUPlayer@@P6GHPAU1@0@Z@std@@YGPAUPlayer@@PAU1@00P6GH00@Z@Z,src/units/units.cpp,0,0,0,0,0,0,??$_Median@PAUPlayer@@P6GHPAU1@0@Z@std@@YGPAUPlayer@@PAU1@00P6GH00@Z@Z,1,
 players,??$iter_swap@PAPAUPlayer@@PAPAU1@@std@@YGXPAPAUPlayer@@0@Z,src/units/units.cpp,0,0,0,0,0,0,??$iter_swap@PAPAUPlayer@@PAPAU1@@std@@YGXPAPAUPlayer@@0@Z,1,
 players,AreEnemiesEliminated,src/game/victory.cpp,0,0,0,0,0,0,?AreEnemiesEliminated@@YGHXZ,1,
-players,CompactPlayerRanks,src/game/players_events.cpp,1,0,0,0,0,0,?CompactPlayerRanks@@YGXXZ,0,unset-case
-players,CountActiveAIPlayers,src/game/players.cpp,1,0,0,0,0,0,?CountActiveAIPlayers@@YGHXZ,0,network
-players,CountsForRank,src/game/players_events.cpp,1,0,0,0,0,0,?CountsForRank@@YG_NPBUPlayer@@@Z,0,unset-case
 players,DeactivateConditionsNative,src/game/victory.cpp,1,0,0,0,0,0,?DeactivateConditionsNative@@YGXPAVMissionConditions@@@Z,0,unset-case
 players,DefeatAllUnitsKilled::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@DefeatAllUnitsKilled@@UAEXPAVHapiBank@@@Z,0,save-load
 players,DefeatAllUnitsKilled::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@DefeatAllUnitsKilled@@UAEXPAVHapiBank@@@Z,0,save-load
@@ -1995,8 +1984,6 @@ players,IsLocalPlayerOutOfUnits,src/game/victory.cpp,0,0,0,0,0,0,?IsLocalPlayerO
 players,LoadDefaultAIScript,src/game/players.cpp,1,0,0,0,0,0,?LoadDefaultAIScript@@YGXXZ,0,unused-slot
 players,PlayersWriteState,src/game/players.cpp,1,0,0,0,0,0,?PlayersWriteState@@YGXPBUStateWriter@@@Z,0,test-only
 players,QueryGlobalMemoryStatus,src/game/victory.cpp,0,0,0,0,0,0,?QueryGlobalMemoryStatus@@YGXXZ,1,
-players,RecordWatchModeNotice,src/state/sim_effects.h,1,0,0,0,0,0,?RecordWatchModeNotice@@YGXH@Z,0,network
-players,RecordWatchPrompt,src/state/sim_effects.h,1,0,0,0,0,0,?RecordWatchPrompt@@YGXH@Z,0,network
 players,RefreshOwnedUnitsLineOfSight,src/game/players.cpp,0,0,0,0,0,0,?RefreshOwnedUnitsLineOfSight@@YGXPAUPlayer@@@Z,1,
 players,VictoryBuildUnitType::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@VictoryBuildUnitType@@UAEXPAVHapiBank@@@Z,0,save-load
 players,VictoryBuildUnitType::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@VictoryBuildUnitType@@UAEXPAVHapiBank@@@Z,0,save-load
@@ -2021,36 +2008,25 @@ players,VictoryUnitTypePassesX::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?Save
 players,VictoryUnitTypePassesZ::LoadState,src/game/victory.cpp,1,0,0,0,0,0,?LoadState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,VictoryUnitTypePassesZ::SaveState,src/game/victory.cpp,1,0,0,0,0,0,?SaveState@VictoryUnitTypePassesZ@@UAEXPAVHapiBank@@@Z,0,save-load
 players,WriteCondition,src/game/players.cpp,1,0,0,0,0,0,?WriteCondition@@YGXPBUStateWriter@@PBDPAVMissionCondition@@@Z,0,test-only
-presentation,*,,1146,773,31737,16615,12112,5177,,295,
-presentation,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,src/graphics/memory_cache.h,1,0,0,0,0,0,??$CacheSet@UCacheChunk@@@@YGXAAPAUCacheChunk@@H@Z,0,
+presentation,*,,1146,887,31737,19892,12112,6282,,295,
 presentation,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,src/ingame/info_panel.cpp,1,0,0,0,0,0,??$DrawProjectedFaces@UFace@@$0A@@@YGXPAXPAUVec3@@PAF1HPAUFace@@HH@Z,0,
-presentation,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,src/ingame/markers.cpp,1,0,0,0,0,0,??G@YG?AUPos@@ABU0@ABUVec3@@@Z,0,
 presentation,Activate,src/gui/gui.cpp,1,0,0,0,0,0,?Activate@@YGXPAUGui@@H@Z,0,
 presentation,ActivatePlayerGadgets,src/frontend/endgame.cpp,0,0,0,0,0,0,?ActivatePlayerGadgets@@YGXPAD@Z,1,
-presentation,AddBlinkWord,src/gui/file_list.cpp,1,0,0,0,0,0,?AddBlinkWord@@YGHPAUGui@@PBDHHHHMM@Z,0,
 presentation,AddLine,src/frontend/options.cpp,1,0,0,0,0,0,?AddLine@@YGXPAUHelpPageLines@@PAULayer@@PADH@Z,0,
 presentation,AiSearchGoal::DrawOnSurface,src/game/console_commands.cpp,1,0,0,0,0,0,?DrawOnSurface@AiSearchGoal@@UAEXPAX@Z,0,
-presentation,AllocBlinkWords,src/gui/file_list.cpp,1,0,0,0,0,0,?AllocBlinkWords@@YGXPAUGui@@H@Z,0,
-presentation,AllocColorMarkupText,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?AllocColorMarkupText@@YGPADPAD@Z,0,
 presentation,AllocScoreTables,src/frontend/reporter.cpp,1,0,0,0,0,0,?AllocScoreTables@@YGHXZ,0,
-presentation,AppendNameInBuildCampaignNameList,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?AppendNameInBuildCampaignNameList@@YGPADPAD0@Z,0,
-presentation,ApplyCampaignSideSelection,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?ApplyCampaignSideSelection@@YAXXZ,0,
-presentation,ApplyDefaultMusicOptions,src/frontend/options.cpp,1,0,0,0,0,0,?ApplyDefaultMusicOptions@@YGXXZ,0,
 presentation,ApplyDefaultSoundOptions,src/frontend/options.cpp,0,0,0,0,0,0,?ApplyDefaultSoundOptions@@YGXXZ,1,
 presentation,ApplyDefaultUiOptions,src/frontend/options.cpp,0,0,0,0,0,0,?ApplyDefaultUiOptions@@YGXXZ,1,
 presentation,ApplyDefaultVisualOptions,src/frontend/options.cpp,0,0,0,0,0,0,?ApplyDefaultVisualOptions@@YGXXZ,1,
-presentation,ApplyDifficultyButtons,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?ApplyDifficultyButtons@@YGXXZ,0,
 presentation,ApplyPalette,src/graphics/display.cpp,0,0,0,0,0,0,?ApplyPalette@@YGHXZ,1,
 presentation,ApplyPendingSubState,src/frontend/frontend.cpp,0,0,0,0,0,0,?ApplyPendingSubState@@YGXXZ,1,
 presentation,ApplySharedCursorFrame,src/gui/dialogs.cpp,0,0,0,0,0,0,?ApplySharedCursorFrame@@YGXPAUGui@@@Z,1,
 presentation,ApplySlidersToPaletteEntry,src/gui/dialogs.cpp,0,0,0,0,0,0,?ApplySlidersToPaletteEntry@@YGXPAUGui@@PAURemapPaletteEntry@@@Z,1,
-presentation,ApplyTrackType,src/frontend/options.cpp,1,0,0,0,0,0,?ApplyTrackType@@YGXXZ,0,
 presentation,AreAllPlayersInOneAlliance,src/frontend/multi.cpp,0,0,0,0,0,0,?AreAllPlayersInOneAlliance@@YGDXZ,1,
 presentation,AreAllSlotsEmpty,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?AreAllSlotsEmpty@@YGHXZ,1,
 presentation,ArePlayersAllied,src/frontend/multi.cpp,0,0,0,0,0,0,?ArePlayersAllied@@YG_NPAUPlayer@@0@Z,1,
 presentation,AreStatBarsComplete,src/frontend/endgame.cpp,0,0,0,0,0,0,?AreStatBarsComplete@@YGHXZ,1,
 presentation,AveragePrimitiveY,src/graphics/pcx.cpp,0,0,0,0,0,0,?AveragePrimitiveY@@YGHPAUObject3do@@PAUPieceFrame@@@Z,1,
-presentation,BeginMouseScroll,src/ingame/control_panel.cpp,1,0,0,0,0,0,?BeginMouseScroll@@YGXXZ,0,
 presentation,BindNamedSliderWithCallback,src/frontend/multi.cpp,1,0,0,0,0,0,?BindNamedSliderWithCallback@@YGXPADHHP6GXPAUGui@@H@Z@Z,0,
 presentation,BindUnitRestrictSlider,src/frontend/multi.cpp,1,0,0,0,0,0,?BindUnitRestrictSlider@@YGXPADHHP6GXPAUGui@@H@Z@Z,0,
 presentation,BlitOptionsPanel,src/frontend/options.cpp,0,0,0,0,0,0,?BlitOptionsPanel@@YGXXZ,1,
@@ -2061,29 +2037,23 @@ presentation,BmpWriter::WriteRows,src/graphics/pcx.cpp,1,0,0,0,0,0,?WriteRows@Bm
 presentation,BuildAddressForModemDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?BuildAddressForModemDialog@@YGHXZ,0,
 presentation,BuildAddressForTcpDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?BuildAddressForTcpDialog@@YGHXZ,0,
 presentation,BuildAlphaTable,src/graphics/palette.cpp,1,0,0,0,0,0,?BuildAlphaTable@@YGPAIPAE@Z,0,
-presentation,BuildCampaignNameList,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?BuildCampaignNameList@@YGHPAPADH@Z,0,
 presentation,BuildColorRemapTable,src/gui/dialogs.cpp,0,0,0,0,0,0,?BuildColorRemapTable@@YGXPAURemapPaletteEntry@@0PAE@Z,1,
 presentation,BuildCompoundAddress,src/frontend/multi.cpp,1,0,0,0,0,0,?BuildCompoundAddress@@YGHPAH0@Z,0,
 presentation,BuildLightTable,src/graphics/palette.cpp,1,0,0,0,0,0,?BuildLightTable@@YGPAEPAUtagPALETTEENTRY@@@Z,0,
-presentation,BuildMissionNameList,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?BuildMissionNameList@@YGHPAPAD@Z,0,
 presentation,BuildPlayerSlotGadgets,src/frontend/multi.cpp,1,0,0,0,0,0,?BuildPlayerSlotGadgets@@YAXXZ,0,
 presentation,BuildScreenshotPath,src/ingame/keys.cpp,1,0,0,0,0,0,?BuildScreenshotPath@@YGXPADPBD11@Z,0,
-presentation,BuildScrollItems1,src/frontend/endgame.cpp,1,0,0,0,0,0,?BuildScrollItems1@@YGPADPAD0H@Z,0,
 presentation,BuildScrollItems2,src/frontend/endgame.cpp,0,0,0,0,0,0,?BuildScrollItems2@@YGPADPADHH@Z,1,
 presentation,BuildShadeTable,src/graphics/palette.cpp,1,0,0,0,0,0,?BuildShadeTable@@YGPAEPAUtagPALETTEENTRY@@@Z,0,
 presentation,BuildSideList,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?BuildSideList@@YGPADXZ,0,
 presentation,CMemoryCache::CopyPicture,src/units/unit_motion.cpp,0,0,0,0,0,0,?CopyPicture@CMemoryCache@@QAEXPAUGafFrame@@@Z,1,
 presentation,CMemoryCache::DrawPiece,src/graphics/model_render.cpp,1,0,0,0,0,0,?DrawPiece@CMemoryCache@@QAEXPAUModelState@@PAXPAUVec3@@PAUObject3do@@2EH@Z,0,
-presentation,CMemoryCache::FlushCache,src/units/unit_motion.cpp,1,0,0,0,0,0,?FlushCache@CMemoryCache@@QAEXXZ,0,
 presentation,CacheLogosGadgetIndex,src/frontend/multi.cpp,0,0,0,0,0,0,?CacheLogosGadgetIndex@@YGXPAUGui@@PAUGadget@@@Z,1,
 presentation,CampaignExists,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?CampaignExists@@YGHPBD@Z,1,
 presentation,CaptureBackgroundAndDrawCursor,src/gui/mouse.cpp,0,0,0,0,0,0,?CaptureBackgroundAndDrawCursor@@YGXPAUDisplay@@@Z,1,
-presentation,CenterCameraOnPoint,src/ingame/control_panel.cpp,1,0,0,0,0,0,?CenterCameraOnPoint@@YGXHHH@Z,0,
 presentation,Choice3DialogHandler,src/gui/dialogs.cpp,0,0,0,0,0,0,?Choice3DialogHandler@@YGXPAUGui@@@Z,1,
 presentation,ClearAllStatus,src/gui/gui.cpp,0,0,0,0,0,0,?ClearAllStatus@@YGXPAUGui@@@Z,1,
 presentation,ClearAlliances,src/frontend/multi.cpp,1,0,0,0,0,0,?ClearAlliances@@YGXPAUPlayer@@@Z,0,
 presentation,ClearBlinkWord,src/gui/file_list.cpp,0,0,0,0,0,0,?ClearBlinkWord@@YGXPAUGui@@H@Z,1,
-presentation,ClearBlinkWords,src/gui/file_list.cpp,1,0,0,0,0,0,?ClearBlinkWords@@YGXPAUGui@@@Z,0,
 presentation,ClearChanged,src/gui/gui.cpp,0,0,0,0,0,0,?ClearChanged@@YGXPAUGui@@@Z,1,
 presentation,ClearEntry,src/gui/gui.cpp,0,0,0,0,0,0,?ClearEntry@@YGXPAUGadget@@@Z,1,
 presentation,ClearFrame,src/graphics/gaf.cpp,1,0,0,0,0,0,?ClearFrame@@YGXPAUGafFrame@@H@Z,0,
@@ -2095,12 +2065,10 @@ presentation,CloneServiceSlot,src/frontend/multi.cpp,1,0,0,0,0,0,?CloneServiceSl
 presentation,CloseOptionsPanel,src/frontend/options.cpp,0,0,0,0,0,0,?CloseOptionsPanel@@YGXXZ,1,
 presentation,CmdBPS,src/game/share_commands.cpp,1,0,0,0,0,0,?CmdBPS@@YGXH@Z,0,
 presentation,CmdSFX,src/game/share_commands.cpp,1,0,0,0,0,0,?CmdSFX@@YGXH@Z,0,
-presentation,CmdShowRanges,src/game/share_commands.cpp,1,0,0,0,0,0,?CmdShowRanges@@YGXH@Z,0,
 presentation,CompactActivePlayerSlots,src/frontend/multi.cpp,1,0,0,0,0,0,?CompactActivePlayerSlots@@YGXXZ,0,
 presentation,CompareUnitRestrictEntries,src/frontend/multi.cpp,1,0,0,0,0,0,?CompareUnitRestrictEntries@@YAHPBD0@Z,0,
 presentation,ConnectToGame,src/frontend/multi.cpp,1,0,0,0,0,0,?ConnectToGame@@YGHPAULayer@@@Z,0,
 presentation,ConnectToService,src/frontend/frontend.cpp,0,0,0,0,0,0,?ConnectToService@@YGHXZ,1,
-presentation,ContinueWatchingCallback,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?ContinueWatchingCallback@@YGXPAUGui@@@Z,0,
 presentation,CopyMenuEntryName,src/ingame/control_panel.cpp,0,0,0,0,0,0,?CopyMenuEntryName@@YGXPADG@Z,1,
 presentation,CopyPaletteEntries,src/gui/dialogs.cpp,0,0,0,0,0,0,?CopyPaletteEntries@@YGXPADPAX@Z,1,
 presentation,CopyPointer,src/graphics/particles.cpp,0,0,0,0,0,0,?CopyPointer@@YGXPAH0@Z,1,
@@ -2130,11 +2098,9 @@ presentation,DisableBlinkWords,src/gui/file_list.cpp,0,0,0,0,0,0,?DisableBlinkWo
 presentation,DisableUnavailableBuildMenuEntries,src/ingame/control_panel.cpp,0,0,0,0,0,0,?DisableUnavailableBuildMenuEntries@@YGXPAUGui@@@Z,1,
 presentation,DoSelect,src/gui/gui.cpp,1,0,0,0,0,0,?DoSelect@@YGXPAUGui@@PAUGadget@@H@Z,0,
 presentation,DrainMessage,src/ingame/sim_event_drain.cpp,1,0,0,0,0,0,?DrainMessage@@YGXABUSimEvent@@@Z,0,
-presentation,DrainTeleport,src/ingame/sim_event_drain.cpp,1,0,0,0,0,0,?DrainTeleport@@YGXAAUSimEventQueue@@ABUSimEvent@@@Z,0,
 presentation,DrawBevelBorderDarkFirst,src/gui/listbox.cpp,1,0,0,0,0,0,?DrawBevelBorderDarkFirst@@YGXPAXPAURect@@HHH@Z,0,
 presentation,DrawBitmapBackground,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?DrawBitmapBackground@@YGXPADH@Z,1,
 presentation,DrawBlendedLine,src/graphics/draw.cpp,0,0,0,0,0,0,?DrawBlendedLine@@YGPAUSurface@@PAU1@HHHHH@Z,1,
-presentation,DrawBlinkWords,src/gui/file_list.cpp,1,0,0,0,0,0,?DrawBlinkWords@@YGXPAUGui@@@Z,0,
 presentation,DrawCellContours,src/game/console_commands.cpp,1,0,0,0,0,0,?DrawCellContours@@YGXPAXPAUPoint@@PAE@Z,0,
 presentation,DrawClosedPolygon,src/ingame/info_panel.cpp,0,0,0,0,0,0,?DrawClosedPolygon@@YGXPAXPAUPoint@@HH@Z,1,
 presentation,DrawColorCellOutline,src/gui/dialogs.cpp,0,0,0,0,0,0,?DrawColorCellOutline@@YGXPAUGui@@HH@Z,1,
@@ -2146,8 +2112,6 @@ presentation,DrawFrameRate,src/graphics/display.cpp,0,0,0,0,0,0,?DrawFrameRate@@
 presentation,DrawFrameScaled,src/graphics/gaf.cpp,0,0,0,0,0,0,?DrawFrameScaled@@YGXPAUSurface@@PAUGafFrame@@HHNN@Z,1,
 presentation,DrawFrameScaledBlended,src/graphics/gaf.cpp,0,0,0,0,0,0,?DrawFrameScaledBlended@@YGXPAUSurface@@PAUGafFrame@@HHNN@Z,1,
 presentation,DrawGafBar,src/gui/gui.cpp,0,0,0,0,0,0,?DrawGafBar@@YGXPAUGui@@H@Z,1,
-presentation,DrawHelpPage,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?DrawHelpPage@@YGXXZ,0,
-presentation,DrawHitPointBar,src/ingame/info_panel.cpp,1,0,0,0,0,0,?DrawHitPointBar@@YGXPAXPAUUnit@@HH@Z,0,
 presentation,DrawKillCount,src/ingame/info_panel.cpp,0,0,0,0,0,0,?DrawKillCount@@YGXPAXPAUUnit@@HH@Z,1,
 presentation,DrawLens,src/graphics/gaf.cpp,1,0,0,0,0,0,?DrawLens@@YGXPAXPAUGafFrame@@HH@Z,0,
 presentation,DrawLineGadget,src/gui/gui.cpp,1,0,0,0,0,0,?DrawLineGadget@@YGXPAUGui@@HE@Z,0,
@@ -2165,7 +2129,6 @@ presentation,DrawProbeProbabilityBar,src/ingame/info_panel.cpp,0,0,0,0,0,0,?Draw
 presentation,DrawProfileBarLine,src/ingame/info_panel.cpp,1,0,0,0,0,0,?DrawProfileBarLine@@YGXHPBDH@Z,0,
 presentation,DrawProgressBar,src/ingame/info_panel.cpp,0,0,0,0,0,0,?DrawProgressBar@@YGXPAXHHPAURect@@PAUProgressBarColors@@H@Z,1,
 presentation,DrawRaisedBox,src/gui/listbox.cpp,1,0,0,0,0,0,?DrawRaisedBox@@YGXPAXPAURect@@HEH@Z,0,
-presentation,DrawRangeCircle,src/ingame/markers.cpp,1,0,0,0,0,0,?DrawRangeCircle@@YGXPAXPAUView@@PAUPos@@HHPBDH@Z,0,
 presentation,DrawSelectedGoal,src/game/console_commands.cpp,1,0,0,0,0,0,?DrawSelectedGoal@@YGXHPAPAPAVGoalDrawInterface@@@Z,0,
 presentation,DrawSoftwareCursor,src/gui/mouse.cpp,0,0,0,0,0,0,?DrawSoftwareCursor@@YGXXZ,1,
 presentation,DrawStringCentered,src/graphics/font.cpp,0,0,0,0,0,0,?DrawStringCentered@@YGXPAUSurface@@PAEH@Z,1,
@@ -2174,11 +2137,9 @@ presentation,DrawSurfaceKeyed,src/graphics/surface.cpp,0,0,0,0,0,0,?DrawSurfaceK
 presentation,DrawSyncStatus,src/game/game_load.cpp,1,0,0,0,0,0,?DrawSyncStatus@@YGXPAX@Z,0,
 presentation,DrawTriangleContours,src/game/console_commands.cpp,1,0,0,0,0,0,?DrawTriangleContours@@YGXPAXUPoint@@H1H1H@Z,0,
 presentation,DrawUnitBuilderProbe,src/ingame/info_panel.cpp,0,0,0,0,0,0,?DrawUnitBuilderProbe@@YGHPAX@Z,1,
-presentation,DrawUnitInfoImage,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?DrawUnitInfoImage@@YGXPAUGui@@PAUGadget@@@Z,0,
 presentation,DrawUnitStateProbe,src/ingame/info_panel.cpp,0,0,0,0,0,0,?DrawUnitStateProbe@@YGHPAX@Z,1,
 presentation,DrawWorldDeltaLine,src/game/console_commands.cpp,0,0,0,0,0,0,?DrawWorldDeltaLine@@YGXPAXPAUFixedWorldPos@@FFH@Z,1,
 presentation,DrawWorldSegmentLine,src/game/console_commands.cpp,0,0,0,0,0,0,?DrawWorldSegmentLine@@YGXPAXUPoint16@@FFH@Z,1,
-presentation,EmitTeleportParticles,src/graphics/particles.cpp,1,0,0,0,0,0,?EmitTeleportParticles@@YGXPAUVec3@@0HF@Z,0,
 presentation,EmitTimedBlackSmoke,src/graphics/particles.cpp,0,0,0,0,0,0,?EmitTimedBlackSmoke@@YGXPAUVec3@@HHF@Z,1,
 presentation,EmptyMainLoopHook,src/frontend/frontend.cpp,1,0,0,0,0,0,?EmptyMainLoopHook@@YGXXZ,0,
 presentation,EnableBlinkWords,src/gui/file_list.cpp,0,0,0,0,0,0,?EnableBlinkWords@@YGXPAUGui@@@Z,1,
@@ -2194,10 +2155,8 @@ presentation,FileRequesterHandler,src/gui/file_list.cpp,0,0,0,0,0,0,?FileRequest
 presentation,FillAccountList,src/frontend/multi.cpp,0,0,0,0,0,0,?FillAccountList@@YGXXZ,1,
 presentation,FillBevelBoxDarkFirst,src/gui/listbox.cpp,1,0,0,0,0,0,?FillBevelBoxDarkFirst@@YGXPAXPAURect@@HHH@Z,0,
 presentation,FillCampaignList,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?FillCampaignList@@YGXPAD@Z,1,
-presentation,FillCampaignListInline,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?FillCampaignListInline@@YGXH@Z,0,
 presentation,FillHelpPage,src/frontend/options.cpp,1,0,0,0,0,0,?FillHelpPage@@YGXPAUGui@@HH@Z,0,
 presentation,FillMissionList,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?FillMissionList@@YGXPAUGui@@H@Z,0,
-presentation,FillMissionListInline,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?FillMissionListInline@@YGXPAUGui@@PAUGadget@@@Z,0,
 presentation,FillProviderList,src/frontend/multi.cpp,1,0,0,0,0,0,?FillProviderList@@YGXXZ,0,
 presentation,FindAssocListBox,src/gui/gui.cpp,0,0,0,0,0,0,?FindAssocListBox@@YGHPAUGadget@@H@Z,1,
 presentation,FindAssocSlider,src/gui/gui.cpp,0,0,0,0,0,0,?FindAssocSlider@@YGHPAUGadget@@H@Z,1,
@@ -2208,18 +2167,13 @@ presentation,FindCachedPicturePalette,src/frontend/frontend.cpp,0,0,0,0,0,0,?Fin
 presentation,FindFreeColor,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?FindFreeColor@@YGHXZ,0,
 presentation,FindFreeLobbyLogo,src/frontend/multi.cpp,1,0,0,0,0,0,?FindFreeLobbyLogo@@YGHXZ,0,
 presentation,FindGadgetChecked_C,src/gui/gui.cpp,1,0,0,0,0,0,?FindGadgetChecked_C@@YGPAUGadget@@PAU1@PAD@Z,0,
-presentation,FindKind,src/gui/gui.cpp,1,0,0,0,0,0,?FindKind@@YGHPAUGadget@@E@Z,0,
 presentation,FindNextAlly,src/frontend/multi.cpp,1,0,0,0,0,0,?FindNextAlly@@YGHHH@Z,0,
 presentation,FindNextAllySlot,src/frontend/skirmish_menu.cpp,0,0,0,0,0,0,?FindNextAllySlot@@YGHHH@Z,1,
 presentation,FindNextTextInput,src/gui/gui.cpp,0,0,0,0,0,0,?FindNextTextInput@@YGHPAUGadget@@H@Z,1,
 presentation,FindNextUnmarkedLocalUnit,src/ingame/selection.cpp,0,0,0,0,0,0,?FindNextUnmarkedLocalUnit@@YGPAUUnit@@XZ,1,
 presentation,FindOpenSlot,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?FindOpenSlot@@YGHXZ,1,
-presentation,FindPageStart,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?FindPageStart@@YGPADPADHH@Z,0,
 presentation,FindSetGadgetRowsEntry,src/gui/gui.cpp,1,0,0,0,0,0,?FindSetGadgetRowsEntry@@YGHPAUGadget@@PAD@Z,0,
-presentation,FlashScorePanelKillLoss,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?FlashScorePanelKillLoss@@YGXHH@Z,0,
 presentation,FlushKeyQueue,src/frontend/frontend.cpp,0,0,0,0,0,0,?FlushKeyQueue@@YGXXZ,1,
-presentation,FontHeight,src/graphics/draw.cpp,1,0,0,0,0,0,?FontHeight@@YGEPAX@Z,0,
-presentation,FreeBlinkWords,src/gui/file_list.cpp,1,0,0,0,0,0,?FreeBlinkWords@@YGXPAUGui@@@Z,0,
 presentation,FreeMemoryCache,src/frontend/endgame.cpp,1,0,0,0,0,0,?FreeMemoryCache@@YAXXZ,0,
 presentation,FreeSaveListBuffers,src/frontend/multi.cpp,0,0,0,0,0,0,?FreeSaveListBuffers@@YGXXZ,1,
 presentation,GetBuildMenuPage,src/ingame/control_panel.cpp,0,0,0,0,0,0,?GetBuildMenuPage@@YGHPAUUnit@@@Z,1,
@@ -2258,9 +2212,7 @@ presentation,HandleBriefingClick,src/frontend/options.cpp,1,0,0,0,0,0,?HandleBri
 presentation,HandleCdCheckClick,src/frontend/endgame.cpp,0,0,0,0,0,0,?HandleCdCheckClick@@YGXPAUGui@@@Z,1,
 presentation,HandleCdMessage,src/sound/cd_audio.cpp,1,0,0,0,0,0,?HandleCdMessage@@YAXHHH@Z,0,
 presentation,HandleCloseCdPlayerChoice,src/frontend/frontend.cpp,1,0,0,0,0,0,?HandleCloseCdPlayerChoice@@YGXPAUGui@@@Z,0,
-presentation,HandleControlDialogClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleControlDialogClick@@YGXPAUGui@@@Z,0,
 presentation,HandleDisplayModesClick,src/frontend/multi.cpp,0,0,0,0,0,0,?HandleDisplayModesClick@@YGXPAUGui@@@Z,1,
-presentation,HandleEffectsVolumeSlider,src/frontend/options.cpp,1,0,0,0,0,0,?HandleEffectsVolumeSlider@@YGXPAUGui@@H@Z,0,
 presentation,HandleEndMultiClick,src/frontend/multi.cpp,0,0,0,0,0,0,?HandleEndMultiClick@@YGXPAUGui@@@Z,1,
 presentation,HandleFrontendDebugKey,src/frontend/frontend.cpp,0,0,0,0,0,0,?HandleFrontendDebugKey@@YGXXZ,1,
 presentation,HandleGameSettingsDialogClick,src/frontend/options.cpp,1,0,0,0,0,0,?HandleGameSettingsDialogClick@@YGXPAUGui@@@Z,0,
@@ -2271,51 +2223,39 @@ presentation,HandleLabelInput,src/gui/gui.cpp,0,0,0,0,0,0,?HandleLabelInput@@YGH
 presentation,HandleLoadListClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleLoadListClick@@YGXPAUGui@@@Z,0,
 presentation,HandleLogoSelectClick,src/frontend/multi.cpp,0,0,0,0,0,0,?HandleLogoSelectClick@@YGXPAUGui@@@Z,1,
 presentation,HandleMapSelectClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleMapSelectClick@@YGXPAUGui@@@Z,0,
-presentation,HandleMissionBriefingClick,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?HandleMissionBriefingClick@@YGXPAUGui@@@Z,0,
 presentation,HandleModemDialogClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleModemDialogClick@@YGXPAUGui@@@Z,0,
-presentation,HandleMusicOptionsClick,src/frontend/options.cpp,1,0,0,0,0,0,?HandleMusicOptionsClick@@YGXPAUGui@@@Z,0,
-presentation,HandleMusicVolumeSlider,src/frontend/options.cpp,1,0,0,0,0,0,?HandleMusicVolumeSlider@@YGXPAUGui@@H@Z,0,
-presentation,HandleNewGameClick,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?HandleNewGameClick@@YGXPAUGui@@@Z,0,
 presentation,HandleNewMultiClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleNewMultiClick@@YGXPAUGui@@@Z,0,
 presentation,HandleRejectChoice,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleRejectChoice@@YGXPAUGui@@@Z,0,
 presentation,HandleReportClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleReportClick@@YGXPAUGui@@@Z,0,
-presentation,HandleRestartDialogClick,src/frontend/options.cpp,1,0,0,0,0,0,?HandleRestartDialogClick@@YGXPAUGui@@@Z,0,
 presentation,HandleRestrictionsClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleRestrictionsClick@@YGXPAUGui@@@Z,0,
 presentation,HandleSaveGameClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleSaveGameClick@@YGXPAUGui@@@Z,0,
 presentation,HandleSelectGameClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleSelectGameClick@@YGXPAUGui@@@Z,0,
 presentation,HandleSelectProviderClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleSelectProviderClick@@YGXPAUGui@@@Z,0,
 presentation,HandleSerialDialogClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleSerialDialogClick@@YGXPAUGui@@@Z,0,
 presentation,HandleSkirmishCheatText,src/frontend/skirmish_menu.cpp,1,0,0,0,0,0,?HandleSkirmishCheatText@@YGXPAUGui@@@Z,0,
-presentation,HandleSoundOptionsClick,src/frontend/options.cpp,1,0,0,0,0,0,?HandleSoundOptionsClick@@YGXPAUGui@@@Z,0,
 presentation,HandleTabMenuCancel,src/ingame/game_dialogs.cpp,0,0,0,0,0,0,?HandleTabMenuCancel@@YGXPAUGui@@@Z,1,
-presentation,HandleTabMenuEvent,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?HandleTabMenuEvent@@YGXPAUGui@@@Z,0,
 presentation,HandleTcpDialogClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleTcpDialogClick@@YGXPAUGui@@@Z,0,
 presentation,HandleUnitCountSlider,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleUnitCountSlider@@YGXPAXPAD@Z,0,
-presentation,HandleUnitInfoDialogEvent,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?HandleUnitInfoDialogEvent@@YGXPAUGui@@@Z,0,
 presentation,HandleVideoModeSlider,src/frontend/options.cpp,1,0,0,0,0,0,?HandleVideoModeSlider@@YGXPAUGui@@H@Z,0,
 presentation,HandleViewMapClick,src/frontend/multi.cpp,1,0,0,0,0,0,?HandleViewMapClick@@YGXPAUGui@@@Z,0,
-presentation,HandleVisualOptionsClick,src/frontend/options.cpp,1,0,0,0,0,0,?HandleVisualOptionsClick@@YGXPAUGui@@@Z,0,
 presentation,HasExtension,src/graphics/palette.cpp,0,0,0,0,0,0,?HasExtension@@YGHPAD@Z,1,
 presentation,HasFewerThanThreeCampaignFiles,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?HasFewerThanThreeCampaignFiles@@YGHXZ,1,
 presentation,HasFocus,src/gui/gui.cpp,0,0,0,0,0,0,?HasFocus@@YG_NPAUGui@@@Z,1,
 presentation,HasGadgetNamed,src/gui/gui.cpp,0,0,0,0,0,0,?HasGadgetNamed@@YGHPAUGui@@PADH@Z,1,
 presentation,HasLayer,src/gui/dialogs.cpp,0,0,0,0,0,0,?HasLayer@@YGHPAUGui@@@Z,1,
 presentation,IncrementKnobPos,src/gui/gui.cpp,1,0,0,0,0,0,?IncrementKnobPos@@YGXPAUGui@@H@Z,0,
-presentation,InitBriefingText,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?InitBriefingText@@YGXXZ,0,
 presentation,InitScoreReporting,src/frontend/multi.cpp,1,0,0,0,0,0,?InitScoreReporting@@YGHXZ,0,
 presentation,InitSurfaceIndexFreeList,src/graphics/surface.cpp,0,0,0,0,0,0,?InitSurfaceIndexFreeList@@YGXH@Z,1,
 presentation,InputDialogHandler,src/gui/dialogs.cpp,0,0,0,0,0,0,?InputDialogHandler@@YGXPAUGui@@@Z,1,
 presentation,InterpEdgeUvFromScanline,src/graphics/surface.cpp,0,0,0,0,0,0,?InterpEdgeUvFromScanline@@YGXHPAURange@@HH@Z,1,
 presentation,InterpEdgeUvFromScanline_B,src/graphics/surface.cpp,0,0,0,0,0,0,?InterpEdgeUvFromScanline_B@@YGXHPAURange@@HH@Z,1,
 presentation,IsAboveRectTop,src/gui/gui.cpp,0,0,0,0,0,0,?IsAboveRectTop@@YGHPAUIsAboveRectTopRect@@H@Z,1,
-presentation,IsActiveInRefreshAlliesScreen,src/frontend/multi.cpp,1,0,0,0,0,0,?IsActiveInRefreshAlliesScreen@@YGHPAUPlayer@@@Z,0,
 presentation,IsAllyInRebuildAllyList,src/frontend/multi.cpp,1,0,0,0,0,0,?IsAllyInRebuildAllyList@@YGHPAUPlayer@@@Z,0,
 presentation,IsBelowRectBottom,src/gui/gui.cpp,0,0,0,0,0,0,?IsBelowRectBottom@@YGHPAUIsBelowRectBottomRect@@H@Z,1,
 presentation,IsColorTaken,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?IsColorTaken@@YGHHH@Z,0,
 presentation,IsCounted,src/frontend/multi.cpp,1,0,0,0,0,0,?IsCounted@@YGHPAUPlayer@@@Z,0,
 presentation,IsCountedInHandleBattleRoomClick,src/frontend/multi.cpp,1,0,0,0,0,0,?IsCountedInHandleBattleRoomClick@@YGHPAUPlayer@@@Z,0,
 presentation,IsCountedInOpenAlliesDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?IsCountedInOpenAlliesDialog@@YGHPAUPlayer@@@Z,0,
-presentation,IsCountedInRefreshAlliesScreen,src/frontend/multi.cpp,1,0,0,0,0,0,?IsCountedInRefreshAlliesScreen@@YGHPAUPlayer@@@Z,0,
 presentation,IsFadeDone,src/frontend/endgame.cpp,0,0,0,0,0,0,?IsFadeDone@@YGHXZ,1,
 presentation,IsLineVisible,src/graphics/blit.cpp,1,0,0,0,0,0,IsLineVisible,0,
 presentation,IsLiveInRebuildAllyList,src/frontend/multi.cpp,1,0,0,0,0,0,?IsLiveInRebuildAllyList@@YGHPAUPlayer@@@Z,0,
@@ -2327,7 +2267,6 @@ presentation,IsLocalInHandleBattleRoomClick,src/frontend/multi.cpp,1,0,0,0,0,0,?
 presentation,IsLocalInRefreshBattleRoomRows,src/frontend/multi.cpp,1,0,0,0,0,0,?IsLocalInRefreshBattleRoomRows@@YGHPAUPlayer@@@Z,0,
 presentation,IsMessageBoxScreen,src/gui/dialogs.cpp,0,0,0,0,0,0,?IsMessageBoxScreen@@YGHPAUGui@@@Z,1,
 presentation,IsMouseButtonMessage,src/gui/dialogs.cpp,0,0,0,0,0,0,?IsMouseButtonMessage@@YGHPAUGui@@E@Z,0,unstable: branches follow the order Wine delivers GUI messages in
-presentation,IsPlayerTypeInRefreshAlliesScreen,src/frontend/multi.cpp,1,0,0,0,0,0,?IsPlayerTypeInRefreshAlliesScreen@@YGHPAUPlayer@@@Z,0,
 presentation,IsPlaying,src/frontend/multi.cpp,1,0,0,0,0,0,?IsPlaying@@YGHPAUPlayer@@@Z,0,menu
 presentation,IsPlayingInHandleBattleRoomClick,src/frontend/multi.cpp,1,0,0,0,0,0,?IsPlayingInHandleBattleRoomClick@@YGHPAUPlayer@@@Z,0,
 presentation,IsPlayingInOpenAlliesDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?IsPlayingInOpenAlliesDialog@@YGHPAUPlayer@@@Z,0,
@@ -2337,7 +2276,6 @@ presentation,IsRemoteAiInRefreshBattleRoomRows,src/frontend/multi.cpp,1,0,0,0,0,
 presentation,IsRemoteHumanInHandleBattleRoomClick,src/frontend/multi.cpp,1,0,0,0,0,0,?IsRemoteHumanInHandleBattleRoomClick@@YGHPAUPlayer@@@Z,0,
 presentation,IsRemoteHumanInRefreshBattleRoomRows,src/frontend/multi.cpp,1,0,0,0,0,0,?IsRemoteHumanInRefreshBattleRoomRows@@YGHPAUPlayer@@@Z,0,
 presentation,IsSelectable,src/frontend/multi.cpp,1,0,0,0,0,0,?IsSelectable@@YGHPAUPlayer@@@Z,0,
-presentation,IsWatchingInRefreshAlliesScreen,src/frontend/multi.cpp,1,0,0,0,0,0,?IsWatchingInRefreshAlliesScreen@@YGHPAUPlayer@@@Z,0,
 presentation,IsWatchingInRefreshBattleRoomRows,src/frontend/multi.cpp,1,0,0,0,0,0,?IsWatchingInRefreshBattleRoomRows@@YGHPAUPlayer@@@Z,0,
 presentation,IsWindowsSoundAvailable,src/sound/play_sound.cpp,1,0,0,0,0,0,?IsWindowsSoundAvailable@@YGHXZ,0,
 presentation,LayoutLabelText,src/gui/gui.cpp,0,0,0,0,0,0,?LayoutLabelText@@YGXPAUGui@@H@Z,1,
@@ -2348,9 +2286,7 @@ presentation,ListCampaignFiles,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?ListC
 presentation,ListSaveGameFiles,src/frontend/multi.cpp,1,0,0,0,0,0,?ListSaveGameFiles@@YGPAXPAH@Z,0,
 presentation,LoadPcxPalette,src/graphics/pcx.cpp,1,0,0,0,0,0,?LoadPcxPalette@@YGHPADPAI@Z,0,
 presentation,LoadReporterDll,src/frontend/reporter.cpp,1,0,0,0,0,0,?LoadReporterDll@@YGHPAHH@Z,0,
-presentation,LoadSavedAudioSettings,src/frontend/options.cpp,1,0,0,0,0,0,?LoadSavedAudioSettings@@YGXXZ,0,
 presentation,LoadSavedSettings,src/frontend/options.cpp,0,0,0,0,0,0,?LoadSavedSettings@@YGXXZ,1,
-presentation,LoadScreenGaf,src/gui/gui.cpp,1,0,0,0,0,0,?LoadScreenGaf@@YGHPAUGui@@PAD@Z,0,
 presentation,LoadSurface,src/graphics/surface.cpp,1,0,0,0,0,0,?LoadSurface@@YGPAUSurface@@PAVHapiBank@@@Z,0,
 presentation,LoadUnitPortrait,src/frontend/multi.cpp,1,0,0,0,0,0,?LoadUnitPortrait@@YGXXZ,0,
 presentation,LoadUnitRestrictListFile,src/frontend/multi.cpp,1,0,0,0,0,0,?LoadUnitRestrictListFile@@YGXPAD@Z,0,
@@ -2370,7 +2306,6 @@ presentation,MainLoopContinueStub_C,src/frontend/frontend.cpp,1,0,0,0,0,0,?MainL
 presentation,MapContains,src/sound/sound.cpp,1,0,0,0,0,0,?MapContains@@YGHIIHH@Z,0,
 presentation,MarkLocalVisibleUnits,src/ingame/selection.cpp,0,0,0,0,0,0,?MarkLocalVisibleUnits@@YGXXZ,1,
 presentation,MeasureTruncatedText,src/gui/dialogs.cpp,0,0,0,0,0,0,?MeasureTruncatedText@@YGHPAEH@Z,1,
-presentation,MessageBoxHandler,src/gui/dialogs.cpp,1,0,0,0,0,0,?MessageBoxHandler@@YGXPAUGui@@@Z,0,
 presentation,MouseThreadProc,src/gui/mouse.cpp,0,0,0,0,0,0,?MouseThreadProc@@YAXH@Z,0,unstable: branches follow wall-clock sampling (host_time_ms read in the cursor thread)
 presentation,MoveEntryToFront,src/gui/gui.cpp,0,0,0,0,0,0,?MoveEntryToFront@@YGXPAUGadget@@H@Z,1,
 presentation,MoviePlayer::ClearScreen,src/graphics/movies.cpp,0,0,0,0,0,0,?ClearScreen@MoviePlayer@@QAEXXZ,1,
@@ -2399,45 +2334,34 @@ presentation,NullStubRet0_C,src/sound/samples.cpp,0,0,0,0,0,0,?NullStubRet0_C@@Y
 presentation,ObjectPool::Destroy,src/graphics/particles.cpp,1,0,0,0,0,0,?Destroy@ObjectPool@@QAEXXZ,0,
 presentation,ObjectPool::FreeBlocks,src/graphics/particles.cpp,0,0,0,0,0,0,?FreeBlocks@ObjectPool@@QAEXXZ,1,
 presentation,ObjectPool::~ObjectPool,src/graphics/object_pool.h,1,0,0,0,0,0,??1ObjectPool@@UAE@XZ,0,
-presentation,Offset,src/ingame/markers.cpp,1,0,0,0,0,0,?Offset@@YG?AUVec3@@HH@Z,0,unset-case
 presentation,OnCdFadeTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnCdFadeTimer@@YGXPAX@Z,0,unstable: a wall-clock timer callback of the CD fade that Sound::SetTrackCategory starts; leaving it out also drops the entry and fade steps that frontend-endgame and frontend-skirmish cover
 presentation,OnNextTrackTimer,src/sound/cd_audio.cpp,0,0,0,0,0,0,?OnNextTrackTimer@@YGXPAX@Z,0,unstable: a wall-clock timer callback that the end of the CD fade adds
 presentation,OnStreamTimer,src/sound/samples.cpp,1,0,0,0,0,0,?OnStreamTimer@@YGXH@Z,0,
 presentation,OpenAlliesDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenAlliesDialog@@YGXXZ,0,
 presentation,OpenBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenBattleRoom@@YGXXZ,0,
 presentation,OpenBriefingDialog,src/frontend/options.cpp,0,0,0,0,0,0,?OpenBriefingDialog@@YGXXZ,1,
-presentation,OpenBuildMenuPage,src/ingame/control_panel.cpp,1,0,0,0,0,0,?OpenBuildMenuPage@@YGXH@Z,0,
 presentation,OpenCdCheckDialog,src/frontend/endgame.cpp,0,0,0,0,0,0,?OpenCdCheckDialog@@YGXXZ,1,
 presentation,OpenChoice3Dialog,src/gui/dialogs.cpp,0,0,0,0,0,0,?OpenChoice3Dialog@@YGHPAUGui@@PBD111@Z,1,
 presentation,OpenCloseCdPlayerDialog,src/frontend/frontend.cpp,1,0,0,0,0,0,?OpenCloseCdPlayerDialog@@YGXXZ,0,
 presentation,OpenConfirmDialog,src/gui/dialogs.cpp,0,0,0,0,0,0,?OpenConfirmDialog@@YGHPAUGui@@PAD@Z,1,
-presentation,OpenControlDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenControlDialog@@YGXXZ,0,
 presentation,OpenEndMultiScreen,src/frontend/multi.cpp,0,0,0,0,0,0,?OpenEndMultiScreen@@YGXXZ,1,
 presentation,OpenHelpDialog,src/frontend/options.cpp,0,0,0,0,0,0,?OpenHelpDialog@@YGXXZ,1,
 presentation,OpenInputDialog,src/gui/dialogs.cpp,0,0,0,0,0,0,?OpenInputDialog@@YGHPAUGui@@PAD111H@Z,1,
 presentation,OpenLoadListDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenLoadListDialog@@YGXXZ,0,
 presentation,OpenLogoSelectDialog,src/frontend/multi.cpp,0,0,0,0,0,0,?OpenLogoSelectDialog@@YGXXZ,1,
 presentation,OpenMain2Layout,src/ingame/game_dialogs.cpp,0,0,0,0,0,0,?OpenMain2Layout@@YGXXZ,1,
-presentation,OpenMessageBox,src/gui/dialogs.cpp,1,0,0,0,0,0,?OpenMessageBox@@YGHPAUGui@@PADHHH@Z,0,
-presentation,OpenMissionBriefing,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?OpenMissionBriefing@@YGXXZ,0,
 presentation,OpenModemDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenModemDialog@@YGXXZ,0,
 presentation,OpenMultiMapSelector,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenMultiMapSelector@@YGXXZ,0,
-presentation,OpenMusicOptions,src/frontend/options.cpp,1,0,0,0,0,0,?OpenMusicOptions@@YGXXZ,0,
-presentation,OpenNewGameMenu,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?OpenNewGameMenu@@YGXH@Z,0,
 presentation,OpenNewMultiDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenNewMultiDialog@@YGXXZ,0,
 presentation,OpenNotExistDialog,src/gui/dialogs.cpp,0,0,0,0,0,0,?OpenNotExistDialog@@YGHPAUGui@@PAD@Z,1,
 presentation,OpenRejectDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenRejectDialog@@YGXH@Z,0,
 presentation,OpenReportDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenReportDialog@@YGXPAIPAPAD@Z,0,
-presentation,OpenRestartDialog,src/frontend/options.cpp,1,0,0,0,0,0,?OpenRestartDialog@@YGXXZ,0,
 presentation,OpenSaveGameDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenSaveGameDialog@@YGXXZ,0,
 presentation,OpenSelectGameDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenSelectGameDialog@@YGXXZ,0,
 presentation,OpenSerialDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenSerialDialog@@YGXXZ,0,
-presentation,OpenSoundOptions,src/frontend/options.cpp,1,0,0,0,0,0,?OpenSoundOptions@@YGXXZ,0,
 presentation,OpenTcpDialog,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenTcpDialog@@YGXXZ,0,
-presentation,OpenUnitInfoDialog,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?OpenUnitInfoDialog@@YGXXZ,0,
 presentation,OpenUnitRestrictions,src/frontend/multi.cpp,1,0,0,0,0,0,?OpenUnitRestrictions@@YGXXZ,0,
 presentation,OpenViewMapDialog,src/frontend/multi.cpp,0,0,0,0,0,0,?OpenViewMapDialog@@YGXXZ,1,
-presentation,OpenVisualOptions,src/frontend/options.cpp,1,0,0,0,0,0,?OpenVisualOptions@@YGXH@Z,0,
 presentation,OpenYesNoDialog,src/gui/dialogs.cpp,0,0,0,0,0,0,?OpenYesNoDialog@@YGHPAUGui@@PAD11@Z,1,
 presentation,ParticleLists::AddNanoParticles,src/graphics/particles.cpp,0,0,0,0,0,0,?AddNanoParticles@ParticleLists@@QAEXHHHF@Z,1,
 presentation,ParticleLists::AddSmoke,src/graphics/particles.cpp,0,0,0,0,0,0,?AddSmoke@ParticleLists@@QAEXPAUVec3@@HHHHFH@Z,1,
@@ -2453,7 +2377,6 @@ presentation,PlayLoopingWavMemory,src/sound/play_sound.cpp,1,0,0,0,0,0,?PlayLoop
 presentation,PlayMovie,src/frontend/frontend.cpp,1,0,0,0,0,0,?PlayMovie@@YGXPAD@Z,0,
 presentation,PlaySoundAt,src/sound/sound.cpp,1,0,0,0,0,0,?PlaySoundAt@@YGHHPATSoundWorldPos@@H@Z,0,
 presentation,PlaySoundAtByName,src/sound/sound.cpp,0,0,0,0,0,0,?PlaySoundAtByName@@YGXPADHH@Z,1,
-presentation,PlaySoundFile,src/sound/sound.cpp,1,0,0,0,0,0,?PlaySoundFile@@YGHPAD@Z,0,
 presentation,PlayWavFromDisk,src/sound/play_sound.cpp,1,0,0,0,0,0,?PlayWavFromDisk@@YGHPAD@Z,0,
 presentation,PlayWavMemory,src/sound/play_sound.cpp,1,0,0,0,0,0,?PlayWavMemory@@YGXPBD@Z,0,
 presentation,PollGetGames,src/frontend/multi.cpp,1,0,0,0,0,0,?PollGetGames@@YAHXZ,0,
@@ -2473,7 +2396,6 @@ presentation,ReadTextLinkFields,src/gui/gui_file.cpp,0,0,0,0,0,0,?ReadTextLinkFi
 presentation,RebuildAllyList,src/frontend/multi.cpp,1,0,0,0,0,0,?RebuildAllyList@@YGXXZ,0,
 presentation,RedrawGadgetRect,src/gui/gui.cpp,0,0,0,0,0,0,?RedrawGadgetRect@@YGXPAUGui@@H@Z,1,
 presentation,RefreshAccountList,src/frontend/multi.cpp,1,0,0,0,0,0,?RefreshAccountList@@YGXXZ,0,
-presentation,RefreshAlliesScreen,src/frontend/multi.cpp,1,0,0,0,0,0,?RefreshAlliesScreen@@YGXH@Z,0,
 presentation,RefreshBattleRoomRows,src/frontend/multi.cpp,1,0,0,0,0,0,?RefreshBattleRoomRows@@YGXXZ,0,
 presentation,RefreshFileList,src/gui/file_list.cpp,0,0,0,0,0,0,?RefreshFileList@@YGXPAUFileRequester@@@Z,1,
 presentation,RefreshTeamIcons,src/frontend/multi.cpp,1,0,0,0,0,0,?RefreshTeamIcons@@YGXXZ,0,
@@ -2486,11 +2408,9 @@ presentation,ResetProgressBar,src/gui/gui.cpp,0,0,0,0,0,0,?ResetProgressBar@@YGX
 presentation,ResetSliderGadget,src/gui/gui.cpp,0,0,0,0,0,0,?ResetSliderGadget@@YGXPAUGui@@H@Z,1,
 presentation,RestoreCursorBackground,src/gui/mouse.cpp,0,0,0,0,0,0,?RestoreCursorBackground@@YGXPAUDisplay@@@Z,1,
 presentation,RestoreSlotGadgetText,src/frontend/multi.cpp,1,0,0,0,0,0,?RestoreSlotGadgetText@@YGXPAUGadget@@@Z,0,
-presentation,RestoreSoundOptions,src/frontend/options.cpp,1,0,0,0,0,0,?RestoreSoundOptions@@YGXXZ,0,
 presentation,RestoreSurfaces,src/graphics/surface.cpp,0,0,0,0,0,0,?RestoreSurfaces@@YGHPAUDirectDrawSurfaceRefs@@@Z,1,
 presentation,RestoreSurfacesInline,src/graphics/surface.cpp,1,0,0,0,0,0,?RestoreSurfacesInline@@YGHPAUDisplay@@@Z,0,
 presentation,RestoreUiOptions,src/frontend/options.cpp,0,0,0,0,0,0,?RestoreUiOptions@@YGXXZ,1,
-presentation,RestoreVisualOptions,src/frontend/options.cpp,1,0,0,0,0,0,?RestoreVisualOptions@@YGXXZ,0,
 presentation,ResumeLoopingWav,src/sound/play_sound.cpp,1,0,0,0,0,0,?ResumeLoopingWav@@YGXXZ,0,
 presentation,RunWhileScreenNamed,src/gui/gui.cpp,1,0,0,0,0,0,?RunWhileScreenNamed@@YGXPAUGui@@PAD@Z,0,
 presentation,SampleBresenhamLine,src/graphics/blit.cpp,1,0,0,0,0,0,SampleBresenhamLine,0,
@@ -2500,35 +2420,25 @@ presentation,SaveModemNumbers,src/frontend/multi.cpp,1,0,0,0,0,0,?SaveModemNumbe
 presentation,SaveScreenshot,src/graphics/pcx.cpp,1,0,0,0,0,0,?SaveScreenshot@@YGHPAD0@Z,0,
 presentation,SaveSurfacePcx,src/graphics/pcx.cpp,0,0,0,0,0,0,?SaveSurfacePcx@@YGXPADPAUPcxBitmap@@@Z,1,
 presentation,SaveUnitRestrictListFile,src/frontend/multi.cpp,1,0,0,0,0,0,?SaveUnitRestrictListFile@@YGXPAD@Z,0,
-presentation,ScanDirectory,src/gui/file_list.cpp,1,0,0,0,0,0,?ScanDirectory@@YGHPAD00HHH@Z,0,
 presentation,ScheduleFadeTick,src/frontend/endgame.cpp,0,0,0,0,0,0,?ScheduleFadeTick@@YGXXZ,1,
 presentation,ScheduleGadgetEndTick,src/gui/gui.cpp,0,0,0,0,0,0,?ScheduleGadgetEndTick@@YGXPAUGui@@H@Z,1,
-presentation,ScrollTo,src/ingame/control_panel.cpp,1,0,0,0,0,0,?ScrollTo@@YGXHH@Z,0,
 presentation,SelectConnection,src/frontend/multi.cpp,1,0,0,0,0,0,?SelectConnection@@YGHH@Z,0,
 presentation,SelectCurrentByName,src/gui/gui.cpp,1,0,0,0,0,0,?SelectCurrentByName@@YGXPAUGui@@PAUGadget@@H@Z,0,
-presentation,SelectFontForEntry,src/gui/gui.cpp,1,0,0,0,0,0,?SelectFontForEntry@@YGHPAUGadget@@H@Z,0,
 presentation,SelectLabelFont,src/gui/gui.cpp,0,0,0,0,0,0,?SelectLabelFont@@YGHPAUGadget@@H@Z,1,
 presentation,SelectLogosGadget,src/frontend/skirmish_menu.cpp,0,0,0,0,0,0,?SelectLogosGadget@@YGXPAUGui@@PAX@Z,1,
-presentation,SetBlinkGadget,src/gui/file_list.cpp,1,0,0,0,0,0,?SetBlinkGadget@@YGXPAUGui@@H@Z,0,
 presentation,SetBlueTable,src/graphics/palette.cpp,0,0,0,0,0,0,?SetBlueTable@@YGXPAI@Z,1,
 presentation,SetBuildCountText,src/ingame/control_panel.cpp,0,0,0,0,0,0,?SetBuildCountText@@YGXPAUGui@@GH@Z,1,
-presentation,SetButtonStage,src/gui/gui.cpp,1,0,0,0,0,0,?SetButtonStage@@YGHPAUGui@@HD@Z,0,
 presentation,SetColour,src/graphics/font.cpp,1,0,0,0,0,0,?SetColour@@YGXHH@Z,0,
 presentation,SetCommandLineUnusedFlagL,src/ingame/camera.cpp,1,0,0,0,0,0,?SetCommandLineUnusedFlagL@@YGXH@Z,0,
 presentation,SetCurrentFont,src/gui/gui.cpp,1,0,0,0,0,0,?SetCurrentFont@@YGXPAUGui@@H@Z,0,
-presentation,SetCursorPosition,src/gui/keyboard.cpp,1,0,0,0,0,0,?SetCursorPosition@@YGXHH@Z,0,
 presentation,SetDirectConnectAddress,src/frontend/options.cpp,1,0,0,0,0,0,?SetDirectConnectAddress@@YGXPAD@Z,0,
 presentation,SetDirectPlayProvider,src/frontend/options.cpp,1,0,0,0,0,0,?SetDirectPlayProvider@@YGXH@Z,0,
 presentation,SetDisplayFieldE4,src/graphics/surface.cpp,0,0,0,0,0,0,?SetDisplayFieldE4@@YGXH@Z,1,
 presentation,SetFrontendErrorText,src/frontend/frontend.cpp,1,0,0,0,0,0,?SetFrontendErrorText@@YGXPAD@Z,0,
 presentation,SetFrontendSubState,src/frontend/frontend.cpp,1,0,0,0,0,0,?SetFrontendSubState@@YGXDHPAD@Z,0,
-presentation,SetGadgetColorByName,src/gui/gui.cpp,1,0,0,0,0,0,?SetGadgetColorByName@@YGXPAUGui@@PADH@Z,0,
 presentation,SetGadgetEnabledBitInUpdateGameSelection,src/frontend/multi.cpp,1,0,0,0,0,0,?SetGadgetEnabledBitInUpdateGameSelection@@YGXPAGGHPAUGadget@@@Z,0,
-presentation,SetGadgetGrayedOut,src/gui/gui.cpp,1,0,0,0,0,0,?SetGadgetGrayedOut@@YGXPAUGui@@HH@Z,0,
-presentation,SetGadgetGrayedOutByName,src/gui/gui.cpp,1,0,0,0,0,0,?SetGadgetGrayedOutByName@@YGXPAUGui@@PBDH@Z,0,
 presentation,SetGadgetGrayedOutByNameTwin,src/gui/gui.cpp,0,0,0,0,0,0,?SetGadgetGrayedOutByNameTwin@@YGXPAUGui@@PADH@Z,1,
 presentation,SetGadgetItems,src/gui/gui.cpp,0,0,0,0,0,0,?SetGadgetItems@@YGXPAULayer@@PBDPAPAUListBoxItem@@H@Z,1,
-presentation,SetGadgetName,src/gui/gui.cpp,1,0,0,0,0,0,?SetGadgetName@@YGXPAUGui@@PAD1@Z,0,
 presentation,SetGadgetRows,src/gui/gui.cpp,1,0,0,0,0,0,?SetGadgetRows@@YGXPAUSetGadgetRowsTable@@PADPAUSetGadgetRowsRow@@H@Z,0,
 presentation,SetGadgetStatusAndText,src/frontend/options.cpp,0,0,0,0,0,0,?SetGadgetStatusAndText@@YGXHHPAD0@Z,1,
 presentation,SetGadgetText,src/gui/gui.cpp,1,0,0,0,0,0,?SetGadgetText@@YGXPAUGui@@HPAD@Z,0,
@@ -2554,8 +2464,6 @@ presentation,SetStateSubCall,src/frontend/frontend.cpp,1,0,0,0,0,0,?SetStateSubC
 presentation,SetSubStateLogged,src/frontend/frontend.cpp,1,0,0,0,0,0,?SetSubStateLogged@@YGXDHPAD@Z,0,
 presentation,SetUseWindowsSound,src/sound/sound.cpp,1,0,0,0,0,0,?SetUseWindowsSound@@YGXXZ,0,
 presentation,ShouldShowNextMission,src/frontend/endgame.cpp,0,0,0,0,0,0,?ShouldShowNextMission@@YGHXZ,1,
-presentation,ShowContinueWatchingDialog,src/ingame/game_dialogs.cpp,1,0,0,0,0,0,?ShowContinueWatchingDialog@@YGXXZ,0,
-presentation,ShowEndMissionScreen,src/frontend/endgame.cpp,1,0,0,0,0,0,?ShowEndMissionScreen@@YGXXZ,0,
 presentation,ShowFrontendErrorText,src/frontend/frontend.cpp,1,0,0,0,0,0,?ShowFrontendErrorText@@YGXXZ,0,
 presentation,ShowGameMessage,src/ingame/info_panel.cpp,1,0,0,0,0,0,?ShowGameMessage@@YGHPADH@Z,0,
 presentation,ShowGameSettingsDialog,src/frontend/options.cpp,1,0,0,0,0,0,?ShowGameSettingsDialog@@YGXXZ,0,
@@ -2571,28 +2479,20 @@ presentation,SmokeParticle::Step,src/graphics/particles.cpp,0,0,0,0,0,0,?Step@Sm
 presentation,SortDisplayModes,src/frontend/options.cpp,1,0,0,0,0,0,?SortDisplayModes@@YGXPAUDisplayModeList@@@Z,0,
 presentation,Sound::CloseCdPlayerWindow,src/sound/cd_audio.cpp,1,0,0,0,0,0,?CloseCdPlayerWindow@Sound@@QAEXXZ,0,
 presentation,Sound::CreateSampleFromMemory,src/sound/samples.cpp,0,0,0,0,0,0,?CreateSampleFromMemory@Sound@@QAEPAPAXPAXKHHH@Z,1,
-presentation,Sound::Enable3D,src/sound/samples.cpp,1,0,0,0,0,0,?Enable3D@Sound@@QAEXXZ,0,
 presentation,Sound::FillSilence,src/sound/samples.cpp,0,0,0,0,0,0,?FillSilence@Sound@@QAEXPAXI@Z,1,
 presentation,Sound::FillStreamHalf,src/sound/samples.cpp,1,0,0,0,0,0,?FillStreamHalf@Sound@@QAEXXZ,0,
 presentation,Sound::FindChunkSize,src/sound/samples.cpp,0,0,0,0,0,0,?FindChunkSize@Sound@@QAEHPAXPAD@Z,1,
 presentation,Sound::FindDataChunkSize,src/sound/samples.cpp,0,0,0,0,0,0,?FindDataChunkSize@Sound@@QAEHPAX@Z,1,
-presentation,Sound::GetCurrentTrack,src/sound/cd_audio.cpp,1,0,0,0,0,0,?GetCurrentTrack@Sound@@QAEHXZ,0,
 presentation,Sound::GetPlayState,src/sound/cd_audio.cpp,0,0,0,0,0,0,?GetPlayState@Sound@@QAEHXZ,1,
 presentation,Sound::HasCdPlayerWindow,src/sound/cd_audio.cpp,1,0,0,0,0,0,?HasCdPlayerWindow@Sound@@QAE_NXZ,0,
 presentation,Sound::HasNoDriver,src/sound/samples.cpp,1,0,0,0,0,0,?HasNoDriver@Sound@@QAEHXZ,0,
 presentation,Sound::IsFirstTrackData,src/sound/cd_audio.cpp,1,0,0,0,0,0,?IsFirstTrackData@Sound@@QAEHXZ,0,
-presentation,Sound::IsStreamActive,src/sound/samples.cpp,1,0,0,0,0,0,?IsStreamActive@Sound@@QAEHXZ,0,
 presentation,Sound::PlayMemorySample,src/sound/samples.cpp,0,0,0,0,0,0,?PlayMemorySample@Sound@@QAEHPAXKHHHJPAUVec3@@@Z,1,
 presentation,Sound::QueryWaveVolume,src/sound/samples.cpp,1,0,0,0,0,0,?QueryWaveVolume@Sound@@QAEHXZ,0,
 presentation,Sound::ReadWaveFormat,src/sound/samples.cpp,0,0,0,0,0,0,?ReadWaveFormat@Sound@@QAEHPAXPAH11@Z,1,
-presentation,Sound::SelectTrack,src/sound/cd_audio.cpp,1,0,0,0,0,0,?SelectTrack@Sound@@QAEHH@Z,0,
 presentation,Sound::Set3DDistances,src/sound/samples.cpp,1,0,0,0,0,0,?Set3DDistances@Sound@@QAEXMM@Z,0,
-presentation,Sound::SetCategoryOfTrack,src/sound/cd_audio.cpp,1,0,0,0,0,0,?SetCategoryOfTrack@Sound@@QAEXHE@Z,0,
-presentation,Sound::SetLockedTrack,src/sound/cd_audio.cpp,1,0,0,0,0,0,?SetLockedTrack@Sound@@QAEXH@Z,0,
 presentation,Sound::StartStream,src/sound/samples.cpp,1,0,0,0,0,0,?StartStream@Sound@@QAEXPAUFileHandle@@HHHJ@Z,0,
-presentation,Sound::StopStream,src/sound/samples.cpp,1,0,0,0,0,0,?StopStream@Sound@@QAEXXZ,0,
 presentation,Sound::StreamSample,src/sound/samples.cpp,0,0,0,0,0,0,?StreamSample@Sound@@QAEXPADH@Z,1,
-presentation,Sound::StreamSampleDelayed,src/sound/samples.cpp,1,0,0,0,0,0,?StreamSampleDelayed@Sound@@QAEHPBDHH@Z,0,
 presentation,Sound::UpdateStream,src/sound/samples.cpp,1,0,0,0,0,0,?UpdateStream@Sound@@QAEXXZ,0,
 presentation,SpeechQueue::ClearSpeechEntries,src/sound/sound.cpp,0,0,0,0,0,0,?ClearSpeechEntries@SpeechQueue@@QAEXXZ,1,
 presentation,SpeechQueue::ClearSpeechList,src/sound/sound.cpp,0,0,0,0,0,0,?ClearSpeechList@SpeechQueue@@QAEXXZ,1,
@@ -2604,19 +2504,12 @@ presentation,Squad::Squad,src/sound/sound.cpp,0,0,0,0,0,0,??0Squad@@QAE@PAUPlaye
 presentation,SquadHasCtrlFMember,src/ingame/selection.cpp,0,0,0,0,0,0,?SquadHasCtrlFMember@@YGHH@Z,1,
 presentation,SquadHasReadyMember,src/ingame/selection.cpp,0,0,0,0,0,0,?SquadHasReadyMember@@YGHH@Z,1,
 presentation,StartBriefingNarration,src/frontend/campaign_menu.cpp,0,0,0,0,0,0,?StartBriefingNarration@@YGXXZ,1,
-presentation,StartGlamourSound,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?StartGlamourSound@@YGXXZ,0,
 presentation,StartMouseThread,src/gui/mouse.cpp,0,0,0,0,0,0,?StartMouseThread@@YGHPAUDisplay@@@Z,1,
-presentation,StartPaletteFade,src/frontend/endgame.cpp,1,0,0,0,0,0,?StartPaletteFade@@YGXPAE0H@Z,0,
 presentation,StartScreenFade,src/frontend/endgame.cpp,0,0,0,0,0,0,?StartScreenFade@@YGXXZ,1,
 presentation,StartScreenShake,src/ingame/control_panel.cpp,0,0,0,0,0,0,?StartScreenShake@@YGXHHH@Z,1,
-presentation,StepBuildMenuPage,src/ingame/control_panel.cpp,1,0,0,0,0,0,?StepBuildMenuPage@@YGXH@Z,0,
-presentation,StepBuildMenuPageBack,src/ingame/control_panel.cpp,1,0,0,0,0,0,?StepBuildMenuPageBack@@YGXH@Z,0,
-presentation,StepPage,src/ingame/control_panel.cpp,1,0,0,0,0,0,?StepPage@@YGII@Z,0,
-presentation,StepPaletteFade,src/frontend/endgame.cpp,1,0,0,0,0,0,?StepPaletteFade@@YGXXZ,0,
 presentation,StepScreenFade,src/frontend/endgame.cpp,0,0,0,0,0,0,?StepScreenFade@@YGXXZ,1,
 presentation,StopMouseThread,src/gui/mouse.cpp,0,0,0,0,0,0,?StopMouseThread@@YGHPAUDisplay@@@Z,1,
 presentation,StopWindowsSound,src/sound/play_sound.cpp,1,0,0,0,0,0,?StopWindowsSound@@YGXXZ,0,
-presentation,StreamSoundDelayed,src/sound/sound.cpp,1,0,0,0,0,0,?StreamSoundDelayed@@YGXPBDHH@Z,0,
 presentation,StringRef::AssignText,src/graphics/surface.cpp,1,0,0,0,0,0,?AssignText@StringRef@@QAEPAV1@PBD@Z,0,
 presentation,StringRef::MakeUpper,src/graphics/surface.cpp,0,0,0,0,0,0,?MakeUpper@StringRef@@QAEPAV1@XZ,1,
 presentation,StringRef::StringRef,src/graphics/surface.cpp,0,0,0,0,0,0,??0StringRef@@QAE@PBDH@Z,1,
@@ -2627,20 +2520,6 @@ presentation,SwapPlayerSlots,src/frontend/multi.cpp,0,0,0,0,0,0,?SwapPlayerSlots
 presentation,SwapPrimitives,src/graphics/pcx.cpp,0,0,0,0,0,0,?SwapPrimitives@@YGXPAUPieceFrame@@0@Z,1,
 presentation,SwapPtr,src/graphics/gaf.cpp,1,0,0,0,0,0,?SwapPtr@@YGXAAPAE0@Z,0,
 presentation,SyncMutualAlliances,src/frontend/multi.cpp,1,0,0,0,0,0,?SyncMutualAlliances@@YGXXZ,0,
-presentation,TeleportEndpoint::Length,src/graphics/particles.cpp,1,0,0,0,0,0,?Length@TeleportEndpoint@@QBEHXZ,0,
-presentation,TeleportEndpoint::operator?G,src/graphics/particles.cpp,1,0,0,0,0,0,??GTeleportEndpoint@@QBE?AU0@ABU0@@Z,0,
-presentation,TeleportEndpoint::operator?Y,src/graphics/particles.cpp,1,0,0,0,0,0,??YTeleportEndpoint@@QAEAAU0@ABU0@@Z,0,
-presentation,TeleportParticle::DrawParticle,src/graphics/particles.cpp,1,0,0,0,0,0,?DrawParticle@TeleportParticle@@QAEXPAXFF@Z,0,
-presentation,TeleportParticle::IsExpired,src/graphics/particles.cpp,1,0,0,0,0,0,?IsExpired@TeleportParticle@@QAEHH@Z,0,
-presentation,TeleportParticle::Step,src/graphics/particles.cpp,1,0,0,0,0,0,?Step@TeleportParticle@@QAEXXZ,0,
-presentation,TeleportParticles::Emit,src/graphics/particles.cpp,1,0,0,0,0,0,?Emit@TeleportParticles@@UAEXXZ,0,
-presentation,TeleportParticles::Init,src/graphics/particles.cpp,1,0,0,0,0,0,?Init@TeleportParticles@@UAEXPAUTeleportEndpoint@@0H@Z,0,
-presentation,TeleportParticles::IsEmitDue,src/graphics/particles.cpp,1,0,0,0,0,0,?IsEmitDue@TeleportParticles@@UAEHXZ,0,
-presentation,TeleportParticles::IsFinished,src/graphics/particles.cpp,1,0,0,0,0,0,?IsFinished@TeleportParticles@@UAEHXZ,0,
-presentation,TeleportParticles::Render,src/graphics/particles.cpp,1,0,0,0,0,0,?Render@TeleportParticles@@UAEXH@Z,0,
-presentation,TeleportParticles::TeleportParticles,src/graphics/particles.cpp,1,0,0,0,0,0,??0TeleportParticles@@QAE@XZ,0,
-presentation,TeleportParticles::Update,src/graphics/particles.cpp,1,0,0,0,0,0,?Update@TeleportParticles@@UAEXXZ,0,
-presentation,TickMusicOptions,src/frontend/options.cpp,1,0,0,0,0,0,?TickMusicOptions@@YGXXZ,0,
 presentation,TickProgressBar,src/gui/gui.cpp,0,0,0,0,0,0,?TickProgressBar@@YGXPAUGui@@H@Z,1,
 presentation,TimedSubParticle::IsExpired,src/graphics/particles.cpp,0,0,0,0,0,0,?IsExpired@TimedSubParticle@@QAEHH@Z,1,
 presentation,TimedSubParticle::Step,src/graphics/particles.cpp,0,0,0,0,0,0,?Step@TimedSubParticle@@QAEXXZ,1,
@@ -2659,20 +2538,14 @@ presentation,UpdateGameSelection,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateGameS
 presentation,UpdateMapSelection,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateMapSelection@@YGXPAUGui@@PAUGadget@@@Z,0,
 presentation,UpdateMaxUnitsText,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateMaxUnitsText@@YGXPAUGui@@H@Z,0,
 presentation,UpdateMetalText,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateMetalText@@YGXPAUGui@@H@Z,0,
-presentation,UpdateMouseScroll,src/ingame/control_panel.cpp,1,0,0,0,0,0,?UpdateMouseScroll@@YGXXZ,0,
-presentation,UpdateMusicGadgets,src/frontend/options.cpp,1,0,0,0,0,0,?UpdateMusicGadgets@@YGXXZ,0,
 presentation,UpdateOnOffButton,src/ingame/control_panel.cpp,0,0,0,0,0,0,?UpdateOnOffButton@@YGXPAUUnit@@@Z,1,
-presentation,UpdatePlanet,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?UpdatePlanet@@YGXPAUGui@@PAUGadget@@@Z,0,
 presentation,UpdateSideGadget,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateSideGadget@@YGXH@Z,0,
-presentation,UpdateSolarSystem,src/frontend/campaign_menu.cpp,1,0,0,0,0,0,?UpdateSolarSystem@@YGXPAUGui@@PAUGadget@@@Z,0,
 presentation,UpdateSoundGadgets,src/frontend/options.cpp,0,0,0,0,0,0,?UpdateSoundGadgets@@YGXXZ,1,
-presentation,UpdateTrackGadgets,src/frontend/options.cpp,1,0,0,0,0,0,?UpdateTrackGadgets@@YGXXZ,0,
 presentation,UpdateUnitSliders,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateUnitSliders@@YGXPAUGui@@H@Z,0,
 presentation,UpdateVideoModeLabel,src/frontend/options.cpp,0,0,0,0,0,0,?UpdateVideoModeLabel@@YGXPAUGui@@PAUGadget@@@Z,1,
 presentation,UpdateWatchingGadgets,src/frontend/multi.cpp,0,0,0,0,0,0,?UpdateWatchingGadgets@@YGXXZ,1,
 presentation,UseService,src/frontend/frontend.cpp,1,0,0,0,0,0,?UseService@@YGHXZ,0,
 presentation,UseServiceCalls,src/frontend/frontend.cpp,1,0,0,0,0,0,?UseServiceCalls@@YGHXZ,0,
-presentation,WordWrapText,src/gui/dialogs.cpp,1,0,0,0,0,0,?WordWrapText@@YGPADPAUGui@@PBDHH@Z,0,
 presentation,WorldToScreenTileOffset,src/game/console_commands.cpp,0,0,0,0,0,0,?WorldToScreenTileOffset@@YGXHHPAH0@Z,1,
 presentation,WorldToScreenWithHeight,src/game/console_commands.cpp,0,0,0,0,0,0,?WorldToScreenWithHeight@@YGXPAUFixedWorldPos@@PAH1@Z,1,
 presentation,WriteButtonFields,src/gui/gui_file.cpp,0,0,0,0,0,0,?WriteButtonFields@@YGXPAUWriteButtonFieldsRecord@@PAUFileHandle@@H@Z,1,
@@ -2700,7 +2573,7 @@ presentation,YesNoDialogHandler,src/gui/dialogs.cpp,0,0,0,0,0,0,?YesNoDialogHand
 presentation,clear_screen,src/graphics/surface.cpp,1,0,0,0,0,0,?clear_screen@@YGXPAUDisplay@@H@Z,0,
 presentation,color_taken,src/frontend/skirmish_menu.cpp,1,0,0,0,0,0,?color_taken@@YGHH@Z,0,
 presentation,entry_at,src/gui/gui.cpp,1,0,0,0,0,0,?entry_at@@YGPAUGadget@@PAUGui@@H@Z,0,
-scripts,*,,87,65,1547,1338,642,502,,6,
+scripts,*,,89,67,1558,1349,644,504,,6,
 scripts,Channel::XorOp,src/scripts/cob_script.h,1,0,0,0,0,0,?XorOp@Channel@@QAEXXZ,0,unused-opcode
 scripts,CobScript::AttachUnit,src/scripts/cob.cpp,1,0,0,0,0,0,?AttachUnit@CobScript@@UAEXGHH@Z,0,base-slot
 scripts,CobScript::DropUnit,src/scripts/cob.cpp,1,0,0,0,0,0,?DropUnit@CobScript@@UAEXG@Z,0,base-slot
@@ -2729,27 +2602,19 @@ scripts,UnitScript::IsCarryingUnit,src/scripts/unit_script.cpp,1,0,0,0,0,0,?IsCa
 scripts,UnitScript::PlaySoundNoop,src/scripts/unit_script.cpp,1,0,0,0,0,0,?PlaySoundNoop@UnitScript@@UAEXH@Z,0,unused-opcode
 scripts,WriteChannel,src/scripts/scripts_state.cpp,1,0,0,0,0,0,?WriteChannel@@YGXPBUStateWriter@@PBUChannel@@H@Z,0,test-only
 scripts,WriteScript,src/scripts/scripts_state.cpp,1,0,0,0,0,0,?WriteScript@@YGXPBUStateWriter@@PAVCobScript@@@Z,0,test-only
-seams,*,,234,218,1853,1754,302,180,,0,
+seams,*,,234,225,1854,1784,302,181,,0,
 seams,AdvanceMissionNative,src/seams/native.cpp,1,0,0,0,0,0,?AdvanceMissionNative@@YGHXZ,0,
 seams,ComputeMapChecksumNative,src/seams/native.cpp,1,0,0,0,0,0,?ComputeMapChecksumNative@@YGHXZ,0,
-seams,CountMissionsNative,src/seams/native.cpp,1,0,0,0,0,0,?CountMissionsNative@@YGHXZ,0,
-seams,GetBriefingNative,src/seams/native.cpp,1,0,0,0,0,0,?GetBriefingNative@@YGPBDXZ,0,
-seams,GetCampaignMissionNameNative,src/seams/native.cpp,1,0,0,0,0,0,?GetCampaignMissionNameNative@@YGHHPADH@Z,0,
-seams,GetMissionIndexNative,src/seams/native.cpp,1,0,0,0,0,0,?GetMissionIndexNative@@YGHXZ,0,
-seams,GetPlanetNative,src/seams/native.cpp,1,0,0,0,0,0,?GetPlanetNative@@YGPADXZ,0,
 seams,GetTerrainLengthNative,src/seams/native.cpp,1,0,0,0,0,0,?GetTerrainLengthNative@@YGHXZ,0,
 seams,GetTerrainSizeTierNative,src/seams/native.cpp,1,0,0,0,0,0,?GetTerrainSizeTierNative@@YGHXZ,0,
 seams,GetTranslatedNameNative,src/seams/native.cpp,1,0,0,0,0,0,?GetTranslatedNameNative@@YGPBDXZ,0,
 seams,HasMissionNameNative,src/seams/native.cpp,1,0,0,0,0,0,?HasMissionNameNative@@YGHXZ,0,
-seams,SelectMissionNative,src/seams/native.cpp,1,0,0,0,0,0,?SelectMissionNative@@YGHH@Z,0,
 seams,StartScriptWithArgsByIndexNative,src/seams/native.cpp,1,0,0,0,0,0,?StartScriptWithArgsByIndexNative@@YGHPAVCobScript@@HPAUCallback@@HHHHHH@Z,0,
-seams,UnitsOnOrdersSetPosition,src/seams/units_world.cpp,1,0,0,0,0,0,?UnitsOnOrdersSetPosition@@YGXPBXI@Z,0,unset-case
 seams,WorldLineOfSight,src/seams/pathfinding_world.cpp,1,0,0,0,0,0,?WorldLineOfSight@@YGHIHHHH@Z,0,
 seams,WorldTerrainPass,src/seams/pathfinding_world.cpp,1,0,0,0,0,0,?WorldTerrainPass@@YGHIHH@Z,0,
-state,*,,565,513,1743,1298,1214,623,,59,
+state,*,,565,514,1743,1299,1214,623,,59,
 state,??3@YAXPAXABUSimHeap@@@Z,src/state/block.cpp,0,0,0,0,0,0,??3@YAXPAXABUSimHeap@@@Z,1,
 state,??8@YG_NABU?$Ref@D@@PAD@Z,interfaces/ref.h,1,0,0,0,0,0,??8@YG_NABU?$Ref@D@@PAD@Z,0,unused-instance
-state,??8@YG_NABU?$Ref@G@@PAG@Z,interfaces/ref.h,1,0,0,0,0,0,??8@YG_NABU?$Ref@G@@PAG@Z,0,unused-instance
 state,??8@YG_NABU?$Ref@UCallback@@@@PAUCallback@@@Z,interfaces/ref.h,0,0,0,0,0,0,??8@YG_NABU?$Ref@UCallback@@@@PAUCallback@@@Z,1,
 state,??8@YG_NABU?$Ref@UFrameRing@@@@PAUFrameRing@@@Z,interfaces/ref.h,1,0,0,0,0,0,??8@YG_NABU?$Ref@UFrameRing@@@@PAUFrameRing@@@Z,0,unused-instance
 state,??8@YG_NABU?$Ref@VOrderFx@@@@PAVOrderFx@@@Z,interfaces/ref.h,1,0,0,0,0,0,??8@YG_NABU?$Ref@VOrderFx@@@@PAVOrderFx@@@Z,0,unused-instance
@@ -2860,7 +2725,7 @@ state,Ref::operator?D,interfaces/ref.h,1,0,0,0,0,0,??D?$Ref@UPlayerInfo@@@@QBEAA
 state,RefOutsideBlock,interfaces/ref.h,1,0,0,0,0,0,?RefOutsideBlock@@YGXPBD@Z,0,error-path
 targeting,*,,21,21,236,227,110,87,,1,
 targeting,IsTargetingUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?IsTargetingUnit@@YGHPAUUnit@@0@Z,1,
-units,*,,122,115,3038,2701,1266,927,,28,
+units,*,,122,117,3035,2735,1266,936,,28,
 units,ChebyshevDistance,src/units/unit_script_calls.cpp,0,0,0,0,0,0,?ChebyshevDistance@@YGHUPoint16@@0@Z,1,
 units,CheckDownloadableFlags,src/units/unit_types.cpp,0,0,0,0,0,0,?CheckDownloadableFlags@@YGXXZ,1,
 units,ClampPointToSegment,src/units/unit_script_calls.cpp,0,0,0,0,0,0,?ClampPointToSegment@@YGXPAUPoint16@@U1@1@Z,1,
@@ -2876,7 +2741,6 @@ units,HasBit,src/units/unit.cpp,0,0,0,0,0,0,?HasBit@@YGHE@Z,1,
 units,InitUnit,src/units/units.cpp,0,0,0,0,0,0,?InitUnit@@YGXHUVec3@@HPAUUnit@@@Z,1,
 units,InsertShift,src/units/unit_commands.cpp,0,0,0,0,0,0,?InsertShift@@YGXPAPAUPlayer@@PAU1@P6GH11@Z@Z,1,
 units,IsUnitCommander,src/units/units.cpp,0,0,0,0,0,0,?IsUnitCommander@@YGHPAUUnit@@@Z,1,
-units,MakePropList,src/units/unit_targets.cpp,1,0,0,0,0,0,?MakePropList@@YGPADPAVUnitDef@@@Z,0,unit-info
 units,OctantBetween,src/units/unit_script_calls.cpp,0,0,0,0,0,0,?OctantBetween@@YGDUPoint16@@0@Z,1,
 units,Partition,src/units/unit_commands.cpp,0,0,0,0,0,0,?Partition@@YGPAPAUPlayer@@PAPAU1@0PAU1@P6GH11@Z@Z,1,
 units,PathOrderAttach::PathOrderAttach,src/units/path_order_attach.h,0,0,0,0,0,0,??0PathOrderAttach@@QAE@XZ,1,
@@ -2895,8 +2759,7 @@ units,UnitRef::Get,src/units/unit_ref.h,0,0,0,0,0,0,?Get@UnitRef@@QAEPAUUnit@@XZ
 units,UnitRef::LinkToUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?LinkToUnit@UnitRef@@QAEXPAUUnit@@@Z,1,
 units,UnitRef::UnlinkFromUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?UnlinkFromUnit@UnitRef@@QAEXXZ,1,
 units,WriteUnitState,src/units/unit_position.cpp,1,0,0,0,0,0,?WriteUnitState@@YGXPAVBitWriter@@PAUUnit@@@Z,0,network
-units,spd,src/units/unit_targets.cpp,1,0,0,0,0,0,?spd@@YGMH@Z,0,unit-info
-weapons,*,,117,107,2672,2445,1164,883,,19,
+weapons,*,,117,107,2672,2461,1164,899,,19,
 weapons,??$WeaponsHeaderOf@URockUnitView@@@@YG?AUWeaponsEventHeader@@HPAURockUnitView@@@Z,src/game/weapons_events.h,0,0,0,0,0,0,??$WeaponsHeaderOf@URockUnitView@@@@YG?AUWeaponsEventHeader@@HPAURockUnitView@@@Z,1,
 weapons,??$WeaponsPublishStartScriptWithArgs@URockUnitView@@@@YGXPAURockUnitView@@HIHHHHHH@Z,src/game/weapons_events.h,0,0,0,0,0,0,??$WeaponsPublishStartScriptWithArgs@URockUnitView@@@@YGXPAURockUnitView@@HIHHHHHH@Z,1,
 weapons,??8@YG_NABVStringRef@@0@Z,src/weapons/weapon_types.cpp,1,0,0,0,0,0,??8@YG_NABVStringRef@@0@Z,0,unset-case

@@ -958,14 +958,14 @@ ModelState* __stdcall Imp_scripts_CreateObjectState(Object3do* a0)
     return o;
 }
 
-ModelState* __stdcall Imp_scripts_CreatePlayerObjectState(Object3do* a0, ScriptTable* a1, Unit* a2)
+ModelState* __stdcall Imp_scripts_CreatePlayerObjectState(Object3do* a0, UnitDef* a1, Unit* a2)
 {
     ReplayText t;
     StartImport(t, "scripts.CreatePlayerObjectState");
     Space(t);
     ReplayAddLoadName(t, g_objects, RL_MODEL, a0, false);
     Space(t);
-    ReplayAddLoadName(t, g_objects, RL_COB, a1, false);
+    ReplayAddObjectName(t, g_objects, ROK_UNITDEF, a1, true);
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_UNIT, a2, true);
     const char* r = Enter(t);
@@ -1003,14 +1003,14 @@ void __stdcall Imp_scripts_NewUnitScript(Unit* a0)
     (void)r;
 }
 
-void __stdcall Imp_scripts_SetCob(CobScript* a0, ScriptTable* a1)
+void __stdcall Imp_scripts_SetCob(CobScript* a0, UnitDef* a1)
 {
     ReplayText t;
     StartImport(t, "scripts.SetCob");
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_COBSCRIPT, a0, true);
     Space(t);
-    ReplayAddLoadName(t, g_objects, RL_COB, a1, false);
+    ReplayAddObjectName(t, g_objects, ROK_UNITDEF, a1, true);
     const char* r = Enter(t);
     (void)r;
 }
@@ -2091,6 +2091,7 @@ ScriptsSeam g_native_scripts = {
     ScriptsNative_LoadScriptState,
     ScriptsNative_DeleteScript,
     ScriptsWriteState,
+    ScriptsNative_LoadScript,
 };
 
 MovementSeam g_native_movement = {
@@ -4054,7 +4055,7 @@ void Run_scripts_NewUnitScript()
 void Run_scripts_SetCob()
 {
     CobScript* p0 = (CobScript*)ArgObject("script", ROK_COBSCRIPT);
-    ScriptTable* p1 = (ScriptTable*)ArgLoad("data", RL_COB);
+    UnitDef* p1 = (UnitDef*)ArgObject("type", ROK_UNITDEF);
     SetClosing(nullptr);
     g_seams.scripts->SetCob(p0, p1);
 }
@@ -4064,7 +4065,7 @@ ModelState* g_result_scripts_CreatePlayerObjectState;
 void Run_scripts_CreatePlayerObjectState()
 {
     Object3do* p0 = (Object3do*)ArgLoad("model", RL_MODEL);
-    ScriptTable* p1 = (ScriptTable*)ArgLoad("data", RL_COB);
+    UnitDef* p1 = (UnitDef*)ArgObject("type", ROK_UNITDEF);
     Unit* p2 = (Unit*)ArgObject("owner", ROK_UNIT);
     SetClosing("result");
     g_result_scripts_CreatePlayerObjectState = g_seams.scripts->CreatePlayerObjectState(p0, p1, p2);

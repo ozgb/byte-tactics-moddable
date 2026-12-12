@@ -6465,9 +6465,9 @@ static const unsigned short kReplayScriptsCreateObjectStateObjWrites[] = { 512, 
 static const unsigned short kReplayScriptsFreeObjectStateObjReads[] = { 512, 925 };
 static const unsigned short kReplayScriptsNewUnitScriptObjReads[] = { 277, 279, 280, 283, 905 };
 static const unsigned short kReplayScriptsNewUnitScriptObjWrites[] = { 50, 276, 277, 279, 280, 283, 905 };
-static const unsigned short kReplayScriptsSetCobObjReads[] = { 277, 278, 279, 280 };
+static const unsigned short kReplayScriptsSetCobObjReads[] = { 207, 277, 278, 279, 280 };
 static const unsigned short kReplayScriptsSetCobObjWrites[] = { 277, 278, 279, 280 };
-static const unsigned short kReplayScriptsCreatePlayerObjectStateObjReads[] = { 452, 512, 514, 515, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
+static const unsigned short kReplayScriptsCreatePlayerObjectStateObjReads[] = { 207, 452, 512, 514, 515, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
 static const unsigned short kReplayScriptsCreatePlayerObjectStateObjWrites[] = { 512, 514, 515, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
 static const unsigned short kReplayScriptsSetObjectStateObjReads[] = { 284 };
 static const unsigned short kReplayScriptsSetObjectStateObjWrites[] = { 284 };
@@ -6687,8 +6687,8 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "CreateObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsCreateObjectStateObjReads, 12, kReplayScriptsCreateObjectStateObjWrites, 11, nullptr, 0 },
     { "FreeObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsFreeObjectStateObjReads, 2, nullptr, 0, nullptr, 0 },
     { "NewUnitScript", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsNewUnitScriptObjReads, 5, kReplayScriptsNewUnitScriptObjWrites, 7, nullptr, 0 },
-    { "SetCob", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsSetCobObjReads, 4, kReplayScriptsSetCobObjWrites, 4, nullptr, 0 },
-    { "CreatePlayerObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsCreatePlayerObjectStateObjReads, 13, kReplayScriptsCreatePlayerObjectStateObjWrites, 12, nullptr, 0 },
+    { "SetCob", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsSetCobObjReads, 5, kReplayScriptsSetCobObjWrites, 4, nullptr, 0 },
+    { "CreatePlayerObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsCreatePlayerObjectStateObjReads, 14, kReplayScriptsCreatePlayerObjectStateObjWrites, 12, nullptr, 0 },
     { "SetObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsSetObjectStateObjReads, 1, kReplayScriptsSetObjectStateObjWrites, 1, nullptr, 0 },
     { "RunScripts", SUB_SCRIPTS, kReplayScriptsRunScriptsReads, 5, kReplayScriptsRunScriptsWrites, 3, kReplayScriptsRunScriptsObjReads, 67, kReplayScriptsRunScriptsObjWrites, 32, nullptr, 0 },
     { "Apply", SUB_MOVEMENT, kReplayMovementApplyReads, 6, nullptr, 0, kReplayMovementApplyObjReads, 98, kReplayMovementApplyObjWrites, 53, nullptr, 0 },
@@ -6865,7 +6865,7 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "units", 7, 2, 1, 94, 23, RET_UNITS, 1, 0, nullptr },
     { "players", 5, 5, 1, 117, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
     { "map", 9, 2, 1, 128, 14, RET_MAP, 0, 0, nullptr },
-    { "scripts", 3, 0, 1, 142, 13, RET_SCRIPTS, 0, 0, nullptr },
+    { "scripts", 4, 0, 1, 142, 13, RET_SCRIPTS, 0, 0, nullptr },
     { "movement", 5, 0, 1, 155, 13, RET_MOVEMENT, 1, 1, nullptr },
     { "mission", 2, 0, 1, 168, 12, RET_COUNT, 0, 0, nullptr },
     { "files", 3, 0, 0, 180, 58, RET_COUNT, 0, 0, nullptr },

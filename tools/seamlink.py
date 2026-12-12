@@ -452,7 +452,7 @@ SCRIPTS = Pilot(
     owner="scripts", header="interfaces/scripts.h", seam="ScriptsSeam",
     writing=("Apply", "RunScripts", "StartScriptWithArgsByIndex", "QueryScript", "GetNanoPiecePosition", "GetAimFromPosition", "GetSweetSpot",
              "UpdateObjectState", "PoseUnitModel", "NewUnitScript", "SetCob", "CreatePlayerObjectState", "SetObjectState", "CreateObjectState",
-             "DeleteScript", "FreeObjectState", "LoadScriptState", "SaveScriptState"),
+             "DeleteScript", "FreeObjectState", "LoadScriptState", "SaveScriptState", "LoadScript"),
     query=("FindScript", "GetPieceOffset", "GetPiecePosition", "GetPieceAngles", "ObjectStateSize", "WriteState"),
     engine_files=(SCHEDULER_FILE, SCRIPTS_GLUE_FILE, REPLAY_HOOKS_FILE, *WASM_GLUE_FILES),
     engine_functions=(),
@@ -464,7 +464,7 @@ SCRIPTS = Pilot(
     slot_callers=SCRIPTS_SLOT_CALLERS + tuple((slot, "units") for slot in ("NewUnitScript", "SetCob", "CreatePlayerObjectState", "SetObjectState",
                                                                              "CreateObjectState", "DeleteScript", "FreeObjectState",
                                                                              "LoadScriptState", "SaveScriptState", "QueryScript", "GetSweetSpot",
-                                                                             "PoseUnitModel")))
+                                                                             "PoseUnitModel", "LoadScript")))
 PILOTS = (ECONOMY, WIND_METEORS, FEATURES, TARGETING, LOS_RADAR, MAP, PLAYERS, AI, WEAPONS, ORDERS, MOVEMENT, UNITS, SCRIPTS)
 
 

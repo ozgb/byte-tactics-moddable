@@ -943,7 +943,7 @@ const ReplayField* ImportOutField(const char* name)
     return nullptr;
 }
 
-const char* const kQueryImports[] = { "services.GetGafFrame", "services.GetCobChecksum" };
+const char* const kQueryImports[] = { "services.GetGafFrame" };
 
 struct UnreadArgument {
     const char* import;
@@ -3070,14 +3070,19 @@ void __stdcall ScriptsNative_NewUnitScript(Unit* unit)
     NewUnitScript(unit);
 }
 
-void __stdcall ScriptsNative_SetCob(CobScript* script, ScriptTable* data)
+void __stdcall ScriptsNative_SetCob(CobScript* script, UnitDef* type)
 {
-    script->SetCob(data);
+    script->SetCob(type);
 }
 
-ModelState* __stdcall ScriptsNative_CreatePlayerObjectState(Object3do* model, ScriptTable* data, Unit* owner)
+ModelState* __stdcall ScriptsNative_CreatePlayerObjectState(Object3do* model, UnitDef* type, Unit* owner)
 {
-    return CreatePlayerObjectState(model, (ModelBuildList*)data, owner);
+    return CreateTypeObjectState(model, type, owner);
+}
+
+int __stdcall ScriptsNative_LoadScript(UnitDef* type, const char* name)
+{
+    return LoadUnitScript(type, name);
 }
 
 void __stdcall ScriptsNative_SetObjectState(UnitScript* script, ModelState* state)
@@ -10026,7 +10031,7 @@ void LoadByteFlipSelfTest(const char* file)
     unsigned size = 0;
     char* text = ReadWholeFile(file, &size);
     char* setCob = strstr(text, " SetCob\n");
-    char* data = setCob == nullptr ? nullptr : strstr(setCob, "\n  a data ");
+    char* data = setCob == nullptr ? nullptr : strstr(setCob, "\n  a type ");
     char holder[64] = "";
     if (data != nullptr)
         sscanf(data + 10, "%40s", holder);
@@ -10256,7 +10261,7 @@ void LoadDataCobSelfTest()
     g_loading = true;
     int checksum = ComputeChecksum((unsigned char*)fileBytes, (int)raw->bytes.size());
     g_loading = false;
-    Check(GetCobChecksum((ScriptTable*)LoadNative(field)) == checksum, "the checksum of the table is the file's, which the module asks the host for");
+    Check(GetCobChecksum((ScriptTable*)LoadNative(field)) == checksum, "the checksum of the table is the file's, which the service answers for the copy");
     const ReplayObjectField* staticsField = ReplayFindObjectField(ROK_COBSCRIPT, "statics");
     const ReplayObjectField* piecesField = ReplayFindObjectField(ROK_COBSCRIPT, "pieces");
     Check(staticsField != nullptr && staticsField->array != 0 && piecesField != nullptr && piecesField->array != 0, "the script has the arrays statics and pieces");

@@ -339,6 +339,7 @@ void __stdcall MirrorObject(Object3do* model);
 void __stdcall BindModelTextures(Object3do* model, const char* name);
 int __stdcall GetObjectHeight(Object3do* model);
 CobScriptHeader* __stdcall LoadCobScript(char* path);
+int __stdcall CobChecksumOf(int key);
 void __stdcall FreeCobScript(CobScriptHeader* script);
 GafFrame* __stdcall AllocFrame(const char* name, int width, int height);
 void* __stdcall BuildLensFrame(int w, int h, int lens);

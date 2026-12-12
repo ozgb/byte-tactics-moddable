@@ -3,6 +3,7 @@
 struct ModelState;
 struct Object3do;
 struct Unit;
+class UnitDef;
 
 struct ModelBuildList {
     char unknown_0[8];
@@ -31,5 +32,6 @@ void __stdcall UpdateObjectState(UnitDrawView* unit);
 void __stdcall FreeObjectState(ModelState* state);
 
 ModelState* __stdcall CreatePlayerObjectState(Object3do* obj, ModelBuildList* list, Unit* owner);
+ModelState* __stdcall CreateTypeObjectState(Object3do* obj, UnitDef* type, Unit* owner);
 
 #endif

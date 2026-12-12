@@ -88,8 +88,7 @@ ENGINE_SLOTS = {
 
 WRITTEN_UNCONDITIONALLY = {("map", "PickRandomReclaimableResourcesInRadius")}
 LOAD_DATA_ARGS = {("scripts", "ObjectStateSize", "model"), ("scripts", "CreateObjectState", "model"),
-                  ("scripts", "CreatePlayerObjectState", "model"), ("scripts", "CreatePlayerObjectState", "data"),
-                  ("scripts", "SetCob", "data")}
+                  ("scripts", "CreatePlayerObjectState", "model")}
 LOAD_DATA_KINDS = {"model", "cob"}
 LOAD_DATA_RECORDED_AS_OBJECT = {
     ("scripts", "ObjectStateSize", "model"): "features' recordings name the model of a feature, which no holder of the load kinds names, as an Object3do object (docs/replay-format.md), so the schema keeps the object form and the glue passes its address",

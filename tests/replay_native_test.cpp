@@ -324,6 +324,7 @@ ReplayKnown g_known;
 bool g_core;
 bool g_loading;
 bool g_coreFault;
+bool g_coreNoSeal;
 bool g_coreDropped;
 ReplayText g_coreImports;
 ReplayText g_coreWrites;
@@ -4432,7 +4433,14 @@ void ReplayCall(const char* file, Outcome& out)
     SyncLoadObjects();
     if (g_aroundSlot != nullptr)
         g_aroundSlot(false);
+    bool inLoad = ReplayWasmActive() && (strcmp(tickText, "-") == 0 || atoi(tickText) == 0);
+    if (inLoad)
+        LoadDataBegin();
     bool ran = RunSlot(g_subsystem, slotText);
+    if (inLoad)
+        LoadDataEnd();
+    else if (g_core && !g_coreNoSeal && ReplayWasmActive())
+        LoadDataCheck((unsigned)atoi(tickText));
     if (g_aroundSlot != nullptr)
         g_aroundSlot(true);
     ReplayAnswerHook() = nullptr;
@@ -10697,6 +10705,7 @@ int CoreHost(const char* callsPath, const char* outPath)
     const char* fault = getenv("BT_CORE_FAULT");
     g_core = true;
     g_coreFault = fault != nullptr && strcmp(fault, "host_write") == 0;
+    g_coreNoSeal = fault != nullptr && strcmp(fault, "host_seal") == 0;
     ReplayWasmNoBudgets();
     ReplayWasmSetTrapHook(CoreError);
     char line[1024];

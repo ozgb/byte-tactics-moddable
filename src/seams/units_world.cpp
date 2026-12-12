@@ -10,6 +10,7 @@
 #include "../../interfaces/movement.h"
 #include "../../interfaces/units.h"
 #include "../util/engine_services.h"
+#include "../state/load_data.h"
 #include "../game/units_events.h"
 #include "units_world.h"
 
@@ -18,7 +19,13 @@
 void UnitsInbox(const void* event, unsigned int size)
 {
     const UnitsEventHeader* e = static_cast<const UnitsEventHeader*>(event);
+    if (e->kind != UNITS_RELOAD_TYPE) {
+        HarnessUnitsEvent(e, size, g_seams.units->Apply(e, size));
+        return;
+    }
+    LoadDataBegin();
     HarnessUnitsEvent(e, size, g_seams.units->Apply(e, size));
+    LoadDataEnd();
 }
 
 void UnitsOnAiActivate(const void* event, unsigned int size)

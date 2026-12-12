@@ -234,8 +234,8 @@ def escaped(name: bytes) -> str:
     return "".join("%%%02X" % b if b < 0x21 or b > 0x7E or chr(b) in "%,#" else chr(b) for b in name)
 
 
-def pieces(*fields: tuple[str, int]) -> list[str]:
-    return ["%s,%d,0,0,0,0,0,0" % f for f in fields]
+def pieces(*fields: tuple[str, int], moves: dict[str, tuple[int, int, int]] | None = None) -> list[str]:
+    return ["%s,%d,0,0,0,%d,%d,%d" % (*f, *[v * UNIT for v in (moves or {}).get(f[0], (0, 0, 0))]) for f in fields]
 
 
 LIGHT = "bf4ccccd,3f800000,3e800000"
@@ -247,12 +247,13 @@ def light_text(x: float, y: float, z: float) -> str:
 
 
 def model_line(model: bytes, kind: str, x: int, y: int, key: str, draw: str, cache: str, flags: list[tuple[str, int]],
-               turn: tuple[int, int, int] = (0, 0, 0), cloak: int = 0, build: str = "00000000", light: str = LIGHT) -> str:
-    """A `model` item whose scroll is zero: the world position is (x - 128, 0, y - 32) pixels, so the live pieces of a
-    model with no depth plane land where the item's own x y put the kept picture."""
+               turn: tuple[int, int, int] = (0, 0, 0), cloak: int = 0, build: str = "00000000", light: str = LIGHT,
+               height: int = 0, moves: dict[str, tuple[int, int, int]] | None = None) -> str:
+    """A `model` item whose scroll is zero: the world position is (x - 128, height, y - 32) pixels, so the live pieces of a
+    model with no depth plane land where the item's own x y put the kept picture. `moves` gives a piece's move in pixels."""
     fields = [kind, "screen", "128", "32", "640", "448", "made", escaped(model), str(x), str(y),
-              str((x - 128) * UNIT), "0", str((y - 32) * UNIT), *map(str, turn), "1", build, str(cloak), light, key, cache,
-              draw, *pieces(*flags)]
+              str((x - 128) * UNIT), str(height * UNIT), str((y - 32) * UNIT), *map(str, turn), "1", build, str(cloak), light,
+              key, cache, draw, *pieces(*flags, moves=moves)]
     return " ".join(fields)
 
 
@@ -307,6 +308,7 @@ def lists() -> dict[str, str]:
     out.update(more_lists())
     out.update(host_rule_lists())
     out.update(letter_lists())
+    out.update(path_telling_lists())
     return {name: frame_text(items) for name, items in out.items()}
 
 
@@ -474,6 +476,55 @@ def path_lists() -> dict[str, list[str]]:
         built += [m(model_name, "model", x + 100 * k, y, key, draw_letters(letters), c, flags, turn=turn, build=b)
                   for k, c in enumerate("nk")]
     return {"model-k-other-path": mismatch, "model-k-over-cargo": cargo, "model-letters-build": built}
+
+
+DIRECTIONS = (("sz", "s"), ("s", "sz"), ("z", "-"), ("-", "z"))
+SINKING = {"turret": (0, -14, 0)}
+HIDDEN = {"turret": (0, -4, -12)}
+
+
+def path_telling_lists() -> dict[str, list[str]]:
+    """The lists of #1735: a `k` item over a picture of the other path or one a `cargo` item made, whose frame differs between
+    the two paths (a live piece that sinks into the kept picture, which the depth plane hides and the other path draws on
+    top, and a model below the sea level, which only the depth plane path cuts or tints), and a `cargo` item with `cache`
+    `n` that drops the shadow picture its key had."""
+    m = model_line
+    flat = b"madeflat"
+    turn = (0, 9000, 0)
+    live, kept = [("base", 7), ("turret", 5)], [("base", 7), ("turret", 7)]
+    out: dict[str, list[str]] = {}
+    for name, flags, variants in (("model-k-path-live", live, ((0, SINKING, ""), (0, HIDDEN, ""))),
+                                  ("model-k-path-sea", kept, ((-6, None, ""), (-10, None, "t")))):
+        items = []
+        for r, (height, moves, own) in enumerate(variants):
+            for c, (made, drawn) in enumerate(DIRECTIONS):
+                key, y, x = "k%d%d" % (r, c), 100 + 90 * (2 * r + c // 2), 180 + 230 * (c % 2)
+                items += [m(flat, "model", x, y, key, draw_letters(made + own), "n", flags, turn=turn, height=height, moves=moves),
+                          m(flat, "model", x + 100, y, key, draw_letters(drawn + own), "k", flags, turn=turn, height=height,
+                            moves=moves)]
+        out[name] = items
+    sinking, sunk = [("base", 3), ("turret", 1)], [("base", 3), ("turret", 3)]
+    cells = (("z", ("z", "-"), sinking, 0, SINKING), ("sz", ("sz", "s"), sinking, 0, SINKING),
+             ("z", ("z", "-"), sunk, -6, None), ("sz", ("sz", "s"), sunk, -6, None))
+    items = []
+    for r, (carrier, drawn, flags, height, moves) in enumerate(cells):
+        key, y = "c%d" % r, 90 + 105 * r
+        items += [m(flat, "model", 180, y, key + "a", carrier, "n", live, turn=turn),
+                  m(flat, "cargo", 210, y - 20, key, "-", "n", FLAT_LIVE, turn=turn)]
+        items += [m(flat, "model", 330 + 130 * k, y, key, draw_letters(letters), "k", flags, turn=turn, height=height, moves=moves)
+                  for k, letters in enumerate(drawn)]
+    out["model-k-cargo-path"] = items
+    shadow, dropped = (0, 3000, 0), (0, 20000, 0)
+    items = []
+    for r, (carrier, cargo) in enumerate((("z", True), ("sz", True), ("z", False))):
+        y, key = 90 + 100 * r, "d%d" % r
+        items.append(m(flat, "model", 180, y, key, "s", "n", kept, turn=shadow))
+        if cargo:
+            items += [m(flat, "model", 310, y, key + "a", carrier, "n", live, turn=turn),
+                      m(flat, "cargo", 340, y - 20, key, "-", "n", FLAT_LIVE, turn=turn)]
+        items.append(m(flat, "model", 480, y, key, "s", "k", [("base", 3), ("turret", 3)], turn=dropped))
+    out["model-cargo-drops-shadow"] = items
+    return out
 
 
 def check(out: Path) -> list[str]:

@@ -799,6 +799,32 @@ class Made(unittest.TestCase):
         self.assertEqual({line.split(" ")[22] for line in lists["model-noz-structure-hv"].splitlines() if line.startswith("model ")},
                          {"shv", "sh", "sv", "s", "hv", "h", "v", "-"})
 
+    def test_the_lists_of_1735_tell_the_paths_apart(self) -> None:
+        import rastermade
+        lists = rastermade.lists()
+
+        def items(name: str, kind: str, cache: str) -> list[list[str]]:
+            return [w for w in (line.split(" ") for line in lists[name].splitlines()) if w[0] == kind and w[21] == cache]
+
+        def live_and_moved(w: list[str]) -> bool:
+            return any(int(f.split(",")[1]) & 3 == 1 and f.split(",")[5:] != ["0", "0", "0"] for f in w[23:])
+
+        for w in items("model-k-path-live", "model", "k"):
+            self.assertTrue(live_and_moved(w), w[20])
+        for name in ("model-k-path-sea", "model-k-cargo-path"):
+            self.assertTrue(any(int(w[11]) < 0 for w in items(name, "model", "k")), name)
+        for w in items("model-k-path-sea", "model", "k"):
+            self.assertLess(int(w[11]), 0, w[20])
+        directions = {(n[22].replace("t", ""), k[22].replace("t", "")) for n in items("model-k-path-live", "model", "n")
+                      for k in items("model-k-path-live", "model", "k") if n[20] == k[20]}
+        self.assertEqual(directions, {("sz", "s"), ("s", "sz"), ("z", "-"), ("-", "z")})
+        self.assertEqual({w[22] for w in items("model-k-cargo-path", "model", "k")}, {"z", "-", "sz", "s"})
+        lines = [line.split(" ") for line in lists["model-cargo-drops-shadow"].splitlines() if line[:5] in ("model", "cargo")]
+        for key in {w[20] for w in lines if w[0] == "cargo"}:
+            order = [(w[0], w[21], w[22]) for w in lines if w[20] == key]
+            self.assertEqual(order, [("model", "n", "s"), ("cargo", "n", "-"), ("model", "k", "s")], key)
+        self.assertTrue(any(w[0] == "model" and w[21] == "k" and w[20] not in {c[20] for c in lines if c[0] == "cargo"} for w in lines))
+
     def test_the_fixture_rebuilds_as_stored(self) -> None:
         self.assertEqual(coregate.build_made_fixture(self.where / "fixture"), [])
 

@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v102` is the fixed target for anyone writing a new
+The git tag `reference-traces-v103` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v102`**.
+code as a base. This page names the current tag: **`reference-traces-v103`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v102`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v102
+git checkout reference-traces-v103
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v102`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v103`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -241,7 +241,8 @@ the kit `interfaces-v192`, on the commit of `reference-traces-v99`, pairs with i
 the kit `interfaces-v193`, on the commit of `reference-traces-v100`, pairs with it,
 the kits `interfaces-v194` and `interfaces-v195`, after the commit of `reference-traces-v100`, pair with it,
 the kits from the next `interfaces` tag after v195 to `interfaces-v198` pair with `reference-traces-v101`,
-and those from the next `interfaces` tag after v198 pair with `reference-traces-v102`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v198 to `interfaces-v201` pair with `reference-traces-v102`,
+and those from the next `interfaces` tag after v201 pair with `reference-traces-v103`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -601,7 +602,8 @@ and those from the next `interfaces` tag after v198 pair with `reference-traces-
 - `reference-traces-v100` (#1695), recorded from `record/1695` (aa5cc34f8: `record/1680`'s 9729f0d9a, the commit v99 names, with the reference commits of the issue): the 155 scenarios, the 154 of v99 and `frontend-endmission` (New Campaign and Start from the main menu, `iwin` at tick 30, a key press on the glamour screen, Start while the bars grow, Previous, Difficulty and Main Menu: 30 ticks), with its digests, setup log, UI log, sound log, event log, command log, display digest and presentation recording. In test mode the campaign briefing's panorama and planet read the frame clock, so a run drawn from the menus repeats, and the font of a GUI list gadget is named in the display list (it was `?`, which a replay could not load). The modern build no longer records the events a mission load publishes after the match is over (`docs/commands.md`, section 1), so neither build has a record of the three `WIND_METEORS_DISABLE` and `WIND_METEORS_PARAMS` pairs that the loads of the next missions publish after tick 30. A `game_type 1` scenario registers the data archives before it loads its campaign, so the missions of `Arm Campaign` load. Every stored trace has a new `commit` line with the same digests, and every other stored file of the 154 is that of v99 (the three saves are re-made and decode equal). Its kit is the next `interfaces` tag after v192.
 - `reference-traces-v101` (#1709), recorded from `record/1695` (aa5cc34f8, the commit v100 names, with no reference change of its own): the 156 scenarios, the 155 of v100 and `ui-pending-keys` (a finished Arm lab selected, then the game paused twice: the page key `.` made by the frame that runs the last tick opens the lab's second page and the full draw of that page drops `,`, the code the first stopped frame made; `Ctrl+1` and `Ctrl+2` in the same window make groups 1 and 2 in the order of their keys; and the digits `9`, which a lab with three pages does not take, and `3`, which opens its page 2: 60 ticks), with its digests, UI log, sound log, event log, command log, display digest and presentation recording. Every stored trace has the same digests and `commit` line as in v100, and every other stored file is that of v100. Its kit is the next `interfaces` tag after v195.
 - `reference-traces-v102` (#1715): the 156 scenarios of v101 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v101 with new ones added and none changed (`docs/core-gate.md`): the raster-made group's 16 new vectors (42 in all), `reference/core/raster-made.json` and `reference/core/raster-made/`, and the frames they are judged against in `reference/rastermade/frames/`: `model-letters-l`, `model-letters-lz`, `model-letters-a`, `model-letters-az`, `model-letters-la`, `model-letters-laz`, `model-again-r-noz-1`, `model-again-r-z-1`, `model-again-p-noz-1` to `-3`, `model-again-p-z-1` and `-2`, `model-k-other-path`, `model-k-over-cargo` and `model-letters-build`. Its kit is the next `interfaces` tag after v198.
-- `reference-traces-v103` (#1719): the 156 scenarios of v102 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v102 with eight new ones in the host group (`docs/core-gate.md`): `load_alloc_in_load`, `load_alloc_in_load_tick_0`, `load_alloc_outside_load`, `load_alloc_full`, `load_alloc_full_unsigned`, `load_alloc_full_after`, `load_data_written` and `load_data_load_write`, with their fixture modules in `reference/core/host/`. The seam call recordings of `tests/replay/` are made again: each starts with the calls of the load slots of its subsystem, in the order of the load, with the files they read as name, size and sha256 (`docs/replay-format.md`, "Load slots"), so a module is judged on its load by the recordings route as `docs/core-gate.md`, "What judges a load", says: on the block it writes, its imports in order, the payloads of its `Emit`, its draws from the load stream and its results, and not on the bytes of the load region or on what `LoadAlloc` returns. Its kit is the next `interfaces` tag after v201.
+- `reference-traces-v103` (#1735): the 156 scenarios of v102 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v102 with new ones added and none changed (`docs/core-gate.md`): the raster-made group's 4 new vectors (46 in all), `reference/core/raster-made.json` and `reference/core/raster-made/`, and the frames they are judged against in `reference/rastermade/frames/`: `model-k-path-live`, `model-k-path-sea`, `model-k-cargo-path` and `model-cargo-drops-shadow`. Its kit is the next `interfaces` tag after v201.
+- `reference-traces-v104` (#1719): the 156 scenarios of v103 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v103 with eight new ones in the host group (`docs/core-gate.md`): `load_alloc_in_load`, `load_alloc_in_load_tick_0`, `load_alloc_outside_load`, `load_alloc_full`, `load_alloc_full_unsigned`, `load_alloc_full_after`, `load_data_written` and `load_data_load_write`, with their fixture modules in `reference/core/host/`. The seam call recordings of `tests/replay/` are made again: each starts with the calls of the load slots of its subsystem, in the order of the load, with the files they read as name, size and sha256 (`docs/replay-format.md`, "Load slots"), so a module is judged on its load by the recordings route as `docs/core-gate.md`, "What judges a load", says: on the block it writes, its imports in order, the payloads of its `Emit`, its draws from the load stream and its results, and not on the bytes of the load region or on what `LoadAlloc` returns. Its kit is the next `interfaces` tag after v202.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

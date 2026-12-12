@@ -625,10 +625,12 @@ void NoteFreshBlock(const ReplayImport& c)
     if (!s_loadOpen)
         return;
     if (c.id == RI_SIM_FREE) {
-        for (unsigned i = 0; i < Fresh().size(); i++) {
+        for (unsigned i = 0; i < Fresh().size();) {
             if (Fresh()[i].first == c.args[0].v.p) {
                 Fresh()[i] = Fresh().back();
                 Fresh().pop_back();
+            } else {
+                i++;
             }
         }
         return;
@@ -638,10 +640,12 @@ void NoteFreshBlock(const ReplayImport& c)
         return;
     unsigned size = (unsigned)c.args[c.id == RI_SIM_ALLOC_TAGGED ? 1 : c.id == RI_SIM_REALLOC ? 1 : 0].v.i;
     if (c.id == RI_SIM_REALLOC) {
-        for (unsigned i = 0; i < Fresh().size(); i++) {
+        for (unsigned i = 0; i < Fresh().size();) {
             if (Fresh()[i].first == c.args[0].v.p) {
                 Fresh()[i] = Fresh().back();
                 Fresh().pop_back();
+            } else {
+                i++;
             }
         }
     }

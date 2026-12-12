@@ -1830,7 +1830,7 @@ The measured load calls of the retail game directory, before and after: `feature
 
 `f "<name>" <size> <sha256>`: the name as the code passed it (the escapes of a `load` line), the size in bytes and the SHA-256 of the whole file. A name that does not exist (or is
 empty) has size 0 and `-` for the hash, so a missing file is part of the verdict. A file line comes after the `i` lines of the call (with their `c`, `o`, `m` and `b` lines) and before its `w` lines,
-and it is no import: the replayer never compares it as one. No bytes of a file enter a recording, so no retail data enters the repository.
+and it is no import: the replayer never compares it as one. The bytes of a file never enter a recording; the state a load builds from them is recorded like any other written state.
 
 A file is touched when its name is passed to the files seam's `OpenRead`, `Load`, `LoadOpenFile`, `LengthByName` or `ReadAt` while the load slot is open, and a file read through an open handle is named by the `OpenRead` of the handle. A loose
 file and an archived one are the same. The directory listings (`FindFirst`, `ListDirectory` and the others) write no line: the files they lead to do. The recorder takes the size and the hash by loading

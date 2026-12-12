@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "win_types.h"
+#include "../state/load_data.h"
 
 #include "../mission/mission.h"
 #include "../state/sim_events.h"
@@ -364,7 +365,9 @@ void InitGame()
     InitSound();
     ResetFrontendState();
     InitPacketTables(g_game->chatHudRing);
+    LoadDataBegin();
     g_seams.orders->RegisterAllOrderTypes();
+    LoadDataEnd();
     RegisterAICommands();
     LoadGameFonts();
     LoadDefaultPalette();

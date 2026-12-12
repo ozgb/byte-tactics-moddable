@@ -538,7 +538,7 @@ void ImportBlockChanges(ReplayText& t)
 void ImportBefore(const ReplayRoots* extra)
 {
     s_beforeTaken = false;
-    if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges || kReplaySubsystems[s_sub].importFields != nullptr)
+    if (!s_recording || s_loadOpen || !kReplaySubsystems[s_sub].recordsImportChanges || kReplaySubsystems[s_sub].importFields != nullptr)
         return;
     Recording& r = *s_rec[s_sub];
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
@@ -702,6 +702,8 @@ void ImportWrittenObjects(ReplayText& t, Recording& r, const ReplaySlotSets& set
 void ImportObjects(ReplayText& t, const ReplayRoots* extra)
 {
     if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges)
+        return;
+    if (s_loadOpen && kReplaySubsystems[s_sub].importFields == nullptr)
         return;
     Recording& r = *s_rec[s_sub];
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);

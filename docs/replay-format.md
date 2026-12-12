@@ -1793,6 +1793,10 @@ no line: the `rng.load` word at the end of the call is the verdict (`w rng.load`
 service with `load_quiet` and no `load_run` (the replayer's own run of it, as `GameRand` has) is a fault of the replayer when a module run of a load slot calls it:
 `a load slot calls a service that has no line in the recording and no definition in the replayer`. The apply mode (below) skips the `i` lines and runs no service.
 
+**Import walks.** The walk of the objects after an import (the `m` and `b` lines of An object field that an import changes) is not made while a load slot is open, except for a subsystem whose
+annotation names `import_fields`, and then only for those fields. The units load walked every unit type after each of about 3,000 imports (`LoadUnitTypes` hung for 612 s at tick 0); a module's own writes to
+the types are the `w` lines of the call, and its imports of a load change no state of its own.
+
 **The file line.** Each file that a load slot reads is a file line, in the order of its first use, one for each distinct name the call touched:
 
 ```

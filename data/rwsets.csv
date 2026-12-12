@@ -67903,6 +67903,7 @@ address,function,file,kind,target
 ,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,FinishImport
 ,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ImportResult
 ,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ImportValue
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ReplayText::Add
 ,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::Open
@@ -67921,6 +67922,7 @@ address,function,file,kind,target
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [FeaturesSeam::FirstFeatureSpot]
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,field_read,FeaturesSeam::FreeFeatureFileList
@@ -67973,12 +67975,14 @@ address,function,file,kind,target
 ,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,global_read,s_call
 ,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(TntInfo *) __attribute__((stdcall)) [FeaturesSeam::InitFeatureAnimPool]
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,field_read,FeaturesSeam::LoadFeatureFileList
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,function,
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::LoadFeatureFileList]
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,field_read,FeaturesSeam::NopAfterFeatureEnum
@@ -68004,6 +68008,7 @@ address,function,file,kind,target
 ,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,function,
 ,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::PlaceMissionFeatures]
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,field_read,FeaturesSeam::ResolveFeatureLinks
@@ -68747,6 +68752,7 @@ address,function,file,kind,target
 ,RecLosRadarInit,src/harness/replay_hooks.inc,global_read,s_call
 ,RecLosRadarInit,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarInit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const LosRadarMapInfo *, void *, unsigned int) __attribute__((stdcall)) [LosRadarSeam::Init]"
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecLosRadarInitRadar,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarInitRadar,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarInitRadar,src/harness/replay_hooks.inc,field_read,LosRadarSeam::InitRadar
@@ -68787,6 +68793,7 @@ address,function,file,kind,target
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Player *, Unit *) __attribute__((stdcall)) [LosRadarSeam::IsUnitVisibleToPlayer]"
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,field_read,LosRadarSeam::LoadTntMap
@@ -69824,6 +69831,7 @@ address,function,file,kind,target
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,global_read,s_inner_orders
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [OrdersSeam::MissionTypeFromName]
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,field_read,OrdersSeam::RegisterAllOrderTypes
@@ -70223,6 +70231,7 @@ address,function,file,kind,target
 ,RecPlayersInit,src/harness/replay_hooks.inc,global_read,s_call
 ,RecPlayersInit,src/harness/replay_hooks.inc,global_read,s_inner_players
 ,RecPlayersInit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const PlayersMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Init]"
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecPlayersInitPlayers,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecPlayersInitPlayers,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecPlayersInitPlayers,src/harness/replay_hooks.inc,field_read,PlayersSeam::InitPlayers
@@ -70489,6 +70498,7 @@ address,function,file,kind,target
 ,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ImportObject
 ,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ImportResult
 ,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ImportValue
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ReplayText::Add
 ,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,SlotScope::Open
@@ -70706,6 +70716,7 @@ address,function,file,kind,target
 ,RecUnitsAddRepairProgress,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsAddRepairProgress,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsAddRepairProgress,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Unit *, Unit *, float) __attribute__((stdcall)) [UnitsSeam::AddRepairProgress]"
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,field_read,UnitsSeam::AllocateUnitMemory
@@ -70864,6 +70875,7 @@ address,function,file,kind,target
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(int, const Vec3 *, int, Ref<Unit> *, int) __attribute__((stdcall)) [UnitsSeam::GetFactoriesInRadius]"
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,ArgOutBytes
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,ArgValue
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,field_read,UnitsSeam::GetMovementLimits
@@ -70872,6 +70884,7 @@ address,function,file,kind,target
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(MapMoveLimits *, int) __attribute__((stdcall)) [UnitsSeam::GetMovementLimits]"
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,field_read,UnitsSeam::InitUnitCategories
@@ -70888,6 +70901,7 @@ address,function,file,kind,target
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,global_read,s_call
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::KillUnit]"
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,field_read,UnitsSeam::LoadDownloadMenus
@@ -70911,6 +70925,7 @@ address,function,file,kind,target
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,indirect_call,"indirect via Unit *(*const)(unsigned short, HapiBank *) __attribute__((stdcall)) [UnitsSeam::LoadUnit]"
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,field_read,UnitsSeam::LoadUnitTypes
@@ -71033,6 +71048,7 @@ address,function,file,kind,target
 ,RecUnitsUpdateUnitTail,src/harness/replay_hooks.inc,global_read,s_call
 ,RecUnitsUpdateUnitTail,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsUpdateUnitTail,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::UpdateUnitTail]"
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,field_read,WeaponsSeam::AllocWeaponArray
@@ -71099,12 +71115,14 @@ address,function,file,kind,target
 ,RecWeaponsGetWeaponRange,src/harness/replay_hooks.inc,global_read,s_inner_weapons
 ,RecWeaponsGetWeaponRange,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecWeaponsGetWeaponRange,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Unit *, unsigned int) __attribute__((stdcall)) [WeaponsSeam::GetWeaponRange]"
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,field_read,WeaponsSeam::InitExplosions
 ,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,function,
 ,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,global_read,s_inner_weapons
 ,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::InitExplosions]
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,field_read,WeaponsSeam::LoadWeaponTypes
@@ -71477,6 +71495,9 @@ address,function,file,kind,target
 ,RecordsAlways,src/harness/replay_hooks.inc,function,
 ,RecordsAlways,src/harness/replay_hooks.inc,global_read,kReplaySlotCount@src/harness/replay_schema.h
 ,RecordsAlways,src/harness/replay_hooks.inc,global_read,kReplaySlots@src/harness/replay_schema.h
+,RecordsLoad,src/harness/replay.cpp,field_read,Recording::load
+,RecordsLoad,src/harness/replay.cpp,function,
+,RecordsLoad,src/harness/replay.cpp,global_read,s_rec
 ,RecordsPhase,src/harness/replay.cpp,field_read,Recording::phase
 ,RecordsPhase,src/harness/replay.cpp,function,
 ,RecordsPhase,src/harness/replay.cpp,global_read,s_rec
@@ -72492,10 +72513,12 @@ address,function,file,kind,target
 ,ReplayConfigure,src/harness/replay.cpp,call,operator new
 ,ReplayConfigure,src/harness/replay.cpp,call,sscanf
 ,ReplayConfigure,src/harness/replay.cpp,call,strcmp
+,ReplayConfigure,src/harness/replay.cpp,deref_read,*char
 ,ReplayConfigure,src/harness/replay.cpp,field_read,ReplaySubsystem::name
 ,ReplayConfigure,src/harness/replay.cpp,field_read,ReplaySubsystem::slotCount
 ,ReplayConfigure,src/harness/replay.cpp,field_write,Recording::first
 ,ReplayConfigure,src/harness/replay.cpp,field_write,Recording::last
+,ReplayConfigure,src/harness/replay.cpp,field_write,Recording::load
 ,ReplayConfigure,src/harness/replay.cpp,field_write,Recording::phase
 ,ReplayConfigure,src/harness/replay.cpp,field_write,Recording::windowed
 ,ReplayConfigure,src/harness/replay.cpp,fn_ref,RecordLoad

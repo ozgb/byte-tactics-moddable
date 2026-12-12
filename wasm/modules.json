@@ -868,6 +868,9 @@
         },
         "services": {
           "RandomInt": [["int"], "int"],
+          "SimAlloc": [["int"], "linear"],
+          "SimAllocTagged": [["linear", "int"], "linear"],
+          "SimFree": [["linear"], "void"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetGafFrame": [["linear", "int"], "linear"],
           "InitGafSequence": [["linear", "linear", "int"], "void"],
@@ -1239,6 +1242,7 @@
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
+          "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetSlotDpid": [["int"], "int"],

@@ -2459,7 +2459,7 @@ void LosRadarTimeNative()
     g_seams.los_radar = &s_losRadarTimed;
 }
 
-const GlueModuleDef kLosRadarDef = {"los_radar", SCHED_LOS_RADAR, kLosRadarSlots, 24, s_losRadarFuncs, s_losRadarTiming, LosRadarUseSeam, LosRadarTimeNative, 1, 1};
+const GlueModuleDef kLosRadarDef = {"los_radar", SCHED_LOS_RADAR, kLosRadarSlots, 24, s_losRadarFuncs, s_losRadarTiming, LosRadarUseSeam, LosRadarTimeNative, 1, 0};
 GlueModule s_losRadarGlue = {&kLosRadarDef};
 
 const char* const kOrdersSlots[] = {
@@ -7311,7 +7311,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest f3dcef6669f80dbb";
+const char kGlueManifestDigest[] = "bt-manifest-digest 929652e0a25c2f13";
 
 const char* GlueManifestDigest()
 {

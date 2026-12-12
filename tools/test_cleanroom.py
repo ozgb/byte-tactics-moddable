@@ -592,6 +592,67 @@ class NanolatheMountTests(unittest.TestCase):
         with self.assertRaises(ln.Refusal):
             self.build()
 
+    def tampered_commit(self, name, kind="blob"):
+        """Return a commit like HEAD whose vfs tree also has an entry called name (bytes), made with plumbing."""
+        def run(*args, data=None):
+            env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+                   "GIT_AUTHOR_EMAIL": "t@x", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@x"}
+            return subprocess.run(["git", "-C", str(self.repo), *args], input=data, capture_output=True, check=True, env=env).stdout
+
+        def entries(tree):
+            out = []
+            for item in run("ls-tree", "-z", tree).split(b"\0"):
+                if item:
+                    meta, _, entry_name = item.partition(b"\t")
+                    mode, _, sha = meta.split()
+                    out.append((mode, entry_name, bytes.fromhex(sha.decode())))
+            return out
+
+        def write_tree(items):
+            raw = b"".join(mode + b" " + entry_name + b"\0" + sha for mode, entry_name, sha in items)
+            return run("hash-object", "-w", "-t", "tree", "--literally", "--stdin", data=raw).strip().decode()
+
+        blob = run("hash-object", "-w", "--stdin", data=b"evil\n").strip().decode()
+        extra = (b"100644", name, bytes.fromhex(blob))
+        if kind == "tree":
+            sub = write_tree([(b"100644", b"evil.go", bytes.fromhex(blob))])
+            extra = (b"40000", name, bytes.fromhex(sub))
+        vfs = write_tree(entries("HEAD:vfs") + [extra])
+        root = write_tree([(m, n, bytes.fromhex(vfs) if n == b"vfs" else s) for m, n, s in entries("HEAD")])
+        return run("commit-tree", root, "-p", "HEAD", "-m", "tampered").strip().decode()
+
+    def test_refuses_path_components_that_leave_the_directory(self):
+        for name, kind in ((b"..", "tree"), (b".", "tree"), (b".git", "tree"), (b"..", "blob")):
+            commit = self.tampered_commit(name, kind)
+            self.git("update-ref", "refs/heads/main", commit)
+            with self.assertRaises(ln.Refusal, msg=str(name)) as caught:
+                ln.build_data_dir(self.kit, self.repo, self.out, commit)
+            self.assertIn("component", str(caught.exception))
+            self.assertFalse(self.out.exists())
+            self.git("update-ref", "refs/heads/main", self.pin)
+        self.assertFalse((self.out.parent / "evil.go").exists())
+
+    def test_a_replace_ref_does_not_change_the_tree(self):
+        commit = self.tampered_commit(b"..", "tree")
+        self.git("replace", self.pin, commit)
+        self.build()
+        self.assertEqual(self.files(self.out / ln.NANOLATHE_GUEST), sorted(self.ALLOWED))
+        self.assertFalse((self.out / ln.NANOLATHE_GUEST / "evil.go").exists())
+
+    def test_refuses_a_path_that_is_not_utf8(self):
+        commit = self.tampered_commit(b"\xff.go")
+        self.git("update-ref", "refs/heads/main", commit)
+        with self.assertRaises(ln.Refusal) as caught:
+            ln.build_data_dir(self.kit, self.repo, self.out, commit)
+        self.assertIn("UTF-8", str(caught.exception))
+
+    def test_the_new_directories_are_read_only_to_everyone_but_readable(self):
+        self.build()
+        root = self.out / ln.NANOLATHE_GUEST
+        for directory in (self.out / "third_party", root, root / "vfs", root / "research" / "formats", root / "internal" / "cob"):
+            self.assertEqual(directory.stat().st_mode & 0o777, 0o555, str(directory))
+        self.build()
+
     def test_wanted_paths_are_exactly_the_decision(self):
         for rel in self.ALLOWED:
             self.assertTrue(ln.nanolathe_wanted(rel), rel)
@@ -660,8 +721,8 @@ class NanolatheMountTests(unittest.TestCase):
                 return proc
             return real_popen(cmd, *a, **kw)
 
-        def launch(extra, session):
-            argv = ["--tree", str(tree), "--datakit", str(self.kit), "--image", str(image), "--session", str(session),
+        def launch(extra, session, kit=None, tree=tree):
+            argv = ["--tree", str(tree), "--datakit", str(kit or self.kit), "--image", str(image), "--session", str(session),
                     "--host-credentials", str(base / "none"), "--api-key-env", "ANTHROPIC_TEST_KEY", *extra, "--", "true"]
             patches = [
                 mock.patch.dict(os.environ, {"ANTHROPIC_TEST_KEY": "k"}),
@@ -683,8 +744,10 @@ class NanolatheMountTests(unittest.TestCase):
             with contextlib.ExitStack() as stack:
                 for patch in patches:
                     stack.enter_context(patch)
-                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                    return ln.main(argv)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                    code = ln.main(argv)
+                self.stderr = err.getvalue()
+                return code
 
         self.assertEqual(launch([], base / "s0"), 0)
         self.assertIn(f"{self.kit}:/data:ro", creates[-1])
@@ -692,6 +755,16 @@ class NanolatheMountTests(unittest.TestCase):
         self.assertEqual(launch(["--nanolathe", str(self.repo)], base / "s1"), 2)
         self.assertEqual(len(creates), 1)
         with mock.patch.object(ln, "NANOLATHE_PIN", self.pin):
+            inside_kit = self.kit / "spec"
+            self.assertEqual(launch(["--nanolathe", str(inside_kit)], base / "s3"), 2)
+            self.assertIn("overlap", self.stderr)
+            nested_kit = self.repo / "kitdir"
+            nested_kit.mkdir()
+            self.assertEqual(launch(["--nanolathe", str(self.repo)], base / "s4", kit=nested_kit), 2)
+            self.assertIn("overlap", self.stderr)
+            self.assertEqual(launch(["--nanolathe", str(self.repo)], base / "s5", tree=self.repo), 2)
+            self.assertIn("overlap", self.stderr)
+            self.assertEqual(len(creates), 1)
             self.assertEqual(launch(["--nanolathe", str(self.repo)], base / "s2"), 0)
         self.assertIn(f"{base / 's2' / 'data'}:/data:ro", creates[-1])
         self.assertEqual(len(creates), 2)

@@ -248,7 +248,7 @@ def git_out(directory, *args):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env["GIT_CONFIG_NOSYSTEM"] = "1"
     env["GIT_CONFIG_GLOBAL"] = os.devnull
-    result = subprocess.run(["git", "-C", str(directory), *args], capture_output=True, env=env)
+    result = subprocess.run(["git", "--no-replace-objects", "-C", str(directory), *args], capture_output=True, env=env)
     if result.returncode:
         raise Refusal(f"nanolathe {directory}: git {args[0]} failed: {result.stderr.decode(errors='replace').strip()}")
     return result.stdout
@@ -269,10 +269,16 @@ def nanolathe_blobs(directory, pin=None):
     for entry in git_out(directory, "ls-tree", "-r", "-z", "--full-tree", pin).split(b"\0"):
         if not entry:
             continue
-        meta, _, name = entry.decode().partition("\t")
+        try:
+            meta, _, name = entry.decode().partition("\t")
+        except UnicodeDecodeError:
+            raw = entry.partition(b"\t")[2]
+            raise Refusal(f"nanolathe {directory}: a path of the pinned commit is not UTF-8: {raw!r}") from None
         mode, kind, sha = meta.split()
         if not nanolathe_wanted(name):
             continue
+        if any(part in ("", ".", "..", ".git") for part in name.split("/")):
+            raise Refusal(f"nanolathe {directory}: the path {name!r} has an empty, . , .. or .git component")
         if mode not in ("100644", "100755") or kind != "blob":
             raise Refusal(f"nanolathe {name} is not a regular file at the pinned commit (mode {mode})")
         blobs[name] = sha
@@ -332,6 +338,8 @@ def build_data_dir(datakit, nanolathe, out, pin=None):
     if out.is_symlink():
         raise Refusal(f"{out} is a symlink")
     if out.exists():
+        for directory, _, _ in os.walk(out):
+            os.chmod(directory, 0o755)
         shutil.rmtree(out)
 
     def link_or_copy(src, dst):
@@ -341,11 +349,16 @@ def build_data_dir(datakit, nanolathe, out, pin=None):
             shutil.copy2(src, dst, follow_symlinks=False)
 
     shutil.copytree(datakit, out, symlinks=True, copy_function=link_or_copy)
+    root = (out / NANOLATHE_GUEST).resolve()
     for rel, data in contents.items():
         target = out / NANOLATHE_GUEST / rel
+        if not inside(Path(os.path.abspath(target)), root) or not inside(target.parent.resolve(), root):
+            raise Refusal(f"nanolathe {rel} would land outside {root}")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         target.chmod(0o444)
+    for directory in sorted({p for rel in contents for p in (out / NANOLATHE_GUEST / rel).parents if inside(p, root.parent)}):
+        directory.chmod(0o555)
     return out
 
 

@@ -91,11 +91,11 @@ A session started without the option has no `third_party` and the mounts of "Wha
 
 How the files get there: smolvm mounts a directory at one guest path, and a second share can't be nested in a read-only
 share without a mount point in it, which the kit does not have and the launcher does not write. So the launcher builds
-`SESSION/data` (outside this repository, hard links of the kit's files, copies when a link is not possible, and the
+`SESSION/data` (inside the session directory, hard links of the kit's files, copies when a link is not possible, and the
 allowed Nanolathe files as copies) and mounts that at `/data` instead of the kit. The kit is not changed, `check_argv`
 still allows exactly the same four mounts and the socket, and `/data` must still be read-only. Each file is read once with
 no symlink followed and written from the bytes read, after its git blob hash equals the one at the pinned commit, so the
-session sees the pinned content whatever the checkout holds outside the list. The canary scans the new files with the rest
+session sees the pinned content whatever the checkout holds outside the list. Git runs with `--no-replace-objects`, and a path with an empty, `.`, `..` or `.git` component, or one that is not UTF-8, is refused. The new directories are mode 0o555 and the files 0o444. The canary scans the new files with the rest
 of the VM (they are third-party, so they are not in the manifest), the manifest scan also runs on `SESSION/data` on the
 host, and the allowlist does not change.
 

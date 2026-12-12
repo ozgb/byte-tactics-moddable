@@ -4714,6 +4714,8 @@ address,function,file,kind,target
 0x417490,CmdReload,src/game/console_commands.cpp,global_read,g_seams
 0x417490,CmdReload,src/game/console_commands.cpp,indirect_call,indirect via unsigned short (*)(const char *) __attribute__((stdcall)) [UnitsSeam::FindUnitTypeId]
 0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,call,AiPublishReloadProfiles
+0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,call,LoadDataBegin
+0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,call,LoadDataEnd
 0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,field_read,AiSeam::LoadProfiles
 0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,field_read,Seams::ai
 0x4174d0,CmdReloadAIProfiles,src/game/console_commands.cpp,function,
@@ -31450,6 +31452,8 @@ address,function,file,kind,target
 0x497180,LoadMatch,src/game/game_load.cpp,call,HarnessLoadRadarBegin
 0x497180,LoadMatch,src/game/game_load.cpp,call,HarnessLoadRadarEnd
 0x497180,LoadMatch,src/game/game_load.cpp,call,LoadBattleAssets
+0x497180,LoadMatch,src/game/game_load.cpp,call,LoadDataBegin
+0x497180,LoadMatch,src/game/game_load.cpp,call,LoadDataEnd
 0x497180,LoadMatch,src/game/game_load.cpp,call,LoadGuiLayer
 0x497180,LoadMatch,src/game/game_load.cpp,call,LoadPictureCached
 0x497180,LoadMatch,src/game/game_load.cpp,call,LoadSavedGameState
@@ -43359,6 +43363,20 @@ address,function,file,kind,target
 ,AddLiveRoots,src/harness/replay.cpp,field_read,ReplayRoots::kind
 ,AddLiveRoots,src/harness/replay.cpp,field_read,ReplayRoots::object
 ,AddLiveRoots,src/harness/replay.cpp,function,
+,AddLoadFileLines,src/harness/replay.cpp,call,GameFreeThunk
+,AddLoadFileLines,src/harness/replay.cpp,call,LoadFilesClear
+,AddLoadFileLines,src/harness/replay.cpp,call,ReplayText::Add
+,AddLoadFileLines,src/harness/replay.cpp,call,ReplayText::AddChar
+,AddLoadFileLines,src/harness/replay.cpp,call,ReplayText::AddString
+,AddLoadFileLines,src/harness/replay.cpp,call,ReplayText::AddUnsigned
+,AddLoadFileLines,src/harness/replay.cpp,call,Sha256Hex
+,AddLoadFileLines,src/harness/replay.cpp,deref_read,*char
+,AddLoadFileLines,src/harness/replay.cpp,field_read,FilesSeam::Load
+,AddLoadFileLines,src/harness/replay.cpp,function,
+,AddLoadFileLines,src/harness/replay.cpp,global_read,s_loadCount
+,AddLoadFileLines,src/harness/replay.cpp,global_read,s_loadInner
+,AddLoadFileLines,src/harness/replay.cpp,global_read,s_loadNames
+,AddLoadFileLines,src/harness/replay.cpp,indirect_call,"indirect via void *(*const)(const char *, int *) __attribute__((stdcall)) [FilesSeam::Load]"
 ,AddOutPtrXz,src/harness/replay.cpp,call,ReplayText::Add
 ,AddOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddChar
 ,AddOutPtrXz,src/harness/replay.cpp,call,ReplayText::AddInt
@@ -49037,10 +49055,15 @@ address,function,file,kind,target
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::Apply
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FeatureTypeCount
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FindFeatureAtPos
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FindOrLoadFeatureType
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FirstFeatureSpot
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FreeFeatureFileList
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetCellFeature
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetFootprintCentre
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::LoadFeatureFileList
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::Place
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::ResolveFeatureLinks
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::ScanFeatureCell
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::UpdateFeatureSpot
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::UpdateFeatures
@@ -49049,10 +49072,15 @@ address,function,file,kind,target
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedApply
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedFeatureTypeCount
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedFindFeatureAtPos
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedFindOrLoadFeatureType
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedFirstFeatureSpot
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedFreeFeatureFileList
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedGetCellFeature
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedGetFootprintCentre
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedLoadFeatureFileList
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedNopAfterFeatureEnum
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedPlace
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedResolveFeatureLinks
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedScanFeatureCell
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedUpdateFeatureSpot
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedUpdateFeatures
@@ -49070,10 +49098,15 @@ address,function,file,kind,target
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::Apply
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FeatureTypeCount
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FindFeatureAtPos
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FindOrLoadFeatureType
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FirstFeatureSpot
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::FreeFeatureFileList
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetCellFeature
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetFootprintCentre
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::LoadFeatureFileList
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::Place
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::ResolveFeatureLinks
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::ScanFeatureCell
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::UpdateFeatureSpot
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::UpdateFeatures
@@ -49082,10 +49115,15 @@ address,function,file,kind,target
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesApply
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesFeatureTypeCount
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesFindFeatureAtPos
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesFindOrLoadFeatureType
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesFirstFeatureSpot
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesFreeFeatureFileList
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesGetCellFeature
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesGetFootprintCentre
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesLoadFeatureFileList
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesNopAfterFeatureEnum
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesPlace
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesResolveFeatureLinks
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesScanFeatureCell
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesUpdateFeatureSpot
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesUpdateFeatures
@@ -50914,6 +50952,15 @@ address,function,file,kind,target
 ,FreedIndex,src/harness/replay.cpp,function,
 ,FreedIndex,src/harness/replay.cpp,global_read,s_freed
 ,FreedIndex,src/harness/replay.cpp,global_read,s_freedCount
+,FreshAndZero,src/harness/replay_objects.cpp,call,ReplayFieldBytesZero
+,FreshAndZero,src/harness/replay_objects.cpp,function,
+,FreshAndZero,src/harness/replay_objects.cpp,global_read,g_replayFreshBlock
+,FreshAndZero,src/harness/replay_objects.cpp,indirect_call,indirect via bool (*)(const void *) __attribute__((stdcall)) [g_replayFreshBlock]
+,FreshBlockHolds,src/harness/replay.cpp,field_read,FreshBlock::bytes
+,FreshBlockHolds,src/harness/replay.cpp,field_read,FreshBlock::first
+,FreshBlockHolds,src/harness/replay.cpp,function,
+,FreshBlockHolds,src/harness/replay.cpp,global_read,s_fresh
+,FreshBlockHolds,src/harness/replay.cpp,global_read,s_freshCount
 ,FuelBegin,src/wasm/module_glue.cpp,call,FuelLeft
 ,FuelBegin,src/wasm/module_glue.cpp,call,FuelSet
 ,FuelBegin,src/wasm/module_glue.cpp,field_read,Game::ticks
@@ -51866,6 +51913,15 @@ address,function,file,kind,target
 ,GlueFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueText
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
 ,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -51873,6 +51929,12 @@ address,function,file,kind,target
 ,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
+,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
 ,GlueFeaturesGetCellFeature,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueFeaturesGetCellFeature,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueFeaturesGetCellFeature,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -51892,6 +51954,18 @@ address,function,file,kind,target
 ,GlueFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
+,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
+,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
 ,GlueFeaturesPlace,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueFeaturesPlace,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueFeaturesPlace,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -51901,6 +51975,12 @@ address,function,file,kind,target
 ,GlueFeaturesPlace,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueFeaturesPlace,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesPlace,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
+,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
 ,GlueFeaturesScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueFeaturesScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueFeaturesScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -51935,6 +52015,13 @@ address,function,file,kind,target
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedFindFeatureAtPos,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned short (*const)(Vec3 *, Point16 *, Point16 *) __attribute__((stdcall)) [FeaturesSeam::FindFeatureAtPos]"
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FindOrLoadFeatureType
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,global_read,s_featuresNative
+,GlueFeaturesTimedFindOrLoadFeatureType,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned short (*const)(const char *) __attribute__((stdcall)) [FeaturesSeam::FindOrLoadFeatureType]
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FirstFeatureSpot
@@ -51942,6 +52029,13 @@ address,function,file,kind,target
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [FeaturesSeam::FirstFeatureSpot]
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FreeFeatureFileList
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,global_read,s_featuresNative
+,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::FreeFeatureFileList]
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::GetCellFeature
@@ -51956,6 +52050,20 @@ address,function,file,kind,target
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const Point16 *, Feature *, Vec3 *) __attribute__((stdcall)) [FeaturesSeam::GetFootprintCentre]"
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::LoadFeatureFileList
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,global_read,s_featuresNative
+,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::LoadFeatureFileList]
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::NopAfterFeatureEnum
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,global_read,s_featuresNative
+,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::NopAfterFeatureEnum]
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::Place
@@ -51963,6 +52071,13 @@ address,function,file,kind,target
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const FeaturesPlace *) __attribute__((stdcall)) [FeaturesSeam::Place]
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::ResolveFeatureLinks
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,global_read,s_featuresNative
+,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::ResolveFeatureLinks]
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::ScanFeatureCell
@@ -52029,6 +52144,30 @@ address,function,file,kind,target
 ,GlueHandleOf,src/wasm/module_glue.cpp,global_read,kHandleCapacity
 ,GlueHandleOf,src/wasm/module_glue.cpp,global_read,s_importDepth
 ,GlueHandleOf,src/wasm/module_glue.cpp,global_read,s_table
+,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::CreatePlayerAI
+,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,field_read,Seams::ai
+,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,function,
+,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [AiSeam::CreatePlayerAI]
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,field_read,AiSeam::CreateSquadManager
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,field_read,Seams::ai
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,function,
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Player *) __attribute__((stdcall)) [AiSeam::CreateSquadManager]
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,field_read,AiSeam::CreateSquads
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,field_read,Seams::ai
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,function,
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Player *) __attribute__((stdcall)) [AiSeam::CreateSquads]
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,AiSeam::UpdatePlayerAI
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,Seams::ai
 ,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -52203,6 +52342,16 @@ address,function,file,kind,target
 ,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,function,
 ,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,indirect_call,"indirect via unsigned short (*)(Vec3 *, Point16 *, Point16 *) __attribute__((stdcall)) [FeaturesSeam::FindFeatureAtPos]"
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::FindOrLoadFeatureType
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_read,Seams::features
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,function,
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,indirect_call,indirect via unsigned short (*)(const char *) __attribute__((stdcall)) [FeaturesSeam::FindOrLoadFeatureType]
 ,GlueImportFeaturesGetCellFeature,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportFeaturesGetCellFeature,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFeaturesGetCellFeature,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -52238,6 +52387,12 @@ address,function,file,kind,target
 ,GlueImportLosRadarClampWorldPosToTerrain,src/wasm/glue_tables.cpp,function,
 ,GlueImportLosRadarClampWorldPosToTerrain,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportLosRadarClampWorldPosToTerrain,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(int, int, Vec3 *) __attribute__((stdcall)) [LosRadarSeam::ClampWorldPosToTerrain]"
+,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::CreateUnitIndex
+,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,field_read,Seams::los_radar
+,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,function,
+,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [LosRadarSeam::CreateUnitIndex]
 ,GlueImportLosRadarGetMapCell,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportLosRadarGetMapCell,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::GetMapCell
 ,GlueImportLosRadarGetMapCell,src/wasm/glue_tables.cpp,field_read,Seams::los_radar
@@ -53040,6 +53195,16 @@ address,function,file,kind,target
 ,GlueImportScriptsGetSweetSpot,src/wasm/glue_tables.cpp,function,
 ,GlueImportScriptsGetSweetSpot,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportScriptsGetSweetSpot,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(Unit *, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetSweetSpot]"
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::LoadScript
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,field_read,Seams::scripts
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,function,
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportScriptsLoadScript,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(UnitDef *, const char *) __attribute__((stdcall)) [ScriptsSeam::LoadScript]"
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -53189,6 +53354,12 @@ address,function,file,kind,target
 ,GlueImportUnitsCanRepair,src/wasm/glue_tables.cpp,function,
 ,GlueImportUnitsCanRepair,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportUnitsCanRepair,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(Unit *, Unit *) __attribute__((stdcall)) [UnitsSeam::CanRepair]"
+,GlueImportUnitsCreateFactoryIndex,src/wasm/glue_tables.cpp,field_read,Seams::units
+,GlueImportUnitsCreateFactoryIndex,src/wasm/glue_tables.cpp,field_read,UnitsSeam::CreateFactoryIndex
+,GlueImportUnitsCreateFactoryIndex,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportUnitsCreateFactoryIndex,src/wasm/glue_tables.cpp,function,
+,GlueImportUnitsCreateFactoryIndex,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportUnitsCreateFactoryIndex,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(int) __attribute__((stdcall)) [UnitsSeam::CreateFactoryIndex]
 ,GlueImportUnitsCreateUnit,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportUnitsCreateUnit,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportUnitsCreateUnit,src/wasm/glue_tables.cpp,call,GlueInMemory
@@ -53495,6 +53666,12 @@ address,function,file,kind,target
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarInit,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
+,GlueLosRadarInitRadar,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueLosRadarInitRadar,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueLosRadarInitRadar,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueLosRadarInitRadar,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueLosRadarInitRadar,src/wasm/glue_tables.cpp,function,
+,GlueLosRadarInitRadar,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
 ,GlueLosRadarIsPointVisible,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueLosRadarIsPointVisible,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueLosRadarIsPointVisible,src/wasm/glue_tables.cpp,call,GlueObject
@@ -53514,6 +53691,12 @@ address,function,file,kind,target
 ,GlueLosRadarIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueLosRadarIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,function,
 ,GlueLosRadarIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
+,GlueLosRadarLoadTntMap,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueLosRadarLoadTntMap,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueLosRadarLoadTntMap,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueLosRadarLoadTntMap,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueLosRadarLoadTntMap,src/wasm/glue_tables.cpp,function,
+,GlueLosRadarLoadTntMap,src/wasm/glue_tables.cpp,global_escape,s_losRadarGlue
 ,GlueLosRadarRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueLosRadarRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueLosRadarRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -53644,6 +53827,13 @@ address,function,file,kind,target
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const LosRadarMapInfo *, void *, unsigned int) __attribute__((stdcall)) [LosRadarSeam::Init]"
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::InitRadar
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,function,
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
+,GlueLosRadarTimedInitRadar,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::InitRadar]
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedIsPointVisible,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::IsPointVisible
@@ -53658,6 +53848,13 @@ address,function,file,kind,target
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
 ,GlueLosRadarTimedIsUnitVisibleToPlayer,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Player *, Unit *) __attribute__((stdcall)) [LosRadarSeam::IsUnitVisibleToPlayer]"
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::LoadTntMap
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,function,
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,global_maybe_written,s_losRadarGlue
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,global_read,s_losRadarNative
+,GlueLosRadarTimedLoadTntMap,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::LoadTntMap]
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueLosRadarTimedRecordRadarMapped,src/wasm/glue_tables.cpp,field_read,LosRadarSeam::RecordRadarMapped
@@ -54453,6 +54650,12 @@ address,function,file,kind,target
 ,GlueOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,function,
 ,GlueOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,global_escape,s_ordersGlue
+,GlueOrdersRegisterAllOrderTypes,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueOrdersRegisterAllOrderTypes,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueOrdersRegisterAllOrderTypes,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueOrdersRegisterAllOrderTypes,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueOrdersRegisterAllOrderTypes,src/wasm/glue_tables.cpp,function,
+,GlueOrdersRegisterAllOrderTypes,src/wasm/glue_tables.cpp,global_escape,s_ordersGlue
 ,GlueOrdersRunOrders,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueOrdersRunOrders,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueOrdersRunOrders,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -54504,6 +54707,13 @@ address,function,file,kind,target
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,global_read,s_ordersNative
 ,GlueOrdersTimedMissionTypeFromName,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [OrdersSeam::MissionTypeFromName]
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,field_read,OrdersSeam::RegisterAllOrderTypes
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,function,
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,global_maybe_written,s_ordersGlue
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,global_read,s_ordersNative
+,GlueOrdersTimedRegisterAllOrderTypes,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [OrdersSeam::RegisterAllOrderTypes]
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueOrdersTimedRunOrders,src/wasm/glue_tables.cpp,field_read,OrdersSeam::RunOrders
@@ -54699,6 +54909,12 @@ address,function,file,kind,target
 ,GluePlayersInit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GluePlayersInit,src/wasm/glue_tables.cpp,function,
 ,GluePlayersInit,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
+,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,call,GlueCall
+,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,function,
+,GluePlayersInitPlayers,src/wasm/glue_tables.cpp,global_escape,s_playersGlue
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,call,GlueCall
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,call,GlueIn
 ,GluePlayersRegionSize,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -54738,6 +54954,13 @@ address,function,file,kind,target
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,global_read,s_playersNative
 ,GluePlayersTimedInit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(const PlayersMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Init]"
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,call,GlueTimed
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,field_read,PlayersSeam::InitPlayers
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,function,
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,global_maybe_written,s_playersGlue
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,global_read,s_playersNative
+,GluePlayersTimedInitPlayers,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::InitPlayers]
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GluePlayersTimedRegionSize,src/wasm/glue_tables.cpp,field_read,PlayersSeam::RegionSize
@@ -54975,6 +55198,16 @@ address,function,file,kind,target
 ,GlueScriptsGetSweetSpot,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueScriptsGetSweetSpot,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsGetSweetSpot,src/wasm/glue_tables.cpp,global_escape,s_scriptsGlue
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueObject
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,call,GlueText
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,function,
+,GlueScriptsLoadScript,src/wasm/glue_tables.cpp,global_escape,s_scriptsGlue
 ,GlueScriptsNewUnitScript,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueScriptsNewUnitScript,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueScriptsNewUnitScript,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -55129,6 +55362,13 @@ address,function,file,kind,target
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
 ,GlueScriptsTimedGetSweetSpot,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetSweetSpot]"
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::LoadScript
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,function,
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
+,GlueScriptsTimedLoadScript,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(UnitDef *, const char *) __attribute__((stdcall)) [ScriptsSeam::LoadScript]"
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedNewUnitScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::NewUnitScript
@@ -55400,6 +55640,12 @@ address,function,file,kind,target
 ,GlueUnitsAddRepairProgress,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsAddRepairProgress,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsAddRepairProgress,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsAllocateUnitMemory,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsAllocateUnitMemory,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsAllocateUnitMemory,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsAllocateUnitMemory,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsAllocateUnitMemory,src/wasm/glue_tables.cpp,function,
+,GlueUnitsAllocateUnitMemory,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsApply,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsApply,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueUnitsApply,src/wasm/glue_tables.cpp,call,GlueMax
@@ -55491,6 +55737,23 @@ address,function,file,kind,target
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsGetFactoriesInRadius,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueCount
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueIn
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueOut
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,function,
+,GlueUnitsGetMovementLimits,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,function,
+,GlueUnitsInitUnitCategories,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,call,GlueScratchMark
@@ -55499,6 +55762,18 @@ address,function,file,kind,target
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,function,
 ,GlueUnitsKillUnit,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,function,
+,GlueUnitsLoadDownloadMenus,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
+,GlueUnitsLoadUnitTypes,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueUnitsLoadUnitTypes,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueUnitsLoadUnitTypes,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueUnitsLoadUnitTypes,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueUnitsLoadUnitTypes,src/wasm/glue_tables.cpp,function,
+,GlueUnitsLoadUnitTypes,src/wasm/glue_tables.cpp,global_escape,s_unitsGlue
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueUnitsRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -55520,6 +55795,13 @@ address,function,file,kind,target
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedAddRepairProgress,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, Unit *, float) __attribute__((stdcall)) [UnitsSeam::AddRepairProgress]"
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,field_read,UnitsSeam::AllocateUnitMemory
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedAllocateUnitMemory,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::AllocateUnitMemory]
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedApply,src/wasm/glue_tables.cpp,field_read,UnitsSeam::Apply
@@ -55590,6 +55872,20 @@ address,function,file,kind,target
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedGetFactoriesInRadius,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(int, const Vec3 *, int, Ref<Unit> *, int) __attribute__((stdcall)) [UnitsSeam::GetFactoriesInRadius]"
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,field_read,UnitsSeam::GetMovementLimits
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedGetMovementLimits,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(MapMoveLimits *, int) __attribute__((stdcall)) [UnitsSeam::GetMovementLimits]"
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,field_read,UnitsSeam::InitUnitCategories
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedInitUnitCategories,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::InitUnitCategories]
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,field_read,UnitsSeam::KillUnit
@@ -55597,6 +55893,20 @@ address,function,file,kind,target
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,global_read,s_unitsNative
 ,GlueUnitsTimedKillUnit,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::KillUnit]"
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,field_read,UnitsSeam::LoadDownloadMenus
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedLoadDownloadMenus,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::LoadDownloadMenus]
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,field_read,UnitsSeam::LoadUnitTypes
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,function,
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,global_maybe_written,s_unitsGlue
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,global_read,s_unitsNative
+,GlueUnitsTimedLoadUnitTypes,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::LoadUnitTypes]
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueUnitsTimedRefreshFactoryIndex,src/wasm/glue_tables.cpp,field_read,UnitsSeam::RefreshFactoryIndex
@@ -55744,6 +56054,12 @@ address,function,file,kind,target
 ,GlueUseSeam,src/wasm/module_glue.cpp,field_read,GlueModuleDef::useSeam
 ,GlueUseSeam,src/wasm/module_glue.cpp,function,
 ,GlueUseSeam,src/wasm/module_glue.cpp,indirect_call,indirect via void (*const)(GlueModule *) __attribute__((stdcall)) [GlueModuleDef::useSeam]
+,GlueWeaponsAllocWeaponArray,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueWeaponsAllocWeaponArray,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueWeaponsAllocWeaponArray,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueWeaponsAllocWeaponArray,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueWeaponsAllocWeaponArray,src/wasm/glue_tables.cpp,function,
+,GlueWeaponsAllocWeaponArray,src/wasm/glue_tables.cpp,global_escape,s_weaponsGlue
 ,GlueWeaponsApply,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueWeaponsApply,src/wasm/glue_tables.cpp,call,GlueIn
 ,GlueWeaponsApply,src/wasm/glue_tables.cpp,call,GlueMax
@@ -55783,6 +56099,25 @@ address,function,file,kind,target
 ,GlueWeaponsGetWeaponRange,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueWeaponsGetWeaponRange,src/wasm/glue_tables.cpp,function,
 ,GlueWeaponsGetWeaponRange,src/wasm/glue_tables.cpp,global_escape,s_weaponsGlue
+,GlueWeaponsInitExplosions,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueWeaponsInitExplosions,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueWeaponsInitExplosions,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueWeaponsInitExplosions,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueWeaponsInitExplosions,src/wasm/glue_tables.cpp,function,
+,GlueWeaponsInitExplosions,src/wasm/glue_tables.cpp,global_escape,s_weaponsGlue
+,GlueWeaponsLoadWeaponTypes,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueWeaponsLoadWeaponTypes,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueWeaponsLoadWeaponTypes,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueWeaponsLoadWeaponTypes,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueWeaponsLoadWeaponTypes,src/wasm/glue_tables.cpp,function,
+,GlueWeaponsLoadWeaponTypes,src/wasm/glue_tables.cpp,global_escape,s_weaponsGlue
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::AllocWeaponArray
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,function,
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
+,GlueWeaponsTimedAllocWeaponArray,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::AllocWeaponArray]
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedApply,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::Apply
@@ -55811,6 +56146,20 @@ address,function,file,kind,target
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
 ,GlueWeaponsTimedGetWeaponRange,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*const)(Unit *, unsigned int) __attribute__((stdcall)) [WeaponsSeam::GetWeaponRange]"
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::InitExplosions
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,function,
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
+,GlueWeaponsTimedInitExplosions,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::InitExplosions]
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::LoadWeaponTypes
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,function,
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,global_maybe_written,s_weaponsGlue
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,global_read,s_weaponsNative
+,GlueWeaponsTimedLoadWeaponTypes,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::LoadWeaponTypes]
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueWeaponsTimedUpdateExplosions,src/wasm/glue_tables.cpp,field_read,WeaponsSeam::UpdateExplosions
@@ -57350,6 +57699,23 @@ address,function,file,kind,target
 ,HexHash,src/harness/display_log.cpp,function,
 ,HexWord,src/harness/display_replay.cpp,call,strtoul
 ,HexWord,src/harness/display_replay.cpp,function,
+,HookLoadFiles,src/harness/replay.cpp,call,operator=
+,HookLoadFiles,src/harness/replay.cpp,field_read,Seams::files
+,HookLoadFiles,src/harness/replay.cpp,field_write,FilesSeam::LengthByName
+,HookLoadFiles,src/harness/replay.cpp,field_write,FilesSeam::Load
+,HookLoadFiles,src/harness/replay.cpp,field_write,FilesSeam::LoadOpenFile
+,HookLoadFiles,src/harness/replay.cpp,field_write,FilesSeam::OpenRead
+,HookLoadFiles,src/harness/replay.cpp,field_write,FilesSeam::ReadAt
+,HookLoadFiles,src/harness/replay.cpp,fn_ref,LoadNoteLengthByName
+,HookLoadFiles,src/harness/replay.cpp,fn_ref,LoadNoteLoad
+,HookLoadFiles,src/harness/replay.cpp,fn_ref,LoadNoteLoadOpenFile
+,HookLoadFiles,src/harness/replay.cpp,fn_ref,LoadNoteOpenRead
+,HookLoadFiles,src/harness/replay.cpp,fn_ref,LoadNoteReadAt
+,HookLoadFiles,src/harness/replay.cpp,function,
+,HookLoadFiles,src/harness/replay.cpp,global_read,g_seams
+,HookLoadFiles,src/harness/replay.cpp,global_write,s_loadInner
+,HookLoadFiles,src/harness/replay.cpp,global_write,s_loadPrior
+,HookSeams,src/harness/replay_hooks.inc,call,HookLoadFiles
 ,HookSeams,src/harness/replay_hooks.inc,call,WrapWorldPathworld
 ,HookSeams,src/harness/replay_hooks.inc,call,operator=
 ,HookSeams,src/harness/replay_hooks.inc,deref_read,*AiSeam
@@ -57396,6 +57762,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::DumpPlayerAI
 ,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::FreeSquadManager
 ,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::FreeSquads
+,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::LoadProfiles
 ,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::RebuildFeatureCells
 ,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::UpdatePlayerAI
 ,HookSeams,src/harness/replay_hooks.inc,field_write,AiSeam::UpdateSquads
@@ -57414,11 +57781,19 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::Apply
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::FeatureTypeCount
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::FindFeatureAtPos
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::FindOrLoadFeatureType
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::FirstFeatureSpot
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::FreeFeatureFileList
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::GetCellFeature
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::GetFootprintCentre
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::InitFeatureAnimPool
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::LoadFeatureFileList
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::Place
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::PlaceMissionFeatures
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::ResolveFeatureLinks
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::ScanFeatureCell
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::StampFeatureMetal
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::UpdateFeatureSpot
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::UpdateFeatures
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FilesSeam::AddArchive
@@ -57491,8 +57866,10 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::GetVisibleEnemiesInRadius
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::HasReadyUnitInRange
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::Init
+,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::InitRadar
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::IsPointVisible
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::IsUnitVisibleToPlayer
+,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::LoadTntMap
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::RecordRadarMapped
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::RecordRadarUnits
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::RefreshUnitIndex
@@ -57501,6 +57878,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::SoundHeardMask
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::UpdateSensorRadarAndCloak
 ,HookSeams,src/harness/replay_hooks.inc,field_write,LosRadarSeam::UpdateUnitLineOfSight
+,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::AllocateBuckets
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::Apply
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::BuildAllPassMaps
 ,HookSeams,src/harness/replay_hooks.inc,field_write,MapSeam::CanBuildAt
@@ -57570,6 +57948,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,OrdersSeam::GetOrderFlags
 ,HookSeams,src/harness/replay_hooks.inc,field_write,OrdersSeam::GetOrderType
 ,HookSeams,src/harness/replay_hooks.inc,field_write,OrdersSeam::MissionTypeFromName
+,HookSeams,src/harness/replay_hooks.inc,field_write,OrdersSeam::RegisterAllOrderTypes
 ,HookSeams,src/harness/replay_hooks.inc,field_write,OrdersSeam::RunOrders
 ,HookSeams,src/harness/replay_hooks.inc,field_write,OrdersSeam::RunSecondaryOrders
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PathfindingSeam::Cancel
@@ -57583,6 +57962,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::Apply
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::DeactivateConditions
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::Init
+,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::InitPlayers
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::RegionSize
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::Shutdown
 ,HookSeams,src/harness/replay_hooks.inc,field_write,PlayersSeam::UpdatePlayerBody
@@ -57603,6 +57983,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::GetPieceOffset
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::GetPiecePosition
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::GetSweetSpot
+,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::LoadScript
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::NewUnitScript
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::ObjectStateSize
 ,HookSeams,src/harness/replay_hooks.inc,field_write,ScriptsSeam::QueryScript
@@ -57636,6 +58017,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,TargetingSeam::SavedTargetPair
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::AddBuildProgress
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::AddRepairProgress
+,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::AllocateUnitMemory
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::Apply
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::CanLoad
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::CanReclaim
@@ -57646,8 +58028,12 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::FindUnitTypeId
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::FreeFactoryIndex
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::GetFactoriesInRadius
+,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::GetMovementLimits
+,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::InitUnitCategories
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::KillUnit
+,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::LoadDownloadMenus
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::LoadUnit
+,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::LoadUnitTypes
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::RefreshFactoryIndex
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::UnitRefGet
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::UnitRefInit
@@ -57658,10 +58044,13 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::UpdateUnitBody
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::UpdateUnitHead
 ,HookSeams,src/harness/replay_hooks.inc,field_write,UnitsSeam::UpdateUnitTail
+,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::AllocWeaponArray
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::Apply
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::FindTargetableProjectile
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::FindWeaponByName
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::GetWeaponRange
+,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::InitExplosions
+,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::LoadWeaponTypes
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::UpdateExplosions
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::UpdateProjectiles
 ,HookSeams,src/harness/replay_hooks.inc,field_write,WeaponsSeam::UpdateUnitWeapons
@@ -57683,6 +58072,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiDumpPlayerAI
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiFreeSquadManager
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiFreeSquads
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiLoadProfiles
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiRebuildFeatureCells
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiUpdatePlayerAI
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecAiUpdateSquads
@@ -57701,11 +58091,19 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesApply
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesFeatureTypeCount
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesFindFeatureAtPos
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesFindOrLoadFeatureType
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesFirstFeatureSpot
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesFreeFeatureFileList
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesGetCellFeature
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesGetFootprintCentre
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesInitFeatureAnimPool
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesLoadFeatureFileList
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesNopAfterFeatureEnum
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesPlace
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesPlaceMissionFeatures
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesResolveFeatureLinks
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesScanFeatureCell
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesStampFeatureMetal
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesUpdateFeatureSpot
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesUpdateFeatures
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFilesAddArchive
@@ -57778,8 +58176,10 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarGetVisibleEnemiesInRadius
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarHasReadyUnitInRange
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarInit
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarInitRadar
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarIsPointVisible
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarIsUnitVisibleToPlayer
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarLoadTntMap
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarRecordRadarMapped
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarRecordRadarUnits
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarRefreshUnitIndex
@@ -57788,6 +58188,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarSoundHeardMask
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarUpdateSensorRadarAndCloak
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecLosRadarUpdateUnitLineOfSight
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapAllocateBuckets
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapApply
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapBuildAllPassMaps
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecMapCanBuildAt
@@ -57857,6 +58258,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecOrdersGetOrderFlags
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecOrdersGetOrderType
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecOrdersMissionTypeFromName
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecOrdersRegisterAllOrderTypes
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecOrdersRunOrders
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecOrdersRunSecondaryOrders
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPathfindingCancel
@@ -57870,6 +58272,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersApply
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersDeactivateConditions
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersInit
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersInitPlayers
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersRegionSize
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersShutdown
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecPlayersUpdatePlayerBody
@@ -57890,6 +58293,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsGetPieceOffset
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsGetPiecePosition
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsGetSweetSpot
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsLoadScript
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsNewUnitScript
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsObjectStateSize
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecScriptsQueryScript
@@ -57905,6 +58309,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecTargetingSavedTargetPair
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsAddBuildProgress
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsAddRepairProgress
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsAllocateUnitMemory
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsApply
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsCanLoad
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsCanReclaim
@@ -57915,8 +58320,12 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsFindUnitTypeId
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsFreeFactoryIndex
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsGetFactoriesInRadius
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsGetMovementLimits
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsInitUnitCategories
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsKillUnit
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsLoadDownloadMenus
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsLoadUnit
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsLoadUnitTypes
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsRefreshFactoryIndex
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsUnitRefGet
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsUnitRefInit
@@ -57927,10 +58336,13 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsUpdateUnitBody
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsUpdateUnitHead
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecUnitsUpdateUnitTail
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsAllocWeaponArray
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsApply
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsFindTargetableProjectile
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsFindWeaponByName
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsGetWeaponRange
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsInitExplosions
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsLoadWeaponTypes
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsUpdateExplosions
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsUpdateProjectiles
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecWeaponsUpdateUnitWeapons
@@ -57980,6 +58392,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,HookSeams,src/harness/replay_hooks.inc,global_read,s_inner_weapons
 ,HookSeams,src/harness/replay_hooks.inc,global_read,s_inner_wind_meteors
+,HookSeams,src/harness/replay_hooks.inc,global_read,s_rec_files
 ,HookSeams,src/harness/replay_hooks.inc,global_write,g_seams
 ,HookSeams,src/harness/replay_hooks.inc,global_write,s_hooked
 ,HookSeams,src/harness/replay_hooks.inc,global_write,s_inner_ai
@@ -58287,6 +58700,7 @@ address,function,file,kind,target
 ,ImportBefore,src/harness/replay.cpp,global_read,s_beforeSlots
 ,ImportBefore,src/harness/replay.cpp,global_read,s_beforeUsed
 ,ImportBefore,src/harness/replay.cpp,global_read,s_kind
+,ImportBefore,src/harness/replay.cpp,global_read,s_loadOpen
 ,ImportBefore,src/harness/replay.cpp,global_read,s_rec
 ,ImportBefore,src/harness/replay.cpp,global_read,s_recording
 ,ImportBefore,src/harness/replay.cpp,global_read,s_roots
@@ -58450,6 +58864,7 @@ address,function,file,kind,target
 ,ImportObjects,src/harness/replay.cpp,field_read,ReplaySlotSets::objReads
 ,ImportObjects,src/harness/replay.cpp,field_read,ReplaySlotSets::objWriteCount
 ,ImportObjects,src/harness/replay.cpp,field_read,ReplaySlotSets::objWrites
+,ImportObjects,src/harness/replay.cpp,field_read,ReplaySubsystem::importFields
 ,ImportObjects,src/harness/replay.cpp,field_read,ReplaySubsystem::recordsImportChanges
 ,ImportObjects,src/harness/replay.cpp,function,
 ,ImportObjects,src/harness/replay.cpp,global_escape,s_importChanged
@@ -58458,6 +58873,7 @@ address,function,file,kind,target
 ,ImportObjects,src/harness/replay.cpp,global_read,s_beforeTaken
 ,ImportObjects,src/harness/replay.cpp,global_read,s_importReach
 ,ImportObjects,src/harness/replay.cpp,global_read,s_kind
+,ImportObjects,src/harness/replay.cpp,global_read,s_loadOpen
 ,ImportObjects,src/harness/replay.cpp,global_read,s_rec
 ,ImportObjects,src/harness/replay.cpp,global_read,s_recording
 ,ImportObjects,src/harness/replay.cpp,global_read,s_roots
@@ -58579,6 +58995,7 @@ address,function,file,kind,target
 ,ImportServiceObjects,src/harness/replay.cpp,call,ImportObjects
 ,ImportServiceObjects,src/harness/replay.cpp,call,MarkAllocated
 ,ImportServiceObjects,src/harness/replay.cpp,call,MarkFreed
+,ImportServiceObjects,src/harness/replay.cpp,call,NoteFreshBlock
 ,ImportServiceObjects,src/harness/replay.cpp,field_read,<anon>::i
 ,ImportServiceObjects,src/harness/replay.cpp,field_read,<anon>::p
 ,ImportServiceObjects,src/harness/replay.cpp,field_read,ReplayArg::kind
@@ -60453,6 +60870,10 @@ address,function,file,kind,target
 ,LoadAfter,src/harness/replay_objects.cpp,call,size
 ,LoadAfter,src/harness/replay_objects.cpp,field_read,<anon>::LoadEntry::base
 ,LoadAfter,src/harness/replay_objects.cpp,function,
+,LoadAllocImport,src/wasm/module_glue.cpp,call,LoadDataAlloc
+,LoadAllocImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
+,LoadAllocImport,src/wasm/module_glue.cpp,field_write,wasmtime_val_raw::i32
+,LoadAllocImport,src/wasm/module_glue.cpp,function,
 ,LoadCampaignNative,src/seams/native.cpp,call,Mission::LoadCampaign
 ,LoadCampaignNative,src/seams/native.cpp,call,TheMission
 ,LoadCampaignNative,src/seams/native.cpp,function,
@@ -60464,25 +60885,59 @@ address,function,file,kind,target
 ,LoadContaining,src/harness/replay_objects.cpp,field_read,LoadEntry::base
 ,LoadContaining,src/harness/replay_objects.cpp,field_read,LoadEntry::size
 ,LoadContaining,src/harness/replay_objects.cpp,function,
+,LoadDataAlloc,src/state/load_data.cpp,call,Fatal
+,LoadDataAlloc,src/state/load_data.cpp,call,Grow
+,LoadDataAlloc,src/state/load_data.cpp,call,Locked::~Locked
+,LoadDataAlloc,src/state/load_data.cpp,call,memset
+,LoadDataAlloc,src/state/load_data.cpp,deref_read,*Allocation
+,LoadDataAlloc,src/state/load_data.cpp,field_read,Allocation::offset
+,LoadDataAlloc,src/state/load_data.cpp,field_write,Allocation::hash
+,LoadDataAlloc,src/state/load_data.cpp,field_write,Allocation::offset
+,LoadDataAlloc,src/state/load_data.cpp,field_write,Allocation::size
+,LoadDataAlloc,src/state/load_data.cpp,function,
+,LoadDataAlloc,src/state/load_data.cpp,global_escape,s_allocations
+,LoadDataAlloc,src/state/load_data.cpp,global_maybe_written,s_allocationCapacity
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_allocationCount
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_allocations
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_base
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_bump
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_loadDepth
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_region
+,LoadDataAlloc,src/state/load_data.cpp,global_read,s_size
+,LoadDataAlloc,src/state/load_data.cpp,global_write,s_allocationCount
+,LoadDataAlloc,src/state/load_data.cpp,global_write,s_bump
 ,LoadDataAttach,src/state/load_data.cpp,function,
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_allocationCount
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_allocationsSealed
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_base
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_bump
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_classWordsSize
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_fatal
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_loadDepth
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_region
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_size
 ,LoadDataAttached,src/state/load_data.cpp,function,
 ,LoadDataAttached,src/state/load_data.cpp,global_read,s_region
+,LoadDataBegin,src/state/load_data.cpp,call,Locked::~Locked
+,LoadDataBegin,src/state/load_data.cpp,function,
+,LoadDataBegin,src/state/load_data.cpp,global_read,s_loadDepth
+,LoadDataBegin,src/state/load_data.cpp,global_write,s_loadDepth
 ,LoadDataCheck,src/state/load_data.cpp,call,Fatal
 ,LoadDataCheck,src/state/load_data.cpp,call,HashBytes
 ,LoadDataCheck,src/state/load_data.cpp,call,Locked::~Locked
 ,LoadDataCheck,src/state/load_data.cpp,call,sprintf
+,LoadDataCheck,src/state/load_data.cpp,deref_read,*Allocation
 ,LoadDataCheck,src/state/load_data.cpp,deref_read,*Mapped
+,LoadDataCheck,src/state/load_data.cpp,field_read,Allocation::hash
+,LoadDataCheck,src/state/load_data.cpp,field_read,Allocation::offset
+,LoadDataCheck,src/state/load_data.cpp,field_read,Allocation::size
 ,LoadDataCheck,src/state/load_data.cpp,field_read,Mapped::hash
 ,LoadDataCheck,src/state/load_data.cpp,field_read,Mapped::linear
 ,LoadDataCheck,src/state/load_data.cpp,field_read,Mapped::live
 ,LoadDataCheck,src/state/load_data.cpp,field_read,Mapped::size
 ,LoadDataCheck,src/state/load_data.cpp,function,
+,LoadDataCheck,src/state/load_data.cpp,global_read,s_allocations
+,LoadDataCheck,src/state/load_data.cpp,global_read,s_allocationsSealed
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_base
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_classWordsHash
 ,LoadDataCheck,src/state/load_data.cpp,global_read,s_classWordsSize
@@ -60496,6 +60951,18 @@ address,function,file,kind,target
 ,LoadDataCopyText,src/state/load_data.cpp,call,memcpy
 ,LoadDataCopyText,src/state/load_data.cpp,call,strlen
 ,LoadDataCopyText,src/state/load_data.cpp,function,
+,LoadDataEnd,src/state/load_data.cpp,call,HashBytes
+,LoadDataEnd,src/state/load_data.cpp,call,Locked::~Locked
+,LoadDataEnd,src/state/load_data.cpp,field_read,Allocation::offset
+,LoadDataEnd,src/state/load_data.cpp,field_read,Allocation::size
+,LoadDataEnd,src/state/load_data.cpp,field_write,Allocation::hash
+,LoadDataEnd,src/state/load_data.cpp,function,
+,LoadDataEnd,src/state/load_data.cpp,global_read,s_allocationCount
+,LoadDataEnd,src/state/load_data.cpp,global_read,s_allocations
+,LoadDataEnd,src/state/load_data.cpp,global_read,s_loadDepth
+,LoadDataEnd,src/state/load_data.cpp,global_read,s_region
+,LoadDataEnd,src/state/load_data.cpp,global_write,s_allocationsSealed
+,LoadDataEnd,src/state/load_data.cpp,global_write,s_loadDepth
 ,LoadDataFreeText,src/state/load_data.cpp,call,LoadDataUnregister
 ,LoadDataFreeText,src/state/load_data.cpp,call,LoadNative
 ,LoadDataFreeText,src/state/load_data.cpp,call,free
@@ -60549,15 +61016,18 @@ address,function,file,kind,target
 ,LoadDataUnregister,src/state/load_data.cpp,call,memmove
 ,LoadDataUnregister,src/state/load_data.cpp,call,operator=
 ,LoadDataUnregister,src/state/load_data.cpp,deref_read,*FaceSlot
+,LoadDataUnregister,src/state/load_data.cpp,deref_read,*Mapped
 ,LoadDataUnregister,src/state/load_data.cpp,deref_write,*FaceSlot
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,FaceSlot::mapIndex
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Mapped::linear
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Mapped::live
+,LoadDataUnregister,src/state/load_data.cpp,field_read,Mapped::size
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Registered::mapIndex
 ,LoadDataUnregister,src/state/load_data.cpp,field_read,Registered::native
 ,LoadDataUnregister,src/state/load_data.cpp,field_write,Mapped::live
 ,LoadDataUnregister,src/state/load_data.cpp,function,
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_base
+,LoadDataUnregister,src/state/load_data.cpp,global_read,s_bump
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_faceCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_faces
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mapped
@@ -60574,6 +61044,7 @@ address,function,file,kind,target
 ,LoadDataWriteClassWords,src/state/load_data.cpp,call,memcpy
 ,LoadDataWriteClassWords,src/state/load_data.cpp,call,memset
 ,LoadDataWriteClassWords,src/state/load_data.cpp,function,
+,LoadDataWriteClassWords,src/state/load_data.cpp,global_read,s_allocationCount
 ,LoadDataWriteClassWords,src/state/load_data.cpp,global_read,s_classWordsSize
 ,LoadDataWriteClassWords,src/state/load_data.cpp,global_read,s_mappedCount
 ,LoadDataWriteClassWords,src/state/load_data.cpp,global_read,s_region
@@ -60603,6 +61074,12 @@ address,function,file,kind,target
 ,LoadFeatureSeqOnce,src/map/features.cpp,field_maybe_written,AnimSrc::kind
 ,LoadFeatureSeqOnce,src/map/features.cpp,function,
 ,LoadFeatureSeqOnce,src/map/features.cpp,global_maybe_written,g_emptyText
+,LoadFilesClear,src/harness/replay.cpp,call,free
+,LoadFilesClear,src/harness/replay.cpp,deref_read,*char
+,LoadFilesClear,src/harness/replay.cpp,function,
+,LoadFilesClear,src/harness/replay.cpp,global_read,s_loadCount
+,LoadFilesClear,src/harness/replay.cpp,global_read,s_loadNames
+,LoadFilesClear,src/harness/replay.cpp,global_write,s_loadCount
 ,LoadForget,src/harness/replay_objects.cpp,call,LoadEntries
 ,LoadForget,src/harness/replay_objects.cpp,call,LoadEntry::~LoadEntry
 ,LoadForget,src/harness/replay_objects.cpp,call,LoadKey
@@ -60697,6 +61174,31 @@ address,function,file,kind,target
 ,LoadNativeIfLoadData,src/state/load_data.cpp,field_read,Mapped::native
 ,LoadNativeIfLoadData,src/state/load_data.cpp,function,
 ,LoadNativeIfLoadData,src/state/load_data.cpp,global_read,s_region
+,LoadNoteLengthByName,src/harness/replay.cpp,call,NoteLoadFile
+,LoadNoteLengthByName,src/harness/replay.cpp,field_read,FilesSeam::LengthByName
+,LoadNoteLengthByName,src/harness/replay.cpp,function,
+,LoadNoteLengthByName,src/harness/replay.cpp,global_read,s_loadPrior
+,LoadNoteLengthByName,src/harness/replay.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [FilesSeam::LengthByName]
+,LoadNoteLoad,src/harness/replay.cpp,call,NoteLoadFile
+,LoadNoteLoad,src/harness/replay.cpp,field_read,FilesSeam::Load
+,LoadNoteLoad,src/harness/replay.cpp,function,
+,LoadNoteLoad,src/harness/replay.cpp,global_read,s_loadPrior
+,LoadNoteLoad,src/harness/replay.cpp,indirect_call,"indirect via void *(*)(const char *, int *) __attribute__((stdcall)) [FilesSeam::Load]"
+,LoadNoteLoadOpenFile,src/harness/replay.cpp,call,NoteLoadFile
+,LoadNoteLoadOpenFile,src/harness/replay.cpp,field_read,FilesSeam::LoadOpenFile
+,LoadNoteLoadOpenFile,src/harness/replay.cpp,function,
+,LoadNoteLoadOpenFile,src/harness/replay.cpp,global_read,s_loadPrior
+,LoadNoteLoadOpenFile,src/harness/replay.cpp,indirect_call,"indirect via void *(*)(const char *, FileHandle *, unsigned int *) __attribute__((stdcall)) [FilesSeam::LoadOpenFile]"
+,LoadNoteOpenRead,src/harness/replay.cpp,call,NoteLoadFile
+,LoadNoteOpenRead,src/harness/replay.cpp,field_read,FilesSeam::OpenRead
+,LoadNoteOpenRead,src/harness/replay.cpp,function,
+,LoadNoteOpenRead,src/harness/replay.cpp,global_read,s_loadPrior
+,LoadNoteOpenRead,src/harness/replay.cpp,indirect_call,indirect via FileHandle *(*)(const char *) __attribute__((stdcall)) [FilesSeam::OpenRead]
+,LoadNoteReadAt,src/harness/replay.cpp,call,NoteLoadFile
+,LoadNoteReadAt,src/harness/replay.cpp,field_read,FilesSeam::ReadAt
+,LoadNoteReadAt,src/harness/replay.cpp,function,
+,LoadNoteReadAt,src/harness/replay.cpp,global_read,s_loadPrior
+,LoadNoteReadAt,src/harness/replay.cpp,indirect_call,"indirect via void *(*)(const char *, void *, int, unsigned int) __attribute__((stdcall)) [FilesSeam::ReadAt]"
 ,LoadOnline,src/host/win32/net.cpp,call,LoadLibraryA
 ,LoadOnline,src/host/win32/net.cpp,call,host_file_exe_path
 ,LoadOnline,src/host/win32/net.cpp,call,strchr
@@ -61032,8 +61534,10 @@ address,function,file,kind,target
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::GetVisibleEnemiesInRadius
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::HasReadyUnitInRange
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::Init
+,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::InitRadar
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::IsPointVisible
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::IsUnitVisibleToPlayer
+,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::LoadTntMap
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::RecordRadarMapped
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::RecordRadarUnits
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::RefreshUnitIndex
@@ -61055,8 +61559,10 @@ address,function,file,kind,target
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedGetVisibleEnemiesInRadius
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedHasReadyUnitInRange
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedInit
+,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedInitRadar
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedIsPointVisible
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedIsUnitVisibleToPlayer
+,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedLoadTntMap
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedRecordRadarMapped
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedRecordRadarUnits
 ,LosRadarTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarTimedRefreshUnitIndex
@@ -61087,8 +61593,10 @@ address,function,file,kind,target
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::GetVisibleEnemiesInRadius
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::HasReadyUnitInRange
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::Init
+,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::InitRadar
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::IsPointVisible
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::IsUnitVisibleToPlayer
+,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::LoadTntMap
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::RecordRadarMapped
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::RecordRadarUnits
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,field_write,LosRadarSeam::RefreshUnitIndex
@@ -61110,8 +61618,10 @@ address,function,file,kind,target
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarGetVisibleEnemiesInRadius
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarHasReadyUnitInRange
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarInit
+,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarInitRadar
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarIsPointVisible
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarIsUnitVisibleToPlayer
+,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarLoadTntMap
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarRecordRadarMapped
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarRecordRadarUnits
 ,LosRadarUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueLosRadarRefreshUnitIndex
@@ -62816,6 +63326,43 @@ address,function,file,kind,target
 ,NoteFace,src/state/load_data.cpp,global_read,s_faceCount
 ,NoteFace,src/state/load_data.cpp,global_read,s_faces
 ,NoteFace,src/state/load_data.cpp,global_write,s_faceCount
+,NoteFreshBlock,src/harness/replay.cpp,call,abort
+,NoteFreshBlock,src/harness/replay.cpp,call,operator=
+,NoteFreshBlock,src/harness/replay.cpp,call,realloc
+,NoteFreshBlock,src/harness/replay.cpp,deref_read,*FreshBlock
+,NoteFreshBlock,src/harness/replay.cpp,deref_write,*FreshBlock
+,NoteFreshBlock,src/harness/replay.cpp,field_read,<anon>::i
+,NoteFreshBlock,src/harness/replay.cpp,field_read,<anon>::p
+,NoteFreshBlock,src/harness/replay.cpp,field_read,FreshBlock::first
+,NoteFreshBlock,src/harness/replay.cpp,field_read,ReplayArg::kind
+,NoteFreshBlock,src/harness/replay.cpp,field_read,ReplayImport::id
+,NoteFreshBlock,src/harness/replay.cpp,field_write,FreshBlock::bytes
+,NoteFreshBlock,src/harness/replay.cpp,field_write,FreshBlock::first
+,NoteFreshBlock,src/harness/replay.cpp,function,
+,NoteFreshBlock,src/harness/replay.cpp,global_read,s_fresh
+,NoteFreshBlock,src/harness/replay.cpp,global_read,s_freshCapacity
+,NoteFreshBlock,src/harness/replay.cpp,global_read,s_freshCount
+,NoteFreshBlock,src/harness/replay.cpp,global_read,s_loadOpen
+,NoteFreshBlock,src/harness/replay.cpp,global_write,s_fresh
+,NoteFreshBlock,src/harness/replay.cpp,global_write,s_freshCapacity
+,NoteFreshBlock,src/harness/replay.cpp,global_write,s_freshCount
+,NoteFreshBlock,src/harness/replay.cpp,member_read,ReplayArg::v
+,NoteLoadFile,src/harness/replay.cpp,call,abort
+,NoteLoadFile,src/harness/replay.cpp,call,malloc
+,NoteLoadFile,src/harness/replay.cpp,call,realloc
+,NoteLoadFile,src/harness/replay.cpp,call,strcmp
+,NoteLoadFile,src/harness/replay.cpp,call,strcpy
+,NoteLoadFile,src/harness/replay.cpp,call,strlen
+,NoteLoadFile,src/harness/replay.cpp,deref_read,*char
+,NoteLoadFile,src/harness/replay.cpp,deref_write,*char
+,NoteLoadFile,src/harness/replay.cpp,function,
+,NoteLoadFile,src/harness/replay.cpp,global_read,s_loadCapacity
+,NoteLoadFile,src/harness/replay.cpp,global_read,s_loadCount
+,NoteLoadFile,src/harness/replay.cpp,global_read,s_loadNames
+,NoteLoadFile,src/harness/replay.cpp,global_read,s_loadOpen
+,NoteLoadFile,src/harness/replay.cpp,global_write,s_loadCapacity
+,NoteLoadFile,src/harness/replay.cpp,global_write,s_loadCount
+,NoteLoadFile,src/harness/replay.cpp,global_write,s_loadNames
 ,NoteLoadText,src/harness/replay_objects.cpp,call,LoadDataRegisterBytes
 ,NoteLoadText,src/harness/replay_objects.cpp,call,abort
 ,NoteLoadText,src/harness/replay_objects.cpp,call,realloc
@@ -63551,6 +64098,7 @@ address,function,file,kind,target
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,OrdersSeam::GetOrderFlags
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,OrdersSeam::GetOrderType
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,OrdersSeam::MissionTypeFromName
+,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,OrdersSeam::RegisterAllOrderTypes
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,OrdersSeam::RunOrders
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,OrdersSeam::RunSecondaryOrders
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::orders
@@ -63559,6 +64107,7 @@ address,function,file,kind,target
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersTimedGetOrderFlags
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersTimedGetOrderType
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersTimedMissionTypeFromName
+,OrdersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersTimedRegisterAllOrderTypes
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersTimedRunOrders
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersTimedRunSecondaryOrders
 ,OrdersTimeNative,src/wasm/glue_tables.cpp,function,
@@ -63576,6 +64125,7 @@ address,function,file,kind,target
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,OrdersSeam::GetOrderFlags
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,OrdersSeam::GetOrderType
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,OrdersSeam::MissionTypeFromName
+,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,OrdersSeam::RegisterAllOrderTypes
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,OrdersSeam::RunOrders
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,OrdersSeam::RunSecondaryOrders
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::orders
@@ -63584,6 +64134,7 @@ address,function,file,kind,target
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersGetOrderFlags
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersGetOrderType
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersMissionTypeFromName
+,OrdersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersRegisterAllOrderTypes
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersRunOrders
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueOrdersRunSecondaryOrders
 ,OrdersUseSeam,src/wasm/glue_tables.cpp,function,
@@ -65179,6 +65730,7 @@ address,function,file,kind,target
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Apply
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::DeactivateConditions
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Init
+,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::InitPlayers
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RegionSize
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Shutdown
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,field_write,PlayersSeam::UpdatePlayerBody
@@ -65191,6 +65743,7 @@ address,function,file,kind,target
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedApply
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedDeactivateConditions
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedInit
+,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedInitPlayers
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedRegionSize
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedShutdown
 ,PlayersTimeNative,src/wasm/glue_tables.cpp,fn_ref,GluePlayersTimedUpdatePlayerBody
@@ -65212,6 +65765,7 @@ address,function,file,kind,target
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Apply
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::DeactivateConditions
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Init
+,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::InitPlayers
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::RegionSize
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::Shutdown
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,field_write,PlayersSeam::UpdatePlayerBody
@@ -65224,6 +65778,7 @@ address,function,file,kind,target
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersApply
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersDeactivateConditions
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersInit
+,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersInitPlayers
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersRegionSize
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersShutdown
 ,PlayersUseSeam,src/wasm/glue_tables.cpp,fn_ref,GluePlayersUpdatePlayerBody
@@ -66849,6 +67404,10 @@ address,function,file,kind,target
 ,RecAiApply,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecAiApply,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(const AiEventHeader *, unsigned int) __attribute__((stdcall)) [AiSeam::Apply]"
 ,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,ArgValue
+,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,FinishImport
+,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,ImportValue
+,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,field_read,AiSeam::CreatePlayerAI
@@ -66858,6 +67417,10 @@ address,function,file,kind,target
 ,RecAiCreatePlayerAI,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(int) __attribute__((stdcall)) [AiSeam::CreatePlayerAI]
 ,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,Add
 ,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,ArgObject
+,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,FinishImport
+,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,ImportObject
+,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiCreateSquadManager,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiCreateSquadManager,src/harness/replay_hooks.inc,field_read,AiSeam::CreateSquadManager
@@ -66867,6 +67430,10 @@ address,function,file,kind,target
 ,RecAiCreateSquadManager,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::CreateSquadManager]
 ,RecAiCreateSquads,src/harness/replay_hooks.inc,call,Add
 ,RecAiCreateSquads,src/harness/replay_hooks.inc,call,ArgObject
+,RecAiCreateSquads,src/harness/replay_hooks.inc,call,FinishImport
+,RecAiCreateSquads,src/harness/replay_hooks.inc,call,ImportObject
+,RecAiCreateSquads,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecAiCreateSquads,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecAiCreateSquads,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiCreateSquads,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecAiCreateSquads,src/harness/replay_hooks.inc,field_read,AiSeam::CreateSquads
@@ -66911,6 +67478,15 @@ address,function,file,kind,target
 ,RecAiFreeSquads,src/harness/replay_hooks.inc,global_read,s_call
 ,RecAiFreeSquads,src/harness/replay_hooks.inc,global_read,s_inner_ai
 ,RecAiFreeSquads,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(Player *) __attribute__((stdcall)) [AiSeam::FreeSquads]
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,call,FinishImport
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,field_read,AiSeam::LoadProfiles
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,function,
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,global_read,s_inner_ai
+,RecAiLoadProfiles,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [AiSeam::LoadProfiles]
 ,RecAiRebuildFeatureCells,src/harness/replay_hooks.inc,call,ArgValue
 ,RecAiRebuildFeatureCells,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecAiRebuildFeatureCells,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
@@ -67323,6 +67899,20 @@ address,function,file,kind,target
 ,RecFeaturesFindFeatureAtPos,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesFindFeatureAtPos,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecFeaturesFindFeatureAtPos,src/harness/replay_hooks.inc,indirect_call,"indirect via unsigned short (*const)(Vec3 *, Point16 *, Point16 *) __attribute__((stdcall)) [FeaturesSeam::FindFeatureAtPos]"
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ArgValue
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,FinishImport
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ImportResult
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ImportValue
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,field_read,FeaturesSeam::FindOrLoadFeatureType
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,function,
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,global_read,s_call
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,global_read,s_tail
+,RecFeaturesFindOrLoadFeatureType,src/harness/replay_hooks.inc,indirect_call,indirect via unsigned short (*const)(const char *) __attribute__((stdcall)) [FeaturesSeam::FindOrLoadFeatureType]
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,call,ArgValue
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
@@ -67331,6 +67921,12 @@ address,function,file,kind,target
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecFeaturesFirstFeatureSpot,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)() __attribute__((stdcall)) [FeaturesSeam::FirstFeatureSpot]
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,field_read,FeaturesSeam::FreeFeatureFileList
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,function,
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesFreeFeatureFileList,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::FreeFeatureFileList]
 ,RecFeaturesGetCellFeature,src/harness/replay_hooks.inc,call,Add
 ,RecFeaturesGetCellFeature,src/harness/replay_hooks.inc,call,ArgObject
 ,RecFeaturesGetCellFeature,src/harness/replay_hooks.inc,call,ArgValue
@@ -67365,6 +67961,30 @@ address,function,file,kind,target
 ,RecFeaturesGetFootprintCentre,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesGetFootprintCentre,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecFeaturesGetFootprintCentre,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const Point16 *, Feature *, Vec3 *) __attribute__((stdcall)) [FeaturesSeam::GetFootprintCentre]"
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,ArgValueStruct
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,FinishImport
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,ImportValueStruct
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,field_read,FeaturesSeam::InitFeatureAnimPool
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,function,
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,global_read,s_call
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesInitFeatureAnimPool,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(TntInfo *) __attribute__((stdcall)) [FeaturesSeam::InitFeatureAnimPool]
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,field_read,FeaturesSeam::LoadFeatureFileList
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,function,
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::LoadFeatureFileList]
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,field_read,FeaturesSeam::NopAfterFeatureEnum
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,function,
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::NopAfterFeatureEnum]
 ,RecFeaturesPlace,src/harness/replay_hooks.inc,call,ArgStruct
 ,RecFeaturesPlace,src/harness/replay_hooks.inc,call,ArgValue
 ,RecFeaturesPlace,src/harness/replay_hooks.inc,call,SlotScope::Open
@@ -67375,12 +67995,36 @@ address,function,file,kind,target
 ,RecFeaturesPlace,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesPlace,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecFeaturesPlace,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)(const FeaturesPlace *) __attribute__((stdcall)) [FeaturesSeam::Place]
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,call,FinishImport
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,field_read,FeaturesSeam::PlaceMissionFeatures
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,function,
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesPlaceMissionFeatures,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::PlaceMissionFeatures]
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,field_read,FeaturesSeam::ResolveFeatureLinks
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,function,
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesResolveFeatureLinks,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::ResolveFeatureLinks]
 ,RecFeaturesScanFeatureCell,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesScanFeatureCell,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFeaturesScanFeatureCell,src/harness/replay_hooks.inc,field_read,FeaturesSeam::ScanFeatureCell
 ,RecFeaturesScanFeatureCell,src/harness/replay_hooks.inc,function,
 ,RecFeaturesScanFeatureCell,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesScanFeatureCell,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::ScanFeatureCell]
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,call,FinishImport
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,field_read,FeaturesSeam::StampFeatureMetal
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,function,
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesStampFeatureMetal,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::StampFeatureMetal]
 ,RecFeaturesUpdateFeatureSpot,src/harness/replay_hooks.inc,call,ArgValue
 ,RecFeaturesUpdateFeatureSpot,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesUpdateFeatureSpot,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
@@ -67970,6 +68614,10 @@ address,function,file,kind,target
 ,RecLosRadarClampWorldPosToTerrain,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecLosRadarClampWorldPosToTerrain,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(int, int, Vec3 *) __attribute__((stdcall)) [LosRadarSeam::ClampWorldPosToTerrain]"
 ,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,ArgValue
+,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,FinishImport
+,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,ImportValue
+,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecLosRadarCreateUnitIndex,src/harness/replay_hooks.inc,field_read,LosRadarSeam::CreateUnitIndex
@@ -68099,6 +68747,12 @@ address,function,file,kind,target
 ,RecLosRadarInit,src/harness/replay_hooks.inc,global_read,s_call
 ,RecLosRadarInit,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarInit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const LosRadarMapInfo *, void *, unsigned int) __attribute__((stdcall)) [LosRadarSeam::Init]"
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,field_read,LosRadarSeam::InitRadar
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,function,
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
+,RecLosRadarInitRadar,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::InitRadar]
 ,RecLosRadarIsPointVisible,src/harness/replay_hooks.inc,call,Add
 ,RecLosRadarIsPointVisible,src/harness/replay_hooks.inc,call,ArgObject
 ,RecLosRadarIsPointVisible,src/harness/replay_hooks.inc,call,ArgValue
@@ -68133,6 +68787,12 @@ address,function,file,kind,target
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecLosRadarIsUnitVisibleToPlayer,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Player *, Unit *) __attribute__((stdcall)) [LosRadarSeam::IsUnitVisibleToPlayer]"
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,field_read,LosRadarSeam::LoadTntMap
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,function,
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
+,RecLosRadarLoadTntMap,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [LosRadarSeam::LoadTntMap]
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,FinishImport
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,ReplayText::Add
 ,RecLosRadarRecordRadarMapped,src/harness/replay_hooks.inc,call,SlotScope::Import
@@ -68218,6 +68878,15 @@ address,function,file,kind,target
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,global_read,s_call
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,global_read,s_inner_los_radar
 ,RecLosRadarUpdateUnitLineOfSight,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)(Unit *) __attribute__((stdcall)) [LosRadarSeam::UpdateUnitLineOfSight]
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,call,FinishImport
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,field_read,MapSeam::AllocateBuckets
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,function,
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,global_read,s_inner_map
+,RecMapAllocateBuckets,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [MapSeam::AllocateBuckets]
 ,RecMapApply,src/harness/replay_hooks.inc,call,ArgEvent
 ,RecMapApply,src/harness/replay_hooks.inc,call,ArgValue
 ,RecMapApply,src/harness/replay_hooks.inc,call,EventRoots
@@ -69155,6 +69824,12 @@ address,function,file,kind,target
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,global_read,s_inner_orders
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [OrdersSeam::MissionTypeFromName]
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,field_read,OrdersSeam::RegisterAllOrderTypes
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,function,
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,global_read,s_inner_orders
+,RecOrdersRegisterAllOrderTypes,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [OrdersSeam::RegisterAllOrderTypes]
 ,RecOrdersRunOrders,src/harness/replay_hooks.inc,call,Add
 ,RecOrdersRunOrders,src/harness/replay_hooks.inc,call,ArgObject
 ,RecOrdersRunOrders,src/harness/replay_hooks.inc,call,FinishImport
@@ -69548,6 +70223,12 @@ address,function,file,kind,target
 ,RecPlayersInit,src/harness/replay_hooks.inc,global_read,s_call
 ,RecPlayersInit,src/harness/replay_hooks.inc,global_read,s_inner_players
 ,RecPlayersInit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(const PlayersMapInfo *, void *, unsigned int) __attribute__((stdcall)) [PlayersSeam::Init]"
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,field_read,PlayersSeam::InitPlayers
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,function,
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,global_read,s_inner_players
+,RecPlayersInitPlayers,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [PlayersSeam::InitPlayers]
 ,RecPlayersRegionSize,src/harness/replay_hooks.inc,call,ArgValue
 ,RecPlayersRegionSize,src/harness/replay_hooks.inc,call,ArgValueStruct
 ,RecPlayersRegionSize,src/harness/replay_hooks.inc,call,SlotScope::Open
@@ -69801,6 +70482,23 @@ address,function,file,kind,target
 ,RecScriptsGetSweetSpot,src/harness/replay_hooks.inc,global_read,s_call
 ,RecScriptsGetSweetSpot,src/harness/replay_hooks.inc,global_read,s_inner_scripts
 ,RecScriptsGetSweetSpot,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(Unit *, Vec3 *) __attribute__((stdcall)) [ScriptsSeam::GetSweetSpot]"
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,Add
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ArgObject
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ArgValue
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,FinishImport
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ImportObject
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ImportResult
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ImportValue
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,field_read,ScriptsSeam::LoadScript
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,function,
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,global_read,s_call
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,global_read,s_inner_scripts
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,global_read,s_tail
+,RecScriptsLoadScript,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(UnitDef *, const char *) __attribute__((stdcall)) [ScriptsSeam::LoadScript]"
 ,RecScriptsNewUnitScript,src/harness/replay_hooks.inc,call,Add
 ,RecScriptsNewUnitScript,src/harness/replay_hooks.inc,call,ArgObject
 ,RecScriptsNewUnitScript,src/harness/replay_hooks.inc,call,FinishImport
@@ -70008,6 +70706,12 @@ address,function,file,kind,target
 ,RecUnitsAddRepairProgress,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsAddRepairProgress,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsAddRepairProgress,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Unit *, Unit *, float) __attribute__((stdcall)) [UnitsSeam::AddRepairProgress]"
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,field_read,UnitsSeam::AllocateUnitMemory
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,function,
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,global_read,s_inner_units
+,RecUnitsAllocateUnitMemory,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::AllocateUnitMemory]
 ,RecUnitsApply,src/harness/replay_hooks.inc,call,ArgEvent
 ,RecUnitsApply,src/harness/replay_hooks.inc,call,ArgValue
 ,RecUnitsApply,src/harness/replay_hooks.inc,call,EventRoots
@@ -70075,6 +70779,10 @@ address,function,file,kind,target
 ,RecUnitsCanRepair,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsCanRepair,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Unit *, Unit *) __attribute__((stdcall)) [UnitsSeam::CanRepair]"
 ,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,ArgValue
+,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,FinishImport
+,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,ImportValue
+,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecUnitsCreateFactoryIndex,src/harness/replay_hooks.inc,field_read,UnitsSeam::CreateFactoryIndex
@@ -70154,6 +70862,22 @@ address,function,file,kind,target
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsGetFactoriesInRadius,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(int, const Vec3 *, int, Ref<Unit> *, int) __attribute__((stdcall)) [UnitsSeam::GetFactoriesInRadius]"
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,ArgOutBytes
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,ArgValue
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,field_read,UnitsSeam::GetMovementLimits
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,function,
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,global_read,s_call
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,global_read,s_inner_units
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,global_read,s_tail
+,RecUnitsGetMovementLimits,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(MapMoveLimits *, int) __attribute__((stdcall)) [UnitsSeam::GetMovementLimits]"
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,field_read,UnitsSeam::InitUnitCategories
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,function,
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,global_read,s_inner_units
+,RecUnitsInitUnitCategories,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::InitUnitCategories]
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,call,Add
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,call,ArgObject
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,call,ArgValue
@@ -70164,6 +70888,12 @@ address,function,file,kind,target
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,global_read,s_call
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsKillUnit,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::KillUnit]"
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,field_read,UnitsSeam::LoadDownloadMenus
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,function,
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,global_read,s_inner_units
+,RecUnitsLoadDownloadMenus,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::LoadDownloadMenus]
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,call,ArgHandle
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,call,ArgObject
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,call,ArgValue
@@ -70181,6 +70911,12 @@ address,function,file,kind,target
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecUnitsLoadUnit,src/harness/replay_hooks.inc,indirect_call,"indirect via Unit *(*const)(unsigned short, HapiBank *) __attribute__((stdcall)) [UnitsSeam::LoadUnit]"
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,field_read,UnitsSeam::LoadUnitTypes
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,function,
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,global_read,s_inner_units
+,RecUnitsLoadUnitTypes,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [UnitsSeam::LoadUnitTypes]
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,ArgValue
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,FinishImport
 ,RecUnitsRefreshFactoryIndex,src/harness/replay_hooks.inc,call,ImportValue
@@ -70297,6 +71033,12 @@ address,function,file,kind,target
 ,RecUnitsUpdateUnitTail,src/harness/replay_hooks.inc,global_read,s_call
 ,RecUnitsUpdateUnitTail,src/harness/replay_hooks.inc,global_read,s_inner_units
 ,RecUnitsUpdateUnitTail,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(Unit *, int) __attribute__((stdcall)) [UnitsSeam::UpdateUnitTail]"
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,field_read,WeaponsSeam::AllocWeaponArray
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,function,
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,global_read,s_inner_weapons
+,RecWeaponsAllocWeaponArray,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::AllocWeaponArray]
 ,RecWeaponsApply,src/harness/replay_hooks.inc,call,ArgEvent
 ,RecWeaponsApply,src/harness/replay_hooks.inc,call,ArgValue
 ,RecWeaponsApply,src/harness/replay_hooks.inc,call,EventRoots
@@ -70357,6 +71099,18 @@ address,function,file,kind,target
 ,RecWeaponsGetWeaponRange,src/harness/replay_hooks.inc,global_read,s_inner_weapons
 ,RecWeaponsGetWeaponRange,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecWeaponsGetWeaponRange,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(Unit *, unsigned int) __attribute__((stdcall)) [WeaponsSeam::GetWeaponRange]"
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,field_read,WeaponsSeam::InitExplosions
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,function,
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,global_read,s_inner_weapons
+,RecWeaponsInitExplosions,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::InitExplosions]
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,field_read,WeaponsSeam::LoadWeaponTypes
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,function,
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,global_read,s_inner_weapons
+,RecWeaponsLoadWeaponTypes,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [WeaponsSeam::LoadWeaponTypes]
 ,RecWeaponsUpdateExplosions,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecWeaponsUpdateExplosions,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecWeaponsUpdateExplosions,src/harness/replay_hooks.inc,field_read,WeaponsSeam::UpdateExplosions
@@ -70719,7 +71473,10 @@ address,function,file,kind,target
 ,RecordWhiteSmoke,src/state/sim_effects.h,function,
 ,Recording::Recording,src/harness/replay.cpp,field_write,ReplayObjectTable::tracksClassChanges
 ,Recording::Recording,src/harness/replay.cpp,function,
+,RecordsAlways,src/harness/replay_hooks.inc,field_read,ReplaySlotSets::load
 ,RecordsAlways,src/harness/replay_hooks.inc,function,
+,RecordsAlways,src/harness/replay_hooks.inc,global_read,kReplaySlotCount@src/harness/replay_schema.h
+,RecordsAlways,src/harness/replay_hooks.inc,global_read,kReplaySlots@src/harness/replay_schema.h
 ,RecordsPhase,src/harness/replay.cpp,field_read,Recording::phase
 ,RecordsPhase,src/harness/replay.cpp,function,
 ,RecordsPhase,src/harness/replay.cpp,global_read,s_rec
@@ -71767,13 +72524,17 @@ address,function,file,kind,target
 ,ReplayEffectObject,src/harness/replay_objects.cpp,function,
 ,ReplayEffectObject,src/harness/replay_objects.cpp,global_read,kReplayEventKinds@src/harness/replay_schema.h
 ,ReplayEffectObject,src/harness/replay_objects.cpp,global_read,kReplayEventTables@src/harness/replay_schema.h
+,ReplayEmitField,src/harness/replay_objects.cpp,call,ArrayData
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,EmitArray
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,EmitCStrings
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,EmitRefs
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,EmitVector
+,ReplayEmitField,src/harness/replay_objects.cpp,call,FreshAndZero
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayBlobKey
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayFormatObjectField
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayKnown::Changed
+,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayKnown::Get
+,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayKnown::Set
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayText::Add
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayText::AddChar
 ,ReplayEmitField,src/harness/replay_objects.cpp,call,ReplayText::Data
@@ -71782,7 +72543,9 @@ address,function,file,kind,target
 ,ReplayEmitField,src/harness/replay_objects.cpp,field_read,ReplayObjectField::array
 ,ReplayEmitField,src/harness/replay_objects.cpp,field_read,ReplayObjectField::kind
 ,ReplayEmitField,src/harness/replay_objects.cpp,function,
+,ReplayEmitField,src/harness/replay_objects.cpp,global_read,g_replayFreshBlock
 ,ReplayEmitField,src/harness/replay_objects.cpp,global_read,kReplayArrays@src/harness/replay_schema.h
+,ReplayEmitField,src/harness/replay_objects.cpp,indirect_call,indirect via bool (*)(const void *) __attribute__((stdcall)) [g_replayFreshBlock]
 ,ReplayEndHook,src/harness/replay.h,call,ReplayGateRef
 ,ReplayEndHook,src/harness/replay.h,field_read,ReplayGate::end
 ,ReplayEndHook,src/harness/replay.h,function,
@@ -71793,6 +72556,11 @@ address,function,file,kind,target
 ,ReplayEnsureAllOfTables,src/harness/replay_objects.cpp,function,
 ,ReplayEnsureAllOfTables,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,ReplayEnsureAllOfTables,src/harness/replay_objects.cpp,global_read,kReplayTables@src/harness/replay_schema.h
+,ReplayEnsureTablesOf,src/harness/replay_objects.cpp,call,EnsureTable
+,ReplayEnsureTablesOf,src/harness/replay_objects.cpp,deref_read,*unsigned short
+,ReplayEnsureTablesOf,src/harness/replay_objects.cpp,field_read,ReplayObjectKind::table
+,ReplayEnsureTablesOf,src/harness/replay_objects.cpp,function,
+,ReplayEnsureTablesOf,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,ReplayEventGroup,src/harness/replay_objects.cpp,call,BlockAt
 ,ReplayEventGroup,src/harness/replay_objects.cpp,call,TableSpan
 ,ReplayEventGroup,src/harness/replay_objects.cpp,deref_read,*unsigned int
@@ -71849,6 +72617,10 @@ address,function,file,kind,target
 ,ReplayFailure,src/harness/replay_text.cpp,function,
 ,ReplayFailure,src/harness/replay_text.cpp,global_escape,s_failure
 ,ReplayFailure,src/harness/replay_text.cpp,global_read,s_failure
+,ReplayFieldBytesZero,src/harness/replay_objects.cpp,deref_read,*unsigned char
+,ReplayFieldBytesZero,src/harness/replay_objects.cpp,field_read,ReplayObjectField::offset
+,ReplayFieldBytesZero,src/harness/replay_objects.cpp,field_read,ReplayObjectField::size
+,ReplayFieldBytesZero,src/harness/replay_objects.cpp,function,
 ,ReplayFieldIsCondition,src/harness/replay_objects.cpp,field_read,ReplayCondition::field
 ,ReplayFieldIsCondition,src/harness/replay_objects.cpp,field_read,ReplayCondition::via
 ,ReplayFieldIsCondition,src/harness/replay_objects.cpp,field_read,ReplayObjectField::when
@@ -72069,13 +72841,18 @@ address,function,file,kind,target
 ,ReplayImportEnd,src/harness/replay_services.inc,field_read,TdfFile::current
 ,ReplayImportEnd,src/harness/replay_services.inc,field_read,TdfFile::root
 ,ReplayImportEnd,src/harness/replay_services.inc,function,
+,ReplayImportEnd,src/harness/replay_services.inc,global_maybe_written,s_call
 ,ReplayImportEnd,src/harness/replay_services.inc,global_maybe_written,s_nested
+,ReplayImportEnd,src/harness/replay_services.inc,global_maybe_written,s_quiet
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,g_lastPlaceMetalSum
+,ReplayImportEnd,src/harness/replay_services.inc,global_read,kReplayImportLoadQuiet@src/harness/replay_services.h
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,kReplayImportNames@src/harness/replay_services.h
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,kReplaySubsystems@src/harness/replay_schema.h
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_call
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_importCount
+,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_loadOpen
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_nested
+,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_quiet
 ,ReplayImportEnd,src/harness/replay_services.inc,global_read,s_sub
 ,ReplayImportEnd,src/harness/replay_services.inc,global_write,s_importCount
 ,ReplayImportEnd,src/harness/replay_services.inc,member_read,ReplayArg::v
@@ -74090,6 +74867,7 @@ address,function,file,kind,target
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::GetPieceOffset
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::GetPiecePosition
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::GetSweetSpot
+,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::LoadScript
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::NewUnitScript
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::ObjectStateSize
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::PoseUnitModel
@@ -74112,6 +74890,7 @@ address,function,file,kind,target
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedGetPieceOffset
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedGetPiecePosition
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedGetSweetSpot
+,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedLoadScript
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedNewUnitScript
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedObjectStateSize
 ,ScriptsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsTimedPoseUnitModel
@@ -74143,6 +74922,7 @@ address,function,file,kind,target
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::GetPieceOffset
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::GetPiecePosition
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::GetSweetSpot
+,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::LoadScript
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::NewUnitScript
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::ObjectStateSize
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,field_write,ScriptsSeam::PoseUnitModel
@@ -74165,6 +74945,7 @@ address,function,file,kind,target
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsGetPieceOffset
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsGetPiecePosition
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsGetSweetSpot
+,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsLoadScript
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsNewUnitScript
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsObjectStateSize
 ,ScriptsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueScriptsPoseUnitModel
@@ -74706,6 +75487,19 @@ address,function,file,kind,target
 ,SetupPut,src/harness/presentation_host.cpp,global_read,s_setupLength@src/harness/presentation_host.cpp
 ,SetupPut,src/harness/presentation_host.cpp,global_write,s_setupFits@src/harness/presentation_host.cpp
 ,SetupPut,src/harness/presentation_host.cpp,global_write,s_setupLength@src/harness/presentation_host.cpp
+,Sha256Block,src/util/sha256.h,call,Sha256Rotr
+,Sha256Block,src/util/sha256.h,deref_read,*unsigned char
+,Sha256Block,src/util/sha256.h,deref_read,*unsigned int
+,Sha256Block,src/util/sha256.h,deref_write,*unsigned int
+,Sha256Block,src/util/sha256.h,function,
+,Sha256Block,src/util/sha256.h,global_read,k@Sha256Block
+,Sha256Hex,src/util/sha256.h,call,Sha256Block
+,Sha256Hex,src/util/sha256.h,call,memcpy
+,Sha256Hex,src/util/sha256.h,call,memset
+,Sha256Hex,src/util/sha256.h,deref_write,*char
+,Sha256Hex,src/util/sha256.h,function,
+,Sha256Hex,src/util/sha256.h,global_read,digits@Sha256Hex
+,Sha256Rotr,src/util/sha256.h,function,
 ,ShadowIndex,src/harness/view_fill.cpp,call,R32
 ,ShadowIndex,src/harness/view_fill.cpp,function,
 ,ShadowIndex,src/harness/view_fill.cpp,global_read,s_game@src/harness/view_fill.cpp
@@ -75092,6 +75886,7 @@ address,function,file,kind,target
 ,SlotDpidInUpdateResourceSharing,src/network/net_game.cpp,global_read,g_game
 ,SlotEnter,src/harness/replay.cpp,call,CaptureObjectSet
 ,SlotEnter,src/harness/replay.cpp,call,CaptureSet
+,SlotEnter,src/harness/replay.cpp,call,LoadFilesClear
 ,SlotEnter,src/harness/replay.cpp,call,MarkRng
 ,SlotEnter,src/harness/replay.cpp,call,RecordsAlways
 ,SlotEnter,src/harness/replay.cpp,call,ReplayCalls
@@ -75122,10 +75917,12 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplayRoots::count
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplayRoots::kind
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplayRoots::object
+,SlotEnter,src/harness/replay.cpp,field_read,ReplaySlotSets::load
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplaySlotSets::readCount
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplaySlotSets::reads
 ,SlotEnter,src/harness/replay.cpp,field_read,ReplaySubsystem::name
 ,SlotEnter,src/harness/replay.cpp,field_write,Recording::cache
+,SlotEnter,src/harness/replay.cpp,fn_ref,FreshBlockHolds
 ,SlotEnter,src/harness/replay.cpp,function,
 ,SlotEnter,src/harness/replay.cpp,global_maybe_written,s_call
 ,SlotEnter,src/harness/replay.cpp,global_maybe_written,s_field
@@ -75141,11 +75938,14 @@ address,function,file,kind,target
 ,SlotEnter,src/harness/replay.cpp,global_read,s_rec
 ,SlotEnter,src/harness/replay.cpp,global_read,s_recording
 ,SlotEnter,src/harness/replay.cpp,global_read,s_tick
+,SlotEnter,src/harness/replay.cpp,global_write,g_replayFreshBlock
 ,SlotEnter,src/harness/replay.cpp,global_write,s_callBlockCount
 ,SlotEnter,src/harness/replay.cpp,global_write,s_freedCount
+,SlotEnter,src/harness/replay.cpp,global_write,s_freshCount
 ,SlotEnter,src/harness/replay.cpp,global_write,s_importFreedCount
 ,SlotEnter,src/harness/replay.cpp,global_write,s_kind
 ,SlotEnter,src/harness/replay.cpp,global_write,s_listValid
+,SlotEnter,src/harness/replay.cpp,global_write,s_loadOpen
 ,SlotEnter,src/harness/replay.cpp,global_write,s_outsideTable
 ,SlotEnter,src/harness/replay.cpp,global_write,s_recording
 ,SlotEnter,src/harness/replay.cpp,global_write,s_roots
@@ -75208,6 +76008,7 @@ address,function,file,kind,target
 ,SlotFor,src/harness/display_replay.cpp,global_read,kMaxModels@src/harness/display_replay.cpp
 ,SlotFor,src/harness/display_replay.cpp,global_read,s_modelCount@src/harness/display_replay.cpp
 ,SlotFor,src/harness/display_replay.cpp,global_write,s_modelCount@src/harness/display_replay.cpp
+,SlotLeave,src/harness/replay.cpp,call,AddLoadFileLines
 ,SlotLeave,src/harness/replay.cpp,call,CaptureObjectSet
 ,SlotLeave,src/harness/replay.cpp,call,CaptureSet
 ,SlotLeave,src/harness/replay.cpp,call,FlushClassChanges
@@ -75238,6 +76039,7 @@ address,function,file,kind,target
 ,SlotLeave,src/harness/replay.cpp,global_read,kReplaySubsystems@src/harness/replay_schema.h
 ,SlotLeave,src/harness/replay.cpp,global_read,s_call
 ,SlotLeave,src/harness/replay.cpp,global_read,s_kind
+,SlotLeave,src/harness/replay.cpp,global_read,s_loadOpen
 ,SlotLeave,src/harness/replay.cpp,global_read,s_rec
 ,SlotLeave,src/harness/replay.cpp,global_read,s_recording
 ,SlotLeave,src/harness/replay.cpp,global_read,s_slot
@@ -75245,6 +76047,7 @@ address,function,file,kind,target
 ,SlotLeave,src/harness/replay.cpp,global_read,s_sub
 ,SlotLeave,src/harness/replay.cpp,global_read,s_tail
 ,SlotLeave,src/harness/replay.cpp,global_read,s_tick
+,SlotLeave,src/harness/replay.cpp,global_write,s_loadOpen
 ,SlotLeave,src/harness/replay.cpp,global_write,s_open
 ,SlotLeave,src/harness/replay.cpp,global_write,s_recording
 ,SlotScope::Import,src/harness/replay.cpp,field_read,<anon>::SlotScope::role
@@ -76814,7 +77617,10 @@ address,function,file,kind,target
 ,UnitsHeaderOf,src/game/units_events.h,field_write,UnitsEventHeader::unit
 ,UnitsHeaderOf,src/game/units_events.h,function,
 ,UnitsInbox,src/seams/units_world.cpp,call,HarnessUnitsEvent
+,UnitsInbox,src/seams/units_world.cpp,call,LoadDataBegin
+,UnitsInbox,src/seams/units_world.cpp,call,LoadDataEnd
 ,UnitsInbox,src/seams/units_world.cpp,field_read,Seams::units
+,UnitsInbox,src/seams/units_world.cpp,field_read,UnitsEventHeader::kind
 ,UnitsInbox,src/seams/units_world.cpp,field_read,UnitsSeam::Apply
 ,UnitsInbox,src/seams/units_world.cpp,function,
 ,UnitsInbox,src/seams/units_world.cpp,global_read,g_seams
@@ -77249,6 +78055,7 @@ address,function,file,kind,target
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::units
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::AddBuildProgress
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::AddRepairProgress
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::AllocateUnitMemory
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::Apply
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CanLoad
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CanReclaim
@@ -77259,7 +78066,11 @@ address,function,file,kind,target
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindUnitTypeId
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FreeFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetFactoriesInRadius
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetMovementLimits
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::InitUnitCategories
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillUnit
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadDownloadMenus
+,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadUnitTypes
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::RefreshFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefGet
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefInit
@@ -77272,6 +78083,7 @@ address,function,file,kind,target
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateUnitTail
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedAddBuildProgress
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedAddRepairProgress
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedAllocateUnitMemory
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedApply
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedCanLoad
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedCanReclaim
@@ -77282,7 +78094,11 @@ address,function,file,kind,target
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedFindUnitTypeId
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedFreeFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedGetFactoriesInRadius
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedGetMovementLimits
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedInitUnitCategories
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedKillUnit
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedLoadDownloadMenus
+,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedLoadUnitTypes
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedRefreshFactoryIndex
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefGet
 ,UnitsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsTimedUnitRefInit
@@ -77306,6 +78122,7 @@ address,function,file,kind,target
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::units
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::AddBuildProgress
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::AddRepairProgress
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::AllocateUnitMemory
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::Apply
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CanLoad
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::CanReclaim
@@ -77316,7 +78133,11 @@ address,function,file,kind,target
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FindUnitTypeId
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::FreeFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetFactoriesInRadius
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::GetMovementLimits
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::InitUnitCategories
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::KillUnit
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadDownloadMenus
+,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::LoadUnitTypes
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::RefreshFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefGet
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UnitRefInit
@@ -77329,6 +78150,7 @@ address,function,file,kind,target
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,field_write,UnitsSeam::UpdateUnitTail
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsAddBuildProgress
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsAddRepairProgress
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsAllocateUnitMemory
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsApply
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsCanLoad
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsCanReclaim
@@ -77339,7 +78161,11 @@ address,function,file,kind,target
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsFindUnitTypeId
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsFreeFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsGetFactoriesInRadius
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsGetMovementLimits
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsInitUnitCategories
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsKillUnit
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsLoadDownloadMenus
+,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsLoadUnitTypes
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsRefreshFactoryIndex
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefGet
 ,UnitsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueUnitsUnitRefInit
@@ -79270,19 +80096,25 @@ address,function,file,kind,target
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,deref_read,*WeaponsSeam
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_read,Seams::weapons
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,Seams::weapons
+,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::AllocWeaponArray
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::Apply
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::FindTargetableProjectile
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::FindWeaponByName
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::GetWeaponRange
+,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::InitExplosions
+,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::LoadWeaponTypes
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::UpdateExplosions
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::UpdateProjectiles
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::UpdateUnitWeapons
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::WeaponCanReachPos
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::WeaponCanReachUnit
+,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedAllocWeaponArray
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedApply
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedFindTargetableProjectile
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedFindWeaponByName
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedGetWeaponRange
+,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedInitExplosions
+,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedLoadWeaponTypes
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedUpdateExplosions
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedUpdateProjectiles
 ,WeaponsTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsTimedUpdateUnitWeapons
@@ -79299,19 +80131,25 @@ address,function,file,kind,target
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,deref_read,*WeaponsSeam
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_read,Seams::weapons
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,Seams::weapons
+,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::AllocWeaponArray
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::Apply
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::FindTargetableProjectile
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::FindWeaponByName
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::GetWeaponRange
+,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::InitExplosions
+,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::LoadWeaponTypes
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::UpdateExplosions
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::UpdateProjectiles
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::UpdateUnitWeapons
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::WeaponCanReachPos
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,field_write,WeaponsSeam::WeaponCanReachUnit
+,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsAllocWeaponArray
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsApply
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsFindTargetableProjectile
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsFindWeaponByName
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsGetWeaponRange
+,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsInitExplosions
+,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsLoadWeaponTypes
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsUpdateExplosions
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsUpdateProjectiles
 ,WeaponsUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueWeaponsUpdateUnitWeapons

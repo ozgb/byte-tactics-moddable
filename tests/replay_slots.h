@@ -4331,6 +4331,22 @@ void Run_scripts_RunScripts()
     g_seams.scripts->RunScripts(p0, p1);
 }
 
+int g_result_scripts_LoadScript;
+
+void Run_scripts_LoadScript()
+{
+    UnitDef* p0 = (UnitDef*)ArgObject("type", ROK_UNITDEF);
+    char p1_text[256];
+    ArgText("name", p1_text, sizeof p1_text);
+    SetClosing("result");
+    g_result_scripts_LoadScript = g_seams.scripts->LoadScript(p0, p1_text);
+}
+
+void After_scripts_LoadScript()
+{
+    CompareResult(g_result_scripts_LoadScript);
+}
+
 int g_result_movement_Apply;
 
 void Run_movement_Apply()
@@ -5451,6 +5467,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_scripts_RunScripts();
         return true;
     }
+    if (strcmp(subsystem, "scripts") == 0 && strcmp(slot, "LoadScript") == 0) {
+        Run_scripts_LoadScript();
+        return true;
+    }
     if (strcmp(subsystem, "movement") == 0 && strcmp(slot, "Apply") == 0) {
         Run_movement_Apply();
         return true;
@@ -5734,6 +5754,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_scripts_CreateObjectState();
     if (strcmp(subsystem, "scripts") == 0 && strcmp(slot, "CreatePlayerObjectState") == 0)
         After_scripts_CreatePlayerObjectState();
+    if (strcmp(subsystem, "scripts") == 0 && strcmp(slot, "LoadScript") == 0)
+        After_scripts_LoadScript();
     if (strcmp(subsystem, "movement") == 0 && strcmp(slot, "Apply") == 0)
         After_movement_Apply();
     if (strcmp(subsystem, "movement") == 0 && strcmp(slot, "HasNetState") == 0)

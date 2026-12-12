@@ -472,6 +472,16 @@ CommandArgs* CommandArgs::InitArgs()
 
 int __stdcall ComputeChecksum(unsigned char* data, int len)
 {
+    if (QuietInLoad(RI_COMPUTE_CHECKSUM)) {
+        unsigned char a = 0, b = 0, c = 0, d = 0;
+        for (int i = 0; i < len; i++) {
+            a += data[i];
+            b ^= data[i];
+            c += i ^ data[i];
+            d ^= i + data[i];
+        }
+        return (d << 24) | (c << 16) | (b << 8) | a;
+    }
     ReplayText t;
     StartImport(t, RI_COMPUTE_CHECKSUM);
     Space(t);

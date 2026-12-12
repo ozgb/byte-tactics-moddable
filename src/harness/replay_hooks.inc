@@ -3220,6 +3220,32 @@ void __stdcall RecScriptsRunScripts(CobScript* a0, int a1)
     }
 }
 
+int __stdcall RecScriptsLoadScript(UnitDef* a0, const char* a1)
+{
+    ReplayRoots roots;
+    roots.Add(ROK_UNITDEF, a0);
+    SlotScope scope(RSL_SCRIPTS_LOADSCRIPT, SUB_SCRIPTS, roots);
+    if (scope.Open()) {
+        ArgObject(s_call, "type", ROK_UNITDEF, a0);
+        ArgValue(s_call, "name", (const char*)a1);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i scripts.LoadScript");
+        ImportObject(line, ROK_UNITDEF, a0);
+        ImportValue(line, (const char*)a1);
+    }
+    int result = s_inner_scripts->LoadScript(a0, a1);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
+}
+
 int __stdcall RecMovementApply(const MovementEventHeader* a0, unsigned int a1)
 {
     ReplayRoots roots;
@@ -5410,32 +5436,6 @@ void __stdcall RecScriptsDeleteScript(CobScript* a0)
     }
 }
 
-int __stdcall RecScriptsLoadScript(UnitDef* a0, const char* a1)
-{
-    ReplayRoots roots;
-    roots.Add(ROK_UNITDEF, a0);
-    SlotScope scope(RSL_SCRIPTS_LOADSCRIPT, SUB_SCRIPTS, roots, false);
-    if (scope.Open()) {
-        ArgObject(s_call, "type", ROK_UNITDEF, a0);
-        ArgValue(s_call, "name", (const char*)a1);
-    }
-    ReplayText line;
-    if (scope.Import()) {
-        line.Add("  i scripts.LoadScript");
-        ImportObject(line, ROK_UNITDEF, a0);
-        ImportValue(line, (const char*)a1);
-    }
-    int result = s_inner_scripts->LoadScript(a0, a1);
-    if (scope.Import()) {
-        ImportResult(line, result);
-        FinishImport(line, roots);
-    }
-    if (scope.Open()) {
-        ArgValue(s_tail, "result", result, "o");
-    }
-    return result;
-}
-
 void __stdcall RecMovementApplyPathEvent(const PathfindingEventHeader* a0, unsigned int a1, const PathPoint* a2)
 {
     ReplayRoots roots;
@@ -7104,6 +7104,8 @@ void HookSeams(const bool* on)
         s_rec_scripts.SetObjectState = RecScriptsSetObjectState;
     if (on[SUB_SCRIPTS] || on[SUB_UNITS])
         s_rec_scripts.RunScripts = RecScriptsRunScripts;
+    if (on[SUB_SCRIPTS] || on[SUB_UNITS])
+        s_rec_scripts.LoadScript = RecScriptsLoadScript;
     if (on[SUB_MOVEMENT])
         s_rec_movement.Apply = RecMovementApply;
     if (on[SUB_MOVEMENT] || on[SUB_UNITS])
@@ -7338,13 +7340,11 @@ void HookSeams(const bool* on)
         s_rec_scripts.ObjectStateSize = RecScriptsObjectStateSize;
     if (on[SUB_UNITS])
         s_rec_scripts.DeleteScript = RecScriptsDeleteScript;
-    if (on[SUB_UNITS])
-        s_rec_scripts.LoadScript = RecScriptsLoadScript;
     if (on[SUB_PLAYERS])
         s_rec_movement.ApplyPathEvent = RecMovementApplyPathEvent;
     if (on[SUB_ORDERS])
         s_rec_movement.LoadTarget = RecMovementLoadTarget;
-    if (on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
+    if (on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS] || on[SUB_SCRIPTS])
         HookLoadFiles(s_rec_files);
     g_seams.wind_meteors = &s_rec_wind_meteors;
     g_seams.economy = &s_rec_economy;

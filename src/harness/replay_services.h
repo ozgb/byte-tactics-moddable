@@ -166,7 +166,7 @@ static const bool kReplayImportLoadQuiet[RI_COUNT] = {
     true,
     true,
     false,
-    false,
+    true,
     false,
     false,
     false,

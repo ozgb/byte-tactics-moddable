@@ -6015,6 +6015,7 @@ enum ReplaySlotId {
     RSL_SCRIPTS_CREATEPLAYEROBJECTSTATE,
     RSL_SCRIPTS_SETOBJECTSTATE,
     RSL_SCRIPTS_RUNSCRIPTS,
+    RSL_SCRIPTS_LOADSCRIPT,
     RSL_MOVEMENT_APPLY,
     RSL_MOVEMENT_UPDATEMOTION,
     RSL_MOVEMENT_HASNETSTATE,
@@ -6132,7 +6133,6 @@ enum ReplaySlotId {
     RSL_SCRIPTS_GETSWEETSPOT,
     RSL_SCRIPTS_OBJECTSTATESIZE,
     RSL_SCRIPTS_DELETESCRIPT,
-    RSL_SCRIPTS_LOADSCRIPT,
     RSL_MOVEMENT_APPLYPATHEVENT,
     RSL_MOVEMENT_LOADTARGET,
     RSL_ECONWORLD_TICK,
@@ -6693,6 +6693,8 @@ static const unsigned char kReplayScriptsRunScriptsReads[] = { 21, 26, 96, 97, 9
 static const unsigned char kReplayScriptsRunScriptsWrites[] = { 96, 97, 98 };
 static const unsigned short kReplayScriptsRunScriptsObjReads[] = { 47, 50, 51, 53, 54, 71, 72, 75, 76, 77, 99, 100, 101, 105, 106, 107, 111, 112, 113, 161, 166, 287, 288, 290, 291, 292, 293, 294, 295, 463, 464, 465, 466, 523, 524, 525, 526, 527, 528, 529, 530, 531, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941, 942, 943, 944 };
 static const unsigned short kReplayScriptsRunScriptsObjWrites[] = { 290, 291, 292, 293, 294, 295, 524, 525, 527, 528, 529, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 931, 932, 933, 934, 935, 936, 937, 938, 939, 941, 942 };
+static const unsigned short kReplayScriptsLoadScriptObjReads[] = { 209 };
+static const unsigned short kReplayScriptsLoadScriptObjWrites[] = { 209 };
 static const unsigned char kReplayMovementApplyReads[] = { 4, 21, 27, 28, 31, 32 };
 static const unsigned short kReplayMovementApplyObjReads[] = { 0, 22, 50, 51, 73, 76, 81, 107, 108, 110, 111, 112, 113, 152, 187, 198, 199, 202, 203, 272, 296, 297, 298, 299, 300, 302, 303, 304, 306, 307, 308, 331, 382, 383, 384, 386, 387, 388, 389, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 413, 416, 828, 971, 972, 973, 974, 975, 976, 977, 978, 979, 980, 981, 982, 983, 985, 987, 988, 989, 990, 991, 992, 993, 994, 995, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1031 };
 static const unsigned short kReplayMovementApplyObjWrites[] = { 110, 296, 297, 298, 299, 300, 302, 303, 304, 306, 307, 308, 393, 394, 395, 397, 401, 402, 403, 857, 858, 859, 981, 982, 983, 988, 989, 990, 991, 992, 993, 994, 995, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016 };
@@ -6926,6 +6928,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "CreatePlayerObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsCreatePlayerObjectStateObjReads, 14, kReplayScriptsCreatePlayerObjectStateObjWrites, 12, nullptr, 0, nullptr, 0, 0 },
     { "SetObjectState", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsSetObjectStateObjReads, 1, kReplayScriptsSetObjectStateObjWrites, 1, nullptr, 0, nullptr, 0, 0 },
     { "RunScripts", SUB_SCRIPTS, kReplayScriptsRunScriptsReads, 5, kReplayScriptsRunScriptsWrites, 3, kReplayScriptsRunScriptsObjReads, 67, kReplayScriptsRunScriptsObjWrites, 32, nullptr, 0, nullptr, 0, 0 },
+    { "LoadScript", SUB_SCRIPTS, nullptr, 0, nullptr, 0, kReplayScriptsLoadScriptObjReads, 1, kReplayScriptsLoadScriptObjWrites, 1, nullptr, 0, nullptr, 0, 1 },
     { "Apply", SUB_MOVEMENT, kReplayMovementApplyReads, 6, nullptr, 0, kReplayMovementApplyObjReads, 98, kReplayMovementApplyObjWrites, 53, nullptr, 0, nullptr, 0, 0 },
     { "UpdateMotion", SUB_MOVEMENT, kReplayMovementUpdateMotionReads, 6, nullptr, 0, kReplayMovementUpdateMotionObjReads, 109, kReplayMovementUpdateMotionObjWrites, 45, nullptr, 0, nullptr, 0, 0 },
     { "HasNetState", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementHasNetStateObjReads, 9, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
@@ -7043,7 +7046,6 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "GetSweetSpot", SUB_SCRIPTS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "ObjectStateSize", SUB_SCRIPTS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "DeleteScript", SUB_SCRIPTS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
-    { "LoadScript", SUB_SCRIPTS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "ApplyPathEvent", SUB_MOVEMENT, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "LoadTarget", SUB_MOVEMENT, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "Tick", SUB_ECONWORLD, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
@@ -7106,13 +7108,13 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "units", 7, 2, 1, 105, 28, RET_UNITS, 1, 0, nullptr },
     { "players", 5, 5, 1, 133, 12, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
     { "map", 9, 2, 1, 145, 14, RET_MAP, 0, 0, nullptr },
-    { "scripts", 4, 0, 1, 159, 13, RET_SCRIPTS, 0, 0, nullptr },
-    { "movement", 5, 0, 1, 172, 13, RET_MOVEMENT, 1, 1, nullptr },
-    { "mission", 2, 0, 1, 185, 12, RET_COUNT, 0, 0, nullptr },
-    { "files", 3, 0, 0, 197, 58, RET_COUNT, 0, 0, nullptr },
-    { "network", 2, 0, 0, 255, 22, RET_COUNT, 0, 0, nullptr },
-    { "econworld", 5, 0, 1, 277, 0, RET_COUNT, 0, 0, nullptr },
-    { "pathworld", 4, 1, 1, 277, 0, RET_COUNT, 0, 0, nullptr },
+    { "scripts", 4, 0, 1, 159, 14, RET_SCRIPTS, 0, 0, nullptr },
+    { "movement", 5, 0, 1, 173, 13, RET_MOVEMENT, 1, 1, nullptr },
+    { "mission", 2, 0, 1, 186, 12, RET_COUNT, 0, 0, nullptr },
+    { "files", 3, 0, 0, 198, 58, RET_COUNT, 0, 0, nullptr },
+    { "network", 2, 0, 0, 256, 22, RET_COUNT, 0, 0, nullptr },
+    { "econworld", 5, 0, 1, 278, 0, RET_COUNT, 0, 0, nullptr },
+    { "pathworld", 4, 1, 1, 278, 0, RET_COUNT, 0, 0, nullptr },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

@@ -1160,7 +1160,7 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   set`; `SimFree` and `SimRealloc` add `the pointer is outside the sim block`; `Emit` adds `the size is outside an effect`, `the effect runs past the module memory`, `the kind is not in the module's publishes table`, `the kind is not routed from the module's outbox` and `the size is not the payload's size of its kind`, and a per-kind hook adds its own (wind_meteors' SPAWN: `the weapon slot is outside the table of weapons`).
 - **Load data errors** end the game with the text itself (not a trap text): `load_data: <hex> is not a load
   address` (a GAF service was given an address of the memory that is no copy the host made), `load_data: the load
-  data changed at tick <tick>` (a module wrote a byte of a copy or of the class word table, which it must never do),
+  data changed at tick <tick>` (a module wrote a byte of a copy, of the class word table or of what `LoadAlloc` returned before the seal, which it must never do),
   `load_data: the region is full` (the host's copy or a `LoadAlloc` the region cannot hold), `load_data: LoadAlloc outside a load` (section 18.4), `load_data: the class words come first in the region` (the host wrote the class
   word table after mapping load data, or twice) and `load_data: out of memory`; a manifest without a `load_data` region fails at start-up with
   `the manifest has no load_data region`, and a class word table longer than the host holds with `the class word table
@@ -1599,6 +1599,12 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   legal only inside a load slot (the match load) or a reload (section 18.6); at any other time it ends the game with
   `load_data: LoadAlloc outside a load`. A region that cannot hold the size ends the game with `load_data: the region is
   full` (section 13). The host resets the region at the end of a match.
+- **What a load is.** The host counts the load as a depth: the match load, from its first slot to the end of the players
+  phase on the load stream, is one bracket, and each reload (section 18.6) is another, and a bracket inside a bracket
+  adds to the depth. A call the host makes into a module while the depth is above 0 is a call in a load, and at depth 0
+  it is not. A recording marks a call of the match load by its tick, `-` or 0, since the load runs before tick 1
+  (`docs/replay-format.md`, "Lines"); a call at a tick above 0 is outside a load in a recording, and a recording does not
+  mark a reload.
 - **Addresses are absolute and stay put.** A pointer inside the region, and a block field that holds a region address,
   is a linear address (section 7.1), not an offset. It stays valid because the manifest fixes the region's base and a
   module allocates in the load's fixed order, so every run over the same files gives the same addresses (a reload
@@ -1612,8 +1618,11 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
 
 A WebAssembly memory has no read-only pages, so nothing traps a write to the region. The host seals it instead.
 
-- **The seal** is a hash of the class word table and the used part of the region, taken when the match load ends (after
-  the players phase of the load) and again whenever a reload ends.
+- **The seal** is a hash of the class word table and the used part of the region: the host hashes the table and each copy
+  it makes when it writes them, and hashes the bytes `LoadAlloc` returned when the outermost bracket of section 18.4 ends,
+  which is when the match load ends (after the players phase of the load) and again whenever a reload ends, so that an
+  allocation made in a reload is covered from then on. Until the bracket ends a module may write the bytes it allocated;
+  it never writes the table or a copy.
 - **The check:** in a test-mode run the host hashes the same bytes after each tick and ends the game on a difference,
   with `load_data: the load data changed at tick <tick>` (section 13). A live run does not check.
 - **What the seal leaves out:** the picture and sequence words of a textured face of a model (section 7.1), which the
@@ -1633,7 +1642,7 @@ The load data changes during play in two cases, and in no other.
 - **`AI_RELOAD_PROFILES`.** Ai's `Apply` resets the unit tables of the active computer players, and the core then calls
   `ai.LoadProfiles` between the same two ticks, as the console does.
 
-While a reload runs, `LoadAlloc` is legal; the old copy of what it replaces stays in the region (the bump allocator never
+A reload is one bracket of the load (section 18.4), opened before the owner's `Apply` of `UNITS_RELOAD_TYPE` and before `ai.LoadProfiles` and closed when the call returns. While it is open `LoadAlloc` is legal; the old copy of what it replaces stays in the region (the bump allocator never
 frees), so the number of reloads in a match is bounded by the region. When the outermost call returns, the host seals
 again (section 18.5). A reload reads files during play: a host that cannot read a file at that moment does not run the
 `reload` command.
@@ -1659,5 +1668,5 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
 `docs/core-gate.md`, "The scenario mode" and "What judges a load", states it. In short: a core that plays a match is
 judged by its traces (the tick-1 row hashes what the load leaves in the block), and a module by a recorded load of its
 subsystem: the block it writes, its imports in order, its `Emit` payloads, its draws and its results, never the
-region's bytes and never `LoadAlloc`'s addresses. The in-repo host does not yet implement `LoadAlloc` or the reseal after
-a reload, and no `host` group vector exercises them or the seal; #1719 adds all three.
+region's bytes and never `LoadAlloc`'s addresses. The `host` group's vectors judge `LoadAlloc`'s legal window, its size
+refusals and the seal on fixture modules (`docs/core-gate.md`, "host").

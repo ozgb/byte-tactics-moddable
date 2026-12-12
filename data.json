@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T11:25:05+00:00",
+ "generated": "2026-12-12T12:26:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -1098,13 +1098,5 @@
    "sound"
   ]
  },
- "kit_loose": [
-  {
-   "number": 1733,
-   "title": "Add: Vectors for a presentation pass past the capture buffer",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1733",
-   "claimed": false,
-   "blocked_by": []
-  }
- ]
+ "kit_loose": []
 }

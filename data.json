@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-12T12:26:05+00:00",
+ "generated": "2026-12-12T13:27:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
   "2": {
    "done": 98,
-   "total": 99
+   "total": 100
   },
   "180": {
-   "done": 65,
+   "done": 66,
    "total": 74
   }
  },
@@ -1024,7 +1024,7 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 195,
+   "spec_pin": 200,
    "impl": "built",
    "active": true,
    "issue": {
@@ -1036,11 +1036,18 @@
    },
    "prs": [
     {
+     "number": 138,
+     "title": "Update: Move the pin to interfaces-v201",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/138",
+     "live": true
+    },
+    {
      "number": 137,
      "title": "Update: Settle the unreached cases of 7.8",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/137",
-     "live": true
+     "live": false
     },
     {
      "number": 126,
@@ -1054,13 +1061,6 @@
      "title": "Implementer: impl/host-display-v168",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/115",
-     "live": false
-    },
-    {
-     "number": 114,
-     "title": "Docs: Pin host-display to v168 and add r",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/114",
      "live": false
     }
    ],

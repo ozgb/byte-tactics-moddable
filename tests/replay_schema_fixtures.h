@@ -5819,6 +5819,7 @@ enum ReplaySlotId {
     RSL_UNITS_UNITREFSETVALUE,
     RSL_PLAYERS_APPLY,
     RSL_PLAYERS_UPDATEPLAYERS,
+    RSL_PLAYERS_INITPLAYERS,
     RSL_PLAYERS_DEACTIVATECONDITIONS,
     RSL_PLAYERS_UPDATEPLAYERSONSTREAM,
     RSL_PLAYERS_UPDATEPLAYERHEAD,
@@ -5960,6 +5961,7 @@ enum ReplaySlotId {
     RSL_NETWORK_SENDSHAREMAPINFO,
     RSL_NETWORK_BROADCASTPLAYERECONOMY,
     RSL_NETWORK_SENDUNITSTATES,
+    RSL_AI_LOADPROFILES,
     RSL_UNITS_LOADUNIT,
     RSL_MAP_UNITSINRANGE,
     RSL_SCRIPTS_GETNANOPIECEPOSITION,
@@ -6375,6 +6377,11 @@ static const unsigned char kReplayPlayersUpdatePlayersReads[] = { 0, 1, 2, 17, 1
 static const unsigned char kReplayPlayersUpdatePlayersWrites[] = { 18, 21, 22, 29, 34, 35, 75, 91, 92, 93, 94 };
 static const unsigned short kReplayPlayersUpdatePlayersObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 252, 253, 254, 255, 256, 257, 258, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 904 };
 static const unsigned short kReplayPlayersUpdatePlayersObjWrites[] = { 16, 17, 21, 22, 252, 255, 638, 639, 640, 641, 643, 644, 645, 646, 647, 648, 649, 650, 651, 653, 654, 655, 657, 658, 660, 661, 662, 663, 665, 666, 667, 669, 670, 671, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 696, 697, 698, 700, 701, 703, 704 };
+static const unsigned short kReplayPlayersInitPlayersAllOf[] = { ROK_PLAYER };
+static const unsigned char kReplayPlayersInitPlayersReads[] = { 0, 1, 2, 94 };
+static const unsigned char kReplayPlayersInitPlayersWrites[] = { 94 };
+static const unsigned short kReplayPlayersInitPlayersObjReads[] = { 0, 21, 22, 26, 27, 30, 35 };
+static const unsigned short kReplayPlayersInitPlayersObjWrites[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 21, 26, 27, 28, 29, 30, 33, 34, 39, 40, 41, 42 };
 static const unsigned char kReplayPlayersDeactivateConditionsReads[] = { 94 };
 static const unsigned char kReplayPlayersDeactivateConditionsWrites[] = { 94 };
 static const unsigned short kReplayPlayersDeactivateConditionsObjWrites[] = { 642 };
@@ -6655,6 +6662,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "UnitRefSetValue", SUB_UNITS, nullptr, 0, nullptr, 0, nullptr, 0, kReplayUnitsUnitRefSetValueObjWrites, 1, nullptr, 0 },
     { "Apply", SUB_PLAYERS, kReplayPlayersApplyReads, 5, kReplayPlayersApplyWrites, 6, kReplayPlayersApplyObjReads, 84, kReplayPlayersApplyObjWrites, 46, kReplayPlayersApplyAllOf, 2 },
     { "UpdatePlayers", SUB_PLAYERS, kReplayPlayersUpdatePlayersReads, 19, kReplayPlayersUpdatePlayersWrites, 11, kReplayPlayersUpdatePlayersObjReads, 104, kReplayPlayersUpdatePlayersObjWrites, 57, kReplayPlayersUpdatePlayersAllOf, 2 },
+    { "InitPlayers", SUB_PLAYERS, kReplayPlayersInitPlayersReads, 4, kReplayPlayersInitPlayersWrites, 1, kReplayPlayersInitPlayersObjReads, 7, kReplayPlayersInitPlayersObjWrites, 26, kReplayPlayersInitPlayersAllOf, 1 },
     { "DeactivateConditions", SUB_PLAYERS, kReplayPlayersDeactivateConditionsReads, 1, kReplayPlayersDeactivateConditionsWrites, 1, nullptr, 0, kReplayPlayersDeactivateConditionsObjWrites, 1, nullptr, 0 },
     { "UpdatePlayersOnStream", SUB_PLAYERS, kReplayPlayersUpdatePlayersOnStreamReads, 19, kReplayPlayersUpdatePlayersOnStreamWrites, 11, kReplayPlayersUpdatePlayersOnStreamObjReads, 104, kReplayPlayersUpdatePlayersOnStreamObjWrites, 57, kReplayPlayersUpdatePlayersOnStreamAllOf, 2 },
     { "UpdatePlayerHead", SUB_PLAYERS, kReplayPlayersUpdatePlayerHeadReads, 1, kReplayPlayersUpdatePlayerHeadWrites, 1, kReplayPlayersUpdatePlayerHeadObjReads, 3, nullptr, 0, kReplayPlayersUpdatePlayerHeadAllOf, 1 },
@@ -6796,6 +6804,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "SendShareMapInfo", SUB_NETWORK, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "BroadcastPlayerEconomy", SUB_NETWORK, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "SendUnitStates", SUB_NETWORK, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
+    { "LoadProfiles", SUB_AI, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "LoadUnit", SUB_UNITS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "UnitsInRange", SUB_MAP, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "GetNanoPiecePosition", SUB_SCRIPTS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
@@ -6863,15 +6872,15 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "los_radar", 5, 1, 1, 65, 22, RET_LOS_RADAR, 0, 0, nullptr },
     { "orders", 6, 2, 1, 87, 7, RET_ORDERS, 1, 1, nullptr },
     { "units", 7, 2, 1, 94, 23, RET_UNITS, 1, 0, nullptr },
-    { "players", 5, 5, 1, 117, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
-    { "map", 9, 2, 1, 128, 14, RET_MAP, 0, 0, nullptr },
-    { "scripts", 4, 0, 1, 142, 13, RET_SCRIPTS, 0, 0, nullptr },
-    { "movement", 5, 0, 1, 155, 13, RET_MOVEMENT, 1, 1, nullptr },
-    { "mission", 2, 0, 1, 168, 12, RET_COUNT, 0, 0, nullptr },
-    { "files", 3, 0, 0, 180, 58, RET_COUNT, 0, 0, nullptr },
-    { "network", 2, 0, 0, 238, 22, RET_COUNT, 0, 0, nullptr },
-    { "econworld", 5, 0, 1, 260, 0, RET_COUNT, 0, 0, nullptr },
-    { "pathworld", 4, 1, 1, 260, 0, RET_COUNT, 0, 0, nullptr },
+    { "players", 5, 5, 1, 117, 12, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
+    { "map", 9, 2, 1, 129, 14, RET_MAP, 0, 0, nullptr },
+    { "scripts", 4, 0, 1, 143, 13, RET_SCRIPTS, 0, 0, nullptr },
+    { "movement", 5, 0, 1, 156, 13, RET_MOVEMENT, 1, 1, nullptr },
+    { "mission", 2, 0, 1, 169, 12, RET_COUNT, 0, 0, nullptr },
+    { "files", 3, 0, 0, 181, 58, RET_COUNT, 0, 0, nullptr },
+    { "network", 2, 0, 0, 239, 22, RET_COUNT, 0, 0, nullptr },
+    { "econworld", 5, 0, 1, 261, 0, RET_COUNT, 0, 0, nullptr },
+    { "pathworld", 4, 1, 1, 261, 0, RET_COUNT, 0, 0, nullptr },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

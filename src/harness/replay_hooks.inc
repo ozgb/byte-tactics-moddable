@@ -532,7 +532,15 @@ void __stdcall RecAiCreatePlayerAI(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i ai.CreatePlayerAI");
+        ImportValue(line, a0);
+    }
     s_inner_ai->CreatePlayerAI(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -589,7 +597,15 @@ void __stdcall RecAiCreateSquads(Player* a0)
     if (scope.Open()) {
         ArgObject(s_call, "player", ROK_PLAYER, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i ai.CreateSquads");
+        ImportObject(line, ROK_PLAYER, a0);
+    }
     s_inner_ai->CreateSquads(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -635,7 +651,15 @@ void __stdcall RecAiCreateSquadManager(Player* a0)
     if (scope.Open()) {
         ArgObject(s_call, "player", ROK_PLAYER, a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i ai.CreateSquadManager");
+        ImportObject(line, ROK_PLAYER, a0);
+    }
     s_inner_ai->CreateSquadManager(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -1488,7 +1512,15 @@ void __stdcall RecLosRadarCreateUnitIndex(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i los_radar.CreateUnitIndex");
+        ImportValue(line, a0);
+    }
     s_inner_los_radar->CreateUnitIndex(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -2090,7 +2122,15 @@ void __stdcall RecUnitsCreateFactoryIndex(int a0)
     if (scope.Open()) {
         ArgValue(s_call, "player", a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i units.CreateFactoryIndex");
+        ImportValue(line, a0);
+    }
     s_inner_units->CreateFactoryIndex(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
 }
@@ -2259,6 +2299,17 @@ void __stdcall RecPlayersUpdatePlayers()
     if (scope.Open()) {
     }
     s_inner_players->UpdatePlayers();
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecPlayersInitPlayers()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_PLAYERS_INITPLAYERS, SUB_PLAYERS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_players->InitPlayers();
     if (scope.Open()) {
     }
 }
@@ -4903,6 +4954,24 @@ void __stdcall RecNetworkSendUnitStates(Player* a0)
     }
 }
 
+void __stdcall RecAiLoadProfiles()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_AI_LOADPROFILES, SUB_AI, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i ai.LoadProfiles");
+    }
+    s_inner_ai->LoadProfiles();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
+}
+
 Unit* __stdcall RecUnitsLoadUnit(unsigned short a0, HapiBank* a1)
 {
     ReplayRoots roots;
@@ -6272,6 +6341,18 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_ECONOMY_UPDATEPLAYERECONOMY)
             return true;
+        if (slot == RSL_AI_CREATESQUADS)
+            return true;
+        if (slot == RSL_AI_CREATESQUADMANAGER)
+            return true;
+        if (slot == RSL_AI_CREATEPLAYERAI)
+            return true;
+        if (slot == RSL_AI_LOADPROFILES)
+            return true;
+        if (slot == RSL_LOS_RADAR_CREATEUNITINDEX)
+            return true;
+        if (slot == RSL_UNITS_CREATEFACTORYINDEX)
+            return true;
         return false;
     case SUB_MAP:
         if (slot == RSL_LOS_RADAR_GETMAPCELL)
@@ -6431,7 +6512,7 @@ void HookSeams(const bool* on)
         s_rec_ai.Apply = RecAiApply;
     if (on[SUB_AI])
         s_rec_ai.DumpPlayerAI = RecAiDumpPlayerAI;
-    if (on[SUB_AI])
+    if (on[SUB_AI] || on[SUB_PLAYERS])
         s_rec_ai.CreatePlayerAI = RecAiCreatePlayerAI;
     if (on[SUB_AI])
         s_rec_ai.DestroyPlayerAI = RecAiDestroyPlayerAI;
@@ -6439,13 +6520,13 @@ void HookSeams(const bool* on)
         s_rec_ai.UpdatePlayerAI = RecAiUpdatePlayerAI;
     if (on[SUB_AI])
         s_rec_ai.RebuildFeatureCells = RecAiRebuildFeatureCells;
-    if (on[SUB_AI])
+    if (on[SUB_AI] || on[SUB_PLAYERS])
         s_rec_ai.CreateSquads = RecAiCreateSquads;
     if (on[SUB_AI])
         s_rec_ai.FreeSquads = RecAiFreeSquads;
     if (on[SUB_AI] || on[SUB_PLAYERS])
         s_rec_ai.UpdateSquads = RecAiUpdateSquads;
-    if (on[SUB_AI])
+    if (on[SUB_AI] || on[SUB_PLAYERS])
         s_rec_ai.CreateSquadManager = RecAiCreateSquadManager;
     if (on[SUB_AI])
         s_rec_ai.FreeSquadManager = RecAiFreeSquadManager;
@@ -6529,7 +6610,7 @@ void HookSeams(const bool* on)
         s_rec_los_radar.IsPointVisible = RecLosRadarIsPointVisible;
     if (on[SUB_LOS_RADAR] || on[SUB_AI])
         s_rec_los_radar.GetSeenUnitsInRadius = RecLosRadarGetSeenUnitsInRadius;
-    if (on[SUB_LOS_RADAR])
+    if (on[SUB_LOS_RADAR] || on[SUB_PLAYERS])
         s_rec_los_radar.CreateUnitIndex = RecLosRadarCreateUnitIndex;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.FreeUnitIndex = RecLosRadarFreeUnitIndex;
@@ -6587,7 +6668,7 @@ void HookSeams(const bool* on)
         s_rec_units.UpdateUnitTail = RecUnitsUpdateUnitTail;
     if (on[SUB_UNITS] || on[SUB_ORDERS])
         s_rec_units.GetFactoriesInRadius = RecUnitsGetFactoriesInRadius;
-    if (on[SUB_UNITS])
+    if (on[SUB_UNITS] || on[SUB_PLAYERS])
         s_rec_units.CreateFactoryIndex = RecUnitsCreateFactoryIndex;
     if (on[SUB_UNITS])
         s_rec_units.FreeFactoryIndex = RecUnitsFreeFactoryIndex;
@@ -6605,6 +6686,8 @@ void HookSeams(const bool* on)
         s_rec_players.Apply = RecPlayersApply;
     if (on[SUB_PLAYERS])
         s_rec_players.UpdatePlayers = RecPlayersUpdatePlayers;
+    if (on[SUB_PLAYERS])
+        s_rec_players.InitPlayers = RecPlayersInitPlayers;
     if (on[SUB_PLAYERS])
         s_rec_players.DeactivateConditions = RecPlayersDeactivateConditions;
     if (on[SUB_PLAYERS])
@@ -6887,6 +6970,8 @@ void HookSeams(const bool* on)
         s_rec_network.BroadcastPlayerEconomy = RecNetworkBroadcastPlayerEconomy;
     if (on[SUB_NETWORK] || on[SUB_UNITS])
         s_rec_network.SendUnitStates = RecNetworkSendUnitStates;
+    if (on[SUB_PLAYERS])
+        s_rec_ai.LoadProfiles = RecAiLoadProfiles;
     if (on[SUB_ORDERS] || on[SUB_MOVEMENT])
         s_rec_units.LoadUnit = RecUnitsLoadUnit;
     if (on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_PLAYERS])

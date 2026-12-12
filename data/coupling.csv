@@ -1515,6 +1515,7 @@ game,seams,shared_write,Point16::x,3
 game,seams,shared_write,Point16::y,3
 game,seams,shared_write,ScriptsEventHeader::unit,2
 game,seams,shared_write,Unit::flags,1
+game,seams,shared_write,UnitsEventHeader::kind,1
 game,seams,shared_write,UnitsEventHeader::unit,37
 game,seams,shared_write,Vec3::x,1
 game,seams,shared_write,Vec3::y,1
@@ -2030,6 +2031,7 @@ harness,pathfinding,shared_write,Seams::pathworld,8
 harness,platform,call,AllocHandle,1
 harness,platform,call,End,1
 harness,platform,call,EnterHarnessTestMode,1
+harness,platform,call,GameFreeThunk,1
 harness,platform,call,GetAllocLock,1
 harness,platform,call,GetMemSetValue,1
 harness,platform,call,GetTickRate,1
@@ -2044,6 +2046,7 @@ harness,platform,call,PresentationModuleFeedOpen,1
 harness,platform,call,RectInsideRect,1
 harness,platform,call,RegisterDataArchives,1
 harness,platform,call,RotateByAngles,1
+harness,platform,call,Sha256Hex,1
 harness,platform,call,host_cursor_get,1
 harness,platform,call,host_event_create,1
 harness,platform,call,host_event_set,1
@@ -2096,6 +2099,7 @@ harness,platform,shared_write,FeaturesSeam::AnimateFeatureType,3
 harness,platform,shared_write,FeaturesSeam::Apply,3
 harness,platform,shared_write,FeaturesSeam::FeatureTypeCount,3
 harness,platform,shared_write,FeaturesSeam::FindFeatureAtPos,4
+harness,platform,shared_write,FeaturesSeam::FindOrLoadFeatureType,4
 harness,platform,shared_write,FeaturesSeam::FirstFeatureSpot,3
 harness,platform,shared_write,FeaturesSeam::GetCellFeature,4
 harness,platform,shared_write,FeaturesSeam::GetFootprintCentre,4
@@ -2222,17 +2226,18 @@ harness,platform,shared_write,ScriptsSeam::GetPieceAngles,4
 harness,platform,shared_write,ScriptsSeam::GetPieceOffset,4
 harness,platform,shared_write,ScriptsSeam::GetPiecePosition,4
 harness,platform,shared_write,ScriptsSeam::GetSweetSpot,4
+harness,platform,shared_write,ScriptsSeam::LoadScript,4
 harness,platform,shared_write,ScriptsSeam::NewUnitScript,4
 harness,platform,shared_write,ScriptsSeam::ObjectStateSize,4
 harness,platform,shared_write,ScriptsSeam::QueryScript,4
 harness,platform,shared_write,ScriptsSeam::RunScripts,4
 harness,platform,shared_write,ScriptsSeam::SetCob,4
 harness,platform,shared_write,ScriptsSeam::SetObjectState,4
-harness,platform,shared_write,Seams::ai,4
+harness,platform,shared_write,Seams::ai,7
 harness,platform,shared_write,Seams::economy,4
-harness,platform,shared_write,Seams::features,5
+harness,platform,shared_write,Seams::features,6
 harness,platform,shared_write,Seams::files,14
-harness,platform,shared_write,Seams::los_radar,16
+harness,platform,shared_write,Seams::los_radar,17
 harness,platform,shared_write,Seams::map,8
 harness,platform,shared_write,Seams::mission,5
 harness,platform,shared_write,Seams::movement,13
@@ -2241,9 +2246,9 @@ harness,platform,shared_write,Seams::orders,6
 harness,platform,shared_write,Seams::pathfinding,6
 harness,platform,shared_write,Seams::pathworld,18
 harness,platform,shared_write,Seams::players,2
-harness,platform,shared_write,Seams::scripts,19
+harness,platform,shared_write,Seams::scripts,20
 harness,platform,shared_write,Seams::targeting,3
-harness,platform,shared_write,Seams::units,16
+harness,platform,shared_write,Seams::units,17
 harness,platform,shared_write,Seams::weapons,8
 harness,platform,shared_write,Seams::wind_meteors,2
 harness,platform,shared_write,TargetingSeam::Apply,3
@@ -2446,6 +2451,7 @@ harness,seams,shared_write,FeaturesSeam::AnimateFeatureType,1
 harness,seams,shared_write,FeaturesSeam::Apply,2
 harness,seams,shared_write,FeaturesSeam::FeatureTypeCount,1
 harness,seams,shared_write,FeaturesSeam::FindFeatureAtPos,1
+harness,seams,shared_write,FeaturesSeam::FindOrLoadFeatureType,1
 harness,seams,shared_write,FeaturesSeam::FirstFeatureSpot,1
 harness,seams,shared_write,FeaturesSeam::GetCellFeature,1
 harness,seams,shared_write,FeaturesSeam::GetFootprintCentre,1
@@ -2567,6 +2573,7 @@ harness,seams,shared_write,ScriptsSeam::GetPieceAngles,1
 harness,seams,shared_write,ScriptsSeam::GetPieceOffset,1
 harness,seams,shared_write,ScriptsSeam::GetPiecePosition,1
 harness,seams,shared_write,ScriptsSeam::GetSweetSpot,1
+harness,seams,shared_write,ScriptsSeam::LoadScript,1
 harness,seams,shared_write,ScriptsSeam::NewUnitScript,1
 harness,seams,shared_write,ScriptsSeam::ObjectStateSize,1
 harness,seams,shared_write,ScriptsSeam::QueryScript,1
@@ -2639,6 +2646,7 @@ harness,targeting,shared_write,Vec3::z,3
 harness,targeting,shared_write,WeaponsSeam::GetWeaponRange,1
 harness,targeting,shared_write,WeaponsSeam::WeaponCanReachUnit,1
 harness,units,call,ApplyUnitDeath,1
+harness,units,shared_write,FeaturesSeam::FindOrLoadFeatureType,1
 harness,units,shared_write,Game::localPlayer,1
 harness,units,shared_write,Game::playerIndex,2
 harness,units,shared_write,Game::ticks,3
@@ -2659,6 +2667,7 @@ harness,units,shared_write,ScriptsSeam::CreateObjectState,1
 harness,units,shared_write,ScriptsSeam::CreatePlayerObjectState,1
 harness,units,shared_write,ScriptsSeam::DeleteScript,1
 harness,units,shared_write,ScriptsSeam::FreeObjectState,1
+harness,units,shared_write,ScriptsSeam::LoadScript,2
 harness,units,shared_write,ScriptsSeam::NewUnitScript,1
 harness,units,shared_write,ScriptsSeam::QueryScript,1
 harness,units,shared_write,ScriptsSeam::SetCob,1
@@ -4229,6 +4238,7 @@ platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
 platform,game,call,LoadAddress,5
+platform,game,call,LoadDataAlloc,1
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
 platform,game,call,LoadDataRegisterCob,1
@@ -4483,6 +4493,7 @@ platform,harness,shared_write,FeaturesSeam::AnimateFeatureType,2
 platform,harness,shared_write,FeaturesSeam::Apply,2
 platform,harness,shared_write,FeaturesSeam::FeatureTypeCount,2
 platform,harness,shared_write,FeaturesSeam::FindFeatureAtPos,2
+platform,harness,shared_write,FeaturesSeam::FindOrLoadFeatureType,2
 platform,harness,shared_write,FeaturesSeam::FirstFeatureSpot,2
 platform,harness,shared_write,FeaturesSeam::GetCellFeature,3
 platform,harness,shared_write,FeaturesSeam::GetFootprintCentre,2
@@ -4563,6 +4574,7 @@ platform,harness,shared_write,ScriptsSeam::GetPieceAngles,2
 platform,harness,shared_write,ScriptsSeam::GetPieceOffset,2
 platform,harness,shared_write,ScriptsSeam::GetPiecePosition,2
 platform,harness,shared_write,ScriptsSeam::GetSweetSpot,2
+platform,harness,shared_write,ScriptsSeam::LoadScript,2
 platform,harness,shared_write,ScriptsSeam::NewUnitScript,2
 platform,harness,shared_write,ScriptsSeam::ObjectStateSize,2
 platform,harness,shared_write,ScriptsSeam::QueryScript,2
@@ -4873,6 +4885,7 @@ platform,seams,shared_write,FeaturesSeam::AnimateFeatureType,1
 platform,seams,shared_write,FeaturesSeam::Apply,2
 platform,seams,shared_write,FeaturesSeam::FeatureTypeCount,1
 platform,seams,shared_write,FeaturesSeam::FindFeatureAtPos,1
+platform,seams,shared_write,FeaturesSeam::FindOrLoadFeatureType,1
 platform,seams,shared_write,FeaturesSeam::FirstFeatureSpot,1
 platform,seams,shared_write,FeaturesSeam::GetCellFeature,1
 platform,seams,shared_write,FeaturesSeam::GetFootprintCentre,1
@@ -4952,6 +4965,7 @@ platform,seams,shared_write,ScriptsSeam::GetPieceAngles,1
 platform,seams,shared_write,ScriptsSeam::GetPieceOffset,1
 platform,seams,shared_write,ScriptsSeam::GetPiecePosition,1
 platform,seams,shared_write,ScriptsSeam::GetSweetSpot,1
+platform,seams,shared_write,ScriptsSeam::LoadScript,1
 platform,seams,shared_write,ScriptsSeam::NewUnitScript,1
 platform,seams,shared_write,ScriptsSeam::ObjectStateSize,1
 platform,seams,shared_write,ScriptsSeam::QueryScript,1
@@ -5022,6 +5036,7 @@ platform,targeting,shared_write,WeaponsSeam::WeaponCanReachUnit,1
 platform,units,indirect,CompareUnitTypeNames,1
 platform,units,shared_write,BitReader::bit,1
 platform,units,shared_write,BitReader::index,1
+platform,units,shared_write,FeaturesSeam::FindOrLoadFeatureType,1
 platform,units,shared_write,Fixed::value,4
 platform,units,shared_write,LosRadarSeam::GetMapCell,1
 platform,units,shared_write,MapSeam::GetGroundHeight,3
@@ -5035,6 +5050,7 @@ platform,units,shared_write,ScriptsSeam::CreateObjectState,1
 platform,units,shared_write,ScriptsSeam::CreatePlayerObjectState,1
 platform,units,shared_write,ScriptsSeam::DeleteScript,1
 platform,units,shared_write,ScriptsSeam::FreeObjectState,1
+platform,units,shared_write,ScriptsSeam::LoadScript,2
 platform,units,shared_write,ScriptsSeam::NewUnitScript,1
 platform,units,shared_write,ScriptsSeam::QueryScript,1
 platform,units,shared_write,ScriptsSeam::SetCob,1
@@ -6537,6 +6553,8 @@ seams,files,shared_write,FilesSeam::OpenRead,1
 seams,files,shared_write,FilesSeam::Read,1
 seams,files,shared_write,FilesSeam::Seek,1
 seams,files,shared_write,Seams::files,58
+seams,game,call,LoadDataBegin,1
+seams,game,call,LoadDataEnd,1
 seams,game,call,OrdersHeaderOf,6
 seams,game,call,SchedDeliver,12
 seams,game,call,SchedInboxHolds,1
@@ -6659,6 +6677,7 @@ seams,harness,shared_write,FeaturesSeam::AnimateFeatureType,2
 seams,harness,shared_write,FeaturesSeam::Apply,2
 seams,harness,shared_write,FeaturesSeam::FeatureTypeCount,2
 seams,harness,shared_write,FeaturesSeam::FindFeatureAtPos,2
+seams,harness,shared_write,FeaturesSeam::FindOrLoadFeatureType,2
 seams,harness,shared_write,FeaturesSeam::FirstFeatureSpot,2
 seams,harness,shared_write,FeaturesSeam::GetCellFeature,3
 seams,harness,shared_write,FeaturesSeam::GetFootprintCentre,2
@@ -6671,16 +6690,16 @@ seams,harness,shared_write,FilesSeam::FindFirst,2
 seams,harness,shared_write,FilesSeam::FindNext,2
 seams,harness,shared_write,FilesSeam::IsInArchive,2
 seams,harness,shared_write,FilesSeam::Length,2
-seams,harness,shared_write,FilesSeam::LengthByName,3
+seams,harness,shared_write,FilesSeam::LengthByName,5
 seams,harness,shared_write,FilesSeam::ListDirectory,2
-seams,harness,shared_write,FilesSeam::Load,2
-seams,harness,shared_write,FilesSeam::LoadOpenFile,2
+seams,harness,shared_write,FilesSeam::Load,5
+seams,harness,shared_write,FilesSeam::LoadOpenFile,4
 seams,harness,shared_write,FilesSeam::LzssCompress,2
 seams,harness,shared_write,FilesSeam::LzssDisablePreset,2
 seams,harness,shared_write,FilesSeam::LzssEnablePreset,2
 seams,harness,shared_write,FilesSeam::LzssExpand,2
 seams,harness,shared_write,FilesSeam::MatchWildcard,2
-seams,harness,shared_write,FilesSeam::OpenRead,2
+seams,harness,shared_write,FilesSeam::OpenRead,4
 seams,harness,shared_write,FilesSeam::Read,2
 seams,harness,shared_write,FilesSeam::Seek,2
 seams,harness,shared_write,LosRadarSeam::Apply,2
@@ -6777,6 +6796,7 @@ seams,harness,shared_write,ScriptsSeam::GetPieceAngles,2
 seams,harness,shared_write,ScriptsSeam::GetPieceOffset,2
 seams,harness,shared_write,ScriptsSeam::GetPiecePosition,2
 seams,harness,shared_write,ScriptsSeam::GetSweetSpot,2
+seams,harness,shared_write,ScriptsSeam::LoadScript,2
 seams,harness,shared_write,ScriptsSeam::NewUnitScript,2
 seams,harness,shared_write,ScriptsSeam::ObjectStateSize,2
 seams,harness,shared_write,ScriptsSeam::QueryScript,2
@@ -6786,7 +6806,7 @@ seams,harness,shared_write,ScriptsSeam::SetObjectState,2
 seams,harness,shared_write,Seams::ai,3
 seams,harness,shared_write,Seams::economy,3
 seams,harness,shared_write,Seams::features,2
-seams,harness,shared_write,Seams::files,2
+seams,harness,shared_write,Seams::files,3
 seams,harness,shared_write,Seams::los_radar,3
 seams,harness,shared_write,Seams::map,3
 seams,harness,shared_write,Seams::mission,6
@@ -7037,6 +7057,7 @@ seams,platform,shared_write,FeaturesSeam::AnimateFeatureType,3
 seams,platform,shared_write,FeaturesSeam::Apply,3
 seams,platform,shared_write,FeaturesSeam::FeatureTypeCount,3
 seams,platform,shared_write,FeaturesSeam::FindFeatureAtPos,4
+seams,platform,shared_write,FeaturesSeam::FindOrLoadFeatureType,4
 seams,platform,shared_write,FeaturesSeam::FirstFeatureSpot,3
 seams,platform,shared_write,FeaturesSeam::GetCellFeature,4
 seams,platform,shared_write,FeaturesSeam::GetFootprintCentre,4
@@ -7147,6 +7168,7 @@ seams,platform,shared_write,ScriptsSeam::GetPieceAngles,4
 seams,platform,shared_write,ScriptsSeam::GetPieceOffset,4
 seams,platform,shared_write,ScriptsSeam::GetPiecePosition,4
 seams,platform,shared_write,ScriptsSeam::GetSweetSpot,4
+seams,platform,shared_write,ScriptsSeam::LoadScript,4
 seams,platform,shared_write,ScriptsSeam::NewUnitScript,4
 seams,platform,shared_write,ScriptsSeam::ObjectStateSize,4
 seams,platform,shared_write,ScriptsSeam::QueryScript,4
@@ -7154,11 +7176,11 @@ seams,platform,shared_write,ScriptsSeam::RunScripts,4
 seams,platform,shared_write,ScriptsSeam::SetCob,4
 seams,platform,shared_write,ScriptsSeam::SetObjectState,4
 seams,platform,shared_write,ScriptsSeam::StartScriptWithArgsByIndex,3
-seams,platform,shared_write,Seams::ai,4
+seams,platform,shared_write,Seams::ai,7
 seams,platform,shared_write,Seams::economy,4
-seams,platform,shared_write,Seams::features,5
+seams,platform,shared_write,Seams::features,6
 seams,platform,shared_write,Seams::files,14
-seams,platform,shared_write,Seams::los_radar,16
+seams,platform,shared_write,Seams::los_radar,17
 seams,platform,shared_write,Seams::map,8
 seams,platform,shared_write,Seams::mission,5
 seams,platform,shared_write,Seams::movement,13
@@ -7167,9 +7189,9 @@ seams,platform,shared_write,Seams::orders,6
 seams,platform,shared_write,Seams::pathfinding,6
 seams,platform,shared_write,Seams::pathworld,18
 seams,platform,shared_write,Seams::players,2
-seams,platform,shared_write,Seams::scripts,19
+seams,platform,shared_write,Seams::scripts,20
 seams,platform,shared_write,Seams::targeting,3
-seams,platform,shared_write,Seams::units,16
+seams,platform,shared_write,Seams::units,17
 seams,platform,shared_write,Seams::weapons,8
 seams,platform,shared_write,Seams::wind_meteors,2
 seams,platform,shared_write,TargetingSeam::Apply,3

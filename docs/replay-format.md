@@ -1787,8 +1787,8 @@ results. Not judged: the bytes of the module's region, and the results and the c
 
 **Quiet services.** A module that loads links its own parser and reads the bytes of each file itself, so the calls of the game's parsers are not part of its contract.
 A service whose entry in the `services` annotation has `"load_quiet": true` writes no `i` line (and no `o`, `c` or `b` line, and no walk of the objects its import might change)
-while a load slot is open: `services.GameRand` and `services.RandomInt`, `services.BuildDataPath`, `services.Translate`, `services.FilePrintf`, every `services.TdfFile_*` and `services.TdfRecord_*`, `services.LoadGaf`, `services.LoadAnimGaf`, `services.FindGafEntry`,
-`services.GetGafFrame`, `services.GetGafSequenceFrame`, `services.InitGafSequence`, `services.StepGafSequence`, `services.Load3do`, `services.LoadObject3d`, `services.GetObjectHeight` and `services.ComputeChecksum` (a module computes the checksum of a script file itself, and the line would carry the file's bytes). The same services in a tick call are recorded as before. The recorder still names
+while a load slot is open: `services.GameRand` and `services.RandomInt`, `services.BuildDataPath`, `services.Translate`, `services.FilePrintf`, every `services.TdfFile_*` and `services.TdfRecord_*`, the services that load a GAF or a 3D model or find an entry in one,
+`services.GetGafFrame`, `services.GetGafSequenceFrame`, `services.InitGafSequence`, `services.StepGafSequence` and the checksum service of a script file (a module computes the checksum of a script file itself, and the line would carry the file's bytes). The same services in a tick call are recorded as before. The recorder still names
 what they return (`Gaf#1`, `FrameTable#15`, `file#3`, `rec#7`), so the names of the `w` lines that follow are the ones the recording had with the lines. A draw of the load stream has
 no line: the `rng.load` word at the end of the call is the verdict (`w rng.load`), and the replayer, which runs `GameRand` and `RandomInt` itself in a load slot, advances the word with its own draws. A
 service with `load_quiet` and no `load_run` (the replayer's own run of it, as `GameRand` has) is a fault of the replayer when a module run of a load slot calls it:
@@ -2230,7 +2230,7 @@ wine build/modern/replay_inject_test.exe --expect 76 SquadManager#1.countdown te
 ```
 
 The recordings of scripts, which the modern build runs as native code in every mode, each of a window of a few ticks (the longest, `orders-air`, 479), since `RunScripts` runs for every unit with a script at every tick and each call holds the whole script, model state and
-pieces of its unit at its first record. A recording starts with the load of the script of every unit type, 278 calls of `LoadScript` at tick 0 (a load slot, see Load slots: the file line of the script's file, the write of `UnitDef.data` and the result, about 238 bytes a call), and the write of `UnitDef.data` names the unit type that holds the script, so every unit type's script is a `load cob` line of the recording (about 2.7 MB of the file; `services.ComputeChecksum`, which the load calls, writes no line). A recording also carries the files of the unit types that its tick lines name (`load cob` and `load model`):
+pieces of its unit at its first record. A recording starts with the load of the script of every unit type, 278 calls of `LoadScript` at tick 0 (a load slot, see Load slots: the file line of the script's file, the write of `UnitDef.data` and the result, about 238 bytes a call), and the write of `UnitDef.data` names the unit type that holds the script, so every unit type's script is a `load cob` line of the recording (about 2.7 MB of the file; the checksum service, which the load calls, writes no line). A recording also carries the files of the unit types that its tick lines name (`load cob` and `load model`):
 
 | Recording | Window | Calls | Reaches |
 |---|---|---|---|

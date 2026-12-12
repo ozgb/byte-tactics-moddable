@@ -33,10 +33,11 @@ enum HandleKind { OBJ_FILE, OBJ_RECORD, OBJ_BANK, OBJ_CALLBACK };
 static_assert(OBJ_CALLBACK == REPLAY_HANDLE_CALLBACK, "the callback handles are numbered as the object fields number them");
 
 struct Recording {
-    Recording() : on(true), windowed(false), phase(false), first(0), last(0) { table.tracksClassChanges = true; }
+    Recording() : on(true), windowed(false), phase(false), load(false), first(0), last(0) { table.tracksClassChanges = true; }
     bool on;
     bool windowed;
     bool phase;
+    bool load;
     unsigned first;
     unsigned last;
     ReplayText out;
@@ -911,6 +912,11 @@ bool HasPhaseSlot(unsigned sub);
 static bool RecordsPhase(unsigned sub)
 {
     return s_rec[sub] != nullptr && s_rec[sub]->phase;
+}
+
+static bool RecordsLoad(unsigned sub)
+{
+    return s_rec[sub] != nullptr && s_rec[sub]->load;
 }
 
 class SlotScope {
@@ -1826,22 +1832,33 @@ void ReplayImportBegin(ReplayImport&)
 int ReplayConfigure(const char* value, char* error, int size)
 {
     char subsystem[32];
-    char tail[16];
+    char word[16];
     unsigned first = 0;
     unsigned last = 0;
     bool phase = false;
-    int fields = sscanf(value, "%31s %u %u %15s", subsystem, &first, &last, tail);
-    if (fields == 4 && strcmp(tail, "phase") == 0) {
-        phase = true;
-        fields = 3;
-    } else if (fields == 1 && sscanf(value, "%31s %15s", subsystem, tail) == 2) {
-        fields = strcmp(tail, "phase") == 0 && sscanf(value, "%*s %*s %15s", tail) != 1 ? 1 : 0;
-        phase = fields == 1;
-    } else if (fields == 3 && sscanf(value, "%*s %*u %*u %15s", tail) == 1) {
-        fields = 0;
+    bool load = false;
+    bool windowed = false;
+    int used = 0;
+    int fields = sscanf(value, "%31s%n", subsystem, &used);
+    bool valid = fields == 1;
+    const char* rest = value + (valid ? used : 0);
+    int step = 0;
+    if (valid && sscanf(rest, "%u %u%n", &first, &last, &step) == 2) {
+        windowed = true;
+        rest += step;
     }
-    if (fields != 1 && fields != 3) {
-        _snprintf(error, size, ": needs <subsystem> [<first tick> <last tick>] [phase]");
+    if (valid && sscanf(rest, "%15s%n", word, &step) == 1 && strcmp(word, "phase") == 0) {
+        phase = true;
+        rest += step;
+    }
+    if (valid && sscanf(rest, "%15s%n", word, &step) == 1 && strcmp(word, "load") == 0) {
+        load = true;
+        rest += step;
+    }
+    while (*rest == ' ' || *rest == '\t')
+        rest++;
+    if (!valid || *rest != '\0') {
+        _snprintf(error, size, ": needs <subsystem> [<first tick> <last tick>] [phase] [load]");
         return 0;
     }
     unsigned sub = 0;
@@ -1855,7 +1872,7 @@ int ReplayConfigure(const char* value, char* error, int size)
         _snprintf(error, size, ": %s is recorded by an earlier record line", subsystem);
         return 0;
     }
-    if (fields == 3 && last < first) {
+    if (windowed && last < first) {
         _snprintf(error, size, ": needs a last tick not before the first");
         return 0;
     }
@@ -1867,7 +1884,8 @@ int ReplayConfigure(const char* value, char* error, int size)
     ReplayLoadHook() = RecordLoad;
     ReplayBeginHook() = ReplayImportBegin;
     s_rec[sub] = new Recording();
-    s_rec[sub]->windowed = fields == 3;
+    s_rec[sub]->windowed = windowed;
+    s_rec[sub]->load = load;
     s_rec[sub]->phase = phase;
     s_rec[sub]->first = first;
     s_rec[sub]->last = last;

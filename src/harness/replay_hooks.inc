@@ -325,7 +325,7 @@ void __stdcall RecFeaturesUpdateFeatures()
 void __stdcall RecFeaturesLoadFeatureFileList()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_FEATURES_LOADFEATUREFILELIST, SUB_FEATURES, roots);
+    SlotScope scope(RSL_FEATURES_LOADFEATUREFILELIST, SUB_FEATURES, roots, RecordsLoad(SUB_FEATURES));
     if (scope.Open()) {
     }
     s_inner_features->LoadFeatureFileList();
@@ -336,7 +336,7 @@ void __stdcall RecFeaturesLoadFeatureFileList()
 void __stdcall RecFeaturesFreeFeatureFileList()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_FEATURES_FREEFEATUREFILELIST, SUB_FEATURES, roots);
+    SlotScope scope(RSL_FEATURES_FREEFEATUREFILELIST, SUB_FEATURES, roots, RecordsLoad(SUB_FEATURES));
     if (scope.Open()) {
     }
     s_inner_features->FreeFeatureFileList();
@@ -347,7 +347,7 @@ void __stdcall RecFeaturesFreeFeatureFileList()
 void __stdcall RecFeaturesNopAfterFeatureEnum()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_FEATURES_NOPAFTERFEATUREENUM, SUB_FEATURES, roots);
+    SlotScope scope(RSL_FEATURES_NOPAFTERFEATUREENUM, SUB_FEATURES, roots, RecordsLoad(SUB_FEATURES));
     if (scope.Open()) {
     }
     s_inner_features->NopAfterFeatureEnum();
@@ -358,7 +358,7 @@ void __stdcall RecFeaturesNopAfterFeatureEnum()
 void __stdcall RecFeaturesResolveFeatureLinks()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_FEATURES_RESOLVEFEATURELINKS, SUB_FEATURES, roots);
+    SlotScope scope(RSL_FEATURES_RESOLVEFEATURELINKS, SUB_FEATURES, roots, RecordsLoad(SUB_FEATURES));
     if (scope.Open()) {
     }
     s_inner_features->ResolveFeatureLinks();
@@ -393,7 +393,7 @@ unsigned short __stdcall RecFeaturesGetCellFeature(Cell* a0)
 unsigned short __stdcall RecFeaturesFindOrLoadFeatureType(const char* a0)
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_FEATURES_FINDORLOADFEATURETYPE, SUB_FEATURES, roots);
+    SlotScope scope(RSL_FEATURES_FINDORLOADFEATURETYPE, SUB_FEATURES, roots, RecordsLoad(SUB_FEATURES));
     if (scope.Open()) {
         ArgValue(s_call, "name", (const char*)a0);
     }
@@ -1089,7 +1089,7 @@ int __stdcall RecWeaponsWeaponCanReachPos(Unit* a0, Vec3* a1, Vec3* a2, int a3)
 void __stdcall RecWeaponsAllocWeaponArray()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_WEAPONS_ALLOCWEAPONARRAY, SUB_WEAPONS, roots);
+    SlotScope scope(RSL_WEAPONS_ALLOCWEAPONARRAY, SUB_WEAPONS, roots, RecordsLoad(SUB_WEAPONS));
     if (scope.Open()) {
     }
     s_inner_weapons->AllocWeaponArray();
@@ -1100,7 +1100,7 @@ void __stdcall RecWeaponsAllocWeaponArray()
 void __stdcall RecWeaponsLoadWeaponTypes()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_WEAPONS_LOADWEAPONTYPES, SUB_WEAPONS, roots);
+    SlotScope scope(RSL_WEAPONS_LOADWEAPONTYPES, SUB_WEAPONS, roots, RecordsLoad(SUB_WEAPONS));
     if (scope.Open()) {
     }
     s_inner_weapons->LoadWeaponTypes();
@@ -1111,7 +1111,7 @@ void __stdcall RecWeaponsLoadWeaponTypes()
 void __stdcall RecWeaponsInitExplosions()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_WEAPONS_INITEXPLOSIONS, SUB_WEAPONS, roots);
+    SlotScope scope(RSL_WEAPONS_INITEXPLOSIONS, SUB_WEAPONS, roots, RecordsLoad(SUB_WEAPONS));
     if (scope.Open()) {
     }
     s_inner_weapons->InitExplosions();
@@ -1490,7 +1490,7 @@ void __stdcall RecLosRadarExpireEyeballs()
 void __stdcall RecLosRadarLoadTntMap()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_LOS_RADAR_LOADTNTMAP, SUB_LOS_RADAR, roots);
+    SlotScope scope(RSL_LOS_RADAR_LOADTNTMAP, SUB_LOS_RADAR, roots, RecordsLoad(SUB_LOS_RADAR));
     if (scope.Open()) {
     }
     s_inner_los_radar->LoadTntMap();
@@ -1501,7 +1501,7 @@ void __stdcall RecLosRadarLoadTntMap()
 void __stdcall RecLosRadarInitRadar()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_LOS_RADAR_INITRADAR, SUB_LOS_RADAR, roots);
+    SlotScope scope(RSL_LOS_RADAR_INITRADAR, SUB_LOS_RADAR, roots, RecordsLoad(SUB_LOS_RADAR));
     if (scope.Open()) {
     }
     s_inner_los_radar->InitRadar();
@@ -1861,7 +1861,7 @@ int __stdcall RecOrdersMissionTypeFromName(const char* a0)
 void __stdcall RecOrdersRegisterAllOrderTypes()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_ORDERS_REGISTERALLORDERTYPES, SUB_ORDERS, roots);
+    SlotScope scope(RSL_ORDERS_REGISTERALLORDERTYPES, SUB_ORDERS, roots, RecordsLoad(SUB_ORDERS));
     if (scope.Open()) {
     }
     s_inner_orders->RegisterAllOrderTypes();
@@ -1927,7 +1927,7 @@ void __stdcall RecUnitsUpdateAllUnits()
 void __stdcall RecUnitsAllocateUnitMemory()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_UNITS_ALLOCATEUNITMEMORY, SUB_UNITS, roots);
+    SlotScope scope(RSL_UNITS_ALLOCATEUNITMEMORY, SUB_UNITS, roots, RecordsLoad(SUB_UNITS));
     if (scope.Open()) {
     }
     s_inner_units->AllocateUnitMemory();
@@ -1938,7 +1938,7 @@ void __stdcall RecUnitsAllocateUnitMemory()
 void __stdcall RecUnitsLoadUnitTypes()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_UNITS_LOADUNITTYPES, SUB_UNITS, roots);
+    SlotScope scope(RSL_UNITS_LOADUNITTYPES, SUB_UNITS, roots, RecordsLoad(SUB_UNITS));
     if (scope.Open()) {
     }
     s_inner_units->LoadUnitTypes();
@@ -1949,7 +1949,7 @@ void __stdcall RecUnitsLoadUnitTypes()
 void __stdcall RecUnitsLoadDownloadMenus()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_UNITS_LOADDOWNLOADMENUS, SUB_UNITS, roots);
+    SlotScope scope(RSL_UNITS_LOADDOWNLOADMENUS, SUB_UNITS, roots, RecordsLoad(SUB_UNITS));
     if (scope.Open()) {
     }
     s_inner_units->LoadDownloadMenus();
@@ -1960,7 +1960,7 @@ void __stdcall RecUnitsLoadDownloadMenus()
 void __stdcall RecUnitsInitUnitCategories()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_UNITS_INITUNITCATEGORIES, SUB_UNITS, roots);
+    SlotScope scope(RSL_UNITS_INITUNITCATEGORIES, SUB_UNITS, roots, RecordsLoad(SUB_UNITS));
     if (scope.Open()) {
     }
     s_inner_units->InitUnitCategories();
@@ -2446,7 +2446,7 @@ void __stdcall RecUnitsUnitRefSetValue(UnitRef* a0, OrderBase* a1)
 int __stdcall RecUnitsGetMovementLimits(MapMoveLimits* a0, int a1)
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_UNITS_GETMOVEMENTLIMITS, SUB_UNITS, roots);
+    SlotScope scope(RSL_UNITS_GETMOVEMENTLIMITS, SUB_UNITS, roots, RecordsLoad(SUB_UNITS));
     if (scope.Open()) {
         ArgValue(s_call, "capacity", a1);
     }
@@ -2498,7 +2498,7 @@ void __stdcall RecPlayersUpdatePlayers()
 void __stdcall RecPlayersInitPlayers()
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_PLAYERS_INITPLAYERS, SUB_PLAYERS, roots);
+    SlotScope scope(RSL_PLAYERS_INITPLAYERS, SUB_PLAYERS, roots, RecordsLoad(SUB_PLAYERS));
     if (scope.Open()) {
     }
     s_inner_players->InitPlayers();
@@ -3224,7 +3224,7 @@ int __stdcall RecScriptsLoadScript(UnitDef* a0, const char* a1)
 {
     ReplayRoots roots;
     roots.Add(ROK_UNITDEF, a0);
-    SlotScope scope(RSL_SCRIPTS_LOADSCRIPT, SUB_SCRIPTS, roots);
+    SlotScope scope(RSL_SCRIPTS_LOADSCRIPT, SUB_SCRIPTS, roots, RecordsLoad(SUB_SCRIPTS));
     if (scope.Open()) {
         ArgObject(s_call, "type", ROK_UNITDEF, a0);
         ArgValue(s_call, "name", (const char*)a1);

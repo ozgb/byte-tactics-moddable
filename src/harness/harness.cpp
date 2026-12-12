@@ -1915,7 +1915,7 @@ static void ParseRecordSwitch(char* cmdLine)
             char spec[100];
             int n = (int)(q - start);
             if (n == 0 || n >= (int)sizeof spec)
-                Fail("-record: needs <subsystem>[:first:last]\n");
+                Fail("-record: needs <subsystem>[:first:last][:phase][:load]\n");
             memcpy(spec, start, n);
             spec[n] = '\0';
             for (char* c = spec; *c != '\0'; c++) {

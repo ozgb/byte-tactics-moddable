@@ -3327,6 +3327,8 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         L.append("    SlotScope scope(%s, SUB_%s, roots, true, a%d != nullptr && a%d >= sizeof(*a%d) ? (int)a%d->kind : -1);" % (rid, upper(sub), kinded, a["sizeIndex"], kinded, kinded))
     elif s.get("phase") and not unrecorded:
         L.append("    SlotScope scope(%s, SUB_%s, roots, RecordsPhase(SUB_%s));" % (rid, upper(sub), upper(sub)))
+    elif s.get("load") and not unrecorded:
+        L.append("    SlotScope scope(%s, SUB_%s, roots, RecordsLoad(SUB_%s));" % (rid, upper(sub), upper(sub)))
     else:
         L.append("    SlotScope scope(%s, SUB_%s, roots%s);" % (rid, upper(sub), ", false" if unrecorded else ""))
     for i, a in enumerate(s["args"]):

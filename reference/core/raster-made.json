@@ -6,6 +6,55 @@
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "b91dd4c47faa45929a15344e76389f15b2a3896321f20c209a8137172b9fbb3c"]]
   ]},
+ {"name": "model-again-p-noz-1",
+  "calls": [
+   ["draw", "raster-made/model-again-p-noz-1.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "41489a7c1dd6885ad0f4636de65d63892dda2411a6cfb16af05d329926122daa"]]
+  ]},
+ {"name": "model-again-p-noz-2",
+  "calls": [
+   ["draw", "raster-made/model-again-p-noz-2.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "0d4690e50ac8961ed5cf92875f4fe3b13304ec52e82d9bf5b803ce5db8926999"]]
+  ]},
+ {"name": "model-again-p-noz-3",
+  "calls": [
+   ["draw", "raster-made/model-again-p-noz-3.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d20a6c5ebe9993e8bf89839a39ef703ae5ab1a733d8739830b895b9667d73cda"]]
+  ]},
+ {"name": "model-again-p-z-1",
+  "calls": [
+   ["draw", "raster-made/model-again-p-z-1.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "4c9e7cfd4d0986afa280e11b40ec47aa594457f8f8232fe552d521d4d98838e0"]]
+  ]},
+ {"name": "model-again-p-z-2",
+  "calls": [
+   ["draw", "raster-made/model-again-p-z-2.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "b09267e17382a3b1d3ca8ec589d550059f12d2bb7b4ad33a091371e731607959"]]
+  ]},
+ {"name": "model-again-r-noz-1",
+  "calls": [
+   ["draw", "raster-made/model-again-r-noz-1.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "a52240fa8fceb22f910f198dea5a9dc77a208dac78424fee4964155467b0526f"]]
+  ]},
+ {"name": "model-again-r-z-1",
+  "calls": [
+   ["draw", "raster-made/model-again-r-z-1.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "e63c1cb4ffcaa5808ecb459d2d41bc637ad240e9e3b61a6c61006406f8fc5173"]]
+  ]},
  {"name": "model-archive-order",
   "calls": [
    ["draw", "raster-made/model-archive-order.txt", "20"]
@@ -26,6 +75,69 @@
   ],
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "6751fca1b8a4275eed40ce78a93bbf18c1a97dee21736081a1feadff57efc088"]]
+  ]},
+ {"name": "model-k-other-path",
+  "calls": [
+   ["draw", "raster-made/model-k-other-path.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "456ea627133ac7e3f2dbce3513908472d33f1a44be47c29556cf6e9fcfb20f5f"]]
+  ]},
+ {"name": "model-k-over-cargo",
+  "calls": [
+   ["draw", "raster-made/model-k-over-cargo.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "9e2e4fc7881eafdce3b88573c0a874d4accd9c9962f115c8a22eb05891eba6ad"]]
+  ]},
+ {"name": "model-letters-a",
+  "calls": [
+   ["draw", "raster-made/model-letters-a.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "5459ac2873ed50b74588d98c6a70e5e4a8147ad1cbce7a8790aae72669fda9d5"]]
+  ]},
+ {"name": "model-letters-az",
+  "calls": [
+   ["draw", "raster-made/model-letters-az.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "4adbfdf52cd4920f87868517e9cb32dca32414fa10825f920dd6d61b206ce7fd"]]
+  ]},
+ {"name": "model-letters-build",
+  "calls": [
+   ["draw", "raster-made/model-letters-build.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "7000b83915ae8e13703a3db313e03606a74831e32824a9923ff4741853d6da1c"]]
+  ]},
+ {"name": "model-letters-l",
+  "calls": [
+   ["draw", "raster-made/model-letters-l.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "1aa0b7e8772d2d8c51c922e74e25a6098a6847288cd8aceba8e9163081d73ba6"]]
+  ]},
+ {"name": "model-letters-la",
+  "calls": [
+   ["draw", "raster-made/model-letters-la.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d3c908d06078e9e16c2aa791586ffc187cdccfe107782e93b45cc28f6f0454a7"]]
+  ]},
+ {"name": "model-letters-laz",
+  "calls": [
+   ["draw", "raster-made/model-letters-laz.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "d11edeff2a794bf889619f72876066ac2fd1e6c7369016ecac1c0157aa4ec3fd"]]
+  ]},
+ {"name": "model-letters-lz",
+  "calls": [
+   ["draw", "raster-made/model-letters-lz.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "08f4a05baad1bfe9dff2d576197fc3f8c611d7e5e047eda1724d42c55e3b9cdc"]]
   ]},
  {"name": "model-noz-animated",
   "calls": [

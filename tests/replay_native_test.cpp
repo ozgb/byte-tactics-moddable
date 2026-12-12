@@ -4351,6 +4351,21 @@ void CheckGameFiles(const char* file, const char* slot, bool applied)
     }
 }
 
+void EnsureNamedTables(const ReplaySlotSets* sets)
+{
+    for (unsigned i = 0; i < sets->allOfCount; i++) {
+        char name[96];
+        _snprintf(name, sizeof name, "%s#", kReplayObjectKinds[sets->allOf[i]].name);
+        name[sizeof name - 1] = '\0';
+        for (int k = g_callFirst + 1; k < g_callEnd; k++) {
+            if (strncmp(g_lines[k], "  w ", 4) == 0 && strstr(g_lines[k], name) != nullptr) {
+                ReplayEnsureTablesOf(&sets->allOf[i], 1, AllocObject);
+                break;
+            }
+        }
+    }
+}
+
 void ReplayCall(const char* file, Outcome& out)
 {
     char* header = g_lines[g_callFirst];
@@ -4387,7 +4402,7 @@ void ReplayCall(const char* file, Outcome& out)
     int first = g_callFirst + 1;
     for (int pass = 0; pass < 2; pass++) {
         if (pass == 1 && applied)
-            ReplayEnsureTablesOf(sets->allOf, sets->allOfCount, AllocObject);
+            EnsureNamedTables(sets);
         for (int k = first; k < g_callEnd; k++) {
             char* line = g_lines[k];
             bool written = applied && strncmp(line, "  w ", 4) == 0;

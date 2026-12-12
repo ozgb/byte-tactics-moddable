@@ -237,7 +237,24 @@
    "g_pathOrderVtable": "the vtable of a kind, stored by its constructor and never written as a line",
    "g_airManeuverOrderVtable": "the vtable of a kind, stored by its constructor and never written as a line",
    "g_slopeSpeedFactor": "a constant table of the movement code, not state",
-   "OrderTableEntry::name": "the names of the order table, which the slot reads through SimGlobals.g_missionOrderTableVec, whose elements are recorded with their names"
+   "OrderTableEntry::name": "the names of the order table, which the slot reads through SimGlobals.g_missionOrderTableVec, whose elements are recorded with their names",
+   "MapSettings::screenTilesX": "the size of the view in tiles, or a list sized from it: drawing only, and the view size is not an input of the simulation",
+   "MapSettings::screenTilesY": "the size of the view in tiles, or a list sized from it: drawing only, and the view size is not an input of the simulation",
+   "MapSettings::blocksX": "the size of the view in tiles, or a list sized from it: drawing only, and the view size is not an input of the simulation",
+   "MapSettings::blocksY": "the size of the view in tiles, or a list sized from it: drawing only, and the view size is not an input of the simulation",
+   "MapSettings::sortRowCount": "the size of the view in tiles, or a list sized from it: drawing only, and the view size is not an input of the simulation",
+   "MapSettings::sortRowWidth": "the size of the view in tiles, or a list sized from it: drawing only, and the view size is not an input of the simulation",
+   "MapSettings::sortUnits": "a pointer to load data: not judged, docs/module-abi.md 18.4",
+   "MapSettings::sortIndices": "a pointer to load data: not judged, docs/module-abi.md 18.4",
+   "MapSettings::sortLineCount": "a pointer to load data: not judged, docs/module-abi.md 18.4",
+   "MapSettings::grid": "a pointer to load data: not judged, docs/module-abi.md 18.4",
+   "MapSettings::iconSet": "a pointer to load data: not judged, docs/module-abi.md 18.4",
+   "MapSettings::mapValues": "a pointer to load data: not judged, docs/module-abi.md 18.4",
+   "Game::radarFrame": "the minimap frame, a pointer to load data: presentation, not judged, docs/module-abi.md 18.4",
+   "Game::viewWidth": "the width of the view, read only to size the lists that drawing uses",
+   "Game::viewHeight": "the height of the view, read only to size the lists that drawing uses",
+   "Game::loadProgress": "the loading bar's percentage: written by the file reads of the load as well, and drawn only",
+   "Game::pendingSaveStore": "the handle of the saved game that is loading, null in every recorded match: a read of it decides whether the map's features are placed"
   },
   "exempt_types": {
    "ReclaimableResource": "a candidate of the pick of PickRandomReclaimableResourcesInRadius, in two scratch arrays the call allocates and frees",
@@ -330,7 +347,9 @@
    "CornerHeightSample": "a corner height that AlignUnitToGround samples, on its stack",
    "OrderView": "the attach packet that AttachUnitToPiece builds on its stack, or the payload of an ATTACH_TO_PIECE event",
    "UnitKilledPacket": "the kill packet that KillUnit builds on its stack and ApplyUnitDeath reads",
-   "Ref<UnitRef>": "the offset of a Ref built from the block offset an event carries and turned back into a pointer"
+   "Ref<UnitRef>": "the offset of a Ref built from the block offset an event carries and turned back into a pointer",
+   "Slot": "a union of loop counters and points on the stack of LoadTntMap, not kept",
+   "IconSet": "the tile set the call copies into load data: docs/module-abi.md 18.4"
   },
   "includes": [
    "../game/los_helpers.h",
@@ -393,7 +412,8 @@
    "../movement/packed_goal.h",
    "../movement/order_goals.h",
    "../movement/air_maneuver_order.h",
-   "../../interfaces/pathfinding.h"
+   "../../interfaces/pathfinding.h",
+   "../map/tnt_info.h"
   ],
   "objects": {
    "Player": {
@@ -7891,6 +7911,16 @@
      {
       "name": "dead",
       "kind": "u16"
+     }
+    ]
+   },
+   "TntInfo": {
+    "type": "TntInfo",
+    "scope": "value",
+    "fields": [
+     {
+      "name": "featureCount",
+      "kind": "i32"
      }
     ]
    }
@@ -15411,6 +15441,387 @@
      "Unit.cobStateFlags"
     ],
     "note": "a field the slot writes only some of the time: it is also read, so that the replayer holds its value before the call"
+   },
+   {
+    "kind": "deref_read",
+    "target": "*int",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "note": "a word or byte of the map file, read by the load: the file is judged by what the load writes, and the bytes are recorded as an f line"
+   },
+   {
+    "kind": "deref_read",
+    "target": "*unsigned char",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "note": "a word or byte of the map file, read by the load: the file is judged by what the load writes, and the bytes are recorded as an f line"
+   },
+   {
+    "kind": "deref_read",
+    "target": "*unsigned short",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "note": "a word or byte of the map file, read by the load: the file is judged by what the load writes, and the bytes are recorded as an f line"
+   },
+   {
+    "kind": "deref_write",
+    "target": "*int",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "note": "a word of the load data the call allocates (the fog grid list and the sort lists), not state: docs/module-abi.md 18.4"
+   },
+   {
+    "kind": "deref_write",
+    "target": "*unsigned int",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "note": "the count word of the tile set the call copies into load data: docs/module-abi.md 18.4"
+   },
+   {
+    "kind": "deref_write",
+    "target": "*unsigned char",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "writes": [
+     "Cell.height",
+     "Cell.metal",
+     "Cell.flags"
+    ],
+    "note": "the bytes of the cells the call fills from the map file: height, metal and the plot flags"
+   },
+   {
+    "kind": "deref_write",
+    "target": "*unsigned short",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "writes": [
+     "Cell.unit",
+     "Cell.unit2",
+     "Cell.feature"
+    ],
+    "note": "the words of the cells the call fills: the unit ids and the feature, set to none"
+   },
+   {
+    "kind": "field_escape",
+    "target": "MissionParams::tidalStrength",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [],
+    "note": "the tide read as its bits from the mission parameters copy that GetMissionParams filled, an argument of that import"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::width",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.width"
+    ],
+    "note": "a view of Game.width"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::height",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.height"
+    ],
+    "note": "a view of Game.height"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::baseX",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.baseX"
+    ],
+    "note": "a view of Game.baseX"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::baseY",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.baseY"
+    ],
+    "note": "a view of Game.baseY"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::rise",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.gravity"
+    ],
+    "note": "a view of Game.gravity"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::tidal",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.tidal"
+    ],
+    "note": "a view of Game.tidal"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::seaLevel",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.seaLevel"
+    ],
+    "note": "a view of Game.seaLevel"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::visibilityMask",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Game.visibilityMask"
+    ],
+    "note": "a view of Game.visibilityMask"
+   },
+   {
+    "kind": "field_read",
+    "target": "MapSettings::width",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [
+     "Game.width"
+    ],
+    "note": "a view of Game.width"
+   },
+   {
+    "kind": "field_read",
+    "target": "MapSettings::height",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [
+     "Game.height"
+    ],
+    "note": "a view of Game.height"
+   },
+   {
+    "kind": "field_read",
+    "target": "MapSettings::baseX",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [
+     "Game.baseX"
+    ],
+    "note": "a view of Game.baseX"
+   },
+   {
+    "kind": "field_read",
+    "target": "MapSettings::baseY",
+    "rule": "fields",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "reads": [
+     "Game.baseY"
+    ],
+    "note": "a view of Game.baseY"
+   },
+   {
+    "kind": "field_write",
+    "target": "MapSettings::cells",
+    "rule": "all-of",
+    "object": "Cell",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "writes": [
+     "Cell.unit",
+     "Cell.unit2",
+     "Cell.height",
+     "Cell.metal",
+     "Cell.feature",
+     "Cell.flags"
+    ],
+    "note": "the cell table the call allocates and fills: every cell is a root of the call"
+   },
+   {
+    "kind": "field_read",
+    "target": "MapSettings::cells",
+    "rule": "all-of",
+    "object": "Cell",
+    "functions": [
+     "LoadTntMap"
+    ],
+    "note": "the cell table the call allocated, read back to fill it: every cell is a root of the call"
+   },
+   {
+    "kind": "field_write",
+    "target": "FogGrid::cells",
+    "rule": "fields",
+    "reads": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "writes": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "note": "a view of Game.grid1"
+   },
+   {
+    "kind": "field_write",
+    "target": "FogGrid::width",
+    "rule": "fields",
+    "reads": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "writes": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "note": "a view of Game.grid1"
+   },
+   {
+    "kind": "field_write",
+    "target": "FogGrid::height",
+    "rule": "fields",
+    "reads": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "writes": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "note": "a view of Game.grid1"
+   },
+   {
+    "kind": "field_write",
+    "target": "FogGrid::count",
+    "rule": "fields",
+    "reads": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "writes": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "note": "a view of Game.grid1"
+   },
+   {
+    "kind": "field_read",
+    "target": "FogGrid::count",
+    "rule": "fields",
+    "reads": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "note": "a view of Game.grid1"
+   },
+   {
+    "kind": "deref_read",
+    "target": "*unsigned char",
+    "rule": "all-of",
+    "object": "Cell",
+    "functions": [
+     "BuildDerivedLayers"
+    ],
+    "reads": [
+     "Cell.height",
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "note": "the heights of the cells, and the bytes of the first fog grid it fills, read as bytes by their index: every cell is a root of the call"
+   },
+   {
+    "kind": "deref_write",
+    "target": "*unsigned char",
+    "rule": "fields",
+    "functions": [
+     "BuildDerivedLayers"
+    ],
+    "reads": [
+     "Game.grid1.cells",
+     "Game.grid1.width",
+     "Game.grid1.height",
+     "Game.grid1.count"
+    ],
+    "writes": [
+     "Game.grid1.cells"
+    ],
+    "note": "the bytes of the first fog grid: the highest and lowest height of each block"
    }
   ],
   "subsystems": {
@@ -16177,7 +16588,14 @@
      },
      "InitFeatureAnimPool": {
       "record": false,
-      "reason": "load class"
+      "reason": "load class",
+      "args": {
+       "info": {
+        "mode": "value",
+        "kind": "TntInfo",
+        "byPointer": true
+       }
+      }
      },
      "Apply": {
       "functions": [
@@ -17525,9 +17943,24 @@
       "native": "FreeRadar"
      },
      "LoadTntMap": {
-      "record": false,
-      "reason": "load class",
-      "native": "LoadTntMap"
+      "functions": [
+       "BuildDerivedLayers",
+       "ClearBorderFeatures",
+       "ClearFeature",
+       "GetCellPixel",
+       "GetMapCell",
+       "LoadTntMap",
+       "LosLine::LoadLosLine",
+       "LosTable::GetLine",
+       "LosTable::SetNumLines",
+       "LosTables::LoadLosTable",
+       "LosTables::LoadLosTables",
+       "SumX",
+       "SumY",
+       "UpdateCellHeightRange"
+      ],
+      "native": "LoadTntMap",
+      "load": true
      },
      "FreeMapResources": {
       "record": false,
@@ -17751,7 +18184,22 @@
     "imports": [
      "network.BroadcastPlayerInfo",
      "map.GetGroundHeight",
-     "map.UnitsInRange"
+     "map.UnitsInRange",
+     "mission.GetMissionParams",
+     "mission.GetNameSlot",
+     "map.AllocateBuckets",
+     "features.InitFeatureAnimPool",
+     "features.PlaceMissionFeatures",
+     "features.StampFeatureMetal"
+    ],
+    "services": [
+     "SimAlloc",
+     "SimAllocTagged",
+     "Emit",
+     "FatalError",
+     "BuildDataPath",
+     "TdfFile",
+     "TdfRecord"
     ]
    },
    "orders": {
@@ -23024,6 +23472,7 @@
   {"name": "FactoryIndexEntry", "type": "FactoryIndexEntry", "scope": "state", "table": null, "inside": [{"kind": "FactoryIndex", "member": "players[]"}], "fields": [{"name": "live", "kind": "i32"}, {"name": "lastTick", "kind": "u32"}, {"name": "factories", "kind": "vector", "elem": {"mode": "object", "kind": "Unit"}, "vector": 18, "target": "Unit"}]},
   {"name": "UnitModel", "type": "StringRef", "scope": "state", "table": {"base": "game", "member": "types", "ref": true, "count": "unitDefCount", "alloc": 1024}, "inside": null, "fields": [{"name": "model", "kind": "load", "load": "model", "member": "ptr", "loadId": 1}]},
   {"name": "FeatureHeap", "type": "Feature", "scope": "state", "table": {"base": "game", "member": "features", "ref": true, "count": "featureCount", "alloc": 2048}, "inside": null, "fields": [{"name": "dead", "kind": "u16"}]},
+  {"name": "TntInfo", "type": "TntInfo", "scope": "value", "table": null, "inside": null, "fields": [{"name": "featureCount", "kind": "i32"}]},
   {"name": "WindMeteorsEventHeader", "type": "WindMeteorsEventHeader", "scope": "value", "table": null, "inside": null, "fields": [{"name": "kind", "kind": "i32"}]},
   {"name": "WindMeteorsParams", "type": "WindMeteorsParams", "scope": "value", "table": null, "inside": null, "fields": [{"name": "kind", "kind": "i32", "member": "h.kind"}, {"name": "weapon", "kind": "string", "size": 32, "member": "params.weapon"}, {"name": "radius", "kind": "i32", "member": "params.radius"}, {"name": "density", "kind": "f32", "member": "params.density"}, {"name": "duration", "kind": "f32", "member": "params.duration"}, {"name": "interval", "kind": "f32", "member": "params.interval"}]},
   {"name": "WindMeteorsLimits", "type": "WindMeteorsLimits", "scope": "value", "table": null, "inside": null, "fields": [{"name": "kind", "kind": "i32", "member": "h.kind"}, {"name": "min", "kind": "i32"}, {"name": "max", "kind": "i32"}]},
@@ -23211,7 +23660,7 @@
    }
   },
   "features": {
-   "header": {"interface": "interfaces/features.h", "struct": "FeaturesSeam", "version": [5, 1], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.SoundHeardMask", "map.GetCellMeanHeight", "map.GetGroundHeight", "mission.GetGameType", "network.SendFeatureBurning", "network.SendFeatureHit", "network.SendFeatureKilled", "network.SendFeatureReclaimed", "scripts.ObjectStateSize"], "issue": 1045, "unrecorded": {"LoadFeatureFileList": {"reason": "load class", "native": "LoadFeatureFileList"}, "FreeFeatureFileList": {"reason": "load class", "native": "FreeFeatureFileList"}, "NopAfterFeatureEnum": {"reason": "load class", "native": "NopAfterFeatureEnum"}, "ResolveFeatureLinks": {"reason": "load class", "native": "ResolveFeatureLinks"}, "InitFeatureAnimPool": {"reason": "load class", "native": "InitFeatureAnimPool"}, "FreeFeaturePool": {"reason": "load class", "native": "FreeFeaturePool"}, "PlaceMissionFeatures": {"reason": "load class", "native": "PlaceMissionFeatures"}, "StampFeatureMetal": {"reason": "load class", "native": "StampFeatureMetal"}, "FindOrLoadFeatureType": {"reason": "load class", "native": "FindOrLoadFeatureType"}, "SaveFeatures": {"reason": "a query of a saved game, outside the tick", "native": "SaveFeatures"}, "LoadFeatures": {"reason": "load class", "native": "LoadFeatures"}}},
+   "header": {"interface": "interfaces/features.h", "struct": "FeaturesSeam", "version": [5, 1], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.SoundHeardMask", "map.GetCellMeanHeight", "map.GetGroundHeight", "mission.GetGameType", "network.SendFeatureBurning", "network.SendFeatureHit", "network.SendFeatureKilled", "network.SendFeatureReclaimed", "scripts.ObjectStateSize"], "issue": 1045, "unrecorded": {"LoadFeatureFileList": {"reason": "load class", "native": "LoadFeatureFileList"}, "FreeFeatureFileList": {"reason": "load class", "native": "FreeFeatureFileList"}, "NopAfterFeatureEnum": {"reason": "load class", "native": "NopAfterFeatureEnum"}, "ResolveFeatureLinks": {"reason": "load class", "native": "ResolveFeatureLinks"}, "InitFeatureAnimPool": {"reason": "load class", "native": "InitFeatureAnimPool", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "info", "type": "TntInfo*", "line": "info", "mode": "value", "kind": "TntInfo", "byPointer": true}], "result": null}, "FreeFeaturePool": {"reason": "load class", "native": "FreeFeaturePool"}, "PlaceMissionFeatures": {"reason": "load class", "native": "PlaceMissionFeatures", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "StampFeatureMetal": {"reason": "load class", "native": "StampFeatureMetal", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "FindOrLoadFeatureType": {"reason": "load class", "native": "FindOrLoadFeatureType"}, "SaveFeatures": {"reason": "a query of a saved game, outside the tick", "native": "SaveFeatures"}, "LoadFeatures": {"reason": "load class", "native": "LoadFeatures"}}},
    "slots": {
     "UpdateFeatures": {"conv": "__stdcall", "ret": "void", "functions": ["FeatureTypeCount", "AnimateFeatureType", "ScanFeatureCell", "PlaceFeature", "AllocFeatureSpot", "GetFootprintCentre", "PublishEffect", "RefreshPassMaps", "RemoveFeature", "MoveFeatureSpot", "ClearCell", "FreeState", "FirstFeatureSpot", "UpdateFeatureSpot", "BurnOut", "FeatureVec3", "ReplaceFeatureWithDead", "SmokeAt", "SpreadFire", "Vec3NonZero", "FootprintCentreSmoke", "Rand", "StartFeatureBurning"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.windX", "Game.windZ", "Game.seaLevel", "Game.featureCount", "Game.gravity", "Game.scanIndex", "rng.main", "rng.load", "rng.seed"], "writes": ["Game.scanIndex", "rng.main", "rng.load", "rng.seed"], "objectReads": ["Unit.cell", "Unit.footprint", "Cell.unit", "Cell.height", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "GafFrame.width", "GafFrame.height", "GafFrame.xOffset", "GafFrame.yOffset", "Handle.src", "Feature.footprint", "Feature.object", "Feature.seqburn", "Feature.seqburnshad", "Feature.anim", "Feature.shadowAnim", "Feature.burnweapon", "Feature.burnTime", "Feature.dead", "Feature.burnt", "Feature.reclamate", "Feature.spreadChance", "Feature.seedChance", "Feature.seedSpread", "Feature.flags16", "Spot.prev", "Spot.next", "Spot.anim", "Spot.shadow", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.velX", "Spot.velY", "Spot.velZ", "Spot.rot", "Spot.cell", "Spot.feature", "Spot.timer", "Spot.flags", "Pool.entries", "Pool.usedHead", "Pool.restHead", "Pool.freeHead", "FeatureHeap.dead"], "objectWrites": ["Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "Feature.anim", "Feature.shadowAnim", "Spot.prev", "Spot.next", "Spot.anim", "Spot.shadow", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.velX", "Spot.velY", "Spot.velZ", "Spot.rot", "Spot.damage", "Spot.cell", "Spot.feature", "Spot.timer", "Spot.flags", "Pool.usedHead", "Pool.restHead", "Pool.freeHead"], "allOf": ["Cell", "Feature", "Spot", "Pool"], "args": [], "result": null, "native": "UpdateFeaturesSlot", "phase": ["FeatureTypeCount", "AnimateFeatureType", "ScanFeatureCell", "FirstFeatureSpot", "UpdateFeatureSpot"]},
     "GetCellFeature": {"conv": "__stdcall", "ret": "unsigned short", "functions": ["GetCellFeature"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Cell.feature", "Cell.offsetY", "Cell.offsetX"], "objectWrites": [], "allOf": [], "args": [{"name": "cell", "type": "Cell*", "line": "cell", "mode": "object", "kind": "Cell"}], "result": {"type": "unsigned short", "mode": "scalar"}, "native": "GetCellFeature"},
@@ -23282,7 +23731,7 @@
    }
   },
   "los_radar": {
-   "header": {"interface": "interfaces/los_radar.h", "struct": "LosRadarSeam", "version": [5, 1], "status": "complete", "imports": ["network.BroadcastPlayerInfo", "map.GetGroundHeight", "map.UnitsInRange"], "region": {"size": "RegionSize", "init": "Init", "shutdown": "Shutdown"}, "issue": 1044, "unrecorded": {"LoadTntMap": {"reason": "load class", "native": "LoadTntMap"}, "InitRadar": {"reason": "load class", "native": "InitRadar"}, "FreeRadar": {"reason": "load class", "native": "FreeRadar"}, "FreeMapResources": {"reason": "load class", "native": "FreeMapResources"}, "SightCache": {"reason": "a query of a saved game, outside the tick", "native": "LosRadarSightCache"}, "WriteState": {"reason": "a dump query, called from the harness only", "native": "LosRadarWriteState"}, "LoadMappingData": {"reason": "load class", "native": "LoadMappingData"}, "SaveMappingData": {"reason": "load class", "native": "SaveMappingData"}}},
+   "header": {"interface": "interfaces/los_radar.h", "struct": "LosRadarSeam", "version": [5, 1], "status": "complete", "imports": ["network.BroadcastPlayerInfo", "map.GetGroundHeight", "map.UnitsInRange", "mission.GetMissionParams", "mission.GetNameSlot", "map.AllocateBuckets", "features.InitFeatureAnimPool", "features.PlaceMissionFeatures", "features.StampFeatureMetal"], "region": {"size": "RegionSize", "init": "Init", "shutdown": "Shutdown"}, "issue": 1044, "unrecorded": {"InitRadar": {"reason": "load class", "native": "InitRadar"}, "FreeRadar": {"reason": "load class", "native": "FreeRadar"}, "FreeMapResources": {"reason": "load class", "native": "FreeMapResources"}, "SightCache": {"reason": "a query of a saved game, outside the tick", "native": "LosRadarSightCache"}, "WriteState": {"reason": "a dump query, called from the harness only", "native": "LosRadarWriteState"}, "LoadMappingData": {"reason": "load class", "native": "LoadMappingData"}, "SaveMappingData": {"reason": "load class", "native": "SaveMappingData"}}},
    "slots": {
     "Apply": {"conv": "__stdcall", "ret": "int", "functions": ["ApplyLosRadarEvent", "AddEyeball", "CmdShareMapping", "CmdShareRadar", "LosRadarEventSize", "LosUnitOfHandle", "RecalculateLineOfSight", "RemoveUnitLineOfSight", "RevealNewUnit", "ShareMapInfo", "SightOf", "UpdateCellHeightRange", "UpdateUnitLineOfSight", "AddLineOfSight", "RevealAroundUnit", "UpdateLineOfSight", "SightCellOf", "SightFrameOf", "RemoveLineOfSight", "SumX", "SumY", "ExploredCell", "LosLine::GetLosLineStep", "LosLine::GetLosLineStepCount", "LosTable::GetLosLine", "LosTable::GetLosLineCount", "LosTables::GetLosTable", "LosTableNative", "LosTables::GetLosTableCount", "LodRaw", "RecordRadarUnits", "CaptureUnit", "Player_Get", "RadarProjectileShown", "RadarUnitShown", "IsOnRadar", "ExploredOnRadar", "VisibleOnRadar", "RecordRadarMapped"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.flags_2a44", "Game.seaLevel", "Game.uiOptionFlags", "Game.visibilityMask", "Game.mapFlags", "Game.playerIndex", "Game.poolCount", "Game.projectileCount", "Game.endGameFlags", "Game.unitsEnd", "Game.count_14277", "Game.flags_142f1", "Game.losTable", "Game.grid1.width", "Game.grid1.height", "Game.grid1.count", "Game.grid1.cells", "SimGlobals.g_losTables", "region"], "writes": ["Game.visibilityMask", "Game.mapFlags", "Game.count_14277", "Game.flags_142f1", "SimGlobals.g_losTables", "region"], "objectReads": ["Player.active", "Player.info", "Player.type", "Player.exploredSize", "Player.explored", "Player.exploredWidth", "Player.exploredHeight", "Player.index", "Unit.activateFlags", "Unit.cell", "Unit.footprint", "Unit.id", "Unit.unitDefIndex", "Unit.weapon0TargetX", "Unit.weapon0TargetZ", "Unit.weapon0Flags", "Unit.weapon1TargetX", "Unit.weapon1TargetZ", "Unit.weapon2TargetX", "Unit.weapon2TargetZ", "Unit.weapon2Def", "Unit.weapon2Flags", "Unit.weapon0Stockpile", "Unit.weapon1Stockpile", "Unit.weapon2Stockpile", "Unit.flags", "Unit.recentlyDamagedTimer", "Unit.def", "Unit.player", "Unit.playerIndex", "Unit.posX", "Unit.posY", "Unit.posZ", "Unit.weapon0Def", "Unit.weapon1Def", "Unit.weapon1Flags", "UnitDef.modelMaxYHigh", "UnitDef.flags1", "UnitDef.flags2", "UnitDef.range", "UnitDef.radardistance", "UnitDef.sonardistance", "UnitDef.radardistancejam", "UnitDef.sonardistancejam", "weapondef.flags", "weapondef.coverage", "PlayerInfo.flags_97_wide", "PlayerInfo.color", "Cell.metal", "Cell.height", "Cell.high", "Cell.low", "Projectile.attacker", "Projectile.owner", "Projectile.type", "Projectile.positionX", "Projectile.positionY", "Projectile.positionZ", "FrameTable.count", "GafFrame.width", "GafFrame.height", "GafFrame.xOffset", "GafFrame.yOffset", "GafFrame.transparency", "GafFrame.pixelsOrLayers", "GafFrame.pixelsOrLayers[]", "Eye.player", "Eye.screen", "Eye.x", "Eye.flagA", "Eye.flagB", "Eye.flagPtr", "Eye.posX", "Eye.posY", "Eye.posZ", "Eye.screenPos"], "objectWrites": ["Player.explored", "Unit.weapon0TargetX", "Unit.weapon0TargetZ", "Unit.weapon1TargetX", "Unit.weapon1TargetZ", "Unit.weapon2TargetX", "Unit.weapon2TargetZ", "PlayerInfo.flags_97_wide", "Cell.high", "Cell.low", "Eye.player", "Eye.screen", "Eye.x", "Eye.flagA", "Eye.flagB", "Eye.flagPtr", "Eye.posX", "Eye.posY", "Eye.posZ", "Eye.expires", "Eye.screenPos"], "allOf": ["Player", "Unit", "Cell", "Projectile", "Eye"], "args": [{"name": "event", "type": "LosRadarEventHeader*", "line": "event", "mode": "event", "events": "los_radar", "size": "size", "sizeIndex": 1}, {"name": "size", "type": "unsigned int", "line": "size", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "ApplyLosRadarEvent"},
     "GetMapCell": {"conv": "__stdcall", "ret": "Cell*", "functions": ["GetMapCell"], "reads": ["Game.width", "Game.height", "region"], "writes": ["region"], "objectReads": ["Cell.metal", "Cell.height", "Cell.high", "Cell.low"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "x", "type": "int", "line": "x", "mode": "scalar"}, {"name": "y", "type": "int", "line": "y", "mode": "scalar"}], "result": {"type": "Cell*", "mode": "object", "kind": "Cell", "reach": ["metal"]}, "native": "GetMapCell"},
@@ -23296,6 +23745,7 @@
     "UpdateSensorRadarAndCloak": {"conv": "__stdcall", "ret": "void", "functions": ["UpdateSensorRadarAndCloak", "Game::Current", "IsExplored", "IsSeen", "InsideExplored", "DetectionVisitor::MarkUnitsInRadarOrSonarRadius", "RadarJamVisitor::ApplyRadarJamFlag", "SonarJamVisitor::ApplySonarJamFlag", "HasReadyUnitInRange", "EntryOf"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.seaLevel", "Game.visibilityMask", "Game.mapFlags", "Game.playerIndex", "Game.poolCount", "Game.unitsEnd", "Game.numPlayers", "SimGlobals.g_losUnitIndex", "region"], "writes": ["region"], "objectReads": ["Player.active", "Player.unitsBegin", "Player.unitsEnd", "Player.info", "Player.type", "Player.allied", "Player.explored", "Player.exploredWidth", "Player.exploredHeight", "Player.index", "Unit.activateFlags", "Unit.workTime", "Unit.unitDefIndex", "Unit.flags", "Unit.def", "Unit.player", "Unit.playerIndex", "Unit.posX", "Unit.posY", "Unit.posZ", "UnitDef.flags1", "UnitDef.flags2", "UnitDef.modelMaxY", "UnitDef.radardistance", "UnitDef.sonardistance", "UnitDef.mincloakdistance", "UnitDef.radardistancejam", "UnitDef.sonardistancejam", "PlayerInfo.flags_97_wide", "PlayerInfo.flags", "LosUnitIndex.players", "LosUnitIndexEntry.visible"], "objectWrites": ["Unit.flags"], "allOf": ["Player", "Unit"], "args": [], "result": null, "native": "UpdateSensorRadarAndCloak"},
     "RecordRadarMapped": {"conv": "__stdcall", "ret": "void", "functions": ["RecordRadarMapped"], "reads": ["Game.width", "Game.height", "Game.visibilityMask", "Game.playerIndex", "Game.flags_142f1", "region"], "writes": ["Game.flags_142f1", "region"], "objectReads": ["Player.exploredSize", "Player.explored", "Player.exploredWidth", "Player.exploredHeight"], "objectWrites": [], "allOf": ["Player"], "args": [], "result": null, "native": "RecordRadarMapped"},
     "ExpireEyeballs": {"conv": "__stdcall", "ret": "void", "functions": ["ExpireEyeballs", "RemoveLineOfSight", "ExploredCell", "LosLine::GetLosLineStep", "LosLine::GetLosLineStepCount", "LosTable::GetLosLine", "LosTable::GetLosLineCount", "LosTables::GetLosTable", "LosTableNative", "LosTables::GetLosTableCount"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.mapFlags", "Game.playerIndex", "Game.endGameFlags", "Game.count_14277", "Game.flags_142f1", "Game.losTable", "Game.grid1.width", "Game.grid1.height", "Game.grid1.count", "Game.grid1.cells", "SimGlobals.g_losTables", "region"], "writes": ["Game.mapFlags", "Game.count_14277", "Game.flags_142f1", "SimGlobals.g_losTables", "region"], "objectReads": ["Player.exploredSize", "Player.explored", "Player.exploredWidth", "Player.exploredHeight", "Player.index", "Unit.posY", "GafFrame.width", "GafFrame.height", "GafFrame.transparency", "GafFrame.pixelsOrLayers", "GafFrame.pixelsOrLayers[]", "Eye.player", "Eye.x", "Eye.flagB", "Eye.posY", "Eye.expires", "Eye.screenPos"], "objectWrites": ["Player.explored"], "allOf": ["Eye"], "args": [], "result": null, "native": "ExpireEyeballs"},
+    "LoadTntMap": {"conv": "__stdcall", "ret": "void", "functions": ["BuildDerivedLayers", "ClearBorderFeatures", "ClearFeature", "GetCellPixel", "GetMapCell", "LoadTntMap", "LosLine::LoadLosLine", "LosTable::GetLine", "LosTable::SetNumLines", "LosTables::LoadLosTable", "LosTables::LoadLosTables", "SumX", "SumY", "UpdateCellHeightRange"], "reads": ["Game.width", "Game.height", "Game.seaLevel", "Game.mapFlags", "Game.baseX", "Game.baseY", "Game.mapHeight", "Game.grid1.width", "Game.grid1.height", "Game.grid1.count", "Game.grid1.cells", "SimGlobals.g_losTables", "region"], "writes": ["Game.width", "Game.height", "Game.tidal", "Game.seaLevel", "Game.visibilityMask", "Game.mapFlags", "Game.gravity", "Game.baseX", "Game.baseY", "Game.mapWidth", "Game.mapHeight", "Game.count_14277", "Game.grid1.width", "Game.grid1.height", "Game.grid1.count", "Game.grid1.cells", "SimGlobals.g_losTables", "region"], "objectReads": ["Unit.cell", "Unit.footprint", "Cell.metal", "Cell.height", "Cell.high", "Cell.low", "Cell.feature"], "objectWrites": ["Cell.metal", "Cell.unit", "Cell.unit2", "Cell.height", "Cell.high", "Cell.low", "Cell.feature", "Cell.flags"], "allOf": ["Cell"], "args": [], "result": null, "native": "LoadTntMap"},
     "GetVisibleEnemiesInRadius": {"conv": "__stdcall", "ret": "int", "functions": ["GetVisibleEnemiesInRadius", "EntryOf", "Unit::Ready"], "reads": ["SimGlobals.g_losUnitIndex", "region"], "writes": ["region"], "objectReads": ["Unit.flags", "Unit.posX", "Unit.posZ", "LosUnitIndex.players", "LosUnitIndexEntry.hasSpecial", "LosUnitIndexEntry.visible", "LosUnitIndexEntry.known"], "objectWrites": [], "allOf": [], "args": [{"name": "player", "type": "int", "line": "player", "mode": "scalar"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "vec3", "label": "pos"}, {"name": "radius", "type": "int", "line": "radius", "mode": "scalar"}, {"name": "flags", "type": "int", "line": "flags", "mode": "scalar"}, {"name": "out", "type": "Ref<Unit>*", "line": "out", "mode": "units-buffer", "dir": "out", "kind": "Unit", "capacity": "capacity", "reach": ["Unit.flags", "Unit.def", "Unit.activateFlags", "Unit.unitDefIndex", "Unit.posX", "Unit.posZ", "UnitDef.flags1"], "depth": 2, "reachFirst": 73, "reachCount": 7}, {"name": "capacity", "type": "int", "line": "capacity", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "GetVisibleEnemiesInRadius"},
     "HasReadyUnitInRange": {"conv": "__stdcall", "ret": "int", "functions": ["HasReadyUnitInRange", "EntryOf"], "reads": ["SimGlobals.g_losUnitIndex", "region"], "writes": ["region"], "objectReads": ["Unit.flags", "LosUnitIndex.players", "LosUnitIndexEntry.visible"], "objectWrites": [], "allOf": [], "args": [{"name": "player", "type": "int", "line": "player", "mode": "scalar"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "value", "kind": "Vec3", "byPointer": true}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "HasReadyUnitInRange"},
     "IsPointVisible": {"conv": "__stdcall", "ret": "int", "functions": ["IsPointVisible"], "reads": ["Game.width", "Game.height", "Game.visibilityMask", "Game.playerIndex", "region"], "writes": ["region"], "objectReads": ["Player.exploredWidth", "Player.exploredHeight"], "objectWrites": [], "allOf": [], "args": [{"name": "player", "type": "Player*", "line": "player", "mode": "object", "kind": "Player"}, {"name": "pos", "type": "Vec3*", "line": "pos", "mode": "vec3", "label": "pos"}], "result": {"type": "int", "mode": "scalar"}, "native": "IsPointVisible"},
@@ -23365,7 +23815,7 @@
    }
   },
   "map": {
-   "header": {"interface": "interfaces/map.h", "struct": "MapSeam", "version": [9, 2], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"], "issue": 693, "unrecorded": {"UnitsInRange": {"reason": "#660 part 3", "native": "UnitsInRange", "conv": "__stdcall", "ret": "int", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "value", "kind": "Vec3", "byPointer": true}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "skip", "type": "int", "line": "skip", "mode": "scalar"}, {"name": "ids", "type": "unsigned short*", "line": "ids", "mode": "bytes-out", "length": "capacity", "elem": "u16", "resultElem": "u16", "idsOf": "Unit", "importer": "orders", "reach": ["Unit.flags", "Unit.health", "Unit.buildLeft", "Unit.lastAttackerSlot", "Unit.lastDamageType", "Unit.def", "Unit.player", "UnitDef.maxHealth", "UnitDef.flags1", "Player.index"], "depth": 2, "reachFirst": 80, "reachCount": 10, "lengthIndex": 4}, {"name": "capacity", "type": "int", "line": "capacity", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}}, "FreePassMaps": {"reason": "#660 part 3", "native": "FreePassMaps"}, "LoadMetalPlotmap": {"reason": "#660 part 3", "native": "LoadMetalPlotmap"}, "LoadPlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "LoadPlayerFeaturesPlotmap"}, "SaveMetalPlotmap": {"reason": "#660 part 3", "native": "SaveMetalPlotmap"}, "SavePlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "SavePlayerFeaturesPlotmap"}, "AllocateBuckets": {"reason": "#660 part 3", "native": "AllocateBucketsSlot"}, "FreeBuckets": {"reason": "#660 part 3", "native": "FreeBucketsSlot"}, "WriteState": {"reason": "a dump query, called from the harness only", "native": "WriteStateSlot"}, "PathLockStamp": {"reason": "a query of a saved game, outside the tick", "native": "PathLockStamp"}}},
+   "header": {"interface": "interfaces/map.h", "struct": "MapSeam", "version": [9, 2], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.GetMapCellAtPosition", "features.GetCellFeature"], "issue": 693, "unrecorded": {"UnitsInRange": {"reason": "#660 part 3", "native": "UnitsInRange", "conv": "__stdcall", "ret": "int", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "value", "kind": "Vec3", "byPointer": true}, {"name": "range", "type": "int", "line": "range", "mode": "scalar"}, {"name": "skip", "type": "int", "line": "skip", "mode": "scalar"}, {"name": "ids", "type": "unsigned short*", "line": "ids", "mode": "bytes-out", "length": "capacity", "elem": "u16", "resultElem": "u16", "idsOf": "Unit", "importer": "orders", "reach": ["Unit.flags", "Unit.health", "Unit.buildLeft", "Unit.lastAttackerSlot", "Unit.lastDamageType", "Unit.def", "Unit.player", "UnitDef.maxHealth", "UnitDef.flags1", "Player.index"], "depth": 2, "reachFirst": 80, "reachCount": 10, "lengthIndex": 4}, {"name": "capacity", "type": "int", "line": "capacity", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}}, "FreePassMaps": {"reason": "#660 part 3", "native": "FreePassMaps"}, "LoadMetalPlotmap": {"reason": "#660 part 3", "native": "LoadMetalPlotmap"}, "LoadPlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "LoadPlayerFeaturesPlotmap"}, "SaveMetalPlotmap": {"reason": "#660 part 3", "native": "SaveMetalPlotmap"}, "SavePlayerFeaturesPlotmap": {"reason": "#660 part 3", "native": "SavePlayerFeaturesPlotmap"}, "AllocateBuckets": {"reason": "#660 part 3", "native": "AllocateBucketsSlot", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "FreeBuckets": {"reason": "#660 part 3", "native": "FreeBucketsSlot"}, "WriteState": {"reason": "a dump query, called from the harness only", "native": "WriteStateSlot"}, "PathLockStamp": {"reason": "a query of a saved game, outside the tick", "native": "PathLockStamp"}}},
    "slots": {
     "Apply": {"conv": "__stdcall", "ret": "int", "functions": ["ApplyMapEvent", "MapUnitOfHandle", "MapPoint", "AddUnitToMap", "RefreshAllPassMapsForUnits", "RefreshAndReportAllPassMaps", "PassMap::Refresh", "GetPassMapFootprintValueWithEdgeStrips", "GetPassMapFootprintValue", "FootprintValueWithEdgeStrips", "FootprintValue", "SetOwner", "UnlinkBucketUnit", "RemoveUnitFromMap", "RefreshPassMapsForUnit", "VisitObjectsInArea", "ClearFootprintAndUnlink", "ForceNeighborFootprintReclaim", "SetYardOpen", "ClaimFootprintCells", "IsFootprintClear", "RefreshAllPassMaps", "SpatialBucket::PrependUnit", "SpatialBucket::UnlinkUnit"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.seaLevel", "Game.featureCount", "Game.width_142a3", "Game.height_142a7", "Game.poolCount", "Game.overflowBucket", "Game.baseX", "Game.baseY", "Game.mapWidth", "Game.mapHeight"], "writes": ["Game.seaLevel", "Game.mapWidth", "Game.mapHeight"], "objectReads": ["Player.active", "Player.type", "Unit.cell", "Unit.footprint", "Unit.id", "Unit.cobStateFlags", "Unit.cargo", "Unit.spatialBucket", "Unit.flags", "Unit.cargoNext", "Unit.carrier", "Unit.def", "Unit.player", "Unit.motion", "Unit.posX", "Unit.posY", "Unit.posZ", "UnitDef.yardmap", "SpatialBucket.head", "OverflowBucket.head", "Cell.unit", "Cell.unit2", "Cell.high", "Cell.low", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.occupant", "Cell.occupant2", "UnitMotion.pathLockStamp", "PassMap.footprintX", "PassMap.footprintZ", "PassMap.maxWaterDepth", "PassMap.minWaterDepth", "PassMap.maxSlope", "PassMap.badSlope", "PassMap.maxWaterSlope", "PassMap.badWaterSlope", "PassMap.defined", "PassMap.width", "PassMap.height", "PassMap.cells", "PassMap.lastTick", "Feature.flags16"], "objectWrites": ["Unit.cobStateFlags", "Unit.spatialBucket", "Unit.flags", "Unit.cargoNext", "SpatialBucket.head", "OverflowBucket.head", "Cell.unit", "Cell.unit2", "Cell.flags", "UnitMotion.pathLockStamp", "PassMap.cells"], "allOf": ["Unit", "SpatialBucket", "Cell", "PassMap", "Feature"], "args": [{"name": "event", "type": "MapEventHeader*", "line": "event", "mode": "event", "events": "map", "size": "size", "sizeIndex": 1}, {"name": "size", "type": "unsigned int", "line": "size", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "ApplyMapEventSlot"},
     "GetCellMeanHeight": {"conv": "__stdcall", "ret": "int", "functions": ["GetCellMeanHeight", "GetCellCachedWidth", "WholePart"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Cell.high", "Cell.low"], "objectWrites": [], "allOf": ["Cell"], "args": [{"name": "pos", "type": "Vec3*", "line": "pos", "mode": "vec3", "label": "pos", "axes": "xz"}], "result": {"type": "int", "mode": "scalar"}, "native": "GetCellMeanHeight"},

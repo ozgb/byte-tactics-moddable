@@ -1363,6 +1363,17 @@ void __stdcall RecLosRadarExpireEyeballs()
     }
 }
 
+void __stdcall RecLosRadarLoadTntMap()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_LOS_RADAR_LOADTNTMAP, SUB_LOS_RADAR, roots);
+    if (scope.Open()) {
+    }
+    s_inner_los_radar->LoadTntMap();
+    if (scope.Open()) {
+    }
+}
+
 int __stdcall RecLosRadarGetVisibleEnemiesInRadius(int a0, const Vec3* a1, int a2, int a3, Ref<Unit>* a4, int a5)
 {
     ReplayRoots roots;
@@ -4903,6 +4914,62 @@ void __stdcall RecNetworkSendUnitStates(Player* a0)
     }
 }
 
+void __stdcall RecFeaturesInitFeatureAnimPool(TntInfo* a0)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_INITFEATUREANIMPOOL, SUB_FEATURES, roots, false);
+    if (scope.Open()) {
+        ArgValueStruct(s_call, "a", "info", ROK_TNTINFO, a0);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.InitFeatureAnimPool");
+        ImportValueStruct(line, ROK_TNTINFO, a0);
+    }
+    s_inner_features->InitFeatureAnimPool(a0);
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecFeaturesPlaceMissionFeatures()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_PLACEMISSIONFEATURES, SUB_FEATURES, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.PlaceMissionFeatures");
+    }
+    s_inner_features->PlaceMissionFeatures();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecFeaturesStampFeatureMetal()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_STAMPFEATUREMETAL, SUB_FEATURES, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.StampFeatureMetal");
+    }
+    s_inner_features->StampFeatureMetal();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
+}
+
 Unit* __stdcall RecUnitsLoadUnit(unsigned short a0, HapiBank* a1)
 {
     ReplayRoots roots;
@@ -4959,6 +5026,24 @@ int __stdcall RecMapUnitsInRange(const Vec3* a0, int a1, int a2, unsigned short*
         ArgValue(s_tail, "result", result, "o");
     }
     return result;
+}
+
+void __stdcall RecMapAllocateBuckets()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_MAP_ALLOCATEBUCKETS, SUB_MAP, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i map.AllocateBuckets");
+    }
+    s_inner_map->AllocateBuckets();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
 }
 
 void __stdcall RecScriptsGetNanoPiecePosition(Unit* a0, Vec3* a1)
@@ -6076,6 +6161,18 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_MAP_UNITSINRANGE)
             return true;
+        if (slot == RSL_MISSION_GETMISSIONPARAMS)
+            return true;
+        if (slot == RSL_MISSION_GETNAMESLOT)
+            return true;
+        if (slot == RSL_MAP_ALLOCATEBUCKETS)
+            return true;
+        if (slot == RSL_FEATURES_INITFEATUREANIMPOOL)
+            return true;
+        if (slot == RSL_FEATURES_PLACEMISSIONFEATURES)
+            return true;
+        if (slot == RSL_FEATURES_STAMPFEATUREMETAL)
+            return true;
         return false;
     case SUB_ORDERS:
         if (slot == RSL_MOVEMENT_NEWPATHORDERAT)
@@ -6521,6 +6618,8 @@ void HookSeams(const bool* on)
         s_rec_los_radar.RecordRadarMapped = RecLosRadarRecordRadarMapped;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.ExpireEyeballs = RecLosRadarExpireEyeballs;
+    if (on[SUB_LOS_RADAR])
+        s_rec_los_radar.LoadTntMap = RecLosRadarLoadTntMap;
     if (on[SUB_LOS_RADAR] || on[SUB_TARGETING] || on[SUB_ORDERS])
         s_rec_los_radar.GetVisibleEnemiesInRadius = RecLosRadarGetVisibleEnemiesInRadius;
     if (on[SUB_LOS_RADAR])
@@ -6705,7 +6804,7 @@ void HookSeams(const bool* on)
         s_rec_movement.UnitTarget = RecMovementUnitTarget;
     if (on[SUB_MISSION] || on[SUB_FEATURES] || on[SUB_AI] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
         s_rec_mission.GetGameType = RecMissionGetGameType;
-    if (on[SUB_MISSION] || on[SUB_AI])
+    if (on[SUB_MISSION] || on[SUB_AI] || on[SUB_LOS_RADAR])
         s_rec_mission.GetNameSlot = RecMissionGetNameSlot;
     if (on[SUB_MISSION])
         s_rec_mission.GetMissionIndex = RecMissionGetMissionIndex;
@@ -6717,7 +6816,7 @@ void HookSeams(const bool* on)
         s_rec_mission.CountStartPositions = RecMissionCountStartPositions;
     if (on[SUB_MISSION])
         s_rec_mission.HasMissionName = RecMissionHasMissionName;
-    if (on[SUB_MISSION] || on[SUB_AI] || on[SUB_WEAPONS] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
+    if (on[SUB_MISSION] || on[SUB_AI] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
         s_rec_mission.GetMissionParams = RecMissionGetMissionParams;
     if (on[SUB_MISSION])
         s_rec_mission.CountMissionUnits = RecMissionCountMissionUnits;
@@ -6887,10 +6986,18 @@ void HookSeams(const bool* on)
         s_rec_network.BroadcastPlayerEconomy = RecNetworkBroadcastPlayerEconomy;
     if (on[SUB_NETWORK] || on[SUB_UNITS])
         s_rec_network.SendUnitStates = RecNetworkSendUnitStates;
+    if (on[SUB_LOS_RADAR])
+        s_rec_features.InitFeatureAnimPool = RecFeaturesInitFeatureAnimPool;
+    if (on[SUB_LOS_RADAR])
+        s_rec_features.PlaceMissionFeatures = RecFeaturesPlaceMissionFeatures;
+    if (on[SUB_LOS_RADAR])
+        s_rec_features.StampFeatureMetal = RecFeaturesStampFeatureMetal;
     if (on[SUB_ORDERS] || on[SUB_MOVEMENT])
         s_rec_units.LoadUnit = RecUnitsLoadUnit;
     if (on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_PLAYERS])
         s_rec_map.UnitsInRange = RecMapUnitsInRange;
+    if (on[SUB_LOS_RADAR])
+        s_rec_map.AllocateBuckets = RecMapAllocateBuckets;
     if (on[SUB_ORDERS])
         s_rec_scripts.GetNanoPiecePosition = RecScriptsGetNanoPiecePosition;
     if (on[SUB_WEAPONS])

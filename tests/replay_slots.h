@@ -776,6 +776,14 @@ int __stdcall Imp_map_UnitsInRange(const Vec3* a0, int a1, int a2, unsigned shor
     return ParseResult<int>(r);
 }
 
+void __stdcall Imp_map_AllocateBuckets()
+{
+    ReplayText t;
+    StartImport(t, "map.AllocateBuckets");
+    const char* r = Enter(t);
+    (void)r;
+}
+
 int __stdcall Imp_map_IsPadSlotFree(Unit* a0, int a1)
 {
     ReplayText t;
@@ -1325,6 +1333,32 @@ void __stdcall Imp_features_GetFootprintCentre(const Point16* a0, Feature* a1, V
     ReplayAddObjectName(t, g_objects, ROK_FEATURE, a1, true);
     const char* r = Enter(t);
     *a2 = ParseValueText<Vec3>(ROK_VEC3, r);
+    (void)r;
+}
+
+void __stdcall Imp_features_InitFeatureAnimPool(TntInfo* a0)
+{
+    ReplayText t;
+    StartImport(t, "features.InitFeatureAnimPool");
+    Space(t);
+    AddValueStruct(t, ROK_TNTINFO, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_features_PlaceMissionFeatures()
+{
+    ReplayText t;
+    StartImport(t, "features.PlaceMissionFeatures");
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_features_StampFeatureMetal()
+{
+    ReplayText t;
+    StartImport(t, "features.StampFeatureMetal");
+    const char* r = Enter(t);
     (void)r;
 }
 
@@ -3050,6 +3084,12 @@ void Run_los_radar_ExpireEyeballs()
 {
     SetClosing(nullptr);
     g_seams.los_radar->ExpireEyeballs();
+}
+
+void Run_los_radar_LoadTntMap()
+{
+    SetClosing(nullptr);
+    g_seams.los_radar->LoadTntMap();
 }
 
 Ref<Unit>* g_units_los_radar_GetVisibleEnemiesInRadius_4;
@@ -4832,6 +4872,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_los_radar_ExpireEyeballs();
         return true;
     }
+    if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "LoadTntMap") == 0) {
+        Run_los_radar_LoadTntMap();
+        return true;
+    }
     if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "GetVisibleEnemiesInRadius") == 0) {
         Run_los_radar_GetVisibleEnemiesInRadius();
         return true;
@@ -5581,6 +5625,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5646,6 +5691,9 @@ void BindSeams()
     if (strcmp(g_subsystem, "weapons") == 0) {
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
         g_seams.los_radar = &g_import_los_radar;
@@ -5667,6 +5715,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5720,6 +5769,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5747,9 +5797,21 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
+        g_seams.mission = &g_import_mission;
+        g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
+        g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
+        g_seams.features = &g_import_features;
+        g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
+        g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
+        g_import_features.GetCellFeature = Imp_features_GetCellFeature;
     }
     if (strcmp(g_subsystem, "orders") == 0) {
         g_seams.movement = &g_import_movement;
@@ -5810,6 +5872,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5830,6 +5893,9 @@ void BindSeams()
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
         g_seams.targeting = &g_import_targeting;
@@ -5859,6 +5925,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5935,11 +6002,15 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
         g_seams.los_radar = &g_import_los_radar;
@@ -6000,6 +6071,9 @@ void BindSeams()
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
     }
@@ -6008,6 +6082,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -6048,6 +6123,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;

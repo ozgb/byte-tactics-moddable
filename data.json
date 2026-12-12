@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T14:28:06+00:00",
+ "generated": "2026-12-12T15:30:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 100
   },
   "180": {
-   "done": 66,
+   "done": 67,
    "total": 75
   }
  },
@@ -1024,7 +1024,7 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 201,
+   "spec_pin": 202,
    "impl": "built",
    "active": false,
    "issue": {
@@ -1035,6 +1035,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 139,
+     "title": "Update: Name the lists that judge the k paths",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/139",
+     "live": false
+    },
     {
      "number": 138,
      "title": "Update: Move the pin to interfaces-v201",
@@ -1054,13 +1061,6 @@
      "title": "Update: Draw structures with the options off",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/126",
-     "live": false
-    },
-    {
-     "number": 115,
-     "title": "Implementer: impl/host-display-v168",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/115",
      "live": false
     }
    ],

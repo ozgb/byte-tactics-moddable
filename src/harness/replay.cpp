@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "replay_schema.h"
@@ -86,42 +87,30 @@ ReplayObjectTable& Table()
 }
 
 bool s_loadOpen;
-char** s_loadNames;
-unsigned s_loadCount;
-unsigned s_loadCapacity;
+std::vector<std::string>& LoadNames()
+{
+    static std::vector<std::string> names;
+    return names;
+}
+
 FilesSeam s_loadPrior;
 const FilesSeam* s_loadInner;
 
 void LoadFilesClear()
 {
-    for (unsigned i = 0; i < s_loadCount; i++)
-        free(s_loadNames[i]);
-    s_loadCount = 0;
+    LoadNames().clear();
 }
 
 void NoteLoadFile(const char* name)
 {
     if (!s_loadOpen || name == nullptr)
         return;
-    for (unsigned i = 0; i < s_loadCount; i++) {
-        if (strcmp(s_loadNames[i], name) == 0)
+    std::vector<std::string>& names = LoadNames();
+    for (unsigned i = 0; i < names.size(); i++) {
+        if (names[i] == name)
             return;
     }
-    if (s_loadCount == s_loadCapacity) {
-        unsigned wanted = s_loadCapacity == 0 ? 16 : s_loadCapacity * 2;
-        char** grown = (char**)realloc((void*)s_loadNames, wanted * sizeof(char*));
-        if (grown == nullptr)
-            abort();
-        s_loadNames = grown;
-        s_loadCapacity = wanted;
-    }
-    if (s_loadNames == nullptr)
-        abort();
-    char* copy = (char*)malloc(strlen(name) + 1);
-    if (copy == nullptr)
-        abort();
-    strcpy(copy, name);
-    s_loadNames[s_loadCount++] = copy;
+    names.push_back(name);
 }
 
 FileHandle* __stdcall LoadNoteOpenRead(const char* path)
@@ -167,11 +156,12 @@ void HookLoadFiles(FilesSeam& seam)
 
 void AddLoadFileLines(ReplayText& t)
 {
-    for (unsigned i = 0; i < s_loadCount; i++) {
+    const std::vector<std::string>& names = LoadNames();
+    for (unsigned i = 0; i < names.size(); i++) {
         int size = -1;
-        void* data = s_loadInner->Load(s_loadNames[i], &size);
+        void* data = s_loadInner->Load(names[i].c_str(), &size);
         t.Add("  f ");
-        t.AddString(s_loadNames[i]);
+        t.AddString(names[i].c_str());
         if (data == nullptr || size <= 0) {
             t.Add(" 0 -\n");
         } else {
@@ -614,14 +604,17 @@ struct FreshBlock {
     unsigned bytes;
 };
 
-FreshBlock* s_fresh;
-unsigned s_freshCount;
-unsigned s_freshCapacity;
+std::vector<FreshBlock>& Fresh()
+{
+    static std::vector<FreshBlock> blocks;
+    return blocks;
+}
 
 bool FreshBlockHolds(const void* object)
 {
-    for (unsigned i = 0; i < s_freshCount; i++) {
-        if ((const unsigned char*)object >= s_fresh[i].first && (const unsigned char*)object < s_fresh[i].first + s_fresh[i].bytes)
+    const std::vector<FreshBlock>& blocks = Fresh();
+    for (unsigned i = 0; i < blocks.size(); i++) {
+        if ((const unsigned char*)object >= blocks[i].first && (const unsigned char*)object < blocks[i].first + blocks[i].bytes)
             return true;
     }
     return false;
@@ -632,9 +625,11 @@ void NoteFreshBlock(const ReplayImport& c)
     if (!s_loadOpen)
         return;
     if (c.id == RI_SIM_FREE) {
-        for (unsigned i = 0; i < s_freshCount; i++) {
-            if (s_fresh[i].first == c.args[0].v.p)
-                s_fresh[i] = s_fresh[--s_freshCount];
+        for (unsigned i = 0; i < Fresh().size(); i++) {
+            if (Fresh()[i].first == c.args[0].v.p) {
+                Fresh()[i] = Fresh().back();
+                Fresh().pop_back();
+            }
         }
         return;
     }
@@ -643,24 +638,17 @@ void NoteFreshBlock(const ReplayImport& c)
         return;
     unsigned size = (unsigned)c.args[c.id == RI_SIM_ALLOC_TAGGED ? 1 : c.id == RI_SIM_REALLOC ? 1 : 0].v.i;
     if (c.id == RI_SIM_REALLOC) {
-        for (unsigned i = 0; i < s_freshCount; i++) {
-            if (s_fresh[i].first == c.args[0].v.p)
-                s_fresh[i] = s_fresh[--s_freshCount];
+        for (unsigned i = 0; i < Fresh().size(); i++) {
+            if (Fresh()[i].first == c.args[0].v.p) {
+                Fresh()[i] = Fresh().back();
+                Fresh().pop_back();
+            }
         }
     }
-    if (s_freshCount == s_freshCapacity) {
-        unsigned wanted = s_freshCapacity == 0 ? 64 : s_freshCapacity * 2;
-        FreshBlock* grown = (FreshBlock*)realloc((void*)s_fresh, wanted * sizeof(FreshBlock));
-        if (grown == nullptr)
-            abort();
-        s_fresh = grown;
-        s_freshCapacity = wanted;
-    }
-    if (s_fresh == nullptr)
-        abort();
-    s_fresh[s_freshCount].first = (const unsigned char*)c.result.v.p;
-    s_fresh[s_freshCount].bytes = size;
-    s_freshCount++;
+    FreshBlock block;
+    block.first = (const unsigned char*)c.result.v.p;
+    block.bytes = size;
+    Fresh().push_back(block);
 }
 
 bool InCallBlock(const unsigned char* object)
@@ -860,7 +848,7 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     const ReplaySlotSets& sets = SetsOfKind(slot, kind);
     LoadFilesClear();
     s_loadOpen = sets.load != 0;
-    s_freshCount = 0;
+    Fresh().clear();
     ReplayFreshBlockHook() = FreshBlockHolds;
     MarkRng();
     CaptureSet(sets.reads, sets.readCount, 'r');

@@ -522,7 +522,7 @@ def counted_size(subsystem, slot, name, mode, spec, base):
     if mode == "units-buffer":
         return f"GlueCount(slotArgs[0].i32, {limit}) * sizeof({base})"
     if mode == "bytes-out" and "resultElem" in spec:
-        return f"GlueCount(slotArgs[0].i32, {limit}) * {replayschema.SIZES[spec['resultElem']]}"
+        return f"GlueCount(slotArgs[0].i32, {limit}) * {replayschema.elem_size(spec['resultElem'])}"
     if RESULT_IS_BYTES.get((subsystem, slot.name)) == name:
         return f"GlueCount(slotArgs[0].i32, {limit})"
     return None
@@ -593,7 +593,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
             length = spec.get("length") or spec.get("capacity") or spec.get("count")
             unit = "1" if mode in ("bytes-in", "bytes-out") else f"sizeof({base})"
             if mode == "bytes-out" and "resultElem" in spec:
-                unit = str(replayschema.SIZES[spec["resultElem"]])
+                unit = str(replayschema.elem_size(spec["resultElem"]))
             size = f"(unsigned)({length}) * {unit}"
             copy_in = 1 if mode in ("bytes-in", "structs") else 0
             w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {size}, {copy_in});")

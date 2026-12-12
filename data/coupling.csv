@@ -2070,7 +2070,7 @@ harness,platform,call,host_time_counter,1
 harness,platform,call,host_wall_seconds,1
 harness,platform,call,operator delete,3
 harness,platform,call,operator new,8
-harness,platform,call,operator==,1
+harness,platform,call,operator==,2
 harness,platform,shared_write,AiSeam::Apply,3
 harness,platform,shared_write,AiSeam::UpdatePlayerAI,4
 harness,platform,shared_write,AiSeam::UpdateSquads,4

@@ -1408,8 +1408,8 @@ LOAD_CONTRACT = """\
 - **Three times a slot of the load runs, besides the match load.** `orders.RegisterAllOrderTypes` runs once, when the
   process starts, before any match. A reload during play runs inside the owner's `Apply` (`UNITS_RELOAD_TYPE`) or
   between two ticks (`ai.LoadProfiles` after `AI_RELOAD_PROFILES`); it is applied whole, as
-  `docs/module-abi.md`, section 18.6, says. The end of a match is not a step: the engine drops the state block and the
-  load region, and no trace row sees the `Free` slots that 3.1c runs there.
+  `docs/module-abi.md`, section 18.6, says. The end of a match is not a step: the engine drops the state block
+  (the load region stays, as `docs/module-abi.md`, section 18.4, says), and no trace row sees the `Free` slots that 3.1c runs there.
 - **What a step may use:** the files service (`files.h`), the load stream (`GameRand` of the load stream), the block's
   allocator (`SimAlloc` and its family), the load region's allocator (`docs/module-abi.md`, section 18.4), the slots of
   an earlier step's subsystem that its row in the table names, and `Emit`, whose effects are delivered at once. It runs

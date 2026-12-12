@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <direct.h>
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -79,6 +80,8 @@ Unit* __stdcall CreateUnit(unsigned char player, unsigned short typeId, Vec3 pos
 #include "../src/harness/replay_objects.h"
 #include "../src/harness/replay_callbacks.h"
 #include "replay_wasm.h"
+#include "replay_gamedir.h"
+#include "../src/util/sha256.h"
 
 struct InterceptorUnitView;
 struct ReachPosVec3;
@@ -3654,6 +3657,20 @@ void LoadInputs(const char* file, int end)
     }
 }
 
+void BindGameFiles()
+{
+    if (!ReplayGameDirActive())
+        return;
+    ReplayGameDirRegister();
+    void** to = (void**)&g_import_files;
+    void* const* from = (void* const*)ReplayGameDirFiles();
+    for (unsigned i = 0; i < sizeof(FilesSeam) / sizeof(void*); i++) {
+        if (to[i] == nullptr)
+            to[i] = from[i];
+    }
+    g_seams.files = &g_import_files;
+}
+
 void ResetBlock()
 {
     ForgetLoadObjects();
@@ -3664,6 +3681,7 @@ void ResetBlock()
     g_simGlobals = (SimGlobals*)SimAlloc(sizeof(SimGlobals));
     g_game = (Game*)SimAlloc(sizeof(Game));
     BindSeams();
+    BindGameFiles();
     if (ReplayWasmActive())
         ReplayWasmUseSeam();
     strcpy(g_extTdf, "tdf");
@@ -3740,6 +3758,7 @@ bool LoadFile(const char* path)
 struct Outcome {
     int calls;
     int imports;
+    int applied;
     bool diverged;
     int call;
     char key[96];
@@ -4286,6 +4305,35 @@ void CompareCache(const ReplayCacheStart& before)
 
 void (*g_aroundSlot)(bool after);
 
+void CheckGameFiles(const char* file, const char* slot, bool applied)
+{
+    if (!ReplayGameDirActive()) {
+        if (!applied)
+            Fatal(file, g_callIndex, "a load slot needs --game-dir", slot);
+        return;
+    }
+    for (int k = g_callFirst + 1; k < g_callEnd; k++) {
+        const char* line = g_lines[k];
+        if (strncmp(line, "  f ", 4) != 0)
+            continue;
+        char name[256];
+        const char* rest = ParseQuoted(line + 4, name, sizeof name);
+        unsigned size = 0;
+        char hash[80] = "";
+        if (sscanf(rest, " %u %79s", &size, hash) != 2)
+            Fatal(file, g_callIndex, "a bad file line", line);
+        unsigned foundSize = 0;
+        char found[80];
+        ReplayGameDirFile(name, &foundSize, found);
+        if (foundSize != size || strcmp(found, hash) != 0) {
+            char what[400];
+            _snprintf(what, sizeof what, "the game directory's %s is not the recorded file (recorded %u %s, found %u %s)", name, size, hash, foundSize, found);
+            what[sizeof what - 1] = '\0';
+            Fatal(file, g_callIndex, what, slot);
+        }
+    }
+}
+
 void ReplayCall(const char* file, Outcome& out)
 {
     char* header = g_lines[g_callFirst];
@@ -4298,6 +4346,9 @@ void ReplayCall(const char* file, Outcome& out)
     if (sets == nullptr)
         Fatal(file, g_callIndex, "unknown slot", slotText);
     sets = SetsOfKind(sets);
+    bool applied = sets->load != 0 && !(ReplayWasmActive() && ReplayWasmExports(g_subsystem, slotText));
+    if (sets->load != 0)
+        CheckGameFiles(file, slotText, applied);
     g_coreImports.Clear();
     g_coreWrites.Clear();
     g_coreClosings.Clear();
@@ -4318,19 +4369,25 @@ void ReplayCall(const char* file, Outcome& out)
     for (int pass = 0; pass < 2; pass++) {
         for (int k = first; k < g_callEnd; k++) {
             char* line = g_lines[k];
-            if (strncmp(line, "  r ", 4) != 0)
+            bool written = applied && strncmp(line, "  w ", 4) == 0;
+            if (strncmp(line, "  r ", 4) != 0 && !written)
                 continue;
             char* space = strchr(line + 4, ' ');
             if (space == nullptr)
                 Fatal(file, g_callIndex, "bad read line", line);
             *space = '\0';
             bool object = strchr(line + 4, '#') != nullptr;
+            if (written && object && strchr(line + 4, '+') == nullptr) {
+                LineKey key;
+                if (!ParseLineKey(line + 4, key) || key.field == nullptr || !InObjectSet(sets->objWrites, sets->objWriteCount, key.field))
+                    Fatal(file, g_callIndex, "field is not in the write set of the slot", line + 4);
+            }
             if (object && !RestoreRunLine(line + 4, space + 1, file, sets, line, pass) && ObjectLineIsCondition(line + 4) == (pass == 0)) {
                 RestoreObjectLine(line + 4, space + 1, file, sets, line);
             } else if (!object && pass == 0) {
                 const ReplayField* f = FindBlockField(line + 4);
-                if (f == nullptr || !InSet(sets->reads, sets->readCount, f))
-                    Fatal(file, g_callIndex, "field is not in the read set of the slot", line + 4);
+                if (f == nullptr || !(written ? InSet(sets->writes, sets->writeCount, f) : InSet(sets->reads, sets->readCount, f)))
+                    Fatal(file, g_callIndex, written ? "field is not in the write set of the slot" : "field is not in the read set of the slot", line + 4);
                 if (f->kind == RK_VECTOR) {
                     if (!ApplyBlockVector(*f, line + 4, space + 1, true))
                         Fatal(file, g_callIndex, "a vector line that cannot be applied", space + 1);
@@ -4341,13 +4398,26 @@ void ReplayCall(const char* file, Outcome& out)
             *space = ' ';
         }
     }
-    for (int k = first; k < g_callEnd && strncmp(g_lines[k], "  i ", 4) != 0; k++) {
+    for (int k = first; k < g_callEnd && (applied || strncmp(g_lines[k], "  i ", 4) != 0); k++) {
         char* space = strncmp(g_lines[k], "  m ", 4) == 0 ? strchr(g_lines[k] + 4, ' ') : nullptr;
-        if (space != nullptr) {
+        if (space != nullptr && (!applied || memchr(g_lines[k] + 4, '.', (size_t)(space - (g_lines[k] + 4))) == nullptr)) {
             *space = '\0';
             ApplyClassChange(g_lines[k] + 4, space + 1);
             *space = ' ';
         }
+    }
+    if (applied) {
+        char head[160];
+        sprintf(head, "call %d %s %s applied\n", g_callIndex, tickText, sets->name);
+        out.log.Add(head);
+        out.applied++;
+        out.calls++;
+        if (g_core) {
+            if (g_callIndex != 0)
+                out.core.AddChar(',');
+            out.core.Add("[]");
+        }
+        return;
     }
     g_cursor = first;
     g_hash = 2166136261u;
@@ -4535,6 +4605,7 @@ void ReplayFile(const char* file, Outcome& out, int mutation = MUT_NONE)
     ResetBlock();
     out.calls = 0;
     out.imports = 0;
+    out.applied = 0;
     out.diverged = false;
     out.call = -1;
     out.key[0] = '\0';
@@ -4578,7 +4649,10 @@ int Replay(const char* file, int expectCall, const char* expectField)
             printf("DIVERGED %s: first at call %d, %s\n%s", file, first.call, first.key, first.log.Data() + 0);
             g_failures++;
         } else {
-            printf("%s: %d calls, %d imports, identical on a second run\n", file, first.calls, first.imports);
+            if (first.applied != 0)
+                printf("%s: %d calls, %d imports, %d applied, identical on a second run\n", file, first.calls, first.imports, first.applied);
+            else
+                printf("%s: %d calls, %d imports, identical on a second run\n", file, first.calls, first.imports);
         }
         return 0;
     }
@@ -10025,6 +10099,95 @@ void ReplayChangedText(const char* text, unsigned size, Outcome& out)
     printf("changed: call %d, %s\n", out.call, out.key);
 }
 
+bool LoadTextRefused(const char* text, const char* want)
+{
+    jmp_buf jump;
+    g_fatalWhat[0] = '\0';
+    if (setjmp(jump) == 0) {
+        g_fatalTrap = &jump;
+        Outcome out;
+        ReplayChangedText(text, (unsigned)strlen(text), out);
+        g_fatalTrap = nullptr;
+        return false;
+    }
+    g_fatalTrap = nullptr;
+    printf("refused: %s\n", g_fatalWhat);
+    return strstr(g_fatalWhat, want) != nullptr;
+}
+
+void WriteTestFile(const char* name, const char* bytes)
+{
+    FILE* f = fopen(name, "wb");
+    fwrite(bytes, 1, strlen(bytes), f);
+    fclose(f);
+}
+
+void LoadSlotSelfTest()
+{
+    printf("load slots\n");
+    const ReplaySubsystem* weapons = nullptr;
+    for (unsigned i = 0; i < kReplaySubsystemCount; i++) {
+        if (strcmp(kReplaySubsystems[i].name, "weapons") == 0)
+            weapons = &kReplaySubsystems[i];
+    }
+    const ReplaySlotSets* slot = FindSlot("weapons", "AllocWeaponArray");
+    Check(weapons != nullptr && slot != nullptr && slot->load != 0, "weapons.AllocWeaponArray is a load slot");
+    Check(FindSlot("weapons", "UpdateProjectiles") == nullptr || FindSlot("weapons", "UpdateProjectiles")->load == 0, "a slot with no mark is no load slot");
+    if (weapons == nullptr || slot == nullptr)
+        return;
+    char directory[0x200];
+    _fullpath(directory, "replay_gamedir_test", sizeof directory);
+    _mkdir(directory);
+    char previous[0x200];
+    _getcwd(previous, sizeof previous);
+    _chdir(directory);
+    WriteTestFile("made.bin", "hello");
+    _chdir(previous);
+    char hash[80];
+    Sha256Hex((const unsigned char*)"hello", 5, hash);
+    char other[80];
+    strcpy(other, hash);
+    other[10] = other[10] == '0' ? '1' : '0';
+    char head[200];
+    sprintf(head, "bt-replay 2\nsubsystem weapons %u.%u\n", weapons->major, weapons->minor);
+    char text[1024];
+
+    Check(ReplayGameDirUse(directory), "the game directory is served");
+    Outcome out;
+    sprintf(text, "%scall - AllocWeaponArray\n  f \"made.bin\" 5 %s\n  f \"gone.bin\" 0 -\n  w Game.projectileCount 7\n", head, hash);
+    ReplayChangedText(text, (unsigned)strlen(text), out);
+    Check(!out.diverged && out.applied == 1 && out.calls == 1, "a load call that nothing runs is applied");
+    Check(g_game->projectileCount == 7 && g_game->projectiles.get() == nullptr, "its writes are restored and the slot did not run");
+    Check(strstr(out.log.Data(), "applied") != nullptr && strstr(out.log.Data(), "imports=") == nullptr, "and the report says so");
+    unsigned size = 0;
+    char found[80];
+    ReplayGameDirFile("made.bin", &size, found);
+    Check(size == 5 && strcmp(found, hash) == 0, "a file of the directory is read with its size and hash");
+    ReplayGameDirFile("gone.bin", &size, found);
+    Check(size == 0 && strcmp(found, "-") == 0, "a missing file has size 0 and no hash");
+
+    sprintf(text, "%scall - AllocWeaponArray\n  f \"made.bin\" 5 %s\n  w Game.projectileCount 7\n", head, other);
+    Check(LoadTextRefused(text, "the game directory's made.bin is not the recorded file (recorded 5"), "a wrong hash is refused");
+    sprintf(text, "%scall - AllocWeaponArray\n  f \"made.bin\" 6 %s\n  w Game.projectileCount 7\n", head, hash);
+    Check(LoadTextRefused(text, "found 5 "), "a wrong size is refused");
+    sprintf(text, "%scall - AllocWeaponArray\n  f \"gone.bin\" 5 %s\n  w Game.projectileCount 7\n", head, hash);
+    Check(LoadTextRefused(text, "the game directory's gone.bin is not the recorded file (recorded 5 "), "a recorded file that the directory lacks is refused");
+    sprintf(text, "%scall - AllocWeaponArray\n  w Game.seaLevel 7\n", head);
+    Check(LoadTextRefused(text, "field is not in the write set of the slot"), "a write that is not in the write set is refused");
+    ReplayGameDirLeave();
+
+    sprintf(text, "%scall - AllocWeaponArray\n  f \"made.bin\" 5 %s\n  w Game.projectileCount 3\n", head, other);
+    Outcome unchecked;
+    ReplayChangedText(text, (unsigned)strlen(text), unchecked);
+    Check(!unchecked.diverged && unchecked.applied == 1 && g_game->projectileCount == 3, "with no game directory the file lines are not checked");
+
+    _chdir(directory);
+    remove("made.bin");
+    remove("replay_changed.tmp");
+    _chdir(previous);
+    _rmdir(directory);
+}
+
 void LoadByteFlipSelfTest(const char* file)
 {
     printf("a flipped load byte\n");
@@ -10445,6 +10608,7 @@ int SelfTest(const char* file)
     LoadDataReclaimSelfTest();
     LoadDataClassWordsSelfTest();
     UnreadArgumentSelfTest();
+    LoadSlotSelfTest();
     if (file == nullptr)
         return 0;
     OrderNameSelfTest(file);
@@ -10691,6 +10855,28 @@ int NestingTest(const char* directory)
 
 }
 
+void MakeAbsolute(char** argv, int first, int end, const char* gameDir)
+{
+    if (gameDir == nullptr)
+        return;
+    for (int i = first; i < end; i++) {
+        char* full = (char*)malloc(0x200);
+        if (full != nullptr && _fullpath(full, argv[i], 0x200) != nullptr)
+            argv[i] = full;
+    }
+}
+
+bool UseGameDir(const char* gameDir)
+{
+    if (gameDir == nullptr)
+        return true;
+    ResetBlock();
+    if (ReplayGameDirUse(gameDir))
+        return true;
+    printf("FAIL: cannot use the game directory %s\n", gameDir);
+    return false;
+}
+
 int main(int argc, char** argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -10698,6 +10884,15 @@ int main(int argc, char** argv)
     int expectCall = -1;
     const char* expectField = nullptr;
     int arg = 1;
+    const char* gameDir = nullptr;
+    for (int i = 1; i + 1 < argc && gameDir == nullptr; i++) {
+        if (strcmp(argv[i], "--game-dir") != 0)
+            continue;
+        gameDir = argv[i + 1];
+        for (int j = i; j + 2 < argc; j++)
+            argv[j] = argv[j + 2];
+        argc -= 2;
+    }
     if (arg + 3 < argc && strcmp(argv[arg], "--core") == 0) {
         if (strcmp(argv[arg + 1], "host") != 0) {
             printf("FAIL: no core group %s\n", argv[arg + 1]);
@@ -10708,6 +10903,7 @@ int main(int argc, char** argv)
     if (arg + 1 < argc && strcmp(argv[arg], "--nesting") == 0)
         return NestingTest(argv[arg + 1]);
     if (arg + 1 < argc && strcmp(argv[arg], "--wasm") == 0) {
+        MakeAbsolute(argv, arg + 1, arg + 2, gameDir);
         ReplayWasmSelect(argv[arg + 1]);
         printf("replaying against the WASM module %s\n", argv[arg + 1]);
         arg += 2;
@@ -10718,15 +10914,26 @@ int main(int argc, char** argv)
         }
     }
     if (arg < argc && strcmp(argv[arg], "--self-test") == 0) {
+        MakeAbsolute(argv, arg + 1, argc, gameDir);
+        if (!UseGameDir(gameDir))
+            return 2;
         SelfTest(arg + 1 < argc ? argv[arg + 1] : nullptr);
         arg = argc;
     } else if (arg + 2 < argc && strcmp(argv[arg], "--expect") == 0) {
         expectCall = atoi(argv[arg + 1]);
         expectField = argv[arg + 2];
         arg += 3;
+        MakeAbsolute(argv, arg, argc, gameDir);
+        if (!UseGameDir(gameDir))
+            return 2;
     } else if (arg >= argc) {
-        printf("usage: replay_native_test [--wasm MODULE.wasm [--no-budgets]] [--self-test [RECORDING] | --expect CALL FIELD RECORDING...] RECORDING...\n       replay_native_test --core host CALLS OUT\n");
+        printf("usage: replay_native_test [--game-dir DIR] [--wasm MODULE.wasm [--no-budgets]] [--self-test [RECORDING] | --expect CALL FIELD RECORDING...] RECORDING...\n       replay_native_test --core host CALLS OUT\n");
         return 2;
+    }
+    if (expectField == nullptr && arg < argc && !ReplayGameDirActive()) {
+        MakeAbsolute(argv, arg, argc, gameDir);
+        if (!UseGameDir(gameDir))
+            return 2;
     }
     for (; arg < argc; arg++)
         Replay(argv[arg], expectCall, expectField);

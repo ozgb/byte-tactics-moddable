@@ -2361,6 +2361,24 @@ void Run_features_UpdateFeatures()
     g_seams.features->UpdateFeatures();
 }
 
+void Run_features_LoadFeatureFileList()
+{
+    SetClosing(nullptr);
+    g_seams.features->LoadFeatureFileList();
+}
+
+void Run_features_FreeFeatureFileList()
+{
+    SetClosing(nullptr);
+    g_seams.features->FreeFeatureFileList();
+}
+
+void Run_features_NopAfterFeatureEnum()
+{
+    SetClosing(nullptr);
+    g_seams.features->NopAfterFeatureEnum();
+}
+
 unsigned short g_result_features_GetCellFeature;
 
 void Run_features_GetCellFeature()
@@ -2805,6 +2823,12 @@ void Run_weapons_WeaponCanReachPos()
 void After_weapons_WeaponCanReachPos()
 {
     CompareResult(g_result_weapons_WeaponCanReachPos);
+}
+
+void Run_weapons_AllocWeaponArray()
+{
+    SetClosing(nullptr);
+    g_seams.weapons->AllocWeaponArray();
 }
 
 int g_result_targeting_Apply;
@@ -3270,6 +3294,12 @@ void After_orders_MissionTypeFromName()
     CompareResult(g_result_orders_MissionTypeFromName);
 }
 
+void Run_orders_RegisterAllOrderTypes()
+{
+    SetClosing(nullptr);
+    g_seams.orders->RegisterAllOrderTypes();
+}
+
 int g_result_orders_ExpandGroupCommand;
 
 void Run_orders_ExpandGroupCommand()
@@ -3308,6 +3338,12 @@ void Run_units_UpdateAllUnits()
 {
     SetClosing(nullptr);
     g_seams.units->UpdateAllUnits();
+}
+
+void Run_units_InitUnitCategories()
+{
+    SetClosing(nullptr);
+    g_seams.units->InitUnitCategories();
 }
 
 void Run_units_KillUnit()
@@ -4604,6 +4640,18 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_features_UpdateFeatures();
         return true;
     }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "LoadFeatureFileList") == 0) {
+        Run_features_LoadFeatureFileList();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FreeFeatureFileList") == 0) {
+        Run_features_FreeFeatureFileList();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "NopAfterFeatureEnum") == 0) {
+        Run_features_NopAfterFeatureEnum();
+        return true;
+    }
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetCellFeature") == 0) {
         Run_features_GetCellFeature();
         return true;
@@ -4756,6 +4804,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_weapons_WeaponCanReachPos();
         return true;
     }
+    if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "AllocWeaponArray") == 0) {
+        Run_weapons_AllocWeaponArray();
+        return true;
+    }
     if (strcmp(subsystem, "targeting") == 0 && strcmp(slot, "Apply") == 0) {
         Run_targeting_Apply();
         return true;
@@ -4896,6 +4948,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_orders_MissionTypeFromName();
         return true;
     }
+    if (strcmp(subsystem, "orders") == 0 && strcmp(slot, "RegisterAllOrderTypes") == 0) {
+        Run_orders_RegisterAllOrderTypes();
+        return true;
+    }
     if (strcmp(subsystem, "orders") == 0 && strcmp(slot, "ExpandGroupCommand") == 0) {
         Run_orders_ExpandGroupCommand();
         return true;
@@ -4906,6 +4962,10 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "UpdateAllUnits") == 0) {
         Run_units_UpdateAllUnits();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "InitUnitCategories") == 0) {
+        Run_units_InitUnitCategories();
         return true;
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "KillUnit") == 0) {

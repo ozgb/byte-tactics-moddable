@@ -392,7 +392,7 @@ foreach(variant native inject)
   set(REPLAY_${variant}_OBJECTS "$<TARGET_OBJECTS:${module_target}>")
   set(REPLAY_${variant}_TARGETS ${module_target})
 endforeach()
-add_library(replay_native_test_objects OBJECT src/state/load_data.cpp src/state/load_data_gaf.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp src/host/win32/library.cpp src/host/win32/time.cpp src/wasm/wind_meteors_glue.cpp src/wasm/module_glue.cpp src/wasm/glue_tables.cpp src/harness/replay_text.cpp src/graphics/pcx.cpp src/util/int_map.cpp tests/replay_objects_fixtures.cpp tests/replay_vtables_fixtures.cpp src/data/vtables.cpp tests/replay_wasm.cpp tests/replay_native_test.cpp)
+add_library(replay_native_test_objects OBJECT src/state/load_data.cpp src/state/load_data_gaf.cpp src/state/block.cpp src/host/win32/memory.cpp src/host/win32/threads.cpp src/host/win32/library.cpp src/host/win32/time.cpp src/wasm/wind_meteors_glue.cpp src/wasm/module_glue.cpp src/wasm/glue_tables.cpp src/harness/replay_text.cpp src/graphics/pcx.cpp src/util/int_map.cpp src/files/hpi.cpp src/files/sqsh.cpp src/game/cd_check.cpp src/host/win32/files.cpp tests/replay_gamedir_data.cpp tests/replay_gamedir.cpp tests/replay_objects_fixtures.cpp tests/replay_vtables_fixtures.cpp src/data/vtables.cpp tests/replay_wasm.cpp tests/replay_native_test.cpp)
 target_include_directories(replay_native_test_objects PRIVATE "${CMAKE_SOURCE_DIR}/include")
 target_include_directories(replay_native_test_objects SYSTEM PRIVATE "${MSVC5_INCLUDE}" "${CMAKE_SOURCE_DIR}/lib/wasmloader" "${CMAKE_SOURCE_DIR}/third_party/wasmtime/include")
 target_compile_options(replay_native_test_objects PRIVATE ${GAME_COMPILE_OPTIONS})
@@ -400,8 +400,8 @@ foreach(variant native inject)
   add_custom_command(
     OUTPUT "${CMAKE_BINARY_DIR}/replay_${variant}_test.exe"
     COMMAND "${LLD_LINK}" /nologo /machine:x86 /subsystem:console /out:${CMAKE_BINARY_DIR}/replay_${variant}_test.exe /libpath:${CMAKE_BINARY_DIR}/lib /incremental:no /safeseh:no /opt:ref /force:unresolved "@${CMAKE_SOURCE_DIR}/tests/replay_vtable_aliases.rsp"
-            $<TARGET_OBJECTS:replay_native_test_objects> ${REPLAY_${variant}_OBJECTS} $<TARGET_FILE:bitexact> $<TARGET_FILE:wasmloader> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
-    DEPENDS "${CMAKE_SOURCE_DIR}/tests/replay_vtable_aliases.rsp" replay_native_test_objects ${REPLAY_${variant}_TARGETS} bitexact wasmloader $<TARGET_OBJECTS:replay_native_test_objects> ${REPLAY_${variant}_OBJECTS} "${CMAKE_BINARY_DIR}/KERNEL32.lib"
+            $<TARGET_OBJECTS:replay_native_test_objects> ${REPLAY_${variant}_OBJECTS} ${ZLIB_OBJECTS} $<TARGET_FILE:bitexact> $<TARGET_FILE:wasmloader> "${CMAKE_BINARY_DIR}/KERNEL32.lib" "${MSVC5_LIB}/LIBCMT.LIB" "${MSVC5_LIB}/OLDNAMES.LIB"
+    DEPENDS "${CMAKE_SOURCE_DIR}/tests/replay_vtable_aliases.rsp" replay_native_test_objects ${REPLAY_${variant}_TARGETS} ${ZLIB_TARGETS} bitexact wasmloader $<TARGET_OBJECTS:replay_native_test_objects> ${REPLAY_${variant}_OBJECTS} "${CMAKE_BINARY_DIR}/KERNEL32.lib"
     VERBATIM COMMAND_EXPAND_LISTS)
 endforeach()
 add_custom_target(replay_native_test DEPENDS "${CMAKE_BINARY_DIR}/replay_native_test.exe" "${CMAKE_BINARY_DIR}/replay_inject_test.exe")

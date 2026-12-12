@@ -10,6 +10,7 @@
 #include "../../interfaces/host.h"
 #include "../../interfaces/ref.h"
 #include "../util/engine_services.h"
+#include "../util/sha256.h"
 #include "../../interfaces/seams.h"
 #include "../../interfaces/rand_stream.h"
 #include "../game/los_helpers.h"
@@ -78,6 +79,108 @@ ReplayRoots s_roots;
 ReplayObjectTable& Table()
 {
     return s_rec[s_sub]->table;
+}
+
+bool s_loadOpen;
+char** s_loadNames;
+unsigned s_loadCount;
+unsigned s_loadCapacity;
+FilesSeam s_loadPrior;
+const FilesSeam* s_loadInner;
+
+void LoadFilesClear()
+{
+    for (unsigned i = 0; i < s_loadCount; i++)
+        free(s_loadNames[i]);
+    s_loadCount = 0;
+}
+
+void NoteLoadFile(const char* name)
+{
+    if (!s_loadOpen || name == nullptr)
+        return;
+    for (unsigned i = 0; i < s_loadCount; i++) {
+        if (strcmp(s_loadNames[i], name) == 0)
+            return;
+    }
+    if (s_loadCount == s_loadCapacity) {
+        unsigned wanted = s_loadCapacity == 0 ? 16 : s_loadCapacity * 2;
+        char** grown = (char**)realloc((void*)s_loadNames, wanted * sizeof(char*));
+        if (grown == nullptr)
+            abort();
+        s_loadNames = grown;
+        s_loadCapacity = wanted;
+    }
+    char* copy = (char*)malloc(strlen(name) + 1);
+    if (copy == nullptr)
+        abort();
+    strcpy(copy, name);
+    s_loadNames[s_loadCount++] = copy;
+}
+
+FileHandle* __stdcall LoadNoteOpenRead(const char* path)
+{
+    NoteLoadFile(path);
+    return s_loadPrior.OpenRead(path);
+}
+
+int __stdcall LoadNoteLengthByName(const char* name)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.LengthByName(name);
+}
+
+void* __stdcall LoadNoteReadAt(const char* name, void* buffer, int pos, unsigned int size)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.ReadAt(name, buffer, pos, size);
+}
+
+void* __stdcall LoadNoteLoad(const char* name, int* size)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.Load(name, size);
+}
+
+void* __stdcall LoadNoteLoadOpenFile(const char* name, FileHandle* file, unsigned int* outSize)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.LoadOpenFile(name, file, outSize);
+}
+
+void HookLoadFiles(FilesSeam& seam)
+{
+    s_loadPrior = seam;
+    s_loadInner = g_seams.files;
+    seam.OpenRead = LoadNoteOpenRead;
+    seam.LengthByName = LoadNoteLengthByName;
+    seam.ReadAt = LoadNoteReadAt;
+    seam.Load = LoadNoteLoad;
+    seam.LoadOpenFile = LoadNoteLoadOpenFile;
+}
+
+void AddLoadFileLines(ReplayText& t)
+{
+    for (unsigned i = 0; i < s_loadCount; i++) {
+        int size = -1;
+        void* data = s_loadInner->Load(s_loadNames[i], &size);
+        t.Add("  f ");
+        t.AddString(s_loadNames[i]);
+        if (data == nullptr || size <= 0) {
+            t.Add(" 0 -\n");
+        } else {
+            char hex[65];
+            Sha256Hex((const unsigned char*)data, (unsigned)size, hex);
+            t.AddChar(' ');
+            t.AddUnsigned((unsigned)size);
+            t.AddChar(' ');
+            t.Add(hex);
+            t.AddChar('\n');
+        }
+        if (data != nullptr)
+            GameFreeThunk(data);
+    }
+    LoadFilesClear();
 }
 
 void AddStream(ReplayText& t, int stream)
@@ -692,6 +795,8 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
         r.known.Set("Game.ticks", s_field.Data());
     }
     const ReplaySlotSets& sets = SetsOfKind(slot, kind);
+    LoadFilesClear();
+    s_loadOpen = sets.load != 0;
     MarkRng();
     CaptureSet(sets.reads, sets.readCount, 'r');
     CaptureObjectSet(sets, true);
@@ -704,11 +809,17 @@ void FlushClassChanges(ReplayText& t);
 void SlotLeave()
 {
     s_open = false;
-    if (!s_recording)
+    if (!s_recording) {
+        s_loadOpen = false;
         return;
+    }
     Recording& r = *s_rec[s_sub];
     ReplayCalls() = 0;
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
+    if (s_loadOpen) {
+        s_loadOpen = false;
+        AddLoadFileLines(s_call);
+    }
     unsigned writesStart = s_call.Size();
     CaptureSet(sets.writes, sets.writeCount, 'w');
     CaptureObjectSet(sets, false);

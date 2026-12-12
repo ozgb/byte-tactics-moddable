@@ -83,6 +83,7 @@ call and has no line of its own. The lines of a call, indented by two spaces, in
 | `m <name> <value>` | right after an `i` line (and after its `b` lines): a field of an object that the import changed behind the slot, found by the walk after the import (see An object field that an import changes). Only the subsystems with `import_objects` have them (movement, orders, units and weapons). An `m` line is never an out of the import: the replayer stores its value in the field, checking the field against the slot's read and write sets, and an `o` line is never stored that way |
 | `m <old name> <new name>` | a class change (`m PathOrder#1 PlainOrderFx#1`), a name with no field: the address that the module holds as `PathOrder#1` now holds a `PlainOrderFx`, as the import that follows (or the writes at the end of the call) names it. It comes before the `i` line whose payload or result uses the new name, or before the `w` lines. The recorder writes it when a polymorphic kind (`OrderFx`) is named at an address that its table holds under another concrete kind of the same family, except for the result of an import, which is a new object; the replayer renames the address and names it by that binding from then on, not by its class word, which would still be the old class in the replayed module. An address that is freed and reused for another class has no other mark in the recording |
 | `b <name> <value>` | right after an `i` line, before that import's `o` line of the same name: the value a field of the slot's write set had before the import, when the slot wrote it earlier in the call and the import then changed it (see An object field that an import changes) |
+| `f "<name>" <size> <sha256>` | after the `i` lines and before the `w` lines of a load slot: a file the call touched (see Load slots) |
 | `w <field> <value>` | a field of the slot's write set that differs from the last known value after the call |
 | `d cache <size> <cursor>`, then `d block <offset> <size> <owner>` | a call of `weapons` that changed the debris cache: its cursor after the call, and each block whose header the call wrote (see The start state of the debris cache) |
 | `o <name> <value>` | last in the call: a value the slot wrote through its own pointer argument, or `o result <value>` for its result |
@@ -1521,8 +1522,9 @@ slots whose functions are not found, arguments with no annotation); its own issu
 subsystem with anything pending is an error, and the error prints every pending item, one per line.
 
 A slot annotated `"record": false` with a `"reason"` is classified and left out of the recording. The reason is `load class`
-(type loading and presentation-side init and free, which the full traces already cover) or the issue that will record
-the slot (`#711`). The tool makes no recording slot for it, so the recorder passes a call to it straight to the module and
+(type loading and presentation-side init and free, which the full traces already cover; a slot of the load's contract is a recorded
+load slot instead, see Load slots, and the slots still marked `load class` are outside that contract, such as the saved games, the engine's frees and the reloads, or wait for a later issue
+that converts them) or the issue that will record the slot (`#711`). The tool makes no recording slot for it, so the recorder passes a call to it straight to the module and
 writes no line, and it skips its functions, read and write sets, untracked targets and rules (a rule that only its
 functions matched is a rule that matches no row). A slot that no subsystem imports skips its arguments too. A slot that
 some subsystem lists in `imports`, another seam's or its own, keeps its `args` and `result` annotations, required and checked
@@ -1770,6 +1772,49 @@ A field a slot writes only some of the time must be in its read set, for a windo
 
 pathfinding's region holds the `Pathfinder`, whose `PathGrid.cells`, `dirty`, `OpenHeap.pool` and `items` are `Ref`s, offsets from the block base, into the region itself. The region form restores the bytes, so they replay as recorded only if the region is at the block offset it had. The `Init` line of every region form therefore records it (`a region 4185712`, the offset of the region from the block base, after `a map`), and the replayer allocates the region at exactly that offset, with no allocation of its own at another one. A recording whose offset the replayer cannot take is refused with the offset named, as `block offset 2098176 (64 bytes) is not free` (the range clashes with another region, or with the replayer's own `Game`) or `block offset ... is past the block's end`; it is never replayed at another offset. The self-test `a region at its recorded offset` places a region, refuses a second one that clashes with it, one at the offset of the replayer's `Game` and one past the block's end, each by its offset.
 
+## Load slots
+
+A module that loads data is judged on a recorded load: the slots of the load class that belong to the load's contract are recorded
+slots, the first calls of a recording, in the load's order. A slot is marked in the annotations of `data/replay_schema.json` by `"load": true` next to its `functions`
+(the mark is an error on a slot that is not recorded, and its value is only ever `true`). The mark is in the slot table (`ReplaySlotSets.load`) and in the `load` key of the
+slot's entry of the generated schema, and the recorder writes every call of a load slot whatever the window of the recording, as it does the region slots.
+The call's tick is `-` while `Game` does not exist yet, and `Game.ticks` otherwise (the load runs at tick 0, so a call at tick `-` or 0 is in the load).
+
+**What is judged.** The block writes (the `w` lines), the imports in order (queries aside), the payloads of `Emit`, the draws of the load stream (the `rng.load` word) and the
+results. Not judged: the bytes of the module's region, and the results and the count of `LoadAlloc`.
+
+**The file line.** Each file that a load slot reads is a file line, in the order of its first use, one for each distinct name the call touched:
+
+```
+  f "units\\ARMCOM.FBI" 1234 <64 lower-case hex digits of the sha256 of the whole file>
+  f "objects3d\\nofile.3do" 0 -
+```
+
+`f "<name>" <size> <sha256>`: the name as the code passed it (the escapes of a `load` line), the size in bytes and the SHA-256 of the whole file. A name that does not exist (or is
+empty) has size 0 and `-` for the hash, so a missing file is part of the verdict. A file line comes after the `i` lines of the call (with their `c`, `o`, `m` and `b` lines) and before its `w` lines,
+and it is no import: the replayer never compares it as one. No bytes of a file enter a recording, so no retail data enters the repository.
+
+A file is touched when its name is passed to the files seam's `OpenRead`, `Load`, `LoadOpenFile`, `LengthByName` or `ReadAt` while the load slot is open, and a file read through an open handle is named by the `OpenRead` of the handle. A loose
+file and an archived one are the same. The directory listings (`FindFirst`, `ListDirectory` and the others) write no line: the files they lead to do. The recorder takes the size and the hash by loading
+the whole file through the files seam when the slot ends, never from what the code read. The file seam's hooks of the other subsystems' imports (`files.BankWriteBox`) are unchanged: a file line is made by a hook that
+only notes the name and passes the call on, so nothing is recorded twice.
+
+**Replaying.** `replay_native_test.exe --game-dir DIR` serves its files seam from DIR with the repository's own archive code (`src/files/hpi.cpp` and `sqsh.cpp`: the loose files first, then the archives in the game's order, as
+`RegisterDataArchives` adds them). Before a load slot runs, the replayer loads each file of the call's `f` lines through that seam and compares its size and hash with the line. A difference stops the replay of the recording, as a failure
+and not as a divergence:
+
+```
+FAIL: tests/replay/features/console-features.txt: call 0: the game directory's units\ARMCOM.FBI is not the recorded file (recorded 1234 <hash>, found 1200 <hash>): LoadFeatureFileList
+```
+
+Without `--game-dir` the file lines are not checked. The option may stand anywhere before the recordings; under Wine DIR is a path Wine can open, and the other paths of the command line are made absolute before the replayer changes to it. `tools/oraclegate.py`'s
+recordings route passes its own `--game-dir` on.
+
+**Apply mode.** A load slot runs only when the module that owns it in this replay implements it: a WASM module (`--wasm`) whose slots include it. Otherwise (the native replay, where the slot is the repository's own code, or
+a WASM module whose manifest entry keeps the slot in `engine`) the call is applied: the `r` lines are restored as usual, then the `w` lines are restored the same way (the field must be in the write set of the slot), the slot does not run, nothing is compared, and
+the restored fields join the known values as the lines of any call do. The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
+and `12 calls, 0 imports, 3 applied, identical on a second run` for the file). A WASM module that runs a load slot needs `--game-dir`: without it the replayer stops with `a load slot needs --game-dir`.
+
 ## Not recorded
 
 No scenario reaches these paths of targeting, and no recording holds them. Each has its reason.
@@ -1794,7 +1839,8 @@ features:
 - `ScanFeatureCell` seeding a feature: a scan seeds only when its draw of 100 is below the type's `reproduce` chance, and every feature type of 3.1c has `reproduce` 0 (each `Feature#N.seedChance` the recordings read is 0), so no scan can seed. The scans that draw are in `edges-targeting-lead`.
 - The burning half and the fall of a model in `UpdateFeatureSpot` as a slot of its own: `edges-targeting-lead`, which holds them, is the phase recording, so they are in its `UpdateFeatures` calls.
 - The network branches of the feature damage and the reclaim (`Game.netGameFlags`-dependent game type 3, `network.SendFeatureReclaimed`): the recordings are of games of type 2.
-- `FreeFeaturePool` and the other load slots (`LoadFeatureFileList`, `FreeFeatureFileList`, `NopAfterFeatureEnum`, `ResolveFeatureLinks`, `InitFeatureAnimPool`, `PlaceMissionFeatures`, `StampFeatureMetal`, `FindOrLoadFeatureType`, `LoadFeatures`) are `load class`; `SaveFeatures` is a query of a saved game, outside the tick.
+- `LoadFeatureFileList`, `NopAfterFeatureEnum` and `FreeFeatureFileList` are recorded load slots (see Load slots): the first calls of a recording, with the `f` lines of the feature definition files.
+- `FreeFeaturePool` and the other load slots (`ResolveFeatureLinks`, `InitFeatureAnimPool`, `PlaceMissionFeatures`, `StampFeatureMetal`, `FindOrLoadFeatureType`, `LoadFeatures`) are `load class`; `SaveFeatures` is a query of a saved game, outside the tick.
 
 mission:
 

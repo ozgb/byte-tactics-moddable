@@ -83,6 +83,34 @@ def valid_elem(elem) -> bool:
     return elem in SIZES if isinstance(elem, str) else isinstance(elem, int) and not isinstance(elem, bool) and elem > 0
 
 
+LOAD_RUNS = {
+    'GameRand': [
+        'return bx_rand(SimRandStream(stream));',
+    ],
+    'RandomInt': [
+        'if (range < 2)',
+        '    return 0;',
+        'unsigned int seed = *SeedWord();',
+        'unsigned int q = seed / 127773;',
+        'unsigned int correction = (q << 31) - seed / 127773;',
+        'seed = seed * 16807 - correction;',
+        'if ((int)seed <= 0)',
+        '    seed += 2147483647;',
+        '*SeedWord() = seed;',
+        'return (int)(seed % range);',
+    ],
+    'ComputeChecksum': [
+        'unsigned char a = 0, b = 0, c = 0, d = 0;',
+        'for (int i = 0; i < len; i++) {',
+        '    a += data[i];',
+        '    b ^= data[i];',
+        '    c += i ^ data[i];',
+        '    d ^= i + data[i];',
+        '}',
+        'return (d << 24) | (c << 16) | (b << 8) | a;',
+    ],
+}
+
 BLOCK_KINDS = {"field_read": "r", "field_write": "w", "global_read": "r", "global_write": "w", "global_maybe_written": "rw"}
 OBJECT_KINDS = {"field_read": "r", "field_write": "w", "field_maybe_written": "rw"}
 FIELD_KINDS = {"i32": "I32", "u32": "U32", "u16": "U16", "i16": "I16", "f32": "F32", "point16": "POINT16", "string": "STRING",
@@ -4295,6 +4323,8 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
             errors.append("%s: `load_quiet` is only ever true" % where)
         if "load_run" in s and not s.get("load_quiet"):
             errors.append("%s: `load_run` is the replayer's run of a service with `load_quiet`" % where)
+        if "load_run" in s and (s["load_run"] is not True or s["name"] not in LOAD_RUNS):
+            errors.append("%s: `load_run` is only ever true, and the generator holds the run of the service" % where)
         res = s.get("result")
         if res is not None and res not in SERVICE_RESULTS:
             errors.append("%s: the result %s is none of %s" % (where, res, ", ".join(sorted(SERVICE_RESULTS))))
@@ -4631,7 +4661,7 @@ def render_service_answers(services: list[dict], linked: set[str] | None = None)
         L += [declaration, "{"]
         if s.get("load_quiet"):
             L.append("    if (QuietInLoad(%s)) {" % s["id"])
-            L += indent(s.get("load_run") or ['QuietMissing("services.%s");' % s["name"]], 8)
+            L += indent(LOAD_RUNS[s["name"]] if s.get("load_run") else ['QuietMissing("services.%s");' % s["name"]], 8)
             L.append("    }")
         L += indent(s.get("pre", []), 4)
         L += ["    ReplayText t;", "    StartImport(t, %s);" % s["id"]]

@@ -22887,9 +22887,7 @@
      }
     ],
     "result": "int",
-    "load_run": [
-     "return bx_rand(SimRandStream(stream));"
-    ],
+    "load_run": true,
     "effect": [
      "bx_rand(SimRandStream(stream));"
     ]
@@ -22906,18 +22904,7 @@
      }
     ],
     "result": "int",
-    "load_run": [
-     "if (range < 2)",
-     "    return 0;",
-     "unsigned int seed = *SeedWord();",
-     "unsigned int q = seed / 127773;",
-     "unsigned int correction = (q << 31) - seed / 127773;",
-     "seed = seed * 16807 - correction;",
-     "if ((int)seed <= 0)",
-     "    seed += 2147483647;",
-     "*SeedWord() = seed;",
-     "return (int)(seed % range);"
-    ],
+    "load_run": true,
     "effect": [
      "if (range >= 2) {",
      "    unsigned int seed = *SeedWord();",
@@ -23539,16 +23526,7 @@
      }
     ],
     "result": "int",
-    "load_run": [
-     "unsigned char a = 0, b = 0, c = 0, d = 0;",
-     "for (int i = 0; i < len; i++) {",
-     "    a += data[i];",
-     "    b ^= data[i];",
-     "    c += i ^ data[i];",
-     "    d ^= i + data[i];",
-     "}",
-     "return (d << 24) | (c << 16) | (b << 8) | a;"
-    ],
+    "load_run": true,
     "effect": [
      "if (g_loading) {",
      "    unsigned char a = 0, b = 0, c = 0, d = 0;",

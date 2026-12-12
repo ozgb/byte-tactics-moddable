@@ -1778,7 +1778,7 @@ pathfinding's region holds the `Pathfinder`, whose `PathGrid.cells`, `dirty`, `O
 
 A module that loads data is judged on a recorded load: the slots of the load (the steps of `docs/schedule.md`, "The load", and `orders.RegisterAllOrderTypes`) are recorded
 slots, the first calls of a recording, in the load's order. A slot is marked in the annotations of `data/replay_schema.json` by `"load": true` next to its `functions`
-(the mark is an error on a slot that is not recorded, and its value is only ever `true`). The mark is in the slot table (`ReplaySlotSets.load`) and in the `load` key of the
+(the mark is an error on a slot that is not recorded, and its value is only ever `true`). The mark is in the replayer's slot table and in the `load` key of the
 slot's entry of the generated schema, and the recorder writes every call of a load slot whatever the window of the recording, as it does the region slots.
 The call's tick is `-` while `Game` does not exist yet, and `Game.ticks` otherwise (the load runs at tick 0, so a call at tick `-` or 0 is in the load).
 
@@ -1787,14 +1787,14 @@ results. Not judged: the bytes of the module's region, and the results and the c
 
 **Quiet services.** A module that loads links its own parser and reads the bytes of each file itself, so the calls of the game's parsers are not part of its contract.
 A service whose entry in the `services` annotation has `"load_quiet": true` writes no `i` line (and no `o`, `c` or `b` line, and no walk of the objects its import might change)
-while a load slot is open: `GameRand` and `RandomInt`, `BuildDataPath`, `Translate`, `FilePrintf`, every `TdfFile_*` and `TdfRecord_*`, `LoadGaf`, `LoadAnimGaf`, `FindGafEntry`,
-`GetGafFrame`, `GetGafSequenceFrame`, `InitGafSequence`, `StepGafSequence`, `Load3do`, `LoadObject3d`, `GetObjectHeight` and `ComputeChecksum` (a module computes the checksum of a script file itself, and the line would carry the file's bytes). The same services in a tick call are recorded as before. The recorder still names
+while a load slot is open: `services.GameRand` and `services.RandomInt`, `services.BuildDataPath`, `services.Translate`, `services.FilePrintf`, every `services.TdfFile_*` and `services.TdfRecord_*`, `services.LoadGaf`, `services.LoadAnimGaf`, `services.FindGafEntry`,
+`services.GetGafFrame`, `services.GetGafSequenceFrame`, `services.InitGafSequence`, `services.StepGafSequence`, `services.Load3do`, `services.LoadObject3d`, `services.GetObjectHeight` and `services.ComputeChecksum` (a module computes the checksum of a script file itself, and the line would carry the file's bytes). The same services in a tick call are recorded as before. The recorder still names
 what they return (`Gaf#1`, `FrameTable#15`, `file#3`, `rec#7`), so the names of the `w` lines that follow are the ones the recording had with the lines. A draw of the load stream has
 no line: the `rng.load` word at the end of the call is the verdict (`w rng.load`), and the replayer, which runs `GameRand` and `RandomInt` itself in a load slot, advances the word with its own draws. A
 service with `load_quiet` and no `load_run` (the replayer's own run of it, as `GameRand` has) is a fault of the replayer when a module run of a load slot calls it:
 `a load slot calls a service that has no line in the recording and no definition in the replayer`. The apply mode (below) skips the `i` lines and runs no service.
 
-**Which calls are in a recording.** A load slot is recorded in a windowed recording too, and the call of `orders.RegisterAllOrderTypes` is its first call: the recorder is installed in `HarnessInit`, before `InitGame` runs the slot.
+**Which calls are in a recording.** A load slot is recorded in a windowed recording too, and the call of `orders.RegisterAllOrderTypes` is its first call: the recorder is installed before the match load runs the slot.
 
 **Import walks.** The walk of the objects after an import (the `m` and `b` lines of An object field that an import changes) is not made while a load slot is open, except for a subsystem whose
 annotation names `import_fields`, and then only for those fields. The units load walked every unit type after each of about 3,000 imports (`LoadUnitTypes` hung for 612 s at tick 0); a module's own writes to
@@ -1822,8 +1822,7 @@ file and an archived one are the same. The directory listings (`FindFirst`, `Lis
 the whole file through the files seam when the slot ends, never from what the code read. The file seam's hooks of the other subsystems' imports (`files.BankWriteBox`) are unchanged: a file line is made by a hook that
 only notes the name and passes the call on, so nothing is recorded twice.
 
-**Replaying.** `replay_native_test.exe --game-dir DIR` serves its files seam from DIR with the repository's own archive code (`src/files/hpi.cpp` and `sqsh.cpp`: the loose files first, then the archives in the game's order, as
-`RegisterDataArchives` adds them). Before a load slot runs, the replayer loads each file of the call's `f` lines through that seam and compares its size and hash with the line. A difference stops the replay of the recording, as a failure
+**Replaying.** `replay_native_test.exe --game-dir DIR` serves its files seam from DIR with the repository's own archive code (the loose files first, then the archives in the game's order, as the game registers them). Before a load slot runs, the replayer loads each file of the call's `f` lines through that seam and compares its size and hash with the line. A difference stops the replay of the recording, as a failure
 and not as a divergence:
 
 ```
@@ -1835,7 +1834,7 @@ recordings route passes its own `--game-dir` on.
 
 **Apply mode.** A load slot runs only when the module that owns it in this replay implements it: a WASM module (`--wasm`) whose slots include it. Otherwise (the native replay, where the slot is the repository's own code, or
 a WASM module whose manifest entry keeps the slot in `engine`) the call is applied: the `r` lines are restored as usual, then the `w` lines are restored the same way (the field must be in the write set of the slot), the slot does not run, nothing is compared, and
-the restored fields join the known values as the lines of any call do. Before the object lines of an applied call are restored, the table of each kind in the slot's `allOf` that a `w` line of the call names is allocated (`Unit` for `AllocateUnitMemory`, which would otherwise be missing when `Game.unitsEnd Unit#2500` is restored); a table no line names is not. The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
+the restored fields join the known values as the lines of any call do. Before the object lines of an applied call are restored, the table of each kind in the slot's list of tables that a `w` line of the call names is allocated (`Unit` for `AllocateUnitMemory`, which would otherwise be missing when `Game.unitsEnd Unit#2500` is restored); a table no line names is not. The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
 and `12 calls, 0 imports, 3 applied, identical on a second run` for the file). A WASM module that runs a load slot needs `--game-dir`: without it the replayer stops with `a load slot needs --game-dir`.
 
 ## Not recorded
@@ -2231,7 +2230,7 @@ wine build/modern/replay_inject_test.exe --expect 76 SquadManager#1.countdown te
 ```
 
 The recordings of scripts, which the modern build runs as native code in every mode, each of a window of a few ticks (the longest, `orders-air`, 479), since `RunScripts` runs for every unit with a script at every tick and each call holds the whole script, model state and
-pieces of its unit at its first record. A recording starts with the load of the script of every unit type, 278 calls of `LoadScript` at tick 0 (a load slot, see Load slots: the file line of the script's file, the write of `UnitDef.data` and the result, about 238 bytes a call), and the write of `UnitDef.data` names the unit type that holds the script, so every unit type's script is a `load cob` line of the recording (about 2.7 MB of the file; `ComputeChecksum`, which the load calls, writes no line). A recording also carries the files of the unit types that its tick lines name (`load cob` and `load model`):
+pieces of its unit at its first record. A recording starts with the load of the script of every unit type, 278 calls of `LoadScript` at tick 0 (a load slot, see Load slots: the file line of the script's file, the write of `UnitDef.data` and the result, about 238 bytes a call), and the write of `UnitDef.data` names the unit type that holds the script, so every unit type's script is a `load cob` line of the recording (about 2.7 MB of the file; `services.ComputeChecksum`, which the load calls, writes no line). A recording also carries the files of the unit types that its tick lines name (`load cob` and `load model`):
 
 | Recording | Window | Calls | Reaches |
 |---|---|---|---|

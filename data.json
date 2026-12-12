@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T02:11:06+00:00",
+ "generated": "2026-12-12T03:13:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -881,7 +881,7 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": 191,
-   "impl": "built",
+   "impl": "building",
    "active": true,
    "issue": {
     "number": 1289,
@@ -891,6 +891,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 134,
+     "title": "Implementer: impl/presentation-frontend-1710",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/134",
+     "live": true
+    },
     {
      "number": 131,
      "title": "Update: Amend the frontend spec for two scenarios",
@@ -1109,6 +1116,13 @@
    "title": "Fix: Bring the presentation module under its stack",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1723",
    "claimed": true,
+   "blocked_by": []
+  },
+  {
+   "number": 1725,
+   "title": "Fix: Keep a captured quad whole across a flush",
+   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1725",
+   "claimed": false,
    "blocked_by": []
   }
  ]

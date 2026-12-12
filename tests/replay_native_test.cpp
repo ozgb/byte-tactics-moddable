@@ -323,6 +323,7 @@ void Fatal(const char* file, int call, const char* what, const char* text)
 ReplayKnown g_known;
 bool g_core;
 bool g_loading;
+bool g_loadSeen;
 bool g_coreFault;
 bool g_coreNoSeal;
 bool g_coreDropped;
@@ -3699,6 +3700,7 @@ void ResetBlock()
         ReplayWasmUseSeam();
     strcpy(g_extTdf, "tdf");
     g_known.Reset();
+    g_loadSeen = false;
     g_objects.Reset();
     g_captureUsed = 0;
     g_captureArena = (unsigned char*)SimAlloc(CAPTURE_ARENA_BYTES);
@@ -4030,7 +4032,9 @@ void CompareObject(const ReplayReach* reach, unsigned at, unsigned kind, void* o
         ReplayFormatObjectField(f, object, g_objects, false, value);
         HashText(value.Data());
         const char* known = g_known.Get(lookup);
-        if (known == nullptr)
+        if (known == nullptr && g_loadSeen && f.kind != RK_BLOB && ReplayFieldBytesZero(f, object))
+            g_known.Set(lookup, value.Data());
+        else if (known == nullptr)
             Diff(key.Data(), "no value", value.Data());
         else if (strcmp(known, value.Data()) != 0)
             Diff(key.Data(), known, value.Data());
@@ -4359,6 +4363,8 @@ void ReplayCall(const char* file, Outcome& out)
     if (sets == nullptr)
         Fatal(file, g_callIndex, "unknown slot", slotText);
     sets = SetsOfKind(sets);
+    if (sets->load != 0)
+        g_loadSeen = true;
     bool applied = sets->load != 0 && !(ReplayWasmActive() && ReplayWasmExports(g_subsystem, slotText));
     if (sets->load != 0)
         CheckGameFiles(file, slotText, applied);

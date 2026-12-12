@@ -604,6 +604,58 @@ void CallFreed(const void* p)
     }
 }
 
+struct FreshBlock {
+    const unsigned char* first;
+    unsigned bytes;
+};
+
+FreshBlock* s_fresh;
+unsigned s_freshCount;
+unsigned s_freshCapacity;
+
+bool FreshBlockHolds(const void* object)
+{
+    for (unsigned i = 0; i < s_freshCount; i++) {
+        if ((const unsigned char*)object >= s_fresh[i].first && (const unsigned char*)object < s_fresh[i].first + s_fresh[i].bytes)
+            return true;
+    }
+    return false;
+}
+
+void NoteFreshBlock(const ReplayImport& c)
+{
+    if (!s_loadOpen)
+        return;
+    if (c.id == RI_SIM_FREE) {
+        for (unsigned i = 0; i < s_freshCount; i++) {
+            if (s_fresh[i].first == c.args[0].v.p)
+                s_fresh[i] = s_fresh[--s_freshCount];
+        }
+        return;
+    }
+    bool alloc = c.id == RI_SIM_ALLOC || c.id == RI_SIM_ALLOC_TAGGED || c.id == RI_SIM_CAPTURE_ALLOC;
+    if ((!alloc && c.id != RI_SIM_REALLOC) || c.result.kind != 1 || c.result.v.p == nullptr)
+        return;
+    unsigned size = (unsigned)c.args[c.id == RI_SIM_ALLOC_TAGGED ? 1 : c.id == RI_SIM_REALLOC ? 1 : 0].v.i;
+    if (c.id == RI_SIM_REALLOC) {
+        for (unsigned i = 0; i < s_freshCount; i++) {
+            if (s_fresh[i].first == c.args[0].v.p)
+                s_fresh[i] = s_fresh[--s_freshCount];
+        }
+    }
+    if (s_freshCount == s_freshCapacity) {
+        unsigned wanted = s_freshCapacity == 0 ? 64 : s_freshCapacity * 2;
+        FreshBlock* grown = (FreshBlock*)realloc((void*)s_fresh, wanted * sizeof(FreshBlock));
+        if (grown == nullptr)
+            abort();
+        s_fresh = grown;
+        s_freshCapacity = wanted;
+    }
+    s_fresh[s_freshCount].first = (const unsigned char*)c.result.v.p;
+    s_fresh[s_freshCount].bytes = size;
+    s_freshCount++;
+}
+
 bool InCallBlock(const unsigned char* object)
 {
     for (unsigned i = 0; i < s_callBlockCount; i++) {
@@ -734,6 +786,7 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
 
 void ImportServiceObjects(ReplayText& t, const ReplayImport& c)
 {
+    NoteFreshBlock(c);
     if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges)
         return;
     if (c.id == RI_SIM_FREE) {
@@ -800,6 +853,8 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     const ReplaySlotSets& sets = SetsOfKind(slot, kind);
     LoadFilesClear();
     s_loadOpen = sets.load != 0;
+    s_freshCount = 0;
+    g_replayFreshBlock = FreshBlockHolds;
     MarkRng();
     CaptureSet(sets.reads, sets.readCount, 'r');
     CaptureObjectSet(sets, true);

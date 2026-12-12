@@ -1797,6 +1797,12 @@ service with `load_quiet` and no `load_run` (the replayer's own run of it, as `G
 annotation names `import_fields`, and then only for those fields. The units load walked every unit type after each of about 3,000 imports (`LoadUnitTypes` hung for 612 s at tick 0); a module's own writes to
 the types are the `w` lines of the call, and its imports of a load change no state of its own.
 
+**Blocks the call allocates.** A block that a load slot allocates through `SimAlloc`, `SimAllocTagged`, `SimRealloc` or the capture allocation starts zeroed in the replayer, so the recorder writes
+no `w` line for a field of an object in such a block that is still zero when the call ends (`Cell#N`, `Feature#N`, `Player#N`), and its known value is that zero: a later call writes nothing for it while it stays 0. An array
+behind such a block is written sparsely, as a region is: the head line (`w Player#0.explored [5712]`) and only the lines that hold a non-zero byte. A tick call is written as before. The replayer
+takes a field with no recorded value as equal when its bytes are zero, once a recording has a load call, so a module that leaves the field zero is judged equal and one that writes a value there is not.
+The measured load calls of the retail game directory, before and after: `features/console-features` 7,538,125 to 252,173 bytes, `weapons/console-features` 16,250,687 to 715,822, `players/console-iwin` `InitPlayers` 34,745 to 11,277.
+
 **The file line.** Each file that a load slot reads is a file line, in the order of its first use, one for each distinct name the call touched:
 
 ```

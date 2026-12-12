@@ -355,6 +355,17 @@ void __stdcall RecFeaturesNopAfterFeatureEnum()
     }
 }
 
+void __stdcall RecFeaturesResolveFeatureLinks()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_RESOLVEFEATURELINKS, SUB_FEATURES, roots);
+    if (scope.Open()) {
+    }
+    s_inner_features->ResolveFeatureLinks();
+    if (scope.Open()) {
+    }
+}
+
 unsigned short __stdcall RecFeaturesGetCellFeature(Cell* a0)
 {
     ReplayRoots roots;
@@ -369,6 +380,29 @@ unsigned short __stdcall RecFeaturesGetCellFeature(Cell* a0)
         ImportObject(line, ROK_CELL, a0);
     }
     unsigned short result = s_inner_features->GetCellFeature(a0);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
+}
+
+unsigned short __stdcall RecFeaturesFindOrLoadFeatureType(const char* a0)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_FINDORLOADFEATURETYPE, SUB_FEATURES, roots);
+    if (scope.Open()) {
+        ArgValue(s_call, "name", (const char*)a0);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.FindOrLoadFeatureType");
+        ImportValue(line, (const char*)a0);
+    }
+    unsigned short result = s_inner_features->FindOrLoadFeatureType(a0);
     if (scope.Import()) {
         ImportResult(line, result);
         FinishImport(line, roots);
@@ -1449,6 +1483,28 @@ void __stdcall RecLosRadarExpireEyeballs()
     if (scope.Open()) {
     }
     s_inner_los_radar->ExpireEyeballs();
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecLosRadarLoadTntMap()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_LOS_RADAR_LOADTNTMAP, SUB_LOS_RADAR, roots);
+    if (scope.Open()) {
+    }
+    s_inner_los_radar->LoadTntMap();
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecLosRadarInitRadar()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_LOS_RADAR_INITRADAR, SUB_LOS_RADAR, roots);
+    if (scope.Open()) {
+    }
+    s_inner_los_radar->InitRadar();
     if (scope.Open()) {
     }
 }
@@ -5090,27 +5146,60 @@ void __stdcall RecNetworkSendUnitStates(Player* a0)
     }
 }
 
-unsigned short __stdcall RecFeaturesFindOrLoadFeatureType(const char* a0)
+void __stdcall RecFeaturesInitFeatureAnimPool(TntInfo* a0)
 {
     ReplayRoots roots;
-    SlotScope scope(RSL_FEATURES_FINDORLOADFEATURETYPE, SUB_FEATURES, roots, false);
+    SlotScope scope(RSL_FEATURES_INITFEATUREANIMPOOL, SUB_FEATURES, roots, false);
     if (scope.Open()) {
-        ArgValue(s_call, "name", (const char*)a0);
+        ArgValueStruct(s_call, "a", "info", ROK_TNTINFO, a0);
     }
     ReplayText line;
     if (scope.Import()) {
-        line.Add("  i features.FindOrLoadFeatureType");
-        ImportValue(line, (const char*)a0);
+        line.Add("  i features.InitFeatureAnimPool");
+        ImportValueStruct(line, ROK_TNTINFO, a0);
     }
-    unsigned short result = s_inner_features->FindOrLoadFeatureType(a0);
+    s_inner_features->InitFeatureAnimPool(a0);
     if (scope.Import()) {
-        ImportResult(line, result);
         FinishImport(line, roots);
     }
     if (scope.Open()) {
-        ArgValue(s_tail, "result", result, "o");
     }
-    return result;
+}
+
+void __stdcall RecFeaturesPlaceMissionFeatures()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_PLACEMISSIONFEATURES, SUB_FEATURES, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.PlaceMissionFeatures");
+    }
+    s_inner_features->PlaceMissionFeatures();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
+}
+
+void __stdcall RecFeaturesStampFeatureMetal()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_STAMPFEATUREMETAL, SUB_FEATURES, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.StampFeatureMetal");
+    }
+    s_inner_features->StampFeatureMetal();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
 }
 
 void __stdcall RecAiLoadProfiles()
@@ -5187,6 +5276,24 @@ int __stdcall RecMapUnitsInRange(const Vec3* a0, int a1, int a2, unsigned short*
         ArgValue(s_tail, "result", result, "o");
     }
     return result;
+}
+
+void __stdcall RecMapAllocateBuckets()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_MAP_ALLOCATEBUCKETS, SUB_MAP, roots, false);
+    if (scope.Open()) {
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i map.AllocateBuckets");
+    }
+    s_inner_map->AllocateBuckets();
+    if (scope.Import()) {
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+    }
 }
 
 void __stdcall RecScriptsGetNanoPiecePosition(Unit* a0, Vec3* a1)
@@ -6216,6 +6323,8 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_SCRIPTS_OBJECTSTATESIZE)
             return true;
+        if (slot == RSL_WEAPONS_FINDWEAPONBYNAME)
+            return true;
         return false;
     case SUB_AI:
         if (slot == RSL_ORDERS_GETORDERTYPE)
@@ -6329,6 +6438,18 @@ bool IsImportOf(unsigned owner, unsigned slot)
         if (slot == RSL_MAP_GETGROUNDHEIGHT)
             return true;
         if (slot == RSL_MAP_UNITSINRANGE)
+            return true;
+        if (slot == RSL_MISSION_GETMISSIONPARAMS)
+            return true;
+        if (slot == RSL_MISSION_GETNAMESLOT)
+            return true;
+        if (slot == RSL_MAP_ALLOCATEBUCKETS)
+            return true;
+        if (slot == RSL_FEATURES_INITFEATUREANIMPOOL)
+            return true;
+        if (slot == RSL_FEATURES_PLACEMISSIONFEATURES)
+            return true;
+        if (slot == RSL_FEATURES_STAMPFEATUREMETAL)
             return true;
         return false;
     case SUB_ORDERS:
@@ -6685,8 +6806,12 @@ void HookSeams(const bool* on)
         s_rec_features.FreeFeatureFileList = RecFeaturesFreeFeatureFileList;
     if (on[SUB_FEATURES])
         s_rec_features.NopAfterFeatureEnum = RecFeaturesNopAfterFeatureEnum;
+    if (on[SUB_FEATURES])
+        s_rec_features.ResolveFeatureLinks = RecFeaturesResolveFeatureLinks;
     if (on[SUB_FEATURES] || on[SUB_ORDERS] || on[SUB_MAP])
         s_rec_features.GetCellFeature = RecFeaturesGetCellFeature;
+    if (on[SUB_FEATURES] || on[SUB_UNITS])
+        s_rec_features.FindOrLoadFeatureType = RecFeaturesFindOrLoadFeatureType;
     if (on[SUB_FEATURES] || on[SUB_WEAPONS])
         s_rec_features.GetFootprintCentre = RecFeaturesGetFootprintCentre;
     if (on[SUB_FEATURES])
@@ -6751,7 +6876,7 @@ void HookSeams(const bool* on)
         s_rec_weapons.UpdateExplosions = RecWeaponsUpdateExplosions;
     if (on[SUB_WEAPONS] || on[SUB_UNITS])
         s_rec_weapons.UpdateUnitWeapons = RecWeaponsUpdateUnitWeapons;
-    if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS] || on[SUB_UNITS])
+    if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS] || on[SUB_FEATURES] || on[SUB_UNITS])
         s_rec_weapons.FindWeaponByName = RecWeaponsFindWeaponByName;
     if (on[SUB_WEAPONS] || on[SUB_TARGETING] || on[SUB_ORDERS])
         s_rec_weapons.GetWeaponRange = RecWeaponsGetWeaponRange;
@@ -6805,6 +6930,10 @@ void HookSeams(const bool* on)
         s_rec_los_radar.RecordRadarMapped = RecLosRadarRecordRadarMapped;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.ExpireEyeballs = RecLosRadarExpireEyeballs;
+    if (on[SUB_LOS_RADAR])
+        s_rec_los_radar.LoadTntMap = RecLosRadarLoadTntMap;
+    if (on[SUB_LOS_RADAR])
+        s_rec_los_radar.InitRadar = RecLosRadarInitRadar;
     if (on[SUB_LOS_RADAR] || on[SUB_TARGETING] || on[SUB_ORDERS])
         s_rec_los_radar.GetVisibleEnemiesInRadius = RecLosRadarGetVisibleEnemiesInRadius;
     if (on[SUB_LOS_RADAR])
@@ -7003,7 +7132,7 @@ void HookSeams(const bool* on)
         s_rec_movement.UnitTarget = RecMovementUnitTarget;
     if (on[SUB_MISSION] || on[SUB_FEATURES] || on[SUB_AI] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
         s_rec_mission.GetGameType = RecMissionGetGameType;
-    if (on[SUB_MISSION] || on[SUB_AI])
+    if (on[SUB_MISSION] || on[SUB_AI] || on[SUB_LOS_RADAR])
         s_rec_mission.GetNameSlot = RecMissionGetNameSlot;
     if (on[SUB_MISSION])
         s_rec_mission.GetMissionIndex = RecMissionGetMissionIndex;
@@ -7015,7 +7144,7 @@ void HookSeams(const bool* on)
         s_rec_mission.CountStartPositions = RecMissionCountStartPositions;
     if (on[SUB_MISSION])
         s_rec_mission.HasMissionName = RecMissionHasMissionName;
-    if (on[SUB_MISSION] || on[SUB_AI] || on[SUB_WEAPONS] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
+    if (on[SUB_MISSION] || on[SUB_AI] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
         s_rec_mission.GetMissionParams = RecMissionGetMissionParams;
     if (on[SUB_MISSION])
         s_rec_mission.CountMissionUnits = RecMissionCountMissionUnits;
@@ -7185,14 +7314,20 @@ void HookSeams(const bool* on)
         s_rec_network.BroadcastPlayerEconomy = RecNetworkBroadcastPlayerEconomy;
     if (on[SUB_NETWORK] || on[SUB_UNITS])
         s_rec_network.SendUnitStates = RecNetworkSendUnitStates;
-    if (on[SUB_UNITS])
-        s_rec_features.FindOrLoadFeatureType = RecFeaturesFindOrLoadFeatureType;
+    if (on[SUB_LOS_RADAR])
+        s_rec_features.InitFeatureAnimPool = RecFeaturesInitFeatureAnimPool;
+    if (on[SUB_LOS_RADAR])
+        s_rec_features.PlaceMissionFeatures = RecFeaturesPlaceMissionFeatures;
+    if (on[SUB_LOS_RADAR])
+        s_rec_features.StampFeatureMetal = RecFeaturesStampFeatureMetal;
     if (on[SUB_PLAYERS])
         s_rec_ai.LoadProfiles = RecAiLoadProfiles;
     if (on[SUB_ORDERS] || on[SUB_MOVEMENT])
         s_rec_units.LoadUnit = RecUnitsLoadUnit;
     if (on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_PLAYERS])
         s_rec_map.UnitsInRange = RecMapUnitsInRange;
+    if (on[SUB_LOS_RADAR])
+        s_rec_map.AllocateBuckets = RecMapAllocateBuckets;
     if (on[SUB_ORDERS])
         s_rec_scripts.GetNanoPiecePosition = RecScriptsGetNanoPiecePosition;
     if (on[SUB_WEAPONS])
@@ -7209,7 +7344,7 @@ void HookSeams(const bool* on)
         s_rec_movement.ApplyPathEvent = RecMovementApplyPathEvent;
     if (on[SUB_ORDERS])
         s_rec_movement.LoadTarget = RecMovementLoadTarget;
-    if (on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
+    if (on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_ORDERS] || on[SUB_UNITS] || on[SUB_PLAYERS])
         HookLoadFiles(s_rec_files);
     g_seams.wind_meteors = &s_rec_wind_meteors;
     g_seams.economy = &s_rec_economy;

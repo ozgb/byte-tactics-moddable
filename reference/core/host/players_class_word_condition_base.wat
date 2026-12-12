@@ -31,4 +31,5 @@
   (func (export "UpdatePlayersFinish"))
   (func (export "RegionSize") (param i32) (result i32) (i32.const 0))
   (func (export "Init") (param i32 i32 i32))
-  (func (export "Shutdown") (result i32) (i32.const 0)))
+  (func (export "Shutdown") (result i32) (i32.const 0))
+  (func (export "InitPlayers")))

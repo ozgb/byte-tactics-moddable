@@ -33,9 +33,21 @@ struct FaceSlot {
     unsigned offset;
 };
 
+struct Allocation {
+    unsigned offset;
+    unsigned size;
+    unsigned hash;
+};
+
 FaceSlot* s_faces;
 unsigned s_faceCount;
 unsigned s_faceCapacity;
+
+Allocation* s_allocations;
+unsigned s_allocationCount;
+unsigned s_allocationCapacity;
+unsigned s_allocationsSealed;
+int s_loadDepth;
 
 unsigned char* s_region;
 unsigned s_base;
@@ -325,13 +337,16 @@ void __cdecl LoadDataAttach(unsigned char* native, unsigned base, unsigned size,
     s_fatal = fatal;
     s_bump = 0;
     s_classWordsSize = 0;
+    s_allocationCount = 0;
+    s_allocationsSealed = 0;
+    s_loadDepth = 0;
 }
 
 void __cdecl LoadDataWriteClassWords(const unsigned* words, unsigned count)
 {
     Locked locked;
     unsigned size = (count * 4 + 7) & ~7u;
-    if (s_region == nullptr || s_mappedCount > 0 || s_classWordsSize > 0)
+    if (s_region == nullptr || s_mappedCount > 0 || s_allocationCount > 0 || s_classWordsSize > 0)
         Fatal("load_data: the class words come first in the region");
     if (count > s_size / 4 || size > s_size)
         Fatal("load_data: the region is full");
@@ -388,7 +403,10 @@ void __cdecl LoadDataUnregister(const void* buffer)
         s_mapped[mapIndex].live = 0;
         while (s_mappedCount > 0 && !s_mapped[s_mappedCount - 1].live) {
             s_mappedCount--;
-            s_bump = s_mapped[s_mappedCount].linear - s_base;
+            const Mapped& gone = s_mapped[s_mappedCount];
+            unsigned start = gone.linear - s_base;
+            if (start + ((gone.size + 7) & ~7u) == s_bump)
+                s_bump = start;
         }
     }
     memmove(s_registered + at, s_registered + at + 1, (s_registeredCount - at - 1) * sizeof(Registered));
@@ -544,9 +562,53 @@ void __cdecl LoadDataCheck(unsigned tick)
         if (m.live && HashBytes(s_region + (m.linear - s_base), (m.size + 7) & ~7u) != m.hash)
             changed = true;
     }
+    for (unsigned i = 0; i < s_allocationsSealed && !changed; i++) {
+        const Allocation& a = s_allocations[i];
+        if (HashBytes(s_region + a.offset, a.size) != a.hash)
+            changed = true;
+    }
     if (changed) {
         char text[100];
         sprintf(text, "load_data: the load data changed at tick %u", tick);
         Fatal(text);
     }
+}
+
+void __cdecl LoadDataBegin(void)
+{
+    Locked locked;
+    s_loadDepth++;
+}
+
+void __cdecl LoadDataEnd(void)
+{
+    Locked locked;
+    if (s_loadDepth == 0)
+        return;
+    s_loadDepth--;
+    if (s_loadDepth > 0 || s_region == nullptr)
+        return;
+    for (unsigned i = 0; i < s_allocationCount; i++)
+        s_allocations[i].hash = HashBytes(s_region + s_allocations[i].offset, s_allocations[i].size);
+    s_allocationsSealed = s_allocationCount;
+}
+
+unsigned __cdecl LoadDataAlloc(unsigned size)
+{
+    Locked locked;
+    if (s_region == nullptr || s_loadDepth == 0)
+        Fatal("load_data: LoadAlloc outside a load");
+    unsigned long long rounded = ((unsigned long long)size + 7) & ~7ull;
+    if (rounded == 0)
+        rounded = 8;
+    if (rounded > s_size || s_bump > s_size - rounded)
+        Fatal("load_data: the region is full");
+    Grow((void**)&s_allocations, &s_allocationCapacity, s_allocationCount, sizeof(Allocation));
+    Allocation& a = s_allocations[s_allocationCount++];
+    a.offset = s_bump;
+    a.size = (unsigned)rounded;
+    a.hash = 0;
+    memset(s_region + s_bump, 0, (size_t)rounded);
+    s_bump += (unsigned)rounded;
+    return s_base + a.offset;
 }

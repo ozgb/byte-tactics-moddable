@@ -177,6 +177,7 @@ unsigned int __cdecl GetTicks();
 #include "../../interfaces/seams.h"
 #include "los_radar_events.h"
 #include "../state/sim_globals.h"
+#include "../state/load_data.h"
 int __stdcall PointInRect(Rect* r, int x, int y);
 
 inline void __stdcall ApplyMissionOptionFlags(MissionOptionFlags* s)
@@ -290,6 +291,7 @@ void __cdecl LoadMatch(void*)
     }
     MatchSetupBegin(setup);
 
+    LoadDataBegin();
     LoadBattleAssets();
 
     if (g_seams.mission->GetGameType() != 1) {
@@ -430,6 +432,7 @@ tail:
     BroadcastPlayerInfo();
     UpdateNetGameInfo();
     g_seams.players->UpdatePlayersOnStream(RAND_STREAM_LOAD);
+    LoadDataEnd();
     g_seams.players->InitPlayerResources();
 
     HapiBank* mission = ((HapiBank*)g_game->pendingSaveStore);

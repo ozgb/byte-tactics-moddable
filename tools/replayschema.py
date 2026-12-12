@@ -72,6 +72,45 @@ FORMAT = 2
 RNG_FIELDS = ["rng.main", "rng.load", "rng.seed"]
 RNG_CALLS = {"GameRand", "RandomInt"}
 SIZES = {"i32": 4, "u32": 4, "u16": 2, "f32": 4, "u8": 1, "i16": 2, "f64": 8}
+
+
+def elem_size(elem) -> int:
+    """The size in bytes of an `elem` of a byte buffer: a key of SIZES, or a number of bytes (a struct of a fixed size)."""
+    return elem if isinstance(elem, int) else SIZES[elem]
+
+
+def valid_elem(elem) -> bool:
+    return elem in SIZES if isinstance(elem, str) else isinstance(elem, int) and not isinstance(elem, bool) and elem > 0
+
+
+LOAD_RUNS = {
+    'GameRand': [
+        'return bx_rand(SimRandStream(stream));',
+    ],
+    'RandomInt': [
+        'if (range < 2)',
+        '    return 0;',
+        'unsigned int seed = *SeedWord();',
+        'unsigned int q = seed / 127773;',
+        'unsigned int correction = (q << 31) - seed / 127773;',
+        'seed = seed * 16807 - correction;',
+        'if ((int)seed <= 0)',
+        '    seed += 2147483647;',
+        '*SeedWord() = seed;',
+        'return (int)(seed % range);',
+    ],
+    'ComputeChecksum': [
+        'unsigned char a = 0, b = 0, c = 0, d = 0;',
+        'for (int i = 0; i < len; i++) {',
+        '    a += data[i];',
+        '    b ^= data[i];',
+        '    c += i ^ data[i];',
+        '    d ^= i + data[i];',
+        '}',
+        'return (d << 24) | (c << 16) | (b << 8) | a;',
+    ],
+}
+
 BLOCK_KINDS = {"field_read": "r", "field_write": "w", "global_read": "r", "global_write": "w", "global_maybe_written": "rw"}
 OBJECT_KINDS = {"field_read": "r", "field_write": "w", "field_maybe_written": "rw"}
 FIELD_KINDS = {"i32": "I32", "u32": "U32", "u16": "U16", "i16": "I16", "f32": "F32", "point16": "POINT16", "string": "STRING",
@@ -1509,7 +1548,7 @@ def vector_type(ctype: str) -> str:
 
 def length_parts(a: dict, i: int) -> tuple[list[str], str]:
     """The statements and the C++ expression of the byte length of argument i: another argument, or a path through Game, times `elem`."""
-    scale = SIZES[a["elem"]] if a.get("elem") else 1
+    scale = elem_size(a["elem"]) if a.get("elem") else 1
     if not STATE_PATH.match(str(a["length"])):
         base = "a%d" % a["lengthIndex"]
         return [], base if scale == 1 else "(%s * %d)" % (base, scale)
@@ -1710,10 +1749,10 @@ def check_length(where: str, a: dict, label: str, args: list[dict], errors: list
         errors.append("%s: %s needs a `length` that names another argument or a path through Game" % (where, label))
     elif args[names.index(length)]["type"] not in INTEGER_ARGS:
         errors.append("%s: the length %s of %s is no integer" % (where, length, a["name"]))
-    if "elem" in a and a["elem"] not in SIZES:
-        errors.append("%s: the `elem` of %s is one of %s" % (where, label, ", ".join(sorted(SIZES))))
-    if "resultElem" in a and (a["mode"] != "bytes-out" or a["resultElem"] not in SIZES):
-        errors.append("%s: `resultElem` of %s is on a bytes-out argument and is one of %s" % (where, label, ", ".join(sorted(SIZES))))
+    if "elem" in a and not valid_elem(a["elem"]):
+        errors.append("%s: the `elem` of %s is one of %s, or a number of bytes" % (where, label, ", ".join(sorted(SIZES))))
+    if "resultElem" in a and (a["mode"] != "bytes-out" or not valid_elem(a["resultElem"])):
+        errors.append("%s: `resultElem` of %s is on a bytes-out argument and is one of %s, or a number of bytes" % (where, label, ", ".join(sorted(SIZES))))
 
 
 def check_event_extras(where: str, label: str, a: dict, table: dict, kinds: dict) -> list[str]:
@@ -2274,10 +2313,14 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                     errors.append("%s.%s: `record` is only ever false" % (sub, s["name"]))
                 elif not note.get("reason"):
                     errors.append("%s.%s is not recorded and has no `reason`" % (sub, s["name"]))
+                elif "load" in note:
+                    errors.append("%s.%s is not recorded and has `load`: a load slot is a recorded slot" % (sub, s["name"]))
                 else:
                     unrecorded[s["name"]] = {"reason": note["reason"], "native": note.get("native", s["name"])}
                     if "%s.%s" % (sub, s["name"]) not in imported_any:
                         continue
+            if "load" in note and note["load"] is not True:
+                errors.append("%s.%s: `load` is only ever true" % (sub, s["name"]))
             skipped = s["name"] in unrecorded
             phase = None if skipped else note.get("phase")
             if phase is not None:
@@ -2456,6 +2499,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
             }
             if "playsAs" in note:
                 entry["playsAs"] = note["playsAs"]
+            if note.get("load") is True and not skipped:
+                entry["load"] = True
             if note.get("nested") is True:
                 entry["nested"] = True
             if phase is not None:
@@ -3027,8 +3072,8 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         r, w = ref("Reads", s["reads"]), ref("Writes", s["writes"])
         ro, wo = ref("ObjReads", s["objectReads"]), ref("ObjWrites", s["objectWrites"])
         every = ref("AllOf", s["allOf"])
-        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ""
-        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %s, %d, %s, %d%s },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], wo[0], wo[1], every[0], every[1], by_id))
+        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ", nullptr, 0"
+        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %s, %d, %s, %d%s, %d },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], wo[0], wo[1], every[0], every[1], by_id, int(bool(s.get("load")))))
     L += ["};", "static const unsigned kReplaySlotCount = RSL_COUNT;", ""]
     kinded = [(sub, slot, s, k) for sub, slot, s in slot_table(subsystems) for k in s.get("kindWrites", [])]
     L.append("static const ReplaySlotSets kReplayKindSlots[] = {")
@@ -3040,8 +3085,8 @@ def schema_body(ann: dict, model: dict, guard: str) -> str:
         r, w = ref("Reads", s["reads"]), ref("Writes", s["writes"])
         ro = ref("ObjReads", s["objectReads"])
         every = ref("AllOf", s["allOf"])
-        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ""
-        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %sObjWrites%d, %d, %s, %d%s },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], base, k["value"], len(k["objectWrites"]), every[0], every[1], by_id))
+        by_id = ", %s, %d" % ref("IdReach", s["byId"]) if s.get("byId") else ", nullptr, 0"
+        L.append('    { "%s", SUB_%s, %s, %d, %s, %d, %s, %d, %sObjWrites%d, %d, %s, %d%s, %d },' % (slot, upper(sub), r[0], r[1], w[0], w[1], ro[0], ro[1], base, k["value"], len(k["objectWrites"]), every[0], every[1], by_id, int(bool(s.get("load")))))
     if not kinded:
         L.append("    { nullptr },")
     L += ["};", "", "static const ReplayKindSets kReplayKindSets[] = {"]
@@ -3143,6 +3188,10 @@ def render_hooks(ann: dict, model: dict) -> str:
             owners.append("any")
         L.append("    if (%s)" % " || ".join(owners))
         L.append("        s_rec_%s.%s = Rec%s%s;" % (sub, slot, camel(sub), slot))
+    loaders = [sub for sub, spec in subsystems.items() if any(s.get("load") for s in spec["slots"].values())]
+    if loaders:
+        L.append("    if (%s)" % " || ".join("on[SUB_%s]" % upper(sub) for sub in loaders))
+        L.append("        HookLoadFiles(s_rec_files);")
     for sub, spec in subsystems.items():
         if not spec.get("world"):
             L.append("    g_seams.%s = &s_rec_%s;" % (sub, sub))
@@ -3169,7 +3218,7 @@ def render_hooks(ann: dict, model: dict) -> str:
     for sub, region in always:
         L.append("    if (slot == RSL_%s_%s || slot == RSL_%s_%s)" % (upper(sub), upper(region["size"]), upper(sub), upper(region["init"])))
         L.append("        return true;")
-    L += ["    return false;", "}", ""]
+    L += ["    return slot < kReplaySlotCount && kReplaySlots[slot].load != 0;", "}", ""]
     phased = [sub for sub, spec in subsystems.items() if not spec.get("world") and any(s.get("phase") for s in spec["slots"].values())]
     L.append("bool HasPhaseSlot(unsigned sub)")
     L.append("{")
@@ -3278,6 +3327,8 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
         L.append("    SlotScope scope(%s, SUB_%s, roots, true, a%d != nullptr && a%d >= sizeof(*a%d) ? (int)a%d->kind : -1);" % (rid, upper(sub), kinded, a["sizeIndex"], kinded, kinded))
     elif s.get("phase") and not unrecorded:
         L.append("    SlotScope scope(%s, SUB_%s, roots, RecordsPhase(SUB_%s));" % (rid, upper(sub), upper(sub)))
+    elif s.get("load") and not unrecorded:
+        L.append("    SlotScope scope(%s, SUB_%s, roots, RecordsLoad(SUB_%s));" % (rid, upper(sub), upper(sub)))
     else:
         L.append("    SlotScope scope(%s, SUB_%s, roots%s);" % (rid, upper(sub), ", false" if unrecorded else ""))
     for i, a in enumerate(s["args"]):
@@ -3347,7 +3398,7 @@ def wrapper(sub: str, spec: dict, slot: str, s: dict, objects: dict, is_import: 
                 decl, count, most, size = view["args"][i]["parts"]
                 L.append('        { %s ImportOutBytes(line, "%s", a%d, %s * %d, %s * %d); }' % (" ".join(decl), a["line"], i, count, size, most, size))
             elif a["mode"] == "bytes-out":
-                L.append('        ImportOutBytes(line, "%s", a%d, (int)result%s, %s);' % (a["line"], i, " * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "", length_parts(a, i)[1]))
+                L.append('        ImportOutBytes(line, "%s", a%d, (int)result%s, %s);' % (a["line"], i, " * %d" % elem_size(a["resultElem"]) if a.get("resultElem") else "", length_parts(a, i)[1]))
                 if "idsOf" in a:
                     L.append('        ImportOutUnitIds(line, a%d, (int)result, a%d, SUB_%s, kReplayReachFields + %d, %d);' % (i, a["lengthIndex"], upper(a["importer"]), a["reachFirst"], a["reachCount"]))
             elif is_scalar_out(a):
@@ -3547,7 +3598,7 @@ def arg_out(a: dict, i: int, phase: str, objects: dict, slot: bool = False) -> l
         if phase == "i":
             return ["ImportPending(line);"]
         if phase == "o":
-            count = "(int)result" + (" * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "")
+            count = "(int)result" + (" * %d" % elem_size(a["resultElem"]) if a.get("resultElem") else "")
             return ['ArgOutBytes(s_tail, "%s", %s, %s, %s);' % (line, var, count, length_parts(a, i)[1])]
     elif mode == "scratch":
         if phase == "i":
@@ -3957,12 +4008,12 @@ def runner(sub: str, slot: str, s: dict, target: str | None = None) -> list[str]
         elif m == "bytes-out":
             g = "g_bytes_%s_%s_%d" % (sub, slot, i)
             size = s["args"][a["lengthIndex"]]
-            scale = " * %d" % SIZES[a["elem"]] if a.get("elem") else ""
+            scale = " * %d" % elem_size(a["elem"]) if a.get("elem") else ""
             head += ["unsigned char* %s;" % g, "int %s_length;" % g]
             L.append('    %s_length = ArgScalar<int>("%s")%s;' % (g, size["line"], scale))
             L.append("    free(%s);\n    %s = (unsigned char*)calloc(%s_length > 0 ? %s_length : 1, 1);" % (g, g, g, g))
             closing.append(line + " ")
-            after.append('    CompareBytes("%s", %s, (int)g_result_%s_%s%s, %s_length);' % (line, g, sub, slot, " * %d" % SIZES[a["resultElem"]] if a.get("resultElem") else "", g))
+            after.append('    CompareBytes("%s", %s, (int)g_result_%s_%s%s, %s_length);' % (line, g, sub, slot, " * %d" % elem_size(a["resultElem"]) if a.get("resultElem") else "", g))
             call.append("(%s)%s" % (t, g))
         elif m == "units-buffer":
             g = "g_units_%s_%s_%d" % (sub, slot, i)
@@ -4184,6 +4235,8 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
     L += ["    %s," % s["id"] for s in services]
     L += ["    RI_COUNT", "};", "", "static const char* const kReplayImportNames[RI_COUNT] = {"]
     L += ['    "services.%s",' % s["name"] for s in services]
+    L += ["};", "", "static const bool kReplayImportLoadQuiet[RI_COUNT] = {"]
+    L += ["    %s," % ("true" if s.get("load_quiet") else "false") for s in services]
     L += ["};", "", "enum ReplayLoadId {"]
     L += ["    RL_%s," % upper(n) for n in (loads or {})]
     L += ["    RL_COUNT", "};", "", "#endif", ""]
@@ -4268,6 +4321,12 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
                 for f in a["reach"]:
                     if not any(x["name"] == f for x in kinds.get(a.get("kind"), {"fields": []})["fields"]):
                         errors.append("%s: the reach of %s names %s, which is no field of %s" % (where, a.get("param"), f, a.get("kind")))
+        if "load_quiet" in s and s["load_quiet"] is not True:
+            errors.append("%s: `load_quiet` is only ever true" % where)
+        if "load_run" in s and not s.get("load_quiet"):
+            errors.append("%s: `load_run` is the replayer's run of a service with `load_quiet`" % where)
+        if "load_run" in s and (s["load_run"] is not True or s["name"] not in LOAD_RUNS):
+            errors.append("%s: `load_run` is only ever true, and the generator holds the run of the service" % where)
         res = s.get("result")
         if res is not None and res not in SERVICE_RESULTS:
             errors.append("%s: the result %s is none of %s" % (where, res, ", ".join(sorted(SERVICE_RESULTS))))
@@ -4384,7 +4443,8 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
 def render_service_end(services: list[dict]) -> str:
     L = [GENERATED, "", "// included by replay.cpp after the helpers of the import lines", "",
          "void ReplayImportEnd(ReplayImport& c)", "{",
-         "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;", "    s_importCount++;",
+         "    bool quiet = s_loadOpen && kReplayImportLoadQuiet[c.id];", "    s_quiet.Clear();",
+         "    ReplayText& t = quiet ? s_quiet : s_call;", "    const ReplayArg* a = c.args;", "    s_importCount++;",
          "    unsigned lineStart = t.Size();", '    t.Add("  i ");', "    t.Add(kReplayImportNames[c.id]);", "    switch (c.id) {"]
     for s in services:
         L.append("    case %s:" % s["id"])
@@ -4487,7 +4547,7 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        t.AddString((const char*)a[%d].v.p);" % index[o["text"]])
         L.append("        break;")
         L.append("    }")
-    L += ["    }", "    ReplayText classChanges;", "    FlushClassChanges(classChanges);", "    t.Insert(lineStart, classChanges);", "    classChanges.Free();", "    ImportRng(t, c.id);", "    t.AddChar('\\n');", "    ImportServiceObjects(t, c);", "    ReplayCalls() = 1;", "}", ""]
+    L += ["    }", "    ReplayText classChanges;", "    FlushClassChanges(classChanges);", "    if (quiet)", "        s_call.AddText(classChanges);", "    else", "        t.Insert(lineStart, classChanges);", "    classChanges.Free();", "    ImportRng(t, c.id);", "    t.AddChar('\\n');", "    if (!quiet)", "        ImportServiceObjects(t, c);", "    ReplayCalls() = 1;", "}", ""]
     return "\n".join(L)
 
 
@@ -4601,6 +4661,10 @@ def render_service_answers(services: list[dict], linked: set[str] | None = None)
             short = declaration.split("(")[0].split()[-1]
             declaration = declaration.replace(short + "(", "%s::%s(" % (owner, short), 1)
         L += [declaration, "{"]
+        if s.get("load_quiet"):
+            L.append("    if (QuietInLoad(%s)) {" % s["id"])
+            L += indent(LOAD_RUNS[s["name"]] if s.get("load_run") else ['QuietMissing("services.%s");' % s["name"]], 8)
+            L.append("    }")
         L += indent(s.get("pre", []), 4)
         L += ["    ReplayText t;", "    StartImport(t, %s);" % s["id"]]
         L += indent(service_input_lines(s, "definition"), 4)
@@ -4611,7 +4675,10 @@ def render_service_answers(services: list[dict], linked: set[str] | None = None)
     for s in services:
         if s["name"] not in linked:
             continue
-        L += ["    case %s: {" % s["id"], "        ReplayText t;", "        StartImport(t, %s);" % s["id"]]
+        L += ["    case %s: {" % s["id"]]
+        if s.get("load_quiet"):
+            L += ["        if (QuietInLoad(%s))" % s["id"], "            return false;"]
+        L += ["        ReplayText t;", "        StartImport(t, %s);" % s["id"]]
         L += indent(service_input_lines(s, "answer"), 8)
         L.append("        const char* %s = Enter(t);" % ("result" if s.get("result") else "r"))
         L += indent(service_result_lines(s, "answer"), 8)

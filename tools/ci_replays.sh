@@ -133,6 +133,10 @@ if $runner "$bindir/replay_native_test.exe" "$logs/orders-air-moved-unit.txt" >/
 fi
 cp tests/wasm/fixtures/features_load_pointers.wasm "$bindir/"
 run replay_wasm_load_pointers replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/features_load_pointers.wasm" --no-budgets tests/wasm/fixtures/features_model_pointer.txt tests/wasm/fixtures/features_smoke_cursor.txt
+mkdir -p "$logs/load-slot-game-dir"
+cp tests/wasm/fixtures/weapons_alloc_array.wasm tests/wasm/fixtures/weapons_alloc_array_wrong.wasm "$bindir/"
+run replay_wasm_load_slot replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_alloc_array.wasm" --no-budgets tests/wasm/fixtures/weapons_alloc_array.txt
+run replay_wasm_load_slot_wrong replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_alloc_array_wrong.wasm" --no-budgets --expect 0 Game.projectileCount tests/wasm/fixtures/weapons_alloc_array.txt
 cp tests/wasm/fixtures/orders_self_publish.wasm "$bindir/"
 run replay_wasm_self_publish replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/orders_self_publish.wasm" --no-budgets tests/wasm/fixtures/orders_self_publish.txt
 cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"

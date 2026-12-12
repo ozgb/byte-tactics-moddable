@@ -651,6 +651,14 @@ void ReplayEnsureAllOfTables(const unsigned short* kinds, unsigned count, Replay
     }
 }
 
+void ReplayEnsureTablesOf(const unsigned short* kinds, unsigned count, ReplayAllocFn alloc)
+{
+    for (unsigned i = 0; i < count; i++) {
+        if (kReplayObjectKinds[kinds[i]].table != 0)
+            EnsureTable(kinds[i], alloc);
+    }
+}
+
 void* ReplayWeaponAt(int index)
 {
     return index >= 0 && index < 256 && g_game != nullptr ? &g_game->weapons[index] : nullptr;
@@ -732,7 +740,7 @@ void ArrayLine(ReplayText& out, char tag, const char* key, const char* head)
     out.Add(head);
 }
 
-void EmitArray(ReplayText& out, ReplayKnown& known, const char* key, const char* knownKey, char tag, const char* now, unsigned elem)
+void EmitArray(ReplayText& out, ReplayKnown& known, const char* key, const char* knownKey, char tag, const char* now, unsigned elem, bool fresh = false)
 {
     const char* old = known.Get(knownKey);
     if (old != nullptr && strcmp(old, now) == 0)
@@ -755,7 +763,7 @@ void EmitArray(ReplayText& out, ReplayKnown& known, const char* key, const char*
             ArrayLine(out, tag, key, head);
             out.AddChar('\n');
         }
-        bool sparse = strcmp(key, "region") == 0;
+        bool sparse = fresh || strcmp(key, "region") == 0;
         for (unsigned start = 0; start < count; start += perLine) {
             unsigned n = count - start < perLine ? count - start : perLine;
             if (sparse && strspn(hex + start * elem * 2, "0") >= n * elem * 2) {
@@ -2410,6 +2418,27 @@ void EmitCStrings(ReplayText& out, ReplayKnown& known, char tag, const char* key
 
 }
 
+ReplayFreshBlockFn& ReplayFreshBlockHook()
+{
+    static ReplayFreshBlockFn hook;
+    return hook;
+}
+
+bool ReplayFieldBytesZero(const ReplayObjectField& f, const void* object)
+{
+    const unsigned char* at = (const unsigned char*)object + f.offset;
+    for (unsigned i = 0; i < f.size; i++) {
+        if (at[i] != 0)
+            return false;
+    }
+    return f.size != 0;
+}
+
+static bool FreshAndZero(const ReplayObjectField& f, const void* object)
+{
+    return ReplayFreshBlockHook() != nullptr && ReplayFreshBlockHook()(object) && ReplayFieldBytesZero(f, object);
+}
+
 void ReplayEmitField(ReplayText& out, ReplayKnown& known, ReplayObjectTable& table, char tag, const char* key, const ReplayObjectField& f, const void* object, ReplayText& scratch)
 {
     if (f.kind == RK_REFS) {
@@ -2429,11 +2458,18 @@ void ReplayEmitField(ReplayText& out, ReplayKnown& known, ReplayObjectTable& tab
         return;
     }
     if (f.kind == RK_ARRAY) {
-        EmitArray(out, known, key, key, tag, scratch.Data(), kReplayArrays[f.array - 1].elem);
+        unsigned char* data;
+        unsigned count;
+        bool fresh = tag == 'w' && ReplayFreshBlockHook() != nullptr && ArrayData(f, object, &data, &count) && ReplayFreshBlockHook()(data);
+        EmitArray(out, known, key, key, tag, scratch.Data(), kReplayArrays[f.array - 1].elem, fresh);
         return;
     }
     if (f.kind == RK_VECTOR) {
         EmitVector(out, known, table, tag, key, f, object, scratch.Data());
+        return;
+    }
+    if (tag == 'w' && known.Get(key) == nullptr && FreshAndZero(f, object)) {
+        known.Set(key, scratch.Data());
         return;
     }
     if (known.Changed(key, scratch.Data())) {

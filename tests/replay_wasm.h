@@ -5,6 +5,7 @@ void ReplayWasmSelect(const char* wasmPath, const char* subsystem = nullptr);
 const char* ReplayWasmRefusal(const char* text);
 void ReplayWasmSetTrapHook(void (*hook)(const char* errorClass, const char* text));
 bool ReplayWasmActive();
+bool ReplayWasmExports(const char* subsystem, const char* slot);
 const char* ReplayWasmSubsystem();
 void ReplayWasmReload();
 void ReplayWasmUseSeam();

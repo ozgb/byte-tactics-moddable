@@ -300,6 +300,86 @@
   ]
  },
  {
+  "name": "load_alloc_in_load",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_in_load.txt",
+    "host/wind_meteors_load_alloc_in_load.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_in_load_tick_0",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_in_load_tick_0.txt",
+    "host/wind_meteors_load_alloc_in_load.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_outside_load",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_outside_load.txt",
+    "host/wind_meteors_load_alloc_outside_load.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_full",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_full.txt",
+    "host/wind_meteors_load_alloc_full.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_full_unsigned",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_full_unsigned.txt",
+    "host/wind_meteors_load_alloc_full_unsigned.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_full_after",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_full_after.txt",
+    "host/wind_meteors_load_alloc_full_after.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_data_written",
+  "calls": [
+   [
+    "replay",
+    "host/load_data_written.txt",
+    "host/wind_meteors_load_data_written.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_data_load_write",
+  "calls": [
+   [
+    "replay",
+    "host/load_data_load_write.txt",
+    "host/wind_meteors_load_data_load_write.wasm"
+   ]
+  ]
+ },
+ {
   "name": "gaf_frame_null_table",
   "calls": [
    [

@@ -527,7 +527,12 @@ GlueModule s_economyGlue = {&kEconomyDef};
 
 const char* const kFeaturesSlots[] = {
     "UpdateFeatures",
+    "LoadFeatureFileList",
+    "FreeFeatureFileList",
+    "NopAfterFeatureEnum",
+    "ResolveFeatureLinks",
     "GetCellFeature",
+    "FindOrLoadFeatureType",
     "GetFootprintCentre",
     "Apply",
     "Place",
@@ -538,8 +543,8 @@ const char* const kFeaturesSlots[] = {
     "UpdateFeatureSpot",
     "FindFeatureAtPos",
 };
-wasmtime_func_t s_featuresFuncs[11];
-GlueTiming s_featuresTiming[11];
+wasmtime_func_t s_featuresFuncs[16];
+GlueTiming s_featuresTiming[16];
 extern GlueModule s_featuresGlue;
 const FeaturesSeam* s_featuresNative;
 FeaturesSeam s_featuresSeam;
@@ -555,14 +560,66 @@ void __stdcall GlueFeaturesUpdateFeatures()
     GlueScratchRelease(mark);
 }
 
+void __stdcall GlueFeaturesLoadFeatureFileList()
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 1, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueFeaturesFreeFeatureFileList()
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 2, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueFeaturesNopAfterFeatureEnum()
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 3, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueFeaturesResolveFeatureLinks()
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 4, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 unsigned short __stdcall GlueFeaturesGetCellFeature(Cell* cell)
 {
     GlueModule* glue = &s_featuresGlue;
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 1, cell);
-    GlueCall(glue, 1, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 5, cell);
+    GlueCall(glue, 5, slotArgs, 1);
+    GlueScratchRelease(mark);
+    return (unsigned short)slotArgs[0].i32;
+}
+
+unsigned short __stdcall GlueFeaturesFindOrLoadFeatureType(const char* name)
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    slotArgs[0].i32 = (int)GlueText(glue, 6, name);
+    GlueCall(glue, 6, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned short)slotArgs[0].i32;
 }
@@ -573,12 +630,12 @@ void __stdcall GlueFeaturesGetFootprintCentre(const Point16* cell, Feature* def,
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    unsigned cellAt = GlueIn(glue, 2, cell, sizeof(Point16), 1);
+    unsigned cellAt = GlueIn(glue, 7, cell, sizeof(Point16), 1);
     slotArgs[0].i32 = (int)cellAt;
-    slotArgs[1].i32 = (int)GlueObject(glue, 2, def);
-    unsigned outAt = GlueIn(glue, 2, out, sizeof(Vec3), 0);
+    slotArgs[1].i32 = (int)GlueObject(glue, 7, def);
+    unsigned outAt = GlueIn(glue, 7, out, sizeof(Vec3), 0);
     slotArgs[2].i32 = (int)outAt;
-    GlueCall(glue, 2, slotArgs, 3);
+    GlueCall(glue, 7, slotArgs, 3);
     GlueOut((void*)out, outAt, sizeof(Vec3));
     GlueScratchRelease(mark);
 }
@@ -590,9 +647,9 @@ int __stdcall GlueFeaturesApply(const FeaturesEventHeader* event, unsigned int s
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
     unsigned eventSize = size > GlueMax(GlueMax(GlueMax(GlueMax(sizeof(FeaturesEventHeader), sizeof(FeaturesPlace)), sizeof(FeaturesRemove)), sizeof(FeaturesDamage)), sizeof(FeaturesReclaim)) ? (unsigned)GlueMax(GlueMax(GlueMax(GlueMax(sizeof(FeaturesEventHeader), sizeof(FeaturesPlace)), sizeof(FeaturesRemove)), sizeof(FeaturesDamage)), sizeof(FeaturesReclaim)) : (unsigned)size;
-    slotArgs[0].i32 = (int)GlueIn(glue, 3, event, eventSize, 1);
+    slotArgs[0].i32 = (int)GlueIn(glue, 8, event, eventSize, 1);
     slotArgs[1].i32 = (int)eventSize;
-    GlueCall(glue, 3, slotArgs, 2);
+    GlueCall(glue, 8, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -603,9 +660,9 @@ int __stdcall GlueFeaturesPlace(const FeaturesPlace* place)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    unsigned placeAt = GlueIn(glue, 4, place, sizeof(FeaturesPlace), 1);
+    unsigned placeAt = GlueIn(glue, 9, place, sizeof(FeaturesPlace), 1);
     slotArgs[0].i32 = (int)placeAt;
-    GlueCall(glue, 4, slotArgs, 1);
+    GlueCall(glue, 9, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -616,7 +673,7 @@ int __stdcall GlueFeaturesFeatureTypeCount()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 5, slotArgs, 1);
+    GlueCall(glue, 10, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -628,7 +685,7 @@ void __stdcall GlueFeaturesAnimateFeatureType(int type)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)type;
-    GlueCall(glue, 6, slotArgs, 1);
+    GlueCall(glue, 11, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -638,7 +695,7 @@ void __stdcall GlueFeaturesScanFeatureCell()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 7, slotArgs, 0);
+    GlueCall(glue, 12, slotArgs, 0);
     GlueScratchRelease(mark);
 }
 
@@ -648,7 +705,7 @@ int __stdcall GlueFeaturesFirstFeatureSpot()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 8, slotArgs, 1);
+    GlueCall(glue, 13, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -660,7 +717,7 @@ int __stdcall GlueFeaturesUpdateFeatureSpot(int spot)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)spot;
-    GlueCall(glue, 9, slotArgs, 1);
+    GlueCall(glue, 14, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -671,13 +728,13 @@ unsigned short __stdcall GlueFeaturesFindFeatureAtPos(Vec3* pos, Point16* cell, 
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    unsigned posAt = GlueIn(glue, 10, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 15, pos, sizeof(Vec3), 1);
     slotArgs[0].i32 = (int)posAt;
-    unsigned cellAt = GlueIn(glue, 10, cell, sizeof(Point16), 0);
+    unsigned cellAt = GlueIn(glue, 15, cell, sizeof(Point16), 0);
     slotArgs[1].i32 = (int)cellAt;
-    unsigned sizeAt = GlueIn(glue, 10, size, sizeof(Point16), 0);
+    unsigned sizeAt = GlueIn(glue, 15, size, sizeof(Point16), 0);
     slotArgs[2].i32 = (int)sizeAt;
-    GlueCall(glue, 10, slotArgs, 3);
+    GlueCall(glue, 15, slotArgs, 3);
     GlueOut((void*)cell, cellAt, sizeof(Point16));
     GlueOut((void*)size, sizeAt, sizeof(Point16));
     GlueScratchRelease(mark);
@@ -691,11 +748,47 @@ void __stdcall GlueFeaturesTimedUpdateFeatures()
     GlueTimed(&s_featuresGlue, 0, start);
 }
 
+void __stdcall GlueFeaturesTimedLoadFeatureFileList()
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->LoadFeatureFileList();
+    GlueTimed(&s_featuresGlue, 1, start);
+}
+
+void __stdcall GlueFeaturesTimedFreeFeatureFileList()
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->FreeFeatureFileList();
+    GlueTimed(&s_featuresGlue, 2, start);
+}
+
+void __stdcall GlueFeaturesTimedNopAfterFeatureEnum()
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->NopAfterFeatureEnum();
+    GlueTimed(&s_featuresGlue, 3, start);
+}
+
+void __stdcall GlueFeaturesTimedResolveFeatureLinks()
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->ResolveFeatureLinks();
+    GlueTimed(&s_featuresGlue, 4, start);
+}
+
 unsigned short __stdcall GlueFeaturesTimedGetCellFeature(Cell* cell)
 {
     unsigned long long start = GlueTimedStart();
     unsigned short result = s_featuresNative->GetCellFeature(cell);
-    GlueTimed(&s_featuresGlue, 1, start);
+    GlueTimed(&s_featuresGlue, 5, start);
+    return result;
+}
+
+unsigned short __stdcall GlueFeaturesTimedFindOrLoadFeatureType(const char* name)
+{
+    unsigned long long start = GlueTimedStart();
+    unsigned short result = s_featuresNative->FindOrLoadFeatureType(name);
+    GlueTimed(&s_featuresGlue, 6, start);
     return result;
 }
 
@@ -703,14 +796,14 @@ void __stdcall GlueFeaturesTimedGetFootprintCentre(const Point16* cell, Feature*
 {
     unsigned long long start = GlueTimedStart();
     s_featuresNative->GetFootprintCentre(cell, def, out);
-    GlueTimed(&s_featuresGlue, 2, start);
+    GlueTimed(&s_featuresGlue, 7, start);
 }
 
 int __stdcall GlueFeaturesTimedApply(const FeaturesEventHeader* event, unsigned int size)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->Apply(event, size);
-    GlueTimed(&s_featuresGlue, 3, start);
+    GlueTimed(&s_featuresGlue, 8, start);
     return result;
 }
 
@@ -718,7 +811,7 @@ int __stdcall GlueFeaturesTimedPlace(const FeaturesPlace* place)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->Place(place);
-    GlueTimed(&s_featuresGlue, 4, start);
+    GlueTimed(&s_featuresGlue, 9, start);
     return result;
 }
 
@@ -726,7 +819,7 @@ int __stdcall GlueFeaturesTimedFeatureTypeCount()
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->FeatureTypeCount();
-    GlueTimed(&s_featuresGlue, 5, start);
+    GlueTimed(&s_featuresGlue, 10, start);
     return result;
 }
 
@@ -734,21 +827,21 @@ void __stdcall GlueFeaturesTimedAnimateFeatureType(int type)
 {
     unsigned long long start = GlueTimedStart();
     s_featuresNative->AnimateFeatureType(type);
-    GlueTimed(&s_featuresGlue, 6, start);
+    GlueTimed(&s_featuresGlue, 11, start);
 }
 
 void __stdcall GlueFeaturesTimedScanFeatureCell()
 {
     unsigned long long start = GlueTimedStart();
     s_featuresNative->ScanFeatureCell();
-    GlueTimed(&s_featuresGlue, 7, start);
+    GlueTimed(&s_featuresGlue, 12, start);
 }
 
 int __stdcall GlueFeaturesTimedFirstFeatureSpot()
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->FirstFeatureSpot();
-    GlueTimed(&s_featuresGlue, 8, start);
+    GlueTimed(&s_featuresGlue, 13, start);
     return result;
 }
 
@@ -756,7 +849,7 @@ int __stdcall GlueFeaturesTimedUpdateFeatureSpot(int spot)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->UpdateFeatureSpot(spot);
-    GlueTimed(&s_featuresGlue, 9, start);
+    GlueTimed(&s_featuresGlue, 14, start);
     return result;
 }
 
@@ -764,7 +857,7 @@ unsigned short __stdcall GlueFeaturesTimedFindFeatureAtPos(Vec3* pos, Point16* c
 {
     unsigned long long start = GlueTimedStart();
     unsigned short result = s_featuresNative->FindFeatureAtPos(pos, cell, size);
-    GlueTimed(&s_featuresGlue, 10, start);
+    GlueTimed(&s_featuresGlue, 15, start);
     return result;
 }
 
@@ -776,7 +869,12 @@ void FeaturesUseSeam(GlueModule* glue)
     s_featuresNative = g_seams.features;
     s_featuresSeam = *s_featuresNative;
     s_featuresSeam.UpdateFeatures = GlueFeaturesUpdateFeatures;
+    s_featuresSeam.LoadFeatureFileList = GlueFeaturesLoadFeatureFileList;
+    s_featuresSeam.FreeFeatureFileList = GlueFeaturesFreeFeatureFileList;
+    s_featuresSeam.NopAfterFeatureEnum = GlueFeaturesNopAfterFeatureEnum;
+    s_featuresSeam.ResolveFeatureLinks = GlueFeaturesResolveFeatureLinks;
     s_featuresSeam.GetCellFeature = GlueFeaturesGetCellFeature;
+    s_featuresSeam.FindOrLoadFeatureType = GlueFeaturesFindOrLoadFeatureType;
     s_featuresSeam.GetFootprintCentre = GlueFeaturesGetFootprintCentre;
     s_featuresSeam.Apply = GlueFeaturesApply;
     s_featuresSeam.Place = GlueFeaturesPlace;
@@ -794,7 +892,12 @@ void FeaturesTimeNative()
     s_featuresNative = g_seams.features;
     s_featuresTimed = *s_featuresNative;
     s_featuresTimed.UpdateFeatures = GlueFeaturesTimedUpdateFeatures;
+    s_featuresTimed.LoadFeatureFileList = GlueFeaturesTimedLoadFeatureFileList;
+    s_featuresTimed.FreeFeatureFileList = GlueFeaturesTimedFreeFeatureFileList;
+    s_featuresTimed.NopAfterFeatureEnum = GlueFeaturesTimedNopAfterFeatureEnum;
+    s_featuresTimed.ResolveFeatureLinks = GlueFeaturesTimedResolveFeatureLinks;
     s_featuresTimed.GetCellFeature = GlueFeaturesTimedGetCellFeature;
+    s_featuresTimed.FindOrLoadFeatureType = GlueFeaturesTimedFindOrLoadFeatureType;
     s_featuresTimed.GetFootprintCentre = GlueFeaturesTimedGetFootprintCentre;
     s_featuresTimed.Apply = GlueFeaturesTimedApply;
     s_featuresTimed.Place = GlueFeaturesTimedPlace;
@@ -807,7 +910,7 @@ void FeaturesTimeNative()
     g_seams.features = &s_featuresTimed;
 }
 
-const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 11, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
+const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 16, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
 GlueModule s_featuresGlue = {&kFeaturesDef};
 
 const char* const kAiSlots[] = {
@@ -1282,9 +1385,12 @@ const char* const kWeaponsSlots[] = {
     "WeaponCanReachUnit",
     "FindTargetableProjectile",
     "WeaponCanReachPos",
+    "AllocWeaponArray",
+    "LoadWeaponTypes",
+    "InitExplosions",
 };
-wasmtime_func_t s_weaponsFuncs[9];
-GlueTiming s_weaponsTiming[9];
+wasmtime_func_t s_weaponsFuncs[12];
+GlueTiming s_weaponsTiming[12];
 extern GlueModule s_weaponsGlue;
 const WeaponsSeam* s_weaponsNative;
 WeaponsSeam s_weaponsSeam;
@@ -1404,6 +1510,36 @@ int __stdcall GlueWeaponsWeaponCanReachPos(Unit* unit, Vec3* from, Vec3* to, int
     return (int)slotArgs[0].i32;
 }
 
+void __stdcall GlueWeaponsAllocWeaponArray()
+{
+    GlueModule* glue = &s_weaponsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 9, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueWeaponsLoadWeaponTypes()
+{
+    GlueModule* glue = &s_weaponsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 10, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueWeaponsInitExplosions()
+{
+    GlueModule* glue = &s_weaponsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 11, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 int __stdcall GlueWeaponsTimedApply(const WeaponsEventHeader* event, unsigned int size)
 {
     unsigned long long start = GlueTimedStart();
@@ -1473,6 +1609,27 @@ int __stdcall GlueWeaponsTimedWeaponCanReachPos(Unit* unit, Vec3* from, Vec3* to
     return result;
 }
 
+void __stdcall GlueWeaponsTimedAllocWeaponArray()
+{
+    unsigned long long start = GlueTimedStart();
+    s_weaponsNative->AllocWeaponArray();
+    GlueTimed(&s_weaponsGlue, 9, start);
+}
+
+void __stdcall GlueWeaponsTimedLoadWeaponTypes()
+{
+    unsigned long long start = GlueTimedStart();
+    s_weaponsNative->LoadWeaponTypes();
+    GlueTimed(&s_weaponsGlue, 10, start);
+}
+
+void __stdcall GlueWeaponsTimedInitExplosions()
+{
+    unsigned long long start = GlueTimedStart();
+    s_weaponsNative->InitExplosions();
+    GlueTimed(&s_weaponsGlue, 11, start);
+}
+
 void WeaponsUseSeam(GlueModule* glue)
 {
     (void)glue;
@@ -1489,6 +1646,9 @@ void WeaponsUseSeam(GlueModule* glue)
     s_weaponsSeam.WeaponCanReachUnit = GlueWeaponsWeaponCanReachUnit;
     s_weaponsSeam.FindTargetableProjectile = GlueWeaponsFindTargetableProjectile;
     s_weaponsSeam.WeaponCanReachPos = GlueWeaponsWeaponCanReachPos;
+    s_weaponsSeam.AllocWeaponArray = GlueWeaponsAllocWeaponArray;
+    s_weaponsSeam.LoadWeaponTypes = GlueWeaponsLoadWeaponTypes;
+    s_weaponsSeam.InitExplosions = GlueWeaponsInitExplosions;
     g_seams.weapons = &s_weaponsSeam;
 }
 
@@ -1505,10 +1665,13 @@ void WeaponsTimeNative()
     s_weaponsTimed.WeaponCanReachUnit = GlueWeaponsTimedWeaponCanReachUnit;
     s_weaponsTimed.FindTargetableProjectile = GlueWeaponsTimedFindTargetableProjectile;
     s_weaponsTimed.WeaponCanReachPos = GlueWeaponsTimedWeaponCanReachPos;
+    s_weaponsTimed.AllocWeaponArray = GlueWeaponsTimedAllocWeaponArray;
+    s_weaponsTimed.LoadWeaponTypes = GlueWeaponsTimedLoadWeaponTypes;
+    s_weaponsTimed.InitExplosions = GlueWeaponsTimedInitExplosions;
     g_seams.weapons = &s_weaponsTimed;
 }
 
-const GlueModuleDef kWeaponsDef = {"weapons", SCHED_WEAPONS, kWeaponsSlots, 9, s_weaponsFuncs, s_weaponsTiming, WeaponsUseSeam, WeaponsTimeNative, 1, 0};
+const GlueModuleDef kWeaponsDef = {"weapons", SCHED_WEAPONS, kWeaponsSlots, 12, s_weaponsFuncs, s_weaponsTiming, WeaponsUseSeam, WeaponsTimeNative, 1, 0};
 GlueModule s_weaponsGlue = {&kWeaponsDef};
 
 const char* const kTargetingSlots[] = {
@@ -1724,6 +1887,8 @@ const char* const kLosRadarSlots[] = {
     "UpdateSensorRadarAndCloak",
     "RecordRadarMapped",
     "ExpireEyeballs",
+    "LoadTntMap",
+    "InitRadar",
     "GetVisibleEnemiesInRadius",
     "HasReadyUnitInRange",
     "IsPointVisible",
@@ -1735,8 +1900,8 @@ const char* const kLosRadarSlots[] = {
     "Init",
     "Shutdown",
 };
-wasmtime_func_t s_losRadarFuncs[22];
-GlueTiming s_losRadarTiming[22];
+wasmtime_func_t s_losRadarFuncs[24];
+GlueTiming s_losRadarTiming[24];
 extern GlueModule s_losRadarGlue;
 const LosRadarSeam* s_losRadarNative;
 LosRadarSeam s_losRadarSeam;
@@ -1887,6 +2052,26 @@ void __stdcall GlueLosRadarExpireEyeballs()
     GlueScratchRelease(mark);
 }
 
+void __stdcall GlueLosRadarLoadTntMap()
+{
+    GlueModule* glue = &s_losRadarGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 12, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueLosRadarInitRadar()
+{
+    GlueModule* glue = &s_losRadarGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 13, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 int __stdcall GlueLosRadarGetVisibleEnemiesInRadius(int player, const Vec3* pos, int radius, int flags, Ref<Unit>* out, int capacity)
 {
     GlueModule* glue = &s_losRadarGlue;
@@ -1894,14 +2079,14 @@ int __stdcall GlueLosRadarGetVisibleEnemiesInRadius(int player, const Vec3* pos,
     wasmtime_val_raw_t slotArgs[6];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    unsigned posAt = GlueIn(glue, 12, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 14, pos, sizeof(Vec3), 1);
     slotArgs[1].i32 = (int)posAt;
     slotArgs[2].i32 = (int)radius;
     slotArgs[3].i32 = (int)flags;
-    unsigned outAt = GlueIn(glue, 12, out, (unsigned)(capacity) * sizeof(Ref<Unit>), 0);
+    unsigned outAt = GlueIn(glue, 14, out, (unsigned)(capacity) * sizeof(Ref<Unit>), 0);
     slotArgs[4].i32 = (int)outAt;
     slotArgs[5].i32 = (int)capacity;
-    GlueCall(glue, 12, slotArgs, 6);
+    GlueCall(glue, 14, slotArgs, 6);
     GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
@@ -1914,10 +2099,10 @@ int __stdcall GlueLosRadarHasReadyUnitInRange(int player, const Vec3* pos, int r
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    unsigned posAt = GlueIn(glue, 13, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 15, pos, sizeof(Vec3), 1);
     slotArgs[1].i32 = (int)posAt;
     slotArgs[2].i32 = (int)range;
-    GlueCall(glue, 13, slotArgs, 3);
+    GlueCall(glue, 15, slotArgs, 3);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -1928,10 +2113,10 @@ int __stdcall GlueLosRadarIsPointVisible(Player* player, Vec3* pos)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 14, player);
-    unsigned posAt = GlueIn(glue, 14, pos, sizeof(Vec3), 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 16, player);
+    unsigned posAt = GlueIn(glue, 16, pos, sizeof(Vec3), 1);
     slotArgs[1].i32 = (int)posAt;
-    GlueCall(glue, 14, slotArgs, 2);
+    GlueCall(glue, 16, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -1943,13 +2128,13 @@ int __stdcall GlueLosRadarGetSeenUnitsInRadius(int player, const Vec3* pos, int 
     wasmtime_val_raw_t slotArgs[5];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    unsigned posAt = GlueIn(glue, 15, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 17, pos, sizeof(Vec3), 1);
     slotArgs[1].i32 = (int)posAt;
     slotArgs[2].i32 = (int)radius;
-    unsigned outAt = GlueIn(glue, 15, out, (unsigned)(capacity) * sizeof(Ref<Unit>), 0);
+    unsigned outAt = GlueIn(glue, 17, out, (unsigned)(capacity) * sizeof(Ref<Unit>), 0);
     slotArgs[3].i32 = (int)outAt;
     slotArgs[4].i32 = (int)capacity;
-    GlueCall(glue, 15, slotArgs, 5);
+    GlueCall(glue, 17, slotArgs, 5);
     GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
@@ -1962,7 +2147,7 @@ void __stdcall GlueLosRadarCreateUnitIndex(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 16, slotArgs, 1);
+    GlueCall(glue, 18, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -1973,7 +2158,7 @@ void __stdcall GlueLosRadarFreeUnitIndex(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 17, slotArgs, 1);
+    GlueCall(glue, 19, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -1984,7 +2169,7 @@ void __stdcall GlueLosRadarRefreshUnitIndex(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 18, slotArgs, 1);
+    GlueCall(glue, 20, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -1994,9 +2179,9 @@ unsigned int __stdcall GlueLosRadarRegionSize(const LosRadarMapInfo* map)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    unsigned mapAt = GlueIn(glue, 19, map, sizeof(LosRadarMapInfo), 1);
+    unsigned mapAt = GlueIn(glue, 21, map, sizeof(LosRadarMapInfo), 1);
     slotArgs[0].i32 = (int)mapAt;
-    GlueCall(glue, 19, slotArgs, 1);
+    GlueCall(glue, 21, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned int)slotArgs[0].i32;
 }
@@ -2008,12 +2193,12 @@ void __stdcall GlueLosRadarInit(const LosRadarMapInfo* map, void* region, unsign
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    unsigned mapAt = GlueIn(glue, 20, map, sizeof(LosRadarMapInfo), 1);
+    unsigned mapAt = GlueIn(glue, 22, map, sizeof(LosRadarMapInfo), 1);
     slotArgs[0].i32 = (int)mapAt;
     glue->region = (void*)region;
-    slotArgs[1].i32 = (int)GlueObject(glue, 20, region);
+    slotArgs[1].i32 = (int)GlueObject(glue, 22, region);
     slotArgs[2].i32 = (int)size;
-    GlueCall(glue, 20, slotArgs, 3);
+    GlueCall(glue, 22, slotArgs, 3);
     GlueScratchRelease(mark);
 }
 
@@ -2023,10 +2208,10 @@ void* __stdcall GlueLosRadarShutdown()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 21, slotArgs, 1);
+    GlueCall(glue, 23, slotArgs, 1);
     LosRadarShutdown();
     GlueScratchRelease(mark);
-    return (void*)GlueResult(glue, 21, (unsigned)slotArgs[0].i32, 1);
+    return (void*)GlueResult(glue, 23, (unsigned)slotArgs[0].i32, 1);
 }
 
 int __stdcall GlueLosRadarTimedApply(const LosRadarEventHeader* event, unsigned int size)
@@ -2119,11 +2304,25 @@ void __stdcall GlueLosRadarTimedExpireEyeballs()
     GlueTimed(&s_losRadarGlue, 11, start);
 }
 
+void __stdcall GlueLosRadarTimedLoadTntMap()
+{
+    unsigned long long start = GlueTimedStart();
+    s_losRadarNative->LoadTntMap();
+    GlueTimed(&s_losRadarGlue, 12, start);
+}
+
+void __stdcall GlueLosRadarTimedInitRadar()
+{
+    unsigned long long start = GlueTimedStart();
+    s_losRadarNative->InitRadar();
+    GlueTimed(&s_losRadarGlue, 13, start);
+}
+
 int __stdcall GlueLosRadarTimedGetVisibleEnemiesInRadius(int player, const Vec3* pos, int radius, int flags, Ref<Unit>* out, int capacity)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_losRadarNative->GetVisibleEnemiesInRadius(player, pos, radius, flags, out, capacity);
-    GlueTimed(&s_losRadarGlue, 12, start);
+    GlueTimed(&s_losRadarGlue, 14, start);
     return result;
 }
 
@@ -2131,7 +2330,7 @@ int __stdcall GlueLosRadarTimedHasReadyUnitInRange(int player, const Vec3* pos, 
 {
     unsigned long long start = GlueTimedStart();
     int result = s_losRadarNative->HasReadyUnitInRange(player, pos, range);
-    GlueTimed(&s_losRadarGlue, 13, start);
+    GlueTimed(&s_losRadarGlue, 15, start);
     return result;
 }
 
@@ -2139,7 +2338,7 @@ int __stdcall GlueLosRadarTimedIsPointVisible(Player* player, Vec3* pos)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_losRadarNative->IsPointVisible(player, pos);
-    GlueTimed(&s_losRadarGlue, 14, start);
+    GlueTimed(&s_losRadarGlue, 16, start);
     return result;
 }
 
@@ -2147,7 +2346,7 @@ int __stdcall GlueLosRadarTimedGetSeenUnitsInRadius(int player, const Vec3* pos,
 {
     unsigned long long start = GlueTimedStart();
     int result = s_losRadarNative->GetSeenUnitsInRadius(player, pos, radius, out, capacity);
-    GlueTimed(&s_losRadarGlue, 15, start);
+    GlueTimed(&s_losRadarGlue, 17, start);
     return result;
 }
 
@@ -2155,28 +2354,28 @@ void __stdcall GlueLosRadarTimedCreateUnitIndex(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_losRadarNative->CreateUnitIndex(player);
-    GlueTimed(&s_losRadarGlue, 16, start);
+    GlueTimed(&s_losRadarGlue, 18, start);
 }
 
 void __stdcall GlueLosRadarTimedFreeUnitIndex(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_losRadarNative->FreeUnitIndex(player);
-    GlueTimed(&s_losRadarGlue, 17, start);
+    GlueTimed(&s_losRadarGlue, 19, start);
 }
 
 void __stdcall GlueLosRadarTimedRefreshUnitIndex(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_losRadarNative->RefreshUnitIndex(player);
-    GlueTimed(&s_losRadarGlue, 18, start);
+    GlueTimed(&s_losRadarGlue, 20, start);
 }
 
 unsigned int __stdcall GlueLosRadarTimedRegionSize(const LosRadarMapInfo* map)
 {
     unsigned long long start = GlueTimedStart();
     unsigned int result = s_losRadarNative->RegionSize(map);
-    GlueTimed(&s_losRadarGlue, 19, start);
+    GlueTimed(&s_losRadarGlue, 21, start);
     return result;
 }
 
@@ -2184,14 +2383,14 @@ void __stdcall GlueLosRadarTimedInit(const LosRadarMapInfo* map, void* region, u
 {
     unsigned long long start = GlueTimedStart();
     s_losRadarNative->Init(map, region, size);
-    GlueTimed(&s_losRadarGlue, 20, start);
+    GlueTimed(&s_losRadarGlue, 22, start);
 }
 
 void* __stdcall GlueLosRadarTimedShutdown()
 {
     unsigned long long start = GlueTimedStart();
     void* result = s_losRadarNative->Shutdown();
-    GlueTimed(&s_losRadarGlue, 21, start);
+    GlueTimed(&s_losRadarGlue, 23, start);
     return result;
 }
 
@@ -2214,6 +2413,8 @@ void LosRadarUseSeam(GlueModule* glue)
     s_losRadarSeam.UpdateSensorRadarAndCloak = GlueLosRadarUpdateSensorRadarAndCloak;
     s_losRadarSeam.RecordRadarMapped = GlueLosRadarRecordRadarMapped;
     s_losRadarSeam.ExpireEyeballs = GlueLosRadarExpireEyeballs;
+    s_losRadarSeam.LoadTntMap = GlueLosRadarLoadTntMap;
+    s_losRadarSeam.InitRadar = GlueLosRadarInitRadar;
     s_losRadarSeam.GetVisibleEnemiesInRadius = GlueLosRadarGetVisibleEnemiesInRadius;
     s_losRadarSeam.HasReadyUnitInRange = GlueLosRadarHasReadyUnitInRange;
     s_losRadarSeam.IsPointVisible = GlueLosRadarIsPointVisible;
@@ -2243,6 +2444,8 @@ void LosRadarTimeNative()
     s_losRadarTimed.UpdateSensorRadarAndCloak = GlueLosRadarTimedUpdateSensorRadarAndCloak;
     s_losRadarTimed.RecordRadarMapped = GlueLosRadarTimedRecordRadarMapped;
     s_losRadarTimed.ExpireEyeballs = GlueLosRadarTimedExpireEyeballs;
+    s_losRadarTimed.LoadTntMap = GlueLosRadarTimedLoadTntMap;
+    s_losRadarTimed.InitRadar = GlueLosRadarTimedInitRadar;
     s_losRadarTimed.GetVisibleEnemiesInRadius = GlueLosRadarTimedGetVisibleEnemiesInRadius;
     s_losRadarTimed.HasReadyUnitInRange = GlueLosRadarTimedHasReadyUnitInRange;
     s_losRadarTimed.IsPointVisible = GlueLosRadarTimedIsPointVisible;
@@ -2256,7 +2459,7 @@ void LosRadarTimeNative()
     g_seams.los_radar = &s_losRadarTimed;
 }
 
-const GlueModuleDef kLosRadarDef = {"los_radar", SCHED_LOS_RADAR, kLosRadarSlots, 22, s_losRadarFuncs, s_losRadarTiming, LosRadarUseSeam, LosRadarTimeNative, 1, 1};
+const GlueModuleDef kLosRadarDef = {"los_radar", SCHED_LOS_RADAR, kLosRadarSlots, 24, s_losRadarFuncs, s_losRadarTiming, LosRadarUseSeam, LosRadarTimeNative, 1, 0};
 GlueModule s_losRadarGlue = {&kLosRadarDef};
 
 const char* const kOrdersSlots[] = {
@@ -2266,10 +2469,11 @@ const char* const kOrdersSlots[] = {
     "GetOrderFlags",
     "GetOrderType",
     "MissionTypeFromName",
+    "RegisterAllOrderTypes",
     "ExpandGroupCommand",
 };
-wasmtime_func_t s_ordersFuncs[7];
-GlueTiming s_ordersTiming[7];
+wasmtime_func_t s_ordersFuncs[8];
+GlueTiming s_ordersTiming[8];
 extern GlueModule s_ordersGlue;
 const OrdersSeam* s_ordersNative;
 OrdersSeam s_ordersSeam;
@@ -2351,6 +2555,16 @@ int __stdcall GlueOrdersMissionTypeFromName(const char* name)
     return (int)slotArgs[0].i32;
 }
 
+void __stdcall GlueOrdersRegisterAllOrderTypes()
+{
+    GlueModule* glue = &s_ordersGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 6, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 int __stdcall GlueOrdersExpandGroupCommand(const OrdersGroupCommand* command, unsigned int size)
 {
     GlueModule* glue = &s_ordersGlue;
@@ -2358,9 +2572,9 @@ int __stdcall GlueOrdersExpandGroupCommand(const OrdersGroupCommand* command, un
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
     unsigned commandSize = size > sizeof(OrdersGroupCommand) ? (unsigned)sizeof(OrdersGroupCommand) : (unsigned)size;
-    slotArgs[0].i32 = (int)GlueIn(glue, 6, command, commandSize, 1);
+    slotArgs[0].i32 = (int)GlueIn(glue, 7, command, commandSize, 1);
     slotArgs[1].i32 = (int)commandSize;
-    GlueCall(glue, 6, slotArgs, 2);
+    GlueCall(glue, 7, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2411,11 +2625,18 @@ int __stdcall GlueOrdersTimedMissionTypeFromName(const char* name)
     return result;
 }
 
+void __stdcall GlueOrdersTimedRegisterAllOrderTypes()
+{
+    unsigned long long start = GlueTimedStart();
+    s_ordersNative->RegisterAllOrderTypes();
+    GlueTimed(&s_ordersGlue, 6, start);
+}
+
 int __stdcall GlueOrdersTimedExpandGroupCommand(const OrdersGroupCommand* command, unsigned int size)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_ordersNative->ExpandGroupCommand(command, size);
-    GlueTimed(&s_ordersGlue, 6, start);
+    GlueTimed(&s_ordersGlue, 7, start);
     return result;
 }
 
@@ -2432,6 +2653,7 @@ void OrdersUseSeam(GlueModule* glue)
     s_ordersSeam.GetOrderFlags = GlueOrdersGetOrderFlags;
     s_ordersSeam.GetOrderType = GlueOrdersGetOrderType;
     s_ordersSeam.MissionTypeFromName = GlueOrdersMissionTypeFromName;
+    s_ordersSeam.RegisterAllOrderTypes = GlueOrdersRegisterAllOrderTypes;
     s_ordersSeam.ExpandGroupCommand = GlueOrdersExpandGroupCommand;
     g_seams.orders = &s_ordersSeam;
 }
@@ -2446,16 +2668,21 @@ void OrdersTimeNative()
     s_ordersTimed.GetOrderFlags = GlueOrdersTimedGetOrderFlags;
     s_ordersTimed.GetOrderType = GlueOrdersTimedGetOrderType;
     s_ordersTimed.MissionTypeFromName = GlueOrdersTimedMissionTypeFromName;
+    s_ordersTimed.RegisterAllOrderTypes = GlueOrdersTimedRegisterAllOrderTypes;
     s_ordersTimed.ExpandGroupCommand = GlueOrdersTimedExpandGroupCommand;
     g_seams.orders = &s_ordersTimed;
 }
 
-const GlueModuleDef kOrdersDef = {"orders", SCHED_ORDERS, kOrdersSlots, 7, s_ordersFuncs, s_ordersTiming, OrdersUseSeam, OrdersTimeNative, 1, 0};
+const GlueModuleDef kOrdersDef = {"orders", SCHED_ORDERS, kOrdersSlots, 8, s_ordersFuncs, s_ordersTiming, OrdersUseSeam, OrdersTimeNative, 1, 0};
 GlueModule s_ordersGlue = {&kOrdersDef};
 
 const char* const kUnitsSlots[] = {
     "Apply",
     "UpdateAllUnits",
+    "AllocateUnitMemory",
+    "LoadUnitTypes",
+    "LoadDownloadMenus",
+    "InitUnitCategories",
     "KillUnit",
     "CreateUnit",
     "FindUnitType",
@@ -2477,9 +2704,10 @@ const char* const kUnitsSlots[] = {
     "UnitRefSetUnit",
     "UnitRefGet",
     "UnitRefSetValue",
+    "GetMovementLimits",
 };
-wasmtime_func_t s_unitsFuncs[23];
-GlueTiming s_unitsTiming[23];
+wasmtime_func_t s_unitsFuncs[28];
+GlueTiming s_unitsTiming[28];
 extern GlueModule s_unitsGlue;
 const UnitsSeam* s_unitsNative;
 UnitsSeam s_unitsSeam;
@@ -2509,15 +2737,55 @@ void __stdcall GlueUnitsUpdateAllUnits()
     GlueScratchRelease(mark);
 }
 
+void __stdcall GlueUnitsAllocateUnitMemory()
+{
+    GlueModule* glue = &s_unitsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 2, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueUnitsLoadUnitTypes()
+{
+    GlueModule* glue = &s_unitsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 3, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueUnitsLoadDownloadMenus()
+{
+    GlueModule* glue = &s_unitsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 4, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueUnitsInitUnitCategories()
+{
+    GlueModule* glue = &s_unitsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 5, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 void __stdcall GlueUnitsKillUnit(Unit* unit, int cause)
 {
     GlueModule* glue = &s_unitsGlue;
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 2, unit);
+    slotArgs[0].i32 = (int)GlueObject(glue, 6, unit);
     slotArgs[1].i32 = (int)cause;
-    GlueCall(glue, 2, slotArgs, 2);
+    GlueCall(glue, 6, slotArgs, 2);
     GlueScratchRelease(mark);
 }
 
@@ -2529,14 +2797,14 @@ Unit* __stdcall GlueUnitsCreateUnit(unsigned char player, unsigned short typeId,
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
     slotArgs[1].i32 = (int)typeId;
-    unsigned posAt = GlueIn(glue, 3, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 7, pos, sizeof(Vec3), 1);
     slotArgs[2].i32 = (int)posAt;
     slotArgs[3].i32 = (int)finished;
     slotArgs[4].i32 = (int)mode;
     slotArgs[5].i32 = (int)id;
-    GlueCall(glue, 3, slotArgs, 6);
+    GlueCall(glue, 7, slotArgs, 6);
     GlueScratchRelease(mark);
-    return (Unit*)GlueResult(glue, 3, (unsigned)slotArgs[0].i32, 1);
+    return (Unit*)GlueResult(glue, 7, (unsigned)slotArgs[0].i32, 1);
 }
 
 UnitDef* __stdcall GlueUnitsFindUnitType(const char* name)
@@ -2545,10 +2813,10 @@ UnitDef* __stdcall GlueUnitsFindUnitType(const char* name)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueText(glue, 4, name);
-    GlueCall(glue, 4, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueText(glue, 8, name);
+    GlueCall(glue, 8, slotArgs, 1);
     GlueScratchRelease(mark);
-    return (UnitDef*)GlueResult(glue, 4, (unsigned)slotArgs[0].i32, 1);
+    return (UnitDef*)GlueResult(glue, 8, (unsigned)slotArgs[0].i32, 1);
 }
 
 unsigned short __stdcall GlueUnitsFindUnitTypeId(const char* name)
@@ -2557,8 +2825,8 @@ unsigned short __stdcall GlueUnitsFindUnitTypeId(const char* name)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueText(glue, 5, name);
-    GlueCall(glue, 5, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueText(glue, 9, name);
+    GlueCall(glue, 9, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned short)slotArgs[0].i32;
 }
@@ -2569,10 +2837,10 @@ int __stdcall GlueUnitsAddBuildProgress(Unit* builder, Unit* unit, float amount)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 6, builder);
-    slotArgs[1].i32 = (int)GlueObject(glue, 6, unit);
+    slotArgs[0].i32 = (int)GlueObject(glue, 10, builder);
+    slotArgs[1].i32 = (int)GlueObject(glue, 10, unit);
     slotArgs[2].f32 = (float)amount;
-    GlueCall(glue, 6, slotArgs, 3);
+    GlueCall(glue, 10, slotArgs, 3);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2583,10 +2851,10 @@ int __stdcall GlueUnitsAddRepairProgress(Unit* builder, Unit* unit, float amount
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 7, builder);
-    slotArgs[1].i32 = (int)GlueObject(glue, 7, unit);
+    slotArgs[0].i32 = (int)GlueObject(glue, 11, builder);
+    slotArgs[1].i32 = (int)GlueObject(glue, 11, unit);
     slotArgs[2].f32 = (float)amount;
-    GlueCall(glue, 7, slotArgs, 3);
+    GlueCall(glue, 11, slotArgs, 3);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2597,9 +2865,9 @@ int __stdcall GlueUnitsCanLoad(Unit* unit, Unit* target)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 8, unit);
-    slotArgs[1].i32 = (int)GlueObject(glue, 8, target);
-    GlueCall(glue, 8, slotArgs, 2);
+    slotArgs[0].i32 = (int)GlueObject(glue, 12, unit);
+    slotArgs[1].i32 = (int)GlueObject(glue, 12, target);
+    GlueCall(glue, 12, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2610,9 +2878,9 @@ int __stdcall GlueUnitsCanReclaim(Unit* unit, Unit* target)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 9, unit);
-    slotArgs[1].i32 = (int)GlueObject(glue, 9, target);
-    GlueCall(glue, 9, slotArgs, 2);
+    slotArgs[0].i32 = (int)GlueObject(glue, 13, unit);
+    slotArgs[1].i32 = (int)GlueObject(glue, 13, target);
+    GlueCall(glue, 13, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2623,9 +2891,9 @@ int __stdcall GlueUnitsCanRepair(Unit* unit, Unit* target)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 10, unit);
-    slotArgs[1].i32 = (int)GlueObject(glue, 10, target);
-    GlueCall(glue, 10, slotArgs, 2);
+    slotArgs[0].i32 = (int)GlueObject(glue, 14, unit);
+    slotArgs[1].i32 = (int)GlueObject(glue, 14, target);
+    GlueCall(glue, 14, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2636,8 +2904,8 @@ void __stdcall GlueUnitsUnitRefUnlink(UnitRef* ref)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 11, ref);
-    GlueCall(glue, 11, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 15, ref);
+    GlueCall(glue, 15, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -2647,8 +2915,8 @@ void __stdcall GlueUnitsUpdateUnitHead(Unit* unit)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 12, unit);
-    GlueCall(glue, 12, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 16, unit);
+    GlueCall(glue, 16, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -2658,8 +2926,8 @@ int __stdcall GlueUnitsUpdateUnitBody(Unit* unit)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 13, unit);
-    GlueCall(glue, 13, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 17, unit);
+    GlueCall(glue, 17, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -2670,9 +2938,9 @@ void __stdcall GlueUnitsUpdateUnitTail(Unit* unit, int moved)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 14, unit);
+    slotArgs[0].i32 = (int)GlueObject(glue, 18, unit);
     slotArgs[1].i32 = (int)moved;
-    GlueCall(glue, 14, slotArgs, 2);
+    GlueCall(glue, 18, slotArgs, 2);
     GlueScratchRelease(mark);
 }
 
@@ -2683,13 +2951,13 @@ int __stdcall GlueUnitsGetFactoriesInRadius(int player, const Vec3* pos, int rad
     wasmtime_val_raw_t slotArgs[5];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    unsigned posAt = GlueIn(glue, 15, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 19, pos, sizeof(Vec3), 1);
     slotArgs[1].i32 = (int)posAt;
     slotArgs[2].i32 = (int)radius;
-    unsigned outAt = GlueIn(glue, 15, out, (unsigned)(capacity) * sizeof(Ref<Unit>), 0);
+    unsigned outAt = GlueIn(glue, 19, out, (unsigned)(capacity) * sizeof(Ref<Unit>), 0);
     slotArgs[3].i32 = (int)outAt;
     slotArgs[4].i32 = (int)capacity;
-    GlueCall(glue, 15, slotArgs, 5);
+    GlueCall(glue, 19, slotArgs, 5);
     GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * sizeof(Ref<Unit>));
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
@@ -2702,7 +2970,7 @@ void __stdcall GlueUnitsCreateFactoryIndex(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 16, slotArgs, 1);
+    GlueCall(glue, 20, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -2713,7 +2981,7 @@ void __stdcall GlueUnitsFreeFactoryIndex(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 17, slotArgs, 1);
+    GlueCall(glue, 21, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -2724,7 +2992,7 @@ void __stdcall GlueUnitsRefreshFactoryIndex(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 18, slotArgs, 1);
+    GlueCall(glue, 22, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -2734,10 +3002,10 @@ void __stdcall GlueUnitsUnitRefInit(UnitRef* ref, Unit* unit, OrderBase* value)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 19, ref);
-    slotArgs[1].i32 = (int)GlueObject(glue, 19, unit);
-    slotArgs[2].i32 = (int)GlueObject(glue, 19, value);
-    GlueCall(glue, 19, slotArgs, 3);
+    slotArgs[0].i32 = (int)GlueObject(glue, 23, ref);
+    slotArgs[1].i32 = (int)GlueObject(glue, 23, unit);
+    slotArgs[2].i32 = (int)GlueObject(glue, 23, value);
+    GlueCall(glue, 23, slotArgs, 3);
     GlueScratchRelease(mark);
 }
 
@@ -2747,9 +3015,9 @@ void __stdcall GlueUnitsUnitRefSetUnit(UnitRef* ref, Unit* unit)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 20, ref);
-    slotArgs[1].i32 = (int)GlueObject(glue, 20, unit);
-    GlueCall(glue, 20, slotArgs, 2);
+    slotArgs[0].i32 = (int)GlueObject(glue, 24, ref);
+    slotArgs[1].i32 = (int)GlueObject(glue, 24, unit);
+    GlueCall(glue, 24, slotArgs, 2);
     GlueScratchRelease(mark);
 }
 
@@ -2759,10 +3027,10 @@ Unit* __stdcall GlueUnitsUnitRefGet(UnitRef* ref)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 21, ref);
-    GlueCall(glue, 21, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 25, ref);
+    GlueCall(glue, 25, slotArgs, 1);
     GlueScratchRelease(mark);
-    return (Unit*)GlueResult(glue, 21, (unsigned)slotArgs[0].i32, 1);
+    return (Unit*)GlueResult(glue, 25, (unsigned)slotArgs[0].i32, 1);
 }
 
 void __stdcall GlueUnitsUnitRefSetValue(UnitRef* ref, OrderBase* value)
@@ -2771,10 +3039,25 @@ void __stdcall GlueUnitsUnitRefSetValue(UnitRef* ref, OrderBase* value)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 22, ref);
-    slotArgs[1].i32 = (int)GlueObject(glue, 22, value);
-    GlueCall(glue, 22, slotArgs, 2);
+    slotArgs[0].i32 = (int)GlueObject(glue, 26, ref);
+    slotArgs[1].i32 = (int)GlueObject(glue, 26, value);
+    GlueCall(glue, 26, slotArgs, 2);
     GlueScratchRelease(mark);
+}
+
+int __stdcall GlueUnitsGetMovementLimits(MapMoveLimits* out, int capacity)
+{
+    GlueModule* glue = &s_unitsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[2];
+    slotArgs[0].i64 = 0;
+    unsigned outAt = GlueIn(glue, 27, out, (unsigned)(capacity) * 16, 0);
+    slotArgs[0].i32 = (int)outAt;
+    slotArgs[1].i32 = (int)capacity;
+    GlueCall(glue, 27, slotArgs, 2);
+    GlueOut((void*)out, outAt, GlueCount(slotArgs[0].i32, capacity) * 16);
+    GlueScratchRelease(mark);
+    return (int)slotArgs[0].i32;
 }
 
 int __stdcall GlueUnitsTimedApply(const UnitsEventHeader* event, unsigned int size)
@@ -2792,18 +3075,46 @@ void __stdcall GlueUnitsTimedUpdateAllUnits()
     GlueTimed(&s_unitsGlue, 1, start);
 }
 
+void __stdcall GlueUnitsTimedAllocateUnitMemory()
+{
+    unsigned long long start = GlueTimedStart();
+    s_unitsNative->AllocateUnitMemory();
+    GlueTimed(&s_unitsGlue, 2, start);
+}
+
+void __stdcall GlueUnitsTimedLoadUnitTypes()
+{
+    unsigned long long start = GlueTimedStart();
+    s_unitsNative->LoadUnitTypes();
+    GlueTimed(&s_unitsGlue, 3, start);
+}
+
+void __stdcall GlueUnitsTimedLoadDownloadMenus()
+{
+    unsigned long long start = GlueTimedStart();
+    s_unitsNative->LoadDownloadMenus();
+    GlueTimed(&s_unitsGlue, 4, start);
+}
+
+void __stdcall GlueUnitsTimedInitUnitCategories()
+{
+    unsigned long long start = GlueTimedStart();
+    s_unitsNative->InitUnitCategories();
+    GlueTimed(&s_unitsGlue, 5, start);
+}
+
 void __stdcall GlueUnitsTimedKillUnit(Unit* unit, int cause)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->KillUnit(unit, cause);
-    GlueTimed(&s_unitsGlue, 2, start);
+    GlueTimed(&s_unitsGlue, 6, start);
 }
 
 Unit* __stdcall GlueUnitsTimedCreateUnit(unsigned char player, unsigned short typeId, const Vec3* pos, int finished, int mode, int id)
 {
     unsigned long long start = GlueTimedStart();
     Unit* result = s_unitsNative->CreateUnit(player, typeId, pos, finished, mode, id);
-    GlueTimed(&s_unitsGlue, 3, start);
+    GlueTimed(&s_unitsGlue, 7, start);
     return result;
 }
 
@@ -2811,7 +3122,7 @@ UnitDef* __stdcall GlueUnitsTimedFindUnitType(const char* name)
 {
     unsigned long long start = GlueTimedStart();
     UnitDef* result = s_unitsNative->FindUnitType(name);
-    GlueTimed(&s_unitsGlue, 4, start);
+    GlueTimed(&s_unitsGlue, 8, start);
     return result;
 }
 
@@ -2819,7 +3130,7 @@ unsigned short __stdcall GlueUnitsTimedFindUnitTypeId(const char* name)
 {
     unsigned long long start = GlueTimedStart();
     unsigned short result = s_unitsNative->FindUnitTypeId(name);
-    GlueTimed(&s_unitsGlue, 5, start);
+    GlueTimed(&s_unitsGlue, 9, start);
     return result;
 }
 
@@ -2827,7 +3138,7 @@ int __stdcall GlueUnitsTimedAddBuildProgress(Unit* builder, Unit* unit, float am
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->AddBuildProgress(builder, unit, amount);
-    GlueTimed(&s_unitsGlue, 6, start);
+    GlueTimed(&s_unitsGlue, 10, start);
     return result;
 }
 
@@ -2835,7 +3146,7 @@ int __stdcall GlueUnitsTimedAddRepairProgress(Unit* builder, Unit* unit, float a
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->AddRepairProgress(builder, unit, amount);
-    GlueTimed(&s_unitsGlue, 7, start);
+    GlueTimed(&s_unitsGlue, 11, start);
     return result;
 }
 
@@ -2843,7 +3154,7 @@ int __stdcall GlueUnitsTimedCanLoad(Unit* unit, Unit* target)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->CanLoad(unit, target);
-    GlueTimed(&s_unitsGlue, 8, start);
+    GlueTimed(&s_unitsGlue, 12, start);
     return result;
 }
 
@@ -2851,7 +3162,7 @@ int __stdcall GlueUnitsTimedCanReclaim(Unit* unit, Unit* target)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->CanReclaim(unit, target);
-    GlueTimed(&s_unitsGlue, 9, start);
+    GlueTimed(&s_unitsGlue, 13, start);
     return result;
 }
 
@@ -2859,7 +3170,7 @@ int __stdcall GlueUnitsTimedCanRepair(Unit* unit, Unit* target)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->CanRepair(unit, target);
-    GlueTimed(&s_unitsGlue, 10, start);
+    GlueTimed(&s_unitsGlue, 14, start);
     return result;
 }
 
@@ -2867,21 +3178,21 @@ void __stdcall GlueUnitsTimedUnitRefUnlink(UnitRef* ref)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->UnitRefUnlink(ref);
-    GlueTimed(&s_unitsGlue, 11, start);
+    GlueTimed(&s_unitsGlue, 15, start);
 }
 
 void __stdcall GlueUnitsTimedUpdateUnitHead(Unit* unit)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->UpdateUnitHead(unit);
-    GlueTimed(&s_unitsGlue, 12, start);
+    GlueTimed(&s_unitsGlue, 16, start);
 }
 
 int __stdcall GlueUnitsTimedUpdateUnitBody(Unit* unit)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->UpdateUnitBody(unit);
-    GlueTimed(&s_unitsGlue, 13, start);
+    GlueTimed(&s_unitsGlue, 17, start);
     return result;
 }
 
@@ -2889,14 +3200,14 @@ void __stdcall GlueUnitsTimedUpdateUnitTail(Unit* unit, int moved)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->UpdateUnitTail(unit, moved);
-    GlueTimed(&s_unitsGlue, 14, start);
+    GlueTimed(&s_unitsGlue, 18, start);
 }
 
 int __stdcall GlueUnitsTimedGetFactoriesInRadius(int player, const Vec3* pos, int radius, Ref<Unit>* out, int capacity)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_unitsNative->GetFactoriesInRadius(player, pos, radius, out, capacity);
-    GlueTimed(&s_unitsGlue, 15, start);
+    GlueTimed(&s_unitsGlue, 19, start);
     return result;
 }
 
@@ -2904,42 +3215,42 @@ void __stdcall GlueUnitsTimedCreateFactoryIndex(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->CreateFactoryIndex(player);
-    GlueTimed(&s_unitsGlue, 16, start);
+    GlueTimed(&s_unitsGlue, 20, start);
 }
 
 void __stdcall GlueUnitsTimedFreeFactoryIndex(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->FreeFactoryIndex(player);
-    GlueTimed(&s_unitsGlue, 17, start);
+    GlueTimed(&s_unitsGlue, 21, start);
 }
 
 void __stdcall GlueUnitsTimedRefreshFactoryIndex(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->RefreshFactoryIndex(player);
-    GlueTimed(&s_unitsGlue, 18, start);
+    GlueTimed(&s_unitsGlue, 22, start);
 }
 
 void __stdcall GlueUnitsTimedUnitRefInit(UnitRef* ref, Unit* unit, OrderBase* value)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->UnitRefInit(ref, unit, value);
-    GlueTimed(&s_unitsGlue, 19, start);
+    GlueTimed(&s_unitsGlue, 23, start);
 }
 
 void __stdcall GlueUnitsTimedUnitRefSetUnit(UnitRef* ref, Unit* unit)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->UnitRefSetUnit(ref, unit);
-    GlueTimed(&s_unitsGlue, 20, start);
+    GlueTimed(&s_unitsGlue, 24, start);
 }
 
 Unit* __stdcall GlueUnitsTimedUnitRefGet(UnitRef* ref)
 {
     unsigned long long start = GlueTimedStart();
     Unit* result = s_unitsNative->UnitRefGet(ref);
-    GlueTimed(&s_unitsGlue, 21, start);
+    GlueTimed(&s_unitsGlue, 25, start);
     return result;
 }
 
@@ -2947,7 +3258,15 @@ void __stdcall GlueUnitsTimedUnitRefSetValue(UnitRef* ref, OrderBase* value)
 {
     unsigned long long start = GlueTimedStart();
     s_unitsNative->UnitRefSetValue(ref, value);
-    GlueTimed(&s_unitsGlue, 22, start);
+    GlueTimed(&s_unitsGlue, 26, start);
+}
+
+int __stdcall GlueUnitsTimedGetMovementLimits(MapMoveLimits* out, int capacity)
+{
+    unsigned long long start = GlueTimedStart();
+    int result = s_unitsNative->GetMovementLimits(out, capacity);
+    GlueTimed(&s_unitsGlue, 27, start);
+    return result;
 }
 
 void UnitsUseSeam(GlueModule* glue)
@@ -2959,6 +3278,10 @@ void UnitsUseSeam(GlueModule* glue)
     s_unitsSeam = *s_unitsNative;
     s_unitsSeam.Apply = GlueUnitsApply;
     s_unitsSeam.UpdateAllUnits = GlueUnitsUpdateAllUnits;
+    s_unitsSeam.AllocateUnitMemory = GlueUnitsAllocateUnitMemory;
+    s_unitsSeam.LoadUnitTypes = GlueUnitsLoadUnitTypes;
+    s_unitsSeam.LoadDownloadMenus = GlueUnitsLoadDownloadMenus;
+    s_unitsSeam.InitUnitCategories = GlueUnitsInitUnitCategories;
     s_unitsSeam.KillUnit = GlueUnitsKillUnit;
     s_unitsSeam.CreateUnit = GlueUnitsCreateUnit;
     s_unitsSeam.FindUnitType = GlueUnitsFindUnitType;
@@ -2980,6 +3303,7 @@ void UnitsUseSeam(GlueModule* glue)
     s_unitsSeam.UnitRefSetUnit = GlueUnitsUnitRefSetUnit;
     s_unitsSeam.UnitRefGet = GlueUnitsUnitRefGet;
     s_unitsSeam.UnitRefSetValue = GlueUnitsUnitRefSetValue;
+    s_unitsSeam.GetMovementLimits = GlueUnitsGetMovementLimits;
     g_seams.units = &s_unitsSeam;
 }
 
@@ -2989,6 +3313,10 @@ void UnitsTimeNative()
     s_unitsTimed = *s_unitsNative;
     s_unitsTimed.Apply = GlueUnitsTimedApply;
     s_unitsTimed.UpdateAllUnits = GlueUnitsTimedUpdateAllUnits;
+    s_unitsTimed.AllocateUnitMemory = GlueUnitsTimedAllocateUnitMemory;
+    s_unitsTimed.LoadUnitTypes = GlueUnitsTimedLoadUnitTypes;
+    s_unitsTimed.LoadDownloadMenus = GlueUnitsTimedLoadDownloadMenus;
+    s_unitsTimed.InitUnitCategories = GlueUnitsTimedInitUnitCategories;
     s_unitsTimed.KillUnit = GlueUnitsTimedKillUnit;
     s_unitsTimed.CreateUnit = GlueUnitsTimedCreateUnit;
     s_unitsTimed.FindUnitType = GlueUnitsTimedFindUnitType;
@@ -3010,15 +3338,17 @@ void UnitsTimeNative()
     s_unitsTimed.UnitRefSetUnit = GlueUnitsTimedUnitRefSetUnit;
     s_unitsTimed.UnitRefGet = GlueUnitsTimedUnitRefGet;
     s_unitsTimed.UnitRefSetValue = GlueUnitsTimedUnitRefSetValue;
+    s_unitsTimed.GetMovementLimits = GlueUnitsTimedGetMovementLimits;
     g_seams.units = &s_unitsTimed;
 }
 
-const GlueModuleDef kUnitsDef = {"units", SCHED_UNITS, kUnitsSlots, 23, s_unitsFuncs, s_unitsTiming, UnitsUseSeam, UnitsTimeNative, 1, 0};
+const GlueModuleDef kUnitsDef = {"units", SCHED_UNITS, kUnitsSlots, 28, s_unitsFuncs, s_unitsTiming, UnitsUseSeam, UnitsTimeNative, 1, 0};
 GlueModule s_unitsGlue = {&kUnitsDef};
 
 const char* const kPlayersSlots[] = {
     "Apply",
     "UpdatePlayers",
+    "InitPlayers",
     "DeactivateConditions",
     "UpdatePlayersOnStream",
     "UpdatePlayerHead",
@@ -3029,8 +3359,8 @@ const char* const kPlayersSlots[] = {
     "Init",
     "Shutdown",
 };
-wasmtime_func_t s_playersFuncs[11];
-GlueTiming s_playersTiming[11];
+wasmtime_func_t s_playersFuncs[12];
+GlueTiming s_playersTiming[12];
 extern GlueModule s_playersGlue;
 const PlayersSeam* s_playersNative;
 PlayersSeam s_playersSeam;
@@ -3060,14 +3390,24 @@ void __stdcall GluePlayersUpdatePlayers()
     GlueScratchRelease(mark);
 }
 
+void __stdcall GluePlayersInitPlayers()
+{
+    GlueModule* glue = &s_playersGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 2, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 void __stdcall GluePlayersDeactivateConditions(MissionConditions* conditions)
 {
     GlueModule* glue = &s_playersGlue;
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 2, conditions);
-    GlueCall(glue, 2, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 3, conditions);
+    GlueCall(glue, 3, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -3078,7 +3418,7 @@ void __stdcall GluePlayersUpdatePlayersOnStream(RandStream stream)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)stream;
-    GlueCall(glue, 3, slotArgs, 1);
+    GlueCall(glue, 4, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -3089,7 +3429,7 @@ int __stdcall GluePlayersUpdatePlayerHead(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 4, slotArgs, 1);
+    GlueCall(glue, 5, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -3102,7 +3442,7 @@ int __stdcall GluePlayersUpdatePlayerBody(int player, RandStream stream)
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
     slotArgs[1].i32 = (int)stream;
-    GlueCall(glue, 5, slotArgs, 2);
+    GlueCall(glue, 6, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -3114,7 +3454,7 @@ void __stdcall GluePlayersUpdatePlayerTail(int player)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)player;
-    GlueCall(glue, 6, slotArgs, 1);
+    GlueCall(glue, 7, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -3124,7 +3464,7 @@ void __stdcall GluePlayersUpdatePlayersFinish()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 7, slotArgs, 0);
+    GlueCall(glue, 8, slotArgs, 0);
     GlueScratchRelease(mark);
 }
 
@@ -3134,9 +3474,9 @@ unsigned int __stdcall GluePlayersRegionSize(const PlayersMapInfo* info)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    unsigned infoAt = GlueIn(glue, 8, info, sizeof(PlayersMapInfo), 1);
+    unsigned infoAt = GlueIn(glue, 9, info, sizeof(PlayersMapInfo), 1);
     slotArgs[0].i32 = (int)infoAt;
-    GlueCall(glue, 8, slotArgs, 1);
+    GlueCall(glue, 9, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned int)slotArgs[0].i32;
 }
@@ -3148,12 +3488,12 @@ void __stdcall GluePlayersInit(const PlayersMapInfo* info, void* region, unsigne
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    unsigned infoAt = GlueIn(glue, 9, info, sizeof(PlayersMapInfo), 1);
+    unsigned infoAt = GlueIn(glue, 10, info, sizeof(PlayersMapInfo), 1);
     slotArgs[0].i32 = (int)infoAt;
     glue->region = (void*)region;
-    slotArgs[1].i32 = (int)GlueObject(glue, 9, region);
+    slotArgs[1].i32 = (int)GlueObject(glue, 10, region);
     slotArgs[2].i32 = (int)size;
-    GlueCall(glue, 9, slotArgs, 3);
+    GlueCall(glue, 10, slotArgs, 3);
     GlueScratchRelease(mark);
 }
 
@@ -3163,10 +3503,10 @@ void* __stdcall GluePlayersShutdown()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 10, slotArgs, 1);
+    GlueCall(glue, 11, slotArgs, 1);
     PlayersShutdown();
     GlueScratchRelease(mark);
-    return (void*)GlueResult(glue, 10, (unsigned)slotArgs[0].i32, 1);
+    return (void*)GlueResult(glue, 11, (unsigned)slotArgs[0].i32, 1);
 }
 
 int __stdcall GluePlayersTimedApply(const PlayersEventHeader* event, unsigned int size)
@@ -3184,25 +3524,32 @@ void __stdcall GluePlayersTimedUpdatePlayers()
     GlueTimed(&s_playersGlue, 1, start);
 }
 
+void __stdcall GluePlayersTimedInitPlayers()
+{
+    unsigned long long start = GlueTimedStart();
+    s_playersNative->InitPlayers();
+    GlueTimed(&s_playersGlue, 2, start);
+}
+
 void __stdcall GluePlayersTimedDeactivateConditions(MissionConditions* conditions)
 {
     unsigned long long start = GlueTimedStart();
     s_playersNative->DeactivateConditions(conditions);
-    GlueTimed(&s_playersGlue, 2, start);
+    GlueTimed(&s_playersGlue, 3, start);
 }
 
 void __stdcall GluePlayersTimedUpdatePlayersOnStream(RandStream stream)
 {
     unsigned long long start = GlueTimedStart();
     s_playersNative->UpdatePlayersOnStream(stream);
-    GlueTimed(&s_playersGlue, 3, start);
+    GlueTimed(&s_playersGlue, 4, start);
 }
 
 int __stdcall GluePlayersTimedUpdatePlayerHead(int player)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_playersNative->UpdatePlayerHead(player);
-    GlueTimed(&s_playersGlue, 4, start);
+    GlueTimed(&s_playersGlue, 5, start);
     return result;
 }
 
@@ -3210,7 +3557,7 @@ int __stdcall GluePlayersTimedUpdatePlayerBody(int player, RandStream stream)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_playersNative->UpdatePlayerBody(player, stream);
-    GlueTimed(&s_playersGlue, 5, start);
+    GlueTimed(&s_playersGlue, 6, start);
     return result;
 }
 
@@ -3218,21 +3565,21 @@ void __stdcall GluePlayersTimedUpdatePlayerTail(int player)
 {
     unsigned long long start = GlueTimedStart();
     s_playersNative->UpdatePlayerTail(player);
-    GlueTimed(&s_playersGlue, 6, start);
+    GlueTimed(&s_playersGlue, 7, start);
 }
 
 void __stdcall GluePlayersTimedUpdatePlayersFinish()
 {
     unsigned long long start = GlueTimedStart();
     s_playersNative->UpdatePlayersFinish();
-    GlueTimed(&s_playersGlue, 7, start);
+    GlueTimed(&s_playersGlue, 8, start);
 }
 
 unsigned int __stdcall GluePlayersTimedRegionSize(const PlayersMapInfo* info)
 {
     unsigned long long start = GlueTimedStart();
     unsigned int result = s_playersNative->RegionSize(info);
-    GlueTimed(&s_playersGlue, 8, start);
+    GlueTimed(&s_playersGlue, 9, start);
     return result;
 }
 
@@ -3240,14 +3587,14 @@ void __stdcall GluePlayersTimedInit(const PlayersMapInfo* info, void* region, un
 {
     unsigned long long start = GlueTimedStart();
     s_playersNative->Init(info, region, size);
-    GlueTimed(&s_playersGlue, 9, start);
+    GlueTimed(&s_playersGlue, 10, start);
 }
 
 void* __stdcall GluePlayersTimedShutdown()
 {
     unsigned long long start = GlueTimedStart();
     void* result = s_playersNative->Shutdown();
-    GlueTimed(&s_playersGlue, 10, start);
+    GlueTimed(&s_playersGlue, 11, start);
     return result;
 }
 
@@ -3260,6 +3607,7 @@ void PlayersUseSeam(GlueModule* glue)
     s_playersSeam = *s_playersNative;
     s_playersSeam.Apply = GluePlayersApply;
     s_playersSeam.UpdatePlayers = GluePlayersUpdatePlayers;
+    s_playersSeam.InitPlayers = GluePlayersInitPlayers;
     s_playersSeam.DeactivateConditions = GluePlayersDeactivateConditions;
     s_playersSeam.UpdatePlayersOnStream = GluePlayersUpdatePlayersOnStream;
     s_playersSeam.UpdatePlayerHead = GluePlayersUpdatePlayerHead;
@@ -3278,6 +3626,7 @@ void PlayersTimeNative()
     s_playersTimed = *s_playersNative;
     s_playersTimed.Apply = GluePlayersTimedApply;
     s_playersTimed.UpdatePlayers = GluePlayersTimedUpdatePlayers;
+    s_playersTimed.InitPlayers = GluePlayersTimedInitPlayers;
     s_playersTimed.DeactivateConditions = GluePlayersTimedDeactivateConditions;
     s_playersTimed.UpdatePlayersOnStream = GluePlayersTimedUpdatePlayersOnStream;
     s_playersTimed.UpdatePlayerHead = GluePlayersTimedUpdatePlayerHead;
@@ -3290,7 +3639,7 @@ void PlayersTimeNative()
     g_seams.players = &s_playersTimed;
 }
 
-const GlueModuleDef kPlayersDef = {"players", SCHED_PLAYERS, kPlayersSlots, 11, s_playersFuncs, s_playersTiming, PlayersUseSeam, PlayersTimeNative, 1, 0};
+const GlueModuleDef kPlayersDef = {"players", SCHED_PLAYERS, kPlayersSlots, 12, s_playersFuncs, s_playersTiming, PlayersUseSeam, PlayersTimeNative, 1, 0};
 GlueModule s_playersGlue = {&kPlayersDef};
 
 const char* const kMapSlots[] = {
@@ -3731,9 +4080,10 @@ const char* const kScriptsSlots[] = {
     "SetObjectState",
     "RunScripts",
     "DeleteScript",
+    "LoadScript",
 };
-wasmtime_func_t s_scriptsFuncs[21];
-GlueTiming s_scriptsTiming[21];
+wasmtime_func_t s_scriptsFuncs[22];
+GlueTiming s_scriptsTiming[22];
 extern GlueModule s_scriptsGlue;
 const ScriptsSeam* s_scriptsNative;
 ScriptsSeam s_scriptsSeam;
@@ -4028,6 +4378,19 @@ void __stdcall GlueScriptsDeleteScript(CobScript* script)
     GlueScratchRelease(mark);
 }
 
+int __stdcall GlueScriptsLoadScript(UnitDef* type, const char* name)
+{
+    GlueModule* glue = &s_scriptsGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[2];
+    slotArgs[0].i64 = 0;
+    slotArgs[0].i32 = (int)GlueObject(glue, 21, type);
+    slotArgs[1].i32 = (int)GlueText(glue, 21, name);
+    GlueCall(glue, 21, slotArgs, 2);
+    GlueScratchRelease(mark);
+    return (int)slotArgs[0].i32;
+}
+
 int __stdcall GlueScriptsTimedApply(const ScriptsEventHeader* event, unsigned int size)
 {
     unsigned long long start = GlueTimedStart();
@@ -4182,6 +4545,14 @@ void __stdcall GlueScriptsTimedDeleteScript(CobScript* script)
     GlueTimed(&s_scriptsGlue, 20, start);
 }
 
+int __stdcall GlueScriptsTimedLoadScript(UnitDef* type, const char* name)
+{
+    unsigned long long start = GlueTimedStart();
+    int result = s_scriptsNative->LoadScript(type, name);
+    GlueTimed(&s_scriptsGlue, 21, start);
+    return result;
+}
+
 void ScriptsUseSeam(GlueModule* glue)
 {
     (void)glue;
@@ -4210,6 +4581,7 @@ void ScriptsUseSeam(GlueModule* glue)
     s_scriptsSeam.SetObjectState = GlueScriptsSetObjectState;
     s_scriptsSeam.RunScripts = GlueScriptsRunScripts;
     s_scriptsSeam.DeleteScript = GlueScriptsDeleteScript;
+    s_scriptsSeam.LoadScript = GlueScriptsLoadScript;
     g_seams.scripts = &s_scriptsSeam;
 }
 
@@ -4238,10 +4610,11 @@ void ScriptsTimeNative()
     s_scriptsTimed.SetObjectState = GlueScriptsTimedSetObjectState;
     s_scriptsTimed.RunScripts = GlueScriptsTimedRunScripts;
     s_scriptsTimed.DeleteScript = GlueScriptsTimedDeleteScript;
+    s_scriptsTimed.LoadScript = GlueScriptsTimedLoadScript;
     g_seams.scripts = &s_scriptsTimed;
 }
 
-const GlueModuleDef kScriptsDef = {"scripts", SCHED_SCRIPTS, kScriptsSlots, 21, s_scriptsFuncs, s_scriptsTiming, ScriptsUseSeam, ScriptsTimeNative, 1, 0};
+const GlueModuleDef kScriptsDef = {"scripts", SCHED_SCRIPTS, kScriptsSlots, 22, s_scriptsFuncs, s_scriptsTiming, ScriptsUseSeam, ScriptsTimeNative, 1, 0};
 GlueModule s_scriptsGlue = {&kScriptsDef};
 
 const char* const kMovementSlots[] = {
@@ -4940,6 +5313,29 @@ void MissionTimeNative()
 const GlueModuleDef kMissionDef = {"mission", -1, kMissionSlots, 12, s_missionFuncs, s_missionTiming, MissionUseSeam, MissionTimeNative, 1, 1};
 GlueModule s_missionGlue = {&kMissionDef};
 
+const char* __cdecl GlueImportAiCreatePlayerAI(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.ai->CreatePlayerAI(player);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportAiCreateSquadManager(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("ai.CreateSquadManager", 0);
+    Player* player = (Player*)GlueLinear((unsigned)a[0].i32);
+    g_seams.ai->CreateSquadManager(player);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportAiCreateSquads(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("ai.CreateSquads", 0);
+    Player* player = (Player*)GlueLinear((unsigned)a[0].i32);
+    g_seams.ai->CreateSquads(player);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportAiUpdatePlayerAI(wasmtime_val_raw_t* a)
 {
     int player = (int)a[0].i32;
@@ -5159,6 +5555,15 @@ const char* __cdecl GlueImportFeaturesFindFeatureAtPos(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportFeaturesFindOrLoadFeatureType(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("features.FindOrLoadFeatureType", 0);
+    const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
+    unsigned short result = g_seams.features->FindOrLoadFeatureType(name);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportFeaturesGetCellFeature(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("features.GetCellFeature", 0);
@@ -5196,6 +5601,13 @@ const char* __cdecl GlueImportLosRadarClampWorldPosToTerrain(wasmtime_val_raw_t*
     GLUE_NEED("los_radar.ClampWorldPosToTerrain", 2);
     Vec3* out = (Vec3*)GlueLinear((unsigned)a[2].i32);
     g_seams.los_radar->ClampWorldPosToTerrain(x, y, out);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportLosRadarCreateUnitIndex(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.los_radar->CreateUnitIndex(player);
     return nullptr;
 }
 
@@ -6170,6 +6582,17 @@ const char* __cdecl GlueImportScriptsGetSweetSpot(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportScriptsLoadScript(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("scripts.LoadScript", 0);
+    UnitDef* type = (UnitDef*)GlueLinear((unsigned)a[0].i32);
+    GLUE_NEED("scripts.LoadScript", 1);
+    const char* name = (const char*)GlueLinear((unsigned)a[1].i32);
+    int result = g_seams.scripts->LoadScript(type, name);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportScriptsNewUnitScript(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.NewUnitScript", 0);
@@ -6346,6 +6769,13 @@ const char* __cdecl GlueImportUnitsCanRepair(wasmtime_val_raw_t* a)
     Unit* target = (Unit*)GlueLinear((unsigned)a[1].i32);
     int result = g_seams.units->CanRepair(unit, target);
     a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportUnitsCreateFactoryIndex(wasmtime_val_raw_t* a)
+{
+    int player = (int)a[0].i32;
+    g_seams.units->CreateFactoryIndex(player);
     return nullptr;
 }
 
@@ -6532,6 +6962,9 @@ GlueModule* const kGlueModules[] = {
 };
 
 const GlueImport kGlueInterfaceImports[] = {
+    {"ai", "CreatePlayerAI", "i>", GlueImportAiCreatePlayerAI},
+    {"ai", "CreateSquadManager", "i>", GlueImportAiCreateSquadManager},
+    {"ai", "CreateSquads", "i>", GlueImportAiCreateSquads},
     {"ai", "UpdatePlayerAI", "i>", GlueImportAiUpdatePlayerAI},
     {"ai", "UpdateSquads", "i>", GlueImportAiUpdateSquads},
     {"economy", "GetEnergyUse", "i>d", GlueImportEconomyGetEnergyUse},
@@ -6555,10 +6988,12 @@ const GlueImport kGlueInterfaceImports[] = {
     {"econworld", "UnitSlot", "i>i", GlueImportEconworldUnitSlot},
     {"econworld", "Wind", ">f", GlueImportEconworldWind},
     {"features", "FindFeatureAtPos", "iii>i", GlueImportFeaturesFindFeatureAtPos},
+    {"features", "FindOrLoadFeatureType", "i>i", GlueImportFeaturesFindOrLoadFeatureType},
     {"features", "GetCellFeature", "i>i", GlueImportFeaturesGetCellFeature},
     {"features", "GetFootprintCentre", "iii>", GlueImportFeaturesGetFootprintCentre},
     {"features", "Place", "i>i", GlueImportFeaturesPlace},
     {"los_radar", "ClampWorldPosToTerrain", "iii>", GlueImportLosRadarClampWorldPosToTerrain},
+    {"los_radar", "CreateUnitIndex", "i>", GlueImportLosRadarCreateUnitIndex},
     {"los_radar", "GetMapCell", "ii>i", GlueImportLosRadarGetMapCell},
     {"los_radar", "GetMapCellAtPosition", "i>i", GlueImportLosRadarGetMapCellAtPosition},
     {"los_radar", "GetOriginCellAtPosition", "i>i", GlueImportLosRadarGetOriginCellAtPosition},
@@ -6654,6 +7089,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"scripts", "GetPieceOffset", "iii>", GlueImportScriptsGetPieceOffset},
     {"scripts", "GetPiecePosition", "iii>", GlueImportScriptsGetPiecePosition},
     {"scripts", "GetSweetSpot", "ii>", GlueImportScriptsGetSweetSpot},
+    {"scripts", "LoadScript", "ii>i", GlueImportScriptsLoadScript},
     {"scripts", "NewUnitScript", "i>", GlueImportScriptsNewUnitScript},
     {"scripts", "ObjectStateSize", "i>i", GlueImportScriptsObjectStateSize},
     {"scripts", "QueryScript", "iiiiii>i", GlueImportScriptsQueryScript},
@@ -6670,6 +7106,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"units", "CanLoad", "ii>i", GlueImportUnitsCanLoad},
     {"units", "CanReclaim", "ii>i", GlueImportUnitsCanReclaim},
     {"units", "CanRepair", "ii>i", GlueImportUnitsCanRepair},
+    {"units", "CreateFactoryIndex", "i>", GlueImportUnitsCreateFactoryIndex},
     {"units", "CreateUnit", "iiiiii>i", GlueImportUnitsCreateUnit},
     {"units", "FindUnitTypeId", "i>i", GlueImportUnitsFindUnitTypeId},
     {"units", "GetFactoriesInRadius", "iiiii>i", GlueImportUnitsGetFactoriesInRadius},
@@ -6874,7 +7311,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest ad10b9f0fd630aa9";
+const char kGlueManifestDigest[] = "bt-manifest-digest 929652e0a25c2f13";
 
 const char* GlueManifestDigest()
 {

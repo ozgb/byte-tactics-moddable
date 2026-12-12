@@ -206,6 +206,17 @@ void ReplayWasmSelect(const char* wasmPath, const char* subsystem)
     s_active = 1;
 }
 
+bool ReplayWasmExports(const char* subsystem, const char* slot)
+{
+    if (s_glue == nullptr || strcmp(s_glue->def->name, subsystem) != 0)
+        return false;
+    for (unsigned i = 0; i < s_glue->def->slotCount; i++) {
+        if (strcmp(s_glue->def->slots[i], slot) == 0)
+            return true;
+    }
+    return false;
+}
+
 const char* ReplayWasmSubsystem()
 {
     return s_glue == nullptr ? nullptr : s_glue->def->name;

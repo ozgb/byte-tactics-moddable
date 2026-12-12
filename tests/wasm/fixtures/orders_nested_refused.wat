@@ -22,4 +22,5 @@
   (func (export "RunSecondaryOrders") (param i32))
   (func (export "GetOrderFlags") (param i32) (result i32) (i32.const 0))
   (func (export "GetOrderType") (param i32 i32 i32 i32) (result i32) (i32.const 0))
-  (func (export "MissionTypeFromName") (param i32) (result i32) (i32.const 0)))
+  (func (export "MissionTypeFromName") (param i32) (result i32) (i32.const 0))
+  (func (export "RegisterAllOrderTypes")))

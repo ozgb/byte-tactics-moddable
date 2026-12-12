@@ -723,6 +723,16 @@ void __stdcall Imp_los_radar_RecordRadarMapped()
     (void)r;
 }
 
+void __stdcall Imp_los_radar_CreateUnitIndex(int a0)
+{
+    ReplayText t;
+    StartImport(t, "los_radar.CreateUnitIndex");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 int __stdcall Imp_los_radar_IsUnitVisibleToPlayer(Player* a0, Unit* a1)
 {
     ReplayText t;
@@ -774,6 +784,14 @@ int __stdcall Imp_map_UnitsInRange(const Vec3* a0, int a1, int a2, unsigned shor
     const char* r = Enter(t);
     ApplyBytes(a3, (a4 * 2), "ids");
     return ParseResult<int>(r);
+}
+
+void __stdcall Imp_map_AllocateBuckets()
+{
+    ReplayText t;
+    StartImport(t, "map.AllocateBuckets");
+    const char* r = Enter(t);
+    (void)r;
 }
 
 int __stdcall Imp_map_IsPadSlotFree(Unit* a0, int a1)
@@ -1037,6 +1055,18 @@ void __stdcall Imp_scripts_RunScripts(CobScript* a0, int a1)
     ReplayValue(t, a1);
     const char* r = Enter(t);
     (void)r;
+}
+
+int __stdcall Imp_scripts_LoadScript(UnitDef* a0, const char* a1)
+{
+    ReplayText t;
+    StartImport(t, "scripts.LoadScript");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNITDEF, a0, true);
+    Space(t);
+    t.AddString((const char*)a1);
+    const char* r = Enter(t);
+    return ParseResult<int>(r);
 }
 
 void __stdcall Imp_scripts_GetPieceAngles(Unit* a0, int a1, Angles16* a2)
@@ -1328,6 +1358,32 @@ void __stdcall Imp_features_GetFootprintCentre(const Point16* a0, Feature* a1, V
     (void)r;
 }
 
+void __stdcall Imp_features_InitFeatureAnimPool(TntInfo* a0)
+{
+    ReplayText t;
+    StartImport(t, "features.InitFeatureAnimPool");
+    Space(t);
+    AddValueStruct(t, ROK_TNTINFO, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_features_PlaceMissionFeatures()
+{
+    ReplayText t;
+    StartImport(t, "features.PlaceMissionFeatures");
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_features_StampFeatureMetal()
+{
+    ReplayText t;
+    StartImport(t, "features.StampFeatureMetal");
+    const char* r = Enter(t);
+    (void)r;
+}
+
 unsigned short __stdcall Imp_features_FindFeatureAtPos(Vec3* a0, Point16* a1, Point16* a2)
 {
     ReplayText t;
@@ -1346,6 +1402,16 @@ unsigned short __stdcall Imp_features_GetCellFeature(Cell* a0)
     StartImport(t, "features.GetCellFeature");
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_CELL, a0, true);
+    const char* r = Enter(t);
+    return ParseResult<unsigned short>(r);
+}
+
+unsigned short __stdcall Imp_features_FindOrLoadFeatureType(const char* a0)
+{
+    ReplayText t;
+    StartImport(t, "features.FindOrLoadFeatureType");
+    Space(t);
+    t.AddString((const char*)a0);
     const char* r = Enter(t);
     return ParseResult<unsigned short>(r);
 }
@@ -1695,6 +1761,16 @@ void __stdcall Imp_units_RefreshFactoryIndex(int a0)
     (void)r;
 }
 
+void __stdcall Imp_units_CreateFactoryIndex(int a0)
+{
+    ReplayText t;
+    StartImport(t, "units.CreateFactoryIndex");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
 void __stdcall Imp_units_UnitRefUnlink(UnitRef* a0)
 {
     ReplayText t;
@@ -1777,6 +1853,44 @@ void __stdcall Imp_ai_UpdatePlayerAI(int a0)
     StartImport(t, "ai.UpdatePlayerAI");
     Space(t);
     ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_ai_CreateSquads(Player* a0)
+{
+    ReplayText t;
+    StartImport(t, "ai.CreateSquads");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_PLAYER, a0, true);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_ai_CreateSquadManager(Player* a0)
+{
+    ReplayText t;
+    StartImport(t, "ai.CreateSquadManager");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_PLAYER, a0, true);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_ai_CreatePlayerAI(int a0)
+{
+    ReplayText t;
+    StartImport(t, "ai.CreatePlayerAI");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    (void)r;
+}
+
+void __stdcall Imp_ai_LoadProfiles()
+{
+    ReplayText t;
+    StartImport(t, "ai.LoadProfiles");
     const char* r = Enter(t);
     (void)r;
 }
@@ -2361,6 +2475,30 @@ void Run_features_UpdateFeatures()
     g_seams.features->UpdateFeatures();
 }
 
+void Run_features_LoadFeatureFileList()
+{
+    SetClosing(nullptr);
+    g_seams.features->LoadFeatureFileList();
+}
+
+void Run_features_FreeFeatureFileList()
+{
+    SetClosing(nullptr);
+    g_seams.features->FreeFeatureFileList();
+}
+
+void Run_features_NopAfterFeatureEnum()
+{
+    SetClosing(nullptr);
+    g_seams.features->NopAfterFeatureEnum();
+}
+
+void Run_features_ResolveFeatureLinks()
+{
+    SetClosing(nullptr);
+    g_seams.features->ResolveFeatureLinks();
+}
+
 unsigned short g_result_features_GetCellFeature;
 
 void Run_features_GetCellFeature()
@@ -2373,6 +2511,21 @@ void Run_features_GetCellFeature()
 void After_features_GetCellFeature()
 {
     CompareResult(g_result_features_GetCellFeature);
+}
+
+unsigned short g_result_features_FindOrLoadFeatureType;
+
+void Run_features_FindOrLoadFeatureType()
+{
+    char p0_text[256];
+    ArgText("name", p0_text, sizeof p0_text);
+    SetClosing("result");
+    g_result_features_FindOrLoadFeatureType = g_seams.features->FindOrLoadFeatureType(p0_text);
+}
+
+void After_features_FindOrLoadFeatureType()
+{
+    CompareResult(g_result_features_FindOrLoadFeatureType);
 }
 
 Vec3 g_out_features_GetFootprintCentre_2;
@@ -2807,6 +2960,24 @@ void After_weapons_WeaponCanReachPos()
     CompareResult(g_result_weapons_WeaponCanReachPos);
 }
 
+void Run_weapons_AllocWeaponArray()
+{
+    SetClosing(nullptr);
+    g_seams.weapons->AllocWeaponArray();
+}
+
+void Run_weapons_LoadWeaponTypes()
+{
+    SetClosing(nullptr);
+    g_seams.weapons->LoadWeaponTypes();
+}
+
+void Run_weapons_InitExplosions()
+{
+    SetClosing(nullptr);
+    g_seams.weapons->InitExplosions();
+}
+
 int g_result_targeting_Apply;
 
 void Run_targeting_Apply()
@@ -3052,6 +3223,18 @@ void Run_los_radar_ExpireEyeballs()
     g_seams.los_radar->ExpireEyeballs();
 }
 
+void Run_los_radar_LoadTntMap()
+{
+    SetClosing(nullptr);
+    g_seams.los_radar->LoadTntMap();
+}
+
+void Run_los_radar_InitRadar()
+{
+    SetClosing(nullptr);
+    g_seams.los_radar->InitRadar();
+}
+
 Ref<Unit>* g_units_los_radar_GetVisibleEnemiesInRadius_4;
 int g_units_los_radar_GetVisibleEnemiesInRadius_4_capacity;
 int g_result_los_radar_GetVisibleEnemiesInRadius;
@@ -3270,6 +3453,12 @@ void After_orders_MissionTypeFromName()
     CompareResult(g_result_orders_MissionTypeFromName);
 }
 
+void Run_orders_RegisterAllOrderTypes()
+{
+    SetClosing(nullptr);
+    g_seams.orders->RegisterAllOrderTypes();
+}
+
 int g_result_orders_ExpandGroupCommand;
 
 void Run_orders_ExpandGroupCommand()
@@ -3308,6 +3497,30 @@ void Run_units_UpdateAllUnits()
 {
     SetClosing(nullptr);
     g_seams.units->UpdateAllUnits();
+}
+
+void Run_units_AllocateUnitMemory()
+{
+    SetClosing(nullptr);
+    g_seams.units->AllocateUnitMemory();
+}
+
+void Run_units_LoadUnitTypes()
+{
+    SetClosing(nullptr);
+    g_seams.units->LoadUnitTypes();
+}
+
+void Run_units_LoadDownloadMenus()
+{
+    SetClosing(nullptr);
+    g_seams.units->LoadDownloadMenus();
+}
+
+void Run_units_InitUnitCategories()
+{
+    SetClosing(nullptr);
+    g_seams.units->InitUnitCategories();
 }
 
 void Run_units_KillUnit()
@@ -3564,6 +3777,26 @@ void Run_units_UnitRefSetValue()
     g_seams.units->UnitRefSetValue(p0, p1);
 }
 
+unsigned char* g_bytes_units_GetMovementLimits_0;
+int g_bytes_units_GetMovementLimits_0_length;
+int g_result_units_GetMovementLimits;
+
+void Run_units_GetMovementLimits()
+{
+    g_bytes_units_GetMovementLimits_0_length = ArgScalar<int>("capacity") * 16;
+    free(g_bytes_units_GetMovementLimits_0);
+    g_bytes_units_GetMovementLimits_0 = (unsigned char*)calloc(g_bytes_units_GetMovementLimits_0_length > 0 ? g_bytes_units_GetMovementLimits_0_length : 1, 1);
+    int p1 = ArgScalar<int>("capacity");
+    SetClosing("out ", "result");
+    g_result_units_GetMovementLimits = g_seams.units->GetMovementLimits((MapMoveLimits*)g_bytes_units_GetMovementLimits_0, p1);
+}
+
+void After_units_GetMovementLimits()
+{
+    CompareBytes("out", g_bytes_units_GetMovementLimits_0, (int)g_result_units_GetMovementLimits * 16, g_bytes_units_GetMovementLimits_0_length);
+    CompareResult(g_result_units_GetMovementLimits);
+}
+
 int g_result_players_Apply;
 
 void Run_players_Apply()
@@ -3585,6 +3818,12 @@ void Run_players_UpdatePlayers()
 {
     SetClosing(nullptr);
     g_seams.players->UpdatePlayers();
+}
+
+void Run_players_InitPlayers()
+{
+    SetClosing(nullptr);
+    g_seams.players->InitPlayers();
 }
 
 void Run_players_DeactivateConditions()
@@ -4090,6 +4329,22 @@ void Run_scripts_RunScripts()
     int p1 = ArgScalar<int>("elapsed");
     SetClosing(nullptr);
     g_seams.scripts->RunScripts(p0, p1);
+}
+
+int g_result_scripts_LoadScript;
+
+void Run_scripts_LoadScript()
+{
+    UnitDef* p0 = (UnitDef*)ArgObject("type", ROK_UNITDEF);
+    char p1_text[256];
+    ArgText("name", p1_text, sizeof p1_text);
+    SetClosing("result");
+    g_result_scripts_LoadScript = g_seams.scripts->LoadScript(p0, p1_text);
+}
+
+void After_scripts_LoadScript()
+{
+    CompareResult(g_result_scripts_LoadScript);
 }
 
 int g_result_movement_Apply;
@@ -4604,8 +4859,28 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_features_UpdateFeatures();
         return true;
     }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "LoadFeatureFileList") == 0) {
+        Run_features_LoadFeatureFileList();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FreeFeatureFileList") == 0) {
+        Run_features_FreeFeatureFileList();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "NopAfterFeatureEnum") == 0) {
+        Run_features_NopAfterFeatureEnum();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "ResolveFeatureLinks") == 0) {
+        Run_features_ResolveFeatureLinks();
+        return true;
+    }
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetCellFeature") == 0) {
         Run_features_GetCellFeature();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FindOrLoadFeatureType") == 0) {
+        Run_features_FindOrLoadFeatureType();
         return true;
     }
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetFootprintCentre") == 0) {
@@ -4756,6 +5031,18 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_weapons_WeaponCanReachPos();
         return true;
     }
+    if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "AllocWeaponArray") == 0) {
+        Run_weapons_AllocWeaponArray();
+        return true;
+    }
+    if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "LoadWeaponTypes") == 0) {
+        Run_weapons_LoadWeaponTypes();
+        return true;
+    }
+    if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "InitExplosions") == 0) {
+        Run_weapons_InitExplosions();
+        return true;
+    }
     if (strcmp(subsystem, "targeting") == 0 && strcmp(slot, "Apply") == 0) {
         Run_targeting_Apply();
         return true;
@@ -4832,6 +5119,14 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_los_radar_ExpireEyeballs();
         return true;
     }
+    if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "LoadTntMap") == 0) {
+        Run_los_radar_LoadTntMap();
+        return true;
+    }
+    if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "InitRadar") == 0) {
+        Run_los_radar_InitRadar();
+        return true;
+    }
     if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "GetVisibleEnemiesInRadius") == 0) {
         Run_los_radar_GetVisibleEnemiesInRadius();
         return true;
@@ -4896,6 +5191,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_orders_MissionTypeFromName();
         return true;
     }
+    if (strcmp(subsystem, "orders") == 0 && strcmp(slot, "RegisterAllOrderTypes") == 0) {
+        Run_orders_RegisterAllOrderTypes();
+        return true;
+    }
     if (strcmp(subsystem, "orders") == 0 && strcmp(slot, "ExpandGroupCommand") == 0) {
         Run_orders_ExpandGroupCommand();
         return true;
@@ -4906,6 +5205,22 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "UpdateAllUnits") == 0) {
         Run_units_UpdateAllUnits();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "AllocateUnitMemory") == 0) {
+        Run_units_AllocateUnitMemory();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "LoadUnitTypes") == 0) {
+        Run_units_LoadUnitTypes();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "LoadDownloadMenus") == 0) {
+        Run_units_LoadDownloadMenus();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "InitUnitCategories") == 0) {
+        Run_units_InitUnitCategories();
         return true;
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "KillUnit") == 0) {
@@ -4992,12 +5307,20 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_units_UnitRefSetValue();
         return true;
     }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "GetMovementLimits") == 0) {
+        Run_units_GetMovementLimits();
+        return true;
+    }
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "Apply") == 0) {
         Run_players_Apply();
         return true;
     }
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "UpdatePlayers") == 0) {
         Run_players_UpdatePlayers();
+        return true;
+    }
+    if (strcmp(subsystem, "players") == 0 && strcmp(slot, "InitPlayers") == 0) {
+        Run_players_InitPlayers();
         return true;
     }
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "DeactivateConditions") == 0) {
@@ -5144,6 +5467,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_scripts_RunScripts();
         return true;
     }
+    if (strcmp(subsystem, "scripts") == 0 && strcmp(slot, "LoadScript") == 0) {
+        Run_scripts_LoadScript();
+        return true;
+    }
     if (strcmp(subsystem, "movement") == 0 && strcmp(slot, "Apply") == 0) {
         Run_movement_Apply();
         return true;
@@ -5267,6 +5594,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_economy_UnitAccount();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetCellFeature") == 0)
         After_features_GetCellFeature();
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FindOrLoadFeatureType") == 0)
+        After_features_FindOrLoadFeatureType();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetFootprintCentre") == 0)
         After_features_GetFootprintCentre();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "Apply") == 0)
@@ -5375,6 +5704,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_units_GetFactoriesInRadius();
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "UnitRefGet") == 0)
         After_units_UnitRefGet();
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "GetMovementLimits") == 0)
+        After_units_GetMovementLimits();
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "Apply") == 0)
         After_players_Apply();
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "UpdatePlayerHead") == 0)
@@ -5423,6 +5754,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_scripts_CreateObjectState();
     if (strcmp(subsystem, "scripts") == 0 && strcmp(slot, "CreatePlayerObjectState") == 0)
         After_scripts_CreatePlayerObjectState();
+    if (strcmp(subsystem, "scripts") == 0 && strcmp(slot, "LoadScript") == 0)
+        After_scripts_LoadScript();
     if (strcmp(subsystem, "movement") == 0 && strcmp(slot, "Apply") == 0)
         After_movement_Apply();
     if (strcmp(subsystem, "movement") == 0 && strcmp(slot, "HasNetState") == 0)
@@ -5576,11 +5909,13 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5605,7 +5940,15 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
+        g_seams.weapons = &g_import_weapons;
+        g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
+        g_import_weapons.WeaponCanReachPos = Imp_weapons_WeaponCanReachPos;
+        g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
+        g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
+        g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
     }
     if (strcmp(g_subsystem, "ai") == 0) {
         g_seams.orders = &g_import_orders;
@@ -5631,6 +5974,7 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5646,8 +5990,12 @@ void BindSeams()
     if (strcmp(g_subsystem, "weapons") == 0) {
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
         g_seams.los_radar = &g_import_los_radar;
         g_import_los_radar.GetMapCell = Imp_los_radar_GetMapCell;
         g_import_los_radar.SoundHeardMask = Imp_los_radar_SoundHeardMask;
@@ -5662,11 +6010,13 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5691,6 +6041,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "targeting") == 0) {
@@ -5708,6 +6059,7 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5720,6 +6072,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5740,6 +6093,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "los_radar") == 0) {
@@ -5747,9 +6101,22 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
+        g_seams.mission = &g_import_mission;
+        g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
+        g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
+        g_seams.features = &g_import_features;
+        g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
+        g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
+        g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
     }
     if (strcmp(g_subsystem, "orders") == 0) {
         g_seams.movement = &g_import_movement;
@@ -5780,6 +6147,7 @@ void BindSeams()
         g_import_units.GetFactoriesInRadius = Imp_units_GetFactoriesInRadius;
         g_import_units.LoadUnit = Imp_units_LoadUnit;
         g_import_units.RefreshFactoryIndex = Imp_units_RefreshFactoryIndex;
+        g_import_units.CreateFactoryIndex = Imp_units_CreateFactoryIndex;
         g_import_units.UnitRefUnlink = Imp_units_UnitRefUnlink;
         g_seams.scripts = &g_import_scripts;
         g_import_scripts.ObjectStateSize = Imp_scripts_ObjectStateSize;
@@ -5798,6 +6166,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5810,6 +6179,7 @@ void BindSeams()
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5827,11 +6197,16 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
         g_seams.targeting = &g_import_targeting;
         g_import_targeting.ChooseWeapon = Imp_targeting_ChooseWeapon;
         g_seams.mission = &g_import_mission;
@@ -5854,11 +6229,13 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -5888,6 +6265,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.movement = &g_import_movement;
         g_import_movement.NewPathOrderAt = Imp_movement_NewPathOrderAt;
@@ -5909,6 +6287,14 @@ void BindSeams()
         g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
         g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
         g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
+        g_seams.features = &g_import_features;
+        g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
+        g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
+        g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
     }
     if (strcmp(g_subsystem, "players") == 0) {
         g_seams.mission = &g_import_mission;
@@ -5930,18 +6316,24 @@ void BindSeams()
         g_import_units.GetFactoriesInRadius = Imp_units_GetFactoriesInRadius;
         g_import_units.LoadUnit = Imp_units_LoadUnit;
         g_import_units.RefreshFactoryIndex = Imp_units_RefreshFactoryIndex;
+        g_import_units.CreateFactoryIndex = Imp_units_CreateFactoryIndex;
         g_import_units.UnitRefUnlink = Imp_units_UnitRefUnlink;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
         g_seams.los_radar = &g_import_los_radar;
         g_import_los_radar.GetMapCell = Imp_los_radar_GetMapCell;
         g_import_los_radar.SoundHeardMask = Imp_los_radar_SoundHeardMask;
@@ -5956,6 +6348,7 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.pathfinding = &g_import_pathfinding;
         g_import_pathfinding.Step = Imp_pathfinding_Step;
@@ -5978,6 +6371,10 @@ void BindSeams()
         g_seams.ai = &g_import_ai;
         g_import_ai.UpdateSquads = Imp_ai_UpdateSquads;
         g_import_ai.UpdatePlayerAI = Imp_ai_UpdatePlayerAI;
+        g_import_ai.CreateSquads = Imp_ai_CreateSquads;
+        g_import_ai.CreateSquadManager = Imp_ai_CreateSquadManager;
+        g_import_ai.CreatePlayerAI = Imp_ai_CreatePlayerAI;
+        g_import_ai.LoadProfiles = Imp_ai_LoadProfiles;
         g_seams.economy = &g_import_economy;
         g_import_economy.GetEnergyUse = Imp_economy_GetEnergyUse;
         g_import_economy.UpdatePlayerEconomy = Imp_economy_UpdatePlayerEconomy;
@@ -5997,17 +6394,23 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
+        g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
     }
     if (strcmp(g_subsystem, "scripts") == 0) {
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -6025,6 +6428,7 @@ void BindSeams()
         g_import_los_radar.RecordRadarUnits = Imp_los_radar_RecordRadarUnits;
         g_import_los_radar.UpdateSensorRadarAndCloak = Imp_los_radar_UpdateSensorRadarAndCloak;
         g_import_los_radar.RecordRadarMapped = Imp_los_radar_RecordRadarMapped;
+        g_import_los_radar.CreateUnitIndex = Imp_los_radar_CreateUnitIndex;
         g_import_los_radar.IsUnitVisibleToPlayer = Imp_los_radar_IsUnitVisibleToPlayer;
     }
     if (strcmp(g_subsystem, "movement") == 0) {
@@ -6043,11 +6447,13 @@ void BindSeams()
         g_import_units.GetFactoriesInRadius = Imp_units_GetFactoriesInRadius;
         g_import_units.LoadUnit = Imp_units_LoadUnit;
         g_import_units.RefreshFactoryIndex = Imp_units_RefreshFactoryIndex;
+        g_import_units.CreateFactoryIndex = Imp_units_CreateFactoryIndex;
         g_import_units.UnitRefUnlink = Imp_units_UnitRefUnlink;
         g_seams.map = &g_import_map;
         g_import_map.GetCellMeanHeight = Imp_map_GetCellMeanHeight;
         g_import_map.GetGroundHeight = Imp_map_GetGroundHeight;
         g_import_map.UnitsInRange = Imp_map_UnitsInRange;
+        g_import_map.AllocateBuckets = Imp_map_AllocateBuckets;
         g_import_map.IsPadSlotFree = Imp_map_IsPadSlotFree;
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
@@ -6068,6 +6474,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.pathfinding = &g_import_pathfinding;
         g_import_pathfinding.Step = Imp_pathfinding_Step;

@@ -4,12 +4,16 @@
 #include <stddef.h>
 #include <string.h>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "replay_schema.h"
 #include "../../interfaces/host.h"
 #include "../../interfaces/ref.h"
 #include "../util/engine_services.h"
+#include "../util/sha256.h"
+#include "../files/file_handle.h"
+#include "../../interfaces/files.h"
 #include "../../interfaces/seams.h"
 #include "../../interfaces/rand_stream.h"
 #include "../game/los_helpers.h"
@@ -32,10 +36,11 @@ enum HandleKind { OBJ_FILE, OBJ_RECORD, OBJ_BANK, OBJ_CALLBACK };
 static_assert(OBJ_CALLBACK == REPLAY_HANDLE_CALLBACK, "the callback handles are numbered as the object fields number them");
 
 struct Recording {
-    Recording() : on(true), windowed(false), phase(false), first(0), last(0) { table.tracksClassChanges = true; }
+    Recording() : on(true), windowed(false), phase(false), load(false), first(0), last(0) { table.tracksClassChanges = true; }
     bool on;
     bool windowed;
     bool phase;
+    bool load;
     unsigned first;
     unsigned last;
     ReplayText out;
@@ -67,6 +72,7 @@ int s_kind = -1;
 unsigned s_sub;
 int s_tick;
 ReplayText s_call;
+ReplayText s_quiet;
 ReplayText s_tail;
 ReplayText s_field;
 ReplaySnapshots s_snapshots;
@@ -78,6 +84,99 @@ ReplayRoots s_roots;
 ReplayObjectTable& Table()
 {
     return s_rec[s_sub]->table;
+}
+
+bool s_loadOpen;
+std::vector<std::string>& LoadNames()
+{
+    static std::vector<std::string> names;
+    return names;
+}
+
+FilesSeam s_loadPrior;
+const FilesSeam* s_loadInner;
+
+void LoadFilesClear()
+{
+    LoadNames().clear();
+}
+
+void NoteLoadFile(const char* name)
+{
+    if (!s_loadOpen || name == nullptr)
+        return;
+    std::vector<std::string>& names = LoadNames();
+    for (unsigned i = 0; i < names.size(); i++) {
+        if (names[i] == name)
+            return;
+    }
+    names.push_back(name);
+}
+
+FileHandle* __stdcall LoadNoteOpenRead(const char* path)
+{
+    NoteLoadFile(path);
+    return s_loadPrior.OpenRead(path);
+}
+
+int __stdcall LoadNoteLengthByName(const char* name)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.LengthByName(name);
+}
+
+void* __stdcall LoadNoteReadAt(const char* name, void* buffer, int pos, unsigned int size)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.ReadAt(name, buffer, pos, size);
+}
+
+void* __stdcall LoadNoteLoad(const char* name, int* size)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.Load(name, size);
+}
+
+void* __stdcall LoadNoteLoadOpenFile(const char* name, FileHandle* file, unsigned int* outSize)
+{
+    NoteLoadFile(name);
+    return s_loadPrior.LoadOpenFile(name, file, outSize);
+}
+
+void HookLoadFiles(FilesSeam& seam)
+{
+    s_loadPrior = seam;
+    s_loadInner = g_seams.files;
+    seam.OpenRead = LoadNoteOpenRead;
+    seam.LengthByName = LoadNoteLengthByName;
+    seam.ReadAt = LoadNoteReadAt;
+    seam.Load = LoadNoteLoad;
+    seam.LoadOpenFile = LoadNoteLoadOpenFile;
+}
+
+void AddLoadFileLines(ReplayText& t)
+{
+    const std::vector<std::string>& names = LoadNames();
+    for (unsigned i = 0; i < names.size(); i++) {
+        int size = -1;
+        void* data = s_loadInner->Load(names[i].c_str(), &size);
+        t.Add("  f ");
+        t.AddString(names[i].c_str());
+        if (data == nullptr || size <= 0) {
+            t.Add(" 0 -\n");
+        } else {
+            char hex[65];
+            Sha256Hex((const unsigned char*)data, (unsigned)size, hex);
+            t.AddChar(' ');
+            t.AddUnsigned((unsigned)size);
+            t.AddChar(' ');
+            t.Add(hex);
+            t.AddChar('\n');
+        }
+        if (data != nullptr)
+            GameFreeThunk(data);
+    }
+    LoadFilesClear();
 }
 
 void AddStream(ReplayText& t, int stream)
@@ -434,7 +533,7 @@ void ImportBlockChanges(ReplayText& t)
 void ImportBefore(const ReplayRoots* extra)
 {
     s_beforeTaken = false;
-    if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges || kReplaySubsystems[s_sub].importFields != nullptr)
+    if (!s_recording || s_loadOpen || !kReplaySubsystems[s_sub].recordsImportChanges || kReplaySubsystems[s_sub].importFields != nullptr)
         return;
     Recording& r = *s_rec[s_sub];
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
@@ -498,6 +597,62 @@ void CallFreed(const void* p)
             return;
         }
     }
+}
+
+struct FreshBlock {
+    const unsigned char* first;
+    unsigned bytes;
+};
+
+std::vector<FreshBlock>& Fresh()
+{
+    static std::vector<FreshBlock> blocks;
+    return blocks;
+}
+
+bool FreshBlockHolds(const void* object)
+{
+    const std::vector<FreshBlock>& blocks = Fresh();
+    for (unsigned i = 0; i < blocks.size(); i++) {
+        if ((const unsigned char*)object >= blocks[i].first && (const unsigned char*)object < blocks[i].first + blocks[i].bytes)
+            return true;
+    }
+    return false;
+}
+
+void NoteFreshBlock(const ReplayImport& c)
+{
+    if (!s_loadOpen)
+        return;
+    if (c.id == RI_SIM_FREE) {
+        for (unsigned i = 0; i < Fresh().size();) {
+            if (Fresh()[i].first == c.args[0].v.p) {
+                Fresh()[i] = Fresh().back();
+                Fresh().pop_back();
+            } else {
+                i++;
+            }
+        }
+        return;
+    }
+    bool alloc = c.id == RI_SIM_ALLOC || c.id == RI_SIM_ALLOC_TAGGED || c.id == RI_SIM_CAPTURE_ALLOC;
+    if ((!alloc && c.id != RI_SIM_REALLOC) || c.result.kind != 1 || c.result.v.p == nullptr)
+        return;
+    unsigned size = (unsigned)c.args[c.id == RI_SIM_ALLOC_TAGGED ? 1 : c.id == RI_SIM_REALLOC ? 1 : 0].v.i;
+    if (c.id == RI_SIM_REALLOC) {
+        for (unsigned i = 0; i < Fresh().size();) {
+            if (Fresh()[i].first == c.args[0].v.p) {
+                Fresh()[i] = Fresh().back();
+                Fresh().pop_back();
+            } else {
+                i++;
+            }
+        }
+    }
+    FreshBlock block;
+    block.first = (const unsigned char*)c.result.v.p;
+    block.bytes = size;
+    Fresh().push_back(block);
 }
 
 bool InCallBlock(const unsigned char* object)
@@ -599,6 +754,8 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
 {
     if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges)
         return;
+    if (s_loadOpen && kReplaySubsystems[s_sub].importFields == nullptr)
+        return;
     Recording& r = *s_rec[s_sub];
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
     unsigned n = 0;
@@ -628,6 +785,7 @@ void ImportObjects(ReplayText& t, const ReplayRoots* extra)
 
 void ImportServiceObjects(ReplayText& t, const ReplayImport& c)
 {
+    NoteFreshBlock(c);
     if (!s_recording || !kReplaySubsystems[s_sub].recordsImportChanges)
         return;
     if (c.id == RI_SIM_FREE) {
@@ -692,6 +850,10 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
         r.known.Set("Game.ticks", s_field.Data());
     }
     const ReplaySlotSets& sets = SetsOfKind(slot, kind);
+    LoadFilesClear();
+    s_loadOpen = sets.load != 0;
+    Fresh().clear();
+    ReplayFreshBlockHook() = FreshBlockHolds;
     MarkRng();
     CaptureSet(sets.reads, sets.readCount, 'r');
     CaptureObjectSet(sets, true);
@@ -704,11 +866,17 @@ void FlushClassChanges(ReplayText& t);
 void SlotLeave()
 {
     s_open = false;
-    if (!s_recording)
+    if (!s_recording) {
+        s_loadOpen = false;
         return;
+    }
     Recording& r = *s_rec[s_sub];
     ReplayCalls() = 0;
     const ReplaySlotSets& sets = SetsOfKind(s_slot, s_kind);
+    if (s_loadOpen) {
+        s_loadOpen = false;
+        AddLoadFileLines(s_call);
+    }
     unsigned writesStart = s_call.Size();
     CaptureSet(sets.writes, sets.writeCount, 'w');
     CaptureObjectSet(sets, false);
@@ -742,6 +910,11 @@ bool HasPhaseSlot(unsigned sub);
 static bool RecordsPhase(unsigned sub)
 {
     return s_rec[sub] != nullptr && s_rec[sub]->phase;
+}
+
+static bool RecordsLoad(unsigned sub)
+{
+    return s_rec[sub] != nullptr && s_rec[sub]->load;
 }
 
 class SlotScope {
@@ -1657,22 +1830,33 @@ void ReplayImportBegin(ReplayImport&)
 int ReplayConfigure(const char* value, char* error, int size)
 {
     char subsystem[32];
-    char tail[16];
+    char word[16];
     unsigned first = 0;
     unsigned last = 0;
     bool phase = false;
-    int fields = sscanf(value, "%31s %u %u %15s", subsystem, &first, &last, tail);
-    if (fields == 4 && strcmp(tail, "phase") == 0) {
-        phase = true;
-        fields = 3;
-    } else if (fields == 1 && sscanf(value, "%31s %15s", subsystem, tail) == 2) {
-        fields = strcmp(tail, "phase") == 0 && sscanf(value, "%*s %*s %15s", tail) != 1 ? 1 : 0;
-        phase = fields == 1;
-    } else if (fields == 3 && sscanf(value, "%*s %*u %*u %15s", tail) == 1) {
-        fields = 0;
+    bool load = false;
+    bool windowed = false;
+    int used = 0;
+    int fields = sscanf(value, "%31s%n", subsystem, &used);
+    bool valid = fields == 1;
+    const char* rest = value + (valid ? used : 0);
+    int step = 0;
+    if (valid && sscanf(rest, "%u %u%n", &first, &last, &step) == 2) {
+        windowed = true;
+        rest += step;
     }
-    if (fields != 1 && fields != 3) {
-        _snprintf(error, size, ": needs <subsystem> [<first tick> <last tick>] [phase]");
+    if (valid && sscanf(rest, "%15s%n", word, &step) == 1 && strcmp(word, "phase") == 0) {
+        phase = true;
+        rest += step;
+    }
+    if (valid && sscanf(rest, "%15s%n", word, &step) == 1 && strcmp(word, "load") == 0) {
+        load = true;
+        rest += step;
+    }
+    while (*rest == ' ' || *rest == '\t')
+        rest++;
+    if (!valid || *rest != '\0') {
+        _snprintf(error, size, ": needs <subsystem> [<first tick> <last tick>] [phase] [load]");
         return 0;
     }
     unsigned sub = 0;
@@ -1686,7 +1870,7 @@ int ReplayConfigure(const char* value, char* error, int size)
         _snprintf(error, size, ": %s is recorded by an earlier record line", subsystem);
         return 0;
     }
-    if (fields == 3 && last < first) {
+    if (windowed && last < first) {
         _snprintf(error, size, ": needs a last tick not before the first");
         return 0;
     }
@@ -1698,7 +1882,8 @@ int ReplayConfigure(const char* value, char* error, int size)
     ReplayLoadHook() = RecordLoad;
     ReplayBeginHook() = ReplayImportBegin;
     s_rec[sub] = new Recording();
-    s_rec[sub]->windowed = fields == 3;
+    s_rec[sub]->windowed = windowed;
+    s_rec[sub]->load = load;
     s_rec[sub]->phase = phase;
     s_rec[sub]->first = first;
     s_rec[sub]->last = last;

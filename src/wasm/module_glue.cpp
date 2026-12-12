@@ -360,6 +360,12 @@ void __cdecl ProbeLive(void* payload, unsigned int, void* context)
         probe->found = 1;
 }
 
+IMPORT(LoadAllocImport)
+{
+    a[0].i32 = (int)LoadDataAlloc((unsigned)a[0].i32);
+    return nullptr;
+}
+
 IMPORT(SimFreeImport)
 {
     void* p = GlueLinear((unsigned)a[0].i32);
@@ -574,6 +580,7 @@ const GlueImport kServiceImports[] = {
     {"services", "SimAlloc", "i>i", SimAllocImport},
     {"services", "SimAllocTagged", "ii>i", SimAllocTaggedImport},
     {"services", "SimFree", "i>", SimFreeImport},
+    {"services", "LoadAlloc", "i>i", LoadAllocImport},
     {"services", "SimRealloc", "ii>i", SimReallocImport},
     {"services", "SchedPassDeliver", "i>", SchedPassDeliverImport},
     {"services", "RecordSimEvent", "iiii>", RecordSimEventImport},

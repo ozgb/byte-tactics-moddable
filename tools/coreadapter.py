@@ -26,7 +26,7 @@ writes (trace.txt, the digest of events.txt, display.txt, sound.txt, ui.txt, com
 
 BT_CORE_FAULT injects one fault for the negative tests of tools/test_coregate.py: `hash_step` (the word step of the hash
 multiplies by another prime), `commands_swap` (the first two deliveries of a tick change places), and the faults of the
-adapters (`rand_skip`, `events_continuation`, `loader_class`, `fuel_budget`, `host_write`), which the exes read,
+adapters (`rand_skip`, `events_continuation`, `loader_class`, `fuel_budget`, `host_write`, `host_seal`), which the exes read,
 `console_byte` (a player argument of 256 or more is read as a player that does not exist, as by a core that does not cut
 it to a byte) and `runtime:ENTRY` (the first result of that runtime entry is wrong).
 """

@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -612,6 +613,20 @@ class BlockedEntry(unittest.TestCase):
         self.assertEqual(check[check.index("--manifest") + 1], str(self.manifest))
         self.assertEqual((self.dir / "out/runtime/modules.json").read_text(), self.manifest.read_text())
 
+    def test_the_game_dir_reaches_the_replayer(self):
+        with mock.patch.object(oraclegate.subprocess, "run", side_effect=self.fake_run):
+            result = oraclegate.judge_recordings(self.module, "wind_meteors", self.build, self.dir / "out", self.manifest, "/games/ta")
+        self.assertEqual(result["verdict"], "equal")
+        replays = [c for c in self.calls if c[0] == "wine" and len(c) > 2]
+        self.assertTrue(replays and all(c[c.index("--game-dir") + 1] == "/games/ta" and c.index("--game-dir") < c.index("--wasm") for c in replays))
+        self.calls.clear()
+        self.judge(self.manifest)
+        self.assertFalse(any("--game-dir" in c for c in self.calls))
+
+    def test_an_applied_load_call_is_part_of_an_equal_report(self):
+        report = "m.txt: 12 calls, 0 imports, 3 applied, identical on a second run\nreplay_native_test: all passed\n"
+        self.assertEqual(oraclegate.parse_replay(report, 0), {"status": "equal"})
+
     def test_a_capped_replay_is_the_hosts_fault_however_it_reports(self):
         def capped(work):
             return "the contained run hit a cap: a fixture" if any(c[0] == "wine" and len(c) > 2 for c in self.calls) else None
@@ -868,6 +883,47 @@ class PrepareRuntime(unittest.TestCase):
         (self.build / "objs/objects.rsp").unlink()
         with self.assertRaisesRegex(oraclegate.Error, "objects.rsp"):
             oraclegate.prepare_runtime(self.build, "wind_meteors", self.module, self.dir / "runtime")
+
+
+FIXTURES = oraclegate.ROOT / "tests/wasm/fixtures"
+BUILT = oraclegate.ROOT / "build/modern"
+LOAD_FIXTURE_NEEDS = all((BUILT / name).is_file() for name in (oraclegate.REPLAYER, "wasmtime_host.dll")) and shutil.which("wine") is not None
+
+
+@unittest.skipUnless(LOAD_FIXTURE_NEEDS, "needs build/modern/replay_native_test.exe, build/modern/wasmtime_host.dll and wine")
+class LoadSlotFixture(unittest.TestCase):
+    """A fixture module that implements the load slot weapons.AllocWeaponArray, judged through the recordings route on the first load call of weapons' load recording."""
+
+    def setUp(self):
+        (oraclegate.ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=oraclegate.ROOT / "build/scratch")
+        self.dir = Path(self.tmp.name)
+        recordings = self.dir / "recordings"
+        (recordings / "weapons").mkdir(parents=True)
+        shutil.copyfile(FIXTURES / "weapons_alloc_array.txt", recordings / "weapons/weapons_alloc_array.txt")
+        game = json.loads(oraclegate.MANIFEST.read_text())
+        next(m for m in game["modules"] if m["name"] == "weapons")["imports"] = {"services": {"SimAllocTagged": [["linear", "int"], "linear"]}}
+        self.manifest = self.dir / "modules.json"
+        self.manifest.write_text(json.dumps(game))
+        (self.dir / "game").mkdir()
+        patch = mock.patch.object(oraclegate, "RECORDINGS", recordings)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def judge(self, name):
+        return oraclegate.judge_recordings(FIXTURES / f"{name}.wasm", "weapons", BUILT, self.dir / "out", self.manifest, str(self.dir / "game"))
+
+    def test_the_slot_as_recorded_is_equal(self):
+        result = self.judge("weapons_alloc_array")
+        self.assertEqual(result["recordings"], {"weapons/weapons_alloc_array": {"status": "equal"}}, result)
+        self.assertEqual(result["verdict"], "equal")
+
+    def test_a_slot_that_writes_a_wrong_value_differs_at_its_call(self):
+        result = self.judge("weapons_alloc_array_wrong")
+        found = result["recordings"]["weapons/weapons_alloc_array"]
+        self.assertEqual((found["status"], found["call"], found["field"], found["value"]), ("differs", 0, "Game.projectileCount", "1"), result)
+        self.assertEqual(result["verdict"], "differs")
 
 
 if __name__ == "__main__":

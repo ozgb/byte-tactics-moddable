@@ -104,6 +104,7 @@
 /alternatename:?g_aiSearchGoalVtable@@3PAPAXA=??_7AiSearchGoal@@6B@
 /alternatename:?g_airManeuverOrderVtable@@3PAPAXA=?g_airManeuverOrderVtable@@3QBQ6GXXZB
 /alternatename:?g_approachRadiusVtable@@3PAPAXA=?g_approachRadiusVtable@@3QBQ6GXXZB
+/alternatename:?g_cdListsDiscEntries@@3UCdListsBlock@@A=?g_cdListsDiscEntries@@3PAEA
 /alternatename:?g_cheatCommands@@3UConsoleCommandTable@@A=?g_cheatCommands@@3PAUConsoleCommand@@A
 /alternatename:?g_consoleCommands@@3UConsoleCommandTable@@A=?g_consoleCommands@@3PAUConsoleCommand@@A
 /alternatename:?g_debugCommands@@3UConsoleCommandTable@@A=?g_debugCommands@@3PAUConsoleCommand@@A

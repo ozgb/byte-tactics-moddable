@@ -93,7 +93,7 @@ delivery.
 | `SaveScriptState` | writes a script's threads to a saved game | units (`unit_save.cpp`: `SaveUnits`) | no | new: was `CobScript::SaveScriptState` from `unit_save.cpp` |
 | `LoadScriptState` | reads a script's threads from a saved game | units (`unit_save.cpp`: `LoadUnit`) | no | new: was `CobScript::LoadScriptState` from `unit_save.cpp` |
 | `DeleteScript` | destroys a unit script (the virtual deleting destructor) | units (`units.cpp`: `ApplyUnitDeath`) | yes | new: was a `delete` of the `CobScript` from `units.cpp` |
-| `LoadScript` | loads a unit type's compiled script from its file and keeps it in scripts' own layout | units (`unit_types.cpp`: `LoadUnitTypes`, `ReloadUnitType`) | no | new in 4.0: was `LoadCobScript` from `unit_types.cpp` |
+| `LoadScript` | loads a unit type's compiled script from its file and keeps it in scripts' own layout | units (`unit_types.cpp`: `LoadUnitTypes`, `ReloadUnitType`) | no | new in 4.0: was `LoadCobScript` from `unit_types.cpp`; a recorded load slot |
 | `WriteState` | writes record 55 `scriptsState`: the script state that left the hash (section 6); it reads only scripts' own state and writes through the `StateWriter` | the engine (the trace harness, at a dump tick) | yes | new in 2.1 |
 
 Notes on the table:
@@ -287,7 +287,7 @@ event changes it, and only one: units' RELOAD_TYPE (`UNITS_RELOAD_TYPE`, 397, `d
 and 5), published by the engine's console between ticks. It is applied whole, in one `Apply` of units: every unit of
 the type is killed first, and then units calls `LoadScript` for the type, which loads the script again in place of the old one. No slot or event of
 scripts, and no other event, writes a compiled script. The script stays on the heap, outside the block (#1081); the
-recording form that names it by its unit type and carries the file the load read is #1094's. `LoadScript` is the one
+recording form names it by its unit type, and `LoadScript` is a recorded load slot (`docs/replay-format.md`, "Load slots") that carries the file the load read as a file line. `LoadScript` is the one
 slot that loads it: units calls it from its per-type loop of `LoadUnitTypes`, where 3.1c loaded the script, so the
 order of the load of `docs/schedule.md` does not change, and `ReloadUnitType` calls it again for a reload. It takes the
 type and the file's name (the path units built), loads the file through the files service, keeps the compiled script

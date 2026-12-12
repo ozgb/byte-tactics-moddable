@@ -99,6 +99,8 @@ slots, engine and allowed indirect calls. It fails, for each pilot, on:
                 callers are LoadBattleAssets (src/game/game_state.cpp), LoadSavedGameState and SaveGameFile
                 (src/game/settings_campaign.cpp), LoadTntMap and FreeMapResources (src/map/line_of_sight.cpp) and
                 LoadUnitFbi (src/units/unit_types.cpp).
+                The WASM glue's imports of the set-up slots that a recorded load slot of a module calls (players' InitPlayers calls FindOrLoadFeatureType,
+                CreateUnitIndex, CreateFactoryIndex, CreatePlayerAI, CreateSquads and CreateSquadManager) are listed callers too: GlueImport<Module><Slot> of src/wasm/glue_tables.cpp.
                 Los_radar's set-up slots, LoadTntMap, InitRadar, FreeRadar, FreeMapResources, CreateUnitIndex, FreeUnitIndex, LoadMappingData and SaveMappingData, run outside the tick too;
                 their callers are LoadBattleAssets and ShutdownIngameSystems (src/game/game_state.cpp), FreePlayers and InitPlayerSlot (src/game/players.cpp) and LoadSavedGameState and SaveGameFile (src/game/settings_campaign.cpp).
                 Map's set-up slots, BuildAllPassMaps, FreePassMaps, LoadMetalPlotmap, LoadPlayerFeaturesPlotmap,
@@ -304,7 +306,8 @@ FEATURES = Pilot(
     walk_locals=(("GetFootprintCentre", "GetFootprintCentre", "Vec3"),),
     setup=("LoadFeatureFileList", "FreeFeatureFileList", "NopAfterFeatureEnum", "ResolveFeatureLinks", "InitFeatureAnimPool",
            "FreeFeaturePool", "PlaceMissionFeatures", "StampFeatureMetal", "FindOrLoadFeatureType", "SaveFeatures", "LoadFeatures"),
-    setup_callers=(("LoadBattleAssets", "src/game/game_state.cpp"), ("LoadSavedGameState", "src/game/settings_campaign.cpp"),
+    setup_callers=(("GlueImportFeaturesFindOrLoadFeatureType", "src/wasm/glue_tables.cpp"),
+                   ("LoadBattleAssets", "src/game/game_state.cpp"), ("LoadSavedGameState", "src/game/settings_campaign.cpp"),
                    ("SaveGameFile", "src/game/settings_campaign.cpp"), ("LoadTntMap", "src/map/line_of_sight.cpp"),
                    ("FreeMapResources", "src/map/line_of_sight.cpp"), ("LoadUnitFbi", "src/units/unit_types.cpp")),
     phase_slots=("UpdateFeatures",),
@@ -328,7 +331,8 @@ LOS_RADAR = Pilot(
     filler_locals=(("IsUnitVisibleToPlayer", "Vec3"), ("IsUnitVisibleToPlayer", "<anon>")),
     rowless_calls=("operator bool", "BlockVector::Begin", "BlockVector::End", "empty", "operator[]", "push_back", "size", "BlockVector::Size", "sprintf"),
     setup=("LoadTntMap", "InitRadar", "FreeRadar", "FreeMapResources", "CreateUnitIndex", "FreeUnitIndex", "LoadMappingData", "SaveMappingData"),
-    setup_callers=(("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
+    setup_callers=(("GlueImportLosRadarCreateUnitIndex", "src/wasm/glue_tables.cpp"),
+                   ("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
                    ("FreePlayers", "src/game/players.cpp"), ("InitPlayerSlot", "src/game/players.cpp"),
                    ("LoadSavedGameState", "src/game/settings_campaign.cpp"), ("SaveGameFile", "src/game/settings_campaign.cpp")))
 MAP = Pilot(
@@ -373,7 +377,10 @@ AI = Pilot(
     rowless_calls=("AiWriteRawVector", "BlockVector::Size", "operator[]", "sprintf"),
     setup=("DumpPlayerAI", "ResetAIPlayers", "CreatePlayerAI", "DestroyPlayerAI", "RebuildFeatureCells", "ParseDownloadableAiWeightScripts",
            "ReparseAiWeightScriptsIfLimitNotSticky", "CreateSquads", "FreeSquads", "CreateSquadManager", "FreeSquadManager", "LoadProfiles"),
-    setup_callers=(("CmdPrintWeights", "src/game/console_commands.cpp"), ("CmdReloadAIProfiles", "src/game/console_commands.cpp"),
+    setup_callers=(("GlueImportAiCreatePlayerAI", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportAiCreateSquadManager", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportAiCreateSquads", "src/wasm/glue_tables.cpp"),
+                   ("CmdPrintWeights", "src/game/console_commands.cpp"), ("CmdReloadAIProfiles", "src/game/console_commands.cpp"),
                    ("FreePlayers", "src/game/players.cpp"),
                    ("InitPlayerSlot", "src/game/players.cpp"), ("InitPlayers", "src/game/players.cpp"),
                    ("LoadDefaultAIScript", "src/game/players.cpp"), ("RebuildAIFeatureCells", "src/game/players.cpp")))
@@ -437,7 +444,8 @@ UNITS = Pilot(
     setup=("UnitTypeSetAddTypeOrCategory", "AllocateUnitMemory", "FreeUnitMemory", "FreeUnitInfo", "RefreshUnitInfo", "LoadUnitTypes",
            "FreeUnitTypes", "LoadDownloadMenus", "FreeDownloadMenus", "FreeMovementClasses", "InitUnitCategories", "FreeUnitCategories",
            "KillAllUnits", "KillUnitsOfType", "ReloadUnitType", "KillUnit", "LoadUnits", "SaveUnits", "CreateFactoryIndex", "FreeFactoryIndex"),
-    setup_callers=(("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
+    setup_callers=(("GlueImportUnitsCreateFactoryIndex", "src/wasm/glue_tables.cpp"),
+                   ("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
                    ("ShutdownGame", "src/game/game_state.cpp"), ("CmdKill", "src/game/console_commands.cpp"),
                    ("CmdLimitSlot", "src/game/console_commands.cpp"), ("CmdReload", "src/game/console_commands.cpp"),
                    ("CmdWeightSlot", "src/game/console_commands.cpp"), ("LoadSavedGameState", "src/game/settings_campaign.cpp"),

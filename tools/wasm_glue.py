@@ -72,7 +72,8 @@ BLOCKED = {
     "mission": "its slots read a heap singleton (TheMission) with a std::vector map cache",
 }
 
-ENGINE_REASONS = ("load class", "save class", "a query of a saved game", "a dump query", "a query for the trace dump",
+LOAD_REASONS = ("save class", "saved game", "engine free", "reload", "engine load", "later issue")
+ENGINE_REASONS = LOAD_REASONS + ("a query of a saved game", "a dump query", "a query for the trace dump",
                   "network class", "presentation", "a query no match makes", "a campaign query", "optional,",
                   "a query of the game data", "only units itself calls it")
 ENGINE_SLOTS = {
@@ -80,9 +81,9 @@ ENGINE_SLOTS = {
     ("map", "SaveMetalPlotmap"): "save class: writes the metal plot map of a saved game from a width x height buffer of the engine",
     ("map", "LoadPlayerFeaturesPlotmap"): "save class: reads a player's feature plot map of a saved game into a buffer of the engine",
     ("map", "SavePlayerFeaturesPlotmap"): "save class: writes a player's feature plot map of a saved game from a buffer of the engine",
-    ("map", "FreePassMaps"): "load class: frees the pass maps when the map is unloaded",
-    ("map", "AllocateBuckets"): "load class: allocates the spatial buckets when the map is loaded",
-    ("map", "FreeBuckets"): "load class: frees the spatial buckets when the map is unloaded",
+    ("map", "FreePassMaps"): "engine free: frees the pass maps when the map is unloaded",
+    ("map", "AllocateBuckets"): "engine load: allocates the spatial buckets when the map is loaded",
+    ("map", "FreeBuckets"): "engine free: frees the spatial buckets when the map is unloaded",
     ("ai", "DumpPlayerAI"): "a dump query: writes its report to a file, which no import gives a module",
 }
 
@@ -371,7 +372,7 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
     for group in groups:
         if group in MODULES:
             groups[group] = [n for n in groups[group]
-                             if not (schema.engine_reason(group, n) or "").startswith(("load class", "save class"))]
+                             if not (schema.engine_reason(group, n) or "").startswith(LOAD_REASONS)]
     groups = {g: names for g, names in groups.items() if names}
     order = {s.name: i for g in groups for i, s in enumerate(all_seams[g])}
     out = {group: sorted(groups[group], key=lambda n: order[n]) for group in groups}
@@ -521,7 +522,7 @@ def counted_size(subsystem, slot, name, mode, spec, base):
     if mode == "units-buffer":
         return f"GlueCount(slotArgs[0].i32, {limit}) * sizeof({base})"
     if mode == "bytes-out" and "resultElem" in spec:
-        return f"GlueCount(slotArgs[0].i32, {limit}) * {replayschema.SIZES[spec['resultElem']]}"
+        return f"GlueCount(slotArgs[0].i32, {limit}) * {replayschema.elem_size(spec['resultElem'])}"
     if RESULT_IS_BYTES.get((subsystem, slot.name)) == name:
         return f"GlueCount(slotArgs[0].i32, {limit})"
     return None
@@ -592,7 +593,7 @@ def slot_thunk(w, subsystem, index, slot, glue):
             length = spec.get("length") or spec.get("capacity") or spec.get("count")
             unit = "1" if mode in ("bytes-in", "bytes-out") else f"sizeof({base})"
             if mode == "bytes-out" and "resultElem" in spec:
-                unit = str(replayschema.SIZES[spec["resultElem"]])
+                unit = str(replayschema.elem_size(spec["resultElem"]))
             size = f"(unsigned)({length}) * {unit}"
             copy_in = 1 if mode in ("bytes-in", "structs") else 0
             w(f"    unsigned {name}At = GlueIn(glue, {index}, {name}, {size}, {copy_in});")

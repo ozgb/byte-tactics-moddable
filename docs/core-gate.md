@@ -54,7 +54,7 @@ the wrong call, or a missing one, is `differs`.
 | `commands` | the delivery of the commands of a tick (`docs/commands.md`, sections 1 and 2): their order and the tick each precedes |
 | `loader` | the manifest and module checks of `docs/module-abi.md`, section 5.2, and the start-up errors and traps of section 13 |
 | `fuel` | the fuel of section 11: the budget set for each tick, the fuel left, and the call at which a module runs out |
-| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, and the order of `Send`'s refusals (section 17) on fixtures of the presentation module |
+| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals and the seal of sections 18.4 and 18.5 on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, and the order of `Send`'s refusals (section 17) on fixtures of the presentation module |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
@@ -352,6 +352,14 @@ table is full"}`. `FatalError` (section 13) ends it with the message itself, not
 "modules": ["wind_meteors"], "message": TEXT}`, where TEXT is the module's message up to its NUL, its first line
 break or its 699th byte, whichever comes first.
 
+**Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
+match load, which runs before tick 1: `LoadAlloc` is legal in it, and the core seals what the load allocated when it returns.
+A call at a tick of 1 or more is outside a load, so `LoadAlloc` in it ends the run. When a call at a tick of 1 or more
+returns, the core compares the bytes `LoadAlloc` returned, the host's copies and the class word table with what they were
+at the seal, and a difference ends the run with the tick of that call. The three `load_data:` texts of section 13 that a
+fixture reaches end the run as `FatalError` does, `{"error": "fatal", "modules": ["wind_meteors"], "message": TEXT}`:
+`load_data: LoadAlloc outside a load`, `load_data: the region is full` and `load_data: the load data changed at tick N`.
+
 **The refusal vectors.** Each replays a short recording of `reference/core/host/` against a fixture module beside it,
 `wind_meteors_<vector>.wasm`, made from its `.wat` with the fuel pass. A fixture is shaped as a wind_meteors module of
 the game manifest (`wasm/modules.json`): it imports the memory, the table and the services it calls, exports the four
@@ -377,6 +385,13 @@ data words at 0x30000 to 0x3000c and the eight slots, and does in one slot what 
 | `alloc_zero` | `SimAlloc(0)` | `o params.radius 1`: the address it returns is not null (the recording's `services.SimAlloc 0` line has it) |
 | `alloc_tagged_null` | `SimAllocTagged` with a null tag and a size of 8 | `o params.radius 1`: a null tag is taken like any tag, and the address is not null |
 | `free_twice` | `SimAlloc(8)`, then `SimFree` of it twice | `o params.radius 7`, reached with one `services.SimFree` line: the second free of an address already returned does nothing and does not trap |
+| `load_alloc_in_load`, `load_alloc_in_load_tick_0` | `InitMeteors` at tick `-` (the second vector at tick 0, with the same fixture): `LoadAlloc(24)`, a store of 77 at offset 8 of the result and a read of it back, a second `LoadAlloc(0)`, and the sum of the read and of four faults (a nonzero word at offset 16, an address that is not a multiple of 8, a second address inside the first 24 bytes, an address outside the region 269484032 to 336592895), each worth more than the read, written to `g_meteorNextStrikeTime` | `w SimGlobals.g_meteorNextStrikeTime 77` (with the `w` lines of the two other fields of the write set, at 0 and null): the bytes are zeroed, 8-byte aligned and inside the region, the store reads back, and a size of 0 gives a new address |
+| `load_alloc_outside_load` | `UpdateMeteors` at tick 1 calls `LoadAlloc(8)` | `{"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: LoadAlloc outside a load"}` |
+| `load_alloc_full` | `InitMeteors` at tick `-` calls `LoadAlloc(2147483647)` | `{"error": "fatal", ..., "message": "load_data: the region is full"}` |
+| `load_alloc_full_unsigned` | as `load_alloc_full` with `LoadAlloc(-1)`: the size is unsigned, 4294967295 | the same error |
+| `load_alloc_full_after` | `InitMeteors` at tick `-` calls `LoadAlloc(62914560)`, which fits, then `LoadAlloc(8388608)`, which the rest of the 67108864 bytes cannot hold after it | the same error: the bump pointer carries over between calls |
+| `load_data_written` | `InitMeteors` at tick `-` allocates 8 bytes, writes one and keeps the address; `UpdateMeteors` at ticks 1 to 4 does nothing in its first two calls and writes a byte of the allocation in its third | `{"error": "fatal", ..., "message": "load_data: the load data changed at tick 3"}`: the check follows the call of tick 3 that wrote, not tick 4's |
+| `load_data_load_write` | `InitMeteors` at tick `-` allocates 8 bytes and writes one twice; `UpdateMeteors` at ticks 1 and 2 does nothing | no error: a write to what the load allocated, before the seal, is legal, and the later calls change nothing; the value is the `w` lines of the three calls |
 | `record_event_kind` | `RecordSimEvent` of kind 36, a kind not of `interfaces/sim_events.h`, with no arguments | `o params.radius 7`, with no `i services.RecordSimEvent` line: the call changes nothing, so the engine never queues the event |
 | `record_event_null_array` | `RecordSimEvent` of kind 1 with a null array and a count of 3 | `o params.radius 7`, with no `i services.RecordSimEvent` line: the host refuses the call before the queue reads the array |
 | `capture_null_offset` | `SimCaptureAlloc(8, 0)`, with `params.radius` set to 9 before | `o params.radius 0`, with no `services.SimCaptureAlloc` line: a null offset address gives a null result |
@@ -726,16 +741,17 @@ nothing else.
   the tick read. A load that differs shows as `state` at tick 1, or at the first tick that reads it. The core's load
   is judged the same whether the load is the engine's native code or the modules'.
 - **A module: a recorded load of its subsystem.** A subsystem's load-class slots are recorded as the first calls of its
-  recordings, in the order of the load, each with the files it read (name, size and sha256, never the bytes, which the
+  load recording (`tests/replay/loads.json`: one recording of each subsystem that has load slots, the others starting after the load), in the order of the load, each with the files it read (name, size and sha256, never the bytes, which the
   gate serves from the `--game-dir` as `raster` does). The module is judged on the block it writes (the `w` lines), its
   imports in order (queries aside), the payloads of its `Emit`, its draws from the load stream and its results. It is not
   judged on the bytes of the load region or on what `LoadAlloc` returns, and not on how often it is called. That is the
-  verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route). No
-  load recording is stored yet (#1719), so until it is, a load-class slot of a module is judged by `CORE play` alone.
+  verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route), and
+  the `host` group's vectors judge the host's side of it: `LoadAlloc` inside a load, outside one and past the region's
+  size, and the seal of the load data (`load_data: the load data changed at tick k`).
 
 What nothing judges: a unit type no scenario builds, a model or a script nothing reads, the contents of the load region, and
-the seal and `LoadAlloc`'s legal window (`docs/module-abi.md`, sections 18.4 and 18.5), which no vector of the `host` group
-exercises.
+`LoadAlloc` inside a reload (`docs/module-abi.md`, section 18.6): a recording does not mark a reload, so its calls at a tick
+above 0 are outside a load for a core that replays it.
 
 ## Running a core the gate doesn't trust
 

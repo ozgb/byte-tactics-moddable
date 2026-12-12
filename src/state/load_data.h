@@ -39,6 +39,12 @@ void* __cdecl LoadNativeIfLoadData(unsigned address);
 
 void __cdecl LoadDataCheck(unsigned tick);
 
+void __cdecl LoadDataBegin(void);
+
+void __cdecl LoadDataEnd(void);
+
+unsigned __cdecl LoadDataAlloc(unsigned size);
+
 unsigned __stdcall LoadGetGafFrame(unsigned table, int index);
 
 void* __stdcall LoadGetGafFrameNative(unsigned table, int index);

@@ -2,7 +2,7 @@
 
     uv run tools/cleanroom/launch.py --tree DIR --datakit DIR --image FILE.smolmachine \\
         [--session DIR] [--credential-file FILE] [--credential-kind oauth|api-key] [--game-dir DIR] [--keep]
-        [--review | --review-report FILE] -- COMMAND [ARG ...]
+        [--review | --review-report FILE] [--nanolathe DIR] -- COMMAND [ARG ...]
 
 The VM has no network device. Its only way out is a Unix socket to proxy.py on the host. It sees the
 clean-room tree (read-write at /work), the data kit (read-only at /data), the mailbox directories
@@ -15,6 +15,11 @@ R/review.md hands the report review session R took to the next implementer sessi
 /srv/inbox/review.md, byte for byte; a file whose sha256 is not R/review.state is refused. That check
 catches a mistaken edit, not a forgery: R's files are plain files on the host.
 
+--nanolathe DIR (a port session of #1700) adds the pinned Nanolathe files at /data/third_party/nanolathe/, read-only. DIR is a
+git checkout of nanolathe-gg/nanolathe at NANOLATHE_PIN; only the paths NANOLATHE_FILES lists are exposed, each checked against
+its blob at that commit. The VM's /data is then not the data kit itself but SESSION/data, a derived directory that holds the
+kit and those files (a read-only mount can't hold a nested mount, and the kit is not written to).
+
 After the session the proxy log is checked against the allowlist, and the result is written to
 SESSION/check-log.txt, ending `check-log: pass` or `check-log: fail`; a failure makes the exit status 5
 when the agent's was 0.
@@ -24,7 +29,8 @@ repository (except under build/scratch), another worktree of it, ~/.claude*, $CL
 ~/.config/gh, ~/.config/bt-cleanroom, ~/.gnupg or ~/source/repos; a tree without its own .git, or one whose git config names
 byte-tactics; overlapping mounts, the session directory included; a session directory that is, contains or sits
 inside this repository or ~/.claude* and the like; a file of the canary manifest in a mount or the
-session directory; an allowlist that
+session directory; --nanolathe with --review, or a DIR that is not a checkout at the pin, lacks or has a changed or symlinked
+allowed file, or overlaps the mounts or the places above; a kit that already has third_party; an allowlist that
 names GitHub or similar hosts or an IP literal; a credential file that is missing, empty or readable by anyone but its owner,
 or whose value equals a credential the host's Claude Code uses (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in the
 launcher's environment, or the token in ~/.claude/.credentials.json or $CLAUDE_CONFIG_DIR/.credentials.json); an API key variable not named ANTHROPIC_*. The
@@ -36,12 +42,14 @@ still there.
 
 import argparse
 import contextlib
+import fnmatch
 import hashlib
 import io
 import json
 import os
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -76,6 +84,19 @@ GUEST_HOME = "/home/agent"
 CANARY_DIR = "/opt/canary"
 FORBIDDEN_FLAGS = ("--net", "--ssh-agent", "--allow-system-mounts", "--allow-host-loopback", "--docker-config", "--nested")
 EXIT_REFUSED = 2
+NANOLATHE_PIN = "9e8daaf1bc9429d55157a7f5abf2a1e35ecd5e46"
+NANOLATHE_GUEST = "third_party/nanolathe"
+NANOLATHE_RESEARCH = ("README", "hpi", "tdf", "fbi", "cob", "gaf", "3do", "tnt", "ota", "pcx", "pal", "fnt", "gui", "wav")
+NANOLATHE_FILES = (
+    "LICENSE",
+    "NOTICE.md",
+    "docs/PUBLICATION.md",
+    "internal/cob/load.go",
+    "internal/cob/load_test.go",
+    *(f"research/formats/{n}.md" for n in NANOLATHE_RESEARCH),
+)
+NANOLATHE_TREES = ("vfs/",)
+NANOLATHE_GLOBS = ("formats/*.go",)
 
 
 class Refusal(Exception):
@@ -216,6 +237,131 @@ def read_credential(path, kind, environ, credentials_file):
     return CREDENTIAL_VARS[kind], value
 
 
+def nanolathe_wanted(path):
+    """Return True when a path of the Nanolathe repository is one the port session may read."""
+    if path in NANOLATHE_FILES or any(path.startswith(t) for t in NANOLATHE_TREES):
+        return True
+    return any(fnmatch.fnmatchcase(path, g) and path.count("/") == g.count("/") for g in NANOLATHE_GLOBS)
+
+
+def git_out(directory, *args):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    result = subprocess.run(["git", "--no-replace-objects", "-C", str(directory), *args], capture_output=True, env=env)
+    if result.returncode:
+        raise Refusal(f"nanolathe {directory}: git {args[0]} failed: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout
+
+
+def nanolathe_blobs(directory, pin=None):
+    """Return {path: blob sha} of the allowed files at the pinned commit of the checkout, or raise Refusal."""
+    directory = Path(directory)
+    pin = pin or NANOLATHE_PIN
+    if not (directory / ".git").exists():
+        raise Refusal(f"nanolathe {directory} is not a git checkout of its own")
+    if Path(git_out(directory, "rev-parse", "--show-toplevel").decode().strip()).resolve() != directory.resolve():
+        raise Refusal(f"nanolathe {directory} is not the top of its git checkout")
+    head = git_out(directory, "rev-parse", "HEAD").decode().strip()
+    if head != pin:
+        raise Refusal(f"nanolathe {directory} is at {head}, not the pinned commit {pin}")
+    blobs = {}
+    for entry in git_out(directory, "ls-tree", "-r", "-z", "--full-tree", pin).split(b"\0"):
+        if not entry:
+            continue
+        try:
+            meta, _, name = entry.decode().partition("\t")
+        except UnicodeDecodeError:
+            raw = entry.partition(b"\t")[2]
+            raise Refusal(f"nanolathe {directory}: a path of the pinned commit is not UTF-8: {raw!r}") from None
+        mode, kind, sha = meta.split()
+        if not nanolathe_wanted(name):
+            continue
+        if any(part in ("", ".", "..", ".git") for part in name.split("/")):
+            raise Refusal(f"nanolathe {directory}: the path {name!r} has an empty, . , .. or .git component")
+        if mode not in ("100644", "100755") or kind != "blob":
+            raise Refusal(f"nanolathe {name} is not a regular file at the pinned commit (mode {mode})")
+        blobs[name] = sha
+    missing = [f for f in NANOLATHE_FILES if f not in blobs]
+    for tree in NANOLATHE_TREES:
+        if not any(p.startswith(tree) for p in blobs):
+            missing.append(tree)
+    for glob in NANOLATHE_GLOBS:
+        if not any(fnmatch.fnmatchcase(p, glob) and p.count("/") == glob.count("/") for p in blobs):
+            missing.append(glob)
+    if missing:
+        raise Refusal(f"nanolathe {directory}: the pinned commit lacks {missing}")
+    return blobs
+
+
+def read_nanolathe_file(directory, rel):
+    """Return the bytes of directory/rel, opened without following any symlink, or raise Refusal."""
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        parts = rel.split("/")
+        for part in parts[:-1]:
+            nxt = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            os.close(fd)
+            fd = nxt
+        file_fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=fd)
+    except FileNotFoundError:
+        raise Refusal(f"nanolathe {rel} is missing from {directory}") from None
+    except OSError as err:
+        raise Refusal(f"nanolathe {rel} is a symlink or leads outside {directory}: {err.strerror}") from err
+    finally:
+        os.close(fd)
+    with os.fdopen(file_fd, "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            raise Refusal(f"nanolathe {rel} is not a regular file")
+        return handle.read()
+
+
+def git_blob_sha(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def build_data_dir(datakit, nanolathe, out, pin=None):
+    """Make out a copy of the data kit plus the allowed Nanolathe files at third_party/nanolathe, or raise Refusal.
+
+    Every file is read once, checked against its blob at the pinned commit and written from the bytes read.
+    """
+    datakit, nanolathe, out = Path(datakit), Path(nanolathe), Path(out)
+    if os.path.lexists(datakit / "third_party"):
+        raise Refusal(f"data kit {datakit} already has a third_party")
+    blobs = nanolathe_blobs(nanolathe, pin or NANOLATHE_PIN)
+    contents = {}
+    for rel, sha in sorted(blobs.items()):
+        data = read_nanolathe_file(nanolathe, rel)
+        if git_blob_sha(data) != sha:
+            raise Refusal(f"nanolathe {rel} differs from the pinned commit")
+        contents[rel] = data
+    if out.is_symlink():
+        raise Refusal(f"{out} is a symlink")
+    if out.exists():
+        for directory, _, _ in os.walk(out):
+            os.chmod(directory, 0o755)
+        shutil.rmtree(out)
+
+    def link_or_copy(src, dst):
+        try:
+            os.link(src, dst, follow_symlinks=False)
+        except OSError:
+            shutil.copy2(src, dst, follow_symlinks=False)
+
+    shutil.copytree(datakit, out, symlinks=True, copy_function=link_or_copy)
+    root = (out / NANOLATHE_GUEST).resolve()
+    for rel, data in contents.items():
+        target = out / NANOLATHE_GUEST / rel
+        if not inside(Path(os.path.abspath(target)), root) or not inside(target.parent.resolve(), root):
+            raise Refusal(f"nanolathe {rel} would land outside {root}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        target.chmod(0o444)
+    for directory in sorted({p for rel in contents for p in (out / NANOLATHE_GUEST / rel).parents if inside(p, root.parent)}):
+        directory.chmod(0o555)
+    return out
+
+
 def check_scan_clean(manifest, *roots):
     for root in roots:
         out = io.StringIO()
@@ -247,6 +393,8 @@ def check_argv(argv):
     guests = sorted(m.split(":")[1] for m in mounts)
     if guests != ["/data", "/srv/inbox", "/srv/outbox", "/work"]:
         raise Refusal(f"unexpected mounts: {guests}")
+    if not any(m.endswith(":ro") and m.split(":")[1] == "/data" for m in mounts):
+        raise Refusal("the /data mount is not read-only")
     if argv.count("--mount-socket") != 1:
         raise Refusal("expected exactly one socket mount")
 
@@ -414,8 +562,14 @@ def check_host_build(build):
             raise Refusal(f"{build / name} does not exist: build it with `cmake --build build/modern --target replay_native_test wasm_runtime`")
 
 
+def check_options(args):
+    if args.nanolathe and args.review:
+        raise Refusal("--nanolathe is for an implementer session, not --review")
+
+
 def start_session(args):
     """Validate, start everything, run the agent; return the agent's exit status."""
+    check_options(args)
     home = Path.home()
     roots = repo_roots()
     config_dir = claude_config_dir(os.environ)
@@ -429,6 +583,7 @@ def start_session(args):
     tree = check_mount(args.tree, "tree", roots, home, config_dir=config_dir)
     datakit = check_mount(args.datakit, "data kit", roots, home, config_dir=config_dir)
     check_tree(tree)
+    nanolathe = check_mount(args.nanolathe, "nanolathe", roots, home, config_dir=config_dir) if args.nanolathe else None
     allowed_text = Path(args.allow).read_text()
     check_allowlist_text(allowed_text)
     image = Path(args.image).resolve()
@@ -441,18 +596,22 @@ def start_session(args):
         raise Refusal("/dev/kvm is not usable")
     session = check_mount(args.session, "session", roots, home, must_exist=False, config_dir=config_dir)
     session.mkdir(parents=True, exist_ok=True)
-    check_disjoint(("tree", tree), ("data kit", datakit), ("session", session))
+    check_disjoint(("tree", tree), ("data kit", datakit), ("session", session), *([("nanolathe", nanolathe)] if nanolathe else []))
     broker.prepare(session)
     if args.review_report:
         hand_in_review(args.review_report, session)
     manifest = session / "manifest.txt"
     mf.build(REPO, manifest, [])
     check_scan_clean(manifest, tree, datakit, session)
+    data_mount = datakit
+    if nanolathe:
+        data_mount = build_data_dir(datakit, nanolathe, session / "data")
+        check_scan_clean(manifest, data_mount)
 
     name = f"cr-{os.getpid()}"
     sockdir = Path(tempfile.mkdtemp(prefix="cr-"))
     sock = sockdir / "p.sock"
-    argv = create_argv(name, image, tree, datakit, session, sock, work_read_only=args.review)
+    argv = create_argv(name, image, tree, data_mount, session, sock, work_read_only=args.review)
     check_argv(argv)
     proxy_log = session / "proxy.log"
     procs = []
@@ -522,6 +681,7 @@ def main(argv=None):
     ap.add_argument("--api-key-env", default=None, help=argparse.SUPPRESS)
     ap.add_argument("--game-dir", default=None, help="game directory the real gate plays on, when it is not in a Steam/GOG place")
     ap.add_argument("--keep", action="store_true", help="leave the machine in place after the command")
+    ap.add_argument("--nanolathe", default=None, help=f"checkout of nanolathe-gg/nanolathe at {NANOLATHE_PIN}: its listed files appear read-only at /data/{NANOLATHE_GUEST}/")
     hand = ap.add_mutually_exclusive_group()
     hand.add_argument("--review", action="store_true", help="code review session: /work read-only, no push, the report crosses as SESSION/review.md")
     hand.add_argument("--review-report", default=None, help="a review session's R/review.md, handed to the implementer as /srv/inbox/review.md")

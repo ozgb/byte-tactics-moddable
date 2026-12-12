@@ -48,7 +48,7 @@ agent (an unprivileged user) can't change it.
 
 ```sh
 uv run tools/cleanroom/launch.py --tree DIR --datakit DIR --image FILE.smolmachine \
-    [--session DIR] [--credential-file FILE] [--credential-kind oauth|api-key] -- COMMAND [ARG ...]
+    [--session DIR] [--credential-file FILE] [--credential-kind oauth|api-key] [--nanolathe DIR] -- COMMAND [ARG ...]
 ```
 
 `--tree` is the clean-room working tree (its own git repository), `--datakit` the data kit. The
@@ -67,9 +67,43 @@ Claude Code uses (see Credentials); the image, smolvm or `/dev/kvm` is
 missing; the session directory is, contains or lies inside this repository or `~/.claude*`
 and the like, overlaps the tree or data kit, or holds a manifest file. The `smolvm machine create`
 argv is checked against the same rules in code (no `--net`, `--ssh-agent` or other grants, exactly
-the four mounts below, one socket mount), then the launcher
+the four mounts below, `/data` read-only, one socket mount), then the launcher
 turns the machine's network off with `machine update --no-net` and refuses to go on if smolvm still
 reports one.
+
+## Nanolathe files for a port session
+
+```sh
+uv run tools/cleanroom/launch.py --tree DIR --datakit DIR --image FILE.smolmachine --nanolathe CHECKOUT -- COMMAND [ARG ...]
+```
+
+For a port session of #1700 only (the data-loading port, ozgb/btm#29 and #34). The human's decision of 2026-11-24 on
+ozgb/btm#29 lets its implementers read some files of [nanolathe-gg/nanolathe](https://github.com/nanolathe-gg/nanolathe)
+at commit `9e8daaf1bc9429d55157a7f5abf2a1e35ecd5e46` and nothing else of it. `--nanolathe` takes a git checkout at that
+commit (`NANOLATHE_PIN` in `launch.py`) and makes these paths visible at `/data/third_party/nanolathe/`, read-only, with
+their relative paths kept: `vfs/`, `formats/*.go` (not `formats/zrb/`), `internal/cob/load.go` and `load_test.go`,
+`research/formats/` `README`, `hpi`, `tdf`, `fbi`, `cob`, `gaf`, `3do`, `tnt`, `ota`, `pcx`, `pal`, `fnt`, `gui` and `wav`
+(each a `.md`), `LICENSE`, `NOTICE.md` and `docs/PUBLICATION.md`. The rest of `internal/cob/` (the script VM), every other
+package, `research/retail-executable-spec/` and `internal/sim/numeric` are never present, and neither is anything else of
+the checkout.
+
+A session started without the option has no `third_party` and the mounts of "What the VM sees".
+
+How the files get there: smolvm mounts a directory at one guest path, and a second share can't be nested in a read-only
+share without a mount point in it, which the kit does not have and the launcher does not write. So the launcher builds
+`SESSION/data` (inside the session directory, hard links of the kit's files, copies when a link is not possible, and the
+allowed Nanolathe files as copies) and mounts that at `/data` instead of the kit. The kit is not changed, `check_argv`
+still allows exactly the same four mounts and the socket, and `/data` must still be read-only. Each file is read once with
+no symlink followed and written from the bytes read, after its git blob hash equals the one at the pinned commit, so the
+session sees the pinned content whatever the checkout holds outside the list. Git runs with `--no-replace-objects`, and a path with an empty, `.`, `..` or `.git` component, or one that is not UTF-8, is refused. The new directories are mode 0o555 and the files 0o444. The canary scans the new files with the rest
+of the VM (they are third-party, so they are not in the manifest), the manifest scan also runs on `SESSION/data` on the
+host, and the allowlist does not change.
+
+The launcher refuses (exit 2, before any VM) when: the option comes with `--review`; the checkout is not a git checkout of
+its own at the pinned commit; an allowed path is missing, is a symlink (or a path through one), is not a regular file at
+the pinned commit, or differs from its blob at that commit; the kit already has a `third_party`; or the checkout overlaps
+the tree, the kit, the session directory, this repository or any other place a mount may not touch (the rules `check_mount`
+applies). A checkout that is not a git repository is refused: the hash check needs the commit.
 
 ## What the VM sees and what crosses
 

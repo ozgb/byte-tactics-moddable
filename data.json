@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T09:22:05+00:00",
+ "generated": "2026-12-12T10:23:09+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,8 +8,8 @@
    "total": 99
   },
   "180": {
-   "done": 61,
-   "total": 73
+   "done": 64,
+   "total": 74
   }
  },
  "rows": [
@@ -752,7 +752,7 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 186,
+   "spec_pin": 197,
    "impl": "built",
    "active": false,
    "issue": {
@@ -880,9 +880,9 @@
    "kit_note": "presentation gate",
    "recordings": null,
    "spec": "done",
-   "spec_pin": 191,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 197,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1289,
     "title": "Spec: Write the frontend and dialogs spec for btm",
@@ -894,16 +894,16 @@
     {
      "number": 134,
      "title": "Implementer: impl/presentation-frontend-1710",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/134",
-     "live": true
+     "live": false
     },
     {
      "number": 131,
      "title": "Update: Amend the frontend spec for two scenarios",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/131",
-     "live": true
+     "live": false
     },
     {
      "number": 118,
@@ -940,6 +940,13 @@
      "round": 8,
      "at": "2026-12-03T08:57:58Z",
      "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289#issuecomment-7372986079"
+    },
+    "gate": {
+     "head": "d4b5de0",
+     "equal": 156,
+     "of": 156,
+     "at": "2026-12-12T09:36:32Z",
+     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1289#issuecomment-7649257971"
     }
    }
   },
@@ -1078,12 +1085,6 @@
     "title": "Spec: The engine core plays a match and drives presentation",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1703",
     "claimed": false
-   },
-   {
-    "number": 1710,
-    "title": "Spec: Amend the frontend spec for menu settings and endmission",
-    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1710",
-    "claimed": true
    }
   ]
  },
@@ -1099,17 +1100,10 @@
  },
  "kit_loose": [
   {
-   "number": 1710,
-   "title": "Spec: Amend the frontend spec for menu settings and endmission",
-   "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1710",
-   "claimed": true,
-   "blocked_by": []
-  },
-  {
    "number": 1725,
    "title": "Fix: Keep a captured quad whole across a flush",
    "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1725",
-   "claimed": false,
+   "claimed": true,
    "blocked_by": []
   }
  ]

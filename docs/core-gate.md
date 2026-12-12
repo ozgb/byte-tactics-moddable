@@ -644,8 +644,8 @@ cells, which the made game directory does not hold, so the frames depend on that
 | `model-letters-la`, `model-letters-laz` | the same with both letters (`sla`, `slaz`): the plain picture at its own size |
 | `model-again-r-noz-1`, `model-again-r-z-1` | an `r` item (shadow made again) that carries `l` or `a`, after an `n` item with the other letters, with and without `z`: the letters change nothing of the shadow or of the kept picture |
 | `model-again-p-noz-1` to `-3`, `model-again-p-z-1` and `-2` | a `p` item (`srp` with the letters `l`, `a` or `la`, or none) after an `n` item of the other state, with and without `z`, on textures 64 and 128 wide: the picture is made again with the `p` item's letters, and the next `k` item draws it |
-| `model-k-other-path` | a `k` item over a picture made by an item of the other path (`sz` and `s`, `z` and `-`, both ways): the path follows the picture |
-| `model-k-over-cargo` | a `k` item (`z`, `-`, `sz` and `s`) over the picture a `cargo` item made |
+| `model-k-other-path` | a `k` item over a picture made by an item of the other path (`sz` and `s`, `z` and `-`, both ways): the path follows the picture; the four `k` items that draw a model of two pieces tell the paths apart by 2 pixels each (for the two over a picture with no depth plane, only against a plane like that of a picture made with `sz`), the four that draw a model of one piece do not |
+| `model-k-over-cargo` | a `k` item (`z`, `-`, `sz` and `s`) over the picture a `cargo` item made (the frame is the same on either path) |
 | `model-letters-build` | `l`, `a` and both on a structure with a `build` of 0.5 and 0.2 (flat faces, a texture 64 and one 128 wide): the build effect on the plain, own size and plain own size pictures |
 
 Input that the game never meets is not here: an oversized shadow, a malformed 3DO, `lz77` output past its size, and a bound

@@ -3967,26 +3967,26 @@ void __stdcall GlueScriptsNewUnitScript(Unit* unit)
     GlueScratchRelease(mark);
 }
 
-void __stdcall GlueScriptsSetCob(CobScript* script, ScriptTable* data)
+void __stdcall GlueScriptsSetCob(CobScript* script, UnitDef* type)
 {
     GlueModule* glue = &s_scriptsGlue;
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)GlueObject(glue, 16, script);
-    slotArgs[1].i32 = (int)LoadAddress(data);
+    slotArgs[1].i32 = (int)GlueObject(glue, 16, type);
     GlueCall(glue, 16, slotArgs, 2);
     GlueScratchRelease(mark);
 }
 
-ModelState* __stdcall GlueScriptsCreatePlayerObjectState(Object3do* model, ScriptTable* data, Unit* owner)
+ModelState* __stdcall GlueScriptsCreatePlayerObjectState(Object3do* model, UnitDef* type, Unit* owner)
 {
     GlueModule* glue = &s_scriptsGlue;
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)LoadAddress(model);
-    slotArgs[1].i32 = (int)LoadAddress(data);
+    slotArgs[1].i32 = (int)GlueObject(glue, 17, type);
     slotArgs[2].i32 = (int)GlueObject(glue, 17, owner);
     GlueCall(glue, 17, slotArgs, 3);
     GlueScratchRelease(mark);
@@ -4146,17 +4146,17 @@ void __stdcall GlueScriptsTimedNewUnitScript(Unit* unit)
     GlueTimed(&s_scriptsGlue, 15, start);
 }
 
-void __stdcall GlueScriptsTimedSetCob(CobScript* script, ScriptTable* data)
+void __stdcall GlueScriptsTimedSetCob(CobScript* script, UnitDef* type)
 {
     unsigned long long start = GlueTimedStart();
-    s_scriptsNative->SetCob(script, data);
+    s_scriptsNative->SetCob(script, type);
     GlueTimed(&s_scriptsGlue, 16, start);
 }
 
-ModelState* __stdcall GlueScriptsTimedCreatePlayerObjectState(Object3do* model, ScriptTable* data, Unit* owner)
+ModelState* __stdcall GlueScriptsTimedCreatePlayerObjectState(Object3do* model, UnitDef* type, Unit* owner)
 {
     unsigned long long start = GlueTimedStart();
-    ModelState* result = s_scriptsNative->CreatePlayerObjectState(model, data, owner);
+    ModelState* result = s_scriptsNative->CreatePlayerObjectState(model, type, owner);
     GlueTimed(&s_scriptsGlue, 17, start);
     return result;
 }
@@ -6069,10 +6069,10 @@ const char* __cdecl GlueImportScriptsCreatePlayerObjectState(wasmtime_val_raw_t*
     GLUE_NEED("scripts.CreatePlayerObjectState", 0);
     Object3do* model = (Object3do*)LoadNative((unsigned)a[0].i32);
     GLUE_NEED("scripts.CreatePlayerObjectState", 1);
-    ScriptTable* data = (ScriptTable*)LoadNative((unsigned)a[1].i32);
+    UnitDef* type = (UnitDef*)GlueLinear((unsigned)a[1].i32);
     GLUE_NEED("scripts.CreatePlayerObjectState", 2);
     Unit* owner = (Unit*)GlueLinear((unsigned)a[2].i32);
-    ModelState* result = g_seams.scripts->CreatePlayerObjectState(model, data, owner);
+    ModelState* result = g_seams.scripts->CreatePlayerObjectState(model, type, owner);
     unsigned address;
     const char* error = GlueAddressOf("scripts.CreatePlayerObjectState", (const void*)result, 1, &address, "object");
     a[0].i32 = (int)address;
@@ -6220,8 +6220,8 @@ const char* __cdecl GlueImportScriptsSetCob(wasmtime_val_raw_t* a)
     GLUE_NEED("scripts.SetCob", 0);
     CobScript* script = (CobScript*)GlueLinear((unsigned)a[0].i32);
     GLUE_NEED("scripts.SetCob", 1);
-    ScriptTable* data = (ScriptTable*)LoadNative((unsigned)a[1].i32);
-    g_seams.scripts->SetCob(script, data);
+    UnitDef* type = (UnitDef*)GlueLinear((unsigned)a[1].i32);
+    g_seams.scripts->SetCob(script, type);
     return nullptr;
 }
 
@@ -6874,7 +6874,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 62143a61e30313d1";
+const char kGlueManifestDigest[] = "bt-manifest-digest ad10b9f0fd630aa9";
 
 const char* GlueManifestDigest()
 {

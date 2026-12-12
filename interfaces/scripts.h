@@ -5,17 +5,17 @@ struct Unit;
 struct ModelState;
 struct Object3do;
 struct UnitDrawView;
-struct ScriptTable;
 struct Callback;
 struct Vec3;
 struct StateWriter;
 struct Angles16;
 class CobScript;
+class UnitDef;
 class UnitScript;
 class HapiBank;
 
 // Major version of the scripts interface, changed when a slot is removed or its signature changes.
-#define SCRIPTS_VERSION_MAJOR 3
+#define SCRIPTS_VERSION_MAJOR 4
 // Minor version of the scripts interface, changed when a slot is added.
 #define SCRIPTS_VERSION_MINOR 0
 
@@ -123,10 +123,10 @@ struct ScriptsSeam {
     unsigned int (__stdcall* ObjectStateSize)(Object3do* model);
     // Allocates the script of a unit and stores it in the unit. Hooks: none.
     void (__stdcall* NewUnitScript)(Unit* unit);
-    // Gives a script the compiled script data of a unit type (thiscall in 3.1c, this first). Hooks: none.
-    void (__stdcall* SetCob)(CobScript* script, ScriptTable* data);
-    // Builds the piece state of a unit from its model and script data and returns it, in the state block. Hooks: none.
-    ModelState* (__stdcall* CreatePlayerObjectState)(Object3do* model, ScriptTable* data, Unit* owner);
+    // Gives a script the compiled script of a unit type, which LoadScript loaded (thiscall in 3.1c, this first). Hooks: none.
+    void (__stdcall* SetCob)(CobScript* script, UnitDef* type);
+    // Builds the piece state of a unit from its model and the compiled script of its type and returns it, in the state block. Hooks: none.
+    ModelState* (__stdcall* CreatePlayerObjectState)(Object3do* model, UnitDef* type, Unit* owner);
     // Gives a unit script the piece state of its unit (thiscall in 3.1c, this first). Hooks: none.
     void (__stdcall* SetObjectState)(UnitScript* script, ModelState* state);
     // Runs the threads of a script for a number of elapsed ticks (thiscall in 3.1c, this first). Hooks: none.
@@ -139,6 +139,8 @@ struct ScriptsSeam {
     void (__stdcall* DeleteScript)(CobScript* script);
     // Writes the private state of every unit script as records (section 55), for the trace's dump; reads only, changes nothing. Hooks: none.
     void (__stdcall* WriteState)(const StateWriter* writer);
+    // Loads the compiled script of a unit type from the file of that name and keeps it in a layout of scripts' own, in place of the one the type had (a reload); a load slot, called while a match loads and when a type is loaded again, never in a tick. Returns 1 when the file exists, else 0 and the type has no script. Hooks: none.
+    int (__stdcall* LoadScript)(UnitDef* type, const char* name);
 };
 
 #endif

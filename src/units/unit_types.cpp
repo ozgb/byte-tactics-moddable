@@ -769,10 +769,8 @@ void __stdcall ReloadUnitType(unsigned short index)
     BuildDataPath(path, "units", type->unitname, "FBI");
     if (HAPI_FileLengthByName(path)) {
         LoadUnitFbi(path, type);
-        FreeCobScript((CobScriptHeader*)LoadNative((unsigned)type->data));
         BuildDataPath(path, "scripts", type->unitname, "COB");
-        void* cob = LoadCobScript(path);
-        type->data = (void*)LoadAddress(cob);
+        g_seams.scripts->LoadScript(type, path);
         ProtectBlockReadOnly(g_game->defs);
     } else {
         ProtectBlockReadOnly(g_game->defs);
@@ -931,7 +929,7 @@ void LoadUnitTypes() {
             type->buildMenuPageCount = 0;
 
         BuildDataPath(path, "scripts", type->unitname, "COB");
-        type->data = (void*)LoadAddress(LoadCobScript(path));
+        g_seams.scripts->LoadScript(type, path);
     }
 
     ProtectBlockReadOnly(g_game->types.get());

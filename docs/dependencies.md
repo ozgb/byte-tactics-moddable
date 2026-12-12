@@ -14,7 +14,7 @@ An edge is a writer, a reader, an item and a phase. The class is the first that 
 - **read-only**: the reader reads the item and no run shows anyone writing it in that phase.
 - **unobserved**: an edge of data/coupling.csv that no run enters.
 
-Edges in data/dependencies.csv: 78 ordered, 309 immediate, 16 deferrable, 1194 read-only, 1535 unobserved.
+Edges in data/dependencies.csv: 78 ordered, 309 immediate, 16 deferrable, 1194 read-only, 1538 unobserved.
 
 ## Cutting rule
 
@@ -33,10 +33,10 @@ S can be cut from T when no edge between them, in either direction, is `immediat
 | targeting | 11 | 31 | 1 | 36 | 111 | 5 of 14 |
 | los_radar | 6 | 43 | 2 | 125 | 273 | 5 of 14 |
 | orders | 19 | 56 | 9 | 134 | 299 | 4 of 14 |
-| units | 30 | 188 | 6 | 86 | 438 | 3 of 14 |
+| units | 30 | 188 | 6 | 86 | 441 | 3 of 14 |
 | players | 6 | 17 | 1 | 79 | 304 | 9 of 14 |
 | map | 9 | 48 | 2 | 92 | 246 | 4 of 14 |
-| scripts | 16 | 39 | 0 | 28 | 137 | 9 of 14 |
+| scripts | 16 | 39 | 0 | 28 | 140 | 9 of 14 |
 | movement | 0 | 43 | 2 | 70 | 234 | 7 of 14 |
 | mission | 0 | 0 | 0 | 55 | 111 | 14 of 14 |
 
@@ -1666,7 +1666,7 @@ The 15 groups with the most rows are shown.
 | immediate | 164 | 24 |
 | deferrable | 6 | 0 |
 | read-only | 0 | 86 |
-| unobserved | 305 | 133 |
+| unobserved | 307 | 134 |
 
 **Ordered** (30).
 
@@ -1781,7 +1781,7 @@ The 40 rows with the most runs are shown; the other 148 are in data/dependencies
 | orders | 58 | 15 |
 | pathfinding | 2 | 2 |
 | players | 23 | 31 |
-| scripts | 23 | 7 |
+| scripts | 25 | 8 |
 | targeting | 13 | 4 |
 | weapons | 26 | 9 |
 | wind_meteors | 5 | 8 |
@@ -2212,7 +2212,7 @@ The 15 groups with the most rows are shown.
 | immediate | 16 | 23 |
 | deferrable | 0 | 0 |
 | read-only | 0 | 28 |
-| unobserved | 58 | 79 |
+| unobserved | 59 | 81 |
 
 **Ordered** (16).
 
@@ -2303,7 +2303,7 @@ None.
 | orders | 5 | 5 |
 | players | 4 | 5 |
 | targeting | 4 | 4 |
-| units | 7 | 23 |
+| units | 8 | 25 |
 | weapons | 6 | 7 |
 | wind_meteors | 3 | 3 |
 

@@ -548,10 +548,9 @@ one byte of the record's layout; it is not an argument kind.
   | features | `Feature.object` | the 3D model of the feature type, which features never reads and passes, as the 32 bits the field holds, to `scripts.ObjectStateSize` |
   | scripts, weapons | `ModelPiece.object` | a node of the loaded 3D model of the unit's type, the start of a piece of its model state |
   | units | `UnitModel.model` (`Game.types[N]`) | the first node of the loaded 3D model of unit type N, which units passes to `scripts.CreatePlayerObjectState` |
-  | units | `UnitDef.data` | the compiled script of the unit type, which units passes to `scripts.SetCob` and `scripts.CreatePlayerObjectState`; 0 for a type with no script |
+  | units | `UnitDef.data` | the compiled script of the unit type, in scripts' own layout (section 18.7): `scripts.LoadScript` writes it, units only tests it for null, and scripts reads it from the unit type that `scripts.SetCob` and `scripts.CreatePlayerObjectState` take; 0 for a type with no script |
   | scripts | the `model` argument of `scripts.CreateObjectState` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | the first node of a loaded 3D model |
-  | scripts | `CobScript.table` | the compiled script of the unit's type, as `scripts.SetCob` stored it |
-  | scripts | the `data` argument of `scripts.SetCob` and `scripts.CreatePlayerObjectState` (an argument of the slot and of the import) | a loaded compiled script, which `CobScript.table` holds once `SetCob` has run |
+  | scripts | `CobScript.table` | the compiled script of the unit's type, in scripts' own layout, as `scripts.SetCob` stored it |
   | weapons | `weapondef.explosionSeq`, `weapondef.splash` | the explosion sequences of the weapon type's GAFs (the splash one on a lava world) |
   | weapons | `Debris.ref1.src`, `Debris.ref2.src` | the animation of a sequence cursor, a frame table |
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
@@ -588,29 +587,13 @@ one byte of the record's layout; it is not an argument kind.
   words, and the host writes no other word of a copy after it made it. A pointer field of a model that is not in
   the list above is not one a module may follow.
 
-  A loaded compiled script (a unit type's `.cob` file) is load data in the same way: the host copies the whole file, as
-  the game holds it once loaded, into the `load_data` region when a field or an argument first points at it, and the
-  pointers inside the copy are addresses of the copy. The address a field or an argument holds is the start of the copy,
-  the table's first byte, never an address inside it. A module reads these parts and never writes any of them:
-
-  | Part | Layout (byte offsets) |
-  | --- | --- |
-  | the table, 44 bytes | 32-bit words: the format version (0), the number of scripts (4), of pieces (8), a word the game does not read (12), the number of statics (16) and of pairs (20); then five pointers: the entries (24), the names (28), the piece names (32), the code (36) and the pairs (40) |
-  | the entries | one 32-bit word per script: the index in the code of the script's first word |
-  | the names | one pointer per script to its zero-terminated name |
-  | the piece names | one pointer per piece to its zero-terminated name |
-  | the code | 32-bit words, read by index; none of them is a pointer |
-  | the pairs | 8 bytes each: a word, then a pointer into the copy that the game never reads |
-
-  A pointer of a script that is not in the list above is not one a module may follow. The checksum of the file a script
-  was loaded from is not in the copy and a module cannot compute it: `GetCobChecksum` of the services (section 9.3) gives
-  it, for the address `CobScript.table` holds. Of the modules, only los_radar reads frame data as simulation input (the
+  Of the modules, only los_radar reads frame data as simulation input (the
   sight masks of `Game.losTable`). features uses a sequence only as a timer, and weapons' cursors and
   debris pictures are presentation state kept in the block. units reads one more such field,
   `ModelState.bitmap`, a unit's cached picture: that frame is not load data but the presentation's,
   which draws it and may replace it while the match runs, and units only tests whether the field is
   null.
-- **A module that loads its own data writes these layouts itself** (section 18.7). The tables above and below are what a model, a frame table or a compiled script must look like in the region when a second module, or the engine, reads it through a block field: the layout of 3.1c's loaded copy, node offsets included, since a recording names a model's node by its offset in that copy. Data that only one module reads has no published layout.
+- **A module that loads its own data writes these layouts itself** (section 18.7). The tables above and below are what a model or a frame table must look like in the region when a second module, or the engine, reads it through a block field: the layout of 3.1c's loaded copy, node offsets included, since a recording names a model's node by its offset in that copy. Data that only one module reads has no published layout.
 - **The class word table starts the `load_data` region.** Some block objects are told apart only by
   their first word, which in the engine is the address of their class's code: a native address that
   differs from one build to the next, so the kit cannot give it. The host writes the build's words,
@@ -812,7 +795,7 @@ signatures are below.
 | `InitGafSequence` | `[linear, linear, int] -> void` | starts a sequence cursor (a 12-byte record of the block: the frame index and the ticks left on it, two 16-bit words, the loop flag, a byte, and at offset 8 the animation's address) on an animation (a frame table, load data of section 7.1, its loop flag the byte at offset 2) at a frame index, the first frame when the index is not below the count, with that frame's duration as its ticks left |
 | `StepGafSequence` | `[linear] -> int` | advances a sequence cursor by a tick: a cursor with no animation stays and returns 0; one with two or more ticks left loses one and returns 0; otherwise it moves to the next frame and its duration and returns 1, and past the last frame it goes back to the first when the animation loops, and when it does not, it drops the animation (address 0) and returns 1 |
 | `GetGafSequenceFrame` | `[linear] -> linear` | returns the frame a sequence cursor shows: the frame of the cursor's animation (its address at offset 8, a frame table of load data, section 7.1) at the cursor's frame index, or 0 when the cursor has no animation or its index is not below the animation's frame count (a replay's copy of a frame table whose count its recording does not give has 65535 frames, so the bound never refuses a cursor the recording shows, section 15); the result is an address outside the block that the module reads and never writes; it reads the cursor, which `InitGafSequence` and `StepGafSequence` change, so it is not a pure query of its arguments and a replay compares it in the recorded order |
-| `GetCobChecksum` | `[linear] -> int` | returns the checksum of the file a compiled script was loaded from, which `scripts.SetCob` stores in the unit's script; the argument is the address `CobScript.table` would hold, a loaded compiled script of load data (section 7.1), and a null table answers 0; it is a pure query (its result depends on its argument alone and it changes nothing), so a module may call it as often as it likes and in any order: a replay answers each call by its argument, and does not compare how many calls there are or where they fall among the other imports (section 15), and an import line names the script as the recording does (`i services.GetCobChecksum UnitDef#68 = -938591297`) |
+| `GetCobChecksum` | `[linear] -> int` | returns the checksum of the file a compiled script was loaded from, for the address of the script as the engine loaded it; no module imports it since scripts 4.0, which computes the checksum of the file it loads itself (section 18.7), and a null table answers 0; it is a pure query (its result depends on its argument alone and it changes nothing), so a module may call it as often as it likes and in any order: a replay answers each call by its argument, and does not compare how many calls there are or where they fall among the other imports (section 15) |
 | `GetSlotDpid` | `[int] -> int` | returns the network id of the player in a slot of the game record, or -1 when the slot is below 0 or above 10 (none) or its player's type is 0 (empty) |
 | `FindSlotByDpid` | `[int] -> int` | returns the lowest slot, 0 to 9, whose network id (as `GetSlotDpid` gives it) is the argument, or 10 when none is or the argument is -1 |
 | `SchedPassDeliver` | `[int] -> void` | runs the events queued for the scheduler module the argument names (its id: units 2, orders 3, players 4, weapons 6, ai 10, los_radar 11, scripts 13, movement 14), each through that module's `Apply` in the order they were published, and returns when the queue is empty; a driver (units' `UpdateAllUnits`) makes it before each slot that reads what the events change; an id outside the table, or of a module with no events, does nothing |
@@ -836,7 +819,7 @@ of the `load_data` region (sections 2.1 and 7.1), and a cursor's animation is on
 not a copy the host made ends the game as a load data error (section 13), not as an import trap; one outside the
 memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `InitGafSequence`, `StepGafSequence` and
 `GetGafSequenceFrame` take first) that starts inside the memory but whose 12 bytes reach past its end is refused with
-`import <service>: the cursor runs past the module memory` (section 13). The table of `GetCobChecksum` is such an address too: a loaded compiled script (section 7.1).
+`import <service>: the cursor runs past the module memory` (section 13).
 
 **Routes in the recordings.** A recording carries some calls a module makes to the engine under the engine's own
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
@@ -1278,9 +1261,9 @@ The recordings route names the replay rules it judged under in `rules`:
 
 - `queries`: the imports answered as pure queries, by their arguments, whenever the module calls them. They are not counted
   and their order among the other imports is not compared, so a module that asks more often, less often or at another point
-  of the call is equal. `services.GetGafFrame` and `services.GetCobChecksum` are the two (section 9.3); `InitGafSequence` and `StepGafSequence` change the
+  of the call is equal. `services.GetGafFrame` is the one (section 9.3); `InitGafSequence` and `StepGafSequence` change the
   cursor they take, and `GetGafSequenceFrame` reads it, so they stay in the recorded order. A query whose arguments no recorded call has is reported at the
-  query (`query services.GetGafFrame`, `query services.GetCobChecksum`), with the arguments the module passed.
+  query (`query services.GetGafFrame`), with the arguments the module passed.
 - `unread_arguments`: arguments the callee never reads, which are left out of the comparison of the import's arguments.
   `los_radar.GetMapCellAtPosition pos.y` is the one: the cell lookup reads only `x` and `z`, and the reclaim scan (the
   pick of a random reclaimable feature in a radius) passes a position whose `y` it never sets, so the recorded `y` is whatever was on
@@ -1666,9 +1649,10 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
   revisits both together, and the frame tables' layout with them.
 - **Script data.** Scripts loads the compiled script of a unit type and keeps it in a layout of its own, and `SetCob` and
   `CreatePlayerObjectState` take the unit type in place of the script table; units asks scripts to load a type's script
-  from its per-type loop, where 3.1c loads it, so the order of the load does not change. The interface changes with
-  #1718. Until it lands, the argument is still the address of section 7.1, and the table of the compiled script is still
-  published there.
+  from its per-type loop, where 3.1c loads it, so the order of the load does not change (`scripts.LoadScript`, scripts
+  4.0). The type's `UnitDef.data` holds the address of what scripts kept, which only scripts reads, and units tests it
+  for null. Scripts computes the checksum of the script's file itself, from the bytes it reads through the files service
+  (section 18.3), and stores it in the unit's script (`CobScript.checksum`); no table of the compiled script is published.
 
 ### 18.8 How a load is judged
 

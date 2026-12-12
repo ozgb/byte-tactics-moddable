@@ -3,6 +3,7 @@
 #include "../../interfaces/ref.h"
 
 struct ScriptTable;
+class UnitDef;
 struct Piece;
 struct Callback;
 class HapiBank;
@@ -70,7 +71,7 @@ class CobScript
     virtual int GetTransporterId();
     virtual ~CobScript();
 
-    void SetCob(ScriptTable* data);
+    void SetCob(UnitDef* type);
     ScriptTable* GetCob();
     int FUN_004b07b0(int, int);
     int FindScript(const char* name);

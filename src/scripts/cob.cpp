@@ -5,6 +5,7 @@
 
 #include "cob_script.h"
 #include "cob_types.h"
+#include "../units/unit_def.h"
 #include "../../interfaces/seams.h"
 #include "../util/engine_services.h"
 #include "../game/weapons_events.h"
@@ -93,11 +94,12 @@ CobScript::~CobScript()
 }
 
 // FUNCTION: 0x4b0720
-void CobScript::SetCob(ScriptTable* data)
+void CobScript::SetCob(UnitDef* type)
 {
+    ScriptTable* data = (ScriptTable*)LoadNative((unsigned)type->data);
     table = data;
     if (data != 0) {
-        checksum = GetCobChecksum(data);
+        checksum = CobChecksumOf((int)data);
         pieces = (Piece*)SimRealloc(pieces, data->pieceCount * 0x4c);
         statics = (int*)SimRealloc(statics, data->staticCount * 4);
         memset(pieces, 0, data->pieceCount * 0x4c);

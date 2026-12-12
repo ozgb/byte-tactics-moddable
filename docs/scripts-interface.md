@@ -1,6 +1,6 @@
 # The scripts interface
 
-Scripts sit behind `interfaces/scripts.h` (version 3.0; 3.0 has `GetPieceOffset`, `GetPiecePosition` and `GetPieceAngles` write to an out argument instead of returning a struct, names `QueryScript`'s in/out arguments `arg0` to `arg3`, and makes its name const), the first of two simulation subsystems cut out of units and
+Scripts sit behind `interfaces/scripts.h` (version 4.0; 4.0 makes `SetCob` and `CreatePlayerObjectState` take the unit type in place of the script table and adds the load slot `LoadScript`; 3.0 had `GetPieceOffset`, `GetPiecePosition` and `GetPieceAngles` write to an out argument instead of returning a struct, named `QueryScript`'s in/out arguments `arg0` to `arg3`, and made its name const), the first of two simulation subsystems cut out of units and
 orders in #993 (the other is movement, `docs/movement-interface.md`). Scripts are a unit's COB scripts as the
 simulation sees them: the interpreter and its threads, the piece state a script poses, and the piece queries (where a
 piece is, what angles it has, where a weapon aims from). 3.1c's code is its default implementation. This page is the
@@ -43,7 +43,7 @@ are scripts' imports, all through seams or services (`uv run tools/coupling.py -
 - **game and presentation:** the effect records (`RecordWakeParticles`, `RecordThrustParticles`, `RecordWhiteSmoke`,
   `RecordBlackSmoke`, `RecordBubbles`), `ReleaseUnitPictures` (freeing a model's cached pictures) and the allocator
   (`SimAllocTagged`, and `SimRealloc`, with which `SetCob` sizes a script's statics and pieces, a `services` import since services 4.4);
-- **the loaded script data:** `GetCobChecksum`, a `services` import since services 4.6, with which `SetCob` stores the checksum of the file a unit type's script was loaded from. A module reads the compiled script in the `load_data` region and never sees the file's bytes, so it cannot compute the checksum, and the host answers it for the address `CobScript.table` would hold. It is a query (answered by its argument alone), so the recordings carry it as `i services.GetCobChecksum UnitDef#68 = -938591297` and the oracle does not compare how often or where a module asks. `SetCob` and `CreatePlayerObjectState` take the script as a `linear` address of that region (`data`, module ABI section 7.1), as `CreateObjectState` and `CreatePlayerObjectState` take the model.
+- **the script data:** none. Scripts loads the compiled script of a unit type itself (section 2, `LoadScript`) and computes the checksum of its file, which `SetCob` stores in the script (`CobScript.checksum`); it imports no `GetCobChecksum` (the `services` import of services 4.6 is left in `interfaces/services.h`, which is frozen, and no module imports it; the native default reads the checksum its loader cached, and records no import for it). `SetCob` and `CreatePlayerObjectState` take the unit type (a `block` address of its `UnitDef`) and read from it what `LoadScript` kept (`UnitDef.data`, module ABI section 18.7); the model stays an address of load data, as `CreateObjectState` takes it.
 
 Scripts draw from the game logic random stream: the RANDOM operation of the interpreter (`cob.cpp`) calls `RandomInt`.
 The draw is made inside a script's thread, so its place in the order of draws is the order in which `RunScripts` runs
@@ -56,7 +56,7 @@ Scripts' effects on units and map are events now, and every other module's start
 
 Of the slots of 1.0, `StartScript`, `StartScriptWithArgs` and `InitObjectState` are gone: every caller publishes the
 event START (for the first two) or INIT_STATE (for the third), which scripts' `Apply` consumes. The other 22 are
-synchronous slots, and `WriteState` (2.1) is the 23rd, the engine's report of state. No subsystem calls into `src/scripts/` except through `g_seams.scripts`. Every slot has a harness
+synchronous slots, `WriteState` (2.1) is the 23rd, the engine's report of state, and `LoadScript` (4.0) is the 24th, a load slot. No subsystem calls into `src/scripts/` except through `g_seams.scripts`. Every slot has a harness
 replay hook (`RecScripts<Slot>`, `src/harness/replay_hooks.inc`), which the callers below do not list again.
 
 "In the tick" is yes when the callers run under a phase (`UpdateAllUnits`, `RunOrders`, `UpdateProjectiles`, phase 0's
@@ -86,13 +86,14 @@ delivery.
 | `UpdateObjectState` | poses a model from its current angles when they changed | presentation (`model_render.cpp`: `DrawUnit`) | no | `UnitsSeam::UpdateObjectState` |
 | `ObjectStateSize` | bytes of a model's piece state, a query | features (`features.cpp`: `PlaceFeature`) | both | `UnitsSeam::ObjectStateSize` |
 | `NewUnitScript` | allocates a unit's script and stores it in the unit | units (`units.cpp`: `InitUnitScript`) | both | new: was a direct call of `NewUnitScript` from `units.cpp` |
-| `SetCob` | gives a script its unit type's compiled data | units (`units.cpp`: `InitUnitScript`) | both | new: was `CobScript::SetCob` from `units.cpp` |
-| `CreatePlayerObjectState` | builds a scripted unit's piece state | units (`units.cpp`: `InitUnitScript`) | both | new: was a direct call of `CreatePlayerObjectState` from `units.cpp` |
+| `SetCob` | gives a script its unit type's compiled data, which `LoadScript` loaded, and its checksum; takes the unit type | units (`units.cpp`: `InitUnitScript`) | both | new: was `CobScript::SetCob` from `units.cpp`; the argument was the script table until 4.0 |
+| `CreatePlayerObjectState` | builds a scripted unit's piece state from the model and the type's script; takes the unit type | units (`units.cpp`: `InitUnitScript`) | both | new: was a direct call of `CreatePlayerObjectState` from `units.cpp`; the argument was the script table until 4.0 |
 | `SetObjectState` | gives a unit script its piece state | units (`units.cpp`: `InitUnitScript`) | both | new: was `UnitScript::SetObjectState` from `units.cpp` |
 | `RunScripts` | runs a script's threads for the elapsed ticks | the scheduler (`SchedUnitsPhase`) | yes | new: was `CobScript::RunScripts` from `unit_position.cpp`, called by `UpdateUnitBody` |
 | `SaveScriptState` | writes a script's threads to a saved game | units (`unit_save.cpp`: `SaveUnits`) | no | new: was `CobScript::SaveScriptState` from `unit_save.cpp` |
 | `LoadScriptState` | reads a script's threads from a saved game | units (`unit_save.cpp`: `LoadUnit`) | no | new: was `CobScript::LoadScriptState` from `unit_save.cpp` |
 | `DeleteScript` | destroys a unit script (the virtual deleting destructor) | units (`units.cpp`: `ApplyUnitDeath`) | yes | new: was a `delete` of the `CobScript` from `units.cpp` |
+| `LoadScript` | loads a unit type's compiled script from its file and keeps it in scripts' own layout | units (`unit_types.cpp`: `LoadUnitTypes`, `ReloadUnitType`) | no | new in 4.0: was `LoadCobScript` from `unit_types.cpp` |
 | `WriteState` | writes record 55 `scriptsState`: the script state that left the hash (section 6); it reads only scripts' own state and writes through the `StateWriter` | the engine (the trace harness, at a dump tick) | yes | new in 2.1 |
 
 Notes on the table:
@@ -169,9 +170,12 @@ piece into debris, so scripts reach it through `WeaponsSeam::CobScriptExplodePie
   `OctantBetween`, `StepTowards`, `StepPointTowards`, `ChebyshevDistance`, `ClampPointToSegment` and `Sub`, plane
   maths that no script code calls (its two script-named functions left it for weapons, above). It stays with units.
 - **`InitUnitScript`** and the rest of a unit's creation and death (`units.cpp`): the unit's lifecycle is units'.
-- **Loading and freeing the compiled script data** (`LoadCobScript`, `FreeCobScript`, `GetCobChecksum` in
+- **Reading and freeing the compiled script file** (`LoadCobScript`, `FreeCobScript`, `GetCobChecksum` in
   `src/util/int_map.cpp`; `ComputeUnitScriptChecksum` in `src/game/data_files.cpp`): file and platform code, outside
-  the tick.
+  the tick. Since 4.0 the native default of `LoadScript` (`LoadUnitScript`, `unit_script_alloc.cpp`) calls the loader
+  where units called it, and `CobScript::SetCob` takes the file's checksum from the loader's cache (`CobChecksumOf`, the 3.1c function `GetCobChecksum` was, which records no
+  import line; `GetCobChecksum` is its service form, for the glue); units still frees the data when it frees the unit types, which no module slot
+  does (module ABI, section 18.2).
 - **`WaitIfCobBusy`** (`src/orders/order_queue.cpp`) reads the unit's `cobStateFlags`, a field of the unit, so it is
   orders'.
 
@@ -281,9 +285,16 @@ Scripts read, and write nothing of, the unit's position, heading, angles, flags,
 unit types by the load of a match (`docs/schedule.md`, "The load") and is never written by a tick. During play one
 event changes it, and only one: units' RELOAD_TYPE (`UNITS_RELOAD_TYPE`, 397, `docs/units-interface.md`, sections 2
 and 5), published by the engine's console between ticks. It is applied whole, in one `Apply` of units: every unit of
-the type is killed first, and then the type's script is loaded again in place of the old one. No slot or event of
+the type is killed first, and then units calls `LoadScript` for the type, which loads the script again in place of the old one. No slot or event of
 scripts, and no other event, writes a compiled script. The script stays on the heap, outside the block (#1081); the
-recording form that names it by its unit type and carries the file the load read is #1094's.
+recording form that names it by its unit type and carries the file the load read is #1094's. `LoadScript` is the one
+slot that loads it: units calls it from its per-type loop of `LoadUnitTypes`, where 3.1c loaded the script, so the
+order of the load of `docs/schedule.md` does not change, and `ReloadUnitType` calls it again for a reload. It takes the
+type and the file's name (the path units built), loads the file through the files service, keeps the compiled script
+in a layout of scripts' own and the checksum of the file beside it, and stores the address in `UnitDef.data`, the one
+word of the type's record that scripts writes and units tests for null (a type with no script). It returns 1 when the
+file exists, and 0 with `UnitDef.data` 0 when it does not. It is a load slot: no recording holds it, and a tick never
+calls it.
 
 ## 7. What is left
 

@@ -9336,11 +9336,7 @@ address,function,file,kind,target
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,indirect_call,indirect via WeaponDef *(*)(const char *) __attribute__((stdcall)) [WeaponsSeam::FindWeaponByName]
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,indirect_call,indirect via unsigned short (*)(const char *) __attribute__((stdcall)) [FeaturesSeam::FindOrLoadFeatureType]
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,BuildDataPath
-0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,FreeCobScript
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,HAPI_FileLengthByName
-0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadAddress
-0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadCobScript
-0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadNative
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadUnitFbi
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ProtectBlockReadOnly
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ProtectBlockReadWrite
@@ -9348,11 +9344,13 @@ address,function,file,kind,target
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,deref_escape,*UnitDef
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_escape,UnitDef::unitname
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_read,Game::defs
-0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_read,UnitDef::data
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_read,ScriptsSeam::LoadScript
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_read,Seams::scripts
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_read,UnitDef::flags1
-0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_write,UnitDef::data
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,function,
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,global_read,g_game
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,global_read,g_seams
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,indirect_call,"indirect via int (*)(UnitDef *, const char *) __attribute__((stdcall)) [ScriptsSeam::LoadScript]"
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,BindModelTextures
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,BuildDataPath
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,FatalError
@@ -9366,7 +9364,6 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,InsertionSortUnitTypes
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,Load3do
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,LoadAddress
-0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,LoadCobScript
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,LoadUnitFbi
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,MirrorObject
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,MovementClass::ReadMoveInfo
@@ -9403,6 +9400,8 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,Game::types
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,Game::unitDefCount
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,Game::unitDefCountBits
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,ScriptsSeam::LoadScript
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,Seams::scripts
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,TdfFile::current
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,UnitDef::canbuild
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_read,UnitDef::flags1
@@ -9418,7 +9417,6 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,MovementClass::name
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,UnitDef::buildMenuPageCount
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,UnitDef::count
-0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,UnitDef::data
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,UnitDef::gui
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,UnitDef::id
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,field_write,UnitDef::ids
@@ -9430,6 +9428,8 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,global_escape,MovementClassTable::g_movementClasses
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,global_maybe_written,g_emptyText
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,global_read,g_game
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,global_read,g_seams
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,indirect_call,"indirect via int (*)(UnitDef *, const char *) __attribute__((stdcall)) [ScriptsSeam::LoadScript]"
 0x42db60,CompareUnitTypeNames,src/units/unit_types.cpp,call,_strcmpi
 0x42db60,CompareUnitTypeNames,src/units/unit_types.cpp,function,
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,FreeCobScript
@@ -26833,6 +26833,7 @@ address,function,file,kind,target
 0x485d40,InitUnitScript,src/units/units.cpp,call,LoadNative
 0x485d40,InitUnitScript,src/units/units.cpp,call,ScriptsPublishStart
 0x485d40,InitUnitScript,src/units/units.cpp,call,get
+0x485d40,InitUnitScript,src/units/units.cpp,call,operator UnitDef *
 0x485d40,InitUnitScript,src/units/units.cpp,call,operator->
 0x485d40,InitUnitScript,src/units/units.cpp,call,operator=
 0x485d40,InitUnitScript,src/units/units.cpp,deref_read,*void
@@ -26856,8 +26857,8 @@ address,function,file,kind,target
 0x485d40,InitUnitScript,src/units/units.cpp,global_read,g_game
 0x485d40,InitUnitScript,src/units/units.cpp,global_read,g_seams
 0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,indirect via ModelState *(*)(Object3do *) __attribute__((stdcall)) [ScriptsSeam::CreateObjectState]
-0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,"indirect via ModelState *(*)(Object3do *, ScriptTable *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
-0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,"indirect via void (*)(CobScript *, ScriptTable *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
+0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,"indirect via ModelState *(*)(Object3do *, UnitDef *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
+0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,"indirect via void (*)(CobScript *, UnitDef *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
 0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,indirect via void (*)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 0x485d40,InitUnitScript,src/units/units.cpp,indirect_call,"indirect via void (*)(UnitScript *, ModelState *) __attribute__((stdcall)) [ScriptsSeam::SetObjectState]"
 0x485e30,EmitUnitScriptDeletingDtor,src/scripts/unit_script_alloc.cpp,call,operator new
@@ -36573,7 +36574,8 @@ address,function,file,kind,target
 0x4b06f0,CobScript::~CobScript,src/scripts/cob.cpp,field_read,CobScript::pieces
 0x4b06f0,CobScript::~CobScript,src/scripts/cob.cpp,field_read,CobScript::statics
 0x4b06f0,CobScript::~CobScript,src/scripts/cob.cpp,function,
-0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,call,GetCobChecksum
+0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,call,CobChecksumOf
+0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,call,LoadNative
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,call,SimRealloc
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,call,memset
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,call,operator Piece *
@@ -36583,6 +36585,7 @@ address,function,file,kind,target
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_read,CobScript::statics
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_read,ScriptTable::pieceCount
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_read,ScriptTable::staticCount
+0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_read,UnitDef::data
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_write,CobScript::checksum
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_write,CobScript::pieces
 0x4b0720,CobScript::SetCob,src/scripts/cob.cpp,field_write,CobScript::statics
@@ -36881,18 +36884,13 @@ address,function,file,kind,target
 0x4b2540,FreeCobScript,src/util/int_map.cpp,call,erase
 0x4b2540,FreeCobScript,src/util/int_map.cpp,function,
 0x4b2540,FreeCobScript,src/util/int_map.cpp,global_maybe_written,s_cobScriptCache@src/util/int_map.cpp
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Answered
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::AnsweredInt
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Ptr
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Result
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::~ReplayImport
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,end
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,find
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,operator->
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,call,operator==
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,field_read,"std::pair< int, int>::second"
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,function,
-0x4b26f0,GetCobChecksum,src/util/int_map.cpp,global_maybe_written,s_cobScriptCache@src/util/int_map.cpp
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,call,end
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,call,find
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,call,operator->
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,call,operator==
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,field_read,"std::pair< int, int>::second"
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,function,
+0x4b26f0,CobChecksumOf,src/util/int_map.cpp,global_maybe_written,s_cobScriptCache@src/util/int_map.cpp
 0x4b3620,AccountBank::InitBank,src/files/hapi_bank.cpp,field_write,AccountBank::bank
 0x4b3620,AccountBank::InitBank,src/files/hapi_bank.cpp,function,
 0x4b3630,AccountBank::CloseBank,src/files/hapi_bank.cpp,call,GameFreeThunk
@@ -45799,13 +45797,17 @@ address,function,file,kind,target
 ,CreateFactoryIndex,src/units/factory_index.cpp,field_write,FactoryIndexEntry::lastTick
 ,CreateFactoryIndex,src/units/factory_index.cpp,field_write,FactoryIndexEntry::live
 ,CreateFactoryIndex,src/units/factory_index.cpp,function,
-,CreatePlayerObjectStateNative,src/seams/native.cpp,call,CreatePlayerObjectState
+,CreatePlayerObjectStateNative,src/seams/native.cpp,call,CreateTypeObjectState
 ,CreatePlayerObjectStateNative,src/seams/native.cpp,function,
 ,CreateSquadManagerNative,src/seams/native.cpp,call,operator new
 ,CreateSquadManagerNative,src/seams/native.cpp,call,operator=
 ,CreateSquadManagerNative,src/seams/native.cpp,field_write,Player::ai
 ,CreateSquadManagerNative,src/seams/native.cpp,function,
 ,CreateSquadManagerNative,src/seams/native.cpp,global_read,kSim
+,CreateTypeObjectState,src/scripts/object_state.cpp,call,CreatePlayerObjectState
+,CreateTypeObjectState,src/scripts/object_state.cpp,call,LoadNative
+,CreateTypeObjectState,src/scripts/object_state.cpp,field_read,UnitDef::data
+,CreateTypeObjectState,src/scripts/object_state.cpp,function,
 ,CreateUnitIndex,src/map/line_of_sight_index.cpp,call,BlockVector::Clear
 ,CreateUnitIndex,src/map/line_of_sight_index.cpp,call,EnsureUnitIndex
 ,CreateUnitIndex,src/map/line_of_sight_index.cpp,field_maybe_written,LosUnitIndexEntry::known
@@ -51096,6 +51098,13 @@ address,function,file,kind,target
 ,GetCellPixel,src/map/line_of_sight.cpp,field_read,Game::width
 ,GetCellPixel,src/map/line_of_sight.cpp,function,
 ,GetCellPixel,src/map/line_of_sight.cpp,global_read,g_game
+,GetCobChecksum,src/util/int_map.cpp,call,CobChecksumOf
+,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Answered
+,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::AnsweredInt
+,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Ptr
+,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::Result
+,GetCobChecksum,src/util/int_map.cpp,call,ReplayImport::~ReplayImport
+,GetCobChecksum,src/util/int_map.cpp,function,
 ,GetCobChecksumImport,src/wasm/module_glue.cpp,call,GetCobChecksum
 ,GetCobChecksumImport,src/wasm/module_glue.cpp,call,LoadNative
 ,GetCobChecksumImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -52948,7 +52957,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,global_read,g_seams
-,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,indirect_call,"indirect via ModelState *(*)(Object3do *, ScriptTable *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
+,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,indirect_call,"indirect via ModelState *(*)(Object3do *, UnitDef *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
 ,GlueImportScriptsDeleteScript,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsDeleteScript,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsDeleteScript,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -53072,13 +53081,12 @@ address,function,file,kind,target
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueLinear
-,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,call,LoadNative
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::SetCob
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,function,
 ,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,global_read,g_seams
-,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(CobScript *, ScriptTable *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
+,GlueImportScriptsSetCob,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(CobScript *, UnitDef *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
 ,GlueImportScriptsSetObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsSetObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsSetObjectState,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -55016,7 +55024,6 @@ address,function,file,kind,target
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueObject
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,GlueScratchRelease
-,GlueScriptsSetCob,src/wasm/glue_tables.cpp,call,LoadAddress
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueScriptsSetCob,src/wasm/glue_tables.cpp,function,
@@ -55058,7 +55065,7 @@ address,function,file,kind,target
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
-,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,indirect_call,"indirect via ModelState *(*const)(Object3do *, ScriptTable *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
+,GlueScriptsTimedCreatePlayerObjectState,src/wasm/glue_tables.cpp,indirect_call,"indirect via ModelState *(*const)(Object3do *, UnitDef *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedDeleteScript,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::DeleteScript
@@ -55163,7 +55170,7 @@ address,function,file,kind,target
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,function,
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,global_maybe_written,s_scriptsGlue
 ,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,global_read,s_scriptsNative
-,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(CobScript *, ScriptTable *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
+,GlueScriptsTimedSetCob,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*const)(CobScript *, UnitDef *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueScriptsTimedSetObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::SetObjectState
@@ -59145,6 +59152,7 @@ address,function,file,kind,target
 ,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::GetPieceOffset
 ,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::GetPiecePosition
 ,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::GetSweetSpot
+,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::LoadScript
 ,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::LoadScriptState
 ,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::NewUnitScript
 ,InstallNativeSeams,src/seams/native.cpp,field_write,ScriptsSeam::ObjectStateSize
@@ -59460,6 +59468,7 @@ address,function,file,kind,target
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadScriptStateNative
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadTntMap
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadUnit
+,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadUnitScript
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadUnitTypes
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadUnits
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadWeaponTypes
@@ -60787,6 +60796,13 @@ address,function,file,kind,target
 ,LoadUnitMotion,src/units/unit_save.cpp,field_write,MovementSavedState::turn
 ,LoadUnitMotion,src/units/unit_save.cpp,field_write,MovementSavedState::velocity
 ,LoadUnitMotion,src/units/unit_save.cpp,function,
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,FreeCobScript
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadAddress
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadCobScript
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadNative
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,field_read,UnitDef::data
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,field_write,UnitDef::data
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,function,
 ,LoadWeaponTDFs,src/units/unit_types.cpp,call,BuildDataPath
 ,LoadWeaponTDFs,src/units/unit_types.cpp,call,ListDirectory
 ,LoadWeaponTDFs,src/units/unit_types.cpp,call,TdfFile::LoadFile
@@ -69641,7 +69657,7 @@ address,function,file,kind,target
 ,RecScriptsCreatePlayerObjectState,src/harness/replay_hooks.inc,global_read,s_call
 ,RecScriptsCreatePlayerObjectState,src/harness/replay_hooks.inc,global_read,s_inner_scripts
 ,RecScriptsCreatePlayerObjectState,src/harness/replay_hooks.inc,global_read,s_tail
-,RecScriptsCreatePlayerObjectState,src/harness/replay_hooks.inc,indirect_call,"indirect via ModelState *(*const)(Object3do *, ScriptTable *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
+,RecScriptsCreatePlayerObjectState,src/harness/replay_hooks.inc,indirect_call,"indirect via ModelState *(*const)(Object3do *, UnitDef *, Unit *) __attribute__((stdcall)) [ScriptsSeam::CreatePlayerObjectState]"
 ,RecScriptsDeleteScript,src/harness/replay_hooks.inc,call,Add
 ,RecScriptsDeleteScript,src/harness/replay_hooks.inc,call,ArgObject
 ,RecScriptsDeleteScript,src/harness/replay_hooks.inc,call,FinishImport
@@ -69851,10 +69867,8 @@ address,function,file,kind,target
 ,RecScriptsRunScripts,src/harness/replay_hooks.inc,global_read,s_inner_scripts
 ,RecScriptsRunScripts,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(CobScript *, int) __attribute__((stdcall)) [ScriptsSeam::RunScripts]"
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,call,Add
-,RecScriptsSetCob,src/harness/replay_hooks.inc,call,ArgLoad
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,call,ArgObject
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,call,FinishImport
-,RecScriptsSetCob,src/harness/replay_hooks.inc,call,ImportLoad
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,call,ImportObject
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,call,ReplayText::Add
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,call,SlotScope::Import
@@ -69864,7 +69878,7 @@ address,function,file,kind,target
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,function,
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,global_read,s_call
 ,RecScriptsSetCob,src/harness/replay_hooks.inc,global_read,s_inner_scripts
-,RecScriptsSetCob,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(CobScript *, ScriptTable *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
+,RecScriptsSetCob,src/harness/replay_hooks.inc,indirect_call,"indirect via void (*const)(CobScript *, UnitDef *) __attribute__((stdcall)) [ScriptsSeam::SetCob]"
 ,RecScriptsSetObjectState,src/harness/replay_hooks.inc,call,Add
 ,RecScriptsSetObjectState,src/harness/replay_hooks.inc,call,ArgObject
 ,RecScriptsSetObjectState,src/harness/replay_hooks.inc,call,FinishImport

@@ -2813,6 +2813,12 @@ void Run_weapons_LoadWeaponTypes()
     g_seams.weapons->LoadWeaponTypes();
 }
 
+void Run_weapons_InitExplosions()
+{
+    SetClosing(nullptr);
+    g_seams.weapons->InitExplosions();
+}
+
 int g_result_targeting_Apply;
 
 void Run_targeting_Apply()
@@ -4764,6 +4770,10 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "LoadWeaponTypes") == 0) {
         Run_weapons_LoadWeaponTypes();
+        return true;
+    }
+    if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "InitExplosions") == 0) {
+        Run_weapons_InitExplosions();
         return true;
     }
     if (strcmp(subsystem, "targeting") == 0 && strcmp(slot, "Apply") == 0) {

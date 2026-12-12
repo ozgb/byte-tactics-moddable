@@ -741,8 +741,9 @@ nothing else.
   gate serves from the `--game-dir` as `raster` does). The module is judged on the block it writes (the `w` lines), its
   imports in order (queries aside), the payloads of its `Emit`, its draws from the load stream and its results. It is not
   judged on the bytes of the load region or on what `LoadAlloc` returns, and not on how often it is called. That is the
-  verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route). No
-  load recording is stored yet (#1719), so until it is, a load-class slot of a module is judged by `CORE play` alone.
+  verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route), and
+  the `host` group's vectors judge the host's side of it: `LoadAlloc` inside a load, outside one and past the region's
+  size, and the seal of the load data (`load_data: the load data changed at tick k`).
 
 What nothing judges: a unit type no scenario builds, a model or a script nothing reads, the contents of the load region, and
 `LoadAlloc` inside a reload (`docs/module-abi.md`, section 18.6): a recording does not mark a reload, so its calls at a tick

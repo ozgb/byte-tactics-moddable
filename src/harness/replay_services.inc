@@ -347,6 +347,8 @@ void ReplayImportEnd(ReplayImport& c)
         AddSpace(t);
         t.AddInt(a[0].v.i);
         AddSpace(t);
+        ReplayBytes(t, a[1].v.p, a[2].v.i);
+        AddSpace(t);
         t.AddInt(a[2].v.i);
         t.AddText(s_nested);
         s_nested.Clear();

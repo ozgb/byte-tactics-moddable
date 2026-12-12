@@ -254,7 +254,8 @@
    "Game::viewWidth": "the width of the view, read only to size the lists that drawing uses",
    "Game::viewHeight": "the height of the view, read only to size the lists that drawing uses",
    "Game::loadProgress": "the loading bar's percentage: written by the file reads of the load as well, and drawn only",
-   "Game::pendingSaveStore": "the handle of the saved game that is loading, null in every recorded match: a read of it decides whether the map's features are placed"
+   "Game::pendingSaveStore": "the handle of the saved game that is loading, null in every recorded match: a read of it decides whether the map's features are placed",
+   "Game::loadPercent": "the loading bar's percentage: written by the load only, and drawn only"
   },
   "exempt_types": {
    "ReclaimableResource": "a candidate of the pick of PickRandomReclaimableResourcesInRadius, in two scratch arrays the call allocates and frees",
@@ -349,7 +350,8 @@
    "UnitKilledPacket": "the kill packet that KillUnit builds on its stack and ApplyUnitDeath reads",
    "Ref<UnitRef>": "the offset of a Ref built from the block offset an event carries and turned back into a pointer",
    "Slot": "a union of loop counters and points on the stack of LoadTntMap, not kept",
-   "IconSet": "the tile set the call copies into load data: docs/module-abi.md 18.4"
+   "IconSet": "the tile set the call copies into load data: docs/module-abi.md 18.4",
+   "AnimSrc": "an entry of an animation file, load data that the load marks once (docs/module-abi.md 18.4)"
   },
   "includes": [
    "../game/los_helpers.h",
@@ -15822,6 +15824,80 @@
      "Game.grid1.cells"
     ],
     "note": "the bytes of the first fog grid: the highest and lowest height of each block"
+   },
+   {
+    "kind": "field_read",
+    "target": "Game::features",
+    "rule": "all-of",
+    "object": "Feature",
+    "functions": [
+     "FindFeatureType",
+     "LoadFeatureType",
+     "ResolveFeatureLinks"
+    ],
+    "note": "the feature table the load grows and links: every feature type is a root of the call"
+   },
+   {
+    "kind": "field_escape",
+    "target": "Feature::name",
+    "rule": "fields",
+    "functions": [
+     "FindFeatureType",
+     "LoadFeatureType",
+     "ResolveFeatureLinks"
+    ],
+    "reads": [
+     "Feature.name"
+    ],
+    "writes": [
+     "Feature.name"
+    ],
+    "note": "the name of a feature type, compared, copied in and passed by its address"
+   },
+   {
+    "kind": "field_escape",
+    "target": "Feature::filename",
+    "rule": "fields",
+    "functions": [
+     "FindFeatureType",
+     "LoadFeatureType",
+     "ResolveFeatureLinks"
+    ],
+    "reads": [
+     "Feature.filename"
+    ],
+    "writes": [
+     "Feature.filename"
+    ],
+    "note": "the animation file name of a feature type, compared and copied in by its address"
+   },
+   {
+    "kind": "field_escape",
+    "target": "Game::featureCount",
+    "rule": "fields",
+    "functions": [
+     "FindFeatureType",
+     "LoadFeatureType",
+     "ResolveFeatureLinks"
+    ],
+    "reads": [
+     "Game.featureCount"
+    ],
+    "note": "the count read through its address in the loop"
+   },
+   {
+    "kind": "deref_read",
+    "target": "*int",
+    "rule": "fields",
+    "functions": [
+     "FindFeatureType",
+     "LoadFeatureType",
+     "ResolveFeatureLinks"
+    ],
+    "reads": [
+     "Game.featureCount"
+    ],
+    "note": "*count reads Game.featureCount, a block field the slot's reads name"
    }
   ],
   "subsystems": {
@@ -16568,7 +16644,8 @@
      "network.SendFeatureHit",
      "network.SendFeatureKilled",
      "network.SendFeatureReclaimed",
-     "scripts.ObjectStateSize"
+     "scripts.ObjectStateSize",
+     "weapons.FindWeaponByName"
     ],
     "slots": {
      "GetFootprintCentre": {
@@ -16696,8 +16773,18 @@
       "reason": "load class"
      },
      "ResolveFeatureLinks": {
-      "record": false,
-      "reason": "load class"
+      "functions": [
+       "FindFeatureFile",
+       "FindFeatureType",
+       "FindOptionalGafEntry",
+       "FindOrLoadFeatureType",
+       "LoadFeatureSeq",
+       "LoadFeatureSeqOnce",
+       "LoadFeatureType",
+       "ResolveFeatureLinks"
+      ],
+      "native": "ResolveFeatureLinks",
+      "load": true
      },
      "FreeFeaturePool": {
       "record": false,
@@ -16712,8 +16799,22 @@
       "reason": "load class"
      },
      "FindOrLoadFeatureType": {
-      "record": false,
-      "reason": "load class"
+      "functions": [
+       "FindFeatureFile",
+       "FindFeatureType",
+       "FindOptionalGafEntry",
+       "FindOrLoadFeatureType",
+       "LoadFeatureSeq",
+       "LoadFeatureSeqOnce",
+       "LoadFeatureType"
+      ],
+      "native": "FindOrLoadFeatureType",
+      "load": true,
+      "args": {
+       "name": {
+        "mode": "text"
+       }
+      }
      },
      "LoadFeatures": {
       "record": false,
@@ -16782,7 +16883,16 @@
      "GameRand",
      "RandomInt",
      "RecordSimEvent",
-     "GetGafSequenceFrame"
+     "GetGafSequenceFrame",
+     "SimRealloc",
+     "BuildDataPath",
+     "FatalError",
+     "TdfFile",
+     "TdfRecord",
+     "LoadGaf",
+     "LoadObject3d",
+     "FindGafEntry",
+     "InitGafSequence"
     ]
    },
    "ai": {
@@ -22446,8 +22556,9 @@
       "param": "outbox"
      },
      {
-      "mode": "skip",
-      "param": "event"
+      "mode": "bytes",
+      "param": "event",
+      "length": "size"
      },
      {
       "mode": "int",
@@ -23660,10 +23771,12 @@
    }
   },
   "features": {
-   "header": {"interface": "interfaces/features.h", "struct": "FeaturesSeam", "version": [5, 1], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.SoundHeardMask", "map.GetCellMeanHeight", "map.GetGroundHeight", "mission.GetGameType", "network.SendFeatureBurning", "network.SendFeatureHit", "network.SendFeatureKilled", "network.SendFeatureReclaimed", "scripts.ObjectStateSize"], "issue": 1045, "unrecorded": {"LoadFeatureFileList": {"reason": "load class", "native": "LoadFeatureFileList"}, "FreeFeatureFileList": {"reason": "load class", "native": "FreeFeatureFileList"}, "NopAfterFeatureEnum": {"reason": "load class", "native": "NopAfterFeatureEnum"}, "ResolveFeatureLinks": {"reason": "load class", "native": "ResolveFeatureLinks"}, "InitFeatureAnimPool": {"reason": "load class", "native": "InitFeatureAnimPool", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "info", "type": "TntInfo*", "line": "info", "mode": "value", "kind": "TntInfo", "byPointer": true}], "result": null}, "FreeFeaturePool": {"reason": "load class", "native": "FreeFeaturePool"}, "PlaceMissionFeatures": {"reason": "load class", "native": "PlaceMissionFeatures", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "StampFeatureMetal": {"reason": "load class", "native": "StampFeatureMetal", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "FindOrLoadFeatureType": {"reason": "load class", "native": "FindOrLoadFeatureType"}, "SaveFeatures": {"reason": "a query of a saved game, outside the tick", "native": "SaveFeatures"}, "LoadFeatures": {"reason": "load class", "native": "LoadFeatures"}}},
+   "header": {"interface": "interfaces/features.h", "struct": "FeaturesSeam", "version": [5, 1], "status": "complete", "imports": ["los_radar.GetMapCell", "los_radar.SoundHeardMask", "map.GetCellMeanHeight", "map.GetGroundHeight", "mission.GetGameType", "network.SendFeatureBurning", "network.SendFeatureHit", "network.SendFeatureKilled", "network.SendFeatureReclaimed", "scripts.ObjectStateSize", "weapons.FindWeaponByName"], "issue": 1045, "unrecorded": {"LoadFeatureFileList": {"reason": "load class", "native": "LoadFeatureFileList"}, "FreeFeatureFileList": {"reason": "load class", "native": "FreeFeatureFileList"}, "NopAfterFeatureEnum": {"reason": "load class", "native": "NopAfterFeatureEnum"}, "InitFeatureAnimPool": {"reason": "load class", "native": "InitFeatureAnimPool", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [{"name": "info", "type": "TntInfo*", "line": "info", "mode": "value", "kind": "TntInfo", "byPointer": true}], "result": null}, "FreeFeaturePool": {"reason": "load class", "native": "FreeFeaturePool"}, "PlaceMissionFeatures": {"reason": "load class", "native": "PlaceMissionFeatures", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "StampFeatureMetal": {"reason": "load class", "native": "StampFeatureMetal", "conv": "__stdcall", "ret": "void", "functions": [], "reads": [], "writes": [], "objectReads": [], "objectWrites": [], "allOf": [], "args": [], "result": null}, "SaveFeatures": {"reason": "a query of a saved game, outside the tick", "native": "SaveFeatures"}, "LoadFeatures": {"reason": "load class", "native": "LoadFeatures"}}},
    "slots": {
     "UpdateFeatures": {"conv": "__stdcall", "ret": "void", "functions": ["FeatureTypeCount", "AnimateFeatureType", "ScanFeatureCell", "PlaceFeature", "AllocFeatureSpot", "GetFootprintCentre", "PublishEffect", "RefreshPassMaps", "RemoveFeature", "MoveFeatureSpot", "ClearCell", "FreeState", "FirstFeatureSpot", "UpdateFeatureSpot", "BurnOut", "FeatureVec3", "ReplaceFeatureWithDead", "SmokeAt", "SpreadFire", "Vec3NonZero", "FootprintCentreSmoke", "Rand", "StartFeatureBurning"], "reads": ["Game.ticks", "Game.width", "Game.height", "Game.windX", "Game.windZ", "Game.seaLevel", "Game.featureCount", "Game.gravity", "Game.scanIndex", "rng.main", "rng.load", "rng.seed"], "writes": ["Game.scanIndex", "rng.main", "rng.load", "rng.seed"], "objectReads": ["Unit.cell", "Unit.footprint", "Cell.unit", "Cell.height", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "GafFrame.width", "GafFrame.height", "GafFrame.xOffset", "GafFrame.yOffset", "Handle.src", "Feature.footprint", "Feature.object", "Feature.seqburn", "Feature.seqburnshad", "Feature.anim", "Feature.shadowAnim", "Feature.burnweapon", "Feature.burnTime", "Feature.dead", "Feature.burnt", "Feature.reclamate", "Feature.spreadChance", "Feature.seedChance", "Feature.seedSpread", "Feature.flags16", "Spot.prev", "Spot.next", "Spot.anim", "Spot.shadow", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.velX", "Spot.velY", "Spot.velZ", "Spot.rot", "Spot.cell", "Spot.feature", "Spot.timer", "Spot.flags", "Pool.entries", "Pool.usedHead", "Pool.restHead", "Pool.freeHead", "FeatureHeap.dead"], "objectWrites": ["Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "Feature.anim", "Feature.shadowAnim", "Spot.prev", "Spot.next", "Spot.anim", "Spot.shadow", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.velX", "Spot.velY", "Spot.velZ", "Spot.rot", "Spot.damage", "Spot.cell", "Spot.feature", "Spot.timer", "Spot.flags", "Pool.usedHead", "Pool.restHead", "Pool.freeHead"], "allOf": ["Cell", "Feature", "Spot", "Pool"], "args": [], "result": null, "native": "UpdateFeaturesSlot", "phase": ["FeatureTypeCount", "AnimateFeatureType", "ScanFeatureCell", "FirstFeatureSpot", "UpdateFeatureSpot"]},
+    "ResolveFeatureLinks": {"conv": "__stdcall", "ret": "void", "functions": ["FindFeatureFile", "FindFeatureType", "FindOptionalGafEntry", "FindOrLoadFeatureType", "LoadFeatureSeq", "LoadFeatureSeqOnce", "LoadFeatureType", "ResolveFeatureLinks"], "reads": ["Game.featureCount"], "writes": ["Game.featureCount"], "objectReads": ["Feature.name", "Feature.description", "Feature.filename", "Feature.anims", "Feature.seq", "Feature.seqshad", "Feature.seqburn", "Feature.seqburnshad", "Feature.seqdie", "Feature.seqdieshad", "Feature.seqreclamate", "Feature.seqreclamateshad", "Feature.anim", "Feature.shadowAnim", "Feature.flags16"], "objectWrites": ["Handle.index", "Handle.value", "Handle.kind", "Handle.src", "Feature.name", "Feature.description", "Feature.footprint", "Feature.object", "Feature.filename", "Feature.anims", "Feature.seq", "Feature.seqshad", "Feature.seqburn", "Feature.seqburnshad", "Feature.seqdie", "Feature.seqdieshad", "Feature.seqreclamate", "Feature.seqreclamateshad", "Feature.anim", "Feature.shadowAnim", "Feature.burnweapon", "Feature.burnTime", "Feature.damage", "Feature.energy", "Feature.metal", "Feature.dead", "Feature.burnt", "Feature.reclamate", "Feature.height", "Feature.spreadChance", "Feature.seedChance", "Feature.seedSpread", "Feature.flags16", "FeatureHeap.dead"], "allOf": ["Feature"], "args": [], "result": null, "native": "ResolveFeatureLinks"},
     "GetCellFeature": {"conv": "__stdcall", "ret": "unsigned short", "functions": ["GetCellFeature"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Cell.feature", "Cell.offsetY", "Cell.offsetX"], "objectWrites": [], "allOf": [], "args": [{"name": "cell", "type": "Cell*", "line": "cell", "mode": "object", "kind": "Cell"}], "result": {"type": "unsigned short", "mode": "scalar"}, "native": "GetCellFeature"},
+    "FindOrLoadFeatureType": {"conv": "__stdcall", "ret": "unsigned short", "functions": ["FindFeatureFile", "FindFeatureType", "FindOptionalGafEntry", "FindOrLoadFeatureType", "LoadFeatureSeq", "LoadFeatureSeqOnce", "LoadFeatureType"], "reads": ["Game.featureCount"], "writes": ["Game.featureCount"], "objectReads": ["Feature.name", "Feature.description", "Feature.filename", "Feature.anims", "Feature.seq", "Feature.seqshad", "Feature.seqburn", "Feature.seqburnshad", "Feature.seqdie", "Feature.seqdieshad", "Feature.seqreclamate", "Feature.seqreclamateshad", "Feature.anim", "Feature.shadowAnim", "Feature.flags16"], "objectWrites": ["Handle.index", "Handle.value", "Handle.kind", "Handle.src", "Feature.name", "Feature.description", "Feature.footprint", "Feature.object", "Feature.filename", "Feature.anims", "Feature.seq", "Feature.seqshad", "Feature.seqburn", "Feature.seqburnshad", "Feature.seqdie", "Feature.seqdieshad", "Feature.seqreclamate", "Feature.seqreclamateshad", "Feature.anim", "Feature.shadowAnim", "Feature.burnweapon", "Feature.burnTime", "Feature.damage", "Feature.energy", "Feature.metal", "Feature.height", "Feature.spreadChance", "Feature.seedChance", "Feature.seedSpread", "Feature.flags16"], "allOf": ["Feature"], "args": [{"name": "name", "type": "char*", "line": "name", "mode": "text"}], "result": {"type": "unsigned short", "mode": "scalar"}, "native": "FindOrLoadFeatureType"},
     "GetFootprintCentre": {"conv": "__stdcall", "ret": "void", "functions": ["GetFootprintCentre"], "reads": [], "writes": [], "objectReads": ["Unit.cell", "Unit.footprint", "Feature.footprint"], "objectWrites": [], "allOf": [], "args": [{"name": "cell", "type": "Point16*", "line": "cell", "mode": "struct", "kind": "Point16", "dir": "in"}, {"name": "def", "type": "Feature*", "line": "def", "mode": "object", "kind": "Feature"}, {"name": "out", "type": "Vec3*", "line": "out", "mode": "value", "kind": "Vec3", "dir": "out"}], "result": null, "native": "GetFootprintCentreSlot"},
     "Apply": {"conv": "__stdcall", "ret": "int", "functions": ["ApplyEvent", "CellAt", "DamageFeature", "ReclaimFeature", "FeatureVec3", "PlaceEvent", "RemoveFeature", "KillFeature", "StartFeatureBurning", "PlaceFeature", "GetFeature", "ClearCell", "FreeState", "MoveFeatureSpot", "RefreshPassMaps", "AllocFeatureSpot", "ReplaceFeatureWithDead", "GetFootprintCentre", "PublishEffect"], "reads": ["Game.width", "Game.height", "Game.uiOptionFlags", "Game.featureCount", "Game.playerIndex", "rng.main", "rng.load", "rng.seed"], "writes": ["rng.main", "rng.load", "rng.seed"], "objectReads": ["Player.info", "Unit.cell", "Unit.footprint", "Unit.playerIndex", "weapondef.damage", "PlayerInfo.flags_97_wide", "Cell.height", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "Feature.footprint", "Feature.object", "Feature.seqburn", "Feature.seqburnshad", "Feature.seqdie", "Feature.seqdieshad", "Feature.seqreclamate", "Feature.seqreclamateshad", "Feature.burnTime", "Feature.damage", "Feature.energy", "Feature.metal", "Feature.dead", "Feature.reclamate", "Feature.flags16", "Spot.prev", "Spot.next", "Spot.anim", "Spot.shadow", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.rot", "Spot.damage", "Spot.cell", "Spot.flags", "Pool.entries", "Pool.usedHead", "Pool.restHead", "Pool.freeHead", "WeaponHit.damage", "WeaponHit.fireStarter", "FeatureHeap.dead"], "objectWrites": ["Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "Spot.prev", "Spot.next", "Spot.anim", "Spot.shadow", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.rot", "Spot.damage", "Spot.cell", "Spot.feature", "Spot.timer", "Spot.flags", "Pool.usedHead", "Pool.restHead", "Pool.freeHead"], "allOf": ["Cell", "Feature", "Spot", "Pool", "WeaponHit"], "args": [{"name": "event", "type": "FeaturesEventHeader*", "line": "event", "mode": "event", "events": "features", "size": "size", "refs": {"FeaturesFreeState.state": "ModelState", "FeaturesInitState.state": "ModelState"}, "sizeIndex": 1}, {"name": "size", "type": "unsigned int", "line": "size", "mode": "scalar"}], "result": {"type": "int", "mode": "scalar"}, "native": "ApplyEvent"},
     "Place": {"conv": "__stdcall", "ret": "int", "functions": ["PlaceEvent", "CellAt", "FeatureVec3", "PlaceFeature", "AllocFeatureSpot", "GetFootprintCentre", "PublishEffect", "RefreshPassMaps", "RemoveFeature", "MoveFeatureSpot", "ClearCell", "FreeState"], "reads": ["Game.width", "Game.height"], "writes": [], "objectReads": ["Unit.cell", "Unit.footprint", "Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "Feature.footprint", "Feature.object", "Feature.flags16", "Spot.prev", "Spot.next", "Spot.state", "Spot.rot", "Pool.entries", "Pool.usedHead", "Pool.restHead", "Pool.freeHead"], "objectWrites": ["Cell.feature", "Cell.offsetY", "Cell.offsetX", "Cell.flags", "Cell.spot", "Spot.prev", "Spot.next", "Spot.state", "Spot.posX", "Spot.posY", "Spot.posZ", "Spot.rot", "Spot.damage", "Spot.cell", "Spot.feature", "Spot.flags", "Pool.usedHead", "Pool.restHead", "Pool.freeHead"], "allOf": ["Cell", "Feature", "Spot", "Pool"], "args": [{"name": "place", "type": "FeaturesPlace*", "line": "place", "mode": "struct", "kind": "FeaturesPlace", "dir": "in"}], "result": {"type": "int", "mode": "scalar"}, "native": "PlaceEvent"},

@@ -2395,6 +2395,12 @@ void Run_features_UpdateFeatures()
     g_seams.features->UpdateFeatures();
 }
 
+void Run_features_ResolveFeatureLinks()
+{
+    SetClosing(nullptr);
+    g_seams.features->ResolveFeatureLinks();
+}
+
 unsigned short g_result_features_GetCellFeature;
 
 void Run_features_GetCellFeature()
@@ -2407,6 +2413,21 @@ void Run_features_GetCellFeature()
 void After_features_GetCellFeature()
 {
     CompareResult(g_result_features_GetCellFeature);
+}
+
+unsigned short g_result_features_FindOrLoadFeatureType;
+
+void Run_features_FindOrLoadFeatureType()
+{
+    char p0_text[256];
+    ArgText("name", p0_text, sizeof p0_text);
+    SetClosing("result");
+    g_result_features_FindOrLoadFeatureType = g_seams.features->FindOrLoadFeatureType(p0_text);
+}
+
+void After_features_FindOrLoadFeatureType()
+{
+    CompareResult(g_result_features_FindOrLoadFeatureType);
 }
 
 Vec3 g_out_features_GetFootprintCentre_2;
@@ -4644,8 +4665,16 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_features_UpdateFeatures();
         return true;
     }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "ResolveFeatureLinks") == 0) {
+        Run_features_ResolveFeatureLinks();
+        return true;
+    }
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetCellFeature") == 0) {
         Run_features_GetCellFeature();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FindOrLoadFeatureType") == 0) {
+        Run_features_FindOrLoadFeatureType();
         return true;
     }
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetFootprintCentre") == 0) {
@@ -5311,6 +5340,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_economy_UnitAccount();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetCellFeature") == 0)
         After_features_GetCellFeature();
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FindOrLoadFeatureType") == 0)
+        After_features_FindOrLoadFeatureType();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetFootprintCentre") == 0)
         After_features_GetFootprintCentre();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "Apply") == 0)
@@ -5651,6 +5682,13 @@ void BindSeams()
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
+        g_seams.weapons = &g_import_weapons;
+        g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
+        g_import_weapons.WeaponCanReachPos = Imp_weapons_WeaponCanReachPos;
+        g_import_weapons.FindTargetableProjectile = Imp_weapons_FindTargetableProjectile;
+        g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
+        g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
+        g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
     }
     if (strcmp(g_subsystem, "ai") == 0) {
         g_seams.orders = &g_import_orders;

@@ -322,6 +322,17 @@ void __stdcall RecFeaturesUpdateFeatures()
     }
 }
 
+void __stdcall RecFeaturesResolveFeatureLinks()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_RESOLVEFEATURELINKS, SUB_FEATURES, roots);
+    if (scope.Open()) {
+    }
+    s_inner_features->ResolveFeatureLinks();
+    if (scope.Open()) {
+    }
+}
+
 unsigned short __stdcall RecFeaturesGetCellFeature(Cell* a0)
 {
     ReplayRoots roots;
@@ -340,6 +351,20 @@ unsigned short __stdcall RecFeaturesGetCellFeature(Cell* a0)
         ImportResult(line, result);
         FinishImport(line, roots);
     }
+    if (scope.Open()) {
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
+}
+
+unsigned short __stdcall RecFeaturesFindOrLoadFeatureType(const char* a0)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_FINDORLOADFEATURETYPE, SUB_FEATURES, roots);
+    if (scope.Open()) {
+        ArgValue(s_call, "name", (const char*)a0);
+    }
+    unsigned short result = s_inner_features->FindOrLoadFeatureType(a0);
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
@@ -6047,6 +6072,8 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_SCRIPTS_OBJECTSTATESIZE)
             return true;
+        if (slot == RSL_WEAPONS_FINDWEAPONBYNAME)
+            return true;
         return false;
     case SUB_AI:
         if (slot == RSL_ORDERS_GETORDERTYPE)
@@ -6504,8 +6531,12 @@ void HookSeams(const bool* on)
         s_rec_economy.UnitAccount = RecEconomyUnitAccount;
     if (on[SUB_FEATURES])
         s_rec_features.UpdateFeatures = RecFeaturesUpdateFeatures;
+    if (on[SUB_FEATURES])
+        s_rec_features.ResolveFeatureLinks = RecFeaturesResolveFeatureLinks;
     if (on[SUB_FEATURES] || on[SUB_ORDERS] || on[SUB_MAP])
         s_rec_features.GetCellFeature = RecFeaturesGetCellFeature;
+    if (on[SUB_FEATURES])
+        s_rec_features.FindOrLoadFeatureType = RecFeaturesFindOrLoadFeatureType;
     if (on[SUB_FEATURES] || on[SUB_WEAPONS])
         s_rec_features.GetFootprintCentre = RecFeaturesGetFootprintCentre;
     if (on[SUB_FEATURES])
@@ -6570,7 +6601,7 @@ void HookSeams(const bool* on)
         s_rec_weapons.UpdateExplosions = RecWeaponsUpdateExplosions;
     if (on[SUB_WEAPONS] || on[SUB_UNITS])
         s_rec_weapons.UpdateUnitWeapons = RecWeaponsUpdateUnitWeapons;
-    if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS])
+    if (on[SUB_WEAPONS] || on[SUB_WIND_METEORS] || on[SUB_FEATURES])
         s_rec_weapons.FindWeaponByName = RecWeaponsFindWeaponByName;
     if (on[SUB_WEAPONS] || on[SUB_TARGETING] || on[SUB_ORDERS])
         s_rec_weapons.GetWeaponRange = RecWeaponsGetWeaponRange;

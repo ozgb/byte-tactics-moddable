@@ -466,6 +466,251 @@ class LaunchRefusalTests(unittest.TestCase):
             ln.main(["--tree", "/t", "--datakit", "/d", "--image", "/i", "--review", "--review-report", "/r", "--", "true"])
 
 
+class NanolatheMountTests(unittest.TestCase):
+    ALLOWED = (
+        list(ln.NANOLATHE_FILES)
+        + ["vfs/vfs.go", "vfs/hpi.go", "formats/tdf.go", "formats/tdf_test.go"]
+    )
+    OUTSIDE = ["internal/cob/vm.go", "internal/sim/numeric/num.go", "research/retail-executable-spec/a.md",
+               "research/formats/tad.md", "formats/zrb/audio.go", "main.go"]
+
+    def git(self, *args):
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        out = subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@x", *args],
+                             check=True, capture_output=True, text=True, env=env)
+        return out.stdout.strip()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name).resolve()
+        self.repo = base / "nano"
+        for rel in self.ALLOWED + self.OUTSIDE:
+            path = self.repo / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"contents of {rel}\n")
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "pin")
+        self.pin = self.git("rev-parse", "HEAD")
+        self.kit = base / "kit"
+        (self.kit / "spec").mkdir(parents=True)
+        (self.kit / "spec" / "a.md").write_text("kit\n")
+        self.out = base / "session" / "data"
+        self.out.parent.mkdir()
+
+    def build(self):
+        return ln.build_data_dir(self.kit, self.repo, self.out, self.pin)
+
+    def files(self, root):
+        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file())
+
+    def test_only_the_listed_paths_are_exposed(self):
+        self.build()
+        shown = self.files(self.out / ln.NANOLATHE_GUEST)
+        self.assertEqual(shown, sorted(self.ALLOWED))
+        for rel in self.OUTSIDE:
+            self.assertFalse((self.out / ln.NANOLATHE_GUEST / rel).exists(), rel)
+        self.assertEqual((self.out / "spec" / "a.md").read_text(), "kit\n")
+        self.assertEqual(self.files(self.out), sorted(["spec/a.md"] + [f"{ln.NANOLATHE_GUEST}/{r}" for r in self.ALLOWED]))
+        self.assertEqual((self.out / ln.NANOLATHE_GUEST / "vfs" / "vfs.go").read_text(), "contents of vfs/vfs.go\n")
+        self.assertFalse((self.out / ln.NANOLATHE_GUEST / "vfs" / "vfs.go").stat().st_mode & 0o222)
+
+    def test_the_kit_is_not_changed_and_a_rebuild_replaces_the_directory(self):
+        self.build()
+        (self.out / "stale").write_text("x")
+        self.build()
+        self.assertFalse((self.out / "stale").exists())
+        self.assertEqual(self.files(self.kit), ["spec/a.md"])
+
+    def test_refuses_a_checkout_not_at_the_pin(self):
+        (self.repo / "main.go").write_text("later\n")
+        self.git("commit", "-qam", "later")
+        with self.assertRaises(ln.Refusal) as caught:
+            self.build()
+        self.assertIn("pinned commit", str(caught.exception))
+        self.assertFalse(self.out.exists())
+
+    def test_refuses_a_directory_that_is_not_a_checkout(self):
+        plain = Path(self.tmp.name) / "plain"
+        plain.mkdir()
+        with self.assertRaises(ln.Refusal):
+            ln.build_data_dir(self.kit, plain, self.out, self.pin)
+        inner = self.repo / "vfs"
+        with self.assertRaises(ln.Refusal):
+            ln.build_data_dir(self.kit, inner, self.out, self.pin)
+
+    def test_refuses_a_changed_allowed_file(self):
+        (self.repo / "vfs" / "vfs.go").write_text("edited\n")
+        with self.assertRaises(ln.Refusal) as caught:
+            self.build()
+        self.assertIn("differs", str(caught.exception))
+
+    def test_a_changed_file_outside_the_list_does_not_matter(self):
+        (self.repo / "main.go").write_text("edited\n")
+        self.build()
+
+    def test_refuses_a_missing_allowed_file(self):
+        (self.repo / "NOTICE.md").unlink()
+        with self.assertRaises(ln.Refusal) as caught:
+            self.build()
+        self.assertIn("missing", str(caught.exception))
+
+    def test_refuses_a_symlinked_allowed_file(self):
+        target = Path(self.tmp.name) / "elsewhere"
+        target.write_text(f"contents of LICENSE\n")
+        (self.repo / "LICENSE").unlink()
+        (self.repo / "LICENSE").symlink_to(target)
+        with self.assertRaises(ln.Refusal):
+            self.build()
+        self.assertFalse(self.out.exists())
+
+    def test_refuses_a_file_behind_a_symlinked_directory(self):
+        moved = Path(self.tmp.name) / "moved-vfs"
+        (self.repo / "vfs").rename(moved)
+        (self.repo / "vfs").symlink_to(moved)
+        with self.assertRaises(ln.Refusal):
+            self.build()
+
+    def test_refuses_a_symlink_at_the_pinned_commit(self):
+        (self.repo / "vfs" / "link.go").symlink_to("vfs.go")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "link")
+        with self.assertRaises(ln.Refusal) as caught:
+            ln.build_data_dir(self.kit, self.repo, self.out, self.git("rev-parse", "HEAD"))
+        self.assertIn("not a regular file", str(caught.exception))
+
+    def test_refuses_a_pin_that_lacks_a_listed_path(self):
+        self.git("rm", "-q", "-r", "formats")
+        self.git("commit", "-qm", "no formats")
+        with self.assertRaises(ln.Refusal) as caught:
+            ln.build_data_dir(self.kit, self.repo, self.out, self.git("rev-parse", "HEAD"))
+        self.assertIn("lacks", str(caught.exception))
+
+    def test_refuses_a_kit_that_has_third_party(self):
+        (self.kit / "third_party").mkdir()
+        with self.assertRaises(ln.Refusal):
+            self.build()
+
+    def test_wanted_paths_are_exactly_the_decision(self):
+        for rel in self.ALLOWED:
+            self.assertTrue(ln.nanolathe_wanted(rel), rel)
+        for rel in self.OUTSIDE + ["internal/cob/vm_test.go", "formats/sub/x.go", "formats/x.txt", "vfsx/a.go", "research/formats/zrb.md"]:
+            self.assertFalse(ln.nanolathe_wanted(rel), rel)
+
+    def test_refuses_the_option_with_review(self):
+        args = mock.Mock(nanolathe="/n", review=True)
+        with self.assertRaises(ln.Refusal):
+            ln.check_options(args)
+        ln.check_options(mock.Mock(nanolathe="/n", review=False))
+        ln.check_options(mock.Mock(nanolathe=None, review=True))
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = ln.main(["--tree", "/t", "--datakit", "/d", "--image", "/i", "--review", "--nanolathe", "/n", "--", "true"])
+        self.assertEqual(code, 2)
+
+    def test_refuses_overlaps_and_protected_places(self):
+        home = Path(self.tmp.name) / "home"
+        (home / ".ta").mkdir(parents=True)
+        roots = [Path(self.tmp.name) / "repo"]
+        roots[0].mkdir()
+        for bad in (home / ".ta", roots[0], home):
+            with self.assertRaises(ln.Refusal, msg=str(bad)):
+                ln.check_mount(bad, "nanolathe", roots, home)
+        ln.check_mount(self.repo, "nanolathe", roots, home)
+        with self.assertRaises(ln.Refusal):
+            ln.check_disjoint(("data kit", self.kit), ("nanolathe", self.kit / "n"))
+        with self.assertRaises(ln.Refusal):
+            ln.check_disjoint(("session", self.out.parent), ("nanolathe", self.out.parent.parent))
+
+    def test_argv_is_the_same_four_mounts_with_the_derived_directory(self):
+        plain = ln.create_argv("n", "/i.smolmachine", "/t", "/k", "/s", "/p.sock")
+        derived = ln.create_argv("n", "/i.smolmachine", "/t", "/s/data", "/s", "/p.sock")
+        for argv in (plain, derived):
+            ln.check_argv(argv)
+            self.assertEqual(argv.count("-v"), 4)
+        self.assertIn("/s/data:/data:ro", derived)
+        self.assertFalse([a for a in derived if "third_party" in a or "nanolathe" in a])
+        with self.assertRaises(ln.Refusal):
+            ln.check_argv(derived + ["-v", f"{self.repo}:/data/{ln.NANOLATHE_GUEST}:ro"])
+        with self.assertRaises(ln.Refusal):
+            ln.check_argv([a.replace("/data:ro", "/data") for a in derived])
+
+    def test_a_session_mounts_the_derived_directory_only_with_the_option(self):
+        base = Path(self.tmp.name)
+        tree = base / "tree"
+        (tree / ".git").mkdir(parents=True)
+        (tree / ".git" / "config").write_text("")
+        image = base / "i.smolmachine"
+        image.write_bytes(b"")
+        creates = []
+
+        def fake_run(cmd, **kw):
+            if cmd[1:3] == ["machine", "create"]:
+                creates.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        proc = mock.Mock()
+        proc.wait.return_value = 0
+        real_popen = subprocess.Popen
+
+        def fake_popen(cmd, *a, **kw):
+            if "--log" in cmd:
+                Path(cmd[cmd.index("--log") + 1]).write_text("")
+            if isinstance(cmd, list) and any(str(c).endswith(("proxy.py", "broker.py")) for c in cmd):
+                return proc
+            return real_popen(cmd, *a, **kw)
+
+        def launch(extra, session):
+            argv = ["--tree", str(tree), "--datakit", str(self.kit), "--image", str(image), "--session", str(session),
+                    "--host-credentials", str(base / "none"), "--api-key-env", "ANTHROPIC_TEST_KEY", *extra, "--", "true"]
+            patches = [
+                mock.patch.dict(os.environ, {"ANTHROPIC_TEST_KEY": "k"}),
+                mock.patch.object(ln, "run", fake_run),
+                mock.patch.object(subprocess, "Popen", fake_popen),
+                mock.patch.object(ln, "repo_roots", return_value=[base / "unrelated-repo"]),
+                mock.patch.object(ln, "check_host_build"),
+                mock.patch.object(ln, "wait_for", return_value=True),
+                mock.patch.object(ln, "drop_network"),
+                mock.patch.object(ln, "prepare_guest", return_value=subprocess.CompletedProcess([], 0)),
+                mock.patch.object(ln, "run_canary", return_value=0),
+                mock.patch.object(ln, "remove_canary", return_value=0),
+                mock.patch.object(ln, "record_check_log", return_value=True),
+                mock.patch.object(ln.mf, "build", lambda repo, out, extra: Path(out).write_text("")),
+                mock.patch.object(ln, "SMOLVM", Path(sys.executable)),
+                mock.patch.object(ln.os, "access", return_value=True),
+                mock.patch.object(ln.Path, "home", return_value=base / "home"),
+            ]
+            with contextlib.ExitStack() as stack:
+                for patch in patches:
+                    stack.enter_context(patch)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    return ln.main(argv)
+
+        self.assertEqual(launch([], base / "s0"), 0)
+        self.assertIn(f"{self.kit}:/data:ro", creates[-1])
+        self.assertFalse((base / "s0" / "data").exists())
+        self.assertEqual(launch(["--nanolathe", str(self.repo)], base / "s1"), 2)
+        self.assertEqual(len(creates), 1)
+        with mock.patch.object(ln, "NANOLATHE_PIN", self.pin):
+            self.assertEqual(launch(["--nanolathe", str(self.repo)], base / "s2"), 0)
+        self.assertIn(f"{base / 's2' / 'data'}:/data:ro", creates[-1])
+        self.assertEqual(len(creates), 2)
+        self.assertTrue((base / "s2" / "data" / ln.NANOLATHE_GUEST / "LICENSE").is_file())
+
+    def test_the_derived_directory_is_scanned_for_the_manifest(self):
+        self.build()
+        manifest = Path(self.tmp.name) / "manifest.txt"
+        secret = Path(self.tmp.name) / "secret.cpp"
+        secret.write_text("secret\n")
+        manifest.write_text(f"{mf.sha256_file(secret)}  src/secret.cpp\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            ln.check_scan_clean(manifest, self.out)
+            (self.out / "third_party" / "nanolathe" / "NOTICE.md").chmod(0o644)
+            (self.out / "third_party" / "nanolathe" / "NOTICE.md").write_text("secret\n")
+            with self.assertRaises(ln.Refusal):
+                ln.check_scan_clean(manifest, self.out)
+
+
 class CanaryTests(unittest.TestCase):
     def test_host_paths(self):
         with tempfile.TemporaryDirectory() as tmp:

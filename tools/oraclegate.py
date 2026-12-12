@@ -25,6 +25,9 @@ under Wine) and judges it on those alone. Its result has `scope: recordings` and
 replay rules it was judged under in `rules`: the imports answered as pure queries (`services.GetGafFrame`: by its arguments,
 whenever the module asks, in any count or order) and the arguments no callee reads (the `y` of the position the reclaim
 scan passes to `los_radar.GetMapCellAtPosition`, which the scan leaves unset). The scenario route's result has `scope: scenarios`.
+With `--game-dir DIR` the recordings route passes it to the replayer (`replay_native_test.exe --game-dir DIR`), which serves the game files of a
+load slot from DIR and refuses a recording whose `f` lines name a file that is not DIR's (docs/replay-format.md, "Load slots"); a load slot that
+the module runs needs it.
 
 A blocked entry's budgets are provisional, measured from a clean-room module in the game, so its module is judged without them: check-module does not judge its size, and the replayer
 runs it with the largest fuel budget (`--no-budgets`, 2147483647 a tick). Its result has `budgets: not_judged`, and the
@@ -87,7 +90,7 @@ EARLY = re.compile(r"^EARLY (\S+): ended at tick \d+ of \d+ \((.*?)\)(?:, host s
 BLOCK_POINTER_SUMMARY = re.compile(r"(?:\[\w+\] )?\d+ problems with the pointers out of the block")
 REPLAY_DIVERGED = re.compile(r"DIVERGED \S+: first at call (\d+), (.+)")
 REPLAY_FAILED = re.compile(r"replay_native_test: 1 failed")
-REPLAY_IDENTICAL = re.compile(r": \d+ calls, \d+ imports, identical on a second run$", re.M)
+REPLAY_IDENTICAL = re.compile(r": \d+ calls, \d+ imports(?:, \d+ applied)?, identical on a second run$", re.M)
 REPLAY_ARRAY_BYTE = re.compile(r"byte (\d+) of \d+: recorded \S*, replayed (\S*), \d+ bytes differ$")
 REPLAY_ARRAY_COUNT = re.compile(r"recorded \d+ elements, replayed (\d+)$")
 PREFLIGHT_TIMEOUT = 300
@@ -580,7 +583,7 @@ def recording_files(subsystem: str) -> list[Path]:
     return replay.stored_files(RECORDINGS / subsystem)
 
 
-def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manifest: Path = MANIFEST) -> dict:
+def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manifest: Path = MANIFEST, game_dir: str | None = None) -> dict:
     """Judge the module on the recordings below tests/replay/SUBSYSTEM/ alone, long/ included, one replayer run per recording; a blocked entry's without its budgets."""
     started = time.time()
     clear_run(out)
@@ -598,9 +601,9 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
     (out / "logs/recordings").mkdir(parents=True)
     recordings = {}
     for path in files:
-        cmd = ["wine", str((wasm.parent if work else build) / REPLAYER), "--wasm", str(wasm), *([] if budgets else ["--no-budgets"]),
+        cmd = ["wine", str((wasm.parent if work else build) / REPLAYER), *(["--game-dir", game_dir] if game_dir else []), "--wasm", str(wasm), *([] if budgets else ["--no-budgets"]),
                str(path if work else path.relative_to(ROOT))]
-        cmd, env = confined_wine(cmd, work, (wasm.parent, path))
+        cmd, env = confined_wine(cmd, work, (wasm.parent, path, *([Path(game_dir)] if game_dir else [])))
         log = out / "logs/recordings" / path.relative_to(RECORDINGS / subsystem)
         log.parent.mkdir(parents=True, exist_ok=True)
         try:
@@ -692,7 +695,7 @@ def main() -> int:
         if args.recordings_only or blocked(args.subsystem, manifest):
             if args.full:
                 ap.error(f"{args.subsystem}'s manifest entry is blocked: no scenario can load its module, so it is judged on its recordings alone")
-            result = judge_recordings(args.module.resolve(), args.subsystem, args.build_dir.resolve(), args.out.resolve(), manifest)
+            result = judge_recordings(args.module.resolve(), args.subsystem, args.build_dir.resolve(), args.out.resolve(), manifest, args.game_dir)
         else:
             if args.manifest:
                 ap.error("--manifest judges on the recordings route only: add --recordings-only")

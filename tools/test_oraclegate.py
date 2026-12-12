@@ -612,6 +612,20 @@ class BlockedEntry(unittest.TestCase):
         self.assertEqual(check[check.index("--manifest") + 1], str(self.manifest))
         self.assertEqual((self.dir / "out/runtime/modules.json").read_text(), self.manifest.read_text())
 
+    def test_the_game_dir_reaches_the_replayer(self):
+        with mock.patch.object(oraclegate.subprocess, "run", side_effect=self.fake_run):
+            result = oraclegate.judge_recordings(self.module, "wind_meteors", self.build, self.dir / "out", self.manifest, "/games/ta")
+        self.assertEqual(result["verdict"], "equal")
+        replays = [c for c in self.calls if c[0] == "wine" and len(c) > 2]
+        self.assertTrue(replays and all(c[c.index("--game-dir") + 1] == "/games/ta" and c.index("--game-dir") < c.index("--wasm") for c in replays))
+        self.calls.clear()
+        self.judge(self.manifest)
+        self.assertFalse(any("--game-dir" in c for c in self.calls))
+
+    def test_an_applied_load_call_is_part_of_an_equal_report(self):
+        report = "m.txt: 12 calls, 0 imports, 3 applied, identical on a second run\nreplay_native_test: all passed\n"
+        self.assertEqual(oraclegate.parse_replay(report, 0), {"status": "equal"})
+
     def test_a_capped_replay_is_the_hosts_fault_however_it_reports(self):
         def capped(work):
             return "the contained run hit a cap: a fixture" if any(c[0] == "wine" and len(c) > 2 for c in self.calls) else None

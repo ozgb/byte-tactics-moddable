@@ -306,6 +306,7 @@ def lists() -> dict[str, str]:
     }
     out.update(more_lists())
     out.update(host_rule_lists())
+    out.update(letter_lists())
     return {name: frame_text(items) for name, items in out.items()}
 
 
@@ -380,6 +381,99 @@ def host_rule_lists() -> dict[str, list[str]]:
                                     m(flat, "cargo", 430, 220, "22", "-", "n", FLAT_LIVE)]
     out["shard-flat"] = FLAT_SHARDS
     return out
+
+
+def draw_letters(letters: str) -> str:
+    """The `draw` field for these letters, in the order of the display spec ("The `draw` letters")."""
+    return "".join(c for c in "smtzunhvrpla" if c in letters) or "-"
+
+
+def column(i: int, per_row: int = 5) -> int:
+    return 170 + 100 * (i % per_row)
+
+
+LETTER_SETS = (("l", "sl"), ("lz", "slz"), ("a", "sa"), ("az", "saz"), ("la", "sla"), ("laz", "slaz"))
+LETTER_MODELS = (
+    (b"madeflat", [("base", 7), ("turret", 5)]),
+    (b"madestill", [("base", 3)]),
+    (b"madestill", [("base", 7)]),
+    (b"madewide", [("base", 3)]),
+    (b"madewide", [("base", 7)]),
+)
+
+
+def letter_lists() -> dict[str, list[str]]:
+    """The lists of #1715: the draw letters `l` and `a` of a structure (a picture that is plain, own size, or both, with and
+    without a depth plane), the picture made again with them, a `k` item over a picture of the other path, a picture a
+    `cargo` item made, and a build."""
+    m = model_line
+    out: dict[str, list[str]] = {}
+    turn = (0, 9000, 0)
+    for name, letters in LETTER_SETS:
+        other = "sz" if "z" in letters else "s"
+        items = []
+        for j, (model_name, flags) in enumerate(LETTER_MODELS):
+            key, x = "%s%d" % (name, j), column(j)
+            items += [m(model_name, "model", x, 110, key, draw_letters(letters), "n", flags, turn=turn),
+                      m(model_name, "model", x, 250, key, draw_letters(letters), "k", flags, turn=turn),
+                      m(model_name, "model", x, 390, key, draw_letters(other), "k", flags, turn=turn)]
+        out["model-letters-" + name] = items
+    pairs = (("", "l"), ("", "a"), ("", "la"), ("l", ""), ("a", ""), ("la", ""), ("l", "a"), ("a", "l"))
+    rows = {"noz": [], "z": []}
+    for z in ("", "z"):
+        for first, second in pairs:
+            for model_name, flags in ((b"madestill", [("base", 7)]), (b"madewide", [("base", 7)])):
+                if z and model_name == b"madewide":
+                    continue
+                if model_name == b"madewide" and "a" not in first + second:
+                    continue
+                rows["z" if z else "noz"].append((z, first, second, model_name, flags))
+    for variant, again in (("r", "r"), ("p", "rp")):
+        for path, chosen in rows.items():
+            if variant == "r":
+                chosen = [row for row in chosen if (row[1], row[2]) in (("", "la"), ("la", ""), ("a", "l")) and row[3] == b"madestill"]
+            for part in range(0, len(chosen), 6):
+                items = []
+                for k, (z, first, second, model_name, flags) in enumerate(chosen[part:part + 6]):
+                    y, key = 85 + 68 * k, "%s%s%d" % (variant, path[0], part + k)
+                    before, after = draw_letters("s" + z + first), draw_letters("s" + z + again + second)
+                    items += [m(model_name, "model", 180, y, key, before, "n", flags, turn=(0, 3000, 0)),
+                              m(model_name, "model", 280, y, key, before, "k", flags, turn=(0, 3000, 0)),
+                              m(model_name, "model", 380, y, key, after, "k", flags, turn=(0, 20000, 0)),
+                              m(model_name, "model", 480, y, key, before, "k", flags, turn=(0, 3000, 0))]
+                out["model-again-%s-%s-%d" % (variant, path, part // 6 + 1)] = items
+    out.update(path_lists())
+    return out
+
+
+def path_lists() -> dict[str, list[str]]:
+    """The picture a `k` item draws made by an item of the other path (with and without a depth plane), the picture a
+    `cargo` item made, and the letters `l` and `a` with a `build`."""
+    m = model_line
+    flat, still, wide = b"madeflat", b"madestill", b"madewide"
+    mixed, kept = [("base", 7), ("turret", 5)], [("base", 3), ("turret", 3)]
+    turn = (0, 9000, 0)
+    mismatch = []
+    for r, (model_name, flags) in enumerate(((flat, mixed), (still, [("base", 7)]))):
+        for c, (made, drawn) in enumerate((("sz", "s"), ("s", "sz"), ("z", "-"), ("-", "z"))):
+            key, y, x = "x%d%d" % (r, c), 100 + 90 * (2 * r + c // 2), 180 + 230 * (c % 2)
+            mismatch += [m(model_name, "model", x, y, key, draw_letters(made), "n", flags, turn=turn),
+                         m(model_name, "model", x + 100, y, key, draw_letters(drawn), "k", flags, turn=turn)]
+    cargo = []
+    for r, (carrier, drawn) in enumerate((("z", ("z", "-")), ("sz", ("sz", "s")))):
+        y = 120 + 150 * r
+        cargo += [m(flat, "model", 180, y, "c%d" % (2 * r), carrier, "n", mixed, turn=turn),
+                  m(flat, "cargo", 210, y - 20, "c%d" % (2 * r + 1), "-", "n", FLAT_LIVE, turn=turn)]
+        cargo += [m(flat, "model", 330 + 130 * k, y, "c%d" % (2 * r + 1), letters, "k", kept, turn=turn)
+                  for k, letters in enumerate(map(draw_letters, drawn))]
+    built = []
+    cells = [(mdl, flg, "3f000000", letters) for mdl, flg in ((flat, mixed), (still, [("base", 7)]), (wide, [("base", 7)]))
+             for letters in ("sl", "sa", "sla")] + [(still, [("base", 7)], "3e4ccccd", letters) for letters in ("sl", "sa", "sla")]
+    for i, (model_name, flags, b, letters) in enumerate(cells):
+        key, y, x = "b%d" % i, 85 + 68 * (i // 2), 170 + 230 * (i % 2)
+        built += [m(model_name, "model", x + 100 * k, y, key, draw_letters(letters), c, flags, turn=turn, build=b)
+                  for k, c in enumerate("nk")]
+    return {"model-k-other-path": mismatch, "model-k-over-cargo": cargo, "model-letters-build": built}
 
 
 def check(out: Path) -> list[str]:

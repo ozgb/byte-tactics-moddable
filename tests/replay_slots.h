@@ -1039,6 +1039,18 @@ void __stdcall Imp_scripts_RunScripts(CobScript* a0, int a1)
     (void)r;
 }
 
+int __stdcall Imp_scripts_LoadScript(UnitDef* a0, const char* a1)
+{
+    ReplayText t;
+    StartImport(t, "scripts.LoadScript");
+    Space(t);
+    ReplayAddObjectName(t, g_objects, ROK_UNITDEF, a0, true);
+    Space(t);
+    t.AddString((const char*)a1);
+    const char* r = Enter(t);
+    return ParseResult<int>(r);
+}
+
 void __stdcall Imp_scripts_GetPieceAngles(Unit* a0, int a1, Angles16* a2)
 {
     ReplayText t;
@@ -1346,6 +1358,16 @@ unsigned short __stdcall Imp_features_GetCellFeature(Cell* a0)
     StartImport(t, "features.GetCellFeature");
     Space(t);
     ReplayAddObjectName(t, g_objects, ROK_CELL, a0, true);
+    const char* r = Enter(t);
+    return ParseResult<unsigned short>(r);
+}
+
+unsigned short __stdcall Imp_features_FindOrLoadFeatureType(const char* a0)
+{
+    ReplayText t;
+    StartImport(t, "features.FindOrLoadFeatureType");
+    Space(t);
+    t.AddString((const char*)a0);
     const char* r = Enter(t);
     return ParseResult<unsigned short>(r);
 }
@@ -3310,6 +3332,24 @@ void Run_units_UpdateAllUnits()
     g_seams.units->UpdateAllUnits();
 }
 
+void Run_units_AllocateUnitMemory()
+{
+    SetClosing(nullptr);
+    g_seams.units->AllocateUnitMemory();
+}
+
+void Run_units_LoadUnitTypes()
+{
+    SetClosing(nullptr);
+    g_seams.units->LoadUnitTypes();
+}
+
+void Run_units_LoadDownloadMenus()
+{
+    SetClosing(nullptr);
+    g_seams.units->LoadDownloadMenus();
+}
+
 void Run_units_KillUnit()
 {
     Unit* p0 = (Unit*)ArgObject("unit", ROK_UNIT);
@@ -3562,6 +3602,26 @@ void Run_units_UnitRefSetValue()
     OrderBase* p1 = (OrderBase*)ArgObject("value", ROK_ORDER);
     SetClosing(nullptr);
     g_seams.units->UnitRefSetValue(p0, p1);
+}
+
+unsigned char* g_bytes_units_GetMovementLimits_0;
+int g_bytes_units_GetMovementLimits_0_length;
+int g_result_units_GetMovementLimits;
+
+void Run_units_GetMovementLimits()
+{
+    g_bytes_units_GetMovementLimits_0_length = ArgScalar<int>("capacity") * 16;
+    free(g_bytes_units_GetMovementLimits_0);
+    g_bytes_units_GetMovementLimits_0 = (unsigned char*)calloc(g_bytes_units_GetMovementLimits_0_length > 0 ? g_bytes_units_GetMovementLimits_0_length : 1, 1);
+    int p1 = ArgScalar<int>("capacity");
+    SetClosing("out ", "result");
+    g_result_units_GetMovementLimits = g_seams.units->GetMovementLimits((MapMoveLimits*)g_bytes_units_GetMovementLimits_0, p1);
+}
+
+void After_units_GetMovementLimits()
+{
+    CompareBytes("out", g_bytes_units_GetMovementLimits_0, (int)g_result_units_GetMovementLimits * 16, g_bytes_units_GetMovementLimits_0_length);
+    CompareResult(g_result_units_GetMovementLimits);
 }
 
 int g_result_players_Apply;
@@ -4908,6 +4968,18 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_units_UpdateAllUnits();
         return true;
     }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "AllocateUnitMemory") == 0) {
+        Run_units_AllocateUnitMemory();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "LoadUnitTypes") == 0) {
+        Run_units_LoadUnitTypes();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "LoadDownloadMenus") == 0) {
+        Run_units_LoadDownloadMenus();
+        return true;
+    }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "KillUnit") == 0) {
         Run_units_KillUnit();
         return true;
@@ -4990,6 +5062,10 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "UnitRefSetValue") == 0) {
         Run_units_UnitRefSetValue();
+        return true;
+    }
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "GetMovementLimits") == 0) {
+        Run_units_GetMovementLimits();
         return true;
     }
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "Apply") == 0) {
@@ -5375,6 +5451,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_units_GetFactoriesInRadius();
     if (strcmp(subsystem, "units") == 0 && strcmp(slot, "UnitRefGet") == 0)
         After_units_UnitRefGet();
+    if (strcmp(subsystem, "units") == 0 && strcmp(slot, "GetMovementLimits") == 0)
+        After_units_GetMovementLimits();
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "Apply") == 0)
         After_players_Apply();
     if (strcmp(subsystem, "players") == 0 && strcmp(slot, "UpdatePlayerHead") == 0)
@@ -5605,6 +5683,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "ai") == 0) {
@@ -5648,6 +5727,7 @@ void BindSeams()
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
         g_seams.los_radar = &g_import_los_radar;
         g_import_los_radar.GetMapCell = Imp_los_radar_GetMapCell;
         g_import_los_radar.SoundHeardMask = Imp_los_radar_SoundHeardMask;
@@ -5691,6 +5771,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "targeting") == 0) {
@@ -5740,6 +5821,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
     }
     if (strcmp(g_subsystem, "los_radar") == 0) {
@@ -5798,6 +5880,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.weapons = &g_import_weapons;
         g_import_weapons.FindWeaponByName = Imp_weapons_FindWeaponByName;
@@ -5832,6 +5915,7 @@ void BindSeams()
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
         g_seams.targeting = &g_import_targeting;
         g_import_targeting.ChooseWeapon = Imp_targeting_ChooseWeapon;
         g_seams.mission = &g_import_mission;
@@ -5888,6 +5972,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.movement = &g_import_movement;
         g_import_movement.NewPathOrderAt = Imp_movement_NewPathOrderAt;
@@ -5909,6 +5994,11 @@ void BindSeams()
         g_import_weapons.GetWeaponRange = Imp_weapons_GetWeaponRange;
         g_import_weapons.WeaponCanReachUnit = Imp_weapons_WeaponCanReachUnit;
         g_import_weapons.UpdateUnitWeapons = Imp_weapons_UpdateUnitWeapons;
+        g_seams.features = &g_import_features;
+        g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
+        g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
+        g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
     }
     if (strcmp(g_subsystem, "players") == 0) {
         g_seams.mission = &g_import_mission;
@@ -5942,6 +6032,7 @@ void BindSeams()
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
         g_seams.los_radar = &g_import_los_radar;
         g_import_los_radar.GetMapCell = Imp_los_radar_GetMapCell;
         g_import_los_radar.SoundHeardMask = Imp_los_radar_SoundHeardMask;
@@ -6002,6 +6093,7 @@ void BindSeams()
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
         g_import_features.GetCellFeature = Imp_features_GetCellFeature;
+        g_import_features.FindOrLoadFeatureType = Imp_features_FindOrLoadFeatureType;
     }
     if (strcmp(g_subsystem, "scripts") == 0) {
         g_seams.map = &g_import_map;
@@ -6068,6 +6160,7 @@ void BindSeams()
         g_import_scripts.SetCob = Imp_scripts_SetCob;
         g_import_scripts.SetObjectState = Imp_scripts_SetObjectState;
         g_import_scripts.RunScripts = Imp_scripts_RunScripts;
+        g_import_scripts.LoadScript = Imp_scripts_LoadScript;
         g_import_scripts.GetPieceAngles = Imp_scripts_GetPieceAngles;
         g_seams.pathfinding = &g_import_pathfinding;
         g_import_pathfinding.Step = Imp_pathfinding_Step;

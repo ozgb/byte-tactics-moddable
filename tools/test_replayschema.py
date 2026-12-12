@@ -193,7 +193,7 @@ class Unrecorded(unittest.TestCase):
         self.assertTrue(any("Apply(event)" in e for e in errors), errors)
         ann["subsystems"]["wind_meteors"]["slots"]["Apply"].update({"record": False, "reason": "load class"})
         model, errors = build([], ann)
-        self.assertEqual([e for e in errors if "matches no row" not in e and "no slot's closure calls" not in e and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "weapons.UpdateUnitWeapons"))], [])
+        self.assertEqual([e for e in errors if "matches no row" not in e and "no slot's closure calls" not in e and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "units.LoadUnitTypes", "weapons.UpdateUnitWeapons"))], [])
         spec = model["subsystems"]["wind_meteors"]
         self.assertNotIn("Apply", spec["slots"])
         self.assertEqual(spec["unrecorded"], {"Apply": {"reason": "load class", "native": "ApplySlot"}})
@@ -263,7 +263,7 @@ class Unrecorded(unittest.TestCase):
     def test_an_unrecorded_slot_that_a_complete_subsystem_imports_keeps_its_import_hook(self):
         ann = self.imported()
         files, errors, model = rs.generate(read_rows(), ann)
-        self.assertEqual([e for e in errors if "matches no row" not in e and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "weapons.UpdateUnitWeapons"))], [])
+        self.assertEqual([e for e in errors if "matches no row" not in e and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "units.LoadUnitTypes", "weapons.UpdateUnitWeapons"))], [])
         weapons = model["subsystems"]["weapons"]
         self.assertNotIn("FindWeaponByName", weapons["slots"])
         kept = weapons["unrecorded"]["FindWeaponByName"]
@@ -721,7 +721,7 @@ class UnannotatedTypes(unittest.TestCase):
 
     def test_a_service_class_the_subsystem_lists_is_not_asked(self):
         self.assertEqual(self.pending([row("UpdateMeteors", "field_read", "TdfFile::current"), row("UpdateMeteors", "field_read", "TdfRecord::current")]), [])
-        self.assertEqual(len(self.pending([row("UpdateUnitWeapons", "field_read", "TdfFile::current")])), 1)
+        self.assertEqual(len(self.pending([row("UpdateUnitWeapons", "field_read", "TdfRecord::current")])), 1)
 
 
 class PendingList(unittest.TestCase):
@@ -744,7 +744,7 @@ class IndirectCalls(unittest.TestCase):
 
     def pending(self, rows, ann=None, slot_name="WeaponCanReachUnit"):
         model, errors = build(rows, ann)
-        return [e for e in errors if ("pending indirect" in e or "through" in e) and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "weapons.UpdateUnitWeapons"))], model["subsystems"]["weapons"]["slots"].get(slot_name)
+        return [e for e in errors if ("pending indirect" in e or "through" in e) and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "units.LoadUnitTypes", "weapons.UpdateUnitWeapons"))], model["subsystems"]["weapons"]["slots"].get(slot_name)
 
     def economy(self, **changes):
         ann = annotations()
@@ -2122,7 +2122,7 @@ class InsideSites(unittest.TestCase):
         self.assertIn('    { ROK_HANDLE, ROK_FIXTUREHOLDER, offsetof(FixtureHolder, shadow), "shadow", 0, 1, 0 },', text)
         self.assertIn('    { ROK_LOSUNITINDEXENTRY, ROK_LOSUNITINDEX, offsetof(LosUnitIndex, players[0]), "players[]", sizeof(((LosUnitIndex*)nullptr)->players[0]), 10, 0 },', text)
         self.assertIn('    { ROK_FACTORYINDEXENTRY, ROK_FACTORYINDEX, offsetof(FactoryIndex, players[0]), "players[]", sizeof(((FactoryIndex*)nullptr)->players[0]), 10, 0 },', text)
-        self.assertIn("kReplayInsideSiteCount = 25;", text)
+        self.assertIn("kReplayInsideSiteCount = 26;", text)
 
     def test_a_kind_points_at_its_sites(self):
         files, _, _ = self.generated()
@@ -2484,6 +2484,17 @@ class ArgumentShapes(unittest.TestCase):
         self.assertEqual(self.errors(params, args, "int", {"mode": "scalar"}), [])
         wrapper = "\n".join(rs.wrapper("map", {}, "Fill", s, {}, True))
         self.assertIn('ImportOutBytes(line, "ids", a0, (int)result * 2, (a1 * 2));', wrapper)
+
+    def test_an_element_may_be_a_number_of_bytes(self):
+        params = [("void*", "out"), ("int", "capacity")]
+        args = {"out": {"mode": "bytes-out", "length": "capacity", "elem": 16, "resultElem": 16}}
+        s, _ = self.slot(params, args, "int", {"mode": "scalar"})
+        self.assertEqual(self.errors(params, args, "int", {"mode": "scalar"}), [])
+        wrapper = "\n".join(rs.wrapper("units", {}, "Fill", s, {}, False))
+        self.assertIn('ArgOutBytes(s_tail, "out", a0, (int)result * 16, (a1 * 16));', wrapper)
+        for bad in (0, -4, True, 2.5):
+            errors = self.errors(params, {"out": {"mode": "bytes-out", "length": "capacity", "elem": bad}}, "int", {"mode": "scalar"})
+            self.assertTrue(any("the `elem` of" in e for e in errors), (bad, errors))
 
     def test_a_result_element_is_for_bytes_out_only(self):
         params = [("void*", "ids"), ("int", "capacity")]

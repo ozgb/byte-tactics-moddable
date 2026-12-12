@@ -1832,7 +1832,7 @@ recordings route passes its own `--game-dir` on.
 
 **Apply mode.** A load slot runs only when the module that owns it in this replay implements it: a WASM module (`--wasm`) whose slots include it. Otherwise (the native replay, where the slot is the repository's own code, or
 a WASM module whose manifest entry keeps the slot in `engine`) the call is applied: the `r` lines are restored as usual, then the `w` lines are restored the same way (the field must be in the write set of the slot), the slot does not run, nothing is compared, and
-the restored fields join the known values as the lines of any call do. The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
+the restored fields join the known values as the lines of any call do. Before the object lines of an applied call are restored, the tables of the kinds the slot's `allOf` names are allocated (a table that no line of the call names, such as `Unit` for `AllocateUnitMemory`, would otherwise be missing when `Game.unitsEnd Unit#2500` is restored). The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
 and `12 calls, 0 imports, 3 applied, identical on a second run` for the file). A WASM module that runs a load slot needs `--game-dir`: without it the replayer stops with `a load slot needs --game-dir`.
 
 ## Not recorded

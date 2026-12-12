@@ -4386,6 +4386,8 @@ void ReplayCall(const char* file, Outcome& out)
 
     int first = g_callFirst + 1;
     for (int pass = 0; pass < 2; pass++) {
+        if (pass == 1 && applied)
+            ReplayEnsureTablesOf(sets->allOf, sets->allOfCount, AllocObject);
         for (int k = first; k < g_callEnd; k++) {
             char* line = g_lines[k];
             bool written = applied && strncmp(line, "  w ", 4) == 0;

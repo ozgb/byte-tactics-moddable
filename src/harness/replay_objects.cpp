@@ -651,6 +651,14 @@ void ReplayEnsureAllOfTables(const unsigned short* kinds, unsigned count, Replay
     }
 }
 
+void ReplayEnsureTablesOf(const unsigned short* kinds, unsigned count, ReplayAllocFn alloc)
+{
+    for (unsigned i = 0; i < count; i++) {
+        if (kReplayObjectKinds[kinds[i]].table != 0)
+            EnsureTable(kinds[i], alloc);
+    }
+}
+
 void* ReplayWeaponAt(int index)
 {
     return index >= 0 && index < 256 && g_game != nullptr ? &g_game->weapons[index] : nullptr;

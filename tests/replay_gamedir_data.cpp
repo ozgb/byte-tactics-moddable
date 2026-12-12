@@ -1,0 +1,11 @@
+#define g_outOfMemoryHandler replay_gamedir_g_outOfMemoryHandler
+#define g_game replay_gamedir_g_game
+#define g_extTdf replay_gamedir_g_extTdf
+#define g_dirDeltaX replay_gamedir_g_dirDeltaX
+#define g_dirDeltaZ replay_gamedir_g_dirDeltaZ
+#define g_fireScriptNames replay_gamedir_g_fireScriptNames
+#define g_aimScriptNames replay_gamedir_g_aimScriptNames
+#define g_takeDamageScriptName replay_gamedir_g_takeDamageScriptName
+#define g_hitByWeaponScriptName replay_gamedir_g_hitByWeaponScriptName
+#define g_paralyzeMissionName replay_gamedir_g_paralyzeMissionName
+#include "../link/data.cpp"

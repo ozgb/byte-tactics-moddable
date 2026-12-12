@@ -10183,6 +10183,7 @@ void LoadSlotSelfTest()
 
     _chdir(directory);
     remove("made.bin");
+    remove("replay_changed.tmp");
     _chdir(previous);
     _rmdir(directory);
 }

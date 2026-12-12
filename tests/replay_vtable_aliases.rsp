@@ -40,6 +40,7 @@
 /alternatename:?FillWorldPos@RingApproach@@YGXXZ=?FillWorldPos@RingApproach@@UAEHPAUVec3@@@Z
 /alternatename:?FindNearestEnemyUnit@SquadManager@@QAEPAUUnit@@UVec3@@@Z=?FindNearestEnemyUnit@SquadManager@@QAEPAUUnit@@HHH@Z
 /alternatename:?FindTargetableProjectile@@YGPAHPAUUnit@@E@Z=?FindTargetableProjectile@@YGPAUProjectile@@PAUInterceptorUnitView@@H@Z
+/alternatename:?FindUnitType@@YGPAVUnitDef@@PBD@Z=?FindUnitType@@YGPAUUnitDefNameKeyView@@PBD@Z
 /alternatename:?FireBallisticProjectile@@YGHPAUUnitWeaponSlot@@HHHH@Z=?FireBallisticProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@2H@Z
 /alternatename:?FireBallisticProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@21@Z=?FireBallisticProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@2H@Z
 /alternatename:?FireBallisticProjectile@@YGXPAUUnitWeaponSlot@@PAX111@Z=?FireBallisticProjectile@@YGHPAUUnitWeaponSlot@@PAUUnit@@PAUVec3@@2H@Z

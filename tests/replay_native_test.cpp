@@ -10182,7 +10182,7 @@ void LoadSlotSelfTest()
         return;
     char directory[0x200];
     _fullpath(directory, "replay_gamedir_test", sizeof directory);
-    _mkdir(directory);
+    host_dir_create(directory);
     char previous[0x200];
     _getcwd(previous, sizeof previous);
     _chdir(directory);

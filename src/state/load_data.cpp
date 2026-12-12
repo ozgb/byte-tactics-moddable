@@ -583,7 +583,10 @@ void __cdecl LoadDataBegin(void)
 void __cdecl LoadDataEnd(void)
 {
     Locked locked;
-    if (s_loadDepth == 0 || --s_loadDepth > 0 || s_region == nullptr)
+    if (s_loadDepth == 0)
+        return;
+    s_loadDepth--;
+    if (s_loadDepth > 0 || s_region == nullptr)
         return;
     for (unsigned i = 0; i < s_allocationCount; i++)
         s_allocations[i].hash = HashBytes(s_region + s_allocations[i].offset, s_allocations[i].size);

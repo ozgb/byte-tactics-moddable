@@ -2418,7 +2418,11 @@ void EmitCStrings(ReplayText& out, ReplayKnown& known, char tag, const char* key
 
 }
 
-bool (*g_replayFreshBlock)(const void* object);
+ReplayFreshBlockFn& ReplayFreshBlockHook()
+{
+    static ReplayFreshBlockFn hook;
+    return hook;
+}
 
 bool ReplayFieldBytesZero(const ReplayObjectField& f, const void* object)
 {
@@ -2432,7 +2436,7 @@ bool ReplayFieldBytesZero(const ReplayObjectField& f, const void* object)
 
 static bool FreshAndZero(const ReplayObjectField& f, const void* object)
 {
-    return g_replayFreshBlock != nullptr && g_replayFreshBlock(object) && ReplayFieldBytesZero(f, object);
+    return ReplayFreshBlockHook() != nullptr && ReplayFreshBlockHook()(object) && ReplayFieldBytesZero(f, object);
 }
 
 void ReplayEmitField(ReplayText& out, ReplayKnown& known, ReplayObjectTable& table, char tag, const char* key, const ReplayObjectField& f, const void* object, ReplayText& scratch)
@@ -2456,7 +2460,7 @@ void ReplayEmitField(ReplayText& out, ReplayKnown& known, ReplayObjectTable& tab
     if (f.kind == RK_ARRAY) {
         unsigned char* data;
         unsigned count;
-        bool fresh = tag == 'w' && g_replayFreshBlock != nullptr && ArrayData(f, object, &data, &count) && g_replayFreshBlock(data);
+        bool fresh = tag == 'w' && ReplayFreshBlockHook() != nullptr && ArrayData(f, object, &data, &count) && ReplayFreshBlockHook()(data);
         EmitArray(out, known, key, key, tag, scratch.Data(), kReplayArrays[f.array - 1].elem, fresh);
         return;
     }

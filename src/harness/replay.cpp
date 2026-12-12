@@ -11,6 +11,8 @@
 #include "../../interfaces/ref.h"
 #include "../util/engine_services.h"
 #include "../util/sha256.h"
+#include "../files/file_handle.h"
+#include "../../interfaces/files.h"
 #include "../../interfaces/seams.h"
 #include "../../interfaces/rand_stream.h"
 #include "../game/los_helpers.h"
@@ -113,6 +115,8 @@ void NoteLoadFile(const char* name)
         s_loadNames = grown;
         s_loadCapacity = wanted;
     }
+    if (s_loadNames == nullptr)
+        abort();
     char* copy = (char*)malloc(strlen(name) + 1);
     if (copy == nullptr)
         abort();
@@ -652,6 +656,8 @@ void NoteFreshBlock(const ReplayImport& c)
         s_fresh = grown;
         s_freshCapacity = wanted;
     }
+    if (s_fresh == nullptr)
+        abort();
     s_fresh[s_freshCount].first = (const unsigned char*)c.result.v.p;
     s_fresh[s_freshCount].bytes = size;
     s_freshCount++;
@@ -855,7 +861,7 @@ void SlotEnter(unsigned slot, unsigned sub, const ReplayRoots& roots, int kind)
     LoadFilesClear();
     s_loadOpen = sets.load != 0;
     s_freshCount = 0;
-    g_replayFreshBlock = FreshBlockHolds;
+    ReplayFreshBlockHook() = FreshBlockHolds;
     MarkRng();
     CaptureSet(sets.reads, sets.readCount, 'r');
     CaptureObjectSet(sets, true);

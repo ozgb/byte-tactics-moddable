@@ -18,5 +18,6 @@ Rules:
 - When the module is `equal`, or when you are blocked only on spec questions, hand the branch over: `git bundle create /srv/outbox/.btm.tmp impl/<subsystem> && mv /srv/outbox/.btm.tmp /srv/outbox/btm.bundle`.
 - If the branch `spec-<subsystem>` in /work has commits your branch lacks, the spec has changed: merge it into `impl/<subsystem>` first and read the spec's diff.
 - If /srv/inbox/review.md exists, it is a code review of your module: fix each finding, or answer it in IMPLEMENTATION-NOTES.md with your reasons, and hand over only when the verdict on your last submission is `equal`, or when you are blocked only on spec questions.
+- If the crate has a `build.sh`, it must exit 0 on your last commit: its own checks (the stack depth, the window) are part of the module's contract and the gate does not run them. Run it before each hand-over and write its exit status and last line in IMPLEMENTATION-NOTES.md.
 - At the end, write /work/IMPLEMENTATION-NOTES.md (committed): what you built, the verdicts you got in order, and every place the spec or kit was unclear.
 ```

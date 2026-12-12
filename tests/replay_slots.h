@@ -3113,6 +3113,12 @@ void Run_los_radar_LoadTntMap()
     g_seams.los_radar->LoadTntMap();
 }
 
+void Run_los_radar_InitRadar()
+{
+    SetClosing(nullptr);
+    g_seams.los_radar->InitRadar();
+}
+
 Ref<Unit>* g_units_los_radar_GetVisibleEnemiesInRadius_4;
 int g_units_los_radar_GetVisibleEnemiesInRadius_4_capacity;
 int g_result_los_radar_GetVisibleEnemiesInRadius;
@@ -4903,6 +4909,10 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "LoadTntMap") == 0) {
         Run_los_radar_LoadTntMap();
+        return true;
+    }
+    if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "InitRadar") == 0) {
+        Run_los_radar_InitRadar();
         return true;
     }
     if (strcmp(subsystem, "los_radar") == 0 && strcmp(slot, "GetVisibleEnemiesInRadius") == 0) {

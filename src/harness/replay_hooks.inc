@@ -1399,6 +1399,17 @@ void __stdcall RecLosRadarLoadTntMap()
     }
 }
 
+void __stdcall RecLosRadarInitRadar()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_LOS_RADAR_INITRADAR, SUB_LOS_RADAR, roots);
+    if (scope.Open()) {
+    }
+    s_inner_los_radar->InitRadar();
+    if (scope.Open()) {
+    }
+}
+
 int __stdcall RecLosRadarGetVisibleEnemiesInRadius(int a0, const Vec3* a1, int a2, int a3, Ref<Unit>* a4, int a5)
 {
     ReplayRoots roots;
@@ -6651,6 +6662,8 @@ void HookSeams(const bool* on)
         s_rec_los_radar.ExpireEyeballs = RecLosRadarExpireEyeballs;
     if (on[SUB_LOS_RADAR])
         s_rec_los_radar.LoadTntMap = RecLosRadarLoadTntMap;
+    if (on[SUB_LOS_RADAR])
+        s_rec_los_radar.InitRadar = RecLosRadarInitRadar;
     if (on[SUB_LOS_RADAR] || on[SUB_TARGETING] || on[SUB_ORDERS])
         s_rec_los_radar.GetVisibleEnemiesInRadius = RecLosRadarGetVisibleEnemiesInRadius;
     if (on[SUB_LOS_RADAR])

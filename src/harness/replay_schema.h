@@ -5382,6 +5382,7 @@ enum ReplaySlotId {
     RSL_LOS_RADAR_RECORDRADARMAPPED,
     RSL_LOS_RADAR_EXPIREEYEBALLS,
     RSL_LOS_RADAR_LOADTNTMAP,
+    RSL_LOS_RADAR_INITRADAR,
     RSL_LOS_RADAR_GETVISIBLEENEMIESINRADIUS,
     RSL_LOS_RADAR_HASREADYUNITINRANGE,
     RSL_LOS_RADAR_ISPOINTVISIBLE,
@@ -5870,6 +5871,8 @@ static const unsigned char kReplayLosRadarLoadTntMapReads[] = { 1, 2, 17, 21, 31
 static const unsigned char kReplayLosRadarLoadTntMapWrites[] = { 1, 2, 14, 17, 20, 21, 28, 31, 32, 41, 42, 46, 50, 51, 52, 53, 84, 90 };
 static const unsigned short kReplayLosRadarLoadTntMapObjReads[] = { 48, 49, 263, 266, 267, 268, 269 };
 static const unsigned short kReplayLosRadarLoadTntMapObjWrites[] = { 263, 264, 265, 266, 267, 268, 269, 272 };
+static const unsigned char kReplayLosRadarInitRadarReads[] = { 48, 90 };
+static const unsigned char kReplayLosRadarInitRadarWrites[] = { 48, 90 };
 static const unsigned char kReplayLosRadarGetVisibleEnemiesInRadiusReads[] = { 85, 90 };
 static const unsigned char kReplayLosRadarGetVisibleEnemiesInRadiusWrites[] = { 90 };
 static const unsigned short kReplayLosRadarGetVisibleEnemiesInRadiusObjReads[] = { 97, 109, 111, 898, 901, 902, 903 };
@@ -6240,6 +6243,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "RecordRadarMapped", SUB_LOS_RADAR, kReplayLosRadarRecordRadarMappedReads, 6, kReplayLosRadarRecordRadarMappedWrites, 2, kReplayLosRadarRecordRadarMappedObjReads, 4, nullptr, 0, kReplayLosRadarRecordRadarMappedAllOf, 1 },
     { "ExpireEyeballs", SUB_LOS_RADAR, kReplayLosRadarExpireEyeballsReads, 15, kReplayLosRadarExpireEyeballsWrites, 5, kReplayLosRadarExpireEyeballsObjReads, 17, kReplayLosRadarExpireEyeballsObjWrites, 1, kReplayLosRadarExpireEyeballsAllOf, 1 },
     { "LoadTntMap", SUB_LOS_RADAR, kReplayLosRadarLoadTntMapReads, 13, kReplayLosRadarLoadTntMapWrites, 18, kReplayLosRadarLoadTntMapObjReads, 7, kReplayLosRadarLoadTntMapObjWrites, 8, kReplayLosRadarLoadTntMapAllOf, 1 },
+    { "InitRadar", SUB_LOS_RADAR, kReplayLosRadarInitRadarReads, 2, kReplayLosRadarInitRadarWrites, 2, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "GetVisibleEnemiesInRadius", SUB_LOS_RADAR, kReplayLosRadarGetVisibleEnemiesInRadiusReads, 2, kReplayLosRadarGetVisibleEnemiesInRadiusWrites, 1, kReplayLosRadarGetVisibleEnemiesInRadiusObjReads, 7, nullptr, 0, nullptr, 0 },
     { "HasReadyUnitInRange", SUB_LOS_RADAR, kReplayLosRadarHasReadyUnitInRangeReads, 2, kReplayLosRadarHasReadyUnitInRangeWrites, 1, kReplayLosRadarHasReadyUnitInRangeObjReads, 3, nullptr, 0, nullptr, 0 },
     { "IsPointVisible", SUB_LOS_RADAR, kReplayLosRadarIsPointVisibleReads, 5, kReplayLosRadarIsPointVisibleWrites, 1, kReplayLosRadarIsPointVisibleObjReads, 2, nullptr, 0, nullptr, 0 },
@@ -6491,18 +6495,18 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "pathfinding", 4, 1, 1, 43, 8, RET_COUNT, 0, 0, nullptr },
     { "weapons", 4, 0, 1, 51, 9, RET_WEAPONS, 1, 0, "Unit.health " },
     { "targeting", 4, 0, 1, 60, 7, RET_TARGETING, 0, 0, nullptr },
-    { "los_radar", 5, 1, 1, 67, 23, RET_LOS_RADAR, 0, 0, nullptr },
-    { "orders", 6, 2, 1, 90, 7, RET_ORDERS, 1, 1, nullptr },
-    { "units", 7, 2, 1, 97, 23, RET_UNITS, 1, 0, nullptr },
-    { "players", 5, 5, 1, 120, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
-    { "map", 9, 2, 1, 131, 14, RET_MAP, 0, 0, nullptr },
-    { "scripts", 4, 0, 1, 145, 13, RET_SCRIPTS, 0, 0, nullptr },
-    { "movement", 5, 0, 1, 158, 13, RET_MOVEMENT, 1, 1, nullptr },
-    { "mission", 2, 0, 1, 171, 12, RET_COUNT, 0, 0, nullptr },
-    { "files", 3, 0, 0, 183, 58, RET_COUNT, 0, 0, nullptr },
-    { "network", 2, 0, 0, 241, 22, RET_COUNT, 0, 0, nullptr },
-    { "econworld", 5, 0, 1, 263, 0, RET_COUNT, 0, 0, nullptr },
-    { "pathworld", 4, 1, 1, 263, 0, RET_COUNT, 0, 0, nullptr },
+    { "los_radar", 5, 1, 1, 67, 24, RET_LOS_RADAR, 0, 0, nullptr },
+    { "orders", 6, 2, 1, 91, 7, RET_ORDERS, 1, 1, nullptr },
+    { "units", 7, 2, 1, 98, 23, RET_UNITS, 1, 0, nullptr },
+    { "players", 5, 5, 1, 121, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
+    { "map", 9, 2, 1, 132, 14, RET_MAP, 0, 0, nullptr },
+    { "scripts", 4, 0, 1, 146, 13, RET_SCRIPTS, 0, 0, nullptr },
+    { "movement", 5, 0, 1, 159, 13, RET_MOVEMENT, 1, 1, nullptr },
+    { "mission", 2, 0, 1, 172, 12, RET_COUNT, 0, 0, nullptr },
+    { "files", 3, 0, 0, 184, 58, RET_COUNT, 0, 0, nullptr },
+    { "network", 2, 0, 0, 242, 22, RET_COUNT, 0, 0, nullptr },
+    { "econworld", 5, 0, 1, 264, 0, RET_COUNT, 0, 0, nullptr },
+    { "pathworld", 4, 1, 1, 264, 0, RET_COUNT, 0, 0, nullptr },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

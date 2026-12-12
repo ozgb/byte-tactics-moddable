@@ -995,6 +995,17 @@ int __stdcall RecWeaponsWeaponCanReachPos(Unit* a0, Vec3* a1, Vec3* a2, int a3)
     return result;
 }
 
+void __stdcall RecWeaponsLoadWeaponTypes()
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_WEAPONS_LOADWEAPONTYPES, SUB_WEAPONS, roots);
+    if (scope.Open()) {
+    }
+    s_inner_weapons->LoadWeaponTypes();
+    if (scope.Open()) {
+    }
+}
+
 int __stdcall RecTargetingApply(const TargetingEventHeader* a0, unsigned int a1)
 {
     ReplayRoots roots;
@@ -6483,6 +6494,8 @@ void HookSeams(const bool* on)
         s_rec_weapons.FindTargetableProjectile = RecWeaponsFindTargetableProjectile;
     if (on[SUB_WEAPONS] || on[SUB_AI])
         s_rec_weapons.WeaponCanReachPos = RecWeaponsWeaponCanReachPos;
+    if (on[SUB_WEAPONS])
+        s_rec_weapons.LoadWeaponTypes = RecWeaponsLoadWeaponTypes;
     if (on[SUB_TARGETING])
         s_rec_targeting.Apply = RecTargetingApply;
     if (on[SUB_TARGETING])

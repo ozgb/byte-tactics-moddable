@@ -345,6 +345,7 @@ enum ReplayObjectKindId {
     ROK_FACTORYINDEXENTRY,
     ROK_UNITMODEL,
     ROK_FEATUREHEAP,
+    ROK_WEAPONLOAD,
     ROK_WINDMETEORSEVENTHEADER,
     ROK_WINDMETEORSPARAMS,
     ROK_WINDMETEORSLIMITS,
@@ -692,6 +693,7 @@ static const ReplayTableSpec kReplayTables[] = {
     { 0, 0, offsetof(Game, sources), { { 6, 0, 0 }, { 1, 0, 0 } }, 0 },
     { 0, 1, offsetof(Game, types), { { offsetof(Game, unitDefCount), (unsigned char)sizeof(((Game*)nullptr)->unitDefCount), 0 }, { 1, 0, 0 } }, 1024 },
     { 0, 1, offsetof(Game, features), { { offsetof(Game, featureCount), (unsigned char)sizeof(((Game*)nullptr)->featureCount), 0 }, { 1, 0, 0 } }, 2048 },
+    { 0, 0, offsetof(Game, weapons), { { 256, 0, 0 }, { 1, 0, 0 } }, 0 },
     { 0, 1, offsetof(Game, p1b8a), { { 9000, 0, 0 }, { 1, 0, 0 } }, 9000 },
     { 0, 1, offsetof(Game, p1cd5), { { 4, 0, 0 }, { 1, 0, 0 } }, 4 },
     { 0, 1, offsetof(Game, hotRadar), { { offsetof(Game, hotRadarCount), (unsigned char)sizeof(((Game*)nullptr)->hotRadarCount), 0 }, { 1, 0, 0 } }, 0, { { 4, 0, 0 }, { 1, 0, 0 } }, 1, 1 },
@@ -778,6 +780,7 @@ static_assert(sizeof(((Game*)nullptr)->unitDefCount) == 1 || sizeof(((Game*)null
 static_assert(sizeof(((Game*)nullptr)->types) == sizeof(unsigned), "the table of UnitModel is a Ref");
 static_assert(sizeof(((Game*)nullptr)->featureCount) == 1 || sizeof(((Game*)nullptr)->featureCount) == 2 || sizeof(((Game*)nullptr)->featureCount) == 4, "FeatureHeap: featureCount is a byte, a short or an int");
 static_assert(sizeof(((Game*)nullptr)->features) == sizeof(unsigned), "the table of FeatureHeap is a Ref");
+static_assert(sizeof(((Game*)nullptr)->weapons) == 256 * sizeof(WeaponDef), "the table of WeaponLoad holds 256 elements");
 static_assert(sizeof(((Game*)nullptr)->p1b8a) == sizeof(unsigned), "the table of FixtureCell is a Ref");
 static_assert(sizeof(((Game*)nullptr)->p1cd5) == sizeof(unsigned), "the table of FixtureLane is a Ref");
 static_assert(sizeof(((Game*)nullptr)->hotRadarCount) == 1 || sizeof(((Game*)nullptr)->hotRadarCount) == 2 || sizeof(((Game*)nullptr)->hotRadarCount) == 4, "FixtureEye: hotRadarCount is a byte, a short or an int");
@@ -1513,6 +1516,7 @@ static const ReplayObjectKind kReplayObjectKinds[] = {
     { "FactoryIndexEntry", sizeof(FactoryIndexEntry), RS_STATE, RT_ORDER, 18, 1, 0, 0, 0, 0 },
     { "UnitModel", sizeof(StringRef), RS_STATE, 28, 0, 0, 0, 0, 0, 0 },
     { "FeatureHeap", sizeof(Feature), RS_STATE, 29, 0, 0, 0, 0, 0, 0 },
+    { "WeaponLoad", sizeof(WeaponDef), RS_STATE, 30, 0, 0, 0, 0, 0, 0 },
     { "WindMeteorsEventHeader", sizeof(WindMeteorsEventHeader), RS_VALUE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "WindMeteorsParams", sizeof(WindMeteorsParams), RS_VALUE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "WindMeteorsLimits", sizeof(WindMeteorsLimits), RS_VALUE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
@@ -1671,8 +1675,8 @@ static const ReplayObjectKind kReplayObjectKinds[] = {
     { "FixtureView", sizeof(FixtureView), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureSlave", sizeof(FixtureSlave), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureHolder", sizeof(FixtureHolder), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
-    { "FixtureCell", sizeof(FixtureCell), RS_STATE, 30, 0, 0, 0, 0, 1, 0 },
-    { "FixtureLane", sizeof(FixtureLane), RS_STATE, 31, 0, 0, 0, 0, 0, 0 },
+    { "FixtureCell", sizeof(FixtureCell), RS_STATE, 31, 0, 0, 0, 0, 1, 0 },
+    { "FixtureLane", sizeof(FixtureLane), RS_STATE, 32, 0, 0, 0, 0, 0, 0 },
     { "FixtureTimerBase", sizeof(FixtureTimerBase), RS_STATE, RT_ORDER, 0, 0, 36, 2, 0, 0 },
     { "FixtureTimer", sizeof(FixtureTimer), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureAssault", sizeof(FixtureAssault), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
@@ -1688,12 +1692,12 @@ static const ReplayObjectKind kReplayObjectKinds[] = {
     { "FixtureOrder", sizeof(FixtureOrder), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureSpan", sizeof(FixtureSpan), RS_VALUE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureAmount", sizeof(FixtureAmount), RS_VALUE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
-    { "FixtureEye", sizeof(FixtureEye), RS_STATE, 32, 0, 0, 0, 0, 0, 0 },
+    { "FixtureEye", sizeof(FixtureEye), RS_STATE, 33, 0, 0, 0, 0, 0, 0 },
     { "FixtureNode", sizeof(FixtureNode), RS_STATE, RT_ORDER, 23, 1, 0, 0, 0, 0 },
     { "FixtureHeap", sizeof(FixtureHeap), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureSeen", sizeof(FixtureSeen), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureNotify", sizeof(FixtureNotify), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
-    { "FixtureTally", sizeof(FixtureTally), RS_STATE, 33, 0, 0, 0, 0, 0, 0 },
+    { "FixtureTally", sizeof(FixtureTally), RS_STATE, 34, 0, 0, 0, 0, 0, 0 },
     { "FixtureNamed", sizeof(FixtureNamed), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureProgram", sizeof(FixtureProgram), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureNest", sizeof(FixtureNest), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
@@ -1708,7 +1712,7 @@ static const ReplayObjectKind kReplayObjectKinds[] = {
     { "FixtureTrack", REPLAY_MAX_SIZE(sizeof(FixtureTrack), offsetof(FixtureTrack, laps[0]) + 5 * sizeof(((FixtureTrack*)nullptr)->laps[0])), RS_STATE, RT_ORDER, 0, 0, 0, 0, 0, 0 },
     { "FixtureLap", sizeof(FixtureLap), RS_STATE, RT_ORDER, 24, 1, 0, 0, 0, 0 },
 };
-static const unsigned kReplayObjectKindCount = 326;
+static const unsigned kReplayObjectKindCount = 327;
 
 static const unsigned short kReplayPolyKinds[] = { ROK_APPROACHRADIUS, ROK_RINGAPPROACH, ROK_PATHORDER, ROK_POINTMARKER, ROK_AIRMANEUVERORDER, ROK_PLAINORDERFX, ROK_VICTORYKILLENEMYCOMMANDER, ROK_VICTORYDESTROYALLUNITS, ROK_VICTORYKILLALLMOBILEUNITS, ROK_VICTORYBUILDUNITTYPE, ROK_VICTORYCAPTUREUNITTYPE, ROK_VICTORYKILLALLOFTYPE, ROK_VICTORYKILLUNITTYPE, ROK_VICTORYMOVEUNITTORADIUS, ROK_VICTORYUNITTYPEPASSESX, ROK_VICTORYUNITTYPEPASSESZ, ROK_VICTORYTIMERRUNSOUT, ROK_DEFEATCOMMANDERKILLED, ROK_DEFEATALLUNITSKILLED, ROK_DEFEATALLUNITSKILLEDOFTYPE, ROK_DEFEATUNITTYPEKILLED, ROK_DEFEATDEATHTIMERRUNSOUT, ROK_DEFEATANYUNITPASSESX, ROK_DEFEATANYUNITPASSESZ, ROK_PLAINTIMER, ROK_ASSAULTTIMER, ROK_ESCORTTIMER, ROK_SQUADSCOUTTIMER, ROK_SCOUTTIMER, ROK_BUILDTIMER, ROK_SPATIALTIMER, ROK_COBSCRIPT, ROK_AISEARCHGOAL, ROK_PATROLGOAL, ROK_LITEGOAL, ROK_PACKEDPOSGOAL, ROK_FIXTURETIMER, ROK_FIXTUREASSAULT, ROK_FIXTUREGOALA, ROK_FIXTUREGOALB, ROK_FIXTURETWIN };
 
@@ -2008,6 +2012,10 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "explosionSeq", offsetof(WeaponDef, explosionSeq), sizeof(void*), ROK_WEAPONDEF, RK_PTR, ROK_FRAMETABLE, 0, 0, {}, 0, 0 },
     { "splash", offsetof(WeaponDef, splash), sizeof(void*), ROK_WEAPONDEF, RK_PTR, ROK_FRAMETABLE, 0, 0, {}, 0, 0 },
     { "table", offsetof(WeaponDef, table), sizeof(((WeaponDef*)nullptr)->table), ROK_WEAPONDEF, RK_REF, ROK_DAMAGETABLE, 0, 0, {}, 0, 0 },
+    { "shotKind", offsetof(WeaponDef, shotKind), sizeof(((WeaponDef*)nullptr)->shotKind), ROK_WEAPONDEF, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "colour", offsetof(WeaponDef, colour), sizeof(((WeaponDef*)nullptr)->colour), ROK_WEAPONDEF, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "colour2", offsetof(WeaponDef, colour2), sizeof(((WeaponDef*)nullptr)->colour2), ROK_WEAPONDEF, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "description", offsetof(WeaponDef, description), 64, ROK_WEAPONDEF, RK_STRING, 0, 0, 0, {}, 0, 0 },
     { "entries", offsetof(DamageTable, v), sizeof(((DamageTable*)nullptr)->v), ROK_DAMAGETABLE, RK_VECTOR, 0, 0, 0, {}, 0, 0, 3 },
     { "name", offsetof(DamageTableEntry, name.ptr), sizeof(((DamageTableEntry*)nullptr)->name.ptr), ROK_DAMAGETABLEENTRY, RK_CSTRING, 0, 0, 0, {}, 0, 0 },
     { "value", offsetof(DamageTableEntry, value), sizeof(((DamageTableEntry*)nullptr)->value), ROK_DAMAGETABLEENTRY, RK_I32, 0, 0, 0, {}, 0, 0 },
@@ -2162,10 +2170,10 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "next", offsetof(Order, next), sizeof(((Order*)nullptr)->next), ROK_ORDER, RK_REF, ROK_ORDER, 0, 0, {}, 0, 0 },
     { "kind", offsetof(Order, kind.index), sizeof(((Order*)nullptr)->kind.index), ROK_ORDER, RK_U8, 0, 0, 0, {}, 0, 0 },
     { "ticks", offsetof(Order, ticks), sizeof(((Order*)nullptr)->ticks), ROK_ORDER, RK_I32, 0, 0, 0, {}, 0, 0 },
-    { "buildingBuildDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 397, 0, ROK_ORDER, 4294967295u, 12 }, 15, 28 },
-    { "mobileBuildDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 397, 0, ROK_ORDER, 4294967295u, 25 }, 15, 28 },
-    { "resurrectDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 397, 0, ROK_ORDER, 4294967295u, 37 }, 15, 28 },
-    { "vtolMobileBuildDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 397, 0, ROK_ORDER, 4294967295u, 54 }, 15, 28 },
+    { "buildingBuildDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 401, 0, ROK_ORDER, 4294967295u, 12 }, 15, 28 },
+    { "mobileBuildDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 401, 0, ROK_ORDER, 4294967295u, 25 }, 15, 28 },
+    { "resurrectDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 401, 0, ROK_ORDER, 4294967295u, 37 }, 15, 28 },
+    { "vtolMobileBuildDef", offsetof(Order, type), 4, ROK_ORDER, RK_UNITID, ROK_UNITDEF, 0, 0, { 401, 0, ROK_ORDER, 4294967295u, 54 }, 15, 28 },
     { "flags_42", offsetof(Order, flags_42), sizeof(((Order*)nullptr)->flags_42), ROK_ORDER, RK_U32, 0, 0, 0, {}, 0, 0 },
     { "flags", offsetof(Order, flags), sizeof(((Order*)nullptr)->flags), ROK_ORDER, RK_U32, 0, 0, 0, {}, 0, 0 },
     { "wakeFrame", offsetof(Order, wakeFrame), sizeof(((Order*)nullptr)->wakeFrame), ROK_ORDER, RK_U32, 0, 0, 0, {}, 0, 0 },
@@ -2227,8 +2235,8 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "name", offsetof(Feature, name), 128, ROK_FEATURE, RK_STRING, 0, 0, 0, {}, 0, 0 },
     { "description", offsetof(Feature, description), 20, ROK_FEATURE, RK_STRING, 0, 0, 0, {}, 0, 0 },
     { "footprint", offsetof(Feature, footprint), sizeof(((Feature*)nullptr)->footprint), ROK_FEATURE, RK_POINT16, 0, 0, 0, {}, 0, 0 },
-    { "object", offsetof(Feature, object), sizeof(void*), ROK_FEATURE, RK_PTR, ROK_OBJECT3DO, 0, 0, { 489, 0, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "filename", offsetof(Feature, filename), 16, ROK_FEATURE, RK_STRING, 0, 0, 0, { 489, 0, ROK_FEATURE, 1u, 1 }, 0, 0 },
+    { "object", offsetof(Feature, object), sizeof(void*), ROK_FEATURE, RK_PTR, ROK_OBJECT3DO, 0, 0, { 493, 0, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "filename", offsetof(Feature, filename), 16, ROK_FEATURE, RK_STRING, 0, 0, 0, { 493, 0, ROK_FEATURE, 1u, 1 }, 0, 0 },
     { "anims", offsetof(Feature, anims), sizeof(void*), ROK_FEATURE, RK_PTR, ROK_GAF, 0, 0, {}, 0, 0 },
     { "seq", offsetof(Feature, seq), sizeof(void*), ROK_FEATURE, RK_PTR, ROK_FRAMETABLE, 0, 0, {}, 0, 0 },
     { "seqshad", offsetof(Feature, seqshad), sizeof(void*), ROK_FEATURE, RK_PTR, ROK_FRAMETABLE, 0, 0, {}, 0, 0 },
@@ -2256,15 +2264,15 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "deadFeature", offsetof(Feature, dead), sizeof(((Feature*)nullptr)->dead), ROK_FEATURE, RK_UNITID, ROK_FEATUREHEAP, 0, 0, {}, 8, 1 },
     { "prev", offsetof(Spot, prev), sizeof(((Spot*)nullptr)->prev), ROK_SPOT, RK_I16, 0, 0, 0, {}, 0, 0 },
     { "next", offsetof(Spot, next), sizeof(((Spot*)nullptr)->next), ROK_SPOT, RK_I16, 0, 0, 0, {}, 0, 0 },
-    { "anim", offsetof(Spot, anim), sizeof(((Spot*)nullptr)->anim), ROK_SPOT, RK_EMBED, ROK_HANDLE, 0, 0, { 489, 505, ROK_FEATURE, 1u, 1 }, 0, 0 },
-    { "shadow", offsetof(Spot, shadow), sizeof(((Spot*)nullptr)->shadow), ROK_SPOT, RK_EMBED, ROK_HANDLE, 0, 0, { 489, 505, ROK_FEATURE, 1u, 1 }, 0, 0 },
-    { "state", offsetof(Spot, state), sizeof(((Spot*)nullptr)->state), ROK_SPOT, RK_REF, ROK_MODELSTATE, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "posX", offsetof(Spot, pos.x), sizeof(((Spot*)nullptr)->pos.x), ROK_SPOT, RK_I32, 0, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "posY", offsetof(Spot, pos.y), sizeof(((Spot*)nullptr)->pos.y), ROK_SPOT, RK_I32, 0, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "posZ", offsetof(Spot, pos.z), sizeof(((Spot*)nullptr)->pos.z), ROK_SPOT, RK_I32, 0, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "velX", offsetof(Spot, vel.x), sizeof(((Spot*)nullptr)->vel.x), ROK_SPOT, RK_I32, 0, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "velY", offsetof(Spot, vel.y), sizeof(((Spot*)nullptr)->vel.y), ROK_SPOT, RK_I32, 0, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
-    { "velZ", offsetof(Spot, vel.z), sizeof(((Spot*)nullptr)->vel.z), ROK_SPOT, RK_I32, 0, 0, 0, { 489, 505, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "anim", offsetof(Spot, anim), sizeof(((Spot*)nullptr)->anim), ROK_SPOT, RK_EMBED, ROK_HANDLE, 0, 0, { 493, 509, ROK_FEATURE, 1u, 1 }, 0, 0 },
+    { "shadow", offsetof(Spot, shadow), sizeof(((Spot*)nullptr)->shadow), ROK_SPOT, RK_EMBED, ROK_HANDLE, 0, 0, { 493, 509, ROK_FEATURE, 1u, 1 }, 0, 0 },
+    { "state", offsetof(Spot, state), sizeof(((Spot*)nullptr)->state), ROK_SPOT, RK_REF, ROK_MODELSTATE, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "posX", offsetof(Spot, pos.x), sizeof(((Spot*)nullptr)->pos.x), ROK_SPOT, RK_I32, 0, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "posY", offsetof(Spot, pos.y), sizeof(((Spot*)nullptr)->pos.y), ROK_SPOT, RK_I32, 0, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "posZ", offsetof(Spot, pos.z), sizeof(((Spot*)nullptr)->pos.z), ROK_SPOT, RK_I32, 0, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "velX", offsetof(Spot, vel.x), sizeof(((Spot*)nullptr)->vel.x), ROK_SPOT, RK_I32, 0, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "velY", offsetof(Spot, vel.y), sizeof(((Spot*)nullptr)->vel.y), ROK_SPOT, RK_I32, 0, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
+    { "velZ", offsetof(Spot, vel.z), sizeof(((Spot*)nullptr)->vel.z), ROK_SPOT, RK_I32, 0, 0, 0, { 493, 509, ROK_FEATURE, 1u, 0 }, 0, 0 },
     { "rot", offsetof(Spot, rot), 6, ROK_SPOT, RK_BYTES, 0, 0, 0, {}, 0, 0 },
     { "damage", offsetof(Spot, damage), sizeof(((Spot*)nullptr)->damage), ROK_SPOT, RK_U16, 0, 0, 0, {}, 0, 0 },
     { "cell", offsetof(Spot, cell), sizeof(((Spot*)nullptr)->cell), ROK_SPOT, RK_POINT16, 0, 0, 0, {}, 0, 0 },
@@ -2611,15 +2619,15 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "vz", offsetof(Vec3, z), sizeof(((Vec3*)nullptr)->z), ROK_DEBRISVERTEX, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "color", offsetof(Face, color), sizeof(((Face*)nullptr)->color), ROK_DEBRISFACE, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "flags", offsetof(Face, flags), sizeof(((Face*)nullptr)->flags), ROK_DEBRISFACE, RK_U32, 0, 0, 0, {}, 0, 0 },
-    { "texPic", offsetof(Face, tex.pic), sizeof(void*), ROK_DEBRISFACE, RK_PTR, ROK_GAFFRAME, 0, 0, { 847, 0, ROK_DEBRISFACE, 3u, 0 }, 0, 0 },
-    { "texIndex", offsetof(Face, tex.index), sizeof(((Face*)nullptr)->tex.index), ROK_DEBRISFACE, RK_U16, 0, 0, 0, { 847, 0, ROK_DEBRISFACE, 2u, 2 }, 0, 0 },
-    { "texValue", offsetof(Face, tex.value), sizeof(((Face*)nullptr)->tex.value), ROK_DEBRISFACE, RK_U16, 0, 0, 0, { 847, 0, ROK_DEBRISFACE, 2u, 2 }, 0, 0 },
+    { "texPic", offsetof(Face, tex.pic), sizeof(void*), ROK_DEBRISFACE, RK_PTR, ROK_GAFFRAME, 0, 0, { 851, 0, ROK_DEBRISFACE, 3u, 0 }, 0, 0 },
+    { "texIndex", offsetof(Face, tex.index), sizeof(((Face*)nullptr)->tex.index), ROK_DEBRISFACE, RK_U16, 0, 0, 0, { 851, 0, ROK_DEBRISFACE, 2u, 2 }, 0, 0 },
+    { "texValue", offsetof(Face, tex.value), sizeof(((Face*)nullptr)->tex.value), ROK_DEBRISFACE, RK_U16, 0, 0, 0, { 851, 0, ROK_DEBRISFACE, 2u, 2 }, 0, 0 },
     { "texKind", offsetof(Face, tex.kind), sizeof(((Face*)nullptr)->tex.kind), ROK_DEBRISFACE, RK_U8, 0, 0, 0, {}, 0, 0 },
     { "texKindHigh0", offsetof(Face, tex.kindHigh[0]), sizeof(((Face*)nullptr)->tex.kindHigh[0]), ROK_DEBRISFACE, RK_U8, 0, 0, 0, {}, 0, 0 },
     { "texKindHigh1", offsetof(Face, tex.kindHigh[1]), sizeof(((Face*)nullptr)->tex.kindHigh[1]), ROK_DEBRISFACE, RK_U8, 0, 0, 0, {}, 0, 0 },
     { "texKindHigh2", offsetof(Face, tex.kindHigh[2]), sizeof(((Face*)nullptr)->tex.kindHigh[2]), ROK_DEBRISFACE, RK_U8, 0, 0, 0, {}, 0, 0 },
-    { "texSrc", offsetof(Face, tex.src), sizeof(void*), ROK_DEBRISFACE, RK_PTR, ROK_FRAMETABLE, 0, 0, { 847, 0, ROK_DEBRISFACE, 2u, 2 }, 0, 0 },
-    { "texTeamSrc", offsetof(Face, tex.src), sizeof(void*), ROK_DEBRISFACE, RK_PTR, ROK_FRAMETABLE, 0, 0, { 847, 0, ROK_DEBRISFACE, 7u, 4 }, 0, 0 },
+    { "texSrc", offsetof(Face, tex.src), sizeof(void*), ROK_DEBRISFACE, RK_PTR, ROK_FRAMETABLE, 0, 0, { 851, 0, ROK_DEBRISFACE, 2u, 2 }, 0, 0 },
+    { "texTeamSrc", offsetof(Face, tex.src), sizeof(void*), ROK_DEBRISFACE, RK_PTR, ROK_FRAMETABLE, 0, 0, { 851, 0, ROK_DEBRISFACE, 7u, 4 }, 0, 0 },
     { "obj", offsetof(Debris, obj), sizeof(((Debris*)nullptr)->obj), ROK_DEBRIS, RK_REF, ROK_DEBRISPIECE, 0, 0, {}, 0, 0 },
     { "ref1", offsetof(Debris, ref1), sizeof(((Debris*)nullptr)->ref1), ROK_DEBRIS, RK_EMBED, ROK_HANDLE, 0, 0, {}, 0, 0 },
     { "ref2", offsetof(Debris, ref2), sizeof(((Debris*)nullptr)->ref2), ROK_DEBRIS, RK_EMBED, ROK_HANDLE, 0, 0, {}, 0, 0 },
@@ -2787,6 +2795,44 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "factories", offsetof(FactoryIndexEntry, factories), sizeof(((FactoryIndexEntry*)nullptr)->factories), ROK_FACTORYINDEXENTRY, RK_VECTOR, ROK_UNIT, 0, 0, {}, 0, 0, 18 },
     { "model", offsetof(StringRef, ptr), sizeof(void*), ROK_UNITMODEL, RK_LOAD, RL_MODEL, 0, 0, {}, 0, 0 },
     { "dead", offsetof(Feature, dead), sizeof(((Feature*)nullptr)->dead), ROK_FEATUREHEAP, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "flags", offsetof(WeaponDef, flags.value), sizeof(((WeaponDef*)nullptr)->flags.value), ROK_WEAPONLOAD, RK_FLAGS, 0, 0, 0, {}, 0, 0 },
+    { "speed", offsetof(WeaponDef, speed), sizeof(((WeaponDef*)nullptr)->speed), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "acceleration", offsetof(WeaponDef, acceleration), sizeof(((WeaponDef*)nullptr)->acceleration), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "accuracy", offsetof(WeaponDef, accuracy), sizeof(((WeaponDef*)nullptr)->accuracy), ROK_WEAPONLOAD, RK_I16, 0, 0, 0, {}, 0, 0 },
+    { "burst", offsetof(WeaponDef, burst), sizeof(((WeaponDef*)nullptr)->burst), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "coverage", offsetof(WeaponDef, coverage), sizeof(((WeaponDef*)nullptr)->coverage), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "energyPerShot", offsetof(WeaponDef, energyPerShot), sizeof(((WeaponDef*)nullptr)->energyPerShot), ROK_WEAPONLOAD, RK_F32, 0, 0, 0, {}, 0, 0 },
+    { "metalPerShot", offsetof(WeaponDef, metalPerShot), sizeof(((WeaponDef*)nullptr)->metalPerShot), ROK_WEAPONLOAD, RK_F32, 0, 0, 0, {}, 0, 0 },
+    { "pitch", offsetof(WeaponDef, pitch), sizeof(((WeaponDef*)nullptr)->pitch), ROK_WEAPONLOAD, RK_F32, 0, 0, 0, {}, 0, 0 },
+    { "index", offsetof(WeaponDef, index), sizeof(((WeaponDef*)nullptr)->index), ROK_WEAPONLOAD, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "lifetime", offsetof(WeaponDef, lifetime), sizeof(((WeaponDef*)nullptr)->lifetime), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "pitchTolerance", offsetof(WeaponDef, pitchTolerance), sizeof(((WeaponDef*)nullptr)->pitchTolerance), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "range", offsetof(WeaponDef, range), sizeof(((WeaponDef*)nullptr)->range), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "reloadTime", offsetof(WeaponDef, reloadTime), sizeof(((WeaponDef*)nullptr)->reloadTime), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "sound", offsetof(WeaponDef, sound), sizeof(((WeaponDef*)nullptr)->sound), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "startSpeed", offsetof(WeaponDef, startSpeed), sizeof(((WeaponDef*)nullptr)->startSpeed), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "tolerance", offsetof(WeaponDef, tolerance), sizeof(((WeaponDef*)nullptr)->tolerance), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "areaOfEffect", offsetof(WeaponDef, areaOfEffect), sizeof(((WeaponDef*)nullptr)->areaOfEffect), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "burstRate", offsetof(WeaponDef, burstRate), sizeof(((WeaponDef*)nullptr)->burstRate), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "duration", offsetof(WeaponDef, duration), sizeof(((WeaponDef*)nullptr)->duration), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "edgeDamage", offsetof(WeaponDef, edgeDamage), sizeof(((WeaponDef*)nullptr)->edgeDamage), ROK_WEAPONLOAD, RK_F32, 0, 0, 0, {}, 0, 0 },
+    { "flightTime", offsetof(WeaponDef, flightTime), sizeof(((WeaponDef*)nullptr)->flightTime), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "holdTime", offsetof(WeaponDef, holdTime), sizeof(((WeaponDef*)nullptr)->holdTime), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "lifeRand", offsetof(WeaponDef, lifeRand), sizeof(((WeaponDef*)nullptr)->lifeRand), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "shakeDuration", offsetof(WeaponDef, shakeDuration), sizeof(((WeaponDef*)nullptr)->shakeDuration), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "shakeMagnitude", offsetof(WeaponDef, shakeMagnitude), sizeof(((WeaponDef*)nullptr)->shakeMagnitude), ROK_WEAPONLOAD, RK_I32, 0, 0, 0, {}, 0, 0 },
+    { "smokeRate", offsetof(WeaponDef, smokeRate), sizeof(((WeaponDef*)nullptr)->smokeRate), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "soundHit", offsetof(WeaponDef, soundHit), sizeof(((WeaponDef*)nullptr)->soundHit), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "soundWater", offsetof(WeaponDef, soundWater), sizeof(((WeaponDef*)nullptr)->soundWater), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "spread", offsetof(WeaponDef, spread), sizeof(((WeaponDef*)nullptr)->spread), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "turnRate", offsetof(WeaponDef, turnRate), sizeof(((WeaponDef*)nullptr)->turnRate), ROK_WEAPONLOAD, RK_U16, 0, 0, 0, {}, 0, 0 },
+    { "explosionSeq", offsetof(WeaponDef, explosionSeq), sizeof(void*), ROK_WEAPONLOAD, RK_PTR, ROK_FRAMETABLE, 0, 0, {}, 0, 0 },
+    { "splash", offsetof(WeaponDef, splash), sizeof(void*), ROK_WEAPONLOAD, RK_PTR, ROK_FRAMETABLE, 0, 0, {}, 0, 0 },
+    { "table", offsetof(WeaponDef, table), sizeof(((WeaponDef*)nullptr)->table), ROK_WEAPONLOAD, RK_REF, ROK_DAMAGETABLE, 0, 0, {}, 0, 0 },
+    { "shotKind", offsetof(WeaponDef, shotKind), sizeof(((WeaponDef*)nullptr)->shotKind), ROK_WEAPONLOAD, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "colour", offsetof(WeaponDef, colour), sizeof(((WeaponDef*)nullptr)->colour), ROK_WEAPONLOAD, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "colour2", offsetof(WeaponDef, colour2), sizeof(((WeaponDef*)nullptr)->colour2), ROK_WEAPONLOAD, RK_U8, 0, 0, 0, {}, 0, 0 },
+    { "description", offsetof(WeaponDef, description), 64, ROK_WEAPONLOAD, RK_STRING, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(WindMeteorsEventHeader, kind), sizeof(((WindMeteorsEventHeader*)nullptr)->kind), ROK_WINDMETEORSEVENTHEADER, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "kind", offsetof(WindMeteorsParams, h.kind), sizeof(((WindMeteorsParams*)nullptr)->h.kind), ROK_WINDMETEORSPARAMS, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "weapon", offsetof(WindMeteorsParams, params.weapon), 32, ROK_WINDMETEORSPARAMS, RK_STRING, 0, 0, 0, {}, 0, 0 },
@@ -3547,17 +3593,17 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "pos1", offsetof(FeaturesAreaDamage, pos[1]), sizeof(((FeaturesAreaDamage*)nullptr)->pos[1]), ROK_FEATURESAREADAMAGE, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "pos2", offsetof(FeaturesAreaDamage, pos[2]), sizeof(((FeaturesAreaDamage*)nullptr)->pos[2]), ROK_FEATURESAREADAMAGE, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "flags", offsetof(FixtureView, flags), sizeof(((FixtureView*)nullptr)->flags), ROK_FIXTUREVIEW, RK_U16, 0, 0, 0, {}, 0, 0 },
-    { "count", offsetof(FixtureView, plain.count), sizeof(((FixtureView*)nullptr)->plain.count), ROK_FIXTUREVIEW, RK_I32, 0, 0, 0, { 1783, 0, ROK_FIXTUREVIEW, 1u, 0 }, 0, 0 },
-    { "total", offsetof(FixtureView, plain.total), sizeof(((FixtureView*)nullptr)->plain.total), ROK_FIXTUREVIEW, RK_I32, 0, 0, 0, { 1783, 0, ROK_FIXTUREVIEW, 1u, 0 }, 0, 0 },
-    { "scale", offsetof(FixtureView, linked.scale), sizeof(((FixtureView*)nullptr)->linked.scale), ROK_FIXTUREVIEW, RK_F32, 0, 0, 0, { 1783, 0, ROK_FIXTUREVIEW, 1u, 1 }, 0, 0 },
-    { "table", offsetof(FixtureView, linked.table), sizeof(void*), ROK_FIXTUREVIEW, RK_PTR, ROK_FRAMETABLE, 0, 0, { 1783, 0, ROK_FIXTUREVIEW, 1u, 1 }, 0, 0 },
-    { "def", offsetof(FixtureView, linked.def), sizeof(((FixtureView*)nullptr)->linked.def), ROK_FIXTUREVIEW, RK_REF, ROK_UNITDEF, 0, 0, { 1783, 0, ROK_FIXTUREVIEW, 1u, 1 }, 0, 0 },
+    { "count", offsetof(FixtureView, plain.count), sizeof(((FixtureView*)nullptr)->plain.count), ROK_FIXTUREVIEW, RK_I32, 0, 0, 0, { 1825, 0, ROK_FIXTUREVIEW, 1u, 0 }, 0, 0 },
+    { "total", offsetof(FixtureView, plain.total), sizeof(((FixtureView*)nullptr)->plain.total), ROK_FIXTUREVIEW, RK_I32, 0, 0, 0, { 1825, 0, ROK_FIXTUREVIEW, 1u, 0 }, 0, 0 },
+    { "scale", offsetof(FixtureView, linked.scale), sizeof(((FixtureView*)nullptr)->linked.scale), ROK_FIXTUREVIEW, RK_F32, 0, 0, 0, { 1825, 0, ROK_FIXTUREVIEW, 1u, 1 }, 0, 0 },
+    { "table", offsetof(FixtureView, linked.table), sizeof(void*), ROK_FIXTUREVIEW, RK_PTR, ROK_FRAMETABLE, 0, 0, { 1825, 0, ROK_FIXTUREVIEW, 1u, 1 }, 0, 0 },
+    { "def", offsetof(FixtureView, linked.def), sizeof(((FixtureView*)nullptr)->linked.def), ROK_FIXTUREVIEW, RK_REF, ROK_UNITDEF, 0, 0, { 1825, 0, ROK_FIXTUREVIEW, 1u, 1 }, 0, 0 },
     { "player", offsetof(FixtureSlave, player), sizeof(((FixtureSlave*)nullptr)->player), ROK_FIXTURESLAVE, RK_U8, 0, 0, 0, {}, 0, 0 },
     { "master", offsetof(FixtureSlave, master), sizeof(((FixtureSlave*)nullptr)->master), ROK_FIXTURESLAVE, RK_REF, ROK_FIXTUREVIEW, 0, 0, {}, 0, 0 },
-    { "moved", offsetof(FixtureSlave, ground.moved), sizeof(((FixtureSlave*)nullptr)->ground.moved), ROK_FIXTURESLAVE, RK_I32, 0, 0, 0, { 22, 1789, ROK_PLAYER, 4u, 4 }, 0, 0 },
-    { "speed", offsetof(FixtureSlave, air.speed), sizeof(((FixtureSlave*)nullptr)->air.speed), ROK_FIXTURESLAVE, RK_F32, 0, 0, 0, { 22, 1789, ROK_PLAYER, 4u, 0 }, 0, 0 },
-    { "low", offsetof(FixtureSlave, narrow.low), sizeof(((FixtureSlave*)nullptr)->narrow.low), ROK_FIXTURESLAVE, RK_I32, 0, 0, 0, { 1783, 1790, ROK_FIXTUREVIEW, 2u, 0 }, 0, 0 },
-    { "high", offsetof(FixtureSlave, wide.high), sizeof(((FixtureSlave*)nullptr)->wide.high), ROK_FIXTURESLAVE, RK_F32, 0, 0, 0, { 1783, 1790, ROK_FIXTUREVIEW, 2u, 2 }, 0, 0 },
+    { "moved", offsetof(FixtureSlave, ground.moved), sizeof(((FixtureSlave*)nullptr)->ground.moved), ROK_FIXTURESLAVE, RK_I32, 0, 0, 0, { 22, 1831, ROK_PLAYER, 4u, 4 }, 0, 0 },
+    { "speed", offsetof(FixtureSlave, air.speed), sizeof(((FixtureSlave*)nullptr)->air.speed), ROK_FIXTURESLAVE, RK_F32, 0, 0, 0, { 22, 1831, ROK_PLAYER, 4u, 0 }, 0, 0 },
+    { "low", offsetof(FixtureSlave, narrow.low), sizeof(((FixtureSlave*)nullptr)->narrow.low), ROK_FIXTURESLAVE, RK_I32, 0, 0, 0, { 1825, 1832, ROK_FIXTUREVIEW, 2u, 0 }, 0, 0 },
+    { "high", offsetof(FixtureSlave, wide.high), sizeof(((FixtureSlave*)nullptr)->wide.high), ROK_FIXTURESLAVE, RK_F32, 0, 0, 0, { 1825, 1832, ROK_FIXTUREVIEW, 2u, 2 }, 0, 0 },
     { "id", offsetof(FixtureHolder, id), sizeof(((FixtureHolder*)nullptr)->id), ROK_FIXTUREHOLDER, RK_I32, 0, 0, 0, {}, 0, 0 },
     { "anim", offsetof(FixtureHolder, anim), sizeof(((FixtureHolder*)nullptr)->anim), ROK_FIXTUREHOLDER, RK_EMBED, ROK_HANDLE, 0, 0, {}, 0, 0 },
     { "shadow", offsetof(FixtureHolder, shadow), sizeof(((FixtureHolder*)nullptr)->shadow), ROK_FIXTUREHOLDER, RK_EMBED, ROK_HANDLE, 0, 0, {}, 0, 0 },
@@ -3663,10 +3709,10 @@ static const ReplayObjectField kReplayObjectFields[] = {
     { "time", offsetof(FixtureLap, time), sizeof(((FixtureLap*)nullptr)->time), ROK_FIXTURELAP, RK_U16, 0, 0, 0, {}, 0, 0 },
     { "mark", offsetof(FixtureLap, mark), sizeof(((FixtureLap*)nullptr)->mark), ROK_FIXTURELAP, RK_I16, 0, 0, 0, {}, 0, 0 },
 };
-static const unsigned kReplayObjectFieldCount = 1898;
-static const unsigned kReplayWalkableFieldCount = 322;
+static const unsigned kReplayObjectFieldCount = 1940;
+static const unsigned kReplayWalkableFieldCount = 323;
 
-static const unsigned short kReplayReachFields[] = { 53, 108, 287, 288, 289, 1021, 481, 489, 1022, 97, 106, 0, 22, 108, 290, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 103, 1802, 45, 48, 49, 50, 52, 54, 74, 97, 103, 105, 106, 107, 109, 110, 111, 112, 113, 66, 145, 150, 160, 164, 174, 188, 175, 176, 159, 177, 0, 22, 97, 105, 45, 53, 109, 111, 150, 97, 103, 104, 77, 78, 105, 106, 164, 150, 35 };
+static const unsigned short kReplayReachFields[] = { 53, 108, 291, 292, 293, 1025, 485, 493, 1026, 97, 106, 0, 22, 108, 294, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 103, 1844, 45, 48, 49, 50, 52, 54, 74, 97, 103, 105, 106, 107, 109, 110, 111, 112, 113, 66, 145, 150, 160, 164, 174, 188, 175, 176, 159, 177, 0, 22, 97, 105, 45, 53, 109, 111, 150, 97, 103, 104, 77, 78, 105, 106, 164, 150, 35 };
 
 static_assert(sizeof(((Player*)nullptr)->active) == 4, "Player::active has the size the schema says");
 static_assert(sizeof(((Player*)nullptr)->id) == 4, "Player::id has the size the schema says");
@@ -3908,6 +3954,9 @@ static_assert(sizeof(((WeaponDef*)nullptr)->turnRate) == 2, "WeaponDef::turnRate
 static_assert(__is_pointer(decltype(((WeaponDef*)nullptr)->explosionSeq)), "WeaponDef::explosionSeq is a raw pointer");
 static_assert(__is_pointer(decltype(((WeaponDef*)nullptr)->splash)), "WeaponDef::splash is a raw pointer");
 static_assert(sizeof(((WeaponDef*)nullptr)->table) == 4, "WeaponDef::table has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->shotKind) == 1, "WeaponDef::shotKind has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->colour) == 1, "WeaponDef::colour has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->colour2) == 1, "WeaponDef::colour2 has the size the schema says");
 static_assert(sizeof(decltype(((DamageTable*)nullptr)->v)) == 16, "DamageTable::entries is a block vector");
 static_assert(__is_same(decltype(((DamageTable*)nullptr)->v)::value_type, DamageTableEntry), "DamageTable::entries holds DamageTableEntry");
 static_assert(__is_pointer(decltype(((DamageTableEntry*)nullptr)->name.ptr)) && __is_same(__remove_cv(__remove_pointer(decltype(((DamageTableEntry*)nullptr)->name.ptr))), char), "DamageTableEntry::name is a char pointer");
@@ -4695,6 +4744,43 @@ static_assert(sizeof(decltype(((FactoryIndexEntry*)nullptr)->factories)) == 16, 
 static_assert(__is_same(decltype(((FactoryIndexEntry*)nullptr)->factories)::value_type, Ref<Unit>), "FactoryIndexEntry::factories holds Ref<Unit>");
 static_assert(__is_pointer(decltype(((StringRef*)nullptr)->ptr)), "StringRef::model is a raw pointer");
 static_assert(sizeof(((Feature*)nullptr)->dead) == 2, "Feature::dead has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->flags.value) == 4, "WeaponDef::flags has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->speed) == 4, "WeaponDef::speed has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->acceleration) == 4, "WeaponDef::acceleration has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->accuracy) == 2, "WeaponDef::accuracy has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->burst) == 2, "WeaponDef::burst has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->coverage) == 4, "WeaponDef::coverage has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->energyPerShot) == 4, "WeaponDef::energyPerShot has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->metalPerShot) == 4, "WeaponDef::metalPerShot has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->pitch) == 4, "WeaponDef::pitch has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->index) == 1, "WeaponDef::index has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->lifetime) == 2, "WeaponDef::lifetime has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->pitchTolerance) == 2, "WeaponDef::pitchTolerance has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->range) == 4, "WeaponDef::range has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->reloadTime) == 2, "WeaponDef::reloadTime has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->sound) == 2, "WeaponDef::sound has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->startSpeed) == 4, "WeaponDef::startSpeed has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->tolerance) == 2, "WeaponDef::tolerance has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->areaOfEffect) == 2, "WeaponDef::areaOfEffect has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->burstRate) == 2, "WeaponDef::burstRate has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->duration) == 2, "WeaponDef::duration has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->edgeDamage) == 4, "WeaponDef::edgeDamage has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->flightTime) == 2, "WeaponDef::flightTime has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->holdTime) == 2, "WeaponDef::holdTime has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->lifeRand) == 2, "WeaponDef::lifeRand has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->shakeDuration) == 4, "WeaponDef::shakeDuration has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->shakeMagnitude) == 4, "WeaponDef::shakeMagnitude has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->smokeRate) == 2, "WeaponDef::smokeRate has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->soundHit) == 2, "WeaponDef::soundHit has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->soundWater) == 2, "WeaponDef::soundWater has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->spread) == 2, "WeaponDef::spread has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->turnRate) == 2, "WeaponDef::turnRate has the size the schema says");
+static_assert(__is_pointer(decltype(((WeaponDef*)nullptr)->explosionSeq)), "WeaponDef::explosionSeq is a raw pointer");
+static_assert(__is_pointer(decltype(((WeaponDef*)nullptr)->splash)), "WeaponDef::splash is a raw pointer");
+static_assert(sizeof(((WeaponDef*)nullptr)->table) == 4, "WeaponDef::table has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->shotKind) == 1, "WeaponDef::shotKind has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->colour) == 1, "WeaponDef::colour has the size the schema says");
+static_assert(sizeof(((WeaponDef*)nullptr)->colour2) == 1, "WeaponDef::colour2 has the size the schema says");
 static_assert(sizeof(((WindMeteorsEventHeader*)nullptr)->kind) == 4, "WindMeteorsEventHeader::kind has the size the schema says");
 static_assert(sizeof(((WindMeteorsParams*)nullptr)->h.kind) == 4, "WindMeteorsParams::kind has the size the schema says");
 static_assert(sizeof(((WindMeteorsParams*)nullptr)->params.radius) == 4, "WindMeteorsParams::radius has the size the schema says");
@@ -5758,6 +5844,7 @@ enum ReplaySlotId {
     RSL_WEAPONS_WEAPONCANREACHUNIT,
     RSL_WEAPONS_FINDTARGETABLEPROJECTILE,
     RSL_WEAPONS_WEAPONCANREACHPOS,
+    RSL_WEAPONS_LOADWEAPONTYPES,
     RSL_TARGETING_APPLY,
     RSL_TARGETING_GETWEAPONTARGETUNIT,
     RSL_TARGETING_GETWEAPONTARGETPOS,
@@ -6022,18 +6109,18 @@ static const unsigned char kReplayEconomyShutdownReads[] = { 94 };
 static const unsigned short kReplayEconomyApplyAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayEconomyApplyReads[] = { 94 };
 static const unsigned char kReplayEconomyApplyWrites[] = { 94 };
-static const unsigned short kReplayEconomyApplyObjReads[] = { 30, 35, 625, 626, 627, 628, 631, 632, 633, 634, 637 };
-static const unsigned short kReplayEconomyApplyObjWrites[] = { 625, 626, 627, 631, 632, 633, 637 };
+static const unsigned short kReplayEconomyApplyObjReads[] = { 30, 35, 629, 630, 631, 632, 635, 636, 637, 638, 641 };
+static const unsigned short kReplayEconomyApplyObjWrites[] = { 629, 630, 631, 635, 636, 637, 641 };
 static const unsigned short kReplayEconomySpendAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayEconomySpendReads[] = { 94 };
 static const unsigned char kReplayEconomySpendWrites[] = { 94 };
-static const unsigned short kReplayEconomySpendObjReads[] = { 30, 33, 34, 626, 632 };
-static const unsigned short kReplayEconomySpendObjWrites[] = { 33, 34, 626, 632 };
+static const unsigned short kReplayEconomySpendObjReads[] = { 30, 33, 34, 630, 636 };
+static const unsigned short kReplayEconomySpendObjWrites[] = { 33, 34, 630, 636 };
 static const unsigned short kReplayEconomyUpdatePlayerEconomyAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayEconomyUpdatePlayerEconomyReads[] = { 94 };
 static const unsigned char kReplayEconomyUpdatePlayerEconomyWrites[] = { 94 };
-static const unsigned short kReplayEconomyUpdatePlayerEconomyObjReads[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 30, 33, 34, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636 };
-static const unsigned short kReplayEconomyUpdatePlayerEconomyObjWrites[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 33, 34, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636 };
+static const unsigned short kReplayEconomyUpdatePlayerEconomyObjReads[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 30, 33, 34, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640 };
+static const unsigned short kReplayEconomyUpdatePlayerEconomyObjWrites[] = { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 33, 34, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640 };
 static const unsigned char kReplayEconomyUpdateMetalExtractionReads[] = { 94 };
 static const unsigned char kReplayEconomyUpdateMetalExtractionWrites[] = { 94 };
 static const unsigned short kReplayEconomyUpdateMetalExtractionObjReads[] = { 47 };
@@ -6044,7 +6131,7 @@ static const unsigned char kReplayEconomyUpdateResourceSharingWrites[] = { 94 };
 static const unsigned short kReplayEconomyUpdateResourceSharingObjReads[] = { 6, 9, 18, 19, 33, 34 };
 static const unsigned char kReplayEconomyRequestGrantedReads[] = { 94 };
 static const unsigned char kReplayEconomyRequestGrantedWrites[] = { 94 };
-static const unsigned short kReplayEconomyRequestGrantedObjReads[] = { 628, 634 };
+static const unsigned short kReplayEconomyRequestGrantedObjReads[] = { 632, 638 };
 static const unsigned char kReplayEconomyGetEnergyUseReads[] = { 94 };
 static const unsigned char kReplayEconomyGetEnergyUseWrites[] = { 94 };
 static const unsigned char kReplayEconomyUnitAccountReads[] = { 94 };
@@ -6052,74 +6139,74 @@ static const unsigned char kReplayEconomyUnitAccountWrites[] = { 94 };
 static const unsigned short kReplayFeaturesUpdateFeaturesAllOf[] = { ROK_CELL, ROK_FEATURE, ROK_SPOT, ROK_POOL };
 static const unsigned char kReplayFeaturesUpdateFeaturesReads[] = { 0, 1, 2, 5, 7, 17, 19, 28, 37, 91, 92, 93 };
 static const unsigned char kReplayFeaturesUpdateFeaturesWrites[] = { 37, 91, 92, 93 };
-static const unsigned short kReplayFeaturesUpdateFeaturesObjReads[] = { 48, 49, 264, 266, 269, 270, 271, 272, 275, 445, 446, 447, 448, 459, 462, 463, 468, 469, 474, 475, 476, 477, 481, 482, 483, 485, 486, 487, 488, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 503, 504, 505, 506, 507, 509, 510, 511, 1022 };
-static const unsigned short kReplayFeaturesUpdateFeaturesObjWrites[] = { 269, 270, 271, 272, 275, 474, 475, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 509, 510, 511 };
+static const unsigned short kReplayFeaturesUpdateFeaturesObjReads[] = { 48, 49, 268, 270, 273, 274, 275, 276, 279, 449, 450, 451, 452, 463, 466, 467, 472, 473, 478, 479, 480, 481, 485, 486, 487, 489, 490, 491, 492, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 507, 508, 509, 510, 511, 513, 514, 515, 1026 };
+static const unsigned short kReplayFeaturesUpdateFeaturesObjWrites[] = { 273, 274, 275, 276, 279, 478, 479, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 513, 514, 515 };
 static const unsigned char kReplayFeaturesGetCellFeatureReads[] = { 1, 2 };
-static const unsigned short kReplayFeaturesGetCellFeatureObjReads[] = { 269, 270, 271 };
-static const unsigned short kReplayFeaturesGetFootprintCentreObjReads[] = { 48, 49, 462 };
+static const unsigned short kReplayFeaturesGetCellFeatureObjReads[] = { 273, 274, 275 };
+static const unsigned short kReplayFeaturesGetFootprintCentreObjReads[] = { 48, 49, 466 };
 static const unsigned short kReplayFeaturesApplyAllOf[] = { ROK_CELL, ROK_FEATURE, ROK_SPOT, ROK_POOL, ROK_WEAPONHIT };
 static const unsigned char kReplayFeaturesApplyReads[] = { 1, 2, 18, 19, 22, 91, 92, 93 };
 static const unsigned char kReplayFeaturesApplyWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayFeaturesApplyObjReads[] = { 20, 48, 49, 107, 226, 253, 266, 269, 270, 271, 272, 275, 462, 463, 468, 469, 470, 471, 472, 473, 477, 478, 479, 480, 481, 483, 488, 490, 491, 492, 493, 494, 495, 496, 497, 501, 502, 503, 506, 507, 509, 510, 511, 719, 720, 1022 };
-static const unsigned short kReplayFeaturesApplyObjWrites[] = { 269, 270, 271, 272, 275, 490, 491, 492, 493, 494, 495, 496, 497, 501, 502, 503, 504, 505, 506, 509, 510, 511 };
+static const unsigned short kReplayFeaturesApplyObjReads[] = { 20, 48, 49, 107, 226, 257, 270, 273, 274, 275, 276, 279, 466, 467, 472, 473, 474, 475, 476, 477, 481, 482, 483, 484, 485, 487, 492, 494, 495, 496, 497, 498, 499, 500, 501, 505, 506, 507, 510, 511, 513, 514, 515, 723, 724, 1026 };
+static const unsigned short kReplayFeaturesApplyObjWrites[] = { 273, 274, 275, 276, 279, 494, 495, 496, 497, 498, 499, 500, 501, 505, 506, 507, 508, 509, 510, 513, 514, 515 };
 static const unsigned short kReplayFeaturesPlaceAllOf[] = { ROK_CELL, ROK_FEATURE, ROK_SPOT, ROK_POOL };
 static const unsigned char kReplayFeaturesPlaceReads[] = { 1, 2 };
-static const unsigned short kReplayFeaturesPlaceObjReads[] = { 48, 49, 269, 270, 271, 272, 275, 462, 463, 488, 490, 491, 494, 501, 507, 509, 510, 511 };
-static const unsigned short kReplayFeaturesPlaceObjWrites[] = { 269, 270, 271, 272, 275, 490, 491, 494, 495, 496, 497, 501, 502, 503, 504, 506, 509, 510, 511 };
+static const unsigned short kReplayFeaturesPlaceObjReads[] = { 48, 49, 273, 274, 275, 276, 279, 466, 467, 492, 494, 495, 498, 505, 511, 513, 514, 515 };
+static const unsigned short kReplayFeaturesPlaceObjWrites[] = { 273, 274, 275, 276, 279, 494, 495, 498, 499, 500, 501, 505, 506, 507, 508, 510, 513, 514, 515 };
 static const unsigned char kReplayFeaturesFeatureTypeCountReads[] = { 19 };
 static const unsigned short kReplayFeaturesAnimateFeatureTypeAllOf[] = { ROK_FEATURE };
-static const unsigned short kReplayFeaturesAnimateFeatureTypeObjReads[] = { 474, 475, 488 };
-static const unsigned short kReplayFeaturesAnimateFeatureTypeObjWrites[] = { 474, 475 };
+static const unsigned short kReplayFeaturesAnimateFeatureTypeObjReads[] = { 478, 479, 492 };
+static const unsigned short kReplayFeaturesAnimateFeatureTypeObjWrites[] = { 478, 479 };
 static const unsigned short kReplayFeaturesScanFeatureCellAllOf[] = { ROK_CELL, ROK_FEATURE, ROK_SPOT, ROK_POOL };
 static const unsigned char kReplayFeaturesScanFeatureCellReads[] = { 1, 2, 37, 91, 92, 93 };
 static const unsigned char kReplayFeaturesScanFeatureCellWrites[] = { 37, 91, 92, 93 };
-static const unsigned short kReplayFeaturesScanFeatureCellObjReads[] = { 48, 49, 264, 269, 270, 271, 272, 275, 462, 463, 486, 487, 488, 490, 491, 494, 501, 507, 509, 510, 511 };
-static const unsigned short kReplayFeaturesScanFeatureCellObjWrites[] = { 269, 270, 271, 272, 275, 490, 491, 494, 495, 496, 497, 501, 502, 503, 504, 506, 509, 510, 511 };
+static const unsigned short kReplayFeaturesScanFeatureCellObjReads[] = { 48, 49, 268, 273, 274, 275, 276, 279, 466, 467, 490, 491, 492, 494, 495, 498, 505, 511, 513, 514, 515 };
+static const unsigned short kReplayFeaturesScanFeatureCellObjWrites[] = { 273, 274, 275, 276, 279, 494, 495, 498, 499, 500, 501, 505, 506, 507, 508, 510, 513, 514, 515 };
 static const unsigned short kReplayFeaturesFirstFeatureSpotAllOf[] = { ROK_POOL };
-static const unsigned short kReplayFeaturesFirstFeatureSpotObjReads[] = { 509 };
+static const unsigned short kReplayFeaturesFirstFeatureSpotObjReads[] = { 513 };
 static const unsigned short kReplayFeaturesUpdateFeatureSpotAllOf[] = { ROK_CELL, ROK_FEATURE, ROK_SPOT, ROK_POOL };
 static const unsigned char kReplayFeaturesUpdateFeatureSpotReads[] = { 0, 1, 2, 5, 7, 17, 28, 91, 92, 93 };
 static const unsigned char kReplayFeaturesUpdateFeatureSpotWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayFeaturesUpdateFeatureSpotObjReads[] = { 48, 49, 266, 269, 270, 271, 272, 275, 445, 446, 447, 448, 459, 462, 463, 468, 469, 476, 477, 481, 482, 483, 485, 488, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 503, 504, 505, 506, 507, 509, 510, 511, 1022 };
-static const unsigned short kReplayFeaturesUpdateFeatureSpotObjWrites[] = { 269, 270, 271, 272, 275, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 509, 510, 511 };
+static const unsigned short kReplayFeaturesUpdateFeatureSpotObjReads[] = { 48, 49, 270, 273, 274, 275, 276, 279, 449, 450, 451, 452, 463, 466, 467, 472, 473, 480, 481, 485, 486, 487, 489, 492, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 507, 508, 509, 510, 511, 513, 514, 515, 1026 };
+static const unsigned short kReplayFeaturesUpdateFeatureSpotObjWrites[] = { 273, 274, 275, 276, 279, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 513, 514, 515 };
 static const unsigned short kReplayFeaturesFindFeatureAtPosAllOf[] = { ROK_CELL, ROK_FEATURE };
 static const unsigned char kReplayFeaturesFindFeatureAtPosReads[] = { 1, 2 };
-static const unsigned short kReplayFeaturesFindFeatureAtPosObjReads[] = { 48, 49, 269, 270, 271, 462 };
+static const unsigned short kReplayFeaturesFindFeatureAtPosObjReads[] = { 48, 49, 273, 274, 275, 466 };
 static const unsigned char kReplayAiApplyReads[] = { 0, 15, 39, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 91, 92, 93 };
 static const unsigned char kReplayAiApplyWrites[] = { 76, 91, 92, 93 };
-static const unsigned short kReplayAiApplyObjReads[] = { 0, 22, 36, 37, 105, 106, 115, 154, 426, 427, 428, 429, 765 };
-static const unsigned short kReplayAiApplyObjWrites[] = { 115, 427, 765, 770 };
+static const unsigned short kReplayAiApplyObjReads[] = { 0, 22, 36, 37, 105, 106, 115, 154, 430, 431, 432, 433, 769 };
+static const unsigned short kReplayAiApplyObjWrites[] = { 115, 431, 769, 774 };
 static const unsigned short kReplayAiDumpPlayerAIAllOf[] = { ROK_UNITDEF };
 static const unsigned char kReplayAiDumpPlayerAIReads[] = { 0, 15, 39, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86 };
-static const unsigned short kReplayAiDumpPlayerAIObjReads[] = { 22, 38, 160, 166, 425, 426, 428 };
+static const unsigned short kReplayAiDumpPlayerAIObjReads[] = { 22, 38, 160, 166, 429, 430, 432 };
 static const unsigned short kReplayAiDumpPlayerAIObjWrites[] = { 38, 160, 166 };
 static const unsigned short kReplayAiCreatePlayerAIAllOf[] = { ROK_UNITDEF };
 static const unsigned char kReplayAiCreatePlayerAIReads[] = { 4, 13, 39, 43, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86 };
-static const unsigned short kReplayAiCreatePlayerAIObjReads[] = { 23, 123, 127, 132, 143, 147, 148, 149, 150, 152, 154, 165, 170, 171, 173, 218, 221, 226, 423, 425, 431, 435 };
-static const unsigned short kReplayAiCreatePlayerAIObjWrites[] = { 425, 435 };
+static const unsigned short kReplayAiCreatePlayerAIObjReads[] = { 23, 123, 127, 132, 143, 147, 148, 149, 150, 152, 154, 165, 170, 171, 173, 218, 221, 226, 427, 429, 435, 439, 1036, 1039 };
+static const unsigned short kReplayAiCreatePlayerAIObjWrites[] = { 429, 439 };
 static const unsigned char kReplayAiDestroyPlayerAIReads[] = { 77, 78, 79, 80, 81, 82, 83, 84, 85, 86 };
 static const unsigned char kReplayAiDestroyPlayerAIWrites[] = { 77, 78, 79, 80, 81, 82, 83, 84, 85, 86 };
 static const unsigned short kReplayAiUpdatePlayerAIAllOf[] = { ROK_UNIT, ROK_UNITDEF };
 static const unsigned char kReplayAiUpdatePlayerAIReads[] = { 0, 4, 13, 26, 39, 43, 44, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 91, 92, 93 };
 static const unsigned char kReplayAiUpdatePlayerAIWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayAiUpdatePlayerAIObjReads[] = { 23, 25, 35, 53, 97, 104, 105, 106, 123, 127, 132, 143, 147, 148, 149, 150, 152, 154, 165, 170, 171, 173, 218, 221, 226, 423, 424, 425, 430, 431, 435, 436 };
-static const unsigned short kReplayAiUpdatePlayerAIObjWrites[] = { 423, 424, 425, 430, 432, 435 };
+static const unsigned short kReplayAiUpdatePlayerAIObjReads[] = { 23, 25, 35, 53, 97, 104, 105, 106, 123, 127, 132, 143, 147, 148, 149, 150, 152, 154, 165, 170, 171, 173, 218, 221, 226, 427, 428, 429, 434, 435, 439, 440, 1036, 1039 };
+static const unsigned short kReplayAiUpdatePlayerAIObjWrites[] = { 427, 428, 429, 434, 436, 439 };
 static const unsigned short kReplayAiRebuildFeatureCellsAllOf[] = { ROK_CELL, ROK_FEATURE };
 static const unsigned char kReplayAiRebuildFeatureCellsReads[] = { 1, 2, 19, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86 };
-static const unsigned short kReplayAiRebuildFeatureCellsObjReads[] = { 269, 422, 480, 488 };
-static const unsigned short kReplayAiRebuildFeatureCellsObjWrites[] = { 422 };
+static const unsigned short kReplayAiRebuildFeatureCellsObjReads[] = { 273, 426, 484, 492 };
+static const unsigned short kReplayAiRebuildFeatureCellsObjWrites[] = { 426 };
 static const unsigned short kReplayAiCreateSquadsObjReads[] = { 37 };
-static const unsigned short kReplayAiCreateSquadsObjWrites[] = { 37, 761, 762, 763, 764 };
-static const unsigned short kReplayAiFreeSquadsObjReads[] = { 37, 765 };
-static const unsigned short kReplayAiFreeSquadsObjWrites[] = { 37, 765 };
+static const unsigned short kReplayAiCreateSquadsObjWrites[] = { 37, 765, 766, 767, 768 };
+static const unsigned short kReplayAiFreeSquadsObjReads[] = { 37, 769 };
+static const unsigned short kReplayAiFreeSquadsObjWrites[] = { 37, 769 };
 static const unsigned short kReplayAiUpdateSquadsAllOf[] = { ROK_PLAYER, ROK_UNITDEF };
 static const unsigned char kReplayAiUpdateSquadsReads[] = { 0, 21, 31, 32, 39, 40, 41, 42, 74, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 91, 92, 93 };
 static const unsigned char kReplayAiUpdateSquadsWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayAiUpdateSquadsObjReads[] = { 0, 2, 3, 4, 5, 6, 7, 8, 9, 22, 25, 27, 28, 29, 33, 34, 35, 36, 37, 45, 48, 49, 53, 59, 66, 67, 79, 97, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 127, 132, 134, 135, 136, 137, 143, 150, 154, 163, 168, 169, 172, 209, 301, 402, 422, 423, 425, 426, 428, 430, 432, 433, 434, 435, 437, 438, 439, 440, 441, 442, 443, 761, 762, 765, 766, 768, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881, 922, 923, 924, 925 };
-static const unsigned short kReplayAiUpdateSquadsObjWrites[] = { 115, 422, 443, 765, 768, 772, 775, 781, 784, 789, 793, 797, 801, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 815, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881 };
-static const unsigned short kReplayAiCreateSquadManagerObjReads[] = { 35, 37, 766 };
-static const unsigned short kReplayAiCreateSquadManagerObjWrites[] = { 36, 766, 767, 768, 769, 770, 771, 772 };
-static const unsigned short kReplayAiFreeSquadManagerObjReads[] = { 36, 771 };
+static const unsigned short kReplayAiUpdateSquadsObjReads[] = { 0, 2, 3, 4, 5, 6, 7, 8, 9, 22, 25, 27, 28, 29, 33, 34, 35, 36, 37, 45, 48, 49, 53, 59, 66, 67, 79, 97, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 127, 132, 134, 135, 136, 137, 143, 150, 154, 163, 168, 169, 172, 209, 305, 406, 426, 427, 429, 430, 432, 434, 436, 437, 438, 439, 441, 442, 443, 444, 445, 446, 447, 765, 766, 769, 770, 772, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805, 806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885, 926, 927, 928, 929, 1027 };
+static const unsigned short kReplayAiUpdateSquadsObjWrites[] = { 115, 426, 447, 769, 772, 776, 779, 785, 788, 793, 797, 801, 805, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 819, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885 };
+static const unsigned short kReplayAiCreateSquadManagerObjReads[] = { 35, 37, 770 };
+static const unsigned short kReplayAiCreateSquadManagerObjWrites[] = { 36, 770, 771, 772, 773, 774, 775, 776 };
+static const unsigned short kReplayAiFreeSquadManagerObjReads[] = { 36, 775 };
 static const unsigned short kReplayAiFreeSquadManagerObjWrites[] = { 36 };
 static const unsigned char kReplayPathfindingRegionSizeReads[] = { 1, 2 };
 static const unsigned short kReplayPathfindingRegionSizeObjReads[] = { 48, 49 };
@@ -6144,37 +6231,40 @@ static const unsigned char kReplayPathfindingPollReads[] = { 1, 2, 94 };
 static const unsigned char kReplayPathfindingPollWrites[] = { 94 };
 static const unsigned short kReplayPathfindingPollObjReads[] = { 48, 49 };
 static const unsigned short kReplayWeaponsApplyAllOf[] = { ROK_PLAYER, ROK_CELL, ROK_PROJECTILE, ROK_FEATURE, ROK_SPOT, ROK_DEBRISPIECE, ROK_DEBRISVERTEX, ROK_DEBRISFACE, ROK_DEBRIS, ROK_EXPLODEDSLOT, ROK_GAFLISTS, ROK_GAFSOURCES };
-static const ReplayIdReach kReplayWeaponsApplyIdReach[] = { { 273, kReplayReachFields + 45, 30 }, { 274, kReplayReachFields + 45, 30 } };
+static const ReplayIdReach kReplayWeaponsApplyIdReach[] = { { 277, kReplayReachFields + 45, 30 }, { 278, kReplayReachFields + 45, 30 } };
 static const unsigned char kReplayWeaponsApplyReads[] = { 0, 1, 2, 16, 17, 18, 28, 29, 30, 54, 91, 92, 93 };
 static const unsigned char kReplayWeaponsApplyWrites[] = { 30, 54, 91, 92, 93 };
-static const unsigned short kReplayWeaponsApplyObjReads[] = { 0, 20, 22, 45, 48, 49, 50, 51, 52, 54, 57, 58, 59, 61, 62, 64, 65, 66, 67, 74, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 97, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 145, 147, 148, 150, 157, 158, 159, 160, 164, 165, 174, 175, 176, 177, 188, 209, 218, 222, 223, 226, 227, 230, 232, 234, 235, 237, 238, 241, 242, 243, 244, 259, 264, 265, 267, 269, 270, 271, 272, 273, 274, 275, 287, 288, 289, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 459, 495, 496, 497, 512, 520, 572, 719, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 915, 919, 920, 921, 922, 923, 924, 925, 931 };
-static const unsigned short kReplayWeaponsApplyObjWrites[] = { 59, 66, 67, 80, 83, 84, 85, 88, 89, 90, 93, 94, 112, 113, 114, 160, 244, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 459, 572, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893 };
+static const unsigned short kReplayWeaponsApplyObjReads[] = { 0, 20, 22, 45, 48, 49, 50, 51, 52, 54, 57, 58, 59, 61, 62, 64, 65, 66, 67, 74, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 97, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 145, 147, 148, 150, 157, 158, 159, 160, 164, 165, 174, 175, 176, 177, 188, 209, 218, 222, 223, 226, 227, 230, 232, 234, 235, 237, 238, 241, 242, 243, 248, 263, 268, 269, 271, 273, 274, 275, 276, 277, 278, 279, 291, 292, 293, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 463, 499, 500, 501, 516, 524, 576, 723, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 919, 923, 924, 925, 926, 927, 928, 929, 935, 1027, 1036, 1040, 1041, 1044, 1047, 1049, 1051, 1052, 1054, 1055, 1058, 1059, 1060 };
+static const unsigned short kReplayWeaponsApplyObjWrites[] = { 59, 66, 67, 80, 83, 84, 85, 88, 89, 90, 93, 94, 112, 113, 114, 160, 248, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 463, 576, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890, 891, 892, 893, 894, 895, 896, 897 };
 static const unsigned short kReplayWeaponsUpdateProjectilesAllOf[] = { ROK_PLAYER, ROK_CELL, ROK_PROJECTILE, ROK_FEATURE, ROK_SPOT, ROK_DEBRIS, ROK_GAFLISTS };
-static const ReplayIdReach kReplayWeaponsUpdateProjectilesIdReach[] = { { 273, kReplayReachFields + 45, 30 }, { 274, kReplayReachFields + 45, 30 } };
+static const ReplayIdReach kReplayWeaponsUpdateProjectilesIdReach[] = { { 277, kReplayReachFields + 45, 30 }, { 278, kReplayReachFields + 45, 30 } };
 static const unsigned char kReplayWeaponsUpdateProjectilesReads[] = { 0, 1, 2, 5, 6, 7, 17, 18, 19, 28, 29, 30, 54, 91, 92, 93 };
 static const unsigned char kReplayWeaponsUpdateProjectilesWrites[] = { 30, 54, 91, 92, 93 };
-static const unsigned short kReplayWeaponsUpdateProjectilesObjReads[] = { 0, 22, 45, 48, 49, 50, 52, 54, 66, 74, 97, 103, 105, 106, 107, 109, 110, 111, 112, 113, 145, 150, 159, 160, 164, 174, 175, 176, 177, 188, 209, 210, 211, 219, 223, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 264, 265, 267, 268, 269, 270, 271, 272, 273, 274, 275, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 459, 484, 495, 496, 497, 719, 856, 857, 858, 859, 860, 861, 894, 895, 896, 897, 931 };
-static const unsigned short kReplayWeaponsUpdateProjectilesObjWrites[] = { 160, 244, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 459, 842, 843, 844, 854, 855, 856, 857, 858, 859, 860, 861 };
+static const unsigned short kReplayWeaponsUpdateProjectilesObjReads[] = { 0, 22, 45, 48, 49, 50, 52, 54, 66, 74, 97, 103, 105, 106, 107, 109, 110, 111, 112, 113, 145, 150, 159, 160, 164, 174, 175, 176, 177, 188, 209, 210, 211, 219, 223, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 248, 268, 269, 271, 272, 273, 274, 275, 276, 277, 278, 279, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 463, 488, 499, 500, 501, 723, 860, 861, 862, 863, 864, 865, 898, 899, 900, 901, 935, 1027, 1028, 1029, 1037, 1041, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1058, 1059, 1060 };
+static const unsigned short kReplayWeaponsUpdateProjectilesObjWrites[] = { 160, 248, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 463, 846, 847, 848, 858, 859, 860, 861, 862, 863, 864, 865 };
 static const unsigned short kReplayWeaponsUpdateExplosionsAllOf[] = { ROK_DEBRISPIECE, ROK_DEBRIS, ROK_EXPLODEDSLOT, ROK_GAFSRC1, ROK_GAFSRC2, ROK_GAFSRC3, ROK_GAFLISTS };
 static const unsigned char kReplayWeaponsUpdateExplosionsReads[] = { 17, 28, 54 };
 static const unsigned char kReplayWeaponsUpdateExplosionsWrites[] = { 54 };
-static const unsigned short kReplayWeaponsUpdateExplosionsObjReads[] = { 459, 841, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 884, 885, 886, 887, 888, 889, 890, 892, 893, 894, 895, 896, 897 };
-static const unsigned short kReplayWeaponsUpdateExplosionsObjWrites[] = { 459, 841, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 887, 888, 889, 890 };
+static const unsigned short kReplayWeaponsUpdateExplosionsObjReads[] = { 463, 845, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 888, 889, 890, 891, 892, 893, 894, 896, 897, 898, 899, 900, 901 };
+static const unsigned short kReplayWeaponsUpdateExplosionsObjWrites[] = { 463, 845, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 891, 892, 893, 894 };
 static const unsigned short kReplayWeaponsUpdateUnitWeaponsAllOf[] = { ROK_PROJECTILE, ROK_WEAPONFIRE };
 static const unsigned char kReplayWeaponsUpdateUnitWeaponsReads[] = { 0, 16, 17, 28, 30, 91, 92, 93 };
 static const unsigned char kReplayWeaponsUpdateUnitWeaponsWrites[] = { 30, 91, 92, 93 };
-static const unsigned short kReplayWeaponsUpdateUnitWeaponsObjReads[] = { 33, 34, 50, 52, 54, 56, 57, 58, 59, 61, 62, 64, 65, 66, 67, 74, 75, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 97, 103, 105, 107, 108, 109, 110, 111, 112, 113, 114, 146, 164, 209, 210, 211, 212, 213, 214, 215, 216, 217, 219, 220, 221, 222, 223, 224, 225, 291, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 572, 573 };
-static const unsigned short kReplayWeaponsUpdateUnitWeaponsObjWrites[] = { 59, 67, 80, 81, 82, 83, 85, 86, 87, 88, 90, 91, 92, 93, 114, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 572, 842, 843, 844 };
+static const unsigned short kReplayWeaponsUpdateUnitWeaponsObjReads[] = { 33, 34, 50, 52, 54, 56, 57, 58, 59, 61, 62, 64, 65, 66, 67, 74, 75, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 97, 103, 105, 107, 108, 109, 110, 111, 112, 113, 114, 146, 164, 209, 210, 211, 212, 213, 214, 215, 216, 217, 219, 220, 221, 222, 223, 224, 225, 295, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 576, 577, 1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1035, 1037, 1038, 1039, 1040, 1041, 1042, 1043 };
+static const unsigned short kReplayWeaponsUpdateUnitWeaponsObjWrites[] = { 59, 67, 80, 81, 82, 83, 85, 86, 87, 88, 90, 91, 92, 93, 114, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 576, 846, 847, 848 };
 static const unsigned short kReplayWeaponsFindWeaponByNameAllOf[] = { ROK_WEAPONNAME };
-static const unsigned short kReplayWeaponsFindWeaponByNameObjReads[] = { 755 };
+static const unsigned short kReplayWeaponsFindWeaponByNameObjReads[] = { 759 };
 static const unsigned short kReplayWeaponsGetWeaponRangeObjReads[] = { 66, 112, 113, 221 };
 static const unsigned char kReplayWeaponsWeaponCanReachUnitReads[] = { 17, 28 };
-static const unsigned short kReplayWeaponsWeaponCanReachUnitObjReads[] = { 66, 97, 105, 109, 110, 111, 112, 113, 146, 150, 209, 210, 217, 221 };
+static const unsigned short kReplayWeaponsWeaponCanReachUnitObjReads[] = { 66, 97, 105, 109, 110, 111, 112, 113, 146, 150, 209, 210, 217, 221, 1027, 1028, 1035, 1039 };
 static const unsigned short kReplayWeaponsFindTargetableProjectileAllOf[] = { ROK_PROJECTILE };
 static const unsigned char kReplayWeaponsFindTargetableProjectileReads[] = { 30 };
-static const unsigned short kReplayWeaponsFindTargetableProjectileObjReads[] = { 66, 83, 88, 93, 107, 109, 111, 112, 113, 209, 214, 306, 307, 317, 319, 326 };
+static const unsigned short kReplayWeaponsFindTargetableProjectileObjReads[] = { 66, 83, 88, 93, 107, 109, 111, 112, 113, 209, 214, 310, 311, 321, 323, 330, 1027, 1032 };
 static const unsigned char kReplayWeaponsWeaponCanReachPosReads[] = { 17, 28 };
-static const unsigned short kReplayWeaponsWeaponCanReachPosObjReads[] = { 66, 105, 112, 113, 146, 209, 210, 217, 221 };
+static const unsigned short kReplayWeaponsWeaponCanReachPosObjReads[] = { 66, 105, 112, 113, 146, 209, 210, 217, 221, 1027, 1028, 1035, 1039 };
+static const unsigned short kReplayWeaponsLoadWeaponTypesAllOf[] = { ROK_WEAPONFIRE, ROK_WEAPONHIT, ROK_WEAPONNAME, ROK_WEAPONLOAD };
+static const unsigned short kReplayWeaponsLoadWeaponTypesObjReads[] = { 209, 218, 243, 247, 248, 759, 898, 899, 900, 901, 935, 1027, 1036, 1060, 1064 };
+static const unsigned short kReplayWeaponsLoadWeaponTypesObjWrites[] = { 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 577, 723, 724, 759, 898, 899, 900, 901, 935, 1027, 1028, 1029, 1030, 1031, 1032, 1033, 1034, 1035, 1036, 1037, 1038, 1039, 1040, 1041, 1042, 1043, 1044, 1045, 1046, 1047, 1048, 1049, 1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1058, 1059, 1060, 1061, 1062, 1063, 1064 };
 static const unsigned char kReplayTargetingApplyReads[] = { 26 };
 static const unsigned short kReplayTargetingApplyObjReads[] = { 52, 55, 57, 58, 59, 61, 62, 64, 65, 66, 67, 112, 113, 114 };
 static const unsigned short kReplayTargetingApplyObjWrites[] = { 55, 57, 58, 61, 62, 64, 65 };
@@ -6182,14 +6272,14 @@ static const unsigned char kReplayTargetingGetWeaponTargetUnitReads[] = { 26 };
 static const unsigned short kReplayTargetingGetWeaponTargetUnitObjReads[] = { 57, 58, 59, 61, 62, 64, 65, 66, 67, 112, 113, 114 };
 static const unsigned short kReplayTargetingGetWeaponTargetUnitObjWrites[] = { 57, 58, 61, 62, 64, 65 };
 static const unsigned char kReplayTargetingGetWeaponTargetPosReads[] = { 17, 26 };
-static const unsigned short kReplayTargetingGetWeaponTargetPosObjReads[] = { 53, 54, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 108, 109, 110, 111, 112, 113, 114, 209, 210, 287, 288, 289 };
+static const unsigned short kReplayTargetingGetWeaponTargetPosObjReads[] = { 53, 54, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 108, 109, 110, 111, 112, 113, 114, 209, 210, 291, 292, 293, 1027, 1028 };
 static const unsigned short kReplayTargetingGetWeaponTargetPosObjWrites[] = { 57, 58, 61, 62, 64, 65 };
 static const unsigned char kReplayTargetingFindWeaponTargetReads[] = { 18, 26, 91, 92, 93 };
 static const unsigned char kReplayTargetingFindWeaponTargetWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayTargetingFindWeaponTargetObjReads[] = { 0, 22, 45, 53, 66, 97, 105, 106, 107, 109, 110, 111, 112, 113, 133, 134, 135, 136, 150, 162, 209, 301 };
+static const unsigned short kReplayTargetingFindWeaponTargetObjReads[] = { 0, 22, 45, 53, 66, 97, 105, 106, 107, 109, 110, 111, 112, 113, 133, 134, 135, 136, 150, 162, 209, 305 };
 static const unsigned char kReplayTargetingFindBestTargetIfFireAtWillReads[] = { 18, 26, 91, 92, 93 };
 static const unsigned char kReplayTargetingFindBestTargetIfFireAtWillWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayTargetingFindBestTargetIfFireAtWillObjReads[] = { 0, 22, 45, 53, 66, 97, 105, 106, 107, 109, 110, 111, 112, 113, 133, 134, 135, 136, 150, 162, 209, 301 };
+static const unsigned short kReplayTargetingFindBestTargetIfFireAtWillObjReads[] = { 0, 22, 45, 53, 66, 97, 105, 106, 107, 109, 110, 111, 112, 113, 133, 134, 135, 136, 150, 162, 209, 305 };
 static const unsigned char kReplayTargetingChooseWeaponReads[] = { 26 };
 static const unsigned short kReplayTargetingChooseWeaponObjReads[] = { 59, 67, 114 };
 static const unsigned char kReplayTargetingSavedTargetPairReads[] = { 26 };
@@ -6198,44 +6288,44 @@ static const unsigned short kReplayTargetingSavedTargetPairObjWrites[] = { 57, 5
 static const unsigned short kReplayLosRadarApplyAllOf[] = { ROK_PLAYER, ROK_UNIT, ROK_CELL, ROK_PROJECTILE, ROK_EYE };
 static const unsigned char kReplayLosRadarApplyReads[] = { 0, 1, 2, 16, 17, 18, 20, 21, 22, 26, 30, 34, 44, 46, 48, 49, 50, 51, 52, 53, 88, 94 };
 static const unsigned char kReplayLosRadarApplyWrites[] = { 20, 21, 46, 48, 88, 94 };
-static const unsigned short kReplayLosRadarApplyObjReads[] = { 0, 20, 22, 26, 27, 28, 29, 35, 45, 48, 49, 52, 53, 57, 58, 59, 61, 62, 64, 65, 66, 67, 83, 88, 93, 97, 102, 105, 106, 107, 109, 110, 111, 112, 113, 114, 146, 150, 154, 162, 171, 173, 192, 193, 209, 214, 253, 259, 263, 266, 267, 268, 304, 306, 307, 308, 309, 310, 444, 445, 446, 447, 448, 449, 450, 451, 826, 827, 828, 829, 830, 831, 832, 833, 834, 836 };
-static const unsigned short kReplayLosRadarApplyObjWrites[] = { 27, 57, 58, 61, 62, 64, 65, 253, 267, 268, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836 };
+static const unsigned short kReplayLosRadarApplyObjReads[] = { 0, 20, 22, 26, 27, 28, 29, 35, 45, 48, 49, 52, 53, 57, 58, 59, 61, 62, 64, 65, 66, 67, 83, 88, 93, 97, 102, 105, 106, 107, 109, 110, 111, 112, 113, 114, 146, 150, 154, 162, 171, 173, 192, 193, 209, 214, 257, 263, 267, 270, 271, 272, 308, 310, 311, 312, 313, 314, 448, 449, 450, 451, 452, 453, 454, 455, 830, 831, 832, 833, 834, 835, 836, 837, 838, 840, 1027, 1032 };
+static const unsigned short kReplayLosRadarApplyObjWrites[] = { 27, 57, 58, 61, 62, 64, 65, 257, 271, 272, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839, 840 };
 static const unsigned short kReplayLosRadarGetMapCellAllOf[] = { ROK_CELL };
 static const unsigned char kReplayLosRadarGetMapCellReads[] = { 1, 2, 94 };
 static const unsigned char kReplayLosRadarGetMapCellWrites[] = { 94 };
-static const unsigned short kReplayLosRadarGetMapCellObjReads[] = { 263, 266, 267, 268 };
+static const unsigned short kReplayLosRadarGetMapCellObjReads[] = { 267, 270, 271, 272 };
 static const unsigned short kReplayLosRadarGetMapCellAtPositionAllOf[] = { ROK_CELL };
 static const unsigned char kReplayLosRadarGetMapCellAtPositionReads[] = { 1, 2, 94 };
 static const unsigned char kReplayLosRadarGetMapCellAtPositionWrites[] = { 94 };
-static const unsigned short kReplayLosRadarGetMapCellAtPositionObjReads[] = { 263, 266, 267, 268 };
+static const unsigned short kReplayLosRadarGetMapCellAtPositionObjReads[] = { 267, 270, 271, 272 };
 static const unsigned short kReplayLosRadarGetOriginCellAtPositionAllOf[] = { ROK_CELL };
 static const unsigned char kReplayLosRadarGetOriginCellAtPositionReads[] = { 1, 2, 94 };
 static const unsigned char kReplayLosRadarGetOriginCellAtPositionWrites[] = { 94 };
-static const unsigned short kReplayLosRadarGetOriginCellAtPositionObjReads[] = { 263, 266, 267, 268, 269, 270, 271 };
+static const unsigned short kReplayLosRadarGetOriginCellAtPositionObjReads[] = { 267, 270, 271, 272, 273, 274, 275 };
 static const unsigned char kReplayLosRadarClampWorldPosToTerrainReads[] = { 17, 31, 32, 94 };
 static const unsigned char kReplayLosRadarClampWorldPosToTerrainWrites[] = { 94 };
-static const unsigned short kReplayLosRadarClampWorldPosToTerrainObjReads[] = { 110, 833, 836 };
-static const unsigned short kReplayLosRadarClampWorldPosToTerrainObjWrites[] = { 842, 843, 844 };
+static const unsigned short kReplayLosRadarClampWorldPosToTerrainObjReads[] = { 110, 837, 840 };
+static const unsigned short kReplayLosRadarClampWorldPosToTerrainObjWrites[] = { 846, 847, 848 };
 static const unsigned char kReplayLosRadarIsUnitVisibleToPlayerReads[] = { 1, 2, 17, 20, 21, 22, 94 };
 static const unsigned char kReplayLosRadarIsUnitVisibleToPlayerWrites[] = { 94 };
 static const unsigned short kReplayLosRadarIsUnitVisibleToPlayerObjReads[] = { 27, 28, 29, 45, 97, 105, 106, 159, 174, 175, 178, 189, 190 };
 static const unsigned short kReplayLosRadarSoundHeardMaskAllOf[] = { ROK_PLAYER, ROK_CELL };
 static const unsigned char kReplayLosRadarSoundHeardMaskReads[] = { 1, 2, 20, 21, 94 };
 static const unsigned char kReplayLosRadarSoundHeardMaskWrites[] = { 94 };
-static const unsigned short kReplayLosRadarSoundHeardMaskObjReads[] = { 26, 27, 28, 29, 263, 266, 267, 268 };
+static const unsigned short kReplayLosRadarSoundHeardMaskObjReads[] = { 26, 27, 28, 29, 267, 270, 271, 272 };
 static const unsigned char kReplayLosRadarUpdateUnitLineOfSightReads[] = { 1, 2, 17, 20, 21, 22, 34, 48, 49, 50, 51, 52, 53, 88, 94 };
 static const unsigned char kReplayLosRadarUpdateUnitLineOfSightWrites[] = { 20, 21, 48, 88, 94 };
-static const unsigned short kReplayLosRadarUpdateUnitLineOfSightObjReads[] = { 26, 27, 28, 29, 35, 105, 106, 109, 110, 111, 146, 162, 444, 445, 446, 447, 448, 449, 450, 451, 826, 828, 829, 830, 832, 833, 834, 836 };
-static const unsigned short kReplayLosRadarUpdateUnitLineOfSightObjWrites[] = { 27, 836 };
+static const unsigned short kReplayLosRadarUpdateUnitLineOfSightObjReads[] = { 26, 27, 28, 29, 35, 105, 106, 109, 110, 111, 146, 162, 448, 449, 450, 451, 452, 453, 454, 455, 830, 832, 833, 834, 836, 837, 838, 840 };
+static const unsigned short kReplayLosRadarUpdateUnitLineOfSightObjWrites[] = { 27, 840 };
 static const unsigned short kReplayLosRadarRecordRadarUnitsAllOf[] = { ROK_PLAYER, ROK_UNIT, ROK_PROJECTILE };
 static const unsigned char kReplayLosRadarRecordRadarUnitsReads[] = { 1, 2, 18, 20, 21, 22, 26, 30, 44, 94 };
 static const unsigned char kReplayLosRadarRecordRadarUnitsWrites[] = { 94 };
-static const unsigned short kReplayLosRadarRecordRadarUnitsObjReads[] = { 20, 26, 27, 28, 29, 45, 52, 53, 57, 58, 59, 61, 62, 64, 65, 66, 67, 83, 88, 93, 97, 102, 105, 107, 109, 110, 111, 112, 113, 114, 150, 154, 171, 173, 192, 193, 209, 214, 259, 304, 306, 307, 308, 309, 310 };
+static const unsigned short kReplayLosRadarRecordRadarUnitsObjReads[] = { 20, 26, 27, 28, 29, 45, 52, 53, 57, 58, 59, 61, 62, 64, 65, 66, 67, 83, 88, 93, 97, 102, 105, 107, 109, 110, 111, 112, 113, 114, 150, 154, 171, 173, 192, 193, 209, 214, 263, 308, 310, 311, 312, 313, 314, 1027, 1032 };
 static const unsigned short kReplayLosRadarRecordRadarUnitsObjWrites[] = { 57, 58, 61, 62, 64, 65 };
 static const unsigned short kReplayLosRadarUpdateSensorRadarAndCloakAllOf[] = { ROK_PLAYER, ROK_UNIT };
 static const unsigned char kReplayLosRadarUpdateSensorRadarAndCloakReads[] = { 0, 1, 2, 17, 20, 21, 22, 26, 44, 47, 89, 94 };
 static const unsigned char kReplayLosRadarUpdateSensorRadarAndCloakWrites[] = { 94 };
-static const unsigned short kReplayLosRadarUpdateSensorRadarAndCloakObjReads[] = { 0, 2, 3, 20, 22, 25, 27, 28, 29, 35, 45, 46, 53, 97, 105, 106, 107, 109, 110, 111, 150, 154, 159, 171, 173, 191, 192, 193, 253, 255, 898, 902 };
+static const unsigned short kReplayLosRadarUpdateSensorRadarAndCloakObjReads[] = { 0, 2, 3, 20, 22, 25, 27, 28, 29, 35, 45, 46, 53, 97, 105, 106, 107, 109, 110, 111, 150, 154, 159, 171, 173, 191, 192, 193, 257, 259, 902, 906 };
 static const unsigned short kReplayLosRadarUpdateSensorRadarAndCloakObjWrites[] = { 97 };
 static const unsigned short kReplayLosRadarRecordRadarMappedAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayLosRadarRecordRadarMappedReads[] = { 1, 2, 20, 22, 48, 94 };
@@ -6244,78 +6334,78 @@ static const unsigned short kReplayLosRadarRecordRadarMappedObjReads[] = { 26, 2
 static const unsigned short kReplayLosRadarExpireEyeballsAllOf[] = { ROK_EYE };
 static const unsigned char kReplayLosRadarExpireEyeballsReads[] = { 0, 1, 2, 21, 22, 34, 46, 48, 49, 50, 51, 52, 53, 88, 94 };
 static const unsigned char kReplayLosRadarExpireEyeballsWrites[] = { 21, 46, 48, 88, 94 };
-static const unsigned short kReplayLosRadarExpireEyeballsObjReads[] = { 26, 27, 28, 29, 35, 110, 445, 446, 449, 450, 451, 826, 828, 830, 833, 835, 836 };
+static const unsigned short kReplayLosRadarExpireEyeballsObjReads[] = { 26, 27, 28, 29, 35, 110, 449, 450, 453, 454, 455, 830, 832, 834, 837, 839, 840 };
 static const unsigned short kReplayLosRadarExpireEyeballsObjWrites[] = { 27 };
 static const unsigned char kReplayLosRadarGetVisibleEnemiesInRadiusReads[] = { 89, 94 };
 static const unsigned char kReplayLosRadarGetVisibleEnemiesInRadiusWrites[] = { 94 };
-static const unsigned short kReplayLosRadarGetVisibleEnemiesInRadiusObjReads[] = { 97, 109, 111, 898, 901, 902, 903 };
+static const unsigned short kReplayLosRadarGetVisibleEnemiesInRadiusObjReads[] = { 97, 109, 111, 902, 905, 906, 907 };
 static const unsigned char kReplayLosRadarHasReadyUnitInRangeReads[] = { 89, 94 };
 static const unsigned char kReplayLosRadarHasReadyUnitInRangeWrites[] = { 94 };
-static const unsigned short kReplayLosRadarHasReadyUnitInRangeObjReads[] = { 97, 898, 902 };
+static const unsigned short kReplayLosRadarHasReadyUnitInRangeObjReads[] = { 97, 902, 906 };
 static const unsigned char kReplayLosRadarIsPointVisibleReads[] = { 1, 2, 20, 22, 94 };
 static const unsigned char kReplayLosRadarIsPointVisibleWrites[] = { 94 };
 static const unsigned short kReplayLosRadarIsPointVisibleObjReads[] = { 28, 29 };
 static const unsigned char kReplayLosRadarGetSeenUnitsInRadiusReads[] = { 89, 94 };
 static const unsigned char kReplayLosRadarGetSeenUnitsInRadiusWrites[] = { 94 };
-static const unsigned short kReplayLosRadarGetSeenUnitsInRadiusObjReads[] = { 109, 111, 898, 902 };
+static const unsigned short kReplayLosRadarGetSeenUnitsInRadiusObjReads[] = { 109, 111, 902, 906 };
 static const unsigned char kReplayLosRadarCreateUnitIndexReads[] = { 89, 94 };
 static const unsigned char kReplayLosRadarCreateUnitIndexWrites[] = { 89, 94 };
-static const unsigned short kReplayLosRadarCreateUnitIndexObjReads[] = { 898, 902, 903 };
-static const unsigned short kReplayLosRadarCreateUnitIndexObjWrites[] = { 899, 900, 901, 902, 903 };
+static const unsigned short kReplayLosRadarCreateUnitIndexObjReads[] = { 902, 906, 907 };
+static const unsigned short kReplayLosRadarCreateUnitIndexObjWrites[] = { 903, 904, 905, 906, 907 };
 static const unsigned char kReplayLosRadarFreeUnitIndexReads[] = { 89, 94 };
 static const unsigned char kReplayLosRadarFreeUnitIndexWrites[] = { 94 };
-static const unsigned short kReplayLosRadarFreeUnitIndexObjReads[] = { 898, 902, 903 };
-static const unsigned short kReplayLosRadarFreeUnitIndexObjWrites[] = { 899 };
+static const unsigned short kReplayLosRadarFreeUnitIndexObjReads[] = { 902, 906, 907 };
+static const unsigned short kReplayLosRadarFreeUnitIndexObjWrites[] = { 903 };
 static const unsigned short kReplayLosRadarRefreshUnitIndexAllOf[] = { ROK_PLAYER, ROK_UNIT };
 static const unsigned char kReplayLosRadarRefreshUnitIndexReads[] = { 0, 1, 2, 17, 20, 21, 22, 26, 44, 89, 94 };
 static const unsigned char kReplayLosRadarRefreshUnitIndexWrites[] = { 94 };
-static const unsigned short kReplayLosRadarRefreshUnitIndexObjReads[] = { 25, 27, 28, 29, 35, 45, 97, 104, 105, 106, 150, 159, 174, 175, 178, 189, 190, 898, 899, 900, 902, 903 };
-static const unsigned short kReplayLosRadarRefreshUnitIndexObjWrites[] = { 900, 901, 902, 903 };
+static const unsigned short kReplayLosRadarRefreshUnitIndexObjReads[] = { 25, 27, 28, 29, 35, 45, 97, 104, 105, 106, 150, 159, 174, 175, 178, 189, 190, 902, 903, 904, 906, 907 };
+static const unsigned short kReplayLosRadarRefreshUnitIndexObjWrites[] = { 904, 905, 906, 907 };
 static const unsigned char kReplayLosRadarInitWrites[] = { 94 };
 static const unsigned char kReplayLosRadarShutdownReads[] = { 94 };
 static const unsigned short kReplayOrdersApplyAllOf[] = { ROK_PLAYER, ROK_UNITDEF, ROK_CELL, ROK_FEATURE, ROK_SPOT };
 static const unsigned char kReplayOrdersApplyReads[] = { 0, 1, 2, 17, 19, 20, 22, 23, 24, 27, 29, 41, 42, 44, 45, 87, 91, 92, 93 };
 static const unsigned char kReplayOrdersApplyWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayOrdersApplyObjReads[] = { 0, 6, 9, 22, 25, 27, 28, 29, 33, 34, 35, 45, 48, 49, 50, 52, 53, 54, 57, 58, 59, 61, 62, 64, 65, 66, 67, 69, 70, 71, 74, 76, 77, 78, 79, 83, 88, 93, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 133, 134, 135, 136, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 165, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 187, 188, 209, 215, 216, 221, 222, 269, 270, 271, 287, 291, 292, 320, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 418, 460, 462, 479, 480, 484, 488, 501, 817, 818, 819, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881, 922, 923, 924, 925 };
-static const unsigned short kReplayOrdersApplyObjWrites[] = { 79, 97, 116, 393, 394, 395, 396, 397, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881 };
+static const unsigned short kReplayOrdersApplyObjReads[] = { 0, 6, 9, 22, 25, 27, 28, 29, 33, 34, 35, 45, 48, 49, 50, 52, 53, 54, 57, 58, 59, 61, 62, 64, 65, 66, 67, 69, 70, 71, 74, 76, 77, 78, 79, 83, 88, 93, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 133, 134, 135, 136, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 165, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 187, 188, 209, 215, 216, 221, 222, 273, 274, 275, 291, 295, 296, 324, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 422, 464, 466, 483, 484, 488, 492, 505, 821, 822, 823, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885, 926, 927, 928, 929, 1027, 1033, 1034, 1039, 1040 };
+static const unsigned short kReplayOrdersApplyObjWrites[] = { 79, 97, 116, 397, 398, 399, 400, 401, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885 };
 static const unsigned short kReplayOrdersRunOrdersAllOf[] = { ROK_PLAYER, ROK_UNITDEF, ROK_CELL, ROK_FEATURE, ROK_SPOT };
 static const unsigned char kReplayOrdersRunOrdersReads[] = { 0, 1, 2, 17, 19, 20, 22, 23, 24, 27, 29, 41, 42, 44, 45, 87, 91, 92, 93 };
 static const unsigned char kReplayOrdersRunOrdersWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayOrdersRunOrdersObjReads[] = { 0, 6, 9, 22, 25, 27, 28, 29, 33, 34, 35, 45, 48, 49, 50, 52, 53, 54, 55, 57, 58, 59, 61, 62, 64, 65, 66, 67, 69, 70, 71, 74, 76, 77, 78, 79, 83, 88, 93, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 133, 134, 135, 136, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 165, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 209, 215, 216, 221, 222, 269, 270, 271, 287, 291, 292, 320, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 418, 460, 462, 479, 480, 484, 488, 501, 817, 818, 819, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881, 922, 923, 924, 925 };
-static const unsigned short kReplayOrdersRunOrdersObjWrites[] = { 79, 97, 116, 393, 394, 395, 396, 397, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881 };
+static const unsigned short kReplayOrdersRunOrdersObjReads[] = { 0, 6, 9, 22, 25, 27, 28, 29, 33, 34, 35, 45, 48, 49, 50, 52, 53, 54, 55, 57, 58, 59, 61, 62, 64, 65, 66, 67, 69, 70, 71, 74, 76, 77, 78, 79, 83, 88, 93, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 133, 134, 135, 136, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 165, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 209, 215, 216, 221, 222, 273, 274, 275, 291, 295, 296, 324, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 422, 464, 466, 483, 484, 488, 492, 505, 821, 822, 823, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885, 926, 927, 928, 929, 1027, 1033, 1034, 1039, 1040 };
+static const unsigned short kReplayOrdersRunOrdersObjWrites[] = { 79, 97, 116, 397, 398, 399, 400, 401, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885 };
 static const unsigned short kReplayOrdersRunSecondaryOrdersAllOf[] = { ROK_PLAYER, ROK_UNITDEF, ROK_CELL, ROK_FEATURE, ROK_SPOT };
 static const unsigned char kReplayOrdersRunSecondaryOrdersReads[] = { 0, 1, 2, 17, 19, 20, 22, 23, 24, 27, 29, 41, 42, 44, 45, 87, 91, 92, 93 };
 static const unsigned char kReplayOrdersRunSecondaryOrdersWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayOrdersRunSecondaryOrdersObjReads[] = { 0, 6, 9, 22, 25, 27, 28, 29, 33, 34, 35, 45, 48, 49, 50, 52, 53, 54, 57, 58, 59, 61, 62, 64, 65, 66, 67, 69, 70, 71, 74, 76, 77, 78, 79, 83, 88, 93, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 133, 134, 135, 136, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 165, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 187, 188, 209, 215, 216, 221, 222, 269, 270, 271, 287, 291, 292, 320, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 418, 460, 462, 479, 480, 484, 488, 501, 817, 818, 819, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881, 922, 923, 924, 925 };
-static const unsigned short kReplayOrdersRunSecondaryOrdersObjWrites[] = { 79, 97, 116, 393, 394, 395, 396, 397, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 842, 843, 844, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 879, 880, 881 };
-static const unsigned short kReplayOrdersGetOrderFlagsObjReads[] = { 79, 402 };
+static const unsigned short kReplayOrdersRunSecondaryOrdersObjReads[] = { 0, 6, 9, 22, 25, 27, 28, 29, 33, 34, 35, 45, 48, 49, 50, 52, 53, 54, 57, 58, 59, 61, 62, 64, 65, 66, 67, 69, 70, 71, 74, 76, 77, 78, 79, 83, 88, 93, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 133, 134, 135, 136, 137, 143, 146, 150, 151, 154, 155, 159, 162, 163, 164, 165, 169, 170, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 187, 188, 209, 215, 216, 221, 222, 273, 274, 275, 291, 295, 296, 324, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 422, 464, 466, 483, 484, 488, 492, 505, 821, 822, 823, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885, 926, 927, 928, 929, 1027, 1033, 1034, 1039, 1040 };
+static const unsigned short kReplayOrdersRunSecondaryOrdersObjWrites[] = { 79, 97, 116, 397, 398, 399, 400, 401, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 846, 847, 848, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 883, 884, 885 };
+static const unsigned short kReplayOrdersGetOrderFlagsObjReads[] = { 79, 406 };
 static const unsigned short kReplayOrdersGetOrderTypeAllOf[] = { ROK_FEATURE };
 static const unsigned char kReplayOrdersGetOrderTypeReads[] = { 1, 2, 17, 19, 20, 22, 23, 24, 29, 45 };
-static const unsigned short kReplayOrdersGetOrderTypeObjReads[] = { 25, 27, 28, 29, 35, 96, 97, 99, 103, 104, 105, 106, 107, 108, 110, 112, 113, 114, 150, 154, 159, 164, 165, 169, 209, 269, 270, 271, 488 };
+static const unsigned short kReplayOrdersGetOrderTypeObjReads[] = { 25, 27, 28, 29, 35, 96, 97, 99, 103, 104, 105, 106, 107, 108, 110, 112, 113, 114, 150, 154, 159, 164, 165, 169, 209, 273, 274, 275, 492, 1027 };
 static const unsigned short kReplayOrdersGetOrderTypeObjWrites[] = { 97 };
 static const unsigned short kReplayOrdersExpandGroupCommandAllOf[] = { ROK_FEATURE };
 static const unsigned char kReplayOrdersExpandGroupCommandReads[] = { 1, 2, 17, 19, 20, 22, 23, 24, 29, 44, 45, 87 };
-static const unsigned short kReplayOrdersExpandGroupCommandObjReads[] = { 25, 27, 28, 29, 35, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 150, 154, 159, 164, 165, 169, 209, 269, 270, 271, 418, 488 };
+static const unsigned short kReplayOrdersExpandGroupCommandObjReads[] = { 25, 27, 28, 29, 35, 96, 97, 99, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 150, 154, 159, 164, 165, 169, 209, 273, 274, 275, 422, 492, 1027 };
 static const unsigned short kReplayOrdersExpandGroupCommandObjWrites[] = { 97 };
 static const unsigned short kReplayUnitsApplyAllOf[] = { ROK_PLAYER, ROK_CELL, ROK_SIDEDEF };
 static const unsigned char kReplayUnitsApplyReads[] = { 0, 1, 2, 17, 21, 22, 29, 33, 55, 91, 92, 93 };
 static const unsigned char kReplayUnitsApplyWrites[] = { 55, 91, 92, 93 };
-static const unsigned short kReplayUnitsApplyObjReads[] = { 0, 1, 2, 3, 20, 21, 22, 23, 24, 35, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 83, 88, 93, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 115, 117, 118, 119, 120, 121, 122, 139, 144, 146, 150, 151, 152, 160, 162, 164, 170, 180, 202, 203, 204, 205, 206, 207, 208, 254, 255, 266, 291, 294, 320, 321, 481, 489, 515, 521, 817, 818, 819, 904, 1021, 1022 };
-static const unsigned short kReplayUnitsApplyObjWrites[] = { 21, 23, 24, 39, 40, 41, 42, 43, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 109, 110, 111, 115, 117, 118, 119, 120, 122, 320, 321, 515, 521, 817, 818 };
+static const unsigned short kReplayUnitsApplyObjReads[] = { 0, 1, 2, 3, 20, 21, 22, 23, 24, 35, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 83, 88, 93, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 115, 117, 118, 119, 120, 121, 122, 139, 144, 146, 150, 151, 152, 160, 162, 164, 170, 180, 202, 203, 204, 205, 206, 207, 208, 258, 259, 270, 295, 298, 324, 325, 485, 493, 519, 525, 821, 822, 823, 908, 1025, 1026 };
+static const unsigned short kReplayUnitsApplyObjWrites[] = { 21, 23, 24, 39, 40, 41, 42, 43, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 109, 110, 111, 115, 117, 118, 119, 120, 122, 324, 325, 519, 525, 821, 822 };
 static const unsigned short kReplayUnitsUpdateAllUnitsAllOf[] = { ROK_PLAYER, ROK_CELL, ROK_SIDEDEF };
 static const unsigned char kReplayUnitsUpdateAllUnitsReads[] = { 0, 1, 2, 8, 9, 11, 16, 17, 21, 22, 29, 33, 38, 55, 91, 92, 93 };
 static const unsigned char kReplayUnitsUpdateAllUnitsWrites[] = { 38, 55, 91, 92, 93 };
-static const unsigned short kReplayUnitsUpdateAllUnitsObjReads[] = { 0, 1, 2, 3, 20, 21, 22, 23, 24, 35, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 83, 88, 93, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 115, 117, 118, 119, 120, 121, 122, 139, 144, 146, 149, 150, 151, 152, 153, 160, 162, 164, 170, 180, 202, 203, 204, 205, 206, 207, 208, 254, 255, 266, 291, 294, 320, 321, 481, 489, 515, 521, 817, 818, 819, 904, 1021, 1022 };
-static const unsigned short kReplayUnitsUpdateAllUnitsObjWrites[] = { 21, 23, 24, 39, 40, 41, 42, 43, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 109, 110, 111, 115, 117, 118, 119, 120, 122, 320, 321, 515, 521, 817, 818 };
+static const unsigned short kReplayUnitsUpdateAllUnitsObjReads[] = { 0, 1, 2, 3, 20, 21, 22, 23, 24, 35, 39, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 83, 88, 93, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 115, 117, 118, 119, 120, 121, 122, 139, 144, 146, 149, 150, 151, 152, 153, 160, 162, 164, 170, 180, 202, 203, 204, 205, 206, 207, 208, 258, 259, 270, 295, 298, 324, 325, 485, 493, 519, 525, 821, 822, 823, 908, 1025, 1026 };
+static const unsigned short kReplayUnitsUpdateAllUnitsObjWrites[] = { 21, 23, 24, 39, 40, 41, 42, 43, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 69, 70, 72, 73, 74, 75, 76, 77, 78, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 109, 110, 111, 115, 117, 118, 119, 120, 122, 324, 325, 519, 525, 821, 822 };
 static const unsigned short kReplayUnitsKillUnitAllOf[] = { ROK_PLAYER, ROK_SIDEDEF };
 static const unsigned char kReplayUnitsKillUnitReads[] = { 1, 17, 21, 22, 29, 33 };
-static const unsigned short kReplayUnitsKillUnitObjReads[] = { 0, 1, 20, 21, 22, 23, 35, 39, 40, 41, 42, 43, 44, 48, 49, 50, 51, 52, 53, 54, 70, 72, 76, 77, 97, 98, 99, 101, 103, 104, 105, 106, 107, 108, 109, 110, 111, 117, 146, 150, 160, 162, 164, 170, 205, 208, 254, 255, 320, 321, 481, 489, 817, 818, 819, 904, 1022 };
-static const unsigned short kReplayUnitsKillUnitObjWrites[] = { 21, 23, 39, 40, 41, 42, 43, 50, 51, 53, 54, 70, 72, 76, 77, 97, 98, 99, 105, 117, 817, 818 };
+static const unsigned short kReplayUnitsKillUnitObjReads[] = { 0, 1, 20, 21, 22, 23, 35, 39, 40, 41, 42, 43, 44, 48, 49, 50, 51, 52, 53, 54, 70, 72, 76, 77, 97, 98, 99, 101, 103, 104, 105, 106, 107, 108, 109, 110, 111, 117, 146, 150, 160, 162, 164, 170, 205, 208, 258, 259, 324, 325, 485, 493, 821, 822, 823, 908, 1026 };
+static const unsigned short kReplayUnitsKillUnitObjWrites[] = { 21, 23, 39, 40, 41, 42, 43, 50, 51, 53, 54, 70, 72, 76, 77, 97, 98, 99, 105, 117, 821, 822 };
 static const unsigned short kReplayUnitsCreateUnitAllOf[] = { ROK_PLAYER, ROK_CELL };
 static const unsigned char kReplayUnitsCreateUnitReads[] = { 0, 1, 2, 17, 22, 91, 92, 93 };
 static const unsigned char kReplayUnitsCreateUnitWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayUnitsCreateUnitObjReads[] = { 0, 2, 3, 22, 23, 24, 35, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 69, 72, 76, 77, 78, 96, 97, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 117, 118, 119, 120, 121, 139, 144, 150, 164, 180, 202, 203, 204, 206, 207, 266, 291, 294, 320, 321, 515, 521, 818, 819, 1021 };
-static const unsigned short kReplayUnitsCreateUnitObjWrites[] = { 23, 24, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 69, 72, 76, 77, 78, 96, 97, 100, 101, 102, 103, 104, 105, 109, 110, 111, 118, 119, 120, 320, 321, 515, 521 };
+static const unsigned short kReplayUnitsCreateUnitObjReads[] = { 0, 2, 3, 22, 23, 24, 35, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 69, 72, 76, 77, 78, 96, 97, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 117, 118, 119, 120, 121, 139, 144, 150, 164, 180, 202, 203, 204, 206, 207, 270, 295, 298, 324, 325, 519, 525, 822, 823, 1025 };
+static const unsigned short kReplayUnitsCreateUnitObjWrites[] = { 23, 24, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 69, 72, 76, 77, 78, 96, 97, 100, 101, 102, 103, 104, 105, 109, 110, 111, 118, 119, 120, 324, 325, 519, 525 };
 static const unsigned short kReplayUnitsFindUnitTypeAllOf[] = { ROK_UNITDEF };
 static const unsigned char kReplayUnitsFindUnitTypeReads[] = { 39 };
 static const unsigned short kReplayUnitsFindUnitTypeObjReads[] = { 160 };
@@ -6324,16 +6414,16 @@ static const unsigned char kReplayUnitsFindUnitTypeIdReads[] = { 39 };
 static const unsigned short kReplayUnitsFindUnitTypeIdObjReads[] = { 160, 161 };
 static const unsigned char kReplayUnitsAddBuildProgressReads[] = { 55 };
 static const unsigned char kReplayUnitsAddBuildProgressWrites[] = { 55 };
-static const unsigned short kReplayUnitsAddBuildProgressObjReads[] = { 0, 22, 45, 51, 52, 55, 70, 72, 78, 97, 98, 99, 103, 104, 105, 106, 107, 117, 150, 151, 152, 164, 170, 521, 818, 819 };
-static const unsigned short kReplayUnitsAddBuildProgressObjWrites[] = { 45, 55, 70, 72, 78, 97, 98, 99, 103, 104, 521 };
+static const unsigned short kReplayUnitsAddBuildProgressObjReads[] = { 0, 22, 45, 51, 52, 55, 70, 72, 78, 97, 98, 99, 103, 104, 105, 106, 107, 117, 150, 151, 152, 164, 170, 525, 822, 823 };
+static const unsigned short kReplayUnitsAddBuildProgressObjWrites[] = { 45, 55, 70, 72, 78, 97, 98, 99, 103, 104, 525 };
 static const unsigned short kReplayUnitsAddRepairProgressObjReads[] = { 103, 105, 151, 152, 164 };
 static const unsigned char kReplayUnitsCanLoadReads[] = { 17 };
 static const unsigned short kReplayUnitsCanLoadObjReads[] = { 70, 97, 98, 99, 104, 105, 108, 143, 150, 154, 155, 156, 159, 163 };
 static const unsigned short kReplayUnitsCanReclaimObjReads[] = { 97, 105, 154 };
 static const unsigned char kReplayUnitsCanRepairReads[] = { 17 };
 static const unsigned short kReplayUnitsCanRepairObjReads[] = { 97, 103, 105, 110, 142, 146, 150, 154, 164 };
-static const unsigned short kReplayUnitsUnitRefUnlinkObjReads[] = { 117, 817, 818 };
-static const unsigned short kReplayUnitsUnitRefUnlinkObjWrites[] = { 117, 817, 818 };
+static const unsigned short kReplayUnitsUnitRefUnlinkObjReads[] = { 117, 821, 822 };
+static const unsigned short kReplayUnitsUnitRefUnlinkObjWrites[] = { 117, 821, 822 };
 static const unsigned char kReplayUnitsUpdateUnitHeadReads[] = { 8, 9, 11, 38 };
 static const unsigned char kReplayUnitsUpdateUnitHeadWrites[] = { 38 };
 static const unsigned short kReplayUnitsUpdateUnitHeadObjReads[] = { 105, 149 };
@@ -6342,47 +6432,47 @@ static const unsigned short kReplayUnitsUpdateUnitBodyObjReads[] = { 0, 22, 96, 
 static const unsigned short kReplayUnitsUpdateUnitBodyObjWrites[] = { 96, 97, 100, 101, 102 };
 static const unsigned short kReplayUnitsUpdateUnitTailAllOf[] = { ROK_PLAYER, ROK_CELL, ROK_SIDEDEF };
 static const unsigned char kReplayUnitsUpdateUnitTailReads[] = { 0, 1, 2, 17, 21, 22, 29, 33 };
-static const unsigned short kReplayUnitsUpdateUnitTailObjReads[] = { 0, 1, 20, 21, 22, 23, 35, 39, 40, 41, 42, 43, 44, 48, 49, 50, 51, 52, 53, 54, 70, 72, 76, 77, 78, 97, 98, 99, 101, 103, 104, 105, 106, 107, 108, 109, 110, 111, 117, 118, 121, 139, 146, 150, 160, 162, 164, 170, 180, 205, 208, 254, 255, 266, 291, 294, 320, 321, 481, 489, 817, 818, 819, 904, 1021, 1022 };
-static const unsigned short kReplayUnitsUpdateUnitTailObjWrites[] = { 21, 23, 39, 40, 41, 42, 43, 50, 51, 53, 54, 70, 72, 76, 77, 97, 98, 99, 105, 109, 110, 111, 117, 321, 817, 818 };
+static const unsigned short kReplayUnitsUpdateUnitTailObjReads[] = { 0, 1, 20, 21, 22, 23, 35, 39, 40, 41, 42, 43, 44, 48, 49, 50, 51, 52, 53, 54, 70, 72, 76, 77, 78, 97, 98, 99, 101, 103, 104, 105, 106, 107, 108, 109, 110, 111, 117, 118, 121, 139, 146, 150, 160, 162, 164, 170, 180, 205, 208, 258, 259, 270, 295, 298, 324, 325, 485, 493, 821, 822, 823, 908, 1025, 1026 };
+static const unsigned short kReplayUnitsUpdateUnitTailObjWrites[] = { 21, 23, 39, 40, 41, 42, 43, 50, 51, 53, 54, 70, 72, 76, 77, 97, 98, 99, 105, 109, 110, 111, 117, 325, 821, 822 };
 static const unsigned char kReplayUnitsGetFactoriesInRadiusReads[] = { 90 };
-static const unsigned short kReplayUnitsGetFactoriesInRadiusObjReads[] = { 45, 105, 150, 1020 };
+static const unsigned short kReplayUnitsGetFactoriesInRadiusObjReads[] = { 45, 105, 150, 1024 };
 static const unsigned char kReplayUnitsCreateFactoryIndexReads[] = { 90 };
 static const unsigned char kReplayUnitsCreateFactoryIndexWrites[] = { 90 };
-static const unsigned short kReplayUnitsCreateFactoryIndexObjReads[] = { 1017, 1020 };
-static const unsigned short kReplayUnitsCreateFactoryIndexObjWrites[] = { 1018, 1019, 1020 };
+static const unsigned short kReplayUnitsCreateFactoryIndexObjReads[] = { 1021, 1024 };
+static const unsigned short kReplayUnitsCreateFactoryIndexObjWrites[] = { 1022, 1023, 1024 };
 static const unsigned char kReplayUnitsFreeFactoryIndexReads[] = { 90 };
-static const unsigned short kReplayUnitsFreeFactoryIndexObjReads[] = { 1017, 1020 };
-static const unsigned short kReplayUnitsFreeFactoryIndexObjWrites[] = { 1018, 1020 };
+static const unsigned short kReplayUnitsFreeFactoryIndexObjReads[] = { 1021, 1024 };
+static const unsigned short kReplayUnitsFreeFactoryIndexObjWrites[] = { 1022, 1024 };
 static const unsigned short kReplayUnitsRefreshFactoryIndexAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayUnitsRefreshFactoryIndexReads[] = { 0, 44, 90 };
-static const unsigned short kReplayUnitsRefreshFactoryIndexObjReads[] = { 25, 35, 45, 97, 104, 105, 106, 150, 1017, 1018, 1019, 1020 };
-static const unsigned short kReplayUnitsRefreshFactoryIndexObjWrites[] = { 1019, 1020 };
-static const unsigned short kReplayUnitsUnitRefInitObjReads[] = { 53, 117, 817, 818 };
-static const unsigned short kReplayUnitsUnitRefInitObjWrites[] = { 117, 817, 818 };
-static const unsigned short kReplayUnitsUnitRefSetUnitObjReads[] = { 53, 117, 817, 818 };
-static const unsigned short kReplayUnitsUnitRefSetUnitObjWrites[] = { 117, 817, 818 };
-static const unsigned short kReplayUnitsUnitRefGetObjReads[] = { 817 };
-static const unsigned short kReplayUnitsUnitRefSetValueObjWrites[] = { 819 };
+static const unsigned short kReplayUnitsRefreshFactoryIndexObjReads[] = { 25, 35, 45, 97, 104, 105, 106, 150, 1021, 1022, 1023, 1024 };
+static const unsigned short kReplayUnitsRefreshFactoryIndexObjWrites[] = { 1023, 1024 };
+static const unsigned short kReplayUnitsUnitRefInitObjReads[] = { 53, 117, 821, 822 };
+static const unsigned short kReplayUnitsUnitRefInitObjWrites[] = { 117, 821, 822 };
+static const unsigned short kReplayUnitsUnitRefSetUnitObjReads[] = { 53, 117, 821, 822 };
+static const unsigned short kReplayUnitsUnitRefSetUnitObjWrites[] = { 117, 821, 822 };
+static const unsigned short kReplayUnitsUnitRefGetObjReads[] = { 821 };
+static const unsigned short kReplayUnitsUnitRefSetValueObjWrites[] = { 823 };
 static const unsigned short kReplayPlayersApplyAllOf[] = { ROK_PLAYER, ROK_SIDEDEF };
 static const unsigned char kReplayPlayersApplyReads[] = { 18, 34, 35, 36, 94 };
 static const unsigned char kReplayPlayersApplyWrites[] = { 18, 22, 29, 34, 35, 94 };
-static const unsigned short kReplayPlayersApplyObjReads[] = { 0, 2, 3, 20, 22, 23, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 252, 254, 255, 638, 639, 640, 641, 643, 644, 645, 646, 647, 648, 649, 650, 651, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 700, 701, 702, 703, 704, 705, 904 };
-static const unsigned short kReplayPlayersApplyObjWrites[] = { 22, 252, 255, 643, 644, 645, 646, 647, 648, 649, 650, 651, 654, 655, 657, 658, 660, 661, 662, 663, 665, 666, 667, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 696, 697, 698, 700, 701, 703, 704 };
-static const unsigned short kReplayPlayersApplyObjWrites197[] = { 22, 33, 34, 252, 255, 643, 644, 645, 646, 647, 648, 649, 650, 651, 654, 655, 657, 658, 660, 661, 662, 663, 665, 666, 667, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 696, 697, 698, 700, 701, 703, 704 };
-static const unsigned short kReplayPlayersApplyObjWrites206[] = { 22, 252, 255, 643, 644, 645, 646, 647, 648, 649, 650, 651, 654, 655, 657, 658, 660, 661, 662, 663, 665, 666, 667, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 696, 697, 698, 700, 701, 703, 704 };
+static const unsigned short kReplayPlayersApplyObjReads[] = { 0, 2, 3, 20, 22, 23, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 256, 258, 259, 642, 643, 644, 645, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 704, 705, 706, 707, 708, 709, 908 };
+static const unsigned short kReplayPlayersApplyObjWrites[] = { 22, 256, 259, 647, 648, 649, 650, 651, 652, 653, 654, 655, 658, 659, 661, 662, 664, 665, 666, 667, 669, 670, 671, 677, 678, 681, 682, 685, 686, 688, 689, 690, 691, 692, 693, 695, 696, 697, 698, 700, 701, 702, 704, 705, 707, 708 };
+static const unsigned short kReplayPlayersApplyObjWrites197[] = { 22, 33, 34, 256, 259, 647, 648, 649, 650, 651, 652, 653, 654, 655, 658, 659, 661, 662, 664, 665, 666, 667, 669, 670, 671, 677, 678, 681, 682, 685, 686, 688, 689, 690, 691, 692, 693, 695, 696, 697, 698, 700, 701, 702, 704, 705, 707, 708 };
+static const unsigned short kReplayPlayersApplyObjWrites206[] = { 22, 256, 259, 647, 648, 649, 650, 651, 652, 653, 654, 655, 658, 659, 661, 662, 664, 665, 666, 667, 669, 670, 671, 677, 678, 681, 682, 685, 686, 688, 689, 690, 691, 692, 693, 695, 696, 697, 698, 700, 701, 702, 704, 705, 707, 708 };
 static const unsigned short kReplayPlayersUpdatePlayersAllOf[] = { ROK_PLAYER, ROK_SIDEDEF };
 static const unsigned char kReplayPlayersUpdatePlayersReads[] = { 0, 1, 2, 17, 18, 21, 22, 29, 31, 32, 33, 34, 35, 36, 75, 91, 92, 93, 94 };
 static const unsigned char kReplayPlayersUpdatePlayersWrites[] = { 18, 21, 22, 29, 34, 35, 75, 91, 92, 93, 94 };
-static const unsigned short kReplayPlayersUpdatePlayersObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 252, 253, 254, 255, 256, 257, 258, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 904 };
-static const unsigned short kReplayPlayersUpdatePlayersObjWrites[] = { 16, 17, 21, 22, 252, 255, 638, 639, 640, 641, 643, 644, 645, 646, 647, 648, 649, 650, 651, 653, 654, 655, 657, 658, 660, 661, 662, 663, 665, 666, 667, 669, 670, 671, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 696, 697, 698, 700, 701, 703, 704 };
+static const unsigned short kReplayPlayersUpdatePlayersObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 256, 257, 258, 259, 260, 261, 262, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 908 };
+static const unsigned short kReplayPlayersUpdatePlayersObjWrites[] = { 16, 17, 21, 22, 256, 259, 642, 643, 644, 645, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 659, 661, 662, 664, 665, 666, 667, 669, 670, 671, 673, 674, 675, 677, 678, 681, 682, 685, 686, 688, 689, 690, 691, 692, 693, 695, 696, 697, 698, 700, 701, 702, 704, 705, 707, 708 };
 static const unsigned char kReplayPlayersDeactivateConditionsReads[] = { 94 };
 static const unsigned char kReplayPlayersDeactivateConditionsWrites[] = { 94 };
-static const unsigned short kReplayPlayersDeactivateConditionsObjWrites[] = { 642 };
+static const unsigned short kReplayPlayersDeactivateConditionsObjWrites[] = { 646 };
 static const unsigned short kReplayPlayersUpdatePlayersOnStreamAllOf[] = { ROK_PLAYER, ROK_SIDEDEF };
 static const unsigned char kReplayPlayersUpdatePlayersOnStreamReads[] = { 0, 1, 2, 17, 18, 21, 22, 29, 31, 32, 33, 34, 35, 36, 75, 91, 92, 93, 94 };
 static const unsigned char kReplayPlayersUpdatePlayersOnStreamWrites[] = { 18, 21, 22, 29, 34, 35, 75, 91, 92, 93, 94 };
-static const unsigned short kReplayPlayersUpdatePlayersOnStreamObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 252, 253, 254, 255, 256, 257, 258, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 904 };
-static const unsigned short kReplayPlayersUpdatePlayersOnStreamObjWrites[] = { 16, 17, 21, 22, 252, 255, 638, 639, 640, 641, 643, 644, 645, 646, 647, 648, 649, 650, 651, 653, 654, 655, 657, 658, 660, 661, 662, 663, 665, 666, 667, 669, 670, 671, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 696, 697, 698, 700, 701, 703, 704 };
+static const unsigned short kReplayPlayersUpdatePlayersOnStreamObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 48, 49, 53, 96, 97, 99, 104, 105, 106, 107, 108, 160, 256, 257, 258, 259, 260, 261, 262, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 908 };
+static const unsigned short kReplayPlayersUpdatePlayersOnStreamObjWrites[] = { 16, 17, 21, 22, 256, 259, 642, 643, 644, 645, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 659, 661, 662, 664, 665, 666, 667, 669, 670, 671, 673, 674, 675, 677, 678, 681, 682, 685, 686, 688, 689, 690, 691, 692, 693, 695, 696, 697, 698, 700, 701, 702, 704, 705, 707, 708 };
 static const unsigned short kReplayPlayersUpdatePlayerHeadAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayPlayersUpdatePlayerHeadReads[] = { 94 };
 static const unsigned char kReplayPlayersUpdatePlayerHeadWrites[] = { 94 };
@@ -6390,139 +6480,139 @@ static const unsigned short kReplayPlayersUpdatePlayerHeadObjReads[] = { 0, 22, 
 static const unsigned short kReplayPlayersUpdatePlayerBodyAllOf[] = { ROK_PLAYER, ROK_SIDEDEF };
 static const unsigned char kReplayPlayersUpdatePlayerBodyReads[] = { 0, 1, 2, 17, 21, 29, 31, 32, 33, 34, 35, 36, 91, 92, 93, 94 };
 static const unsigned char kReplayPlayersUpdatePlayerBodyWrites[] = { 21, 34, 35, 91, 92, 93, 94 };
-static const unsigned short kReplayPlayersUpdatePlayerBodyObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 35, 48, 49, 53, 96, 97, 99, 104, 105, 107, 108, 160, 252, 253, 254, 255, 256, 257, 258, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 660, 661, 662, 663, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 691, 692, 693, 694, 697, 698, 699, 700, 701, 702, 703, 704, 705, 904 };
-static const unsigned short kReplayPlayersUpdatePlayerBodyObjWrites[] = { 16, 17, 21, 255, 638, 639, 640, 641, 643, 644, 645, 646, 647, 648, 649, 650, 651, 653, 654, 655, 657, 658, 661, 662, 663, 666, 667, 669, 670, 671, 673, 674, 677, 678, 681, 682, 684, 685, 686, 687, 688, 689, 692, 693, 694, 697, 698, 700, 701, 703, 704 };
+static const unsigned short kReplayPlayersUpdatePlayerBodyObjReads[] = { 0, 2, 3, 16, 17, 20, 21, 22, 23, 24, 25, 31, 32, 35, 48, 49, 53, 96, 97, 99, 104, 105, 107, 108, 160, 256, 257, 258, 259, 260, 261, 262, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 661, 662, 664, 665, 666, 667, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 695, 696, 697, 698, 701, 702, 703, 704, 705, 706, 707, 708, 709, 908 };
+static const unsigned short kReplayPlayersUpdatePlayerBodyObjWrites[] = { 16, 17, 21, 259, 642, 643, 644, 645, 647, 648, 649, 650, 651, 652, 653, 654, 655, 657, 658, 659, 661, 662, 665, 666, 667, 670, 671, 673, 674, 675, 677, 678, 681, 682, 685, 686, 688, 689, 690, 691, 692, 693, 696, 697, 698, 701, 702, 704, 705, 707, 708 };
 static const unsigned short kReplayPlayersUpdatePlayerTailAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayPlayersUpdatePlayerTailReads[] = { 22, 75, 94 };
 static const unsigned char kReplayPlayersUpdatePlayerTailWrites[] = { 75, 94 };
 static const unsigned char kReplayPlayersUpdatePlayersFinishReads[] = { 33, 34, 94 };
 static const unsigned char kReplayPlayersUpdatePlayersFinishWrites[] = { 34, 35, 94 };
-static const unsigned short kReplayPlayersUpdatePlayersFinishObjReads[] = { 0, 20, 22, 23, 24, 35, 252, 255 };
+static const unsigned short kReplayPlayersUpdatePlayersFinishObjReads[] = { 0, 20, 22, 23, 24, 35, 256, 259 };
 static const unsigned char kReplayPlayersInitWrites[] = { 94 };
 static const unsigned char kReplayPlayersShutdownReads[] = { 94 };
 static const unsigned short kReplayMapApplyAllOf[] = { ROK_UNIT, ROK_SPATIALBUCKET, ROK_CELL, ROK_PASSMAP, ROK_FEATURE };
 static const unsigned char kReplayMapApplyReads[] = { 0, 1, 2, 17, 19, 23, 24, 26, 27, 31, 32, 41, 42 };
 static const unsigned char kReplayMapApplyWrites[] = { 17, 41, 42 };
-static const unsigned short kReplayMapApplyObjReads[] = { 0, 22, 48, 49, 52, 69, 70, 71, 97, 98, 99, 105, 106, 108, 109, 110, 111, 138, 260, 262, 264, 265, 267, 268, 269, 270, 271, 272, 273, 274, 290, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 488 };
-static const unsigned short kReplayMapApplyObjWrites[] = { 69, 71, 97, 98, 260, 262, 264, 265, 272, 290, 354 };
+static const unsigned short kReplayMapApplyObjReads[] = { 0, 22, 48, 49, 52, 69, 70, 71, 97, 98, 99, 105, 106, 108, 109, 110, 111, 138, 264, 266, 268, 269, 271, 272, 273, 274, 275, 276, 277, 278, 294, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 492 };
+static const unsigned short kReplayMapApplyObjWrites[] = { 69, 71, 97, 98, 264, 266, 268, 269, 276, 294, 358 };
 static const unsigned short kReplayMapGetCellMeanHeightAllOf[] = { ROK_CELL };
 static const unsigned char kReplayMapGetCellMeanHeightReads[] = { 1, 2 };
-static const unsigned short kReplayMapGetCellMeanHeightObjReads[] = { 267, 268 };
+static const unsigned short kReplayMapGetCellMeanHeightObjReads[] = { 271, 272 };
 static const unsigned short kReplayMapCanBuildAtAllOf[] = { ROK_CELL, ROK_FEATURE };
 static const unsigned char kReplayMapCanBuildAtReads[] = { 1, 2, 17, 19, 20, 21, 22, 73, 74 };
 static const unsigned char kReplayMapCanBuildAtWrites[] = { 73, 74 };
-static const unsigned short kReplayMapCanBuildAtObjReads[] = { 27, 28, 29, 48, 49, 137, 138, 139, 140, 142, 143, 163, 263, 264, 266, 267, 268, 269, 270, 271, 272, 488 };
+static const unsigned short kReplayMapCanBuildAtObjReads[] = { 27, 28, 29, 48, 49, 137, 138, 139, 140, 142, 143, 163, 267, 268, 270, 271, 272, 273, 274, 275, 276, 492 };
 static const unsigned short kReplayMapCanPlaceUnitFootprintAllOf[] = { ROK_CELL, ROK_FEATURE };
 static const unsigned char kReplayMapCanPlaceUnitFootprintReads[] = { 1, 2, 17, 19, 20, 21, 22, 73, 74 };
 static const unsigned char kReplayMapCanPlaceUnitFootprintWrites[] = { 73, 74 };
-static const unsigned short kReplayMapCanPlaceUnitFootprintObjReads[] = { 27, 28, 29, 48, 49, 137, 138, 139, 140, 141, 142, 143, 144, 163, 263, 264, 266, 267, 268, 269, 270, 271, 272, 488 };
+static const unsigned short kReplayMapCanPlaceUnitFootprintObjReads[] = { 27, 28, 29, 48, 49, 137, 138, 139, 140, 141, 142, 143, 144, 163, 267, 268, 270, 271, 272, 273, 274, 275, 276, 492 };
 static const unsigned short kReplayMapBuildAllPassMapsAllOf[] = { ROK_UNIT, ROK_CELL, ROK_PASSMAP, ROK_FEATURE };
 static const unsigned char kReplayMapBuildAllPassMapsReads[] = { 1, 2, 17, 19, 26 };
 static const unsigned char kReplayMapBuildAllPassMapsWrites[] = { 25 };
-static const unsigned short kReplayMapBuildAllPassMapsObjReads[] = { 108, 264, 267, 268, 269, 270, 271, 273, 274, 290, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 488 };
-static const unsigned short kReplayMapBuildAllPassMapsObjWrites[] = { 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354 };
+static const unsigned short kReplayMapBuildAllPassMapsObjReads[] = { 108, 268, 271, 272, 273, 274, 275, 277, 278, 294, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 492 };
+static const unsigned short kReplayMapBuildAllPassMapsObjWrites[] = { 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358 };
 static const unsigned short kReplayMapSnapWorldPosToFootprintAllOf[] = { ROK_CELL };
 static const unsigned char kReplayMapSnapWorldPosToFootprintReads[] = { 1, 2, 17 };
-static const unsigned short kReplayMapSnapWorldPosToFootprintObjReads[] = { 48, 49, 137, 138, 139, 144, 163, 267, 268 };
+static const unsigned short kReplayMapSnapWorldPosToFootprintObjReads[] = { 48, 49, 137, 138, 139, 144, 163, 271, 272 };
 static const unsigned short kReplayMapCanPlaceFootprintAtAllOf[] = { ROK_UNIT, ROK_CELL, ROK_FEATURE };
 static const unsigned char kReplayMapCanPlaceFootprintAtReads[] = { 1, 2, 17, 19, 20, 26 };
-static const unsigned short kReplayMapCanPlaceFootprintAtObjReads[] = { 48, 49, 52, 105, 107, 140, 142, 143, 150, 264, 265, 267, 268, 269, 270, 271, 272, 488 };
+static const unsigned short kReplayMapCanPlaceFootprintAtObjReads[] = { 48, 49, 52, 105, 107, 140, 142, 143, 150, 268, 269, 271, 272, 273, 274, 275, 276, 492 };
 static const unsigned short kReplayMapIsPadSlotFreeObjReads[] = { 70, 72, 98, 99 };
 static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusAllOf[] = { ROK_FEATURE };
 static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusReads[] = { 1, 2, 91, 92, 93 };
 static const unsigned char kReplayMapPickRandomReclaimableResourcesInRadiusWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusObjReads[] = { 479, 480, 488 };
+static const unsigned short kReplayMapPickRandomReclaimableResourcesInRadiusObjReads[] = { 483, 484, 492 };
 static const unsigned short kReplayMapGetGroundHeightAllOf[] = { ROK_CELL };
 static const unsigned char kReplayMapGetGroundHeightReads[] = { 1, 2 };
-static const unsigned short kReplayMapGetGroundHeightObjReads[] = { 266 };
+static const unsigned short kReplayMapGetGroundHeightObjReads[] = { 270 };
 static const unsigned short kReplayMapPassMapGetAllOf[] = { ROK_PASSMAP };
-static const unsigned short kReplayMapPassMapGetObjReads[] = { 352, 354 };
+static const unsigned short kReplayMapPassMapGetObjReads[] = { 356, 358 };
 static const unsigned short kReplayMapPassMapInBoundsAllOf[] = { ROK_PASSMAP };
-static const unsigned short kReplayMapPassMapInBoundsObjReads[] = { 352, 353 };
+static const unsigned short kReplayMapPassMapInBoundsObjReads[] = { 356, 357 };
 static const unsigned short kReplayMapRefreshMovedUnitsAllOf[] = { ROK_UNIT, ROK_CELL, ROK_PASSMAP, ROK_FEATURE };
 static const unsigned char kReplayMapRefreshMovedUnitsReads[] = { 0, 1, 2, 17, 19, 44 };
-static const unsigned short kReplayMapRefreshMovedUnitsObjReads[] = { 48, 49, 97, 108, 264, 267, 268, 269, 270, 271, 273, 274, 290, 343, 344, 345, 346, 347, 348, 349, 350, 352, 353, 354, 355, 488 };
-static const unsigned short kReplayMapRefreshMovedUnitsObjWrites[] = { 290, 354, 355 };
+static const unsigned short kReplayMapRefreshMovedUnitsObjReads[] = { 48, 49, 97, 108, 268, 271, 272, 273, 274, 275, 277, 278, 294, 347, 348, 349, 350, 351, 352, 353, 354, 356, 357, 358, 359, 492 };
+static const unsigned short kReplayMapRefreshMovedUnitsObjWrites[] = { 294, 358, 359 };
 static const unsigned short kReplayMapRefreshUnitIfStaleAllOf[] = { ROK_UNIT, ROK_CELL, ROK_PASSMAP, ROK_FEATURE };
 static const unsigned char kReplayMapRefreshUnitIfStaleReads[] = { 1, 2, 17, 19 };
-static const unsigned short kReplayMapRefreshUnitIfStaleObjReads[] = { 48, 49, 108, 264, 267, 268, 269, 270, 271, 273, 274, 290, 343, 344, 345, 346, 347, 348, 349, 350, 352, 353, 354, 355, 488 };
-static const unsigned short kReplayMapRefreshUnitIfStaleObjWrites[] = { 354 };
+static const unsigned short kReplayMapRefreshUnitIfStaleObjReads[] = { 48, 49, 108, 268, 271, 272, 273, 274, 275, 277, 278, 294, 347, 348, 349, 350, 351, 352, 353, 354, 356, 357, 358, 359, 492 };
+static const unsigned short kReplayMapRefreshUnitIfStaleObjWrites[] = { 358 };
 static const unsigned char kReplayScriptsApplyReads[] = { 17, 22, 91, 92, 93 };
 static const unsigned char kReplayScriptsApplyWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayScriptsApplyObjReads[] = { 45, 48, 49, 50, 51, 52, 69, 70, 73, 74, 75, 97, 98, 99, 103, 104, 105, 109, 110, 111, 159, 164, 276, 277, 279, 280, 281, 282, 283, 284, 452, 453, 454, 455, 463, 512, 513, 514, 515, 516, 517, 518, 519, 520, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929 };
-static const unsigned short kReplayScriptsApplyObjWrites[] = { 279, 280, 281, 282, 283, 284, 513, 514, 516, 517, 518, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 916, 917, 918, 919, 920, 921, 922, 923, 924, 926, 927 };
+static const unsigned short kReplayScriptsApplyObjReads[] = { 45, 48, 49, 50, 51, 52, 69, 70, 73, 74, 75, 97, 98, 99, 103, 104, 105, 109, 110, 111, 159, 164, 280, 281, 283, 284, 285, 286, 287, 288, 456, 457, 458, 459, 467, 516, 517, 518, 519, 520, 521, 522, 523, 524, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933 };
+static const unsigned short kReplayScriptsApplyObjWrites[] = { 283, 284, 285, 286, 287, 288, 517, 518, 520, 521, 522, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 920, 921, 922, 923, 924, 925, 926, 927, 928, 930, 931 };
 static const unsigned char kReplayScriptsQueryScriptReads[] = { 17, 22, 91, 92, 93 };
 static const unsigned char kReplayScriptsQueryScriptWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayScriptsQueryScriptObjReads[] = { 45, 48, 49, 51, 52, 69, 70, 73, 74, 75, 97, 98, 99, 103, 104, 105, 109, 110, 111, 159, 164, 276, 277, 279, 280, 281, 282, 283, 284, 452, 453, 454, 455, 512, 513, 514, 515, 516, 517, 518, 519, 520, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929 };
-static const unsigned short kReplayScriptsQueryScriptObjWrites[] = { 279, 280, 281, 282, 283, 284, 513, 514, 516, 517, 518, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 916, 917, 918, 919, 920, 921, 922, 923, 924, 926, 927 };
-static const unsigned short kReplayScriptsFindScriptObjReads[] = { 277 };
-static const unsigned short kReplayScriptsGetPieceOffsetObjReads[] = { 51, 73, 74, 75, 320, 321, 512, 520, 915, 916, 917, 918, 919, 920, 921, 930 };
-static const unsigned short kReplayScriptsGetPiecePositionObjReads[] = { 51, 73, 74, 75, 109, 110, 111, 320, 321, 512, 520, 915, 916, 917, 918, 919, 920, 921, 930 };
-static const unsigned short kReplayScriptsGetPieceAnglesObjReads[] = { 51, 73, 74, 75, 320, 321, 512, 520, 919, 920, 921 };
-static const unsigned short kReplayScriptsGetPieceAnglesObjWrites[] = { 320, 321 };
-static const unsigned short kReplayScriptsCreateObjectStateObjReads[] = { 452, 512, 514, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
-static const unsigned short kReplayScriptsCreateObjectStateObjWrites[] = { 512, 514, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
-static const unsigned short kReplayScriptsFreeObjectStateObjReads[] = { 512, 925 };
-static const unsigned short kReplayScriptsNewUnitScriptObjReads[] = { 277, 279, 280, 283, 905 };
-static const unsigned short kReplayScriptsNewUnitScriptObjWrites[] = { 50, 276, 277, 279, 280, 283, 905 };
-static const unsigned short kReplayScriptsSetCobObjReads[] = { 207, 277, 278, 279, 280 };
-static const unsigned short kReplayScriptsSetCobObjWrites[] = { 277, 278, 279, 280 };
-static const unsigned short kReplayScriptsCreatePlayerObjectStateObjReads[] = { 207, 452, 512, 514, 515, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
-static const unsigned short kReplayScriptsCreatePlayerObjectStateObjWrites[] = { 512, 514, 515, 519, 520, 915, 925, 926, 927, 928, 929, 930 };
-static const unsigned short kReplayScriptsSetObjectStateObjReads[] = { 284 };
-static const unsigned short kReplayScriptsSetObjectStateObjWrites[] = { 284 };
+static const unsigned short kReplayScriptsQueryScriptObjReads[] = { 45, 48, 49, 51, 52, 69, 70, 73, 74, 75, 97, 98, 99, 103, 104, 105, 109, 110, 111, 159, 164, 280, 281, 283, 284, 285, 286, 287, 288, 456, 457, 458, 459, 516, 517, 518, 519, 520, 521, 522, 523, 524, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933 };
+static const unsigned short kReplayScriptsQueryScriptObjWrites[] = { 283, 284, 285, 286, 287, 288, 517, 518, 520, 521, 522, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 920, 921, 922, 923, 924, 925, 926, 927, 928, 930, 931 };
+static const unsigned short kReplayScriptsFindScriptObjReads[] = { 281 };
+static const unsigned short kReplayScriptsGetPieceOffsetObjReads[] = { 51, 73, 74, 75, 324, 325, 516, 524, 919, 920, 921, 922, 923, 924, 925, 934 };
+static const unsigned short kReplayScriptsGetPiecePositionObjReads[] = { 51, 73, 74, 75, 109, 110, 111, 324, 325, 516, 524, 919, 920, 921, 922, 923, 924, 925, 934 };
+static const unsigned short kReplayScriptsGetPieceAnglesObjReads[] = { 51, 73, 74, 75, 324, 325, 516, 524, 923, 924, 925 };
+static const unsigned short kReplayScriptsGetPieceAnglesObjWrites[] = { 324, 325 };
+static const unsigned short kReplayScriptsCreateObjectStateObjReads[] = { 456, 516, 518, 523, 524, 919, 929, 930, 931, 932, 933, 934 };
+static const unsigned short kReplayScriptsCreateObjectStateObjWrites[] = { 516, 518, 523, 524, 919, 929, 930, 931, 932, 933, 934 };
+static const unsigned short kReplayScriptsFreeObjectStateObjReads[] = { 516, 929 };
+static const unsigned short kReplayScriptsNewUnitScriptObjReads[] = { 281, 283, 284, 287, 909 };
+static const unsigned short kReplayScriptsNewUnitScriptObjWrites[] = { 50, 280, 281, 283, 284, 287, 909 };
+static const unsigned short kReplayScriptsSetCobObjReads[] = { 207, 281, 282, 283, 284 };
+static const unsigned short kReplayScriptsSetCobObjWrites[] = { 281, 282, 283, 284 };
+static const unsigned short kReplayScriptsCreatePlayerObjectStateObjReads[] = { 207, 456, 516, 518, 519, 523, 524, 919, 929, 930, 931, 932, 933, 934 };
+static const unsigned short kReplayScriptsCreatePlayerObjectStateObjWrites[] = { 516, 518, 519, 523, 524, 919, 929, 930, 931, 932, 933, 934 };
+static const unsigned short kReplayScriptsSetObjectStateObjReads[] = { 288 };
+static const unsigned short kReplayScriptsSetObjectStateObjWrites[] = { 288 };
 static const unsigned char kReplayScriptsRunScriptsReads[] = { 17, 22, 91, 92, 93 };
 static const unsigned char kReplayScriptsRunScriptsWrites[] = { 91, 92, 93 };
-static const unsigned short kReplayScriptsRunScriptsObjReads[] = { 45, 48, 49, 51, 52, 69, 70, 73, 74, 75, 97, 98, 99, 103, 104, 105, 109, 110, 111, 159, 164, 276, 277, 279, 280, 281, 282, 283, 284, 452, 453, 454, 455, 512, 513, 514, 515, 516, 517, 518, 519, 520, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929 };
-static const unsigned short kReplayScriptsRunScriptsObjWrites[] = { 279, 280, 281, 282, 283, 284, 513, 514, 516, 517, 518, 905, 906, 907, 908, 909, 910, 911, 912, 913, 914, 916, 917, 918, 919, 920, 921, 922, 923, 924, 926, 927 };
+static const unsigned short kReplayScriptsRunScriptsObjReads[] = { 45, 48, 49, 51, 52, 69, 70, 73, 74, 75, 97, 98, 99, 103, 104, 105, 109, 110, 111, 159, 164, 280, 281, 283, 284, 285, 286, 287, 288, 456, 457, 458, 459, 516, 517, 518, 519, 520, 521, 522, 523, 524, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924, 925, 926, 927, 928, 929, 930, 931, 932, 933 };
+static const unsigned short kReplayScriptsRunScriptsObjWrites[] = { 283, 284, 285, 286, 287, 288, 517, 518, 520, 521, 522, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 920, 921, 922, 923, 924, 925, 926, 927, 928, 930, 931 };
 static const unsigned char kReplayMovementApplyReads[] = { 0, 17, 23, 24, 27, 28 };
-static const unsigned short kReplayMovementApplyObjReads[] = { 0, 22, 48, 49, 71, 74, 79, 105, 106, 108, 109, 110, 111, 150, 185, 196, 197, 200, 201, 261, 285, 286, 287, 288, 289, 291, 292, 293, 295, 296, 297, 320, 371, 372, 373, 375, 376, 377, 378, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 402, 405, 817, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 970, 972, 973, 974, 975, 976, 977, 978, 979, 980, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1016 };
-static const unsigned short kReplayMovementApplyObjWrites[] = { 108, 285, 286, 287, 288, 289, 291, 292, 293, 295, 296, 297, 382, 383, 384, 386, 390, 391, 392, 842, 843, 844, 966, 967, 968, 973, 974, 975, 976, 977, 978, 979, 980, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001 };
+static const unsigned short kReplayMovementApplyObjReads[] = { 0, 22, 48, 49, 71, 74, 79, 105, 106, 108, 109, 110, 111, 150, 185, 196, 197, 200, 201, 265, 289, 290, 291, 292, 293, 295, 296, 297, 299, 300, 301, 324, 375, 376, 377, 379, 380, 381, 382, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 406, 409, 821, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 974, 976, 977, 978, 979, 980, 981, 982, 983, 984, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1020 };
+static const unsigned short kReplayMovementApplyObjWrites[] = { 108, 289, 290, 291, 292, 293, 295, 296, 297, 299, 300, 301, 386, 387, 388, 390, 394, 395, 396, 846, 847, 848, 970, 971, 972, 977, 978, 979, 980, 981, 982, 983, 984, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005 };
 static const unsigned char kReplayMovementUpdateMotionReads[] = { 0, 17, 23, 24, 27, 28 };
-static const unsigned short kReplayMovementUpdateMotionObjReads[] = { 0, 22, 48, 49, 52, 71, 72, 74, 75, 79, 97, 99, 105, 106, 108, 109, 110, 111, 139, 150, 180, 185, 194, 195, 196, 197, 198, 199, 200, 261, 285, 287, 288, 289, 291, 292, 293, 294, 295, 296, 297, 320, 321, 371, 372, 373, 375, 376, 377, 378, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 402, 405, 817, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 970, 972, 973, 974, 975, 976, 977, 978, 979, 980, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1016 };
-static const unsigned short kReplayMovementUpdateMotionObjWrites[] = { 287, 288, 289, 291, 292, 293, 294, 295, 296, 297, 390, 391, 392, 842, 843, 844, 963, 964, 965, 966, 967, 968, 973, 975, 976, 977, 978, 979, 983, 985, 986, 987, 988, 989, 990, 991, 992, 994, 995, 996, 997, 998, 999, 1000, 1001 };
-static const unsigned short kReplayMovementHasNetStateObjReads[] = { 108, 285, 292, 974, 978, 980, 984, 993, 1001 };
-static const unsigned short kReplayMovementNewPathOrderAtObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewPathOrderAtObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewPathOrderToUnitObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewPathOrderToUnitObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewPathOrderToUnitAtObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewPathOrderToUnitAtObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewPathOrderToUnitAtAngleObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewPathOrderToUnitAtAngleObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewAirManeuverOrderObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewAirManeuverOrderObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewApproachRadiusObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewApproachRadiusObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewRingApproachObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewRingApproachObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementNewPointMarkerObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 382, 386, 388, 390, 391, 392, 405, 817, 818, 819, 962, 963, 964, 965, 966, 967, 968 };
-static const unsigned short kReplayMovementNewPointMarkerObjWrites[] = { 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 390, 391, 392, 956, 957, 958, 959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 1016 };
-static const unsigned short kReplayMovementUnitTargetObjReads[] = { 108, 285 };
+static const unsigned short kReplayMovementUpdateMotionObjReads[] = { 0, 22, 48, 49, 52, 71, 72, 74, 75, 79, 97, 99, 105, 106, 108, 109, 110, 111, 139, 150, 180, 185, 194, 195, 196, 197, 198, 199, 200, 265, 289, 291, 292, 293, 295, 296, 297, 298, 299, 300, 301, 324, 325, 375, 376, 377, 379, 380, 381, 382, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 406, 409, 821, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 974, 976, 977, 978, 979, 980, 981, 982, 983, 984, 986, 987, 988, 989, 990, 991, 992, 993, 994, 995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005, 1020 };
+static const unsigned short kReplayMovementUpdateMotionObjWrites[] = { 291, 292, 293, 295, 296, 297, 298, 299, 300, 301, 394, 395, 396, 846, 847, 848, 967, 968, 969, 970, 971, 972, 977, 979, 980, 981, 982, 983, 987, 989, 990, 991, 992, 993, 994, 995, 996, 998, 999, 1000, 1001, 1002, 1003, 1004, 1005 };
+static const unsigned short kReplayMovementHasNetStateObjReads[] = { 108, 289, 296, 978, 982, 984, 988, 997, 1005 };
+static const unsigned short kReplayMovementNewPathOrderAtObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewPathOrderAtObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewPathOrderToUnitObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewPathOrderToUnitObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewPathOrderToUnitAtObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewPathOrderToUnitAtObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewPathOrderToUnitAtAngleObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewPathOrderToUnitAtAngleObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewAirManeuverOrderObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewAirManeuverOrderObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewApproachRadiusObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewApproachRadiusObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewRingApproachObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewRingApproachObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementNewPointMarkerObjReads[] = { 48, 49, 66, 105, 112, 113, 150, 221, 386, 390, 392, 394, 395, 396, 409, 821, 822, 823, 966, 967, 968, 969, 970, 971, 972, 1039 };
+static const unsigned short kReplayMovementNewPointMarkerObjWrites[] = { 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 394, 395, 396, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975, 976, 1020 };
+static const unsigned short kReplayMovementUnitTargetObjReads[] = { 108, 289 };
 static const unsigned short kReplayMissionGetGameTypeAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionGetGameTypeObjReads[] = { 522 };
+static const unsigned short kReplayMissionGetGameTypeObjReads[] = { 526 };
 static const unsigned short kReplayMissionGetNameSlotAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionGetNameSlotObjReads[] = { 524, 525, 526, 527, 528, 529, 530, 531, 532 };
+static const unsigned short kReplayMissionGetNameSlotObjReads[] = { 528, 529, 530, 531, 532, 533, 534, 535, 536 };
 static const unsigned short kReplayMissionGetMissionIndexAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionGetMissionIndexObjReads[] = { 534 };
+static const unsigned short kReplayMissionGetMissionIndexObjReads[] = { 538 };
 static const unsigned short kReplayMissionGetMissionNameAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionGetMissionNameObjReads[] = { 533 };
+static const unsigned short kReplayMissionGetMissionNameObjReads[] = { 537 };
 static const unsigned short kReplayMissionGetStartPositionAllOf[] = { ROK_MISSION, ROK_MISSIONRULE };
-static const unsigned short kReplayMissionGetStartPositionObjReads[] = { 568, 569, 748, 749, 750, 751 };
+static const unsigned short kReplayMissionGetStartPositionObjReads[] = { 572, 573, 752, 753, 754, 755 };
 static const unsigned short kReplayMissionCountStartPositionsAllOf[] = { ROK_MISSION, ROK_MISSIONRULE };
-static const unsigned short kReplayMissionCountStartPositionsObjReads[] = { 568, 569, 748 };
+static const unsigned short kReplayMissionCountStartPositionsObjReads[] = { 572, 573, 752 };
 static const unsigned short kReplayMissionHasMissionNameAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionHasMissionNameObjReads[] = { 533 };
+static const unsigned short kReplayMissionHasMissionNameObjReads[] = { 537 };
 static const unsigned short kReplayMissionGetMissionParamsAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionGetMissionParamsObjReads[] = { 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565 };
+static const unsigned short kReplayMissionGetMissionParamsObjReads[] = { 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569 };
 static const unsigned short kReplayMissionCountMissionUnitsAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionCountMissionUnitsObjReads[] = { 566 };
+static const unsigned short kReplayMissionCountMissionUnitsObjReads[] = { 570 };
 static const unsigned short kReplayMissionGetMissionUnitAllOf[] = { ROK_MISSION, ROK_MISSIONUNIT };
-static const unsigned short kReplayMissionGetMissionUnitObjReads[] = { 566, 567, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747 };
+static const unsigned short kReplayMissionGetMissionUnitObjReads[] = { 570, 571, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751 };
 static const unsigned short kReplayMissionCountMissionFeaturesAllOf[] = { ROK_MISSION };
-static const unsigned short kReplayMissionCountMissionFeaturesObjReads[] = { 570 };
+static const unsigned short kReplayMissionCountMissionFeaturesObjReads[] = { 574 };
 static const unsigned short kReplayMissionGetMissionFeatureAllOf[] = { ROK_MISSION, ROK_MISSIONFEATURE };
-static const unsigned short kReplayMissionGetMissionFeatureObjReads[] = { 570, 571, 752, 753, 754 };
+static const unsigned short kReplayMissionGetMissionFeatureObjReads[] = { 574, 575, 756, 757, 758 };
 static const unsigned short kReplayNetworkBroadcastPlayerInfoAllOf[] = { ROK_PLAYER };
 static const unsigned char kReplayNetworkBroadcastPlayerInfoReads[] = { 16 };
 static const unsigned short kReplayNetworkBroadcastPlayerInfoObjReads[] = { 1, 20 };
@@ -6568,13 +6658,13 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "FindFeatureAtPos", SUB_FEATURES, kReplayFeaturesFindFeatureAtPosReads, 2, nullptr, 0, kReplayFeaturesFindFeatureAtPosObjReads, 6, nullptr, 0, kReplayFeaturesFindFeatureAtPosAllOf, 2 },
     { "Apply", SUB_AI, kReplayAiApplyReads, 17, kReplayAiApplyWrites, 4, kReplayAiApplyObjReads, 13, kReplayAiApplyObjWrites, 4, nullptr, 0 },
     { "DumpPlayerAI", SUB_AI, kReplayAiDumpPlayerAIReads, 13, nullptr, 0, kReplayAiDumpPlayerAIObjReads, 7, kReplayAiDumpPlayerAIObjWrites, 3, kReplayAiDumpPlayerAIAllOf, 1 },
-    { "CreatePlayerAI", SUB_AI, kReplayAiCreatePlayerAIReads, 14, nullptr, 0, kReplayAiCreatePlayerAIObjReads, 22, kReplayAiCreatePlayerAIObjWrites, 2, kReplayAiCreatePlayerAIAllOf, 1 },
+    { "CreatePlayerAI", SUB_AI, kReplayAiCreatePlayerAIReads, 14, nullptr, 0, kReplayAiCreatePlayerAIObjReads, 24, kReplayAiCreatePlayerAIObjWrites, 2, kReplayAiCreatePlayerAIAllOf, 1 },
     { "DestroyPlayerAI", SUB_AI, kReplayAiDestroyPlayerAIReads, 10, kReplayAiDestroyPlayerAIWrites, 10, nullptr, 0, nullptr, 0, nullptr, 0 },
-    { "UpdatePlayerAI", SUB_AI, kReplayAiUpdatePlayerAIReads, 20, kReplayAiUpdatePlayerAIWrites, 3, kReplayAiUpdatePlayerAIObjReads, 32, kReplayAiUpdatePlayerAIObjWrites, 6, kReplayAiUpdatePlayerAIAllOf, 2 },
+    { "UpdatePlayerAI", SUB_AI, kReplayAiUpdatePlayerAIReads, 20, kReplayAiUpdatePlayerAIWrites, 3, kReplayAiUpdatePlayerAIObjReads, 34, kReplayAiUpdatePlayerAIObjWrites, 6, kReplayAiUpdatePlayerAIAllOf, 2 },
     { "RebuildFeatureCells", SUB_AI, kReplayAiRebuildFeatureCellsReads, 13, nullptr, 0, kReplayAiRebuildFeatureCellsObjReads, 4, kReplayAiRebuildFeatureCellsObjWrites, 1, kReplayAiRebuildFeatureCellsAllOf, 2 },
     { "CreateSquads", SUB_AI, nullptr, 0, nullptr, 0, kReplayAiCreateSquadsObjReads, 1, kReplayAiCreateSquadsObjWrites, 5, nullptr, 0 },
     { "FreeSquads", SUB_AI, nullptr, 0, nullptr, 0, kReplayAiFreeSquadsObjReads, 2, kReplayAiFreeSquadsObjWrites, 2, nullptr, 0 },
-    { "UpdateSquads", SUB_AI, kReplayAiUpdateSquadsReads, 22, kReplayAiUpdateSquadsWrites, 3, kReplayAiUpdateSquadsObjReads, 147, kReplayAiUpdateSquadsObjWrites, 42, kReplayAiUpdateSquadsAllOf, 2 },
+    { "UpdateSquads", SUB_AI, kReplayAiUpdateSquadsReads, 22, kReplayAiUpdateSquadsWrites, 3, kReplayAiUpdateSquadsObjReads, 148, kReplayAiUpdateSquadsObjWrites, 42, kReplayAiUpdateSquadsAllOf, 2 },
     { "CreateSquadManager", SUB_AI, nullptr, 0, nullptr, 0, kReplayAiCreateSquadManagerObjReads, 3, kReplayAiCreateSquadManagerObjWrites, 8, nullptr, 0 },
     { "FreeSquadManager", SUB_AI, nullptr, 0, nullptr, 0, kReplayAiFreeSquadManagerObjReads, 2, kReplayAiFreeSquadManagerObjWrites, 1, nullptr, 0 },
     { "RegionSize", SUB_PATHFINDING, kReplayPathfindingRegionSizeReads, 2, nullptr, 0, kReplayPathfindingRegionSizeObjReads, 2, nullptr, 0, nullptr, 0 },
@@ -6585,23 +6675,24 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "CellsChanged", SUB_PATHFINDING, kReplayPathfindingCellsChangedReads, 3, kReplayPathfindingCellsChangedWrites, 1, kReplayPathfindingCellsChangedObjReads, 2, nullptr, 0, nullptr, 0 },
     { "Step", SUB_PATHFINDING, kReplayPathfindingStepReads, 3, kReplayPathfindingStepWrites, 1, kReplayPathfindingStepObjReads, 2, nullptr, 0, nullptr, 0 },
     { "Poll", SUB_PATHFINDING, kReplayPathfindingPollReads, 3, kReplayPathfindingPollWrites, 1, kReplayPathfindingPollObjReads, 2, nullptr, 0, nullptr, 0 },
-    { "Apply", SUB_WEAPONS, kReplayWeaponsApplyReads, 13, kReplayWeaponsApplyWrites, 5, kReplayWeaponsApplyObjReads, 195, kReplayWeaponsApplyObjWrites, 104, kReplayWeaponsApplyAllOf, 12, kReplayWeaponsApplyIdReach, 2 },
-    { "UpdateProjectiles", SUB_WEAPONS, kReplayWeaponsUpdateProjectilesReads, 16, kReplayWeaponsUpdateProjectilesWrites, 5, kReplayWeaponsUpdateProjectilesObjReads, 114, kReplayWeaponsUpdateProjectilesObjWrites, 46, kReplayWeaponsUpdateProjectilesAllOf, 7, kReplayWeaponsUpdateProjectilesIdReach, 2 },
+    { "Apply", SUB_WEAPONS, kReplayWeaponsApplyReads, 13, kReplayWeaponsApplyWrites, 5, kReplayWeaponsApplyObjReads, 209, kReplayWeaponsApplyObjWrites, 104, kReplayWeaponsApplyAllOf, 12, kReplayWeaponsApplyIdReach, 2 },
+    { "UpdateProjectiles", SUB_WEAPONS, kReplayWeaponsUpdateProjectilesReads, 16, kReplayWeaponsUpdateProjectilesWrites, 5, kReplayWeaponsUpdateProjectilesObjReads, 136, kReplayWeaponsUpdateProjectilesObjWrites, 46, kReplayWeaponsUpdateProjectilesAllOf, 7, kReplayWeaponsUpdateProjectilesIdReach, 2 },
     { "UpdateExplosions", SUB_WEAPONS, kReplayWeaponsUpdateExplosionsReads, 3, kReplayWeaponsUpdateExplosionsWrites, 1, kReplayWeaponsUpdateExplosionsObjReads, 43, kReplayWeaponsUpdateExplosionsObjWrites, 34, kReplayWeaponsUpdateExplosionsAllOf, 7 },
-    { "UpdateUnitWeapons", SUB_WEAPONS, kReplayWeaponsUpdateUnitWeaponsReads, 8, kReplayWeaponsUpdateUnitWeaponsWrites, 4, kReplayWeaponsUpdateUnitWeaponsObjReads, 92, kReplayWeaponsUpdateUnitWeaponsObjWrites, 46, kReplayWeaponsUpdateUnitWeaponsAllOf, 2 },
+    { "UpdateUnitWeapons", SUB_WEAPONS, kReplayWeaponsUpdateUnitWeaponsReads, 8, kReplayWeaponsUpdateUnitWeaponsWrites, 4, kReplayWeaponsUpdateUnitWeaponsObjReads, 108, kReplayWeaponsUpdateUnitWeaponsObjWrites, 46, kReplayWeaponsUpdateUnitWeaponsAllOf, 2 },
     { "FindWeaponByName", SUB_WEAPONS, nullptr, 0, nullptr, 0, kReplayWeaponsFindWeaponByNameObjReads, 1, nullptr, 0, kReplayWeaponsFindWeaponByNameAllOf, 1 },
     { "GetWeaponRange", SUB_WEAPONS, nullptr, 0, nullptr, 0, kReplayWeaponsGetWeaponRangeObjReads, 4, nullptr, 0, nullptr, 0 },
-    { "WeaponCanReachUnit", SUB_WEAPONS, kReplayWeaponsWeaponCanReachUnitReads, 2, nullptr, 0, kReplayWeaponsWeaponCanReachUnitObjReads, 14, nullptr, 0, nullptr, 0 },
-    { "FindTargetableProjectile", SUB_WEAPONS, kReplayWeaponsFindTargetableProjectileReads, 1, nullptr, 0, kReplayWeaponsFindTargetableProjectileObjReads, 16, nullptr, 0, kReplayWeaponsFindTargetableProjectileAllOf, 1 },
-    { "WeaponCanReachPos", SUB_WEAPONS, kReplayWeaponsWeaponCanReachPosReads, 2, nullptr, 0, kReplayWeaponsWeaponCanReachPosObjReads, 9, nullptr, 0, nullptr, 0 },
+    { "WeaponCanReachUnit", SUB_WEAPONS, kReplayWeaponsWeaponCanReachUnitReads, 2, nullptr, 0, kReplayWeaponsWeaponCanReachUnitObjReads, 18, nullptr, 0, nullptr, 0 },
+    { "FindTargetableProjectile", SUB_WEAPONS, kReplayWeaponsFindTargetableProjectileReads, 1, nullptr, 0, kReplayWeaponsFindTargetableProjectileObjReads, 18, nullptr, 0, kReplayWeaponsFindTargetableProjectileAllOf, 1 },
+    { "WeaponCanReachPos", SUB_WEAPONS, kReplayWeaponsWeaponCanReachPosReads, 2, nullptr, 0, kReplayWeaponsWeaponCanReachPosObjReads, 13, nullptr, 0, nullptr, 0 },
+    { "LoadWeaponTypes", SUB_WEAPONS, nullptr, 0, nullptr, 0, kReplayWeaponsLoadWeaponTypesObjReads, 15, kReplayWeaponsLoadWeaponTypesObjWrites, 87, kReplayWeaponsLoadWeaponTypesAllOf, 4 },
     { "Apply", SUB_TARGETING, kReplayTargetingApplyReads, 1, nullptr, 0, kReplayTargetingApplyObjReads, 14, kReplayTargetingApplyObjWrites, 7, nullptr, 0 },
     { "GetWeaponTargetUnit", SUB_TARGETING, kReplayTargetingGetWeaponTargetUnitReads, 1, nullptr, 0, kReplayTargetingGetWeaponTargetUnitObjReads, 12, kReplayTargetingGetWeaponTargetUnitObjWrites, 6, nullptr, 0 },
-    { "GetWeaponTargetPos", SUB_TARGETING, kReplayTargetingGetWeaponTargetPosReads, 2, nullptr, 0, kReplayTargetingGetWeaponTargetPosObjReads, 26, kReplayTargetingGetWeaponTargetPosObjWrites, 6, nullptr, 0 },
+    { "GetWeaponTargetPos", SUB_TARGETING, kReplayTargetingGetWeaponTargetPosReads, 2, nullptr, 0, kReplayTargetingGetWeaponTargetPosObjReads, 28, kReplayTargetingGetWeaponTargetPosObjWrites, 6, nullptr, 0 },
     { "FindWeaponTarget", SUB_TARGETING, kReplayTargetingFindWeaponTargetReads, 5, kReplayTargetingFindWeaponTargetWrites, 3, kReplayTargetingFindWeaponTargetObjReads, 22, nullptr, 0, nullptr, 0 },
     { "FindBestTargetIfFireAtWill", SUB_TARGETING, kReplayTargetingFindBestTargetIfFireAtWillReads, 5, kReplayTargetingFindBestTargetIfFireAtWillWrites, 3, kReplayTargetingFindBestTargetIfFireAtWillObjReads, 22, nullptr, 0, nullptr, 0 },
     { "ChooseWeapon", SUB_TARGETING, kReplayTargetingChooseWeaponReads, 1, nullptr, 0, kReplayTargetingChooseWeaponObjReads, 3, nullptr, 0, nullptr, 0 },
     { "SavedTargetPair", SUB_TARGETING, kReplayTargetingSavedTargetPairReads, 1, nullptr, 0, kReplayTargetingSavedTargetPairObjReads, 12, kReplayTargetingSavedTargetPairObjWrites, 6, nullptr, 0 },
-    { "Apply", SUB_LOS_RADAR, kReplayLosRadarApplyReads, 22, kReplayLosRadarApplyWrites, 6, kReplayLosRadarApplyObjReads, 76, kReplayLosRadarApplyObjWrites, 21, kReplayLosRadarApplyAllOf, 5 },
+    { "Apply", SUB_LOS_RADAR, kReplayLosRadarApplyReads, 22, kReplayLosRadarApplyWrites, 6, kReplayLosRadarApplyObjReads, 78, kReplayLosRadarApplyObjWrites, 21, kReplayLosRadarApplyAllOf, 5 },
     { "GetMapCell", SUB_LOS_RADAR, kReplayLosRadarGetMapCellReads, 3, kReplayLosRadarGetMapCellWrites, 1, kReplayLosRadarGetMapCellObjReads, 4, nullptr, 0, kReplayLosRadarGetMapCellAllOf, 1 },
     { "GetMapCellAtPosition", SUB_LOS_RADAR, kReplayLosRadarGetMapCellAtPositionReads, 3, kReplayLosRadarGetMapCellAtPositionWrites, 1, kReplayLosRadarGetMapCellAtPositionObjReads, 4, nullptr, 0, kReplayLosRadarGetMapCellAtPositionAllOf, 1 },
     { "GetOriginCellAtPosition", SUB_LOS_RADAR, kReplayLosRadarGetOriginCellAtPositionReads, 3, kReplayLosRadarGetOriginCellAtPositionWrites, 1, kReplayLosRadarGetOriginCellAtPositionObjReads, 7, nullptr, 0, kReplayLosRadarGetOriginCellAtPositionAllOf, 1 },
@@ -6609,7 +6700,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "IsUnitVisibleToPlayer", SUB_LOS_RADAR, kReplayLosRadarIsUnitVisibleToPlayerReads, 7, kReplayLosRadarIsUnitVisibleToPlayerWrites, 1, kReplayLosRadarIsUnitVisibleToPlayerObjReads, 13, nullptr, 0, nullptr, 0 },
     { "SoundHeardMask", SUB_LOS_RADAR, kReplayLosRadarSoundHeardMaskReads, 5, kReplayLosRadarSoundHeardMaskWrites, 1, kReplayLosRadarSoundHeardMaskObjReads, 8, nullptr, 0, kReplayLosRadarSoundHeardMaskAllOf, 2 },
     { "UpdateUnitLineOfSight", SUB_LOS_RADAR, kReplayLosRadarUpdateUnitLineOfSightReads, 15, kReplayLosRadarUpdateUnitLineOfSightWrites, 5, kReplayLosRadarUpdateUnitLineOfSightObjReads, 28, kReplayLosRadarUpdateUnitLineOfSightObjWrites, 2, nullptr, 0 },
-    { "RecordRadarUnits", SUB_LOS_RADAR, kReplayLosRadarRecordRadarUnitsReads, 10, kReplayLosRadarRecordRadarUnitsWrites, 1, kReplayLosRadarRecordRadarUnitsObjReads, 45, kReplayLosRadarRecordRadarUnitsObjWrites, 6, kReplayLosRadarRecordRadarUnitsAllOf, 3 },
+    { "RecordRadarUnits", SUB_LOS_RADAR, kReplayLosRadarRecordRadarUnitsReads, 10, kReplayLosRadarRecordRadarUnitsWrites, 1, kReplayLosRadarRecordRadarUnitsObjReads, 47, kReplayLosRadarRecordRadarUnitsObjWrites, 6, kReplayLosRadarRecordRadarUnitsAllOf, 3 },
     { "UpdateSensorRadarAndCloak", SUB_LOS_RADAR, kReplayLosRadarUpdateSensorRadarAndCloakReads, 12, kReplayLosRadarUpdateSensorRadarAndCloakWrites, 1, kReplayLosRadarUpdateSensorRadarAndCloakObjReads, 32, kReplayLosRadarUpdateSensorRadarAndCloakObjWrites, 1, kReplayLosRadarUpdateSensorRadarAndCloakAllOf, 2 },
     { "RecordRadarMapped", SUB_LOS_RADAR, kReplayLosRadarRecordRadarMappedReads, 6, kReplayLosRadarRecordRadarMappedWrites, 2, kReplayLosRadarRecordRadarMappedObjReads, 4, nullptr, 0, kReplayLosRadarRecordRadarMappedAllOf, 1 },
     { "ExpireEyeballs", SUB_LOS_RADAR, kReplayLosRadarExpireEyeballsReads, 15, kReplayLosRadarExpireEyeballsWrites, 5, kReplayLosRadarExpireEyeballsObjReads, 17, kReplayLosRadarExpireEyeballsObjWrites, 1, kReplayLosRadarExpireEyeballsAllOf, 1 },
@@ -6623,13 +6714,13 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "RegionSize", SUB_LOS_RADAR, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "Init", SUB_LOS_RADAR, nullptr, 0, kReplayLosRadarInitWrites, 1, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "Shutdown", SUB_LOS_RADAR, kReplayLosRadarShutdownReads, 1, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
-    { "Apply", SUB_ORDERS, kReplayOrdersApplyReads, 19, kReplayOrdersApplyWrites, 3, kReplayOrdersApplyObjReads, 155, kReplayOrdersApplyObjWrites, 40, kReplayOrdersApplyAllOf, 5 },
-    { "RunOrders", SUB_ORDERS, kReplayOrdersRunOrdersReads, 19, kReplayOrdersRunOrdersWrites, 3, kReplayOrdersRunOrdersObjReads, 158, kReplayOrdersRunOrdersObjWrites, 40, kReplayOrdersRunOrdersAllOf, 5 },
-    { "RunSecondaryOrders", SUB_ORDERS, kReplayOrdersRunSecondaryOrdersReads, 19, kReplayOrdersRunSecondaryOrdersWrites, 3, kReplayOrdersRunSecondaryOrdersObjReads, 156, kReplayOrdersRunSecondaryOrdersObjWrites, 40, kReplayOrdersRunSecondaryOrdersAllOf, 5 },
+    { "Apply", SUB_ORDERS, kReplayOrdersApplyReads, 19, kReplayOrdersApplyWrites, 3, kReplayOrdersApplyObjReads, 160, kReplayOrdersApplyObjWrites, 40, kReplayOrdersApplyAllOf, 5 },
+    { "RunOrders", SUB_ORDERS, kReplayOrdersRunOrdersReads, 19, kReplayOrdersRunOrdersWrites, 3, kReplayOrdersRunOrdersObjReads, 163, kReplayOrdersRunOrdersObjWrites, 40, kReplayOrdersRunOrdersAllOf, 5 },
+    { "RunSecondaryOrders", SUB_ORDERS, kReplayOrdersRunSecondaryOrdersReads, 19, kReplayOrdersRunSecondaryOrdersWrites, 3, kReplayOrdersRunSecondaryOrdersObjReads, 161, kReplayOrdersRunSecondaryOrdersObjWrites, 40, kReplayOrdersRunSecondaryOrdersAllOf, 5 },
     { "GetOrderFlags", SUB_ORDERS, nullptr, 0, nullptr, 0, kReplayOrdersGetOrderFlagsObjReads, 2, nullptr, 0, nullptr, 0 },
-    { "GetOrderType", SUB_ORDERS, kReplayOrdersGetOrderTypeReads, 10, nullptr, 0, kReplayOrdersGetOrderTypeObjReads, 29, kReplayOrdersGetOrderTypeObjWrites, 1, kReplayOrdersGetOrderTypeAllOf, 1 },
+    { "GetOrderType", SUB_ORDERS, kReplayOrdersGetOrderTypeReads, 10, nullptr, 0, kReplayOrdersGetOrderTypeObjReads, 30, kReplayOrdersGetOrderTypeObjWrites, 1, kReplayOrdersGetOrderTypeAllOf, 1 },
     { "MissionTypeFromName", SUB_ORDERS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
-    { "ExpandGroupCommand", SUB_ORDERS, kReplayOrdersExpandGroupCommandReads, 12, nullptr, 0, kReplayOrdersExpandGroupCommandObjReads, 32, kReplayOrdersExpandGroupCommandObjWrites, 1, kReplayOrdersExpandGroupCommandAllOf, 1 },
+    { "ExpandGroupCommand", SUB_ORDERS, kReplayOrdersExpandGroupCommandReads, 12, nullptr, 0, kReplayOrdersExpandGroupCommandObjReads, 33, kReplayOrdersExpandGroupCommandObjWrites, 1, kReplayOrdersExpandGroupCommandAllOf, 1 },
     { "Apply", SUB_UNITS, kReplayUnitsApplyReads, 12, kReplayUnitsApplyWrites, 4, kReplayUnitsApplyObjReads, 97, kReplayUnitsApplyObjWrites, 52, kReplayUnitsApplyAllOf, 3 },
     { "UpdateAllUnits", SUB_UNITS, kReplayUnitsUpdateAllUnitsReads, 17, kReplayUnitsUpdateAllUnitsWrites, 5, kReplayUnitsUpdateAllUnitsObjReads, 99, kReplayUnitsUpdateAllUnitsObjWrites, 52, kReplayUnitsUpdateAllUnitsAllOf, 3 },
     { "KillUnit", SUB_UNITS, kReplayUnitsKillUnitReads, 6, nullptr, 0, kReplayUnitsKillUnitObjReads, 57, kReplayUnitsKillUnitObjWrites, 22, kReplayUnitsKillUnitAllOf, 2 },
@@ -6694,14 +6785,14 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "Apply", SUB_MOVEMENT, kReplayMovementApplyReads, 6, nullptr, 0, kReplayMovementApplyObjReads, 98, kReplayMovementApplyObjWrites, 53, nullptr, 0 },
     { "UpdateMotion", SUB_MOVEMENT, kReplayMovementUpdateMotionReads, 6, nullptr, 0, kReplayMovementUpdateMotionObjReads, 109, kReplayMovementUpdateMotionObjWrites, 45, nullptr, 0 },
     { "HasNetState", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementHasNetStateObjReads, 9, nullptr, 0, nullptr, 0 },
-    { "NewPathOrderAt", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderAtObjReads, 25, kReplayMovementNewPathOrderAtObjWrites, 39, nullptr, 0 },
-    { "NewPathOrderToUnit", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderToUnitObjReads, 25, kReplayMovementNewPathOrderToUnitObjWrites, 39, nullptr, 0 },
-    { "NewPathOrderToUnitAt", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderToUnitAtObjReads, 25, kReplayMovementNewPathOrderToUnitAtObjWrites, 39, nullptr, 0 },
-    { "NewPathOrderToUnitAtAngle", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderToUnitAtAngleObjReads, 25, kReplayMovementNewPathOrderToUnitAtAngleObjWrites, 39, nullptr, 0 },
-    { "NewAirManeuverOrder", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewAirManeuverOrderObjReads, 25, kReplayMovementNewAirManeuverOrderObjWrites, 39, nullptr, 0 },
-    { "NewApproachRadius", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewApproachRadiusObjReads, 25, kReplayMovementNewApproachRadiusObjWrites, 39, nullptr, 0 },
-    { "NewRingApproach", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewRingApproachObjReads, 25, kReplayMovementNewRingApproachObjWrites, 39, nullptr, 0 },
-    { "NewPointMarker", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPointMarkerObjReads, 25, kReplayMovementNewPointMarkerObjWrites, 39, nullptr, 0 },
+    { "NewPathOrderAt", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderAtObjReads, 26, kReplayMovementNewPathOrderAtObjWrites, 39, nullptr, 0 },
+    { "NewPathOrderToUnit", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderToUnitObjReads, 26, kReplayMovementNewPathOrderToUnitObjWrites, 39, nullptr, 0 },
+    { "NewPathOrderToUnitAt", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderToUnitAtObjReads, 26, kReplayMovementNewPathOrderToUnitAtObjWrites, 39, nullptr, 0 },
+    { "NewPathOrderToUnitAtAngle", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPathOrderToUnitAtAngleObjReads, 26, kReplayMovementNewPathOrderToUnitAtAngleObjWrites, 39, nullptr, 0 },
+    { "NewAirManeuverOrder", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewAirManeuverOrderObjReads, 26, kReplayMovementNewAirManeuverOrderObjWrites, 39, nullptr, 0 },
+    { "NewApproachRadius", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewApproachRadiusObjReads, 26, kReplayMovementNewApproachRadiusObjWrites, 39, nullptr, 0 },
+    { "NewRingApproach", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewRingApproachObjReads, 26, kReplayMovementNewRingApproachObjWrites, 39, nullptr, 0 },
+    { "NewPointMarker", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementNewPointMarkerObjReads, 26, kReplayMovementNewPointMarkerObjWrites, 39, nullptr, 0 },
     { "TargetType", SUB_MOVEMENT, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0 },
     { "UnitTarget", SUB_MOVEMENT, nullptr, 0, nullptr, 0, kReplayMovementUnitTargetObjReads, 2, nullptr, 0, nullptr, 0 },
     { "GetGameType", SUB_MISSION, nullptr, 0, nullptr, 0, kReplayMissionGetGameTypeObjReads, 1, nullptr, 0, kReplayMissionGetGameTypeAllOf, 1 },
@@ -6858,20 +6949,20 @@ static const ReplaySubsystem kReplaySubsystems[] = {
     { "features", 5, 1, 1, 19, 11, RET_FEATURES, 0, 0, nullptr },
     { "ai", 6, 1, 1, 30, 11, RET_AI, 0, 0, nullptr },
     { "pathfinding", 4, 1, 1, 41, 8, RET_COUNT, 0, 0, nullptr },
-    { "weapons", 4, 0, 1, 49, 9, RET_WEAPONS, 1, 0, "Unit.health " },
-    { "targeting", 4, 0, 1, 58, 7, RET_TARGETING, 0, 0, nullptr },
-    { "los_radar", 5, 1, 1, 65, 22, RET_LOS_RADAR, 0, 0, nullptr },
-    { "orders", 6, 2, 1, 87, 7, RET_ORDERS, 1, 1, nullptr },
-    { "units", 7, 2, 1, 94, 23, RET_UNITS, 1, 0, nullptr },
-    { "players", 5, 5, 1, 117, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
-    { "map", 9, 2, 1, 128, 14, RET_MAP, 0, 0, nullptr },
-    { "scripts", 4, 0, 1, 142, 13, RET_SCRIPTS, 0, 0, nullptr },
-    { "movement", 5, 0, 1, 155, 13, RET_MOVEMENT, 1, 1, nullptr },
-    { "mission", 2, 0, 1, 168, 12, RET_COUNT, 0, 0, nullptr },
-    { "files", 3, 0, 0, 180, 58, RET_COUNT, 0, 0, nullptr },
-    { "network", 2, 0, 0, 238, 22, RET_COUNT, 0, 0, nullptr },
-    { "econworld", 5, 0, 1, 260, 0, RET_COUNT, 0, 0, nullptr },
-    { "pathworld", 4, 1, 1, 260, 0, RET_COUNT, 0, 0, nullptr },
+    { "weapons", 4, 0, 1, 49, 10, RET_WEAPONS, 1, 0, "Unit.health " },
+    { "targeting", 4, 0, 1, 59, 7, RET_TARGETING, 0, 0, nullptr },
+    { "los_radar", 5, 1, 1, 66, 22, RET_LOS_RADAR, 0, 0, nullptr },
+    { "orders", 6, 2, 1, 88, 7, RET_ORDERS, 1, 1, nullptr },
+    { "units", 7, 2, 1, 95, 23, RET_UNITS, 1, 0, nullptr },
+    { "players", 5, 5, 1, 118, 11, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
+    { "map", 9, 2, 1, 129, 14, RET_MAP, 0, 0, nullptr },
+    { "scripts", 4, 0, 1, 143, 13, RET_SCRIPTS, 0, 0, nullptr },
+    { "movement", 5, 0, 1, 156, 13, RET_MOVEMENT, 1, 1, nullptr },
+    { "mission", 2, 0, 1, 169, 12, RET_COUNT, 0, 0, nullptr },
+    { "files", 3, 0, 0, 181, 58, RET_COUNT, 0, 0, nullptr },
+    { "network", 2, 0, 0, 239, 22, RET_COUNT, 0, 0, nullptr },
+    { "econworld", 5, 0, 1, 261, 0, RET_COUNT, 0, 0, nullptr },
+    { "pathworld", 4, 1, 1, 261, 0, RET_COUNT, 0, 0, nullptr },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

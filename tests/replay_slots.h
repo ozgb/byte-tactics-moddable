@@ -2807,6 +2807,12 @@ void After_weapons_WeaponCanReachPos()
     CompareResult(g_result_weapons_WeaponCanReachPos);
 }
 
+void Run_weapons_LoadWeaponTypes()
+{
+    SetClosing(nullptr);
+    g_seams.weapons->LoadWeaponTypes();
+}
+
 int g_result_targeting_Apply;
 
 void Run_targeting_Apply()
@@ -4754,6 +4760,10 @@ bool RunSlot(const char* subsystem, const char* slot)
     }
     if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "WeaponCanReachPos") == 0) {
         Run_weapons_WeaponCanReachPos();
+        return true;
+    }
+    if (strcmp(subsystem, "weapons") == 0 && strcmp(slot, "LoadWeaponTypes") == 0) {
+        Run_weapons_LoadWeaponTypes();
         return true;
     }
     if (strcmp(subsystem, "targeting") == 0 && strcmp(slot, "Apply") == 0) {

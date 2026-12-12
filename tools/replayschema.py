@@ -4205,6 +4205,8 @@ def render_service_ids(services: list[dict], loads: dict | None = None) -> str:
     L += ["    %s," % s["id"] for s in services]
     L += ["    RI_COUNT", "};", "", "static const char* const kReplayImportNames[RI_COUNT] = {"]
     L += ['    "services.%s",' % s["name"] for s in services]
+    L += ["};", "", "static const bool kReplayImportLoadQuiet[RI_COUNT] = {"]
+    L += ["    %s," % ("true" if s.get("load_quiet") else "false") for s in services]
     L += ["};", "", "enum ReplayLoadId {"]
     L += ["    RL_%s," % upper(n) for n in (loads or {})]
     L += ["    RL_COUNT", "};", "", "#endif", ""]
@@ -4289,6 +4291,10 @@ def check_service_specs(services: list[dict], ann: dict) -> list[str]:
                 for f in a["reach"]:
                     if not any(x["name"] == f for x in kinds.get(a.get("kind"), {"fields": []})["fields"]):
                         errors.append("%s: the reach of %s names %s, which is no field of %s" % (where, a.get("param"), f, a.get("kind")))
+        if "load_quiet" in s and s["load_quiet"] is not True:
+            errors.append("%s: `load_quiet` is only ever true" % where)
+        if "load_run" in s and not s.get("load_quiet"):
+            errors.append("%s: `load_run` is the replayer's run of a service with `load_quiet`" % where)
         res = s.get("result")
         if res is not None and res not in SERVICE_RESULTS:
             errors.append("%s: the result %s is none of %s" % (where, res, ", ".join(sorted(SERVICE_RESULTS))))
@@ -4405,7 +4411,8 @@ def service_input_lines(s: dict, ctx: str) -> list[str]:
 def render_service_end(services: list[dict]) -> str:
     L = [GENERATED, "", "// included by replay.cpp after the helpers of the import lines", "",
          "void ReplayImportEnd(ReplayImport& c)", "{",
-         "    ReplayText& t = s_call;", "    const ReplayArg* a = c.args;", "    s_importCount++;",
+         "    bool quiet = s_loadOpen && kReplayImportLoadQuiet[c.id];", "    s_quiet.Clear();",
+         "    ReplayText& t = quiet ? s_quiet : s_call;", "    const ReplayArg* a = c.args;", "    s_importCount++;",
          "    unsigned lineStart = t.Size();", '    t.Add("  i ");', "    t.Add(kReplayImportNames[c.id]);", "    switch (c.id) {"]
     for s in services:
         L.append("    case %s:" % s["id"])
@@ -4508,7 +4515,7 @@ def render_service_end(services: list[dict]) -> str:
                 L.append("        t.AddString((const char*)a[%d].v.p);" % index[o["text"]])
         L.append("        break;")
         L.append("    }")
-    L += ["    }", "    ReplayText classChanges;", "    FlushClassChanges(classChanges);", "    t.Insert(lineStart, classChanges);", "    classChanges.Free();", "    ImportRng(t, c.id);", "    t.AddChar('\\n');", "    ImportServiceObjects(t, c);", "    ReplayCalls() = 1;", "}", ""]
+    L += ["    }", "    ReplayText classChanges;", "    FlushClassChanges(classChanges);", "    if (quiet)", "        s_call.AddText(classChanges);", "    else", "        t.Insert(lineStart, classChanges);", "    classChanges.Free();", "    ImportRng(t, c.id);", "    t.AddChar('\\n');", "    if (!quiet)", "        ImportServiceObjects(t, c);", "    ReplayCalls() = 1;", "}", ""]
     return "\n".join(L)
 
 
@@ -4622,6 +4629,10 @@ def render_service_answers(services: list[dict], linked: set[str] | None = None)
             short = declaration.split("(")[0].split()[-1]
             declaration = declaration.replace(short + "(", "%s::%s(" % (owner, short), 1)
         L += [declaration, "{"]
+        if s.get("load_quiet"):
+            L.append("    if (QuietInLoad(%s)) {" % s["id"])
+            L += indent(s.get("load_run") or ['QuietMissing("services.%s");' % s["name"]], 8)
+            L.append("    }")
         L += indent(s.get("pre", []), 4)
         L += ["    ReplayText t;", "    StartImport(t, %s);" % s["id"]]
         L += indent(service_input_lines(s, "definition"), 4)
@@ -4632,7 +4643,10 @@ def render_service_answers(services: list[dict], linked: set[str] | None = None)
     for s in services:
         if s["name"] not in linked:
             continue
-        L += ["    case %s: {" % s["id"], "        ReplayText t;", "        StartImport(t, %s);" % s["id"]]
+        L += ["    case %s: {" % s["id"]]
+        if s.get("load_quiet"):
+            L += ["        if (QuietInLoad(%s))" % s["id"], "            return false;"]
+        L += ["        ReplayText t;", "        StartImport(t, %s);" % s["id"]]
         L += indent(service_input_lines(s, "answer"), 8)
         L.append("        const char* %s = Enter(t);" % ("result" if s.get("result") else "r"))
         L += indent(service_result_lines(s, "answer"), 8)

@@ -4,7 +4,9 @@
 
 void ReplayImportEnd(ReplayImport& c)
 {
-    ReplayText& t = s_call;
+    bool quiet = s_loadOpen && kReplayImportLoadQuiet[c.id];
+    s_quiet.Clear();
+    ReplayText& t = quiet ? s_quiet : s_call;
     const ReplayArg* a = c.args;
     s_importCount++;
     unsigned lineStart = t.Size();
@@ -613,10 +615,14 @@ void ReplayImportEnd(ReplayImport& c)
     }
     ReplayText classChanges;
     FlushClassChanges(classChanges);
-    t.Insert(lineStart, classChanges);
+    if (quiet)
+        s_call.AddText(classChanges);
+    else
+        t.Insert(lineStart, classChanges);
     classChanges.Free();
     ImportRng(t, c.id);
     t.AddChar('\n');
-    ImportServiceObjects(t, c);
+    if (!quiet)
+        ImportServiceObjects(t, c);
     ReplayCalls() = 1;
 }

@@ -63,6 +63,10 @@ LEGACY_VECTOR_SLOT = (
     "    int (__stdcall* GetVisibleEnemiesInRadiusList)(int player, const Vec3* pos, int radius, int flags, Ref<Unit>* out, int capacity);\n")
 
 
+def rs_index(ann, name):
+    return [x["name"] for x in ann["services"]].index(name)
+
+
 class legacy_los_radar:
     """The los_radar interface as a vector slot and a buffer slot that plays as it, with their annotations: the form `playsAs` was made for."""
 
@@ -1833,6 +1837,29 @@ class Services(unittest.TestCase):
         ann = annotations()
         self.spec("GetCobChecksum", ann)["args"][0]["load"] = "nowhere"
         self.assertTrue(any("service GetCobChecksum: the argument table needs a `load` that is an entry of `loads`" in e for e in self.errors(ann)))
+
+    def test_a_quiet_service_writes_no_line_in_a_load_slot(self):
+        ann = annotations()
+        self.spec("GetGafFrame", ann)["load_quiet"] = True
+        files, errors, _ = self.generated(ann)
+        self.assertEqual(errors, [])
+        end = files[rs.SERVICES_INC]
+        self.assertIn("bool quiet = s_loadOpen && kReplayImportLoadQuiet[c.id];", end)
+        self.assertIn("ImportServiceObjects(t, c);", end)
+        header = files[rs.SERVICES_H]
+        row = header[header.index("kReplayImportLoadQuiet"):]
+        self.assertEqual(row.split("{")[1].split("}")[0].split(",")[rs_index(ann, "GetGafFrame")].strip(), "true")
+
+    def test_load_quiet_is_only_ever_true(self):
+        ann = annotations()
+        self.spec("GetGafFrame", ann)["load_quiet"] = False
+        self.assertTrue(any("service GetGafFrame: `load_quiet` is only ever true" in e for e in self.errors(ann)))
+
+    def test_a_service_runs_for_real_in_a_load_slot_in_the_replayer(self):
+        ann = annotations()
+        answers = rs.render_service_answers(ann["services"], rs.linked_services(ann["services"]))
+        self.assertIn("if (QuietInLoad(RI_GAME_RAND)) {\n        return bx_rand(SimRandStream(stream));", answers)
+        self.assertIn('QuietMissing("services.TdfFile_LoadFile");', answers)
 
     def test_a_realloc_is_answered_by_a_real_reallocation_of_its_old_block(self):
         ann = annotations()

@@ -68,6 +68,7 @@ int s_kind = -1;
 unsigned s_sub;
 int s_tick;
 ReplayText s_call;
+ReplayText s_quiet;
 ReplayText s_tail;
 ReplayText s_field;
 ReplaySnapshots s_snapshots;

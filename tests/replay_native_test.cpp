@@ -2070,6 +2070,18 @@ const char* EnterNested(const ReplayText& actual)
 
 void (*g_deliverHook)(int module);
 
+bool g_loadRun;
+
+bool QuietInLoad(int id)
+{
+    return g_loadRun && kReplayImportLoadQuiet[id];
+}
+
+void QuietMissing(const char* name)
+{
+    Fatal(g_file, g_callIndex, "a load slot calls a service that has no line in the recording and no definition in the replayer", name);
+}
+
 #include "replay_services.h"
 
 int CommandArgs::Count() { return count; }
@@ -4436,7 +4448,9 @@ void ReplayCall(const char* file, Outcome& out)
     bool inLoad = ReplayWasmActive() && (strcmp(tickText, "-") == 0 || atoi(tickText) == 0);
     if (inLoad)
         LoadDataBegin();
+    g_loadRun = sets->load != 0;
     bool ran = RunSlot(g_subsystem, slotText);
+    g_loadRun = false;
     if (inLoad)
         LoadDataEnd();
     else if (g_core && !g_coreNoSeal && ReplayWasmActive())

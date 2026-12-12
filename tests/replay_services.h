@@ -4,6 +4,9 @@
 
 int __cdecl GameRand(RandStream stream)
 {
+    if (QuietInLoad(RI_GAME_RAND)) {
+        return bx_rand(SimRandStream(stream));
+    }
     ReplayText t;
     StartImport(t, RI_GAME_RAND);
     Space(t);
@@ -15,6 +18,18 @@ int __cdecl GameRand(RandStream stream)
 
 int __stdcall RandomInt(int range)
 {
+    if (QuietInLoad(RI_RANDOM_INT)) {
+        if (range < 2)
+            return 0;
+        unsigned int seed = *SeedWord();
+        unsigned int q = seed / 127773;
+        unsigned int correction = (q << 31) - seed / 127773;
+        seed = seed * 16807 - correction;
+        if ((int)seed <= 0)
+            seed += 2147483647;
+        *SeedWord() = seed;
+        return (int)(seed % range);
+    }
     ReplayText t;
     StartImport(t, RI_RANDOM_INT);
     Space(t);
@@ -44,6 +59,9 @@ void __stdcall FatalError(const char* message)
 
 char* __stdcall BuildDataPath(char* buf, const char* dir, const char* name, const char* ext)
 {
+    if (QuietInLoad(RI_BUILD_DATA_PATH)) {
+        QuietMissing("services.BuildDataPath");
+    }
     ReplayText t;
     StartImport(t, RI_BUILD_DATA_PATH);
     Space(t);
@@ -59,6 +77,9 @@ char* __stdcall BuildDataPath(char* buf, const char* dir, const char* name, cons
 
 TdfFile::TdfFile()
 {
+    if (QuietInLoad(RI_TDF_CONSTRUCT)) {
+        QuietMissing("services.TdfFile_Construct");
+    }
     root = nullptr;
     current = nullptr;
     ReplayText t;
@@ -71,6 +92,9 @@ TdfFile::TdfFile()
 
 TdfFile::~TdfFile()
 {
+    if (QuietInLoad(RI_TDF_DESTRUCT)) {
+        QuietMissing("services.TdfFile_Destruct");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_DESTRUCT);
     Space(t);
@@ -81,6 +105,9 @@ TdfFile::~TdfFile()
 
 int TdfFile::LoadFile(const char* path)
 {
+    if (QuietInLoad(RI_TDF_LOAD_FILE)) {
+        QuietMissing("services.TdfFile_LoadFile");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_LOAD_FILE);
     Space(t);
@@ -97,6 +124,9 @@ int TdfFile::LoadFile(const char* path)
 
 int TdfFile::SelectRecord(const char* name)
 {
+    if (QuietInLoad(RI_TDF_SELECT_RECORD)) {
+        QuietMissing("services.TdfFile_SelectRecord");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_SELECT_RECORD);
     Space(t);
@@ -112,6 +142,9 @@ int TdfFile::SelectRecord(const char* name)
 
 int TdfRecord::GetFieldInt(const char* name, int def)
 {
+    if (QuietInLoad(RI_TDF_GET_INT)) {
+        QuietMissing("services.TdfRecord_GetFieldInt");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_INT);
     Space(t);
@@ -126,6 +159,9 @@ int TdfRecord::GetFieldInt(const char* name, int def)
 
 double TdfRecord::GetFieldDouble(const char* name, double def)
 {
+    if (QuietInLoad(RI_TDF_GET_DOUBLE)) {
+        QuietMissing("services.TdfRecord_GetFieldDouble");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_DOUBLE);
     Space(t);
@@ -140,6 +176,9 @@ double TdfRecord::GetFieldDouble(const char* name, double def)
 
 int TdfRecord::GetFieldString(char* dst, char* key, int size, char* def)
 {
+    if (QuietInLoad(RI_TDF_GET_STRING)) {
+        QuietMissing("services.TdfRecord_GetFieldString");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_STRING);
     Space(t);
@@ -171,6 +210,9 @@ int CommandArgs::GetIntArg(int index, int default_val)
 
 int FilePrintf(void* file, const char* fmt, ...)
 {
+    if (QuietInLoad(RI_FILE_PRINTF)) {
+        QuietMissing("services.FilePrintf");
+    }
     char formatted[2048];
     va_list list;
     va_start(list, fmt);
@@ -188,6 +230,9 @@ int FilePrintf(void* file, const char* fmt, ...)
 
 void TdfFile::Unload()
 {
+    if (QuietInLoad(RI_TDF_UNLOAD)) {
+        QuietMissing("services.TdfFile_Unload");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_UNLOAD);
     Space(t);
@@ -201,6 +246,9 @@ void TdfFile::Unload()
 
 int TdfFile::SelectRecordAt(int index)
 {
+    if (QuietInLoad(RI_TDF_SELECT_RECORD_AT)) {
+        QuietMissing("services.TdfFile_SelectRecordAt");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_SELECT_RECORD_AT);
     Space(t);
@@ -216,6 +264,9 @@ int TdfFile::SelectRecordAt(int index)
 
 void TdfFile::ResetCurrentRecord()
 {
+    if (QuietInLoad(RI_TDF_RESET_CURRENT)) {
+        QuietMissing("services.TdfFile_ResetCurrentRecord");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_RESET_CURRENT);
     Space(t);
@@ -228,6 +279,9 @@ void TdfFile::ResetCurrentRecord()
 
 int TdfFile::GetCurrentRecord()
 {
+    if (QuietInLoad(RI_TDF_GET_CURRENT)) {
+        QuietMissing("services.TdfFile_GetCurrentRecord");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_CURRENT);
     Space(t);
@@ -238,6 +292,9 @@ int TdfFile::GetCurrentRecord()
 
 void TdfFile::SetCurrentRecord(int val)
 {
+    if (QuietInLoad(RI_TDF_SET_CURRENT)) {
+        QuietMissing("services.TdfFile_SetCurrentRecord");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_SET_CURRENT);
     Space(t);
@@ -251,6 +308,9 @@ void TdfFile::SetCurrentRecord(int val)
 
 TdfRecord* TdfRecord::FindSubRecord(const char* name)
 {
+    if (QuietInLoad(RI_TDF_FIND_SUB_RECORD)) {
+        QuietMissing("services.TdfRecord_FindSubRecord");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_FIND_SUB_RECORD);
     Space(t);
@@ -263,6 +323,9 @@ TdfRecord* TdfRecord::FindSubRecord(const char* name)
 
 TdfRecord* TdfRecord::GetSubRecord(int index)
 {
+    if (QuietInLoad(RI_TDF_GET_SUB_RECORD)) {
+        QuietMissing("services.TdfRecord_GetSubRecord");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_SUB_RECORD);
     Space(t);
@@ -275,6 +338,9 @@ TdfRecord* TdfRecord::GetSubRecord(int index)
 
 int TdfRecord::GetSubRecordCount()
 {
+    if (QuietInLoad(RI_TDF_GET_SUB_RECORD_COUNT)) {
+        QuietMissing("services.TdfRecord_GetSubRecordCount");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_SUB_RECORD_COUNT);
     Space(t);
@@ -285,6 +351,9 @@ int TdfRecord::GetSubRecordCount()
 
 char* TdfRecord::GetFieldName(int index)
 {
+    if (QuietInLoad(RI_TDF_GET_FIELD_NAME)) {
+        QuietMissing("services.TdfRecord_GetFieldName");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_FIELD_NAME);
     Space(t);
@@ -301,6 +370,9 @@ char* TdfRecord::GetFieldName(int index)
 
 void TdfRecord::CopyRecordName(char* dest, int count)
 {
+    if (QuietInLoad(RI_TDF_COPY_RECORD_NAME)) {
+        QuietMissing("services.TdfRecord_CopyRecordName");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_COPY_RECORD_NAME);
     Space(t);
@@ -316,6 +388,9 @@ void TdfRecord::CopyRecordName(char* dest, int count)
 
 int TdfRecord::GetRecordName()
 {
+    if (QuietInLoad(RI_TDF_GET_RECORD_NAME)) {
+        QuietMissing("services.TdfRecord_GetRecordName");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_RECORD_NAME);
     Space(t);
@@ -330,6 +405,9 @@ int TdfRecord::GetRecordName()
 
 int TdfRecord::FindFieldValue(char* name)
 {
+    if (QuietInLoad(RI_TDF_FIND_FIELD_VALUE)) {
+        QuietMissing("services.TdfRecord_FindFieldValue");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_FIND_FIELD_VALUE);
     Space(t);
@@ -346,6 +424,9 @@ int TdfRecord::FindFieldValue(char* name)
 
 int* TdfRecord::GetFieldFixed(int* dst, char* key, int def)
 {
+    if (QuietInLoad(RI_TDF_GET_FIELD_FIXED)) {
+        QuietMissing("services.TdfRecord_GetFieldFixed");
+    }
     ReplayText t;
     StartImport(t, RI_TDF_GET_FIELD_FIXED);
     Space(t);
@@ -364,6 +445,9 @@ int* TdfRecord::GetFieldFixed(int* dst, char* key, int def)
 
 char* __stdcall Translate(const char* key)
 {
+    if (QuietInLoad(RI_TRANSLATE)) {
+        QuietMissing("services.Translate");
+    }
     ReplayText t;
     StartImport(t, RI_TRANSLATE);
     Space(t);
@@ -618,6 +702,9 @@ int __stdcall GetSlotDpid(unsigned char index)
 
 GafArchive* __stdcall LoadGaf(const char* path)
 {
+    if (QuietInLoad(RI_LOAD_GAF)) {
+        QuietMissing("services.LoadGaf");
+    }
     ReplayText t;
     StartImport(t, RI_LOAD_GAF);
     Space(t);
@@ -629,6 +716,9 @@ GafArchive* __stdcall LoadGaf(const char* path)
 
 void* __stdcall LoadAnimGaf(char* name)
 {
+    if (QuietInLoad(RI_LOAD_ANIM_GAF)) {
+        QuietMissing("services.LoadAnimGaf");
+    }
     ReplayText t;
     StartImport(t, RI_LOAD_ANIM_GAF);
     Space(t);
@@ -640,6 +730,9 @@ void* __stdcall LoadAnimGaf(char* name)
 
 GafEntry* __stdcall FindGafEntry(GafArchive* gaf, const char* name)
 {
+    if (QuietInLoad(RI_FIND_GAF_ENTRY)) {
+        QuietMissing("services.FindGafEntry");
+    }
     ReplayText t;
     StartImport(t, RI_FIND_GAF_ENTRY);
     Space(t);
@@ -654,6 +747,9 @@ GafEntry* __stdcall FindGafEntry(GafArchive* gaf, const char* name)
 
 GafFrame* __stdcall GetGafFrame(FrameTable* table, int index)
 {
+    if (QuietInLoad(RI_GET_GAF_FRAME)) {
+        QuietMissing("services.GetGafFrame");
+    }
     ReplayText t;
     StartImport(t, RI_GET_GAF_FRAME);
     Space(t);
@@ -674,6 +770,9 @@ GafFrame* __stdcall GetGafFrame(FrameTable* table, int index)
 
 GafFrame* __stdcall GetGafSequenceFrame(Handle* player)
 {
+    if (QuietInLoad(RI_GET_GAF_SEQUENCE_FRAME)) {
+        QuietMissing("services.GetGafSequenceFrame");
+    }
     ReplayText t;
     StartImport(t, RI_GET_GAF_SEQUENCE_FRAME);
     Space(t);
@@ -690,6 +789,9 @@ GafFrame* __stdcall GetGafSequenceFrame(Handle* player)
 
 void __stdcall InitGafSequence(Handle* player, GafEntry* entry, int index)
 {
+    if (QuietInLoad(RI_INIT_GAF_SEQUENCE)) {
+        QuietMissing("services.InitGafSequence");
+    }
     ReplayText t;
     StartImport(t, RI_INIT_GAF_SEQUENCE);
     Space(t);
@@ -708,6 +810,9 @@ void __stdcall InitGafSequence(Handle* player, GafEntry* entry, int index)
 
 int __stdcall StepGafSequence(Handle* player)
 {
+    if (QuietInLoad(RI_STEP_GAF_SEQUENCE)) {
+        QuietMissing("services.StepGafSequence");
+    }
     ReplayText t;
     StartImport(t, RI_STEP_GAF_SEQUENCE);
     Space(t);
@@ -722,6 +827,9 @@ int __stdcall StepGafSequence(Handle* player)
 
 void* __stdcall LoadObject3d(const char* name)
 {
+    if (QuietInLoad(RI_LOAD_OBJECT_3D)) {
+        QuietMissing("services.LoadObject3d");
+    }
     ReplayText t;
     StartImport(t, RI_LOAD_OBJECT_3D);
     Space(t);
@@ -846,6 +954,8 @@ bool ReplayAnswerImport(ReplayImport& c)
         return true;
     }
     case RI_LOAD_3DO: {
+        if (QuietInLoad(RI_LOAD_3DO))
+            return false;
         ReplayText t;
         StartImport(t, RI_LOAD_3DO);
         Space(t);
@@ -860,6 +970,8 @@ bool ReplayAnswerImport(ReplayImport& c)
         return true;
     }
     case RI_GET_OBJECT_HEIGHT: {
+        if (QuietInLoad(RI_GET_OBJECT_HEIGHT))
+            return false;
         ReplayText t;
         StartImport(t, RI_GET_OBJECT_HEIGHT);
         Space(t);

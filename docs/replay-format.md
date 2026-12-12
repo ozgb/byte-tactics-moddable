@@ -1651,7 +1651,8 @@ An out is an `o` line after the import line: `o dest "Armada"` for a text writte
 size: the replayer writes at most size - 1 bytes of the recorded text and then a 0, so a text longer than the buffer is cut. An entry may also give `pre` lines
 (what the replayer's definition does before it reads the line: it empties `root` and `current` for `TdfFile_Construct`, and builds the
 formatted text of a service that formats its arguments from those arguments), `effect` lines (the replayer's definition does what
-the function does to its object or to the state: `GameRand` advances its stream), `cast` and `into_size`.
+the function does to its object or to the state: `GameRand` advances its stream), `cast` and `into_size`. `load_quiet` (only ever `true`) makes the service silent while a load slot is open
+(see Load slots, Quiet services), and `load_run` gives the lines of the replayer's own run of it there, ending in a `return` (`GameRand` and `RandomInt` have it).
 
 A cursor that a service starts or steps is an `object` argument with a `reach`, so each call records the fields it left in it, a `ptr` among
 them (the services that start a cursor on an animation entry and step it, whose `Handle.src` is the entry or `null`):
@@ -1782,6 +1783,15 @@ The call's tick is `-` while `Game` does not exist yet, and `Game.ticks` otherwi
 
 **What is judged.** The block writes (the `w` lines), the imports in order (queries aside), the payloads of `Emit`, the draws of the load stream (the `rng.load` word) and the
 results. Not judged: the bytes of the module's region, and the results and the count of `LoadAlloc`.
+
+**Quiet services.** A module that loads links its own parser and reads the bytes of each file itself, so the calls of the game's parsers are not part of its contract.
+A service whose entry in the `services` annotation has `"load_quiet": true` writes no `i` line (and no `o`, `c` or `b` line, and no walk of the objects its import might change)
+while a load slot is open: `GameRand` and `RandomInt`, `BuildDataPath`, `Translate`, `FilePrintf`, every `TdfFile_*` and `TdfRecord_*`, `LoadGaf`, `LoadAnimGaf`, `FindGafEntry`,
+`GetGafFrame`, `GetGafSequenceFrame`, `InitGafSequence`, `StepGafSequence`, `Load3do`, `LoadObject3d` and `GetObjectHeight`. The same services in a tick call are recorded as before. The recorder still names
+what they return (`Gaf#1`, `FrameTable#15`, `file#3`, `rec#7`), so the names of the `w` lines that follow are the ones the recording had with the lines. A draw of the load stream has
+no line: the `rng.load` word at the end of the call is the verdict (`w rng.load`), and the replayer, which runs `GameRand` and `RandomInt` itself in a load slot, advances the word with its own draws. A
+service with `load_quiet` and no `load_run` (the replayer's own run of it, as `GameRand` has) is a fault of the replayer when a module run of a load slot calls it:
+`a load slot calls a service that has no line in the recording and no definition in the replayer`. The apply mode (below) skips the `i` lines and runs no service.
 
 **The file line.** Each file that a load slot reads is a file line, in the order of its first use, one for each distinct name the call touched:
 

@@ -22871,6 +22871,7 @@
    {
     "name": "GameRand",
     "id": "RI_GAME_RAND",
+    "load_quiet": true,
     "declaration": "int __cdecl GameRand(RandStream stream);",
     "args": [
      {
@@ -22879,6 +22880,9 @@
      }
     ],
     "result": "int",
+    "load_run": [
+     "return bx_rand(SimRandStream(stream));"
+    ],
     "effect": [
      "bx_rand(SimRandStream(stream));"
     ]
@@ -22886,6 +22890,7 @@
    {
     "name": "RandomInt",
     "id": "RI_RANDOM_INT",
+    "load_quiet": true,
     "declaration": "int __stdcall RandomInt(int range);",
     "args": [
      {
@@ -22894,6 +22899,18 @@
      }
     ],
     "result": "int",
+    "load_run": [
+     "if (range < 2)",
+     "    return 0;",
+     "unsigned int seed = *SeedWord();",
+     "unsigned int q = seed / 127773;",
+     "unsigned int correction = (q << 31) - seed / 127773;",
+     "seed = seed * 16807 - correction;",
+     "if ((int)seed <= 0)",
+     "    seed += 2147483647;",
+     "*SeedWord() = seed;",
+     "return (int)(seed % range);"
+    ],
     "effect": [
      "if (range >= 2) {",
      "    unsigned int seed = *SeedWord();",
@@ -22920,6 +22937,7 @@
    {
     "name": "BuildDataPath",
     "id": "RI_BUILD_DATA_PATH",
+    "load_quiet": true,
     "declaration": "char* __stdcall BuildDataPath(char* buf, const char* dir, const char* name, const char* ext);",
     "args": [
      {
@@ -22945,6 +22963,7 @@
    {
     "name": "TdfFile_Construct",
     "id": "RI_TDF_CONSTRUCT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "TdfFile();",
@@ -22963,6 +22982,7 @@
    {
     "name": "TdfFile_Destruct",
     "id": "RI_TDF_DESTRUCT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "~TdfFile();",
@@ -22977,6 +22997,7 @@
    {
     "name": "TdfFile_LoadFile",
     "id": "RI_TDF_LOAD_FILE",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "int LoadFile(const char* path);",
@@ -23008,6 +23029,7 @@
    {
     "name": "TdfFile_SelectRecord",
     "id": "RI_TDF_SELECT_RECORD",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "int SelectRecord(const char* name);",
@@ -23035,6 +23057,7 @@
    {
     "name": "TdfRecord_GetFieldInt",
     "id": "RI_TDF_GET_INT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "int GetFieldInt(const char* name, int def);",
@@ -23058,6 +23081,7 @@
    {
     "name": "TdfRecord_GetFieldDouble",
     "id": "RI_TDF_GET_DOUBLE",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "double GetFieldDouble(const char* name, double def);",
@@ -23081,6 +23105,7 @@
    {
     "name": "TdfRecord_GetFieldString",
     "id": "RI_TDF_GET_STRING",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "int GetFieldString(char* dst, char* key, int size, char* def);",
@@ -23137,6 +23162,7 @@
    {
     "name": "FilePrintf",
     "id": "RI_FILE_PRINTF",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "int FilePrintf(void* file, const char* fmt, ...);",
     "args": [
@@ -23165,6 +23191,7 @@
    {
     "name": "TdfFile_Unload",
     "id": "RI_TDF_UNLOAD",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "void Unload();",
@@ -23184,6 +23211,7 @@
    {
     "name": "TdfFile_SelectRecordAt",
     "id": "RI_TDF_SELECT_RECORD_AT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "int SelectRecordAt(int index);",
@@ -23211,6 +23239,7 @@
    {
     "name": "TdfFile_ResetCurrentRecord",
     "id": "RI_TDF_RESET_CURRENT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "void ResetCurrentRecord();",
@@ -23233,6 +23262,7 @@
    {
     "name": "TdfFile_GetCurrentRecord",
     "id": "RI_TDF_GET_CURRENT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "int GetCurrentRecord();",
@@ -23249,6 +23279,7 @@
    {
     "name": "TdfFile_SetCurrentRecord",
     "id": "RI_TDF_SET_CURRENT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfFile",
     "declaration": "void SetCurrentRecord(int val);",
@@ -23272,6 +23303,7 @@
    {
     "name": "TdfRecord_FindSubRecord",
     "id": "RI_TDF_FIND_SUB_RECORD",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "TdfRecord* FindSubRecord(const char* name);",
@@ -23292,6 +23324,7 @@
    {
     "name": "TdfRecord_GetSubRecord",
     "id": "RI_TDF_GET_SUB_RECORD",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "TdfRecord* GetSubRecord(int index);",
@@ -23312,6 +23345,7 @@
    {
     "name": "TdfRecord_GetSubRecordCount",
     "id": "RI_TDF_GET_SUB_RECORD_COUNT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "int GetSubRecordCount();",
@@ -23327,6 +23361,7 @@
    {
     "name": "TdfRecord_GetFieldName",
     "id": "RI_TDF_GET_FIELD_NAME",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "char* GetFieldName(int index);",
@@ -23346,6 +23381,7 @@
    {
     "name": "TdfRecord_CopyRecordName",
     "id": "RI_TDF_COPY_RECORD_NAME",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "void CopyRecordName(char* dest, int count);",
@@ -23375,6 +23411,7 @@
    {
     "name": "TdfRecord_GetRecordName",
     "id": "RI_TDF_GET_RECORD_NAME",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "int GetRecordName();",
@@ -23391,6 +23428,7 @@
    {
     "name": "TdfRecord_FindFieldValue",
     "id": "RI_TDF_FIND_FIELD_VALUE",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "int FindFieldValue(char* name);",
@@ -23411,6 +23449,7 @@
    {
     "name": "TdfRecord_GetFieldFixed",
     "id": "RI_TDF_GET_FIELD_FIXED",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "owner": "TdfRecord",
     "declaration": "int* GetFieldFixed(int* dst, char* key, int def);",
@@ -23445,6 +23484,7 @@
    {
     "name": "Translate",
     "id": "RI_TRANSLATE",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "char* __stdcall Translate(const char* key);",
     "args": [
@@ -23911,6 +23951,7 @@
    {
     "name": "LoadGaf",
     "id": "RI_LOAD_GAF",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "GafArchive* __stdcall LoadGaf(const char* path);",
     "args": [
@@ -23926,6 +23967,7 @@
    {
     "name": "LoadAnimGaf",
     "id": "RI_LOAD_ANIM_GAF",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "void* __stdcall LoadAnimGaf(char* name);",
     "args": [
@@ -23941,6 +23983,7 @@
    {
     "name": "FindGafEntry",
     "id": "RI_FIND_GAF_ENTRY",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "GafEntry* __stdcall FindGafEntry(GafArchive* gaf, const char* name);",
     "args": [
@@ -23964,6 +24007,7 @@
    {
     "name": "GetGafFrame",
     "id": "RI_GET_GAF_FRAME",
+    "load_quiet": true,
     "declaration": "GafFrame* __stdcall GetGafFrame(FrameTable* table, int index);",
     "args": [
      {
@@ -23992,6 +24036,7 @@
    {
     "name": "GetGafSequenceFrame",
     "id": "RI_GET_GAF_SEQUENCE_FRAME",
+    "load_quiet": true,
     "declaration": "GafFrame* __stdcall GetGafSequenceFrame(Handle* player);",
     "args": [
      {
@@ -24014,6 +24059,7 @@
    {
     "name": "InitGafSequence",
     "id": "RI_INIT_GAF_SEQUENCE",
+    "load_quiet": true,
     "declaration": "void __stdcall InitGafSequence(Handle* player, GafEntry* entry, int index);",
     "args": [
      {
@@ -24041,6 +24087,7 @@
    {
     "name": "StepGafSequence",
     "id": "RI_STEP_GAF_SEQUENCE",
+    "load_quiet": true,
     "declaration": "int __stdcall StepGafSequence(Handle* player);",
     "args": [
      {
@@ -24060,6 +24107,7 @@
    {
     "name": "Load3do",
     "id": "RI_LOAD_3DO",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "void* __stdcall Load3do(char* path);",
     "args": [
@@ -24081,6 +24129,7 @@
    {
     "name": "LoadObject3d",
     "id": "RI_LOAD_OBJECT_3D",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "void* __stdcall LoadObject3d(const char* name);",
     "args": [
@@ -24102,6 +24151,7 @@
    {
     "name": "GetObjectHeight",
     "id": "RI_GET_OBJECT_HEIGHT",
+    "load_quiet": true,
     "header": "src/util/engine_services.h",
     "declaration": "int __stdcall GetObjectHeight(Object3do* model);",
     "args": [

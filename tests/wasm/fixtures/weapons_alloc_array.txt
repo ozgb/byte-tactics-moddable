@@ -1,0 +1,7 @@
+bt-replay 2
+subsystem weapons 4.0
+cache debris 100000 0
+  block 0 100000 null
+call 0 AllocWeaponArray
+  i services.SimAllocTagged "WEAPON ARRAY" 32100 = alloc#1
+  w Game.projectileCount 0

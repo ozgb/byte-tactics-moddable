@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -882,6 +883,47 @@ class PrepareRuntime(unittest.TestCase):
         (self.build / "objs/objects.rsp").unlink()
         with self.assertRaisesRegex(oraclegate.Error, "objects.rsp"):
             oraclegate.prepare_runtime(self.build, "wind_meteors", self.module, self.dir / "runtime")
+
+
+FIXTURES = oraclegate.ROOT / "tests/wasm/fixtures"
+BUILT = oraclegate.ROOT / "build/modern"
+LOAD_FIXTURE_NEEDS = all((BUILT / name).is_file() for name in (oraclegate.REPLAYER, "wasmtime_host.dll")) and shutil.which("wine") is not None
+
+
+@unittest.skipUnless(LOAD_FIXTURE_NEEDS, "needs build/modern/replay_native_test.exe, build/modern/wasmtime_host.dll and wine")
+class LoadSlotFixture(unittest.TestCase):
+    """A fixture module that implements the load slot weapons.AllocWeaponArray, judged through the recordings route on the first load call of weapons' load recording."""
+
+    def setUp(self):
+        (oraclegate.ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=oraclegate.ROOT / "build/scratch")
+        self.dir = Path(self.tmp.name)
+        recordings = self.dir / "recordings"
+        (recordings / "weapons").mkdir(parents=True)
+        shutil.copyfile(FIXTURES / "weapons_alloc_array.txt", recordings / "weapons/weapons_alloc_array.txt")
+        game = json.loads(oraclegate.MANIFEST.read_text())
+        next(m for m in game["modules"] if m["name"] == "weapons")["imports"] = {"services": {"SimAllocTagged": [["linear", "int"], "linear"]}}
+        self.manifest = self.dir / "modules.json"
+        self.manifest.write_text(json.dumps(game))
+        (self.dir / "game").mkdir()
+        patch = mock.patch.object(oraclegate, "RECORDINGS", recordings)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def judge(self, name):
+        return oraclegate.judge_recordings(FIXTURES / f"{name}.wasm", "weapons", BUILT, self.dir / "out", self.manifest, str(self.dir / "game"))
+
+    def test_the_slot_as_recorded_is_equal(self):
+        result = self.judge("weapons_alloc_array")
+        self.assertEqual(result["recordings"], {"weapons/weapons_alloc_array": {"status": "equal"}}, result)
+        self.assertEqual(result["verdict"], "equal")
+
+    def test_a_slot_that_writes_a_wrong_value_differs_at_its_call(self):
+        result = self.judge("weapons_alloc_array_wrong")
+        found = result["recordings"]["weapons/weapons_alloc_array"]
+        self.assertEqual((found["status"], found["call"], found["field"], found["value"]), ("differs", 0, "Game.projectileCount", "1"), result)
+        self.assertEqual(result["verdict"], "differs")
 
 
 if __name__ == "__main__":

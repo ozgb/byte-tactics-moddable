@@ -5,6 +5,7 @@
 
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -203,7 +204,7 @@ class Publishes(unittest.TestCase):
 
     def test_no_stored_recording_has_a_size_only_publish(self):
         for path in self.stored():
-            self.assertNotIn("i services.SchedPublish", path.read_text(), str(path))
+            self.assertIsNone(re.search(r"i services\.SchedPublish \d+ \d+\n", path.read_text()), str(path))
 
     def test_a_payload_that_differs_in_one_byte_differs(self):
         path = replay.RECORDINGS / "movement" / "orders-air-repair.txt"

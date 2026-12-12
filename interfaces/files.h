@@ -81,7 +81,7 @@ struct FilesSeam {
     void (__stdcall* CloseArchive)(OPENHAPIFILE* archive);
     // Drops the archives whose files are missing from the search order. Hooks: none.
     void (__stdcall* DropMissingArchives)(void);
-    // Marks the archive entries that a later archive or the disk overrides. Hooks: none.
+    // Hides from listings the file entries of an archive that the disk or an earlier archive also holds at the same path, never a directory. Hooks: none.
     void (__stdcall* ResolveShadowedFiles)(void);
     // Compresses len bytes of src into dest and returns the compressed size in bytes. Hooks: none.
     int (__stdcall* LzssCompress)(unsigned char* dest, unsigned char* src, int len);

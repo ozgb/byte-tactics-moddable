@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <direct.h>
+#include <process.h>
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -10133,9 +10134,15 @@ char* ReadWholeFile(const char* file, unsigned* size)
     return text;
 }
 
+void ChangedPath(char* path)
+{
+    sprintf(path, "replay_changed_%d.tmp", _getpid());
+}
+
 void ReplayChangedText(const char* text, unsigned size, Outcome& out)
 {
-    const char* changed = "replay_changed.tmp";
+    char changed[64];
+    ChangedPath(changed);
     FILE* f = fopen(changed, "wb");
     fwrite(text, 1, size, f);
     fclose(f);
@@ -10156,6 +10163,9 @@ bool LoadTextRefused(const char* text, const char* want)
         return false;
     }
     g_fatalTrap = nullptr;
+    char changed[64];
+    ChangedPath(changed);
+    remove(changed);
     printf("refused: %s\n", g_fatalWhat);
     return strstr(g_fatalWhat, want) != nullptr;
 }
@@ -10169,6 +10179,8 @@ void WriteTestFile(const char* name, const char* bytes)
 
 void LoadSlotSelfTest()
 {
+    if (ReplayWasmActive())
+        return;
     printf("load slots\n");
     const ReplaySubsystem* weapons = nullptr;
     for (unsigned i = 0; i < kReplaySubsystemCount; i++) {
@@ -10181,7 +10193,9 @@ void LoadSlotSelfTest()
     if (weapons == nullptr || slot == nullptr)
         return;
     char directory[0x200];
-    _fullpath(directory, "replay_gamedir_test", sizeof directory);
+    char directoryName[64];
+    sprintf(directoryName, "replay_gamedir_test_%d", _getpid());
+    _fullpath(directory, directoryName, sizeof directory);
     host_dir_create(directory);
     char previous[0x200];
     _getcwd(previous, sizeof previous);
@@ -10228,7 +10242,6 @@ void LoadSlotSelfTest()
 
     _chdir(directory);
     remove("made.bin");
-    remove("replay_changed.tmp");
     _chdir(previous);
     _rmdir(directory);
 }

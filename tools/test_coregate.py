@@ -387,6 +387,11 @@ class Engine(unittest.TestCase):
         bad = {k for k, v in result["vectors"].items() if v["status"] != "equal"}
         self.assertIn("console/give-numbers", bad)
 
+    def test_a_core_that_skips_the_seal_check_differs_on_its_vector_alone(self) -> None:
+        result = self.judge(("host",), "host_seal")
+        bad = {k for k, v in result["vectors"].items() if v["status"] != "equal"}
+        self.assertEqual(bad, {"host/load_data_written"})
+
     def test_runtime_faults(self) -> None:
         """A wrong first result of each entry makes that entry differ at its first record, and leaves another equal."""
         layouts = coregate.runtime_layouts()

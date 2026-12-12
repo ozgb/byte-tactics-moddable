@@ -209,6 +209,62 @@
   "results": [
    ["replay", [["o params.weapon \"\"", "o params.radius 1", "o params.density f32:0x00000000", "o params.duration f32:0x00000000", "o params.interval f32:0x00000000"]]]
   ]},
+ {"name": "load_alloc_in_load",
+  "calls": [
+   ["replay", "host/load_alloc_in_load.txt", "host/wind_meteors_load_alloc_in_load.wasm"]
+  ],
+  "results": [
+   ["replay", [["w SimGlobals.g_meteorNextStrikeTime 77", "w SimGlobals.g_meteorActive 0", "w SimGlobals.g_meteorWeapon null"]]]
+  ]},
+ {"name": "load_alloc_in_load_tick_0",
+  "calls": [
+   ["replay", "host/load_alloc_in_load_tick_0.txt", "host/wind_meteors_load_alloc_in_load.wasm"]
+  ],
+  "results": [
+   ["replay", [["w SimGlobals.g_meteorNextStrikeTime 77", "w SimGlobals.g_meteorActive 0", "w SimGlobals.g_meteorWeapon null"]]]
+  ]},
+ {"name": "load_alloc_outside_load",
+  "calls": [
+   ["replay", "host/load_alloc_outside_load.txt", "host/wind_meteors_load_alloc_outside_load.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: LoadAlloc outside a load"}]
+  ]},
+ {"name": "load_alloc_full",
+  "calls": [
+   ["replay", "host/load_alloc_full.txt", "host/wind_meteors_load_alloc_full.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: the region is full"}]
+  ]},
+ {"name": "load_alloc_full_unsigned",
+  "calls": [
+   ["replay", "host/load_alloc_full_unsigned.txt", "host/wind_meteors_load_alloc_full_unsigned.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: the region is full"}]
+  ]},
+ {"name": "load_alloc_full_after",
+  "calls": [
+   ["replay", "host/load_alloc_full_after.txt", "host/wind_meteors_load_alloc_full_after.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: the region is full"}]
+  ]},
+ {"name": "load_data_written",
+  "calls": [
+   ["replay", "host/load_data_written.txt", "host/wind_meteors_load_data_written.wasm"]
+  ],
+  "results": [
+   ["replay", {"error": "fatal", "modules": ["wind_meteors"], "message": "load_data: the load data changed at tick 3"}]
+  ]},
+ {"name": "load_data_load_write",
+  "calls": [
+   ["replay", "host/load_data_load_write.txt", "host/wind_meteors_load_data_load_write.wasm"]
+  ],
+  "results": [
+   ["replay", [["w SimGlobals.g_meteorNextStrikeTime 0", "w SimGlobals.g_meteorActive 0", "w SimGlobals.g_meteorWeapon null"], ["w SimGlobals.g_meteorStrikeEndTime 0", "w SimGlobals.g_meteorOrigin (0,0)", "w SimGlobals.g_meteorNextHitTime 0", "w SimGlobals.g_meteorTarget (0,0)", "w rng.main 0x00000001", "w rng.load 0x00000001", "w rng.seed 0x00000000"], []]]
+  ]},
  {"name": "gaf_frame_null_table",
   "calls": [
    ["replay", "host/gaf_frame_null_table.txt", "host/wind_meteors_gaf_frame_null_table.wasm"]

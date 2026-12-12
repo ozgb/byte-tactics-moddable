@@ -1,0 +1,7 @@
+bt-replay 2
+subsystem wind_meteors 3.1
+call - InitMeteors
+call 1 UpdateMeteors
+call 2 UpdateMeteors
+call 3 UpdateMeteors
+call 4 UpdateMeteors

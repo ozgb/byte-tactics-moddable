@@ -62,6 +62,13 @@
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "54545416f2d2708b2892cf6037379429b690c49cbf384756f3e9417a5a3b4b78"]]
   ]},
+ {"name": "model-cargo-drops-shadow",
+  "calls": [
+   ["draw", "raster-made/model-cargo-drops-shadow.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "a9a36ddc7fe48d7feaf3ad9a6844411d3caf871fdc53ac01acafeca3987a05b0"]]
+  ]},
  {"name": "model-disk-order",
   "calls": [
    ["draw", "raster-made/model-disk-order.txt", "20"]
@@ -76,6 +83,13 @@
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "6751fca1b8a4275eed40ce78a93bbf18c1a97dee21736081a1feadff57efc088"]]
   ]},
+ {"name": "model-k-cargo-path",
+  "calls": [
+   ["draw", "raster-made/model-k-cargo-path.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "dbccbe6534c37ab8264476f49f6be1814e3377d643664d58c092bade3d48cef1"]]
+  ]},
  {"name": "model-k-other-path",
   "calls": [
    ["draw", "raster-made/model-k-other-path.txt", "20"]
@@ -89,6 +103,20 @@
   ],
   "results": [
    ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "9e2e4fc7881eafdce3b88573c0a874d4accd9c9962f115c8a22eb05891eba6ad"]]
+  ]},
+ {"name": "model-k-path-live",
+  "calls": [
+   ["draw", "raster-made/model-k-path-live.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "771410c4c54b60bba0ed187fb8ad36f16765ea0c831bd7d0f105feac9ce3e752"]]
+  ]},
+ {"name": "model-k-path-sea",
+  "calls": [
+   ["draw", "raster-made/model-k-path-sea.txt", "20"]
+  ],
+  "results": [
+   ["draw", ["a1997553ddc70d6133942050a70c9ae6c8bbea549957d2dd9508fca416c793eb", "76b8f493da901cd8f94fa8f489c23d45ad51561eb51cbc6434f0e60649727451"]]
   ]},
  {"name": "model-letters-a",
   "calls": [

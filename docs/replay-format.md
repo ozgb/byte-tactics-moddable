@@ -1793,6 +1793,8 @@ no line: the `rng.load` word at the end of the call is the verdict (`w rng.load`
 service with `load_quiet` and no `load_run` (the replayer's own run of it, as `GameRand` has) is a fault of the replayer when a module run of a load slot calls it:
 `a load slot calls a service that has no line in the recording and no definition in the replayer`. The apply mode (below) skips the `i` lines and runs no service.
 
+**Which calls are in a recording.** A load slot is recorded in a windowed recording too, and the call of `orders.RegisterAllOrderTypes` is its first call: the recorder is installed in `HarnessInit`, before `InitGame` runs the slot.
+
 **Import walks.** The walk of the objects after an import (the `m` and `b` lines of An object field that an import changes) is not made while a load slot is open, except for a subsystem whose
 annotation names `import_fields`, and then only for those fields. The units load walked every unit type after each of about 3,000 imports (`LoadUnitTypes` hung for 612 s at tick 0); a module's own writes to
 the types are the `w` lines of the call, and its imports of a load change no state of its own.
@@ -1832,7 +1834,7 @@ recordings route passes its own `--game-dir` on.
 
 **Apply mode.** A load slot runs only when the module that owns it in this replay implements it: a WASM module (`--wasm`) whose slots include it. Otherwise (the native replay, where the slot is the repository's own code, or
 a WASM module whose manifest entry keeps the slot in `engine`) the call is applied: the `r` lines are restored as usual, then the `w` lines are restored the same way (the field must be in the write set of the slot), the slot does not run, nothing is compared, and
-the restored fields join the known values as the lines of any call do. Before the object lines of an applied call are restored, the tables of the kinds the slot's `allOf` names are allocated (a table that no line of the call names, such as `Unit` for `AllocateUnitMemory`, would otherwise be missing when `Game.unitsEnd Unit#2500` is restored). The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
+the restored fields join the known values as the lines of any call do. Before the object lines of an applied call are restored, the table of each kind in the slot's `allOf` that a `w` line of the call names is allocated (`Unit` for `AllocateUnitMemory`, which would otherwise be missing when `Game.unitsEnd Unit#2500` is restored); a table no line names is not. The `i` lines of an applied call, with their `c`, `o`, `m` and `b` lines, are skipped. The report counts each applied call (`call 0 - AllocWeaponArray applied`,
 and `12 calls, 0 imports, 3 applied, identical on a second run` for the file). A WASM module that runs a load slot needs `--game-dir`: without it the replayer stops with `a load slot needs --game-dir`.
 
 ## Not recorded

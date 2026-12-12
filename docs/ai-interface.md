@@ -90,7 +90,7 @@ computer player.
 - **PLAN** switches the AI commands on or off (`g_aiCommandsEnabled`) from the match's difficulty.
 - **WEIGHT** and **LIMIT** write the build weights and limits of the computer players' AI (`PlayerAI`).
 - **RELOAD_PROFILES** does what 3.1c's `ResetAIPlayers` did: `Apply` resets the unit tables of every active computer player,
-  and the console, once the event is delivered, loads the profiles again through the slot `LoadProfiles`, a load-class
+  and the console, once the event is delivered, loads the profiles again through the slot `LoadProfiles`, a `reload`
   engine slot.
 
 **The AI profiles are ai's.** `LoadProfiles` reads the AI script the mission names (`GetNameSlot(7)`, else

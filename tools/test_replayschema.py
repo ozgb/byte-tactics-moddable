@@ -195,12 +195,12 @@ class Unrecorded(unittest.TestCase):
         ann = self.unannotated()
         _, errors = build([], ann)
         self.assertTrue(any("Apply(event)" in e for e in errors), errors)
-        ann["subsystems"]["wind_meteors"]["slots"]["Apply"].update({"record": False, "reason": "load class"})
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"].update({"record": False, "reason": "engine load: a fixture"})
         model, errors = build([], ann)
         self.assertEqual([e for e in errors if "matches no row" not in e and "no slot's closure calls" not in e and not e.startswith(("map", "players", "ai", "orders", "los_radar", "movement", "units.LoadUnitTypes", "weapons.UpdateUnitWeapons"))], [])
         spec = model["subsystems"]["wind_meteors"]
         self.assertNotIn("Apply", spec["slots"])
-        self.assertEqual(spec["unrecorded"], {"Apply": {"reason": "load class", "native": "ApplySlot"}})
+        self.assertEqual(spec["unrecorded"], {"Apply": {"reason": "engine load: a fixture", "native": "ApplySlot"}})
         self.assertNotIn(("wind_meteors", "Apply"), model["slot_list"])
 
     def test_the_native_table_keeps_the_slot_in_its_place(self):
@@ -221,7 +221,7 @@ class Unrecorded(unittest.TestCase):
 
     def test_a_reason_on_a_recorded_slot_is_an_error(self):
         ann = annotations()
-        ann["subsystems"]["wind_meteors"]["slots"]["Apply"]["reason"] = "load class"
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"]["reason"] = "engine load: a fixture"
         _, errors = build([], ann)
         self.assertTrue(any("Apply has a reason and is recorded" in e for e in errors), errors)
 
@@ -235,7 +235,7 @@ class Unrecorded(unittest.TestCase):
 
     def test_a_load_mark_on_an_unrecorded_slot_is_an_error(self):
         ann = annotations()
-        ann["subsystems"]["wind_meteors"]["slots"]["Apply"].update({"record": False, "reason": "load class", "load": True})
+        ann["subsystems"]["wind_meteors"]["slots"]["Apply"].update({"record": False, "reason": "engine load: a fixture", "load": True})
         _, errors = build([], ann)
         self.assertTrue(any("Apply is not recorded and has `load`" in e for e in errors), errors)
 

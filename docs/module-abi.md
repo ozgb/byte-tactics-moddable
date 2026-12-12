@@ -938,7 +938,7 @@ no window or scratch area has to hold one. Map's entry imports no `files.Bank*` 
 saved-game bank is used only by those slots.
 
 **The load-class slots.** A load-class slot loads or frees what a subsystem builds before tick 0, and no recording
-covers it yet. A subsystem's load-class slots are the slots of its own interface that its manifest entry keeps in
+covers it yet. The schema names the reason of each slot that is not part of the load's steps: `saved game`, `engine free`, `reload` or `engine load` (`docs/replay-format.md`). A subsystem's load-class slots are the slots of its own interface that its manifest entry keeps in
 `engine` (section 6) while its module does not export them; a module that exports them is called at their steps of the
 load, in the order of `docs/schedule.md`, "The load", and section 18 is the contract of that call. Until a subsystem's
 module exports them, the host runs the native default. Ai's are `ResetAIPlayers`, `LoadProfiles`,

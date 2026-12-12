@@ -26,6 +26,29 @@ class Check(unittest.TestCase):
     def test_the_stored_list_matches_the_recordings(self):
         self.assertEqual(rs.check(rs.load()), [])
 
+    def test_the_stored_load_recordings_are_listed_for_every_subsystem_with_load_slots(self):
+        self.assertEqual(rs.check_loads(), [])
+
+    def test_a_load_recording_that_is_not_stored_is_named(self):
+        with tempfile.TemporaryDirectory() as root:
+            tree(root, {"units": ["a.txt"]})
+            (Path(root) / "loads.json").write_text('{"units": "b"}')
+            errors = rs.check_loads(root)
+        self.assertIn("loads.json: units has 0 stored recordings of b", errors)
+
+    def test_a_subsystem_without_load_slots_is_named(self):
+        with tempfile.TemporaryDirectory() as root:
+            tree(root, {"economy": ["a.txt"]})
+            (Path(root) / "loads.json").write_text('{"economy": "a"}')
+            errors = rs.check_loads(root)
+        self.assertIn("loads.json: economy has no load slot", errors)
+
+    def test_a_subsystem_with_load_slots_needs_an_entry(self):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "loads.json").write_text("{}")
+            errors = rs.check_loads(root)
+        self.assertIn("loads.json: orders has load slots and no load recording", errors)
+
     def test_a_directory_without_an_entry_is_named(self):
         with tempfile.TemporaryDirectory() as root:
             tree(root, {"ai": ["a.txt"], "economy": ["a.txt"]})

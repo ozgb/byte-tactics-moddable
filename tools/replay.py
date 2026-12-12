@@ -46,6 +46,7 @@ SCHEMA = ROOT / "data/replay_schema.json"
 WINDOWS = RECORDINGS / "windows.json"
 PLAYTESTS = RECORDINGS / "playtests.json"
 PHASES = RECORDINGS / "phases.json"
+LOADS = RECORDINGS / "loads.json"
 FORMAT = 2
 RUN_SECONDS_BASE = 600
 RUN_TICKS_PER_SECOND = 25
@@ -129,15 +130,49 @@ def stored_phases() -> set[str]:
     return set(json.loads(PHASES.read_text()))
 
 
+def load_slot_subsystems() -> set[str]:
+    """The subsystems that have load slots."""
+    model = json.loads(SCHEMA.read_text())
+    return {name for name, spec in model["subsystems"].items() if any(slot.get("load") for slot in spec.get("slots", {}).values())}
+
+
+def loads_errors(loads: dict[str, str], recordings: Path | None = None, with_slots: set[str] | None = None) -> list[str]:
+    """What is wrong with a map of subsystem -> the scenario whose stored recording starts with its load: a subsystem
+    without load slots, or a scenario that has no stored recording of that subsystem."""
+    root = recordings or RECORDINGS
+    slotted = load_slot_subsystems() if with_slots is None else with_slots
+    errors = []
+    for subsystem, scenario in sorted(loads.items()):
+        if subsystem not in slotted:
+            errors.append(f"{LOADS.name}: {subsystem} has no load slot")
+            continue
+        found = [p for p in stored_files(root / subsystem) if p.stem == scenario] if (root / subsystem).is_dir() else []
+        if len(found) != 1:
+            errors.append(f"{LOADS.name}: {subsystem} has {len(found)} stored recordings of {scenario}")
+    return errors
+
+
+def stored_loads() -> dict[str, str]:
+    """The load recording of each subsystem that has load slots: subsystem -> scenario (tests/replay/loads.json).
+    Only that recording starts with the load calls; the others start after the load."""
+    if not LOADS.is_file():
+        return {}
+    loads = json.loads(LOADS.read_text())
+    errors = loads_errors(loads)
+    if errors:
+        raise Error(errors[0])
+    return loads
+
+
 def with_record(text: str, subsystems: list[str] | str, window: tuple[int, int] | dict[str, tuple[int, int]] | None = None,
-                phase: frozenset[str] | set[str] = frozenset()) -> str:
-    """The scenario text with a record line per subsystem at the end; a dict window is per subsystem, and a subsystem of
-    `phase` records its phase driver."""
+                phase: frozenset[str] | set[str] = frozenset(), load: frozenset[str] | set[str] = frozenset()) -> str:
+    """The scenario text with a record line per subsystem at the end; a dict window is per subsystem, a subsystem of
+    `phase` records its phase driver, and a subsystem of `load` starts with its load calls."""
     names = [subsystems] if isinstance(subsystems, str) else subsystems
     lines = ""
     for s in names:
         w = window.get(s) if isinstance(window, dict) else window
-        tail = " phase" if s in phase else ""
+        tail = (" phase" if s in phase else "") + (" load" if s in load else "")
         lines += f"record {s}{tail}\n" if w is None else f"record {s} {w[0]} {w[1]}{tail}\n"
     return text + ("" if text.endswith("\n") else "\n") + lines
 
@@ -288,11 +323,12 @@ def hang_of(error: tracediff.Error) -> Hung | None:
 
 
 def play_recording(exe: Path, scenario: Path, game_dir: str | None, native: bool, window: tuple[int, int] | dict[str, tuple[int, int]] | None,
-                   directory: Path, subsystems: list[str], phase: frozenset[str] | set[str] = frozenset()) -> dict[str, str]:
+                   directory: Path, subsystems: list[str], phase: frozenset[str] | set[str] = frozenset(),
+                   load: frozenset[str] | set[str] = frozenset()) -> dict[str, str]:
     """Play one scenario with a record line per subsystem and return the text of each recording it wrote."""
     directory.mkdir(parents=True, exist_ok=True)
     copy = directory / scenario.name
-    copy.write_text(with_record(scenario.read_text(), subsystems, window, phase))
+    copy.write_text(with_record(scenario.read_text(), subsystems, window, phase, load))
     ticks = scenario_ticks(scenario.read_text())
     timeout = RUN_SECONDS_BASE + ticks / RUN_TICKS_PER_SECOND
     env = dict(os.environ, BT_NATIVE_MODULES="1" if native else "0")
@@ -337,6 +373,7 @@ def record(exe: Path, plan: dict[str, list[str]], game_dir: str | None, native: 
     results: dict[tuple[str, str], str] = {}
     stored = stored_windows()
     phases = stored_phases()
+    loads = stored_loads()
 
     def one(name: str) -> None:
         scenario = scenario_path(name)
@@ -344,8 +381,9 @@ def record(exe: Path, plan: dict[str, list[str]], game_dir: str | None, native: 
         for s in plan[name]:
             chosen = window if window is not None else stored.get(f"{s}/{scenario.stem}")
             whole = {s} if phase or f"{s}/{scenario.stem}" in phases else set()
+            loaded = {s} if loads.get(s) == scenario.stem else set()
             try:
-                texts.update(play_recording(exe, scenario, game_dir, native, chosen, work / f"{scenario.stem}-{s}", [s], whole))
+                texts.update(play_recording(exe, scenario, game_dir, native, chosen, work / f"{scenario.stem}-{s}", [s], whole, loaded))
             except Hung as e:
                 if hangs is None:
                     raise

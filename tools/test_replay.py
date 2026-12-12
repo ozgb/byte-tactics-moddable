@@ -38,6 +38,38 @@ class Scenario(unittest.TestCase):
                          "ticks 5\nrecord features 3 9 phase\nrecord map 3 9\n")
         self.assertEqual(replay.with_record("ticks 5\n", "features", None, {"features"}), "ticks 5\nrecord features phase\n")
 
+    def test_a_load_subsystem_records_its_load_calls(self):
+        self.assertEqual(replay.with_record("ticks 5\n", ["units", "map"], (3, 9), set(), {"units"}), "ticks 5\nrecord units 3 9 load\nrecord map 3 9\n")
+        self.assertEqual(replay.with_record("ticks 5\n", "features", None, {"features"}, {"features"}), "ticks 5\nrecord features phase load\n")
+        self.assertEqual(replay.with_record("ticks 5\n", "units", None, set(), {"units"}), "ticks 5\nrecord units load\n")
+
+    def test_the_stored_loads_name_one_recording_each_of_the_subsystems_with_load_slots(self):
+        loads = replay.stored_loads()
+        self.assertEqual(set(loads), replay.load_slot_subsystems())
+        self.assertEqual(replay.loads_errors(loads), [])
+        for subsystem, scenario in loads.items():
+            self.assertTrue(replay.stored_recording(subsystem, scenario).is_file(), subsystem)
+
+    def test_a_load_recording_of_a_subsystem_without_load_slots_is_an_error(self):
+        self.assertEqual(replay.loads_errors({"economy": "console-economy"}), ["loads.json: economy has no load slot"])
+
+    def test_a_load_recording_that_is_not_stored_is_an_error(self):
+        self.assertEqual(replay.loads_errors({"units": "nonesuch"}), ["loads.json: units has 0 stored recordings of nonesuch"])
+
+    def test_only_the_listed_recording_of_a_subsystem_is_played_with_the_load(self):
+        played = {}
+
+        def play(exe, scenario, game_dir, native, window, directory, subsystems, phase=frozenset(), load=frozenset()):
+            played[(subsystems[0], scenario.stem)] = bool(load)
+            return {subsystems[0]: GOOD.replace("wind_meteors", subsystems[0])}
+
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(replay, "play_recording", play), \
+                mock.patch.object(replay, "check_form", lambda text, subsystem: []):
+            replay.record(Path("x.exe"), {"orders-guard-reclaim": ["units"], "orders-air": ["units"], "orders-reclaim-feature": ["units", "orders"]},
+                          None, False, None, Path(out), 1)
+        self.assertEqual(played, {("units", "orders-guard-reclaim"): True, ("units", "orders-air"): False,
+                                  ("units", "orders-reclaim-feature"): False, ("orders", "orders-reclaim-feature"): True})
+
     def test_the_stored_phases_name_a_recording_that_exists(self):
         for key in replay.stored_phases():
             subsystem, scenario = key.split("/")
@@ -276,7 +308,7 @@ class Long(unittest.TestCase):
         for name in ("mission/console-ilose.txt", "mission/long/mission-build-unit.txt", "mission/.scenarios/x.txt"):
             (self.root / name).write_text(GOOD)
         self.patches = [mock.patch.object(replay, "RECORDINGS", self.root), mock.patch.object(replay, "PLAYTESTS", self.root / "playtests.json"),
-                        mock.patch.object(replay, "WINDOWS", self.root / "windows.json")]
+                        mock.patch.object(replay, "WINDOWS", self.root / "windows.json"), mock.patch.object(replay, "LOADS", self.root / "loads.json")]
         for p in self.patches:
             p.start()
 
@@ -308,7 +340,7 @@ class Long(unittest.TestCase):
         self.assertEqual(sorted(p.relative_to(out).as_posix() for p in out.rglob("*.txt")), ["mission/console-ilose.txt", "mission/long/mission-build-unit.txt"])
 
     def check(self, hung):
-        def play(exe, scenario, game_dir, native, window, directory, subsystems, phase=frozenset()):
+        def play(exe, scenario, game_dir, native, window, directory, subsystems, phase=frozenset(), load=frozenset()):
             if scenario.stem in hung:
                 raise replay.Hung(f"hung at tick {hung[scenario.stem]}")
             return {s: GOOD for s in subsystems}

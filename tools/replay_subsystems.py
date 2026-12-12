@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import renumber_orders
+import replay
 
 ROOT = Path(__file__).resolve().parent.parent
 LIST = ROOT / "tests" / "replay_subsystems.json"
@@ -45,6 +46,17 @@ def check(entries, recordings=RECORDINGS):
     return errors
 
 
+def check_loads(recordings=RECORDINGS):
+    """What is wrong with tests/replay/loads.json: a subsystem without load slots, a recording that is not stored, or a subsystem with load slots and no entry."""
+    path = Path(recordings) / "loads.json"
+    if not path.is_file():
+        return [f"{path.name} does not exist"]
+    loads = json.loads(path.read_text())
+    errors = replay.loads_errors(loads, Path(recordings))
+    errors += [f"{path.name}: {s} has load slots and no load recording" for s in sorted(replay.load_slot_subsystems() - set(loads))]
+    return errors
+
+
 def log_name(name, entry, kind):
     stem = kind.replace("-", "_")
     default = f"replay_{name}" if kind == "native" else f"replay_{name}_{stem}"
@@ -75,7 +87,7 @@ def rows(entries, kind):
 
 def main(argv):
     if argv[:1] == ["check"]:
-        errors = check(load())
+        errors = check(load()) + check_loads()
         if renumber_orders.TARGET.read_text() != renumber_orders.renumber(renumber_orders.SOURCE.read_text()):
             errors.append(f"{renumber_orders.TARGET.relative_to(ROOT)} is out of date; run uv run tools/renumber_orders.py")
         for e in errors:

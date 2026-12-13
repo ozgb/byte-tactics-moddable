@@ -415,8 +415,37 @@ static inline unsigned int ReplaceFlagField(unsigned int flags, unsigned int val
 
 #include <conio.h>
 
+static void ReadSoundCategoryNames(SoundCategoryNames* categories)
+{
+    categories->count = 0;
+    categories->names = nullptr;
+    TdfFile obj;
+    char path[256];
+    BuildDataPath(path, "gamedata", "sound", "TDF");
+    if (obj.LoadFile(path)) {
+        categories->count = obj.root->GetSubRecordCount();
+        int size = categories->count * 0x40;
+        categories->names = (char*)GameAllocIgnoreTag("Sound Category Names", size);
+        memset(categories->names, 0, size);
+        for (int i = 0; i < categories->count; i++) {
+            obj.ResetCurrentRecord();
+            if (obj.SelectRecordAt(i))
+                obj.current->CopyRecordName(categories->names + i * 0x40, 0x3f);
+        }
+        obj.Unload();
+    }
+}
+
+static void FreeSoundCategoryNames(SoundCategoryNames* categories)
+{
+    if (categories->names != nullptr)
+        GameFreeThunk(categories->names);
+    categories->names = nullptr;
+    categories->count = 0;
+}
+
 // FUNCTION: 0x42bf40
-void __stdcall LoadUnitFbi(char* fbi_file, UnitDef* unitdef) {
+void __stdcall LoadUnitFbi(char* fbi_file, UnitDef* unitdef, const SoundCategoryNames* categories) {
     TdfFile parser;
     char buf[100];
     char weapon[128];
@@ -629,8 +658,8 @@ void __stdcall LoadUnitFbi(char* fbi_file, UnitDef* unitdef) {
                     ->GetFieldString(buf, "soundcategory", 100, g_emptyText);
             if (found) {
                 int sound;
-                for (sound = 0; sound < g_game->entry_count; sound++) {
-                    if (_strcmpi((char *)g_game->entries_37e13 + sound * 0x160, buf) == 0) {
+                for (sound = 0; sound < categories->count; sound++) {
+                    if (_strcmpi(categories->names + sound * 0x40, buf) == 0) {
                         unitdef->soundcategory = (short)sound;
                         goto SOUND_DONE;
                     }
@@ -768,7 +797,10 @@ void __stdcall ReloadUnitType(unsigned short index)
     char path[256];
     BuildDataPath(path, "units", type->unitname, "FBI");
     if (HAPI_FileLengthByName(path)) {
-        LoadUnitFbi(path, type);
+        SoundCategoryNames categories;
+        ReadSoundCategoryNames(&categories);
+        LoadUnitFbi(path, type, &categories);
+        FreeSoundCategoryNames(&categories);
         BuildDataPath(path, "scripts", type->unitname, "COB");
         g_seams.scripts->LoadScript(type, path);
         ProtectBlockReadOnly(g_game->defs);
@@ -877,6 +909,9 @@ void LoadUnitTypes() {
     void** models = (void**)SimAllocTagged("MODEL PTRS", g_game->unitDefCount * 4);
     g_game->types = (Object3do**)models;
 
+    SoundCategoryNames categories;
+    ReadSoundCategoryNames(&categories);
+
     for (unsigned short u = 1; u < g_game->unitDefCount; u++) {
         UnitDef* type = &g_game->defs[u];
         Game* gp = g_game;
@@ -884,7 +919,7 @@ void LoadUnitTypes() {
         type->id = u;
         BuildDataPath(path, "units", type->unitname, "FBI");
         if (HAPI_FileLengthByName(path))
-            LoadUnitFbi(path, type);
+            LoadUnitFbi(path, type, &categories);
 
         strncpy(namebuf, type->objectname, 0x20);
         namebuf[0x1f] = 0;
@@ -932,6 +967,7 @@ void LoadUnitTypes() {
         g_seams.scripts->LoadScript(type, path);
     }
 
+    FreeSoundCategoryNames(&categories);
     ProtectBlockReadOnly(g_game->types.get());
 
     TdfFile parser2;

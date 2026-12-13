@@ -19,6 +19,13 @@ call 0 LoadTntMap
   i services.SchedPublish 0 x:4400000064000000b80b0000 12
   i services.SimAllocTagged "PLOT MEMORY" 297024 = alloc#1
   i features.InitFeatureAnimPool (7)
+  i features.LoadFeatureType "RockMetal3" = 0
+  i features.LoadFeatureType "Tree1" = 1
+  i features.LoadFeatureType "Tree2" = 2
+  i features.LoadFeatureType "Tree3" = 3
+  i features.LoadFeatureType "Tree4" = 4
+  i features.LoadFeatureType "Tree6" = 5
+  i features.LoadFeatureType "Tree5" = 6
   i services.Emit (32,50,1,6,0,10,0,0,0,0,0,0) 48
   i services.Emit (32,216,1,1,0,10,0,0,0,0,0,0) 48
   i services.Emit (32,1,2,2,0,10,0,0,0,0,0,0) 48

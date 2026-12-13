@@ -1325,17 +1325,24 @@ LOAD_STEPS = {
     "units.InitUnitCategories": "nothing: it does nothing",
     "features.NopAfterFeatureEnum": "nothing: it does nothing",
     "weapons.AllocWeaponArray": "nothing: it allocates the table of projectiles",
-    "weapons.LoadWeaponTypes": "nothing: it reads the weapon definitions",
+    "weapons.LoadWeaponTypes": "nothing of another subsystem: it reads the weapon definitions, and it reads "
+                               "`gamedata\\allsound.tdf` itself to number the sounds of the weapon types (below)",
     "los_radar.LoadTntMap": "the feature definitions `features.LoadFeatureFileList` read: it loads, in order, each "
-                            "feature type the map file names, then each feature of the mission it places that is not "
-                            "loaded yet, and a feature type's burn weapon is looked up in the weapon types of "
-                            "`weapons.LoadWeaponTypes`. It reads the mission's parameters (wind, gravity, tides, "
-                            "surface metal) and publishes, from `engine`, the wind limits (`WIND_METEORS_LIMITS`) and, "
-                            "unless a saved game is loading, the map's features (`FEATURES_PLACE`)",
+                            "feature type the map file names (after `features.InitFeatureAnimPool`, it calls "
+                            "`features.LoadFeatureType` with each name of the map file's list, in the file's order, "
+                            "whether or not an earlier name is the same), then each feature of the mission it places "
+                            "that is not loaded yet, and a feature type's burn weapon is looked up in the weapon types "
+                            "of `weapons.LoadWeaponTypes`. It reads the mission's parameters (wind, gravity, tides, "
+                            "surface metal) and publishes, from `engine`, the wind limits (`WIND_METEORS_LIMITS`) and "
+                            "the map's features (`FEATURES_PLACE`; it takes the branch of no saved game, as every "
+                            "step does)",
     "units.LoadUnitTypes": "the weapon types of `weapons.LoadWeaponTypes` (each unit type's three weapons and its "
                            "explosion and self-destruct weapons, by name) and the feature definitions of "
                            "`features.LoadFeatureFileList` (each unit type's corpse, loaded as a feature type after "
-                           "the map's). It also loads the movement classes",
+                           "the map's). It also loads the movement classes, and it reads the names of the "
+                           "records of `gamedata\\sound.tdf` itself, in the file's order, to turn each unit type's "
+                           "`soundcategory` into a number (no step makes them: the sound loader's table is the "
+                           "presentation's)",
     "units.LoadDownloadMenus": "nothing of another subsystem: it matches the build menus to units' own types",
     "units.AllocateUnitMemory": "nothing of another subsystem: it allocates the unit slots, 10 times the units a player "
                                 "may have, and one more",
@@ -1421,7 +1428,32 @@ LOAD_CONTRACT = """\
   run.
 - **Saved games are not part of the load.** The slots that read a saved game's banks (`LoadUnits`, `LoadUnit`,
   `LoadState` of weapons, `LoadPlayers` and the others of their class) are outside this contract: no scenario the core
-  is judged on saves or loads."""
+  is judged on saves or loads. So a step takes the branch of no saved game: `los_radar.LoadTntMap` (which places the
+  map's features) never reads `Game.pendingSaveStore`, the handle of the saved game that is loading, and a core leaves
+  the field 0. The engine's own match setup takes the same branch: `players.InitPlayerResources` (no step, an
+  `engine load` slot that runs after them) gives each player the mission's metal and energy because no saved game is
+  pending, and `players.InitPlayers` reads nothing of it.
+- **Four inputs have no step of their own.** The names of the map's features are the map file's, read by
+  `los_radar.LoadTntMap` and handed one at a time to `features.LoadFeatureType` (`interfaces/features.h` 5.2). The
+  sound categories of a unit type are numbered by the order of the records of `gamedata\\sound.tdf`, which
+  `units.LoadUnitTypes` reads itself through the files service (and again for `UNITS_RELOAD_TYPE`); the presentation's
+  table of sound categories is not an input of any step. The saved game's handle
+  is the third (above). The fourth is the sounds of the weapon types: `weapons.LoadWeaponTypes` numbers `sound`,
+  `soundHit` and `soundWater` of each weapon type from a list of sounds that it builds itself, never from the block's
+  (`Game.soundCount`, `Game.soundFiles` and `Game.soundNames` are presentation's view, which no step reads). The list is
+  empty to begin with, and it holds 255 entries at most: a record or a text that meets a full list adds nothing (below).
+  For each record of `gamedata\\allsound.tdf`, in the file's order, that has a `sound` text (the record's name is cut
+  to 32 characters and the text to 32 characters): when an entry of the list has that name (names compared with case
+  ignored, an entry with no name never equal), the record changes nothing; otherwise it adds an entry with the name and
+  the file text, unless the list already holds 255 entries, when it adds nothing. Then, for each weapon record (not
+  each weapon type: a record whose `ID` a later record takes over still adds its entries), in the order the weapon
+  files and the records in them load (the files of `weapons\\*.tdf` in the order the files service lists them, which
+  the file lines of the load recording fix, and the records of a file in its order), the sounds `soundstart`, then
+  `soundhit`, then `soundwater`, each of the three only when its text is present, else the field is 65535: the number
+  is the index of the first entry whose file text equals the weapon's text (case ignored, first 32 characters); when
+  none does, the text is added as an entry with no name and its index is the new entry's, except that a list that
+  already holds 255 entries gives 0 and adds nothing. A core that plays a second match in the same process starts the
+  list again; its numbers are those of a fresh process, which equal the exe's while the weapon files are unchanged."""
 LIMITS = """\
 The orders are read from the program, not from a run. That decides what they claim:
 

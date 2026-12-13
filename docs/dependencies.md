@@ -14,7 +14,7 @@ An edge is a writer, a reader, an item and a phase. The class is the first that 
 - **read-only**: the reader reads the item and no run shows anyone writing it in that phase.
 - **unobserved**: an edge of data/coupling.csv that no run enters.
 
-Edges in data/dependencies.csv: 78 ordered, 309 immediate, 16 deferrable, 1194 read-only, 1538 unobserved.
+Edges in data/dependencies.csv: 78 ordered, 309 immediate, 16 deferrable, 1194 read-only, 1537 unobserved.
 
 ## Cutting rule
 
@@ -26,12 +26,12 @@ S can be cut from T when no edge between them, in either direction, is `immediat
 |---|---|---|---|---|---|---|
 | wind_meteors | 0 | 0 | 0 | 18 | 126 | 14 of 14 |
 | economy | 0 | 42 | 0 | 4 | 85 | 5 of 14 |
-| features | 15 | 16 | 3 | 78 | 207 | 8 of 14 |
+| features | 15 | 16 | 3 | 78 | 206 | 8 of 14 |
 | ai | 13 | 24 | 3 | 100 | 234 | 5 of 14 |
 | pathfinding | 0 | 0 | 0 | 66 | 57 | 14 of 14 |
 | weapons | 31 | 71 | 3 | 223 | 208 | 4 of 14 |
 | targeting | 11 | 31 | 1 | 36 | 111 | 5 of 14 |
-| los_radar | 6 | 43 | 2 | 125 | 273 | 5 of 14 |
+| los_radar | 6 | 43 | 2 | 125 | 272 | 5 of 14 |
 | orders | 19 | 56 | 9 | 134 | 299 | 4 of 14 |
 | units | 30 | 188 | 6 | 86 | 441 | 3 of 14 |
 | players | 6 | 17 | 1 | 79 | 304 | 9 of 14 |
@@ -460,7 +460,7 @@ It has no deferrable edge.
 | immediate | 13 | 3 |
 | deferrable | 2 | 1 |
 | read-only | 0 | 78 |
-| unobserved | 107 | 100 |
+| unobserved | 107 | 99 |
 
 **Ordered** (15).
 
@@ -523,7 +523,7 @@ It has no deferrable edge.
 |---|---|---|
 | ai | 9 | 6 |
 | economy | 1 | 1 |
-| los_radar | 10 | 14 |
+| los_radar | 10 | 13 |
 | map | 17 | 11 |
 | mission | 3 | 7 |
 | movement | 6 | 6 |
@@ -1256,7 +1256,7 @@ The 15 groups with the most rows are shown.
 | immediate | 11 | 32 |
 | deferrable | 1 | 1 |
 | read-only | 0 | 125 |
-| unobserved | 122 | 151 |
+| unobserved | 121 | 151 |
 
 **Ordered** (6).
 
@@ -1335,7 +1335,7 @@ The 40 rows with the most runs are shown; the other 3 are in data/dependencies.c
 |---|---|---|
 | ai | 13 | 10 |
 | economy | 2 | 2 |
-| features | 14 | 10 |
+| features | 13 | 10 |
 | map | 22 | 15 |
 | mission | 3 | 10 |
 | movement | 7 | 6 |

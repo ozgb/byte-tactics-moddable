@@ -560,6 +560,29 @@ unsigned short __stdcall RecFeaturesFindFeatureAtPos(Vec3* a0, Point16* a1, Poin
     return result;
 }
 
+int __stdcall RecFeaturesLoadFeatureType(const char* a0)
+{
+    ReplayRoots roots;
+    SlotScope scope(RSL_FEATURES_LOADFEATURETYPE, SUB_FEATURES, roots, RecordsLoad(SUB_FEATURES));
+    if (scope.Open()) {
+        ArgValue(s_call, "name", (const char*)a0);
+    }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i features.LoadFeatureType");
+        ImportValue(line, (const char*)a0);
+    }
+    int result = s_inner_features->LoadFeatureType(a0);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
+    if (scope.Open()) {
+        ArgValue(s_tail, "result", result, "o");
+    }
+    return result;
+}
+
 int __stdcall RecAiApply(const AiEventHeader* a0, unsigned int a1)
 {
     if (a0 != nullptr && a1 >= sizeof(*a0) && (a0->kind == AI_RELOAD_PROFILES))
@@ -6447,6 +6470,8 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_FEATURES_INITFEATUREANIMPOOL)
             return true;
+        if (slot == RSL_FEATURES_LOADFEATURETYPE)
+            return true;
         if (slot == RSL_FEATURES_PLACEMISSIONFEATURES)
             return true;
         if (slot == RSL_FEATURES_STAMPFEATUREMETAL)
@@ -6830,6 +6855,8 @@ void HookSeams(const bool* on)
         s_rec_features.UpdateFeatureSpot = RecFeaturesUpdateFeatureSpot;
     if (on[SUB_FEATURES] || on[SUB_ORDERS] || on[SUB_PLAYERS])
         s_rec_features.FindFeatureAtPos = RecFeaturesFindFeatureAtPos;
+    if (on[SUB_FEATURES] || on[SUB_LOS_RADAR])
+        s_rec_features.LoadFeatureType = RecFeaturesLoadFeatureType;
     if (on[SUB_AI])
         s_rec_ai.Apply = RecAiApply;
     if (on[SUB_AI])

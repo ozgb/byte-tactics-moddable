@@ -689,6 +689,7 @@ void InstallNativeSeams()
     s_features.LoadFeatures = LoadFeatures;
     s_features.Apply = ApplyEvent;
     s_features.FindFeatureAtPos = FindFeatureAtPos;
+    s_features.LoadFeatureType = LoadFeatureType;
     s_features.Place = PlaceEvent;
     s_features.FeatureTypeCount = FeatureTypeCount;
     s_features.AnimateFeatureType = AnimateFeatureType;

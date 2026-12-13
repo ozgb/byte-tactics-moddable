@@ -153,7 +153,8 @@
       "FreeFeatureFileList": [[], "void"],
       "NopAfterFeatureEnum": [[], "void"],
       "ResolveFeatureLinks": [[], "void"],
-      "FindOrLoadFeatureType": [["linear"], "int"]
+      "FindOrLoadFeatureType": [["linear"], "int"],
+      "LoadFeatureType": [["linear"], "int"]
     },
     "files": {
       "OpenRead": [["linear"], "handle"],
@@ -600,7 +601,8 @@
       "blocked": "map/features.cpp mixes the load code (std::vector of TdfFile*, insert and std::copy) with the kept slots, and the GAF services, which the glue does not give until the frame tables are in the shared memory",
       "exports": ["UpdateFeatures", "LoadFeatureFileList", "FreeFeatureFileList", "NopAfterFeatureEnum", "ResolveFeatureLinks",
                   "GetCellFeature", "FindOrLoadFeatureType", "GetFootprintCentre", "Apply", "Place", "FeatureTypeCount",
-                  "AnimateFeatureType", "ScanFeatureCell", "FirstFeatureSpot", "UpdateFeatureSpot", "FindFeatureAtPos"],
+                  "AnimateFeatureType", "ScanFeatureCell", "FirstFeatureSpot", "UpdateFeatureSpot", "FindFeatureAtPos",
+                  "LoadFeatureType"],
       "data": ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"],
       "engine": {"InitFeatureAnimPool": "engine load: los_radar.LoadTntMap (step 6) makes the call, and no step of docs/schedule.md is its own", "FreeFeaturePool": "engine free: releases the pool of feature animations at the end of a match, which the engine keeps", "PlaceMissionFeatures": "engine load: los_radar.LoadTntMap (step 6) makes the call, and no step of docs/schedule.md is its own", "StampFeatureMetal": "engine load: los_radar.LoadTntMap (step 6) makes the call, and no step of docs/schedule.md is its own", "SaveFeatures": "a query of a saved game, outside the tick", "LoadFeatures": "saved game: reads the features of a saved game, outside the tick and the match load"},
       "slots": {
@@ -619,7 +621,8 @@
         "ScanFeatureCell": [[], "void"],
         "FirstFeatureSpot": [[], "int"],
         "UpdateFeatureSpot": [["int"], "int"],
-        "FindFeatureAtPos": [["linear", "linear", "linear"], "int"]
+        "FindFeatureAtPos": [["linear", "linear", "linear"], "int"],
+        "LoadFeatureType": [["linear"], "int"]
       },
       "imports": {
         "los_radar": {
@@ -949,6 +952,7 @@
         "network": 2,
         "map": 9,
         "mission": 2,
+        "features": 5,
         "files": 3,
         "services": 4
       },
@@ -1001,6 +1005,9 @@
         "mission": {
           "GetNameSlot": [["int"], "linear"],
           "GetMissionParams": [["linear"], "void"]
+        },
+        "features": {
+          "LoadFeatureType": [["linear"], "int"]
         },
         "files": {
           "LengthByName": [["linear"], "int"],

@@ -1,5 +1,5 @@
 bt-replay 2
-subsystem features 5.1
+subsystem features 5.2
 call 0 LoadFeatureFileList
   f "features\\Green\\Watermetal.tdf" 979 7088eb3efaf637197467e5aa12057c125c4d15ccc53fc7f386d2288854b10c7c
   f "features\\Corpses\\Corsjam_dead.tdf" 306 b449473aa207090780fe97476465c09ce464084b95e548f10717282a7891f5f5
@@ -179,253 +179,311 @@ call 0 LoadFeatureFileList
   f "features\\moon\\CRATERS.TDF" 3064 de00598a69c4a851ddc219db7ab21bdce4a7ccd5b2165196328a8ecbfef31588
   f "features\\moon\\METAL.TDF" 1874 9e217dae698e3e1b67b9060e54a77087a049f3d5aaa7b0ccdf1772836549648d
 call 0 NopAfterFeatureEnum
+call 0 LoadFeatureType
+  r Game.featureCount 0
+  a name "IceMetal01"
+  i services.SimRealloc null 256 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  f "anims-english\\icemetal.GAF" 0 -
+  f "anims\\icemetal.GAF" 12844 4c8ac5cd8dbb7a5580ee788597e63ad583184ff5025bdb9d81424a385bfc97ac
+  w Game.featureCount 1
+  w Feature#0.name "IceMetal01"
+  w Feature#0.description "Metal Deposit"
+  w Feature#0.footprint (3,3)
+  w Feature#0.filename "icemetal"
+  w Feature#0.anims Gaf#1
+  w Feature#0.seq FrameTable#1
+  w Feature#0.damage 32009
+  w Feature#0.metal f32:0x42f40000
+  w Feature#0.flags16 777
+  o result 0
+call 0 LoadFeatureType
+  a name "IceMetal02"
+  i services.SimRealloc alloc#1 512 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 2
+  w Feature#1.name "IceMetal02"
+  w Feature#1.description "Metal Deposit"
+  w Feature#1.footprint (3,3)
+  w Feature#1.filename "REUSE"
+  w Feature#1.seq FrameTable#2
+  w Feature#1.damage 32009
+  w Feature#1.metal f32:0x42980000
+  w Feature#1.flags16 777
+  o result 1
+call 0 LoadFeatureType
+  a name "IceChunk02"
+  i services.SimRealloc alloc#1 768 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  f "anims-english\\icechunks.GAF" 0 -
+  f "anims\\icechunks.GAF" 148868 af1a0005799dd7485144f0d314affa3179ecde922a541a592a2bb3341e5bb020
+  w Game.featureCount 3
+  w Feature#2.name "IceChunk02"
+  w Feature#2.description "Ice Chunks"
+  w Feature#2.footprint (4,4)
+  w Feature#2.filename "icechunks"
+  w Feature#2.anims Gaf#2
+  w Feature#2.seq FrameTable#3
+  w Feature#2.seqshad FrameTable#4
+  w Feature#2.seqdie FrameTable#5
+  w Feature#2.damage 2000
+  w Feature#2.flags16 1353
+  o result 2
+call 0 LoadFeatureType
+  a name "IceChunk03"
+  i services.SimRealloc alloc#1 1024 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 4
+  w Feature#3.name "IceChunk03"
+  w Feature#3.description "Ice Chunks"
+  w Feature#3.footprint (4,4)
+  w Feature#3.filename "REUSE"
+  w Feature#3.seq FrameTable#6
+  w Feature#3.seqshad FrameTable#7
+  w Feature#3.seqdie FrameTable#5
+  w Feature#3.damage 2000
+  w Feature#3.flags16 1353
+  o result 3
+call 0 LoadFeatureType
+  a name "IceChunk04"
+  i services.SimRealloc alloc#1 1280 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 5
+  w Feature#4.name "IceChunk04"
+  w Feature#4.description "Ice Chunks"
+  w Feature#4.footprint (4,4)
+  w Feature#4.filename "REUSE"
+  w Feature#4.seq FrameTable#8
+  w Feature#4.seqshad FrameTable#9
+  w Feature#4.seqdie FrameTable#5
+  w Feature#4.damage 2000
+  w Feature#4.flags16 1353
+  o result 4
+call 0 LoadFeatureType
+  a name "IceChunk07"
+  i services.SimRealloc alloc#1 1536 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 6
+  w Feature#5.name "IceChunk07"
+  w Feature#5.description "Ice Chunks"
+  w Feature#5.footprint (2,2)
+  w Feature#5.filename "REUSE"
+  w Feature#5.seq FrameTable#10
+  w Feature#5.seqshad FrameTable#11
+  w Feature#5.seqdie FrameTable#12
+  w Feature#5.damage 2000
+  w Feature#5.flags16 1353
+  o result 5
+call 0 LoadFeatureType
+  a name "IceChunk08"
+  i services.SimRealloc alloc#1 1792 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 7
+  w Feature#6.name "IceChunk08"
+  w Feature#6.description "Ice Chunks"
+  w Feature#6.footprint (2,2)
+  w Feature#6.filename "REUSE"
+  w Feature#6.seq FrameTable#13
+  w Feature#6.seqshad FrameTable#14
+  w Feature#6.seqdie FrameTable#12
+  w Feature#6.damage 2000
+  w Feature#6.flags16 1353
+  o result 6
+call 0 LoadFeatureType
+  a name "IceChunk09"
+  i services.SimRealloc alloc#1 2048 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 8
+  w Feature#7.name "IceChunk09"
+  w Feature#7.description "Ice Chunks"
+  w Feature#7.footprint (3,4)
+  w Feature#7.filename "REUSE"
+  w Feature#7.seq FrameTable#15
+  w Feature#7.seqshad FrameTable#16
+  w Feature#7.seqdie FrameTable#12
+  w Feature#7.damage 2000
+  w Feature#7.flags16 1353
+  o result 7
+call 0 LoadFeatureType
+  a name "IceChunk13"
+  i services.SimRealloc alloc#1 2304 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 9
+  w Feature#8.name "IceChunk13"
+  w Feature#8.description "Ice Chunks"
+  w Feature#8.footprint (1,2)
+  w Feature#8.filename "REUSE"
+  w Feature#8.seq FrameTable#17
+  w Feature#8.seqshad FrameTable#18
+  w Feature#8.seqdie FrameTable#12
+  w Feature#8.damage 2000
+  w Feature#8.flags16 1353
+  o result 8
+call 0 LoadFeatureType
+  a name "IceChunk14"
+  i services.SimRealloc alloc#1 2560 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 10
+  w Feature#9.name "IceChunk14"
+  w Feature#9.description "Ice Chunks"
+  w Feature#9.footprint (3,2)
+  w Feature#9.filename "REUSE"
+  w Feature#9.seq FrameTable#19
+  w Feature#9.seqshad FrameTable#20
+  w Feature#9.seqdie FrameTable#12
+  w Feature#9.damage 2000
+  w Feature#9.flags16 1353
+  o result 9
+call 0 LoadFeatureType
+  a name "IceChunk12"
+  i services.SimRealloc alloc#1 2816 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 11
+  w Feature#10.name "IceChunk12"
+  w Feature#10.description "Ice Chunks"
+  w Feature#10.footprint (3,3)
+  w Feature#10.filename "REUSE"
+  w Feature#10.seq FrameTable#21
+  w Feature#10.seqshad FrameTable#22
+  w Feature#10.seqdie FrameTable#12
+  w Feature#10.damage 2000
+  w Feature#10.flags16 1353
+  o result 10
+call 0 LoadFeatureType
+  a name "IceChunk10"
+  i services.SimRealloc alloc#1 3072 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 12
+  w Feature#11.name "IceChunk10"
+  w Feature#11.description "Ice Chunks"
+  w Feature#11.footprint (3,4)
+  w Feature#11.filename "REUSE"
+  w Feature#11.seq FrameTable#23
+  w Feature#11.seqshad FrameTable#24
+  w Feature#11.seqdie FrameTable#12
+  w Feature#11.damage 2000
+  w Feature#11.flags16 1353
+  o result 11
+call 0 LoadFeatureType
+  a name "IceChunk01"
+  i services.SimRealloc alloc#1 3328 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 13
+  w Feature#12.name "IceChunk01"
+  w Feature#12.description "Ice Chunks"
+  w Feature#12.footprint (4,4)
+  w Feature#12.filename "REUSE"
+  w Feature#12.seq FrameTable#25
+  w Feature#12.seqshad FrameTable#26
+  w Feature#12.seqdie FrameTable#5
+  w Feature#12.damage 2000
+  w Feature#12.flags16 1353
+  o result 12
+call 0 LoadFeatureType
+  a name "IceChunk05"
+  i services.SimRealloc alloc#1 3584 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 14
+  w Feature#13.name "IceChunk05"
+  w Feature#13.description "Ice Chunks"
+  w Feature#13.footprint (5,4)
+  w Feature#13.filename "REUSE"
+  w Feature#13.seq FrameTable#27
+  w Feature#13.seqshad FrameTable#28
+  w Feature#13.seqdie FrameTable#5
+  w Feature#13.damage 2000
+  w Feature#13.flags16 1353
+  o result 13
+call 0 LoadFeatureType
+  a name "IceChunk06"
+  i services.SimRealloc alloc#1 3840 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 15
+  w Feature#14.name "IceChunk06"
+  w Feature#14.description "Ice Chunks"
+  w Feature#14.footprint (5,4)
+  w Feature#14.filename "REUSE"
+  w Feature#14.seq FrameTable#29
+  w Feature#14.seqshad FrameTable#30
+  w Feature#14.seqdie FrameTable#5
+  w Feature#14.damage 2000
+  w Feature#14.flags16 1353
+  o result 14
+call 0 LoadFeatureType
+  a name "IceChunk11"
+  i services.SimRealloc alloc#1 4096 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  w Game.featureCount 16
+  w Feature#15.name "IceChunk11"
+  w Feature#15.description "Ice Chunks"
+  w Feature#15.footprint (3,3)
+  w Feature#15.filename "REUSE"
+  w Feature#15.seq FrameTable#31
+  w Feature#15.seqshad FrameTable#32
+  w Feature#15.seqdie FrameTable#12
+  w Feature#15.damage 2000
+  w Feature#15.flags16 1353
+  o result 15
+call 0 LoadFeatureType
+  a name "IceVent04"
+  i services.SimRealloc alloc#1 4352 = alloc#1
+  i weapons.FindWeaponByName "" = null
+  f "anims-english\\icevents.GAF" 0 -
+  f "anims\\icevents.GAF" 21936 0f3a8acb9a4bc0d1d170d270259117f5b509168fad1411ddba5adcd37fd9de96
+  w Game.featureCount 17
+  w Feature#16.name "IceVent04"
+  w Feature#16.description "Thermal Vent"
+  w Feature#16.footprint (1,1)
+  w Feature#16.filename "icevents"
+  w Feature#16.anims Gaf#3
+  w Feature#16.seq FrameTable#33
+  w Feature#16.flags16 1827
+  w Feature#16.anim.value 10
+  w Feature#16.anim.kind 1
+  w Feature#16.anim.src FrameTable#33
+  o result 16
 call 0 Apply
   r Game.width 274
   r Game.height 150
   r Game.uiOptionFlags 12
-  r Game.featureCount 17
   r Game.playerIndex 0
   r rng.main 0x000005b7
   r rng.load 0x000005b7
   r rng.seed 0x66e294bd
-  r Feature#0.footprint (3,3)
-  r Feature#0.seqburn null
-  r Feature#0.seqburnshad null
-  r Feature#0.seqdie null
-  r Feature#0.seqdieshad null
-  r Feature#0.seqreclamate null
-  r Feature#0.seqreclamateshad null
-  r Feature#0.burnTime 0
-  r Feature#0.damage 32009
-  r Feature#0.energy f32:0x00000000
-  r Feature#0.metal f32:0x42f40000
   r Feature#0.dead 0
   r Feature#0.reclamate 0
-  r Feature#0.flags16 777
-  r Feature#1.footprint (3,3)
-  r Feature#1.seqburn null
-  r Feature#1.seqburnshad null
-  r Feature#1.seqdie null
-  r Feature#1.seqdieshad null
-  r Feature#1.seqreclamate null
-  r Feature#1.seqreclamateshad null
-  r Feature#1.burnTime 0
-  r Feature#1.damage 32009
-  r Feature#1.energy f32:0x00000000
-  r Feature#1.metal f32:0x42980000
   r Feature#1.dead 0
   r Feature#1.reclamate 0
-  r Feature#1.flags16 777
-  r Feature#2.footprint (4,4)
-  r Feature#2.seqburn null
-  r Feature#2.seqburnshad null
-  r Feature#2.seqdie FrameTable#1
-  r Feature#2.seqdieshad null
-  r Feature#2.seqreclamate null
-  r Feature#2.seqreclamateshad null
-  r Feature#2.burnTime 0
-  r Feature#2.damage 2000
-  r Feature#2.energy f32:0x00000000
-  r Feature#2.metal f32:0x00000000
   r Feature#2.dead 0
   r Feature#2.reclamate 0
-  r Feature#2.flags16 1353
-  r Feature#3.footprint (4,4)
-  r Feature#3.seqburn null
-  r Feature#3.seqburnshad null
-  r Feature#3.seqdie FrameTable#1
-  r Feature#3.seqdieshad null
-  r Feature#3.seqreclamate null
-  r Feature#3.seqreclamateshad null
-  r Feature#3.burnTime 0
-  r Feature#3.damage 2000
-  r Feature#3.energy f32:0x00000000
-  r Feature#3.metal f32:0x00000000
   r Feature#3.dead 0
   r Feature#3.reclamate 0
-  r Feature#3.flags16 1353
-  r Feature#4.footprint (4,4)
-  r Feature#4.seqburn null
-  r Feature#4.seqburnshad null
-  r Feature#4.seqdie FrameTable#1
-  r Feature#4.seqdieshad null
-  r Feature#4.seqreclamate null
-  r Feature#4.seqreclamateshad null
-  r Feature#4.burnTime 0
-  r Feature#4.damage 2000
-  r Feature#4.energy f32:0x00000000
-  r Feature#4.metal f32:0x00000000
   r Feature#4.dead 0
   r Feature#4.reclamate 0
-  r Feature#4.flags16 1353
-  r Feature#5.footprint (2,2)
-  r Feature#5.seqburn null
-  r Feature#5.seqburnshad null
-  r Feature#5.seqdie FrameTable#2
-  r Feature#5.seqdieshad null
-  r Feature#5.seqreclamate null
-  r Feature#5.seqreclamateshad null
-  r Feature#5.burnTime 0
-  r Feature#5.damage 2000
-  r Feature#5.energy f32:0x00000000
-  r Feature#5.metal f32:0x00000000
   r Feature#5.dead 0
   r Feature#5.reclamate 0
-  r Feature#5.flags16 1353
-  r Feature#6.footprint (2,2)
-  r Feature#6.seqburn null
-  r Feature#6.seqburnshad null
-  r Feature#6.seqdie FrameTable#2
-  r Feature#6.seqdieshad null
-  r Feature#6.seqreclamate null
-  r Feature#6.seqreclamateshad null
-  r Feature#6.burnTime 0
-  r Feature#6.damage 2000
-  r Feature#6.energy f32:0x00000000
-  r Feature#6.metal f32:0x00000000
   r Feature#6.dead 0
   r Feature#6.reclamate 0
-  r Feature#6.flags16 1353
-  r Feature#7.footprint (3,4)
-  r Feature#7.seqburn null
-  r Feature#7.seqburnshad null
-  r Feature#7.seqdie FrameTable#2
-  r Feature#7.seqdieshad null
-  r Feature#7.seqreclamate null
-  r Feature#7.seqreclamateshad null
-  r Feature#7.burnTime 0
-  r Feature#7.damage 2000
-  r Feature#7.energy f32:0x00000000
-  r Feature#7.metal f32:0x00000000
   r Feature#7.dead 0
   r Feature#7.reclamate 0
-  r Feature#7.flags16 1353
-  r Feature#8.footprint (1,2)
-  r Feature#8.seqburn null
-  r Feature#8.seqburnshad null
-  r Feature#8.seqdie FrameTable#2
-  r Feature#8.seqdieshad null
-  r Feature#8.seqreclamate null
-  r Feature#8.seqreclamateshad null
-  r Feature#8.burnTime 0
-  r Feature#8.damage 2000
-  r Feature#8.energy f32:0x00000000
-  r Feature#8.metal f32:0x00000000
   r Feature#8.dead 0
   r Feature#8.reclamate 0
-  r Feature#8.flags16 1353
-  r Feature#9.footprint (3,2)
-  r Feature#9.seqburn null
-  r Feature#9.seqburnshad null
-  r Feature#9.seqdie FrameTable#2
-  r Feature#9.seqdieshad null
-  r Feature#9.seqreclamate null
-  r Feature#9.seqreclamateshad null
-  r Feature#9.burnTime 0
-  r Feature#9.damage 2000
-  r Feature#9.energy f32:0x00000000
-  r Feature#9.metal f32:0x00000000
   r Feature#9.dead 0
   r Feature#9.reclamate 0
-  r Feature#9.flags16 1353
-  r Feature#10.footprint (3,3)
-  r Feature#10.seqburn null
-  r Feature#10.seqburnshad null
-  r Feature#10.seqdie FrameTable#2
-  r Feature#10.seqdieshad null
-  r Feature#10.seqreclamate null
-  r Feature#10.seqreclamateshad null
-  r Feature#10.burnTime 0
-  r Feature#10.damage 2000
-  r Feature#10.energy f32:0x00000000
-  r Feature#10.metal f32:0x00000000
   r Feature#10.dead 0
   r Feature#10.reclamate 0
-  r Feature#10.flags16 1353
-  r Feature#11.footprint (3,4)
-  r Feature#11.seqburn null
-  r Feature#11.seqburnshad null
-  r Feature#11.seqdie FrameTable#2
-  r Feature#11.seqdieshad null
-  r Feature#11.seqreclamate null
-  r Feature#11.seqreclamateshad null
-  r Feature#11.burnTime 0
-  r Feature#11.damage 2000
-  r Feature#11.energy f32:0x00000000
-  r Feature#11.metal f32:0x00000000
   r Feature#11.dead 0
   r Feature#11.reclamate 0
-  r Feature#11.flags16 1353
-  r Feature#12.footprint (4,4)
-  r Feature#12.seqburn null
-  r Feature#12.seqburnshad null
-  r Feature#12.seqdie FrameTable#1
-  r Feature#12.seqdieshad null
-  r Feature#12.seqreclamate null
-  r Feature#12.seqreclamateshad null
-  r Feature#12.burnTime 0
-  r Feature#12.damage 2000
-  r Feature#12.energy f32:0x00000000
-  r Feature#12.metal f32:0x00000000
   r Feature#12.dead 0
   r Feature#12.reclamate 0
-  r Feature#12.flags16 1353
-  r Feature#13.footprint (5,4)
-  r Feature#13.seqburn null
-  r Feature#13.seqburnshad null
-  r Feature#13.seqdie FrameTable#1
-  r Feature#13.seqdieshad null
-  r Feature#13.seqreclamate null
-  r Feature#13.seqreclamateshad null
-  r Feature#13.burnTime 0
-  r Feature#13.damage 2000
-  r Feature#13.energy f32:0x00000000
-  r Feature#13.metal f32:0x00000000
   r Feature#13.dead 0
   r Feature#13.reclamate 0
-  r Feature#13.flags16 1353
-  r Feature#14.footprint (5,4)
-  r Feature#14.seqburn null
-  r Feature#14.seqburnshad null
-  r Feature#14.seqdie FrameTable#1
-  r Feature#14.seqdieshad null
-  r Feature#14.seqreclamate null
-  r Feature#14.seqreclamateshad null
-  r Feature#14.burnTime 0
-  r Feature#14.damage 2000
-  r Feature#14.energy f32:0x00000000
-  r Feature#14.metal f32:0x00000000
   r Feature#14.dead 0
   r Feature#14.reclamate 0
-  r Feature#14.flags16 1353
-  r Feature#15.footprint (3,3)
-  r Feature#15.seqburn null
-  r Feature#15.seqburnshad null
-  r Feature#15.seqdie FrameTable#2
-  r Feature#15.seqdieshad null
-  r Feature#15.seqreclamate null
-  r Feature#15.seqreclamateshad null
-  r Feature#15.burnTime 0
-  r Feature#15.damage 2000
-  r Feature#15.energy f32:0x00000000
-  r Feature#15.metal f32:0x00000000
   r Feature#15.dead 0
   r Feature#15.reclamate 0
-  r Feature#15.flags16 1353
-  r Feature#16.footprint (1,1)
-  r Feature#16.seqburn null
-  r Feature#16.seqburnshad null
-  r Feature#16.seqdie null
-  r Feature#16.seqdieshad null
-  r Feature#16.seqreclamate null
-  r Feature#16.seqreclamateshad null
-  r Feature#16.burnTime 0
-  r Feature#16.damage 0
-  r Feature#16.energy f32:0x00000000
-  r Feature#16.metal f32:0x00000000
   r Feature#16.dead 0
   r Feature#16.reclamate 0
-  r Feature#16.flags16 1827
   r Pool#0.entries Spot#0
   r Pool#0.usedHead -1
   r Pool#0.restHead -1
@@ -15756,108 +15814,6 @@ call 0 Apply
   o result 0
 call 0 FindOrLoadFeatureType
   r Game.featureCount 18
-  r Feature#0.name "IceMetal01"
-  r Feature#0.description "Metal Deposit"
-  r Feature#0.filename "icemetal"
-  r Feature#0.anims Gaf#1
-  r Feature#0.seq FrameTable#3
-  r Feature#0.seqshad null
-  r Feature#1.name "IceMetal02"
-  r Feature#1.description "Metal Deposit"
-  r Feature#1.filename "REUSE"
-  r Feature#1.anims null
-  r Feature#1.seq FrameTable#4
-  r Feature#1.seqshad null
-  r Feature#2.name "IceChunk02"
-  r Feature#2.description "Ice Chunks"
-  r Feature#2.filename "icechunks"
-  r Feature#2.anims Gaf#2
-  r Feature#2.seq FrameTable#5
-  r Feature#2.seqshad FrameTable#6
-  r Feature#3.name "IceChunk03"
-  r Feature#3.description "Ice Chunks"
-  r Feature#3.filename "REUSE"
-  r Feature#3.anims null
-  r Feature#3.seq FrameTable#7
-  r Feature#3.seqshad FrameTable#8
-  r Feature#4.name "IceChunk04"
-  r Feature#4.description "Ice Chunks"
-  r Feature#4.filename "REUSE"
-  r Feature#4.anims null
-  r Feature#4.seq FrameTable#9
-  r Feature#4.seqshad FrameTable#10
-  r Feature#5.name "IceChunk07"
-  r Feature#5.description "Ice Chunks"
-  r Feature#5.filename "REUSE"
-  r Feature#5.anims null
-  r Feature#5.seq FrameTable#11
-  r Feature#5.seqshad FrameTable#12
-  r Feature#6.name "IceChunk08"
-  r Feature#6.description "Ice Chunks"
-  r Feature#6.filename "REUSE"
-  r Feature#6.anims null
-  r Feature#6.seq FrameTable#13
-  r Feature#6.seqshad FrameTable#14
-  r Feature#7.name "IceChunk09"
-  r Feature#7.description "Ice Chunks"
-  r Feature#7.filename "REUSE"
-  r Feature#7.anims null
-  r Feature#7.seq FrameTable#15
-  r Feature#7.seqshad FrameTable#16
-  r Feature#8.name "IceChunk13"
-  r Feature#8.description "Ice Chunks"
-  r Feature#8.filename "REUSE"
-  r Feature#8.anims null
-  r Feature#8.seq FrameTable#17
-  r Feature#8.seqshad FrameTable#18
-  r Feature#9.name "IceChunk14"
-  r Feature#9.description "Ice Chunks"
-  r Feature#9.filename "REUSE"
-  r Feature#9.anims null
-  r Feature#9.seq FrameTable#19
-  r Feature#9.seqshad FrameTable#20
-  r Feature#10.name "IceChunk12"
-  r Feature#10.description "Ice Chunks"
-  r Feature#10.filename "REUSE"
-  r Feature#10.anims null
-  r Feature#10.seq FrameTable#21
-  r Feature#10.seqshad FrameTable#22
-  r Feature#11.name "IceChunk10"
-  r Feature#11.description "Ice Chunks"
-  r Feature#11.filename "REUSE"
-  r Feature#11.anims null
-  r Feature#11.seq FrameTable#23
-  r Feature#11.seqshad FrameTable#24
-  r Feature#12.name "IceChunk01"
-  r Feature#12.description "Ice Chunks"
-  r Feature#12.filename "REUSE"
-  r Feature#12.anims null
-  r Feature#12.seq FrameTable#25
-  r Feature#12.seqshad FrameTable#26
-  r Feature#13.name "IceChunk05"
-  r Feature#13.description "Ice Chunks"
-  r Feature#13.filename "REUSE"
-  r Feature#13.anims null
-  r Feature#13.seq FrameTable#27
-  r Feature#13.seqshad FrameTable#28
-  r Feature#14.name "IceChunk06"
-  r Feature#14.description "Ice Chunks"
-  r Feature#14.filename "REUSE"
-  r Feature#14.anims null
-  r Feature#14.seq FrameTable#29
-  r Feature#14.seqshad FrameTable#30
-  r Feature#15.name "IceChunk11"
-  r Feature#15.description "Ice Chunks"
-  r Feature#15.filename "REUSE"
-  r Feature#15.anims null
-  r Feature#15.seq FrameTable#31
-  r Feature#15.seqshad FrameTable#32
-  r Feature#16.name "IceVent04"
-  r Feature#16.description "Thermal Vent"
-  r Feature#16.filename "icevents"
-  r Feature#16.anims Gaf#3
-  r Feature#16.seq FrameTable#33
-  r Feature#16.seqshad null
   r Feature#17.name "IceMetal03"
   r Feature#17.description "Metal Deposit"
   r Feature#17.filename "REUSE"
@@ -15872,7 +15828,7 @@ call 0 FindOrLoadFeatureType
   r Feature#17.seqreclamateshad null
   r Feature#17.flags16 777
   a name "armaap_dead"
-  i services.SimRealloc alloc#? 4864 = alloc#1
+  i services.SimRealloc alloc#1 4864 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armaap_dead.3DO" 0 -
   f "objects3d\\armaap_dead.3DO" 8391 553cb4be00a539b3bab8c76a10a799a17c5c29d6a7ae0be6bd89cf48ae81d179
@@ -15888,13 +15844,10 @@ call 0 FindOrLoadFeatureType
   w Feature#18.metal f32:0x44dd0000
   w Feature#18.height 20
   w Feature#18.flags16 448
-  w Feature#16.anim.value 10
-  w Feature#16.anim.kind 1
-  w Feature#16.anim.src FrameTable#33
   o result 18
 call 0 FindOrLoadFeatureType
   a name "armack_dead"
-  i services.SimRealloc alloc#1 5120 = alloc#1
+  i services.SimRealloc alloc#2 5120 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armack_dead.3DO" 0 -
   f "objects3d\\armack_dead.3DO" 4231 a449d9a8d57266e118ab6661954b4410043c1730529173afd48919a9e55c586b
@@ -15910,7 +15863,7 @@ call 0 FindOrLoadFeatureType
   o result 19
 call 0 FindOrLoadFeatureType
   a name "armacv_dead"
-  i services.SimRealloc alloc#1 5376 = alloc#1
+  i services.SimRealloc alloc#2 5376 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armacv_dead.3DO" 0 -
   f "objects3d\\armacv_dead.3DO" 3035 a7c68145ebaa22c8b363cde4024432f56c65972cd73c53162aa0771d0fb03dfe
@@ -15926,7 +15879,7 @@ call 0 FindOrLoadFeatureType
   o result 20
 call 0 FindOrLoadFeatureType
   a name "armalab_dead"
-  i services.SimRealloc alloc#1 5632 = alloc#1
+  i services.SimRealloc alloc#2 5632 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armalab_dead.3DO" 0 -
   f "objects3d\\armalab_dead.3DO" 5871 58cf325137d9fea6028f899b1bc5c3561ecb0ebb0d6816d3d51f50c7dbd6f7eb
@@ -15942,7 +15895,7 @@ call 0 FindOrLoadFeatureType
   o result 21
 call 0 FindOrLoadFeatureType
   a name "armamd_dead"
-  i services.SimRealloc alloc#1 5888 = alloc#1
+  i services.SimRealloc alloc#2 5888 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armamd_dead.3DO" 0 -
   f "objects3d\\armamd_dead.3DO" 1825 04f130dc2ca072b393fac8f724f3248fa60ec3ebef28ed49df25a5622a4d397e
@@ -15958,7 +15911,7 @@ call 0 FindOrLoadFeatureType
   o result 22
 call 0 FindOrLoadFeatureType
   a name "armanni_dead"
-  i services.SimRealloc alloc#1 6144 = alloc#1
+  i services.SimRealloc alloc#2 6144 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armanni_dead.3DO" 0 -
   f "objects3d\\armanni_dead.3DO" 6055 6f2ac09a01894291ad5ae850c427b9086ae9c7fc2613a93151467e7c2508289f
@@ -15974,7 +15927,7 @@ call 0 FindOrLoadFeatureType
   o result 23
 call 0 FindOrLoadFeatureType
   a name "armap_dead"
-  i services.SimRealloc alloc#1 6400 = alloc#1
+  i services.SimRealloc alloc#2 6400 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armap_dead.3DO" 0 -
   f "objects3d\\armap_dead.3DO" 6389 352ba4414af107b40753239e4d515fdd71dfc8d18859253597a3fe6ce34af1a6
@@ -15990,7 +15943,7 @@ call 0 FindOrLoadFeatureType
   o result 24
 call 0 FindOrLoadFeatureType
   a name "armarad_dead"
-  i services.SimRealloc alloc#1 6656 = alloc#1
+  i services.SimRealloc alloc#2 6656 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armarad_dead.3DO" 0 -
   f "objects3d\\armarad_dead.3DO" 3725 cbb129ca6c820c407b6aa5f092c56a9606849ca337f8dd736dd6329fe1bc0c50
@@ -16006,7 +15959,7 @@ call 0 FindOrLoadFeatureType
   o result 25
 call 0 FindOrLoadFeatureType
   a name "armaser_dead"
-  i services.SimRealloc alloc#1 6912 = alloc#1
+  i services.SimRealloc alloc#2 6912 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armaser_dead.3DO" 0 -
   f "objects3d\\armaser_dead.3DO" 3281 ba4f42d76ff761c3356ff1d00111704c0501bd85241fd69e7fc8726dac96087a
@@ -16022,7 +15975,7 @@ call 0 FindOrLoadFeatureType
   o result 26
 call 0 FindOrLoadFeatureType
   a name "armasy_dead"
-  i services.SimRealloc alloc#1 7168 = alloc#1
+  i services.SimRealloc alloc#2 7168 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armasy_dead.3DO" 0 -
   f "objects3d\\armasy_dead.3DO" 12363 d809ac6ad17ff2de167d63d8898441d5656e8fccbeb3628fd14c4ca6b81a7f6c
@@ -16038,7 +15991,7 @@ call 0 FindOrLoadFeatureType
   o result 27
 call 0 FindOrLoadFeatureType
   a name "armavp_dead"
-  i services.SimRealloc alloc#1 7424 = alloc#1
+  i services.SimRealloc alloc#2 7424 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armavp_dead.3DO" 0 -
   f "objects3d\\armavp_dead.3DO" 8097 27333f165f9daa23923430caa137add0382705ba3664ed366c9532c2d4371202
@@ -16054,7 +16007,7 @@ call 0 FindOrLoadFeatureType
   o result 28
 call 0 FindOrLoadFeatureType
   a name "armbats_dead"
-  i services.SimRealloc alloc#1 7680 = alloc#1
+  i services.SimRealloc alloc#2 7680 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armbats_dead.3DO" 0 -
   f "objects3d\\armbats_dead.3DO" 6464 6fed286c1b4f4e316426e8cea892518259bcde53bccbdb1a62005b60ca98f7c8
@@ -16070,7 +16023,7 @@ call 0 FindOrLoadFeatureType
   o result 29
 call 0 FindOrLoadFeatureType
   a name "armbrtha_dead"
-  i services.SimRealloc alloc#1 7936 = alloc#1
+  i services.SimRealloc alloc#2 7936 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armbrtha_dead.3DO" 0 -
   f "objects3d\\armbrtha_dead.3DO" 4533 7f93d803c701a947b0fa45945c86f3d2be3e7f88c30c62ac9e2073f52db4dc20
@@ -16086,7 +16039,7 @@ call 0 FindOrLoadFeatureType
   o result 30
 call 0 FindOrLoadFeatureType
   a name "armbull_dead"
-  i services.SimRealloc alloc#1 8192 = alloc#1
+  i services.SimRealloc alloc#2 8192 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armbull_dead.3DO" 0 -
   f "objects3d\\armbull_dead.3DO" 4644 83d282cda86fb1673efdbecabe2dcf4bc62a09238c5b14ee57c08b161c2758eb
@@ -16102,7 +16055,7 @@ call 0 FindOrLoadFeatureType
   o result 31
 call 0 FindOrLoadFeatureType
   a name "armcarry_dead"
-  i services.SimRealloc alloc#1 8448 = alloc#1
+  i services.SimRealloc alloc#2 8448 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armcarry_dead.3DO" 0 -
   f "objects3d\\armcarry_dead.3DO" 4718 b78e5d968ee80978bd8a6c0b1f2636df18da39c35d985a3fde4527a9a5f985de
@@ -16118,7 +16071,7 @@ call 0 FindOrLoadFeatureType
   o result 32
 call 0 FindOrLoadFeatureType
   a name "armck_dead"
-  i services.SimRealloc alloc#1 8704 = alloc#1
+  i services.SimRealloc alloc#2 8704 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armck_dead.3DO" 0 -
   f "objects3d\\armck_dead.3DO" 3533 818785f8f6b80f94689afd509612ad052613fb58d2582fe75891f6de295cdad0
@@ -16134,7 +16087,7 @@ call 0 FindOrLoadFeatureType
   o result 33
 call 0 FindOrLoadFeatureType
   a name "armckfus_dead"
-  i services.SimRealloc alloc#1 8960 = alloc#1
+  i services.SimRealloc alloc#2 8960 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armckfus_dead.3DO" 0 -
   f "objects3d\\armckfus_dead.3DO" 6704 8a4331a3384ecae8ecfaa0892aaf7adcbb69c560d8cde56fd96c499b715c0a26
@@ -16150,7 +16103,7 @@ call 0 FindOrLoadFeatureType
   o result 34
 call 0 FindOrLoadFeatureType
   a name "armcroc_dead"
-  i services.SimRealloc alloc#1 9216 = alloc#1
+  i services.SimRealloc alloc#2 9216 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armcroc_dead.3DO" 0 -
   f "objects3d\\armcroc_dead.3DO" 3051 21a7541bf661bf5fb761c2d8a4f3e450e3ea46e2bcd545735fe36c4d98b3e926
@@ -16166,7 +16119,7 @@ call 0 FindOrLoadFeatureType
   o result 35
 call 0 FindOrLoadFeatureType
   a name "armcrus_dead"
-  i services.SimRealloc alloc#1 9472 = alloc#1
+  i services.SimRealloc alloc#2 9472 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armcrus_dead.3DO" 0 -
   f "objects3d\\armcrus_dead.3DO" 5522 6947d95a40fdf146b29385e13fcf92ce883d938107c8584e0eccdba903556bcd
@@ -16182,7 +16135,7 @@ call 0 FindOrLoadFeatureType
   o result 36
 call 0 FindOrLoadFeatureType
   a name "armcs_dead"
-  i services.SimRealloc alloc#1 9728 = alloc#1
+  i services.SimRealloc alloc#2 9728 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armcs_dead.3DO" 0 -
   f "objects3d\\armcs_dead.3DO" 4700 3efd3d99334c698dfcef15b0b36ad058b2c5c65531f0ee5cd6c222388b5649bc
@@ -16198,7 +16151,7 @@ call 0 FindOrLoadFeatureType
   o result 37
 call 0 FindOrLoadFeatureType
   a name "armcv_dead"
-  i services.SimRealloc alloc#1 9984 = alloc#1
+  i services.SimRealloc alloc#2 9984 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armcv_dead.3DO" 0 -
   f "objects3d\\armcv_dead.3DO" 4771 6b58eb06a4dae27bb6545981bc7d6e453f047e38ec01650aaa2e1c71860cd058
@@ -16214,7 +16167,7 @@ call 0 FindOrLoadFeatureType
   o result 38
 call 0 FindOrLoadFeatureType
   a name "DragonsTeeth"
-  i services.SimRealloc alloc#1 10240 = alloc#1
+  i services.SimRealloc alloc#2 10240 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armdrag.3DO" 0 -
   f "objects3d\\armdrag.3DO" 2268 ff488007e45e2d2e84ca5e598c4e48c21c7d8aa666b5cbedeeb082fafb57f9c7
@@ -16230,7 +16183,7 @@ call 0 FindOrLoadFeatureType
   o result 39
 call 0 FindOrLoadFeatureType
   a name "armestor_dead"
-  i services.SimRealloc alloc#1 10496 = alloc#1
+  i services.SimRealloc alloc#2 10496 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armestor_dead.3DO" 0 -
   f "objects3d\\armestor_dead.3DO" 3789 d1a9b9ee00660de7bc1ad4a6f13a20025fac3bd7de71d6fe69b0657d7d2bd858
@@ -16246,7 +16199,7 @@ call 0 FindOrLoadFeatureType
   o result 40
 call 0 FindOrLoadFeatureType
   a name "armfast_dead"
-  i services.SimRealloc alloc#1 10752 = alloc#1
+  i services.SimRealloc alloc#2 10752 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armfast_dead.3DO" 0 -
   f "objects3d\\armfast_dead.3DO" 4028 20d979991364247911cef2b36730dd3a03c9961b27866bc432c3314b406f1638
@@ -16262,7 +16215,7 @@ call 0 FindOrLoadFeatureType
   o result 41
 call 0 FindOrLoadFeatureType
   a name "armfav_dead"
-  i services.SimRealloc alloc#1 11008 = alloc#1
+  i services.SimRealloc alloc#2 11008 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armfav_dead.3DO" 0 -
   f "objects3d\\armfav_dead.3DO" 3770 8b6b2550f08bd5650ebbe1a38ee829febab1f8e9fb8f21fcbdc95871aa68560d
@@ -16278,7 +16231,7 @@ call 0 FindOrLoadFeatureType
   o result 42
 call 0 FindOrLoadFeatureType
   a name "armfhlt_dead"
-  i services.SimRealloc alloc#1 11264 = alloc#1
+  i services.SimRealloc alloc#2 11264 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\Armfhlt_dead.3DO" 0 -
   f "objects3d\\Armfhlt_dead.3DO" 6673 30883b73715d8bc0d6db9106cad6802436132d9f4eec4c18a78c659288936782
@@ -16294,7 +16247,7 @@ call 0 FindOrLoadFeatureType
   o result 43
 call 0 FindOrLoadFeatureType
   a name "armfido_dead"
-  i services.SimRealloc alloc#1 11520 = alloc#1
+  i services.SimRealloc alloc#2 11520 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armfido_dead.3DO" 0 -
   f "objects3d\\armfido_dead.3DO" 4869 95d28caa0cc15c79b403ae1aefad6b1dba7e8502f51c008b2cf774c40059edd9
@@ -16310,7 +16263,7 @@ call 0 FindOrLoadFeatureType
   o result 44
 call 0 FindOrLoadFeatureType
   a name "armflak_dead"
-  i services.SimRealloc alloc#1 11776 = alloc#1
+  i services.SimRealloc alloc#2 11776 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armflak_dead.3DO" 0 -
   f "objects3d\\armflak_dead.3DO" 4378 10a4ca68855ff52cc229d8e543828319474d6dcfb614edb824fc94e6f32f1e49
@@ -16326,7 +16279,7 @@ call 0 FindOrLoadFeatureType
   o result 45
 call 0 FindOrLoadFeatureType
   a name "armflash_dead"
-  i services.SimRealloc alloc#1 12032 = alloc#1
+  i services.SimRealloc alloc#2 12032 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armflash_dead.3DO" 0 -
   f "objects3d\\armflash_dead.3DO" 3424 a4aad4705f7474465e0d6d5b88b3fc7e5dc5441fbf486a59975fc912e61e9750
@@ -16342,7 +16295,7 @@ call 0 FindOrLoadFeatureType
   o result 46
 call 0 FindOrLoadFeatureType
   a name "armfrt_dead"
-  i services.SimRealloc alloc#1 12288 = alloc#1
+  i services.SimRealloc alloc#2 12288 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armfrt_dead.3DO" 0 -
   f "objects3d\\armfrt_dead.3DO" 6064 e0d649da2a2bd492605d10179e33023c7e4149887c818bffe28078baf4c78f35
@@ -16358,7 +16311,7 @@ call 0 FindOrLoadFeatureType
   o result 47
 call 0 FindOrLoadFeatureType
   a name "armfus_dead"
-  i services.SimRealloc alloc#1 12544 = alloc#1
+  i services.SimRealloc alloc#2 12544 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armfus_dead.3DO" 0 -
   f "objects3d\\armfus_dead.3DO" 4839 a39f286abb8ce3914c5126ef972eb2fe8748d0197806f70733f17baaa02a4967
@@ -16374,7 +16327,7 @@ call 0 FindOrLoadFeatureType
   o result 48
 call 0 FindOrLoadFeatureType
   a name "armgate_dead"
-  i services.SimRealloc alloc#1 12800 = alloc#1
+  i services.SimRealloc alloc#2 12800 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armgate_dead.3DO" 0 -
   f "objects3d\\armgate_dead.3DO" 5905 156b42e8fa814df652c49e5710c4e7b574e16fc47badba9e3154712ef717b2f2
@@ -16390,7 +16343,7 @@ call 0 FindOrLoadFeatureType
   o result 49
 call 0 FindOrLoadFeatureType
   a name "armgeo_dead"
-  i services.SimRealloc alloc#1 13056 = alloc#1
+  i services.SimRealloc alloc#2 13056 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armgeo_dead.3DO" 0 -
   f "objects3d\\armgeo_dead.3DO" 8094 48bb8d732bd4056829d9db70732fe551a2698059df00562972e94bf4b49e47e6
@@ -16406,7 +16359,7 @@ call 0 FindOrLoadFeatureType
   o result 50
 call 0 FindOrLoadFeatureType
   a name "armguard_dead"
-  i services.SimRealloc alloc#1 13312 = alloc#1
+  i services.SimRealloc alloc#2 13312 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armguard_dead.3DO" 0 -
   f "objects3d\\armguard_dead.3DO" 4419 271f4c262a17502e18c4c26150b1e615b5dd8c0a024623a1d13f6cef9dff117f
@@ -16422,7 +16375,7 @@ call 0 FindOrLoadFeatureType
   o result 51
 call 0 FindOrLoadFeatureType
   a name "armham_dead"
-  i services.SimRealloc alloc#1 13568 = alloc#1
+  i services.SimRealloc alloc#2 13568 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armham_dead.3DO" 0 -
   f "objects3d\\armham_dead.3DO" 5295 be13bb058d405f06c054cc7ef136c37bc84fa495dc324da0e6ac4bfb86a9a5f0
@@ -16438,7 +16391,7 @@ call 0 FindOrLoadFeatureType
   o result 52
 call 0 FindOrLoadFeatureType
   a name "armhlt_dead"
-  i services.SimRealloc alloc#1 13824 = alloc#1
+  i services.SimRealloc alloc#2 13824 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armhlt_dead.3DO" 0 -
   f "objects3d\\armhlt_dead.3DO" 5549 bb23ea56d549e9ccfd92a7aa29eed31cf07fee940c97bd697be6ad0604db9962
@@ -16454,7 +16407,7 @@ call 0 FindOrLoadFeatureType
   o result 53
 call 0 FindOrLoadFeatureType
   a name "armjeth_dead"
-  i services.SimRealloc alloc#1 14080 = alloc#1
+  i services.SimRealloc alloc#2 14080 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armjeth_dead.3DO" 0 -
   f "objects3d\\armjeth_dead.3DO" 4563 0fff7699598c31f15b1025b5b217d6029e920d809feff636dbb3441741f29020
@@ -16470,7 +16423,7 @@ call 0 FindOrLoadFeatureType
   o result 54
 call 0 FindOrLoadFeatureType
   a name "armlab_dead"
-  i services.SimRealloc alloc#1 14336 = alloc#1
+  i services.SimRealloc alloc#2 14336 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armlab_dead.3DO" 0 -
   f "objects3d\\armlab_dead.3DO" 5245 bc116013530763de9460fcbe67d290e0a4b1acb245efdbf8baeeb5f5a4bec8ee
@@ -16486,7 +16439,7 @@ call 0 FindOrLoadFeatureType
   o result 55
 call 0 FindOrLoadFeatureType
   a name "armlatnk_dead"
-  i services.SimRealloc alloc#1 14592 = alloc#1
+  i services.SimRealloc alloc#2 14592 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armlatnk_dead.3DO" 0 -
   f "objects3d\\armlatnk_dead.3DO" 3249 7144437cd4d2a755787bd2db0af35bfd91a04ef7bbdb358a9d381cfa28245c90
@@ -16502,7 +16455,7 @@ call 0 FindOrLoadFeatureType
   o result 56
 call 0 FindOrLoadFeatureType
   a name "armllt_dead"
-  i services.SimRealloc alloc#1 14848 = alloc#1
+  i services.SimRealloc alloc#2 14848 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armllt_dead.3DO" 0 -
   f "objects3d\\armllt_dead.3DO" 4551 cd819ce38abf72311da6b2248c24fb0e55a121af706386edfc0d2fb26031a5a7
@@ -16518,7 +16471,7 @@ call 0 FindOrLoadFeatureType
   o result 57
 call 0 FindOrLoadFeatureType
   a name "armmakr_dead"
-  i services.SimRealloc alloc#1 15104 = alloc#1
+  i services.SimRealloc alloc#2 15104 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmakr_dead.3DO" 0 -
   f "objects3d\\armmakr_dead.3DO" 4355 ec6c22874e812f351cdfcebdbee5deeda7e9bd12e019f00edf46387d0100c929
@@ -16533,7 +16486,7 @@ call 0 FindOrLoadFeatureType
   o result 58
 call 0 FindOrLoadFeatureType
   a name "armmanni_dead"
-  i services.SimRealloc alloc#1 15360 = alloc#1
+  i services.SimRealloc alloc#2 15360 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmanni_dead.3DO" 0 -
   f "objects3d\\armmanni_dead.3DO" 4640 2d9f24bb3a5d948751c1c6e63fd7067e025430ef17def0d9db45fae825bb1d3c
@@ -16549,7 +16502,7 @@ call 0 FindOrLoadFeatureType
   o result 59
 call 0 FindOrLoadFeatureType
   a name "armmark_dead"
-  i services.SimRealloc alloc#1 15616 = alloc#1
+  i services.SimRealloc alloc#2 15616 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmark_dead.3DO" 0 -
   f "objects3d\\armmark_dead.3DO" 2230 2a144ebb811b6368eb0c01d5884fb7fda54cd4d15786eb2bfa6811c5362d79f3
@@ -16565,7 +16518,7 @@ call 0 FindOrLoadFeatureType
   o result 60
 call 0 FindOrLoadFeatureType
   a name "armmart_dead"
-  i services.SimRealloc alloc#1 15872 = alloc#1
+  i services.SimRealloc alloc#2 15872 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmart_dead.3DO" 0 -
   f "objects3d\\armmart_dead.3DO" 4311 520fdbb499bd97b7629e4a995a1cc235ba1ca66ed9573b8cca37ecc1b87d1108
@@ -16581,7 +16534,7 @@ call 0 FindOrLoadFeatureType
   o result 61
 call 0 FindOrLoadFeatureType
   a name "armmerl_dead"
-  i services.SimRealloc alloc#1 16128 = alloc#1
+  i services.SimRealloc alloc#2 16128 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmerl_dead.3DO" 0 -
   f "objects3d\\armmerl_dead.3DO" 3563 0770115bbf9b5d95c5c6b7c8ed3b3a0c8506f1a419ce9f823f03a0e1b4d12707
@@ -16597,7 +16550,7 @@ call 0 FindOrLoadFeatureType
   o result 62
 call 0 FindOrLoadFeatureType
   a name "armmex_dead"
-  i services.SimRealloc alloc#1 16384 = alloc#1
+  i services.SimRealloc alloc#2 16384 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmex_dead.3DO" 0 -
   f "objects3d\\armmex_dead.3DO" 5125 8a87fc8b7167114e7e8f029ae65c98681f08db4694def1ac23506b3f1cfc520a
@@ -16613,7 +16566,7 @@ call 0 FindOrLoadFeatureType
   o result 63
 call 0 FindOrLoadFeatureType
   a name "armmmkr_dead"
-  i services.SimRealloc alloc#1 16640 = alloc#1
+  i services.SimRealloc alloc#2 16640 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmmkr_dead.3DO" 0 -
   f "objects3d\\armmmkr_dead.3DO" 11385 6995c0ec3b4ad94d4e2349a985b057a3e712172d90846cf014b7904786b3b6db
@@ -16629,7 +16582,7 @@ call 0 FindOrLoadFeatureType
   o result 64
 call 0 FindOrLoadFeatureType
   a name "armmoho_dead"
-  i services.SimRealloc alloc#1 16896 = alloc#1
+  i services.SimRealloc alloc#2 16896 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmoho_dead.3DO" 0 -
   f "objects3d\\armmoho_dead.3DO" 5511 7ab8d4c861dcf4d2c9917c6156372378fe617e8098e88e1c90880f2a634c0e05
@@ -16645,7 +16598,7 @@ call 0 FindOrLoadFeatureType
   o result 65
 call 0 FindOrLoadFeatureType
   a name "armmship_dead"
-  i services.SimRealloc alloc#1 17152 = alloc#1
+  i services.SimRealloc alloc#2 17152 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmship_dead.3DO" 0 -
   f "objects3d\\armmship_dead.3DO" 5672 7321cbcf1132353d94b98711d4a4f913891c158e4caf9766d99d90682cacd2ba
@@ -16661,7 +16614,7 @@ call 0 FindOrLoadFeatureType
   o result 66
 call 0 FindOrLoadFeatureType
   a name "armmstor_dead"
-  i services.SimRealloc alloc#1 17408 = alloc#1
+  i services.SimRealloc alloc#2 17408 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armmstor_dead.3DO" 0 -
   f "objects3d\\armmstor_dead.3DO" 4919 21e318ca317b88a7bd66fd267781a569067b3188f3dc6aa5bac0644dc455cf68
@@ -16677,7 +16630,7 @@ call 0 FindOrLoadFeatureType
   o result 67
 call 0 FindOrLoadFeatureType
   a name "armpt_dead"
-  i services.SimRealloc alloc#1 17664 = alloc#1
+  i services.SimRealloc alloc#2 17664 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armpt_dead.3DO" 0 -
   f "objects3d\\armpt_dead.3DO" 4368 a8b51e89dd135f87fc66be489fbae0c57958ed3ad802687b78a082e71e40e64e
@@ -16693,7 +16646,7 @@ call 0 FindOrLoadFeatureType
   o result 68
 call 0 FindOrLoadFeatureType
   a name "armpw_dead"
-  i services.SimRealloc alloc#1 17920 = alloc#1
+  i services.SimRealloc alloc#2 17920 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armpw_dead.3DO" 0 -
   f "objects3d\\armpw_dead.3DO" 5043 d0cbd61f6fe1b0584e772b42b3db334a305c9d82e7284922fa0d470d092dcd30
@@ -16709,7 +16662,7 @@ call 0 FindOrLoadFeatureType
   o result 69
 call 0 FindOrLoadFeatureType
   a name "armrad_dead"
-  i services.SimRealloc alloc#1 18176 = alloc#1
+  i services.SimRealloc alloc#2 18176 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armrad_dead.3DO" 0 -
   f "objects3d\\armrad_dead.3DO" 5249 53babea423a4731fcb357f0aca88ac1ede68bb97b8859a80d7ad3dd16835505b
@@ -16725,7 +16678,7 @@ call 0 FindOrLoadFeatureType
   o result 70
 call 0 FindOrLoadFeatureType
   a name "armrl_dead"
-  i services.SimRealloc alloc#1 18432 = alloc#1
+  i services.SimRealloc alloc#2 18432 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armrl_dead.3DO" 0 -
   f "objects3d\\armrl_dead.3DO" 7267 24bda0eb36899127e4f09bfc966f30c3bb70bee2947574e44da9bbcea28b87ce
@@ -16741,7 +16694,7 @@ call 0 FindOrLoadFeatureType
   o result 71
 call 0 FindOrLoadFeatureType
   a name "armrock_dead"
-  i services.SimRealloc alloc#1 18688 = alloc#1
+  i services.SimRealloc alloc#2 18688 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armrock_dead.3DO" 0 -
   f "objects3d\\armrock_dead.3DO" 4801 79caa2bf9996e276117d1126c2a263ee4f68424717accc37027ff9a3fad467b1
@@ -16757,7 +16710,7 @@ call 0 FindOrLoadFeatureType
   o result 72
 call 0 FindOrLoadFeatureType
   a name "armroy_dead"
-  i services.SimRealloc alloc#1 18944 = alloc#1
+  i services.SimRealloc alloc#2 18944 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armroy_dead.3DO" 0 -
   f "objects3d\\armroy_dead.3DO" 5638 966aeee929a8b1d0c8a56af129f7f014339b7c7f8bac3ad7eb7840475a4201c7
@@ -16773,7 +16726,7 @@ call 0 FindOrLoadFeatureType
   o result 73
 call 0 FindOrLoadFeatureType
   a name "armsam_dead"
-  i services.SimRealloc alloc#1 19200 = alloc#1
+  i services.SimRealloc alloc#2 19200 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armsam_dead.3DO" 0 -
   f "objects3d\\armsam_dead.3DO" 3791 3fa47c463a4cd40f92f48b911a09f9f969960b72839dc03bd65843c33552ac90
@@ -16789,7 +16742,7 @@ call 0 FindOrLoadFeatureType
   o result 74
 call 0 FindOrLoadFeatureType
   a name "armjam_dead"
-  i services.SimRealloc alloc#1 19456 = alloc#1
+  i services.SimRealloc alloc#2 19456 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armjam_dead.3DO" 0 -
   f "objects3d\\armjam_dead.3DO" 4481 4bf3edd06f2c7e7e8cd4d6e4502b069a27da3d870726620f125790f4bc1b72a6
@@ -16805,7 +16758,7 @@ call 0 FindOrLoadFeatureType
   o result 75
 call 0 FindOrLoadFeatureType
   a name "armsolar_dead"
-  i services.SimRealloc alloc#1 19712 = alloc#1
+  i services.SimRealloc alloc#2 19712 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armsolar_dead.3DO" 0 -
   f "objects3d\\armsolar_dead.3DO" 2039 1d3a9ee644818bf7683baceeb0d9788ff43b2708679ba71e116fa5d99330ab8c
@@ -16821,7 +16774,7 @@ call 0 FindOrLoadFeatureType
   o result 76
 call 0 FindOrLoadFeatureType
   a name "armsonar_dead"
-  i services.SimRealloc alloc#1 19968 = alloc#1
+  i services.SimRealloc alloc#2 19968 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armsonar_dead.3DO" 0 -
   f "objects3d\\armsonar_dead.3DO" 5327 4550607fb57c496b2e8c72aa07693a16c46f28b421925b967afc808739932d00
@@ -16837,7 +16790,7 @@ call 0 FindOrLoadFeatureType
   o result 77
 call 0 FindOrLoadFeatureType
   a name "armspid_dead"
-  i services.SimRealloc alloc#1 20224 = alloc#1
+  i services.SimRealloc alloc#2 20224 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armspid_dead.3DO" 0 -
   f "objects3d\\armspid_dead.3DO" 3691 3a7f779f010da6ad6cecce184be829c20914872906a6b7957f624f901dbc87d4
@@ -16853,7 +16806,7 @@ call 0 FindOrLoadFeatureType
   o result 78
 call 0 FindOrLoadFeatureType
   a name "armstump_dead"
-  i services.SimRealloc alloc#1 20480 = alloc#1
+  i services.SimRealloc alloc#2 20480 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armstump_dead.3DO" 0 -
   f "objects3d\\armstump_dead.3DO" 3319 f81c0360e173621b2740f8182f0790e72e7c4a1ffef2e6596d1924ee047467d4
@@ -16869,7 +16822,7 @@ call 0 FindOrLoadFeatureType
   o result 79
 call 0 FindOrLoadFeatureType
   a name "armsub_dead"
-  i services.SimRealloc alloc#1 20736 = alloc#1
+  i services.SimRealloc alloc#2 20736 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armsub_dead.3DO" 0 -
   f "objects3d\\armsub_dead.3DO" 3001 bd7b2d17c92ec8cc57db1bfe2f119734ba8e262f08bb1478d96116d3c8991d99
@@ -16885,7 +16838,7 @@ call 0 FindOrLoadFeatureType
   o result 80
 call 0 FindOrLoadFeatureType
   a name "armsubk_dead"
-  i services.SimRealloc alloc#1 20992 = alloc#1
+  i services.SimRealloc alloc#2 20992 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armsubk_dead.3DO" 0 -
   f "objects3d\\armsubk_dead.3DO" 2243 6283258f20b135056e13d1864aaf1fe269af4cc78056c640a000bdfdb2ea64c6
@@ -16901,7 +16854,7 @@ call 0 FindOrLoadFeatureType
   o result 81
 call 0 FindOrLoadFeatureType
   a name "armsy_dead"
-  i services.SimRealloc alloc#1 21248 = alloc#1
+  i services.SimRealloc alloc#2 21248 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armsy_dead.3DO" 0 -
   f "objects3d\\armsy_dead.3DO" 13165 3afb97fa10d02f7716b86e7ebfb429fc46b3a98ee57dbe5de08dc47cd7a5a039
@@ -16917,7 +16870,7 @@ call 0 FindOrLoadFeatureType
   o result 82
 call 0 FindOrLoadFeatureType
   a name "armtide_dead"
-  i services.SimRealloc alloc#1 21504 = alloc#1
+  i services.SimRealloc alloc#2 21504 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armtide_dead.3DO" 0 -
   f "objects3d\\armtide_dead.3DO" 3311 d24ab714c52653b718ede554601832bb9d862edcc245d6dd639bfc780ce81c34
@@ -16933,7 +16886,7 @@ call 0 FindOrLoadFeatureType
   o result 83
 call 0 FindOrLoadFeatureType
   a name "armtl_dead"
-  i services.SimRealloc alloc#1 21760 = alloc#1
+  i services.SimRealloc alloc#2 21760 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armtl_dead.3DO" 0 -
   f "objects3d\\armtl_dead.3DO" 4767 c719825a0107c8be50c27911e19198bd6d3de51d08f61c7531656e52f3b81e0c
@@ -16949,7 +16902,7 @@ call 0 FindOrLoadFeatureType
   o result 84
 call 0 FindOrLoadFeatureType
   a name "armtship_dead"
-  i services.SimRealloc alloc#1 22016 = alloc#1
+  i services.SimRealloc alloc#2 22016 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armtship_dead.3DO" 0 -
   f "objects3d\\armtship_dead.3DO" 6018 95738bec4b0652793bec14f2a41c733c83fa260d11b7343a601cdbb491fce109
@@ -16965,7 +16918,7 @@ call 0 FindOrLoadFeatureType
   o result 85
 call 0 FindOrLoadFeatureType
   a name "armvp_dead"
-  i services.SimRealloc alloc#1 22272 = alloc#1
+  i services.SimRealloc alloc#2 22272 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armvp_dead.3DO" 0 -
   f "objects3d\\armvp_dead.3DO" 6873 908ab0416ec6eb518929c3e4f449ee4b2f2310396bb3f0399ef88cd7c434b603
@@ -16981,7 +16934,7 @@ call 0 FindOrLoadFeatureType
   o result 86
 call 0 FindOrLoadFeatureType
   a name "armwar_dead"
-  i services.SimRealloc alloc#1 22528 = alloc#1
+  i services.SimRealloc alloc#2 22528 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armwar_dead.3DO" 0 -
   f "objects3d\\armwar_dead.3DO" 4591 15354ec8bb4592170306c4eefb572bfabf2097e418b420556220531d7e57cf5f
@@ -16997,7 +16950,7 @@ call 0 FindOrLoadFeatureType
   o result 87
 call 0 FindOrLoadFeatureType
   a name "armwin_dead"
-  i services.SimRealloc alloc#1 22784 = alloc#1
+  i services.SimRealloc alloc#2 22784 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armwin_dead.3DO" 0 -
   f "objects3d\\armwin_dead.3DO" 4981 deabd8db15c8332ad4b5a12992edbcce94a0b44a8e4734f8cc86375f5abcf43d
@@ -17013,7 +16966,7 @@ call 0 FindOrLoadFeatureType
   o result 88
 call 0 FindOrLoadFeatureType
   a name "armzeus_dead"
-  i services.SimRealloc alloc#1 23040 = alloc#1
+  i services.SimRealloc alloc#2 23040 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\armzeus_dead.3DO" 0 -
   f "objects3d\\armzeus_dead.3DO" 4945 7ed1c932c21fd50f02883829982ca23da2be12f071e7b59f47b6955b22d6ee60
@@ -17029,7 +16982,7 @@ call 0 FindOrLoadFeatureType
   o result 89
 call 0 FindOrLoadFeatureType
   a name "coraap_dead"
-  i services.SimRealloc alloc#1 23296 = alloc#1
+  i services.SimRealloc alloc#2 23296 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\coraap_dead.3DO" 0 -
   f "objects3d\\coraap_dead.3DO" 5716 f2fd7223a0a7aecbb8c992e27e16491824578617e4d7bb1af8013758a362bcf5
@@ -17045,7 +16998,7 @@ call 0 FindOrLoadFeatureType
   o result 90
 call 0 FindOrLoadFeatureType
   a name "corack_dead"
-  i services.SimRealloc alloc#1 23552 = alloc#1
+  i services.SimRealloc alloc#2 23552 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corack_dead.3DO" 0 -
   f "objects3d\\corack_dead.3DO" 3457 c1d4393d7cc3adda20430fc557cdd8ce24afe22bcde8941514b3b14748ec0b6e
@@ -17061,7 +17014,7 @@ call 0 FindOrLoadFeatureType
   o result 91
 call 0 FindOrLoadFeatureType
   a name "coracv_dead"
-  i services.SimRealloc alloc#1 23808 = alloc#1
+  i services.SimRealloc alloc#2 23808 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\coracv_dead.3DO" 0 -
   f "objects3d\\coracv_dead.3DO" 2584 601d926f755b3984cf5e1c7cf365bf9d2ee8581e6b36d7ae36fe2f0052ea28b9
@@ -17077,7 +17030,7 @@ call 0 FindOrLoadFeatureType
   o result 92
 call 0 FindOrLoadFeatureType
   a name "corak_dead"
-  i services.SimRealloc alloc#1 24064 = alloc#1
+  i services.SimRealloc alloc#2 24064 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corak_dead.3DO" 0 -
   f "objects3d\\corak_dead.3DO" 2638 3addbff846e7f1a1039eec8c06d8ffdbabfd40c2aec304754ba22bb318c2b66b
@@ -17093,7 +17046,7 @@ call 0 FindOrLoadFeatureType
   o result 93
 call 0 FindOrLoadFeatureType
   a name "coralab_dead"
-  i services.SimRealloc alloc#1 24320 = alloc#1
+  i services.SimRealloc alloc#2 24320 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\coralab_dead.3DO" 0 -
   f "objects3d\\coralab_dead.3DO" 5934 6501b345a190fdf0b62e8f8d5e91085687b9f678d36ae3191db1aed38759de4e
@@ -17109,7 +17062,7 @@ call 0 FindOrLoadFeatureType
   o result 94
 call 0 FindOrLoadFeatureType
   a name "corap_dead"
-  i services.SimRealloc alloc#1 24576 = alloc#1
+  i services.SimRealloc alloc#2 24576 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corap_dead.3DO" 0 -
   f "objects3d\\corap_dead.3DO" 6209 96c39fcac8aa9919dba835f4ba90fc73e573a2f2b04a89b3395065775d422594
@@ -17125,7 +17078,7 @@ call 0 FindOrLoadFeatureType
   o result 95
 call 0 FindOrLoadFeatureType
   a name "corarad_dead"
-  i services.SimRealloc alloc#1 24832 = alloc#1
+  i services.SimRealloc alloc#2 24832 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corarad_dead.3DO" 0 -
   f "objects3d\\corarad_dead.3DO" 4744 16c795cea4dc9e9303bed1b0be0ecbd30ea567952ed048ef11c1d3d753b61e49
@@ -17141,7 +17094,7 @@ call 0 FindOrLoadFeatureType
   o result 96
 call 0 FindOrLoadFeatureType
   a name "corasp_dead"
-  i services.SimRealloc alloc#1 25088 = alloc#1
+  i services.SimRealloc alloc#2 25088 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corasp_dead.3DO" 0 -
   f "objects3d\\corasp_dead.3DO" 3507 e1e319d094e4afc0eec1ead672d9a7bea4b07c01f7c427b00781a8999ab9462a
@@ -17157,7 +17110,7 @@ call 0 FindOrLoadFeatureType
   o result 97
 call 0 FindOrLoadFeatureType
   a name "corasy_dead"
-  i services.SimRealloc alloc#1 25344 = alloc#1
+  i services.SimRealloc alloc#2 25344 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corasy_dead.3DO" 0 -
   f "objects3d\\corasy_dead.3DO" 6194 9cbe6ea8795cbd24b0f5019cca2b268ccafc66159caecc91795d1f4e3e111d08
@@ -17173,7 +17126,7 @@ call 0 FindOrLoadFeatureType
   o result 98
 call 0 FindOrLoadFeatureType
   a name "coravp_dead"
-  i services.SimRealloc alloc#1 25600 = alloc#1
+  i services.SimRealloc alloc#2 25600 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\coravp_dead.3DO" 0 -
   f "objects3d\\coravp_dead.3DO" 5382 0572ec50e57a503f2123199f4e8e3cb16e674add5d33a46bff8e56f74d21411b
@@ -17189,7 +17142,7 @@ call 0 FindOrLoadFeatureType
   o result 99
 call 0 FindOrLoadFeatureType
   a name "corbats_dead"
-  i services.SimRealloc alloc#1 25856 = alloc#1
+  i services.SimRealloc alloc#2 25856 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corbats_dead.3DO" 0 -
   f "objects3d\\corbats_dead.3DO" 6921 7f309df73b422fee70a7e171da237e7e40541e15d7810ce5c5a5be8dbf9d178c
@@ -17205,7 +17158,7 @@ call 0 FindOrLoadFeatureType
   o result 100
 call 0 FindOrLoadFeatureType
   a name "corbuild_dead"
-  i services.SimRealloc alloc#1 26112 = alloc#1
+  i services.SimRealloc alloc#2 26112 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corbuild_dead.3DO" 0 -
   f "objects3d\\corbuild_dead.3DO" 3399 7bfe95da75e77f47f65af2a60d2be358cd03ebb8f1b6d0232c12e566f2a53983
@@ -17221,7 +17174,7 @@ call 0 FindOrLoadFeatureType
   o result 101
 call 0 FindOrLoadFeatureType
   a name "corcan_dead"
-  i services.SimRealloc alloc#1 26368 = alloc#1
+  i services.SimRealloc alloc#2 26368 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corcan_dead.3DO" 0 -
   f "objects3d\\corcan_dead.3DO" 3622 5c609facaba2cfe11b1f87982a056c0f739f189e54bcda1402ec6b46b0ec7209
@@ -17237,7 +17190,7 @@ call 0 FindOrLoadFeatureType
   o result 102
 call 0 FindOrLoadFeatureType
   a name "corcarry_dead"
-  i services.SimRealloc alloc#1 26624 = alloc#1
+  i services.SimRealloc alloc#2 26624 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corcarry_dead.3DO" 0 -
   f "objects3d\\corcarry_dead.3DO" 4480 cbc5e68a591fc9c3091cc13eb4f822e12296b3421763445d86e7b05161813a98
@@ -17253,7 +17206,7 @@ call 0 FindOrLoadFeatureType
   o result 103
 call 0 FindOrLoadFeatureType
   a name "corck_dead"
-  i services.SimRealloc alloc#1 26880 = alloc#1
+  i services.SimRealloc alloc#2 26880 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corck_dead.3DO" 0 -
   f "objects3d\\corck_dead.3DO" 4145 e2df2798da7a38bb828c79f3851ab14901bf86ace26ed0556e53d1dd0e112d14
@@ -17269,7 +17222,7 @@ call 0 FindOrLoadFeatureType
   o result 104
 call 0 FindOrLoadFeatureType
   a name "corcrash_dead"
-  i services.SimRealloc alloc#1 27136 = alloc#1
+  i services.SimRealloc alloc#2 27136 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corcrash_dead.3DO" 0 -
   f "objects3d\\corcrash_dead.3DO" 2001 3998c478656f3d5afeed1173241e86b2e68b73401afb2ee19232d2061b91c2e7
@@ -17285,7 +17238,7 @@ call 0 FindOrLoadFeatureType
   o result 105
 call 0 FindOrLoadFeatureType
   a name "corcrus_dead"
-  i services.SimRealloc alloc#1 27392 = alloc#1
+  i services.SimRealloc alloc#2 27392 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corcrus_dead.3DO" 0 -
   f "objects3d\\corcrus_dead.3DO" 5125 1e5d5f763420df3b87684f1ab765339bb44db48be36f2861a23f5ceaba39b95b
@@ -17301,7 +17254,7 @@ call 0 FindOrLoadFeatureType
   o result 106
 call 0 FindOrLoadFeatureType
   a name "corcs_dead"
-  i services.SimRealloc alloc#1 27648 = alloc#1
+  i services.SimRealloc alloc#2 27648 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corcs_dead.3DO" 0 -
   f "objects3d\\corcs_dead.3DO" 7331 76805a0fe5fb3cd0339388f842e7cd41eef37bc435955b2309f55270574449d2
@@ -17317,7 +17270,7 @@ call 0 FindOrLoadFeatureType
   o result 107
 call 0 FindOrLoadFeatureType
   a name "corcv_dead"
-  i services.SimRealloc alloc#1 27904 = alloc#1
+  i services.SimRealloc alloc#2 27904 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corcv_dead.3DO" 0 -
   f "objects3d\\corcv_dead.3DO" 3172 2180e992b3fbac7b2cc0e7682184e43f256cad2bb136773e78c6d860f4a86d7a
@@ -17333,7 +17286,7 @@ call 0 FindOrLoadFeatureType
   o result 108
 call 0 FindOrLoadFeatureType
   a name "cordoom_dead"
-  i services.SimRealloc alloc#1 28160 = alloc#1
+  i services.SimRealloc alloc#2 28160 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cordoom_dead.3DO" 0 -
   f "objects3d\\cordoom_dead.3DO" 6902 2221a39f699637ba0bab3e49f711e264c8806b90c04c530d46e3dbeeaad5c438
@@ -17349,7 +17302,7 @@ call 0 FindOrLoadFeatureType
   o result 109
 call 0 FindOrLoadFeatureType
   a name "DragonsTeeth_core"
-  i services.SimRealloc alloc#1 28416 = alloc#1
+  i services.SimRealloc alloc#2 28416 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cordrag.3DO" 0 -
   f "objects3d\\cordrag.3DO" 3075 0727357390b4f4497388a9b939492ee4d60de1e1fccd6dcbdcbc9e2996806027
@@ -17365,7 +17318,7 @@ call 0 FindOrLoadFeatureType
   o result 110
 call 0 FindOrLoadFeatureType
   a name "corestor_dead"
-  i services.SimRealloc alloc#1 28672 = alloc#1
+  i services.SimRealloc alloc#2 28672 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corestor_dead.3DO" 0 -
   f "objects3d\\corestor_dead.3DO" 5160 0b1d82d99321b6f9997ef1247b015f93109c4a7f940f12d0473c6e671404ba40
@@ -17381,7 +17334,7 @@ call 0 FindOrLoadFeatureType
   o result 111
 call 0 FindOrLoadFeatureType
   a name "coreter_dead"
-  i services.SimRealloc alloc#1 28928 = alloc#1
+  i services.SimRealloc alloc#2 28928 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\coreter_dead.3DO" 0 -
   f "objects3d\\coreter_dead.3DO" 3202 3d8c6212b4ee8b7b2ec6e1b99c3653a295e5372fc8c51e10a4099b1f01b5a88f
@@ -17397,7 +17350,7 @@ call 0 FindOrLoadFeatureType
   o result 112
 call 0 FindOrLoadFeatureType
   a name "corfav_dead"
-  i services.SimRealloc alloc#1 29184 = alloc#1
+  i services.SimRealloc alloc#2 29184 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corfav_dead.3DO" 0 -
   f "objects3d\\corfav_dead.3DO" 3937 3608da52634f1bd6b26b3ccac1a8a12cba513091c85708f3db59868085721231
@@ -17413,7 +17366,7 @@ call 0 FindOrLoadFeatureType
   o result 113
 call 0 FindOrLoadFeatureType
   a name "corfhlt_dead"
-  i services.SimRealloc alloc#1 29440 = alloc#1
+  i services.SimRealloc alloc#2 29440 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\Corfhlt_dead.3DO" 0 -
   f "objects3d\\Corfhlt_dead.3DO" 5158 4daff6e853798930e251eb9f2a80dd8adc020cd0d73072e546301ea22ac728fd
@@ -17429,7 +17382,7 @@ call 0 FindOrLoadFeatureType
   o result 114
 call 0 FindOrLoadFeatureType
   a name "corflak_dead"
-  i services.SimRealloc alloc#1 29696 = alloc#1
+  i services.SimRealloc alloc#2 29696 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corflak_dead.3DO" 0 -
   f "objects3d\\corflak_dead.3DO" 6711 137d5e394c3ea13fe8b4688eec88337e723c100ec4c883c36281aa8c2947744d
@@ -17448,7 +17401,7 @@ call 0 FindOrLoadFeatureType
   o result 22
 call 0 FindOrLoadFeatureType
   a name "corfrt_dead"
-  i services.SimRealloc alloc#1 29952 = alloc#1
+  i services.SimRealloc alloc#2 29952 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corfrt_dead.3DO" 0 -
   f "objects3d\\corfrt_dead.3DO" 4331 5f7d10a5f1b5af8ff4ed38bfc05737cff63094b33f2049e2ba3f6864d69c2358
@@ -17464,7 +17417,7 @@ call 0 FindOrLoadFeatureType
   o result 116
 call 0 FindOrLoadFeatureType
   a name "corfus_dead"
-  i services.SimRealloc alloc#1 30208 = alloc#1
+  i services.SimRealloc alloc#2 30208 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corfus_dead.3DO" 0 -
   f "objects3d\\corfus_dead.3DO" 3559 cee9d4172c01f07e6814ca011e11ade5e9a48a2b845ba4740705ed6ab6321344
@@ -17480,7 +17433,7 @@ call 0 FindOrLoadFeatureType
   o result 117
 call 0 FindOrLoadFeatureType
   a name "corgate_dead"
-  i services.SimRealloc alloc#1 30464 = alloc#1
+  i services.SimRealloc alloc#2 30464 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corgate_dead.3DO" 0 -
   f "objects3d\\corgate_dead.3DO" 6070 bbce31f6cf5483bf8256ff97ec922fd49b088d3b30787de17e2e836fae10b939
@@ -17496,7 +17449,7 @@ call 0 FindOrLoadFeatureType
   o result 118
 call 0 FindOrLoadFeatureType
   a name "corgator_dead"
-  i services.SimRealloc alloc#1 30720 = alloc#1
+  i services.SimRealloc alloc#2 30720 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corgator_dead.3DO" 0 -
   f "objects3d\\corgator_dead.3DO" 3647 f4d9ddfe83f899d875084ad2998e2079e9cdab69ab820cc85df1a88e30577545
@@ -17512,7 +17465,7 @@ call 0 FindOrLoadFeatureType
   o result 119
 call 0 FindOrLoadFeatureType
   a name "corgeo_dead"
-  i services.SimRealloc alloc#1 30976 = alloc#1
+  i services.SimRealloc alloc#2 30976 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corgeo_dead.3DO" 0 -
   f "objects3d\\corgeo_dead.3DO" 5685 3e2146abde1595297567287a85d17dc736967d8cccad412a199ded1222c80ad0
@@ -17528,7 +17481,7 @@ call 0 FindOrLoadFeatureType
   o result 120
 call 0 FindOrLoadFeatureType
   a name "corvroc_dead"
-  i services.SimRealloc alloc#1 31232 = alloc#1
+  i services.SimRealloc alloc#2 31232 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corvroc_dead.3DO" 0 -
   f "objects3d\\corvroc_dead.3DO" 2228 197509ca0b71450437d01757d8dad4a7282c846a0d67832d3b679cacb3c29faf
@@ -17544,7 +17497,7 @@ call 0 FindOrLoadFeatureType
   o result 121
 call 0 FindOrLoadFeatureType
   a name "corhlt_dead"
-  i services.SimRealloc alloc#1 31488 = alloc#1
+  i services.SimRealloc alloc#2 31488 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corhlt_dead.3DO" 0 -
   f "objects3d\\corhlt_dead.3DO" 3850 af26fb696916c7f0db862980a44a05497ded8f6a78c3c676b89a77d5740e3776
@@ -17560,7 +17513,7 @@ call 0 FindOrLoadFeatureType
   o result 122
 call 0 FindOrLoadFeatureType
   a name "corhrk_dead"
-  i services.SimRealloc alloc#1 31744 = alloc#1
+  i services.SimRealloc alloc#2 31744 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corhrk_dead.3DO" 0 -
   f "objects3d\\corhrk_dead.3DO" 3505 88f75fb3eac5309aa50c5fd985540be1b7035668084c01d9f91ae65799645964
@@ -17576,7 +17529,7 @@ call 0 FindOrLoadFeatureType
   o result 123
 call 0 FindOrLoadFeatureType
   a name "corint_dead"
-  i services.SimRealloc alloc#1 32000 = alloc#1
+  i services.SimRealloc alloc#2 32000 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corint_dead.3DO" 0 -
   f "objects3d\\corint_dead.3DO" 3871 a71245ca4334db47b95c27789800420615956200388400a657c6047957c53f50
@@ -17592,7 +17545,7 @@ call 0 FindOrLoadFeatureType
   o result 124
 call 0 FindOrLoadFeatureType
   a name "corlab_dead"
-  i services.SimRealloc alloc#1 32256 = alloc#1
+  i services.SimRealloc alloc#2 32256 = alloc#2
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corlab_dead.3DO" 0 -
   f "objects3d\\corlab_dead.3DO" 5648 7967d2cbe9845cfba11ab18893e4671062a8b4b99a6a6c3a10a4c29a1f96b066
@@ -17608,7 +17561,7 @@ call 0 FindOrLoadFeatureType
   o result 125
 call 0 FindOrLoadFeatureType
   a name "CORLEVLR_dead"
-  i services.SimRealloc alloc#1 32512 = alloc#2
+  i services.SimRealloc alloc#2 32512 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corlevlr_dead.3DO" 0 -
   f "objects3d\\corlevlr_dead.3DO" 1882 8e36576c228884110aa9064f0eb73c6c0ed21f7ab7bc4236774a5bed381d62db
@@ -17624,7 +17577,7 @@ call 0 FindOrLoadFeatureType
   o result 126
 call 0 FindOrLoadFeatureType
   a name "corllt_dead"
-  i services.SimRealloc alloc#2 32768 = alloc#2
+  i services.SimRealloc alloc#3 32768 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corllt_dead.3DO" 0 -
   f "objects3d\\corllt_dead.3DO" 3539 1f5352fad9b2c5a1c9fc59902ad106caada27c2f4488d306e9db2e4b024ab6d8
@@ -17640,7 +17593,7 @@ call 0 FindOrLoadFeatureType
   o result 127
 call 0 FindOrLoadFeatureType
   a name "cormakr_dead"
-  i services.SimRealloc alloc#2 33024 = alloc#2
+  i services.SimRealloc alloc#3 33024 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormakr_dead.3DO" 0 -
   f "objects3d\\cormakr_dead.3DO" 3806 695f7c0583595718b529b198f148b6370147f1bd10de7bf52b398bd90ed34479
@@ -17655,7 +17608,7 @@ call 0 FindOrLoadFeatureType
   o result 128
 call 0 FindOrLoadFeatureType
   a name "cormart_dead"
-  i services.SimRealloc alloc#2 33280 = alloc#2
+  i services.SimRealloc alloc#3 33280 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormart_dead.3DO" 0 -
   f "objects3d\\cormart_dead.3DO" 3277 6ef91caef8d2c305b14f64f11510b70ed474b688078465540954e444de1c5ad9
@@ -17671,7 +17624,7 @@ call 0 FindOrLoadFeatureType
   o result 129
 call 0 FindOrLoadFeatureType
   a name "cormex_dead"
-  i services.SimRealloc alloc#2 33536 = alloc#2
+  i services.SimRealloc alloc#3 33536 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormex_dead.3DO" 0 -
   f "objects3d\\cormex_dead.3DO" 3009 22d92cdc28075fd9f82901bdc8dcd9f4e21300ec9a6cda14a6c9d13895f0e1e0
@@ -17687,7 +17640,7 @@ call 0 FindOrLoadFeatureType
   o result 130
 call 0 FindOrLoadFeatureType
   a name "cormist_dead"
-  i services.SimRealloc alloc#2 33792 = alloc#2
+  i services.SimRealloc alloc#3 33792 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormist_dead.3DO" 0 -
   f "objects3d\\cormist_dead.3DO" 3812 c6649beae1be98b8866f0945472d56f359c2f92b9fbc3834286dd57370420bcf
@@ -17703,7 +17656,7 @@ call 0 FindOrLoadFeatureType
   o result 131
 call 0 FindOrLoadFeatureType
   a name "cormoho_dead"
-  i services.SimRealloc alloc#2 34048 = alloc#2
+  i services.SimRealloc alloc#3 34048 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormoho_dead.3DO" 0 -
   f "objects3d\\cormoho_dead.3DO" 3025 c5955e853aa67348058b007807ac3cf802fa6bf02fd333e9d5ebb73077c99391
@@ -17719,7 +17672,7 @@ call 0 FindOrLoadFeatureType
   o result 132
 call 0 FindOrLoadFeatureType
   a name "cormort_dead"
-  i services.SimRealloc alloc#2 34304 = alloc#2
+  i services.SimRealloc alloc#3 34304 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormort_dead.3DO" 0 -
   f "objects3d\\cormort_dead.3DO" 3567 38c90f6cded607c253f752ad597c4def24c0534fbf3a1b8696998c774866bc98
@@ -17735,7 +17688,7 @@ call 0 FindOrLoadFeatureType
   o result 133
 call 0 FindOrLoadFeatureType
   a name "cormship_dead"
-  i services.SimRealloc alloc#2 34560 = alloc#2
+  i services.SimRealloc alloc#3 34560 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormship_dead.3DO" 0 -
   f "objects3d\\cormship_dead.3DO" 5571 52c470069e9e408e1782e33635d3e309a84859eb1b57516fe9bfbec58823395e
@@ -17751,7 +17704,7 @@ call 0 FindOrLoadFeatureType
   o result 134
 call 0 FindOrLoadFeatureType
   a name "cormstor_dead"
-  i services.SimRealloc alloc#2 34816 = alloc#2
+  i services.SimRealloc alloc#3 34816 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cormstor_dead.3DO" 0 -
   f "objects3d\\cormstor_dead.3DO" 5841 f577ba13a9ad652feee74a902a40e710155f7cf0aa721a4ac4b8a9366dfef230
@@ -17767,7 +17720,7 @@ call 0 FindOrLoadFeatureType
   o result 135
 call 0 FindOrLoadFeatureType
   a name "corpt_dead"
-  i services.SimRealloc alloc#2 35072 = alloc#2
+  i services.SimRealloc alloc#3 35072 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corpt_dead.3DO" 0 -
   f "objects3d\\corpt_dead.3DO" 4401 b87a929600e56c6060ea7e4363762a7053a856d1b6d1901d35168ac8da175bd2
@@ -17783,7 +17736,7 @@ call 0 FindOrLoadFeatureType
   o result 136
 call 0 FindOrLoadFeatureType
   a name "corpun_dead"
-  i services.SimRealloc alloc#2 35328 = alloc#2
+  i services.SimRealloc alloc#3 35328 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corpun_dead.3DO" 0 -
   f "objects3d\\corpun_dead.3DO" 4311 9d549c281ae07667b510ceeeb8d04719ab3957b8d17b191cb5fc7072332e9c61
@@ -17799,7 +17752,7 @@ call 0 FindOrLoadFeatureType
   o result 137
 call 0 FindOrLoadFeatureType
   a name "corpyro_dead"
-  i services.SimRealloc alloc#2 35584 = alloc#2
+  i services.SimRealloc alloc#3 35584 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corpyro_dead.3DO" 0 -
   f "objects3d\\corpyro_dead.3DO" 3781 0b40aff3551efd2c5556d19418ae1e555bc4baef8c22656129123d9839c85f22
@@ -17815,7 +17768,7 @@ call 0 FindOrLoadFeatureType
   o result 138
 call 0 FindOrLoadFeatureType
   a name "corrad_dead"
-  i services.SimRealloc alloc#2 35840 = alloc#2
+  i services.SimRealloc alloc#3 35840 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corrad_dead.3DO" 0 -
   f "objects3d\\corrad_dead.3DO" 1965 f92beda92de866cdb09a3360e3691920140209a4eb65602014f8df0ca29da3c9
@@ -17831,7 +17784,7 @@ call 0 FindOrLoadFeatureType
   o result 139
 call 0 FindOrLoadFeatureType
   a name "corraid_dead"
-  i services.SimRealloc alloc#2 36096 = alloc#2
+  i services.SimRealloc alloc#3 36096 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corraid_dead.3DO" 0 -
   f "objects3d\\corraid_dead.3DO" 3484 7fe3e81649fb371a601e0621e41bfed7617c68ffa084c14323666d02bbf70263
@@ -17847,7 +17800,7 @@ call 0 FindOrLoadFeatureType
   o result 140
 call 0 FindOrLoadFeatureType
   a name "correap_dead"
-  i services.SimRealloc alloc#2 36352 = alloc#2
+  i services.SimRealloc alloc#3 36352 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\correap_dead.3DO" 0 -
   f "objects3d\\correap_dead.3DO" 4068 d6a2b1370a6c94af31d6e0c47fd7b2317b1985c11316c20609b2943d5a0150a1
@@ -17863,7 +17816,7 @@ call 0 FindOrLoadFeatureType
   o result 141
 call 0 FindOrLoadFeatureType
   a name "corrl_dead"
-  i services.SimRealloc alloc#2 36608 = alloc#2
+  i services.SimRealloc alloc#3 36608 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corrl_dead.3DO" 0 -
   f "objects3d\\corrl_dead.3DO" 3625 5e05dfd13a5f4560951d6e8dd5f1751e95822cbc290239e808daddc4b2a8037d
@@ -17879,7 +17832,7 @@ call 0 FindOrLoadFeatureType
   o result 142
 call 0 FindOrLoadFeatureType
   a name "corroy_dead"
-  i services.SimRealloc alloc#2 36864 = alloc#2
+  i services.SimRealloc alloc#3 36864 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corroy_dead.3DO" 0 -
   f "objects3d\\corroy_dead.3DO" 6189 64ddd817f8432d885010c773cce1e1e343141c2b782e6102f6e2505923dea010
@@ -17895,7 +17848,7 @@ call 0 FindOrLoadFeatureType
   o result 143
 call 0 FindOrLoadFeatureType
   a name "corseal_dead"
-  i services.SimRealloc alloc#2 37120 = alloc#2
+  i services.SimRealloc alloc#3 37120 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corseal_dead.3DO" 0 -
   f "objects3d\\corseal_dead.3DO" 3939 6288b9599ef8fb23372ca6b1de588f7175acdd54c7813b757ec8226b22e48f65
@@ -17911,7 +17864,7 @@ call 0 FindOrLoadFeatureType
   o result 144
 call 0 FindOrLoadFeatureType
   a name "corshark_dead"
-  i services.SimRealloc alloc#2 37376 = alloc#2
+  i services.SimRealloc alloc#3 37376 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corshark_dead.3DO" 0 -
   f "objects3d\\corshark_dead.3DO" 2436 1465bbccb0b24c3e21aa54926b9fb805097d0d5a616f787b9f9bb3b528eced72
@@ -17927,7 +17880,7 @@ call 0 FindOrLoadFeatureType
   o result 145
 call 0 FindOrLoadFeatureType
   a name "corsilo_dead"
-  i services.SimRealloc alloc#2 37632 = alloc#2
+  i services.SimRealloc alloc#3 37632 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corsilo_dead.3DO" 0 -
   f "objects3d\\corsilo_dead.3DO" 3391 0b4c395e3139877483b92b830a985c6c1c59b895b597dcb01707d52b21c39eca
@@ -17943,7 +17896,7 @@ call 0 FindOrLoadFeatureType
   o result 146
 call 0 FindOrLoadFeatureType
   a name "corsolar_dead"
-  i services.SimRealloc alloc#2 37888 = alloc#2
+  i services.SimRealloc alloc#3 37888 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corsolar_dead.3DO" 0 -
   f "objects3d\\corsolar_dead.3DO" 2433 17af4f1201198278f6be80f6ebc90180f2abfe9dc8ae2a1fe41f2376ab843966
@@ -17959,7 +17912,7 @@ call 0 FindOrLoadFeatureType
   o result 147
 call 0 FindOrLoadFeatureType
   a name "corsonar_dead"
-  i services.SimRealloc alloc#2 38144 = alloc#2
+  i services.SimRealloc alloc#3 38144 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corsonar_dead.3DO" 0 -
   f "objects3d\\corsonar_dead.3DO" 3938 72755ad4cd7bf436a177986dadae40e0e34add72bda5669e9a5e9df663d655f4
@@ -17975,7 +17928,7 @@ call 0 FindOrLoadFeatureType
   o result 148
 call 0 FindOrLoadFeatureType
   a name "corspec_dead"
-  i services.SimRealloc alloc#2 38400 = alloc#2
+  i services.SimRealloc alloc#3 38400 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corspec_dead.3DO" 0 -
   f "objects3d\\corspec_dead.3DO" 4319 6b3c777485561aa07740e7c9b2f00e8a2ab5a2bb857262b36efe2363c4c76be1
@@ -17991,7 +17944,7 @@ call 0 FindOrLoadFeatureType
   o result 149
 call 0 FindOrLoadFeatureType
   a name "corstorm_dead"
-  i services.SimRealloc alloc#2 38656 = alloc#2
+  i services.SimRealloc alloc#3 38656 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corstorm_dead.3DO" 0 -
   f "objects3d\\corstorm_dead.3DO" 4002 de257b03f32e07895db3cb130d17a8c656f05d76789365781ae3e6f2b56eb2fd
@@ -18007,7 +17960,7 @@ call 0 FindOrLoadFeatureType
   o result 150
 call 0 FindOrLoadFeatureType
   a name "corsub_dead"
-  i services.SimRealloc alloc#2 38912 = alloc#2
+  i services.SimRealloc alloc#3 38912 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corsub_dead.3DO" 0 -
   f "objects3d\\corsub_dead.3DO" 1778 f8f98b79ef67c1d5c032eab602c8a7b1fd760dcbd605ef13e4a4b6a506fd695d
@@ -18023,7 +17976,7 @@ call 0 FindOrLoadFeatureType
   o result 151
 call 0 FindOrLoadFeatureType
   a name "corsumo_dead"
-  i services.SimRealloc alloc#2 39168 = alloc#2
+  i services.SimRealloc alloc#3 39168 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corsumo_dead.3DO" 0 -
   f "objects3d\\corsumo_dead.3DO" 5891 0df5751142c6d3422d8f4dd16f489af371188cb0a0bc7a76bd62cf56ea671e5b
@@ -18039,7 +17992,7 @@ call 0 FindOrLoadFeatureType
   o result 152
 call 0 FindOrLoadFeatureType
   a name "corsy_dead"
-  i services.SimRealloc alloc#2 39424 = alloc#2
+  i services.SimRealloc alloc#3 39424 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corsy_dead.3DO" 0 -
   f "objects3d\\corsy_dead.3DO" 6487 33863bc80aa30bf6fa0b35387b0f622b252d496272ff6179b49f34690c64af2b
@@ -18055,7 +18008,7 @@ call 0 FindOrLoadFeatureType
   o result 153
 call 0 FindOrLoadFeatureType
   a name "corthud_dead"
-  i services.SimRealloc alloc#2 39680 = alloc#2
+  i services.SimRealloc alloc#3 39680 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corthud_dead.3DO" 0 -
   f "objects3d\\corthud_dead.3DO" 4143 22af862574459e974f146c5aa99a942ace5130af5bd27b2ef37bfccbff992995
@@ -18071,7 +18024,7 @@ call 0 FindOrLoadFeatureType
   o result 154
 call 0 FindOrLoadFeatureType
   a name "cortide_dead"
-  i services.SimRealloc alloc#2 39936 = alloc#2
+  i services.SimRealloc alloc#3 39936 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cortide_dead.3DO" 0 -
   f "objects3d\\cortide_dead.3DO" 5283 ca3f16ad85b8da2e1ba6884d9c44529a5e50a60b428948c5ea35a7cc83fbb5d2
@@ -18087,7 +18040,7 @@ call 0 FindOrLoadFeatureType
   o result 155
 call 0 FindOrLoadFeatureType
   a name "cortl_dead"
-  i services.SimRealloc alloc#2 40192 = alloc#2
+  i services.SimRealloc alloc#3 40192 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cortl_dead.3DO" 0 -
   f "objects3d\\cortl_dead.3DO" 4048 d68943db8d1f5cdfeb9cb953f3f0ad859e2fa58cd09de0713be1d5a8d661caa1
@@ -18103,7 +18056,7 @@ call 0 FindOrLoadFeatureType
   o result 156
 call 0 FindOrLoadFeatureType
   a name "cortoast_dead"
-  i services.SimRealloc alloc#2 40448 = alloc#2
+  i services.SimRealloc alloc#3 40448 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cortoast_dead.3DO" 0 -
   f "objects3d\\cortoast_dead.3DO" 3911 a7e6ebfb615a9d189a8e5e52f0eed420276f39ff6fa93524137c541367071fbf
@@ -18119,7 +18072,7 @@ call 0 FindOrLoadFeatureType
   o result 157
 call 0 FindOrLoadFeatureType
   a name "cortruck_dead"
-  i services.SimRealloc alloc#2 40704 = alloc#2
+  i services.SimRealloc alloc#3 40704 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cortruck_dead.3DO" 0 -
   f "objects3d\\cortruck_dead.3DO" 2910 bb8d5a85afb3c07f6724aa14d2d2d4507c69c03df0dffabc0d80f51b408d9cb3
@@ -18135,7 +18088,7 @@ call 0 FindOrLoadFeatureType
   o result 158
 call 0 FindOrLoadFeatureType
   a name "cortship_dead"
-  i services.SimRealloc alloc#2 40960 = alloc#2
+  i services.SimRealloc alloc#3 40960 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\cortship_dead.3DO" 0 -
   f "objects3d\\cortship_dead.3DO" 4148 3412ce0a6cf9feb496d3d4bab7ecbfea704c9f3d07110a14467743ff97f7000d
@@ -18151,7 +18104,7 @@ call 0 FindOrLoadFeatureType
   o result 159
 call 0 FindOrLoadFeatureType
   a name "corvoyr_dead"
-  i services.SimRealloc alloc#2 41216 = alloc#2
+  i services.SimRealloc alloc#3 41216 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corvoyr_dead.3DO" 0 -
   f "objects3d\\corvoyr_dead.3DO" 4034 98a3350e4c8950d2f5b1d41475891c51d8500f61a1921bdb5daacdda67a9c103
@@ -18167,7 +18120,7 @@ call 0 FindOrLoadFeatureType
   o result 160
 call 0 FindOrLoadFeatureType
   a name "corvp_dead"
-  i services.SimRealloc alloc#2 41472 = alloc#2
+  i services.SimRealloc alloc#3 41472 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corvp_dead.3DO" 0 -
   f "objects3d\\corvp_dead.3DO" 4112 bc6956bd380c87de0b78e1fed9383edf8d973f4ed32113d12c7f7faba4bae34a
@@ -18189,7 +18142,7 @@ call 0 FindOrLoadFeatureType
   o result 121
 call 0 FindOrLoadFeatureType
   a name "corwin_dead"
-  i services.SimRealloc alloc#2 41728 = alloc#2
+  i services.SimRealloc alloc#3 41728 = alloc#3
   i weapons.FindWeaponByName "" = null
   f "objects3d-english\\corwin_dead.3DO" 0 -
   f "objects3d\\corwin_dead.3DO" 3809 af37d30dd85dd21deebf63373d37077c2a441aa514120ed2bde9c275bae178bc
@@ -18204,249 +18157,249 @@ call 0 FindOrLoadFeatureType
   w Feature#162.flags16 448
   o result 162
 call 0 ResolveFeatureLinks
-  i services.SimRealloc alloc#2 41984 = alloc#3
+  i services.SimRealloc alloc#3 41984 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 42240 = alloc#3
+  i services.SimRealloc alloc#4 42240 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 42496 = alloc#3
+  i services.SimRealloc alloc#4 42496 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 42752 = alloc#3
+  i services.SimRealloc alloc#4 42752 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 43008 = alloc#3
+  i services.SimRealloc alloc#4 43008 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 43264 = alloc#3
+  i services.SimRealloc alloc#4 43264 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 43520 = alloc#3
+  i services.SimRealloc alloc#4 43520 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 43776 = alloc#3
+  i services.SimRealloc alloc#4 43776 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 44032 = alloc#3
+  i services.SimRealloc alloc#4 44032 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 44288 = alloc#3
+  i services.SimRealloc alloc#4 44288 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 44544 = alloc#3
+  i services.SimRealloc alloc#4 44544 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 44800 = alloc#3
+  i services.SimRealloc alloc#4 44800 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 45056 = alloc#3
+  i services.SimRealloc alloc#4 45056 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 45312 = alloc#3
+  i services.SimRealloc alloc#4 45312 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 45568 = alloc#3
+  i services.SimRealloc alloc#4 45568 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 45824 = alloc#3
+  i services.SimRealloc alloc#4 45824 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 46080 = alloc#3
+  i services.SimRealloc alloc#4 46080 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 46336 = alloc#3
+  i services.SimRealloc alloc#4 46336 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 46592 = alloc#3
+  i services.SimRealloc alloc#4 46592 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 46848 = alloc#3
+  i services.SimRealloc alloc#4 46848 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 47104 = alloc#3
+  i services.SimRealloc alloc#4 47104 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 47360 = alloc#3
+  i services.SimRealloc alloc#4 47360 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 47616 = alloc#3
+  i services.SimRealloc alloc#4 47616 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 47872 = alloc#3
+  i services.SimRealloc alloc#4 47872 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 48128 = alloc#3
+  i services.SimRealloc alloc#4 48128 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 48384 = alloc#3
+  i services.SimRealloc alloc#4 48384 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 48640 = alloc#3
+  i services.SimRealloc alloc#4 48640 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 48896 = alloc#3
+  i services.SimRealloc alloc#4 48896 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 49152 = alloc#3
+  i services.SimRealloc alloc#4 49152 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 49408 = alloc#3
+  i services.SimRealloc alloc#4 49408 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 49664 = alloc#3
+  i services.SimRealloc alloc#4 49664 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 49920 = alloc#3
+  i services.SimRealloc alloc#4 49920 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 50176 = alloc#3
+  i services.SimRealloc alloc#4 50176 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 50432 = alloc#3
+  i services.SimRealloc alloc#4 50432 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 50688 = alloc#3
+  i services.SimRealloc alloc#4 50688 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 50944 = alloc#3
+  i services.SimRealloc alloc#4 50944 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 51200 = alloc#3
+  i services.SimRealloc alloc#4 51200 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 51456 = alloc#3
+  i services.SimRealloc alloc#4 51456 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 51712 = alloc#3
+  i services.SimRealloc alloc#4 51712 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 51968 = alloc#3
+  i services.SimRealloc alloc#4 51968 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 52224 = alloc#3
+  i services.SimRealloc alloc#4 52224 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 52480 = alloc#3
+  i services.SimRealloc alloc#4 52480 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 52736 = alloc#3
+  i services.SimRealloc alloc#4 52736 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 52992 = alloc#3
+  i services.SimRealloc alloc#4 52992 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 53248 = alloc#3
+  i services.SimRealloc alloc#4 53248 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 53504 = alloc#3
+  i services.SimRealloc alloc#4 53504 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 53760 = alloc#3
+  i services.SimRealloc alloc#4 53760 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 54016 = alloc#3
+  i services.SimRealloc alloc#4 54016 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 54272 = alloc#3
+  i services.SimRealloc alloc#4 54272 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 54528 = alloc#3
+  i services.SimRealloc alloc#4 54528 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 54784 = alloc#3
+  i services.SimRealloc alloc#4 54784 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 55040 = alloc#3
+  i services.SimRealloc alloc#4 55040 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 55296 = alloc#3
+  i services.SimRealloc alloc#4 55296 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 55552 = alloc#3
+  i services.SimRealloc alloc#4 55552 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 55808 = alloc#3
+  i services.SimRealloc alloc#4 55808 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 56064 = alloc#3
+  i services.SimRealloc alloc#4 56064 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 56320 = alloc#3
+  i services.SimRealloc alloc#4 56320 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 56576 = alloc#3
+  i services.SimRealloc alloc#4 56576 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 56832 = alloc#3
+  i services.SimRealloc alloc#4 56832 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 57088 = alloc#3
+  i services.SimRealloc alloc#4 57088 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 57344 = alloc#3
+  i services.SimRealloc alloc#4 57344 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 57600 = alloc#3
+  i services.SimRealloc alloc#4 57600 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 57856 = alloc#3
+  i services.SimRealloc alloc#4 57856 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 58112 = alloc#3
+  i services.SimRealloc alloc#4 58112 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 58368 = alloc#3
+  i services.SimRealloc alloc#4 58368 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 58624 = alloc#3
+  i services.SimRealloc alloc#4 58624 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 58880 = alloc#3
+  i services.SimRealloc alloc#4 58880 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 59136 = alloc#3
+  i services.SimRealloc alloc#4 59136 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 59392 = alloc#3
+  i services.SimRealloc alloc#4 59392 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 59648 = alloc#3
+  i services.SimRealloc alloc#4 59648 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 59904 = alloc#3
+  i services.SimRealloc alloc#4 59904 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 60160 = alloc#3
+  i services.SimRealloc alloc#4 60160 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 60416 = alloc#3
+  i services.SimRealloc alloc#4 60416 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 60672 = alloc#3
+  i services.SimRealloc alloc#4 60672 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 60928 = alloc#3
+  i services.SimRealloc alloc#4 60928 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 61184 = alloc#3
+  i services.SimRealloc alloc#4 61184 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 61440 = alloc#3
+  i services.SimRealloc alloc#4 61440 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 61696 = alloc#3
+  i services.SimRealloc alloc#4 61696 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 61952 = alloc#3
+  i services.SimRealloc alloc#4 61952 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 62208 = alloc#3
+  i services.SimRealloc alloc#4 62208 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 62464 = alloc#3
+  i services.SimRealloc alloc#4 62464 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 62720 = alloc#3
+  i services.SimRealloc alloc#4 62720 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 62976 = alloc#3
+  i services.SimRealloc alloc#4 62976 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 63232 = alloc#3
+  i services.SimRealloc alloc#4 63232 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 63488 = alloc#3
+  i services.SimRealloc alloc#4 63488 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 63744 = alloc#3
+  i services.SimRealloc alloc#4 63744 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 64000 = alloc#3
+  i services.SimRealloc alloc#4 64000 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 64256 = alloc#3
+  i services.SimRealloc alloc#4 64256 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 64512 = alloc#3
+  i services.SimRealloc alloc#4 64512 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 64768 = alloc#3
+  i services.SimRealloc alloc#4 64768 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 65024 = alloc#3
+  i services.SimRealloc alloc#4 65024 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 65280 = alloc#3
+  i services.SimRealloc alloc#4 65280 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 65536 = alloc#3
+  i services.SimRealloc alloc#4 65536 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 65792 = alloc#3
+  i services.SimRealloc alloc#4 65792 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 66048 = alloc#3
+  i services.SimRealloc alloc#4 66048 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 66304 = alloc#3
+  i services.SimRealloc alloc#4 66304 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 66560 = alloc#3
+  i services.SimRealloc alloc#4 66560 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 66816 = alloc#3
+  i services.SimRealloc alloc#4 66816 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 67072 = alloc#3
+  i services.SimRealloc alloc#4 67072 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 67328 = alloc#3
+  i services.SimRealloc alloc#4 67328 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 67584 = alloc#3
+  i services.SimRealloc alloc#4 67584 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 67840 = alloc#3
+  i services.SimRealloc alloc#4 67840 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 68096 = alloc#3
+  i services.SimRealloc alloc#4 68096 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 68352 = alloc#3
+  i services.SimRealloc alloc#4 68352 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 68608 = alloc#3
+  i services.SimRealloc alloc#4 68608 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 68864 = alloc#3
+  i services.SimRealloc alloc#4 68864 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 69120 = alloc#3
+  i services.SimRealloc alloc#4 69120 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 69376 = alloc#3
+  i services.SimRealloc alloc#4 69376 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 69632 = alloc#3
+  i services.SimRealloc alloc#4 69632 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 69888 = alloc#3
+  i services.SimRealloc alloc#4 69888 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 70144 = alloc#3
+  i services.SimRealloc alloc#4 70144 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 70400 = alloc#3
+  i services.SimRealloc alloc#4 70400 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 70656 = alloc#3
+  i services.SimRealloc alloc#4 70656 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 70912 = alloc#3
+  i services.SimRealloc alloc#4 70912 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 71168 = alloc#3
+  i services.SimRealloc alloc#4 71168 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 71424 = alloc#3
+  i services.SimRealloc alloc#4 71424 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 71680 = alloc#3
+  i services.SimRealloc alloc#4 71680 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 71936 = alloc#3
+  i services.SimRealloc alloc#4 71936 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 72192 = alloc#3
+  i services.SimRealloc alloc#4 72192 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 72448 = alloc#3
+  i services.SimRealloc alloc#4 72448 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 72704 = alloc#3
+  i services.SimRealloc alloc#4 72704 = alloc#4
   i weapons.FindWeaponByName "" = null
-  i services.SimRealloc alloc#3 72960 = alloc#3
+  i services.SimRealloc alloc#4 72960 = alloc#4
   i weapons.FindWeaponByName "" = null
   f "anims-english\\icescars.GAF" 0 -
   f "anims\\icescars.GAF" 7952 25690a6c6eaa69d8b23da2466d9a17d3b30ca92155a941a60a4475e05a94aba6

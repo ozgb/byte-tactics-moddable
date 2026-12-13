@@ -10,6 +10,7 @@
 #define PI 3.14159265358979
 
 #include "../util/engine_services.h"
+#include "../../interfaces/services.h"
 
 static inline bool operator==(const StringRef& a, const StringRef& b) {
     return strcmp(a.ptr, b.ptr) == 0;
@@ -77,7 +78,7 @@ static int SoundIndexOf(SoundIndexList* list, const char* name, const char* file
 {
     int i;
     for (i = 0; i < list->count; i++) {
-        if (name != 0) {
+        if (name != nullptr) {
             if (list->names[i][0] != 0 && _strnicmp(list->names[i], name, 0x20) == 0)
                 return i;
         } else {
@@ -88,7 +89,7 @@ static int SoundIndexOf(SoundIndexList* list, const char* name, const char* file
     if (list->count + 1 >= 0x100)
         return 0;
     strncpy(list->files[list->count], file, 0x20);
-    if (name != 0)
+    if (name != nullptr)
         strncpy(list->names[list->count], name, 0x20);
     else
         list->names[list->count][0] = 0;
@@ -122,8 +123,8 @@ static void ReadSoundIndexList(SoundIndexList* list)
 
 static int WeaponSoundIndex(SoundIndexList* list, const char* file)
 {
-    LoadSoundByName(0, file);
-    return SoundIndexOf(list, 0, file);
+    LoadSoundByName(nullptr, file);
+    return SoundIndexOf(list, nullptr, file);
 }
 
 // FUNCTION: 0x42e310

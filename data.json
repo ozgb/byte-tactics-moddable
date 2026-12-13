@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T19:22:04+00:00",
+ "generated": "2026-12-13T20:23:04+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,8 +8,8 @@
    "total": 100
   },
   "180": {
-   "done": 70,
-   "total": 78
+   "done": 71,
+   "total": 80
   }
  },
  "rows": [
@@ -543,8 +543,8 @@
    "recordings": 10,
    "spec": "done",
    "spec_pin": 135,
-   "impl": "built",
-   "active": false,
+   "impl": "building",
+   "active": true,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -553,6 +553,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 156,
+     "title": "Implementer: impl/weapons-load",
+     "state": "OPEN",
+     "url": "https://github.com/ozgb/btm/pull/156",
+     "live": true
+    },
     {
      "number": 109,
      "title": "Implementer: impl/weapons-1481",
@@ -573,13 +580,6 @@
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/107",
      "live": false
-    },
-    {
-     "number": 106,
-     "title": "Docs: Fix the weapons spec after the damage table and debris findings",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/106",
-     "live": false
     }
    ]
   },
@@ -591,9 +591,9 @@
    "kit_note": "recordings gate",
    "recordings": 9,
    "spec": "done",
-   "spec_pin": 103,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 205,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1197,
     "title": "Spec: Write the scripts spec for btm",
@@ -605,9 +605,9 @@
     {
      "number": 154,
      "title": "Implementer: impl/scripts-load",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/154",
-     "live": true
+     "live": false
     },
     {
      "number": 75,
@@ -724,7 +724,7 @@
    "kit_note": "recordings gate",
    "recordings": 9,
    "spec": "done",
-   "spec_pin": 111,
+   "spec_pin": 202,
    "impl": "built",
    "active": false,
    "issue": {

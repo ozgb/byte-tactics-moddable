@@ -139,6 +139,10 @@ run replay_wasm_load_slot replay_native_test "$bindir/replay_native_test.exe" --
 run replay_wasm_load_slot_wrong replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_alloc_array_wrong.wasm" --no-budgets --expect 0 Game.projectileCount tests/wasm/fixtures/weapons_alloc_array.txt
 cp tests/wasm/fixtures/weapons_load_file_alloc.wasm "$bindir/"
 run replay_wasm_load_file_alloc replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_load_file_alloc.wasm" --no-budgets tests/wasm/fixtures/weapons_load_file_alloc.txt
+cp tests/wasm/fixtures/weapons_load_cache.wasm tests/wasm/fixtures/weapons_load_cache_wrong.wasm "$bindir/"
+run replay_wasm_load_cache replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_load_cache.wasm" --no-budgets tests/wasm/fixtures/weapons_load_cache.txt
+run replay_wasm_load_cache_wrong replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_load_cache_wrong.wasm" --no-budgets --expect 0 "cache debris" tests/wasm/fixtures/weapons_load_cache.txt
+run replay_load_cache replay_native_test "$bindir/replay_native_test.exe" tests/wasm/fixtures/weapons_load_cache.txt
 mkdir -p "$logs/own-layout-game-dir/scripts"
 cp tests/wasm/fixtures/scripts_own_layout.script "$logs/own-layout-game-dir/scripts/FIX.COB"
 cp tests/wasm/fixtures/scripts_own_layout.wasm tests/wasm/fixtures/weapons_own_tables.wasm "$bindir/"

@@ -324,6 +324,7 @@ void Fatal(const char* file, int call, const char* what, const char* text)
 ReplayKnown g_known;
 bool g_core;
 bool g_loading;
+bool g_loadRun;
 bool g_loadSeen;
 bool g_coreFault;
 bool g_coreNoSeal;
@@ -1097,6 +1098,34 @@ const char* EnterQuery(const ReplayText& actual)
     return result;
 }
 
+unsigned HexNibble(char c)
+{
+    return (unsigned)(c <= '9' ? c - '0' : c - 'a' + 10);
+}
+
+bool PublishRecordedAsEmit(const char* recorded, const char* actual)
+{
+    static const char head[] = "services.SchedPublish 0 x:";
+    if (!ReplayWasmActive() || !g_loadRun || strncmp(recorded, head, sizeof head - 1) != 0 || strncmp(actual, "services.Emit ", 14) != 0)
+        return false;
+    const char* hex = recorded + sizeof head - 1;
+    size_t digits = strspn(hex, "0123456789abcdef");
+    if (hex[digits] != ' ')
+        return false;
+    unsigned size = (unsigned)atoi(hex + digits + 1);
+    if (digits != size * 2 || size < sizeof(int) || size > REPLAY_EVENT_MAX)
+        return false;
+    unsigned char bytes[REPLAY_EVENT_MAX];
+    for (unsigned i = 0; i < size; i++)
+        bytes[i] = (unsigned char)(HexNibble(hex[i * 2]) << 4 | HexNibble(hex[i * 2 + 1]));
+    ReplayText t;
+    t.Add("services.Emit ");
+    ReplayAddEffect(t, ReplaySubsystemEvents(g_subsystem), bytes, size, g_objects);
+    t.AddChar(' ');
+    t.AddInt((int)size);
+    return strcmp(t.Data(), actual) == 0;
+}
+
 const char* Enter(const ReplayText& actual)
 {
     if (g_loading)
@@ -1169,6 +1198,8 @@ const char* Enter(const ReplayText& actual)
     unsigned n = (unsigned)strlen(actual.Data());
     if (strncmp(recorded, actual.Data(), n) == 0 && (recorded[n] == '\0' || strncmp(recorded + n, " = ", 3) == 0))
         return recorded[n] == '\0' ? "" : recorded + n + 3;
+    if (PublishRecordedAsEmit(recorded, actual.Data()))
+        return "";
     if (!EqualButUnread(recorded, actual.Data()))
         Diff(key, recorded, actual.Data());
     return LastResult(recorded);
@@ -2058,7 +2089,11 @@ const char* EnterNested(const ReplayText& actual)
     const char* space = strchr(actual.Data(), ' ');
     size_t n = space == nullptr ? strlen(actual.Data()) : (size_t)(space - actual.Data());
     int at = g_cursor;
-    while (at < g_callEnd && !(strncmp(g_lines[at], "  i ", 4) == 0 && strncmp(g_lines[at] + 4, actual.Data(), n) == 0 && (g_lines[at][4 + n] == ' ' || g_lines[at][4 + n] == '\0')))
+    int publish = NextImportLine(g_cursor);
+    bool published = publish < g_callEnd && strncmp(g_lines[publish], "  i ", 4) == 0 && PublishRecordedAsEmit(g_lines[publish] + 4, actual.Data());
+    if (published)
+        at = publish;
+    while (!published && at < g_callEnd && !(strncmp(g_lines[at], "  i ", 4) == 0 && strncmp(g_lines[at] + 4, actual.Data(), n) == 0 && (g_lines[at][4 + n] == ' ' || g_lines[at][4 + n] == '\0')))
         at++;
     g_nestedFrom = g_cursor;
     if (at < g_callEnd)
@@ -2071,8 +2106,6 @@ const char* EnterNested(const ReplayText& actual)
 }
 
 void (*g_deliverHook)(int module);
-
-bool g_loadRun;
 
 bool QuietInLoad(int id)
 {

@@ -100,7 +100,8 @@ slots, engine and allowed indirect calls. It fails, for each pilot, on:
                 (src/game/settings_campaign.cpp), LoadTntMap and FreeMapResources (src/map/line_of_sight.cpp) and
                 LoadUnitFbi (src/units/unit_types.cpp).
                 The WASM glue's imports of the set-up slots that a recorded load slot of a module calls (players' InitPlayers calls FindOrLoadFeatureType,
-                CreateUnitIndex, CreateFactoryIndex, CreatePlayerAI, CreateSquads and CreateSquadManager) are listed callers too: GlueImport<Module><Slot> of src/wasm/glue_tables.cpp.
+                CreateUnitIndex, CreateFactoryIndex, CreatePlayerAI, CreateSquads, CreateSquadManager and LoadProfiles, and los_radar's LoadTntMap calls InitFeatureAnimPool,
+                LoadFeatureType, PlaceMissionFeatures, StampFeatureMetal and AllocateBuckets) are listed callers too: GlueImport<Module><Slot> of src/wasm/glue_tables.cpp.
                 Los_radar's set-up slots, LoadTntMap, InitRadar, FreeRadar, FreeMapResources, CreateUnitIndex, FreeUnitIndex, LoadMappingData and SaveMappingData, run outside the tick too;
                 their callers are LoadBattleAssets and ShutdownIngameSystems (src/game/game_state.cpp), FreePlayers and InitPlayerSlot (src/game/players.cpp) and LoadSavedGameState and SaveGameFile (src/game/settings_campaign.cpp).
                 Map's set-up slots, BuildAllPassMaps, FreePassMaps, LoadMetalPlotmap, LoadPlayerFeaturesPlotmap,
@@ -309,6 +310,9 @@ FEATURES = Pilot(
            "LoadFeatures"),
     setup_callers=(("GlueImportFeaturesFindOrLoadFeatureType", "src/wasm/glue_tables.cpp"),
                    ("GlueImportFeaturesLoadFeatureType", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportFeaturesInitFeatureAnimPool", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportFeaturesPlaceMissionFeatures", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportFeaturesStampFeatureMetal", "src/wasm/glue_tables.cpp"),
                    ("LoadBattleAssets", "src/game/game_state.cpp"), ("LoadSavedGameState", "src/game/settings_campaign.cpp"),
                    ("SaveGameFile", "src/game/settings_campaign.cpp"), ("LoadTntMap", "src/map/line_of_sight.cpp"),
                    ("FreeMapResources", "src/map/line_of_sight.cpp"), ("LoadUnitFbi", "src/units/unit_types.cpp")),
@@ -348,7 +352,8 @@ MAP = Pilot(
     allowed_indirect=("LosRadarSeam::GetMapCell", "FeaturesSeam::GetCellFeature"),
     filler_locals=(("SnapWorldPosToFootprint", "Point16"),),
     rowless_calls=("operator unsigned int *", "operator bool"),
-    setup_callers=(("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
+    setup_callers=(("GlueImportMapAllocateBuckets", "src/wasm/glue_tables.cpp"),
+                   ("LoadBattleAssets", "src/game/game_state.cpp"), ("ShutdownIngameSystems", "src/game/game_state.cpp"),
                    ("LoadSavedGameState", "src/game/settings_campaign.cpp"),
                    ("SaveGameFile", "src/game/settings_campaign.cpp"), ("BuildDerivedLayers", "src/map/line_of_sight.cpp"),
                    ("FreeMapResources", "src/map/line_of_sight.cpp")))
@@ -382,6 +387,7 @@ AI = Pilot(
     setup_callers=(("GlueImportAiCreatePlayerAI", "src/wasm/glue_tables.cpp"),
                    ("GlueImportAiCreateSquadManager", "src/wasm/glue_tables.cpp"),
                    ("GlueImportAiCreateSquads", "src/wasm/glue_tables.cpp"),
+                   ("GlueImportAiLoadProfiles", "src/wasm/glue_tables.cpp"),
                    ("CmdPrintWeights", "src/game/console_commands.cpp"), ("CmdReloadAIProfiles", "src/game/console_commands.cpp"),
                    ("FreePlayers", "src/game/players.cpp"),
                    ("InitPlayerSlot", "src/game/players.cpp"), ("InitPlayers", "src/game/players.cpp"),

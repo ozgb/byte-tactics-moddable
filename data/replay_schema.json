@@ -17634,7 +17634,10 @@
     "status": "complete",
     "module_imports": [
      "files.LengthByName",
-     "files.ReadAt"
+     "files.ReadAt",
+     "files.FindFirst",
+     "files.FindNext",
+     "files.FindClose"
     ],
     "imports": [
      "los_radar.GetMapCell",

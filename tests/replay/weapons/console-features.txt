@@ -1980,6 +1980,8 @@ call 0 LoadWeaponTypes
   i services.SimFree alloc#304
   i services.SimAlloc 32 = alloc#306
   i services.SimFree alloc#305
+  f "gamedata-english\\allsound.TDF" 0 -
+  f "gamedata\\allsound.TDF" 1691 274215609867ce24928e020dedd6024cd7e00f4f7cd9fa6969149e10b8db6dce
   f "Weapons-english\\WEAPONS.TDF" 0 -
   f "Weapons\\WEAPONS.TDF" 22771 4e9f0fa638dc9cca851bab27bd7332ca2c9736007099e4475dce56b58cce703c
   f "sounds-english\\Flamhvy1.WAV" 0 -

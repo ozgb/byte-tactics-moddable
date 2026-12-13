@@ -738,6 +738,9 @@ A module's imports are the allowlist below and nothing else.
 - No imported globals, tables or memories other than the two above. No function from `env`, from
   a group whose name starts with `wasi`, or from any group the entry does not list. No clock, no
   random source, no file or network function.
+- A module with a load slot lists `LoadAlloc` under `services` (the manifest has it for each such module), and a module that reads
+  a game file itself in its load lists the `files` calls it makes (`LengthByName`, `ReadAt`) under `files`. The lists are
+  exact, so a module that lists a call it does not import is refused like one that imports a call it does not list.
 - The module's exports must equal the entry's `exports` plus its `data` plus `__fuel_set` and
   `__fuel_get`, exactly.
 - For every import and slot, the manifest's kinds must match the wasm signature: the same number of
@@ -1662,11 +1665,18 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
   4.0). The type's `UnitDef.data` holds the address of what scripts kept, which only scripts reads, and units tests it
   for null. Scripts computes the checksum of the script's file itself, from the bytes it reads through the files service
   (section 18.3), and stores it in the unit's script (`CobScript.checksum`); no table of the compiled script is published.
+- **A module's own load is judged by what it leaves.** A module that loads into a layout of its own (scripts' scripts,
+  weapons' frame and damage tables) is replayed with its own load slots: the replayer runs `scripts.LoadScript` for each
+  script file of a recording, restores `UnitDef.data` to what the module wrote, and judges a pointer into a table the
+  module built by which fields share it, never by an ordinal, an address or the bytes (`docs/replay-format.md`, "A
+  module's own load"). A module that loads a file or builds a table lists `LoadAlloc` and, to read a file, the `files`
+  calls in its `imports` (section 9.1).
 
 ### 18.8 How a load is judged
 
 `docs/core-gate.md`, "The scenario mode" and "What judges a load", states it. In short: a core that plays a match is
 judged by its traces (the tick-1 row hashes what the load leaves in the block), and a module by a recorded load of its
 subsystem: the block it writes, its imports in order, its `Emit` payloads, its draws and its results, never the
-region's bytes and never `LoadAlloc`'s addresses. The `host` group's vectors judge `LoadAlloc`'s legal window, its size
+region's bytes and never `LoadAlloc`'s addresses; a recording of the calls after the load is replayed against the
+module's own load (section 18.7, `docs/replay-format.md`, "A module's own load"). The `host` group's vectors judge `LoadAlloc`'s legal window, its size
 refusals and the seal on fixture modules (`docs/core-gate.md`, "host").

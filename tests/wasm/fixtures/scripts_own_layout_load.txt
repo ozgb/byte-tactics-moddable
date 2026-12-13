@@ -1,0 +1,11 @@
+bt-replay 2
+subsystem scripts 4.0
+load cob UnitDef#1 "scripts\\FIX.COB" [48]
+  x 0:0400000000000000000000000400000000000000000000002c0000002c0000002c0000002c0000002c00000046495854
+call 0 LoadScript
+  r UnitDef#1.data null
+  a type UnitDef#1
+  a name "scripts\\FIX.COB"
+  f "scripts\\FIX.COB" 48 46949180d2753e4c00390cbaf0fed751d4999d0edc49fedfa4eae71b0153266a
+  w UnitDef#1.data UnitDef#1
+  o result 1

@@ -1,0 +1,13 @@
+bt-replay 2
+subsystem scripts 4.0
+load cob UnitDef#1 "scripts\\FIX.COB" [48]
+  x 0:0400000000000000000000000400000000000000000000002c0000002c0000002c0000002c0000002c00000046495854
+call 5 SetCob
+  r CobScript#1.checksum 0
+  r UnitDef#1.data UnitDef#1
+  r CobScript#1.statics null
+  r CobScript#1.pieces null
+  a script CobScript#1
+  a type UnitDef#1
+  w CobScript#1.table UnitDef#1
+  w CobScript#1.checksum 543

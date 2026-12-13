@@ -16956,6 +16956,13 @@
    },
    "weapons": {
     "status": "complete",
+    "module_imports": [
+     "files.LengthByName",
+     "files.ReadAt",
+     "files.FindFirst",
+     "files.FindNext",
+     "files.FindClose"
+    ],
     "imports": [
      "features.GetFootprintCentre",
      "los_radar.GetMapCell",
@@ -17307,6 +17314,8 @@
     "issue": 712,
     "import_objects": "units' handlers of a synchronous route change a unit inside the Emit of an effect (the DAMAGE_RECORD and HEALTH effects set the health that the next shot reads)",
     "services": [
+     "GameRand",
+     "BuildDataPath",
      "RandomInt",
      "RecordSimEvent",
      "ScheduleEconomySpend",
@@ -17623,6 +17632,10 @@
    },
    "features": {
     "status": "complete",
+    "module_imports": [
+     "files.LengthByName",
+     "files.ReadAt"
+    ],
     "imports": [
      "los_radar.GetMapCell",
      "los_radar.SoundHeardMask",
@@ -18915,6 +18928,10 @@
    },
    "los_radar": {
     "status": "complete",
+    "module_imports": [
+     "files.LengthByName",
+     "files.ReadAt"
+    ],
     "slots": {
      "Apply": {
       "functions": [
@@ -20222,6 +20239,10 @@
    },
    "units": {
     "status": "complete",
+    "module_imports": [
+     "files.LengthByName",
+     "files.ReadAt"
+    ],
     "slots": {
      "UnitTypeSetAddTypeOrCategory": {
       "record": false,
@@ -20820,6 +20841,10 @@
    },
    "scripts": {
     "status": "complete",
+    "module_imports": [
+     "files.LengthByName",
+     "files.ReadAt"
+    ],
     "slots": {
      "GetSweetSpot": {
       "record": false,

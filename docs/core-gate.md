@@ -748,6 +748,13 @@ nothing else.
   verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route), and
   the `host` group's vectors judge the host's side of it: `LoadAlloc` inside a load, outside one and past the region's
   size, and the seal of the load data (`load_data: the load data changed at tick k`).
+- **A module with a layout of its own.** A module that loads its data into a layout of its own is replayed with its own
+  load slots, so that it is judged on the recordings after the load too: before the first call of a recording that has
+  script files and no `LoadScript` call, the replayer calls the module's `LoadScript` once for each file, reading it from
+  the `--game-dir` and checking it against the recording by size and sha256, and restores `UnitDef.data` to what the module
+  wrote. A pointer into a table the module built (a frame table, the names of a damage table) is judged by which fields
+  share it, and a pointer to its script by the holder that the load call made it for, never by an address or by bytes
+  (`docs/replay-format.md`, "A module's own load").
 
 What nothing judges: a unit type no scenario builds, a model or a script nothing reads, the contents of the load region, and
 `LoadAlloc` inside a reload (`docs/module-abi.md`, section 18.6): a recording does not mark a reload, so its calls at a tick

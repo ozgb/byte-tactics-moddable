@@ -37,6 +37,12 @@ void* __cdecl LoadNative(unsigned address);
 
 void* __cdecl LoadNativeIfLoadData(unsigned address);
 
+void* __cdecl LoadNativeIfRegion(unsigned address);
+
+unsigned __cdecl LoadDataAllocationCount(void);
+
+int __cdecl LoadDataAllocationAt(unsigned index, unsigned* address, unsigned* size);
+
 void __cdecl LoadDataCheck(unsigned tick);
 
 void __cdecl LoadDataBegin(void);

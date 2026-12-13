@@ -926,5 +926,104 @@ class LoadSlotFixture(unittest.TestCase):
         self.assertEqual(result["verdict"], "differs")
 
 
+@unittest.skipUnless(LOAD_FIXTURE_NEEDS, "needs build/modern/replay_native_test.exe, build/modern/wasmtime_host.dll and wine")
+class OwnLayoutFixture(unittest.TestCase):
+    """A fixture module that loads scripts into a layout of its own with scripts.LoadScript and computes the checksum from what it read, judged on a load recording and on a tick recording after the load."""
+
+    FILE = "scripts/FIX.COB"
+
+    def setUp(self):
+        (oraclegate.ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=oraclegate.ROOT / "build/scratch")
+        self.dir = Path(self.tmp.name)
+        self.recordings = self.dir / "recordings"
+        (self.recordings / "scripts").mkdir(parents=True)
+        game = json.loads(oraclegate.MANIFEST.read_text())
+        next(m for m in game["modules"] if m["name"] == "scripts")["imports"] = {
+            "files": {"LengthByName": [["linear"], "int"], "ReadAt": [["linear", "linear", "int", "int"], "linear"]},
+            "services": {"LoadAlloc": [["int"], "linear"]}}
+        self.manifest = self.dir / "modules.json"
+        self.manifest.write_text(json.dumps(game))
+        (self.dir / "game/scripts").mkdir(parents=True)
+        shutil.copyfile(FIXTURES / "scripts_own_layout.script", self.dir / "game" / self.FILE)
+        patch = mock.patch.object(oraclegate, "RECORDINGS", self.recordings)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def judge(self, recording, edit=None, module="scripts_own_layout"):
+        text = (FIXTURES / f"{recording}.txt").read_text()
+        if edit is not None:
+            self.assertIn(edit[0], text)
+            text = text.replace(*edit)
+        (self.recordings / "scripts/own_layout.txt").write_text(text)
+        result = oraclegate.judge_recordings(FIXTURES / f"{module}.wasm", "scripts", BUILT, self.dir / "out", self.manifest, str(self.dir / "game"))
+        self.assertIn("recordings", result, result)
+        return result, result["recordings"]["scripts/own_layout"]
+
+    def test_the_load_as_recorded_is_equal(self):
+        result, found = self.judge("scripts_own_layout_load")
+        self.assertEqual(found, {"status": "equal"}, result)
+
+    def test_a_tick_recording_after_the_load_is_equal_with_the_modules_own_layout(self):
+        result, found = self.judge("scripts_own_layout")
+        self.assertEqual(found, {"status": "equal"}, result)
+
+    def test_a_wrong_checksum_differs_at_the_field(self):
+        result, found = self.judge("scripts_own_layout", ("checksum 543", "checksum 544"))
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "CobScript#1.checksum"), result)
+
+    def test_a_holder_given_the_image_of_another_differs(self):
+        result, found = self.judge("scripts_own_layout_load", module="scripts_own_layout_wrong")
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 1, "UnitDef#2.data"), result)
+
+    def test_a_holder_the_load_left_null_differs(self):
+        result, found = self.judge("scripts_own_layout_load", ("w UnitDef#1.data UnitDef#1", "w UnitDef#1.data null"))
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "UnitDef#1.data"), result)
+
+
+@unittest.skipUnless(LOAD_FIXTURE_NEEDS, "needs build/modern/replay_native_test.exe, build/modern/wasmtime_host.dll and wine")
+class OwnTablesFixture(unittest.TestCase):
+    """A fixture module that builds its frame tables with LoadAlloc and points weapon types at them: judged on which weapons share a table, never on the table's number."""
+
+    def setUp(self):
+        (oraclegate.ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
+        self.tmp = tempfile.TemporaryDirectory(dir=oraclegate.ROOT / "build/scratch")
+        self.dir = Path(self.tmp.name)
+        self.recordings = self.dir / "recordings"
+        (self.recordings / "weapons").mkdir(parents=True)
+        game = json.loads(oraclegate.MANIFEST.read_text())
+        next(m for m in game["modules"] if m["name"] == "weapons")["imports"] = {"services": {"LoadAlloc": [["int"], "linear"]}}
+        self.manifest = self.dir / "modules.json"
+        self.manifest.write_text(json.dumps(game))
+        (self.dir / "game").mkdir()
+        patch = mock.patch.object(oraclegate, "RECORDINGS", self.recordings)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def judge(self, edit=None):
+        text = (FIXTURES / "weapons_own_tables.txt").read_text()
+        if edit is not None:
+            self.assertIn(edit[0], text)
+            text = text.replace(*edit)
+        (self.recordings / "weapons/own_tables.txt").write_text(text)
+        result = oraclegate.judge_recordings(FIXTURES / "weapons_own_tables.wasm", "weapons", BUILT, self.dir / "out", self.manifest, str(self.dir / "game"))
+        self.assertIn("recordings", result, result)
+        return result, result["recordings"]["weapons/own_tables"]
+
+    def test_the_tables_as_recorded_are_equal(self):
+        result, found = self.judge()
+        self.assertEqual(found, {"status": "equal"}, result)
+
+    def test_a_table_shared_by_other_weapons_differs(self):
+        result, found = self.judge(("WeaponLoad#1.explosionSeq FrameTable#57", "WeaponLoad#1.explosionSeq FrameTable#58"))
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "WeaponLoad#1.explosionSeq"), result)
+
+    def test_a_code_word_of_another_entry_differs(self):
+        result, found = self.judge(("WeaponFire#2.fire weaponFire[3]", "WeaponFire#2.fire weaponFire[2]"))
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "WeaponFire#2.fire"), result)
+
+
 if __name__ == "__main__":
     unittest.main()

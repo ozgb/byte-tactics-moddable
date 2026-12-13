@@ -183,8 +183,15 @@ class Schema:
         return None
 
     def services(self, subsystem):
-        names = self.data["annotations"]["subsystems"].get(subsystem, {}).get("services") or []
+        names = list(self.data["annotations"]["subsystems"].get(subsystem, {}).get("services") or [])
+        if self.has_load(subsystem):
+            names.append("LoadAlloc")
         return names
+
+    def has_load(self, subsystem):
+        """Whether the subsystem has a load slot: its module allocates what it keeps through LoadAlloc."""
+        slots = self.data["annotations"]["subsystems"].get(subsystem, {}).get("slots", {})
+        return any(note.get("load") for note in slots.values())
 
 
 RECORD_POINTERS = None
@@ -253,6 +260,11 @@ def import_group(subsystem):
     return subsystem
 
 
+FILE_RANGES = {("files", "LengthByName", "name"): "1", ("files", "ReadAt", "name"): "1", ("files", "ReadAt", "buffer"): "(unsigned)a[3].i32",
+               ("files", "FindFirst", "path"): "1", ("files", "FindFirst", "fd"): "280", ("files", "FindNext", "fd"): "280"}
+FILE_BUFFERS = {("files", "ReadAt"): ("buffer", True), ("files", "FindFirst"): ("fd", False), ("files", "FindNext"): ("fd", False)}
+
+
 class Slot:
     def __init__(self, subsystem, name, conv, ret, params, schema):
         self.subsystem, self.name, self.conv, self.ret, self.params = subsystem, name, conv, ret, params
@@ -269,6 +281,11 @@ class Slot:
                 spec = {"mode": "load", "load": "model"}
             self.specs.append(spec)
         self.result = result or {}
+        if (subsystem, name) in FILE_BUFFERS:
+            pending, in_memory = FILE_BUFFERS[(subsystem, name)]
+            self.specs = [{"mode": "text"} if pname == pending else s for (_, pname), s in zip(params, self.specs)]
+            if in_memory:
+                self.result = {"mode": "text"}
 
     def signature(self, imported=False):
         specs = [dict(s, **s.get("import", {})) if imported else s for s in self.specs]
@@ -338,7 +355,8 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
             groups[group].append(name)
 
     wanted = set()
-    for item in schema.header(subsystem).get("imports", []):
+    own = schema.data["annotations"]["subsystems"].get(subsystem, {}).get("module_imports", [])
+    for item in list(schema.header(subsystem).get("imports", [])) + [n for n in own if n not in schema.header(subsystem).get("imports", [])]:
         group, name = item.split(".")
         if group == "files" and name in BANK_SERVICES:
             wanted.add(BANK_SERVICES[name])
@@ -695,6 +713,10 @@ def import_thunk(w, group, slot, function):
         elif (group, slot.name, name) in LOAD_DATA_ARGS:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
+        elif (group, slot.name, name) in FILE_RANGES:
+            w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, {FILE_RANGES[(group, slot.name, name)]}))")
+            w("        return error;")
+            w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
         elif spec.get("mode") == "scalar" and spec.get("dir") == "out" and (group, slot.name) in WRITTEN_UNCONDITIONALLY:
             w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, sizeof({pointee(ctype)})))")
             w("        return error;")

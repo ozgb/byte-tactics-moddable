@@ -7862,6 +7862,7 @@ void PolymorphicSelfTest()
 
     printf("code pointers\n");
     ResetBlock();
+    ReplayCodeNumbers(false);
     OrderTableEntry* entry = (OrderTableEntry*)SimAlloc(sizeof(OrderTableEntry));
     memset((void*)entry, 0, sizeof(OrderTableEntry));
     entry->notify = (NotifyFn)MakeSelectableOrder;
@@ -7892,6 +7893,7 @@ void PolymorphicSelfTest()
     entry->notify = (NotifyFn)WaitOrder;
     source.Record(&entryKind, &entryRoot, 1, sets);
     ResetBlock();
+    ReplayCodeNumbers(false);
     RestoreText(source.text.Data(), sets);
     OrderTableEntry* rebuiltEntry = (OrderTableEntry*)ReplayResolveObject("OrderTableEntry#1", nullptr, g_objects, AllocObject);
     Check(rebuiltEntry != nullptr && rebuiltEntry->notify == (NotifyFn)WaitOrder, "the replayer stores its own function of that index");

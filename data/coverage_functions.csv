@@ -380,7 +380,7 @@ game,CmdNowISee,src/game/console_commands.cpp,?CmdNowISee@@YGXPAX@Z,4,4,0,0,,
 game,CmdPlanSlot,src/game/console_commands.cpp,?CmdPlanSlot@@YGXPAVCommandArgs@@@Z,11,11,10,6,,4:13:false 5:13:true 6:13:true 7:13:true
 game,CmdPrintWeights,src/game/console_commands.cpp,?CmdPrintWeights@@YGXPAVCommandArgs@@@Z,16,16,16,8,,1:9:false 3:13:false 5:17:false 5:52:false 5:68:false 5:68:true 6:20:false 8:21:false
 game,CmdReload,src/game/console_commands.cpp,?CmdReload@@YGXPAVCommandArgs@@@Z,8,8,4,2,,1:9:false 3:13:false
-game,CmdReloadAIProfiles,src/game/console_commands.cpp,?CmdReloadAIProfiles@@YGXH@Z,4,4,0,0,,
+game,CmdReloadAIProfiles,src/game/console_commands.cpp,?CmdReloadAIProfiles@@YGXH@Z,6,6,0,0,,
 game,CmdSeaLevel,src/game/console_commands.cpp,?CmdSeaLevel@@YGXPAVCommandArgs@@@Z,3,3,0,0,,
 game,CmdSearch,src/game/console_commands.cpp,?CmdSearch@@YGXPAVCommandArgs@@@Z,7,7,6,2,,2:9:false 2:34:false 2:34:true 3:21:false
 game,CmdSelectable,src/game/console_commands.cpp,?CmdSelectable@@YGXH@Z,7,7,4,4,,
@@ -412,12 +412,12 @@ game,Game::Current,src/game/game.h,?Current@Game@@QAEPAUPlayer@@XZ,1,1,0,0,,
 game,Game::Game,src/game/game.h,??0Game@@QAE@XZ,13,13,0,0,,
 game,Game::SlotOf,src/game/game.h,?SlotOf@Game@@QBEHPBUPlayer@@@Z,4,4,4,2,,2:12:false 2:25:false
 game,ApplyMissionOptionFlags,src/game/game_load.cpp,?ApplyMissionOptionFlags@@YGXPAUMissionOptionFlags@@@Z,6,6,0,0,,
-game,LoadMatch,src/game/game_load.cpp,?LoadMatch@@YAXPAX@Z,240,218,136,93,31-47 65 148-151,30:13:true 33:21:false 33:21:true 38:21:false 38:21:true 40:21:false 40:21:true 42:21:false 42:21:true 45:22:false 45:22:true 50:13:true 64:5:true 70:13:false 72:17:false 83:21:true 94:13:true 96:13:true 106:20:true 126:21:false 126:41:true 132:21:false 139:38:false 140:38:false 147:17:true 158:20:false 162:25:false 166:56:true 167:33:false 177:25:false 181:34:true 181:45:false 181:56:false 181:56:true 182:33:false 187:30:true 193:25:false 197:34:true 197:45:false 197:56:false 197:56:true 198:33:false 212:13:false
+game,LoadMatch,src/game/game_load.cpp,?LoadMatch@@YAXPAX@Z,242,220,136,93,31-47 65 149-152,30:13:true 33:21:false 33:21:true 38:21:false 38:21:true 40:21:false 40:21:true 42:21:false 42:21:true 45:22:false 45:22:true 50:13:true 64:5:true 70:13:false 72:17:false 83:21:true 94:13:true 96:13:true 107:20:true 127:21:false 127:41:true 133:21:false 140:38:false 141:38:false 148:17:true 159:20:false 163:25:false 167:56:true 168:33:false 178:25:false 182:34:true 182:45:false 182:56:false 182:56:true 183:33:false 188:30:true 194:25:false 198:34:true 198:45:false 198:56:false 198:56:true 199:33:false 213:13:false
 game,LoadThreadMain,src/game/game_load.cpp,?LoadThreadMain@@YAXPAX@Z,7,7,0,0,,
 game,LoadingScreenFrame,src/game/game_load.cpp,?LoadingScreenFrame@@YGXXZ,188,91,74,31,15-16 28-29 34-43 73-74 89-97 117-188,14:16:true 27:16:true 33:13:true 33:42:true 69:64:true 72:13:true 81:13:false 84:9:false 88:13:true 88:56:true 107:13:false 116:17:false 116:17:true 117:13:false 117:13:true 118:17:false 118:17:true 118:84:false 118:84:true 120:17:false 120:17:true 125:9:false 125:9:true 126:13:false 126:13:true 132:9:false 132:9:true 137:9:false 137:9:true 140:13:false 140:13:true 142:25:false 142:25:true 143:21:false 143:21:true 150:13:false 150:13:true 155:17:false 155:17:true 155:48:false 155:48:true 180:13:false 180:13:true
 game,UpdateCursorWorldPos,src/game/game_load.cpp,?UpdateCursorWorldPos@@YGXPAUCursorMoveEvent@@@Z,27,27,14,13,,7:56:false
 game,Force640x480Surfaces,src/game/game_state.cpp,?Force640x480Surfaces@@YGXXZ,15,5,4,2,4-13,3:9:true 3:38:true
-game,InitGame,src/game/game_state.cpp,?InitGame@@YGXXZ,91,88,8,4,17-19,16:9:true 46:9:false 86:9:true 88:14:true
+game,InitGame,src/game/game_state.cpp,?InitGame@@YGXXZ,93,90,8,4,17-19,16:9:true 48:9:false 88:9:true 90:14:true
 game,LoadBattleAssets,src/game/game_state.cpp,?LoadBattleAssets@@YGXXZ,100,100,16,12,,76:26:true 77:12:true 78:12:true 79:12:true
 game,ReopenCdAudio,src/game/game_state.cpp,?ReopenCdAudio@@YGXXZ,51,30,20,5,16-21 28 34-47,14:12:false 15:13:true 18:17:false 18:17:true 26:29:true 33:9:true 34:13:false 34:13:true 35:17:false 35:17:true 40:16:false 40:16:true 48:9:true 48:44:false 48:44:true
 game,SetCursorMode,src/game/game_state.cpp,?SetCursorMode@@YGXH@Z,6,6,2,2,,
@@ -433,7 +433,7 @@ game,LosRadarPublishShareMap,src/game/los_radar_events.h,?LosRadarPublishShareMa
 game,AtexitNoOp,src/game/main.cpp,?AtexitNoOp@@YGXXZ,2,2,0,0,,
 game,ChdirToExeDirectory,src/game/main.cpp,?ChdirToExeDirectory@@YGXXZ,6,6,0,0,,
 game,GameEntry,src/game/main.cpp,?GameEntry@@YGHPAX0PADH@Z,7,5,0,0,4-5,
-game,GameMain,src/game/main.cpp,?GameMain@@YGHPAX0PADH@Z,123,90,46,19,65-76 84-87 90-97 99-104 122-124,14:9:false 19:9:true 22:9:true 41:9:true 50:9:false 53:13:false 64:9:true 65:13:false 65:13:true 72:13:false 72:13:true 79:13:true 83:13:true 83:49:false 83:49:true 88:20:false 88:56:true 89:23:false 89:23:true 98:13:true 98:45:false 98:45:true 99:17:false 99:17:true 101:17:false 101:17:true 120:9:true
+game,GameMain,src/game/main.cpp,?GameMain@@YGHPAX0PADH@Z,123,87,46,18,65-76 84-87 90-97 99-104 109-111 122-124,14:9:false 19:9:true 22:9:true 41:9:true 50:9:false 53:13:false 64:9:true 65:13:false 65:13:true 72:13:false 72:13:true 79:13:true 83:13:true 83:49:false 83:49:true 88:20:false 88:56:true 89:23:false 89:23:true 98:13:true 98:45:false 98:45:true 99:17:false 99:17:true 101:17:false 101:17:true 108:17:true 120:9:true
 game,GetPreferenceInt,src/game/main.cpp,?GetPreferenceInt@@YGIPADH@Z,8,8,0,0,,
 game,GetPreferredLanguage,src/game/main.cpp,?GetPreferredLanguage@@YGHXZ,3,3,2,1,,1:12:false
 game,ParseCommandLine,src/game/main.cpp,?ParseCommandLine@@YGHPAD0@Z,184,14,158,4,10-15 17-180,9:13:true 9:26:false 9:26:true 10:17:false 10:17:true 16:20:true 17:21:false 17:21:true 18:13:false 18:13:true 19:13:false 19:13:true 20:21:false 20:21:true 22:21:false 22:21:true 22:26:false 22:26:true 23:25:false 23:25:true 25:30:false 25:30:true 27:30:false 27:30:true 29:30:false 29:30:true 31:30:false 31:30:true 33:30:false 33:30:true 35:30:false 35:30:true 37:30:false 37:30:true 39:30:false 39:30:true 41:30:false 41:30:true 43:30:false 43:30:true 47:13:false 47:13:true 48:13:false 48:13:true 50:21:false 50:21:true 52:21:false 52:21:true 52:26:false 52:26:true 60:13:false 60:13:true 61:13:false 61:13:true 65:21:false 65:21:true 65:36:false 65:36:true 69:13:false 69:13:true 70:13:false 70:13:true 72:21:false 72:21:true 74:21:false 74:21:true 74:26:false 74:26:true 76:25:false 76:25:true 78:25:false 78:25:true 78:34:false 78:34:true 84:13:false 84:13:true 85:13:false 85:13:true 87:21:false 87:21:true 91:25:false 91:25:true 91:30:false 91:30:true 91:36:false 91:36:true 95:13:false 95:13:true 96:13:false 96:13:true 99:13:false 99:13:true 100:13:false 100:13:true 102:21:false 102:21:true 104:21:false 104:21:true 104:26:false 104:26:true 104:32:false 104:32:true 107:25:false 107:25:true 107:35:false 107:35:true 113:13:false 113:13:true 114:13:false 114:13:true 116:21:false 116:21:true 118:21:false 118:21:true 118:26:false 118:26:true 120:25:false 120:25:true 125:13:false 125:13:true 126:13:false 126:13:true 128:24:false 128:24:true 133:21:false 133:21:true 146:25:false 146:25:true 150:21:false 150:21:true 157:13:false 157:13:true 158:13:false 158:13:true 161:13:false 161:13:true 162:13:false 162:13:true 164:21:false 164:21:true 166:21:false 166:21:true 166:26:false 166:26:true 168:25:false 168:25:true 170:25:false 170:25:true 170:35:false 170:35:true 175:13:false 175:13:true 176:13:false 176:13:true
@@ -638,7 +638,9 @@ game,FindRegistered,src/state/load_data.cpp,?FindRegistered@?A0x@@YGIPBX@Z,16,16
 game,Grow,src/state/load_data.cpp,?Grow@?A0x@@YGXPAPAXPAIII@Z,10,10,6,5,,5:9:true
 game,LoadAddress,src/state/load_data.cpp,?LoadAddress@@YAIPBX@Z,12,4,6,1,4-11,1:9:false 3:9:false 3:9:true 7:9:false 7:9:true
 game,LoadDataAttached,src/state/load_data.cpp,?LoadDataAttached@@YAHXZ,3,3,0,0,,
-game,LoadDataCheck,src/state/load_data.cpp,?LoadDataCheck@@YAXI@Z,16,4,16,1,4-15,1:9:false 4:20:false 4:20:true 4:44:false 4:44:true 5:26:false 5:26:true 5:47:false 5:47:true 7:13:false 7:13:true 7:23:false 7:23:true 10:9:false 10:9:true
+game,LoadDataBegin,src/state/load_data.cpp,?LoadDataBegin@@YAXXZ,4,4,0,0,,
+game,LoadDataCheck,src/state/load_data.cpp,?LoadDataCheck@@YAXI@Z,21,4,22,1,4-20,1:9:false 4:20:false 4:20:true 4:44:false 4:44:true 5:26:false 5:26:true 5:47:false 5:47:true 7:13:false 7:13:true 7:23:false 7:23:true 10:26:false 10:26:true 10:53:false 10:53:true 12:13:false 12:13:true 15:9:false 15:9:true
+game,LoadDataEnd,src/state/load_data.cpp,?LoadDataEnd@@YAXXZ,11,8,8,3,8-10,2:9:true 5:9:true 5:28:false 7:26:false 7:26:true
 game,LoadDataRegister,src/state/load_data.cpp,?LoadDataRegister@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataRegisterCob,src/state/load_data.cpp,?LoadDataRegisterCob@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataRegisterFrame,src/state/load_data.cpp,?LoadDataRegisterFrame@@YAXPBXI@Z,3,3,0,0,,
@@ -646,7 +648,7 @@ game,LoadDataRegisterModel,src/state/load_data.cpp,?LoadDataRegisterModel@@YAXPB
 game,LoadDataRegisterTable,src/state/load_data.cpp,?LoadDataRegisterTable@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataStepFaces,src/state/load_data.cpp,?LoadDataStepFaces@@YAXXZ,25,4,20,1,4-24,1:9:false 1:32:false 1:32:true 5:26:false 5:26:true 10:13:false 10:13:true 14:13:false 14:13:true 14:76:false 14:76:true 18:21:false 18:21:true 18:45:false 18:45:true 19:13:false 19:13:true 19:24:false 19:24:true
 game,LoadDataStoreByte,src/state/load_data.cpp,?LoadDataStoreByte@@YAXPAEE@Z,13,5,6,1,5-12,2:9:false 6:9:false 6:9:true 6:31:false 6:31:true
-game,LoadDataUnregister,src/state/load_data.cpp,?LoadDataUnregister@@YAXPBX@Z,21,10,14,4,7-17,3:31:true 6:9:true 8:30:false 8:30:true 9:17:false 9:17:true 13:16:false 13:16:true 13:37:false 13:37:true
+game,LoadDataUnregister,src/state/load_data.cpp,?LoadDataUnregister@@YAXPBX@Z,24,10,16,4,7-20,3:31:true 6:9:true 8:30:false 8:30:true 9:17:false 9:17:true 13:16:false 13:16:true 13:37:false 13:37:true 17:17:false 17:17:true
 game,LoadNative,src/state/load_data.cpp,?LoadNative@@YAPAXI@Z,9,5,6,1,4-7,1:9:false 1:32:false 1:32:true 5:9:false 5:9:true
 game,LoadNativeIfLoadData,src/state/load_data.cpp,?LoadNativeIfLoadData@@YAPAXI@Z,7,5,6,1,4-5,1:9:false 1:32:false 1:32:true 5:12:false 5:12:true
 game,Locked::Locked,src/state/load_data.cpp,??0Locked@?A0x@@QAE@XZ,5,5,2,2,,
@@ -1475,7 +1477,7 @@ platform,LoadTextureGafs,src/game/data_files.cpp,?LoadTextureGafs@@YGXXZ,30,30,6
 platform,FindHostSlot,src/game/player_slots.cpp,?FindHostSlot@@YGEXZ,8,8,6,3,,2:17:false 3:13:false 3:45:false
 platform,FindSlotByDpid,src/game/player_slots.cpp,?FindSlotByDpid@@YGEH@Z,11,11,6,5,,4:35:false
 platform,GetSlotDpid,src/game/player_slots.cpp,?GetSlotDpid@@YGHE@Z,7,7,4,4,,
-platform,AddTimer,src/graphics/display.cpp,?AddTimer@@YGHHHP6GXH@Z@Z,25,25,10,8,,7:17:false 15:21:false
+platform,AddTimer,src/graphics/display.cpp,?AddTimer@@YGHHHP6GXH@Z@Z,25,25,10,9,,15:21:false
 platform,ClearWindowedFlag,src/graphics/display.cpp,?ClearWindowedFlag@@YGXPAUDisplay@@@Z,3,3,0,0,,
 platform,DispatchHostEvents,src/graphics/display.cpp,?DispatchHostEvents@@YGHXZ,9,9,4,4,,
 platform,EmptyPostArchiveMountHook,src/graphics/display.cpp,?EmptyPostArchiveMountHook@@YGHH@Z,3,3,0,0,,
@@ -1627,7 +1629,6 @@ platform,host_sound_open,src/host/win32/sound.cpp,host_sound_open,34,3,14,1,3-4 
 platform,host_atomic_exchange,src/host/win32/threads.cpp,host_atomic_exchange,3,3,0,0,,
 platform,host_event_create,src/host/win32/threads.cpp,host_event_create,3,3,0,0,,
 platform,host_event_set,src/host/win32/threads.cpp,host_event_set,3,3,0,0,,
-platform,host_event_wait,src/host/win32/threads.cpp,host_event_wait,3,3,2,2,,
 platform,host_mutex_create,src/host/win32/threads.cpp,host_mutex_create,5,5,0,0,,
 platform,host_mutex_lock,src/host/win32/threads.cpp,host_mutex_lock,3,3,0,0,,
 platform,host_mutex_unlock,src/host/win32/threads.cpp,host_mutex_unlock,3,3,0,0,,
@@ -2712,7 +2713,7 @@ presentation,Sound::IsCdPlaying,src/sound/cd_audio.cpp,?IsCdPlaying@Sound@@QAEHX
 presentation,Sound::OpenCdAudio,src/sound/cd_audio.cpp,?OpenCdAudio@Sound@@QAEHXZ,45,40,10,5,19-23,1:9:true 18:9:true 21:13:false 21:13:true 31:9:true
 presentation,Sound::PauseCdAudio,src/sound/cd_audio.cpp,?PauseCdAudio@Sound@@QAEHH@Z,20,9,8,3,10-20,6:9:false 9:9:false 9:9:true 11:13:false 11:13:true
 presentation,Sound::PlayCdTrack,src/sound/cd_audio.cpp,?PlayCdTrack@Sound@@QAEHHH@Z,17,17,10,6,,3:9:true 11:9:true 11:17:false 11:17:true
-presentation,Sound::PlayNextTrack,src/sound/cd_audio.cpp,?PlayNextTrack@Sound@@QAEXXZ,122,60,62,26,29-80 83-84 111-117 122,12:13:false 23:9:true 25:9:false 25:31:false 28:9:true 31:21:false 31:21:true 35:21:false 35:21:true 38:21:false 38:21:true 49:9:true 52:17:false 52:17:true 54:17:false 54:17:true 59:17:false 59:17:true 63:9:true 66:17:false 66:17:true 71:9:true 74:17:false 74:17:true 74:36:false 74:36:true 75:21:false 75:21:true 81:9:false 83:9:true 89:17:true 89:33:false 89:33:true 93:12:false 100:47:false 108:9:false
+presentation,Sound::PlayNextTrack,src/sound/cd_audio.cpp,?PlayNextTrack@Sound@@QAEXXZ,122,48,62,24,11-22 29-80 83-84 111-117 122,10:9:true 12:13:false 12:13:true 23:9:true 25:9:false 25:31:false 28:9:true 31:21:false 31:21:true 35:21:false 35:21:true 38:21:false 38:21:true 49:9:true 52:17:false 52:17:true 54:17:false 54:17:true 59:17:false 59:17:true 63:9:true 66:17:false 66:17:true 71:9:true 74:17:false 74:17:true 74:36:false 74:36:true 75:21:false 75:21:true 81:9:false 83:9:true 89:17:true 89:33:false 89:33:true 93:12:false 100:47:false 108:9:false
 presentation,Sound::QueryDisc,src/sound/cd_audio.cpp,?QueryDisc@Sound@@QAEHXZ,20,19,8,4,8,4:9:false 7:13:true 11:17:true 14:13:false
 presentation,Sound::SelectTrack,src/sound/cd_audio.cpp,?SelectTrack@Sound@@QAEHH@Z,12,4,6,1,4-11,1:9:false 3:9:false 3:9:true 5:9:false 5:9:true
 presentation,Sound::SetCategoryOfTrack,src/sound/cd_audio.cpp,?SetCategoryOfTrack@Sound@@QAEXHE@Z,3,3,0,0,,
@@ -2743,15 +2744,15 @@ presentation,Sound::PlaySample,src/sound/samples.cpp,?PlaySample@Sound@@QAEHPBDH
 presentation,Sound::PlaySampleSet,src/sound/samples.cpp,?PlaySampleSet@Sound@@QAEHPAPAXJPAUVec3@@@Z,68,47,42,24,25-32 35-44 48-50,5:36:true 12:9:true 15:21:false 16:13:false 18:17:true 20:17:false 26:17:false 26:17:true 34:9:true 35:13:false 35:13:true 37:17:false 37:17:true 45:23:false 51:9:true 53:9:true 55:9:true 57:21:false
 presentation,Sound::QueryAuxVolume,src/sound/samples.cpp,?QueryAuxVolume@Sound@@QAEHXZ,7,5,4,1,3-4,2:9:true 2:27:false 2:27:true
 presentation,Sound::ReapFinishedBuffers,src/sound/samples.cpp,?ReapFinishedBuffers@Sound@@QAEXXZ,21,21,14,11,,4:17:false 12:17:false 18:9:true
-presentation,Sound::ReleaseDirectSound,src/sound/samples.cpp,?ReleaseDirectSound@Sound@@QAEXXZ,23,12,8,5,4-6 9-11 13-17,3:13:true 8:9:true 12:9:true
+presentation,Sound::ReleaseDirectSound,src/sound/samples.cpp,?ReleaseDirectSound@Sound@@QAEXXZ,23,15,8,6,9-11 13-17,8:9:true 12:9:true
 presentation,Sound::ReleaseSampleSet,src/sound/samples.cpp,?ReleaseSampleSet@Sound@@QAEXPAPAX@Z,19,19,10,9,,1:9:true
 presentation,Sound::RestoreMixerVolumes,src/sound/samples.cpp,?RestoreMixerVolumes@Sound@@QAEXXZ,13,4,8,2,2-6 8-11,1:9:true 3:25:false 3:25:true 7:9:true 7:27:false 7:27:true
 presentation,Sound::SetAuxVolume,src/sound/samples.cpp,?SetAuxVolume@Sound@@QAEHHH@Z,10,10,6,6,,
 presentation,Sound::SetMaxBuffers,src/sound/samples.cpp,?SetMaxBuffers@Sound@@QAEXH@Z,3,3,0,0,,
 presentation,Sound::SetWaveVolume,src/sound/samples.cpp,?SetWaveVolume@Sound@@QAEHH@Z,10,6,4,1,4-7,3:21:true 4:13:false 4:13:true
 presentation,Sound::Sound,src/sound/samples.cpp,??0Sound@@QAE@XZ,24,24,4,4,,
-presentation,Sound::StopAllBuffers,src/sound/samples.cpp,?StopAllBuffers@Sound@@QAEXXZ,13,9,4,3,6-9,5:13:true
-presentation,Sound::StopOldestBuffer,src/sound/samples.cpp,?StopOldestBuffer@Sound@@QAEXXZ,14,14,14,10,,2:17:false 3:13:false 3:32:false 7:32:false
+presentation,Sound::StopAllBuffers,src/sound/samples.cpp,?StopAllBuffers@Sound@@QAEXXZ,13,13,4,4,,
+presentation,Sound::StopOldestBuffer,src/sound/samples.cpp,?StopOldestBuffer@Sound@@QAEXXZ,14,14,14,11,,2:17:false 3:13:false 7:32:false
 presentation,Sound::StopStream,src/sound/samples.cpp,?StopStream@Sound@@QAEXXZ,13,8,4,3,7-11,6:9:true
 presentation,Sound::StreamSampleDelayed,src/sound/samples.cpp,?StreamSampleDelayed@Sound@@QAEHPBDHH@Z,6,6,0,0,,
 presentation,FindSound,src/sound/sound.cpp,?FindSound@@YGHPAD@Z,7,7,6,4,,1:21:false 2:13:false
@@ -3048,7 +3049,7 @@ seams,??$ForEachUnitInRange@V<lambda_1>@?0??Patrol@@YGHPAUUnit@@PAUOrder@@H@Z@@@
 seams,??$ForEachUnitInRange@V<lambda_1>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@@YGXPBUVec3@@HV<lambda_1>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@Z,src/seams/units_in_range.h,??$ForEachUnitInRange@V<lambda_1>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@@YGXPBUVec3@@HV<lambda_1>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@Z,12,11,4,3,10,7:13:false
 seams,??$ForEachUnitInRange@V<lambda_2>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@@YGXPBUVec3@@HV<lambda_2>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@Z,src/seams/units_in_range.h,??$ForEachUnitInRange@V<lambda_2>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@@YGXPBUVec3@@HV<lambda_2>@?0??UpdateSensorRadarAndCloak@@YGXXZ@@Z,12,11,4,3,10,7:13:false
 seams,NoticeBit,src/seams/units_world.cpp,?NoticeBit@@YGHH@Z,9,9,6,6,,
-seams,UnitsInbox,src/seams/units_world.cpp,?UnitsInbox@@YGXPBXI@Z,4,4,0,0,,
+seams,UnitsInbox,src/seams/units_world.cpp,?UnitsInbox@@YGXPBXI@Z,10,10,2,2,,
 seams,UnitsOnAiActivate,src/seams/units_world.cpp,?UnitsOnAiActivate@@YGXPBXI@Z,11,11,2,1,,1:9:true
 seams,UnitsOnAiSetStates,src/seams/units_world.cpp,?UnitsOnAiSetStates@@YGXPBXI@Z,11,11,2,1,,1:9:true
 seams,UnitsOnEconomyCloak,src/seams/units_world.cpp,?UnitsOnEconomyCloak@@YGXPBXI@Z,11,11,2,1,,1:9:true

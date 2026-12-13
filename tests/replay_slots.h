@@ -1108,6 +1108,16 @@ int __stdcall Imp_orders_GetOrderFlags(Unit* a0)
     return ParseResult<int>(r);
 }
 
+int __stdcall Imp_orders_MissionTypeFromName(const char* a0)
+{
+    ReplayText t;
+    StartImport(t, "orders.MissionTypeFromName");
+    Space(t);
+    t.AddString((const char*)a0);
+    const char* r = Enter(t);
+    return ParseResult<int>(r);
+}
+
 void __stdcall Imp_orders_RunOrders(Unit* a0)
 {
     ReplayText t;
@@ -5986,6 +5996,7 @@ void BindSeams()
         g_seams.orders = &g_import_orders;
         g_import_orders.GetOrderType = Imp_orders_GetOrderType;
         g_import_orders.GetOrderFlags = Imp_orders_GetOrderFlags;
+        g_import_orders.MissionTypeFromName = Imp_orders_MissionTypeFromName;
         g_import_orders.RunOrders = Imp_orders_RunOrders;
         g_import_orders.RunSecondaryOrders = Imp_orders_RunSecondaryOrders;
         g_seams.mission = &g_import_mission;
@@ -6281,6 +6292,7 @@ void BindSeams()
         g_seams.orders = &g_import_orders;
         g_import_orders.GetOrderType = Imp_orders_GetOrderType;
         g_import_orders.GetOrderFlags = Imp_orders_GetOrderFlags;
+        g_import_orders.MissionTypeFromName = Imp_orders_MissionTypeFromName;
         g_import_orders.RunOrders = Imp_orders_RunOrders;
         g_import_orders.RunSecondaryOrders = Imp_orders_RunSecondaryOrders;
         g_seams.scripts = &g_import_scripts;

@@ -1242,7 +1242,8 @@
         "orders": {
           "RunOrders": [["block"], "void"],
           "RunSecondaryOrders": [["block"], "void"],
-          "GetOrderFlags": [["block"], "int"]
+          "GetOrderFlags": [["block"], "int"],
+          "MissionTypeFromName": [["linear"], "int"]
         },
         "scripts": {
           "QueryScript": [["block", "linear", "linear", "linear", "linear", "linear"], "int"],
@@ -1269,7 +1270,10 @@
         },
         "files": {
           "LengthByName": [["linear"], "int"],
-          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"]
         },
         "economy": {
           "UpdateMetalExtraction": [["int"], "void"],

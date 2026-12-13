@@ -6354,6 +6354,15 @@ const char* __cdecl GlueImportOrdersGetOrderType(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportOrdersMissionTypeFromName(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("orders.MissionTypeFromName", 0);
+    const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
+    int result = g_seams.orders->MissionTypeFromName(name);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportOrdersRunOrders(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("orders.RunOrders", 0);
@@ -7153,6 +7162,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"network", "SendWeaponFireAt", "iii>", GlueImportNetworkSendWeaponFireAt},
     {"orders", "GetOrderFlags", "i>i", GlueImportOrdersGetOrderFlags},
     {"orders", "GetOrderType", "iiii>i", GlueImportOrdersGetOrderType},
+    {"orders", "MissionTypeFromName", "i>i", GlueImportOrdersMissionTypeFromName},
     {"orders", "RunOrders", "i>", GlueImportOrdersRunOrders},
     {"orders", "RunSecondaryOrders", "i>", GlueImportOrdersRunSecondaryOrders},
     {"pathfinding", "Cancel", "i>", GlueImportPathfindingCancel},
@@ -7410,7 +7420,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest f71a5db844ceb88f";
+const char kGlueManifestDigest[] = "bt-manifest-digest 116d01594059c846";
 
 const char* GlueManifestDigest()
 {

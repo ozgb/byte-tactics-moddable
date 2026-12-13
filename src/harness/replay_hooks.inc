@@ -1874,7 +1874,16 @@ int __stdcall RecOrdersMissionTypeFromName(const char* a0)
     if (scope.Open()) {
         ArgValue(s_call, "name", (const char*)a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i orders.MissionTypeFromName");
+        ImportValue(line, (const char*)a0);
+    }
     int result = s_inner_orders->MissionTypeFromName(a0);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
@@ -6594,6 +6603,8 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_ORDERS_GETORDERFLAGS)
             return true;
+        if (slot == RSL_ORDERS_MISSIONTYPEFROMNAME)
+            return true;
         if (slot == RSL_SCRIPTS_CREATEOBJECTSTATE)
             return true;
         if (slot == RSL_SCRIPTS_CREATEPLAYEROBJECTSTATE)
@@ -6991,7 +7002,7 @@ void HookSeams(const bool* on)
         s_rec_orders.GetOrderFlags = RecOrdersGetOrderFlags;
     if (on[SUB_ORDERS] || on[SUB_AI])
         s_rec_orders.GetOrderType = RecOrdersGetOrderType;
-    if (on[SUB_ORDERS])
+    if (on[SUB_ORDERS] || on[SUB_UNITS])
         s_rec_orders.MissionTypeFromName = RecOrdersMissionTypeFromName;
     if (on[SUB_ORDERS])
         s_rec_orders.RegisterAllOrderTypes = RecOrdersRegisterAllOrderTypes;

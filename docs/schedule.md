@@ -156,7 +156,7 @@ stream (`docs/core-gate.md`, rand), so a wrong count of draws shows only in the 
   record's name is cut to 32 characters and the text to 32 characters, and 256 entries at most): when an entry of the
   list has that name (names compared with case ignored, an entry with no name never equal), the record changes
   nothing; otherwise it adds an entry with the name and the file text. Then, for each weapon type in the order the
-  weapon files load (`LoadWeaponType`, `soundstart`, then `soundhit`, then `soundwater`, each of the three only when its
+  weapon files load (`soundstart`, then `soundhit`, then `soundwater`, each of the three only when its
   text is present, else the field is 65535), the number is the index of the first entry whose file text equals the
   weapon's text (case ignored, first 32 characters); when none does, the text is added as an entry with no name and
   its index is the new entry's, except that a list that already holds 255 entries gives 0 and adds nothing. A core that

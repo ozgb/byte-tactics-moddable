@@ -1680,3 +1680,12 @@ subsystem: the block it writes, its imports in order, its `Emit` payloads, its d
 region's bytes and never `LoadAlloc`'s addresses; a recording of the calls after the load is replayed against the
 module's own load (section 18.7, `docs/replay-format.md`, "A module's own load"). The `host` group's vectors judge `LoadAlloc`'s legal window, its size
 refusals and the seal on fixture modules (`docs/core-gate.md`, "host").
+
+**Which kit a module is judged at.** A module is judged at the kit tag its repository pins (`interfaces-v*`, with the
+`reference-traces-v*` tag paired with it, `docs/reference-traces.md`). From the first tag that carries a module's own
+load (the manifest entries of the parts with load slots, which list their load-slot exports, `LoadAlloc` and, to read a
+file, the `files` calls) an entry that lists load-slot exports refuses a module that has none, naming the missing export.
+A module whose own load is not written yet is not changed to fit: it stays pinned at the last tag before that, where
+it is judged `equal` today, and moves its pin to the first tag that carries its load when its own load part lands.
+The rule is a pin, not a code path of `check-module`: a module is judged against one kit, a check that
+accepted a module without its load exports would judge a different contract at the same tag.

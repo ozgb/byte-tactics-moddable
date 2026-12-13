@@ -1305,7 +1305,7 @@ The recordings route names the replay rules it judged under in `rules`:
 | `view` | `equal`, `differs` or `not_judged`: whether every judged scenario is also equal on the `view` row of each tick (absent with `refused`) |
 | `subsystem`, `suite` | the subsystem, and `tier` or `full` (with `scenarios`) |
 | `module` | `sha256` and `bytes` of the submitted file |
-| `kit` | `interfaces` and `reference_traces`: the newest `interfaces-v*` and `reference-traces-v*` tags |
+| `kit` | `interfaces` and `reference_traces`: the kit of the commit the gate runs from, found as the kit export finds it, never the newest tag of the repository: the `interfaces-v*` tag on that commit and the highest `reference-traces-v*` tag merged into it. A tag the commit lacks is `null`, and `reason` then says which |
 | `seconds` | wall time of the run |
 | `stage` | with `refused`: `check-module` or `load` (the game's start, step 3) |
 | `message` | with `refused`: with `check-module` the problems it found, with `load` a fixed sentence for the `reason` and `class`; no `scenarios` or `recordings` |

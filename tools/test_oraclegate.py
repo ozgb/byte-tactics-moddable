@@ -1025,5 +1025,65 @@ class OwnTablesFixture(unittest.TestCase):
         self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "WeaponFire#2.fire"), result)
 
 
+class KitVersion(unittest.TestCase):
+    def repo(self, tmp: str) -> Path:
+        root = Path(tmp)
+        for args in (["init", "-q"], ["config", "user.email", "t@example.com"], ["config", "user.name", "t"], ["config", "commit.gpgsign", "false"]):
+            subprocess.run(["git", "-C", tmp, *args], check=True, capture_output=True)
+        return root
+
+    def commit(self, root: Path, name: str) -> None:
+        (root / name).write_text(name)
+        subprocess.run(["git", "-C", str(root), "add", name], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", name], check=True, capture_output=True)
+
+    def tag(self, root: Path, *names: str) -> None:
+        for name in names:
+            subprocess.run(["git", "-C", str(root), "tag", name], check=True, capture_output=True)
+
+    def test_a_newer_tag_than_heads_is_not_taken(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.repo(tmp)
+            self.commit(root, "a")
+            self.tag(root, "interfaces-v205", "reference-traces-v105")
+            self.commit(root, "b")
+            self.tag(root, "interfaces-v206", "reference-traces-v106")
+            subprocess.run(["git", "-C", tmp, "checkout", "-q", "HEAD~1"], check=True, capture_output=True)
+            self.assertEqual(oraclegate.kit_version(root), {"interfaces": "interfaces-v205", "reference_traces": "reference-traces-v105"})
+
+    def test_the_traces_tag_is_the_highest_by_number_merged_into_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.repo(tmp)
+            self.commit(root, "a")
+            self.tag(root, "reference-traces-v9", "reference-traces-v10")
+            self.commit(root, "b")
+            self.tag(root, "interfaces-v7")
+            self.commit(root, "c")
+            self.tag(root, "reference-traces-v11")
+            subprocess.run(["git", "-C", tmp, "checkout", "-q", "HEAD~1"], check=True, capture_output=True)
+            self.assertEqual(oraclegate.kit_version(root), {"interfaces": "interfaces-v7", "reference_traces": "reference-traces-v10"})
+
+    def test_a_head_without_an_interfaces_tag_names_none_and_says_why(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.repo(tmp)
+            self.commit(root, "a")
+            self.tag(root, "interfaces-v1", "reference-traces-v1")
+            self.commit(root, "b")
+            self.assertEqual(oraclegate.kit_version(root), {"interfaces": None, "reference_traces": "reference-traces-v1", "reason": "no interfaces-v* tag on HEAD"})
+
+    def test_a_repository_without_tags_names_neither(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.repo(tmp)
+            self.commit(root, "a")
+            kit = oraclegate.kit_version(root)
+            self.assertEqual((kit["interfaces"], kit["reference_traces"]), (None, None))
+            self.assertIn("interfaces-v*", kit["reason"])
+            self.assertIn("reference-traces-v*", kit["reason"])
+
+    def test_a_directory_that_is_not_a_repository_names_neither(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"GIT_CEILING_DIRECTORIES": str(Path(tmp).parent)}):
+            self.assertEqual(oraclegate.kit_version(Path(tmp)), {"interfaces": None, "reference_traces": None, "reason": "git could not list the tags of HEAD"})
+
+
 if __name__ == "__main__":
     unittest.main()

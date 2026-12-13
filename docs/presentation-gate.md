@@ -277,6 +277,7 @@ What the host puts in the module's memory:
   from what the region holds; the frame input's `view` is that address, or 0 while no match is loaded. The region keeps the last view
   across a frame with no view.
 - **The presentation memory.** Nothing. The `presentation_memory` region of the manifest (`docs/module-abi.md`, section 2.1: 64 MiB above the view) is the module's alone: the host never writes or reads it, it holds zeros at the start, and the module allocates in it itself.
+- **The frame time.** `PresentationFrameInput.frameTime` (presentation 1.15) is 0 in every frame the host hosts: a recording holds no frame time, because a test-mode run's is 0 (3.1c's own frame time is 0 there, so no stored frame shows an arrow or edge scroll), and the host passes the 0 of the run the recording came from. Every recording stays as it is, and every frame of the gate is unchanged.
 - **The frame input.** `PresentationFrameInput`, then the `inputs`, `events`, `radar` and `poses` arrays, with each radar
   snapshot's bytes after the `radar` array, one after the other from the base of the scratch area (327680 bytes, `scratch` of the
   manifest). The scratch area is where the ABI already puts the copy of a slot's argument for the length of one call

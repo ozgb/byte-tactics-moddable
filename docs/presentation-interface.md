@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.14). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.15). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -20,9 +20,9 @@ that the core loads and calls. The host owns the rasteriser, the audio and the r
 - **Its state is its own.** What the module keeps between frames (the camera, the selection, the particles, the menus, the
   view random stream) lives in its own memory, outside the state block, and no trace row hashes it. A module that is loaded
   again with the same input produces the same frames: the view stream is drawn from `PresentationLoad.viewSeed` and from
-  nothing else (the explosions' shadow pictures are drawn from `PresentationLoad.crtSeed`), and the module reads no clock (the frame time is `steps`).
+  nothing else (the explosions' shadow pictures are drawn from `PresentationLoad.crtSeed`), and the module reads no clock (the frame time is `frameTime`, the ticks run are `steps`).
 - **A frame is a function** of the view at the end of the frame's last tick, the sim events and the raw input since the last
-  frame, and the frame time in steps (`docs/display-log.md`, "Frames"). Its result is the display list, the sounds it asks
+  frame, and the frame time, `frameTime` (section 2), with the steps (`docs/display-log.md`, "Frames"). Its result is the display list, the sounds it asks
   for, the commands it sends and the interface calls it makes (the UI log's records, a pause request, a console line), and
   nothing else.
 
@@ -61,6 +61,7 @@ The input of a frame:
 | `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
+| `frameTime` | since 1.15: the frame time, the clock units (1/30 s) since the frame before. It is 0 in every test-mode frame, the stored recordings' included (3.1c's frame time is 0 there), and a live host passes the clock units since its last `Frame` call: 1 at 30 Hz. The module scrolls the camera on arrow and edge input by `min(scrollSpeed * frameTime, 128)` pixels a pass, so a test-mode run shows no scroll and a live pass at 30 Hz scrolls `scrollSpeed` pixels. It is not `steps`, the game ticks run. | `docs/ui-log.md`, "The scroll snapshot" |
 
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the

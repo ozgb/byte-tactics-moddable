@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 14
+#define PRESENTATION_VERSION_MINOR 15
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -246,7 +246,7 @@ struct PresentationFrameInput {
     int frame;
     // The tick counter when the frame is drawn, 0 before the first tick.
     int tick;
-    // The game ticks run since the frame before, the frame time; the stepped animations, the particles and the camera advance by this many steps.
+    // The game ticks run since the frame before; the stepped animations and the particles advance by this many steps.
     int steps;
     // The number of input events.
     int inputCount;
@@ -268,6 +268,8 @@ struct PresentationFrameInput {
     int poseCount;
     // The poses the ticks since the last frame left, at most one for each unit and tick, in tick order and then unit order; read-only.
     const PresentationPose* poses;
+    // The clock units (1/30 s) since the frame before: 0 in every test-mode frame, 1 for a live frame at 30 Hz; the camera scrolls by min(scrollSpeed * frameTime, 128) pixels a pass on arrow and edge input.
+    int frameTime;
 };
 
 // How a model is drawn from its kept picture (the cache field of the display log's model item).

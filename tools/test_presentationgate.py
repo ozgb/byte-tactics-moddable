@@ -393,6 +393,24 @@ class LeftOut(unittest.TestCase):
         self.assertIsNone(self.judged(stored, stored.scopes, stored.sound or ""))
         self.assertIsInstance(self.judged(stored, self.scopes([(0, 0), (0, 0)]), self.sound()), gate.Difference)
 
+    def test_the_stamps_of_a_log_are_aligned_by_the_frames_alone(self) -> None:
+        frames = {0, 3, 6}
+        self.assertEqual(gate.align_stamps_at("bt-sound 1\n4 play A\n", "bt-sound 1\n6 play A\n", frames, carried=True),
+                         "bt-sound 1\n6 play A\n")
+        self.assertEqual(gate.align_stamps_at("bt-sound 1\n4 play A\n", "bt-sound 1\n6 play A\n", frames), "bt-sound 1\n4 play A\n")
+        self.assertEqual(gate.align_stamps_at("bt-sound 1\n3 play A\n", "bt-sound 1\n3 play B\n", frames, carried=True),
+                         "bt-sound 1\n3 play A\n")
+        huge = "bt-sound 1\n" + "1" * 5000 + " play A\n"
+        self.assertEqual(gate.align_stamps_at("bt-sound 1\n3 play A\n", huge, frames, carried=True), "bt-sound 1\n3 play A\n")
+        self.assertEqual(gate.stamp_of("12"), 12)
+        self.assertIsNone(gate.stamp_of("1" * 19))
+        self.assertIsNone(gate.stamp_of("play"))
+
+    def test_a_note_names_what_was_left_out(self) -> None:
+        self.assertEqual(gate.left_out_note({"tail": 0, "qbuild": 0, "harness": 0}), "")
+        self.assertEqual(gate.left_out_note({"tail": 1, "qbuild": 2, "harness": 0}),
+                         "1 tail request left out, 2 scripted qbuild requests left out")
+
     def test_every_stored_scenario_is_equal_with_itself_but_for_the_tail(self) -> None:
         for name in ("orders-factory", "orders-air", "units-transport", "frontend-skirmish", "console-iwin"):
             stored = gate.load_stored(name)

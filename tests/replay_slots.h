@@ -119,33 +119,6 @@ int __stdcall Imp_files_BankGetInteger(HapiBank* a0, const char* a1, int a2)
     return ParseResult<int>(r);
 }
 
-int __stdcall Imp_files_LengthByName(const char* a0)
-{
-    ReplayText t;
-    StartImport(t, "files.LengthByName");
-    Space(t);
-    t.AddString((const char*)a0);
-    const char* r = Enter(t);
-    return ParseResult<int>(r);
-}
-
-void* __stdcall Imp_files_ReadAt(const char* a0, void* a1, int a2, unsigned int a3)
-{
-    ReplayText t;
-    StartImport(t, "files.ReadAt");
-    Space(t);
-    t.AddString((const char*)a0);
-    Space(t);
-    t.Add("?");
-    Space(t);
-    ReplayValue(t, a2);
-    Space(t);
-    ReplayValue(t, a3);
-    const char* r = Enter(t);
-    (void)r;
-    return (void*)0;
-}
-
 unsigned int __stdcall Imp_econworld_Tick()
 {
     ReplayText t;
@@ -5855,8 +5828,6 @@ void BindSeams()
     g_import_files.BankOpenAccount = Imp_files_BankOpenAccount;
     g_import_files.BankSetInteger = Imp_files_BankSetInteger;
     g_import_files.BankGetInteger = Imp_files_BankGetInteger;
-    g_import_files.LengthByName = Imp_files_LengthByName;
-    g_import_files.ReadAt = Imp_files_ReadAt;
     g_import_econworld.Tick = Imp_econworld_Tick;
     g_import_econworld.Difficulty = Imp_econworld_Difficulty;
     g_import_econworld.SharingEnabled = Imp_econworld_SharingEnabled;

@@ -68455,11 +68455,6 @@ address,function,file,kind,target
 ,RecFilesLength,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecFilesLength,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)(FileHandle *) __attribute__((stdcall)) [FilesSeam::Length]
 ,RecFilesLengthByName,src/harness/replay_hooks.inc,call,ArgValue
-,RecFilesLengthByName,src/harness/replay_hooks.inc,call,FinishImport
-,RecFilesLengthByName,src/harness/replay_hooks.inc,call,ImportResult
-,RecFilesLengthByName,src/harness/replay_hooks.inc,call,ImportValue
-,RecFilesLengthByName,src/harness/replay_hooks.inc,call,ReplayText::Add
-,RecFilesLengthByName,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecFilesLengthByName,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFilesLengthByName,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFilesLengthByName,src/harness/replay_hooks.inc,field_read,FilesSeam::LengthByName
@@ -68576,12 +68571,6 @@ address,function,file,kind,target
 ,RecFilesRead,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(FileHandle *, void *, int) __attribute__((stdcall)) [FilesSeam::Read]"
 ,RecFilesReadAt,src/harness/replay_hooks.inc,call,ArgPending
 ,RecFilesReadAt,src/harness/replay_hooks.inc,call,ArgValue
-,RecFilesReadAt,src/harness/replay_hooks.inc,call,FinishImport
-,RecFilesReadAt,src/harness/replay_hooks.inc,call,ImportPending
-,RecFilesReadAt,src/harness/replay_hooks.inc,call,ImportResultPending
-,RecFilesReadAt,src/harness/replay_hooks.inc,call,ImportValue
-,RecFilesReadAt,src/harness/replay_hooks.inc,call,ReplayText::Add
-,RecFilesReadAt,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecFilesReadAt,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFilesReadAt,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecFilesReadAt,src/harness/replay_hooks.inc,field_read,FilesSeam::ReadAt

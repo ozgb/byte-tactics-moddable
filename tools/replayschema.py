@@ -2554,6 +2554,12 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                     subsystems[sub]["import_fields_list"] = list(names)
         elif "import_fields" in spec:
             errors.append("%s: import_fields names the fields of the import lines, and the subsystem has no import_objects" % sub)
+        if "module_imports" in spec:
+            names = spec["module_imports"]
+            if not isinstance(names, list) or not names or not all(isinstance(n, str) and n.count(".") == 1 for n in names):
+                errors.append("%s: module_imports lists the imports (`group.name`) that a module makes and the game does not, which no recording carries" % sub)
+            else:
+                errors += ["%s: module_imports names %s, which it imports through the seam already" % (sub, n) for n in names if n in spec.get("imports", [])]
         if "fresh_allocations" in spec:
             if not isinstance(spec["fresh_allocations"], str) or not spec["fresh_allocations"]:
                 errors.append("%s: fresh_allocations needs a reason" % sub)

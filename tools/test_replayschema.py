@@ -3124,6 +3124,15 @@ class ElementForms(unittest.TestCase):
         ann["subsystems"]["ai"]["fresh_allocations"] = "a reason"
         self.has(ann, "ai: fresh_allocations names the blocks of the import lines, and the subsystem has no import_objects")
 
+    def test_module_imports_name_calls_a_module_makes_and_no_seam_import_repeats(self):
+        for value in ([], "files.ReadAt", ["ReadAt"], [1]):
+            ann = annotations()
+            ann["subsystems"]["weapons"]["module_imports"] = value
+            self.has(ann, "weapons: module_imports lists the imports")
+        ann = annotations()
+        ann["subsystems"]["weapons"]["module_imports"] = ["los_radar.GetMapCell"]
+        self.has(ann, "weapons: module_imports names los_radar.GetMapCell, which it imports through the seam already")
+
     def test_an_embedded_polymorphic_kind_has_a_vtable_and_a_site(self):
         files, errors, _ = self.generated()
         self.assertEqual(errors, [])

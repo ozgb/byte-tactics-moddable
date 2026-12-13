@@ -351,7 +351,8 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
             groups[group].append(name)
 
     wanted = set()
-    for item in schema.header(subsystem).get("imports", []):
+    own = schema.data["annotations"]["subsystems"].get(subsystem, {}).get("module_imports", [])
+    for item in list(schema.header(subsystem).get("imports", [])) + [n for n in own if n not in schema.header(subsystem).get("imports", [])]:
         group, name = item.split(".")
         if group == "files" and name in BANK_SERVICES:
             wanted.add(BANK_SERVICES[name])

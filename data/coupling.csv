@@ -1745,7 +1745,8 @@ harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
-harness,game,call,LoadNativeIfLoadData,10
+harness,game,call,LoadNativeIfLoadData,9
+harness,game,call,LoadNativeIfRegion,3
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -2069,7 +2070,7 @@ harness,platform,call,host_thread_id,5
 harness,platform,call,host_time_counter,1
 harness,platform,call,host_wall_seconds,1
 harness,platform,call,operator delete,3
-harness,platform,call,operator new,8
+harness,platform,call,operator new,10
 harness,platform,call,operator==,2
 harness,platform,shared_write,AiSeam::Apply,3
 harness,platform,shared_write,AiSeam::UpdatePlayerAI,4
@@ -2111,7 +2112,7 @@ harness,platform,shared_write,FilesSeam::Close,3
 harness,platform,shared_write,FilesSeam::FindFirst,1
 harness,platform,shared_write,FilesSeam::FindNext,1
 harness,platform,shared_write,FilesSeam::Length,1
-harness,platform,shared_write,FilesSeam::LengthByName,1
+harness,platform,shared_write,FilesSeam::LengthByName,2
 harness,platform,shared_write,FilesSeam::MatchWildcard,1
 harness,platform,shared_write,FilesSeam::OpenRead,1
 harness,platform,shared_write,FilesSeam::Read,1
@@ -2236,7 +2237,7 @@ harness,platform,shared_write,ScriptsSeam::SetObjectState,4
 harness,platform,shared_write,Seams::ai,7
 harness,platform,shared_write,Seams::economy,4
 harness,platform,shared_write,Seams::features,6
-harness,platform,shared_write,Seams::files,14
+harness,platform,shared_write,Seams::files,16
 harness,platform,shared_write,Seams::los_radar,17
 harness,platform,shared_write,Seams::map,8
 harness,platform,shared_write,Seams::mission,5
@@ -7069,7 +7070,7 @@ seams,platform,shared_write,FilesSeam::Close,3
 seams,platform,shared_write,FilesSeam::FindFirst,1
 seams,platform,shared_write,FilesSeam::FindNext,1
 seams,platform,shared_write,FilesSeam::Length,1
-seams,platform,shared_write,FilesSeam::LengthByName,1
+seams,platform,shared_write,FilesSeam::LengthByName,2
 seams,platform,shared_write,FilesSeam::MatchWildcard,1
 seams,platform,shared_write,FilesSeam::OpenRead,1
 seams,platform,shared_write,FilesSeam::Read,1
@@ -7179,7 +7180,7 @@ seams,platform,shared_write,ScriptsSeam::StartScriptWithArgsByIndex,3
 seams,platform,shared_write,Seams::ai,7
 seams,platform,shared_write,Seams::economy,4
 seams,platform,shared_write,Seams::features,6
-seams,platform,shared_write,Seams::files,14
+seams,platform,shared_write,Seams::files,16
 seams,platform,shared_write,Seams::los_radar,17
 seams,platform,shared_write,Seams::map,8
 seams,platform,shared_write,Seams::mission,5

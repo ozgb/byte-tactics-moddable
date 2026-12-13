@@ -551,6 +551,36 @@ void* __cdecl LoadNativeIfLoadData(unsigned address)
     return m == nullptr ? (void*)address : (void*)(m->native + (address - m->linear));
 }
 
+void* __cdecl LoadNativeIfRegion(unsigned address)
+{
+    if (s_region == nullptr || address < s_base || address - s_base >= s_size)
+        return nullptr;
+    Locked locked;
+    unsigned offset = address - s_base;
+    for (unsigned i = s_allocationCount; i > 0; i--) {
+        const Allocation& a = s_allocations[i - 1];
+        if (offset >= a.offset)
+            return offset - a.offset < a.size ? s_region + offset : nullptr;
+    }
+    return nullptr;
+}
+
+unsigned __cdecl LoadDataAllocationCount(void)
+{
+    Locked locked;
+    return s_allocationCount;
+}
+
+int __cdecl LoadDataAllocationAt(unsigned index, unsigned* address, unsigned* size)
+{
+    Locked locked;
+    if (index >= s_allocationCount)
+        return 0;
+    *address = s_base + s_allocations[index].offset;
+    *size = s_allocations[index].size;
+    return 1;
+}
+
 void __cdecl LoadDataCheck(unsigned tick)
 {
     if (s_region == nullptr)

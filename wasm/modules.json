@@ -590,6 +590,7 @@
         "network": 2,
         "scripts": 4,
         "weapons": 4,
+        "files": 3,
         "services": 4
       },
       "fuel_budget": 7797520,
@@ -644,6 +645,10 @@
         "weapons": {
           "FindWeaponByName": [["linear"], "block"]
         },
+        "files": {
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+        },
         "services": {
           "GameRand": [["int"], "int"],
           "RandomInt": [["int"], "int"],
@@ -658,6 +663,7 @@
           "TdfRecord_GetFieldString": [["handle", "linear", "linear", "int", "linear"], "int"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimRealloc": [["linear", "int"], "linear"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "InitGafSequence": [["linear", "linear", "int"], "void"],
           "StepGafSequence": [["linear"], "int"],
@@ -802,6 +808,7 @@
         "mission": 2,
         "network": 2,
         "scripts": 4,
+        "files": 3,
         "targeting": 4,
         "economy": 5,
         "services": 4
@@ -859,6 +866,10 @@
           "GetPiecePosition": [["block", "int", "linear"], "void"],
           "GetAimFromPosition": [["linear", "linear", "int"], "void"]
         },
+        "files": {
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+        },
         "targeting": {
           "GetWeaponTargetUnit": [["block", "int"], "block"],
           "GetWeaponTargetPos": [["block", "linear", "int"], "int"]
@@ -871,6 +882,7 @@
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetGafFrame": [["linear", "int"], "linear"],
           "InitGafSequence": [["linear", "linear", "int"], "void"],
@@ -937,6 +949,7 @@
         "network": 2,
         "map": 9,
         "mission": 2,
+        "files": 3,
         "services": 4
       },
       "fuel_budget": 10123370,
@@ -989,6 +1002,10 @@
           "GetNameSlot": [["int"], "linear"],
           "GetMissionParams": [["linear"], "void"]
         },
+        "files": {
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+        },
         "services": {
           "FatalError": [["linear"], "void"],
           "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
@@ -1002,6 +1019,7 @@
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "SimCaptureAlloc": [["int", "linear"], "linear"],
           "GetGafFrame": [["linear", "int"], "linear"],
@@ -1122,6 +1140,7 @@
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }
@@ -1142,6 +1161,7 @@
         "movement": 5,
         "weapons": 4,
         "features": 5,
+        "files": 3,
         "economy": 5,
         "services": 4
       },
@@ -1235,6 +1255,10 @@
           "FindOrLoadFeatureType": [["linear"], "int"],
           "Place": [["linear"], "int"]
         },
+        "files": {
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+        },
         "economy": {
           "UpdateMetalExtraction": [["int"], "void"],
           "RequestGranted": [["int", "int"], "int"]
@@ -1244,6 +1268,7 @@
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "GetSlotDpid": [["int"], "int"],
           "FindSlotByDpid": [["int"], "int"],
@@ -1348,6 +1373,7 @@
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "SchedPassDeliver": [["int"], "void"],
           "Emit": [["linear", "int"], "void"]
@@ -1415,6 +1441,7 @@
         "scripts": 4,
         "map": 9,
         "los_radar": 5,
+        "files": 3,
         "services": 4
       },
       "fuel_budget": 2611040,
@@ -1460,12 +1487,17 @@
         "los_radar": {
           "IsUnitVisibleToPlayer": [["block", "block"], "int"]
         },
+        "files": {
+          "LengthByName": [["linear"], "int"],
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+        },
         "services": {
           "RandomInt": [["int"], "int"],
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
           "SimRealloc": [["linear", "int"], "linear"],
+          "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
         }

@@ -44,6 +44,15 @@ unsigned ParseHex8(const char* p)
     return v;
 }
 
+const void* LoadNativeAny(unsigned address)
+{
+    const void* mapped = LoadNativeIfLoadData(address);
+    if (mapped != (const void*)(size_t)address)
+        return mapped;
+    const void* region = LoadNativeIfRegion(address);
+    return region != nullptr ? region : mapped;
+}
+
 unsigned char* BlockAt(unsigned offset)
 {
     return offset == 0 ? nullptr : (unsigned char*)SimBlockBase() + offset;
@@ -55,7 +64,7 @@ unsigned FactorValue(const ReplayFactor& f, const void* object)
         return f.offset;
     const unsigned char* at = (const unsigned char*)object + f.offset;
     if (f.through) {
-        const unsigned char* data = (const unsigned char*)LoadNativeIfLoadData(*(const unsigned*)((const unsigned char*)object + f.hop));
+        const unsigned char* data = (const unsigned char*)LoadNativeAny(*(const unsigned*)((const unsigned char*)object + f.hop));
         if (data == nullptr)
             return 0;
         at = data + f.offset;
@@ -125,7 +134,7 @@ void NoteLoadText(unsigned char* text, unsigned size)
 void AddCString(ReplayText& out, bool ref, const unsigned char* slot, bool load = false)
 {
     if (load)
-        out.AddString((const char*)LoadNativeIfLoadData(*(const unsigned*)slot));
+        out.AddString((const char*)LoadNativeAny(*(const unsigned*)slot));
     else
         out.AddString(ref ? (const char*)BlockAt(*(const unsigned*)slot) : *(const char* const*)slot);
 }
@@ -1072,6 +1081,17 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         ReplayAddWeapon(t, p);
         return;
     }
+    if (ReplayLoadSideKind(kind) && LoadNativeIfRegion((unsigned)(size_t)p) != nullptr) {
+        unsigned named = assign ? table.Name(kind, p) : table.Find(kind, p);
+        t.Add(kReplayObjectKinds[kind].name);
+        if (named == 0) {
+            t.Add("#?");
+            return;
+        }
+        t.AddChar('#');
+        t.AddUnsigned(kReplayObjectKinds[kind].table == RT_ORDER ? named : named - 1);
+        return;
+    }
     unsigned actual = ReplayConcreteKind(kind, p);
     if (actual == kReplayObjectKindCount) {
         t.Add(kReplayObjectKinds[kind].name);
@@ -1597,7 +1617,7 @@ bool ReplayRestoreObjectField(const ReplayObjectField& f, void* object, const ch
         const void* target = ReplayParseLoad(f.target, value, &found);
         if (!found)
             return false;
-        *(const void**)at = f.target == RL_MODEL || f.target == RL_COB ? (const void*)LoadAddressIfLoadData(target) : target;
+        *(const void**)at = (f.target == RL_MODEL || f.target == RL_COB) && !ReplayLoadOwned(f.target, target) ? (const void*)LoadAddressIfLoadData(target) : target;
         break;
     }
     case RK_CBREF:
@@ -3544,6 +3564,41 @@ struct LoadEntry {
 
 typedef std::map<unsigned long long, LoadEntry*> LoadKeyMap;
 
+struct OwnRange {
+    unsigned base;
+    unsigned size;
+    unsigned short load;
+    unsigned short kind;
+    unsigned index;
+};
+
+std::vector<OwnRange>* s_ownRangesAt;
+std::map<unsigned long long, unsigned>* s_ownRootsAt;
+
+std::vector<OwnRange>& OwnRanges()
+{
+    if (s_ownRangesAt == nullptr)
+        s_ownRangesAt = new std::vector<OwnRange>;
+    return *s_ownRangesAt;
+}
+
+std::map<unsigned long long, unsigned>& OwnRoots()
+{
+    if (s_ownRootsAt == nullptr)
+        s_ownRootsAt = new std::map<unsigned long long, unsigned>;
+    return *s_ownRootsAt;
+}
+
+const OwnRange* OwnContaining(unsigned load, unsigned address)
+{
+    const std::vector<OwnRange>& ranges = OwnRanges();
+    for (size_t i = 0; i < ranges.size(); i++) {
+        if (ranges[i].load == load && address - ranges[i].base < ranges[i].size)
+            return &ranges[i];
+    }
+    return nullptr;
+}
+
 std::vector<LoadEntry*>* s_loadEntriesAt;
 LoadKeyMap* s_loadKeysAt;
 
@@ -3760,6 +3815,22 @@ void ReplayLoadsReset()
         delete LoadEntries()[i];
     LoadEntries().clear();
     LoadKeys().clear();
+    OwnRanges().clear();
+    OwnRoots().clear();
+}
+
+void ReplayLoadOwn(unsigned load, unsigned kind, unsigned index, unsigned root, const unsigned* ranges, unsigned count)
+{
+    OwnRoots()[LoadKey(load, kind, index)] = root;
+    for (unsigned i = 0; i < count; i++) {
+        OwnRange r = { ranges[i * 2], ranges[i * 2 + 1], (unsigned short)load, (unsigned short)kind, index };
+        OwnRanges().push_back(r);
+    }
+}
+
+bool ReplayLoadOwned(unsigned load, const void* p)
+{
+    return p != nullptr && OwnContaining(load, (unsigned)(size_t)p) != nullptr;
 }
 
 void ReplayLoadNote(unsigned load, const char* name, const void* data, unsigned size)
@@ -3797,6 +3868,17 @@ bool ReplayAddLoadName(ReplayText& t, ReplayObjectTable& table, unsigned load, c
 {
     if (p == nullptr) {
         t.Add("null");
+        return true;
+    }
+    const OwnRange* own = OwnContaining(load, (unsigned)(size_t)p);
+    if (own != nullptr) {
+        t.Add(kReplayObjectKinds[own->kind].name);
+        t.AddChar('#');
+        t.AddUnsigned(own->index);
+        return true;
+    }
+    if (LoadNativeIfRegion((unsigned)(size_t)p) != nullptr) {
+        t.Add("?load");
         return true;
     }
     LoadEntry* e = LoadContaining(p);
@@ -3871,6 +3953,11 @@ const void* ReplayParseLoad(unsigned load, const char* text, bool* found)
         offset = strtoul(end + 1, &end, 10);
     if (*end != '\0')
         return nullptr;
+    std::map<unsigned long long, unsigned>::const_iterator own = OwnRoots().find(LoadKey(load, (unsigned)kind, (unsigned)index));
+    if (own != OwnRoots().end()) {
+        *found = true;
+        return (const void*)(size_t)(own->second + offset);
+    }
     LoadKeyMap::const_iterator at = LoadKeys().find(LoadKey(load, (unsigned)kind, (unsigned)index));
     if (at == LoadKeys().end() || offset >= at->second->size)
         return nullptr;

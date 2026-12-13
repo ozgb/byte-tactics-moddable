@@ -3911,7 +3911,16 @@ int __stdcall RecFilesLengthByName(const char* a0)
     if (scope.Open()) {
         ArgValue(s_call, "name", (const char*)a0);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i files.LengthByName");
+        ImportValue(line, (const char*)a0);
+    }
     int result = s_inner_files->LengthByName(a0);
+    if (scope.Import()) {
+        ImportResult(line, result);
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
         ArgValue(s_tail, "result", result, "o");
     }
@@ -3928,7 +3937,19 @@ void* __stdcall RecFilesReadAt(const char* a0, void* a1, int a2, unsigned int a3
         ArgValue(s_call, "pos", a2);
         ArgValue(s_call, "size", a3);
     }
+    ReplayText line;
+    if (scope.Import()) {
+        line.Add("  i files.ReadAt");
+        ImportValue(line, (const char*)a0);
+        ImportPending(line);
+        ImportValue(line, a2);
+        ImportValue(line, a3);
+    }
     void* result = s_inner_files->ReadAt(a0, a1, a2, a3);
+    if (scope.Import()) {
+        ImportResultPending(line);
+        FinishImport(line, roots);
+    }
     if (scope.Open()) {
     }
     return result;
@@ -6325,6 +6346,10 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_WEAPONS_FINDWEAPONBYNAME)
             return true;
+        if (slot == RSL_FILES_LENGTHBYNAME)
+            return true;
+        if (slot == RSL_FILES_READAT)
+            return true;
         return false;
     case SUB_AI:
         if (slot == RSL_ORDERS_GETORDERTYPE)
@@ -6419,6 +6444,10 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_SCRIPTS_QUERYSCRIPT)
             return true;
+        if (slot == RSL_FILES_LENGTHBYNAME)
+            return true;
+        if (slot == RSL_FILES_READAT)
+            return true;
         return false;
     case SUB_TARGETING:
         if (slot == RSL_LOS_RADAR_GETVISIBLEENEMIESINRADIUS)
@@ -6450,6 +6479,10 @@ bool IsImportOf(unsigned owner, unsigned slot)
         if (slot == RSL_FEATURES_PLACEMISSIONFEATURES)
             return true;
         if (slot == RSL_FEATURES_STAMPFEATUREMETAL)
+            return true;
+        if (slot == RSL_FILES_LENGTHBYNAME)
+            return true;
+        if (slot == RSL_FILES_READAT)
             return true;
         return false;
     case SUB_ORDERS:
@@ -6603,6 +6636,10 @@ bool IsImportOf(unsigned owner, unsigned slot)
             return true;
         if (slot == RSL_FEATURES_FINDORLOADFEATURETYPE)
             return true;
+        if (slot == RSL_FILES_LENGTHBYNAME)
+            return true;
+        if (slot == RSL_FILES_READAT)
+            return true;
         return false;
     case SUB_PLAYERS:
         if (slot == RSL_MISSION_GETGAMETYPE)
@@ -6678,6 +6715,10 @@ bool IsImportOf(unsigned owner, unsigned slot)
         if (slot == RSL_MAP_GETGROUNDHEIGHT)
             return true;
         if (slot == RSL_LOS_RADAR_ISUNITVISIBLETOPLAYER)
+            return true;
+        if (slot == RSL_FILES_LENGTHBYNAME)
+            return true;
+        if (slot == RSL_FILES_READAT)
             return true;
         return false;
     case SUB_MOVEMENT:
@@ -7176,9 +7217,9 @@ void HookSeams(const bool* on)
         s_rec_files.Write = RecFilesWrite;
     if (on[SUB_FILES])
         s_rec_files.Length = RecFilesLength;
-    if (on[SUB_FILES])
+    if (on[SUB_FILES] || on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_UNITS] || on[SUB_SCRIPTS])
         s_rec_files.LengthByName = RecFilesLengthByName;
-    if (on[SUB_FILES])
+    if (on[SUB_FILES] || on[SUB_FEATURES] || on[SUB_WEAPONS] || on[SUB_LOS_RADAR] || on[SUB_UNITS] || on[SUB_SCRIPTS])
         s_rec_files.ReadAt = RecFilesReadAt;
     if (on[SUB_FILES])
         s_rec_files.Load = RecFilesLoad;

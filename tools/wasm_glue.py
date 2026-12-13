@@ -183,8 +183,15 @@ class Schema:
         return None
 
     def services(self, subsystem):
-        names = self.data["annotations"]["subsystems"].get(subsystem, {}).get("services") or []
+        names = list(self.data["annotations"]["subsystems"].get(subsystem, {}).get("services") or [])
+        if self.has_load(subsystem):
+            names.append("LoadAlloc")
         return names
+
+    def has_load(self, subsystem):
+        """Whether the subsystem has a load slot: its module allocates what it keeps through LoadAlloc."""
+        slots = self.data["annotations"]["subsystems"].get(subsystem, {}).get("slots", {})
+        return any(note.get("load") for note in slots.values())
 
 
 RECORD_POINTERS = None
@@ -253,6 +260,9 @@ def import_group(subsystem):
     return subsystem
 
 
+FILE_BUFFERS = {("files", "ReadAt"): "buffer"}
+
+
 class Slot:
     def __init__(self, subsystem, name, conv, ret, params, schema):
         self.subsystem, self.name, self.conv, self.ret, self.params = subsystem, name, conv, ret, params
@@ -269,6 +279,9 @@ class Slot:
                 spec = {"mode": "load", "load": "model"}
             self.specs.append(spec)
         self.result = result or {}
+        if (subsystem, name) in FILE_BUFFERS:
+            self.specs = [{"mode": "text"} if pname == FILE_BUFFERS[(subsystem, name)] else s for (_, pname), s in zip(params, self.specs)]
+            self.result = {"mode": "text"}
 
     def signature(self, imported=False):
         specs = [dict(s, **s.get("import", {})) if imported else s for s in self.specs]

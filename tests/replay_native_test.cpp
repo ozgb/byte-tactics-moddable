@@ -3384,11 +3384,21 @@ struct LoadFileBytes {
 
 std::vector<LoadFileBytes*> g_loadFiles;
 
+struct LoadHolder {
+    unsigned load;
+    unsigned kind;
+    unsigned index;
+    char name[260];
+};
+
+std::vector<LoadHolder> g_loadHolders;
+
 void ForgetLoads()
 {
     for (size_t i = 0; i < g_loadFiles.size(); i++)
         delete g_loadFiles[i];
     g_loadFiles.clear();
+    g_loadHolders.clear();
     ReplayLoadsReset();
 }
 
@@ -3404,7 +3414,21 @@ const LoadFileBytes* FindLoadFile(const char* name)
 int __stdcall LoadFileLength(const char* name)
 {
     const LoadFileBytes* f = FindLoadFile(name);
+    if (f == nullptr && ReplayGameDirActive())
+        return ReplayGameDirFiles()->LengthByName(name);
     return f == nullptr ? 0 : (int)f->bytes.size();
+}
+
+void* __stdcall LoadFileReadAt(const char* name, void* buffer, int pos, unsigned int size)
+{
+    const LoadFileBytes* f = FindLoadFile(name);
+    if (f == nullptr)
+        return ReplayGameDirActive() ? ReplayGameDirFiles()->ReadAt(name, buffer, pos, size) : nullptr;
+    if (pos < 0 || (size_t)pos + size > f->bytes.size())
+        return nullptr;
+    if (size != 0)
+        memcpy(buffer, &f->bytes[(size_t)pos], size);
+    return buffer;
 }
 
 void* __stdcall LoadFileBuffer(const char* name, int* size)
@@ -3441,6 +3465,7 @@ void BindLoadFiles()
 {
     g_import_files.Load = LoadFileBuffer;
     g_import_files.LengthByName = LoadFileLength;
+    g_import_files.ReadAt = LoadFileReadAt;
 }
 
 void ClearFaceBits(PieceFrame* face, unsigned, void*)
@@ -3657,6 +3682,9 @@ void LoadInputs(const char* file, int end)
             binds.push_back(b);
         }
         g_loadFiles.push_back(f);
+        LoadHolder holder = { load, (unsigned)kind, index, "" };
+        strcpy(holder.name, f->name);
+        g_loadHolders.push_back(holder);
         g_list.valid = false;
         g_loading = true;
         void* base = LoadByKind(load, f->name);
@@ -3998,6 +4026,21 @@ bool RestoreRunLine(const char* name, const char* values, const char* file, cons
 
 std::vector<void*> g_blobSeen;
 
+void BindModuleTable(const ReplayObjectField& f, const void* object, const char* known)
+{
+    unsigned raw = *(const unsigned*)((const unsigned char*)object + f.offset);
+    const char* kindName = kReplayObjectKinds[f.target].name;
+    size_t length = strlen(kindName);
+    if (known == nullptr || raw == 0 || LoadNativeIfRegion(raw) == nullptr || LoadNativeIfLoadData(raw) != (void*)(size_t)raw
+        || strncmp(known, kindName, length) != 0 || known[length] != '#' || kReplayObjectKinds[f.target].table != RT_ORDER)
+        return;
+    char* end;
+    unsigned long ordinal = strtoul(known + length + 1, &end, 10);
+    void* p = (void*)(size_t)raw;
+    if (*end == '\0' && end != known + length + 1 && ordinal != 0 && g_objects.Find(f.target, p) == 0 && g_objects.Pointer(f.target, (unsigned)ordinal) == nullptr)
+        g_objects.Bind(f.target, (unsigned)ordinal, p);
+}
+
 void CompareObject(const ReplayReach* reach, unsigned at, unsigned kind, void* object, const unsigned short* set, unsigned count, ReplayText& key, ReplayText& value)
 {
     for (unsigned i = 0; i < count; i++) {
@@ -4030,6 +4073,8 @@ void CompareObject(const ReplayReach* reach, unsigned at, unsigned kind, void* o
             g_blobSeen.push_back(target);
             lookup = bytes.Data();
         }
+        if (ReplayWasmActive() && f.kind == RK_PTR && ReplayLoadSideKind(f.target))
+            BindModuleTable(f, object, g_known.Get(lookup));
         ReplayFormatObjectField(f, object, g_objects, false, value);
         HashText(value.Data());
         const char* known = g_known.Get(lookup);
@@ -4037,7 +4082,7 @@ void CompareObject(const ReplayReach* reach, unsigned at, unsigned kind, void* o
             g_known.Set(lookup, value.Data());
         else if (known == nullptr)
             Diff(key.Data(), "no value", value.Data());
-        else if (strcmp(known, value.Data()) != 0)
+        else if (strcmp(known, value.Data()) != 0 && !(strcmp(value.Data(), "?load") == 0 && strcmp(known, "null") != 0))
             Diff(key.Data(), known, value.Data());
         bytes.Free();
     }
@@ -4367,6 +4412,134 @@ void EnsureNamedTables(const ReplaySlotSets* sets)
     }
 }
 
+bool IsHolderMember(unsigned load, const ReplayObjectField& f)
+{
+    const ReplayLoadKind& l = kReplayLoads[load];
+    for (unsigned n = 0; n < l.holderCount; n++) {
+        const ReplayLoadHolder& h = kReplayLoadHolders[l.firstHolder + n];
+        if (h.how == RLH_MEMBER && h.kind == f.object && h.offset == f.offset)
+            return true;
+    }
+    return false;
+}
+
+unsigned OwnRanges(unsigned first, unsigned* out, unsigned room)
+{
+    unsigned n = 0;
+    for (unsigned i = first, end = LoadDataAllocationCount(); i < end && n < room; i++) {
+        if (LoadDataAllocationAt(i, &out[n * 2], &out[n * 2 + 1]))
+            n++;
+    }
+    return n;
+}
+
+unsigned OwnRangeOf(unsigned address, unsigned* out)
+{
+    for (unsigned i = LoadDataAllocationCount(); i > 0; i--) {
+        unsigned base;
+        unsigned size;
+        if (LoadDataAllocationAt(i - 1, &base, &size) && address - base < size) {
+            out[0] = base;
+            out[1] = size;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void RegisterOwnHolder(unsigned load, unsigned kind, unsigned index, unsigned root, unsigned first, bool all)
+{
+    static unsigned ranges[2 * 4096];
+    unsigned n = all ? OwnRanges(first, ranges, 4096) : OwnRangeOf(root, ranges);
+    ReplayLoadOwn(load, kind, index, root, ranges, n);
+}
+
+void RegisterOwnLoads(unsigned allocationsBefore)
+{
+    struct Held {
+        unsigned load;
+        unsigned kind;
+        unsigned index;
+        unsigned root;
+    };
+    std::vector<Held> held;
+    for (int k = g_callFirst + 1; k < g_callEnd; k++) {
+        const char* line = g_lines[k];
+        if (strncmp(line, "  w ", 4) != 0)
+            continue;
+        char name[96];
+        const char* space = strchr(line + 4, ' ');
+        if (space == nullptr || (size_t)(space - (line + 4)) >= sizeof name)
+            continue;
+        memcpy(name, line + 4, (size_t)(space - (line + 4)));
+        name[space - (line + 4)] = '\0';
+        LineKey key;
+        if (!ParseLineKey(name, key) || key.field == nullptr || key.field->kind != RK_LOAD || key.vectorElement || key.refsElement || !IsHolderMember(key.field->target, *key.field))
+            continue;
+        void* object = ReplayResolveObject(key.object, nullptr, g_objects, AllocObject);
+        const char* hash = strchr(key.object, '#');
+        unsigned root = object == nullptr ? 0 : *(const unsigned*)((const unsigned char*)object + key.field->offset);
+        if (hash == nullptr || root == 0 || LoadNativeIfRegion(root) == nullptr)
+            continue;
+        Held h = { key.field->target, key.field->object, (unsigned)strtoul(hash + 1, nullptr, 10), root };
+        held.push_back(h);
+    }
+    for (size_t i = 0; i < held.size(); i++)
+        RegisterOwnHolder(held[i].load, held[i].kind, held[i].index, held[i].root, allocationsBefore, held.size() == 1);
+}
+
+bool RecordingRunsSlot(const char* slot)
+{
+    for (int k = 2; k < g_lineCount; k++) {
+        if (strncmp(g_lines[k], "call ", 5) != 0)
+            continue;
+        const char* name = strchr(g_lines[k] + 5, ' ');
+        if (name != nullptr && strcmp(name + 1, slot) == 0)
+            return true;
+    }
+    return false;
+}
+
+void OwnLoadPrepass(const char* file)
+{
+    if (!ReplayWasmActive() || !ReplayWasmExports(g_subsystem, "LoadScript") || RecordingRunsSlot("LoadScript"))
+        return;
+    bool needed = false;
+    for (size_t i = 0; i < g_loadHolders.size(); i++)
+        needed = needed || g_loadHolders[i].load == RL_COB;
+    if (!needed)
+        return;
+    for (size_t i = 0; i < g_loadHolders.size(); i++) {
+        const LoadHolder& h = g_loadHolders[i];
+        if (h.load != RL_COB)
+            continue;
+        const LoadFileBytes* recorded = FindLoadFile(h.name);
+        unsigned foundSize = 0;
+        char found[80];
+        char want[80];
+        Sha256Hex(recorded->bytes.empty() ? nullptr : &recorded->bytes[0], (unsigned)recorded->bytes.size(), want);
+        if (ReplayGameDirActive())
+            ReplayGameDirFile(h.name, &foundSize, found);
+        if (ReplayGameDirActive() && (foundSize != recorded->bytes.size() || strcmp(found, want) != 0)) {
+            char what[400];
+            _snprintf(what, sizeof what, "the game directory's %s is not the recorded file (recorded %u %s, found %u %s)", h.name, (unsigned)recorded->bytes.size(), want, foundSize, found);
+            what[sizeof what - 1] = '\0';
+            Fatal(file, 0, what, "LoadScript");
+        }
+        char key[48];
+        sprintf(key, "%s#%u", kReplayObjectKinds[h.kind].name, h.index);
+        UnitDef* type = (UnitDef*)ReplayResolveObject(key, nullptr, g_objects, AllocObject);
+        unsigned before = LoadDataAllocationCount();
+        LoadDataBegin();
+        int loaded = g_seams.scripts->LoadScript(type, h.name);
+        LoadDataEnd();
+        unsigned root = *(const unsigned*)((const unsigned char*)type + offsetof(UnitDef, data));
+        if (loaded == 0 || root == 0 || LoadNativeIfRegion(root) == nullptr)
+            Fatal(file, 0, "the module's LoadScript left no script in the load region for a holder of the recording", h.name);
+        RegisterOwnHolder(h.load, h.kind, h.index, root, before, true);
+    }
+}
+
 void ReplayCall(const char* file, Outcome& out)
 {
     char* header = g_lines[g_callFirst];
@@ -4470,6 +4643,7 @@ void ReplayCall(const char* file, Outcome& out)
     if (g_aroundSlot != nullptr)
         g_aroundSlot(false);
     bool inLoad = ReplayWasmActive() && (strcmp(tickText, "-") == 0 || atoi(tickText) == 0);
+    unsigned allocationsBefore = LoadDataAllocationCount();
     if (inLoad)
         LoadDataBegin();
     g_loadRun = sets->load != 0;
@@ -4486,6 +4660,8 @@ void ReplayCall(const char* file, Outcome& out)
         Fatal(file, g_callIndex, "a slot with no runner", slotText);
     if (ReplayWasmActive() && !ReplayWasmClassWordsIntact())
         Fatal(file, g_callIndex, "the module wrote the class word table", slotText);
+    if (inLoad && sets->load != 0)
+        RegisterOwnLoads(allocationsBefore);
     for (int k = g_cursor; k < g_callEnd; k++) {
         if (strncmp(g_lines[k], "  i ", 4) == 0 && !IsQueryLine(g_lines[k])) {
             char key[96];
@@ -4663,6 +4839,7 @@ void ReplayFile(const char* file, Outcome& out, int mutation = MUT_NONE)
         at++;
     g_callIndex = 0;
     LoadInputs(file, at);
+    OwnLoadPrepass(file);
     if (strcmp(g_subsystem, "weapons") == 0)
         InitDebrisForReplay(file);
     while (at < g_lineCount && (g_core || !out.diverged)) {

@@ -5594,6 +5594,30 @@ const char* __cdecl GlueImportFeaturesPlace(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportFilesLengthByName(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("files.LengthByName", 0);
+    const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
+    int result = g_seams.files->LengthByName(name);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportFilesReadAt(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("files.ReadAt", 0);
+    const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
+    GLUE_NEED("files.ReadAt", 1);
+    void* buffer = (void*)GlueLinear((unsigned)a[1].i32);
+    int pos = (int)a[2].i32;
+    unsigned int size = (unsigned int)a[3].i32;
+    void* result = g_seams.files->ReadAt(name, buffer, pos, size);
+    unsigned address;
+    const char* error = GlueAddressOf("files.ReadAt", (const void*)result, 0, &address, "pointer");
+    a[0].i32 = (int)address;
+    return error;
+}
+
 const char* __cdecl GlueImportLosRadarClampWorldPosToTerrain(wasmtime_val_raw_t* a)
 {
     int x = (int)a[0].i32;
@@ -6992,6 +7016,8 @@ const GlueImport kGlueInterfaceImports[] = {
     {"features", "GetCellFeature", "i>i", GlueImportFeaturesGetCellFeature},
     {"features", "GetFootprintCentre", "iii>", GlueImportFeaturesGetFootprintCentre},
     {"features", "Place", "i>i", GlueImportFeaturesPlace},
+    {"files", "LengthByName", "i>i", GlueImportFilesLengthByName},
+    {"files", "ReadAt", "iiii>i", GlueImportFilesReadAt},
     {"los_radar", "ClampWorldPosToTerrain", "iii>", GlueImportLosRadarClampWorldPosToTerrain},
     {"los_radar", "CreateUnitIndex", "i>", GlueImportLosRadarCreateUnitIndex},
     {"los_radar", "GetMapCell", "ii>i", GlueImportLosRadarGetMapCell},
@@ -7311,7 +7337,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 929652e0a25c2f13";
+const char kGlueManifestDigest[] = "bt-manifest-digest 5f25c7432965e4e5";
 
 const char* GlueManifestDigest()
 {

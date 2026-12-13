@@ -76,6 +76,7 @@ HOSTED_MODULE = "submitted.wasm"
 SETUP_FILE = "startmatch.txt"
 SCOPES_FILE = "scopes.txt"
 SOUND_FILE = "sound.txt"
+MAX_STAMP_DIGITS = 18
 UI_FILE = "ui.txt"
 COMMANDS_FILE = "commands.txt"
 DISPLAY_FILE = "display.txt"
@@ -265,18 +266,29 @@ def stamp_accepted(want: int, have: int, frames: set[int], carried: bool = False
     return any(f in frames and want in (f, f - 1) and have in (f, f - 1) for f in (want, want + 1, have, have + 1))
 
 
+def stamp_of(word: str) -> int | None:
+    """The tick a stamp word is, or None when it is no tick (not ASCII digits, or longer than a tick can be)."""
+    return int(word) if word.isascii() and word.isdigit() and len(word) <= MAX_STAMP_DIGITS else None
+
+
 def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None = None, carried: bool = False) -> str:
+    """`align_stamps_at` with the ticks of the frames of the stored scopes `rows`."""
+    return align_stamps_at(stored, got, {row.tick for row in rows}, only, carried)
+
+
+def align_stamps_at(stored: str, got: str, frames: set[int], only: str | None = None, carried: bool = False) -> str:
     """The stored log with the stamp of a line replaced by the got log's stamp on the same line where the two lines are equal
     but for stamps that differ by the allowance of docs/presentation-gate.md ("Known gaps of the recording"): both are the tick
-    of a frame or the tick before it, or, when `carried`, the got stamp is the tick of the first frame at or after the stored
-    one or of the first frame strictly after it. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
-    frames = {row.tick for row in rows}
+    of a frame (of `frames`) or the tick before it, or, when `carried`, the got stamp is the tick of the first frame at or after
+    the stored one or of the first frame strictly after it. `only` limits it to the UI records of that name (`input`); None means every stamped line."""
     want_lines = stored.splitlines()
+    got_lines = got.splitlines()
     out = []
     for number, line in enumerate(want_lines):
-        other = got.splitlines()[number] if number < len(got.splitlines()) else None
+        other = got_lines[number] if number < len(got_lines) else None
         words, have = line.split(" ", 2), other.split(" ", 2) if other is not None else []
-        if (other is not None and line != other and words[0].isdigit() and have[0].isdigit() and words[1:] == have[1:]
+        if (other is not None and line != other and words[1:] == have[1:]
+                and stamp_of(words[0]) is not None and stamp_of(have[0]) is not None
                 and (only is None or (len(words) > 1 and words[1] == only))
                 and stamp_accepted(int(words[0]), int(have[0]), frames, carried)):
             line = other
@@ -355,6 +367,63 @@ def regroup(scopes_text: str, sound_text: str, groups: list[list[str]]) -> tuple
     return "\n".join(out) + "\n", "\n".join([lines[0] if lines else "", *(line for group in groups for line in group)]) + "\n"
 
 
+def scripted_qbuild(scenario: str, native: bool = False) -> dict[int, int]:
+    """For each tick of a scenario's `order ... qbuild` lines that a presentation module cannot see (the unit is not the
+    viewer's, or the build is a stockpile weapon's), how many there are; none when `native`."""
+    local = LOCAL_PLAYER.search(scenario)
+    viewer = int(local.group(1)) if local else 0
+    orders: dict[int, int] = {}
+    for tick, player, name in () if native else QBUILD_ORDER.findall(scenario):
+        if int(player) != viewer or name in STOCKPILE_BUILDS:
+            orders[int(tick)] = orders.get(int(tick), 0) + 1
+    return orders
+
+
+LEFT_OUT_NAMES = {"tail": "tail request", "qbuild": "scripted qbuild request", "harness": "harness-made request"}
+
+
+def left_out_note(counts: dict[str, int]) -> str:
+    """The note of what a sound comparison left out, as in `1 tail request left out` (empty when nothing)."""
+    return ", ".join(f"{n} {LEFT_OUT_NAMES[k]}{'' if n == 1 else 's'} left out" for k, n in counts.items() if n)
+
+
+def core_sound_texts(stored: str, got: str, scopes_text: str, scenario: str, native: bool = False) -> tuple[str, str, str]:
+    """The stored sound log and a core's, ready to compare line by line, and the note of what was left out (empty when nothing).
+
+    A core's `sound.txt` has no scopes.txt of its own, so the frames and the tail are the stored recording's (`scopes_text`).
+    As in left_out_sound (docs/core-gate.md, "The scenario mode"):
+    - the tail: the stored requests no frame counts, and the core's lines stamped after the last frame's tick, are cut; with
+      `native` (the core is the engine, which writes the tail the stored log has) its last lines are cut as many as the stored's;
+    - scripted qbuild: as many `play ADDBUILD` lines stamped at the tick of such an order as there are such orders, from the
+      stored log only (a core's line there is a difference); none with `native`, which plays the script itself;
+    and a stamp the core wrote is taken for the stored one where align_stamps_at allows it. The harness's StopAll is not left out."""
+    rows, _ = parse_scopes(scopes_text)
+    frames = {row.tick for row in rows}
+    want_all = stored.splitlines()
+    found = sound_groups(scopes_text, accounted_sounds(stored, scopes_text))
+    have = got.splitlines()
+    want, tail = want_all, 0
+    if found is not None:
+        want = want_all[:1] + [line for group in found[0] for line in group]
+        tail = len(want_all) - len(want)
+        last = rows[-1].tick if rows else None
+        if native:
+            have = have[:max(0, len(have) - tail)]
+        elif last is not None:
+            have = [line for line in have if (stamp_of(line.split(" ", 1)[0]) or 0) <= last]
+    counts = {"tail": tail, "qbuild": 0, "harness": 0}
+    for tick, scripted in sorted(scripted_qbuild(scenario, native).items()):
+        prefix = f"{tick} play ADDBUILD "
+        for _ in range(scripted):
+            hit = next((line for line in want[1:] if line.startswith(prefix)), None)
+            if hit is None:
+                break
+            want.remove(hit)
+            counts["qbuild"] += 1
+    text = lambda lines: "".join(line + "\n" for line in lines)
+    return align_stamps_at(text(want), text(have), frames, carried=True), text(have), left_out_note(counts)
+
+
 def left_out_sound(stored: Stored, got: dict[str, str], native: bool = False) -> tuple[str, str, str, str, str]:
     """The stored and the host's scopes.txt and sound log without the requests a frame-driven module cannot make, and the
     note of how many were left out (empty when none): docs/presentation-gate.md, "Known gaps of the recording".
@@ -378,13 +447,7 @@ def left_out_sound(stored: Stored, got: dict[str, str], native: bool = False) ->
             kept = [line for line in groups[index] if not STOP_ALL.match(line)]
             counts["harness"] = max(counts["harness"], len(groups[index]) - len(kept))
             groups[index] = kept
-    local = LOCAL_PLAYER.search(stored.scenario)
-    viewer = int(local.group(1)) if local else 0
-    orders: dict[int, int] = {}
-    for tick, player, name in () if native else QBUILD_ORDER.findall(stored.scenario):
-        if int(player) != viewer or name in STOCKPILE_BUILDS:
-            orders[int(tick)] = orders.get(int(tick), 0) + 1
-    for tick, scripted in sorted(orders.items()):
+    for tick, scripted in sorted(scripted_qbuild(stored.scenario, native).items()):
         prefix = f"{tick} play ADDBUILD "
         def drop(groups: list[list[str]], missing: int) -> int:
             done = 0
@@ -397,9 +460,7 @@ def left_out_sound(stored: Stored, got: dict[str, str], native: bool = False) ->
         counts["qbuild"] += drop(want, scripted)
     want_scopes, want_sound = regroup(stored.scopes, stored.sound or "", want)
     have_scopes, have_sound = regroup(got[SCOPES_FILE], got[SOUND_FILE], have)
-    names = {"tail": "tail request", "qbuild": "scripted qbuild request", "harness": "harness-made request"}
-    note = ", ".join(f"{n} {names[k]}{'' if n == 1 else 's'} left out" for k, n in counts.items() if n)
-    return want_scopes, want_sound, have_scopes, have_sound, note
+    return want_scopes, want_sound, have_scopes, have_sound, left_out_note(counts)
 
 
 def compare_display(stored: str, got: str, rows: list[ScopeRow] | None = None) -> Difference | None:
@@ -603,16 +664,21 @@ class Stored:
     setup: str | None = None
 
 
-def load_stored(name: str) -> Stored:
-    """The stored scopes, sound, UI, interface commands and display digest of a scenario."""
+def stored_scopes(name: str) -> str:
+    """The stored scopes.txt of a scenario's recording; an Error when the scenario has none."""
     packed = PRESENTATIONS / name / f"{SCOPES_FILE}.xz"
     if not packed.is_file():
-        raise Error(f"no stored recording for {name}: {packed.relative_to(ROOT)} is missing")
+        raise Error(f"no stored recording for {name}: {packed} is missing")
+    return lzma.decompress(packed.read_bytes()).decode()
+
+
+def load_stored(name: str) -> Stored:
+    """The stored scopes, sound, UI, interface commands and display digest of a scenario."""
 
     def text(path: Path) -> str | None:
         return path.read_text() if path.is_file() else None
 
-    return Stored(lzma.decompress(packed.read_bytes()).decode(), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
+    return Stored(stored_scopes(name), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
                   text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"),
                   text(SCENARIOS / f"{name}.txt") or "", text(SETUPS / f"{name}.txt"))
 

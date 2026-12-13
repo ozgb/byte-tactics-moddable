@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coregate
 import eventdigest
 import oraclekit
+import presentationgate
 import test_oraclekit
 
 BUILD = coregate.ROOT / "build" / "modern"
@@ -950,6 +951,13 @@ CHANGES = {"trace": ("1 tick " + STATE, "1 tick 00000000000000a2"), "events": ("
            "commands": ("0a0b", "0a0c"), "setup": ("map X", "map Y")}
 OUTPUTS = {"trace": TRACE, "events": eventdigest.digest_text(EVENTS), "display": DISPLAY, "sound": SOUND, "ui": UI, "commands": COMMANDS_RUN,
            "setup": SETUP}
+def scopes_text(frames: list[tuple[int, int]], tail: int = 0) -> str:
+    """A scopes.txt of frames given as (tick, the number of sound requests they count) and a tail of `tail` requests."""
+    empty = presentationgate.EMPTY_DIGEST
+    rows = ["%d %d %s %d %s" % (n, tick, " ".join(["0"] * 9), count, empty) for n, (tick, count) in enumerate(frames, 1)]
+    return "\n".join([presentationgate.SCOPES_HEADER, *rows, "tail %d %s" % (tail, empty)]) + "\n"
+
+
 PLAY_FAKE = """
 import os, shutil, sys
 mode, answers = os.environ.get("FAKE_MODE", ""), os.environ["FAKE_ANSWERS"]
@@ -997,7 +1005,7 @@ class Play(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = Path(tempfile.mkdtemp(prefix="test-coregate-play-"))
         ref = cls.tmp / "reference"
-        for sub in ("traces", "events", "display", "sounds", "ui", "commands", "setup", "scenarios"):
+        for sub in ("traces", "events", "display", "sounds", "ui", "commands", "setup", "scenarios", "presentation"):
             (ref / sub).mkdir(parents=True)
         for name, extra in (("alpha", "ticks 2\n"), ("beta", "ticks 2\ninput 1 key down 65\n"), ("gamma", "load alpha\n")):
             (ref / "scenarios" / (name + ".txt")).write_text(extra)
@@ -1006,6 +1014,8 @@ class Play(unittest.TestCase):
             (ref / "events" / (name + ".txt")).write_text(eventdigest.digest_text(EVENTS))
             (ref / "display" / (name + ".txt")).write_text(DISPLAY)
             (ref / "sounds" / (name + ".txt")).write_text(SOUND)
+            (ref / "presentation" / name).mkdir()
+            (ref / "presentation" / name / "scopes.txt.xz").write_bytes(lzma.compress(scopes_text([(0, 1), (1, 0)]).encode()))
             (ref / "ui" / (name + ".txt")).write_text(UI)
         (ref / "commands" / "beta.txt").write_text(COMMANDS)
         (ref / "setup" / "beta.txt").write_text(SETUP)
@@ -1034,6 +1044,7 @@ class Play(unittest.TestCase):
         env = {**os.environ, "FAKE_MODE": mode, "FAKE_ANSWERS": str(self.answers), "FAKE_TARGET": str(target)}
         with mock.patch.object(coregate, "REFERENCE", self.reference), mock.patch.object(coregate, "COMMANDS_DOC", self.table), \
                 mock.patch.object(coregate, "SCENARIOS", self.reference / "scenarios"), \
+                mock.patch.object(presentationgate, "PRESENTATIONS", self.reference / "presentation"), \
                 mock.patch.multiple(coregate, **{"PLAY_SHOWN": coregate.PLAY_SHOWN, **limits}):
             return coregate.judge(lambda inputs: [sys.executable, str(self.script)], self.module, ("play",), env=env,
                                   game_dir=Path("/game"), scenarios=scenarios, required=required, jobs=jobs)
@@ -1230,6 +1241,192 @@ class Play(unittest.TestCase):
                     os.close(fd)
 
 
+class PlaySound(unittest.TestCase):
+    """A core's sound.txt is judged as the presentation gate judges a module's: stamps by frame, the tail left out."""
+
+    FRAMES = [(0, 0), (3, 1), (6, 1), (9, 0)]
+
+    @staticmethod
+    def log(*lines: str) -> str:
+        return "".join(line + "\n" for line in ("bt-sound 1", *lines))
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="test-coregate-sound-"))
+        self.addCleanup(shutil.rmtree, self.tmp)
+        (self.tmp / "scenarios").mkdir()
+        self.patches = [mock.patch.object(coregate, "SCENARIOS", self.tmp / "scenarios"),
+                        mock.patch.object(presentationgate, "PRESENTATIONS", self.tmp / "presentation")]
+        for patch in self.patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def judged(self, stored: str, got: str, frames=None, tail: int = 0, scenario: str = "ticks 9\n", native: bool = False) -> dict:
+        (self.tmp / "scenarios" / "s.txt").write_text(scenario)
+        (self.tmp / "presentation" / "s").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "presentation" / "s" / "scopes.txt.xz").write_bytes(
+            lzma.compress(scopes_text(frames or self.FRAMES, tail).encode()))
+        return coregate.sound_compare("s", got, stored, native)
+
+    def test_a_stamp_at_its_frames_tick_the_tick_before_and_the_next_frames_tick_pass(self) -> None:
+        stored = self.log("3 play A", "6 play B")
+        for first, second in (("3", "6"), ("2", "5"), ("3", "5")):
+            got = self.log("%s play A" % first, "%s play B" % second)
+            self.assertEqual(self.judged(stored, got), {"status": "equal"}, (first, second))
+        carried = self.log("2 play A", "5 play B")
+        self.assertEqual(self.judged(carried, self.log("3 play A", "6 play B")), {"status": "equal"})
+        self.assertEqual(self.judged(self.log("4 play A", "5 play B"), self.log("6 play A", "6 play B")), {"status": "equal"})
+
+    def test_another_stamp_differs(self) -> None:
+        stored = self.log("3 play A", "6 play B")
+        for got in (self.log("4 play A", "6 play B"), self.log("3 play A", "8 play B"), self.log("0 play A", "6 play B")):
+            found = self.judged(stored, got)
+            self.assertEqual(found["status"], "differs", got)
+        found = self.judged(stored, self.log("3 play A", "7 play B"))
+        self.assertEqual((found["status"], found["line"], found["field"], found["value"]), ("differs", 3, "line", "7 play B"))
+
+    def test_a_missing_and_an_extra_request_differ(self) -> None:
+        stored = self.log("3 play A", "6 play B")
+        missing = self.judged(stored, self.log("3 play A"))
+        self.assertEqual((missing["status"], missing["line"], missing["value"]), ("differs", 3, ""))
+        extra = self.judged(stored, self.log("3 play A", "6 play B", "6 play C"))
+        self.assertEqual((extra["status"], extra["line"], extra["value"]), ("differs", 4, "6 play C"))
+        other = self.judged(stored, self.log("3 play A", "6 play C"))
+        self.assertEqual(other["status"], "differs")
+
+    def test_a_tail_request_is_left_out_and_counted(self) -> None:
+        stored = self.log("3 play A", "6 play B", "10 play C", "10 play D")
+        found = self.judged(stored, self.log("3 play A", "6 play B"), self.FRAMES, tail=2)
+        self.assertEqual(found, {"status": "equal", "left_out": "2 tail requests left out"})
+        self.assertEqual(self.judged(self.log("3 play A", "6 play B", "10 play C"), self.log("3 play A", "6 play B"), tail=1),
+                         {"status": "equal", "left_out": "1 tail request left out"})
+        wrong = self.judged(stored, self.log("3 play A", "6 play X"), tail=2)
+        self.assertEqual(wrong["status"], "differs")
+        self.assertEqual(wrong["left_out"], "2 tail requests left out")
+
+    def test_a_request_of_a_frame_is_not_a_tail_request(self) -> None:
+        stored = self.log("3 play A", "6 play B", "10 play C")
+        found = self.judged(stored, self.log("3 play A"), tail=1)
+        self.assertEqual(found["status"], "differs")
+        self.assertEqual(found["line"], 3)
+
+    def test_a_core_line_after_the_last_frame_is_left_out_too(self) -> None:
+        stored = self.log("3 play A", "6 play B")
+        self.assertEqual(self.judged(stored, self.log("3 play A", "6 play B", "10 play C")), {"status": "equal"})
+
+    def test_requests_that_no_frame_counts_are_the_tail_of_a_run_that_quits(self) -> None:
+        stored = self.log("3 play A", "6 play B", "6 play C", "6 play D")
+        self.assertEqual(self.judged(stored, self.log("3 play A", "6 play B")),
+                         {"status": "equal", "left_out": "2 tail requests left out"})
+        self.assertEqual(self.judged(stored, self.log("3 play A", "6 play B", "6 play C"))["status"], "differs")
+
+    def test_a_scripted_qbuild_sound_is_left_out_and_the_viewers_is_not(self) -> None:
+        scenario = "local_player 0\norder 6 0:ARMLAB:1 qbuild ARMCK\norder 6 1:CORLAB:1 qbuild CORCK\n"
+        stored = self.log("3 play A", "6 play ADDBUILD -585", "6 play ADDBUILD -585")
+        frames = [(0, 0), (3, 1), (6, 2)]
+        found = self.judged(stored, self.log("3 play A", "6 play ADDBUILD -585"), frames, scenario=scenario)
+        self.assertEqual(found, {"status": "equal", "left_out": "1 scripted qbuild request left out"})
+        self.assertEqual(self.judged(stored, self.log("3 play A"), frames, scenario=scenario)["status"], "differs")
+        extra = self.judged(stored, self.log("3 play A", "6 play ADDBUILD -585", "6 play ADDBUILD -585"), frames, scenario=scenario)
+        self.assertEqual(extra["status"], "differs")
+
+    def test_the_in_repo_engine_plays_the_script_and_the_tail(self) -> None:
+        scenario = "order 6 0:ARMSILO:1 qbuild MAKENUKE 1\n"
+        stored = self.log("3 play A", "6 play ADDBUILD -585", "10 play C")
+        frames = [(0, 0), (3, 1), (6, 1)]
+        found = self.judged(stored, stored, frames, tail=1, scenario=scenario, native=True)
+        self.assertEqual(found, {"status": "equal", "left_out": "1 tail request left out"})
+        missing = self.judged(stored, self.log("3 play A", "10 play C"), frames, tail=1, scenario=scenario, native=True)
+        self.assertEqual(missing["status"], "differs")
+
+    def test_a_native_file_shorter_than_the_tail_differs(self) -> None:
+        tail = ["10 play %s" % c for c in "CDEFG"]
+        stored = self.log("3 play A", "6 play B", *tail)
+        frames = [(0, 0), (3, 1), (6, 1)]
+        self.assertEqual(self.judged(stored, stored, frames, tail=5, native=True),
+                         {"status": "equal", "left_out": "5 tail requests left out"})
+        for got in (self.log("3 play A"), self.log("3 play A", "6 play B"), self.log("3 play A", "6 play B", "10 play C")):
+            self.assertEqual(self.judged(stored, got, frames, tail=5, native=True)["status"], "differs", got)
+
+    def test_a_stamp_in_a_digit_that_is_not_ascii_differs_without_a_crash(self) -> None:
+        stored = self.log("3 play A")
+        for stamp in ("\xb2", "\xb3", "\xb9", "\u0663"):
+            found = self.judged(stored, self.log("%s play A" % stamp), [(0, 0), (3, 1)])
+            self.assertEqual(found["status"], "differs", repr(stamp))
+            self.assertIsNone(presentationgate.stamp_of(stamp))
+
+    def test_the_harness_stop_all_is_not_left_out(self) -> None:
+        stored = self.log("0 loop BGM", "0 stop_all - - - - -")
+        frames = [(0, 0), (0, 0), (0, 2)]
+        scenario = "frontend 1\n"
+        self.assertEqual(self.judged(stored, stored, frames, scenario=scenario), {"status": "equal"})
+        extra = self.judged(stored, self.log("0 stop_all - - - - -", "0 loop BGM", "0 stop_all - - - - -"), frames, scenario=scenario)
+        self.assertEqual(extra["status"], "differs")
+
+    def test_a_scenario_without_its_recording_cannot_be_judged(self) -> None:
+        with mock.patch.object(presentationgate, "PRESENTATIONS", self.tmp / "none"):
+            with self.assertRaises(coregate.CouldNotRun):
+                coregate.stored_scopes("alpha")
+
+    def test_a_stamp_that_is_no_tick_differs_without_a_crash(self) -> None:
+        stored = self.log("3 play A")
+        found = self.judged(stored, self.log("%s play A" % ("1" * 5000)), [(0, 0), (3, 1)])
+        self.assertEqual(found["status"], "differs")
+        self.assertLess(len(json.dumps(found)), 1000)
+
+    def test_a_verdict_names_what_it_left_out(self) -> None:
+        found = self.judged(self.log("3 play A", "10 play C"), self.log("3 play A"), [(0, 0), (3, 1)], tail=1)
+        out = self.tmp / "out"
+        result = {"verdict": "equal", "groups": {}, "vectors": {"play/s/sound": found}}
+        with mock.patch("sys.stdout") as printed:
+            coregate.report(result, out)
+        text = "".join(call.args[0] for call in printed.write.call_args_list)
+        self.assertIn("play/s/sound: equal  (1 tail request left out)", text)
+
+
+@unittest.skipUnless((presentationgate.PRESENTATIONS / "ai-react" / "scopes.txt.xz").is_file(),
+                     "the presentation recordings are release assets: uv run tools/recordings.py fetch")
+class PlaySoundStored(unittest.TestCase):
+    """The sound verdict on the repository's own stored sounds."""
+
+    def judged_stored(self, name: str, native: bool = False, drop: bool = True) -> dict:
+        """The verdict on the stored sounds of a scenario stamped by frame as a module makes them (no tail, no scripted
+        qbuild request), or, with `native`, on the stored file itself."""
+        stored = coregate.stored_play(name, "sound")
+        scopes = coregate.stored_scopes(name)
+        scenario = (coregate.SCENARIOS / (name + ".txt")).read_text(encoding="latin-1")
+        if native:
+            return coregate.sound_compare(name, stored, stored, True)
+        rows, _ = presentationgate.parse_scopes(scopes)
+        groups, _ = presentationgate.sound_groups(scopes, presentationgate.accounted_sounds(stored, scopes)) or ([], [])
+        left = dict(presentationgate.scripted_qbuild(scenario))
+        lines = []
+        for row, group in zip(rows, groups):
+            for line in group:
+                tick, rest = line.split(" ", 1)
+                if drop and left.get(int(tick), 0) and rest.startswith("play ADDBUILD "):
+                    left[int(tick)] -= 1
+                    continue
+                lines.append("%d %s\n" % (row.tick, rest))
+        return coregate.sound_compare(name, stored.splitlines()[0] + "\n" + "".join(lines), stored, False)
+
+    def test_a_module_stamped_by_frame_is_equal_where_the_engine_stamps_the_tail(self) -> None:
+        for name, left_out in (("ai-react", "2 tail requests left out"), ("view-steps", "3 tail requests left out"),
+                               ("console-iwin", "1 tail request left out")):
+            found = self.judged_stored(name)
+            self.assertEqual(found, {"status": "equal", "left_out": left_out}, name)
+
+    def test_every_scenario_of_the_group_is_equal_stamped_by_frame_and_as_the_engine(self) -> None:
+        judged, presentation = coregate.play_plan()
+        for name in (*judged, *presentation):
+            self.assertEqual(self.judged_stored(name)["status"], "equal", name)
+            self.assertEqual(self.judged_stored(name, native=True)["status"], "equal", name)
+
+    def test_the_stored_scenarios_that_script_a_qbuild_leave_out_only_what_a_module_cannot_see(self) -> None:
+        self.assertEqual(self.judged_stored("orders-factory").get("left_out"), None)
+        self.assertEqual(self.judged_stored("orders-weapon-build").get("left_out"), "1 scripted qbuild request left out")
+        self.assertEqual(self.judged_stored("orders-factory", drop=False)["status"], "equal")
+
+
 class PlayStored(unittest.TestCase):
     """The play group on the repository's own scenarios and stored files."""
 
@@ -1260,7 +1457,8 @@ class PlayStored(unittest.TestCase):
             self.assertIn("reference/" + directory, kit, kind)
         for path in ("reference/scenarios", "docs/commands.md", "docs/trace-format.md", "docs/events-log.md",
                      "docs/display-log.md", "docs/sound-log.md", "docs/ui-log.md", "docs/scenario-format.md",
-                     "data/trace_schema.json", "tools/eventdigest.py", "tools/displaylog.py", "docs/core-gate.md"):
+                     "data/trace_schema.json", "tools/eventdigest.py", "tools/displaylog.py", "docs/core-gate.md",
+                     "reference/presentation", "docs/presentation-gate.md"):
             self.assertIn(path, kit)
 
 

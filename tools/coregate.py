@@ -24,7 +24,8 @@ pixel), never a value of either frame. The sandbox mounts the game directory rea
 The `play` group runs as `CORE play --game DIR scenarios/NAME.txt --out play/NAME` on each scenario of docs/commands.md,
 section 7, marked judged, and judges the files the core writes into the directory (docs/core-gate.md, "The scenario
 mode"): the `state` of the trace's `tick` rows, the `tick` lines of the event digest, and, for what the core writes of
-them, the display digest, the sound log, the UI log, the interface commands and the setup log. It needs `--game-dir` as
+them, the display digest, the sound log (as the presentation gate judges a module's), the UI log, the interface commands and the
+setup log. It needs `--game-dir` as
 `raster` does, and `--scenario NAME` plays only that scenario.
 
 A submitted core runs only inside a machine of the clean-room image with no network (tools/cleanroom/coresandbox.py);
@@ -66,6 +67,7 @@ import displaylog
 import eventdigest
 import filesgate
 import interfacelog
+import presentationgate
 import tracedigest
 import wineserver
 from abidiff import frozen_rows
@@ -278,6 +280,14 @@ def stored_play(name: str, kind: str) -> str | None:
     raise CouldNotRun("coregate: no stored %s for the scenario %s: %s is missing" % (kind, name, path))
 
 
+def stored_scopes(name: str) -> str:
+    """The stored scopes.txt of a scenario's presentation recording, which says which frame counts each stored sound request."""
+    try:
+        return presentationgate.stored_scopes(name)
+    except presentationgate.Error as e:
+        raise CouldNotRun("coregate: %s (the recordings are release assets: uv run tools/recordings.py fetch)" % e)
+
+
 def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:
     """scenarios/<name>.txt and an empty play/<name>/ for each scenario, and a descriptor of each directory, taken before
     the core first runs (the caller closes them)."""
@@ -423,8 +433,18 @@ def play_difference(want, got, names: tuple[str, ...] = (), tick_at: int | None 
     return {"status": "equal"}
 
 
-def play_compare(kind: str, name: str, text: str) -> dict:
-    """The verdict of one file of the core's output for a scenario, against the stored one."""
+def sound_compare(name: str, text: str, stored: str, native: bool) -> dict:
+    """The verdict on a core's sound.txt: as the presentation gate judges a module's (docs/core-gate.md, "The scenario mode")."""
+    scenario = (SCENARIOS / (name + ".txt")).read_text(encoding="latin-1")
+    want, have, left_out = presentationgate.core_sound_texts(stored, text, stored_scopes(name), scenario, native)
+    found = play_difference(line_items(want), line_items(have))
+    return {**found, "left_out": left_out} if left_out else found
+
+
+def play_compare(kind: str, name: str, text: str, native: bool = False) -> dict:
+    """The verdict of one file of the core's output for a scenario, against the stored one.
+
+    `native` says the core is the in-repo engine, which plays the scenario's script itself (the sound log)."""
     stored = stored_play(name, kind)
     if kind == "trace":
         return trace_difference(text, name)
@@ -449,10 +469,12 @@ def play_compare(kind: str, name: str, text: str) -> dict:
         return play_difference(line_items(wanted), line_items(decoded))
     if stored is None:
         return {"status": "not_judged"}
+    if kind == "sound":
+        return sound_compare(name, text, stored, native)
     return play_difference(line_items(stored), line_items(text))
 
 
-def play_verdicts(name: str, dir_fd: int) -> tuple[dict[str, dict], bool]:
+def play_verdicts(name: str, dir_fd: int, native: bool = False) -> tuple[dict[str, dict], bool]:
     """(the verdict of each kind of file the core wrote for a scenario, whether it wrote a trace.txt or an events.txt).
 
     A kind of a file the core did not write is `not_judged`, except the two it must write."""
@@ -476,14 +498,14 @@ def play_verdicts(name: str, dir_fd: int) -> tuple[dict[str, dict], bool]:
         else:
             wrote = wrote or kind in PLAY_REQUIRED
             try:
-                out[kind] = play_compare(kind, name, text)
+                out[kind] = play_compare(kind, name, text, native)
             except Exception as e:
                 out[kind] = {"status": "failed", "reason": cut("could not judge %s: %s" % (PLAY_FILE[kind], e))}
     return out, wrote
 
 
 def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[str], presentation: list[str], only: bool,
-               game: str, env, workers: int, required: bool = True) -> tuple[dict[str, dict], dict]:
+               game: str, env, workers: int, required: bool = True, native: bool = False) -> tuple[dict[str, dict], dict]:
     """Run the core on the scenarios and judge what it wrote: (the vectors, the group's status).
 
     A core that has no scenario mode answers every run with nothing, or with an error: when `required` is false (the
@@ -523,7 +545,7 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
                 for kind in PLAY_REQUIRED:
                     by_kind[kind].append("failed")
                 continue
-            verdicts, wrote = play_verdicts(name, fds[name])
+            verdicts, wrote = play_verdicts(name, fds[name], native)
             wrote_any = wrote_any or wrote
             for kind, v in verdicts.items():
                 if v["status"] == "not_judged":
@@ -809,11 +831,13 @@ def dump_where(items: list[str] | None, run: dict | None, want: bytes | None) ->
 
 
 def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=None, jobs: int = 8,
-          game_dir: Path | None = None, skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",)) -> dict:
+          game_dir: Path | None = None, skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",),
+          native: bool = False) -> dict:
     """result.json (without `core`) on the stored vectors; `core(inputs)` is the command that runs the core there.
 
     `scenarios` narrows the play group to the scenarios it names. `required` lists the groups the caller asked for by
-    name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`."""
+    name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`. `native` says the
+    core is the in-repo engine (`--trusted`), whose sound log holds what no module can make."""
     start = time.time()
     judged = [g for g in JUDGED if g in groups and (g != "raster" or game_dir is not None)]
     data = stored([g for g in JUDGED if g in groups])
@@ -823,6 +847,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     for name in (*play_names[0], *play_names[1]):
         for kind in ("trace", "events", "display", "sound", "ui"):
             stored_play(name, kind)
+        stored_scopes(name)
     vectors: dict[str, dict] = {}
     group_status: dict[str, dict] = {}
     if scratch is not None:
@@ -898,7 +923,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
             group_status["play"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR_PLAY}
         if playing:
             play_vectors, group_status["play"] = play_group(core(inputs), inputs, play_fds, *play_names, bool(scenarios),
-                                                            str(game_dir), env, jobs, play_required)
+                                                            str(game_dir), env, jobs, play_required, native)
             vectors.update(play_vectors)
         if files_problem is not None:
             group_status["files"] = {"status": "failed", "vectors": 0, "reason": files_problem}
@@ -1093,9 +1118,10 @@ def report(result: dict, out: Path) -> int:
         for kind, k in s.get("kinds", {}).items():
             print("  %-8s %s" % (kind, k["status"]))
     for name, v in result["vectors"].items():
-        if v["status"] != "equal":
+        if v["status"] != "equal" or "left_out" in v:
             print("  %s: %s %s" % (name, v["status"], " ".join(
-                "%s %s" % (key, v[key]) for key in ("tick", "line", "field", "reason") if key in v)))
+                "%s %s" % (key, v[key]) for key in ("tick", "line", "field", "reason") if key in v)
+                + (" (%s)" % v["left_out"] if "left_out" in v else "")))
     print("coregate: %s, result in %s" % (result["verdict"], out / "result.json"))
     return 0 if result["verdict"] == "equal" else 1
 
@@ -1231,7 +1257,7 @@ def main() -> None:
                 parser.error("--trusted runs the in-repo engine and takes no CORE, --sandbox or --module")
             with wineserver.persistent(["wine"]):
                 result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip, scenarios=tuple(args.scenario),
-                              required=tuple(args.group or ()))
+                              required=tuple(args.group or ()), native=True)
         else:
             if not (args.core and args.sandbox and args.module):
                 parser.error("a core runs only in the sandbox: give CORE, --sandbox IMAGE and --module MODULE.wasm")

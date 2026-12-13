@@ -243,6 +243,7 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
 void ReplayLoadNote(unsigned load, const char* name, const void* data, unsigned size);
 void ReplayLoadAdopt(unsigned load, unsigned kind, unsigned index, const void* base, unsigned size);
 void ReplayLoadsReset();
+void ReplayCodeNumbers(bool on);
 void ReplayLoadOwn(unsigned load, unsigned kind, unsigned index, unsigned root, const unsigned* ranges, unsigned count);
 bool ReplayLoadOwned(unsigned load, const void* p);
 void ReplayEachFace(const void* base, unsigned size, void (*visit)(PieceFrame* face, unsigned offset, void* context), void* context);

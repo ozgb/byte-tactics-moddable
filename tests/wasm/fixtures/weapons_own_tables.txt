@@ -7,3 +7,6 @@ call 0 LoadWeaponTypes
   w WeaponLoad#1.explosionSeq FrameTable#57
   w WeaponLoad#2.explosionSeq FrameTable#21
   w WeaponLoad#2.splash FrameTable#57
+  w WeaponFire#0.fire null
+  w WeaponFire#1.fire weaponFire[0]
+  w WeaponFire#2.fire weaponFire[3]

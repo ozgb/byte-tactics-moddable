@@ -905,6 +905,8 @@ void FormatVector(const ReplayObjectField& f, const void* object, ReplayObjectTa
     }
 }
 
+bool s_codeNumbers;
+
 void FormatCode(const ReplayObjectField& f, const void* function, ReplayText& out)
 {
     if (function == nullptr) {
@@ -912,6 +914,21 @@ void FormatCode(const ReplayObjectField& f, const void* function, ReplayText& ou
         return;
     }
     const ReplayCodeTable& table = kReplayCodeTables[f.target];
+    if (s_codeNumbers) {
+        size_t word = (size_t)function;
+        out.Add(table.name);
+        if (word > table.count) {
+            out.Add("[?]");
+            char message[200];
+            sprintf(message, "%s is a code word of a module that is past the entries of the code table %s", f.name, table.name);
+            ReplayFail(message);
+            return;
+        }
+        out.AddChar('[');
+        out.AddUnsigned((unsigned)word - 1);
+        out.AddChar(']');
+        return;
+    }
     unsigned i = 0;
     while (i < table.count && table.entries[i] != function)
         i++;
@@ -942,7 +959,7 @@ bool RestoreCode(const ReplayObjectField& f, const char* value, const void** int
     unsigned long index = strtoul(value + n + 1, &end, 10);
     if (end == value + n + 1 || *end != ']' || end[1] != '\0' || index >= table.count)
         return false;
-    *into = table.entries[index];
+    *into = s_codeNumbers ? (const void*)(size_t)(index + 1) : table.entries[index];
     return true;
 }
 
@@ -4107,4 +4124,9 @@ void ReplayAddCacheLines(const ReplayCacheStart& start, ReplayText& out)
     out.AddChar('\n');
     for (size_t i = 0; i < start.blocks.size(); i++)
         AddCacheBlock(out, "  block ", start.blocks[i], true);
+}
+
+void ReplayCodeNumbers(bool on)
+{
+    s_codeNumbers = on;
 }

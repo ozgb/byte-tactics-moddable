@@ -16958,7 +16958,11 @@
     "status": "complete",
     "module_imports": [
      "files.LengthByName",
-     "files.ReadAt"
+     "files.ReadAt",
+     "files.FindFirst",
+     "files.FindNext",
+     "files.FindClose",
+     "files.IsInArchive"
     ],
     "imports": [
      "features.GetFootprintCentre",
@@ -17311,6 +17315,8 @@
     "issue": 712,
     "import_objects": "units' handlers of a synchronous route change a unit inside the Emit of an effect (the DAMAGE_RECORD and HEALTH effects set the health that the next shot reads)",
     "services": [
+     "GameRand",
+     "BuildDataPath",
      "RandomInt",
      "RecordSimEvent",
      "ScheduleEconomySpend",

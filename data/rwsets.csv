@@ -50523,6 +50523,7 @@ address,function,file,kind,target
 ,FormatCode,src/harness/replay_objects.cpp,field_read,ReplayObjectField::target
 ,FormatCode,src/harness/replay_objects.cpp,function,
 ,FormatCode,src/harness/replay_objects.cpp,global_read,kReplayCodeTables@src/harness/replay_schema.h
+,FormatCode,src/harness/replay_objects.cpp,global_read,s_codeNumbers
 ,FormatPath,src/harness/harness.cpp,call,__builtin_va_end
 ,FormatPath,src/harness/harness.cpp,call,__builtin_va_start
 ,FormatPath,src/harness/harness.cpp,call,vsprintf
@@ -52427,6 +52428,41 @@ address,function,file,kind,target
 ,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
 ,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
 ,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,function,
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,field_read,FilesSeam::FindClose
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,field_read,Seams::files
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,function,
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(int) __attribute__((stdcall)) [FilesSeam::FindClose]
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_read,FilesSeam::FindFirst
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_read,Seams::files
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,function,
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(const char *, void *, int, char) __attribute__((stdcall)) [FilesSeam::FindFirst]"
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_read,FilesSeam::FindNext
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_read,Seams::files
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,function,
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(int, void *) __attribute__((stdcall)) [FilesSeam::FindNext]"
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,call,GlueLiveOf
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_read,FilesSeam::IsInArchive
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_read,Seams::files
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,function,
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(FileHandle *) __attribute__((stdcall)) [FilesSeam::IsInArchive]
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -72556,6 +72592,8 @@ address,function,file,kind,target
 ,ReplayClassWords,src/harness/replay_vtables.cpp,global_escape,g_vtsec_VictoryUnitTypePassesZ_UnitScanVisitor
 ,ReplayClearFailure,src/harness/replay_text.cpp,function,
 ,ReplayClearFailure,src/harness/replay_text.cpp,global_write,s_failure
+,ReplayCodeNumbers,src/harness/replay_objects.cpp,function,
+,ReplayCodeNumbers,src/harness/replay_objects.cpp,global_write,s_codeNumbers
 ,ReplayCommands,src/harness/harness.cpp,call,CommandBegin
 ,ReplayCommands,src/harness/harness.cpp,call,CommandEndAs
 ,ReplayCommands,src/harness/harness.cpp,call,FailReplay
@@ -73956,6 +73994,7 @@ address,function,file,kind,target
 ,RestoreCode,src/harness/replay_objects.cpp,field_read,ReplayObjectField::target
 ,RestoreCode,src/harness/replay_objects.cpp,function,
 ,RestoreCode,src/harness/replay_objects.cpp,global_read,kReplayCodeTables@src/harness/replay_schema.h
+,RestoreCode,src/harness/replay_objects.cpp,global_read,s_codeNumbers
 ,RestoreDamageNames,src/weapons/weapon_types.cpp,call,BlockVector::Begin
 ,RestoreDamageNames,src/weapons/weapon_types.cpp,call,BlockVector::End
 ,RestoreDamageNames,src/weapons/weapon_types.cpp,call,LoadDataFreeText

@@ -2109,8 +2109,9 @@ harness,platform,shared_write,FeaturesSeam::ScanFeatureCell,3
 harness,platform,shared_write,FeaturesSeam::UpdateFeatureSpot,3
 harness,platform,shared_write,FeaturesSeam::UpdateFeatures,3
 harness,platform,shared_write,FilesSeam::Close,3
-harness,platform,shared_write,FilesSeam::FindFirst,1
-harness,platform,shared_write,FilesSeam::FindNext,1
+harness,platform,shared_write,FilesSeam::FindFirst,2
+harness,platform,shared_write,FilesSeam::FindNext,2
+harness,platform,shared_write,FilesSeam::IsInArchive,1
 harness,platform,shared_write,FilesSeam::Length,1
 harness,platform,shared_write,FilesSeam::LengthByName,2
 harness,platform,shared_write,FilesSeam::MatchWildcard,1
@@ -2237,7 +2238,7 @@ harness,platform,shared_write,ScriptsSeam::SetObjectState,4
 harness,platform,shared_write,Seams::ai,7
 harness,platform,shared_write,Seams::economy,4
 harness,platform,shared_write,Seams::features,7
-harness,platform,shared_write,Seams::files,16
+harness,platform,shared_write,Seams::files,20
 harness,platform,shared_write,Seams::los_radar,17
 harness,platform,shared_write,Seams::map,8
 harness,platform,shared_write,Seams::mission,5
@@ -7065,8 +7066,9 @@ seams,platform,shared_write,FeaturesSeam::ScanFeatureCell,3
 seams,platform,shared_write,FeaturesSeam::UpdateFeatureSpot,3
 seams,platform,shared_write,FeaturesSeam::UpdateFeatures,3
 seams,platform,shared_write,FilesSeam::Close,3
-seams,platform,shared_write,FilesSeam::FindFirst,1
-seams,platform,shared_write,FilesSeam::FindNext,1
+seams,platform,shared_write,FilesSeam::FindFirst,2
+seams,platform,shared_write,FilesSeam::FindNext,2
+seams,platform,shared_write,FilesSeam::IsInArchive,1
 seams,platform,shared_write,FilesSeam::Length,1
 seams,platform,shared_write,FilesSeam::LengthByName,2
 seams,platform,shared_write,FilesSeam::MatchWildcard,1
@@ -7178,7 +7180,7 @@ seams,platform,shared_write,ScriptsSeam::StartScriptWithArgsByIndex,3
 seams,platform,shared_write,Seams::ai,7
 seams,platform,shared_write,Seams::economy,4
 seams,platform,shared_write,Seams::features,7
-seams,platform,shared_write,Seams::files,16
+seams,platform,shared_write,Seams::files,20
 seams,platform,shared_write,Seams::los_radar,17
 seams,platform,shared_write,Seams::map,8
 seams,platform,shared_write,Seams::mission,5

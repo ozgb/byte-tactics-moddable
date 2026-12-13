@@ -1452,9 +1452,9 @@ header's signature, and nothing else of it:
 Every other call of `FilesSeam` is not allowed: the calls that write, create, rename or remove a file (`Create`, `OpenAppend`, `Write`,
 `WriteBuffer`, `Remove`, `Rename`) and the banks of the account files; the calls that hand back a buffer the host allocated
 (`Load`, `LoadOpenFile`: a host buffer is not an address of the module's memory) and a list in the engine's own types
-(`ListDirectory`, `FindFilesRecursive`: a `FileNameList`); the archive calls (`IsInArchive`, `AddArchive`, `CloseArchive`,
+(`ListDirectory`, `FindFilesRecursive`: a `FileNameList`); the archive calls (`AddArchive`, `CloseArchive`,
 `DropMissingArchives`, `ResolveShadowedFiles`, the compression calls); and the drive and directory calls (`ChangeDrive`,
-`ChangeDirectory`, `GetCurrentDriveLetter`, `GetDriveDirectory`, `MakeDirectoryPath`, `SaveStartDirectory`, `GetStartDirectory`). Each
+`ChangeDirectory`, `GetCurrentDriveLetter`, `GetDriveDirectory`, `MakeDirectoryPath`, `SaveStartDirectory`, `GetStartDirectory`). `IsInArchive` is allowed to a simulation module whose load must tell a file read from an archive from a loose one (weapons' load: 3.1c reads a weapon file only from an archive, or from the directory only when the game uses no archive, and the module does the same): it is `[handle] -> int`, and the handle is the host's, as for `OpenRead`. The presentation module does not import it. A simulation module that reads data in its load lists the `files` calls it makes in its entry, `LengthByName` and `ReadAt` to read a named file whole, `FindFirst`, `FindNext` and `FindClose` to list a directory (the find record below is the module's own memory), and `IsInArchive`. Each
 import does what the engine's call of the same name does (`interfaces/files.h`), and the host refuses, as an import error, an address
 outside the module's memory (section 7.2).
 
@@ -1666,6 +1666,10 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
   4.0). The type's `UnitDef.data` holds the address of what scripts kept, which only scripts reads, and units tests it
   for null. Scripts computes the checksum of the script's file itself, from the bytes it reads through the files service
   (section 18.3), and stores it in the unit's script (`CobScript.checksum`); no table of the compiled script is published.
+- **A word a module writes in a `code` field** (`WeaponDef.fire`, `OrderEntry.notify`) is the number of the entry in the
+  field's code table plus 1, and 0 for none. The engine holds a function's address there, which a module has none of;
+  the replayer reads the word as the number and judges it as the entry the recording names (`docs/replay-format.md`,
+  "Code pointers"), and writes the same number into a field it restores for a module.
 - **A module's own load is judged by what it leaves.** A module that loads into a layout of its own (scripts' scripts,
   weapons' frame and damage tables) is replayed with its own load slots: the replayer runs `scripts.LoadScript` for each
   script file of a recording, restores `UnitDef.data` to what the module wrote, and judges a pointer into a table the

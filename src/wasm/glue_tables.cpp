@@ -5626,6 +5626,49 @@ const char* __cdecl GlueImportFeaturesPlace(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportFilesFindClose(wasmtime_val_raw_t* a)
+{
+    int handle = (int)a[0].i32;
+    int result = g_seams.files->FindClose(handle);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportFilesFindFirst(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("files.FindFirst", 0);
+    const char* path = (const char*)GlueLinear((unsigned)a[0].i32);
+    GLUE_NEED("files.FindFirst", 1);
+    void* fd = (void*)GlueLinear((unsigned)a[1].i32);
+    int state = (int)a[2].i32;
+    char recursive = (char)a[3].i32;
+    int result = g_seams.files->FindFirst(path, fd, state, recursive);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportFilesFindNext(wasmtime_val_raw_t* a)
+{
+    int handle = (int)a[0].i32;
+    GLUE_NEED("files.FindNext", 1);
+    void* fd = (void*)GlueLinear((unsigned)a[1].i32);
+    int result = g_seams.files->FindNext(handle, fd);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportFilesIsInArchive(wasmtime_val_raw_t* a)
+{
+    void* fileNative;
+    const char* fileError = GlueLiveOf("files.IsInArchive", (unsigned)a[0].i32, &fileNative);
+    if (fileError != nullptr)
+        return fileError;
+    FileHandle* file = (FileHandle*)fileNative;
+    int result = g_seams.files->IsInArchive(file);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportFilesLengthByName(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("files.LengthByName", 0);
@@ -7049,6 +7092,10 @@ const GlueImport kGlueInterfaceImports[] = {
     {"features", "GetFootprintCentre", "iii>", GlueImportFeaturesGetFootprintCentre},
     {"features", "LoadFeatureType", "i>i", GlueImportFeaturesLoadFeatureType},
     {"features", "Place", "i>i", GlueImportFeaturesPlace},
+    {"files", "FindClose", "i>i", GlueImportFilesFindClose},
+    {"files", "FindFirst", "iiii>i", GlueImportFilesFindFirst},
+    {"files", "FindNext", "ii>i", GlueImportFilesFindNext},
+    {"files", "IsInArchive", "i>i", GlueImportFilesIsInArchive},
     {"files", "LengthByName", "i>i", GlueImportFilesLengthByName},
     {"files", "ReadAt", "iiii>i", GlueImportFilesReadAt},
     {"los_radar", "ClampWorldPosToTerrain", "iii>", GlueImportLosRadarClampWorldPosToTerrain},
@@ -7370,7 +7417,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 6bf0fa0744ca84cc";
+const char kGlueManifestDigest[] = "bt-manifest-digest c428f0062a88cac7";
 
 const char* GlueManifestDigest()
 {

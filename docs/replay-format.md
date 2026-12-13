@@ -799,6 +799,8 @@ of the same C type, `WeaponFire`, is a state kind with a `table` over the array 
 the handler of `weapondef#17`. The table is recorded whole at the first call that reads it (256 lines) and by changes after that. A function that is in none of the entries is an error that names the table (the recorder
 writes `orderNotify[?]`), and an index past the table is refused by the replayer. The ground pickup order (`Ground_Pickup`) is an entry through a declaration that has the type its definition has (an `unsigned char` flags).
 
+**A code field a module writes.** A module has no address of a function of the game, so a `code` field of a module's memory holds a number: the index of the entry in the code table plus 1, and 0 for none (`WeaponDef.fire`, `OrderEntry.notify`). Against a WASM module the replayer reads the word that way, so a word of `n` is `<table>[n-1]` and 0 is `null`, and a word past the table is `<table>[?]` and a failure that names the table. A `code` field it restores for a module is written the same way (`weaponFire[3]` is 4), where a native module gets the address of the entry. The recordings are the game's and unchanged. The entries of a table are those of the `code_tables` annotation, so the one encoding serves every module and every table.
+
 ### A class with a compiler-emitted vtable
 
 A class with real virtual methods that the code constructs itself (`AiSearchGoal`, `UnitScript`) has a vtable that the compiler emits, and no

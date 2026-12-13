@@ -3727,6 +3727,7 @@ void ResetBlock()
     BindGameFiles();
     if (ReplayWasmActive())
         ReplayWasmUseSeam();
+    ReplayCodeNumbers(ReplayWasmActive());
     strcpy(g_extTdf, "tdf");
     g_known.Reset();
     g_loadSeen = false;

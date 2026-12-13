@@ -260,7 +260,8 @@ def import_group(subsystem):
     return subsystem
 
 
-FILE_BUFFERS = {("files", "ReadAt"): "buffer"}
+FILE_HANDLES = {("files", "IsInArchive"): "file"}
+FILE_BUFFERS = {("files", "ReadAt"): ("buffer", True), ("files", "FindFirst"): ("fd", False), ("files", "FindNext"): ("fd", False)}
 
 
 class Slot:
@@ -279,9 +280,13 @@ class Slot:
                 spec = {"mode": "load", "load": "model"}
             self.specs.append(spec)
         self.result = result or {}
+        if (subsystem, name) in FILE_HANDLES:
+            self.specs = [{"mode": "handle"} if pname == FILE_HANDLES[(subsystem, name)] else s for (_, pname), s in zip(params, self.specs)]
         if (subsystem, name) in FILE_BUFFERS:
-            self.specs = [{"mode": "text"} if pname == FILE_BUFFERS[(subsystem, name)] else s for (_, pname), s in zip(params, self.specs)]
-            self.result = {"mode": "text"}
+            pending, in_memory = FILE_BUFFERS[(subsystem, name)]
+            self.specs = [{"mode": "text"} if pname == pending else s for (_, pname), s in zip(params, self.specs)]
+            if in_memory:
+                self.result = {"mode": "text"}
 
     def signature(self, imported=False):
         specs = [dict(s, **s.get("import", {})) if imported else s for s in self.specs]

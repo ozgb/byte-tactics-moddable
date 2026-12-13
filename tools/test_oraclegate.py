@@ -945,7 +945,7 @@ class OwnLayoutFixture(unittest.TestCase):
         self.manifest = self.dir / "modules.json"
         self.manifest.write_text(json.dumps(game))
         (self.dir / "game/scripts").mkdir(parents=True)
-        shutil.copyfile(FIXTURES / "scripts_own_layout.cob", self.dir / "game" / self.FILE)
+        shutil.copyfile(FIXTURES / "scripts_own_layout.script", self.dir / "game" / self.FILE)
         patch = mock.patch.object(oraclegate, "RECORDINGS", self.recordings)
         patch.start()
         self.addCleanup(patch.stop)
@@ -1015,6 +1015,10 @@ class OwnTablesFixture(unittest.TestCase):
     def test_a_table_shared_by_other_weapons_differs(self):
         result, found = self.judge(("WeaponLoad#1.explosionSeq FrameTable#57", "WeaponLoad#1.explosionSeq FrameTable#58"))
         self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "WeaponLoad#1.explosionSeq"), result)
+
+    def test_a_code_word_of_another_entry_differs(self):
+        result, found = self.judge(("WeaponFire#2.fire weaponFire[3]", "WeaponFire#2.fire weaponFire[2]"))
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "WeaponFire#2.fire"), result)
 
 
 if __name__ == "__main__":

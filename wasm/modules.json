@@ -169,7 +169,8 @@
       "FindFirst": [["linear", "linear", "int", "int"], "int"],
       "FindNext": [["int", "linear"], "int"],
       "FindClose": [["int"], "int"],
-      "CountDirectoryEntries": [["linear", "int"], "int"]
+      "CountDirectoryEntries": [["linear", "int"], "int"],
+      "IsInArchive": [["handle"], "int"]
     },
     "interface": {
       "Scroll": [["int", "int", "int"], "void"],
@@ -870,8 +871,12 @@
           "GetAimFromPosition": [["linear", "linear", "int"], "void"]
         },
         "files": {
+          "IsInArchive": [["handle"], "int"],
           "LengthByName": [["linear"], "int"],
-          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"]
         },
         "targeting": {
           "GetWeaponTargetUnit": [["block", "int"], "block"],
@@ -881,7 +886,9 @@
           "Spend": [["linear"], "int"]
         },
         "services": {
+          "GameRand": [["int"], "int"],
           "RandomInt": [["int"], "int"],
+          "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],

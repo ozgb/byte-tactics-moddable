@@ -1338,6 +1338,22 @@ class PlaySound(unittest.TestCase):
         missing = self.judged(stored, self.log("3 play A", "10 play C"), frames, tail=1, scenario=scenario, native=True)
         self.assertEqual(missing["status"], "differs")
 
+    def test_a_native_file_shorter_than_the_tail_differs(self) -> None:
+        tail = ["10 play %s" % c for c in "CDEFG"]
+        stored = self.log("3 play A", "6 play B", *tail)
+        frames = [(0, 0), (3, 1), (6, 1)]
+        self.assertEqual(self.judged(stored, stored, frames, tail=5, native=True),
+                         {"status": "equal", "left_out": "5 tail requests left out"})
+        for got in (self.log("3 play A"), self.log("3 play A", "6 play B"), self.log("3 play A", "6 play B", "10 play C")):
+            self.assertEqual(self.judged(stored, got, frames, tail=5, native=True)["status"], "differs", got)
+
+    def test_a_stamp_in_a_digit_that_is_not_ascii_differs_without_a_crash(self) -> None:
+        stored = self.log("3 play A")
+        for stamp in ("\xb2", "\xb3", "\xb9", "\u0663"):
+            found = self.judged(stored, self.log("%s play A" % stamp), [(0, 0), (3, 1)])
+            self.assertEqual(found["status"], "differs", repr(stamp))
+            self.assertIsNone(presentationgate.stamp_of(stamp))
+
     def test_the_harness_stop_all_is_not_left_out(self) -> None:
         stored = self.log("0 loop BGM", "0 stop_all - - - - -")
         frames = [(0, 0), (0, 0), (0, 2)]

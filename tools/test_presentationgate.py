@@ -405,6 +405,9 @@ class LeftOut(unittest.TestCase):
         self.assertEqual(gate.stamp_of("12"), 12)
         self.assertIsNone(gate.stamp_of("1" * 19))
         self.assertIsNone(gate.stamp_of("play"))
+        self.assertIsNone(gate.stamp_of("\xb2"))
+        self.assertEqual(gate.align_stamps_at("bt-sound 1\n3 play A\n", "bt-sound 1\n\xb2 play A\n", frames, carried=True),
+                         "bt-sound 1\n3 play A\n")
 
     def test_a_note_names_what_was_left_out(self) -> None:
         self.assertEqual(gate.left_out_note({"tail": 0, "qbuild": 0, "harness": 0}), "")

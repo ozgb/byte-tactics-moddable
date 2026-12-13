@@ -267,8 +267,8 @@ def stamp_accepted(want: int, have: int, frames: set[int], carried: bool = False
 
 
 def stamp_of(word: str) -> int | None:
-    """The tick a stamp word is, or None when it is no tick (not digits, or longer than a tick can be)."""
-    return int(word) if word.isdigit() and len(word) <= MAX_STAMP_DIGITS else None
+    """The tick a stamp word is, or None when it is no tick (not ASCII digits, or longer than a tick can be)."""
+    return int(word) if word.isascii() and word.isdigit() and len(word) <= MAX_STAMP_DIGITS else None
 
 
 def align_stamps(stored: str, got: str, rows: list[ScopeRow], only: str | None = None, carried: bool = False) -> str:
@@ -408,7 +408,7 @@ def core_sound_texts(stored: str, got: str, scopes_text: str, scenario: str, nat
         tail = len(want_all) - len(want)
         last = rows[-1].tick if rows else None
         if native:
-            have = have[:len(have) - tail] if tail else have
+            have = have[:max(0, len(have) - tail)]
         elif last is not None:
             have = [line for line in have if (stamp_of(line.split(" ", 1)[0]) or 0) <= last]
     counts = {"tail": tail, "qbuild": 0, "harness": 0}

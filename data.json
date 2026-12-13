@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T21:24:05+00:00",
+ "generated": "2026-12-13T22:26:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 100
   },
   "180": {
-   "done": 71,
+   "done": 72,
    "total": 80
   }
  },
@@ -542,9 +542,9 @@
    "kit_note": "recordings gate",
    "recordings": 10,
    "spec": "done",
-   "spec_pin": 135,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 205,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1196,
     "title": "Spec: Write the weapons spec for btm",
@@ -556,9 +556,9 @@
     {
      "number": 156,
      "title": "Implementer: impl/weapons-load",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/156",
-     "live": true
+     "live": false
     },
     {
      "number": 109,

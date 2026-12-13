@@ -1594,7 +1594,8 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   `publishes` and has a row of `data/routes.csv` for the module's outbox. los_radar's `LoadTntMap` publishes
   WIND_METEORS_LIMITS (68, once) and FEATURES_PLACE (32, once for each feature the map places). The game publishes the same
   events from the engine's outbox, so a recording of the game holds the wind limits as `services.SchedPublish 0` and the
-  features as `services.Emit`; a module's `Emit` of the same kind and bytes is judged equal to either. A load delivers each
+  features as `services.Emit`; a module's `Emit` of the same kind and bytes is judged equal to either, in a load slot only: a slot
+  that is no load differs where the game called `SchedPublish 0` and the module called `Emit`. A load delivers each
   publish at once, so the order of delivery is the order of the calls.
 - **Fuel:** a load slot burns from the load window of section 11.3, one window for all the calls before tick 1, under the
   entry's `fuel_budget`.

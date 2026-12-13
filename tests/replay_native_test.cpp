@@ -324,6 +324,7 @@ void Fatal(const char* file, int call, const char* what, const char* text)
 ReplayKnown g_known;
 bool g_core;
 bool g_loading;
+bool g_loadRun;
 bool g_loadSeen;
 bool g_coreFault;
 bool g_coreNoSeal;
@@ -1105,12 +1106,14 @@ unsigned HexNibble(char c)
 bool PublishRecordedAsEmit(const char* recorded, const char* actual)
 {
     static const char head[] = "services.SchedPublish 0 x:";
-    if (!ReplayWasmActive() || strncmp(recorded, head, sizeof head - 1) != 0 || strncmp(actual, "services.Emit ", 14) != 0)
+    if (!ReplayWasmActive() || !g_loadRun || strncmp(recorded, head, sizeof head - 1) != 0 || strncmp(actual, "services.Emit ", 14) != 0)
         return false;
     const char* hex = recorded + sizeof head - 1;
     size_t digits = strspn(hex, "0123456789abcdef");
+    if (hex[digits] != ' ')
+        return false;
     unsigned size = (unsigned)atoi(hex + digits + 1);
-    if (hex[digits] != ' ' || digits != size * 2 || size < sizeof(int) || size > REPLAY_EVENT_MAX)
+    if (digits != size * 2 || size < sizeof(int) || size > REPLAY_EVENT_MAX)
         return false;
     unsigned char bytes[REPLAY_EVENT_MAX];
     for (unsigned i = 0; i < size; i++)
@@ -2103,8 +2106,6 @@ const char* EnterNested(const ReplayText& actual)
 }
 
 void (*g_deliverHook)(int module);
-
-bool g_loadRun;
 
 bool QuietInLoad(int id)
 {

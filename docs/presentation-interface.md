@@ -112,7 +112,7 @@ the view. `frontend-endgame` frame 306 holds 3 events (`SIM_EVENT_REMOVE_UNIT_SP
 `SIM_EVENT_POP_TO_GAME_LAYOUT`), and `endgame-army`, where the winner has four Peewees besides its commander, frame 34 holds 87, among
 them the Peewees' explosions. A run without `after_end` ends at the tick that ends the match and draws neither frame.
 
-**The map's tile data.** `los_radar.LoadTntMap` also builds the map's tile map, tile set, radar picture and draw lists, which presentation draws from and no recording judges. They are not part of los_radar's contract (`docs/los-radar-interface.md`, section 2): a presentation that needs them reads them from the map file itself.
+**The map's tile data.** `los_radar.LoadTntMap` also builds the map's tile map, tile set, radar picture and draw lists, which presentation draws from and no recording judges. They are not part of los_radar's contract: a presentation that needs them reads them from the map file itself.
 
 **The minimap** draws from the radar snapshots, not from the view's `blips`, `sight` or `projectiles`. A tick can compose the
 minimap more than once, and a snapshot is taken mid-tick, so it differs from the view at the end of the tick: it shows a

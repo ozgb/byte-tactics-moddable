@@ -799,6 +799,7 @@ def tables(manifest, all_seams, digest):
     w("#include \"../../interfaces/host.h\"")
     w("#include \"../util/vec3.h\"")
     w("#include \"../util/angles.h\"")
+    w("#include \"../files/file_handle.h\"")
     for header in ("wind_meteors", "economy", "features", "ai", "pathfinding", "weapons", "targeting", "los_radar", "orders",
                    "units", "players", "map", "scripts", "movement", "mission", "network", "ref", "rand_stream", "services", "seams"):
         w(f"#include \"../../interfaces/{header}.h\"")

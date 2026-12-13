@@ -4,6 +4,7 @@
 #include "../../interfaces/host.h"
 #include "../util/vec3.h"
 #include "../util/angles.h"
+#include "../files/file_handle.h"
 #include "../../interfaces/wind_meteors.h"
 #include "../../interfaces/economy.h"
 #include "../../interfaces/features.h"

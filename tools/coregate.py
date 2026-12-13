@@ -285,7 +285,7 @@ def stored_scopes(name: str) -> str:
     try:
         return presentationgate.stored_scopes(name)
     except presentationgate.Error as e:
-        raise CouldNotRun("coregate: %s" % e)
+        raise CouldNotRun("coregate: %s (the recordings are release assets: uv run tools/recordings.py fetch)" % e)
 
 
 def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:

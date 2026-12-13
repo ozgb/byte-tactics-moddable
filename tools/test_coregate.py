@@ -1367,6 +1367,8 @@ class PlaySound(unittest.TestCase):
         self.assertIn("play/s/sound: equal  (1 tail request left out)", text)
 
 
+@unittest.skipUnless((presentationgate.PRESENTATIONS / "ai-react" / "scopes.txt.xz").is_file(),
+                     "the presentation recordings are release assets: uv run tools/recordings.py fetch")
 class PlaySoundStored(unittest.TestCase):
     """The sound verdict on the repository's own stored sounds."""
 

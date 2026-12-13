@@ -60,6 +60,7 @@ import time
 from pathlib import Path
 
 import contain
+import oraclekit
 import playtest
 import reference
 import replay
@@ -150,16 +151,14 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def latest_tag(prefix: str) -> str | None:
-    """The newest git tag `<prefix>*` (by version), or None when there is none."""
-    r = subprocess.run(["git", "tag", "-l", prefix + "*", "--sort=-v:refname"], cwd=ROOT, capture_output=True, text=True)
-    tags = r.stdout.split()
-    return tags[0] if r.returncode == 0 and tags else None
-
-
-def kit_version() -> dict[str, str | None]:
-    """The version pair of the kit the module is judged against: the newest interfaces-v* and reference-traces-v* tags."""
-    return {"interfaces": latest_tag("interfaces-v"), "reference_traces": latest_tag("reference-traces-v")}
+def kit_version(root: Path = ROOT) -> dict[str, str | None]:
+    """The version pair of the commit the gate runs from, found as `oraclekit.py export` finds it: the interfaces-v* tag on HEAD and the highest reference-traces-v* tag merged into it. A missing tag is None and `reason` says so; a newer tag elsewhere is never taken."""
+    try:
+        tags = oraclekit.version_tags(root)
+    except (OSError, subprocess.CalledProcessError):
+        return {"interfaces": None, "reference_traces": None, "reason": "git could not list the tags of HEAD"}
+    missing = [text for key, text in (("interfaces", "no interfaces-v* tag on HEAD"), ("reference_traces", "no reference-traces-v* tag merged into HEAD")) if tags[key] is None]
+    return {**tags, **({"reason": "; ".join(missing)} if missing else {})}
 
 
 def manifest_entries(build: Path) -> list[dict]:

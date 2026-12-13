@@ -25,8 +25,8 @@ show the battle view after a few frames of the loading screen.
 A frame is identified by its number, counted from 1 for the first frame the run draws, and
 by its tick, the value of the tick counter when the frame is drawn (0 before the first
 tick). The frame's **steps** are the number of game ticks run since the frame before it
-(since the start of the run for the first frame): this is the frame time, an input of the
-presentation. In test mode a frame of the battle view follows the ticks of one pass of the
+(since the start of the run for the first frame): this is an input of the
+presentation, next to the clock time `frameTime` (0 in every test-mode frame, `docs/presentation-interface.md`, section 2). In test mode a frame of the battle view follows the ticks of one pass of the
 main loop, `steps_per_frame` of them (`docs/scenario-format.md`), unless the ticks are
 stopped, by a pause or while the in-game menu or a panel or dialog it leads to is open: such
 a pass runs none, and its frame has 0 steps.

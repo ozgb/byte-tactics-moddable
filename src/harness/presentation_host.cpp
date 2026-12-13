@@ -1217,6 +1217,7 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
         input.radar = record.radar;
         input.poseCount = (int)record.poseCount;
         input.poses = record.poses;
+        input.frameTime = 0;
         error = feed->begin(feed->state, &input);
         if (error != NULL)
             break;

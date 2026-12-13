@@ -44311,6 +44311,7 @@ address,function,file,kind,target
 ,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::eventCount
 ,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::events
 ,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::frame
+,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::frameTime
 ,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::inputCount
 ,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::inputs
 ,Begin,src/wasm/presentation_glue.cpp,field_read,PresentationFrameInput::matchEvent
@@ -65360,6 +65361,7 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::eventCount
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::events
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::frame
+,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::frameTime
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::inputCount
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::inputs
 ,PhRun,src/harness/presentation_host.cpp,field_write,PresentationFrameInput::matchEvent

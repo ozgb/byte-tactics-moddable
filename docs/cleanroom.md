@@ -27,10 +27,16 @@ repository. The tooling is in `tools/cleanroom/` and runs on the host, outside t
 tools/cleanroom/build-image.sh build/scratch/cleanroom-image
 ```
 
-`Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.87.0 with its wasm32 targets (`rust-wasm`),
+`Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.99.1 (the version of this repository's CI and of btm's),
 wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8 and Claude Code 2.1.311 (npm).
+Rust comes from the official standalone tarballs of `static.rust-lang.org`, each checked against the sha256 that site publishes
+beside it: `rust-1.99.1-x86_64-unknown-linux-musl.tar.gz` (installed to `/usr/local` with its `rustc`, `cargo`, `rustfmt`
+and `clippy` components and the musl `rust-std`, so a session runs `cargo fmt` and `cargo clippy` itself) and
+`rust-std-1.99.1-wasm32-unknown-unknown.tar.gz` (the only wasm target btm builds); `gcc` and `musl-dev` from Alpine are the
+linker for host builds, and `scudo-malloc` is the `libscudo.so` that `wasm-ld` loads. There is no `rustup`. `build-image.sh` prints the versions of `rustc`, `cargo`, `cargo fmt`,
+`cargo clippy`, `wasm-ld`, `wasm-tools` and `claude`, and fails unless `rustc` is 1.99.1.
 `wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`, with `lld22-libs` and `llvm22-libs`
-installed beside the `lld20` that `rust-wasm` needs; each apk is checked against its sha256, since edge drops old revisions.
+installed beside it; each apk is checked against its sha256, since edge drops old revisions.
 The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),
 `xvfb` with `xvfb-run` and `xauth` (a virtual X server) and `xdotool` (to send it keys and mouse events), `mesa-vulkan-swrast` (the lavapipe Vulkan driver), `mesa-dri-gallium`
 with `mesa-egl` and `mesa-gl` (llvmpipe for the GL path of `wgpu`), `vulkan-loader`, `vulkan-tools` (`vulkaninfo`, to see
@@ -39,7 +45,7 @@ The VM has no sound device and no GPU, so a session runs the host on `llvmpipe` 
 The build is the only step with network, and it runs in a throwaway build machine whose network is
 opened by `--net` on the command line, not by the Smolfile: smolvm bakes a machine's network setting
 into the packed image, and `launch.py` switches it off again for every session. The result is
-`cleanroom.smolmachine` (about 620 MB), packed from the build machine. The build also copies
+`cleanroom.smolmachine` (about 850 MB), packed from the build machine. The build also copies
 `tools/cleanroom/managed-settings.json` to `/etc/claude-code/managed-settings.json`, the managed
 settings file Claude Code reads on Linux. It denies the `WebSearch` and `WebFetch` tools, and the
 agent (an unprivileged user) can't change it.

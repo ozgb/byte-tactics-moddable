@@ -15,6 +15,7 @@
 #include "../src/game/cd_check.h"
 #include "../src/state/block.h"
 #include "../interfaces/services.h"
+#include "../src/harness/replay.h"
 #include "replay_gamedir.h"
 
 namespace {
@@ -37,6 +38,48 @@ void __stdcall FindFilesRecursiveThunk(const char* path, const char* pat, FileNa
     FindFilesRecursive(path, pat, (std::vector<StringRef>*)tree, state, recursive);
 }
 
+struct HostScope {
+    bool busy;
+    HostScope() : busy(ReplayAnswerBusy())
+    {
+        ReplayAnswerBusy() = true;
+    }
+    ~HostScope()
+    {
+        ReplayAnswerBusy() = busy;
+    }
+};
+
+int __stdcall HostFileLengthByName(const char* name)
+{
+    HostScope host;
+    return HAPI_FileLengthByName(name);
+}
+
+void* __stdcall HostReadFileAt(const char* name, void* buffer, int pos, unsigned int size)
+{
+    HostScope host;
+    return HAPI_ReadFileAt(name, buffer, pos, size);
+}
+
+int __stdcall HostFindFirst(const char* path, void* fd, int state, char recursive)
+{
+    HostScope host;
+    return HAPI_FindFirst(path, fd, state, recursive);
+}
+
+int __stdcall HostFindNext(int handle, void* fd)
+{
+    HostScope host;
+    return HAPI_FindNext(handle, fd);
+}
+
+int __stdcall HostFindClose(int handle)
+{
+    HostScope host;
+    return HAPI_FindClose(handle);
+}
+
 void InitSeam()
 {
     s_files.OpenRead = HAPI_OpenFileRead;
@@ -46,14 +89,14 @@ void InitSeam()
     s_files.Tell = HAPI_TellFile;
     s_files.Read = HAPI_readfromfile;
     s_files.Length = HAPI_FileLength;
-    s_files.LengthByName = HAPI_FileLengthByName;
-    s_files.ReadAt = HAPI_ReadFileAt;
+    s_files.LengthByName = HostFileLengthByName;
+    s_files.ReadAt = HostReadFileAt;
     s_files.Load = HAPI_LoadFile;
     s_files.LoadOpenFile = HAPI_LoadOpenFile;
     s_files.MatchWildcard = MatchWildcard;
-    s_files.FindFirst = HAPI_FindFirst;
-    s_files.FindNext = HAPI_FindNext;
-    s_files.FindClose = HAPI_FindClose;
+    s_files.FindFirst = HostFindFirst;
+    s_files.FindNext = HostFindNext;
+    s_files.FindClose = HostFindClose;
     s_files.CountDirectoryEntries = CountDirectoryEntries;
     s_files.ListDirectory = ListDirectoryThunk;
     s_files.FindFilesRecursive = FindFilesRecursiveThunk;

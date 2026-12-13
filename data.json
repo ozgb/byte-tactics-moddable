@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T16:19:04+00:00",
+ "generated": "2026-12-13T17:20:04+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -1084,7 +1084,7 @@
     "number": 1703,
     "title": "Spec: The engine core plays a match and drives presentation",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1703",
-    "claimed": false
+    "claimed": true
    }
   ]
  },

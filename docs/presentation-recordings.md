@@ -67,6 +67,8 @@ A **frame record** follows for each frame the run draws, in order, the first wit
 | then | 16 p | The `p` poses, in tick order and then unit order (below) |
 | then | | The view, by the mode (below) |
 
+A frame record holds no frame time (`PresentationFrameInput.frameTime`, presentation 1.15): a test-mode run's is 0 in every frame, so a reader that hosts a recording passes 0, the field is absent from the format and every stored recording stays at version 4, with no re-recording.
+
 A **radar snapshot** is a 12-byte head and the snapshot's bytes, with no padding between snapshots:
 
 | Offset | Size | Content |

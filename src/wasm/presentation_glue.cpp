@@ -1294,8 +1294,8 @@ const char* Begin(void*, const PresentationFrameInput* input)
         memcpy(memory->base + bytesAt, r->bytes, (size_t)r->size);
         bytesAt += (unsigned)r->size;
     }
-    int record[13] = { input->frame, input->tick, input->steps, input->inputCount, (int)inputsAt, input->eventCount, (int)eventsAt, 0,
-                       input->matchEvent, input->radarCount, (int)radarAt, input->poseCount, (int)posesAt };
+    int record[14] = { input->frame, input->tick, input->steps, input->inputCount, (int)inputsAt, input->eventCount, (int)eventsAt, 0,
+                       input->matchEvent, input->radarCount, (int)radarAt, input->poseCount, (int)posesAt, input->frameTime };
     static_assert(sizeof record == sizeof(PresentationFrameInput) && sizeof(PresentationRadar) == 16 && sizeof(PresentationPose) == 16,
                   "the module's frame input layout");
     if (input->view != nullptr) {

@@ -617,7 +617,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 
 **game** (454 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 282 functions are called from outside, by platform (103 distinct functions) and presentation (44); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 635 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 30, files 23 and units 25.
 
-**game, functions no scenario enters** (87 of 464 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 377 are entered, 81.2%), by reason:
+**game, functions no scenario enters** (88 of 467 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 379 are entered, 81.2%), by reason:
 
 - Network only (9): `PreBattleFrame`, `RecordMessage`, `UpdateBattleRoom`, `MovementPublishSetSpeed` (movement's SET_SPEED, which `ReadUnitState` publishes from a unit state packet), `WeaponsPublishRemoteDamage` (the remote damage packet's event, which `HandleNetPackets` publishes), `ScheduleUnitsDeliver` (units' inbox, delivered by `ReceiveUnitStates` after each unit's `UpdateMotion`), `FillScoreTables` and `IsReporterDllLoaded` (the score tables of the online score reporter of the lobby and of `UnitSync`), `PlayerRecordAt` (a static of `DrawSyncStatus`, the load-progress strip drawn only for game type 3 while waiting for other machines). Needs other machines or a network session; test mode runs every player on one machine. Covered by the replay recordings, #10 and #389.
 - Needs a case no scenario sets up yet (2): `RelocateCob` and `RelocateCobPointers` (the copy of a compiled script into the load data region, which only a replay of a module that reads a compiled script performs; since scripts 4.0 no module does).
@@ -777,11 +777,11 @@ A live function that the suite cannot enter by design is counted apart, like a d
 | **scripts** | 67 of 89 | 75.3% | 86.6% | 78.3% | 22 | 6 |
 | **movement** | 118 of 177 | 66.7% | 69.4% | 62.2% | 59 | 8 |
 | files | 114 of 142 | 80.3% | 80.5% | 66.1% | 28 | 35 |
-| game | 377 of 464 | 81.2% | 66.2% | 46.5% | 87 | 26 |
+| game | 379 of 467 | 81.2% | 66.0% | 46.1% | 88 | 26 |
 | network | 68 of 297 | 22.9% | 13.2% | 5.6% | 229 | 74 |
-| platform | 376 of 682 | 55.1% | 41.1% | 29.0% | 306 | 89 |
+| platform | 375 of 684 | 54.8% | 40.7% | 28.8% | 309 | 89 |
 | presentation | 887 of 1146 | 77.4% | 62.7% | 51.9% | 259 | 295 |
-| seams | 225 of 234 | 96.2% | 96.2% | 59.9% | 9 | 0 |
+| seams | 225 of 234 | 96.2% | 96.2% | 60.2% | 9 | 0 |
 | state | 514 of 565 | 91.0% | 74.5% | 51.3% | 51 | 59 |
 
 Functions are assigned to a subsystem by `data/subsystems.csv` first, then by the names of special members (`X::X`, `X::~X`, `X::operator<code>`). A function still without a row is `state` when its file is under `interfaces/` or `src/state/`, else it gets the subsystem that the rules of `tools/coupling.py` give its name and file. Functions in `src/harness/`, `build/` and `toolchain/` are left out.

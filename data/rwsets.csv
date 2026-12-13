@@ -52453,14 +52453,6 @@ address,function,file,kind,target
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,function,
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(int, void *) __attribute__((stdcall)) [FilesSeam::FindNext]"
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,call,GlueLiveOf
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_read,FilesSeam::IsInArchive
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_read,Seams::files
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,function,
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,global_read,g_seams
-,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(FileHandle *) __attribute__((stdcall)) [FilesSeam::IsInArchive]
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueLinear
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueRangeError
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,field_read,FilesSeam::LengthByName

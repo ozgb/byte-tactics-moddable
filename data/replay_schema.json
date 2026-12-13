@@ -16961,8 +16961,7 @@
      "files.ReadAt",
      "files.FindFirst",
      "files.FindNext",
-     "files.FindClose",
-     "files.IsInArchive"
+     "files.FindClose"
     ],
     "imports": [
      "features.GetFootprintCentre",

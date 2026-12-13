@@ -4,7 +4,6 @@
 #include "../../interfaces/host.h"
 #include "../util/vec3.h"
 #include "../util/angles.h"
-#include "../files/file_handle.h"
 #include "../../interfaces/wind_meteors.h"
 #include "../../interfaces/economy.h"
 #include "../../interfaces/features.h"
@@ -5661,18 +5660,6 @@ const char* __cdecl GlueImportFilesFindNext(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
-const char* __cdecl GlueImportFilesIsInArchive(wasmtime_val_raw_t* a)
-{
-    void* fileNative;
-    const char* fileError = GlueLiveOf("files.IsInArchive", (unsigned)a[0].i32, &fileNative);
-    if (fileError != nullptr)
-        return fileError;
-    FileHandle* file = (FileHandle*)fileNative;
-    int result = g_seams.files->IsInArchive(file);
-    a[0].i32 = (int)result;
-    return nullptr;
-}
-
 const char* __cdecl GlueImportFilesLengthByName(wasmtime_val_raw_t* a)
 {
     if (const char* error = GlueRangeError("files.LengthByName", "argument 0 is null or outside the module memory", (unsigned)a[0].i32, 1))
@@ -7102,7 +7089,6 @@ const GlueImport kGlueInterfaceImports[] = {
     {"files", "FindClose", "i>i", GlueImportFilesFindClose},
     {"files", "FindFirst", "iiii>i", GlueImportFilesFindFirst},
     {"files", "FindNext", "ii>i", GlueImportFilesFindNext},
-    {"files", "IsInArchive", "i>i", GlueImportFilesIsInArchive},
     {"files", "LengthByName", "i>i", GlueImportFilesLengthByName},
     {"files", "ReadAt", "iiii>i", GlueImportFilesReadAt},
     {"los_radar", "ClampWorldPosToTerrain", "iii>", GlueImportLosRadarClampWorldPosToTerrain},
@@ -7424,7 +7410,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest c428f0062a88cac7";
+const char kGlueManifestDigest[] = "bt-manifest-digest f71a5db844ceb88f";
 
 const char* GlueManifestDigest()
 {

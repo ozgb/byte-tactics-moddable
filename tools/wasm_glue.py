@@ -262,7 +262,6 @@ def import_group(subsystem):
 
 FILE_RANGES = {("files", "LengthByName", "name"): "1", ("files", "ReadAt", "name"): "1", ("files", "ReadAt", "buffer"): "(unsigned)a[3].i32",
                ("files", "FindFirst", "path"): "1", ("files", "FindFirst", "fd"): "280", ("files", "FindNext", "fd"): "280"}
-FILE_HANDLES = {("files", "IsInArchive"): "file"}
 FILE_BUFFERS = {("files", "ReadAt"): ("buffer", True), ("files", "FindFirst"): ("fd", False), ("files", "FindNext"): ("fd", False)}
 
 
@@ -282,8 +281,6 @@ class Slot:
                 spec = {"mode": "load", "load": "model"}
             self.specs.append(spec)
         self.result = result or {}
-        if (subsystem, name) in FILE_HANDLES:
-            self.specs = [{"mode": "handle"} if pname == FILE_HANDLES[(subsystem, name)] else s for (_, pname), s in zip(params, self.specs)]
         if (subsystem, name) in FILE_BUFFERS:
             pending, in_memory = FILE_BUFFERS[(subsystem, name)]
             self.specs = [{"mode": "text"} if pname == pending else s for (_, pname), s in zip(params, self.specs)]
@@ -799,7 +796,6 @@ def tables(manifest, all_seams, digest):
     w("#include \"../../interfaces/host.h\"")
     w("#include \"../util/vec3.h\"")
     w("#include \"../util/angles.h\"")
-    w("#include \"../files/file_handle.h\"")
     for header in ("wind_meteors", "economy", "features", "ai", "pathfinding", "weapons", "targeting", "los_radar", "orders",
                    "units", "players", "map", "scripts", "movement", "mission", "network", "ref", "rand_stream", "services", "seams"):
         w(f"#include \"../../interfaces/{header}.h\"")

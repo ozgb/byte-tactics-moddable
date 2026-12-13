@@ -169,8 +169,7 @@
       "FindFirst": [["linear", "linear", "int", "int"], "int"],
       "FindNext": [["int", "linear"], "int"],
       "FindClose": [["int"], "int"],
-      "CountDirectoryEntries": [["linear", "int"], "int"],
-      "IsInArchive": [["handle"], "int"]
+      "CountDirectoryEntries": [["linear", "int"], "int"]
     },
     "interface": {
       "Scroll": [["int", "int", "int"], "void"],
@@ -871,7 +870,6 @@
           "GetAimFromPosition": [["linear", "linear", "int"], "void"]
         },
         "files": {
-          "IsInArchive": [["handle"], "int"],
           "LengthByName": [["linear"], "int"],
           "ReadAt": [["linear", "linear", "int", "int"], "linear"],
           "FindFirst": [["linear", "linear", "int", "int"], "int"],

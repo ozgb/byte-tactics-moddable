@@ -374,7 +374,7 @@ with the type and the script's file name from its per-type loop of `LoadUnitType
 tests for null and passes nowhere (`InitUnitScript` gives `SetCob` and `CreatePlayerObjectState` the type, and scripts reads
 `UnitDef.data` itself). Units frees the data with the unit types, as 3.1c does.
 
-**Sound categories.** A unit type's `soundcategory` is the number of the first record of `gamedata\sound.tdf` whose name equals the file's `soundcategory` text (case ignored; the file's record names count up to 63 characters, in the file's order, from 0), or the number the text spells when no name equals it, or 0 when the file gives no text. Units reads those record names itself, through the files service, when `LoadUnitTypes` loads and again when `UNITS_RELOAD_TYPE` loads a type again: the table of categories that presentation keeps for speech (`Game.entries_37e13` and `Game.entry_count`) is no input of the load, and a file with no records gives the second and third cases only.
+**Sound categories.** A unit type's `soundcategory` is the number of the first record of `gamedata\sound.tdf` whose name equals the file's `soundcategory` text (case ignored; the file's record names count up to 63 characters, in the file's order, from 0), or the number the text spells when no name equals it, or 0 when the file gives no text. Units reads those record names itself, through the files service, when `LoadUnitTypes` loads and again when `UNITS_RELOAD_TYPE` loads a type again: presentation's table of sound categories, which it keeps for speech, is no input of the load, and a file with no records gives the second and third cases only.
 
 ## 6. Random draws, sim events and the unit loop
 

@@ -102,7 +102,7 @@ none of these, so no trace moves; a module publishing from WASM can.
 | `RecordRadarUnits`, `UpdateSensorRadarAndCloak`, `RecordRadarMapped`, `ExpireEyeballs` | the engine's passes |
 | `RemoveUnitLineOfSight`, `RevealNewUnit`, `AddEyeball`, `UpdateCellHeightRange`, `RecalculateLineOfSight` | events: REMOVE_UNIT, REVEAL_UNIT, ADD_EYEBALL, CELL_HEIGHTS, RECALCULATE |
 | `CmdShareMapping`, `CmdShareRadar` | events: SHARE_MAPPING, SHARE_RADAR |
-| `LoadTntMap`, `InitRadar`, `FreeRadar`, `FreeMapResources` | set-up slots, outside the tick. `LoadTntMap` reads the map file, calls features' `InitFeatureAnimPool` and then features' `LoadFeatureType` with each name of the file's list of feature names, in order (`docs/schedule.md`, "The load", step 6), and takes the branch of no saved game: it never reads `Game.pendingSaveStore` |
+| `LoadTntMap`, `InitRadar`, `FreeRadar`, `FreeMapResources` | set-up slots, outside the tick. `LoadTntMap` reads the map file, calls features' `InitFeatureAnimPool` and then features' `LoadFeatureType` with each name of the file's list of feature names, in order (`docs/schedule.md`, "The load", step 6), and takes the branch of no saved game: it never reads `Game.pendingSaveStore`. Its other calls of the load are imports of a module's entry, which the host answers by running that subsystem's slot at that place: `features.InitFeatureAnimPool` (after the `PLOT MEMORY` allocation, before the first `LoadFeatureType`), `features.PlaceMissionFeatures` (after the last FEATURES_PLACE publish), `map.AllocateBuckets` (after the line of sight tables' allocations, before the grid's) and `features.StampFeatureMetal` (after `MAPPED MEMORY`, before `EYEBALL MEMORY`). It also builds the map's tile map, tile set, radar picture and draw lists, which are not part of los_radar's contract: no recording judges them, and a presentation that needs them reads them from the map file itself. |
 
 **The slots of 3.1.** Los_radar 3.1 adds nine slots (#991), five queries and the index's four:
 
@@ -134,7 +134,7 @@ none of these, so no trace moves; a module publishing from WASM can.
 
 ## 3. Effects out of los_radar
 
-Los_radar publishes nothing. The issue counted two kinds of write into others' records; each stays view state that
+Los_radar publishes nothing in the tick. In the match load, `LoadTntMap` publishes WIND_METEORS_LIMITS (kind 68, 12 bytes, once) and FEATURES_PLACE (kind 32, 48 bytes, once for each feature the map places), delivered at once to wind_meteors and features. The game publishes them from the engine's outbox; a module publishes both with `Emit` from its own outbox (`data/routes.csv` has the `los_radar` rows with the engine rows' subscriber and delivery), and the replayer judges a recorded engine publish (`services.SchedPublish 0`) against the module's `Emit` of the same kind and bytes. The delivery order is the order of the publishes either way, since a load delivers each publish before the next. The issue counted two kinds of write into others' records; each stays view state that
 los_radar alone writes, in its own passes, at 3.1c's statement:
 
 - **`Unit::flags`, the sensor bits.** `UpdateSensorRadarAndCloak` clears 0x1000 and sets or clears 0x100, 0x200 and

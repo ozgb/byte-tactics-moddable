@@ -1333,9 +1333,14 @@ LOAD_STEPS = {
                             "whether or not an earlier name is the same), then each feature of the mission it places "
                             "that is not loaded yet, and a feature type's burn weapon is looked up in the weapon types "
                             "of `weapons.LoadWeaponTypes`. It reads the mission's parameters (wind, gravity, tides, "
-                            "surface metal) and publishes, from `engine`, the wind limits (`WIND_METEORS_LIMITS`) and "
+                            "surface metal) and publishes the wind limits (`WIND_METEORS_LIMITS`) and "
                             "the map's features (`FEATURES_PLACE`; it takes the branch of no saved game, as every "
-                            "step does)",
+                            "step does), from `engine` in the game and from `los_radar`'s own outbox in a module. "
+                            "Its calls of `features.InitFeatureAnimPool` (before the first `features.LoadFeatureType`), "
+                            "`features.PlaceMissionFeatures` (after the last placing), `map.AllocateBuckets` (after the "
+                            "line of sight tables, before the grid) and `features.StampFeatureMetal` (after the mapped "
+                            "memory, before the eyeball memory) are imports of a module, which the host answers by "
+                            "running that subsystem's slot at that place",
     "units.LoadUnitTypes": "the weapon types of `weapons.LoadWeaponTypes` (each unit type's three weapons and its "
                            "explosion and self-destruct weapons, by name) and the feature definitions of "
                            "`features.LoadFeatureFileList` (each unit type's corpse, loaded as a feature type after "

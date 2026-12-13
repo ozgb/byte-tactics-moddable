@@ -703,7 +703,7 @@ a TDF record, a bank of saved-game items (`HapiBank`).
 
 ### 8.2 The loader data words
 
-A module exports four **data words**, five for economy, pathfinding, players and los_radar. Each is an exported i32 global whose value is the address, in
+A module exports the **data words** its entry lists: four, five for economy, pathfinding and players (with `g_region`), and four for los_radar (`g_game`, `g_simGlobals`, `g_blockBase` and `g_region`: its entry leaves `g_extTdf` out, since it reads its files itself and builds no data path). Each is an exported i32 global whose value is the address, in
 the module's window, of a 4-byte location (`g_extTdf`: a 4-byte area). The name list is `data` of the
 module's manifest entry. The loader reads each global once, when the module is loaded. **The host
 writes the words before every slot call, so a module may assume they are set whenever a slot runs**,
@@ -713,7 +713,7 @@ and not in the start function.
 | --- | --- | --- |
 | `g_game` | the linear address of the game record (the top-level simulation record, in the block) | the module's pointer to the game record |
 | `g_simGlobals` | the linear address of the simulation globals record, in the block | the module's pointer to the globals record |
-| `g_extTdf` | the 4 bytes `tdf` plus a terminating 0, the extension of TDF data files | building a data path |
+| `g_extTdf` | the 4 bytes `tdf` plus a terminating 0, the extension of TDF data files (written when the entry lists it) | building a data path |
 | `g_blockBase` | the linear address of the block's first byte (`block_base`, 1048576 today) | adding to a block offset, section 7.1 |
 | `g_region` | the linear address of the module's state region in the block, the record the last slot that takes a `region` argument was given (0 before one has); the host refuses a region outside the block | the module's pointer to its own state |
 
@@ -1584,9 +1584,29 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   too small for a parser changes with the module that needs it, not here.
 - **Other subsystems:** the interface imports the module's entry lists, of the subsystems whose step comes earlier (the
   last column of the table in `docs/schedule.md` says what each step reads of another), the block reads of
-  `docs/schedule.md`, and `Emit`.
+  `docs/schedule.md`, and `Emit`. A slot that another subsystem's entry keeps in `engine` is still an import of a load
+  module's entry when its load recording shows the module's load slot calling it: los_radar's `LoadTntMap` calls
+  `features.InitFeatureAnimPool`, `features.PlaceMissionFeatures`, `map.AllocateBuckets` and `features.StampFeatureMetal`
+  at the places its recording shows, and players' `InitPlayers` calls `ai.LoadProfiles`. The host answers each by running
+  that subsystem's slot at that place (the slot of its module when the subsystem has one), so the order is a property of
+  the module's calls.
+- **Publishes:** a load slot publishes with `Emit` from its module's own outbox, and a kind it publishes is in the entry's
+  `publishes` and has a row of `data/routes.csv` for the module's outbox. los_radar's `LoadTntMap` publishes
+  WIND_METEORS_LIMITS (68, once) and FEATURES_PLACE (32, once for each feature the map places). The game publishes the same
+  events from the engine's outbox, so a recording of the game holds the wind limits as `services.SchedPublish 0` and the
+  features as `services.Emit`; a module's `Emit` of the same kind and bytes is judged equal to either. A load delivers each
+  publish at once, so the order of delivery is the order of the calls.
 - **Fuel:** a load slot burns from the load window of section 11.3, one window for all the calls before tick 1, under the
   entry's `fuel_budget`.
+- **The services a load cannot call:** a service that is silent in a load and that the replayer does not run there
+  (`load_quiet` without `load_run` in `data/replay_schema.json`: `BuildDataPath`, `TdfFile_*`, `TdfRecord_*` and the
+  like) is a fault when a load slot calls it. A module reads a TDF file itself, with `files.LengthByName` and
+  `files.ReadAt` or the search calls, and parses it. A load module's entry lists such a service only when a recording of
+  one of its slots outside the load shows it called (features' and weapons' GAF services, los_radar's `GetGafFrame`).
+- **The data language directory:** 3.1c reads some data files from `gamedata-<language>` first and then from `gamedata`
+  (`BuildDataPath`). No import gives a module the player's language and no recording uses a language directory, so the
+  language directory is outside the contract: a module reads the files of `gamedata` and the other fixed directories only.
+  A language setting is Milestone 3 work.
 - **Not:** the slots of a tick (`Apply` of an event, an update pass), a clock, or any file function but the files
   service. A trap, out of fuel or `FatalError` in a load slot ends the game before the match (section 13).
 
@@ -1676,6 +1696,9 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
   module built by which fields share it, never by an ordinal, an address or the bytes (`docs/replay-format.md`, "A
   module's own load"). A module that loads a file or builds a table lists `LoadAlloc` and, to read a file, the `files`
   calls in its `imports` (section 9.1).
+- **Map tile data is not shared.** `los_radar.LoadTntMap` also builds the map's tile map, tile set, radar picture and draw
+  lists, which presentation's view reads and no recording judges. They are not part of los_radar's contract; a presentation
+  that needs them reads them from the map file itself.
 
 ### 18.8 How a load is judged
 
@@ -1683,7 +1706,9 @@ again (section 18.5). A reload reads files during play: a host that cannot read 
 judged by its traces (the tick-1 row hashes what the load leaves in the block), and a module by a recorded load of its
 subsystem: the block it writes, its imports in order, its `Emit` payloads, its draws and its results, never the
 region's bytes and never `LoadAlloc`'s addresses; a recording of the calls after the load is replayed against the
-module's own load (section 18.7, `docs/replay-format.md`, "A module's own load"). The `host` group's vectors judge `LoadAlloc`'s legal window, its size
+module's own load (section 18.7, `docs/replay-format.md`, "A module's own load"). The imports of a load slot that run another
+subsystem's slot (section 18.3) are judged as any import is, in order, by their arguments: a module that leaves one out
+differs at the missing import, as `features.StampFeatureMetal` does in a fixture (`tools/ci_replays.sh`). The `host` group's vectors judge `LoadAlloc`'s legal window, its size
 refusals and the seal on fixture modules (`docs/core-gate.md`, "host").
 
 **Which kit a module is judged at.** A module is judged at the kit tag its repository pins (`interfaces-v*`, with the

@@ -75,6 +75,7 @@ orders,FEATURES_RECLAIM,35,features,synchronous
 orders,FEATURES_REMOVE,33,features,synchronous
 weapons,FEATURES_DAMAGE,34,features,synchronous
 engine,FEATURES_PLACE,32,features,queued
+los_radar,FEATURES_PLACE,32,features,queued
 engine,FEATURES_REMOVE,33,features,queued
 engine,FEATURES_REMOVE_ALL,36,features,queued
 features,FEATURES_EFFECT_FREE_STATE,48,scripts,synchronous
@@ -182,5 +183,6 @@ engine,WIND_METEORS_DISABLE,65,wind_meteors,queued
 engine,WIND_METEORS_PARAMS,66,wind_meteors,queued
 engine,WIND_METEORS_START,67,wind_meteors,queued
 engine,WIND_METEORS_LIMITS,68,wind_meteors,queued
+los_radar,WIND_METEORS_LIMITS,68,wind_meteors,queued
 engine,WIND_METEORS_RESET,69,wind_meteors,queued
 wind_meteors,WIND_METEORS_EFFECT_SPAWN,80,weapons,queued

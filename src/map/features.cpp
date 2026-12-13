@@ -210,10 +210,6 @@ void __stdcall InitFeatureAnimPool(TntInfo* info)
     m->names = nullptr;
     m->nameCount = 0;
     g_game->scanIndex = 0;
-
-    for (int j = 0; j < info->featureCount; j++) {
-        LoadFeatureType(info->featureNames[j].name);
-    }
 }
 
 // FUNCTION: 0x422040

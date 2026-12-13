@@ -542,9 +542,10 @@ const char* const kFeaturesSlots[] = {
     "FirstFeatureSpot",
     "UpdateFeatureSpot",
     "FindFeatureAtPos",
+    "LoadFeatureType",
 };
-wasmtime_func_t s_featuresFuncs[16];
-GlueTiming s_featuresTiming[16];
+wasmtime_func_t s_featuresFuncs[17];
+GlueTiming s_featuresTiming[17];
 extern GlueModule s_featuresGlue;
 const FeaturesSeam* s_featuresNative;
 FeaturesSeam s_featuresSeam;
@@ -741,6 +742,18 @@ unsigned short __stdcall GlueFeaturesFindFeatureAtPos(Vec3* pos, Point16* cell, 
     return (unsigned short)slotArgs[0].i32;
 }
 
+int __stdcall GlueFeaturesLoadFeatureType(const char* name)
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    slotArgs[0].i32 = (int)GlueText(glue, 16, name);
+    GlueCall(glue, 16, slotArgs, 1);
+    GlueScratchRelease(mark);
+    return (int)slotArgs[0].i32;
+}
+
 void __stdcall GlueFeaturesTimedUpdateFeatures()
 {
     unsigned long long start = GlueTimedStart();
@@ -861,6 +874,14 @@ unsigned short __stdcall GlueFeaturesTimedFindFeatureAtPos(Vec3* pos, Point16* c
     return result;
 }
 
+int __stdcall GlueFeaturesTimedLoadFeatureType(const char* name)
+{
+    unsigned long long start = GlueTimedStart();
+    int result = s_featuresNative->LoadFeatureType(name);
+    GlueTimed(&s_featuresGlue, 16, start);
+    return result;
+}
+
 void FeaturesUseSeam(GlueModule* glue)
 {
     (void)glue;
@@ -884,6 +905,7 @@ void FeaturesUseSeam(GlueModule* glue)
     s_featuresSeam.FirstFeatureSpot = GlueFeaturesFirstFeatureSpot;
     s_featuresSeam.UpdateFeatureSpot = GlueFeaturesUpdateFeatureSpot;
     s_featuresSeam.FindFeatureAtPos = GlueFeaturesFindFeatureAtPos;
+    s_featuresSeam.LoadFeatureType = GlueFeaturesLoadFeatureType;
     g_seams.features = &s_featuresSeam;
 }
 
@@ -907,10 +929,11 @@ void FeaturesTimeNative()
     s_featuresTimed.FirstFeatureSpot = GlueFeaturesTimedFirstFeatureSpot;
     s_featuresTimed.UpdateFeatureSpot = GlueFeaturesTimedUpdateFeatureSpot;
     s_featuresTimed.FindFeatureAtPos = GlueFeaturesTimedFindFeatureAtPos;
+    s_featuresTimed.LoadFeatureType = GlueFeaturesTimedLoadFeatureType;
     g_seams.features = &s_featuresTimed;
 }
 
-const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 16, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
+const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 17, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
 GlueModule s_featuresGlue = {&kFeaturesDef};
 
 const char* const kAiSlots[] = {
@@ -5585,6 +5608,15 @@ const char* __cdecl GlueImportFeaturesGetFootprintCentre(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportFeaturesLoadFeatureType(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("features.LoadFeatureType", 0);
+    const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
+    int result = g_seams.features->LoadFeatureType(name);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportFeaturesPlace(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("features.Place", 0);
@@ -6991,6 +7023,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"features", "FindOrLoadFeatureType", "i>i", GlueImportFeaturesFindOrLoadFeatureType},
     {"features", "GetCellFeature", "i>i", GlueImportFeaturesGetCellFeature},
     {"features", "GetFootprintCentre", "iii>", GlueImportFeaturesGetFootprintCentre},
+    {"features", "LoadFeatureType", "i>i", GlueImportFeaturesLoadFeatureType},
     {"features", "Place", "i>i", GlueImportFeaturesPlace},
     {"los_radar", "ClampWorldPosToTerrain", "iii>", GlueImportLosRadarClampWorldPosToTerrain},
     {"los_radar", "CreateUnitIndex", "i>", GlueImportLosRadarCreateUnitIndex},
@@ -7311,7 +7344,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 929652e0a25c2f13";
+const char kGlueManifestDigest[] = "bt-manifest-digest 9a81ba982ae82f9e";
 
 const char* GlueManifestDigest()
 {

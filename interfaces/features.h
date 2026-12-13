@@ -11,7 +11,7 @@ class HapiBank;
 // Major version of the features interface, changed when a slot is removed or its signature changes.
 #define FEATURES_VERSION_MAJOR 5
 // Minor version of the features interface, changed when a slot is added.
-#define FEATURES_VERSION_MINOR 1
+#define FEATURES_VERSION_MINOR 2
 
 // The field every features event and effect starts with.
 struct FeaturesEventHeader {
@@ -163,7 +163,7 @@ struct FeaturesSeam {
     void (__stdcall* NopAfterFeatureEnum)(void);
     // Links each feature to its dead and burnt versions by name. Hooks: none.
     void (__stdcall* ResolveFeatureLinks)(void);
-    // Prepares the pool of feature animations for a map. Hooks: none.
+    // Prepares the pool of feature animations for a map, when its file is loaded; reads nothing of info (the feature types the map names are loaded by LoadFeatureType). Hooks: none.
     void (__stdcall* InitFeatureAnimPool)(TntInfo* info);
     // Releases the pool of feature animations. Hooks: none.
     void (__stdcall* FreeFeaturePool)(void);
@@ -197,6 +197,8 @@ struct FeaturesSeam {
     int (__stdcall* UpdateFeatureSpot)(int spot);
     // Returns the feature on the cell under a position (the cell that holds the feature when the position is on a part of a larger footprint), filling in that cell and the feature's footprint when they are not null, or 0xffff when there is none; a query, as of features' last run. Hooks: none.
     unsigned short (__stdcall* FindFeatureAtPos)(Vec3* pos, Point16* cell, Point16* size);
+    // Loads the feature type of a name from the feature files and returns its number, whether or not the name is loaded already (FindOrLoadFeatureType looks first); a load slot, called by los_radar's LoadTntMap once for each feature name its map file lists, in the file's order, after InitFeatureAnimPool. Hooks: none.
+    int (__stdcall* LoadFeatureType)(const char* name);
 };
 
 #endif

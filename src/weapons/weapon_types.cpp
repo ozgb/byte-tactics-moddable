@@ -73,9 +73,64 @@ extern void __cdecl operator delete(void*);
 #include "../../interfaces/mission.h"
 #include "../util/ftol.h"
 
+static int SoundIndexOf(SoundIndexList* list, const char* name, const char* file)
+{
+    int i;
+    for (i = 0; i < list->count; i++) {
+        if (name != 0) {
+            if (list->names[i][0] != 0 && _strnicmp(list->names[i], name, 0x20) == 0)
+                return i;
+        } else {
+            if (_strnicmp(list->files[i], file, 0x20) == 0)
+                return i;
+        }
+    }
+    if (list->count + 1 >= 0x100)
+        return 0;
+    strncpy(list->files[list->count], file, 0x20);
+    if (name != 0)
+        strncpy(list->names[list->count], name, 0x20);
+    else
+        list->names[list->count][0] = 0;
+    list->count++;
+    return i;
+}
+
+static void ReadSoundIndexList(SoundIndexList* list)
+{
+    TdfFile obj;
+    char name[32];
+    char path[256];
+    char value[256];
+
+    memset(list, 0, sizeof(SoundIndexList));
+    BuildDataPath(path, "gamedata", "allsound", "TDF");
+    if (obj.LoadFile(path)) {
+        int i = 0;
+        int more = obj.SelectRecordAt(i);
+        while (more) {
+            obj.current->CopyRecordName(name, 0x20);
+            if (obj.current->GetFieldString(value, "sound", 0x100, g_emptyText))
+                SoundIndexOf(list, name, value);
+            i++;
+            obj.ResetCurrentRecord();
+            more = obj.SelectRecordAt(i);
+        }
+        obj.Unload();
+    }
+}
+
+static int WeaponSoundIndex(SoundIndexList* list, const char* file)
+{
+    LoadSoundByName(0, file);
+    return SoundIndexOf(list, 0, file);
+}
+
 // FUNCTION: 0x42e310
 void LoadWeaponTypes()
 {
+    SoundIndexList* sounds = (SoundIndexList*)GameAllocIgnoreTag("Sound Index List", sizeof(SoundIndexList));
+    ReadSoundIndexList(sounds);
     int n = 0;
     for (int i = 0; i < 0x100; i++) {
         WeaponDef* p = &g_game->weapons[i];
@@ -97,15 +152,16 @@ void LoadWeaponTypes()
                 parser.ResetCurrentRecord();
                 if (!parser.SelectRecordAt(i))
                     break;
-                LoadWeaponType(parser.current);
+                LoadWeaponType(parser.current, sounds);
                 i++;
             }
         }
     }
+    GameFreeThunk(sounds);
 }
 
 // FUNCTION: 0x42e440
-void __stdcall LoadWeaponType(TdfRecord* parser) {
+void __stdcall LoadWeaponType(TdfRecord* parser, SoundIndexList* sounds) {
     char* id = (char*)parser->GetRecordName();
     WeaponDef* w = &g_game->weapons[parser->GetFieldInt("ID", -1)];
     strcpy(w->name, id);
@@ -235,17 +291,17 @@ model_done:
         }
     }
     if (parser->GetFieldString(model, "soundstart", 0x100, g_emptyText) != 0) {
-        w->sound = (unsigned short)LoadSoundByName(0, model);
+        w->sound = (unsigned short)WeaponSoundIndex(sounds, model);
     } else {
         w->sound = 0xffff;
     }
     if (parser->GetFieldString(model, "soundhit", 0x100, g_emptyText) != 0) {
-        w->soundHit = (unsigned short)LoadSoundByName(0, model);
+        w->soundHit = (unsigned short)WeaponSoundIndex(sounds, model);
     } else {
         w->soundHit = 0xffff;
     }
     if (parser->GetFieldString(model, "soundwater", 0x100, g_emptyText) != 0) {
-        w->soundWater = (unsigned short)LoadSoundByName(0, model);
+        w->soundWater = (unsigned short)WeaponSoundIndex(sounds, model);
     } else {
         w->soundWater = 0xffff;
     }

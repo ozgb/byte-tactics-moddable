@@ -454,8 +454,8 @@ Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 79.9% of branches; 2 li
 
 - platform (16): `GameFreeThunk`, `StringRef::Assign`, `operator delete`, `GameAllocIgnoreTag`, and 12 more
 - game (13): `FeaturesPublishPlace`, `Game::Current`, `Game::SlotOf`, `LoadNative`, `LosRadarEventSize`, `PlayersPublishSetCheats`, `PublishWindMeteorsLimits`, `RecordMessage`, `RecordSimEvent`, `SimAlloc`, `SimAllocTagged`, `SimBlockTrack`, `SimCaptureAlloc`
+- features (5): `FreeFeaturePool`, `InitFeatureAnimPool`, `LoadFeatureType`, `PlaceMissionFeatures`, `StampFeatureMetal`
 - files (5): `HapiBank::GetBoxSize`, `HapiBank::OpenAccount`, `HapiBank::OpenNamedBox`, `HapiBank::ReadBox`, `HapiBank::WriteBox`
-- features (4): `FreeFeaturePool`, `InitFeatureAnimPool`, `PlaceMissionFeatures`, `StampFeatureMetal`
 - map (4): `GetGroundHeight`, `MapAllocateBuckets`, `MapFreeBuckets`, `UnitsInRange`
 - presentation (3): `BuildTedRadarFrame`, `GetGafFrame`, `StringRef::ReleaseRef`
 - seams (2): `GetNameSlotNative`, `GetMissionParamsNative`

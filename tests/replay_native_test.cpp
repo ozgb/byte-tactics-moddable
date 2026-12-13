@@ -4823,6 +4823,8 @@ bool Mutate(int mutation)
 
 void InitDebrisForReplay(const char* file)
 {
+    if (ReplayWasmActive() && ReplayWasmExports(g_subsystem, "InitExplosions") && RecordingRunsSlot("InitExplosions"))
+        return;
     InitDebrisPieces();
     if (!g_cacheStart.taken)
         return;

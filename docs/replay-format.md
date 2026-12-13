@@ -1196,6 +1196,8 @@ call 912 Apply
     cache debris: recorded cache 100000 342; block 134 208 ExplodedSlot#3; block 342 99658 null, replayed cache 100000 334; block 134 200 ExplodedSlot#3; block 334 99666 null
 ```
 
+A load recording of `weapons` (one that has a call of `InitExplosions`) replayed against a WASM module that exports its own `InitExplosions` is not given the cache line's state, nor the debris pieces the game's load sets up: the module's `InitExplosions` installs the arena and the pieces, its call is compared with the recorded `d cache` and `d block` lines like any other change, and the cache it leaves is what the calls after it use. Every other replay installs the cache line before the first call.
+
 So a module that leaves out the 8-byte header of a block, does not split off the rest of a free block, or does not wrap to the start of the arena differs at the call that allocates, whether or not the allocation evicts a piece. A replayed arena whose blocks do not tile it differs as `cache debris` too, and one that does not tile before a call stops the replay. The self-test checks the lines of an allocation that splits a free block and of one that wraps and evicts, and edits `weapons/combat-deaths`: a recorded block size 8 bytes larger differs at the call that allocated it, and a start cursor 8 bytes before the end of the arena makes the first allocation wrap, which the replay shows as a smaller rest than the game's.
 
 ### A pointer to load-time data

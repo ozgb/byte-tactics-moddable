@@ -263,16 +263,18 @@ their publisher's statement, and `MissionTypeFromName` reads a table that no eve
 
 **The order type table's text words.** An entry of the order type table, whose index `GetOrderType` returns and
 `MissionTypeFromName` finds by name, holds two words of text: `name`, the order type's name, and `value`, the status text a
-unit's order shows. The core owns the strings and fills the table in `RegisterAllOrderTypes`, outside the tick, from the
-order types of every module (`ClearOrderTypeTable` empties it); no slot of orders writes an entry, and `GetOrderType`
-returns an index and takes no entry as an argument.
+unit's order shows. The module owns the strings and fills the table in its own `RegisterAllOrderTypes`, a load slot run
+outside the tick (`docs/module-abi.md`, section 18.7), from the order types it registers (`ClearOrderTypeTable` empties
+it): it keeps the texts in memory of its own (`LoadAlloc`) and writes the words of each entry, the `notify` word as the
+number of the order type's entry plus 1, and 0 for none (`docs/replay-format.md`, "Code pointers"). No tick slot of
+orders writes an entry, and `GetOrderType` returns an index and takes no entry as an argument.
 - **`name` is followed by a module.** `MissionTypeFromName` searches the table by `name`, comparing it with its argument
   without regard to case, and a module reads the word as a linear address of a NUL-terminated string, for that comparison
   only. It never keeps the address or changes the bytes.
-- **Where the bytes are.** A core's strings are not in the shared memory by themselves. In a WASM game the host places the
-  text of each entry in the load data region (`docs/module-abi.md`, sections 2.1 and 7.1), where it stays unchanged for
-  the match, and the words hold those addresses. They are not block offsets (the pointer rule is for what a module stores
-  in the block), and the region's bytes are read-only to a module.
+- **Where the bytes are.** The module's strings are in the load data region (`docs/module-abi.md`, sections 2.1, 7.1 and
+  18.7), where the module's own load puts them and where they stay unchanged for the match, and the words hold those
+  addresses. They are not block offsets (the pointer rule is for what a module stores in the block), and the region's
+  bytes are read-only to a module after its load. A replay judges the text a module wrote, not its address.
 - **`value` is not followed by a module.** No slot of orders reads or returns it: its reader is the presentation, which shows
   it as a unit's status. A module may leave it unread.
 - **What the kit records.** The state-scope `OrderTableEntry` of `data/replay_schema.json` holds `notify`, `markerAnim` and

@@ -52435,9 +52435,8 @@ address,function,file,kind,target
 ,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,function,
 ,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(int) __attribute__((stdcall)) [FilesSeam::FindClose]
-,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,call,GlueRangeError
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_read,FilesSeam::FindFirst
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_read,Seams::files
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -52445,9 +52444,8 @@ address,function,file,kind,target
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,function,
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(const char *, void *, int, char) __attribute__((stdcall)) [FilesSeam::FindFirst]"
-,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,call,GlueRangeError
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_read,FilesSeam::FindNext
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_read,Seams::files
 ,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -52463,9 +52461,8 @@ address,function,file,kind,target
 ,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,function,
 ,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFilesIsInArchive,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(FileHandle *) __attribute__((stdcall)) [FilesSeam::IsInArchive]
-,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,call,GlueRangeError
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,field_read,FilesSeam::LengthByName
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,field_read,Seams::files
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -52474,9 +52471,8 @@ address,function,file,kind,target
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [FilesSeam::LengthByName]
 ,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,call,GlueAddressOf
-,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,call,GlueImportError
-,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,call,GlueRangeError
 ,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,field_read,FilesSeam::ReadAt
 ,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,field_read,Seams::files
 ,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32

@@ -951,13 +951,13 @@ class OwnLayoutFixture(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.addCleanup(self.tmp.cleanup)
 
-    def judge(self, recording, edit=None):
+    def judge(self, recording, edit=None, module="scripts_own_layout"):
         text = (FIXTURES / f"{recording}.txt").read_text()
         if edit is not None:
             self.assertIn(edit[0], text)
             text = text.replace(*edit)
         (self.recordings / "scripts/own_layout.txt").write_text(text)
-        result = oraclegate.judge_recordings(FIXTURES / "scripts_own_layout.wasm", "scripts", BUILT, self.dir / "out", self.manifest, str(self.dir / "game"))
+        result = oraclegate.judge_recordings(FIXTURES / f"{module}.wasm", "scripts", BUILT, self.dir / "out", self.manifest, str(self.dir / "game"))
         self.assertIn("recordings", result, result)
         return result, result["recordings"]["scripts/own_layout"]
 
@@ -972,6 +972,10 @@ class OwnLayoutFixture(unittest.TestCase):
     def test_a_wrong_checksum_differs_at_the_field(self):
         result, found = self.judge("scripts_own_layout", ("checksum 543", "checksum 544"))
         self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 0, "CobScript#1.checksum"), result)
+
+    def test_a_holder_given_the_image_of_another_differs(self):
+        result, found = self.judge("scripts_own_layout_load", module="scripts_own_layout_wrong")
+        self.assertEqual((found["status"], found["call"], found["field"]), ("differs", 1, "UnitDef#2.data"), result)
 
     def test_a_holder_the_load_left_null_differs(self):
         result, found = self.judge("scripts_own_layout_load", ("w UnitDef#1.data UnitDef#1", "w UnitDef#1.data null"))

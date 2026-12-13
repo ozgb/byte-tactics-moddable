@@ -143,6 +143,25 @@ cp tests/wasm/fixtures/scripts_own_layout.wasm tests/wasm/fixtures/weapons_own_t
 run replay_wasm_own_layout_load replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/own-layout-game-dir" --wasm "$bindir/scripts_own_layout.wasm" --no-budgets tests/wasm/fixtures/scripts_own_layout_load.txt
 run replay_wasm_own_layout_tick replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/own-layout-game-dir" --wasm "$bindir/scripts_own_layout.wasm" --no-budgets tests/wasm/fixtures/scripts_own_layout.txt
 run replay_wasm_own_tables replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/weapons_own_tables.wasm" --no-budgets tests/wasm/fixtures/weapons_own_tables.txt
+fixtures=tests/wasm/fixtures
+own="$logs/own-layout-variants"
+mkdir -p "$own"
+cp "$fixtures/scripts_own_layout_wrong.wasm" "$bindir/"
+sed 's/checksum 543$/checksum 544/' "$fixtures/scripts_own_layout.txt" > "$own/wrong-checksum.txt"
+sed 's/^  w UnitDef#1.data UnitDef#1$/  w UnitDef#1.data null/' "$fixtures/scripts_own_layout_load.txt" > "$own/null-holder.txt"
+sed 's/^  w WeaponLoad#1.explosionSeq FrameTable#57$/  w WeaponLoad#1.explosionSeq FrameTable#58/' "$fixtures/weapons_own_tables.txt" > "$own/shared-table.txt"
+sed 's/^  w WeaponLoad#2.splash FrameTable#57$/  w WeaponLoad#2.splash FrameTable#21/' "$fixtures/weapons_own_tables.txt" > "$own/split-table.txt"
+sed 's/^  w WeaponFire#2.fire weaponFire\[3\]$/  w WeaponFire#2.fire weaponFire[2]/' "$fixtures/weapons_own_tables.txt" > "$own/other-code-word.txt"
+replay_own() {
+  local log=$1 module=$2 call=$3 field=$4 file=$5
+  run "$log" replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/own-layout-game-dir" --wasm "$bindir/$module.wasm" --no-budgets --expect "$call" "$field" "$file"
+}
+replay_own replay_wasm_own_layout_wrong_checksum scripts_own_layout 0 CobScript#1.checksum "$own/wrong-checksum.txt"
+replay_own replay_wasm_own_layout_null_holder scripts_own_layout 0 UnitDef#1.data "$own/null-holder.txt"
+replay_own replay_wasm_own_layout_other_image scripts_own_layout_wrong 1 UnitDef#2.data "$fixtures/scripts_own_layout_load.txt"
+replay_own replay_wasm_own_tables_shared weapons_own_tables 0 WeaponLoad#1.explosionSeq "$own/shared-table.txt"
+replay_own replay_wasm_own_tables_split weapons_own_tables 0 WeaponLoad#2.splash "$own/split-table.txt"
+replay_own replay_wasm_own_tables_code_word weapons_own_tables 0 WeaponFire#2.fire "$own/other-code-word.txt"
 cp tests/wasm/fixtures/orders_self_publish.wasm "$bindir/"
 run replay_wasm_self_publish replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/orders_self_publish.wasm" --no-budgets tests/wasm/fixtures/orders_self_publish.txt
 cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"

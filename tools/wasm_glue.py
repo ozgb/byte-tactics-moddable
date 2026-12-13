@@ -260,6 +260,8 @@ def import_group(subsystem):
     return subsystem
 
 
+FILE_RANGES = {("files", "LengthByName", "name"): "1", ("files", "ReadAt", "name"): "1", ("files", "ReadAt", "buffer"): "(unsigned)a[3].i32",
+               ("files", "FindFirst", "path"): "1", ("files", "FindFirst", "fd"): "280", ("files", "FindNext", "fd"): "280"}
 FILE_HANDLES = {("files", "IsInArchive"): "file"}
 FILE_BUFFERS = {("files", "ReadAt"): ("buffer", True), ("files", "FindFirst"): ("fd", False), ("files", "FindNext"): ("fd", False)}
 
@@ -714,6 +716,10 @@ def import_thunk(w, group, slot, function):
         elif (group, slot.name, name) in LOAD_DATA_ARGS:
             w(f"    GLUE_NEED(\"{label}\", {i});")
             w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
+        elif (group, slot.name, name) in FILE_RANGES:
+            w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, {FILE_RANGES[(group, slot.name, name)]}))")
+            w("        return error;")
+            w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
         elif spec.get("mode") == "scalar" and spec.get("dir") == "out" and (group, slot.name) in WRITTEN_UNCONDITIONALLY:
             w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, sizeof({pointee(ctype)})))")
             w("        return error;")

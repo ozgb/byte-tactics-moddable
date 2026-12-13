@@ -3424,10 +3424,12 @@ void* __stdcall LoadFileReadAt(const char* name, void* buffer, int pos, unsigned
     const LoadFileBytes* f = FindLoadFile(name);
     if (f == nullptr)
         return ReplayGameDirActive() ? ReplayGameDirFiles()->ReadAt(name, buffer, pos, size) : nullptr;
-    if (pos < 0 || (size_t)pos + size > f->bytes.size())
+    if (pos < 0 || (size_t)pos >= f->bytes.size())
         return nullptr;
-    if (size != 0)
-        memcpy(buffer, &f->bytes[(size_t)pos], size);
+    size_t count = f->bytes.size() - (size_t)pos < size ? f->bytes.size() - (size_t)pos : size;
+    if (count == 0)
+        return nullptr;
+    memcpy(buffer, &f->bytes[(size_t)pos], count);
     return buffer;
 }
 
@@ -4027,6 +4029,8 @@ bool RestoreRunLine(const char* name, const char* values, const char* file, cons
 
 std::vector<void*> g_blobSeen;
 
+bool IsHolderMember(unsigned load, const ReplayObjectField& f);
+
 void BindModuleTable(const ReplayObjectField& f, const void* object, const char* known)
 {
     unsigned raw = *(const unsigned*)((const unsigned char*)object + f.offset);
@@ -4083,7 +4087,7 @@ void CompareObject(const ReplayReach* reach, unsigned at, unsigned kind, void* o
             g_known.Set(lookup, value.Data());
         else if (known == nullptr)
             Diff(key.Data(), "no value", value.Data());
-        else if (strcmp(known, value.Data()) != 0 && !(strcmp(value.Data(), "?load") == 0 && strcmp(known, "null") != 0))
+        else if (strcmp(known, value.Data()) != 0 && !(strcmp(value.Data(), "?load") == 0 && strcmp(known, "null") != 0 && !(f.kind == RK_LOAD && IsHolderMember(f.target, f))))
             Diff(key.Data(), known, value.Data());
         bytes.Free();
     }
@@ -4455,6 +4459,17 @@ void RegisterOwnHolder(unsigned load, unsigned kind, unsigned index, unsigned ro
     ReplayLoadOwn(load, kind, index, root, ranges, n);
 }
 
+bool AllocatedSince(unsigned first, unsigned address)
+{
+    for (unsigned i = first, end = LoadDataAllocationCount(); i < end; i++) {
+        unsigned base;
+        unsigned size;
+        if (LoadDataAllocationAt(i, &base, &size) && address - base < size)
+            return true;
+    }
+    return false;
+}
+
 void RegisterOwnLoads(unsigned allocationsBefore)
 {
     struct Held {
@@ -4480,7 +4495,7 @@ void RegisterOwnLoads(unsigned allocationsBefore)
         void* object = ReplayResolveObject(key.object, nullptr, g_objects, AllocObject);
         const char* hash = strchr(key.object, '#');
         unsigned root = object == nullptr ? 0 : *(const unsigned*)((const unsigned char*)object + key.field->offset);
-        if (hash == nullptr || root == 0 || LoadNativeIfRegion(root) == nullptr)
+        if (hash == nullptr || root == 0 || LoadNativeIfRegion(root) == nullptr || !AllocatedSince(allocationsBefore, root))
             continue;
         Held h = { key.field->target, key.field->object, (unsigned)strtoul(hash + 1, nullptr, 10), root };
         held.push_back(h);

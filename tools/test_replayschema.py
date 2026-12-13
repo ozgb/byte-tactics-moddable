@@ -3132,6 +3132,9 @@ class ElementForms(unittest.TestCase):
         ann = annotations()
         ann["subsystems"]["weapons"]["module_imports"] = ["los_radar.GetMapCell"]
         self.has(ann, "weapons: module_imports names los_radar.GetMapCell, which it imports through the seam already")
+        ann = annotations()
+        ann["subsystems"]["weapons"]["module_imports"] = ["fils.ReadAt"]
+        self.has(ann, "weapons: module_imports names fils.ReadAt, which is in no group of the interfaces")
 
     def test_an_embedded_polymorphic_kind_has_a_vtable_and_a_site(self):
         files, errors, _ = self.generated()

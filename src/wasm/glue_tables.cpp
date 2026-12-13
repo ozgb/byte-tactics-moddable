@@ -5636,9 +5636,11 @@ const char* __cdecl GlueImportFilesFindClose(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportFilesFindFirst(wasmtime_val_raw_t* a)
 {
-    GLUE_NEED("files.FindFirst", 0);
+    if (const char* error = GlueRangeError("files.FindFirst", "argument 0 is null or outside the module memory", (unsigned)a[0].i32, 1))
+        return error;
     const char* path = (const char*)GlueLinear((unsigned)a[0].i32);
-    GLUE_NEED("files.FindFirst", 1);
+    if (const char* error = GlueRangeError("files.FindFirst", "argument 1 is null or outside the module memory", (unsigned)a[1].i32, 280))
+        return error;
     void* fd = (void*)GlueLinear((unsigned)a[1].i32);
     int state = (int)a[2].i32;
     char recursive = (char)a[3].i32;
@@ -5650,7 +5652,8 @@ const char* __cdecl GlueImportFilesFindFirst(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportFilesFindNext(wasmtime_val_raw_t* a)
 {
     int handle = (int)a[0].i32;
-    GLUE_NEED("files.FindNext", 1);
+    if (const char* error = GlueRangeError("files.FindNext", "argument 1 is null or outside the module memory", (unsigned)a[1].i32, 280))
+        return error;
     void* fd = (void*)GlueLinear((unsigned)a[1].i32);
     int result = g_seams.files->FindNext(handle, fd);
     a[0].i32 = (int)result;
@@ -5671,7 +5674,8 @@ const char* __cdecl GlueImportFilesIsInArchive(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportFilesLengthByName(wasmtime_val_raw_t* a)
 {
-    GLUE_NEED("files.LengthByName", 0);
+    if (const char* error = GlueRangeError("files.LengthByName", "argument 0 is null or outside the module memory", (unsigned)a[0].i32, 1))
+        return error;
     const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
     int result = g_seams.files->LengthByName(name);
     a[0].i32 = (int)result;
@@ -5680,9 +5684,11 @@ const char* __cdecl GlueImportFilesLengthByName(wasmtime_val_raw_t* a)
 
 const char* __cdecl GlueImportFilesReadAt(wasmtime_val_raw_t* a)
 {
-    GLUE_NEED("files.ReadAt", 0);
+    if (const char* error = GlueRangeError("files.ReadAt", "argument 0 is null or outside the module memory", (unsigned)a[0].i32, 1))
+        return error;
     const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
-    GLUE_NEED("files.ReadAt", 1);
+    if (const char* error = GlueRangeError("files.ReadAt", "argument 1 is null or outside the module memory", (unsigned)a[1].i32, (unsigned)a[3].i32))
+        return error;
     void* buffer = (void*)GlueLinear((unsigned)a[1].i32);
     int pos = (int)a[2].i32;
     unsigned int size = (unsigned int)a[3].i32;

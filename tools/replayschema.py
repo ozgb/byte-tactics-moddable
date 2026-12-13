@@ -2560,6 +2560,8 @@ def build(ann: dict, rows: list[dict[str, str]], assignment: dict[str, list[str]
                 errors.append("%s: module_imports lists the imports (`group.name`) that a module makes and the game does not, which no recording carries" % sub)
             else:
                 errors += ["%s: module_imports names %s, which it imports through the seam already" % (sub, n) for n in names if n in spec.get("imports", [])]
+                known = {m[0] for m in members} | {"services"}
+                errors += ["%s: module_imports names %s, which is in no group of the interfaces" % (sub, n) for n in names if n.split(".")[0] not in known]
         if "fresh_allocations" in spec:
             if not isinstance(spec["fresh_allocations"], str) or not spec["fresh_allocations"]:
                 errors.append("%s: fresh_allocations needs a reason" % sub)

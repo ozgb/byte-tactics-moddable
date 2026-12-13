@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T20:23:04+00:00",
+ "generated": "2026-12-13T21:24:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -23,7 +23,7 @@
    "spec": "done",
    "spec_pin": 64,
    "impl": "built",
-   "active": true,
+   "active": false,
    "issue": {
     "number": 1207,
     "title": "Engine core: Run the clean-room implementer",
@@ -44,7 +44,7 @@
      "title": "Update: Move the core specs to interfaces-v82",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/76",
-     "live": true
+     "live": false
     },
     {
      "number": 52,
@@ -69,10 +69,10 @@
    "kit": "ready",
    "kit_note": "runtime vectors",
    "recordings": null,
-   "spec": "active",
+   "spec": "draft",
    "spec_pin": null,
    "impl": "none",
-   "active": true,
+   "active": false,
    "issue": null,
    "prs": [
     {
@@ -80,7 +80,7 @@
      "title": "Add: Specify the runtime",
      "state": "OPEN",
      "url": "https://github.com/ozgb/btm/pull/38",
-     "live": true
+     "live": false
     }
    ]
   },
@@ -675,7 +675,7 @@
    "kit_note": "recordings gate",
    "recordings": 20,
    "spec": "done",
-   "spec_pin": 204,
+   "spec_pin": 205,
    "impl": "built",
    "active": false,
    "issue": {
@@ -686,6 +686,13 @@
     "state": "CLOSED"
    },
    "prs": [
+    {
+     "number": 157,
+     "title": "Implementer: impl/orders-load",
+     "state": "MERGED",
+     "url": "https://github.com/ozgb/btm/pull/157",
+     "live": false
+    },
     {
      "number": 151,
      "title": "Implementer: impl/orders-1750",
@@ -705,13 +712,6 @@
      "title": "Update: Pin the orders spec to interfaces-v109",
      "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/90",
-     "live": false
-    },
-    {
-     "number": 80,
-     "title": "Implementer: impl/orders-v84",
-     "state": "MERGED",
-     "url": "https://github.com/ozgb/btm/pull/80",
      "live": false
     }
    ]

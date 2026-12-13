@@ -28,4 +28,5 @@
   (func (export "FreeFeatureFileList"))
   (func (export "NopAfterFeatureEnum"))
   (func (export "ResolveFeatureLinks"))
-  (func (export "FindOrLoadFeatureType") (param i32) (result i32) (i32.const 0)))
+  (func (export "FindOrLoadFeatureType") (param i32) (result i32) (i32.const 0))
+  (func (export "LoadFeatureType") (param i32) (result i32) (i32.const 0)))

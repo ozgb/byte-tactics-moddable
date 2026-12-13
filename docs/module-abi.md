@@ -1557,7 +1557,8 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   `engine`.
 - **The slots that read or write a saved game** (`LoadUnits`, `LoadUnit`, `LoadState` of weapons, `LoadPlayers`,
   `LoadConditions`, `LoadMappingData` and the others of their class) are not part of this contract. They stay engine
-  slots; no scenario the core is judged on saves or loads a game.
+  slots; no scenario the core is judged on saves or loads a game. A load slot takes the branch of no saved game: it
+  never reads `Game.pendingSaveStore` (`docs/schedule.md`, "The load").
 
 ### 18.2 The lifetimes
 

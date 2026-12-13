@@ -1368,6 +1368,16 @@ void __stdcall Imp_features_InitFeatureAnimPool(TntInfo* a0)
     (void)r;
 }
 
+int __stdcall Imp_features_LoadFeatureType(const char* a0)
+{
+    ReplayText t;
+    StartImport(t, "features.LoadFeatureType");
+    Space(t);
+    t.AddString((const char*)a0);
+    const char* r = Enter(t);
+    return ParseResult<int>(r);
+}
+
 void __stdcall Imp_features_PlaceMissionFeatures()
 {
     ReplayText t;
@@ -1961,6 +1971,7 @@ FeaturesSeam g_native_features = {
     FirstFeatureSpot,
     UpdateFeatureSpot,
     FindFeatureAtPos,
+    LoadFeatureType,
 };
 
 AiSeam g_native_ai = {
@@ -2656,6 +2667,21 @@ void After_features_FindFeatureAtPos()
     if (g_result_features_FindFeatureAtPos != 65535 && !g_out_features_FindFeatureAtPos_1_null) CompareStruct("cell", ROK_POINT16, &g_out_features_FindFeatureAtPos_1);
     if (g_result_features_FindFeatureAtPos != 65535 && !g_out_features_FindFeatureAtPos_2_null) CompareStruct("size", ROK_POINT16, &g_out_features_FindFeatureAtPos_2);
     CompareResult(g_result_features_FindFeatureAtPos);
+}
+
+int g_result_features_LoadFeatureType;
+
+void Run_features_LoadFeatureType()
+{
+    char p0_text[256];
+    ArgText("name", p0_text, sizeof p0_text);
+    SetClosing("result");
+    g_result_features_LoadFeatureType = g_seams.features->LoadFeatureType(p0_text);
+}
+
+void After_features_LoadFeatureType()
+{
+    CompareResult(g_result_features_LoadFeatureType);
 }
 
 int g_result_ai_Apply;
@@ -4919,6 +4945,10 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_features_FindFeatureAtPos();
         return true;
     }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "LoadFeatureType") == 0) {
+        Run_features_LoadFeatureType();
+        return true;
+    }
     if (strcmp(subsystem, "ai") == 0 && strcmp(slot, "Apply") == 0) {
         Run_ai_Apply();
         return true;
@@ -5610,6 +5640,8 @@ void RunAfter(const char* subsystem, const char* slot)
         After_features_UpdateFeatureSpot();
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "FindFeatureAtPos") == 0)
         After_features_FindFeatureAtPos();
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "LoadFeatureType") == 0)
+        After_features_LoadFeatureType();
     if (strcmp(subsystem, "ai") == 0 && strcmp(slot, "Apply") == 0)
         After_ai_Apply();
     if (strcmp(subsystem, "pathfinding") == 0 && strcmp(slot, "RegionSize") == 0)
@@ -5991,6 +6023,7 @@ void BindSeams()
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.LoadFeatureType = Imp_features_LoadFeatureType;
         g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
         g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
@@ -6112,6 +6145,7 @@ void BindSeams()
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.LoadFeatureType = Imp_features_LoadFeatureType;
         g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
         g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
@@ -6202,6 +6236,7 @@ void BindSeams()
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.LoadFeatureType = Imp_features_LoadFeatureType;
         g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
         g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
@@ -6290,6 +6325,7 @@ void BindSeams()
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.LoadFeatureType = Imp_features_LoadFeatureType;
         g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
         g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
@@ -6329,6 +6365,7 @@ void BindSeams()
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.LoadFeatureType = Imp_features_LoadFeatureType;
         g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
         g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;
@@ -6399,6 +6436,7 @@ void BindSeams()
         g_seams.features = &g_import_features;
         g_import_features.GetFootprintCentre = Imp_features_GetFootprintCentre;
         g_import_features.InitFeatureAnimPool = Imp_features_InitFeatureAnimPool;
+        g_import_features.LoadFeatureType = Imp_features_LoadFeatureType;
         g_import_features.PlaceMissionFeatures = Imp_features_PlaceMissionFeatures;
         g_import_features.StampFeatureMetal = Imp_features_StampFeatureMetal;
         g_import_features.FindFeatureAtPos = Imp_features_FindFeatureAtPos;

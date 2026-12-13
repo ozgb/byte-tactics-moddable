@@ -109,6 +109,13 @@ another machine already computed and announced, and skips the armour and the net
 | `FindFeatureAtPos` | moved to features 3.1: it reads only features' and los_radar's cells |
 | `AllocWeaponArray`, `FreeWeaponArray`, `LoadWeaponTypes`, `FreeWeaponTypes`, `InitExplosions`, `FreeExplosions` | set-up slots, outside the tick, unchanged |
 
+**Sound numbers of a weapon type.** `sound`, `soundHit` and `soundWater` of a weapon type are numbers in a list that
+`LoadWeaponTypes` builds itself, from the file `gamedata\allsound.tdf` and the sound files of the weapons, as
+`docs/schedule.md`, "The load", "What the steps promise", sets out: the list is empty when the load begins and the
+block's own sound list (`Game.soundCount`, `Game.soundFiles` and `Game.soundNames`) is presentation's view, which the
+load reads nothing of. The load's recording holds the file `gamedata\allsound.tdf` as a file line. A field with no
+`soundstart`, `soundhit` or `soundwater` text is 65535.
+
 Weapons 2.0 has no synchronous slot of its own: every caller that needed a same-statement answer in 3.1c has none
 now (below). `WriteState` is new (section 5).
 

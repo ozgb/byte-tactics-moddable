@@ -1507,14 +1507,13 @@ los_radar,features,Cell::feature,-,unobserved,0,,
 los_radar,features,FreeFeaturePool,-,unobserved,0,,indirect
 los_radar,features,Game::cells,-,unobserved,0,,
 los_radar,features,InitFeatureAnimPool,-,unobserved,0,,indirect
+los_radar,features,LoadFeatureType,-,unobserved,0,,indirect
 los_radar,features,LoadTntMap: GameAllocIgnoreTag PLOT MEMORY,units,immediate,23,mission-build-unit@1,
 los_radar,features,PlaceMissionFeatures,-,unobserved,0,,indirect
 los_radar,features,Point16::x,-,unobserved,0,,
 los_radar,features,Point16::y,-,unobserved,0,,
 los_radar,features,Ref<Unit>::offset,-,unobserved,0,,
 los_radar,features,StampFeatureMetal,-,unobserved,0,,indirect
-los_radar,features,TntInfo::featureCount,-,unobserved,0,,
-los_radar,features,TntInfo::featureNames,-,unobserved,0,,
 los_radar,features,Vec3::x,-,unobserved,0,,
 los_radar,features,Vec3::y,-,unobserved,0,,
 los_radar,features,Vec3::z,-,unobserved,0,,

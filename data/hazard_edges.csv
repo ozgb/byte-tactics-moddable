@@ -554,6 +554,7 @@ LoadSettings,GetMissionNameNative,"seam slot filled by InstallNativeSeams, Missi
 LoadSettings,RefreshMapListNative,"seam slot filled by InstallNativeSeams, MissionSeam::RefreshMapList, LoadSettings (src/game/settings.cpp), src/seams/native.cpp"
 LoadSettings,SetMissionType,"seam slot filled by InstallNativeSeams, MissionSeam::SetMissionType, LoadSettings (src/game/settings.cpp), src/seams/native.cpp"
 LoadTntMap,InitFeatureAnimPool,"seam slot filled by InstallNativeSeams, FeaturesSeam::InitFeatureAnimPool, LoadTntMap (src/map/line_of_sight.cpp), src/seams/native.cpp"
+LoadTntMap,LoadFeatureType,"seam slot filled by InstallNativeSeams, FeaturesSeam::LoadFeatureType, LoadTntMap (src/map/line_of_sight.cpp), src/seams/native.cpp"
 LoadTntMap,PlaceMissionFeatures,"seam slot filled by InstallNativeSeams, FeaturesSeam::PlaceMissionFeatures, LoadTntMap (src/map/line_of_sight.cpp), src/seams/native.cpp"
 LoadTntMap,StampFeatureMetal,"seam slot filled by InstallNativeSeams, FeaturesSeam::StampFeatureMetal, LoadTntMap (src/map/line_of_sight.cpp), src/seams/native.cpp"
 LoadTntMap,GetNameSlotNative,"seam slot filled by InstallNativeSeams, MissionSeam::GetNameSlot, LoadTntMap (src/map/line_of_sight.cpp), src/seams/native.cpp"

@@ -1,6 +1,6 @@
 # The features interface
 
-Features sits behind `interfaces/features.h` (version 5.1; 5.1 adds REMOVE_ALL; 5.0 passes the cell of `GetFootprintCentre` by pointer and writes the centre to an out argument, and makes `FindOrLoadFeatureType`'s name const), the second module on the scheduler after economy
+Features sits behind `interfaces/features.h` (version 5.2; 5.2 adds the load slot `LoadFeatureType`; 5.1 adds REMOVE_ALL; 5.0 passes the cell of `GetFootprintCentre` by pointer and writes the centre to an out argument, and makes `FindOrLoadFeatureType`'s name const), the second module on the scheduler after economy
 (`docs/economy-interface.md`), and the first with random draws to keep in order (#954). 3.1c's feature code is its
 default implementation. This page is the inventory the interface was cut from:
 - what other subsystems did to features' state in 3.1c, and what each became;
@@ -173,7 +173,7 @@ by value.
 
 Features keeps no private region, and so it has no `WriteState` report: its state is view state, hashed where it was.
 
-- **What features restores at load.** `InitFeatureAnimPool` sets up the spot pool and zeroes the scan index, in the map load, before the first tick.
+- **What features restores at load.** `InitFeatureAnimPool` sets up the spot pool and zeroes the scan index, in the map load, before the first tick. It reads nothing of the `TntInfo` it is given. The feature types the map names are loaded by `LoadFeatureType` (5.2), which `LoadTntMap` calls once for each name of the map file's list, in the file's order and right after `InitFeatureAnimPool`: it loads the type of the name from the feature files whether or not the name is loaded already (a name the list repeats loads twice, unlike `FindOrLoadFeatureType`, which looks first), appends it to the table of feature types and returns its number, and it ends the game with `Record "<name>" missing from feature files` when no file has a record of the name. The names are the map file's: they are read by los_radar's `LoadTntMap`, which owns the map file, and reach features only as the argument of this slot.
 - **The spot pool** (`FeatureAnimEntry`, 0x800 spots on a used and a free list, with the scan's cell index) is
   features' alone to write, and `privatestate.py --check` fails when another subsystem writes a spot's list links
   (`next`, `prev`), the scan index or a cell's feature fields. The rest of a spot is not checked: it holds the spot's

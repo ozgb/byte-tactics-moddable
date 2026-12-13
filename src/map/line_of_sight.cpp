@@ -767,6 +767,8 @@ void LoadTntMap()
         plot += 0xd;
     }
     g_seams.features->InitFeatureAnimPool(&info);
+    for (int j = 0; j < info.featureCount; j++)
+        g_seams.features->LoadFeatureType(info.featureNames[j].name);
     if (info.attr_b != 0) {
         unsigned char* q = (unsigned char*)mapSettings->cells.get();
         if (a.n > 0) {

@@ -7126,7 +7126,6 @@ address,function,file,kind,target
 0x421eb0,GetFootprintCentre,src/map/features.cpp,function,
 0x421eb0,GetFootprintCentre,src/map/features.cpp,global_read,g_seams
 0x421eb0,GetFootprintCentre,src/map/features.cpp,indirect_call,indirect via int (*)(Vec3 *) __attribute__((stdcall)) [MapSeam::GetGroundHeight]
-0x421f20,InitFeatureAnimPool,src/map/features.cpp,call,LoadFeatureType
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,call,SimAllocTagged
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,call,memset
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,call,operator FeatureAnimEntry *
@@ -7134,14 +7133,11 @@ address,function,file,kind,target
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,call,operator->
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,call,operator=
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_escape,Game::anim
-0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_escape,TntFeatureName::name
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,FeatureAnimPool::anim
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,FeatureAnimPool::featureUnit
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,FeaturePseudoUnit::flags_110
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,FeaturePseudoUnit::flags_114
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,Game::defs
-0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,TntInfo::featureCount
-0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_read,TntInfo::featureNames
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_write,FeatureAnimEntry::next
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_write,FeatureAnimEntry::prev
 0x421f20,InitFeatureAnimPool,src/map/features.cpp,field_write,FeatureAnimPool::activeHead
@@ -9235,8 +9231,6 @@ address,function,file,kind,target
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_maybe_written,UnitDef::objectname
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_maybe_written,UnitDef::unitname
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,FeaturesSeam::FindOrLoadFeatureType
-0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,Game::entries_37e13
-0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,Game::entry_count
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,MissionType::index
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,MovementClass::footprintX
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,MovementClass::footprintZ
@@ -9246,6 +9240,8 @@ address,function,file,kind,target
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,MovementClass::minWaterDepth
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,Seams::features
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,Seams::weapons
+0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,SoundCategoryNames::count
+0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,SoundCategoryNames::names
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,TdfFile::current
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,UnitDef::cloakcost
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,field_read,UnitDef::flags1
@@ -9338,10 +9334,12 @@ address,function,file,kind,target
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,indirect_call,indirect via WeaponDef *(*)(const char *) __attribute__((stdcall)) [WeaponsSeam::FindWeaponByName]
 0x42bf40,LoadUnitFbi,src/units/unit_types.cpp,indirect_call,indirect via unsigned short (*)(const char *) __attribute__((stdcall)) [FeaturesSeam::FindOrLoadFeatureType]
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,BuildDataPath
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,FreeSoundCategoryNames
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,HAPI_FileLengthByName
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,LoadUnitFbi
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ProtectBlockReadOnly
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ProtectBlockReadWrite
+0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,ReadSoundCategoryNames
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,call,operator UnitDef *
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,deref_escape,*UnitDef
 0x42d1f0,ReloadUnitType,src/units/unit_types.cpp,field_escape,UnitDef::unitname
@@ -9357,6 +9355,7 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,BuildDataPath
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,FatalError
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,FindUnitTypeId
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,FreeSoundCategoryNames
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,GameAllocIgnoreTag
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,GameFreeThunk
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,GameStrdup
@@ -9371,6 +9370,7 @@ address,function,file,kind,target
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,MovementClass::ReadMoveInfo
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,ProtectBlockReadOnly
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,ProtectBlockReadWrite
+0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,ReadSoundCategoryNames
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,SimAllocTagged
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,SortUnitTypes
 0x42d2e0,LoadUnitTypes,src/units/unit_types.cpp,call,StripExtension
@@ -9544,8 +9544,11 @@ address,function,file,kind,target
 0x42e300,MakeBlueTable,src/graphics/palette_tables.cpp,call,BuildBlueTable
 0x42e300,MakeBlueTable,src/graphics/palette_tables.cpp,function,
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,BuildDataPath
+0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,GameAllocIgnoreTag
+0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,GameFreeThunk
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,ListDirectory
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,LoadWeaponType
+0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,ReadSoundIndexList
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,TdfFile::LoadFile
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,TdfFile::ResetCurrentRecord
 0x42e310,LoadWeaponTypes,src/weapons/weapon_types.cpp,call,TdfFile::SelectRecordAt
@@ -9576,7 +9579,6 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataAttached
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataCopyText
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadDataStoreByte
-0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,LoadSoundByName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,MirrorObject
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,Ne
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,RestoreDamageNames
@@ -9589,6 +9591,7 @@ address,function,file,kind,target
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldName
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldString
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,TdfRecord::GetRecordName
+0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,WeaponSoundIndex
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,_strcmpi
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,bx_ftol
 0x42e440,LoadWeaponType,src/weapons/weapon_types.cpp,call,operator DamageTable *
@@ -26288,7 +26291,9 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_write,*unsigned int
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,deref_write,*unsigned short
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_escape,MissionParams::tidalStrength
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_escape,TntFeatureName::name
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,FeaturesSeam::InitFeatureAnimPool
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,FeaturesSeam::LoadFeatureType
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,FeaturesSeam::PlaceMissionFeatures
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,FeaturesSeam::StampFeatureMetal
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,Game::cells
@@ -26322,6 +26327,8 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::attr_a
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::attr_b
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::attr_limit
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::featureCount
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::featureNames
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::feature_data
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::feature_flags
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,field_read,TntInfo::flag
@@ -26387,6 +26394,7 @@ address,function,file,kind,target
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,global_read,g_seams
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,global_read,kEyeCapacity
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,indirect_call,indirect via const char *(*)(int) __attribute__((stdcall)) [MissionSeam::GetNameSlot]
+0x483610,LoadTntMap,src/map/line_of_sight.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [FeaturesSeam::LoadFeatureType]
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [FeaturesSeam::PlaceMissionFeatures]
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,indirect_call,indirect via void (*)() __attribute__((stdcall)) [FeaturesSeam::StampFeatureMetal]
 0x483610,LoadTntMap,src/map/line_of_sight.cpp,indirect_call,indirect via void (*)(MissionParams *) __attribute__((stdcall)) [MissionSeam::GetMissionParams]
@@ -49064,6 +49072,7 @@ address,function,file,kind,target
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetCellFeature
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetFootprintCentre
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::LoadFeatureFileList
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::LoadFeatureType
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::Place
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::ResolveFeatureLinks
@@ -49081,6 +49090,7 @@ address,function,file,kind,target
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedGetCellFeature
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedGetFootprintCentre
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedLoadFeatureFileList
+,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedLoadFeatureType
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedNopAfterFeatureEnum
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedPlace
 ,FeaturesTimeNative,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesTimedResolveFeatureLinks
@@ -49107,6 +49117,7 @@ address,function,file,kind,target
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetCellFeature
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::GetFootprintCentre
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::LoadFeatureFileList
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::LoadFeatureType
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::Place
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,field_write,FeaturesSeam::ResolveFeatureLinks
@@ -49124,6 +49135,7 @@ address,function,file,kind,target
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesGetCellFeature
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesGetFootprintCentre
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesLoadFeatureFileList
+,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesLoadFeatureType
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesNopAfterFeatureEnum
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesPlace
 ,FeaturesUseSeam,src/wasm/glue_tables.cpp,fn_ref,GlueFeaturesResolveFeatureLinks
@@ -50877,6 +50889,11 @@ address,function,file,kind,target
 ,FreePresented,src/host/win32/headless.cpp,global_write,g_presented
 ,FreePresented,src/host/win32/headless.cpp,global_write,g_presentedHeight
 ,FreePresented,src/host/win32/headless.cpp,global_write,g_presentedWidth
+,FreeSoundCategoryNames,src/units/unit_types.cpp,call,GameFreeThunk
+,FreeSoundCategoryNames,src/units/unit_types.cpp,field_read,SoundCategoryNames::names
+,FreeSoundCategoryNames,src/units/unit_types.cpp,field_write,SoundCategoryNames::count
+,FreeSoundCategoryNames,src/units/unit_types.cpp,field_write,SoundCategoryNames::names
+,FreeSoundCategoryNames,src/units/unit_types.cpp,function,
 ,FreeSquadManagerNative,src/seams/native.cpp,call,SquadManager::DeleteTimers
 ,FreeSquadManagerNative,src/seams/native.cpp,call,get
 ,FreeSquadManagerNative,src/seams/native.cpp,call,operator delete
@@ -51966,6 +51983,15 @@ address,function,file,kind,target
 ,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
 ,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,function,
 ,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueCall
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueScratchMark
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueScratchRelease
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueText
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i64
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,global_escape,s_featuresGlue
 ,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueCall
 ,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueScratchMark
 ,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueScratchRelease
@@ -52063,6 +52089,13 @@ address,function,file,kind,target
 ,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
 ,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,global_read,s_featuresNative
 ,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::LoadFeatureFileList]
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueTimed
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueTimedStart
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::LoadFeatureType
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,function,
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,global_maybe_written,s_featuresGlue
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,global_read,s_featuresNative
+,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [FeaturesSeam::LoadFeatureType]
 ,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueTimed
 ,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,call,GlueTimedStart
 ,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::NopAfterFeatureEnum
@@ -52377,6 +52410,16 @@ address,function,file,kind,target
 ,GlueImportFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,function,
 ,GlueImportFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,indirect_call,"indirect via void (*)(const Point16 *, Feature *, Vec3 *) __attribute__((stdcall)) [FeaturesSeam::GetFootprintCentre]"
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_read,FeaturesSeam::LoadFeatureType
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_read,Seams::features
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,function,
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [FeaturesSeam::LoadFeatureType]
 ,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -57794,6 +57837,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::GetFootprintCentre
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::InitFeatureAnimPool
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::LoadFeatureFileList
+,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::LoadFeatureType
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::Place
 ,HookSeams,src/harness/replay_hooks.inc,field_write,FeaturesSeam::PlaceMissionFeatures
@@ -58104,6 +58148,7 @@ address,function,file,kind,target
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesGetFootprintCentre
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesInitFeatureAnimPool
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesLoadFeatureFileList
+,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesLoadFeatureType
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesNopAfterFeatureEnum
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesPlace
 ,HookSeams,src/harness/replay_hooks.inc,fn_ref,RecFeaturesPlaceMissionFeatures
@@ -59314,6 +59359,7 @@ address,function,file,kind,target
 ,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::GetFootprintCentre
 ,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::InitFeatureAnimPool
 ,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::LoadFeatureFileList
+,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::LoadFeatureType
 ,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::LoadFeatures
 ,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::NopAfterFeatureEnum
 ,InstallNativeSeams,src/seams/native.cpp,field_write,FeaturesSeam::Place
@@ -59879,6 +59925,7 @@ address,function,file,kind,target
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadDefaultAIScript
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadDownloadMenus
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadFeatureFileList
+,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadFeatureType
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadFeatures
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadMappingData
 ,InstallNativeSeams,src/seams/native.cpp,fn_ref,LoadMetalPlotmap
@@ -67309,6 +67356,36 @@ address,function,file,kind,target
 ,ReadSigned,src/wasm/modules.cpp,deref_write,*int
 ,ReadSigned,src/wasm/modules.cpp,deref_write,*unsigned int
 ,ReadSigned,src/wasm/modules.cpp,function,
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,BuildDataPath
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,GameAllocIgnoreTag
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfFile::LoadFile
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfFile::ResetCurrentRecord
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfFile::SelectRecordAt
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfFile::Unload
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfFile::~TdfFile
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfRecord::CopyRecordName
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,TdfRecord::GetSubRecordCount
+,ReadSoundCategoryNames,src/units/unit_types.cpp,call,memset
+,ReadSoundCategoryNames,src/units/unit_types.cpp,field_read,SoundCategoryNames::count
+,ReadSoundCategoryNames,src/units/unit_types.cpp,field_read,SoundCategoryNames::names
+,ReadSoundCategoryNames,src/units/unit_types.cpp,field_read,TdfFile::current
+,ReadSoundCategoryNames,src/units/unit_types.cpp,field_read,TdfFile::root
+,ReadSoundCategoryNames,src/units/unit_types.cpp,field_write,SoundCategoryNames::count
+,ReadSoundCategoryNames,src/units/unit_types.cpp,field_write,SoundCategoryNames::names
+,ReadSoundCategoryNames,src/units/unit_types.cpp,function,
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,BuildDataPath
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,SoundIndexOf
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfFile::LoadFile
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfFile::ResetCurrentRecord
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfFile::SelectRecordAt
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfFile::Unload
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfFile::~TdfFile
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfRecord::CopyRecordName
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,TdfRecord::GetFieldString
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,call,memset
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,field_read,TdfFile::current
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,function,
+,ReadSoundIndexList,src/weapons/weapon_types.cpp,global_maybe_written,g_emptyText
 ,ReadSpawn,src/harness/harness.cpp,call,FailLine
 ,ReadSpawn,src/harness/harness.cpp,call,NextToken
 ,ReadSpawn,src/harness/harness.cpp,call,ParseCoordinate
@@ -67974,6 +68051,21 @@ address,function,file,kind,target
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,function,
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,global_read,s_inner_features
 ,RecFeaturesLoadFeatureFileList,src/harness/replay_hooks.inc,indirect_call,indirect via void (*const)() __attribute__((stdcall)) [FeaturesSeam::LoadFeatureFileList]
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,ArgValue
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,FinishImport
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,ImportResult
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,ImportValue
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,RecordsLoad
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::Import
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::Open
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,field_read,FeaturesSeam::LoadFeatureType
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,function,
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,global_read,s_call
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,global_read,s_inner_features
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,global_read,s_tail
+,RecFeaturesLoadFeatureType,src/harness/replay_hooks.inc,indirect_call,indirect via int (*const)(const char *) __attribute__((stdcall)) [FeaturesSeam::LoadFeatureType]
 ,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,RecordsLoad
 ,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecFeaturesNopAfterFeatureEnum,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
@@ -76156,6 +76248,15 @@ address,function,file,kind,target
 ,SoundHeardMask,src/map/line_of_sight.cpp,field_read,Vec3::z
 ,SoundHeardMask,src/map/line_of_sight.cpp,function,
 ,SoundHeardMask,src/map/line_of_sight.cpp,global_read,g_game
+,SoundIndexOf,src/weapons/weapon_types.cpp,call,_strnicmp
+,SoundIndexOf,src/weapons/weapon_types.cpp,call,strncpy
+,SoundIndexOf,src/weapons/weapon_types.cpp,field_escape,SoundIndexList::files
+,SoundIndexOf,src/weapons/weapon_types.cpp,field_escape,SoundIndexList::names
+,SoundIndexOf,src/weapons/weapon_types.cpp,field_maybe_written,SoundIndexList::files
+,SoundIndexOf,src/weapons/weapon_types.cpp,field_maybe_written,SoundIndexList::names
+,SoundIndexOf,src/weapons/weapon_types.cpp,field_read,SoundIndexList::count
+,SoundIndexOf,src/weapons/weapon_types.cpp,field_write,SoundIndexList::count
+,SoundIndexOf,src/weapons/weapon_types.cpp,function,
 ,SoundLine,src/harness/harness.cpp,call,PrSound
 ,SoundLine,src/harness/harness.cpp,call,fputs
 ,SoundLine,src/harness/harness.cpp,call,sprintf
@@ -79878,6 +79979,9 @@ address,function,file,kind,target
 ,WeaponBuildPercent,src/harness/view_fill.cpp,call,RI32
 ,WeaponBuildPercent,src/harness/view_fill.cpp,call,RRef
 ,WeaponBuildPercent,src/harness/view_fill.cpp,function,
+,WeaponSoundIndex,src/weapons/weapon_types.cpp,call,LoadSoundByName
+,WeaponSoundIndex,src/weapons/weapon_types.cpp,call,SoundIndexOf
+,WeaponSoundIndex,src/weapons/weapon_types.cpp,function,
 ,WeaponsAimScript,src/game/weapons_events.h,function,
 ,WeaponsApply,src/weapons/weapons_apply.cpp,call,ApplyAreaDamageAt
 ,WeaponsApply,src/weapons/weapons_apply.cpp,call,ApplyUnitDamage

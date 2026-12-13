@@ -153,7 +153,7 @@ changes nothing (outcome 0), so the ranks no longer depend on which frames are d
 | `UpdatePlayerHead`, `UpdatePlayerBody`, `UpdatePlayerTail`, `UpdatePlayersFinish` | runs, called by the scheduler; the head no longer calls ai's ticks |
 | `UpdatePlayers`, `UpdatePlayersOnStream` | the whole players phase, as the engine calls it outside the scheduler's loop (the load of a match) |
 | `UpdateBlink` | a step of the tail, called by the engine |
-| `LoadDefaultAIScript`, `InitPlayers`, `FreePlayers`, `InitPlayerResources`, `LoadPlayerControllers`, `LoadPlayers`, `SavePlayers`, `RebuildAIFeatureCells`, `SetupPlayerSlot` | set-up, save and load slots, outside the tick; `LoadDefaultAIScript` only calls ai's `LoadProfiles` since ai 6.1, which `InitPlayers` calls itself |
+| `LoadDefaultAIScript`, `InitPlayers`, `FreePlayers`, `InitPlayerResources`, `LoadPlayerControllers`, `LoadPlayers`, `SavePlayers`, `RebuildAIFeatureCells`, `SetupPlayerSlot` | set-up, save and load slots, outside the tick; `InitPlayers` reads nothing of a saved game, and `InitPlayerResources`, which the engine's match setup runs after the steps of the load and which reads `Game.pendingSaveStore` (0 when no saved game is pending, the only case of a core, `docs/schedule.md`, "The load"), is no step; `LoadDefaultAIScript` only calls ai's `LoadProfiles` since ai 6.1, which `InitPlayers` calls itself |
 | `NewConditions`, `RegisterConditions`, `DeactivateConditions`, `LoadConditions`, `SaveConditions`, `FreeConditions`, `DeleteConditions` | the conditions' set-up, save and load slots, outside the tick |
 
 **Calls outside the interface.** `docs/schedule.md` listed "a call into players outside its interface" 32 times, in

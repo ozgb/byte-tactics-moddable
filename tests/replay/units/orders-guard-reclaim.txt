@@ -11246,6 +11246,8 @@ call 0 LoadUnitTypes
   i services.SimAllocTagged "CANBUILD CORVP" 60 = alloc#237
   f "gamedata-english\\moveinfo.TDF" 0 -
   f "gamedata\\moveinfo.TDF" 1526 5ee79676e0acd12f26b2f78dd6675ac1b536a3bd063a22b34e0473d581fc2cf8
+  f "gamedata-english\\sound.TDF" 0 -
+  f "gamedata\\sound.TDF" 31339 7fbdf3b4e28e290730c9deab6fda1394284da37437763d549d73392e3b12a589
   f "units-english\\ARMAAP.FBI" 0 -
   f "units\\ARMAAP.FBI" 1282 b63ca48e0c6c63017a44635c2839d8ca79087bb3cb57e756b675fa8ce69a4c64
   f "objects3d-english\\armaap_dead.3DO" 0 -

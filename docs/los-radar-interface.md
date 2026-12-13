@@ -102,7 +102,7 @@ none of these, so no trace moves; a module publishing from WASM can.
 | `RecordRadarUnits`, `UpdateSensorRadarAndCloak`, `RecordRadarMapped`, `ExpireEyeballs` | the engine's passes |
 | `RemoveUnitLineOfSight`, `RevealNewUnit`, `AddEyeball`, `UpdateCellHeightRange`, `RecalculateLineOfSight` | events: REMOVE_UNIT, REVEAL_UNIT, ADD_EYEBALL, CELL_HEIGHTS, RECALCULATE |
 | `CmdShareMapping`, `CmdShareRadar` | events: SHARE_MAPPING, SHARE_RADAR |
-| `LoadTntMap`, `InitRadar`, `FreeRadar`, `FreeMapResources` | set-up slots, outside the tick |
+| `LoadTntMap`, `InitRadar`, `FreeRadar`, `FreeMapResources` | set-up slots, outside the tick. `LoadTntMap` reads the map file, calls features' `InitFeatureAnimPool` and then features' `LoadFeatureType` with each name of the file's list of feature names, in order (`docs/schedule.md`, "The load", step 6), and takes the branch of no saved game: it never reads `Game.pendingSaveStore` |
 
 **The slots of 3.1.** Los_radar 3.1 adds nine slots (#991), five queries and the index's four:
 

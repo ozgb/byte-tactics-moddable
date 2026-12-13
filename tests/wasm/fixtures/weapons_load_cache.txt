@@ -1,0 +1,13 @@
+bt-replay 2
+subsystem weapons 4.0
+cache debris 100000 0
+  block 0 100000 null
+call 0 InitExplosions
+  r rng.main 0x000005ac
+  r rng.load 0x000005ac
+  r rng.seed 0x68d51ce9
+  i services.SimAllocTagged "CMemoryCache CCH" 100000 = alloc#1
+  w Game.count_1491b 0
+  w Game.shade 0
+  d cache 100000 0
+  d block 0 100000 null

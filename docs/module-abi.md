@@ -556,7 +556,7 @@ one byte of the record's layout; it is not an argument kind.
   | weapons | `DebrisFace.texTeamSrc` | a face's team texture, a frame table whose address weapons copies from the loaded 3DO model |
   | weapons | `DebrisFace.texPic` | a frame of that table, which weapons writes from `GetGafFrame`'s result |
   | weapons | `GafSrc1.ptr` to `GafSrc3.ptr`, `GafSources.ptr` | sequences of the fx GAF (`Game.src1` to `Game.src3`, `Game.sources`) |
-  | weapons | `DamageTableEntry.name` (`WeaponDef.table`'s entries) | the name of a damage table entry, a zero-terminated string in load data that a module reads and never writes; the host copies each name into the `load_data` region when it loads the weapon types and the field holds the copy's address, never a block offset (the native build keeps its native pointers) |
+  | weapons | `DamageTableEntry.name` (`WeaponDef.table`'s entries) | the name of a damage table entry, a zero-terminated string in load data that a module reads and never writes; the field holds the copy's address in the `load_data` region, never a block offset, and the copy is made by whoever loads the weapon types: a module that has the load slots (`LoadWeaponTypes`) makes it with `LoadAlloc` (section 18.4), and the host makes it only for a module without them (the native build keeps its native pointers) |
   | weapons | `GafLists.ptr` | the three explosions of `Game.lists`, frame tables the engine makes at load rather than reads from a GAF |
 
   A module gets these addresses from such fields, from the GAF services (section 9.3) and from the

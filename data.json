@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T12:03:16+00:00",
+ "generated": "2026-12-13T13:05:04+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -107,9 +107,9 @@
     {
      "number": 31,
      "title": "Add: Port data loading from Nanolathe",
-     "state": "OPEN",
+     "state": "CLOSED",
      "url": "https://github.com/ozgb/btm/pull/31",
-     "live": true
+     "live": false
     },
     {
      "number": 28,

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-13T13:05:04+00:00",
+ "generated": "2026-12-13T14:06:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 100
   },
   "180": {
-   "done": 68,
+   "done": 69,
    "total": 76
   }
  },
@@ -93,16 +93,16 @@
    "recordings": null,
    "spec": "done",
    "spec_pin": null,
-   "impl": "active",
-   "active": true,
+   "impl": "none",
+   "active": false,
    "issue": null,
    "prs": [
     {
      "number": 37,
      "title": "Add: Port the map and presentation formats",
-     "state": "OPEN",
+     "state": "CLOSED",
      "url": "https://github.com/ozgb/btm/pull/37",
-     "live": true
+     "live": false
     },
     {
      "number": 31,

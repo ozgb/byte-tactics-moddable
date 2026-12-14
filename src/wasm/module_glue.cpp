@@ -23,6 +23,7 @@
 #include "../../interfaces/rand_stream.h"
 #include "modules.h"
 #include "module_glue.h"
+#include "presentation_glue.h"
 
 namespace {
 
@@ -641,6 +642,9 @@ const char* __cdecl GuardedImport(void* user, wasmtime_val_raw_t* a)
 {
     unsigned index = (unsigned)(size_t)user;
     const GlueImport* def = ImportAt(index);
+    const char* presentationError;
+    if (s_active == nullptr && PresentationGlueTakeImport(def->module, def->name, a, &presentationError))
+        return presentationError;
     if (!s_timing)
         return RunImport(def, a);
     unsigned long long start = host_time_counter();
@@ -1067,6 +1071,16 @@ const GlueImport* GlueServiceImport(const char* name)
     for (unsigned i = 0; i < kServiceImportCount; i++) {
         if (strcmp(kServiceImports[i].name, name) == 0)
             return &kServiceImports[i];
+    }
+    return nullptr;
+}
+
+const GlueImport* GlueDefinedImport(const char* module, const char* name)
+{
+    for (unsigned i = 0; i < ImportCount(); i++) {
+        const GlueImport* def = ImportAt(i);
+        if (strcmp(def->module, module) == 0 && strcmp(def->name, name) == 0)
+            return def;
     }
     return nullptr;
 }

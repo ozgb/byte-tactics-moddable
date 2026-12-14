@@ -1662,195 +1662,242 @@ scripts, movement, and again from the first while any of them holds an effect (t
 before each step of the subscriber that the lists above show after a delivery to it; and before a synchronous
 delivery to the same subscriber. No inbox holds an effect when the tick ends.
 
-| publisher | kind | subscriber | delivery |
-|---|---|---|---|
-| units | `ECONOMY_RESET` | economy | queued |
-| units | `ECONOMY_LOAD` | economy | queued |
-| units | `ECONOMY_REQUEST` | economy | queued |
-| units | `ECONOMY_INCOME` | economy | queued |
-| orders | `ECONOMY_REQUEST` | economy | queued |
-| orders | `ECONOMY_INCOME` | economy | queued |
-| players | `ECONOMY_RESET` | economy | queued |
-| players | `ECONOMY_INCOME` | economy | queued |
-| features | `ECONOMY_INCOME` | economy | queued |
-| economy | `ECONOMY_EFFECT_CLOAK` | units | synchronous |
-| economy | `ECONOMY_EFFECT_EXTRACTOR` | scripts | synchronous |
-| economy | `ECONOMY_EFFECT_SHARE` | players | queued |
-| units | `PLAYERS_KILL_UNITS` | players | synchronous |
-| engine | `PLAYERS_KILL_UNITS` | players | synchronous |
-| units | `PLAYERS_UNIT_CREATED` | players | queued |
-| units | `PLAYERS_UNIT_DIED` | players | synchronous |
-| orders | `PLAYERS_GIVE_UNIT` | players | synchronous |
-| engine | `PLAYERS_GIVE_UNIT` | players | synchronous |
-| engine | `PLAYERS_TRANSFER` | players | synchronous |
-| engine | `PLAYERS_SET_STORE` | players | synchronous |
-| engine | `PLAYERS_SET_TYPE` | players | synchronous |
-| engine | `PLAYERS_END_GAME` | players | synchronous |
-| engine | `PLAYERS_DEACTIVATE_CONDITIONS` | players | synchronous |
-| engine | `PLAYERS_SET_CHEATS` | players | synchronous |
-| engine | `PLAYERS_LEAVE_GAME` | players | synchronous |
-| engine | `PLAYERS_SET_CONTROL` | players | synchronous |
-| engine | `PLAYERS_SET_VIEW` | players | synchronous |
-| engine | `PLAYERS_COMPACT_RANKS` | players | synchronous |
-| engine | `PLAYERS_SET_WATCHING` | players | synchronous |
-| players | `PLAYERS_EFFECT_KILL_UNIT` | units | synchronous |
-| players | `PLAYERS_EFFECT_SEND_UNIT` | units | synchronous |
-| players | `PLAYERS_EFFECT_CAPTURE_UNIT` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_ATTACKED` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_ATTACKED` | ai | synchronous |
-| weapons | `WEAPONS_EFFECT_ATTACKED` | orders | synchronous |
-| weapons | `WEAPONS_EFFECT_ATTACKED` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_HIT` | units | synchronous |
-| orders | `WEAPONS_DAMAGE` | weapons | synchronous |
-| orders | `WEAPONS_RELEASE` | weapons | synchronous |
-| orders | `WEAPONS_CLAIM` | weapons | synchronous |
-| orders | `WEAPONS_ADD_STOCKPILE` | weapons | synchronous |
-| units | `WEAPONS_DAMAGE` | weapons | synchronous |
-| units | `WEAPONS_DETONATE` | weapons | synchronous |
-| units | `WEAPONS_RELEASE` | weapons | synchronous |
-| units | `WEAPONS_INIT_SLOTS` | weapons | synchronous |
-| units | `WEAPONS_REMOVE_PROJECTILES` | weapons | synchronous |
-| units | `WEAPONS_SET_STOCKPILES` | weapons | synchronous |
-| engine | `WEAPONS_REMOTE_DAMAGE` | weapons | synchronous |
-| scripts | `WEAPONS_AIM_DONE` | weapons | synchronous |
-| scripts | `WEAPONS_EXPLODE_PIECE` | weapons | synchronous |
-| weapons | `WEAPONS_EFFECT_MARK_DAMAGED` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_DAMAGE_RECORD` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_HEALTH` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_PARALYZE` | orders | synchronous |
-| weapons | `WEAPONS_EFFECT_START_SCRIPT` | scripts | synchronous |
-| weapons | `WEAPONS_EFFECT_DETACH_PIECE` | scripts | synchronous |
-| weapons | `WEAPONS_EFFECT_SHOT_FIRED` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_COMMAND_SHOT_FIRED` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_OUT_OF_REACH` | units | synchronous |
-| weapons | `WEAPONS_EFFECT_BUSY` | units | synchronous |
-| units | `AI_SET_SQUAD` | ai | synchronous |
-| engine | `AI_SET_SQUAD` | ai | queued |
-| engine | `AI_PLAN` | ai | queued |
-| engine | `AI_WEIGHT` | ai | queued |
-| engine | `AI_LIMIT` | ai | queued |
-| engine | `AI_RELOAD_PROFILES` | ai | queued |
-| ai | `AI_EFFECT_ADD_ORDER` | orders | synchronous |
-| ai | `AI_EFFECT_QUEUE_BUILD` | orders | synchronous |
-| ai | `AI_EFFECT_STOP` | orders | synchronous |
-| ai | `AI_EFFECT_ACTIVATE` | units | synchronous |
-| ai | `AI_EFFECT_SET_STATES` | units | synchronous |
-| units | `FEATURES_PLACE` | features | synchronous |
-| orders | `FEATURES_RECLAIM` | features | synchronous |
-| orders | `FEATURES_REMOVE` | features | synchronous |
-| weapons | `FEATURES_DAMAGE` | features | synchronous |
-| engine | `FEATURES_PLACE` | features | queued |
-| los_radar | `FEATURES_PLACE` | features | queued |
-| engine | `FEATURES_REMOVE` | features | queued |
-| engine | `FEATURES_REMOVE_ALL` | features | queued |
-| features | `FEATURES_EFFECT_FREE_STATE` | scripts | synchronous |
-| features | `FEATURES_EFFECT_INIT_STATE` | scripts | synchronous |
-| features | `FEATURES_EFFECT_PASS_MAPS` | map | synchronous |
-| features | `FEATURES_EFFECT_AREA_DAMAGE` | weapons | synchronous |
-| orders | `TARGETING_SET_UNIT` | targeting | synchronous |
-| orders | `TARGETING_SET_POS` | targeting | synchronous |
-| orders | `TARGETING_CLEAR` | targeting | synchronous |
-| ai | `TARGETING_SET_UNIT` | targeting | synchronous |
-| ai | `TARGETING_SET_POS` | targeting | queued |
-| ai | `TARGETING_CLEAR` | targeting | synchronous |
-| units | `TARGETING_RESET` | targeting | queued |
-| units | `TARGETING_LOAD` | targeting | queued |
-| weapons | `TARGETING_CLEAR` | targeting | synchronous |
-| targeting | `TARGETING_EFFECT_CLEARED` | scripts | synchronous |
-| units | `LOS_RADAR_UPDATE_UNIT` | los_radar | synchronous |
-| movement | `LOS_RADAR_UPDATE_UNIT` | los_radar | synchronous |
-| players | `LOS_RADAR_UPDATE_UNIT` | los_radar | synchronous |
-| units | `LOS_RADAR_REMOVE_UNIT` | los_radar | synchronous |
-| units | `LOS_RADAR_REVEAL_UNIT` | los_radar | synchronous |
-| units | `LOS_RADAR_ADD_EYEBALL` | los_radar | synchronous |
-| units | `LOS_RADAR_SIGHT_RESET` | los_radar | synchronous |
-| units | `LOS_RADAR_SIGHT_LOAD` | los_radar | synchronous |
-| map | `LOS_RADAR_CELL_HEIGHTS` | los_radar | queued |
-| players | `LOS_RADAR_RECALCULATE` | los_radar | synchronous |
-| engine | `LOS_RADAR_RECALCULATE` | los_radar | queued |
-| engine | `LOS_RADAR_SET_MODE` | los_radar | queued |
-| engine | `LOS_RADAR_SHARE_MAPPING` | los_radar | queued |
-| engine | `LOS_RADAR_SHARE_RADAR` | los_radar | queued |
-| engine | `LOS_RADAR_SHARE_MAP` | los_radar | synchronous |
-| units | `MAP_ADD_UNIT` | map | synchronous |
-| movement | `MAP_ADD_UNIT` | map | synchronous |
-| units | `MAP_REMOVE_UNIT` | map | synchronous |
-| movement | `MAP_REMOVE_UNIT` | map | synchronous |
-| units | `MAP_CLEAR_UNIT` | map | synchronous |
-| units | `MAP_RECLAIM_FOOTPRINT` | map | synchronous |
-| units | `MAP_LOAD_PATH_LOCK_STAMP` | map | queued |
-| engine | `MAP_SET_SEA_LEVEL` | map | queued |
-| engine | `MAP_SET_EDGE` | map | queued |
-| units | `MAP_SET_YARD` | map | synchronous |
-| scripts | `MAP_SET_YARD` | map | synchronous |
-| units | `MAP_BUCKET_UNLINK` | map | synchronous |
-| units | `MAP_BUCKET_PREPEND` | map | synchronous |
-| map | `MAP_EFFECT_CELLS_CHANGED` | pathfinding | synchronous |
-| engine | `PATHFINDING_SET_SEARCH` | pathfinding | queued |
-| units | `ORDERS_ADD` | orders | synchronous |
-| engine | `ORDERS_COMMAND` | orders | queued |
-| engine | `ORDERS_GROUP_COMMAND` | orders | queued |
-| engine | `ORDERS_GROUP_BUILD` | orders | queued |
-| orders | `ORDERS_COMMAND` | orders | queued |
-| engine | `ORDERS_QUEUE_BUILD` | orders | queued |
-| engine | `ORDERS_CANCEL` | orders | queued |
-| units | `ORDERS_STOP` | orders | synchronous |
-| units | `ORDERS_BE_CARRIED` | orders | synchronous |
-| units | `ORDERS_STATUS_FLAGS` | orders | synchronous |
-| movement | `MOVEMENT_EFFECT_ORDER_FLAGS` | orders | synchronous |
-| orders | `ORDERS_EFFECT_SET_STATE_BITS` | units | synchronous |
-| orders | `ORDERS_EFFECT_SET_POSITION` | units | synchronous |
-| orders | `ORDERS_EFFECT_ATTACH_TO_PIECE` | units | synchronous |
-| orders | `ORDERS_EFFECT_FINISH_CONSTRUCTION` | units | synchronous |
-| orders | `ORDERS_EFFECT_BUILD_DECAY` | units | synchronous |
-| orders | `ORDERS_EFFECT_REPAIR` | units | synchronous |
-| orders | `ORDERS_EFFECT_UNLINK` | units | synchronous |
-| orders | `ORDERS_EFFECT_BUSY` | units | queued |
-| orders | `ORDERS_EFFECT_SET_FLAGS` | units | queued |
-| orders | `ORDERS_EFFECT_CLEAR_NET_DIRTY` | units | synchronous |
-| orders | `ORDERS_EFFECT_SET_STANCE` | units | synchronous |
-| orders | `ORDERS_EFFECT_SET_ANGLES` | units | synchronous |
-| orders | `ORDERS_EFFECT_SET_BUILD_STATE` | units | synchronous |
-| orders | `ORDERS_EFFECT_START_SCRIPT` | scripts | synchronous |
-| units | `MOVEMENT_NEW` | movement | synchronous |
-| units | `MOVEMENT_DESTROY` | movement | synchronous |
-| units | `MOVEMENT_LOAD` | movement | queued |
-| units | `MOVEMENT_SET_MODE` | movement | synchronous |
-| units | `MOVEMENT_SET_SPEED` | movement | synchronous |
-| orders | `MOVEMENT_SET_TARGET` | movement | synchronous |
-| orders | `MOVEMENT_DESTROY_TARGET` | movement | synchronous |
-| orders | `MOVEMENT_SET_FLIGHT_MODE` | movement | synchronous |
-| orders | `MOVEMENT_SET_ALTITUDE` | movement | queued |
-| orders | `MOVEMENT_SET_APPROACH_RADIUS` | movement | queued |
-| orders | `MOVEMENT_SET_HEADING` | movement | queued |
-| movement | `MOVEMENT_EFFECT_TURN` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_TILT` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_ANGLES` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_MOVE` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_MOVED` | units | queued |
-| movement | `MOVEMENT_EFFECT_CHANGE_CELL` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_MOVE_RATE` | units | queued |
-| movement | `MOVEMENT_EFFECT_SET_POSITION` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_SET_STATE_BITS` | units | synchronous |
-| movement | `MOVEMENT_EFFECT_SFX_OCCUPY` | units | queued |
-| movement | `MOVEMENT_EFFECT_START_SCRIPT` | scripts | synchronous |
-| units | `SCRIPTS_START` | scripts | synchronous |
-| engine | `UNITS_ATTACH_TO_PIECE` | units | queued |
-| engine | `UNITS_SET_FLAGS` | units | queued |
-| engine | `UNITS_CREATE` | units | queued |
-| engine | `UNITS_KILL_ALL` | units | queued |
-| engine | `UNITS_FORGET_ATTACKER` | units | queued |
-| engine | `UNITS_RELOAD_TYPE` | units | queued |
-| scripts | `UNITS_SCRIPT_VALUE` | units | synchronous |
-| scripts | `UNITS_ATTACH_TO_PIECE` | units | synchronous |
-| engine | `WIND_METEORS_ENABLE` | wind_meteors | queued |
-| engine | `WIND_METEORS_DISABLE` | wind_meteors | queued |
-| engine | `WIND_METEORS_PARAMS` | wind_meteors | queued |
-| engine | `WIND_METEORS_START` | wind_meteors | queued |
-| engine | `WIND_METEORS_LIMITS` | wind_meteors | queued |
-| los_radar | `WIND_METEORS_LIMITS` | wind_meteors | queued |
-| engine | `WIND_METEORS_RESET` | wind_meteors | queued |
-| wind_meteors | `WIND_METEORS_EFFECT_SPAWN` | weapons | queued |
+**What a delivery hands the subscriber.** A delivery does not hand the subscriber the publisher's effect, unless the
+row says `as published`: it hands it the event the row's `subscriber kind` names, built from the effect by the
+row's `mapping`, and the subscriber's `Apply` reads that event, of the subscriber's own kind and payload (the
+kinds of its interface header). The event has the size of the subscriber's payload struct for its kind. Both are
+also the columns `subscriber_kind`, `subscriber_value` and `mapping` of `data/routes.csv`. Each row is a delivery
+of its own: an effect with two routes to one subscriber (`WEAPONS_EFFECT_ATTACKED` to units) is delivered twice,
+each time as the event of its row, and a route that builds more than one event has a row for each, in the order
+they are delivered.
+
+- **No event:** an effect smaller than the publisher's payload for its kind (the header alone, when the kind has
+  no payload struct) builds no event in any row but those that say `as published`, which hand it on, for the
+  subscriber's `Apply` to refuse.
+- **`as published`:** the subscriber gets the effect itself, with the size the publisher gave. `ORDERS_GROUP_COMMAND`
+  and `ORDERS_GROUP_BUILD` are consumed by orders' `ExpandGroupCommand` instead of `Apply`; `PATHFINDING_SET_SEARCH`
+  by the engine's handler of pathfinding (its steps per tick, and `SetSearchScale` when the effect has a scale and
+  the module has the slot), as the interface header says.
+- **A slot row:** the `subscriber kind` is a slot of the subscriber's interface rather than a kind (its
+  `subscriber_value` is empty), the subscriber is called through it at the delivery, and the `mapping` names each
+  parameter of the slot in order and what it is given.
+- **`mapping`:** items separated by `; `. `field=source` sets a field of the event to a field of the publisher's
+  payload (`unit` is the unit of the header, `record.angles` a field of a nested record, and a name with an index,
+  `pos[1]`, one element of an array field; a field named alone with an array is copied whole). `field=VALUE` sets
+  it to a constant: a number, enumerators of the interface headers joined by `|` (their values or-ed), or a text
+  in double quotes, which is stored as text of at most 31 characters. `field=@rule(a,b)` sets it to the value of
+  the named rule below over the publisher's fields a and b. A field of the event that the mapping does not name is
+  0, as is the unit of a header the mapping does not set.
+- **`when @rule(...)`:** the first item of a row that is delivered only in some cases: nothing is published, and the
+  subscriber is not called, when the rule does not hold.
+
+The rules of `mapping`, each over the fields it names in the publisher's payload:
+
+- `@ai_state_bits`: movement in bits 18 and 19 and firing in bits 20 and 21: (movement << 18) | (firing << 20), as an unsigned 32-bit value.
+- `@hit_notice_bit`: 0x4000 when enemyDamage is more than twice friendlyDamage, else 0x2000.
+- `@move_rate_bits`: The two bits of rate, moved to bits 2 and 3: (rate & 3) << 2.
+- `@movement_script_known`: Whether script is one of the five MovementScript values, 0 to 4; when it is not, nothing is published.
+- `@movement_script_name`: The name of the unit script a MovementScript stands for: StartMoving, StopMoving, MoveRate1, MoveRate2 and MoveRate3 for MOVEMENT_SCRIPT_START_MOVING to MOVEMENT_SCRIPT_MOVE_RATE_3.
+- `@narrow16`: The value reduced to a 16-bit signed integer (its low 16 bits, sign-extended).
+- `@notice_bit`: The dirty bit that tells a unit's orders of a weapon notice: 0x400 for kind WEAPONS_EFFECT_SHOT_FIRED, 0x800 for WEAPONS_EFFECT_COMMAND_SHOT_FIRED, and 0x1000 for any other kind (WEAPONS_EFFECT_OUT_OF_REACH).
+- `@orders_script_form`: SCRIPTS_START_BY_NAME_WITH_ARGS for ORDERS_SCRIPT_BY_NAME_WITH_ARGS, SCRIPTS_START_BY_INDEX_WITH_ARGS for ORDERS_SCRIPT_BY_INDEX_WITH_ARGS, and SCRIPTS_START_BY_NAME for any other form.
+- `@share_amount`: metal when resources has the bit ECON_METAL (2) set, else energy.
+- `@share_resource`: 1 when resources has the bit ECON_METAL (2) set, else 0.
+- `@stance_fields`: The bits of fields that are ORDERS_STANCE_MOVE, ORDERS_STANCE_FIRE or ORDERS_STANCE_GROUP, as the UNITS_STANCE_MOVE, UNITS_STANCE_FIRE or UNITS_STANCE_GROUP bit; no other bit is kept.
+- `@unit_has_script`: Whether the unit has a script instance; when it has none, nothing is published.
+- `@unit_type_name`: The name of the unit type whose index is type, as the unit definitions give it, as text of at most 31 characters.
+- `@weapons_script_form`: SCRIPTS_START_BY_NAME_WITH_ARGS when withArgs is 1, else SCRIPTS_START_BY_NAME.
+- `@weapons_script_name`: The name of the unit script a WeaponsScript stands for: FirePrimary, FireSecondary and FireTertiary for WEAPONS_SCRIPT_FIRE_PRIMARY to WEAPONS_SCRIPT_FIRE_TERTIARY; AimPrimary, AimSecondary and AimTertiary for WEAPONS_SCRIPT_AIM_PRIMARY to WEAPONS_SCRIPT_AIM_TERTIARY; RockUnit, SetMaxReloadTime, HitByWeapon and TakeDamage for WEAPONS_SCRIPT_ROCK_UNIT, WEAPONS_SCRIPT_SET_MAX_RELOAD_TIME, WEAPONS_SCRIPT_HIT_BY_WEAPON and WEAPONS_SCRIPT_TAKE_DAMAGE; the empty text for any other script. The event is published in every case.
+
+| publisher | kind | subscriber | delivery | subscriber kind | mapping |
+|---|---|---|---|---|---|
+| units | `ECONOMY_RESET` | economy | queued | ECONOMY_RESET | as published |
+| units | `ECONOMY_LOAD` | economy | queued | ECONOMY_LOAD | as published |
+| units | `ECONOMY_REQUEST` | economy | queued | ECONOMY_REQUEST | as published |
+| units | `ECONOMY_INCOME` | economy | queued | ECONOMY_INCOME | as published |
+| orders | `ECONOMY_REQUEST` | economy | queued | ECONOMY_REQUEST | as published |
+| orders | `ECONOMY_INCOME` | economy | queued | ECONOMY_INCOME | as published |
+| players | `ECONOMY_RESET` | economy | queued | ECONOMY_RESET | as published |
+| players | `ECONOMY_INCOME` | economy | queued | ECONOMY_INCOME | as published |
+| features | `ECONOMY_INCOME` | economy | queued | ECONOMY_INCOME | as published |
+| economy | `ECONOMY_EFFECT_CLOAK` | units | synchronous | `UNITS_SET_STATE_BITS` | `unit=unit; mask=4; set=keep` |
+| economy | `ECONOMY_EFFECT_EXTRACTOR` | scripts | synchronous | `SCRIPTS_START` | `when @unit_has_script(unit); unit=unit; form=SCRIPTS_START_BY_NAME_WITH_ARGS; name="SetSpeed"; index=0; callback=0; update=0; count=1; args[0]=metal` |
+| economy | `ECONOMY_EFFECT_SHARE` | players | queued | `PLAYERS_TRANSFER` | `from=player; to=to; resource=@share_resource(resources); amount=@share_amount(resources,metal,energy); announce=1` |
+| units | `PLAYERS_KILL_UNITS` | players | synchronous | PLAYERS_KILL_UNITS | as published |
+| engine | `PLAYERS_KILL_UNITS` | players | synchronous | PLAYERS_KILL_UNITS | as published |
+| units | `PLAYERS_UNIT_CREATED` | players | queued | PLAYERS_UNIT_CREATED | as published |
+| units | `PLAYERS_UNIT_DIED` | players | synchronous | PLAYERS_UNIT_DIED | as published |
+| orders | `PLAYERS_GIVE_UNIT` | players | synchronous | PLAYERS_GIVE_UNIT | as published |
+| engine | `PLAYERS_GIVE_UNIT` | players | synchronous | PLAYERS_GIVE_UNIT | as published |
+| engine | `PLAYERS_TRANSFER` | players | synchronous | PLAYERS_TRANSFER | as published |
+| engine | `PLAYERS_SET_STORE` | players | synchronous | PLAYERS_SET_STORE | as published |
+| engine | `PLAYERS_SET_TYPE` | players | synchronous | PLAYERS_SET_TYPE | as published |
+| engine | `PLAYERS_END_GAME` | players | synchronous | PLAYERS_END_GAME | as published |
+| engine | `PLAYERS_DEACTIVATE_CONDITIONS` | players | synchronous | PLAYERS_DEACTIVATE_CONDITIONS | as published |
+| engine | `PLAYERS_SET_CHEATS` | players | synchronous | PLAYERS_SET_CHEATS | as published |
+| engine | `PLAYERS_LEAVE_GAME` | players | synchronous | PLAYERS_LEAVE_GAME | as published |
+| engine | `PLAYERS_SET_CONTROL` | players | synchronous | PLAYERS_SET_CONTROL | as published |
+| engine | `PLAYERS_SET_VIEW` | players | synchronous | PLAYERS_SET_VIEW | as published |
+| engine | `PLAYERS_COMPACT_RANKS` | players | synchronous | PLAYERS_COMPACT_RANKS | as published |
+| engine | `PLAYERS_SET_WATCHING` | players | synchronous | PLAYERS_SET_WATCHING | as published |
+| players | `PLAYERS_EFFECT_KILL_UNIT` | units | synchronous | `UNITS_KILL` | `unit=unit; selfDestruct=selfDestruct` |
+| players | `PLAYERS_EFFECT_SEND_UNIT` | units | synchronous | `UNITS_SEND` | `unit=unit; player=player` |
+| players | `PLAYERS_EFFECT_CAPTURE_UNIT` | units | synchronous | `UNITS_CAPTURE` | `unit=unit; player=player; present=record.present; hitPoints=record.hitPoints; buildPercent=record.buildPercent; angles=record.angles; stockpiles=record.stockpiles` |
+| weapons | `WEAPONS_EFFECT_ATTACKED` | units | synchronous | `UNITS_NOTIFY_REFS` | `unit=unit; event=16` |
+| weapons | `WEAPONS_EFFECT_ATTACKED` | ai | synchronous | `AI_REACT_TO_ATTACK` | `unit=unit; attacker=attacker; damage=amount` |
+| weapons | `WEAPONS_EFFECT_ATTACKED` | orders | synchronous | `ORDERS_ATTACKED` | `unit=unit; attacker=attacker` |
+| weapons | `WEAPONS_EFFECT_ATTACKED` | units | synchronous | `UNITS_ATTACKED_SPEECH` | `unit=unit` |
+| weapons | `WEAPONS_EFFECT_HIT` | units | synchronous | `UNITS_SET_NET_DIRTY` | `unit=unit; clear=0; set=@hit_notice_bit(enemyDamage,friendlyDamage)` |
+| orders | `WEAPONS_DAMAGE` | weapons | synchronous | WEAPONS_DAMAGE | as published |
+| orders | `WEAPONS_RELEASE` | weapons | synchronous | WEAPONS_RELEASE | as published |
+| orders | `WEAPONS_CLAIM` | weapons | synchronous | WEAPONS_CLAIM | as published |
+| orders | `WEAPONS_ADD_STOCKPILE` | weapons | synchronous | WEAPONS_ADD_STOCKPILE | as published |
+| units | `WEAPONS_DAMAGE` | weapons | synchronous | WEAPONS_DAMAGE | as published |
+| units | `WEAPONS_DETONATE` | weapons | synchronous | WEAPONS_DETONATE | as published |
+| units | `WEAPONS_RELEASE` | weapons | synchronous | WEAPONS_RELEASE | as published |
+| units | `WEAPONS_INIT_SLOTS` | weapons | synchronous | WEAPONS_INIT_SLOTS | as published |
+| units | `WEAPONS_REMOVE_PROJECTILES` | weapons | synchronous | WEAPONS_REMOVE_PROJECTILES | as published |
+| units | `WEAPONS_SET_STOCKPILES` | weapons | synchronous | WEAPONS_SET_STOCKPILES | as published |
+| engine | `WEAPONS_REMOTE_DAMAGE` | weapons | synchronous | WEAPONS_REMOTE_DAMAGE | as published |
+| scripts | `WEAPONS_AIM_DONE` | weapons | synchronous | WEAPONS_AIM_DONE | as published |
+| scripts | `WEAPONS_EXPLODE_PIECE` | weapons | synchronous | WEAPONS_EXPLODE_PIECE | as published |
+| weapons | `WEAPONS_EFFECT_MARK_DAMAGED` | units | synchronous | `UNITS_MARK_DAMAGED` | `unit=unit` |
+| weapons | `WEAPONS_EFFECT_DAMAGE_RECORD` | units | synchronous | `UNITS_DAMAGE_RECORD` | `unit=unit; damageKind=damageKind; attacker=attacker` |
+| weapons | `WEAPONS_EFFECT_HEALTH` | units | synchronous | `UNITS_SET_HEALTH` | `unit=unit; health=health; dying=dying` |
+| weapons | `WEAPONS_EFFECT_PARALYZE` | orders | synchronous | `ORDERS_PARALYZE` | `unit=unit; ticks=ticks` |
+| weapons | `WEAPONS_EFFECT_START_SCRIPT` | scripts | synchronous | `SCRIPTS_START` | `unit=unit; form=@weapons_script_form(withArgs); name=@weapons_script_name(script); index=0; callback=callback; update=update; count=count; args=args` |
+| weapons | `WEAPONS_EFFECT_DETACH_PIECE` | scripts | synchronous | `SCRIPTS_DETACH_PIECE` | `unit=unit; piece=piece; pose=pose` |
+| weapons | `WEAPONS_EFFECT_SHOT_FIRED` | units | synchronous | `UNITS_SET_NET_DIRTY` | `unit=unit; clear=0; set=@notice_bit(kind)` |
+| weapons | `WEAPONS_EFFECT_COMMAND_SHOT_FIRED` | units | synchronous | `UNITS_SET_NET_DIRTY` | `unit=unit; clear=0; set=@notice_bit(kind)` |
+| weapons | `WEAPONS_EFFECT_OUT_OF_REACH` | units | synchronous | `UNITS_SET_NET_DIRTY` | `unit=unit; clear=0; set=@notice_bit(kind)` |
+| weapons | `WEAPONS_EFFECT_BUSY` | units | synchronous | `UNITS_SET_WORK_TIME` | `unit=unit; until=until` |
+| units | `AI_SET_SQUAD` | ai | synchronous | AI_SET_SQUAD | as published |
+| engine | `AI_SET_SQUAD` | ai | queued | AI_SET_SQUAD | as published |
+| engine | `AI_PLAN` | ai | queued | AI_PLAN | as published |
+| engine | `AI_WEIGHT` | ai | queued | AI_WEIGHT | as published |
+| engine | `AI_LIMIT` | ai | queued | AI_LIMIT | as published |
+| engine | `AI_RELOAD_PROFILES` | ai | queued | AI_RELOAD_PROFILES | as published |
+| ai | `AI_EFFECT_ADD_ORDER` | orders | synchronous | `ORDERS_ADD` | `unit=unit; type=type; queue=queue; target=target; hasPos=hasPos; pos=pos; params=params` |
+| ai | `AI_EFFECT_QUEUE_BUILD` | orders | synchronous | `ORDERS_QUEUE_BUILD` | `unit=unit; count=count; name=@unit_type_name(type)` |
+| ai | `AI_EFFECT_STOP` | orders | synchronous | `ORDERS_STOP` | `unit=unit; all=all` |
+| ai | `AI_EFFECT_ACTIVATE` | units | synchronous | `UNITS_SET_STATE_BITS` | `unit=unit; mask=bits; set=on` |
+| ai | `AI_EFFECT_SET_STATES` | units | synchronous | `UNITS_SET_FLAGS` | `unit=unit; clear=0x3c0000; set=@ai_state_bits(movement,firing)` |
+| units | `FEATURES_PLACE` | features | synchronous | FEATURES_PLACE | as published |
+| orders | `FEATURES_RECLAIM` | features | synchronous | FEATURES_RECLAIM | as published |
+| orders | `FEATURES_REMOVE` | features | synchronous | FEATURES_REMOVE | as published |
+| weapons | `FEATURES_DAMAGE` | features | synchronous | FEATURES_DAMAGE | as published |
+| engine | `FEATURES_PLACE` | features | queued | FEATURES_PLACE | as published |
+| los_radar | `FEATURES_PLACE` | features | queued | FEATURES_PLACE | as published |
+| engine | `FEATURES_REMOVE` | features | queued | FEATURES_REMOVE | as published |
+| engine | `FEATURES_REMOVE_ALL` | features | queued | FEATURES_REMOVE_ALL | as published |
+| features | `FEATURES_EFFECT_FREE_STATE` | scripts | synchronous | `SCRIPTS_FREE_STATE` | `state=state; feature=0` |
+| features | `FEATURES_EFFECT_INIT_STATE` | scripts | synchronous | `SCRIPTS_INIT_STATE` | `state=state; feature=feature` |
+| features | `FEATURES_EFFECT_PASS_MAPS` | map | synchronous | `MAP_PASS_MAPS` | `cell[0]=@narrow16(x); cell[1]=@narrow16(z); size[0]=@narrow16(width); size[1]=@narrow16(height)` |
+| features | `FEATURES_EFFECT_AREA_DAMAGE` | weapons | synchronous | `WEAPONS_AREA_DAMAGE` | `weapon=weapon; pos=pos` |
+| orders | `TARGETING_SET_UNIT` | targeting | synchronous | TARGETING_SET_UNIT | as published |
+| orders | `TARGETING_SET_POS` | targeting | synchronous | TARGETING_SET_POS | as published |
+| orders | `TARGETING_CLEAR` | targeting | synchronous | TARGETING_CLEAR | as published |
+| ai | `TARGETING_SET_UNIT` | targeting | synchronous | TARGETING_SET_UNIT | as published |
+| ai | `TARGETING_SET_POS` | targeting | queued | TARGETING_SET_POS | as published |
+| ai | `TARGETING_CLEAR` | targeting | synchronous | TARGETING_CLEAR | as published |
+| units | `TARGETING_RESET` | targeting | queued | TARGETING_RESET | as published |
+| units | `TARGETING_LOAD` | targeting | queued | TARGETING_LOAD | as published |
+| weapons | `TARGETING_CLEAR` | targeting | synchronous | TARGETING_CLEAR | as published |
+| targeting | `TARGETING_EFFECT_CLEARED` | scripts | synchronous | `SCRIPTS_START` | `unit=unit; form=SCRIPTS_START_BY_NAME_WITH_ARGS; name="TargetCleared"; index=0; callback=0; update=0; count=1; args[0]=weapon` |
+| units | `LOS_RADAR_UPDATE_UNIT` | los_radar | synchronous | LOS_RADAR_UPDATE_UNIT | as published |
+| movement | `LOS_RADAR_UPDATE_UNIT` | los_radar | synchronous | LOS_RADAR_UPDATE_UNIT | as published |
+| players | `LOS_RADAR_UPDATE_UNIT` | los_radar | synchronous | LOS_RADAR_UPDATE_UNIT | as published |
+| units | `LOS_RADAR_REMOVE_UNIT` | los_radar | synchronous | LOS_RADAR_REMOVE_UNIT | as published |
+| units | `LOS_RADAR_REVEAL_UNIT` | los_radar | synchronous | LOS_RADAR_REVEAL_UNIT | as published |
+| units | `LOS_RADAR_ADD_EYEBALL` | los_radar | synchronous | LOS_RADAR_ADD_EYEBALL | as published |
+| units | `LOS_RADAR_SIGHT_RESET` | los_radar | synchronous | LOS_RADAR_SIGHT_RESET | as published |
+| units | `LOS_RADAR_SIGHT_LOAD` | los_radar | synchronous | LOS_RADAR_SIGHT_LOAD | as published |
+| map | `LOS_RADAR_CELL_HEIGHTS` | los_radar | queued | LOS_RADAR_CELL_HEIGHTS | as published |
+| players | `LOS_RADAR_RECALCULATE` | los_radar | synchronous | LOS_RADAR_RECALCULATE | as published |
+| engine | `LOS_RADAR_RECALCULATE` | los_radar | queued | LOS_RADAR_RECALCULATE | as published |
+| engine | `LOS_RADAR_SET_MODE` | los_radar | queued | LOS_RADAR_SET_MODE | as published |
+| engine | `LOS_RADAR_SHARE_MAPPING` | los_radar | queued | LOS_RADAR_SHARE_MAPPING | as published |
+| engine | `LOS_RADAR_SHARE_RADAR` | los_radar | queued | LOS_RADAR_SHARE_RADAR | as published |
+| engine | `LOS_RADAR_SHARE_MAP` | los_radar | synchronous | LOS_RADAR_SHARE_MAP | as published |
+| units | `MAP_ADD_UNIT` | map | synchronous | MAP_ADD_UNIT | as published |
+| movement | `MAP_ADD_UNIT` | map | synchronous | MAP_ADD_UNIT | as published |
+| units | `MAP_REMOVE_UNIT` | map | synchronous | MAP_REMOVE_UNIT | as published |
+| movement | `MAP_REMOVE_UNIT` | map | synchronous | MAP_REMOVE_UNIT | as published |
+| units | `MAP_CLEAR_UNIT` | map | synchronous | MAP_CLEAR_UNIT | as published |
+| units | `MAP_RECLAIM_FOOTPRINT` | map | synchronous | MAP_RECLAIM_FOOTPRINT | as published |
+| units | `MAP_LOAD_PATH_LOCK_STAMP` | map | queued | MAP_LOAD_PATH_LOCK_STAMP | as published |
+| engine | `MAP_SET_SEA_LEVEL` | map | queued | MAP_SET_SEA_LEVEL | as published |
+| engine | `MAP_SET_EDGE` | map | queued | MAP_SET_EDGE | as published |
+| units | `MAP_SET_YARD` | map | synchronous | MAP_SET_YARD | as published |
+| scripts | `MAP_SET_YARD` | map | synchronous | MAP_SET_YARD | as published |
+| units | `MAP_BUCKET_UNLINK` | map | synchronous | MAP_BUCKET_UNLINK | as published |
+| units | `MAP_BUCKET_PREPEND` | map | synchronous | MAP_BUCKET_PREPEND | as published |
+| map | `MAP_EFFECT_CELLS_CHANGED` | pathfinding | synchronous | `CellsChanged` | `left=rect[0]; top=rect[1]; right=rect[2]; bottom=rect[3]; classes=classes; cause=cause` |
+| engine | `PATHFINDING_SET_SEARCH` | pathfinding | queued | PATHFINDING_SET_SEARCH | as published |
+| units | `ORDERS_ADD` | orders | synchronous | ORDERS_ADD | as published |
+| engine | `ORDERS_COMMAND` | orders | queued | ORDERS_COMMAND | as published |
+| engine | `ORDERS_GROUP_COMMAND` | orders | queued | ORDERS_GROUP_COMMAND | as published |
+| engine | `ORDERS_GROUP_BUILD` | orders | queued | ORDERS_GROUP_BUILD | as published |
+| orders | `ORDERS_COMMAND` | orders | queued | ORDERS_COMMAND | as published |
+| engine | `ORDERS_QUEUE_BUILD` | orders | queued | ORDERS_QUEUE_BUILD | as published |
+| engine | `ORDERS_CANCEL` | orders | queued | ORDERS_CANCEL | as published |
+| units | `ORDERS_STOP` | orders | synchronous | ORDERS_STOP | as published |
+| units | `ORDERS_BE_CARRIED` | orders | synchronous | ORDERS_BE_CARRIED | as published |
+| units | `ORDERS_STATUS_FLAGS` | orders | synchronous | ORDERS_STATUS_FLAGS | as published |
+| movement | `MOVEMENT_EFFECT_ORDER_FLAGS` | orders | synchronous | `ORDERS_STATUS_FLAGS` | `unit=unit; order=order; flags=flags` |
+| orders | `ORDERS_EFFECT_SET_STATE_BITS` | units | synchronous | `UNITS_SET_STATE_BITS` | `unit=unit; mask=mask; set=set` |
+| orders | `ORDERS_EFFECT_SET_POSITION` | units | synchronous | `UNITS_SET_POSITION` | `unit=unit; pos=pos; mode=mode` |
+| orders | `ORDERS_EFFECT_ATTACH_TO_PIECE` | units | synchronous | `UNITS_ATTACH_TO_PIECE` | `unit=unit; target=target; piece=piece; mode=mode` |
+| orders | `ORDERS_EFFECT_FINISH_CONSTRUCTION` | units | synchronous | `UNITS_FINISH_CONSTRUCTION` | `unit=unit; builder=builder` |
+| orders | `ORDERS_EFFECT_BUILD_DECAY` | units | synchronous | `UNITS_BUILD_DECAY` | `unit=unit; ticks=ticks` |
+| orders | `ORDERS_EFFECT_REPAIR` | units | synchronous | `UNITS_REPAIR` | `unit=unit; builder=builder; amount=amount` |
+| orders | `ORDERS_EFFECT_UNLINK` | units | synchronous | `UNITS_UNLINK` | `unit=unit; ref=ref` |
+| orders | `ORDERS_EFFECT_BUSY` | units | queued | `UNITS_SET_WORK_TIME` | `unit=unit; until=until` |
+| orders | `ORDERS_EFFECT_SET_FLAGS` | units | queued | `UNITS_SET_FLAGS` | `unit=unit; clear=clear; set=set` |
+| orders | `ORDERS_EFFECT_CLEAR_NET_DIRTY` | units | synchronous | `UNITS_SET_NET_DIRTY` | `unit=unit; clear=mask; set=0` |
+| orders | `ORDERS_EFFECT_SET_STANCE` | units | synchronous | `UNITS_SET_STANCE` | `unit=unit; fields=@stance_fields(fields); moveOrder=moveOrder; fireOrder=fireOrder; group=group` |
+| orders | `ORDERS_EFFECT_SET_ANGLES` | units | synchronous | `UNITS_SET_ANGLES` | `unit=unit; fields=UNITS_ANGLE_BANK\|UNITS_ANGLE_HEADING\|UNITS_ANGLE_PITCH; bank=bank; heading=heading; pitch=pitch` |
+| orders | `ORDERS_EFFECT_SET_BUILD_STATE` | units | synchronous | `UNITS_SET_BUILD_STATE` | `unit=unit; buildLeft=buildLeft; health=health` |
+| orders | `ORDERS_EFFECT_START_SCRIPT` | scripts | synchronous | `SCRIPTS_START` | `unit=unit; form=@orders_script_form(form); name=name; index=index; callback=callback; update=update; count=count; args=args` |
+| units | `MOVEMENT_NEW` | movement | synchronous | MOVEMENT_NEW | as published |
+| units | `MOVEMENT_DESTROY` | movement | synchronous | MOVEMENT_DESTROY | as published |
+| units | `MOVEMENT_LOAD` | movement | queued | MOVEMENT_LOAD | as published |
+| units | `MOVEMENT_SET_MODE` | movement | synchronous | MOVEMENT_SET_MODE | as published |
+| units | `MOVEMENT_SET_SPEED` | movement | synchronous | MOVEMENT_SET_SPEED | as published |
+| orders | `MOVEMENT_SET_TARGET` | movement | synchronous | MOVEMENT_SET_TARGET | as published |
+| orders | `MOVEMENT_DESTROY_TARGET` | movement | synchronous | MOVEMENT_DESTROY_TARGET | as published |
+| orders | `MOVEMENT_SET_FLIGHT_MODE` | movement | synchronous | MOVEMENT_SET_FLIGHT_MODE | as published |
+| orders | `MOVEMENT_SET_ALTITUDE` | movement | queued | MOVEMENT_SET_ALTITUDE | as published |
+| orders | `MOVEMENT_SET_APPROACH_RADIUS` | movement | queued | MOVEMENT_SET_APPROACH_RADIUS | as published |
+| orders | `MOVEMENT_SET_HEADING` | movement | queued | MOVEMENT_SET_HEADING | as published |
+| movement | `MOVEMENT_EFFECT_TURN` | units | synchronous | `UNITS_TURN` | `unit=unit; delta=delta` |
+| movement | `MOVEMENT_EFFECT_TILT` | units | synchronous | `UNITS_SET_ANGLES` | `unit=unit; fields=UNITS_ANGLE_BANK\|UNITS_ANGLE_PITCH; bank=bank; heading=0; pitch=pitch` |
+| movement | `MOVEMENT_EFFECT_ANGLES` | units | synchronous | `UNITS_SET_ANGLES` | `unit=unit; fields=UNITS_ANGLE_BANK\|UNITS_ANGLE_HEADING\|UNITS_ANGLE_PITCH; bank=bank; heading=heading; pitch=pitch` |
+| movement | `MOVEMENT_EFFECT_MOVE` | units | synchronous | `UNITS_MOVE` | `unit=unit; pos=pos` |
+| movement | `MOVEMENT_EFFECT_MOVED` | units | queued | `UNITS_SET_MOVED` | `unit=unit; moved=moved` |
+| movement | `MOVEMENT_EFFECT_CHANGE_CELL` | units | synchronous | `UNITS_CHANGE_CELL` | `unit=unit; pos=pos; cell=cell; mode=mode` |
+| movement | `MOVEMENT_EFFECT_MOVE_RATE` | units | queued | `UNITS_SET_FLAGS` | `unit=unit; clear=0xc; set=@move_rate_bits(rate)` |
+| movement | `MOVEMENT_EFFECT_SET_POSITION` | units | synchronous | `UNITS_SET_POSITION` | `unit=unit; pos=pos; mode=mode` |
+| movement | `MOVEMENT_EFFECT_SET_STATE_BITS` | units | synchronous | `UNITS_SET_STATE_BITS` | `unit=unit; mask=mask; set=set` |
+| movement | `MOVEMENT_EFFECT_SFX_OCCUPY` | units | queued | `UNITS_SFX_OCCUPY` | `unit=unit` |
+| movement | `MOVEMENT_EFFECT_START_SCRIPT` | scripts | synchronous | `SCRIPTS_START` | `when @movement_script_known(script); unit=unit; form=SCRIPTS_START_BY_NAME; name=@movement_script_name(script); index=0; callback=0; update=1; count=0` |
+| units | `SCRIPTS_START` | scripts | synchronous | SCRIPTS_START | as published |
+| engine | `UNITS_ATTACH_TO_PIECE` | units | queued | UNITS_ATTACH_TO_PIECE | as published |
+| engine | `UNITS_SET_FLAGS` | units | queued | UNITS_SET_FLAGS | as published |
+| engine | `UNITS_CREATE` | units | queued | UNITS_CREATE | as published |
+| engine | `UNITS_KILL_ALL` | units | queued | UNITS_KILL_ALL | as published |
+| engine | `UNITS_FORGET_ATTACKER` | units | queued | UNITS_FORGET_ATTACKER | as published |
+| engine | `UNITS_RELOAD_TYPE` | units | queued | UNITS_RELOAD_TYPE | as published |
+| scripts | `UNITS_SCRIPT_VALUE` | units | synchronous | UNITS_SCRIPT_VALUE | as published |
+| scripts | `UNITS_ATTACH_TO_PIECE` | units | synchronous | UNITS_ATTACH_TO_PIECE | as published |
+| engine | `WIND_METEORS_ENABLE` | wind_meteors | queued | WIND_METEORS_ENABLE | as published |
+| engine | `WIND_METEORS_DISABLE` | wind_meteors | queued | WIND_METEORS_DISABLE | as published |
+| engine | `WIND_METEORS_PARAMS` | wind_meteors | queued | WIND_METEORS_PARAMS | as published |
+| engine | `WIND_METEORS_START` | wind_meteors | queued | WIND_METEORS_START | as published |
+| engine | `WIND_METEORS_LIMITS` | wind_meteors | queued | WIND_METEORS_LIMITS | as published |
+| los_radar | `WIND_METEORS_LIMITS` | wind_meteors | queued | WIND_METEORS_LIMITS | as published |
+| engine | `WIND_METEORS_RESET` | wind_meteors | queued | WIND_METEORS_RESET | as published |
+| wind_meteors | `WIND_METEORS_EFFECT_SPAWN` | weapons | queued | `WEAPONS_SPAWN` | `weapon=weapon; pos=pos; vel=vel; announce=announce` |
 
 ## Limits
 

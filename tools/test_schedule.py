@@ -732,6 +732,17 @@ class Routes(unittest.TestCase):
         self.assertNotIn("Inbox", text.replace("inbox", ""))
         self.assertNotIn("WindOnX", text)
 
+    def test_section_with_events(self) -> None:
+        events = [["units", "ECONOMY_RESET", "0", "economy", "queued", "ECONOMY_RESET", "0", "as published"],
+                  ["weapons", "WEAPONS_EFFECT_HIT", "273", "units", "synchronous", "UNITS_SET_NET_DIRTY", "354",
+                   "unit=unit; set=@hit_notice_bit(enemyDamage,friendlyDamage); fields=A|B"]]
+        text = "\n".join(sc.routes_section(self.SOURCE, self.MODULES, events, {"hit_notice_bit": "0x4000 or 0x2000."}))
+        self.assertIn("| units | `ECONOMY_RESET` | economy | queued | ECONOMY_RESET | as published |", text)
+        self.assertIn("| weapons | `WEAPONS_EFFECT_HIT` | units | synchronous | `UNITS_SET_NET_DIRTY` | "
+                      "`unit=unit; set=@hit_notice_bit(enemyDamage,friendlyDamage); fields=A\\|B` |", text)
+        self.assertIn("- `@hit_notice_bit`: 0x4000 or 0x2000.", text)
+        self.assertIn("What a delivery hands the subscriber", text)
+
 
 if __name__ == "__main__":
     unittest.main()

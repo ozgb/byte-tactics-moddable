@@ -1767,14 +1767,15 @@ def apply_in_inbox_order(steps: list[str]) -> list[str]:
     return out
 
 
-def routes_section(source: str, modules: str) -> list[str]:
-    """The Routes section: the rules of delivery and the route table."""
+def routes_section(source: str, modules: str, events: list[list[str]] | None = None, rules: dict[str, str] | None = None) -> list[str]:
+    """The Routes section: the rules of delivery, the notation of the table, and the route table.
+    `events` are the rows of data/routes.csv (each route with the event it delivers); without them the table has no event columns."""
     order = inbox_order(modules)
     inboxes = ("An inbox is delivered in the order it was filled: at the end of each phase and of the tick, the inboxes in "
                "the order %s, and again from the first while any of them holds an effect (the `Apply (once)` steps of The "
                "tick); before each step of the subscriber that the lists above show after a delivery to it; and before a "
                "synchronous delivery to the same subscriber. No inbox holds an effect when the tick ends." % ", ".join(order))
-    return [
+    lines = [
         "## Routes", "",
         "Which subsystem receives each effect a subsystem publishes, and when. A subsystem publishes an effect to its own",
         "outbox (`engine` is the engine's: the console, the load of a match, the network, the harness), and the effect goes",
@@ -1788,8 +1789,47 @@ def routes_section(source: str, modules: str) -> list[str]:
         "  and is delivered first when a publish finds it full. Published outside the tick (between two ticks, or before",
         "  the first), it is delivered at once, as a synchronous route's is.",
         "",
-    ] + textwrap.wrap(inboxes, 117) + [""] \
-        + table(["publisher", "kind", "subscriber", "delivery"], route_rows(source)) + [""]
+    ] + textwrap.wrap(inboxes, 117) + [""]
+    if events is None:
+        return lines + table(["publisher", "kind", "subscriber", "delivery"], route_rows(source)) + [""]
+    lines += [
+        "**What a delivery hands the subscriber.** A delivery does not hand the subscriber the publisher's effect, unless the",
+        "row says `as published`: it hands it the event the row's `subscriber kind` names, built from the effect by the",
+        "row's `mapping`, and the subscriber's `Apply` reads that event, of the subscriber's own kind and payload (the",
+        "kinds of its interface header). The event has the size of the subscriber's payload struct for its kind. Both are",
+        "also the columns `subscriber_kind`, `subscriber_value` and `mapping` of `data/routes.csv`. Each row is a delivery",
+        "of its own: an effect with two routes to one subscriber (`WEAPONS_EFFECT_ATTACKED` to units) is delivered twice,",
+        "each time as the event of its row, and a route that builds more than one event has a row for each, in the order",
+        "they are delivered.",
+        "",
+        "- **No event:** an effect smaller than the publisher's payload for its kind (the header alone, when the kind has",
+        "  no payload struct) builds no event in any row but those that say `as published`, which hand it on, for the",
+        "  subscriber's `Apply` to refuse.",
+        "- **`as published`:** the subscriber gets the effect itself, with the size the publisher gave. `ORDERS_GROUP_COMMAND`",
+        "  and `ORDERS_GROUP_BUILD` are consumed by orders' `ExpandGroupCommand` instead of `Apply`; `PATHFINDING_SET_SEARCH`",
+        "  by the engine's handler of pathfinding (its steps per tick, and `SetSearchScale` when the effect has a scale and",
+        "  the module has the slot), as the interface header says.",
+        "- **A slot row:** the `subscriber kind` is a slot of the subscriber's interface rather than a kind (its",
+        "  `subscriber_value` is empty), the subscriber is called through it at the delivery, and the `mapping` names each",
+        "  parameter of the slot in order and what it is given.",
+        "- **`mapping`:** items separated by `; `. `field=source` sets a field of the event to a field of the publisher's",
+        "  payload (`unit` is the unit of the header, `record.angles` a field of a nested record, and a name with an index,",
+        "  `pos[1]`, one element of an array field; a field named alone with an array is copied whole). `field=VALUE` sets",
+        "  it to a constant: a number, enumerators of the interface headers joined by `|` (their values or-ed), or a text",
+        "  in double quotes, which is stored as text of at most 31 characters. `field=@rule(a,b)` sets it to the value of",
+        "  the named rule below over the publisher's fields a and b. A field of the event that the mapping does not name is",
+        "  0, as is the unit of a header the mapping does not set.",
+        "- **`when @rule(...)`:** the first item of a row that is delivered only in some cases: nothing is published, and the",
+        "  subscriber is not called, when the rule does not hold.",
+        "",
+        "The rules of `mapping`, each over the fields it names in the publisher's payload:",
+        "",
+    ]
+    lines += ["- `@%s`: %s" % (name, text) for name, text in sorted((rules or {}).items())]
+    lines += [""]
+    rows = [[r[0], code(r[1]), r[3], r[4], r[5] if r[7] == "as published" else code(r[5]),
+             "as published" if r[7] == "as published" else code(r[7])] for r in events]
+    return lines + table(["publisher", "kind", "subscriber", "delivery", "subscriber kind", "mapping"], rows) + [""]
 
 
 def render(page: Page) -> str:
@@ -1919,7 +1959,8 @@ def render(page: Page) -> str:
               "receives (`made / received`, counting each caller and entry point once per class), then the immediate edges",
               "it writes and reads, and how many of its edges fall inside one entity's update.", ""]
     lines += table(["subsystem"] + CLASSES + ["edges written", "edges read", "inside an entity"], page.summary_rows())
-    lines += [""] + routes_section(page.program.route_source, SCHED_MODULES.read_text())
+    import routes
+    lines += [""] + routes_section(page.program.route_source, SCHED_MODULES.read_text(), routes.full_rows(), routes.RULE_DOCS)
     lines += ["## Limits", "", LIMITS.rstrip("\n")]
     return "\n".join(lines) + "\n"
 

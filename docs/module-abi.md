@@ -451,19 +451,28 @@ inbox entry, and the units come in the order of the unit array, the order 3.1c g
 
 The publisher passes the payload's size with it: `Emit(&payload, sizeof payload)`. An event of fewer
 than 4 bytes has no kind to route by, and is a fatal error. The scheduler copies `size` bytes into a 128-byte inbox entry,
-keeps the size with it, and hands the subscriber the event as a pointer to the header together with the size the publisher
-gave, whether it delivers the event at once or from the inbox. A slot that consumes an event takes the header and that
+keeps the size with it, and hands the subscriber the event as a pointer to the header together with its size, whether it
+delivers the event at once or from the inbox: the size the publisher gave, for a route that says `as published`, and the size
+of the payload of the subscriber's own kind, for a route that builds the subscriber's event (below). A slot that consumes an event takes the header and that
 size, `Apply(header, size)`: it first refuses a size smaller than the header with outcome 0, before it reads `kind`; then
 it switches on `kind`, checks that `size` is at least the size of that kind's payload, and refuses a smaller one with
 outcome 0 and no change (a `void` `Apply`, as wind_meteors', just ignores it); only then does it read the payload's fields.
-The module's interface header says which struct belongs to which kind. An effect is routed by its kind, so its subscriber
-reads the payload of the kind it subscribed to, and does nothing with an effect smaller than that payload.
+The module's interface header says which struct belongs to which kind. An effect is routed by its kind, and its route says
+what the subscriber is handed. The routes whose `mapping` is `as published` (the events other modules and the engine publish
+to an inbox, which are kinds of that inbox) hand the subscriber the event itself: it reads the payload of the kind it
+subscribed to, and does nothing with an event smaller than that payload. Every other route is of an effect, a kind of the
+publisher's own outbox, which the subscriber has no kind for: the delivery builds the subscriber's event from it, of the
+subscriber's kind that the row's `subscriber_kind` names, its fields filled as the row's `mapping` says, and hands the
+subscriber that event, never the effect. The subscriber's `Apply` is called with a kind of its own header, as the recordings
+show (`c units.Apply (385,Unit#1) 8 = 1`); an effect smaller than the publisher's payload builds no event. A route whose
+subscriber has no event for the effect is called through a slot of the subscriber instead, and its `subscriber_kind` is the
+slot's name (`docs/schedule.md`, "Routes", defines the notation of `mapping` and states each rule).
 
 **Where routes are stated.** Which subsystem receives each effect, and whether it is delivered before the publish returns
 (synchronous) or from the subscriber's inbox (queued), is stated in two places and nowhere else: the interface headers,
 whose effect enums name the kinds a module publishes and whose event enums name the kinds its inbox takes, with what each
 does; and `docs/schedule.md`, "Routes", which is the route table itself, a row per publisher, kind and subscriber in the
-order the effect is delivered, with each row's delivery and the rules for when an inbox is delivered. The table is
+order the effect is delivered, with each row's delivery, the kind of the event the subscriber is handed and how its fields are filled, and the rules for when an inbox is delivered. The table is
 generated from the engine and checked in CI, so the two do not drift; it is also a file of the kit, `data/routes.csv`.
 
 - **Finding.** The host finds a slot by export name in the module's instance. It never looks one up

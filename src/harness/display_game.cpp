@@ -18,7 +18,6 @@
 #include "../units/unit_def.h"
 #include "../map/feature.h"
 #include "../map/features.h"
-#include "../util/tdf.h"
 #include "../state/sim_globals.h"
 #include "../weapons/explosion_types.h"
 #include "../weapons/debris.h"
@@ -867,7 +866,7 @@ void DisplayLogOwnData()
         return;
     for (int i = 0; i < g_game->featureCount; i++) {
         const Feature* t = &g_game->features[i];
-        if (!(t->flags & 1) || t->anims == nullptr || !LoadDataIsOwn((unsigned)t->anims) || strncmp(t->filename, "REUSE", 0x10) == 0)
+        if (!(t->flags & 1) || t->anims == nullptr || !LoadDataIsOwn((unsigned)t->anims))
             continue;
         char file[0x11];
         memcpy(file, t->filename, 0x10);

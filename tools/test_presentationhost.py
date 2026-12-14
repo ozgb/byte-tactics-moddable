@@ -136,6 +136,15 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def test_a_speed_outside_1_to_20_is_logged_clamped(self):
+        run = play("speed_out_of_range")
+        try:
+            lines = (run / "ui.txt").read_text().splitlines()
+            self.assertEqual(lines[0], "bt-ui 2")
+            self.assertEqual(lines[1:], ["0 speed %d" % speed for speed in (20, 20, 1, 1, 1, 20, 10)] * 2)
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_the_units_line_is_the_same_in_every_run(self):
         for scenario in (TINY, "frontend-skirmish"):
             run = play("calls", scenario)

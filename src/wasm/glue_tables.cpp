@@ -6686,7 +6686,7 @@ const char* __cdecl GlueImportPathworldUnitsPerPlayer(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsCreateObjectState(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.CreateObjectState", 0);
-    Object3do* model = (Object3do*)LoadNativeOrOwn((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNativeModel((unsigned)a[0].i32);
     ModelState* result = g_seams.scripts->CreateObjectState(model);
     unsigned address;
     const char* error = GlueAddressOf("scripts.CreateObjectState", (const void*)result, 1, &address, "object");
@@ -6697,7 +6697,7 @@ const char* __cdecl GlueImportScriptsCreateObjectState(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsCreatePlayerObjectState(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.CreatePlayerObjectState", 0);
-    Object3do* model = (Object3do*)LoadNativeOrOwn((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNativeModel((unsigned)a[0].i32);
     GLUE_NEED("scripts.CreatePlayerObjectState", 1);
     UnitDef* type = (UnitDef*)GlueLinear((unsigned)a[1].i32);
     GLUE_NEED("scripts.CreatePlayerObjectState", 2);
@@ -6822,7 +6822,7 @@ const char* __cdecl GlueImportScriptsNewUnitScript(wasmtime_val_raw_t* a)
 const char* __cdecl GlueImportScriptsObjectStateSize(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("scripts.ObjectStateSize", 0);
-    Object3do* model = (Object3do*)LoadNativeOrOwn((unsigned)a[0].i32);
+    Object3do* model = (Object3do*)LoadNativeModel((unsigned)a[0].i32);
     unsigned int result = g_seams.scripts->ObjectStateSize(model);
     a[0].i32 = (int)result;
     return nullptr;

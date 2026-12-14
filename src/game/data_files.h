@@ -14,6 +14,7 @@ void __stdcall LoadGameFonts();
 void __stdcall FreeGameFonts();
 void __stdcall LoadTextureGafs();
 void __stdcall FreeTextureGafs();
+void __cdecl BindOwnModelTextures(void* model);
 
 #include "../util/engine_services.h"
 GafFrame* __stdcall LoadRadarPic(const char* path, int* outX, int* outY);

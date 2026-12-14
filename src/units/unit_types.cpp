@@ -1026,9 +1026,10 @@ void FreeUnitTypes()
 
     for (unsigned short i = 1; i < g_game->unitDefCount; i++) {
         UnitDef* type = &g_game->defs[i];
-        void* p = LoadNative((unsigned)((void **)g_game->types.get())[i]);
-        if (p != 0) {
-            GameFreeThunk(p);
+        unsigned model = (unsigned)((void **)g_game->types.get())[i];
+        if (model != 0) {
+            if (!LoadDataIsOwn(model))
+                GameFreeThunk(LoadNative(model));
             ((void **)g_game->types.get())[i] = 0;
         }
         if (type->yardmap != 0) {
@@ -1036,7 +1037,8 @@ void FreeUnitTypes()
             type->yardmap = 0;
         }
         if (type->data != 0) {
-            FreeCobScript((CobScriptHeader*)LoadNative((unsigned)type->data));
+            if (!LoadDataIsOwn((unsigned)type->data))
+                FreeCobScript((CobScriptHeader*)LoadNative((unsigned)type->data));
             type->data = 0;
         }
         if (type->ids != 0) {

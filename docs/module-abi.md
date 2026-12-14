@@ -579,8 +579,11 @@ one byte of the record's layout; it is not an argument kind.
   copies the whole file, as the game holds it once loaded, into the `load_data` region when a field first points into it,
   and every pointer inside the copy is an address of the copy. A model address of a field or an argument (above) may
   point at any node of the model, not only its first. `scripts.ObjectStateSize`, `scripts.CreateObjectState` and
-  `scripts.CreatePlayerObjectState` take the model as such an address (one of the memory that is not a copy the host made
-  ends the game as a load data error, section 13; the replayer's imports only name the model, so a model the module built itself with `LoadAlloc` is judged by name there, `docs/replay-format.md`, "A module's own load"). A module reads these parts of a model and never writes any of them:
+  `scripts.CreatePlayerObjectState` take the model as such an address (an address that is neither a copy the host made nor inside an allocation the module made with `LoadAlloc`
+  ends the game as a load data error, section 13). A model the module built itself with `LoadAlloc` (section 18.4) is the module's own: it writes the
+  model, in the layout of this section, with every pointer a linear address inside the load region, and the root node is the first byte of its allocation. The game
+  reads it as it stands when the game first needs it, and binds the textures of its faces as it does for a model it loads (until then the picture word of a textured
+  face is a string of the model); the replayer's imports only name the model, so it is judged by name there, `docs/replay-format.md`, "A module's own load". A module reads these parts of a model and never writes any of them:
 
   | Part | Layout (byte offsets) |
   | --- | --- |
@@ -837,12 +840,12 @@ argument; `GetSlotDpid` below 0 or above 10 leaves none.
 
 **The GAF services take load data.** The table of `GetGafFrame`, the animation of `InitGafSequence` and the animation a cursor holds for `GetGafSequenceFrame` and `StepGafSequence` are addresses
 of the `load_data` region (sections 2.1 and 7.1), and a cursor's animation is one too. An address of the memory that is
-not a copy the host made ends the game as a load data error (section 13), not as an import trap; one outside the
+neither a copy the host made nor inside an allocation the module made with `LoadAlloc` ends the game as a load data error (section 13), not as an import trap; one outside the
 memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `InitGafSequence`, `StepGafSequence` and
 `GetGafSequenceFrame` take first) that starts inside the memory but whose 12 bytes reach past its end is refused with
 `import <service>: the cursor runs past the module memory` (section 13). The replayer takes the module's own table too, one a
 module built with `LoadAlloc`: it runs `InitGafSequence` and `StepGafSequence` on the table's bytes and judges the cursor they leave,
-and `docs/replay-format.md`, "A module's own load", says what it compares; in a game the same argument is the load data error above.
+and `docs/replay-format.md`, "A module's own load", says what it compares; the game takes it too, and reads its bytes as they stand when it first needs them (section 18.4), with every pointer in them a linear address inside the load region.
 
 **Routes in the recordings.** A recording carries some calls a module makes to the engine under the engine's own
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
@@ -990,12 +993,12 @@ value and its size), and the gate judges an effect through what its subscribers 
 `data/replay_schema.json`) is not the module's import list, which is `imports.services` of its manifest entry:
 targeting's names `RandomInt` and `Emit`, and its recordings carry `i services.Emit` lines.
 
-The services interface is at major 4 and minor 6 in the header (`SERVICES_VERSION_MAJOR`, `SERVICES_VERSION_MINOR` of
+The services interface is at major 4 and minor 8 in the header (`SERVICES_VERSION_MAJOR`, `SERVICES_VERSION_MINOR` of
 `interfaces/services.h`). The 1.x line added the scheduler's services one minor at a time; major 2 gave every recorder
 of the dump's events and wind_meteors' publishing import the payload's size, and 2.1 and 2.2 added the recorders of orders, movement,
 units and scripts. Major 3 splits the header: `interfaces/services.h` keeps the imports above, the TDF and bank
 members become free functions under their import names, the strings they only read become const, the size
-of `TdfRecord_GetFieldString` becomes an `int`, and the rest moves to the engine header. Since the import names and kinds stay, a module built against major 2 imports the same functions. Major 4 replaces that wind_meteors-only import with the general `Emit` (same kinds, `[linear, int] -> void`; the host takes the outbox from the calling module's entry). A module built against major 3 imports the old service, which no longer exists, so it must be rebuilt against major 4; no adapter covers a renamed import. Minor 1 adds the allocation services (`SimAlloc`, `SimAllocTagged`, `SimFree`), the sim event services (`RecordSimEvent`, `SimCaptureAlloc`) and the player slot services (`GetSlotDpid`, `FindSlotByDpid`), services the recordings of the subsystems other than wind_meteors import, so that each module's manifest entry can list them. Minor 2 adds the GAF services (`GetGafFrame`, `InitGafSequence`, `StepGafSequence`), which the recordings of features, los_radar and weapons import, with `linear` kinds: the frame tables they take are load data in the shared memory (section 7.1). Minor 3 adds `GetGafSequenceFrame`, which features imports to read the frame a smoke spot's cursor shows, with a `linear` cursor and result. Minor 4 adds `SimRealloc`, with which scripts' `SetCob` sizes a script's statics and pieces, so that the recordings carry the reallocation as an import line. Minor 5 adds `SchedPassDeliver`, with which a phase driver of a module delivers the events queued for a scheduler module between its slots. Minor 6 adds `GetCobChecksum`, with which scripts reads the checksum of a unit type's compiled script, which it cannot compute from the loaded copy (section 7.1). Minor 7 adds `LoadAlloc`, with which a module that loads its own data allocates it in the load region (section 18).
+of `TdfRecord_GetFieldString` becomes an `int`, and the rest moves to the engine header. Since the import names and kinds stay, a module built against major 2 imports the same functions. Major 4 replaces that wind_meteors-only import with the general `Emit` (same kinds, `[linear, int] -> void`; the host takes the outbox from the calling module's entry). A module built against major 3 imports the old service, which no longer exists, so it must be rebuilt against major 4; no adapter covers a renamed import. Minor 1 adds the allocation services (`SimAlloc`, `SimAllocTagged`, `SimFree`), the sim event services (`RecordSimEvent`, `SimCaptureAlloc`) and the player slot services (`GetSlotDpid`, `FindSlotByDpid`), services the recordings of the subsystems other than wind_meteors import, so that each module's manifest entry can list them. Minor 2 adds the GAF services (`GetGafFrame`, `InitGafSequence`, `StepGafSequence`), which the recordings of features, los_radar and weapons import, with `linear` kinds: the frame tables they take are load data in the shared memory (section 7.1). Minor 3 adds `GetGafSequenceFrame`, which features imports to read the frame a smoke spot's cursor shows, with a `linear` cursor and result. Minor 4 adds `SimRealloc`, with which scripts' `SetCob` sizes a script's statics and pieces, so that the recordings carry the reallocation as an import line. Minor 5 adds `SchedPassDeliver`, with which a phase driver of a module delivers the events queued for a scheduler module between its slots. Minor 6 adds `GetCobChecksum`, with which scripts reads the checksum of a unit type's compiled script, which it cannot compute from the loaded copy (section 7.1). Minor 7 adds `LoadAlloc`, with which a module that loads its own data allocates it in the load region (section 18). Minor 8 adds no declaration: the game accepts a module's own `LoadAlloc` model, frame table and GAF file where it accepts a copy the host made, and never frees one (sections 7.1, 9.3 and 18.4).
 
 `tools/abidiff.py` judges `services.h` entry by entry: every free function and non-virtual member function, keyed
 `Class::Method` (the name a module imports is `Class_Method`) or by its plain name, with its return type, parameter
@@ -1182,7 +1185,7 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   `region` or a `pointer`, by the result's mode), `returned a pointer outside the module memory`, `the world view is not
   set`; `SimFree` and `SimRealloc` add `the pointer is outside the sim block`; `Emit` adds `the size is outside an effect`, `the effect runs past the module memory`, `the kind is not in the module's publishes table`, `the kind is not routed from the module's outbox` and `the size is not the payload's size of its kind`, and a per-kind hook adds its own (wind_meteors' SPAWN: `the weapon slot is outside the table of weapons`).
 - **Load data errors** end the game with the text itself (not a trap text): `load_data: <hex> is not a load
-  address` (a GAF service was given an address of the memory that is no copy the host made), `load_data: the load
+  address` (a GAF service or a model argument was given an address of the memory that is neither a copy the host made nor inside an allocation of the module's own `LoadAlloc`), `load_data: the load
   data changed at tick <tick>` (a module wrote a byte of a copy, of the class word table or of what `LoadAlloc` returned before the seal, which it must never do),
   `load_data: the region is full` (the host's copy or a `LoadAlloc` the region cannot hold), `load_data: LoadAlloc outside a load` (section 18.4), `load_data: the class words come first in the region` (the host wrote the class
   word table after mapping load data, or twice) and `load_data: out of memory`; a manifest without a `load_data` region fails at start-up with
@@ -1650,6 +1653,10 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   with their damage tables, the move classes, the mission record, the map's cells and the features, which the `tick` row
   of tick 1 hashes (`docs/trace-format.md`, sections 8.18 to 8.20). What no trace row walks lives in the load region:
   models, frame tables, compiled scripts, name strings and sight masks. A module never moves a definition into the region.
+- **The game reads an allocation too.** What a module allocates with `LoadAlloc` is load data wherever the game takes load data: a model, a frame table or a GAF file that a field or an
+  argument names by an address of the allocation is read by the game, with every pointer inside it a linear address of the region, as it stands when the game first needs it (a byte the module
+  writes after that is not seen by the game, and the seal of section 18.5 forbids one after the load). The game never frees an allocation (there is no free, below), and
+  an address that is neither one of the module's own nor a copy the host made is the load data error of section 13.
 - **`LoadAlloc(size)`** returns zeroed, 8-byte-aligned bytes of the region from a bump pointer. There is no free: the host frees every allocation of a match when the next match's load begins (the reset below). It is
   legal only inside a load slot (the match load) or a reload (section 18.6); at any other time it ends the game with
   `load_data: LoadAlloc outside a load`. A region that cannot hold the size ends the game with `load_data: the region is

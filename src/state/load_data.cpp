@@ -52,6 +52,12 @@ int s_loadDepth;
 unsigned char* s_region;
 unsigned s_base;
 int s_passOwn;
+int s_mirror;
+unsigned s_mirrored;
+void (__cdecl* s_bindModel)(void* model);
+unsigned* s_bound;
+unsigned s_boundCount;
+unsigned s_boundCapacity;
 unsigned s_size;
 unsigned s_bump;
 unsigned s_classWordsSize;
@@ -338,6 +344,11 @@ void __cdecl LoadDataAttach(unsigned char* native, unsigned base, unsigned size,
     s_base = base;
     s_size = size;
     s_fatal = fatal;
+    s_passOwn = native != nullptr;
+    s_mirror = 0;
+    s_mirrored = 0;
+    s_bindModel = nullptr;
+    s_boundCount = 0;
     s_bump = 0;
     s_mark = 0;
     s_marked = 0;
@@ -416,6 +427,8 @@ void __cdecl LoadDataUnregister(const void* buffer)
     }
     memmove(s_registered + at, s_registered + at + 1, (s_registeredCount - at - 1) * sizeof(Registered));
     s_registeredCount--;
+    if (s_mirrored > s_bump)
+        s_mirrored = s_bump;
 }
 
 unsigned __cdecl LoadDataCopyText(const char* text)
@@ -495,8 +508,12 @@ unsigned __cdecl LoadAddress(const void* native)
         return 0;
     Locked locked;
     unsigned at = FindRegistered(native);
-    if (at == (unsigned)-1)
+    if (at == (unsigned)-1) {
+        unsigned own = LoadAddressIfOwn(native);
+        if (own != 0)
+            return own;
         FatalAddress("is not load data", (unsigned)native);
+    }
     unsigned linear = MapRegistered(at);
     return linear + (unsigned)((const unsigned char*)native - s_registered[at].native);
 }
@@ -536,34 +553,68 @@ const Mapped* FindMapped(unsigned address)
 
 }
 
+namespace {
+
+const Allocation* FindAllocation(unsigned address)
+{
+    if (s_region == nullptr || address < s_base || address - s_base >= s_size)
+        return nullptr;
+    unsigned offset = address - s_base;
+    for (unsigned i = s_allocationCount; i > 0; i--) {
+        const Allocation& a = s_allocations[i - 1];
+        if (offset >= a.offset)
+            return offset - a.offset < a.size ? &a : nullptr;
+    }
+    return nullptr;
+}
+
+void SyncMirror()
+{
+    if (!s_mirror || s_mirrored >= s_bump)
+        return;
+    memcpy((void*)(size_t)(s_base + s_mirrored), s_region + s_mirrored, s_bump - s_mirrored);
+    s_mirrored = s_bump;
+}
+
+}
+
 void* __cdecl LoadNative(unsigned address)
 {
     if (s_region == nullptr || address == 0)
         return (void*)address;
     Locked locked;
     const Mapped* m = FindMapped(address);
+    if (m == nullptr && s_mirror && FindAllocation(address) != nullptr) {
+        SyncMirror();
+        return (void*)(size_t)address;
+    }
     if (m == nullptr)
         FatalAddress("is not a load address", address);
     return (void*)(m->native + (address - m->linear));
-}
-
-void __cdecl LoadDataPassOwn(int on)
-{
-    s_passOwn = on;
 }
 
 void* __cdecl LoadNativeOrOwn(unsigned address)
 {
     if (s_passOwn) {
         void* own = LoadNativeIfRegion(address);
-        if (own != nullptr)
-            return own;
+        if (own != nullptr) {
+            Locked locked;
+            SyncMirror();
+            return s_mirror ? (void*)(size_t)address : own;
+        }
     }
     return LoadNative(address);
 }
 
+int __cdecl LoadDataIsOwn(unsigned address)
+{
+    return LoadNativeIfRegion(address) != nullptr;
+}
+
 unsigned __cdecl LoadAddressIfOwn(const void* native)
 {
+    if (s_mirror && (unsigned)(size_t)native >= s_base && (unsigned)(size_t)native - s_base < s_size)
+        return LoadNativeIfRegion((unsigned)(size_t)native) != nullptr ? (unsigned)(size_t)native : 0;
     if (s_region == nullptr || (const unsigned char*)native < s_region || (const unsigned char*)native - s_region >= (int)s_size)
         return 0;
     unsigned address = s_base + (unsigned)((const unsigned char*)native - s_region);
@@ -606,6 +657,36 @@ void* __cdecl LoadNativeIfRegion(unsigned address)
             return offset - a.offset < a.size ? s_region + offset : nullptr;
     }
     return nullptr;
+}
+
+void __cdecl LoadDataMirror(void (__cdecl* bind)(void* model))
+{
+    Locked locked;
+    s_mirror = s_region != nullptr;
+    s_mirrored = 0;
+    s_bindModel = bind;
+    s_boundCount = 0;
+}
+
+void* __cdecl LoadNativeModel(unsigned address)
+{
+    if (!s_mirror)
+        return LoadNativeOrOwn(address);
+    Locked locked;
+    const Allocation* a = FindAllocation(address);
+    if (a == nullptr)
+        return LoadNative(address);
+    SyncMirror();
+    unsigned bound = 0;
+    while (bound < s_boundCount && s_bound[bound] != a->offset)
+        bound++;
+    if (bound == s_boundCount) {
+        Grow((void**)&s_bound, &s_boundCapacity, s_boundCount, sizeof(unsigned));
+        s_bound[s_boundCount++] = a->offset;
+        if (s_bindModel != nullptr)
+            s_bindModel((void*)(size_t)(s_base + a->offset));
+    }
+    return (void*)(size_t)address;
 }
 
 unsigned __cdecl LoadDataAllocationCount(void)
@@ -666,6 +747,13 @@ namespace {
 
 void ResetToMark()
 {
+    if (s_mirrored > s_mark)
+        s_mirrored = s_mark;
+    unsigned bound = 0;
+    for (unsigned i = 0; i < s_boundCount; i++)
+        if (s_bound[i] < s_mark)
+            s_bound[bound++] = s_bound[i];
+    s_boundCount = bound;
     unsigned allocations = 0;
     while (allocations < s_allocationCount && s_allocations[allocations].offset < s_mark)
         allocations++;

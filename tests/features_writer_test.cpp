@@ -2,12 +2,16 @@
 #include <string.h>
 
 #include "../src/state/block.h"
+#include "../src/state/load_data.h"
+#include "../src/graphics/object3do.h"
+#include "../interfaces/host.h"
 #include "../interfaces/seams.h"
 #include "../src/util/engine_services.h"
 #include "../interfaces/features.h"
 #include "../src/state/sim_globals.h"
 #include "../src/map/cell.h"
 #include "../src/map/feature.h"
+#include "../src/map/spot.h"
 #include "../src/map/features.h"
 #include "../src/map/string_ref_view.h"
 #pragma pack(push, 1)
@@ -85,7 +89,13 @@ int __stdcall RandomInt(int)
 {
     return 0;
 }
-void __cdecl GameFreeThunk(void*) {}
+static void* s_freed[16];
+static int s_freedCount;
+void __cdecl GameFreeThunk(void* p)
+{
+    if (s_freedCount < 16)
+        s_freed[s_freedCount++] = p;
+}
 char* __stdcall BuildDataPath(char* out, const char*, const char*, const char*)
 {
     return out;
@@ -283,6 +293,90 @@ static void Play(Run* run, bool tamper)
     }
 }
 
+static const Object3do* s_stateModel;
+static int s_stateChildVertices;
+
+static unsigned int __stdcall ObjectStateSizeOf(Object3do* model)
+{
+    s_stateModel = model;
+    s_stateChildVertices = model->child != nullptr ? model->child->vertexCount : -1;
+    return 0x40;
+}
+
+static bool Freed(const void* p)
+{
+    for (int i = 0; i < s_freedCount; i++)
+        if (s_freed[i] == p)
+            return true;
+    return false;
+}
+
+static void OwnLoadData()
+{
+    static unsigned char region[0x10000];
+    const unsigned base = 0x30100000;
+    Check(host_mem_reserve_at((void*)base, 0x100000) != 0, "the load data range is free in the process");
+    Check(host_mem_commit((void*)base, 0x100000) != nullptr, "the load data range commits");
+    LoadDataAttach(region, base, sizeof region, FatalError);
+    LoadDataMirror(nullptr);
+    LoadDataBegin();
+    unsigned model = LoadDataAlloc(2 * sizeof(Object3do));
+    unsigned table = LoadDataAlloc(64);
+    Object3do* nodes = (Object3do*)(region + (model - base));
+    nodes[0].child = (Object3do*)(model + sizeof(Object3do));
+    nodes[1].vertexCount = 7;
+    LoadDataEnd();
+
+    Check(LoadNative(model) == (void*)model, "a module's own model converts to an address the engine reads");
+    Check(((Object3do*)LoadNative(model))->child->vertexCount == 7, "a pointer inside the module's model reads as the engine reads a native one");
+    Check(LoadNativeOrOwn(table) == (void*)table, "a module's own frame table converts too");
+    Check(LoadAddress(LoadNative(model + sizeof(Object3do))) == model + sizeof(Object3do), "a native view of an own node gives its load address back");
+    Check(LoadDataIsOwn(model) && LoadDataIsOwn(table) && !LoadDataIsOwn(base + 0x8000), "own allocations are told from the rest of the region");
+
+    Game* saved = g_game;
+    Feature* types = (Feature*)SimAlloc(2 * sizeof(Feature));
+    memset(types, 0, 2 * sizeof(Feature));
+    types[0].footprint.x = 1;
+    types[0].footprint.y = 1;
+    types[0].object = (void*)model;
+    types[1].flags = 1;
+    types[1].anims = (Gaf*)table;
+    g_game->features = types;
+    g_game->featureCount = 2;
+    Spot* entries = (Spot*)SimAlloc(0x800 * sizeof(Spot));
+    memset(entries, 0, 0x800 * sizeof(Spot));
+    for (int i = 0; i < 0x800; i++) {
+        entries[i].prev = (short)(i - 1);
+        entries[i].next = (short)(i + 1);
+    }
+    entries[0x7ff].next = -1;
+    g_game->pool.entries = entries;
+    g_game->pool.freeHead = 0;
+    g_game->pool.usedHead = -1;
+    g_game->pool.restHead = -1;
+
+    ScriptsSeam scripts;
+    memset(&scripts, 0, sizeof scripts);
+    scripts.ObjectStateSize = ObjectStateSizeOf;
+    g_seams.scripts = &scripts;
+    Restart();
+    ScriptedEvent e = Event(FEATURES_PLACE, 0);
+    e.place.feature = 0;
+    e.place.flags = FEATURES_HAS_POS | FEATURES_HAS_ROT;
+    int placed = g_seams.features->Apply(&e.h, e.size);
+    Check(placed == 1, "a feature with a model of the module's own is placed");
+    Check(s_stateModel == (const Object3do*)model, "scripts.ObjectStateSize is handed the module's own model");
+    Check(s_stateChildVertices == 7, "and reads the model's nodes through the pointers the module wrote");
+
+    s_freedCount = 0;
+    FreeFeaturePool();
+    Check(!Freed((void*)model) && !Freed(LoadNative(model)), "the engine never frees a module's own model");
+    Check(!Freed((void*)table), "the engine never frees a module's own frame table");
+    Check(types[0].object == nullptr && types[1].anims == nullptr, "the fields are cleared as for any other type");
+    g_game = saved;
+    LoadDataAttach(nullptr, 0, 0, nullptr);
+}
+
 int main()
 {
     Setup();
@@ -315,6 +409,7 @@ int main()
     Check(first == kTamperTick, "the map's cells differ first at the tampered tick");
     Check(differing == kTicks - kTamperTick, "the map's cells differ at every tick from the tampered tick on");
     printf("tampered tick %d, first differing tick %d, %d differing ticks\n", tampered.tampered, first, differing);
+    OwnLoadData();
 
     printf(g_failures ? "FAILED\n" : "features_writer_test: all passed\n");
     return g_failures != 0;

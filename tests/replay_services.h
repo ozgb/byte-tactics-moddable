@@ -804,6 +804,10 @@ void __stdcall InitGafSequence(Handle* player, GafEntry* entry, int index)
     if (QuietInLoad(RI_INIT_GAF_SEQUENCE)) {
         QuietMissing("services.InitGafSequence");
     }
+    OwnCursor own = { 0, 0, 0, nullptr, 0 };
+    bool owned = OwnGafRecord(entry);
+    if (owned)
+        own = OwnGafInit((const unsigned char*)entry, index);
     ReplayText t;
     StartImport(t, RI_INIT_GAF_SEQUENCE);
     Space(t);
@@ -817,6 +821,10 @@ void __stdcall InitGafSequence(Handle* player, GafEntry* entry, int index)
     ApplyReach((void*)player, ROK_HANDLE, ".value");
     ApplyReach((void*)player, ROK_HANDLE, ".kind");
     ApplyReach((void*)player, ROK_HANDLE, ".src");
+    if (owned) {
+        CheckOwnCursor("services.InitGafSequence", player, nullptr, own, false);
+        ApplyOwnCursor(player, own);
+    }
     (void)r;
 }
 
@@ -825,6 +833,10 @@ int __stdcall StepGafSequence(Handle* player)
     if (QuietInLoad(RI_STEP_GAF_SEQUENCE)) {
         QuietMissing("services.StepGafSequence");
     }
+    OwnCursor own = { 0, 0, 0, nullptr, 0 };
+    bool owned = OwnGafRecord(player->src);
+    if (owned)
+        own = OwnGafStep(player);
     ReplayText t;
     StartImport(t, RI_STEP_GAF_SEQUENCE);
     Space(t);
@@ -834,6 +846,11 @@ int __stdcall StepGafSequence(Handle* player)
     ApplyReach((void*)player, ROK_HANDLE, ".value");
     ApplyReach((void*)player, ROK_HANDLE, ".kind");
     ApplyReach((void*)player, ROK_HANDLE, ".src");
+    if (owned) {
+        CheckOwnCursor("services.StepGafSequence", player, result, own, true);
+        ApplyOwnCursor(player, own);
+        result = own.result != 0 ? "1" : "0";
+    }
     return atoi(result);
 }
 

@@ -1741,6 +1741,7 @@ harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
 harness,game,call,LoadAddress,2
 harness,game,call,LoadAddressIfLoadData,2
+harness,game,call,LoadAddressIfOwn,1
 harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
@@ -4247,7 +4248,8 @@ platform,game,call,LoadDataWriteClassWords,1
 platform,game,call,LoadGetGafFrame,1
 platform,game,call,LoadGetGafSequenceFrame,1
 platform,game,call,LoadInitGafSequence,1
-platform,game,call,LoadNative,5
+platform,game,call,LoadNative,1
+platform,game,call,LoadNativeOrOwn,4
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1

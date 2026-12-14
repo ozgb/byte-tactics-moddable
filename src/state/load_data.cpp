@@ -51,6 +51,7 @@ int s_loadDepth;
 
 unsigned char* s_region;
 unsigned s_base;
+int s_passOwn;
 unsigned s_size;
 unsigned s_bump;
 unsigned s_classWordsSize;
@@ -544,6 +545,44 @@ void* __cdecl LoadNative(unsigned address)
     if (m == nullptr)
         FatalAddress("is not a load address", address);
     return (void*)(m->native + (address - m->linear));
+}
+
+void __cdecl LoadDataPassOwn(int on)
+{
+    s_passOwn = on;
+}
+
+void* __cdecl LoadNativeOrOwn(unsigned address)
+{
+    if (s_passOwn) {
+        void* own = LoadNativeIfRegion(address);
+        if (own != nullptr)
+            return own;
+    }
+    return LoadNative(address);
+}
+
+unsigned __cdecl LoadAddressIfOwn(const void* native)
+{
+    if (s_region == nullptr || (const unsigned char*)native < s_region || (const unsigned char*)native - s_region >= (int)s_size)
+        return 0;
+    unsigned address = s_base + (unsigned)((const unsigned char*)native - s_region);
+    return LoadNativeIfRegion(address) != nullptr ? address : 0;
+}
+
+unsigned __cdecl LoadOwnBytes(const void* native)
+{
+    unsigned address = LoadAddressIfOwn(native);
+    if (address == 0)
+        return 0;
+    Locked locked;
+    unsigned offset = address - s_base;
+    for (unsigned i = s_allocationCount; i > 0; i--) {
+        const Allocation& a = s_allocations[i - 1];
+        if (offset >= a.offset)
+            return a.size - (offset - a.offset);
+    }
+    return 0;
 }
 
 void* __cdecl LoadNativeIfLoadData(unsigned address)

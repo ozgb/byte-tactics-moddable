@@ -51301,7 +51301,7 @@ address,function,file,kind,target
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,GlueLinear
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadAddress
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadGetGafSequenceFrame
-,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadNative
+,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadNativeOrOwn
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,deref_read,*unsigned int
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,deref_read,*unsigned short
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -53298,7 +53298,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNative
+,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreateObjectState
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53310,7 +53310,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueLinear
-,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNative
+,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreatePlayerObjectState
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53421,7 +53421,7 @@ address,function,file,kind,target
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNative
+,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::ObjectStateSize
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -61078,6 +61078,11 @@ address,function,file,kind,target
 ,LoadAddressIfLoadData,src/state/load_data.cpp,call,Locked::~Locked
 ,LoadAddressIfLoadData,src/state/load_data.cpp,function,
 ,LoadAddressIfLoadData,src/state/load_data.cpp,global_read,s_region
+,LoadAddressIfOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
+,LoadAddressIfOwn,src/state/load_data.cpp,function,
+,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_base
+,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_region
+,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_size
 ,LoadAfter,src/harness/replay_objects.cpp,call,LoadEntries
 ,LoadAfter,src/harness/replay_objects.cpp,call,operator[]
 ,LoadAfter,src/harness/replay_objects.cpp,call,size
@@ -61207,6 +61212,8 @@ address,function,file,kind,target
 ,LoadDataMark,src/state/load_data.cpp,global_read,s_region
 ,LoadDataMark,src/state/load_data.cpp,global_write,s_mark
 ,LoadDataMark,src/state/load_data.cpp,global_write,s_marked
+,LoadDataPassOwn,src/state/load_data.cpp,function,
+,LoadDataPassOwn,src/state/load_data.cpp,global_write,s_passOwn
 ,LoadDataRegister,src/state/load_data.cpp,call,Register
 ,LoadDataRegister,src/state/load_data.cpp,function,
 ,LoadDataRegisterBytes,src/state/load_data.cpp,call,Register
@@ -61334,13 +61341,13 @@ address,function,file,kind,target
 ,LoadForget,src/harness/replay_objects.cpp,function,
 ,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,GetGafFrame
 ,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,LoadAddress
-,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,LoadNative
+,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,LoadNativeOrOwn
 ,LoadGetGafFrame,src/state/load_data_gaf.cpp,function,
 ,LoadGetGafFrameNative,src/state/load_data_gaf.cpp,call,GetGafFrame
-,LoadGetGafFrameNative,src/state/load_data_gaf.cpp,call,LoadNative
+,LoadGetGafFrameNative,src/state/load_data_gaf.cpp,call,LoadNativeOrOwn
 ,LoadGetGafFrameNative,src/state/load_data_gaf.cpp,function,
 ,LoadGetGafSequenceFrame,src/state/load_data_gaf.cpp,call,GetGafSequenceFrame
-,LoadGetGafSequenceFrame,src/state/load_data_gaf.cpp,call,LoadNative
+,LoadGetGafSequenceFrame,src/state/load_data_gaf.cpp,call,LoadNativeOrOwn
 ,LoadGetGafSequenceFrame,src/state/load_data_gaf.cpp,field_read,Handle::src
 ,LoadGetGafSequenceFrame,src/state/load_data_gaf.cpp,field_write,Handle::src
 ,LoadGetGafSequenceFrame,src/state/load_data_gaf.cpp,function,
@@ -61351,7 +61358,7 @@ address,function,file,kind,target
 ,LoadHolderElement,src/harness/replay_objects.cpp,function,
 ,LoadHolderElement,src/harness/replay_objects.cpp,global_read,g_game
 ,LoadInitGafSequence,src/state/load_data_gaf.cpp,call,InitGafSequence
-,LoadInitGafSequence,src/state/load_data_gaf.cpp,call,LoadNative
+,LoadInitGafSequence,src/state/load_data_gaf.cpp,call,LoadNativeOrOwn
 ,LoadInitGafSequence,src/state/load_data_gaf.cpp,field_read,Handle::src
 ,LoadInitGafSequence,src/state/load_data_gaf.cpp,field_write,Handle::src
 ,LoadInitGafSequence,src/state/load_data_gaf.cpp,function,
@@ -61428,6 +61435,10 @@ address,function,file,kind,target
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_base
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_region
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_size
+,LoadNativeOrOwn,src/state/load_data.cpp,call,LoadNative
+,LoadNativeOrOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
+,LoadNativeOrOwn,src/state/load_data.cpp,function,
+,LoadNativeOrOwn,src/state/load_data.cpp,global_read,s_passOwn
 ,LoadNoteLengthByName,src/harness/replay.cpp,call,NoteLoadFile
 ,LoadNoteLengthByName,src/harness/replay.cpp,field_read,FilesSeam::LengthByName
 ,LoadNoteLengthByName,src/harness/replay.cpp,function,
@@ -61465,6 +61476,15 @@ address,function,file,kind,target
 ,LoadOnline,src/host/win32/net.cpp,global_read,g_onlineDllPath@src/host/win32/net.cpp
 ,LoadOnline,src/host/win32/net.cpp,global_write,g_onlineDll@src/host/win32/net.cpp
 ,LoadOnline,src/host/win32/net.cpp,global_write,g_onlineDllPath@src/host/win32/net.cpp
+,LoadOwnBytes,src/state/load_data.cpp,call,LoadAddressIfOwn
+,LoadOwnBytes,src/state/load_data.cpp,call,Locked::~Locked
+,LoadOwnBytes,src/state/load_data.cpp,deref_read,*Allocation
+,LoadOwnBytes,src/state/load_data.cpp,field_read,Allocation::offset
+,LoadOwnBytes,src/state/load_data.cpp,field_read,Allocation::size
+,LoadOwnBytes,src/state/load_data.cpp,function,
+,LoadOwnBytes,src/state/load_data.cpp,global_read,s_allocationCount
+,LoadOwnBytes,src/state/load_data.cpp,global_read,s_allocations
+,LoadOwnBytes,src/state/load_data.cpp,global_read,s_base
 ,LoadPalette,src/harness/display_replay.cpp,call,HAPI_LoadFile
 ,LoadPalette,src/harness/display_replay.cpp,call,HashBytes
 ,LoadPalette,src/harness/display_replay.cpp,call,ReplayFail
@@ -61526,7 +61546,7 @@ address,function,file,kind,target
 ,LoadSideRect,src/game/side_data.cpp,deref_write,*int
 ,LoadSideRect,src/game/side_data.cpp,field_read,TdfFile::current
 ,LoadSideRect,src/game/side_data.cpp,function,
-,LoadStepGafSequence,src/state/load_data_gaf.cpp,call,LoadNative
+,LoadStepGafSequence,src/state/load_data_gaf.cpp,call,LoadNativeOrOwn
 ,LoadStepGafSequence,src/state/load_data_gaf.cpp,call,StepGafSequence
 ,LoadStepGafSequence,src/state/load_data_gaf.cpp,field_read,Handle::src
 ,LoadStepGafSequence,src/state/load_data_gaf.cpp,field_write,Handle::src
@@ -72358,6 +72378,7 @@ address,function,file,kind,target
 ,ReplayAddLoadName,src/harness/replay_objects.cpp,global_read,kReplayObjectKinds@src/harness/replay_schema.h
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,AddSiteMember
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,InsideSite
+,ReplayAddObjectName,src/harness/replay_objects.cpp,call,LoadAddressIfOwn
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,LoadNativeIfRegion
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,LoadSideNative
 ,ReplayAddObjectName,src/harness/replay_objects.cpp,call,PolyFamilyOf

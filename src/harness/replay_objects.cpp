@@ -1094,6 +1094,11 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
         t.Add("null");
         return;
     }
+    if (ReplayLoadSideKind(kind)) {
+        unsigned own = LoadAddressIfOwn(p);
+        if (own != 0)
+            p = (const void*)(size_t)own;
+    }
     if (kReplayObjectKinds[kind].scope == RS_INDEX) {
         ReplayAddWeapon(t, p);
         return;

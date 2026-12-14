@@ -742,7 +742,7 @@ def import_thunk(w, group, slot, function):
             cells.append(name)
         elif (group, slot.name, name) in LOAD_DATA_ARGS:
             w(f"    GLUE_NEED(\"{label}\", {i});")
-            w(f"    {ctype} {name} = ({ctype})LoadNative((unsigned)a[{i}].i32);")
+            w(f"    {ctype} {name} = ({ctype})LoadNativeOrOwn((unsigned)a[{i}].i32);")
         elif (group, slot.name, name) in FILE_RANGES:
             w(f"    if (const char* error = GlueRangeError(\"{label}\", \"argument {i} is null or outside the module memory\", (unsigned)a[{i}].i32, {FILE_RANGES[(group, slot.name, name)]}))")
             w("        return error;")

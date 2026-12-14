@@ -127,6 +127,7 @@ unsigned char* ReadModule(const char* path, size_t* size)
 void Release()
 {
     if (s_loader != nullptr) {
+        LoadDataPassOwn(0);
         LoadDataAttach(nullptr, 0, 0, nullptr);
         SimBlockAttach(nullptr);
         SimBlockReset();
@@ -272,6 +273,7 @@ void LoadModules(GlueModule* const* glues, const char* const* paths, unsigned co
         Stop("the manifest has no load_data region");
     s_loadDataBase = layout->load_data_base;
     LoadDataAttach(s_memory.base + layout->load_data_base, layout->load_data_base, layout->load_data_size, ModulesFatal);
+    LoadDataPassOwn(1);
     unsigned classWords[256];
     unsigned classWordCount = ReplayClassWords(classWords, sizeof classWords / sizeof classWords[0]);
     if (classWordCount > sizeof classWords / sizeof classWords[0])

@@ -188,6 +188,8 @@ run replay_wasm_place_delivery replay_native_test "$bindir/replay_native_test.ex
 run replay_wasm_place_delivery_payload replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_place_delivery.wasm" --no-budgets --expect 0 "import 1 services.Emit" "$own/other-place.txt"
 run replay_wasm_place_delivery_stamp replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_place_delivery.wasm" --no-budgets --expect 0 Cell#6.metal "$own/split-stamp.txt"
 run replay_wasm_place_delivery_footprint replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_place_delivery.wasm" --no-budgets --expect 0 Cell#7.metal "$own/one-cell-place.txt"
+cp "$fixtures/los_radar_place_delivery_height.wasm" "$bindir/"
+run replay_wasm_place_delivery_height replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_place_delivery_height.wasm" --no-budgets --expect 0 Cell#6.height "$fixtures/los_radar_place_delivery.txt"
 cp tests/wasm/fixtures/orders_self_publish.wasm "$bindir/"
 run replay_wasm_self_publish replay_native_test "$bindir/replay_native_test.exe" --wasm "$bindir/orders_self_publish.wasm" --no-budgets tests/wasm/fixtures/orders_self_publish.txt
 cp tests/wasm/fixtures/orders_nested_refused.wasm "$bindir/"

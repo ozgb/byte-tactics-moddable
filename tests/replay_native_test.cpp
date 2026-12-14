@@ -1228,9 +1228,11 @@ void DeliverFeaturesPlace(const int* e)
         down++;
     unsigned flags = 0;
     cells[origin].feature = (unsigned short)e[3];
-    cells[origin].owner = (unsigned char)e[5];
-    if (RecordedCell(DCF_FLAGS, origin, &flags))
-        cells[origin].flag0 = flags & 1;
+    if ((unsigned)e[3] != 0xfffc) {
+        cells[origin].owner = (unsigned char)e[5];
+        if (RecordedCell(DCF_FLAGS, origin, &flags))
+            cells[origin].flag0 = flags & 1;
+    }
     for (unsigned j = 0; j < down; j++) {
         for (unsigned i = 0; i < across; i++) {
             unsigned at = origin + j * (unsigned)width + i;
@@ -5090,6 +5092,8 @@ void ReplayFile(const char* file, Outcome& out, int mutation = MUT_NONE)
     while (at < g_lineCount && strncmp(g_lines[at], "call ", 5) != 0)
         at++;
     g_callIndex = 0;
+    g_deliveryCall = -1;
+    g_placements.clear();
     LoadInputs(file, at);
     OwnLoadPrepass(file);
     if (strcmp(g_subsystem, "weapons") == 0)

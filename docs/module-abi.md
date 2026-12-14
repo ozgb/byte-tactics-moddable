@@ -1612,7 +1612,9 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   that is no load differs where the game called `SchedPublish 0` and the module called `Emit`. A load delivers each
   publish at once, so the order of delivery is the order of the calls. The host's delivery is the subscriber's handler at that
   point, so what the handler writes is judged as part of the load call: the handler of FEATURES_PLACE writes the feature
-  numbers of the placed cells, and a module that follows this rule does not write them.
+  numbers of the placed cells, and a module that follows this rule does not write them. A delivered cell's feature number,
+  owner, flag bit 0, footprint and stamped metal come from the recording, so a replay does not judge a module's error in
+  exactly those fields of a placed footprint (the scenario and match judging do); every other field of the cell is judged.
 - **Fuel:** a load slot burns from the load window of section 11.3, one window for all the calls before tick 1, under the
   entry's `fuel_budget`.
 - **The services a load cannot call:** a service that is silent in a load and that the replayer does not run there

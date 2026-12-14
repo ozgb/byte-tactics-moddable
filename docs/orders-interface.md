@@ -281,6 +281,11 @@ orders writes an entry, and `GetOrderType` returns an index and takes no entry a
   `flags` only. The value-scope `OrderEntry` records both words as text (`cstring`), so a recording that carries an entry
   gives `name` and `value` as strings, and a replay's table holds them at addresses of its own: in a WASM replay, as in
   a WASM game, an address of the load data region, where the module reads the recorded text.
+- **`draw` is not part of the contract.** An entry also has a `draw` word, a code pointer that the reference's own tables fill
+  and that no line judges: the recording has a line for each of `value`, `name`, `drawMask`, `flags`, `markerAnim` and
+  `notify`, and none for `draw`, and the schema has no field for it. Nothing reads it, in a slot of orders or in the view: the
+  reference draws an order's overlays by the bits of `drawMask`, which the view's presentation also uses, and never
+  calls the word. A module may leave it unwritten.
 - **The indices are not fixed.** The table is in the order of its names, without regard to case, and that order is all
   the core keeps: another set of order types (a mod's) gives the same kind another index. A module finds the kinds it
   starts by name, never by the numbers a recording shows. `tests/replay/orders/mission-passes-z-renumbered.txt` is

@@ -185,6 +185,16 @@ has one owner:
 - **features:** `feature` and `spot` (or the footprint offsets) and the owner and spot bits of `flags` (#954,
   `docs/features-interface.md`, section 4).
 
+**`spot` and the footprint offsets are not in `LoadTntMap`'s write set.** The layout overlays `spot` (a 16-bit index) on
+`offsetX` and `offsetY` (the 8-bit steps back to the cell that holds the feature, for the other cells of its footprint), and
+none of the three is among `LoadTntMap`'s `objectWrites`, nor has any line of a recording of the slot: its own cell loop writes
+`unit`, `unit2`, `height`, `metal`, `feature` and `flags` and leaves these two bytes alone. Features writes them, when it
+places a feature on a cell (`spot`) or on the other cells of a footprint (`offsetX` and `offsetY`, with `feature` 0xfffe), in
+the handler of FEATURES_PLACE that the load delivers at once, so the replayer judges them in no recording of los_radar's
+load. The trace judges the bytes: the cells' hash (`docs/trace-format.md`, section 8.2) holds both bytes of every cell
+except those whose `feature` is 0xfffb or above and not 0xfffe, which it zeroes. So a replay of the load does not judge
+these bytes, and the trace of a match does.
+
 The layers of what each player sees and has explored and the eyeballs are not in the cell records: they are
 los_radar's own allocations (section 5).
 

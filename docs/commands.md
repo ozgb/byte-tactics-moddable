@@ -78,7 +78,8 @@ commands were delivered: a scripted `spawn`, `order` or `console` line, or one e
   last. Once the match is over (a scenario's `after_end` lines, when the
   frontend takes the input again) nothing is recorded: no tick will deliver it, and what the frontend publishes then is the
   engine's own, not the interface's. A campaign mission's load publishes WIND_METEORS_DISABLE and WIND_METEORS_PARAMS (or
-  ENABLE) when the end mission screen shows the next mission's briefing: `frontend-endmission` has three such loads at tick 31.
+  ENABLE) when the end mission screen shows the next mission's briefing, which is after the match is over: `frontend-endmission` makes such
+  a load, and its stored file has no record of it (the file holds the header line only).
 
 Its last line, written when the run ends, is
 

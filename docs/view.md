@@ -446,7 +446,7 @@ record.
 | `metalCapacity`, `energyCapacity` | `players[i]` of the same name | all (version 2.2) |
 | `metal`, `energy` | `players[i]` of the same name: the stored amounts, which the resource bars show for the viewer; the order cursor of a weapon that spends them and the share dialog's sliders read the controller's | the viewer's and the controller's rows (the controller's since version 3.0); 0 in the others |
 | their incomes and usages, `shareMetal`, `shareEnergy` | `players[i]` of the same name | the viewer's row only; 0 in the others |
-| `displayTimer` | `players[i].displayTimer`: the income and usage readout refreshes when it changes | the viewer's row only |
+| `displayTimer` | `players[i].displayTimer`: the income and usage readout refreshes when it changes; the engine writes it once a tick, after the phases, for the shown player only | the viewer's row only |
 | `totalMetalProduced`, `totalEnergyProduced`, `metalWasted`, `energyWasted` | `players[i]` of the same name | all, for the end-game screen |
 
 The score panel shows only in skirmish and multiplayer, and counts commanders' kills when `commanderDeath` is 2. 3.1c

@@ -380,6 +380,46 @@
   ]
  },
  {
+  "name": "load_alloc_exact",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_exact.txt",
+    "host/wind_meteors_load_alloc_exact.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_full_by_one",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_full_by_one.txt",
+    "host/wind_meteors_load_alloc_full_by_one.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_alloc_again",
+  "calls": [
+   [
+    "replay",
+    "host/load_alloc_again.txt",
+    "host/wind_meteors_load_alloc_again.wasm"
+   ]
+  ]
+ },
+ {
+  "name": "load_data_written_again",
+  "calls": [
+   [
+    "replay",
+    "host/load_data_written_again.txt",
+    "host/wind_meteors_load_data_written_again.wasm"
+   ]
+  ]
+ },
+ {
   "name": "gaf_frame_null_table",
   "calls": [
    [

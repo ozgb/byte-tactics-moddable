@@ -1821,7 +1821,7 @@ slot's entry of the generated schema, and the recorder writes every call of a lo
 - players: `skirmish2`.
 
 For orders only its load recording differs in what its first `RunOrders` reads: it has no `r SimGlobals.g_missionOrderTableVec` lines, because the table is the `w` lines of `RegisterAllOrderTypes`, which that recording holds. The other recordings of orders keep the `r` lines.
-The call's tick is `-` while `Game` does not exist yet, and `Game.ticks` otherwise (the load runs at tick 0, so a call at tick `-` or 0 is in the load).
+The call's tick is `-` while `Game` does not exist yet, and `Game.ticks` otherwise (the load runs at tick 0, so a call at tick `-` or 0 is in the load). A call at tick `-` or 0 that comes after a call at a tick of 1 or more is the first call of the load of another match: the host returns the load region to its mark before it (`docs/module-abi.md`, section 18.4). No recording the game makes has one; the `host` vectors of the core gate do (`docs/core-gate.md`, "host").
 
 **What is judged.** The block writes (the `w` lines), the imports in order (queries aside), the payloads of `Emit`, the draws of the load stream (the `rng.load` word) and the
 results. Not judged: the bytes of the module's region, and the results and the count of `LoadAlloc`.

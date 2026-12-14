@@ -55,6 +55,8 @@ unsigned s_size;
 unsigned s_bump;
 unsigned s_classWordsSize;
 unsigned s_classWordsHash;
+unsigned s_mark;
+int s_marked;
 void (__stdcall* s_fatal)(const char* text);
 
 Registered* s_registered;
@@ -336,6 +338,8 @@ void __cdecl LoadDataAttach(unsigned char* native, unsigned base, unsigned size,
     s_size = size;
     s_fatal = fatal;
     s_bump = 0;
+    s_mark = 0;
+    s_marked = 0;
     s_classWordsSize = 0;
     s_allocationCount = 0;
     s_allocationsSealed = 0;
@@ -607,6 +611,50 @@ void __cdecl LoadDataCheck(unsigned tick)
 void __cdecl LoadDataBegin(void)
 {
     Locked locked;
+    s_loadDepth++;
+}
+
+void __cdecl LoadDataMark(void)
+{
+    Locked locked;
+    if (s_region == nullptr || s_loadDepth != 0)
+        return;
+    s_mark = s_bump;
+    s_marked = 1;
+}
+
+namespace {
+
+void ResetToMark()
+{
+    unsigned allocations = 0;
+    while (allocations < s_allocationCount && s_allocations[allocations].offset < s_mark)
+        allocations++;
+    s_allocationCount = allocations;
+    if (s_allocationsSealed > allocations)
+        s_allocationsSealed = allocations;
+    unsigned mapped = 0;
+    while (mapped < s_mappedCount && s_mapped[mapped].linear - s_base < s_mark)
+        mapped++;
+    for (unsigned i = 0; i < s_registeredCount; i++)
+        if (s_registered[i].mapIndex >= (int)mapped)
+            s_registered[i].mapIndex = -1;
+    s_mappedCount = mapped;
+    unsigned faces = 0;
+    for (unsigned i = 0; i < s_faceCount; i++)
+        if (s_faces[i].mapIndex < (int)mapped)
+            s_faces[faces++] = s_faces[i];
+    s_faceCount = faces;
+    s_bump = s_mark;
+}
+
+}
+
+void __cdecl LoadDataBeginMatch(void)
+{
+    Locked locked;
+    if (s_region != nullptr && s_marked && s_loadDepth == 0)
+        ResetToMark();
     s_loadDepth++;
 }
 

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T13:43:04+00:00",
+ "generated": "2026-12-14T14:44:06+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -270,8 +270,8 @@
    "recordings": 12,
    "spec": "done",
    "spec_pin": 214,
-   "impl": "building",
-   "active": true,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1189,
     "title": "Spec: Write the los and radar spec for btm",
@@ -283,9 +283,9 @@
     {
      "number": 163,
      "title": "Implementer: impl/los_radar",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/163",
-     "live": true
+     "live": false
     },
     {
      "number": 60,

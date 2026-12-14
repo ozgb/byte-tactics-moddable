@@ -59,7 +59,8 @@
       "FreeSquads": [["block"], "void"],
       "UpdateSquads": [["int"], "void"],
       "CreateSquadManager": [["block"], "void"],
-      "FreeSquadManager": [["block"], "void"]
+      "FreeSquadManager": [["block"], "void"],
+      "LoadProfiles": [[], "void"]
     },
     "commands": {
       "Send": [["linear", "int"], "void"]
@@ -154,7 +155,10 @@
       "NopAfterFeatureEnum": [[], "void"],
       "ResolveFeatureLinks": [[], "void"],
       "FindOrLoadFeatureType": [["linear"], "int"],
-      "LoadFeatureType": [["linear"], "int"]
+      "LoadFeatureType": [["linear"], "int"],
+      "InitFeatureAnimPool": [["linear"], "void"],
+      "PlaceMissionFeatures": [[], "void"],
+      "StampFeatureMetal": [[], "void"]
     },
     "files": {
       "OpenRead": [["linear"], "handle"],
@@ -224,7 +228,8 @@
       "PassMapGet": [["int", "int", "int"], "int"],
       "PassMapInBounds": [["int", "int", "int"], "int"],
       "RefreshMovedUnits": [["int", "block"], "void"],
-      "RefreshUnitIfStale": [["int", "block"], "void"]
+      "RefreshUnitIfStale": [["int", "block"], "void"],
+      "AllocateBuckets": [[], "void"]
     },
     "mission": {
       "GetGameType": [[], "int"],
@@ -650,20 +655,15 @@
         },
         "files": {
           "LengthByName": [["linear"], "int"],
-          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"]
         },
         "services": {
           "GameRand": [["int"], "int"],
           "RandomInt": [["int"], "int"],
           "FatalError": [["linear"], "void"],
-          "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
-          "TdfFile_Construct": [["linear"], "void"],
-          "TdfFile_Destruct": [["linear"], "void"],
-          "TdfFile_LoadFile": [["linear", "linear"], "int"],
-          "TdfFile_SelectRecord": [["linear", "linear"], "int"],
-          "TdfRecord_GetFieldInt": [["handle", "linear", "int"], "int"],
-          "TdfRecord_GetFieldDouble": [["handle", "linear", "f64"], "f64"],
-          "TdfRecord_GetFieldString": [["handle", "linear", "linear", "int", "linear"], "int"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimRealloc": [["linear", "int"], "linear"],
           "LoadAlloc": [["int"], "linear"],
@@ -886,7 +886,6 @@
         "services": {
           "GameRand": [["int"], "int"],
           "RandomInt": [["int"], "int"],
-          "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
@@ -971,7 +970,7 @@
                   "UpdateSensorRadarAndCloak", "RecordRadarMapped", "ExpireEyeballs", "LoadTntMap", "InitRadar",
                   "GetVisibleEnemiesInRadius", "HasReadyUnitInRange", "IsPointVisible", "GetSeenUnitsInRadius", "CreateUnitIndex",
                   "FreeUnitIndex", "RefreshUnitIndex", "RegionSize", "Init", "Shutdown"],
-      "data": ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase", "g_region"],
+      "data": ["g_game", "g_simGlobals", "g_blockBase", "g_region"],
       "engine": {"FreeRadar": "engine free: releases the radar picture surfaces at the end of a match, which the engine keeps", "FreeMapResources": "engine free: releases the map's line of sight, sorting and icon data at the end of a match, which the engine keeps", "SightCache": "a query of a saved game, outside the tick", "WriteState": "a dump query, called from the harness only", "LoadMappingData": "saved game: reads the visibility layer of a saved game from a bank", "SaveMappingData": "saved game: writes the visibility layer of a saved game to a bank"},
       "slots": {
         "Apply": [["linear", "int"], "int"],
@@ -1005,6 +1004,7 @@
         },
         "map": {
           "UnitsInRange": [["linear", "int", "int", "linear", "int"], "int"],
+          "AllocateBuckets": [[], "void"],
           "GetGroundHeight": [["linear"], "int"]
         },
         "mission": {
@@ -1012,6 +1012,9 @@
           "GetMissionParams": [["linear"], "void"]
         },
         "features": {
+          "InitFeatureAnimPool": [["linear"], "void"],
+          "PlaceMissionFeatures": [[], "void"],
+          "StampFeatureMetal": [[], "void"],
           "LoadFeatureType": [["linear"], "int"]
         },
         "files": {
@@ -1020,14 +1023,6 @@
         },
         "services": {
           "FatalError": [["linear"], "void"],
-          "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
-          "TdfFile_Construct": [["linear"], "void"],
-          "TdfFile_Destruct": [["linear"], "void"],
-          "TdfFile_LoadFile": [["linear", "linear"], "int"],
-          "TdfFile_SelectRecord": [["linear", "linear"], "int"],
-          "TdfRecord_GetFieldInt": [["handle", "linear", "int"], "int"],
-          "TdfRecord_GetFieldDouble": [["handle", "linear", "f64"], "f64"],
-          "TdfRecord_GetFieldString": [["handle", "linear", "linear", "int", "linear"], "int"],
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
@@ -1037,7 +1032,8 @@
           "GetGafFrame": [["linear", "int"], "linear"],
           "Emit": [["linear", "int"], "void"]
         }
-      }
+      },
+      "publishes": {"32": 48, "68": 12}
     },
     {
       "name": "orders",
@@ -1380,7 +1376,8 @@
           "UpdatePlayerAI": [["int"], "void"],
           "CreateSquads": [["block"], "void"],
           "UpdateSquads": [["int"], "void"],
-          "CreateSquadManager": [["block"], "void"]
+          "CreateSquadManager": [["block"], "void"],
+          "LoadProfiles": [[], "void"]
         },
         "economy": {
           "Spend": [["linear"], "int"],

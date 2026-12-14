@@ -5359,6 +5359,12 @@ const char* __cdecl GlueImportAiCreateSquads(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportAiLoadProfiles(wasmtime_val_raw_t* a)
+{
+    g_seams.ai->LoadProfiles();
+    return nullptr;
+}
+
 const char* __cdecl GlueImportAiUpdatePlayerAI(wasmtime_val_raw_t* a)
 {
     int player = (int)a[0].i32;
@@ -5608,6 +5614,14 @@ const char* __cdecl GlueImportFeaturesGetFootprintCentre(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportFeaturesInitFeatureAnimPool(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("features.InitFeatureAnimPool", 0);
+    TntInfo* info = (TntInfo*)GlueLinear((unsigned)a[0].i32);
+    g_seams.features->InitFeatureAnimPool(info);
+    return nullptr;
+}
+
 const char* __cdecl GlueImportFeaturesLoadFeatureType(wasmtime_val_raw_t* a)
 {
     GLUE_NEED("features.LoadFeatureType", 0);
@@ -5623,6 +5637,18 @@ const char* __cdecl GlueImportFeaturesPlace(wasmtime_val_raw_t* a)
     const FeaturesPlace* place = (const FeaturesPlace*)GlueLinear((unsigned)a[0].i32);
     int result = ScheduleFeaturesPlace(place);
     a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportFeaturesPlaceMissionFeatures(wasmtime_val_raw_t* a)
+{
+    g_seams.features->PlaceMissionFeatures();
+    return nullptr;
+}
+
+const char* __cdecl GlueImportFeaturesStampFeatureMetal(wasmtime_val_raw_t* a)
+{
+    g_seams.features->StampFeatureMetal();
     return nullptr;
 }
 
@@ -5827,6 +5853,12 @@ const char* __cdecl GlueImportLosRadarUpdateUnitLineOfSight(wasmtime_val_raw_t* 
     GLUE_NEED("los_radar.UpdateUnitLineOfSight", 0);
     Unit* unit = (Unit*)GlueLinear((unsigned)a[0].i32);
     g_seams.los_radar->UpdateUnitLineOfSight(unit);
+    return nullptr;
+}
+
+const char* __cdecl GlueImportMapAllocateBuckets(wasmtime_val_raw_t* a)
+{
+    g_seams.map->AllocateBuckets();
     return nullptr;
 }
 
@@ -7067,6 +7099,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"ai", "CreatePlayerAI", "i>", GlueImportAiCreatePlayerAI},
     {"ai", "CreateSquadManager", "i>", GlueImportAiCreateSquadManager},
     {"ai", "CreateSquads", "i>", GlueImportAiCreateSquads},
+    {"ai", "LoadProfiles", ">", GlueImportAiLoadProfiles},
     {"ai", "UpdatePlayerAI", "i>", GlueImportAiUpdatePlayerAI},
     {"ai", "UpdateSquads", "i>", GlueImportAiUpdateSquads},
     {"economy", "GetEnergyUse", "i>d", GlueImportEconomyGetEnergyUse},
@@ -7093,8 +7126,11 @@ const GlueImport kGlueInterfaceImports[] = {
     {"features", "FindOrLoadFeatureType", "i>i", GlueImportFeaturesFindOrLoadFeatureType},
     {"features", "GetCellFeature", "i>i", GlueImportFeaturesGetCellFeature},
     {"features", "GetFootprintCentre", "iii>", GlueImportFeaturesGetFootprintCentre},
+    {"features", "InitFeatureAnimPool", "i>", GlueImportFeaturesInitFeatureAnimPool},
     {"features", "LoadFeatureType", "i>i", GlueImportFeaturesLoadFeatureType},
     {"features", "Place", "i>i", GlueImportFeaturesPlace},
+    {"features", "PlaceMissionFeatures", ">", GlueImportFeaturesPlaceMissionFeatures},
+    {"features", "StampFeatureMetal", ">", GlueImportFeaturesStampFeatureMetal},
     {"files", "FindClose", "i>i", GlueImportFilesFindClose},
     {"files", "FindFirst", "iiii>i", GlueImportFilesFindFirst},
     {"files", "FindNext", "ii>i", GlueImportFilesFindNext},
@@ -7115,6 +7151,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"los_radar", "SoundHeardMask", "i>i", GlueImportLosRadarSoundHeardMask},
     {"los_radar", "UpdateSensorRadarAndCloak", ">", GlueImportLosRadarUpdateSensorRadarAndCloak},
     {"los_radar", "UpdateUnitLineOfSight", "i>", GlueImportLosRadarUpdateUnitLineOfSight},
+    {"map", "AllocateBuckets", ">", GlueImportMapAllocateBuckets},
     {"map", "CanBuildAt", "iiii>i", GlueImportMapCanBuildAt},
     {"map", "CanPlaceFootprintAt", "ii>i", GlueImportMapCanPlaceFootprintAt},
     {"map", "CanPlaceUnitFootprint", "iiii>i", GlueImportMapCanPlaceUnitFootprint},
@@ -7313,6 +7350,8 @@ const GlueRoute kGlueRoutes[] = {
     {SCHED_WEAPONS, 282},
     {SCHED_WEAPONS, 283},
     {SCHED_TARGETING, 112},
+    {SCHED_LOS_RADAR, 32},
+    {SCHED_LOS_RADAR, 68},
     {SCHED_ORDERS, 2},
     {SCHED_ORDERS, 4},
     {SCHED_ORDERS, 33},
@@ -7420,7 +7459,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest 116d01594059c846";
+const char kGlueManifestDigest[] = "bt-manifest-digest 68f54029505d17cc";
 
 const char* GlueManifestDigest()
 {

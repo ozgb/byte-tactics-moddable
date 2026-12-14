@@ -41,6 +41,7 @@ WINDOW = 0x8000
 TABLE_SLOTS = 32
 WORDS = ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"]
 REGION_WORD = "g_region"
+NO_WORDS = {"los_radar": ("g_extTdf",)}
 HOSTED_REGIONS = {
     "economy": ("EconomyAttach(world, region)", "EconomyShutdown()"),
     "los_radar": ("LosRadarAttach(region)", "LosRadarShutdown()"),
@@ -188,6 +189,10 @@ class Schema:
             names.append("LoadAlloc")
         return names
 
+    def quiet_services(self):
+        """The services that are silent in a load and that the replayer does not run there: a module's call of one in a load slot is a replayer fault."""
+        return {s["name"] for s in self.data["annotations"]["services"] if s.get("load_quiet") and not s.get("load_run")}
+
     def has_load(self, subsystem):
         """Whether the subsystem has a load slot: its module allocates what it keeps through LoadAlloc."""
         slots = self.data["annotations"]["subsystems"].get(subsystem, {}).get("slots", {})
@@ -326,6 +331,25 @@ def recorded_services(subsystem):
     return names
 
 
+def load_calls(subsystem, schema):
+    """The "group.name" of every interface slot that a load slot of the subsystem calls in its load recording (tests/replay/loads.json)."""
+    loads = json.loads(read(os.path.join(REPLAY, "loads.json")))
+    if subsystem not in loads:
+        return set()
+    slots = schema.data["annotations"]["subsystems"].get(subsystem, {}).get("slots", {})
+    calls = set()
+    in_load = False
+    for line in read(os.path.join(REPLAY, subsystem, loads[subsystem] + ".txt")).splitlines():
+        if line.startswith("call "):
+            _, tick, slot = line.split()[:3]
+            in_load = tick in ("-", "0") and slots.get(slot, {}).get("load", False)
+        elif in_load and line.startswith("  i "):
+            name = line.split()[1]
+            if name.split(".")[0] in MODULES:
+                calls.add(name)
+    return calls
+
+
 def sim_event_callers():
     """The subsystems whose code calls RecordSimEvent, directly or through an inline helper of a game header that calls it
     (src/state/sim_effects.h and the like), by data/coupling.csv and data/subsystems.csv."""
@@ -381,16 +405,21 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
         if name in SCHEDULED:
             group, slot, _ = SCHEDULED[name]
             add(group, slot)
+    if schema.has_load(subsystem):
+        recorded = set(recorded_services(subsystem))
+        wanted -= {s for s in wanted if s in schema.quiet_services() and s not in recorded}
     service_list = [s for s in services if s in wanted]
     for group in groups:
         names = {s.name for s in all_seams[group]}
         missing = [n for n in groups[group] if n not in names]
         if missing:
             sys.exit(f"{subsystem}: imports {group}.{missing}, which interfaces declare no slot of")
+    called = load_calls(subsystem, schema)
     for group in groups:
         if group in MODULES:
             groups[group] = [n for n in groups[group]
-                             if not (schema.engine_reason(group, n) or "").startswith(LOAD_REASONS)]
+                             if f"{group}.{n}" in called
+                             or not (schema.engine_reason(group, n) or "").startswith(LOAD_REASONS)]
     groups = {g: names for g, names in groups.items() if names}
     order = {s.name: i for g in groups for i, s in enumerate(all_seams[g])}
     out = {group: sorted(groups[group], key=lambda n: order[n]) for group in groups}
@@ -465,7 +494,7 @@ def entries(schema, all_seams, game):
         if subsystem in BLOCKED:
             entry["blocked"] = BLOCKED[subsystem]
         entry["exports"] = exports
-        entry["data"] = WORDS + ([REGION_WORD] if region else [])
+        entry["data"] = [w for w in WORDS if w not in NO_WORDS.get(subsystem, ())] + ([REGION_WORD] if region else [])
         if engine:
             entry["engine"] = engine
         by_name = {s.name: s for s in slots}

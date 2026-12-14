@@ -4690,17 +4690,17 @@ void ReplayCall(const char* file, Outcome& out)
     ReplayCacheStart cacheBefore;
     if (CachedSubsystem() && ReplayReadDebrisCache(cacheBefore) != nullptr)
         Fatal(file, g_callIndex, "the debris cache does not tile its arena before the call", slotText);
-    SyncLoadObjects();
-    if (g_aroundSlot != nullptr)
-        g_aroundSlot(false);
     bool loadCall = strcmp(tickText, "-") == 0 || atoi(tickText) == 0;
     bool inLoad = ReplayWasmActive() && loadCall;
     bool nextMatch = inLoad && g_tickCallSeen;
     g_tickCallSeen = !loadCall;
-    unsigned allocationsBefore = LoadDataAllocationCount();
     if (nextMatch)
         LoadDataBeginMatch();
-    else if (inLoad)
+    SyncLoadObjects();
+    if (g_aroundSlot != nullptr)
+        g_aroundSlot(false);
+    unsigned allocationsBefore = LoadDataAllocationCount();
+    if (inLoad && !nextMatch)
         LoadDataBegin();
     g_loadRun = sets->load != 0;
     ReplayWasmTextRelease();
@@ -9738,6 +9738,29 @@ void LoadDataResetSelfTest()
     free(region);
 }
 
+void LoadDataMarkClampSelfTest()
+{
+    ForgetLoadObjects();
+    const unsigned regionSize = 4096;
+    const unsigned base = 0x10100000;
+    const unsigned words[3] = {0x401000, 0x402000, 0x403000};
+    unsigned char* region = (unsigned char*)calloc(regionSize, 1);
+    unsigned char* early = (unsigned char*)calloc(64, 1);
+    LoadDataAttach(region, base, regionSize, nullptr);
+    LoadDataWriteClassWords(words, 3);
+    LoadDataRegisterFrame(early, 64);
+    unsigned at = LoadAddress(early);
+    LoadDataMark();
+    Check(at == base + 16, "a buffer mapped before the mark sits above the class words");
+    LoadDataUnregister(early);
+    LoadDataBeginMatch();
+    Check(LoadDataAlloc(8) == base + 80, "freeing it leaves the bump pointer at the mark, not below it");
+    LoadDataEnd();
+    LoadDataAttach(nullptr, 0, 0, nullptr);
+    free(early);
+    free(region);
+}
+
 void RegionSelfTest()
 {
     printf("a module's region\n");
@@ -10982,6 +11005,7 @@ int SelfTest(const char* file)
     LoadDataReclaimSelfTest();
     LoadDataClassWordsSelfTest();
     LoadDataResetSelfTest();
+    LoadDataMarkClampSelfTest();
     UnreadArgumentSelfTest();
     LoadSlotSelfTest();
     if (file == nullptr)

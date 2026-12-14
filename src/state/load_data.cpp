@@ -410,7 +410,7 @@ void __cdecl LoadDataUnregister(const void* buffer)
             const Mapped& gone = s_mapped[s_mappedCount];
             unsigned start = gone.linear - s_base;
             if (start + ((gone.size + 7) & ~7u) == s_bump)
-                s_bump = start;
+                s_bump = s_marked && start < s_mark ? s_mark : start;
         }
     }
     memmove(s_registered + at, s_registered + at + 1, (s_registeredCount - at - 1) * sizeof(Registered));

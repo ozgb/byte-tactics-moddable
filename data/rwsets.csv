@@ -61272,6 +61272,8 @@ address,function,file,kind,target
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_faces
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mapped
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mappedCount
+,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mark
+,LoadDataUnregister,src/state/load_data.cpp,global_read,s_marked
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_registered
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_registeredCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_bump

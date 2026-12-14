@@ -51,6 +51,7 @@ int s_loadDepth;
 
 unsigned char* s_region;
 unsigned s_base;
+int s_passOwn;
 unsigned s_size;
 unsigned s_bump;
 unsigned s_classWordsSize;
@@ -544,6 +545,18 @@ void* __cdecl LoadNative(unsigned address)
     if (m == nullptr)
         FatalAddress("is not a load address", address);
     return (void*)(m->native + (address - m->linear));
+}
+
+void __cdecl LoadDataPassOwn(int on)
+{
+    s_passOwn = on;
+}
+
+void* __cdecl LoadNativeOrOwn(unsigned address)
+{
+    if (s_passOwn && LoadNativeIfRegion(address) != nullptr)
+        return (void*)address;
+    return LoadNative(address);
 }
 
 void* __cdecl LoadNativeIfLoadData(unsigned address)

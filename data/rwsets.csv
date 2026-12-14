@@ -53298,7 +53298,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNative
+,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreateObjectState
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53310,7 +53310,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueLinear
-,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNative
+,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreatePlayerObjectState
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53421,7 +53421,7 @@ address,function,file,kind,target
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNative
+,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::ObjectStateSize
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -61207,6 +61207,8 @@ address,function,file,kind,target
 ,LoadDataMark,src/state/load_data.cpp,global_read,s_region
 ,LoadDataMark,src/state/load_data.cpp,global_write,s_mark
 ,LoadDataMark,src/state/load_data.cpp,global_write,s_marked
+,LoadDataPassOwn,src/state/load_data.cpp,function,
+,LoadDataPassOwn,src/state/load_data.cpp,global_write,s_passOwn
 ,LoadDataRegister,src/state/load_data.cpp,call,Register
 ,LoadDataRegister,src/state/load_data.cpp,function,
 ,LoadDataRegisterBytes,src/state/load_data.cpp,call,Register
@@ -61428,6 +61430,10 @@ address,function,file,kind,target
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_base
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_region
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_size
+,LoadNativeOrOwn,src/state/load_data.cpp,call,LoadNative
+,LoadNativeOrOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
+,LoadNativeOrOwn,src/state/load_data.cpp,function,
+,LoadNativeOrOwn,src/state/load_data.cpp,global_read,s_passOwn
 ,LoadNoteLengthByName,src/harness/replay.cpp,call,NoteLoadFile
 ,LoadNoteLengthByName,src/harness/replay.cpp,field_read,FilesSeam::LengthByName
 ,LoadNoteLengthByName,src/harness/replay.cpp,function,

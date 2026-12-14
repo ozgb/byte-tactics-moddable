@@ -571,7 +571,7 @@ one byte of the record's layout; it is not an argument kind.
   and every pointer inside the copy is an address of the copy. A model address of a field or an argument (above) may
   point at any node of the model, not only its first. `scripts.ObjectStateSize`, `scripts.CreateObjectState` and
   `scripts.CreatePlayerObjectState` take the model as such an address (one of the memory that is not a copy the host made
-  ends the game as a load data error, section 13). A module reads these parts of a model and never writes any of them:
+  ends the game as a load data error, section 13; the replayer's imports only name the model, so a model the module built itself with `LoadAlloc` is judged by name there, `docs/replay-format.md`, "A module's own load"). A module reads these parts of a model and never writes any of them:
 
   | Part | Layout (byte offsets) |
   | --- | --- |

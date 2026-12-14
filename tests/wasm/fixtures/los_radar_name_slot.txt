@@ -1,0 +1,23 @@
+bt-replay 2
+subsystem los_radar 5.1
+call 0 LoadTntMap
+  i mission.GetNameSlot 1 = "Maps\\The Pass.TNT"
+  i mission.GetNameSlot 2 = "Ab"
+  w Game.width 0
+  w Game.height 0
+  w Game.tidal f32:0x00000000
+  w Game.seaLevel 0
+  w Game.visibilityMask null
+  w Game.mapFlags 0
+  w Game.gravity 0
+  w Game.baseX 0
+  w Game.baseY 0
+  w Game.mapWidth 0
+  w Game.mapHeight 0
+  w Game.count_14277 0
+  w Game.grid1.width 0
+  w Game.grid1.height 0
+  w Game.grid1.count 0
+  w Game.grid1.cells null
+  w SimGlobals.g_losTables [0/0]
+  w region null

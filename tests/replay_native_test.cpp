@@ -13,6 +13,7 @@
 
 #include <wasmtime.h>
 #include "../src/harness/replay_schema.h"
+#include "../src/wasm/modules.h"
 #include "../src/wasm/module_glue.h"
 #include "../src/state/load_data.h"
 #include "../src/files/files_bank.h"
@@ -1259,7 +1260,7 @@ const char* ParseTextResult(const char* text)
     static unsigned next;
     char* out = ring[next++ % 4];
     ParseQuoted(text, out, sizeof ring[0]);
-    return out;
+    return ReplayWasmActive() ? ReplayWasmText(out) : out;
 }
 
 template <> float ParseResult<float>(const char* text)
@@ -4696,6 +4697,7 @@ void ReplayCall(const char* file, Outcome& out)
     if (inLoad)
         LoadDataBegin();
     g_loadRun = sets->load != 0;
+    ReplayWasmTextRelease();
     bool ran = RunSlot(g_subsystem, slotText);
     g_loadRun = false;
     if (inLoad)
@@ -9556,6 +9558,32 @@ void OutFormsSelfTest()
     Check(g_diffs == 0 && width == 12, "and a null pointer takes none");
 }
 
+void TextResultSelfTest()
+{
+    if (!ReplayWasmActive())
+        return;
+    printf("a text result of an import in the module memory\n");
+    ResetBlock();
+    BeginServices(
+        "  i mission.GetNameSlot 1 = \"Maps\\\\The Pass.TNT\"\n"
+        "  i mission.GetNameSlot 2 = \"Ab\"\n");
+    ReplayWasmTextRelease();
+    const char* first = Imp_mission_GetNameSlot(1);
+    const char* second = Imp_mission_GetNameSlot(2);
+    Check(g_diffs == 0 && first != nullptr && second != nullptr && strcmp(first, "Maps\\The Pass.TNT") == 0 && strcmp(second, "Ab") == 0, "each is the recorded text");
+    unsigned a = (unsigned)(first - (const char*)ReplayWasmLinear(0));
+    unsigned b = (unsigned)(second - (const char*)ReplayWasmLinear(0));
+    Check(GlueInMemory(a) && GlueInMemory(b), "at an address of the module memory, which the glue accepts");
+    const ModuleMemory* memory = ModulesMemory();
+    Check(a >= memory->scratch + memory->scratchSize && b >= memory->scratch + memory->scratchSize && a != b, "past the scratch the glue copies arguments into, a place of its own for each");
+    Check(strcmp(first, "Maps\\The Pass.TNT") == 0, "and the first is still there after the second");
+    ReplayWasmTextRelease();
+    BeginServices("  i mission.GetNameSlot 3 = \"Cd\"\n");
+    const char* third = Imp_mission_GetNameSlot(3);
+    Check(g_diffs == 0 && third == first && strcmp(third, "Cd") == 0, "the next slot call starts from the start of the area again");
+    ResetBlock();
+}
+
 void LoadDataMapSelfTest()
 {
     if (!ReplayWasmActive())
@@ -10890,6 +10918,7 @@ int SelfTest(const char* file)
     SimVectorSelfTest();
     GameWriteSelfTest();
     RegionSelfTest();
+    TextResultSelfTest();
     LoadDataMapSelfTest();
     LoadDataModelSelfTest();
     LoadDataCobSelfTest();

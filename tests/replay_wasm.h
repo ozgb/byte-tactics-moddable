@@ -12,6 +12,8 @@ void ReplayWasmUseSeam();
 void ReplayWasmReloadPair(const char* directory, const char* first, const char* second);
 void ReplayWasmNoBudgets();
 unsigned char* ReplayWasmLinear(unsigned address);
+const char* ReplayWasmText(const char* text);
+void ReplayWasmTextRelease();
 unsigned ReplayWasmLoadDataBase();
 bool ReplayWasmClassWordsIntact();
 

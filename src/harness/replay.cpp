@@ -19,6 +19,7 @@
 #include "../game/los_helpers.h"
 #include "../state/game_rand.h"
 #include "../state/block.h"
+#include "../state/load_data.h"
 #include "../util/vec3.h"
 #include "../units/unit.h"
 #include "replay_text.h"

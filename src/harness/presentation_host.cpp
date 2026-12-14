@@ -573,6 +573,10 @@ void PhInterfacePause(int paused)
 
 void PhInterfaceSpeed(int speed)
 {
+    if (speed > 20)
+        speed = 20;
+    if (speed < 1)
+        speed = 1;
     s_sinks->UiSpeed(s_frameTick, speed);
 }
 

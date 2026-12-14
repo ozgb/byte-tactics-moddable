@@ -55655,6 +55655,8 @@ address,function,file,kind,target
 ,GlueServiceImport,src/wasm/module_glue.cpp,global_escape,kServiceImports
 ,GlueServiceImport,src/wasm/module_glue.cpp,global_read,kServiceImportCount
 ,GlueServiceImport,src/wasm/module_glue.cpp,global_read,kServiceImports
+,GlueSetImportTake,src/wasm/module_glue.cpp,function,
+,GlueSetImportTake,src/wasm/module_glue.cpp,global_write,s_importTake
 ,GlueStop,src/wasm/module_glue.cpp,call,ModulesFatalOf
 ,GlueStop,src/wasm/module_glue.cpp,call,sprintf
 ,GlueStop,src/wasm/module_glue.cpp,deref_read,*char
@@ -56626,12 +56628,17 @@ address,function,file,kind,target
 ,GuardedImport,src/wasm/module_glue.cpp,call,ImportAt
 ,GuardedImport,src/wasm/module_glue.cpp,call,RunImport
 ,GuardedImport,src/wasm/module_glue.cpp,call,host_time_counter
+,GuardedImport,src/wasm/module_glue.cpp,field_read,GlueImport::module
+,GuardedImport,src/wasm/module_glue.cpp,field_read,GlueImport::name
 ,GuardedImport,src/wasm/module_glue.cpp,function,
+,GuardedImport,src/wasm/module_glue.cpp,global_read,s_active
 ,GuardedImport,src/wasm/module_glue.cpp,global_read,s_importCalls
+,GuardedImport,src/wasm/module_glue.cpp,global_read,s_importTake
 ,GuardedImport,src/wasm/module_glue.cpp,global_read,s_importTime
 ,GuardedImport,src/wasm/module_glue.cpp,global_read,s_timing
 ,GuardedImport,src/wasm/module_glue.cpp,global_write,s_importCalls
 ,GuardedImport,src/wasm/module_glue.cpp,global_write,s_importTime
+,GuardedImport,src/wasm/module_glue.cpp,indirect_call,"indirect via int (*)(const char *, const char *, wasmtime_val_raw_t *, const char **) __attribute__((stdcall)) [s_importTake]"
 ,HAPI_AddArchive,src/files/files_api.h,field_read,FilesSeam::AddArchive
 ,HAPI_AddArchive,src/files/files_api.h,field_read,Seams::files
 ,HAPI_AddArchive,src/files/files_api.h,function,
@@ -66761,6 +66768,17 @@ address,function,file,kind,target
 ,PresentationGlueReadingFuel,src/wasm/presentation_glue.cpp,field_read,Feed::readingFuel
 ,PresentationGlueReadingFuel,src/wasm/presentation_glue.cpp,function,
 ,PresentationGlueReadingFuel,src/wasm/presentation_glue.cpp,global_read,s_feed
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,call,RunImportAt
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,call,strcmp
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,deref_write,*char
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,field_read,Feed::inCall
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::module
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::name
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,function,
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,global_read,kImportCount
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,global_read,kImports
+,PresentationGlueTakeImport,src/wasm/presentation_glue.cpp,global_read,s_feed
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,GlueSetImportTake
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,ModulesFatal
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,ModulesLoader
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,OneLine
@@ -66776,10 +66794,12 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,memcpy
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,memset
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,sprintf
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,strcmp
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_define_import
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_error
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_export_func
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_get_layout
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_import_signature
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_load_module_listed
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,call,wl_module_int
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,deref_write,*char
@@ -66835,6 +66855,7 @@ address,function,file,kind,target
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,End
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,Finish
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,Listed
+,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,PresentationGlueTakeImport
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,fn_ref,RunImport
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,function,
 ,PresentationModuleFeedOpen,src/wasm/presentation_glue.cpp,global_escape,s_error
@@ -74444,18 +74465,20 @@ address,function,file,kind,target
 ,RunImport,src/wasm/module_glue.cpp,global_write,s_importDepth
 ,RunImport,src/wasm/module_glue.cpp,global_write,s_importThread
 ,RunImport,src/wasm/module_glue.cpp,indirect_call,indirect via const char *(*const)(wasmtime_val_raw_t *) __attribute__((cdecl)) [GlueImport::function]
-,RunImport,src/wasm/presentation_glue.cpp,call,DdRefusal
-,RunImport,src/wasm/presentation_glue.cpp,call,DdRefuseSet
-,RunImport,src/wasm/presentation_glue.cpp,call,GlueImportError
-,RunImport,src/wasm/presentation_glue.cpp,call,Refused
-,RunImport,src/wasm/presentation_glue.cpp,call,_setjmp
-,RunImport,src/wasm/presentation_glue.cpp,field_read,Feed::readingFuel
-,RunImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::function
-,RunImport,src/wasm/presentation_glue.cpp,field_read,GlueImport::name
+,RunImport,src/wasm/presentation_glue.cpp,call,RunImportAt
 ,RunImport,src/wasm/presentation_glue.cpp,function,
-,RunImport,src/wasm/presentation_glue.cpp,global_read,kImports
-,RunImport,src/wasm/presentation_glue.cpp,global_read,s_feed
-,RunImport,src/wasm/presentation_glue.cpp,indirect_call,indirect via const char *(*const)(wasmtime_val_raw_t *) __attribute__((cdecl)) [GlueImport::function]
+,RunImportAt,src/wasm/presentation_glue.cpp,call,DdRefusal
+,RunImportAt,src/wasm/presentation_glue.cpp,call,DdRefuseSet
+,RunImportAt,src/wasm/presentation_glue.cpp,call,GlueImportError
+,RunImportAt,src/wasm/presentation_glue.cpp,call,Refused
+,RunImportAt,src/wasm/presentation_glue.cpp,call,_setjmp
+,RunImportAt,src/wasm/presentation_glue.cpp,field_read,Feed::readingFuel
+,RunImportAt,src/wasm/presentation_glue.cpp,field_read,GlueImport::function
+,RunImportAt,src/wasm/presentation_glue.cpp,field_read,GlueImport::name
+,RunImportAt,src/wasm/presentation_glue.cpp,function,
+,RunImportAt,src/wasm/presentation_glue.cpp,global_read,kImports
+,RunImportAt,src/wasm/presentation_glue.cpp,global_read,s_feed
+,RunImportAt,src/wasm/presentation_glue.cpp,indirect_call,indirect via const char *(*const)(wasmtime_val_raw_t *) __attribute__((cdecl)) [GlueImport::function]
 ,RunLine,src/harness/display_replay.cpp,call,DdCursor
 ,RunLine,src/harness/display_replay.cpp,call,DdFrameBegin
 ,RunLine,src/harness/display_replay.cpp,call,DdFrameEnd

@@ -899,6 +899,12 @@ static int define_host_import(wl_loader* loader, const import_record* record)
     return define_function(loader, record->module, record->name, record->signature, trampoline, env, what);
 }
 
+const char* wl_import_signature(const wl_loader* loader, const char* module, const char* name)
+{
+    const import_record* record = find_import(loader, module, name);
+    return record ? record->signature : NULL;
+}
+
 int wl_define_import(wl_loader* loader, const char* module, const char* name, const char* signature, wl_import_fn function, void* user)
 {
     import_record* record;

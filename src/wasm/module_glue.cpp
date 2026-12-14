@@ -60,6 +60,7 @@ unsigned s_importThread;
 int s_fatalPending;
 char s_fatalText[700];
 GlueModule* s_active;
+GlueImportTakeFn s_importTake;
 unsigned s_scratchUsed;
 int s_timing;
 
@@ -641,6 +642,9 @@ const char* __cdecl GuardedImport(void* user, wasmtime_val_raw_t* a)
 {
     unsigned index = (unsigned)(size_t)user;
     const GlueImport* def = ImportAt(index);
+    const char* presentationError;
+    if (s_importTake != nullptr && s_active == nullptr && s_importTake(def->module, def->name, a, &presentationError))
+        return presentationError;
     if (!s_timing)
         return RunImport(def, a);
     unsigned long long start = host_time_counter();
@@ -1069,6 +1073,11 @@ const GlueImport* GlueServiceImport(const char* name)
             return &kServiceImports[i];
     }
     return nullptr;
+}
+
+void __stdcall GlueSetImportTake(GlueImportTakeFn take)
+{
+    s_importTake = take;
 }
 
 GlueModule* __stdcall GlueFind(const char* name)

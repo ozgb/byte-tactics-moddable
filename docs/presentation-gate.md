@@ -342,7 +342,7 @@ whose surface name is longer than 159 bytes is refused at the import that uses i
 
 The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls
-and the test asserts the sound, UI and command lines it writes and the frames it counts; each `send_*` fixture commits one fault
+and the test asserts the sound, UI and command lines it writes and the frames it counts; `speed_out_of_range` asks `Speed` for 21, 0, -7 and 100000, and the test asserts that the UI log's `speed` records hold the speeds after the clamp to 1 to 20; each `send_*` fixture commits one fault
 of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three
 header-only kinds) or two adjacent ones (`send_pair_*`), and the test asserts the earlier refusal; `trap_unreachable`, `fuel_loop`
 and `refuse_target_pointer` cover a trap, running out of fuel and a refused pointer of a display call; the three

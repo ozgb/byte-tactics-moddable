@@ -79,6 +79,7 @@ int WL_CALL wl_create_memory(wl_loader* loader);
 unsigned char* WL_CALL wl_memory_base(wl_loader* loader);
 size_t WL_CALL wl_memory_size(wl_loader* loader);
 
+const char* WL_CALL wl_import_signature(const wl_loader* loader, const char* module, const char* name);
 int WL_CALL wl_define_import(wl_loader* loader, const char* module, const char* name, const char* signature, wl_import_fn function, void* user);
 
 void WL_CALL wl_trap_missing_imports(wl_loader* loader, int enable);

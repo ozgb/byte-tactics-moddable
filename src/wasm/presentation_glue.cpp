@@ -1189,11 +1189,11 @@ void OneLine(char* text)
             *text = ' ';
 }
 
-const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
+const char* RunImportAt(size_t index, wasmtime_val_raw_t* a)
 {
     if (s_feed.readingFuel)
         return "presentation: no import runs while the fuel is read";
-    const GlueImport& import = kImports[(size_t)user];
+    const GlueImport& import = kImports[index];
     jmp_buf refuse;
     DdRefuseSet(&refuse);
     if (setjmp(refuse) != 0) {
@@ -1203,6 +1203,11 @@ const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
     const char* error = import.function(a);
     DdRefuseSet(nullptr);
     return Refused(error);
+}
+
+const char* __cdecl RunImport(void* user, wasmtime_val_raw_t* a)
+{
+    return RunImportAt((size_t)user, a);
 }
 
 char s_error[400];
@@ -1367,6 +1372,19 @@ void __stdcall PresentationGlueOneLine(char* text)
     OneLine(text);
 }
 
+int __stdcall PresentationGlueTakeImport(const char* module, const char* name, wasmtime_val_raw_t* a, const char** error)
+{
+    if (!s_feed.inCall)
+        return 0;
+    for (unsigned i = 0; i < kImportCount; i++) {
+        if (strcmp(kImports[i].module, module) == 0 && strcmp(kImports[i].name, name) == 0) {
+            *error = RunImportAt(i, a);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, const char** error)
 {
     wl_loader* loader = ModulesLoader();
@@ -1393,7 +1411,16 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
         return nullptr;
     }
     fclose(in);
+    GlueSetImportTake(PresentationGlueTakeImport);
     for (unsigned i = 0; i < kImportCount; i++) {
+        const char* shared = wl_import_signature(loader, kImports[i].module, kImports[i].name);
+        if (shared != nullptr) {
+            if (strcmp(shared, kImports[i].signature) != 0) {
+                sprintf(text, "%s: import %s.%s is defined with another signature", kName, kImports[i].module, kImports[i].name);
+                ModulesFatal(text);
+            }
+            continue;
+        }
         if (!wl_define_import(loader, kImports[i].module, kImports[i].name, kImports[i].signature, RunImport, (void*)(size_t)i)) {
             sprintf(text, "%s: %s", kName, wl_error(loader));
             ModulesFatal(text);

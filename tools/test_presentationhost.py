@@ -136,6 +136,15 @@ class Hosted(unittest.TestCase):
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
+    def test_a_speed_outside_1_to_20_is_logged_clamped(self):
+        run = play("speed_out_of_range")
+        try:
+            lines = (run / "ui.txt").read_text().splitlines()
+            self.assertEqual(lines[0], "bt-ui 2")
+            self.assertEqual(lines[1:], ["0 speed %d" % speed for speed in (20, 20, 1, 1, 1, 20, 10)] * 2)
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_the_units_line_is_the_same_in_every_run(self):
         for scenario in (TINY, "frontend-skirmish"):
             run = play("calls", scenario)
@@ -382,6 +391,11 @@ class Hosted(unittest.TestCase):
 
 
 class Fixtures(unittest.TestCase):
+    def test_the_game_glue_names_nothing_of_the_presentation_glue(self):
+        glue = (gate.ROOT / "src" / "wasm" / "module_glue.cpp").read_text()
+        self.assertNotIn("presentation_glue", glue)
+        self.assertNotIn("PresentationGlue", glue)
+
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "free_then_same_name", "long_surface_name_twice",

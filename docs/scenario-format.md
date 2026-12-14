@@ -132,8 +132,10 @@ status 2.
 The keys `player<N>.*` describe the players of a skirmish or a multiplayer game. N is a slot from 0 to 9. A
 slot exists when any key names it; the slots no key names are open. At least two slots must exist. The game's
 player count is `player_slots`, or the highest named slot plus one without it. An open slot below the player count
-is an open slot of the skirmish menu: the game sets it up as an empty player, with its starting metal and energy
-0, and an open slot at or above it is not set up at all, so the two differ in the trace. A map with fewer start
+is an open slot of the skirmish menu: the game sets it up as an empty player, with the starting metal and energy of
+the slot's entry in the skirmish table, which `players.InitPlayerResources` gives it as it gives every slot (1000 each, since a
+slot with a `player<N>.metal` or `player<N>.energy` key is named, and so not open), and an open slot at or above the count is not
+set up at all, so the two differ in the trace. A map with fewer start
 positions than there are named slots exits with status 2.
 
 | Key | Value | Default | What the run does with it |
@@ -213,6 +215,10 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
   sides from the game data. The kit's runs start with no saved settings, so the menu shows its defaults: four
   player slots, the first a human and the second a computer player, and the others open. A run that saves
   settings changes no other run.
+- **What the menus leave in `Game.netGameFlags`.** A match the menus start (a skirmish, or a campaign mission from its briefing) has
+  `Game.netGameFlags` at 0x000C when its first tick runs: bit 2, which the menu's start sets, and bit 3, which marks a game that is not
+  a network game. A run that builds its match from the scenario sets bit 3 only (0x0008), and not even that under game type 3, so
+  the two starts differ in this word of the trace's `game` rows (`docs/reference-traces.md`, the version that added the frontend mode).
 - The 300-frame guard of `docs/ui-log.md`, "While no tick runs", holds before tick 1 too: a run that draws 300
   frames after its last `0.<frame>` line without starting the battle exits with status 2.
 

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T20:51:07+00:00",
+ "generated": "2026-12-14T21:52:05+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
@@ -8,7 +8,7 @@
    "total": 85
   },
   "180": {
-   "done": 73,
+   "done": 74,
    "total": 80
   }
  },
@@ -458,9 +458,9 @@
    "kit_note": "recordings gate",
    "recordings": 6,
    "spec": "done",
-   "spec_pin": 123,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 218,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1194,
     "title": "Spec: Write the features spec for btm",
@@ -472,9 +472,9 @@
     {
      "number": 164,
      "title": "Implementer: impl/features-load",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/164",
-     "live": true
+     "live": false
     },
     {
      "number": 101,
@@ -1112,7 +1112,7 @@
     "number": 1703,
     "title": "Spec: The engine core plays a match and drives presentation",
     "url": "https://github.com/ozgb/byte-tactics-moddable/issues/1703",
-    "claimed": false
+    "claimed": true
    }
   ]
  },

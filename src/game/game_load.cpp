@@ -291,7 +291,7 @@ void __cdecl LoadMatch(void*)
     }
     MatchSetupBegin(setup);
 
-    LoadDataBegin();
+    LoadDataBeginMatch();
     LoadBattleAssets();
 
     if (g_seams.mission->GetGameType() != 1) {

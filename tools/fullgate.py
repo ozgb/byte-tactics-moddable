@@ -11,7 +11,7 @@
 The pull request gate plays the tier; the full `reference.py --check` runs on the tip of moddable nightly, when
 a merge since the last run needed a gate (issue #631). The maintainer runs it when `due` exits 1, then comments
 on tracking issue #632: `Full gate on <sha>: <n> of <n> equal (both modes), block pointers: <result>, round trip: <n> of <n>
-equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, presentation: <n> of <n> equal[, replay: <n> of <n> equal]`. The newest comment of that form names the last full run. The merges counted are the first-parent merge commits `Merge pull request #N`
+equal, coverage: <result>, match setup: <n> of 15 ok, loader refusal: <result>, presentation: <n> of <n> equal, presentation host: <result>[, replay: <n> of <n> equal]`. The newest comment of that form names the last full run. The merges counted are the first-parent merge commits `Merge pull request #N`
 on origin/moddable after that sha whose diff against their first parent touches GATE_PATHS, the paths
 reference/README.md, "Gate", says need a gate (test_fullgate.py checks the two agree).
 
@@ -34,6 +34,11 @@ modules.json from another tree, which CI skips for want of the game's DLLs. The 
 Then, on a fresh prefix, `run` plays `tools/presentationgate.py --check --native` on the exe (issue #1474): every stored
 presentation recording in every scope against the stored sound, UI, command and display logs, which no pull request's CI
 plays. The comment's presentation field is `<n> of <n> equal`, counted from its scenario and scope lines, or `not finished`.
+
+After it, on a fresh prefix, `run` plays `tools/test_presentationhost.py` on the exe (issue #1784): the fixtures of
+tests/presentation hosted on a small scenario, which need Wine and the game's DLLs and so run in no pull request's CI (a local
+run is how a pull request sees them, and a test that ran nowhere had rotted). The comment's presentation host field is `ok`,
+`skipped` (counted as a failure, exit 1), `failed` or `not finished`.
 
 With --replay, which the nightly run passes, `run` then plays `tools/replay.py --check` on the exe on a fresh prefix
 (issue #1156): every stored seam call recording recorded again and compared, so that recordings a change made stale show
@@ -208,6 +213,11 @@ def loader_refusal_result(code: int, output: str) -> str:
     return "failed" if output.strip() else "not finished"
 
 
+def presentation_host_result(code: int, output: str) -> str:
+    """The presentation host field: `ok`, `skipped` when the tests did not play, `failed`, or `not finished`."""
+    return loader_refusal_result(code, output)
+
+
 def presentation_result(output: str) -> str:
     """The presentation field: `<n> of <n> equal` from the scenario and scope lines of a presentationgate.py --check run (and
     `, <n> failed to run` for its scenarios the host could not run), or `not finished`."""
@@ -226,8 +236,9 @@ def replay_result(output: str) -> str:
 
 def comment_text(sha: str, check: tuple[int, str], roundtrip: tuple[int, str], coverage: tuple[int, str],
                  matchsetup: tuple[int, str], replay: tuple[int, str] | None = None,
-                 loader: tuple[int, str] | None = None, presentation: tuple[int, str] | None = None) -> str:
-    """The comment for issue #632 from the exit status and output of the both-modes run, the round trip run, the coverage check, the match setup test, the loader refusal tests, the presentation gate and, when it ran, the replay check."""
+                 loader: tuple[int, str] | None = None, presentation: tuple[int, str] | None = None,
+                 presentation_host: tuple[int, str] | None = None) -> str:
+    """The comment for issue #632 from the exit status and output of the both-modes run, the round trip run, the coverage check, the match setup test, the loader refusal tests, the presentation gate, the presentation host tests and, when it ran, the replay check."""
     (code, output), (trip_code, trip_output), (cov_code, cov_output), (setup_code, setup_output) = check, roundtrip, coverage, matchsetup
     text = (f"Full gate on {sha}: {equal_count(output)} equal (both modes), block pointers: {pointer_result(output)}, "
             f"round trip: {equal_count(trip_output)} equal, coverage: {coverage_result(cov_code, cov_output)}")
@@ -242,6 +253,9 @@ def comment_text(sha: str, check: tuple[int, str], roundtrip: tuple[int, str], c
     if presentation is not None:
         text += f", presentation: {presentation_result(presentation[1])}"
         statuses.append(("presentation", presentation[0]))
+    if presentation_host is not None:
+        text += f", presentation host: {presentation_host_result(*presentation_host)}"
+        statuses.append(("presentation host", presentation_host[0]))
     if replay is not None:
         text += f", replay: {replay_result(replay[1])}"
         statuses.append(("replay", replay[0]))
@@ -301,13 +315,20 @@ def presentation_check(exe: list[str], log: Path | None) -> tuple[int, str]:
     return stream(["uv", "run", "tools/presentationgate.py", "--check", "--native", *exe], log, "presentation")
 
 
+def presentation_host(exe: str, game_dir: str | None, log: Path | None) -> tuple[int, str]:
+    """Play tools/test_presentationhost.py on the exe; (exit status, output), a skip counted as exit 1."""
+    env = {"BT_PRESENT_BUILD": str(Path(exe).parent)} | ({"BT_GAME_DIR": game_dir} if game_dir else {})
+    code, output = stream(["uv", "run", "tools/test_presentationhost.py", "-v"], log, "presentation host", env)
+    return (1 if code == 0 and LOADER_SKIPPED.search(output) else code), output
+
+
 def replay_check(exe: list[str], log: Path | None) -> tuple[int, str]:
     """Play tools/replay.py --check on the exe; (exit status, output)."""
     return stream(["uv", "run", "tools/replay.py", "--check", *exe], log, "replay")
 
 
 def run(args: argparse.Namespace) -> int:
-    """Play the both-modes check, the round trip check, the coverage check, the match setup test, the loader refusal tests, the presentation gate and with --replay the replay check, and print the comment for issue #632."""
+    """Play the both-modes check, the round trip check, the coverage check, the match setup test, the loader refusal tests, the presentation gate, the presentation host tests and with --replay the replay check, and print the comment for issue #632."""
     noorig.refuse(ROOT / args.exe)
     sha = args.sha or git("rev-parse", "HEAD").strip()
     exe = ["--exe", args.exe] + (["--game-dir", args.game_dir] if args.game_dir else [])
@@ -335,17 +356,22 @@ def run(args: argparse.Namespace) -> int:
     presentation = presentation_check(exe, log)
     seconds = int(time.time() - started)
     print(f"fullgate: presentation took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
+    shutil.rmtree(ROOT / "build/playtest/prefix", ignore_errors=True)
+    started = time.time()
+    host = presentation_host(args.exe, args.game_dir, log)
+    seconds = int(time.time() - started)
+    print(f"fullgate: presentation host took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
     if args.replay:
         shutil.rmtree(ROOT / "build/playtest/prefix", ignore_errors=True)
         started = time.time()
         results.append(replay_check(exe, log))
         seconds = int(time.time() - started)
         print(f"fullgate: replay took {seconds // 60}:{seconds % 60:02d}", file=sys.stderr, flush=True)
-    text = comment_text(sha, *results, loader=loader, presentation=presentation)
+    text = comment_text(sha, *results, loader=loader, presentation=presentation, presentation_host=host)
     if args.out:
         Path(args.out).write_text(text + "\n")
     print(text)
-    return next((1 if code == BUILD_FAILED else code for code, _ in results + [loader, presentation] if code != 0), 0)
+    return next((1 if code == BUILD_FAILED else code for code, _ in results + [loader, presentation, host] if code != 0), 0)
 
 
 def main() -> int:

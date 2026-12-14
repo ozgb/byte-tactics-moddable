@@ -53111,6 +53111,16 @@ address,function,file,kind,target
 ,GlueImportOrdersGetOrderType,src/wasm/glue_tables.cpp,function,
 ,GlueImportOrdersGetOrderType,src/wasm/glue_tables.cpp,global_read,g_seams
 ,GlueImportOrdersGetOrderType,src/wasm/glue_tables.cpp,indirect_call,"indirect via int (*)(unsigned char, Unit *, Unit *, Vec3 *) __attribute__((stdcall)) [OrdersSeam::GetOrderType]"
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,call,GlueImportError
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,call,GlueInMemory
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,call,GlueLinear
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,field_read,OrdersSeam::MissionTypeFromName
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,field_read,Seams::orders
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,field_write,wasmtime_val_raw::i32
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,function,
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,global_read,g_seams
+,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,indirect_call,indirect via int (*)(const char *) __attribute__((stdcall)) [OrdersSeam::MissionTypeFromName]
 ,GlueImportOrdersRunOrders,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportOrdersRunOrders,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportOrdersRunOrders,src/wasm/glue_tables.cpp,call,GlueLinear
@@ -70111,6 +70121,11 @@ address,function,file,kind,target
 ,RecOrdersGetOrderType,src/harness/replay_hooks.inc,global_read,s_tail
 ,RecOrdersGetOrderType,src/harness/replay_hooks.inc,indirect_call,"indirect via int (*const)(unsigned char, Unit *, Unit *, Vec3 *) __attribute__((stdcall)) [OrdersSeam::GetOrderType]"
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,ArgValue
+,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,FinishImport
+,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,ImportResult
+,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,ImportValue
+,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,ReplayText::Add
+,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,SlotScope::Import
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,SlotScope::Open
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,call,SlotScope::~SlotScope
 ,RecOrdersMissionTypeFromName,src/harness/replay_hooks.inc,field_read,OrdersSeam::MissionTypeFromName

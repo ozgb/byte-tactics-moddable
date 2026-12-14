@@ -4175,6 +4175,7 @@ GlueImportNetworkSendWeaponFire,src/wasm/glue_tables.cpp,platform,folder:src/was
 GlueImportNetworkSendWeaponFireAt,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueImportOrdersGetOrderFlags,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueImportOrdersGetOrderType,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
+GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueImportOrdersRunOrders,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueImportOrdersRunSecondaryOrders,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,
 GlueImportPathfindingCancel,src/wasm/glue_tables.cpp,platform,folder:src/wasm/,

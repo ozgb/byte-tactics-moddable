@@ -1179,7 +1179,7 @@
         "services": 4
       },
       "fuel_budget": 2147483647,
-      "size_budget": 41000,
+      "size_budget": 48000,
       "data_base": 491520,
       "table_base": 336,
       "blocked": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, and UI code in its files.",
@@ -1243,7 +1243,8 @@
         "orders": {
           "RunOrders": [["block"], "void"],
           "RunSecondaryOrders": [["block"], "void"],
-          "GetOrderFlags": [["block"], "int"]
+          "GetOrderFlags": [["block"], "int"],
+          "MissionTypeFromName": [["linear"], "int"]
         },
         "scripts": {
           "QueryScript": [["block", "linear", "linear", "linear", "linear", "linear"], "int"],
@@ -1270,7 +1271,10 @@
         },
         "files": {
           "LengthByName": [["linear"], "int"],
-          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"]
         },
         "economy": {
           "UpdateMetalExtraction": [["int"], "void"],

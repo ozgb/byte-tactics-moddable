@@ -159,7 +159,7 @@ Coverage: 96.4% of functions (53 of 55), 92.2% of lines, 74.5% of branches; 2 li
 
 Issue #12. 57 functions. `UpdateFeatures` and feature loading, spreading, burning, reclaim and wreckage (`src/map/features*.cpp`).
 
-Coverage: 100.0% of functions (55 of 55), 90.7% of lines, 78.2% of branches; 0 live functions no scenario enters, and 4 more are dead (data/coverage.csv).
+Coverage: 100.0% of functions (55 of 55), 90.6% of lines, 78.1% of branches; 0 live functions no scenario enters, and 4 more are dead (data/coverage.csv).
 
 **Live functions no scenario enters** (0 of 55 after `combat-deaths`, `meteors-earthquake` and `meteors-hailstorm` (#419) and `save-midgame` (#422), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 55 are entered, 100.0%), by reason:
 
@@ -324,9 +324,9 @@ The HPA* demo of `src/ai/pathfind_hpa.cpp` (#930) is counted apart, with the rea
 
 Issue #15. 123 functions. `UpdateProjectiles`, `UpdateExplosions`, `UpdateUnitWeapons`, ballistics, damage and the weapon definitions (`src/weapons/*.cpp`).
 
-Coverage: 91.5% of functions (107 of 117), 92.1% of lines, 77.2% of branches; 10 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
+Coverage: 91.7% of functions (110 of 120), 92.2% of lines, 77.2% of branches; 10 live functions no scenario enters, and 19 more are dead (data/coverage.csv).
 
-**weapons, functions no scenario enters** (10 of 117 after the scenarios of `reference/scenarios/`; 107 are entered, 91.5%), by reason:
+**weapons, functions no scenario enters** (10 of 120 after the scenarios of `reference/scenarios/`; 110 are entered, 91.7%), by reason:
 
 - Shutdown only (1): `DebrisCache::FreeBuffer`. It is called from `FreeMemoryCache`, the `atexit` handler `InitMemoryCache` registers. The profile is written by the `atexit` handler `HarnessInit` registers, so an `atexit` handler registered before it (by an initialiser that runs before `WinMain`) runs after the profile is written and is never counted.
 - Network only (5): `ApplyProjectileHitPacket`, `ApplyWeaponFirePacket`, `FindRemoteProjectileForPacket`, `SamePos` and `SameTargetPos`. `ApplyProjectileHitPacket` and `ApplyWeaponFirePacket` are the handlers of the projectile packets of `net_game.cpp`, and the other three are statics only they call. Test mode runs every player on one machine.
@@ -431,7 +431,7 @@ Coverage: 100.0% of functions (21 of 21), 96.2% of lines, 79.1% of branches; 0 l
 
 Issue #17. 115 functions. Line of sight, radar and sonar, the LOS tables, the map cell accessor and the TNT loader (`src/map/line_of_sight*.cpp`, `los_tables*.cpp`, `radar.cpp`, and two `src/game/players_46*.cpp` files).
 
-Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 79.9% of branches; 2 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
+Coverage: 98.0% of functions (97 of 99), 94.4% of lines, 80.0% of branches; 2 live functions no scenario enters, and 22 more are dead (data/coverage.csv).
 
 **Live functions no scenario enters** (2 of 99 after `sensors-los-off`, `los-off-mapped-ai` and `hailstorm-los-off` (#421), `sensors-sonar-jam` and `orders-tier2-core` (#426) and `sensors-floating-teeth` and `sensors-floating-teeth-los-off` (#437), and the six `console-` scenarios (#445); 97 are entered, 98.0%), by reason:
 
@@ -545,9 +545,9 @@ Coverage: 96.1% of functions (245 of 255), 87.1% of lines, 67.2% of branches; 10
 
 Each has no module issue yet. Entry points and couplings come from the same tool (`uv run tools/coupling.py --summary NAME`); the numbers count functions.
 
-**units** (153 functions). Phase root `UpdateAllUnits`; the scheduler's unit loop calls `UpdateUnitWeapons` (weapons), `RunScripts` (scripts), `RunOrders` (orders) and `UpdateMotion` (movement) between units' steps. 52 functions are called from outside; the busiest are `FindUnitTypeId` (17) and `CreateUnit` (1). It is called most by game (25 distinct functions) and seams (9). It imports 143 functions, mostly platform (48), presentation (7), seams (7) and files (16). It holds the unit table and lifecycle code (`CreateUnit`, `Unit::SetStateBits`); the COB scripts and piece queries are scripts' since #993, and it reaches them through `g_seams.scripts` and scripts' START event. It applies most of orders' writes, as units' events (#986). Coverage: 95.9% of functions (117 of 122), 90.1% of lines, 73.9% of branches; 5 live functions no scenario enters, and 28 more are dead (data/coverage.csv). The list of those 5 is under **units, functions no scenario enters** below.
+**units** (153 functions). Phase root `UpdateAllUnits`; the scheduler's unit loop calls `UpdateUnitWeapons` (weapons), `RunScripts` (scripts), `RunOrders` (orders) and `UpdateMotion` (movement) between units' steps. 52 functions are called from outside; the busiest are `FindUnitTypeId` (17) and `CreateUnit` (1). It is called most by game (25 distinct functions) and seams (9). It imports 143 functions, mostly platform (48), presentation (7), seams (7) and files (16). It holds the unit table and lifecycle code (`CreateUnit`, `Unit::SetStateBits`); the COB scripts and piece queries are scripts' since #993, and it reaches them through `g_seams.scripts` and scripts' START event. It applies most of orders' writes, as units' events (#986). Coverage: 96.0% of functions (119 of 124), 90.2% of lines, 73.9% of branches; 5 live functions no scenario enters, and 28 more are dead (data/coverage.csv). The list of those 5 is under **units, functions no scenario enters** below.
 
-**units, functions no scenario enters** (5 of 122 after `combat-deaths`, `meteors-earthquake` and `meteors-hailstorm` (#419) and `save-midgame` (#422), `load-midgame` (#442), and `units-transport` and `units-transport-ship` (#428), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 117 are entered, 95.9%), by reason:
+**units, functions no scenario enters** (5 of 124 after `combat-deaths`, `meteors-earthquake` and `meteors-hailstorm` (#419) and `save-midgame` (#422), `load-midgame` (#442), and `units-transport` and `units-transport-ship` (#428), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 119 are entered, 96.0%), by reason:
 
 - Network only (4): `WriteUnitState`, `ReceiveUnitStates`, `ReadUnitState` and `CreateUnitFromPacket`.
 - No caller in the game (1): `PathOrderAttach::~PathOrderAttach`. It is the virtual destructor of the unit reference that an order and a move target embed: they are freed by their own `Destroy`, which unlinks the reference through units' `UnitRefUnlink`, and since #993 the unlink is `UnitRef::Unlink`'s own body rather than an inline call of the destructor.
@@ -617,7 +617,7 @@ Each has no module issue yet. Entry points and couplings come from the same tool
 
 **game** (460 functions). Phase root `StepAllGafSequences`. Start-up, load, save and shutdown code, and the main loop: `MainLoopTick`, `RunGameSteps` (which calls every phase root), `UpdateFramePacing`, `BattleFrame`, `EndGameFrame`, `MainFrameTick`, `RunEndGameState` and `UpdateBattleRoom` (the last two pump `HandleNetPackets`) are set to game by `override`, because what drives the step is not presentation. 283 functions are called from outside, by platform (103 distinct functions) and presentation (44); the busiest are `SetCursorMode` (19), `SimAllocTagged` (21), `AllocSite::~AllocSite` (12). It imports 635 functions, the most of any subsystem, 220 of them from presentation, then platform 106, network 30, files 23 and units 25.
 
-**game, functions no scenario enters** (88 of 467 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 379 are entered, 81.2%), by reason:
+**game, functions no scenario enters** (90 of 471 after `save-midgame` (#422) and `allied-victory` (#432), and `load-midgame` (#442), and `mission-defeat`, `mission-victory` and `mission-radius` (#444), and the six `console-` scenarios (#445); 381 are entered, 80.9%), by reason:
 
 - Network only (9): `PreBattleFrame`, `RecordMessage`, `UpdateBattleRoom`, `MovementPublishSetSpeed` (movement's SET_SPEED, which `ReadUnitState` publishes from a unit state packet), `WeaponsPublishRemoteDamage` (the remote damage packet's event, which `HandleNetPackets` publishes), `ScheduleUnitsDeliver` (units' inbox, delivered by `ReceiveUnitStates` after each unit's `UpdateMotion`), `FillScoreTables` and `IsReporterDllLoaded` (the score tables of the online score reporter of the lobby and of `UnitSync`), `PlayerRecordAt` (a static of `DrawSyncStatus`, the load-progress strip drawn only for game type 3 while waiting for other machines). Needs other machines or a network session; test mode runs every player on one machine. Covered by the replay recordings, #10 and #389.
 - Needs a case no scenario sets up yet (2): `RelocateCob` and `RelocateCobPointers` (the copy of a compiled script into the load data region, which only a replay of a module that reads a compiled script performs; since scripts 4.0 no module does).
@@ -763,21 +763,21 @@ A live function that the suite cannot enter by design is counted apart, like a d
 |---|---|---|---|---|---|---|
 | **wind_meteors** | 16 of 16 | 100.0% | 98.0% | 75.0% | 0 | 0 |
 | **economy** | 53 of 55 | 96.4% | 92.2% | 74.5% | 2 | 3 |
-| **features** | 55 of 55 | 100.0% | 90.7% | 78.2% | 0 | 4 |
+| **features** | 55 of 55 | 100.0% | 90.6% | 78.1% | 0 | 4 |
 | **ai** | 107 of 122 | 87.7% | 84.3% | 79.3% | 15 | 31 |
 | **pathfinding** | 72 of 79 | 91.1% | 83.3% | 69.1% | 7 | 10 |
-| **weapons** | 107 of 117 | 91.5% | 92.1% | 77.2% | 10 | 19 |
+| **weapons** | 110 of 120 | 91.7% | 92.2% | 77.2% | 10 | 19 |
 | **targeting** | 21 of 21 | 100.0% | 96.2% | 79.1% | 0 | 1 |
-| **los_radar** | 97 of 99 | 98.0% | 94.4% | 79.9% | 2 | 22 |
+| **los_radar** | 97 of 99 | 98.0% | 94.4% | 80.0% | 2 | 22 |
 | **orders** | 245 of 255 | 96.1% | 87.1% | 67.2% | 10 | 18 |
-| **units** | 117 of 122 | 95.9% | 90.1% | 73.9% | 5 | 28 |
+| **units** | 119 of 124 | 96.0% | 90.2% | 73.9% | 5 | 28 |
 | **players** | 120 of 164 | 73.2% | 80.6% | 72.3% | 44 | 10 |
 | **map** | 73 of 76 | 96.1% | 95.5% | 84.8% | 3 | 9 |
 | **mission** | 37 of 47 | 78.7% | 80.9% | 64.6% | 10 | 1 |
 | **scripts** | 67 of 89 | 75.3% | 86.6% | 78.3% | 22 | 6 |
 | **movement** | 118 of 177 | 66.7% | 69.4% | 62.2% | 59 | 8 |
 | files | 114 of 142 | 80.3% | 80.5% | 66.1% | 28 | 35 |
-| game | 379 of 467 | 81.2% | 66.0% | 46.1% | 88 | 26 |
+| game | 381 of 471 | 80.9% | 65.7% | 45.4% | 90 | 28 |
 | network | 68 of 297 | 22.9% | 13.2% | 5.6% | 229 | 74 |
 | platform | 375 of 684 | 54.8% | 40.7% | 28.8% | 309 | 89 |
 | presentation | 887 of 1146 | 77.4% | 62.7% | 51.9% | 259 | 295 |

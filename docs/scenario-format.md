@@ -21,7 +21,8 @@ says take one line only (a second line is an error) and the keys that accumulate
 
 A number is decimal, `0x` hexadecimal or `0` octal. A value that does not parse, or lies outside the range
 given here, is an error. An error ends the run with status 2 and a message on the error stream that names the
-line and the key. The file is read and checked before the first tick, apart from the errors that only the
+line and the key. The exit status, 2, is part of the contract: the texts of the error
+messages are not, no gate judges them, and this page does not list them. The file is read and checked before the first tick, apart from the errors that only the
 match shows (an unknown map, a selector that names no live unit at its tick, a build site the game rejects).
 Errors that the whole file decides (a missing `ticks` line, fewer
 than two players) name no line.

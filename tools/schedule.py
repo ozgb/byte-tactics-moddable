@@ -1436,8 +1436,9 @@ LOAD_CONTRACT = """\
   is judged on saves or loads. So a step takes the branch of no saved game: `los_radar.LoadTntMap` (which places the
   map's features) never reads `Game.pendingSaveStore`, the handle of the saved game that is loading, and a core leaves
   the field 0. The engine's own match setup takes the same branch: `players.InitPlayerResources` (no step, an
-  `engine load` slot that runs after them) gives each player the mission's metal and energy because no saved game is
-  pending, and `players.InitPlayers` reads nothing of it.
+  `engine load` slot that runs after them) gives each player its starting metal and energy because no saved game is
+  pending: the mission's under game type 1 (it runs once), the options' under game type 2 (it runs twice) and the host
+  slot's under game type 3 (it runs once). `players.InitPlayers` reads nothing of it.
 - **Four inputs have no step of their own.** The names of the map's features are the map file's, read by
   `los_radar.LoadTntMap` and handed one at a time to `features.LoadFeatureType` (`interfaces/features.h` 5.2). The
   sound categories of a unit type are numbered by the order of the records of `gamedata\\sound.tdf`, which
@@ -1649,7 +1650,7 @@ class Page:
                     continue
                 if text not in said:
                     said.append(text)
-            rows.append([str(number) if phase != "tail" else "after", phase, "; ".join(said) or "nothing"])
+            rows.append([str(number) if phase != "tail" else "after", phase, "; ".join(apply_in_inbox_order(said)) or "nothing"])
         return rows
 
     def pass_of(self, label: str) -> Pass | None:
@@ -1746,9 +1747,29 @@ def route_rows(source: str) -> list[list[str]]:
             for p, kind, s, sync in ROUTE_KIND_ROW.findall(source)]
 
 
+def inbox_order(modules: str) -> list[str]:
+    """The subsystems in the order the scheduler delivers their inboxes (the `SchedModule` enum)."""
+    return [name.lower() for name, _ in sorted(SCHED_MODULE.findall(modules), key=lambda m: int(m[1]))]
+
+
+APPLY_STEP = re.compile(r"^`(\w+)\.Apply` \(once\)$")
+
+
+def apply_in_inbox_order(steps: list[str]) -> list[str]:
+    """`steps` with its `Apply (once)` steps put in the order the scheduler delivers the inboxes, each in the place of one."""
+    order = inbox_order(SCHED_MODULES.read_text())
+    found = [(i, APPLY_STEP.match(t).group(1)) for i, t in enumerate(steps) if APPLY_STEP.match(t)]
+    ranked = sorted((t for t in steps if APPLY_STEP.match(t)),
+                    key=lambda t: order.index(APPLY_STEP.match(t).group(1)))
+    out = list(steps)
+    for (i, _), t in zip(found, ranked):
+        out[i] = t
+    return out
+
+
 def routes_section(source: str, modules: str) -> list[str]:
     """The Routes section: the rules of delivery and the route table."""
-    order = [name.lower() for name, _ in sorted(SCHED_MODULE.findall(modules), key=lambda m: int(m[1]))]
+    order = inbox_order(modules)
     inboxes = ("An inbox is delivered in the order it was filled: at the end of each phase and of the tick, the inboxes in "
                "the order %s, and again from the first while any of them holds an effect (the `Apply (once)` steps of The "
                "tick); before each step of the subscriber that the lists above show after a delivery to it; and before a "

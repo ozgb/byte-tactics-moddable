@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-14T04:33:04+00:00",
+ "generated": "2026-12-14T05:35:04+00:00",
  "interfaces": 197,
  "core_pin": 64,
  "milestones": {
   "2": {
-   "done": 99,
-   "total": 100
+   "done": 79,
+   "total": 82
   },
   "180": {
    "done": 73,
@@ -409,9 +409,9 @@
    "kit_note": "recordings gate",
    "recordings": 12,
    "spec": "done",
-   "spec_pin": 110,
-   "impl": "building",
-   "active": true,
+   "spec_pin": 209,
+   "impl": "built",
+   "active": false,
    "issue": {
     "number": 1193,
     "title": "Spec: Write the players spec for btm",
@@ -423,9 +423,9 @@
     {
      "number": 162,
      "title": "Implementer: impl/players-load",
-     "state": "OPEN",
+     "state": "MERGED",
      "url": "https://github.com/ozgb/btm/pull/162",
-     "live": true
+     "live": false
     },
     {
      "number": 93,

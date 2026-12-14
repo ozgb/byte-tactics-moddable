@@ -46866,11 +46866,9 @@ address,function,file,kind,target
 ,DisplayLogOwnData,src/harness/display_game.cpp,call,memcpy
 ,DisplayLogOwnData,src/harness/display_game.cpp,call,operator Feature *
 ,DisplayLogOwnData,src/harness/display_game.cpp,call,sprintf
-,DisplayLogOwnData,src/harness/display_game.cpp,call,strncmp
 ,DisplayLogOwnData,src/harness/display_game.cpp,deref_escape,*Feature
 ,DisplayLogOwnData,src/harness/display_game.cpp,field_escape,Feature::filename
 ,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::anims
-,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::filename
 ,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::flags
 ,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::name
 ,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::object

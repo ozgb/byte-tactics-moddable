@@ -2365,5 +2365,8 @@ the recording's subsystem must be the same one. The engine slots of the entry (`
 recording's `services.Emit` line, by the effect's fields and its size: every publish of every subsystem carries its payload, and a payload that differs in one byte is a difference. The size-only publish line of earlier recordings is gone: no recording has one. Each replay of a file loads the module afresh, so the two
 runs of a file start from the same state. A trap or a fuel overrun stops the run with `FAIL: <module file>: ` and
 `<module> trapped: <engine text>` or `<module> ran out of fuel: it burned more than its fuel_budget of <budget> in one tick`.
+An import whose result is text (`mission.GetNameSlot`) is answered with the recorded text in module memory, at the end of the scratch area, which the
+slots' argument copies never reach; the text stays valid until the slot that called the import returns, and the next slot call starts again from the area's
+start (`docs/module-abi.md`, section 9.2). A native run answers it from the replayer's own buffers.
 `wind_meteors_inject.wasm` is the module built with the gap-scale injection of 31.0 (`wasm_modules.py build-variant`),
 and the divergence is reported at the same call and field as for the native one.

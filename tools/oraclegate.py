@@ -36,7 +36,8 @@ wasm/modules.json (recordings route only): check-module, the replayer and the bl
 
 A scenario or recording that failed to run has a `reason`, one word of a closed set parsed from the run's output (none of its
 text): the host's `host-runtime`, `host-replayer` or `host-timeout`, the module's `module-load` or `module-trap` (each with a
-`class`: the loader's refusal or the trap's kind), or `unknown`. A refusal at the game's start is `refused` with `stage: load`, its
+`class`: the loader's refusal or the trap's kind), or `unknown`. A trap whose cause (the line after the backtrace's `Caused by:`) is an import's glue error
+has class `import` and an `import` field with the import's name, kept only when it is one of wasm/modules.json's import names (`group.Name`, or the bare `Name` of a service), never free text of the run. A refusal at the game's start is `refused` with `stage: load`, its
 `reason` and `class` read from the modulestop.txt the host writes (never from the log, where a module can write a line that looks
 like the loader's), and a fixed sentence for them as `message`; check-module's problems are `refused` with `stage: check-module`. Before the first recording, the recordings route checks the
 host: the replayer and the wasmtime DLL are in the build, and `wine` starts the replayer (its usage line). When that fails it
@@ -49,6 +50,7 @@ the module, the host check failed or the arguments were wrong.
 """
 
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -109,7 +111,8 @@ REPLAYER_STOP = re.compile(r"^FAIL: .*?\.wasm: (.*)$", re.M)
 FATAL_PENDING = re.compile(r"^\S+: wl_call returned with a fatal pending$", re.M)
 TRAP = re.compile(r"^\S+ trapped(?: at tick \d+| before the match)?: (.*)$", re.S)
 OUT_OF_FUEL = re.compile(r"^\S+ ran out of fuel")
-IMPORT_REFUSAL = re.compile(r"(?:^|: )import \w+: ")
+IMPORT_REFUSAL = re.compile(r"(?:^|: )import ([\w.]+): ")
+IMPORT_CAUSE = re.compile(r"(?:\d+: )?import ([\w.]+): ")
 GLUE_ERROR = re.compile(r"^slot \S+: |: the handle table is full")
 LOAD_REFUSALS = (
     ("compile", re.compile(r"\bmodule \S+: compile failed: ")),
@@ -237,9 +240,38 @@ def preflight(build: Path, work: Path | None = None, runtime: Path | None = None
         raise HostFault(reason, f"wine could not start {REPLAYER} (exit {r.returncode}): {(r.stdout + r.stderr).strip()[-MESSAGE_LIMIT:]}")
 
 
+def trap_cause_import(text: str) -> re.Match | None:
+    """The import's glue error that caused a trap, as a match of its name, or None: the text itself when it starts with the error
+    (the loader's own refusal), else one of the lines after the engine's last `Caused by:` line, which come after the backtrace."""
+    if found := IMPORT_REFUSAL.match(text):
+        return found
+    head, marker, causes = text.rpartition("Caused by:")
+    if not marker:
+        return None
+    return next((m for line in causes.splitlines() if (m := IMPORT_CAUSE.match(line.strip()))), None)
+
+
+@functools.lru_cache(maxsize=None)
+def import_names(manifest: Path = MANIFEST) -> frozenset[str]:
+    """The names of every import of the manifest, as the glue prints them: `group.Name`, and the bare `Name` of a service or of an
+    import the glue prints without its group. The closed set an `import` field is taken from."""
+    names: set[str] = set()
+    for entry in json.loads(manifest.read_text())["modules"]:
+        for group, imports in entry.get("imports", {}).items():
+            for name in imports:
+                names.update((name, f"{group}.{name}"))
+    return frozenset(names)
+
+
+def trap_import(text: str) -> str | None:
+    """The name of the import whose glue error caused a trap, kept only when it is one of the manifest's import names: never free text of the run."""
+    found = trap_cause_import(text)
+    return found[1] if found and found[1] in import_names() else None
+
+
 def trap_class(text: str) -> str:
     """The class of a trap from the engine's text: a word of TRAP_CLASSES, or `trap` for any other."""
-    if IMPORT_REFUSAL.match(text):
+    if trap_cause_import(text):
         return "import"
     head, found, cause = text.rpartition("wasm trap: ")
     if not found:
@@ -248,14 +280,21 @@ def trap_class(text: str) -> str:
     return next((name for name, pattern in TRAP_CLASSES if pattern.search(cause)), "trap")
 
 
+def trap_fields(text: str) -> dict:
+    """The `class` of a trap from the engine's text, with the `import` that caused it when its glue refused and the manifest names it."""
+    cls = trap_class(text)
+    name = trap_import(text) if cls == "import" else None
+    return {"class": cls, **({"import": name} if name else {})}
+
+
 def stop_reason(text: str) -> dict:
     """The reason of the stop message of a module (the replayer's or the game's): `module-trap` or `module-load` with its class, else `unknown`."""
     if OUT_OF_FUEL.match(text):
         return {"reason": "module-trap", "class": "out_of_fuel"}
     if m := TRAP.match(text):
-        return {"reason": "module-trap", "class": trap_class(m[1])}
-    if IMPORT_REFUSAL.search(text):
-        return {"reason": "module-trap", "class": "import"}
+        return {"reason": "module-trap", **trap_fields(m[1])}
+    if found := IMPORT_REFUSAL.search(text):
+        return {"reason": "module-trap", "class": "import", **({"import": found[1]} if found[1] in import_names() else {})}
     if GLUE_ERROR.search(text):
         return {"reason": "module-trap", "class": "glue"}
     for name, pattern in LOAD_REFUSALS:
@@ -663,7 +702,7 @@ def summary(result: dict) -> str:
     if result["verdict"] == "refused":
         return "refused: " + result["message"].splitlines()[0]
     scenarios = result["scenarios"] if isinstance(result["scenarios"], dict) else {}
-    bad = [f"{n}: {v['status']}" + (f" ({v['reason']}" + (f", {v['class']}" if "class" in v else "") + ")" if "reason" in v else "") + (f" at call {v['call']}, {v['field']}" if "call" in v else "")
+    bad = [f"{n}: {v['status']}" + (f" ({v['reason']}" + (f", {v['class']}" if "class" in v else "") + (f", {v['import']}" if "import" in v else "") + ")" if "reason" in v else "") + (f" at call {v['call']}, {v['field']}" if "call" in v else "")
            for n, v in {**scenarios, **result["recordings"]}.items() if v["status"] != "equal"]
     scope = " on recordings; scenarios not judged" if result["scope"] == "recordings" else ""
     scope += "; budgets not judged" if result.get("budgets") == "not_judged" else ""

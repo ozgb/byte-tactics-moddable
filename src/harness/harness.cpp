@@ -61,6 +61,7 @@ extern "C" void __cdecl __llvm_profile_initialize_file(void);
 #include "../files/files_api.h"
 #include "../debug/debug_lib.h"
 #include "harness.h"
+#include "display_game.h"
 #include "display_log.h"
 #include "display_replay.h"
 #include "presentation_host.h"
@@ -2229,6 +2230,8 @@ void __stdcall HarnessLoadRadarEnd()
 
 void HarnessLoadEnded()
 {
+    if (HarnessTestMode())
+        DisplayLogOwnData();
     if (HarnessTestMode() && s_loadLine != 0)
         strcpy(s_map, ScenarioTable()->mapName);
     if (HarnessTestMode() && !s_frontend)
@@ -2401,6 +2404,8 @@ static bool IsLoadedModelNamed(const char* stem, const void* model)
 
 static void CheckModelAddress(const char* what, unsigned index, unsigned address, const char* stem)
 {
+    if (LoadDataIsOwn(address))
+        return;
     void* native = LoadNative(address);
     if (native == nullptr || LoadAddress(native) != address || !IsLoadedModelNamed(stem, native))
         FailLoadData(what, index);

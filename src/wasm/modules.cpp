@@ -10,6 +10,7 @@
 #include "../../interfaces/host.h"
 #include "../state/block.h"
 #include "../state/load_data.h"
+#include "../game/data_files.h"
 #include "../harness/replay_objects.h"
 #include "../game/los_helpers.h"
 #include "wasmloader.h"
@@ -358,6 +359,8 @@ void Start(const char* only)
                 layout->load_data_base, layout->load_data_base + layout->load_data_size);
         LoaderFatal("modules", text);
     }
+    if (host_mem_commit((void*)layout->load_data_base, layout->load_data_size) == nullptr)
+        LoaderFatal("modules", "the load data range cannot be committed for the engine's reads of a module's own data");
     if (!wl_create_memory(s_loader))
         LoaderFatal("modules", wl_error(s_loader));
     s_memory.base = wl_memory_base(s_loader);
@@ -366,6 +369,7 @@ void Start(const char* only)
     s_memory.scratchSize = layout->scratch_size;
     SimBlockAttach(s_memory.base + layout->block_base);
     LoadDataAttach(s_memory.base + layout->load_data_base, layout->load_data_base, layout->load_data_size, ModulesFatal);
+    LoadDataMirror(BindOwnModelTextures);
     unsigned classWords[256];
     unsigned classWordCount = ReplayClassWords(classWords, sizeof classWords / sizeof classWords[0]);
     if (classWordCount > sizeof classWords / sizeof classWords[0])

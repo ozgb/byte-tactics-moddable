@@ -353,7 +353,8 @@ void FreeWeaponTypes()
     while (i < 256) {
         WeaponDef* o = &g_game->weapons[i];
         if (strlen(o->modelName) != 0) {
-            GameFreeThunk(LoadNative((unsigned)o->model));
+            if (!LoadDataIsOwn((unsigned)o->model))
+                GameFreeThunk(LoadNative((unsigned)o->model));
             o->model = 0;
             o->modelName[0] = 0;
         }

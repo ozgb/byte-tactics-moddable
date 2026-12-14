@@ -7178,6 +7178,7 @@ address,function,file,kind,target
 0x422040,StampFeatureMetal,src/map/features.cpp,indirect_call,"indirect via Cell *(*)(int, int) __attribute__((stdcall)) [LosRadarSeam::GetMapCell]"
 0x422170,FreeFeaturePool,src/map/features.cpp,call,FreeState
 0x422170,FreeFeaturePool,src/map/features.cpp,call,GameFreeThunk
+0x422170,FreeFeaturePool,src/map/features.cpp,call,LoadDataIsOwn
 0x422170,FreeFeaturePool,src/map/features.cpp,call,LoadNative
 0x422170,FreeFeaturePool,src/map/features.cpp,call,get
 0x422170,FreeFeaturePool,src/map/features.cpp,call,operator Feature *
@@ -7568,7 +7569,7 @@ address,function,file,kind,target
 0x423c50,PlaceFeature,src/map/features.cpp,call,AllocFeatureSpot
 0x423c50,PlaceFeature,src/map/features.cpp,call,FeaturesHeaderOf
 0x423c50,PlaceFeature,src/map/features.cpp,call,GetFootprintCentre
-0x423c50,PlaceFeature,src/map/features.cpp,call,LoadNative
+0x423c50,PlaceFeature,src/map/features.cpp,call,LoadNativeModel
 0x423c50,PlaceFeature,src/map/features.cpp,call,PublishEffect
 0x423c50,PlaceFeature,src/map/features.cpp,call,RecordTimedSubParticles
 0x423c50,PlaceFeature,src/map/features.cpp,call,RefreshPassMaps
@@ -9437,6 +9438,7 @@ address,function,file,kind,target
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,FreeCobScript
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,FreeUnitPictureCache
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,GameFreeThunk
+0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,LoadDataIsOwn
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,LoadNative
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,ProtectBlockReadWrite
 0x42db90,FreeUnitTypes,src/units/unit_types.cpp,call,get
@@ -9696,6 +9698,7 @@ address,function,file,kind,target
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,DamageTable::~DamageTable
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,GameFreeThunk
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadDataAttached
+0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadDataIsOwn
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,LoadNative
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,RestoreDamageNames
 0x42f3a0,FreeWeaponTypes,src/weapons/weapon_types.cpp,call,operator DamageTable *
@@ -44374,6 +44377,8 @@ address,function,file,kind,target
 ,BindCallbackName,src/harness/replay_objects.cpp,function,
 ,BindCallbackName,src/harness/replay_objects.cpp,global_read,kReplayCallbacks@src/harness/replay_schema.h
 ,BindCallbackName,src/harness/replay_objects.cpp,indirect_call,"indirect via void *(*)(unsigned int, unsigned int, ReplayAllocFn) __attribute__((stdcall)) [bind]"
+,BindOwnModelTextures,src/game/data_files.cpp,call,BindModelTextures
+,BindOwnModelTextures,src/game/data_files.cpp,function,
 ,BindUnitRestrictSlider,src/frontend/multi.cpp,call,FindGadgetChecked_D
 ,BindUnitRestrictSlider,src/frontend/multi.cpp,call,FindGadgetIndex
 ,BindUnitRestrictSlider,src/frontend/multi.cpp,call,MarkChanged
@@ -45197,6 +45202,7 @@ address,function,file,kind,target
 ,CheckModelAddress,src/harness/harness.cpp,call,FailLoadData
 ,CheckModelAddress,src/harness/harness.cpp,call,IsLoadedModelNamed
 ,CheckModelAddress,src/harness/harness.cpp,call,LoadAddress
+,CheckModelAddress,src/harness/harness.cpp,call,LoadDataIsOwn
 ,CheckModelAddress,src/harness/harness.cpp,call,LoadNative
 ,CheckModelAddress,src/harness/harness.cpp,function,
 ,CheckOnlineVersion,src/host/win32/net.cpp,call,GetProcAddress
@@ -46846,6 +46852,32 @@ address,function,file,kind,target
 ,DisplayLogOutline,src/harness/display_game.cpp,field_write,Rect::right
 ,DisplayLogOutline,src/harness/display_game.cpp,field_write,Rect::top
 ,DisplayLogOutline,src/harness/display_game.cpp,function,
+,DisplayLogOwnData,src/harness/display_game.cpp,call,DisplayLog3do
+,DisplayLogOwnData,src/harness/display_game.cpp,call,DisplayLogGaf
+,DisplayLogOwnData,src/harness/display_game.cpp,call,DlIsOn
+,DisplayLogOwnData,src/harness/display_game.cpp,call,FindFeatureFile
+,DisplayLogOwnData,src/harness/display_game.cpp,call,FreeFeatureFileList
+,DisplayLogOwnData,src/harness/display_game.cpp,call,LoadDataAttached
+,DisplayLogOwnData,src/harness/display_game.cpp,call,LoadDataIsOwn
+,DisplayLogOwnData,src/harness/display_game.cpp,call,LoadFeatureFileList
+,DisplayLogOwnData,src/harness/display_game.cpp,call,LoadNativeModel
+,DisplayLogOwnData,src/harness/display_game.cpp,call,LoadNativeOrOwn
+,DisplayLogOwnData,src/harness/display_game.cpp,call,TdfRecord::GetFieldString
+,DisplayLogOwnData,src/harness/display_game.cpp,call,memcpy
+,DisplayLogOwnData,src/harness/display_game.cpp,call,operator Feature *
+,DisplayLogOwnData,src/harness/display_game.cpp,call,sprintf
+,DisplayLogOwnData,src/harness/display_game.cpp,deref_escape,*Feature
+,DisplayLogOwnData,src/harness/display_game.cpp,field_escape,Feature::filename
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::anims
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::flags
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::name
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Feature::object
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Game::featureCount
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,Game::features
+,DisplayLogOwnData,src/harness/display_game.cpp,field_read,TdfFile::current
+,DisplayLogOwnData,src/harness/display_game.cpp,function,
+,DisplayLogOwnData,src/harness/display_game.cpp,global_maybe_written,g_emptyText
+,DisplayLogOwnData,src/harness/display_game.cpp,global_read,g_game
 ,DisplayLogPixel,src/harness/display_game.cpp,call,DlBegin
 ,DisplayLogPixel,src/harness/display_game.cpp,call,DlCutRect
 ,DisplayLogPixel,src/harness/display_game.cpp,call,DlEnd
@@ -49941,6 +49973,15 @@ address,function,file,kind,target
 ,Find,src/util/tdf.cpp,field_escape,StringRef::ptr
 ,Find,src/util/tdf.cpp,field_read,StringRef::ptr
 ,Find,src/util/tdf.cpp,function,
+,FindAllocation,src/state/load_data.cpp,deref_read,*Allocation
+,FindAllocation,src/state/load_data.cpp,field_read,Allocation::offset
+,FindAllocation,src/state/load_data.cpp,field_read,Allocation::size
+,FindAllocation,src/state/load_data.cpp,function,
+,FindAllocation,src/state/load_data.cpp,global_read,s_allocationCount
+,FindAllocation,src/state/load_data.cpp,global_read,s_allocations
+,FindAllocation,src/state/load_data.cpp,global_read,s_base
+,FindAllocation,src/state/load_data.cpp,global_read,s_region
+,FindAllocation,src/state/load_data.cpp,global_read,s_size
 ,FindByBlock,src/harness/display_log.cpp,call,HashFind
 ,FindByBlock,src/harness/display_log.cpp,fn_ref,BlockKey
 ,FindByBlock,src/harness/display_log.cpp,function,
@@ -53298,7 +53339,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueAddressOf
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
+,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,call,LoadNativeModel
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreateObjectState
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreateObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53310,7 +53351,7 @@ address,function,file,kind,target
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueInMemory
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,GlueLinear
-,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
+,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,call,LoadNativeModel
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::CreatePlayerObjectState
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsCreatePlayerObjectState,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -53421,7 +53462,7 @@ address,function,file,kind,target
 ,GlueImportScriptsNewUnitScript,src/wasm/glue_tables.cpp,indirect_call,indirect via void (*)(Unit *) __attribute__((stdcall)) [ScriptsSeam::NewUnitScript]
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueImportError
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,GlueInMemory
-,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNativeOrOwn
+,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,call,LoadNativeModel
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,ScriptsSeam::ObjectStateSize
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,Seams::scripts
 ,GlueImportScriptsObjectStateSize,src/wasm/glue_tables.cpp,field_read,wasmtime_val_raw::i32
@@ -57204,6 +57245,7 @@ address,function,file,kind,target
 ,HarnessLoadBegins,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
 ,HarnessLoadBegins,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
 ,HarnessLoadBegins,src/harness/harness.cpp,global_write,s_loadEnded@src/harness/harness.cpp
+,HarnessLoadEnded,src/harness/harness.cpp,call,DisplayLogOwnData
 ,HarnessLoadEnded,src/harness/harness.cpp,call,HarnessTestMode
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrMatchLoaded
 ,HarnessLoadEnded,src/harness/harness.cpp,call,PrRecording
@@ -61074,6 +61116,7 @@ address,function,file,kind,target
 ,LoadAIProfiles,src/ai/ai_player.cpp,indirect_call,indirect via const char *(*)(int) __attribute__((stdcall)) [MissionSeam::GetNameSlot]
 ,LoadAddress,src/state/load_data.cpp,call,FatalAddress
 ,LoadAddress,src/state/load_data.cpp,call,FindRegistered
+,LoadAddress,src/state/load_data.cpp,call,LoadAddressIfOwn
 ,LoadAddress,src/state/load_data.cpp,call,Locked::~Locked
 ,LoadAddress,src/state/load_data.cpp,call,MapRegistered
 ,LoadAddress,src/state/load_data.cpp,field_read,Registered::native
@@ -61088,6 +61131,7 @@ address,function,file,kind,target
 ,LoadAddressIfOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
 ,LoadAddressIfOwn,src/state/load_data.cpp,function,
 ,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_base
+,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_mirror
 ,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_region
 ,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_size
 ,LoadAfter,src/harness/replay_objects.cpp,call,LoadEntries
@@ -61146,12 +61190,17 @@ address,function,file,kind,target
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_allocationCount
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_allocationsSealed
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_base
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_bindModel
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_boundCount
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_bump
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_classWordsSize
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_fatal
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_loadDepth
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_mark
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_marked
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_mirror
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_mirrored
+,LoadDataAttach,src/state/load_data.cpp,global_write,s_passOwn
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_region
 ,LoadDataAttach,src/state/load_data.cpp,global_write,s_size
 ,LoadDataAttached,src/state/load_data.cpp,function,
@@ -61212,6 +61261,8 @@ address,function,file,kind,target
 ,LoadDataFreeText,src/state/load_data.cpp,call,LoadNative
 ,LoadDataFreeText,src/state/load_data.cpp,call,free
 ,LoadDataFreeText,src/state/load_data.cpp,function,
+,LoadDataIsOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
+,LoadDataIsOwn,src/state/load_data.cpp,function,
 ,LoadDataMark,src/state/load_data.cpp,call,Locked::~Locked
 ,LoadDataMark,src/state/load_data.cpp,function,
 ,LoadDataMark,src/state/load_data.cpp,global_read,s_bump
@@ -61219,8 +61270,13 @@ address,function,file,kind,target
 ,LoadDataMark,src/state/load_data.cpp,global_read,s_region
 ,LoadDataMark,src/state/load_data.cpp,global_write,s_mark
 ,LoadDataMark,src/state/load_data.cpp,global_write,s_marked
-,LoadDataPassOwn,src/state/load_data.cpp,function,
-,LoadDataPassOwn,src/state/load_data.cpp,global_write,s_passOwn
+,LoadDataMirror,src/state/load_data.cpp,call,Locked::~Locked
+,LoadDataMirror,src/state/load_data.cpp,function,
+,LoadDataMirror,src/state/load_data.cpp,global_read,s_region
+,LoadDataMirror,src/state/load_data.cpp,global_write,s_bindModel
+,LoadDataMirror,src/state/load_data.cpp,global_write,s_boundCount
+,LoadDataMirror,src/state/load_data.cpp,global_write,s_mirror
+,LoadDataMirror,src/state/load_data.cpp,global_write,s_mirrored
 ,LoadDataRegister,src/state/load_data.cpp,call,Register
 ,LoadDataRegister,src/state/load_data.cpp,function,
 ,LoadDataRegisterBytes,src/state/load_data.cpp,call,Register
@@ -61288,11 +61344,13 @@ address,function,file,kind,target
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mappedCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mark
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_marked
+,LoadDataUnregister,src/state/load_data.cpp,global_read,s_mirrored
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_registered
 ,LoadDataUnregister,src/state/load_data.cpp,global_read,s_registeredCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_bump
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_faceCount
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_mappedCount
+,LoadDataUnregister,src/state/load_data.cpp,global_write,s_mirrored
 ,LoadDataUnregister,src/state/load_data.cpp,global_write,s_registeredCount
 ,LoadDataWriteClassWords,src/state/load_data.cpp,call,Fatal
 ,LoadDataWriteClassWords,src/state/load_data.cpp,call,HashBytes
@@ -61417,11 +61475,14 @@ address,function,file,kind,target
 ,LoadNames,src/harness/replay.cpp,function,
 ,LoadNames,src/harness/replay.cpp,global_read,names@LoadNames
 ,LoadNative,src/state/load_data.cpp,call,FatalAddress
+,LoadNative,src/state/load_data.cpp,call,FindAllocation
 ,LoadNative,src/state/load_data.cpp,call,FindMapped
 ,LoadNative,src/state/load_data.cpp,call,Locked::~Locked
+,LoadNative,src/state/load_data.cpp,call,SyncMirror
 ,LoadNative,src/state/load_data.cpp,field_read,Mapped::linear
 ,LoadNative,src/state/load_data.cpp,field_read,Mapped::native
 ,LoadNative,src/state/load_data.cpp,function,
+,LoadNative,src/state/load_data.cpp,global_read,s_mirror
 ,LoadNative,src/state/load_data.cpp,global_read,s_region
 ,LoadNativeAny,src/harness/replay_objects.cpp,call,LoadNativeIfLoadData
 ,LoadNativeAny,src/harness/replay_objects.cpp,call,LoadNativeIfRegion
@@ -61442,9 +61503,31 @@ address,function,file,kind,target
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_base
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_region
 ,LoadNativeIfRegion,src/state/load_data.cpp,global_read,s_size
+,LoadNativeModel,src/state/load_data.cpp,call,FindAllocation
+,LoadNativeModel,src/state/load_data.cpp,call,Grow
+,LoadNativeModel,src/state/load_data.cpp,call,LoadNative
+,LoadNativeModel,src/state/load_data.cpp,call,LoadNativeOrOwn
+,LoadNativeModel,src/state/load_data.cpp,call,Locked::~Locked
+,LoadNativeModel,src/state/load_data.cpp,call,SyncMirror
+,LoadNativeModel,src/state/load_data.cpp,deref_read,*unsigned int
+,LoadNativeModel,src/state/load_data.cpp,deref_write,*unsigned int
+,LoadNativeModel,src/state/load_data.cpp,field_read,Allocation::offset
+,LoadNativeModel,src/state/load_data.cpp,function,
+,LoadNativeModel,src/state/load_data.cpp,global_escape,s_bound
+,LoadNativeModel,src/state/load_data.cpp,global_maybe_written,s_boundCapacity
+,LoadNativeModel,src/state/load_data.cpp,global_read,s_base
+,LoadNativeModel,src/state/load_data.cpp,global_read,s_bindModel
+,LoadNativeModel,src/state/load_data.cpp,global_read,s_bound
+,LoadNativeModel,src/state/load_data.cpp,global_read,s_boundCount
+,LoadNativeModel,src/state/load_data.cpp,global_read,s_mirror
+,LoadNativeModel,src/state/load_data.cpp,global_write,s_boundCount
+,LoadNativeModel,src/state/load_data.cpp,indirect_call,indirect via void (*)(void *) __attribute__((cdecl)) [s_bindModel]
 ,LoadNativeOrOwn,src/state/load_data.cpp,call,LoadNative
 ,LoadNativeOrOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
+,LoadNativeOrOwn,src/state/load_data.cpp,call,Locked::~Locked
+,LoadNativeOrOwn,src/state/load_data.cpp,call,SyncMirror
 ,LoadNativeOrOwn,src/state/load_data.cpp,function,
+,LoadNativeOrOwn,src/state/load_data.cpp,global_read,s_mirror
 ,LoadNativeOrOwn,src/state/load_data.cpp,global_read,s_passOwn
 ,LoadNoteLengthByName,src/harness/replay.cpp,call,NoteLoadFile
 ,LoadNoteLengthByName,src/harness/replay.cpp,field_read,FilesSeam::LengthByName
@@ -61582,6 +61665,7 @@ address,function,file,kind,target
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,FreeCobScript
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadAddress
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadCobScript
+,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadDataIsOwn
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,call,LoadNative
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,field_read,UnitDef::data
 ,LoadUnitScript,src/scripts/unit_script_alloc.cpp,field_write,UnitDef::data
@@ -74091,7 +74175,9 @@ address,function,file,kind,target
 ,ResetSearchState,src/ai/pathfind_hpa.cpp,function,
 ,ResetToMark,src/state/load_data.cpp,call,operator=
 ,ResetToMark,src/state/load_data.cpp,deref_read,*FaceSlot
+,ResetToMark,src/state/load_data.cpp,deref_read,*unsigned int
 ,ResetToMark,src/state/load_data.cpp,deref_write,*FaceSlot
+,ResetToMark,src/state/load_data.cpp,deref_write,*unsigned int
 ,ResetToMark,src/state/load_data.cpp,field_read,Allocation::offset
 ,ResetToMark,src/state/load_data.cpp,field_read,FaceSlot::mapIndex
 ,ResetToMark,src/state/load_data.cpp,field_read,Mapped::linear
@@ -74102,18 +74188,23 @@ address,function,file,kind,target
 ,ResetToMark,src/state/load_data.cpp,global_read,s_allocations
 ,ResetToMark,src/state/load_data.cpp,global_read,s_allocationsSealed
 ,ResetToMark,src/state/load_data.cpp,global_read,s_base
+,ResetToMark,src/state/load_data.cpp,global_read,s_bound
+,ResetToMark,src/state/load_data.cpp,global_read,s_boundCount
 ,ResetToMark,src/state/load_data.cpp,global_read,s_faceCount
 ,ResetToMark,src/state/load_data.cpp,global_read,s_faces
 ,ResetToMark,src/state/load_data.cpp,global_read,s_mapped
 ,ResetToMark,src/state/load_data.cpp,global_read,s_mappedCount
 ,ResetToMark,src/state/load_data.cpp,global_read,s_mark
+,ResetToMark,src/state/load_data.cpp,global_read,s_mirrored
 ,ResetToMark,src/state/load_data.cpp,global_read,s_registered
 ,ResetToMark,src/state/load_data.cpp,global_read,s_registeredCount
 ,ResetToMark,src/state/load_data.cpp,global_write,s_allocationCount
 ,ResetToMark,src/state/load_data.cpp,global_write,s_allocationsSealed
+,ResetToMark,src/state/load_data.cpp,global_write,s_boundCount
 ,ResetToMark,src/state/load_data.cpp,global_write,s_bump
 ,ResetToMark,src/state/load_data.cpp,global_write,s_faceCount
 ,ResetToMark,src/state/load_data.cpp,global_write,s_mappedCount
+,ResetToMark,src/state/load_data.cpp,global_write,s_mirrored
 ,Resolve,src/harness/display_log.cpp,call,AnonymousName
 ,Resolve,src/harness/display_log.cpp,call,FindContaining
 ,Resolve,src/harness/display_log.cpp,field_read,DlSurface::height
@@ -75175,7 +75266,7 @@ address,function,file,kind,target
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,FreeObjectState
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,InitObjectState
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,KnownKind
-,ScriptsApply,src/scripts/scripts_apply.cpp,call,LoadNative
+,ScriptsApply,src/scripts/scripts_apply.cpp,call,LoadNativeModel
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,PoseUnitModel
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,ScriptsApplyStart
 ,ScriptsApply,src/scripts/scripts_apply.cpp,call,ScriptsEventSize
@@ -76719,6 +76810,7 @@ address,function,file,kind,target
 ,Start,src/wasm/modules.cpp,call,GlueModules
 ,Start,src/wasm/modules.cpp,call,IsLoadable
 ,Start,src/wasm/modules.cpp,call,LoadDataAttach
+,Start,src/wasm/modules.cpp,call,LoadDataMirror
 ,Start,src/wasm/modules.cpp,call,LoadDataWriteClassWords
 ,Start,src/wasm/modules.cpp,call,LoadModule
 ,Start,src/wasm/modules.cpp,call,LoaderFatal
@@ -76728,6 +76820,7 @@ address,function,file,kind,target
 ,Start,src/wasm/modules.cpp,call,SimBlockBase
 ,Start,src/wasm/modules.cpp,call,_stricmp
 ,Start,src/wasm/modules.cpp,call,host_file_exe_path
+,Start,src/wasm/modules.cpp,call,host_mem_commit
 ,Start,src/wasm/modules.cpp,call,host_mem_reserve_at
 ,Start,src/wasm/modules.cpp,call,memset
 ,Start,src/wasm/modules.cpp,call,sprintf
@@ -76766,6 +76859,7 @@ address,function,file,kind,target
 ,Start,src/wasm/modules.cpp,field_write,wl_config::on_trap
 ,Start,src/wasm/modules.cpp,field_write,wl_config::open
 ,Start,src/wasm/modules.cpp,field_write,wl_config::symbol
+,Start,src/wasm/modules.cpp,fn_ref,BindOwnModelTextures
 ,Start,src/wasm/modules.cpp,fn_ref,ModulesFatal
 ,Start,src/wasm/modules.cpp,fn_ref,OnTrap
 ,Start,src/wasm/modules.cpp,fn_ref,host_lib_close
@@ -77150,6 +77244,14 @@ address,function,file,kind,target
 ,SwitchValue,src/game/match_setup.cpp,deref_read,*char
 ,SwitchValue,src/game/match_setup.cpp,deref_write,*unsigned int
 ,SwitchValue,src/game/match_setup.cpp,function,
+,SyncMirror,src/state/load_data.cpp,call,memcpy
+,SyncMirror,src/state/load_data.cpp,function,
+,SyncMirror,src/state/load_data.cpp,global_read,s_base
+,SyncMirror,src/state/load_data.cpp,global_read,s_bump
+,SyncMirror,src/state/load_data.cpp,global_read,s_mirror
+,SyncMirror,src/state/load_data.cpp,global_read,s_mirrored
+,SyncMirror,src/state/load_data.cpp,global_read,s_region
+,SyncMirror,src/state/load_data.cpp,global_write,s_mirrored
 ,SyncRecordIntVector::assign_first,src/network/unit_sync.cpp,call,CopyDwordRangeOverwrite
 ,SyncRecordIntVector::assign_first,src/network/unit_sync.cpp,call,SyncRecordIntVector::Size
 ,SyncRecordIntVector::assign_first,src/network/unit_sync.cpp,call,SyncRecordIntVector::begin

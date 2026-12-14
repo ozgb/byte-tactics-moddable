@@ -179,7 +179,7 @@ Coverage: 100.0% of functions (55 of 55), 90.6% of lines, 78.1% of branches; 0 l
 
 **Imports.** 59 functions of 10 subsystems, by target, each with the number of functions it calls there:
 
-- game (20): `EconHandleOf`, `EconPublish`, `FeaturesHeaderOf`, `FeaturesPublishPlaceAt`, `FeaturesPublishRemoveAll`, `FeaturesPublishRemoveAt`, `GameRand`, `LoadAddress`, `LoadDataStoreByte`, `LoadGetGafSequenceFrame`, `LoadInitGafSequence`, `LoadNative`, `LoadStepGafSequence`, `RecordSoundAtName`, `RecordTimedSubParticles`, `RecordWhiteSmoke`, `SchedFeaturesPhase`, `SchedPublish`, `SimAllocTagged`, `SimRealloc`
+- game (22): `EconHandleOf`, `EconPublish`, `FeaturesHeaderOf`, `FeaturesPublishPlaceAt`, `FeaturesPublishRemoveAll`, `FeaturesPublishRemoveAt`, `GameRand`, `LoadAddress`, `LoadDataIsOwn`, `LoadDataStoreByte`, `LoadGetGafSequenceFrame`, `LoadInitGafSequence`, `LoadNative`, `LoadNativeModel`, `LoadStepGafSequence`, `RecordSoundAtName`, `RecordTimedSubParticles`, `RecordWhiteSmoke`, `SchedFeaturesPhase`, `SchedPublish`, `SimAllocTagged`, `SimRealloc`
 - platform (15): `TdfRecord::GetFieldString`, `RandomInt`, `TdfFile::~TdfFile`, `operator delete`, and 11 more
 - files (9): `HapiBank::GetBoxSize`, `HapiBank::OpenAccount`, `HapiBank::OpenNamedBox`, `HapiBank::SeekBox`, and 5 more
 - seams (5): `GetGameTypeNative`, `GetCellMeanHeightNative`, `FindWeaponByNameNative`, `CountMissionFeaturesNative`, `GetMissionFeatureNative`
@@ -347,7 +347,7 @@ Coverage: 91.7% of functions (110 of 120), 92.2% of lines, 77.2% of branches; 10
 
 **Imports.** 86 functions of 8 subsystems, by target, each with the number of functions it calls there:
 
-- game (34): `EconHandleOf`, `EconSpend`, `FeaturesPublishDamage`, `GameRand`, `LoadAddress`, `LoadDataAttached`, `LoadDataCopyText`, `LoadDataFreeText`, `LoadDataRegisterFrame`, `LoadDataRegisterTable`, `LoadDataStoreByte`, `LoadGetGafFrame`, `LoadInitGafSequence`, `LoadNative`, `LoadNativeIfLoadData`, `LoadStepGafSequence`, `ReadStateWord`, `RecordBuildMenuUpdate`, `RecordCdActivity`, `RecordScreenShake`, `RecordSmoke`, `RecordSoundAt`, `RecordWeaponSmoke`, `RecordWhiteSmoke`, `SimAllocTagged`, `SimBlockBase`, `WeaponsAimScript`, `WeaponsEventSize`, `WeaponsFireScript`, `WeaponsPublishDamageRecord`, `WeaponsPublishHealth`, `WeaponsPublishMarkDamaged`, `WeaponsPublishParalyze`, `WriteStateFields`
+- game (35): `EconHandleOf`, `EconSpend`, `FeaturesPublishDamage`, `GameRand`, `LoadAddress`, `LoadDataAttached`, `LoadDataCopyText`, `LoadDataFreeText`, `LoadDataIsOwn`, `LoadDataRegisterFrame`, `LoadDataRegisterTable`, `LoadDataStoreByte`, `LoadGetGafFrame`, `LoadInitGafSequence`, `LoadNative`, `LoadNativeIfLoadData`, `LoadStepGafSequence`, `ReadStateWord`, `RecordBuildMenuUpdate`, `RecordCdActivity`, `RecordScreenShake`, `RecordSmoke`, `RecordSoundAt`, `RecordWeaponSmoke`, `RecordWhiteSmoke`, `SimAllocTagged`, `SimBlockBase`, `WeaponsAimScript`, `WeaponsEventSize`, `WeaponsFireScript`, `WeaponsPublishDamageRecord`, `WeaponsPublishHealth`, `WeaponsPublishMarkDamaged`, `WeaponsPublishParalyze`, `WriteStateFields`
 - platform (29): `RandomInt`, `GameFreeThunk`, `operator new`, `operator-`, and 25 more
 - seams (8): `GetCellMeanHeightNative`, `GetPiecePositionNative`, `QueryScriptNative`, `ScheduleTargetingTargetPos`, and 4 more
 - presentation (6): `AllocFrame`, `BuildLensFrame`, `FindGafEntry`, `Load3do`, `MirrorObject`, `StringRef::ReleaseRef`

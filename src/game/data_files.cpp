@@ -494,6 +494,11 @@ void __stdcall BindModelTextures(TexturedModel* model, const char* name)
     }
 }
 
+void __cdecl BindOwnModelTextures(void* model)
+{
+    BindModelTextures((TexturedModel*)model, "");
+}
+
 #include "../graphics/pcx.h"
 void __stdcall MirrorObject(void* data);
 

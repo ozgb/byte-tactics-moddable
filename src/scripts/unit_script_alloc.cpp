@@ -7,7 +7,7 @@
 
 int __stdcall LoadUnitScript(UnitDef* type, const char* name)
 {
-    if (type->data != nullptr)
+    if (type->data != nullptr && !LoadDataIsOwn((unsigned)type->data))
         FreeCobScript((CobScriptHeader*)LoadNative((unsigned)type->data));
     CobScriptHeader* script = LoadCobScript((char*)name);
     type->data = (void*)LoadAddress(script);

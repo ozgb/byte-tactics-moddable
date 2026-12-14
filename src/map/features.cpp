@@ -282,12 +282,14 @@ void FreeFeaturePool()
     for (i = 0; i < g_game->featureCount; i++, t++) {
         if (t->flags & 1) {
             if (t->anims) {
-                GameFreeThunk(t->anims);
+                if (!LoadDataIsOwn((unsigned)t->anims))
+                    GameFreeThunk(t->anims);
                 t->anims = 0;
             }
         } else {
             if (t->object) {
-                GameFreeThunk(LoadNative((unsigned)t->object));
+                if (!LoadDataIsOwn((unsigned)t->object))
+                    GameFreeThunk(LoadNative((unsigned)t->object));
                 t->object = 0;
             }
         }
@@ -833,7 +835,7 @@ Spot* __stdcall PlaceFeature(Cell* cell, unsigned short feature,
             spot->rot = *rot;
         else
             memset(&spot->rot, 0, sizeof(spot->rot));
-        unsigned int size = g_seams.scripts->ObjectStateSize((Object3do*)LoadNative((unsigned)f->object));
+        unsigned int size = g_seams.scripts->ObjectStateSize((Object3do*)LoadNativeModel((unsigned)f->object));
         spot->state = (SpotState*)SimAllocTagged("Object State", size);
         FeaturesInitState init;
         init.h = FeaturesHeaderOf(FEATURES_EFFECT_INIT_STATE);

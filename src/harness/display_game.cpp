@@ -16,6 +16,9 @@
 #include "../graphics/font.h"
 #include "../graphics/rect.h"
 #include "../units/unit_def.h"
+#include "../map/feature.h"
+#include "../map/features.h"
+#include "../state/sim_globals.h"
 #include "../weapons/explosion_types.h"
 #include "../weapons/debris.h"
 #include "../util/point.h"
@@ -855,6 +858,39 @@ void DisplayLogGaf(const char* path, void* base)
         }
     }
     DlUnlockRegistries();
+}
+
+void DisplayLogOwnData()
+{
+    if (DlIsOn() == 0 || !LoadDataAttached())
+        return;
+    for (int i = 0; i < g_game->featureCount; i++) {
+        const Feature* t = &g_game->features[i];
+        if (!(t->flags & 1) || t->anims == nullptr || !LoadDataIsOwn((unsigned)t->anims))
+            continue;
+        char file[0x11];
+        memcpy(file, t->filename, 0x10);
+        file[0x10] = '\0';
+        char path[0x40];
+        sprintf(path, "anims\\%s.GAF", file);
+        DisplayLogGaf(path, LoadNativeOrOwn((unsigned)t->anims));
+    }
+    bool listed = false;
+    for (int i = 0; i < g_game->featureCount; i++) {
+        const Feature* t = &g_game->features[i];
+        if ((t->flags & 1) || t->object == nullptr || !LoadDataIsOwn((unsigned)t->object))
+            continue;
+        if (!listed) {
+            LoadFeatureFileList();
+            listed = true;
+        }
+        TdfFile* entry = FindFeatureFile(t->name);
+        char file[0x100];
+        if (entry != nullptr && entry->current->GetFieldString(file, "object", sizeof file, g_emptyText))
+            DisplayLog3do(file, (Object3do*)LoadNativeModel((unsigned)t->object));
+    }
+    if (listed)
+        FreeFeatureFileList();
 }
 
 static void RegisterPieces(const char* stem, Object3do* piece, int depth)

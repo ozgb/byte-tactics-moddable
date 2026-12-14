@@ -299,10 +299,12 @@ features,game,call,FeaturesPublishRemoveAll,1
 features,game,call,FeaturesPublishRemoveAt,1
 features,game,call,GameRand,1
 features,game,call,LoadAddress,3
+features,game,call,LoadDataIsOwn,1
 features,game,call,LoadDataStoreByte,1
 features,game,call,LoadGetGafSequenceFrame,1
 features,game,call,LoadInitGafSequence,3
-features,game,call,LoadNative,2
+features,game,call,LoadNative,1
+features,game,call,LoadNativeModel,1
 features,game,call,LoadStepGafSequence,2
 features,game,call,RecordSoundAtName,1
 features,game,call,RecordTimedSubParticles,1
@@ -319,11 +321,12 @@ features,game,shared_write,Vec3::x,4
 features,game,shared_write,Vec3::y,2
 features,game,shared_write,Vec3::z,4
 features,harness,call,HarnessFeaturesEvent,1
+features,harness,shared_write,Feature::anims,1
 features,harness,shared_write,Feature::noobject,1
-features,harness,shared_write,Feature::object,1
+features,harness,shared_write,Feature::object,2
 features,harness,shared_write,Fixed::whole,1
-features,harness,shared_write,Game::featureCount,1
-features,harness,shared_write,Game::features,1
+features,harness,shared_write,Game::featureCount,2
+features,harness,shared_write,Game::features,2
 features,harness,shared_write,Handle::src,1
 features,harness,shared_write,Point16::x,1
 features,harness,shared_write,Point16::y,1
@@ -840,6 +843,7 @@ game,network,call,SendPlayerEconomy,1
 game,network,call,SendProbe,2
 game,network,call,SetPacketRate,1
 game,network,call,SumMessageStats,1
+game,network,call,SyncMirror,3
 game,network,call,UnitSync::AllPlayersSynced,1
 game,network,call,UnitSync::ProcessSync,1
 game,network,call,UpdateNetGameInfo,2
@@ -1686,6 +1690,9 @@ harness,economy,shared_write,Player::shareMetal,2
 harness,economy,shared_write,Player::type,2
 harness,economy,shared_write,PlayerInfo::shareMetal,1
 harness,economy,shared_write,Seams::network,3
+harness,features,call,FindFeatureFile,1
+harness,features,call,FreeFeatureFileList,1
+harness,features,call,LoadFeatureFileList,1
 harness,features,shared_write,GafFrame::height,1
 harness,features,shared_write,GafFrame::width,1
 harness,features,shared_write,GafFrame::xOffset,1
@@ -1742,12 +1749,15 @@ harness,game,call,GameHoldrand,4
 harness,game,call,LoadAddress,2
 harness,game,call,LoadAddressIfLoadData,2
 harness,game,call,LoadAddressIfOwn,1
-harness,game,call,LoadDataAttached,2
+harness,game,call,LoadDataAttached,3
+harness,game,call,LoadDataIsOwn,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
 harness,game,call,LoadNativeIfLoadData,9
 harness,game,call,LoadNativeIfRegion,3
+harness,game,call,LoadNativeModel,1
+harness,game,call,LoadNativeOrOwn,1
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -2049,6 +2059,7 @@ harness,platform,call,RectInsideRect,1
 harness,platform,call,RegisterDataArchives,1
 harness,platform,call,RotateByAngles,1
 harness,platform,call,Sha256Hex,1
+harness,platform,call,TdfRecord::GetFieldString,1
 harness,platform,call,host_cursor_get,1
 harness,platform,call,host_event_create,1
 harness,platform,call,host_event_set,1
@@ -3198,7 +3209,7 @@ mission,game,shared_write,TdfFile::current,4
 mission,game,shared_write,Vec3::x,4
 mission,game,shared_write,Vec3::y,2
 mission,game,shared_write,Vec3::z,4
-mission,harness,shared_write,TdfFile::current,1
+mission,harness,shared_write,TdfFile::current,2
 mission,harness,shared_write,Vec3::x,9
 mission,harness,shared_write,Vec3::y,6
 mission,harness,shared_write,Vec3::z,9
@@ -4242,6 +4253,7 @@ platform,game,call,LoadAddress,5
 platform,game,call,LoadDataAlloc,1
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
+platform,game,call,LoadDataMirror,1
 platform,game,call,LoadDataRegisterCob,1
 platform,game,call,LoadDataUnregister,1
 platform,game,call,LoadDataWriteClassWords,1
@@ -4249,7 +4261,8 @@ platform,game,call,LoadGetGafFrame,1
 platform,game,call,LoadGetGafSequenceFrame,1
 platform,game,call,LoadInitGafSequence,1
 platform,game,call,LoadNative,1
-platform,game,call,LoadNativeOrOwn,4
+platform,game,call,LoadNativeModel,3
+platform,game,call,LoadNativeOrOwn,1
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1
@@ -4604,7 +4617,7 @@ platform,harness,shared_write,TargetingSeam::FindBestTargetIfFireAtWill,2
 platform,harness,shared_write,TargetingSeam::FindWeaponTarget,2
 platform,harness,shared_write,TargetingSeam::GetWeaponTargetPos,2
 platform,harness,shared_write,TargetingSeam::GetWeaponTargetUnit,2
-platform,harness,shared_write,TdfFile::current,1
+platform,harness,shared_write,TdfFile::current,2
 platform,harness,shared_write,TdfFile::root,1
 platform,harness,shared_write,UnitsSeam::AddBuildProgress,2
 platform,harness,shared_write,UnitsSeam::AddRepairProgress,2
@@ -6303,8 +6316,10 @@ scripts,files,call,HapiBank::ReadBox,2
 scripts,files,call,HapiBank::SeekBox,2
 scripts,files,call,HapiBank::WriteBox,1
 scripts,game,call,LoadAddress,2
-scripts,game,call,LoadNative,11
+scripts,game,call,LoadDataIsOwn,1
+scripts,game,call,LoadNative,10
 scripts,game,call,LoadNativeIfLoadData,3
+scripts,game,call,LoadNativeModel,1
 scripts,game,call,RecordBlackSmoke,1
 scripts,game,call,RecordBubbles,1
 scripts,game,call,RecordThrustParticles,1
@@ -7627,6 +7642,7 @@ units,game,call,EconPublishLoad,1
 units,game,call,EmitFrom,1
 units,game,call,FeaturesPlaceOf,1
 units,game,call,LoadAddress,1
+units,game,call,LoadDataIsOwn,1
 units,game,call,LoadNative,3
 units,game,call,MovementPublishLoad,1
 units,game,call,MovementPublishSetMode,1
@@ -8301,6 +8317,7 @@ weapons,game,call,LoadAddress,3
 weapons,game,call,LoadDataAttached,2
 weapons,game,call,LoadDataCopyText,1
 weapons,game,call,LoadDataFreeText,1
+weapons,game,call,LoadDataIsOwn,1
 weapons,game,call,LoadDataRegisterFrame,1
 weapons,game,call,LoadDataRegisterTable,1
 weapons,game,call,LoadDataStoreByte,1

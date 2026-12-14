@@ -133,9 +133,11 @@ status 2.
 The keys `player<N>.*` describe the players of a skirmish or a multiplayer game. N is a slot from 0 to 9. A
 slot exists when any key names it; the slots no key names are open. At least two slots must exist. The game's
 player count is `player_slots`, or the highest named slot plus one without it. An open slot below the player count
-is an open slot of the skirmish menu: the game sets it up as an empty player, with the starting metal and energy of
-the slot's entry in the skirmish table, which `players.InitPlayerResources` gives it as it gives every slot (1000 each, since a
-slot with a `player<N>.metal` or `player<N>.energy` key is named, and so not open), and an open slot at or above the count is not
+is an open slot of the skirmish menu: the game sets it up as an empty player, with the starting metal and energy that
+`players.InitPlayerResources` gives every slot, which depend on the game type (section 3.3): under game type 2 the slot's entry in the
+skirmish table, which is 1000 each for an open slot (a slot with a `player<N>.metal` or `player<N>.energy` key is named, so an open
+slot has the defaults); under game type 3 the host slot's `player<N>.metal` and `player<N>.energy` times 100 (100000 each by
+default), the same for every slot; under game type 1 the mission's values. An open slot at or above the count is not
 set up at all, so the two differ in the trace. A map with fewer start
 positions than there are named slots exits with status 2.
 

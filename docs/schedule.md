@@ -1665,8 +1665,10 @@ delivery to the same subscriber. No inbox holds an effect when the tick ends.
 **What a delivery hands the subscriber.** A delivery does not hand the subscriber the publisher's effect, unless the
 row says `as published`: it hands it the event the row's `subscriber kind` names, built from the effect by the
 row's `mapping`, and the subscriber's `Apply` reads that event, of the subscriber's own kind and payload (the
-kinds of its interface header). The event has the size of the subscriber's payload struct for its kind. Both are
-also the columns `subscriber_kind`, `subscriber_value` and `mapping` of `data/routes.csv`. Each row is a delivery
+kinds of its interface header). The event has the size of the payload of the subscriber's kind, or the size of the
+header alone for a kind with no payload struct (`UNITS_ATTACKED_SPEECH`, `UNITS_MARK_DAMAGED` and
+`UNITS_SFX_OCCUPY` are the header: its kind and its unit). The kind, its value and the
+mapping are also the columns `subscriber_kind`, `subscriber_value` and `mapping` of `data/routes.csv`. Each row is a delivery
 of its own: an effect with two routes to one subscriber (`WEAPONS_EFFECT_ATTACKED` to units) is delivered twice,
 each time as the event of its row, and a route that builds more than one event has a row for each, in the order
 they are delivered.
@@ -1676,16 +1678,19 @@ they are delivered.
   subscriber's `Apply` to refuse.
 - **`as published`:** the subscriber gets the effect itself, with the size the publisher gave. `ORDERS_GROUP_COMMAND`
   and `ORDERS_GROUP_BUILD` are consumed by orders' `ExpandGroupCommand` instead of `Apply`; `PATHFINDING_SET_SEARCH`
-  by the engine's handler of pathfinding (its steps per tick, and `SetSearchScale` when the effect has a scale and
-  the module has the slot), as the interface header says.
+  by the engine's handler of pathfinding (it sets the search steps when `steps` is nonzero, and calls
+  `SetSearchScale` with `scale` when `hasScale` is set and the module has the slot), as the interface header says.
 - **A slot row:** the `subscriber kind` is a slot of the subscriber's interface rather than a kind (its
   `subscriber_value` is empty), the subscriber is called through it at the delivery, and the `mapping` names each
   parameter of the slot in order and what it is given.
 - **`mapping`:** items separated by `; `. `field=source` sets a field of the event to a field of the publisher's
-  payload (`unit` is the unit of the header, `record.angles` a field of a nested record, and a name with an index,
-  `pos[1]`, one element of an array field; a field named alone with an array is copied whole). `field=VALUE` sets
+  payload, a field of the header included (every header has `kind` and most have `unit`; economy's has `player` and
+  targeting's `weapon`; `kind` and `unit` of the subscriber's event are set by the row's kind and by `unit=`);
+  `record.angles` is a field of a nested record, and a name with an index, `pos[1]`, one element of an array field; a
+  field named alone with an array is copied whole. `field=VALUE` sets
   it to a constant: a number, enumerators of the interface headers joined by `|` (their values or-ed), or a text
-  in double quotes, which is stored as text of at most 31 characters. `field=@rule(a,b)` sets it to the value of
+  in double quotes. A text field (`name`) holds at most 31 characters and is zero-filled after them, whatever sets it:
+  a constant, a copy of another text field, or a rule. `field=@rule(a,b)` sets it to the value of
   the named rule below over the publisher's fields a and b. A field of the event that the mapping does not name is
   0, as is the unit of a header the mapping does not set.
 - **`when @rule(...)`:** the first item of a row that is delivered only in some cases: nothing is published, and the
@@ -1693,8 +1698,8 @@ they are delivered.
 
 The rules of `mapping`, each over the fields it names in the publisher's payload:
 
-- `@ai_state_bits`: movement in bits 18 and 19 and firing in bits 20 and 21: (movement << 18) | (firing << 20), as an unsigned 32-bit value.
-- `@hit_notice_bit`: 0x4000 when enemyDamage is more than twice friendlyDamage, else 0x2000.
+- `@ai_state_bits`: (movement << 18) | (firing << 20), computed on 32-bit values and not masked: movement and firing are 0 to 2, so they occupy bits 18 to 19 and 20 to 21.
+- `@hit_notice_bit`: 0x4000 when enemyDamage is greater than friendlyDamage * 2, else 0x2000; both fields are signed 32-bit integers, the product is computed in 32 bits and wraps (two's complement), and the comparison is signed.
 - `@move_rate_bits`: The two bits of rate, moved to bits 2 and 3: (rate & 3) << 2.
 - `@movement_script_known`: Whether script is one of the five MovementScript values, 0 to 4; when it is not, nothing is published.
 - `@movement_script_name`: The name of the unit script a MovementScript stands for: StartMoving, StopMoving, MoveRate1, MoveRate2 and MoveRate3 for MOVEMENT_SCRIPT_START_MOVING to MOVEMENT_SCRIPT_MOVE_RATE_3.
@@ -1704,7 +1709,7 @@ The rules of `mapping`, each over the fields it names in the publisher's payload
 - `@share_amount`: metal when resources has the bit ECON_METAL (2) set, else energy.
 - `@share_resource`: 1 when resources has the bit ECON_METAL (2) set, else 0.
 - `@stance_fields`: The bits of fields that are ORDERS_STANCE_MOVE, ORDERS_STANCE_FIRE or ORDERS_STANCE_GROUP, as the UNITS_STANCE_MOVE, UNITS_STANCE_FIRE or UNITS_STANCE_GROUP bit; no other bit is kept.
-- `@unit_has_script`: Whether the unit has a script instance; when it has none, nothing is published.
+- `@unit_has_script`: Whether the unit has a script; when it has none, nothing is published.
 - `@unit_type_name`: The name of the unit type whose index is type, as the unit definitions give it, as text of at most 31 characters.
 - `@weapons_script_form`: SCRIPTS_START_BY_NAME_WITH_ARGS when withArgs is 1, else SCRIPTS_START_BY_NAME.
 - `@weapons_script_name`: The name of the unit script a WeaponsScript stands for: FirePrimary, FireSecondary and FireTertiary for WEAPONS_SCRIPT_FIRE_PRIMARY to WEAPONS_SCRIPT_FIRE_TERTIARY; AimPrimary, AimSecondary and AimTertiary for WEAPONS_SCRIPT_AIM_PRIMARY to WEAPONS_SCRIPT_AIM_TERTIARY; RockUnit, SetMaxReloadTime, HitByWeapon and TakeDamage for WEAPONS_SCRIPT_ROCK_UNIT, WEAPONS_SCRIPT_SET_MAX_RELOAD_TIME, WEAPONS_SCRIPT_HIT_BY_WEAPON and WEAPONS_SCRIPT_TAKE_DAMAGE; the empty text for any other script. The event is published in every case.

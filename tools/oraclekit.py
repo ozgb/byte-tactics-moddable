@@ -219,7 +219,7 @@ CONTENTS = [
     ("file", "data/replay_schema.json", "the annotations of the replay format"),
     ("file", "docs/ai-ratings.md", "numeric details of the computer player's ratings"),
     ("file", "docs/schedule.md", "3.1c's order of effects: the tick, the passes, the class of each cross-subsystem call and the split points"),
-    ("file", "data/routes.csv", "the scheduler's route table: which subsystem receives each kind a subsystem publishes, and when"),
+    ("file", "data/routes.csv", "the scheduler's route table: which subsystem receives each kind a subsystem publishes, when, and the kind of event the subscriber is handed with how its fields are filled (subscriber_kind, subscriber_value, mapping)"),
     ("file", "docs/files-gate.md", "the files gate: the commands a data loader answers and the files it writes"),
     ("file", "tools/filesfixtures.py", "builds the fixture game directories of the files gate, standard library only"),
     ("dir", "reference/files", "the files gate's vectors and the digests of its fixtures"),

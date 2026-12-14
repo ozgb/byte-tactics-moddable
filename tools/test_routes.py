@@ -52,6 +52,24 @@ HANDLER = """
 """
 
 
+REPAIR = """
+    if (size < sizeof(OrdersRepair))
+        return;
+    const OrdersRepair* effect = static_cast<const OrdersRepair*>(event);
+    UnitsRepair e;
+    e.h = UnitsHeaderOf(UNITS_REPAIR);
+    e.h.unit = effect->h.unit;
+    e.builder = effect->builder;
+    e.amount = %s;
+    UnitsInbox(&e, sizeof(e));
+"""
+
+INBOX = """
+    const EconomyEventHeader* e = static_cast<const EconomyEventHeader*>(event);
+    HarnessEconomyEvent(e, size, g_seams.economy->Apply(e, size));
+"""
+
+
 class MappingTest(unittest.TestCase):
     def rows(self):
         return [r for r in routes.full_rows()]
@@ -82,6 +100,35 @@ class MappingTest(unittest.TestCase):
         with self.assertRaisesRegex(routes.RouteError, "no rule of RULES"):
             routes.derive("h", HANDLER)
 
+    def test_a_narrowing_cast_is_no_plain_copy(self):
+        for cast in ("(short)", "(unsigned short)", "(char)"):
+            with self.assertRaisesRegex(routes.RouteError, "no rule of RULES"):
+                routes.derive("h", HANDLER.replace("effect->health", cast + "effect->health"))
+
+    def test_a_cast_that_changes_no_bit_is_a_plain_copy(self):
+        (_, _, mapping, *_rest), = routes.derive("h", HANDLER.replace("effect->health", "(unsigned int)effect->health")
+                                                 .replace("(unsigned int)(effect->dying & 1)", "effect->dying"))
+        self.assertEqual(mapping, "unit=unit; health=health; dying=dying")
+
+    def test_a_cast_of_a_float_is_no_plain_copy(self):
+        (_, _, mapping, *_rest), = routes.derive("h", REPAIR % "effect->amount")
+        self.assertEqual(mapping, "unit=unit; builder=builder; amount=amount")
+        for cast in ("(int)", "(unsigned int)", "(short)"):
+            with self.assertRaisesRegex(routes.RouteError, "no rule of RULES"):
+                routes.derive("h", REPAIR % (cast + "effect->amount"))
+
+    def test_a_copy_between_an_integer_and_a_float_is_refused(self):
+        with self.assertRaisesRegex(routes.RouteError, "converts builder"):
+            routes.derive("h", REPAIR.replace("e.amount = %s", "e.amount = effect->builder") % ())
+
+    def test_dropping_a_cast_of_a_named_rule_fails_the_check(self):
+        funcs = dict(routes.sources())
+        params, body = funcs["UnitsOnWeaponsNotice"]
+        self.assertIn("(unsigned short)NoticeBit", body)
+        funcs["UnitsOnWeaponsNotice"] = (params, body.replace("(unsigned short)NoticeBit", "NoticeBit"))
+        with self.assertRaisesRegex(routes.RouteError, "no rule of RULES"):
+            routes.full_rows(funcs=funcs)
+
     def test_a_handler_with_a_block_is_refused(self):
         with self.assertRaisesRegex(routes.RouteError, "HAND"):
             routes.derive("h", "if (size < 4) { return; }")
@@ -94,6 +141,30 @@ class MappingTest(unittest.TestCase):
         funcs["PlayersOnEconomyShare"] = (params, body.replace("announce = 1", "announce = 0"))
         with self.assertRaisesRegex(routes.RouteError, "PlayersOnEconomyShare"):
             routes.full_rows(funcs=funcs)
+
+    def test_a_plain_inbox_passes_and_one_that_does_more_is_refused(self):
+        routes.check_inbox("EconomyInbox", INBOX, "economy")
+        with self.assertRaisesRegex(routes.RouteError, "does more"):
+            routes.check_inbox("EconomyInbox", INBOX + "    Extra();", "economy")
+        with self.assertRaisesRegex(routes.RouteError, "does more"):
+            routes.check_inbox("EconomyInbox", INBOX, "units")
+
+    def test_the_inbox_that_does_more_is_pinned(self):
+        funcs = dict(routes.sources())
+        params, body = funcs["UnitsInbox"]
+        funcs["UnitsInbox"] = (params, body.replace("LoadDataEnd();", ""))
+        with self.assertRaisesRegex(routes.RouteError, "UnitsInbox"):
+            routes.check_pins(funcs)
+
+    def test_a_helper_that_changed_fails_its_pin(self):
+        key = ("src/game/map_events.h", "MapPassMapsOf")
+        original = routes.PINS[key]
+        routes.PINS[key] = "0" * 12
+        try:
+            with self.assertRaisesRegex(routes.RouteError, "MapPassMapsOf"):
+                routes.check_pins(routes.sources())
+        finally:
+            routes.PINS[key] = original
 
     def bad(self, kind, change):
         rows = [list(r) for r in self.rows() if r[1] == kind and r[5] != r[1]]

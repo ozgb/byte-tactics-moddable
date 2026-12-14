@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import hashlib
 import io
 import re
@@ -38,7 +39,9 @@ AS_PUBLISHED = "as published"
 ROUTE_ENTRY = re.compile(r"\{SCHED_(\w+), (\w+), SCHED_(\w+), (\w+), ([01])\}")
 HANDLER_SIGNATURE = re.compile(r"\(const void\* event, unsigned int size\)")
 FUNCTION = re.compile(r"^(?:static )?[A-Za-z_][\w:<>*& ]*?[ *&](\w+)\(([^;{}]*)\)\s*\{", re.M)
-CAST = re.compile(r"\(\s*(?:unsigned\s+)?(?:int|short|char\s*\*|unsigned)\s*\)")
+WIDE_CAST = re.compile(r"\(\s*(?:unsigned\s+int|int|unsigned)\s*\)")
+INBOX_BODY = re.compile(r"const (\w+)\* e = static_cast<const \1\*>\(event\); Harness(\w+)Event\(e, size, g_seams\.(\w+)->Apply\(e, size\)\)")
+INTEGRAL = {"int", "unsigned int", "unsigned", "EconUnit", "EconType", "PathUnit", "PathHandle"}
 EFFECT_FIELD = re.compile(r"\beffect->(?:h\.)?(\w+(?:\.\w+)*)")
 SIZE_GUARD = re.compile(r"if \(size < sizeof\((\w+)\)\) return")
 EFFECT_CAST = re.compile(r"const (\w+)\* effect = static_cast<const \w+\*>\(event\)")
@@ -53,20 +56,37 @@ HEX_SUFFIX = re.compile(r"\b(0x[0-9a-fA-F]+|\d+)[uU]\b")
 
 RULES = {
     "(effect->enemyDamage>effect->friendlyDamage*2)?0x4000:0x2000": "hit_notice_bit",
-    "NoticeBit(effect->kind)": "notice_bit",
+    "(unsignedshort)NoticeBit(effect->kind)": "notice_bit",
     "((effect->rate&3)<<2)": "move_rate_bits",
     "(effect->movement<<18)|(effect->firing<<20)": "ai_state_bits",
-    "&g_game->defs[effect->type].unitname[0]": "unit_type_name",
+    "(char*)&g_game->defs[effect->type].unitname[0]": "unit_type_name",
 }
 
 RULE_HELPERS = {"NoticeBit": "1a55ca54babb"}
 
+INBOX_PINNED = {"UnitsInbox": "7eab13eee482", "WindMeteorsInbox": "d2561fe4f174"}
+
+PINS = {
+    ("src/game/units_events.h", "UnitsHeaderOf"): "57c68563200e",
+    ("src/game/orders_events.h", "OrdersHeaderOf"): "bca6a13c0e7b",
+    ("src/game/scripts_events.h", "ScriptsHeaderOf"): "826b10a6fc58",
+    ("src/game/scripts_events.h", "ScriptsStartOf"): "73b83786f69b",
+    ("src/game/weapons_events.h", "WeaponsHeaderOf"): "eb6d7bc184b3",
+    ("src/game/map_events.h", "MapPassMapsOf"): "623dccb5c0d3",
+    ("link/data.cpp", "g_takeDamageScriptName"): "9eeee18d7c63",
+    ("link/data.cpp", "g_hitByWeaponScriptName"): "95dffb8aa0e8",
+    ("link/data.cpp", "g_fireScriptNames"): "bc5868b44123",
+    ("link/data.cpp", "g_aimScriptNames"): "280aba5fd14b",
+}
+
 RULE_DOCS = {
-    "hit_notice_bit": "0x4000 when enemyDamage is more than twice friendlyDamage, else 0x2000.",
+    "hit_notice_bit": "0x4000 when enemyDamage is greater than friendlyDamage * 2, else 0x2000; both fields are signed 32-bit integers, "
+                       "the product is computed in 32 bits and wraps (two's complement), and the comparison is signed.",
     "notice_bit": "The dirty bit that tells a unit's orders of a weapon notice: 0x400 for kind WEAPONS_EFFECT_SHOT_FIRED, "
                   "0x800 for WEAPONS_EFFECT_COMMAND_SHOT_FIRED, and 0x1000 for any other kind (WEAPONS_EFFECT_OUT_OF_REACH).",
     "move_rate_bits": "The two bits of rate, moved to bits 2 and 3: (rate & 3) << 2.",
-    "ai_state_bits": "movement in bits 18 and 19 and firing in bits 20 and 21: (movement << 18) | (firing << 20), as an unsigned 32-bit value.",
+    "ai_state_bits": "(movement << 18) | (firing << 20), computed on 32-bit values and not masked: movement and firing are 0 to 2, "
+                     "so they occupy bits 18 to 19 and 20 to 21.",
     "unit_type_name": "The name of the unit type whose index is type, as the unit definitions give it, as text of at most 31 characters.",
     "weapons_script_form": "SCRIPTS_START_BY_NAME_WITH_ARGS when withArgs is 1, else SCRIPTS_START_BY_NAME.",
     "weapons_script_name": "The name of the unit script a WeaponsScript stands for: FirePrimary, FireSecondary and FireTertiary for "
@@ -79,7 +99,7 @@ RULE_DOCS = {
     "movement_script_known": "Whether script is one of the five MovementScript values, 0 to 4; when it is not, nothing is published.",
     "movement_script_name": "The name of the unit script a MovementScript stands for: StartMoving, StopMoving, MoveRate1, MoveRate2 and "
                             "MoveRate3 for MOVEMENT_SCRIPT_START_MOVING to MOVEMENT_SCRIPT_MOVE_RATE_3.",
-    "unit_has_script": "Whether the unit has a script instance; when it has none, nothing is published.",
+    "unit_has_script": "Whether the unit has a script; when it has none, nothing is published.",
     "share_resource": "1 when resources has the bit ECON_METAL (2) set, else 0.",
     "share_amount": "metal when resources has the bit ECON_METAL (2) set, else energy.",
     "narrow16": "The value reduced to a 16-bit signed integer (its low 16 bits, sign-extended).",
@@ -168,7 +188,8 @@ def functions(text: str) -> dict[str, tuple[str, str]]:
         while depth and i < len(text):
             depth += (text[i] == "{") - (text[i] == "}")
             i += 1
-        out[m.group(1)] = (m.group(2), text[m.end():i - 1])
+        body = text[m.end():i - 1]
+        out[m.group(1)] = (m.group(2), out[m.group(1)][1] + body if m.group(1) in out else body)
     return out
 
 
@@ -188,6 +209,42 @@ def handler_names(funcs: dict[str, tuple[str, str]]) -> set[str]:
             if HANDLER_SIGNATURE.search("(" + params + ")") and name in funcs:
                 names.add(name)
     return names
+
+
+def pin_text(path: str, name: str) -> str:
+    """The text a PINS entry pins: the body of every function of that name in the file, or the line that defines the datum."""
+    text = strip_comments((ROOT / path).read_text(encoding="latin-1"))
+    if name in functions(text):
+        return functions(text)[name][1]
+    return "".join(re.findall(r"^[^\n;]*\b%s\b[^\n]*" % re.escape(name), text, re.M))
+
+
+def check_pins(funcs: dict[str, tuple[str, str]]) -> None:
+    """Fail when a helper a row relies on (a handler's callee, the data a name comes from, an Inbox that does more than pass
+    an event on) changed since its row was read."""
+    for helper, pinned in RULE_HELPERS.items():
+        if digest(funcs[helper][1]) != pinned:
+            raise RouteError("the helper %s changed since its rule in RULE_DOCS was read: read it again and set its digest in "
+                             "RULE_HELPERS to %s" % (helper, digest(funcs[helper][1])))
+    for name, pinned in INBOX_PINNED.items():
+        if digest(funcs[name][1]) != pinned:
+            raise RouteError("the inbox handler %s changed since its rows were read as `as published`: read it again and set its "
+                             "digest in INBOX_PINNED to %s" % (name, digest(funcs[name][1])))
+    for (path, name), pinned in PINS.items():
+        text = pin_text(path, name)
+        if not text or digest(text) != pinned:
+            raise RouteError("%s in %s changed since the rows that rely on it were read: read it again and set its digest in PINS "
+                             "to %s" % (name, path, digest(text)))
+
+
+def check_inbox(name: str, body: str, subscriber: str) -> None:
+    """An Inbox handler is a pass-through, a call of the subscriber's Apply with the event as it is, or is pinned."""
+    if name in INBOX_PINNED:
+        return
+    m = INBOX_BODY.fullmatch(" ".join(body.replace(";", "; ").split()).rstrip("; "))
+    if not m or m.group(3) != subscriber:
+        raise RouteError("the inbox handler %s does more than call the Apply of %s with the event it was given: describe it in "
+                         "INBOX_PINNED" % (name, subscriber))
 
 
 def digest(text: str) -> str:
@@ -210,9 +267,10 @@ def parse(source: str, values: dict[str, int]) -> list[list[str]]:
     return rows
 
 
-def normal(expression: str) -> str:
-    """An expression of a handler without casts, suffixes or white space."""
-    text = CAST.sub("", expression)
+def normal(expression: str, floats: bool = False) -> str:
+    """An expression of a handler without suffixes or white space, and without the casts that change no bit: a cast to a 32-bit
+    integer of integer fields. Any other cast stays in the text, so that the expression is no plain copy."""
+    text = expression if floats else WIDE_CAST.sub("", expression)
     text = HEX_SUFFIX.sub(r"\1", text)
     return re.sub(r"\s+", "", text)
 
@@ -226,11 +284,31 @@ def source_fields(expression: str) -> list[str]:
     return seen
 
 
-def item_of(field: str, expression: str) -> str:
-    """The mapping item for a field set to an expression of the effect: a copy, a constant, or a named rule."""
-    text = normal(expression)
+@functools.lru_cache(maxsize=None)
+def struct_types(name: str) -> dict[str, str]:
+    """The fields of an interface struct with their C types; the fields of its header and of a nested record count as its own."""
+    text = "\n".join(strip_comments(p.read_text(encoding="latin-1")) for p in sorted(traceschema.INTERFACES.glob("*.h")))
+    members = traceschema.parse_struct(text, name)
+    if members is None:
+        return {}
+    out: dict[str, str] = {}
+    for ctype, field, _count in members:
+        nested = struct_types(ctype) if ctype.endswith("Header") or ctype in traceschema.EVENT_FLATTENED else {}
+        if nested:
+            out.update({(field + "." + k if field != "h" else k): v for k, v in nested.items()})
+        else:
+            out[field] = ctype
+    return out
+
+
+def item_of(field: str, expression: str, types: dict[str, str], copies: list[tuple[str, str]]) -> str:
+    """The mapping item for a field set to an expression of the effect: a copy, a constant, or a named rule. `types` are the
+    publisher's fields; a copy is added to `copies` for its types to be compared."""
+    floats = any(types.get(f) == "float" for f in source_fields(expression))
+    text = normal(expression, floats)
     m = re.fullmatch(r"effect->(?:h\.)?(\w+(?:\.\w+)*)", text)
     if m:
+        copies.append((field, m.group(1)))
         return "%s=%s" % (field, m.group(1))
     if "effect->" not in text and "(" not in text:
         return "%s=%s" % (field, text)
@@ -247,6 +325,8 @@ def derive(name: str, body: str) -> list[tuple[str, str, str, str]]:
     items: list[str] = []
     zeroed = False
     assigned: set[str] = set()
+    copies: list[tuple[str, str]] = []
+    types: dict[str, str] = {}
     for raw in body.split(";"):
         statement = " ".join(raw.split())
         if not statement:
@@ -255,6 +335,7 @@ def derive(name: str, body: str) -> list[tuple[str, str, str, str]]:
             guard = m.group(1)
         elif m := EFFECT_CAST.fullmatch(statement):
             effect = m.group(1)
+            types = struct_types(effect)
         elif statement.startswith("memset(&e,"):
             zeroed = True
         elif m := HEADER_SET.fullmatch(statement) or KIND_SET.fullmatch(statement):
@@ -263,9 +344,10 @@ def derive(name: str, body: str) -> list[tuple[str, str, str, str]]:
             struct, kind = m.group(1), m.group(3) or kind
         elif m := MEMCPY.fullmatch(statement):
             items.append("%s=%s" % (m.group(1), m.group(2)))
+            copies.append((m.group(1), m.group(2)))
             assigned.add(m.group(1))
         elif m := STRNCPY.fullmatch(statement):
-            items.append(item_of(m.group(1), m.group(2)))
+            items.append(item_of(m.group(1), m.group(2), types, copies))
             assigned.add(m.group(1))
         elif m := INBOX_CALL.fullmatch(statement):
             inbox = m.group(1).lower()
@@ -274,7 +356,7 @@ def derive(name: str, body: str) -> list[tuple[str, str, str, str]]:
             if field.startswith("h."):
                 field = field[2:]
             index = "" if m.group(2) is None else "[%s]" % m.group(2)
-            items.append(item_of(field + index, m.group(3)))
+            items.append(item_of(field + index, m.group(3), types, copies))
             assigned.add(field)
         else:
             raise RouteError("handler %s has a statement the tool does not read: `%s`; describe the handler in HAND" % (name, statement))
@@ -282,6 +364,13 @@ def derive(name: str, body: str) -> list[tuple[str, str, str, str]]:
         raise RouteError("handler %s does not start by refusing an effect smaller than the struct it reads" % name)
     if kind is None or struct is None or inbox is None:
         raise RouteError("handler %s does not build one event and hand it to an inbox" % name)
+    built = struct_types(struct)
+    for to, source in copies:
+        a, b = built.get(to.split("[")[0]), types.get(source)
+        if a is None or b is None:
+            raise RouteError("handler %s copies %s to %s, a field one of the structs lacks" % (name, source, to))
+        if (a in INTEGRAL) != (b in INTEGRAL) or (a not in INTEGRAL and a != b):
+            raise RouteError("handler %s converts %s (%s) to %s (%s): describe it in HAND or name a rule" % (name, source, b, to, a))
     return [(kind, struct, "; ".join(items), effect, zeroed, inbox, assigned)]
 
 
@@ -339,10 +428,7 @@ def full_rows(source: str | None = None, funcs: dict[str, tuple[str, str]] | Non
     table = kind_table()
     events = event_table()
     out: list[list[str]] = []
-    for helper, pinned in RULE_HELPERS.items():
-        if digest(funcs[helper][1]) != pinned:
-            raise RouteError("the helper %s changed since its rule in RULE_DOCS was read: read it again and set its digest in "
-                             "RULE_HELPERS to %s" % (helper, digest(funcs[helper][1])))
+    check_pins(funcs)
     for publisher, kind, subscriber, handler, sync in entries(source):
         if kind not in table:
             raise RouteError("route kind %s is not an enumerator of any interface" % kind)
@@ -355,6 +441,7 @@ def full_rows(source: str | None = None, funcs: dict[str, tuple[str, str]] | Non
                 built = built or kind
                 out.append(base + [built, str(table[built][0]) if built in table else "", mapping])
         elif handler.endswith("Inbox"):
+            check_inbox(handler, funcs[handler][1], subscriber)
             out.append(base + [kind, str(table[kind][0]), AS_PUBLISHED])
         else:
             for built, struct, mapping, effect, zeroed, inbox, assigned in derive(handler, funcs[handler][1]):

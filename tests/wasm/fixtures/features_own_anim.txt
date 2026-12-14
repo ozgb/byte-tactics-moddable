@@ -1,0 +1,43 @@
+bt-replay 2
+subsystem features 5.2
+call 0 FindOrLoadFeatureType
+  r Game.featureCount 0
+  a name "armaap_dead"
+  i services.SimRealloc null 256 = alloc#3
+  w Game.featureCount 1
+  w Feature#0.seq FrameTable#1
+  w Feature#0.anim.value 1
+  w Feature#0.anim.kind 1
+  w Feature#0.anim.src FrameTable#1
+  o result 0
+call 1 AnimateFeatureType
+  a type 0
+  i services.InitGafSequence Feature#0.shadowAnim FrameTable#1 1
+  o Feature#0.shadowAnim.index 1
+  o Feature#0.shadowAnim.value 3
+  o Feature#0.shadowAnim.kind 1
+  o Feature#0.shadowAnim.src FrameTable#1
+  i services.StepGafSequence Feature#0.anim = 1
+  o Feature#0.anim.index 1
+  o Feature#0.anim.value 3
+  o Feature#0.anim.kind 1
+  o Feature#0.anim.src FrameTable#1
+  i services.StepGafSequence Feature#0.shadowAnim = 0
+  o Feature#0.shadowAnim.index 1
+  o Feature#0.shadowAnim.value 2
+  o Feature#0.shadowAnim.kind 1
+  o Feature#0.shadowAnim.src FrameTable#1
+  i services.GetGafSequenceFrame Feature#0.anim = GafFrame#1
+  o GafFrame#1.width 8
+  o GafFrame#1.height 4
+  o GafFrame#1.xOffset 0
+  o GafFrame#1.yOffset 0
+  o GafFrame#1.transparency 0
+  i services.GetGafFrame FrameTable#1 0 = GafFrame#1
+  o GafFrame#1.width 8
+  o GafFrame#1.height 4
+  o GafFrame#1.xOffset 0
+  o GafFrame#1.yOffset 0
+  o GafFrame#1.transparency 0
+  o GafFrame#1.pixelsOrLayers null
+  o GafFrame#1.pixelsOrLayers[] [0]

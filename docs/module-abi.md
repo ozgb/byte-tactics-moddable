@@ -580,7 +580,7 @@ one byte of the record's layout; it is not an argument kind.
   and every pointer inside the copy is an address of the copy. A model address of a field or an argument (above) may
   point at any node of the model, not only its first. `scripts.ObjectStateSize`, `scripts.CreateObjectState` and
   `scripts.CreatePlayerObjectState` take the model as such an address (one of the memory that is not a copy the host made
-  ends the game as a load data error, section 13). A module reads these parts of a model and never writes any of them:
+  ends the game as a load data error, section 13; the replayer's imports only name the model, so a model the module built itself with `LoadAlloc` is judged by name there, `docs/replay-format.md`, "A module's own load"). A module reads these parts of a model and never writes any of them:
 
   | Part | Layout (byte offsets) |
   | --- | --- |
@@ -840,7 +840,9 @@ of the `load_data` region (sections 2.1 and 7.1), and a cursor's animation is on
 not a copy the host made ends the game as a load data error (section 13), not as an import trap; one outside the
 memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `InitGafSequence`, `StepGafSequence` and
 `GetGafSequenceFrame` take first) that starts inside the memory but whose 12 bytes reach past its end is refused with
-`import <service>: the cursor runs past the module memory` (section 13).
+`import <service>: the cursor runs past the module memory` (section 13). The replayer takes the module's own table too, one a
+module built with `LoadAlloc`: it runs `InitGafSequence` and `StepGafSequence` on the table's bytes and judges the cursor they leave,
+and `docs/replay-format.md`, "A module's own load", says what it compares; in a game the same argument is the load data error above.
 
 **Routes in the recordings.** A recording carries some calls a module makes to the engine under the engine's own
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another

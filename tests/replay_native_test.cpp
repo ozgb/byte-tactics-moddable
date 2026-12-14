@@ -2313,6 +2313,108 @@ void QuietMissing(const char* name)
     Fatal(g_file, g_callIndex, "a load slot calls a service that has no line in the recording and no definition in the replayer", name);
 }
 
+struct OwnCursor {
+    unsigned short index;
+    unsigned short value;
+    unsigned char kind;
+    const unsigned char* src;
+    int result;
+};
+
+bool OwnGafRecord(const void* record)
+{
+    return record != nullptr && LoadAddressIfOwn(record) != 0;
+}
+
+unsigned short OwnGafCount(const unsigned char* record)
+{
+    if (LoadOwnBytes(record) < 0x2c)
+        Fatal(g_file, g_callIndex, "a module's own frame table is shorter than its header", "services");
+    return *(const unsigned short*)record;
+}
+
+unsigned short OwnGafDuration(const unsigned char* record, unsigned short index)
+{
+    unsigned end = 0x2cu + (unsigned)index * 8u + 2u;
+    if (LoadOwnBytes(record) < end)
+        Fatal(g_file, g_callIndex, "a module's own frame table is shorter than its frame count", "services");
+    return *(const unsigned short*)(record + 0x2c + (size_t)index * 8);
+}
+
+OwnCursor OwnGafStep(const Handle* player)
+{
+    OwnCursor c = { player->index, player->value, player->kind, (const unsigned char*)player->src, 0 };
+    if (c.src == nullptr)
+        return c;
+    if (c.value >= 2) {
+        c.value--;
+        return c;
+    }
+    c.index++;
+    if (c.index >= OwnGafCount(c.src)) {
+        if (c.kind != 0) {
+            c.index = 0;
+        } else {
+            c.src = nullptr;
+            c.result = 1;
+            return c;
+        }
+    }
+    c.value = OwnGafDuration(c.src, c.index);
+    c.result = 1;
+    return c;
+}
+
+OwnCursor OwnGafInit(const unsigned char* record, int index)
+{
+    OwnCursor c = { 0, 0, 0, record, 0 };
+    c.index = (unsigned short)(index < (int)OwnGafCount(record) ? index : 0);
+    c.value = OwnGafDuration(record, c.index);
+    c.kind = record[2];
+    return c;
+}
+
+void ApplyOwnCursor(Handle* player, const OwnCursor& own)
+{
+    player->index = own.index;
+    player->value = own.value;
+    player->kind = own.kind;
+    player->src = (GafEntry*)own.src;
+}
+
+void CheckOwnCursor(const char* name, const Handle* player, const char* recordedResult, const OwnCursor& want, bool checkResult)
+{
+    ReplayText cursorName;
+    ReplayAddObjectName(cursorName, g_objects, ROK_HANDLE, player, false);
+    ReplayText srcName;
+    ReplayAddObjectName(srcName, g_objects, ROK_FRAMETABLE, want.src, false);
+    char expected[4][96];
+    sprintf(expected[0], "%u", (unsigned)want.index);
+    sprintf(expected[1], "%u", (unsigned)want.value);
+    sprintf(expected[2], "%u", (unsigned)want.kind);
+    sprintf(expected[3], "%s", srcName.Data());
+    static const char* const fields[4] = { "index", "value", "kind", "src" };
+    char key[96];
+    sprintf(key, "import %d %s", g_importIndex - 1, name);
+    for (int i = 0; i < 4; i++) {
+        char outName[160];
+        sprintf(outName, "%s.%s", cursorName.Data(), fields[i]);
+        const char* recorded = OutExact(outName);
+        if (recorded != nullptr && strcmp(recorded, expected[i]) != 0) {
+            char recordedText[200];
+            char replayedText[200];
+            sprintf(recordedText, "%s %s", outName, recorded);
+            sprintf(replayedText, "%s %s", outName, expected[i]);
+            Diff(key, recordedText, replayedText);
+        }
+    }
+    if (checkResult && recordedResult != nullptr && recordedResult[0] != '\0' && atoi(recordedResult) != want.result) {
+        char replayedText[40];
+        sprintf(replayedText, "%d", want.result);
+        Diff(key, recordedResult, replayedText);
+    }
+}
+
 #include "replay_services.h"
 
 int CommandArgs::Count() { return count; }

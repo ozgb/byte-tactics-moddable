@@ -24268,6 +24268,14 @@
       "mode": "int",
       "param": "index"
      }
+    ],
+    "pre": [
+     "OwnCursor own = { 0, 0, 0, nullptr, 0 };",
+     "bool owned = OwnGafRecord(entry);",
+     "if (owned)\n    own = OwnGafInit((const unsigned char*)entry, index);"
+    ],
+    "effect": [
+     "if (owned) {\n    CheckOwnCursor(\"services.InitGafSequence\", player, nullptr, own, false);\n    ApplyOwnCursor(player, own);\n}"
     ]
    },
    {
@@ -24288,7 +24296,15 @@
       ]
      }
     ],
-    "result": "int"
+    "result": "int",
+    "pre": [
+     "OwnCursor own = { 0, 0, 0, nullptr, 0 };",
+     "bool owned = OwnGafRecord(player->src);",
+     "if (owned)\n    own = OwnGafStep(player);"
+    ],
+    "effect": [
+     "if (owned) {\n    CheckOwnCursor(\"services.StepGafSequence\", player, result, own, true);\n    ApplyOwnCursor(player, own);\n    result = own.result != 0 ? \"1\" : \"0\";\n}"
+    ]
    },
    {
     "name": "Load3do",

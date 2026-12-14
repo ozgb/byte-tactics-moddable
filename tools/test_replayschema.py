@@ -1786,6 +1786,17 @@ class Services(unittest.TestCase):
         self.assertIn("va_start(list, fmt);", answers)
         self.assertIn("t.AddString(formatted);", answers)
 
+    def test_a_gaf_cursor_import_runs_on_a_modules_own_table(self):
+        services = {s["name"]: s for s in annotations()["services"]}
+        for name in ("InitGafSequence", "StepGafSequence"):
+            answers = rs.render_service_answers([services[name]])
+            self.assertIn("OwnCursor own = { 0, 0, 0, nullptr, 0 };", answers)
+            self.assertIn("bool owned = OwnGafRecord(", answers)
+            self.assertIn('CheckOwnCursor("services.%s", player,' % name, answers)
+            self.assertIn("ApplyOwnCursor(player, own);", answers)
+        self.assertIn("own = OwnGafInit((const unsigned char*)entry, index);", rs.render_service_answers([services["InitGafSequence"]]))
+        self.assertIn("own = OwnGafStep(player);", rs.render_service_answers([services["StepGafSequence"]]))
+
     def test_a_service_in_a_source_the_replayer_links_is_answered_not_defined(self):
         services = annotations()["services"]
         linked = rs.linked_services(services)

@@ -498,7 +498,7 @@ IMPORT(GetGafSequenceFrameImport)
     const char* cursor = (const char*)GlueLinear(a[0].i32);
     unsigned short index = *(const unsigned short*)cursor;
     unsigned animation = *(const unsigned*)(cursor + 8);
-    if (animation != 0 && LoadNative(animation) != nullptr && index >= *(const unsigned short*)GlueLinear(animation)) {
+    if (animation != 0 && LoadNativeOrOwn(animation) != nullptr && index >= *(const unsigned short*)GlueLinear(animation)) {
         a[0].i32 = 0;
         return nullptr;
     }

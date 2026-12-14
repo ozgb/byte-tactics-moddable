@@ -1608,7 +1608,8 @@ void ImportResultObjectReach(ReplayText& t, unsigned kind, const void* p, unsign
         t.AddChar('.');
         t.Add(name);
         t.AddChar(' ');
-        ReplayFormatObjectField(*f, p, Table(), true, s_field);
+        const void* readAt = ReplayLoadSideKind(kind) && LoadNativeIfRegion((unsigned)(size_t)p) != nullptr ? LoadNativeIfRegion((unsigned)(size_t)p) : p;
+        ReplayFormatObjectField(*f, readAt, Table(), true, s_field);
         const char* close = f->kind == RK_BLOB && s_field.Data()[0] == '[' ? strchr(s_field.Data(), ']') : nullptr;
         if (close == nullptr) {
             t.Add(s_field.Data());

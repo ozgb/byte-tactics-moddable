@@ -39,6 +39,10 @@ void __cdecl LoadDataPassOwn(int on);
 
 void* __cdecl LoadNativeOrOwn(unsigned address);
 
+unsigned __cdecl LoadAddressOrOwn(const void* native);
+
+unsigned __cdecl LoadAddressIfOwn(const void* native);
+
 void* __cdecl LoadNativeIfLoadData(unsigned address);
 
 void* __cdecl LoadNativeIfRegion(unsigned address);

@@ -1741,12 +1741,13 @@ harness,game,call,FreeSummaryBank,1
 harness,game,call,GameHoldrand,4
 harness,game,call,LoadAddress,2
 harness,game,call,LoadAddressIfLoadData,2
+harness,game,call,LoadAddressIfOwn,1
 harness,game,call,LoadDataAttached,2
 harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
 harness,game,call,LoadNativeIfLoadData,9
-harness,game,call,LoadNativeIfRegion,3
+harness,game,call,LoadNativeIfRegion,4
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -4237,7 +4238,8 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,5
+platform,game,call,LoadAddress,4
+platform,game,call,LoadAddressOrOwn,1
 platform,game,call,LoadDataAlloc,1
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1
@@ -4247,8 +4249,8 @@ platform,game,call,LoadDataWriteClassWords,1
 platform,game,call,LoadGetGafFrame,1
 platform,game,call,LoadGetGafSequenceFrame,1
 platform,game,call,LoadInitGafSequence,1
-platform,game,call,LoadNative,2
-platform,game,call,LoadNativeOrOwn,3
+platform,game,call,LoadNative,1
+platform,game,call,LoadNativeOrOwn,4
 platform,game,call,LoadStepGafSequence,1
 platform,game,call,RecordSimEvent,1
 platform,game,call,SchedPassDeliver,1

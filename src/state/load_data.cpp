@@ -554,9 +554,27 @@ void __cdecl LoadDataPassOwn(int on)
 
 void* __cdecl LoadNativeOrOwn(unsigned address)
 {
-    if (s_passOwn && LoadNativeIfRegion(address) != nullptr)
-        return (void*)address;
+    if (s_passOwn) {
+        void* own = LoadNativeIfRegion(address);
+        if (own != nullptr)
+            return own;
+    }
     return LoadNative(address);
+}
+
+unsigned __cdecl LoadAddressOrOwn(const void* native)
+{
+    if (s_passOwn && LoadNativeIfRegion((unsigned)native) != nullptr)
+        return (unsigned)native;
+    return LoadAddress(native);
+}
+
+unsigned __cdecl LoadAddressIfOwn(const void* native)
+{
+    if (s_region == nullptr || (const unsigned char*)native < s_region || (const unsigned char*)native - s_region >= (int)s_size)
+        return 0;
+    unsigned address = s_base + (unsigned)((const unsigned char*)native - s_region);
+    return LoadNativeIfRegion(address) != nullptr ? address : 0;
 }
 
 void* __cdecl LoadNativeIfLoadData(unsigned address)

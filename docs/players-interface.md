@@ -254,7 +254,8 @@ it inside the tick (from `data/rwsets.csv`):
 | `Player` fields | Owner inside the tick |
 |---|---|
 | `energy`, `metal`, their incomes, usages, capacities, totals, wasted amounts and storage bonuses, `shareMetal`, `shareEnergy` | economy (players writes them at set-up and load) |
-| `econ`, `updateTime`, `winLoseTime`, `displayTimer`, `firstIndex`, `lastIndex` | players |
+| `econ`, `updateTime`, `winLoseTime`, `firstIndex`, `lastIndex` | players |
+| `displayTimer` | the engine, once a tick, in the tail after the phases (the in-game step loop, not a slot of players): when the shown player's `displayTimer` is below the tick number it adds 30 to it, and nothing else writes it inside the tick. players only stamps it with the tick number at set-up (`InitPlayerSlot`) and reads or writes it with a saved game (`LoadPlayers`, `SavePlayers`), outside the tick; the view reads it (`docs/view.md`, the readout of incomes and usages refreshes when it changes) |
 | `unitsBegin`, `unitsEnd`, `unitCount`, `unitsCreated`, `kills`, `losses`, `commanderKills`, `commanderLosses`, `rank`, `flags` | units (players writes them at set-up and load, and `rank` and `flags` in its update) |
 | `active`, `type`, `id`, `index`, `info`, `name`, `allied`, `alliedBy`, `alliance`, `shareLos`, `shareVision`, `shareMapping`, `explored`, the keep-alive, lobby and ping fields | the network and the front end, outside the simulation's phases (players writes several at set-up and load) |
 | `ai`, `groups` | ai (players creates and frees the computer player) |

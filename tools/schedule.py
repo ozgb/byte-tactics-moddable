@@ -88,6 +88,8 @@ ROUTE_KIND_ROW = re.compile(r"\{SCHED_(\w+), (\w+), SCHED_(\w+), \w+, ([01])\}")
 SCHED_MODULES = ROOT / "src" / "util" / "engine_services.h"
 SCHED_MODULE = re.compile(r"\bSCHED_(\w+) = (\d+),")
 OUTBOX_ARG = re.compile(r"(?:Publish\w*|EmitFrom)\(\s*SCHED_(\w+)")
+DELIVERY_CALLS = {"SchedPhaseBoundary": "every", "SchedEndTick": "end"}
+DELIVERY_ARG = re.compile(r"\b(?:SchedDeliver|SchedPassDeliver)\(\s*SCHED_(\w+)\s*\)")
 ENGINE = {"presentation", "harness", "network", "files"}
 
 
@@ -453,6 +455,7 @@ class Node:
     own: set = field(default_factory=set)
     access: str = ""
     delivery: bool = False
+    span: int = 0
 
 
 @dataclass
@@ -528,6 +531,7 @@ class Program:
                 self.slots["%s::%s" % m.groups()].add(r["target"])
             else:
                 self.resolved[r["caller"]].append(r["target"])
+        self.source_lines = {path: text.splitlines() for path, text in sources.items()}
         self.marks: dict[str, list[Mark]] = {path: file_marks(text) for path, text in sources.items()}
         self.ends: dict[str, list[int]] = {path: block_ends(blank(text)) for path, text in sources.items()}
         self.phase_slot: dict[str, str] = {}
@@ -708,6 +712,12 @@ class Program:
                     out.append(Node("entry", self.slot_label(slot), callee,
                                     self.hands_back(used, impls, slot in self.methods), fn.name, slot))
                 continue
+            marker = self.delivery_marker(fn, line, target, sub) if kind == "call" else None
+            if marker is not None:
+                out.append(marker)
+                first = len(out)
+                if marker.label not in DELIVERY_CALLS.values():
+                    names = self.queued_handlers(marker.label)
             for name in names:
                 if not self.routes_to(sub, fn.name, name):
                     continue
@@ -731,6 +741,8 @@ class Program:
                                         delivery=name in self.handlers))
                     else:
                         inline(g)
+            if marker is not None:
+                marker.span = len(out) - first
         cut.discard(key)
         if lines is None and not cut and self.visitor_hits == hits:
             self.memo[key] = out
@@ -738,6 +750,24 @@ class Program:
         if own is not None:
             own |= mine
         return out, cut
+
+    def delivery_marker(self, fn: Fn, line: int, name: str, sub: str) -> Node | None:
+        """The step that stands for a delivery of inboxes in the tick's own code: every inbox, the end of the tick, or the
+        inbox of the subsystem the call names. The steps the delivery runs follow it, `span` of them."""
+        if sub != "game":
+            return None
+        if name in DELIVERY_CALLS:
+            return Node("deliver", DELIVERY_CALLS[name], sub)
+        if name in ("SchedDeliver", "SchedPassDeliver"):
+            lines = self.source_lines.get(fn.file, [])
+            found = DELIVERY_ARG.search(lines[line - 1]) if 0 < line <= len(lines) else None
+            if found:
+                return Node("deliver", found.group(1).lower(), sub)
+        return None
+
+    def queued_handlers(self, module: str) -> list[str]:
+        """The handlers of the queued routes to a subsystem, in the order of the route table, each once."""
+        return list(dict.fromkeys(h for _, s, h, sync in self.routes if s == module and not sync))
 
     def visitor_followed(self, fn: Fn, target: str, stack: tuple) -> bool:
         """Whether a call of `fn` reaches the visitor method `target`: one that a walker calls for whatever visitor it is
@@ -1257,20 +1287,36 @@ class Splits:
     @staticmethod
     def listed(steps: list, index: int) -> int:
         """How many steps the part's list shows up to this point."""
-        return len({(n.kind, n.label) for n in steps[:index + 1] if n.kind in ("entry", "effect", "direct")})
+        return len(Splits.items_to(steps, index))
+
+    @staticmethod
+    def items_to(steps: list, index: int) -> dict:
+        """The items of the part's list up to a step (a step a delivery runs counts as the delivery), in order: entry
+        points, draws and sim events, each where it first occurs, and each delivery."""
+        seen: dict = {}
+        for i, n in shown(steps):
+            if i > index:
+                break
+            if n.kind == "deliver":
+                seen.setdefault(("deliver", i), len(seen) + 1)
+            elif n.kind in ("entry", "effect", "direct"):
+                seen.setdefault((n.kind, n.label), len(seen) + 1)
+        return seen
 
     @staticmethod
     def position(steps: list, index: int) -> int:
-        """The number of the step in the part's list as the page shows it: entry points, draws and sim events, each
-        listed where it first occurs (1 up)."""
-        seen: list = []
-        for n in steps[:index + 1]:
-            if n.kind in ("entry", "effect", "direct") and (n.kind, n.label) not in seen:
-                seen.append((n.kind, n.label))
+        """The number of the step in the part's list as the page shows it (1 up); a step a delivery runs has the number of
+        the delivery."""
+        seen = Splits.items_to(steps, index)
+        for i, n in shown(steps):
+            if i >= index:
+                break
+            if n.kind == "deliver" and index <= i + n.span:
+                return seen[("deliver", i)]
         target = steps[index]
         if target.kind not in ("entry", "direct"):
             return 0
-        return seen.index((target.kind, target.label)) + 1
+        return seen[(target.kind, target.label)]
 
 
 CLASSES = ["view read", "query", "intent", "mixed"]
@@ -1283,8 +1329,22 @@ TICK_STEPS = {
     "DrainSimEvents": "the sim-event queue is drained (`docs/sim-events.md`)",
     "UpdateCameraFollow": "presentation: the camera follows the followed unit",
     "UpdateParticles": "presentation: the particles advance",
-    "PacketManager::SendAllQueued": "the queued network packets are sent (network play only)",
+    "PacketManager::SendAllQueued": "the queued network packets are sent (network play, or a test-mode scenario with a "
+                                    "remote slot)",
 }
+TICK_NOTE = """\
+A delivery of inboxes is a step of its own, and the table shows where each runs; Routes gives its rules and the one order
+of the inboxes. **The inbox of S is delivered** delivers that inbox alone, and **every inbox is delivered** delivers all
+of them. Every phase ends with a delivery of every inbox, after its pass (phase 0, when it runs, after the packets
+it applies). Before the pass of phases 2, 3, 6 and 7 the tick delivers only the inbox of the subsystem that owns the pass:
+weapons' before the passes of phases 2 and 3, wind_meteors' before those of phases 6 and 7. No other inbox is delivered
+there, so an effect already published to another inbox waits for the delivery that ends the phase.
+
+In the tail, the delivery of the economy inbox, `economy.UpdateResourceSharing`, the delivery of every inbox after it and
+the sending of the queued packets run only when the game exchanges packets (network play), or in a test-mode run of a
+scenario with a remote slot (`docs/scenario-format.md`, 3.4). The delivery after `economy.UpdateResourceSharing` hands
+its `ECONOMY_EFFECT_SHARE` to players (queued) before the packets are sent. The last step of the tick delivers every
+inbox once more, and no inbox holds an effect when it returns (the reference stops with an error if one does)."""
 TICK_HIDDEN = {"AccumulateProfileTime"}
 LOOPS = {
     ("units.players", 1): "each player, in slot order from 0 to 9; a player is skipped unless it is active, its type is "
@@ -1518,6 +1578,37 @@ def distinct(nodes: list, kinds=("entry", "effect", "direct", "pass")) -> list:
     return list(out.values())
 
 
+DELIVER_TEXT = {
+    "every": "every inbox is delivered (Routes)",
+    "end": "every inbox is delivered, and the tick ends (Routes)",
+}
+
+
+def deliver_text(n: Node) -> str:
+    """What a delivery step says: every inbox, the end of the tick, or the inbox of one subsystem."""
+    return DELIVER_TEXT.get(n.label) or "the inbox of %s is delivered" % n.label
+
+
+def shown(steps: list):
+    """The steps a list shows, with their places among `steps`: a delivery stands for the steps it runs."""
+    i = 0
+    while i < len(steps):
+        yield i, steps[i]
+        i += 1 + (steps[i].span if steps[i].kind == "deliver" else 0)
+
+
+def listing(steps: list, kinds=("entry", "effect", "direct", "pass")) -> list[Node]:
+    """The steps of these kinds that a list shows, each once and in the order they first occur, and every delivery where
+    it occurs."""
+    out: dict[tuple, Node] = {}
+    for i, n in shown(steps):
+        if n.kind == "deliver":
+            out[("deliver", i)] = n
+        elif n.kind in kinds:
+            out.setdefault((n.kind, n.label), n)
+    return list(out.values())
+
+
 def cell(text: str) -> str:
     return str(text).replace("|", "\\|")
 
@@ -1615,12 +1706,14 @@ class Page:
         return "%s, %s the loop%s" % (p.name, part.kind, "s" if loops > 1 else "")
 
     def steps_list(self, nodes: list, caller: str) -> list[str]:
-        items = distinct(nodes)
+        items = listing(nodes)
         if not items:
             return ["None."]
         out = []
         for n in items:
-            if n.kind == "entry":
+            if n.kind == "deliver":
+                out.append("1. " + deliver_text(n))
+            elif n.kind == "entry":
                 classes = {self.effects.classify(m) for m in nodes if m.kind == "entry" and m.label == n.label}
                 out.append("1. %s: %s" % (code(n.label), ", ".join(c for c in CLASSES if c in classes)))
             elif n.kind == "effect":
@@ -1641,7 +1734,10 @@ class Page:
         rows = []
         for number, (phase, steps) in enumerate(self.built["phases"]):
             said = []
-            for n in steps:
+            for _, n in shown(steps):
+                if n.kind == "deliver":
+                    said.append(deliver_text(n))
+                    continue
                 if n.kind == "entry":
                     text = "%s (%s)" % (code(n.label), "the pass below" if self.pass_of(n.label) else "once")
                 elif n.kind == "engine" and n.label in TICK_STEPS:
@@ -1650,7 +1746,7 @@ class Page:
                     continue
                 if text not in said:
                     said.append(text)
-            rows.append([str(number) if phase != "tail" else "after", phase, "; ".join(apply_in_inbox_order(said)) or "nothing"])
+            rows.append([str(number) if phase != "tail" else "after", phase, "; ".join(said) or "nothing"])
         return rows
 
     def pass_of(self, label: str) -> Pass | None:
@@ -1752,29 +1848,31 @@ def inbox_order(modules: str) -> list[str]:
     return [name.lower() for name, _ in sorted(SCHED_MODULE.findall(modules), key=lambda m: int(m[1]))]
 
 
-APPLY_STEP = re.compile(r"^`(\w+)\.Apply` \(once\)$")
-
-
-def apply_in_inbox_order(steps: list[str]) -> list[str]:
-    """`steps` with its `Apply (once)` steps put in the order the scheduler delivers the inboxes, each in the place of one."""
-    order = inbox_order(SCHED_MODULES.read_text())
-    found = [(i, APPLY_STEP.match(t).group(1)) for i, t in enumerate(steps) if APPLY_STEP.match(t)]
-    ranked = sorted((t for t in steps if APPLY_STEP.match(t)),
-                    key=lambda t: order.index(APPLY_STEP.match(t).group(1)))
-    out = list(steps)
-    for (i, _), t in zip(found, ranked):
-        out[i] = t
-    return out
-
-
 def routes_section(source: str, modules: str, events: list[list[str]] | None = None, rules: dict[str, str] | None = None) -> list[str]:
     """The Routes section: the rules of delivery, the notation of the table, and the route table.
     `events` are the rows of data/routes.csv (each route with the event it delivers); without them the table has no event columns."""
     order = inbox_order(modules)
-    inboxes = ("An inbox is delivered in the order it was filled: at the end of each phase and of the tick, the inboxes in "
-               "the order %s, and again from the first while any of them holds an effect (the `Apply (once)` steps of The "
-               "tick); before each step of the subscriber that the lists above show after a delivery to it; and before a "
-               "synchronous delivery to the same subscriber. No inbox holds an effect when the tick ends." % ", ".join(order))
+    inboxes = [
+        "An inbox is delivered in the order it was filled. The inboxes are delivered in one order, and this is the only order "
+        "of inboxes that this page gives: %s." % ", ".join(order),
+        "",
+        "- **Every inbox is delivered:** the inboxes in that order, each in full before the next (an effect added to an inbox "
+        "while it is delivered is delivered then, in the same turn), and again from the first while any of them holds an "
+        "effect. An effect published to an inbox that comes after the one being delivered is delivered in the same round "
+        "through the inboxes; one published to an inbox that comes before it waits for the next round.",
+        "- **The inbox of a subsystem is delivered:** that inbox alone, in full.",
+        "",
+        "Where the tick delivers, and which of the two, is in The tick: a delivery is a step of its own there. A different "
+        "order, or a delivery of one inbox where the table says every inbox, changes which effects have been delivered "
+        "when a handler runs, so a core delivers as the table says, in the order above. Besides the deliveries of The tick, "
+        "an inbox is delivered before each step of the subscriber that the lists above show after a delivery to it, and "
+        "before a synchronous delivery to the same subscriber. No inbox holds an effect when the tick ends: its last step "
+        "delivers every inbox, so an effect published by `economy.UpdateResourceSharing` (`ECONOMY_EFFECT_SHARE`, queued "
+        "to players) is delivered before the queued network packets are sent. Between two ticks, and before the first, a "
+        "publish is delivered at once.",
+    ]
+    inboxes = [line for t in inboxes for line in (textwrap.wrap(t, 117, subsequent_indent="  " if t.startswith("- ") else "")
+                                                  if t else [""])]
     lines = [
         "## Routes", "",
         "Which subsystem receives each effect a subsystem publishes, and when. A subsystem publishes an effect to its own",
@@ -1789,7 +1887,7 @@ def routes_section(source: str, modules: str, events: list[list[str]] | None = N
         "  and is delivered first when a publish finds it full. Published outside the tick (between two ticks, or before",
         "  the first), it is delivered at once, as a synchronous route's is.",
         "",
-    ] + textwrap.wrap(inboxes, 117) + [""]
+    ] + inboxes + [""]
     if events is None:
         return lines + table(["publisher", "kind", "subscriber", "delivery"], route_rows(source)) + [""]
     lines += [
@@ -1885,6 +1983,7 @@ def render(page: Page) -> str:
         "",
     ]
     lines += table(["phase", "name", "what runs, in order"], page.tick_rows())
+    lines += ["", TICK_NOTE.rstrip("\n")]
     lines += ["", "## The load", "", LOAD_INTRO.rstrip("\n"), ""]
     lines += table(["step", "entry point", "what it reads that an earlier step of another subsystem made"],
                    [[str(i), code(n.label), LOAD_STEPS.get(n.label, "")] for i, n in enumerate(page.built["load"] or [], 1)])

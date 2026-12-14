@@ -43,15 +43,28 @@ Phase numbers are the trace's. A phase that calls a pass is described under Pass
 
 | phase | name | what runs, in order |
 |---|---|---|
-| 0 | net | the network packets received since the last tick are applied (network play only: a test-mode run does not run this phase); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once) |
-| 1 | units | `units.UpdateAllUnits` (the pass below); presentation: when auto-follow is on, the followed unit is cycled; `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once) |
-| 2 | projectiles | the sim-event queue is drained (`docs/sim-events.md`); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once); `weapons.UpdateProjectiles` (the pass below) |
-| 3 | explosions | the sim-event queue is drained (`docs/sim-events.md`); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once); `weapons.UpdateExplosions` (the pass below) |
-| 4 | players | the sim-event queue is drained (`docs/sim-events.md`); `players.UpdatePlayers` (the pass below); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once) |
-| 5 | features | the sim-event queue is drained (`docs/sim-events.md`); `features.UpdateFeatures` (the pass below); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once) |
-| 6 | wind | the sim-event queue is drained (`docs/sim-events.md`); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once); `wind_meteors.UpdateWind` (the pass below) |
-| 7 | meteors | the sim-event queue is drained (`docs/sim-events.md`); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once); `wind_meteors.UpdateMeteors` (the pass below) |
-| after | tail | the sim-event queue is drained (`docs/sim-events.md`); presentation: the camera follows the followed unit; presentation: the particles advance; `players.UpdateBlink` (once); `economy.Apply` (once); `units.Apply` (once); `orders.Apply` (once); `players.Apply` (once); `features.Apply` (once); `weapons.Apply` (once); `map.Apply` (once); `wind_meteors.Apply` (once); `targeting.Apply` (once); `ai.Apply` (once); `los_radar.Apply` (once); `scripts.Apply` (once); `movement.Apply` (once); `los_radar.ExpireEyeballs` (once); `economy.UpdateResourceSharing` (once); the queued network packets are sent (network play only) |
+| 0 | net | the network packets received since the last tick are applied (network play only: a test-mode run does not run this phase); every inbox is delivered (Routes) |
+| 1 | units | `units.UpdateAllUnits` (the pass below); presentation: when auto-follow is on, the followed unit is cycled; every inbox is delivered (Routes) |
+| 2 | projectiles | the sim-event queue is drained (`docs/sim-events.md`); the inbox of weapons is delivered; `weapons.UpdateProjectiles` (the pass below); every inbox is delivered (Routes) |
+| 3 | explosions | the sim-event queue is drained (`docs/sim-events.md`); the inbox of weapons is delivered; `weapons.UpdateExplosions` (the pass below); every inbox is delivered (Routes) |
+| 4 | players | the sim-event queue is drained (`docs/sim-events.md`); `players.UpdatePlayers` (the pass below); every inbox is delivered (Routes) |
+| 5 | features | the sim-event queue is drained (`docs/sim-events.md`); `features.UpdateFeatures` (the pass below); every inbox is delivered (Routes) |
+| 6 | wind | the sim-event queue is drained (`docs/sim-events.md`); the inbox of wind_meteors is delivered; `wind_meteors.UpdateWind` (the pass below); every inbox is delivered (Routes) |
+| 7 | meteors | the sim-event queue is drained (`docs/sim-events.md`); the inbox of wind_meteors is delivered; `wind_meteors.UpdateMeteors` (the pass below); every inbox is delivered (Routes) |
+| after | tail | the sim-event queue is drained (`docs/sim-events.md`); presentation: the camera follows the followed unit; presentation: the particles advance; `players.UpdateBlink` (once); the inbox of los_radar is delivered; `los_radar.ExpireEyeballs` (once); the inbox of economy is delivered; `economy.UpdateResourceSharing` (once); every inbox is delivered (Routes); the queued network packets are sent (network play, or a test-mode scenario with a remote slot); every inbox is delivered, and the tick ends (Routes) |
+
+A delivery of inboxes is a step of its own, and the table shows where each runs; Routes gives its rules and the one order
+of the inboxes. **The inbox of S is delivered** delivers that inbox alone, and **every inbox is delivered** delivers all
+of them. Every phase ends with a delivery of every inbox, after its pass (phase 0, when it runs, after the packets
+it applies). Before the pass of phases 2, 3, 6 and 7 the tick delivers only the inbox of the subsystem that owns the pass:
+weapons' before the passes of phases 2 and 3, wind_meteors' before those of phases 6 and 7. No other inbox is delivered
+there, so an effect already published to another inbox waits for the delivery that ends the phase.
+
+In the tail, the delivery of the economy inbox, `economy.UpdateResourceSharing`, the delivery of every inbox after it and
+the sending of the queued packets run only when the game exchanges packets (network play), or in a test-mode run of a
+scenario with a remote slot (`docs/scenario-format.md`, 3.4). The delivery after `economy.UpdateResourceSharing` hands
+its `ECONOMY_EFFECT_SHARE` to players (queued) before the packets are sent. The last step of the tick delivers every
+inbox once more, and no inbox holds an effect when it returns (the reference stops with an error if one does).
 
 ## The load
 
@@ -483,22 +496,12 @@ Each entity:
 The steps of the tick after its last phase:
 
 1. `players.UpdateBlink`: intent
-1. `economy.Apply`: mixed
-1. `units.Apply`: mixed
-1. `players.Apply`: mixed
-1. `features.Apply`: mixed
-1. `map.Apply`: mixed
-1. `weapons.Apply`: mixed
-1. `targeting.Apply`: mixed
-1. `wind_meteors.Apply`: intent
-1. `los_radar.Apply`: mixed
-1. the delivery of a queued effect to a handler of pathfinding
-1. `ai.Apply`: mixed
-1. `orders.Apply`: mixed
-1. `scripts.Apply`: mixed
-1. `movement.Apply`: mixed
+1. the inbox of los_radar is delivered
 1. `los_radar.ExpireEyeballs`: intent
+1. the inbox of economy is delivered
 1. `economy.UpdateResourceSharing`: intent
+1. every inbox is delivered (Routes)
+1. every inbox is delivered, and the tick ends (Routes)
 
 ## Entry points
 
@@ -1615,8 +1618,8 @@ the split lies in.
 
 | writer | reader | place | split | write in | read in | may split inside | matched | rows | across |
 |---|---|---|---|---|---|---|---|---|---|
-| economy | players | tail, its steps | split | `economy.Apply` (step 2) | `units.Apply` (step 3) |  | by subsystem | 1 | 0 |
-| players | los_radar | tail, its steps | split | `players.UpdateBlink` (step 1) | `units.Apply` (step 3) |  | by subsystem | 1 | 1 |
+| economy | players | tail, its steps | split | `economy.Apply` (step 4) | `economy.UpdateResourceSharing` (step 5) |  | by subsystem | 1 | 0 |
+| players | los_radar | tail, its steps | split | `players.UpdateBlink` (step 1) | `los_radar.Apply` (step 2) |  | by subsystem | 1 | 1 |
 
 ## By subsystem
 
@@ -1656,11 +1659,24 @@ row go to no subsystem. What a subscriber does with an effect is stated by its i
   and is delivered first when a publish finds it full. Published outside the tick (between two ticks, or before
   the first), it is delivered at once, as a synchronous route's is.
 
-An inbox is delivered in the order it was filled: at the end of each phase and of the tick, the inboxes in the order
-engine, economy, units, orders, players, features, weapons, map, wind_meteors, targeting, ai, los_radar, pathfinding,
-scripts, movement, and again from the first while any of them holds an effect (the `Apply (once)` steps of The tick);
-before each step of the subscriber that the lists above show after a delivery to it; and before a synchronous
-delivery to the same subscriber. No inbox holds an effect when the tick ends.
+An inbox is delivered in the order it was filled. The inboxes are delivered in one order, and this is the only order
+of inboxes that this page gives: engine, economy, units, orders, players, features, weapons, map, wind_meteors,
+targeting, ai, los_radar, pathfinding, scripts, movement.
+
+- **Every inbox is delivered:** the inboxes in that order, each in full before the next (an effect added to an inbox
+  while it is delivered is delivered then, in the same turn), and again from the first while any of them holds an
+  effect. An effect published to an inbox that comes after the one being delivered is delivered in the same round
+  through the inboxes; one published to an inbox that comes before it waits for the next round.
+- **The inbox of a subsystem is delivered:** that inbox alone, in full.
+
+Where the tick delivers, and which of the two, is in The tick: a delivery is a step of its own there. A different
+order, or a delivery of one inbox where the table says every inbox, changes which effects have been delivered when a
+handler runs, so a core delivers as the table says, in the order above. Besides the deliveries of The tick, an inbox
+is delivered before each step of the subscriber that the lists above show after a delivery to it, and before a
+synchronous delivery to the same subscriber. No inbox holds an effect when the tick ends: its last step delivers
+every inbox, so an effect published by `economy.UpdateResourceSharing` (`ECONOMY_EFFECT_SHARE`, queued to players) is
+delivered before the queued network packets are sent. Between two ticks, and before the first, a publish is delivered
+at once.
 
 **What a delivery hands the subscriber.** A delivery does not hand the subscriber the publisher's effect, unless the
 row says `as published`: it hands it the event the row's `subscriber kind` names, built from the effect by the

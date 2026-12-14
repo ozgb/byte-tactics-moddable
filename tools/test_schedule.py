@@ -337,6 +337,83 @@ class Routes(unittest.TestCase):
         self.assertEqual(routed(units_source=source), ["OnUnits", "OnEconomy"])
 
 
+DELIVER_TICK = """void RunTick() {
+    HarnessBeforeStep();
+    SchedDeliver(SCHED_WEAPONS);
+    g_seams.units->UpdateAll();
+    SchedPhaseBoundary();
+    HarnessPhase(0);
+    HarnessPhase(1);
+    HarnessPhase(2);
+    HarnessPhase(3);
+    HarnessPhase(4);
+    HarnessPhase(5);
+    HarnessPhase(6);
+    HarnessPhase(7);
+    SchedEndTick();
+    HarnessAfterStep();
+}
+"""
+SCHEDULER = """void SchedDeliver(int module) {
+}
+void SchedPhaseBoundary() {
+    SchedPassDeliver(module);
+}
+void SchedPassDeliver(int module) {
+    SchedDeliver(module);
+}
+void SchedEndTick() {
+    SchedPhaseBoundary();
+}
+"""
+
+
+def delivering():
+    """A tick that delivers the inbox of weapons before the units pass, every inbox after it, and ends with the end of the tick."""
+    sched = "src/game/scheduler.cpp"
+    fns = [fn("RunTick", "src/tick.cpp", 1, 16, [(3, "call", "SchedDeliver", False),
+                                                  (4, "indirect_call", seam("UnitsSeam", "UpdateAll"), False),
+                                                  (5, "call", "SchedPhaseBoundary", False),
+                                                  (14, "call", "SchedEndTick", False)]),
+           fn("UpdateAll", "src/units.cpp", 1, 9, [(5, "indirect_call", seam("EconomySeam", "Spend"), False)]),
+           fn("Spend", "src/economy.cpp", 1, 3, items=[("field_write", "Player::energy")]),
+           fn("SchedDeliver", sched, 1, 2), fn("SchedPhaseBoundary", sched, 3, 5, [(4, "call", "SchedPassDeliver", False)]),
+           fn("SchedPassDeliver", sched, 6, 8, [(7, "call", "SchedDeliver", False)]),
+           fn("SchedEndTick", sched, 9, 11, [(10, "call", "SchedPhaseBoundary", False)])]
+    subs = [{"function": f, "file": path, "subsystem": sub} for f, path, sub in (
+        ("RunTick", "src/tick.cpp", "game"), ("UpdateAll", "src/units.cpp", "units"), ("Spend", "src/economy.cpp", "economy"),
+        ("SchedDeliver", sched, "game"), ("SchedPhaseBoundary", sched, "game"), ("SchedPassDeliver", sched, "game"),
+        ("SchedEndTick", sched, "game"))]
+    sources = {"src/tick.cpp": DELIVER_TICK, "src/units.cpp": UNITS, "src/economy.cpp": "\n" * 8, sched: SCHEDULER}
+    return sc.Page(sc.Program(fns, subs, [], SEAMS, NATIVE, sources), [], [])
+
+
+class Deliveries(unittest.TestCase):
+    def test_the_tick_shows_each_delivery_where_it_is_made(self):
+        with fixed():
+            rows = delivering().tick_rows()
+        self.assertEqual(rows[0][2], "the inbox of weapons is delivered; `units.UpdateAll` (the pass below); "
+                                     "every inbox is delivered (Routes)")
+        self.assertEqual(rows[-1][2], "every inbox is delivered, and the tick ends (Routes)")
+
+    def test_a_delivery_stands_for_the_steps_it_runs(self):
+        a, b, c, d = (sc.Node("entry", name, "x") for name in "abcd")
+        steps = [a, sc.Node("deliver", "every", "game", span=2), b, c, d, sc.Node("deliver", "every", "game")]
+        self.assertEqual([i for i, _ in sc.shown(steps)], [0, 1, 4, 5])
+        self.assertEqual([n.label for n in sc.listing(steps)], ["a", "every", "d", "every"])
+        self.assertEqual([sc.Splits.position(steps, i) for i in (0, 2, 3, 4)], [1, 2, 2, 3])
+        self.assertEqual(sc.Splits.listed(steps, 4), 3)
+        self.assertEqual(sc.deliver_text(steps[1]), "every inbox is delivered (Routes)")
+        self.assertEqual(sc.deliver_text(sc.Node("deliver", "wind_meteors", "game")), "the inbox of wind_meteors is delivered")
+
+    def test_the_section_states_one_order(self):
+        text = " ".join("\n".join(sc.routes_section(Routes.SOURCE, Routes.MODULES)).split())
+        self.assertEqual(text.count("engine, economy, units"), 1)
+        self.assertIn("**Every inbox is delivered:**", text)
+        self.assertIn("**The inbox of a subsystem is delivered:**", text)
+        self.assertIn("is delivered before the queued network packets are sent", text)
+
+
 class Problems(unittest.TestCase):
     def test_loops_must_match_the_marks(self):
         with fixed(LOOPS={("units", 1): "x", ("ghost", 1): "y"}):
@@ -728,7 +805,7 @@ class Routes(unittest.TestCase):
     def test_section(self) -> None:
         text = "\n".join(sc.routes_section(self.SOURCE, self.MODULES))
         self.assertIn("| los_radar | `MAP_EFFECT_X` | wind_meteors | synchronous |", text)
-        self.assertIn("the order engine, economy, units,", " ".join(text.split()))
+        self.assertIn("this page gives: engine, economy, units.", " ".join(text.split()))
         self.assertNotIn("Inbox", text.replace("inbox", ""))
         self.assertNotIn("WindOnX", text)
 

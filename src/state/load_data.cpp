@@ -562,19 +562,27 @@ void* __cdecl LoadNativeOrOwn(unsigned address)
     return LoadNative(address);
 }
 
-unsigned __cdecl LoadAddressOrOwn(const void* native)
-{
-    if (s_passOwn && LoadNativeIfRegion((unsigned)native) != nullptr)
-        return (unsigned)native;
-    return LoadAddress(native);
-}
-
 unsigned __cdecl LoadAddressIfOwn(const void* native)
 {
     if (s_region == nullptr || (const unsigned char*)native < s_region || (const unsigned char*)native - s_region >= (int)s_size)
         return 0;
     unsigned address = s_base + (unsigned)((const unsigned char*)native - s_region);
     return LoadNativeIfRegion(address) != nullptr ? address : 0;
+}
+
+unsigned __cdecl LoadOwnBytes(const void* native)
+{
+    unsigned address = LoadAddressIfOwn(native);
+    if (address == 0)
+        return 0;
+    Locked locked;
+    unsigned offset = address - s_base;
+    for (unsigned i = s_allocationCount; i > 0; i--) {
+        const Allocation& a = s_allocations[i - 1];
+        if (offset >= a.offset)
+            return a.size - (offset - a.offset);
+    }
+    return 0;
 }
 
 void* __cdecl LoadNativeIfLoadData(unsigned address)

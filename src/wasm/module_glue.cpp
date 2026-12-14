@@ -501,7 +501,7 @@ IMPORT(GetGafSequenceFrameImport)
         a[0].i32 = 0;
         return nullptr;
     }
-    a[0].i32 = (int)LoadAddressOrOwn(LoadGetGafSequenceFrame(GlueLinear(a[0].i32)));
+    a[0].i32 = (int)LoadAddress(LoadGetGafSequenceFrame(GlueLinear(a[0].i32)));
     return nullptr;
 }
 

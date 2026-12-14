@@ -11,7 +11,7 @@ GafFrame* __stdcall GetGafFrame(FrameTable* table, int index);
 
 unsigned __stdcall LoadGetGafFrame(unsigned table, int index)
 {
-    return LoadAddressOrOwn(GetGafFrame((FrameTable*)LoadNativeOrOwn(table), index));
+    return LoadAddress(GetGafFrame((FrameTable*)LoadNativeOrOwn(table), index));
 }
 
 void* __stdcall LoadGetGafFrameNative(unsigned table, int index)

@@ -2328,11 +2328,16 @@ bool OwnGafRecord(const void* record)
 
 unsigned short OwnGafCount(const unsigned char* record)
 {
+    if (LoadOwnBytes(record) < 0x2c)
+        Fatal(g_file, g_callIndex, "a module's own frame table is shorter than its header", "services");
     return *(const unsigned short*)record;
 }
 
 unsigned short OwnGafDuration(const unsigned char* record, unsigned short index)
 {
+    unsigned end = 0x2cu + (unsigned)index * 8u + 2u;
+    if (LoadOwnBytes(record) < end)
+        Fatal(g_file, g_callIndex, "a module's own frame table is shorter than its frame count", "services");
     return *(const unsigned short*)(record + 0x2c + (size_t)index * 8);
 }
 

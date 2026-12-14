@@ -1296,7 +1296,7 @@ void ApplyInOut(void* dst, const char* name, unsigned kind)
 {
     const char* value = OutExact(name);
     if (value != nullptr && dst != nullptr)
-        ReplayParseValue(kind, value, dst, g_objects, nullptr);
+        ReplayParseValue(kind, value, dst, g_objects, AllocObject);
 }
 
 template <class T> void AddInOutScalar(ReplayText& t, const T* p)

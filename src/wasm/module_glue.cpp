@@ -820,6 +820,17 @@ const char* GlueAddressOf(const char* import, const void* native, int inBlock, u
     return nullptr;
 }
 
+const char* GlueOutRecordPointer(const char* import, void* record, unsigned offset)
+{
+    void** field = (void**)((char*)record + offset);
+    unsigned address;
+    const char* error = GlueAddressOf(import, *field, 1, &address, "pointer");
+    if (error != nullptr)
+        return error;
+    *field = (void*)(size_t)address;
+    return nullptr;
+}
+
 void GlueStop(GlueModule* glue, unsigned slot, const char* what)
 {
     char text[200];

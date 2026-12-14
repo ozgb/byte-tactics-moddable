@@ -56,7 +56,7 @@ economy,EconomyWriteState,src/game/economy.cpp,1,0,0,0,0,0,?EconomyWriteState@@Y
 economy,InitStartingResourcesFromSkirmish,src/game/main_loop.cpp,0,0,0,0,0,0,?InitStartingResourcesFromSkirmish@@YGXXZ,1,
 economy,RequestMetalOn,src/game/economy.cpp,1,0,0,0,0,0,?RequestMetalOn@@YGHPAUEconAccount@@M@Z,0,no-caller
 economy,SetStartingStorageBonusInline,src/game/main_loop.cpp,0,0,0,0,0,0,?SetStartingStorageBonusInline@@YGXPAUPlayer@@HH@Z,1,
-features,*,,55,55,1093,991,454,355,,4,
+features,*,,55,55,1090,988,452,353,,4,
 features,??$copy@PAGPAG@std@@YGPAGPAG00@Z,src/map/features.cpp,0,0,0,0,0,0,??$copy@PAGPAG@std@@YGPAGPAG00@Z,1,
 features,AssignTdfFileVector,src/map/features.cpp,0,0,0,0,0,0,?AssignTdfFileVector@@YGXPAV?$vector@PAVTdfFile@@V?$allocator@PAVTdfFile@@@std@@@std@@PBV12@@Z,1,
 features,ReplaceFeatureWithBurnt,src/map/features.cpp,0,0,0,0,0,0,?ReplaceFeatureWithBurnt@@YGXPAUFeatureSite@@@Z,1,
@@ -125,7 +125,7 @@ files,SquashGetPackType,src/files/sqsh.cpp,0,0,0,0,0,0,?SquashGetPackType@@YGHPA
 files,WriteBufferToFile,src/files/files_api.h,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,WriteBufferToFile,src/files/hpi.cpp,1,0,0,0,0,0,?WriteBufferToFile@@YGHPBDPBXH@Z,0,data
 files,encryptByte,src/files/sqsh.cpp,1,0,0,0,0,0,?encryptByte@@YGIIPAD@Z,0,save-load
-game,*,,467,379,6927,4569,2674,1233,,26,
+game,*,,471,381,6976,4581,2718,1235,,28,
 game,AllocAtLocked,src/state/block.cpp,0,0,0,0,0,0,?AllocAtLocked@?A0x@@YGPAXII@Z,1,
 game,AppendToDebugFile,src/game/main.cpp,0,0,0,0,0,0,?AppendToDebugFile@@YGXPAD@Z,1,
 game,CampaignFileExists,src/game/campaign.cpp,0,0,0,0,0,0,?CampaignFileExists@@YGHPAD@Z,1,
@@ -185,12 +185,15 @@ game,LoadAddressIfLoadData,src/state/load_data.cpp,0,0,0,0,0,0,?LoadAddressIfLoa
 game,LoadCampaignRegistryName,src/game/settings_campaign.cpp,0,0,0,0,0,0,?LoadCampaignRegistryName@@YGXHPAD@Z,1,
 game,LoadCdLists,src/game/game_state.cpp,0,0,0,0,0,0,?LoadCdLists@@YGXXZ,1,
 game,LoadDataAlloc,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataAlloc@@YAII@Z,0,wasm
+game,LoadDataAllocationAt,src/state/load_data.cpp,0,0,0,0,0,0,?LoadDataAllocationAt@@YAHIPAI0@Z,1,
+game,LoadDataAllocationCount,src/state/load_data.cpp,0,0,0,0,0,0,?LoadDataAllocationCount@@YAIXZ,1,
 game,LoadDataAttach,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataAttach@@YAXPAEIIP6GXPBD@Z@Z,0,wasm
 game,LoadDataCopyText,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataCopyText@@YAIPBD@Z,0,wasm
 game,LoadDataFreeText,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataFreeText@@YAXI@Z,0,wasm
 game,LoadDataRegisterBytes,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataRegisterBytes@@YAXPBXI@Z,0,wasm
 game,LoadDataWriteClassWords,src/state/load_data.cpp,1,0,0,0,0,0,?LoadDataWriteClassWords@@YAXPBII@Z,0,wasm
 game,LoadGameScreenHandler,src/game/savegame.cpp,1,0,0,0,0,0,?LoadGameScreenHandler@@YGXPAUGui@@@Z,0,save-load
+game,LoadNativeIfRegion,src/state/load_data.cpp,1,0,0,0,0,0,?LoadNativeIfRegion@@YAPAXI@Z,0,test-only
 game,LosRadarPublishShareMapping,src/game/los_radar_events.h,1,0,0,0,0,0,?LosRadarPublishShareMapping@@YGXHH@Z,0,console
 game,LosRadarPublishShareRadar,src/game/los_radar_events.h,1,0,0,0,0,0,?LosRadarPublishShareRadar@@YGXHH@Z,0,console
 game,MapPointer,src/state/load_data.cpp,1,0,0,0,0,0,?MapPointer@?A0x@@YGII@Z,0,wasm
@@ -214,6 +217,7 @@ game,RelocateModelNode,src/state/load_data.cpp,1,0,0,0,0,0,?RelocateModelNode@?A
 game,RelocateTable,src/state/load_data.cpp,1,0,0,0,0,0,?RelocateTable@?A0x@@YGXPAEABURegistered@?A0x@@@Z,0,wasm
 game,ReportViaException,src/game/main.cpp,1,0,0,0,0,0,?ReportViaException@@YGXPBD@Z,0,error-path
 game,ResetGameSpeed,src/game/game_state.cpp,0,0,0,0,0,0,?ResetGameSpeed@@YGXXZ,1,
+game,ResetToMark,src/state/load_data.cpp,1,0,0,0,0,0,?ResetToMark@?A0x@@YGXXZ,0,wasm
 game,SaveAllMissionsSetting,src/game/settings_campaign.cpp,1,0,0,0,0,0,?SaveAllMissionsSetting@@YGXXZ,0,menu
 game,SaveCampaignRegistryName,src/game/settings_campaign.cpp,0,0,0,0,0,0,?SaveCampaignRegistryName@@YGXHPAD@Z,1,
 game,SaveCdLists,src/game/game_state.cpp,1,0,0,0,0,0,?SaveCdLists@@YGXXZ,0,input
@@ -240,7 +244,7 @@ game,SwitchValue,src/game/match_setup.cpp,1,0,0,0,0,0,?SwitchValue@?A0x@@YG_NPBD
 game,UpdateBattleHoverMode,src/game/game_state.cpp,0,0,0,0,0,0,?UpdateBattleHoverMode@@YGXH@Z,1,
 game,UpdateBattleRoom,src/frontend/multi.cpp,1,0,0,0,0,0,?UpdateBattleRoom@@YGXXZ,0,network
 game,WeaponsPublishRemoteDamage,src/game/weapons_events.h,1,0,0,0,0,0,?WeaponsPublishRemoteDamage@@YGXHPAUUnit@@0HHE@Z,0,network
-los_radar,*,,99,97,2045,1931,1012,809,,22,
+los_radar,*,,99,97,2047,1933,1014,811,,22,
 los_radar,AssignRange,src/map/los_tables.cpp,0,0,0,0,0,0,?AssignRange@@YGXPAUStringValueElem@@00@Z,1,
 los_radar,AssignRangeBack,src/map/los_tables.cpp,0,0,0,0,0,0,?AssignRangeBack@@YGPAUStringValueElem@@PAU1@00@Z,1,
 los_radar,CmdShareMapping,src/game/share_commands.cpp,1,0,0,0,0,0,?CmdShareMapping@@YGHH@Z,0,network
@@ -1099,11 +1103,15 @@ platform,GlueFeaturesFirstFeatureSpot,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?Glue
 platform,GlueFeaturesFreeFeatureFileList,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesFreeFeatureFileList@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesGetCellFeature,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesGetCellFeature@?A0x@@YGGPAUCell@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesGetFootprintCentre@?A0x@@YGXPBUPoint16@@PAUFeature@@PAUVec3@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesInitFeatureAnimPool,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesInitFeatureAnimPool@?A0x@@YGXPAUTntInfo@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesLoadFeatureFileList,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesLoadFeatureFileList@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesLoadFeatureType@?A0x@@YGHPBD@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesNopAfterFeatureEnum,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesNopAfterFeatureEnum@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesPlace,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesPlace@?A0x@@YGHPBUFeaturesPlace@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesPlaceMissionFeatures,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesPlaceMissionFeatures@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesResolveFeatureLinks,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesResolveFeatureLinks@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesScanFeatureCell,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesScanFeatureCell@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesStampFeatureMetal,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesStampFeatureMetal@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedAnimateFeatureType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedAnimateFeatureType@?A0x@@YGXH@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedApply,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedApply@?A0x@@YGHPBUFeaturesEventHeader@@I@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedFeatureTypeCount,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedFeatureTypeCount@?A0x@@YGHXZ,0,wasm: the suite plays the modules as native code
@@ -1113,11 +1121,15 @@ platform,GlueFeaturesTimedFirstFeatureSpot,src/wasm/glue_tables.cpp,1,0,0,0,0,0,
 platform,GlueFeaturesTimedFreeFeatureFileList,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedFreeFeatureFileList@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedGetCellFeature,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedGetCellFeature@?A0x@@YGGPAUCell@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedGetFootprintCentre,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedGetFootprintCentre@?A0x@@YGXPBUPoint16@@PAUFeature@@PAUVec3@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesTimedInitFeatureAnimPool,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedInitFeatureAnimPool@?A0x@@YGXPAUTntInfo@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedLoadFeatureFileList,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedLoadFeatureFileList@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesTimedLoadFeatureType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedLoadFeatureType@?A0x@@YGHPBD@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedNopAfterFeatureEnum,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedNopAfterFeatureEnum@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedPlace,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedPlace@?A0x@@YGHPBUFeaturesPlace@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesTimedPlaceMissionFeatures,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedPlaceMissionFeatures@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedResolveFeatureLinks,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedResolveFeatureLinks@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedScanFeatureCell,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedScanFeatureCell@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
+platform,GlueFeaturesTimedStampFeatureMetal,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedStampFeatureMetal@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedUpdateFeatureSpot,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedUpdateFeatureSpot@?A0x@@YGHH@Z,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesTimedUpdateFeatures,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesTimedUpdateFeatures@?A0x@@YGXXZ,0,wasm: the suite plays the modules as native code
 platform,GlueFeaturesUpdateFeatureSpot,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueFeaturesUpdateFeatureSpot@?A0x@@YGHH@Z,0,wasm: the suite plays the modules as native code
@@ -1129,6 +1141,7 @@ platform,GlueHandleOf,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueHandleOf@@YGIPAX
 platform,GlueImportAiCreatePlayerAI,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportAiCreatePlayerAI@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportAiCreateSquadManager,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportAiCreateSquadManager@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportAiCreateSquads,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportAiCreateSquads@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportAiLoadProfiles,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportAiLoadProfiles@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportAiUpdatePlayerAI,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportAiUpdatePlayerAI@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportAiUpdateSquads,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportAiUpdateSquads@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportEconomyGetEnergyUse,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportEconomyGetEnergyUse@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1156,7 +1169,16 @@ platform,GlueImportFeaturesFindFeatureAtPos,src/wasm/glue_tables.cpp,1,0,0,0,0,0
 platform,GlueImportFeaturesFindOrLoadFeatureType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesFindOrLoadFeatureType@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportFeaturesGetCellFeature,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesGetCellFeature@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportFeaturesGetFootprintCentre,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesGetFootprintCentre@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFeaturesInitFeatureAnimPool,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesInitFeatureAnimPool@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFeaturesLoadFeatureType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesLoadFeatureType@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportFeaturesPlace,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesPlace@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFeaturesPlaceMissionFeatures,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesPlaceMissionFeatures@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFeaturesStampFeatureMetal,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFeaturesStampFeatureMetal@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFilesFindClose,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFilesFindClose@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFilesFindFirst,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFilesFindFirst@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFilesFindNext,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFilesFindNext@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFilesLengthByName,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFilesLengthByName@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportFilesReadAt,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportFilesReadAt@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportLosRadarClampWorldPosToTerrain,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarClampWorldPosToTerrain@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportLosRadarCreateUnitIndex,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarCreateUnitIndex@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportLosRadarGetMapCell,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarGetMapCell@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1172,6 +1194,7 @@ platform,GlueImportLosRadarRefreshUnitIndex,src/wasm/glue_tables.cpp,1,0,0,0,0,0
 platform,GlueImportLosRadarSoundHeardMask,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarSoundHeardMask@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportLosRadarUpdateSensorRadarAndCloak,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarUpdateSensorRadarAndCloak@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportLosRadarUpdateUnitLineOfSight,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportLosRadarUpdateUnitLineOfSight@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportMapAllocateBuckets,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapAllocateBuckets@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMapCanBuildAt,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapCanBuildAt@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMapCanPlaceFootprintAt,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapCanPlaceFootprintAt@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMapCanPlaceUnitFootprint,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapCanPlaceUnitFootprint@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1181,7 +1204,9 @@ platform,GlueImportMapIsPadSlotFree,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueIm
 platform,GlueImportMapPickRandomReclaimableResourcesInRadius,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapPickRandomReclaimableResourcesInRadius@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMapSnapWorldPosToFootprint,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapSnapWorldPosToFootprint@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMapUnitsInRange,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMapUnitsInRange@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportMissionCountMissionFeatures,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMissionCountMissionFeatures@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMissionGetGameType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMissionGetGameType@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportMissionGetMissionFeature,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMissionGetMissionFeature@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMissionGetMissionParams,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMissionGetMissionParams@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMissionGetNameSlot,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMissionGetNameSlot@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportMovementApplyPathEvent,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportMovementApplyPathEvent@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1219,6 +1244,7 @@ platform,GlueImportNetworkSendWeaponFire,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?G
 platform,GlueImportNetworkSendWeaponFireAt,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportNetworkSendWeaponFireAt@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportOrdersGetOrderFlags,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportOrdersGetOrderFlags@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportOrdersGetOrderType,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportOrdersGetOrderType@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
+platform,GlueImportOrdersMissionTypeFromName,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportOrdersMissionTypeFromName@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportOrdersRunOrders,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportOrdersRunOrders@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportOrdersRunSecondaryOrders,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportOrdersRunSecondaryOrders@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
 platform,GlueImportPathfindingCancel,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GlueImportPathfindingCancel@?A0x@@YAPBDPATwasmtime_val_raw@@@Z,0,wasm: the suite plays the modules as native code
@@ -1450,6 +1476,7 @@ platform,GlueOut,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOut@@YGXPAXII@Z,0,was
 platform,GlueOutOfFuel,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutOfFuel@@YGHPAIPAPBD@Z,0,wasm: the suite plays the modules as native code
 platform,GlueOutPointer,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutPointer@@YGXPAUGlueModule@@IPAXI@Z,0,wasm: the suite plays the modules as native code
 platform,GlueOutPtrCell,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutPtrCell@@YGXPAUGlueModule@@IPAPAXIII@Z,0,wasm: the suite plays the modules as native code
+platform,GlueOutRecordPointer,src/wasm/module_glue.cpp,1,0,0,0,0,0,?GlueOutRecordPointer@@YGPBDPBDPAXI@Z,0,wasm: the suite plays the modules as native code
 platform,GluePathfindingCancel,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingCancel@?A0x@@YGXI@Z,0,wasm: the suite plays the modules as native code
 platform,GluePathfindingCellsChanged,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingCellsChanged@?A0x@@YGXHHHHIH@Z,0,wasm: the suite plays the modules as native code
 platform,GluePathfindingInit,src/wasm/glue_tables.cpp,1,0,0,0,0,0,?GluePathfindingInit@?A0x@@YGXPBUPathMapInfo@@PAXI@Z,0,wasm: the suite plays the modules as native code
@@ -2651,7 +2678,7 @@ scripts,UnitScript::IsCarryingUnit,src/scripts/unit_script.cpp,1,0,0,0,0,0,?IsCa
 scripts,UnitScript::PlaySoundNoop,src/scripts/unit_script.cpp,1,0,0,0,0,0,?PlaySoundNoop@UnitScript@@UAEXH@Z,0,unused-opcode
 scripts,WriteChannel,src/scripts/scripts_state.cpp,1,0,0,0,0,0,?WriteChannel@@YGXPBUStateWriter@@PBUChannel@@H@Z,0,test-only
 scripts,WriteScript,src/scripts/scripts_state.cpp,1,0,0,0,0,0,?WriteScript@@YGXPBUStateWriter@@PAVCobScript@@@Z,0,test-only
-seams,*,,234,225,1860,1790,304,183,,0,
+seams,*,,234,225,1861,1791,304,183,,0,
 seams,AdvanceMissionNative,src/seams/native.cpp,1,0,0,0,0,0,?AdvanceMissionNative@@YGHXZ,0,
 seams,ComputeMapChecksumNative,src/seams/native.cpp,1,0,0,0,0,0,?ComputeMapChecksumNative@@YGHXZ,0,
 seams,GetTerrainLengthNative,src/seams/native.cpp,1,0,0,0,0,0,?GetTerrainLengthNative@@YGHXZ,0,
@@ -2774,7 +2801,7 @@ state,Ref::operator?D,interfaces/ref.h,1,0,0,0,0,0,??D?$Ref@UPlayerInfo@@@@QBEAA
 state,RefOutsideBlock,interfaces/ref.h,1,0,0,0,0,0,?RefOutsideBlock@@YGXPBD@Z,0,error-path
 targeting,*,,21,21,236,227,110,87,,1,
 targeting,IsTargetingUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?IsTargetingUnit@@YGHPAUUnit@@0@Z,1,
-units,*,,122,117,3035,2735,1266,936,,28,
+units,*,,124,119,3066,2766,1274,941,,28,
 units,ChebyshevDistance,src/units/unit_script_calls.cpp,0,0,0,0,0,0,?ChebyshevDistance@@YGHUPoint16@@0@Z,1,
 units,CheckDownloadableFlags,src/units/unit_types.cpp,0,0,0,0,0,0,?CheckDownloadableFlags@@YGXXZ,1,
 units,ClampPointToSegment,src/units/unit_script_calls.cpp,0,0,0,0,0,0,?ClampPointToSegment@@YGXPAUPoint16@@U1@1@Z,1,
@@ -2808,7 +2835,7 @@ units,UnitRef::Get,src/units/unit_ref.h,0,0,0,0,0,0,?Get@UnitRef@@QAEPAUUnit@@XZ
 units,UnitRef::LinkToUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?LinkToUnit@UnitRef@@QAEXPAUUnit@@@Z,1,
 units,UnitRef::UnlinkFromUnit,src/units/unit_targets.cpp,0,0,0,0,0,0,?UnlinkFromUnit@UnitRef@@QAEXXZ,1,
 units,WriteUnitState,src/units/unit_position.cpp,1,0,0,0,0,0,?WriteUnitState@@YGXPAVBitWriter@@PAUUnit@@@Z,0,network
-weapons,*,,117,107,2672,2461,1164,899,,19,
+weapons,*,,120,110,2721,2510,1184,914,,19,
 weapons,??$WeaponsHeaderOf@URockUnitView@@@@YG?AUWeaponsEventHeader@@HPAURockUnitView@@@Z,src/game/weapons_events.h,0,0,0,0,0,0,??$WeaponsHeaderOf@URockUnitView@@@@YG?AUWeaponsEventHeader@@HPAURockUnitView@@@Z,1,
 weapons,??$WeaponsPublishStartScriptWithArgs@URockUnitView@@@@YGXPAURockUnitView@@HIHHHHHH@Z,src/game/weapons_events.h,0,0,0,0,0,0,??$WeaponsPublishStartScriptWithArgs@URockUnitView@@@@YGXPAURockUnitView@@HIHHHHHH@Z,1,
 weapons,??8@YG_NABVStringRef@@0@Z,src/weapons/weapon_types.cpp,1,0,0,0,0,0,??8@YG_NABVStringRef@@0@Z,0,unset-case

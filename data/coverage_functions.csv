@@ -417,7 +417,7 @@ game,LoadThreadMain,src/game/game_load.cpp,?LoadThreadMain@@YAXPAX@Z,7,7,0,0,,
 game,LoadingScreenFrame,src/game/game_load.cpp,?LoadingScreenFrame@@YGXXZ,188,91,74,31,15-16 28-29 34-43 73-74 89-97 117-188,14:16:true 27:16:true 33:13:true 33:42:true 69:64:true 72:13:true 81:13:false 84:9:false 88:13:true 88:56:true 107:13:false 116:17:false 116:17:true 117:13:false 117:13:true 118:17:false 118:17:true 118:84:false 118:84:true 120:17:false 120:17:true 125:9:false 125:9:true 126:13:false 126:13:true 132:9:false 132:9:true 137:9:false 137:9:true 140:13:false 140:13:true 142:25:false 142:25:true 143:21:false 143:21:true 150:13:false 150:13:true 155:17:false 155:17:true 155:48:false 155:48:true 180:13:false 180:13:true
 game,UpdateCursorWorldPos,src/game/game_load.cpp,?UpdateCursorWorldPos@@YGXPAUCursorMoveEvent@@@Z,27,27,14,13,,7:56:false
 game,Force640x480Surfaces,src/game/game_state.cpp,?Force640x480Surfaces@@YGXXZ,15,5,4,2,4-13,3:9:true 3:38:true
-game,InitGame,src/game/game_state.cpp,?InitGame@@YGXXZ,93,90,8,4,17-19,16:9:true 48:9:false 88:9:true 90:14:true
+game,InitGame,src/game/game_state.cpp,?InitGame@@YGXXZ,94,91,8,4,17-19,16:9:true 49:9:false 89:9:true 91:14:true
 game,LoadBattleAssets,src/game/game_state.cpp,?LoadBattleAssets@@YGXXZ,100,100,16,12,,76:26:true 77:12:true 78:12:true 79:12:true
 game,ReopenCdAudio,src/game/game_state.cpp,?ReopenCdAudio@@YGXXZ,51,30,20,5,16-21 28 34-47,14:12:false 15:13:true 18:17:false 18:17:true 26:29:true 33:9:true 34:13:false 34:13:true 35:17:false 35:17:true 40:16:false 40:16:true 48:9:true 48:44:false 48:44:true
 game,SetCursorMode,src/game/game_state.cpp,?SetCursorMode@@YGXH@Z,6,6,2,2,,
@@ -639,8 +639,10 @@ game,Grow,src/state/load_data.cpp,?Grow@?A0x@@YGXPAPAXPAIII@Z,10,10,6,5,,5:9:tru
 game,LoadAddress,src/state/load_data.cpp,?LoadAddress@@YAIPBX@Z,12,4,6,1,4-11,1:9:false 3:9:false 3:9:true 7:9:false 7:9:true
 game,LoadDataAttached,src/state/load_data.cpp,?LoadDataAttached@@YAHXZ,3,3,0,0,,
 game,LoadDataBegin,src/state/load_data.cpp,?LoadDataBegin@@YAXXZ,4,4,0,0,,
+game,LoadDataBeginMatch,src/state/load_data.cpp,?LoadDataBeginMatch@@YAXXZ,6,6,6,1,,2:9:true 2:32:false 2:32:true 2:44:false 2:44:true
 game,LoadDataCheck,src/state/load_data.cpp,?LoadDataCheck@@YAXI@Z,21,4,22,1,4-20,1:9:false 4:20:false 4:20:true 4:44:false 4:44:true 5:26:false 5:26:true 5:47:false 5:47:true 7:13:false 7:13:true 7:23:false 7:23:true 10:26:false 10:26:true 10:53:false 10:53:true 12:13:false 12:13:true 15:9:false 15:9:true
 game,LoadDataEnd,src/state/load_data.cpp,?LoadDataEnd@@YAXXZ,11,8,8,3,8-10,2:9:true 5:9:true 5:28:false 7:26:false 7:26:true
+game,LoadDataMark,src/state/load_data.cpp,?LoadDataMark@@YAXXZ,7,5,4,1,5-6,2:9:false 2:32:false 2:32:true
 game,LoadDataRegister,src/state/load_data.cpp,?LoadDataRegister@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataRegisterCob,src/state/load_data.cpp,?LoadDataRegisterCob@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataRegisterFrame,src/state/load_data.cpp,?LoadDataRegisterFrame@@YAXPBXI@Z,3,3,0,0,,
@@ -648,7 +650,7 @@ game,LoadDataRegisterModel,src/state/load_data.cpp,?LoadDataRegisterModel@@YAXPB
 game,LoadDataRegisterTable,src/state/load_data.cpp,?LoadDataRegisterTable@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataStepFaces,src/state/load_data.cpp,?LoadDataStepFaces@@YAXXZ,25,4,20,1,4-24,1:9:false 1:32:false 1:32:true 5:26:false 5:26:true 10:13:false 10:13:true 14:13:false 14:13:true 14:76:false 14:76:true 18:21:false 18:21:true 18:45:false 18:45:true 19:13:false 19:13:true 19:24:false 19:24:true
 game,LoadDataStoreByte,src/state/load_data.cpp,?LoadDataStoreByte@@YAXPAEE@Z,13,5,6,1,5-12,2:9:false 6:9:false 6:9:true 6:31:false 6:31:true
-game,LoadDataUnregister,src/state/load_data.cpp,?LoadDataUnregister@@YAXPBX@Z,24,10,16,4,7-20,3:31:true 6:9:true 8:30:false 8:30:true 9:17:false 9:17:true 13:16:false 13:16:true 13:37:false 13:37:true 17:17:false 17:17:true
+game,LoadDataUnregister,src/state/load_data.cpp,?LoadDataUnregister@@YAXPBX@Z,24,10,20,4,7-20,3:31:true 6:9:true 8:30:false 8:30:true 9:17:false 9:17:true 13:16:false 13:16:true 13:37:false 13:37:true 17:17:false 17:17:true 18:26:false 18:26:true 18:38:false 18:38:true
 game,LoadNative,src/state/load_data.cpp,?LoadNative@@YAPAXI@Z,9,5,6,1,4-7,1:9:false 1:32:false 1:32:true 5:9:false 5:9:true
 game,LoadNativeIfLoadData,src/state/load_data.cpp,?LoadNativeIfLoadData@@YAPAXI@Z,7,5,6,1,4-5,1:9:false 1:32:false 1:32:true 5:12:false 5:12:true
 game,Locked::Locked,src/state/load_data.cpp,??0Locked@?A0x@@QAE@XZ,5,5,2,2,,

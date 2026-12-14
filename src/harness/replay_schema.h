@@ -6125,7 +6125,7 @@ static const unsigned short kReplayUnitsAllocateUnitMemoryObjWrites[] = { 2, 3, 
 static const unsigned short kReplayUnitsLoadUnitTypesAllOf[] = { ROK_UNITDEF, ROK_MOVEMENTCLASS };
 static const unsigned char kReplayUnitsLoadUnitTypesReads[] = { 1, 43 };
 static const unsigned char kReplayUnitsLoadUnitTypesWrites[] = { 1, 2, 3, 43 };
-static const unsigned short kReplayUnitsLoadUnitTypesObjReads[] = { 130, 139, 140, 142, 146, 149, 150, 152, 156, 161, 162, 163, 165, 167, 168, 171, 176, 177, 178, 179, 180, 182, 190, 191, 193, 203, 211, 212, 312, 345, 346, 347, 348, 349, 350, 351, 352, 353 };
+static const unsigned short kReplayUnitsLoadUnitTypesObjReads[] = { 130, 139, 140, 142, 146, 149, 150, 152, 156, 161, 162, 163, 165, 167, 168, 169, 171, 174, 176, 177, 178, 179, 180, 182, 190, 191, 193, 203, 204, 211, 212, 312, 345, 346, 347, 348, 349, 350, 351, 352, 353 };
 static const unsigned short kReplayUnitsLoadUnitTypesObjWrites[] = { 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 210, 211, 212, 213, 214, 215, 312, 345, 346, 347, 348, 349, 350, 351, 352, 353 };
 static const unsigned short kReplayUnitsLoadDownloadMenusAllOf[] = { ROK_UNITDEF, ROK_BUILDMENUPAGE };
 static const unsigned char kReplayUnitsLoadDownloadMenusReads[] = { 0, 43 };
@@ -6482,7 +6482,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "Apply", SUB_UNITS, kReplayUnitsApplyReads, 12, kReplayUnitsApplyWrites, 4, kReplayUnitsApplyObjReads, 97, kReplayUnitsApplyObjWrites, 52, kReplayUnitsApplyAllOf, 3, nullptr, 0, 0 },
     { "UpdateAllUnits", SUB_UNITS, kReplayUnitsUpdateAllUnitsReads, 17, kReplayUnitsUpdateAllUnitsWrites, 5, kReplayUnitsUpdateAllUnitsObjReads, 99, kReplayUnitsUpdateAllUnitsObjWrites, 52, kReplayUnitsUpdateAllUnitsAllOf, 3, nullptr, 0, 0 },
     { "AllocateUnitMemory", SUB_UNITS, kReplayUnitsAllocateUnitMemoryReads, 2, kReplayUnitsAllocateUnitMemoryWrites, 3, kReplayUnitsAllocateUnitMemoryObjReads, 4, kReplayUnitsAllocateUnitMemoryObjWrites, 9, kReplayUnitsAllocateUnitMemoryAllOf, 2, nullptr, 0, 1 },
-    { "LoadUnitTypes", SUB_UNITS, kReplayUnitsLoadUnitTypesReads, 2, kReplayUnitsLoadUnitTypesWrites, 4, kReplayUnitsLoadUnitTypesObjReads, 38, kReplayUnitsLoadUnitTypesObjWrites, 100, kReplayUnitsLoadUnitTypesAllOf, 2, nullptr, 0, 1 },
+    { "LoadUnitTypes", SUB_UNITS, kReplayUnitsLoadUnitTypesReads, 2, kReplayUnitsLoadUnitTypesWrites, 4, kReplayUnitsLoadUnitTypesObjReads, 41, kReplayUnitsLoadUnitTypesObjWrites, 100, kReplayUnitsLoadUnitTypesAllOf, 2, nullptr, 0, 1 },
     { "LoadDownloadMenus", SUB_UNITS, kReplayUnitsLoadDownloadMenusReads, 2, kReplayUnitsLoadDownloadMenusWrites, 1, kReplayUnitsLoadDownloadMenusObjReads, 10, kReplayUnitsLoadDownloadMenusObjWrites, 10, kReplayUnitsLoadDownloadMenusAllOf, 2, nullptr, 0, 1 },
     { "InitUnitCategories", SUB_UNITS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 1 },
     { "KillUnit", SUB_UNITS, kReplayUnitsKillUnitReads, 6, nullptr, 0, kReplayUnitsKillUnitObjReads, 57, kReplayUnitsKillUnitObjWrites, 22, kReplayUnitsKillUnitAllOf, 2, nullptr, 0, 0 },

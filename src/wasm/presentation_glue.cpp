@@ -1411,11 +1411,12 @@ PhFeed* PresentationModuleFeedOpen(const char* file, const PhHeader* header, con
         return nullptr;
     }
     fclose(in);
+    GlueSetImportTake(PresentationGlueTakeImport);
     for (unsigned i = 0; i < kImportCount; i++) {
-        const GlueImport* shared = GlueDefinedImport(kImports[i].module, kImports[i].name);
+        const char* shared = wl_import_signature(loader, kImports[i].module, kImports[i].name);
         if (shared != nullptr) {
-            if (strcmp(shared->signature, kImports[i].signature) != 0) {
-                sprintf(text, "%s: import %s.%s is defined with another signature", kName, shared->module, shared->name);
+            if (strcmp(shared, kImports[i].signature) != 0) {
+                sprintf(text, "%s: import %s.%s is defined with another signature", kName, kImports[i].module, kImports[i].name);
                 ModulesFatal(text);
             }
             continue;

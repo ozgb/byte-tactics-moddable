@@ -86,7 +86,8 @@ const char* GlueManifestDigest();
 const GlueEffectHook* GlueEffectHooks(unsigned* count);
 
 const GlueImport* GlueServiceImport(const char* name);
-const GlueImport* GlueDefinedImport(const char* module, const char* name);
+typedef int (__stdcall* GlueImportTakeFn)(const char* module, const char* name, wasmtime_val_raw_t* a, const char** error);
+void __stdcall GlueSetImportTake(GlueImportTakeFn take);
 GlueModule* __stdcall GlueFind(const char* name);
 int __stdcall GlueInstall(wl_loader* loader, int timing);
 int __stdcall GlueBind(GlueModule* glue, wl_loader* loader, wl_module* module, unsigned fuelBudget);

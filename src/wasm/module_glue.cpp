@@ -23,7 +23,6 @@
 #include "../../interfaces/rand_stream.h"
 #include "modules.h"
 #include "module_glue.h"
-#include "presentation_glue.h"
 
 namespace {
 
@@ -61,6 +60,7 @@ unsigned s_importThread;
 int s_fatalPending;
 char s_fatalText[700];
 GlueModule* s_active;
+GlueImportTakeFn s_importTake;
 unsigned s_scratchUsed;
 int s_timing;
 
@@ -643,7 +643,7 @@ const char* __cdecl GuardedImport(void* user, wasmtime_val_raw_t* a)
     unsigned index = (unsigned)(size_t)user;
     const GlueImport* def = ImportAt(index);
     const char* presentationError;
-    if (s_active == nullptr && PresentationGlueTakeImport(def->module, def->name, a, &presentationError))
+    if (s_importTake != nullptr && s_active == nullptr && s_importTake(def->module, def->name, a, &presentationError))
         return presentationError;
     if (!s_timing)
         return RunImport(def, a);
@@ -1075,14 +1075,9 @@ const GlueImport* GlueServiceImport(const char* name)
     return nullptr;
 }
 
-const GlueImport* GlueDefinedImport(const char* module, const char* name)
+void __stdcall GlueSetImportTake(GlueImportTakeFn take)
 {
-    for (unsigned i = 0; i < ImportCount(); i++) {
-        const GlueImport* def = ImportAt(i);
-        if (strcmp(def->module, module) == 0 && strcmp(def->name, name) == 0)
-            return def;
-    }
-    return nullptr;
+    s_importTake = take;
 }
 
 GlueModule* __stdcall GlueFind(const char* name)

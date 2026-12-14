@@ -391,6 +391,11 @@ class Hosted(unittest.TestCase):
 
 
 class Fixtures(unittest.TestCase):
+    def test_the_game_glue_names_nothing_of_the_presentation_glue(self):
+        glue = (gate.ROOT / "src" / "wasm" / "module_glue.cpp").read_text()
+        self.assertNotIn("presentation_glue", glue)
+        self.assertNotIn("PresentationGlue", glue)
+
     def test_every_refusal_has_a_fixture(self):
         for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "free_then_same_name", "long_surface_name_twice",

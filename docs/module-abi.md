@@ -759,6 +759,12 @@ signature. The game manifest's module imports `weapons.FindWeaponByName`. The ho
 | --- | --- | --- |
 | `weapons.FindWeaponByName` | `[linear] -> block` | finds a weapon definition by its TDF name (a NUL-terminated string); returns its address in the block, or 0 |
 
+**An import's text result.** An import whose `linear` result is text (`mission.GetNameSlot`: the name in a slot of the match setup, a NUL-terminated string)
+returns an address in module memory, or 0 for no text, and the host refuses an address outside the memory (section 13). The text is valid until the calling slot
+returns: a module reads it in place during that slot, and copies what it keeps, since the next call of the slot, or another import's answer, may put something else
+at the address. A module never keeps the address from one slot call to the next, and never writes through it. A replay answers such an import from its recording
+with the text in module memory in the same way (`docs/replay-format.md`, "Against the WASM module").
+
 ### 9.3 Engine services
 
 The `services` group is the engine functions a module may import, and `interfaces/services.h` declares exactly those,
@@ -1150,7 +1156,7 @@ Every error or trap ends the game, in this version. There is no recovery and no 
   written to the error output, then an abort. Unlike the errors above, it writes no log line and shows no dialog, and the
   exit is the abort's, not 2. A module's `SimAlloc` or `SimRealloc` of such a size ends the process this way, without a
   trap (section 9.3).
-- **An import's refusal** is a trap whose text begins `import <name>: ` and names the cause:
+- **An import's refusal** is a trap whose text begins `import <name>: ` (an interface's import is named `<group>.<Name>`, a service by its bare name; when the engine adds a backtrace the refusal is the cause, on the line after its `Caused by:`) and names the cause:
   `pointer argument <n> is outside the module memory`, `the buffer size is below 1`,
   `the buffer runs past the module memory`, `a string runs past the module memory` (a string argument of `FatalError`,
   `BuildDataPath` or a `TdfFile`, `TdfRecord` or `HapiBank` service has no 0 before the memory's end), `a string is longer than 65536 bytes`,
@@ -1311,7 +1317,7 @@ The recordings route names the replay rules it judged under in `rules`:
 | `message` | with `refused`: with `check-module` the problems it found, with `load` a fixed sentence for the `reason` and `class`; no `scenarios` or `recordings` |
 | `scenarios` | `not_judged` with `recordings`; otherwise by scenario name: `status` (the end-of-tick state) and, for `differs`, `tick`, `phase`, `field` and `value`; `digest` and `view`: `status` `equal`, `differs` with the first `tick` whose digest (or view) differs, or `not_judged`; an `other_checks` entry (`failed`) when every scenario is equal and another check of the run failed, with `reason` `block-pointer` when it was the block pointer check: a fault of the harness's scan of the shared state block, not of the module |
 | `recordings` | by the recording's path below `tests/replay/` without `.txt` (`<subsystem>/<recording>`, or `<subsystem>/long/<recording>`): `status` and, for `differs`, `line`, `tick`, `phase` (the slot), `kind`, `field` and `value`; with `recordings`, `call` (the replayer's call index) in place of `line` and `kind`, and `field` is the replayer's key (a field, `import <n> <name>` or `query <name>`) |
-| `reason`, `class` | in a scenario or recording whose `status` is `failed`: why it did not run to its end, below; at the top level with `refused` and `load`: the refusal's |
+| `reason`, `class`, `import` | in a scenario or recording whose `status` is `failed`: why it did not run to its end, below (`import` only with a `module-trap` of class `import`); at the top level with `refused` and `load`: the refusal's `reason` and `class` |
 
 A `status` is `equal`, `differs`, `failed` (the scenario did not run to its end) or `not_judged` (the run stopped at the first
 divergence before this scenario was reported). Only the first divergence of a run carries `phase`, `field` and `value` for a
@@ -1335,7 +1341,7 @@ no source name) is in the result.
 | `host-replayer` | the host's | wine found no `replay_native_test.exe` |
 | `host-timeout` | usually the host's (a module that stalls in native code also times out) | the run did not end in its time: the replayer's hour, or a scenario's timeout |
 | `module-load` | the module's | the loader refused the module (section 5.2); `class` is `compile`, `instantiate`, `export` or `major` (an interface-major refusal, section 10), the classes of `docs/core-gate.md`, "loader and fuel" |
-| `module-trap` | the module's | the module trapped or was stopped (section 13); `class` is `unreachable`, `memory_access`, `divide`, `table`, `stack` or `trap` (any other engine trap) for an engine trap, `out_of_fuel`, `import` (an import's refusal), `glue` (a glue error or a full handle table) or `fatal` (the module called `FatalError`) |
+| `module-trap` | the module's | the module trapped or was stopped (section 13); `class` is `unreachable`, `memory_access`, `divide`, `table`, `stack` or `trap` (any other engine trap) for an engine trap, `out_of_fuel`, `import` (an import's refusal, with an `import` field: below), `glue` (a glue error or a full handle table) or `fatal` (the module called `FatalError`) |
 | `unknown` | either | anything else: a crash of the process, a stop of the replayer that is none of the above, or a run that ended without a verdict |
 
 Only `module-load` and `module-trap` have a `class`. A module that traps on a recording gets `failed` with `reason:
@@ -1343,9 +1349,15 @@ module-trap` and the trap's `class`. The class of an engine trap is read from th
 which comes after the backtrace; the loader keeps the first 400 characters of the message, so when a long backtrace cuts the
 cause off the class is `trap`, never a guess from the frames.
 
+A trap whose cause is an import's refusal has class `import` and an `import` field, the name of the import (`group.Name`, or the
+bare name of a service). The refusal is the cause when it is the line after the engine's last `Caused by:` (a trap in a slot, after
+its backtrace), and the whole text when the text begins with it. The field is kept only when the name is one of the manifest's
+import names, so it is a closed set and never text of the run; a refusal of another name has class `import` and no field. A name in
+a line of the backtrace is never read.
+
 On the scenario route the reason comes from the first line of the game's stop message (section 13), the one line
 `tools/reference.py` quotes for a run that ended early, or from the last lines of a run that failed to start. That line names
-`out_of_fuel`, `import` and `glue`, but an engine trap's cause is on a later line, so its class there is `trap`, and a run whose
+`out_of_fuel`, `import` and `glue`, but an engine trap's cause is on a later line, so its class there is `trap` with no `import` field, and a run whose
 quoted lines hold no stop message is `unknown`. The recordings route gives the full class.
 
 **What a refusal says.** A refusal at `load` crosses as its `reason` (`module-load` or `module-trap`), its `class` and a

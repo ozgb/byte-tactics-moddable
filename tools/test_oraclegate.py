@@ -363,6 +363,7 @@ class ReplayReport(unittest.TestCase):
 BANNER = "replaying against the WASM module Z:\\out\\runtime\\wind_meteors.wasm\n"
 STOP = "FAIL: Z:\\out\\runtime\\wind_meteors.wasm: "
 BACKTRACE = f"error while executing at wasm backtrace:\n    0:  0x1a2b - stack_{REPLAY_SECRET}\n\nCaused by:\n    wasm trap: "
+BACKTRACE_OF_IMPORT = "error while executing at wasm backtrace:\n    0:   0x292b - los_radar.wasm!LoadTntMap\nCaused by:\n"
 REASONS = {
     "host-runtime, kernel32": ("wine: could not load kernel32.dll, status c0000135\n", 1, {"reason": "host-runtime"}),
     "host-runtime, the DLL": (BANNER + STOP + "cannot load Z:\\out\\runtime\\wasmtime_host.dll\n", 2, {"reason": "host-runtime"}),
@@ -382,9 +383,21 @@ REASONS = {
     "module-trap, other": (BANNER + STOP + "wind_meteors trapped: " + BACKTRACE + "something new\n", 2, {"reason": "module-trap", "class": "trap"}),
     "module-trap, fuel": (BANNER + STOP + "wind_meteors ran out of fuel: it burned more than its fuel_budget of 9 in one tick\n", 2,
                           {"reason": "module-trap", "class": "out_of_fuel"}),
-    "module-trap, import": (BANNER + STOP + "import SimFree: the pointer is outside the sim block\n", 2, {"reason": "module-trap", "class": "import"}),
+    "module-trap, import": (BANNER + STOP + "import SimFree: the pointer is outside the sim block\n", 2,
+                           {"reason": "module-trap", "class": "import", "import": "SimFree"}),
     "module-trap, trapped import": (BANNER + STOP + "wind_meteors trapped: import Emit: the kind is not in the module's publishes table\n", 2,
-                                    {"reason": "module-trap", "class": "import"}),
+                                    {"reason": "module-trap", "class": "import", "import": "Emit"}),
+    "module-trap, an import's glue error behind a backtrace": (BANNER + STOP + "los_radar trapped: " + BACKTRACE_OF_IMPORT +
+                                                               "    import mission.GetNameSlot: returned a pointer outside the module memory\n", 2,
+                                                               {"reason": "module-trap", "class": "import", "import": "mission.GetNameSlot"}),
+    "module-trap, a numbered cause chain": (BANNER + STOP + "los_radar trapped: " + BACKTRACE_OF_IMPORT +
+                                            "    0: import files.ReadAt: the buffer is outside the memory\n    1: more\n", 2,
+                                            {"reason": "module-trap", "class": "import", "import": "files.ReadAt"}),
+    "module-trap, an import the manifest does not name": (BANNER + STOP + "los_radar trapped: " + BACKTRACE_OF_IMPORT +
+                                                          f"    import mission.{REPLAY_SECRET}: refused\n", 2, {"reason": "module-trap", "class": "import"}),
+    "module-trap, an import named before the cause": (BANNER + STOP + "los_radar trapped: error while executing at wasm backtrace:\n"
+                                                      "    0:  0x1a2b - import mission.GetNameSlot: x\n\nCaused by:\n    wasm trap: unreachable\n", 2,
+                                                      {"reason": "module-trap", "class": "unreachable"}),
     "module-trap, glue": (BANNER + STOP + "slot UpdateWind: the argument does not fit the scratch area\n", 2, {"reason": "module-trap", "class": "glue"}),
     "module-trap, handles": (BANNER + STOP + "wind_meteors: the handle table is full\n", 2, {"reason": "module-trap", "class": "glue"}),
     "module-trap, fatal": (BANNER + "wind_meteors: wl_call returned with a fatal pending\n" + STOP + f"{REPLAY_SECRET} is not a weapon\n", 2,
@@ -420,7 +433,8 @@ class FailureReason(unittest.TestCase):
             self.assertIn(found["reason"], reasons)
             self.assertIn(found.get("class", "trap"), classes)
             self.assertNotIn(REPLAY_SECRET, json.dumps(found))
-            self.assertLessEqual(set(found), {"status", "reason", "class"})
+            self.assertLessEqual(set(found), {"status", "reason", "class", "import"})
+            self.assertTrue(found.get("import") is None or found["import"] in oraclegate.import_names())
 
     def test_the_summary_names_the_reason(self):
         recordings = {"wind_meteors/a": oraclegate.parse_replay(*REASONS["module-trap, unreachable"][:2])}
@@ -429,6 +443,23 @@ class FailureReason(unittest.TestCase):
             module.write_bytes(b"\0asm\1\0\0\0")
             result = oraclegate.build_recordings_result("wind_meteors", module, {}, recordings, None, 3)
         self.assertEqual(oraclegate.summary(result).splitlines()[1], "  wind_meteors/a: failed (module-trap, unreachable)")
+
+    def test_the_summary_names_the_import(self):
+        recordings = {"los_radar/a": oraclegate.parse_replay(*REASONS["module-trap, an import's glue error behind a backtrace"][:2])}
+        with tempfile.TemporaryDirectory() as tmp:
+            module = Path(tmp) / "m.wasm"
+            module.write_bytes(b"\0asm\1\0\0\0")
+            result = oraclegate.build_recordings_result("los_radar", module, {}, recordings, None, 3)
+        self.assertEqual(oraclegate.summary(result).splitlines()[1], "  los_radar/a: failed (module-trap, import, mission.GetNameSlot)")
+
+    def test_the_import_names_are_the_manifests(self):
+        names = oraclegate.import_names()
+        self.assertTrue({"mission.GetNameSlot", "GetNameSlot", "SimAlloc", "services.SimAlloc", "files.ReadAt"} <= names)
+        self.assertNotIn("mission.NoSuchImport", names)
+
+    def test_the_cause_line_of_a_game_run_names_the_import(self):
+        self.assertEqual(oraclegate.game_failure_reason("import mission.GetNameSlot: returned a pointer outside the module memory"),
+                         {"reason": "module-trap", "class": "import", "import": "mission.GetNameSlot"})
 
 
 class Preflight(unittest.TestCase):

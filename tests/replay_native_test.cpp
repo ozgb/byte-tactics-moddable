@@ -9,6 +9,7 @@
 #include <math.h>
 #include <setjmp.h>
 #include <vector>
+#include <map>
 #include <algorithm>
 
 #include <wasmtime.h>
@@ -1127,6 +1128,195 @@ bool PublishRecordedAsEmit(const char* recorded, const char* actual)
     return strcmp(t.Data(), actual) == 0;
 }
 
+enum DeliveredCellField { DCF_FEATURE, DCF_FLAGS, DCF_METAL, DCF_COUNT };
+
+struct DeliveredPlacement {
+    unsigned feature;
+    unsigned origin;
+    unsigned across;
+    unsigned down;
+};
+
+int g_deliveryCall = -1;
+std::map<unsigned, unsigned> g_recordedCells[DCF_COUNT];
+std::vector<DeliveredPlacement> g_placements;
+
+void NoteRecordedCells(const char* line)
+{
+    const char* name = line + 4;
+    if (strncmp(name, "Cell#", 5) != 0)
+        return;
+    char* end;
+    unsigned first = (unsigned)strtoul(name + 5, &end, 10);
+    unsigned count = 1;
+    if (*end == '+')
+        count = (unsigned)strtoul(end + 1, &end, 10);
+    static const char* const suffix[DCF_COUNT] = { ".feature ", ".flags ", ".metal " };
+    int field = -1;
+    for (int f = 0; f < DCF_COUNT; f++) {
+        if (strncmp(end, suffix[f], strlen(suffix[f])) == 0) {
+            field = f;
+            end += strlen(suffix[f]);
+        }
+    }
+    if (field < 0)
+        return;
+    const char* p = end;
+    unsigned done = 0;
+    while (*p != '\0' && done < count) {
+        unsigned value = (unsigned)strtoul(p, &end, 10);
+        unsigned repeat = 1;
+        if (*end == '*')
+            repeat = (unsigned)strtoul(end + 1, &end, 10);
+        for (unsigned r = 0; r < repeat && done < count; r++, done++) {
+            g_recordedCells[field][first + done] = value;
+        }
+        p = end;
+        while (*p == ' ')
+            p++;
+    }
+}
+
+void BeginDeliveries()
+{
+    if (g_deliveryCall == g_callIndex)
+        return;
+    g_deliveryCall = g_callIndex;
+    g_placements.clear();
+    for (int f = 0; f < DCF_COUNT; f++) {
+        g_recordedCells[f].clear();
+    }
+    for (int k = g_callFirst + 1; k < g_callEnd; k++) {
+        if (strncmp(g_lines[k], "  w Cell#", 9) == 0)
+            NoteRecordedCells(g_lines[k]);
+    }
+}
+
+bool RecordedCell(DeliveredCellField field, unsigned index, unsigned* value)
+{
+    BeginDeliveries();
+    std::map<unsigned, unsigned>::const_iterator at = g_recordedCells[field].find(index);
+    if (at == g_recordedCells[field].end())
+        return false;
+    *value = at->second;
+    return true;
+}
+
+unsigned RecordedFeature(unsigned index)
+{
+    unsigned value = 0;
+    return RecordedCell(DCF_FEATURE, index, &value) ? value : 0;
+}
+
+void DeliverFeaturesPlace(const int* e)
+{
+    BeginDeliveries();
+    int width = g_game->width;
+    int height = g_game->height;
+    Cell* cells = g_game->cells.get();
+    if (cells == nullptr || e[1] < 0 || e[2] < 0 || e[1] >= width || e[2] >= height)
+        return;
+    unsigned origin = (unsigned)(e[2] * width + e[1]);
+    if (RecordedFeature(origin) != ((unsigned)e[3] & 0xffff))
+        return;
+    unsigned across = 1;
+    unsigned down = 1;
+    while (e[1] + (int)across < width && RecordedFeature(origin + across) == 0xfffe)
+        across++;
+    while (e[2] + (int)down < height && RecordedFeature(origin + down * (unsigned)width) == 0xfffe)
+        down++;
+    unsigned flags = 0;
+    cells[origin].feature = (unsigned short)e[3];
+    cells[origin].owner = (unsigned char)e[5];
+    if (RecordedCell(DCF_FLAGS, origin, &flags))
+        cells[origin].flag0 = flags & 1;
+    for (unsigned j = 0; j < down; j++) {
+        for (unsigned i = 0; i < across; i++) {
+            unsigned at = origin + j * (unsigned)width + i;
+            if ((i != 0 || j != 0) && RecordedFeature(at) == 0xfffe) {
+                cells[at].feature = 0xfffe;
+                cells[at].flag0 = 0;
+            }
+        }
+    }
+    DeliveredPlacement placed = { (unsigned)e[3] & 0xffff, origin, across, down };
+    g_placements.push_back(placed);
+}
+
+void DeliverLoadPublish(const void* effect, unsigned size)
+{
+    if (!ReplayWasmActive() || !g_loadRun || g_core || size < sizeof(int))
+        return;
+    const int* words = (const int*)effect;
+    if (words[0] == FEATURES_PLACE && size >= sizeof(FeaturesPlace))
+        DeliverFeaturesPlace(words);
+}
+
+struct FeatureTypeMetal {
+    bool have;
+    bool uniform;
+    bool allDiffer;
+    unsigned metal;
+};
+
+void NoteFootprintMetal(const DeliveredPlacement& p, unsigned width, FeatureTypeMetal& type)
+{
+    Cell* cells = g_game->cells.get();
+    for (unsigned j = 0; j < p.down; j++) {
+        for (unsigned i = 0; i < p.across; i++) {
+            unsigned at = p.origin + j * width + i;
+            unsigned recorded = 0;
+            if (!RecordedCell(DCF_METAL, at, &recorded))
+                type.uniform = false;
+            else if (type.have && type.metal != recorded)
+                type.uniform = false;
+            type.have = true;
+            type.metal = recorded;
+            if (cells[at].metal == recorded)
+                type.allDiffer = false;
+        }
+    }
+}
+
+void DeliverStampFeatureMetal()
+{
+    BeginDeliveries();
+    unsigned width = (unsigned)g_game->width;
+    Cell* cells = g_game->cells.get();
+    if (cells == nullptr)
+        return;
+    for (size_t a = 0; a < g_placements.size(); a++) {
+        bool seen = false;
+        for (size_t b = 0; b < a; b++)
+            seen = seen || g_placements[b].feature == g_placements[a].feature;
+        if (seen)
+            continue;
+        FeatureTypeMetal type = { false, true, true, 0 };
+        for (size_t b = a; b < g_placements.size(); b++) {
+            if (g_placements[b].feature == g_placements[a].feature)
+                NoteFootprintMetal(g_placements[b], width, type);
+        }
+        if (!type.uniform || !type.allDiffer)
+            continue;
+        for (size_t b = a; b < g_placements.size(); b++) {
+            if (g_placements[b].feature != g_placements[a].feature)
+                continue;
+            for (unsigned j = 0; j < g_placements[b].down; j++) {
+                for (unsigned i = 0; i < g_placements[b].across; i++)
+                    cells[g_placements[b].origin + j * width + i].metal = (unsigned char)type.metal;
+            }
+        }
+    }
+}
+
+void DeliverLoadImport(const char* name)
+{
+    if (!ReplayWasmActive() || !g_loadRun || g_core)
+        return;
+    if (strcmp(name, "features.StampFeatureMetal") == 0)
+        DeliverStampFeatureMetal();
+}
+
 const char* Enter(const ReplayText& actual)
 {
     if (g_loading)
@@ -1197,8 +1387,10 @@ const char* Enter(const ReplayText& actual)
             RestoreImportObject(g_outNames[i], g_outValues[i]);
     }
     unsigned n = (unsigned)strlen(actual.Data());
-    if (strncmp(recorded, actual.Data(), n) == 0 && (recorded[n] == '\0' || strncmp(recorded + n, " = ", 3) == 0))
+    if (strncmp(recorded, actual.Data(), n) == 0 && (recorded[n] == '\0' || strncmp(recorded + n, " = ", 3) == 0)) {
+        DeliverLoadImport(actual.Data());
         return recorded[n] == '\0' ? "" : recorded + n + 3;
+    }
     if (PublishRecordedAsEmit(recorded, actual.Data()))
         return "";
     if (!EqualButUnread(recorded, actual.Data()))

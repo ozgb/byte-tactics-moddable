@@ -529,6 +529,7 @@ void __stdcall SchedPublish(int outbox, const void* event, unsigned int size)
     Space(t);
     t.AddInt((int)(unsigned int)size);
     const char* r = EnterNested(t);
+    DeliverLoadPublish(event, (unsigned int)size);
     PlayNestedCalls("services.SchedPublish");
     (void)r;
 }
@@ -583,6 +584,7 @@ void __stdcall Emit(const void* effect, unsigned int size)
     Space(t);
     t.AddInt((int)(unsigned int)size);
     const char* r = EnterNested(t);
+    DeliverLoadPublish(effect, (unsigned int)size);
     PlayNestedCalls("services.Emit");
     (void)r;
 }

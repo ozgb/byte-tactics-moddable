@@ -2240,7 +2240,7 @@ harness,platform,shared_write,Seams::features,10
 harness,platform,shared_write,Seams::files,19
 harness,platform,shared_write,Seams::los_radar,17
 harness,platform,shared_write,Seams::map,9
-harness,platform,shared_write,Seams::mission,5
+harness,platform,shared_write,Seams::mission,7
 harness,platform,shared_write,Seams::movement,13
 harness,platform,shared_write,Seams::network,22
 harness,platform,shared_write,Seams::orders,7
@@ -7181,7 +7181,7 @@ seams,platform,shared_write,Seams::features,10
 seams,platform,shared_write,Seams::files,19
 seams,platform,shared_write,Seams::los_radar,17
 seams,platform,shared_write,Seams::map,9
-seams,platform,shared_write,Seams::mission,5
+seams,platform,shared_write,Seams::mission,7
 seams,platform,shared_write,Seams::movement,13
 seams,platform,shared_write,Seams::network,22
 seams,platform,shared_write,Seams::orders,7

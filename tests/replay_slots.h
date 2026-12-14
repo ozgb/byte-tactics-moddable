@@ -831,11 +831,30 @@ int __stdcall Imp_map_CanPlaceFootprintAt(Unit* a0, Vec3* a1)
     return ParseResult<int>(r);
 }
 
+int __stdcall Imp_mission_CountMissionFeatures()
+{
+    ReplayText t;
+    StartImport(t, "mission.CountMissionFeatures");
+    const char* r = Enter(t);
+    return ParseResult<int>(r);
+}
+
 int __stdcall Imp_mission_GetGameType()
 {
     ReplayText t;
     StartImport(t, "mission.GetGameType");
     const char* r = Enter(t);
+    return ParseResult<int>(r);
+}
+
+int __stdcall Imp_mission_GetMissionFeature(int a0, MissionFeatureInfo* a1)
+{
+    ReplayText t;
+    StartImport(t, "mission.GetMissionFeature");
+    Space(t);
+    ReplayValue(t, a0);
+    const char* r = Enter(t);
+    ApplyInOut(a1, "out", ROK_MISSIONFEATUREINFO);
     return ParseResult<int>(r);
 }
 
@@ -2518,6 +2537,26 @@ void Run_features_ResolveFeatureLinks()
 {
     SetClosing(nullptr);
     g_seams.features->ResolveFeatureLinks();
+}
+
+void Run_features_InitFeatureAnimPool()
+{
+    TntInfo p0 = TntInfo();
+    ParseValueArg("info", ROK_TNTINFO, &p0);
+    SetClosing(nullptr);
+    g_seams.features->InitFeatureAnimPool(&p0);
+}
+
+void Run_features_PlaceMissionFeatures()
+{
+    SetClosing(nullptr);
+    g_seams.features->PlaceMissionFeatures();
+}
+
+void Run_features_StampFeatureMetal()
+{
+    SetClosing(nullptr);
+    g_seams.features->StampFeatureMetal();
 }
 
 unsigned short g_result_features_GetCellFeature;
@@ -4911,6 +4950,18 @@ bool RunSlot(const char* subsystem, const char* slot)
         Run_features_ResolveFeatureLinks();
         return true;
     }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "InitFeatureAnimPool") == 0) {
+        Run_features_InitFeatureAnimPool();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "PlaceMissionFeatures") == 0) {
+        Run_features_PlaceMissionFeatures();
+        return true;
+    }
+    if (strcmp(subsystem, "features") == 0 && strcmp(slot, "StampFeatureMetal") == 0) {
+        Run_features_StampFeatureMetal();
+        return true;
+    }
     if (strcmp(subsystem, "features") == 0 && strcmp(slot, "GetCellFeature") == 0) {
         Run_features_GetCellFeature();
         return true;
@@ -5962,7 +6013,9 @@ void BindSeams()
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
         g_seams.scripts = &g_import_scripts;
@@ -6000,7 +6053,9 @@ void BindSeams()
         g_import_orders.RunOrders = Imp_orders_RunOrders;
         g_import_orders.RunSecondaryOrders = Imp_orders_RunSecondaryOrders;
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
         g_seams.los_radar = &g_import_los_radar;
@@ -6065,7 +6120,9 @@ void BindSeams()
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
         g_seams.scripts = &g_import_scripts;
@@ -6150,7 +6207,9 @@ void BindSeams()
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
         g_seams.features = &g_import_features;
@@ -6256,7 +6315,9 @@ void BindSeams()
         g_seams.targeting = &g_import_targeting;
         g_import_targeting.ChooseWeapon = Imp_targeting_ChooseWeapon;
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
     }
@@ -6286,7 +6347,9 @@ void BindSeams()
         g_import_map.SnapWorldPosToFootprint = Imp_map_SnapWorldPosToFootprint;
         g_import_map.CanPlaceFootprintAt = Imp_map_CanPlaceFootprintAt;
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
         g_seams.orders = &g_import_orders;
@@ -6346,7 +6409,9 @@ void BindSeams()
     }
     if (strcmp(g_subsystem, "players") == 0) {
         g_seams.mission = &g_import_mission;
+        g_import_mission.CountMissionFeatures = Imp_mission_CountMissionFeatures;
         g_import_mission.GetGameType = Imp_mission_GetGameType;
+        g_import_mission.GetMissionFeature = Imp_mission_GetMissionFeature;
         g_import_mission.GetNameSlot = Imp_mission_GetNameSlot;
         g_import_mission.GetMissionParams = Imp_mission_GetMissionParams;
         g_seams.units = &g_import_units;

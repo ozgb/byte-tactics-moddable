@@ -23835,7 +23835,10 @@
       "cast": "unsigned int"
      }
     ],
-    "nested": true
+    "nested": true,
+    "effect": [
+     "DeliverLoadPublish(event, (unsigned int)size);"
+    ]
    },
    {
     "name": "SchedPassDeliver",
@@ -23905,7 +23908,10 @@
       "cast": "unsigned int"
      }
     ],
-    "nested": true
+    "nested": true,
+    "effect": [
+     "DeliverLoadPublish(effect, (unsigned int)size);"
+    ]
    },
    {
     "name": "ScheduleFeaturesPlace",

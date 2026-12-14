@@ -582,8 +582,9 @@ one byte of the record's layout; it is not an argument kind.
   `scripts.CreatePlayerObjectState` take the model as such an address (an address that is neither a copy the host made nor inside an allocation the module made with `LoadAlloc`
   ends the game as a load data error, section 13). A model the module built itself with `LoadAlloc` (section 18.4) is the module's own: it writes the
   model, in the layout of this section, with every pointer a linear address inside the load region, and the root node is the first byte of its allocation. The game
-  reads it as it stands when the game first needs it, and binds the textures of its faces as it does for a model it loads (until then the picture word of a textured
-  face is a string of the model); the replayer's imports only name the model, so it is judged by name there, `docs/replay-format.md`, "A module's own load". A module reads these parts of a model and never writes any of them:
+  reads it, and binds the textures of its faces as it does for a model it loads (until it does, the picture word of a textured
+  face is a string of the model). The module writes the model completely before it first passes an address inside it to the game, in a field or an import argument, and never writes it after that
+  (section 18.4); the replayer's imports only name the model, so it is judged by name there, `docs/replay-format.md`, "A module's own load". A module reads these parts of a model and never writes any of them:
 
   | Part | Layout (byte offsets) |
   | --- | --- |
@@ -845,7 +846,7 @@ memory is the pointer trap of section 7.2. A cursor (the 12-byte record that `In
 `GetGafSequenceFrame` take first) that starts inside the memory but whose 12 bytes reach past its end is refused with
 `import <service>: the cursor runs past the module memory` (section 13). The replayer takes the module's own table too, one a
 module built with `LoadAlloc`: it runs `InitGafSequence` and `StepGafSequence` on the table's bytes and judges the cursor they leave,
-and `docs/replay-format.md`, "A module's own load", says what it compares; the game takes it too, and reads its bytes as they stand when it first needs them (section 18.4), with every pointer in them a linear address inside the load region.
+and `docs/replay-format.md`, "A module's own load", says what it compares; the game takes it too, and reads its bytes under the rule of section 18.4, with every pointer in them a linear address inside the load region.
 
 **Routes in the recordings.** A recording carries some calls a module makes to the engine under the engine's own
 service names (`docs/replay-format.md`): the scheduler's publishing call and its synchronous calls into another
@@ -1654,8 +1655,8 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   of tick 1 hashes (`docs/trace-format.md`, sections 8.18 to 8.20). What no trace row walks lives in the load region:
   models, frame tables, compiled scripts, name strings and sight masks. A module never moves a definition into the region.
 - **The game reads an allocation too.** What a module allocates with `LoadAlloc` is load data wherever the game takes load data: a model, a frame table or a GAF file that a field or an
-  argument names by an address of the allocation is read by the game, with every pointer inside it a linear address of the region, as it stands when the game first needs it (a byte the module
-  writes after that is not seen by the game, and the seal of section 18.5 forbids one after the load). The game never frees an allocation (there is no free, below), and
+  argument names by an address of the allocation is read by the game, with every pointer inside it a linear address of the region, (a module writes an allocation completely before it first passes an address inside it to the game, in a field or an import argument, and never writes it after that;
+  what the game reads of a later write is not defined and no recording judges it; the seal of section 18.5 also forbids any write after the load). The game never frees an allocation (there is no free, below), and
   an address that is neither one of the module's own nor a copy the host made is the load data error of section 13.
 - **`LoadAlloc(size)`** returns zeroed, 8-byte-aligned bytes of the region from a bump pointer. There is no free: the host frees every allocation of a match when the next match's load begins (the reset below). It is
   legal only inside a load slot (the match load) or a reload (section 18.6); at any other time it ends the game with

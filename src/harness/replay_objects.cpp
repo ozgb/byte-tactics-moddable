@@ -1046,7 +1046,7 @@ const void* LoadSideNative(unsigned kind, const void* p)
 
 bool ReplayLoadSideKind(unsigned kind)
 {
-    return kind == ROK_FRAMETABLE || kind == ROK_GAFFRAME || kind == ROK_OBJECT3DO;
+    return kind == ROK_GAF || kind == ROK_FRAMETABLE || kind == ROK_GAFFRAME || kind == ROK_OBJECT3DO;
 }
 
 bool ReplayLoadSideText(unsigned kind)

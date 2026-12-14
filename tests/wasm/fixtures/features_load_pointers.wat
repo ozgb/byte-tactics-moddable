@@ -28,5 +28,8 @@
   (func (export "FreeFeatureFileList"))
   (func (export "NopAfterFeatureEnum"))
   (func (export "ResolveFeatureLinks"))
+  (func (export "InitFeatureAnimPool") (param i32))
+  (func (export "PlaceMissionFeatures"))
+  (func (export "StampFeatureMetal"))
   (func (export "FindOrLoadFeatureType") (param i32) (result i32) (i32.const 0))
   (func (export "LoadFeatureType") (param i32) (result i32) (i32.const 0)))

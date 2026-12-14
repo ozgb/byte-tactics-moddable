@@ -176,6 +176,8 @@ run replay_wasm_load_calls_missing replay_native_test "$bindir/replay_native_tes
 run replay_wasm_load_calls_publish replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_load_calls.wasm" --no-budgets --expect 0 "import 0 services.Emit" "$own/other-wind-limits.txt"
 run replay_wasm_tick_publish replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_tick_publish.wasm" --no-budgets --expect 0 "import 0 services.Emit" "$fixtures/los_radar_tick_publish.txt"
 run replay_wasm_load_calls_no_size replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_load_calls.wasm" --no-budgets --expect 0 "import 0 services.Emit" "$own/no-size-wind-limits.txt"
+cp tests/wasm/fixtures/features_place_mission.wasm "$bindir/"
+run replay_wasm_place_mission replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/features_place_mission.wasm" --no-budgets tests/wasm/fixtures/features_place_mission.txt
 cp "$fixtures/los_radar_name_slot.wasm" "$bindir/"
 run replay_wasm_name_slot replay_native_test "$bindir/replay_native_test.exe" --game-dir "$logs/load-slot-game-dir" --wasm "$bindir/los_radar_name_slot.wasm" --no-budgets "$fixtures/los_radar_name_slot.txt"
 cp tests/wasm/fixtures/orders_self_publish.wasm "$bindir/"

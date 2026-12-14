@@ -650,7 +650,9 @@ behaviour is the contract the existing module was built against.
   scratch copy of at most the inbox's largest payload, an `array` the first `count` elements of the argument, where `count` is the member of the event's payload that the kind names (`PathfindingProgress.count` and `PathfindingFinished.count` for `ApplyPathEvent`'s `waypoints`, 0 for any other kind), at most the argument's `max` (64), a buffer with its length a scratch copy of that many elements,
   and a pointer to a record a scratch copy of the record, copied back unless it is only read. Each pointer field of a copied record (a member of pointer type in the interface header's struct) is turned from a native pointer into a linear address on the way in and back into a native pointer on the way out, with 0 staying 0, and an address outside the memory is refused. An interface import's
   pointer argument is checked to lie in the memory, a `handle` one to be live, and an argument the callee writes a pointer
-  through has that pointer turned back into an address.
+  through has that pointer turned back into an address, and so has each pointer field of a record the callee fills in
+  the caller's memory, unless the call's result is 0 (the `name` of `mission.GetMissionFeature`'s record is the address
+  of the text in the mission's record, which lies in the block).
 - **Publishing.** The host hands an `Emit` to the scheduler as the subsystem's native code publishes the same kind, as an effect: every module's recording has `services.Emit` lines that carry the payload, so a replay compares a module's `Emit` with the line its recording has, byte for byte.
 
 ### 7.3 A buffer the caller supplies
@@ -1599,7 +1601,7 @@ of Milestone 2: where it says a later milestone revisits a point, nothing here d
   `docs/schedule.md`, and `Emit`. A slot that another subsystem's entry keeps in `engine` is still an import of a load
   module's entry when its load recording shows the module's load slot calling it: los_radar's `LoadTntMap` calls
   `features.InitFeatureAnimPool`, `features.PlaceMissionFeatures`, `map.AllocateBuckets` and `features.StampFeatureMetal`
-  at the places its recording shows, and players' `InitPlayers` calls `ai.LoadProfiles`. The host answers each by running
+  at the places its recording shows (the three of features are slots of features' own entry, `map.AllocateBuckets` is in map's `engine`), and players' `InitPlayers` calls `ai.LoadProfiles`. The host answers each by running
   that subsystem's slot at that place (the slot of its module when the subsystem has one), so the order is a property of
   the module's calls.
 - **Publishes:** a load slot publishes with `Emit` from its module's own outbox, and a kind it publishes is in the entry's

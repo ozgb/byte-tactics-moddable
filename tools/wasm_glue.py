@@ -718,6 +718,7 @@ def import_thunk(w, group, slot, function):
     names = []
     fixups = []
     cells = []
+    records = []
     specs = [dict(s, **s.get("import", {})) for s in slot.specs]
     for i, ((ctype, name), spec) in enumerate(zip(slot.params, specs)):
         if not pointer(ctype):
@@ -755,6 +756,8 @@ def import_thunk(w, group, slot, function):
             w(f"    {ctype} {name} = ({ctype})GlueLinear((unsigned)a[{i}].i32);")
             if pointee(ctype).endswith("*"):
                 fixups.append(name)
+            elif spec.get("dir") == "out" and not ctype.startswith("const ") and record_pointers(pointee(ctype)):
+                records.append((name, pointee(ctype), spec.get("when")))
         names.append(name)
     scheduled = next((call for _, (g, s, call) in SCHEDULED.items() if g == group and s == slot.name), None)
     if scheduled is not None:
@@ -782,6 +785,17 @@ def import_thunk(w, group, slot, function):
         w("            return error;")
         w(f"        *(unsigned*){name} = address;")
         w("    }")
+    for name, base, when in records:
+        if when not in (None, "result != 0"):
+            sys.exit(f"{label}: argument {name} is written '{when}', which the glue cannot test")
+        for field, _ in record_pointers(base):
+            pad = "    " if when else ""
+            if when:
+                w("    if (result != 0) {")
+            w(f"{pad}    if (const char* error = GlueOutRecordPointer(\"{label}\", {name}, offsetof({base}, {field})))")
+            w(f"{pad}        return error;")
+            if when:
+                w("    }")
     for name in cells:
         w("    {")
         w("        unsigned address;")
@@ -822,6 +836,7 @@ def tables(manifest, all_seams, digest):
     w("#include <stddef.h>")
     w("#include <wasmtime.h>")
     w("#include \"../units/unit_def.h\"")
+    w("#include \"../map/tnt_info.h\"")
     w("#include \"../../interfaces/host.h\"")
     w("#include \"../util/vec3.h\"")
     w("#include \"../util/angles.h\"")

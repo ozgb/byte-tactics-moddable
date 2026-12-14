@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v107` is the fixed target for anyone writing a new
+The git tag `reference-traces-v109` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v107`**.
+code as a base. This page names the current tag: **`reference-traces-v109`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v107`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v107
+git checkout reference-traces-v109
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v107`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v109`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -246,7 +246,9 @@ the kits from the next `interfaces` tag after v201 to `interfaces-v202` pair wit
 the kits from the next `interfaces` tag after v202 to `interfaces-v203` pair with `reference-traces-v104`,
 the kits from the next `interfaces` tag after v203 to `interfaces-v204` pair with `reference-traces-v105`,
 the kits from the next `interfaces` tag after v204 to `interfaces-v209` pair with `reference-traces-v106`,
-and those from the next `interfaces` tag after v209 pair with `reference-traces-v107`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v209 to `interfaces-v211` pair with `reference-traces-v107`,
+the kits from the next `interfaces` tag after v211 to `interfaces-v212` pair with `reference-traces-v108`,
+and those from the next `interfaces` tag after v212 pair with `reference-traces-v109`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -610,7 +612,9 @@ and those from the next `interfaces` tag after v209 pair with `reference-traces-
 - `reference-traces-v104` (#1719): the 156 scenarios of v103 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v103 with eight new ones in the host group (`docs/core-gate.md`): `load_alloc_in_load`, `load_alloc_in_load_tick_0`, `load_alloc_outside_load`, `load_alloc_full`, `load_alloc_full_unsigned`, `load_alloc_full_after`, `load_data_written` and `load_data_load_write`, with their fixture modules in `reference/core/host/`. The seam call recordings of `tests/replay/` are made again: each starts with the calls of the load slots of its subsystem, in the order of the load, with the files they read as name, size and sha256 (`docs/replay-format.md`, "Load slots"), so a module is judged on its load by the recordings route as `docs/core-gate.md`, "What judges a load", says: on the block it writes, its imports in order, the payloads of its `Emit`, its draws from the load stream and its results, and not on the bytes of the load region or on what `LoadAlloc` returns. Its kit is the next `interfaces` tag after v202.
 - `reference-traces-v105` (#1746): the 156 scenarios of v104 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v104 unchanged. Four inputs of the load that had no contract now have one (`docs/schedule.md`, "The load", "What the steps promise"), and the seam call recordings of `tests/replay/` that a change of them reaches are made again: the map's feature types are loaded by `features.LoadFeatureType` (features 5.2), which `los_radar.LoadTntMap` calls once for each name of the map file (features' load recordings hold the calls, los_radar's `ui-share-chat` the 7 imports of its load, and `InitFeatureAnimPool` reads nothing of its argument); `units.LoadUnitTypes` reads the record names of `gamedata\sound.tdf` itself (units' load recording `orders-guard-reclaim` gains the file line of that file); and `weapons.LoadWeaponTypes` numbers `sound`, `soundHit` and `soundWater` from a list of sounds that it builds itself from `gamedata\allsound.tdf` and the weapons' sound files (weapons' load recording `console-features` gains the file line of `allsound.tdf`). `Game.pendingSaveStore` stays outside the contract: a module's load takes the branch of no saved game. Its kit is the next `interfaces` tag after v203.
 - `reference-traces-v106` (#1755): the 156 scenarios of v105 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, the core gate's vectors of v105 unchanged, and the seam call recordings of `tests/replay/` unchanged. What changes is how a recording is judged: the replayer runs a module's own load slots before the first call of a recording that has `load cob` lines and no `LoadScript` call, and judges a pointer into a table a module built with `LoadAlloc` by which fields share it (`docs/replay-format.md`, "A module's own load"). The manifest, `wasm/modules.json`, lists `LoadAlloc` for each module with load slots and the `files` calls of the modules that read a file themselves. Its kit is the next `interfaces` tag after the kit of v105.
-- `reference-traces-v107` (#1747): the 156 scenarios of v106 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v106 with four new ones in the host group (`docs/core-gate.md`, "host") and none changed: `load_alloc_exact`, `load_alloc_full_by_one`, `load_alloc_again` and `load_data_written_again`, with their fixture modules and recordings in `reference/core/host/`. The host resets the load region when a match's load begins (`docs/module-abi.md`, section 18.4): a recording's call at tick `-` or 0 after a call at a tick of 1 or more is the load of the next match (`docs/replay-format.md`, "Lines"), and the two `_again` vectors replay two. Its kit is the next `interfaces` tag after the kit of v106.
+- `reference-traces-v107` (#1752): the 156 scenarios of v106 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v106 unchanged. `features.InitFeatureAnimPool`, `features.PlaceMissionFeatures` and `features.StampFeatureMetal`, which `los_radar.LoadTntMap` calls and which were engine-load slots with no recording, are load slots of features (`interfaces/features.h` 5.2, `wasm/modules.json`), and features' load recording `mission-build-unit` is made again with their calls: the 2048 spots and the pseudo-unit of the pool with its two allocations and the heads of the three lists, the placing of the mission's features with the type it loads (type 17, `IceMetal03`) and its cells, and the metal written under 10 features of 3 × 3 cells (`docs/replay-format.md`, "Load slots"). The pointer a module reads in the record `mission.GetMissionFeature` fills is an address in the block (`docs/module-abi.md`, 7.2). Its kit is the next `interfaces` tag after v209.
+- `reference-traces-v108` (#1753): the 156 scenarios of v107 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v107 unchanged. The seam call recordings of `tests/replay/` are unchanged except one: units' load recording `orders-guard-reclaim` (`tests/replay/units/orders-guard-reclaim.txt`) is made again with the calls `units.LoadUnitTypes` makes to `orders.MissionTypeFromName` (278 `i orders.MissionTypeFromName` lines) and with `r` lines for the fields `UnitDef.side`, `UnitDef.aiWeight` and `UnitDef.maxThisUnit` in the record of the load (`docs/replay-format.md`, "Load slots"). Its kit is the next `interfaces` tag after v211.
+- `reference-traces-v109` (#1747): the 156 scenarios of v108 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v108 with four new ones in the host group (`docs/core-gate.md`, "host") and none changed: `load_alloc_exact`, `load_alloc_full_by_one`, `load_alloc_again` and `load_data_written_again`, with their fixture modules and recordings in `reference/core/host/`. The host resets the load region when a match's load begins (`docs/module-abi.md`, section 18.4): a recording's call at tick `-` or 0 after a call at a tick of 1 or more is the load of the next match (`docs/replay-format.md`, "Lines"), and the two `_again` vectors replay two. Its kit is the next `interfaces` tag after v212.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

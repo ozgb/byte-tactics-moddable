@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <wasmtime.h>
 #include "../units/unit_def.h"
+#include "../map/tnt_info.h"
 #include "../../interfaces/host.h"
 #include "../util/vec3.h"
 #include "../util/angles.h"
@@ -531,6 +532,9 @@ const char* const kFeaturesSlots[] = {
     "FreeFeatureFileList",
     "NopAfterFeatureEnum",
     "ResolveFeatureLinks",
+    "InitFeatureAnimPool",
+    "PlaceMissionFeatures",
+    "StampFeatureMetal",
     "GetCellFeature",
     "FindOrLoadFeatureType",
     "GetFootprintCentre",
@@ -544,8 +548,8 @@ const char* const kFeaturesSlots[] = {
     "FindFeatureAtPos",
     "LoadFeatureType",
 };
-wasmtime_func_t s_featuresFuncs[17];
-GlueTiming s_featuresTiming[17];
+wasmtime_func_t s_featuresFuncs[20];
+GlueTiming s_featuresTiming[20];
 extern GlueModule s_featuresGlue;
 const FeaturesSeam* s_featuresNative;
 FeaturesSeam s_featuresSeam;
@@ -601,14 +605,46 @@ void __stdcall GlueFeaturesResolveFeatureLinks()
     GlueScratchRelease(mark);
 }
 
+void __stdcall GlueFeaturesInitFeatureAnimPool(TntInfo* info)
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    unsigned infoAt = GlueIn(glue, 5, info, sizeof(TntInfo), 1);
+    slotArgs[0].i32 = (int)infoAt;
+    GlueCall(glue, 5, slotArgs, 1);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueFeaturesPlaceMissionFeatures()
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 6, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
+void __stdcall GlueFeaturesStampFeatureMetal()
+{
+    GlueModule* glue = &s_featuresGlue;
+    unsigned mark = GlueScratchMark(glue);
+    wasmtime_val_raw_t slotArgs[1];
+    slotArgs[0].i64 = 0;
+    GlueCall(glue, 7, slotArgs, 0);
+    GlueScratchRelease(mark);
+}
+
 unsigned short __stdcall GlueFeaturesGetCellFeature(Cell* cell)
 {
     GlueModule* glue = &s_featuresGlue;
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueObject(glue, 5, cell);
-    GlueCall(glue, 5, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueObject(glue, 8, cell);
+    GlueCall(glue, 8, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned short)slotArgs[0].i32;
 }
@@ -619,8 +655,8 @@ unsigned short __stdcall GlueFeaturesFindOrLoadFeatureType(const char* name)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueText(glue, 6, name);
-    GlueCall(glue, 6, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueText(glue, 9, name);
+    GlueCall(glue, 9, slotArgs, 1);
     GlueScratchRelease(mark);
     return (unsigned short)slotArgs[0].i32;
 }
@@ -631,12 +667,12 @@ void __stdcall GlueFeaturesGetFootprintCentre(const Point16* cell, Feature* def,
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    unsigned cellAt = GlueIn(glue, 7, cell, sizeof(Point16), 1);
+    unsigned cellAt = GlueIn(glue, 10, cell, sizeof(Point16), 1);
     slotArgs[0].i32 = (int)cellAt;
-    slotArgs[1].i32 = (int)GlueObject(glue, 7, def);
-    unsigned outAt = GlueIn(glue, 7, out, sizeof(Vec3), 0);
+    slotArgs[1].i32 = (int)GlueObject(glue, 10, def);
+    unsigned outAt = GlueIn(glue, 10, out, sizeof(Vec3), 0);
     slotArgs[2].i32 = (int)outAt;
-    GlueCall(glue, 7, slotArgs, 3);
+    GlueCall(glue, 10, slotArgs, 3);
     GlueOut((void*)out, outAt, sizeof(Vec3));
     GlueScratchRelease(mark);
 }
@@ -648,9 +684,9 @@ int __stdcall GlueFeaturesApply(const FeaturesEventHeader* event, unsigned int s
     wasmtime_val_raw_t slotArgs[2];
     slotArgs[0].i64 = 0;
     unsigned eventSize = size > GlueMax(GlueMax(GlueMax(GlueMax(sizeof(FeaturesEventHeader), sizeof(FeaturesPlace)), sizeof(FeaturesRemove)), sizeof(FeaturesDamage)), sizeof(FeaturesReclaim)) ? (unsigned)GlueMax(GlueMax(GlueMax(GlueMax(sizeof(FeaturesEventHeader), sizeof(FeaturesPlace)), sizeof(FeaturesRemove)), sizeof(FeaturesDamage)), sizeof(FeaturesReclaim)) : (unsigned)size;
-    slotArgs[0].i32 = (int)GlueIn(glue, 8, event, eventSize, 1);
+    slotArgs[0].i32 = (int)GlueIn(glue, 11, event, eventSize, 1);
     slotArgs[1].i32 = (int)eventSize;
-    GlueCall(glue, 8, slotArgs, 2);
+    GlueCall(glue, 11, slotArgs, 2);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -661,9 +697,9 @@ int __stdcall GlueFeaturesPlace(const FeaturesPlace* place)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    unsigned placeAt = GlueIn(glue, 9, place, sizeof(FeaturesPlace), 1);
+    unsigned placeAt = GlueIn(glue, 12, place, sizeof(FeaturesPlace), 1);
     slotArgs[0].i32 = (int)placeAt;
-    GlueCall(glue, 9, slotArgs, 1);
+    GlueCall(glue, 12, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -674,7 +710,7 @@ int __stdcall GlueFeaturesFeatureTypeCount()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 10, slotArgs, 1);
+    GlueCall(glue, 13, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -686,7 +722,7 @@ void __stdcall GlueFeaturesAnimateFeatureType(int type)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)type;
-    GlueCall(glue, 11, slotArgs, 1);
+    GlueCall(glue, 14, slotArgs, 1);
     GlueScratchRelease(mark);
 }
 
@@ -696,7 +732,7 @@ void __stdcall GlueFeaturesScanFeatureCell()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 12, slotArgs, 0);
+    GlueCall(glue, 15, slotArgs, 0);
     GlueScratchRelease(mark);
 }
 
@@ -706,7 +742,7 @@ int __stdcall GlueFeaturesFirstFeatureSpot()
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    GlueCall(glue, 13, slotArgs, 1);
+    GlueCall(glue, 16, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -718,7 +754,7 @@ int __stdcall GlueFeaturesUpdateFeatureSpot(int spot)
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
     slotArgs[0].i32 = (int)spot;
-    GlueCall(glue, 14, slotArgs, 1);
+    GlueCall(glue, 17, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -729,13 +765,13 @@ unsigned short __stdcall GlueFeaturesFindFeatureAtPos(Vec3* pos, Point16* cell, 
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[3];
     slotArgs[0].i64 = 0;
-    unsigned posAt = GlueIn(glue, 15, pos, sizeof(Vec3), 1);
+    unsigned posAt = GlueIn(glue, 18, pos, sizeof(Vec3), 1);
     slotArgs[0].i32 = (int)posAt;
-    unsigned cellAt = GlueIn(glue, 15, cell, sizeof(Point16), 0);
+    unsigned cellAt = GlueIn(glue, 18, cell, sizeof(Point16), 0);
     slotArgs[1].i32 = (int)cellAt;
-    unsigned sizeAt = GlueIn(glue, 15, size, sizeof(Point16), 0);
+    unsigned sizeAt = GlueIn(glue, 18, size, sizeof(Point16), 0);
     slotArgs[2].i32 = (int)sizeAt;
-    GlueCall(glue, 15, slotArgs, 3);
+    GlueCall(glue, 18, slotArgs, 3);
     GlueOut((void*)cell, cellAt, sizeof(Point16));
     GlueOut((void*)size, sizeAt, sizeof(Point16));
     GlueScratchRelease(mark);
@@ -748,8 +784,8 @@ int __stdcall GlueFeaturesLoadFeatureType(const char* name)
     unsigned mark = GlueScratchMark(glue);
     wasmtime_val_raw_t slotArgs[1];
     slotArgs[0].i64 = 0;
-    slotArgs[0].i32 = (int)GlueText(glue, 16, name);
-    GlueCall(glue, 16, slotArgs, 1);
+    slotArgs[0].i32 = (int)GlueText(glue, 19, name);
+    GlueCall(glue, 19, slotArgs, 1);
     GlueScratchRelease(mark);
     return (int)slotArgs[0].i32;
 }
@@ -789,11 +825,32 @@ void __stdcall GlueFeaturesTimedResolveFeatureLinks()
     GlueTimed(&s_featuresGlue, 4, start);
 }
 
+void __stdcall GlueFeaturesTimedInitFeatureAnimPool(TntInfo* info)
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->InitFeatureAnimPool(info);
+    GlueTimed(&s_featuresGlue, 5, start);
+}
+
+void __stdcall GlueFeaturesTimedPlaceMissionFeatures()
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->PlaceMissionFeatures();
+    GlueTimed(&s_featuresGlue, 6, start);
+}
+
+void __stdcall GlueFeaturesTimedStampFeatureMetal()
+{
+    unsigned long long start = GlueTimedStart();
+    s_featuresNative->StampFeatureMetal();
+    GlueTimed(&s_featuresGlue, 7, start);
+}
+
 unsigned short __stdcall GlueFeaturesTimedGetCellFeature(Cell* cell)
 {
     unsigned long long start = GlueTimedStart();
     unsigned short result = s_featuresNative->GetCellFeature(cell);
-    GlueTimed(&s_featuresGlue, 5, start);
+    GlueTimed(&s_featuresGlue, 8, start);
     return result;
 }
 
@@ -801,7 +858,7 @@ unsigned short __stdcall GlueFeaturesTimedFindOrLoadFeatureType(const char* name
 {
     unsigned long long start = GlueTimedStart();
     unsigned short result = s_featuresNative->FindOrLoadFeatureType(name);
-    GlueTimed(&s_featuresGlue, 6, start);
+    GlueTimed(&s_featuresGlue, 9, start);
     return result;
 }
 
@@ -809,14 +866,14 @@ void __stdcall GlueFeaturesTimedGetFootprintCentre(const Point16* cell, Feature*
 {
     unsigned long long start = GlueTimedStart();
     s_featuresNative->GetFootprintCentre(cell, def, out);
-    GlueTimed(&s_featuresGlue, 7, start);
+    GlueTimed(&s_featuresGlue, 10, start);
 }
 
 int __stdcall GlueFeaturesTimedApply(const FeaturesEventHeader* event, unsigned int size)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->Apply(event, size);
-    GlueTimed(&s_featuresGlue, 8, start);
+    GlueTimed(&s_featuresGlue, 11, start);
     return result;
 }
 
@@ -824,7 +881,7 @@ int __stdcall GlueFeaturesTimedPlace(const FeaturesPlace* place)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->Place(place);
-    GlueTimed(&s_featuresGlue, 9, start);
+    GlueTimed(&s_featuresGlue, 12, start);
     return result;
 }
 
@@ -832,7 +889,7 @@ int __stdcall GlueFeaturesTimedFeatureTypeCount()
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->FeatureTypeCount();
-    GlueTimed(&s_featuresGlue, 10, start);
+    GlueTimed(&s_featuresGlue, 13, start);
     return result;
 }
 
@@ -840,21 +897,21 @@ void __stdcall GlueFeaturesTimedAnimateFeatureType(int type)
 {
     unsigned long long start = GlueTimedStart();
     s_featuresNative->AnimateFeatureType(type);
-    GlueTimed(&s_featuresGlue, 11, start);
+    GlueTimed(&s_featuresGlue, 14, start);
 }
 
 void __stdcall GlueFeaturesTimedScanFeatureCell()
 {
     unsigned long long start = GlueTimedStart();
     s_featuresNative->ScanFeatureCell();
-    GlueTimed(&s_featuresGlue, 12, start);
+    GlueTimed(&s_featuresGlue, 15, start);
 }
 
 int __stdcall GlueFeaturesTimedFirstFeatureSpot()
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->FirstFeatureSpot();
-    GlueTimed(&s_featuresGlue, 13, start);
+    GlueTimed(&s_featuresGlue, 16, start);
     return result;
 }
 
@@ -862,7 +919,7 @@ int __stdcall GlueFeaturesTimedUpdateFeatureSpot(int spot)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->UpdateFeatureSpot(spot);
-    GlueTimed(&s_featuresGlue, 14, start);
+    GlueTimed(&s_featuresGlue, 17, start);
     return result;
 }
 
@@ -870,7 +927,7 @@ unsigned short __stdcall GlueFeaturesTimedFindFeatureAtPos(Vec3* pos, Point16* c
 {
     unsigned long long start = GlueTimedStart();
     unsigned short result = s_featuresNative->FindFeatureAtPos(pos, cell, size);
-    GlueTimed(&s_featuresGlue, 15, start);
+    GlueTimed(&s_featuresGlue, 18, start);
     return result;
 }
 
@@ -878,7 +935,7 @@ int __stdcall GlueFeaturesTimedLoadFeatureType(const char* name)
 {
     unsigned long long start = GlueTimedStart();
     int result = s_featuresNative->LoadFeatureType(name);
-    GlueTimed(&s_featuresGlue, 16, start);
+    GlueTimed(&s_featuresGlue, 19, start);
     return result;
 }
 
@@ -894,6 +951,9 @@ void FeaturesUseSeam(GlueModule* glue)
     s_featuresSeam.FreeFeatureFileList = GlueFeaturesFreeFeatureFileList;
     s_featuresSeam.NopAfterFeatureEnum = GlueFeaturesNopAfterFeatureEnum;
     s_featuresSeam.ResolveFeatureLinks = GlueFeaturesResolveFeatureLinks;
+    s_featuresSeam.InitFeatureAnimPool = GlueFeaturesInitFeatureAnimPool;
+    s_featuresSeam.PlaceMissionFeatures = GlueFeaturesPlaceMissionFeatures;
+    s_featuresSeam.StampFeatureMetal = GlueFeaturesStampFeatureMetal;
     s_featuresSeam.GetCellFeature = GlueFeaturesGetCellFeature;
     s_featuresSeam.FindOrLoadFeatureType = GlueFeaturesFindOrLoadFeatureType;
     s_featuresSeam.GetFootprintCentre = GlueFeaturesGetFootprintCentre;
@@ -918,6 +978,9 @@ void FeaturesTimeNative()
     s_featuresTimed.FreeFeatureFileList = GlueFeaturesTimedFreeFeatureFileList;
     s_featuresTimed.NopAfterFeatureEnum = GlueFeaturesTimedNopAfterFeatureEnum;
     s_featuresTimed.ResolveFeatureLinks = GlueFeaturesTimedResolveFeatureLinks;
+    s_featuresTimed.InitFeatureAnimPool = GlueFeaturesTimedInitFeatureAnimPool;
+    s_featuresTimed.PlaceMissionFeatures = GlueFeaturesTimedPlaceMissionFeatures;
+    s_featuresTimed.StampFeatureMetal = GlueFeaturesTimedStampFeatureMetal;
     s_featuresTimed.GetCellFeature = GlueFeaturesTimedGetCellFeature;
     s_featuresTimed.FindOrLoadFeatureType = GlueFeaturesTimedFindOrLoadFeatureType;
     s_featuresTimed.GetFootprintCentre = GlueFeaturesTimedGetFootprintCentre;
@@ -933,7 +996,7 @@ void FeaturesTimeNative()
     g_seams.features = &s_featuresTimed;
 }
 
-const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 17, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
+const GlueModuleDef kFeaturesDef = {"features", SCHED_FEATURES, kFeaturesSlots, 20, s_featuresFuncs, s_featuresTiming, FeaturesUseSeam, FeaturesTimeNative, 1, 0};
 GlueModule s_featuresGlue = {&kFeaturesDef};
 
 const char* const kAiSlots[] = {
@@ -5996,9 +6059,30 @@ const char* __cdecl GlueImportMapUnitsInRange(wasmtime_val_raw_t* a)
     return nullptr;
 }
 
+const char* __cdecl GlueImportMissionCountMissionFeatures(wasmtime_val_raw_t* a)
+{
+    int result = g_seams.mission->CountMissionFeatures();
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
 const char* __cdecl GlueImportMissionGetGameType(wasmtime_val_raw_t* a)
 {
     int result = g_seams.mission->GetGameType();
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportMissionGetMissionFeature(wasmtime_val_raw_t* a)
+{
+    int index = (int)a[0].i32;
+    GLUE_NEED("mission.GetMissionFeature", 1);
+    MissionFeatureInfo* out = (MissionFeatureInfo*)GlueLinear((unsigned)a[1].i32);
+    int result = g_seams.mission->GetMissionFeature(index, out);
+    if (result != 0) {
+        if (const char* error = GlueOutRecordPointer("mission.GetMissionFeature", out, offsetof(MissionFeatureInfo, name)))
+            return error;
+    }
     a[0].i32 = (int)result;
     return nullptr;
 }
@@ -6382,6 +6466,15 @@ const char* __cdecl GlueImportOrdersGetOrderType(wasmtime_val_raw_t* a)
     GLUE_NEED("orders.GetOrderType", 3);
     Vec3* pos = (Vec3*)GlueLinear((unsigned)a[3].i32);
     int result = g_seams.orders->GetOrderType(mode, unit, target, pos);
+    a[0].i32 = (int)result;
+    return nullptr;
+}
+
+const char* __cdecl GlueImportOrdersMissionTypeFromName(wasmtime_val_raw_t* a)
+{
+    GLUE_NEED("orders.MissionTypeFromName", 0);
+    const char* name = (const char*)GlueLinear((unsigned)a[0].i32);
+    int result = g_seams.orders->MissionTypeFromName(name);
     a[0].i32 = (int)result;
     return nullptr;
 }
@@ -7152,7 +7245,9 @@ const GlueImport kGlueInterfaceImports[] = {
     {"map", "PickRandomReclaimableResourcesInRadius", "iiiiii>i", GlueImportMapPickRandomReclaimableResourcesInRadius},
     {"map", "SnapWorldPosToFootprint", "ii>", GlueImportMapSnapWorldPosToFootprint},
     {"map", "UnitsInRange", "iiiii>i", GlueImportMapUnitsInRange},
+    {"mission", "CountMissionFeatures", ">i", GlueImportMissionCountMissionFeatures},
     {"mission", "GetGameType", ">i", GlueImportMissionGetGameType},
+    {"mission", "GetMissionFeature", "ii>i", GlueImportMissionGetMissionFeature},
     {"mission", "GetMissionParams", "i>", GlueImportMissionGetMissionParams},
     {"mission", "GetNameSlot", "i>i", GlueImportMissionGetNameSlot},
     {"movement", "ApplyPathEvent", "iii>", GlueImportMovementApplyPathEvent},
@@ -7190,6 +7285,7 @@ const GlueImport kGlueInterfaceImports[] = {
     {"network", "SendWeaponFireAt", "iii>", GlueImportNetworkSendWeaponFireAt},
     {"orders", "GetOrderFlags", "i>i", GlueImportOrdersGetOrderFlags},
     {"orders", "GetOrderType", "iiii>i", GlueImportOrdersGetOrderType},
+    {"orders", "MissionTypeFromName", "i>i", GlueImportOrdersMissionTypeFromName},
     {"orders", "RunOrders", "i>", GlueImportOrdersRunOrders},
     {"orders", "RunSecondaryOrders", "i>", GlueImportOrdersRunSecondaryOrders},
     {"pathfinding", "Cancel", "i>", GlueImportPathfindingCancel},
@@ -7449,7 +7545,7 @@ const GlueRoute kGlueRoutes[] = {
 
 }
 
-const char kGlueManifestDigest[] = "bt-manifest-digest f587f14c2e533b45";
+const char kGlueManifestDigest[] = "bt-manifest-digest 0cb0530eebffb092";
 
 const char* GlueManifestDigest()
 {

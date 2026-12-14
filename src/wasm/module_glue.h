@@ -125,6 +125,7 @@ const char* GlueRangeError(const char* import, const char* what, unsigned addres
 const char* GlueNativeOf(const char* import, unsigned handle, void** native);
 const char* GlueLiveOf(const char* import, unsigned handle, void** native);
 const char* GlueAddressOf(const char* import, const void* native, int inBlock, unsigned* address, const char* noun);
+const char* GlueOutRecordPointer(const char* import, void* record, unsigned offset);
 
 #define GLUE_NEED(import, slot) \
     if (!GlueInMemory((unsigned)a[slot].i32)) \

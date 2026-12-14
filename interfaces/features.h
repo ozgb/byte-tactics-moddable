@@ -163,13 +163,13 @@ struct FeaturesSeam {
     void (__stdcall* NopAfterFeatureEnum)(void);
     // Links each feature to its dead and burnt versions by name. Hooks: none.
     void (__stdcall* ResolveFeatureLinks)(void);
-    // Prepares the pool of feature animations for a map, when its file is loaded; reads nothing of info (the feature types the map names are loaded by LoadFeatureType). Hooks: none.
+    // Prepares the pool of feature animations for a map, when its file is loaded (a load slot); reads nothing of info (the feature types the map names are loaded by LoadFeatureType). Hooks: none.
     void (__stdcall* InitFeatureAnimPool)(TntInfo* info);
     // Releases the pool of feature animations. Hooks: none.
     void (__stdcall* FreeFeaturePool)(void);
-    // Places the features a mission file lists, at match load. Hooks: none.
+    // Places the features a mission file lists, at match load (a load slot). Hooks: none.
     void (__stdcall* PlaceMissionFeatures)(void);
-    // Adds the metal of the features to the metal map, at match load. Hooks: none.
+    // Adds the metal of the features to the metal map, at match load (a load slot). Hooks: none.
     void (__stdcall* StampFeatureMetal)(void);
     // Returns the feature number on a cell, or a code for none or a part of a larger footprint; a query, as of features' last run. Hooks: none.
     unsigned short (__stdcall* GetCellFeature)(Cell* cell);

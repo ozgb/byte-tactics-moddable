@@ -24,6 +24,9 @@ const long kLargestFuelBudget = 2147483647;
 void (*s_trapHook)(const char* errorClass, const char* text);
 unsigned s_classWordsBytes;
 unsigned s_classWordsHash;
+const unsigned kTextBytes = 16384;
+unsigned s_textBase;
+unsigned s_textUsed;
 
 void* s_library;
 char s_libraryPath[360];
@@ -50,7 +53,7 @@ const char* ReplayWasmRefusal(const char* text)
         if (strncmp(p, "import ", 7) != 0)
             continue;
         const char* name = p + 7;
-        size_t length = strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_");
+        size_t length = strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.");
         if (length > 0 && name[length] == ':' && name[length + 1] == ' ')
             return p;
     }
@@ -258,8 +261,12 @@ void LoadModules(GlueModule* const* glues, const char* const* paths, unsigned co
     Check(wl_create_memory(s_loader));
     s_memory.base = wl_memory_base(s_loader);
     s_memory.size = (unsigned)wl_memory_size(s_loader);
+    if (layout->scratch_size <= 2 * kTextBytes)
+        Stop("the scratch area is too small to hold the text results");
     s_memory.scratch = layout->scratch_base;
-    s_memory.scratchSize = layout->scratch_size;
+    s_memory.scratchSize = layout->scratch_size - kTextBytes;
+    s_textBase = layout->scratch_base + layout->scratch_size - kTextBytes;
+    s_textUsed = 0;
     SimBlockAttach(s_memory.base + layout->block_base);
     if (!layout->has_load_data)
         Stop("the manifest has no load_data region");
@@ -323,6 +330,23 @@ bool ReplayWasmClassWordsIntact()
 void ReplayWasmNoBudgets()
 {
     s_noBudgets = true;
+}
+
+const char* ReplayWasmText(const char* text)
+{
+    unsigned size = (unsigned)strlen(text) + 1;
+    unsigned at = (s_textUsed + 7) & ~7u;
+    if (s_loader == nullptr || size > kTextBytes || at > kTextBytes - size)
+        Stop("the text results of one slot do not fit the replayer's text area");
+    s_textUsed = at + size;
+    char* out = (char*)s_memory.base + s_textBase + at;
+    memcpy(out, text, size);
+    return out;
+}
+
+void ReplayWasmTextRelease()
+{
+    s_textUsed = 0;
 }
 
 unsigned char* ReplayWasmLinear(unsigned address)

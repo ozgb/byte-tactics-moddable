@@ -1747,7 +1747,7 @@ harness,game,call,LoadDataRegisterBytes,1
 harness,game,call,LoadDataUnregister,1
 harness,game,call,LoadNative,7
 harness,game,call,LoadNativeIfLoadData,9
-harness,game,call,LoadNativeIfRegion,4
+harness,game,call,LoadNativeIfRegion,3
 harness,game,call,MatchSetupBlockBytesValid,1
 harness,game,call,MatchSetupCurrent,1
 harness,game,call,MatchSetupRequest,1
@@ -4238,8 +4238,7 @@ platform,game,call,EmitFrom,1
 platform,game,call,GameEntry,1
 platform,game,call,GameRand,1
 platform,game,call,GetPreferredLanguage,1
-platform,game,call,LoadAddress,4
-platform,game,call,LoadAddressOrOwn,1
+platform,game,call,LoadAddress,5
 platform,game,call,LoadDataAlloc,1
 platform,game,call,LoadDataAttach,1
 platform,game,call,LoadDataCheck,1

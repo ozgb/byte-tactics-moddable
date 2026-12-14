@@ -51299,7 +51299,7 @@ address,function,file,kind,target
 ,GetGafFrameImport,src/wasm/module_glue.cpp,function,
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,GafCursor
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,GlueLinear
-,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadAddressOrOwn
+,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadAddress
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadGetGafSequenceFrame
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,call,LoadNativeOrOwn
 ,GetGafSequenceFrameImport,src/wasm/module_glue.cpp,deref_read,*unsigned int
@@ -59154,11 +59154,9 @@ address,function,file,kind,target
 ,ImportResultObject,src/harness/replay.cpp,call,Table
 ,ImportResultObject,src/harness/replay.cpp,field_write,ReplayObjectTable::newObject
 ,ImportResultObject,src/harness/replay.cpp,function,
-,ImportResultObjectReach,src/harness/replay.cpp,call,LoadNativeIfRegion
 ,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayAddObjectName
 ,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayFindObjectField
 ,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayFormatObjectField
-,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayLoadSideKind
 ,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayText::Add
 ,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayText::AddChar
 ,ImportResultObjectReach,src/harness/replay.cpp,call,ReplayText::Data
@@ -61085,10 +61083,6 @@ address,function,file,kind,target
 ,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_base
 ,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_region
 ,LoadAddressIfOwn,src/state/load_data.cpp,global_read,s_size
-,LoadAddressOrOwn,src/state/load_data.cpp,call,LoadAddress
-,LoadAddressOrOwn,src/state/load_data.cpp,call,LoadNativeIfRegion
-,LoadAddressOrOwn,src/state/load_data.cpp,function,
-,LoadAddressOrOwn,src/state/load_data.cpp,global_read,s_passOwn
 ,LoadAfter,src/harness/replay_objects.cpp,call,LoadEntries
 ,LoadAfter,src/harness/replay_objects.cpp,call,operator[]
 ,LoadAfter,src/harness/replay_objects.cpp,call,size
@@ -61346,7 +61340,7 @@ address,function,file,kind,target
 ,LoadForget,src/harness/replay_objects.cpp,field_read,LoadEntry::load
 ,LoadForget,src/harness/replay_objects.cpp,function,
 ,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,GetGafFrame
-,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,LoadAddressOrOwn
+,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,LoadAddress
 ,LoadGetGafFrame,src/state/load_data_gaf.cpp,call,LoadNativeOrOwn
 ,LoadGetGafFrame,src/state/load_data_gaf.cpp,function,
 ,LoadGetGafFrameNative,src/state/load_data_gaf.cpp,call,GetGafFrame
@@ -61482,6 +61476,15 @@ address,function,file,kind,target
 ,LoadOnline,src/host/win32/net.cpp,global_read,g_onlineDllPath@src/host/win32/net.cpp
 ,LoadOnline,src/host/win32/net.cpp,global_write,g_onlineDll@src/host/win32/net.cpp
 ,LoadOnline,src/host/win32/net.cpp,global_write,g_onlineDllPath@src/host/win32/net.cpp
+,LoadOwnBytes,src/state/load_data.cpp,call,LoadAddressIfOwn
+,LoadOwnBytes,src/state/load_data.cpp,call,Locked::~Locked
+,LoadOwnBytes,src/state/load_data.cpp,deref_read,*Allocation
+,LoadOwnBytes,src/state/load_data.cpp,field_read,Allocation::offset
+,LoadOwnBytes,src/state/load_data.cpp,field_read,Allocation::size
+,LoadOwnBytes,src/state/load_data.cpp,function,
+,LoadOwnBytes,src/state/load_data.cpp,global_read,s_allocationCount
+,LoadOwnBytes,src/state/load_data.cpp,global_read,s_allocations
+,LoadOwnBytes,src/state/load_data.cpp,global_read,s_base
 ,LoadPalette,src/harness/display_replay.cpp,call,HAPI_LoadFile
 ,LoadPalette,src/harness/display_replay.cpp,call,HashBytes
 ,LoadPalette,src/harness/display_replay.cpp,call,ReplayFail

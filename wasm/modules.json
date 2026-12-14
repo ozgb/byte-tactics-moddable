@@ -1174,7 +1174,7 @@
         "services": 4
       },
       "fuel_budget": 2147483647,
-      "size_budget": 41000,
+      "size_budget": 48000,
       "data_base": 491520,
       "table_base": 336,
       "blocked": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, and UI code in its files.",

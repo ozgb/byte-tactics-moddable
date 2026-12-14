@@ -64,7 +64,7 @@ void __cdecl SimFree(void* p);
 // Resizes an allocation of the block, 8-byte aligned as SimAlloc, keeping its bytes and zeroing those past the old size, and returns its address, which may move; null allocates as SimAlloc does, a size of 0 frees as SimFree does and returns null, and an address that is not a live allocation changes nothing and returns null.
 void* __cdecl SimRealloc(void* p, unsigned int size);
 
-// Allocates size zeroed bytes in the load region, outside the block, 8-byte aligned, and returns their address; never freed, only while a load slot or a reload runs, and a region that cannot hold it ends the game.
+// Allocates size zeroed bytes in the load region, outside the block, 8-byte aligned, and returns their address; it has no free (the host frees every allocation of a match when the next match's load begins), it is legal only while a load slot or a reload runs, and a region that cannot hold it ends the game.
 void* __cdecl LoadAlloc(unsigned int size);
 
 // Appends a sim event of the kind to the sim event queue, its count arguments read from args, in records of six arguments each.

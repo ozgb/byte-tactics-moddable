@@ -47,6 +47,10 @@ void __cdecl LoadDataCheck(unsigned tick);
 
 void __cdecl LoadDataBegin(void);
 
+void __cdecl LoadDataMark(void);
+
+void __cdecl LoadDataBeginMatch(void);
+
 void __cdecl LoadDataEnd(void);
 
 unsigned __cdecl LoadDataAlloc(unsigned size);

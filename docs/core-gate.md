@@ -54,7 +54,7 @@ the wrong call, or a missing one, is `differs`.
 | `commands` | the delivery of the commands of a tick (`docs/commands.md`, sections 1 and 2): their order and the tick each precedes |
 | `loader` | the manifest and module checks of `docs/module-abi.md`, section 5.2, and the start-up errors and traps of section 13 |
 | `fuel` | the fuel of section 11: the budget set for each tick, the fuel left, and the call at which a module runs out |
-| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals and the seal of sections 18.4 and 18.5 on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, and the order of `Send`'s refusals (section 17) on fixtures of the presentation module |
+| `host` | hosting a module: the recordings of `tests/replay/wind_meteors/` replayed against a wind_meteors module, as `docs/replay-format.md` states ("Replaying"), the import refusals and the full handle table of `docs/module-abi.md` sections 8.1 and 13 on fixture modules, `LoadAlloc`'s legal window and size refusals, the seal and the region's reset between matches (sections 18.4 and 18.5) on fixture modules, and the class word table of section 7.1 on fixtures of players and movement, and the order of `Send`'s refusals (section 17) on fixtures of the presentation module |
 | `files` | the files gate (`docs/files-gate.md`), with its own groups |
 | `console` | reading a console line (`docs/commands.md`, section 3) and the events of the commands of section 4.2 that need nothing but a stated match setup |
 | `runtime` | the results of the runtime calls of the game logic: the entries of the runtime vectors, one call per record |
@@ -354,7 +354,10 @@ break or its 699th byte, whichever comes first.
 
 **Loads and the seal** (`docs/module-abi.md`, sections 18.4 and 18.5). A call line whose tick is `-` or 0 is a call of the
 match load, which runs before tick 1: `LoadAlloc` is legal in it, and the core seals what the load allocated when it returns.
-A call at a tick of 1 or more is outside a load, so `LoadAlloc` in it ends the run. When a call at a tick of 1 or more
+A call at a tick of 1 or more is outside a load, so `LoadAlloc` in it ends the run. A call at tick `-` or 0 that comes after a call at a tick of 1 or more
+is the load of the next match: the core returns the load region to its mark, the end of the used part of the region when the
+process-start load ended (in these recordings, after the class word table), drops what the earlier match allocated, runs the call
+as a load call and seals again when its load returns (`docs/module-abi.md`, sections 18.4 and 18.5). When a call at a tick of 1 or more
 returns, the core compares the bytes `LoadAlloc` returned, the host's copies and the class word table with what they were
 at the seal, and a difference ends the run with the tick of that call. The three `load_data:` texts of section 13 that a
 fixture reaches end the run as `FatalError` does, `{"error": "fatal", "modules": ["wind_meteors"], "message": TEXT}`:
@@ -392,6 +395,10 @@ data words at 0x30000 to 0x3000c and the eight slots, and does in one slot what 
 | `load_alloc_full_after` | `InitMeteors` at tick `-` calls `LoadAlloc(62914560)`, which fits, then `LoadAlloc(8388608)`, which the rest of the 67108864 bytes cannot hold after it | the same error: the bump pointer carries over between calls |
 | `load_data_written` | `InitMeteors` at tick `-` allocates 8 bytes, writes one and keeps the address; `UpdateMeteors` at ticks 1 to 4 does nothing in its first two calls and writes a byte of the allocation in its third | `{"error": "fatal", ..., "message": "load_data: the load data changed at tick 3"}`: the check follows the call of tick 3 that wrote, not tick 4's |
 | `load_data_load_write` | `InitMeteors` at tick `-` allocates 8 bytes and writes one twice; `UpdateMeteors` at ticks 1 and 2 does nothing | no error: a write to what the load allocated, before the seal, is legal, and the later calls change nothing; the value is the `w` lines of the three calls |
+| `load_alloc_exact` | `InitMeteors` at tick `-` calls `LoadAlloc(62914560)`, then `LoadAlloc(4194104)`, which ends exactly at the region's end: the class word table (49 entries, 196 bytes, 200 at the 8-byte boundary) and the two sizes make 67108864. The module writes 1 to `g_meteorNextStrikeTime` when the second address plus its size is 336592896, the first byte past the region | `w SimGlobals.g_meteorNextStrikeTime 1` (with the `w` lines of the two other fields of the write set): an allocation that fits to the last byte is allocated |
+| `load_alloc_full_by_one` | as `load_alloc_exact` with `LoadAlloc(4194105)`, which rounds up to 4194112 and ends 8 bytes past the region | `{"error": "fatal", ..., "message": "load_data: the region is full"}`: a size is rounded up to 8 before the region is asked to hold it |
+| `load_alloc_again` | the recording is `call - InitMeteors`, `call 1 UpdateMeteors`, `call - InitMeteors`, `call 1 UpdateMeteors`. `InitMeteors` allocates 24 and 40 bytes, writes a byte at offset 8 of the first and keeps both addresses; in the second call it compares them with the first call's and reads that word, and writes 77 to `g_meteorNextStrikeTime` when both addresses are the same and the word is 0, and otherwise the sum of 1000 (the first address differs), 2000 (the second differs) and 4000 (the word is not 0) | `w SimGlobals.g_meteorNextStrikeTime 77` in the third call's lines: the second match's load starts at the mark the first one started at (`docs/module-abi.md`, section 18.4), so it allocates the same addresses, in zeroed bytes |
+| `load_data_written_again` | the recording is `call - InitMeteors`, `call 1 UpdateMeteors`, `call - InitMeteors`, `call 1 UpdateMeteors`, `call 2 UpdateMeteors`. `InitMeteors` allocates 8 bytes, writes the number of the load to the first and keeps the address; `UpdateMeteors` writes a byte of the allocation in its third call | `{"error": "fatal", ..., "message": "load_data: the load data changed at tick 2"}`: the second load seals again over the byte it wrote (a core that keeps the first seal ends the run at tick 1 of the second match), and the check follows the call of tick 2 that wrote |
 | `record_event_kind` | `RecordSimEvent` of kind 36, a kind not of `interfaces/sim_events.h`, with no arguments | `o params.radius 7`, with no `i services.RecordSimEvent` line: the call changes nothing, so the engine never queues the event |
 | `record_event_null_array` | `RecordSimEvent` of kind 1 with a null array and a count of 3 | `o params.radius 7`, with no `i services.RecordSimEvent` line: the host refuses the call before the queue reads the array |
 | `capture_null_offset` | `SimCaptureAlloc(8, 0)`, with `params.radius` set to 9 before | `o params.radius 0`, with no `services.SimCaptureAlloc` line: a null offset address gives a null result |
@@ -756,7 +763,7 @@ nothing else.
   judged on the bytes of the load region or on what `LoadAlloc` returns, and not on how often it is called. That is the
   verdict of a module that loads before any core runs it (`docs/module-abi.md`, section 15, the recordings route), and
   the `host` group's vectors judge the host's side of it: `LoadAlloc` inside a load, outside one and past the region's
-  size, and the seal of the load data (`load_data: the load data changed at tick k`).
+  size, the reset of the region when the next match loads, and the seal of the load data (`load_data: the load data changed at tick k`).
 - **A module with a layout of its own.** A module that loads its data into a layout of its own is replayed with its own
   load slots, so that it is judged on the recordings after the load too: before the first call of a recording that has
   script files and no `LoadScript` call, the replayer calls the module's `LoadScript` once for each file, reading it from

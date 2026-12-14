@@ -324,6 +324,7 @@ void Fatal(const char* file, int call, const char* what, const char* text)
 
 ReplayKnown g_known;
 bool g_core;
+bool g_tickCallSeen;
 bool g_loading;
 bool g_loadRun;
 bool g_loadSeen;
@@ -1297,7 +1298,7 @@ void ApplyInOut(void* dst, const char* name, unsigned kind)
 {
     const char* value = OutExact(name);
     if (value != nullptr && dst != nullptr)
-        ReplayParseValue(kind, value, dst, g_objects, nullptr);
+        ReplayParseValue(kind, value, dst, g_objects, AllocObject);
 }
 
 template <class T> void AddInOutScalar(ReplayText& t, const T* p)
@@ -4689,12 +4690,17 @@ void ReplayCall(const char* file, Outcome& out)
     ReplayCacheStart cacheBefore;
     if (CachedSubsystem() && ReplayReadDebrisCache(cacheBefore) != nullptr)
         Fatal(file, g_callIndex, "the debris cache does not tile its arena before the call", slotText);
+    bool loadCall = strcmp(tickText, "-") == 0 || atoi(tickText) == 0;
+    bool inLoad = ReplayWasmActive() && loadCall;
+    bool nextMatch = inLoad && g_tickCallSeen;
+    g_tickCallSeen = !loadCall;
+    if (nextMatch)
+        LoadDataBeginMatch();
     SyncLoadObjects();
     if (g_aroundSlot != nullptr)
         g_aroundSlot(false);
-    bool inLoad = ReplayWasmActive() && (strcmp(tickText, "-") == 0 || atoi(tickText) == 0);
     unsigned allocationsBefore = LoadDataAllocationCount();
-    if (inLoad)
+    if (inLoad && !nextMatch)
         LoadDataBegin();
     g_loadRun = sets->load != 0;
     ReplayWasmTextRelease();
@@ -4887,6 +4893,7 @@ void ReplayFile(const char* file, Outcome& out, int mutation = MUT_NONE)
     out.log.Clear();
     out.core.Clear();
     g_coreDropped = false;
+    g_tickCallSeen = false;
     int at = 2;
     while (at < g_lineCount && strncmp(g_lines[at], "call ", 5) != 0)
         at++;
@@ -9681,6 +9688,79 @@ void LoadDataClassWordsSelfTest()
     free(region);
 }
 
+void LoadDataResetSelfTest()
+{
+    ForgetLoadObjects();
+    const unsigned regionSize = 4096;
+    const unsigned base = 0x10100000;
+    const unsigned words[3] = {0x401000, 0x402000, 0x403000};
+    unsigned char* region = (unsigned char*)calloc(regionSize, 1);
+    unsigned char* kept = (unsigned char*)calloc(64, 1);
+    LoadDataAttach(region, base, regionSize, nullptr);
+    LoadDataWriteClassWords(words, 3);
+    LoadDataBegin();
+    unsigned processWide = LoadDataAlloc(24);
+    LoadDataEnd();
+    LoadDataMark();
+    LoadDataRegisterFrame(kept, 64);
+    unsigned first[3] = {0, 0, 0};
+    for (int match = 0; match < 3; match++) {
+        LoadDataBeginMatch();
+        unsigned a = LoadDataAlloc(100);
+        unsigned b = LoadDataAlloc(8);
+        unsigned mapped = LoadAddress(kept);
+        if (match == 0) {
+            first[0] = a;
+            first[1] = b;
+            first[2] = mapped;
+        }
+        Check(a == first[0] && b == first[1], "a match loaded again allocates the addresses the first match did");
+        Check(mapped == first[2] && LoadNative(mapped) == kept, "and maps a buffer that outlived the match at the same place");
+        Check(region[a - base] == 0 && region[b - base] == 0, "in zeroed bytes");
+        Check(a == processWide + 24, "above what the process-start load allocated");
+        region[a - base] = (unsigned char)(match + 1);
+        LoadDataEnd();
+        LoadDataCheck(1);
+        Check(LoadNativeIfRegion(processWide) != nullptr && LoadNativeIfRegion(a) != nullptr, "the process-start allocation and the match's are both in the region");
+    }
+    LoadDataBeginMatch();
+    unsigned all = regionSize - (unsigned)(processWide - base) - 24;
+    unsigned fit = LoadDataAlloc(all);
+    Check(fit == processWide + 24 && LoadNativeIfRegion(fit + all - 1) != nullptr, "a LoadAlloc that fits exactly at the region's end is allocated");
+    LoadDataEnd();
+    LoadDataCheck(1);
+    LoadDataBeginMatch();
+    Check(LoadDataAlloc(all) == fit, "and fits again in the next match");
+    LoadDataEnd();
+    LoadDataUnregister(kept);
+    LoadDataAttach(nullptr, 0, 0, nullptr);
+    free(kept);
+    free(region);
+}
+
+void LoadDataMarkClampSelfTest()
+{
+    ForgetLoadObjects();
+    const unsigned regionSize = 4096;
+    const unsigned base = 0x10100000;
+    const unsigned words[3] = {0x401000, 0x402000, 0x403000};
+    unsigned char* region = (unsigned char*)calloc(regionSize, 1);
+    unsigned char* early = (unsigned char*)calloc(64, 1);
+    LoadDataAttach(region, base, regionSize, nullptr);
+    LoadDataWriteClassWords(words, 3);
+    LoadDataRegisterFrame(early, 64);
+    unsigned at = LoadAddress(early);
+    LoadDataMark();
+    Check(at == base + 16, "a buffer mapped before the mark sits above the class words");
+    LoadDataUnregister(early);
+    LoadDataBeginMatch();
+    Check(LoadDataAlloc(8) == base + 80, "freeing it leaves the bump pointer at the mark, not below it");
+    LoadDataEnd();
+    LoadDataAttach(nullptr, 0, 0, nullptr);
+    free(early);
+    free(region);
+}
+
 void RegionSelfTest()
 {
     printf("a module's region\n");
@@ -10924,6 +11004,8 @@ int SelfTest(const char* file)
     LoadDataCobSelfTest();
     LoadDataReclaimSelfTest();
     LoadDataClassWordsSelfTest();
+    LoadDataResetSelfTest();
+    LoadDataMarkClampSelfTest();
     UnreadArgumentSelfTest();
     LoadSlotSelfTest();
     if (file == nullptr)

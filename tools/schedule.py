@@ -1330,8 +1330,8 @@ LOAD_STEPS = {
     "los_radar.LoadTntMap": "the feature definitions `features.LoadFeatureFileList` read: it loads, in order, each "
                             "feature type the map file names (after `features.InitFeatureAnimPool`, it calls "
                             "`features.LoadFeatureType` with each name of the map file's list, in the file's order, "
-                            "whether or not an earlier name is the same), then each feature of the mission it places "
-                            "that is not loaded yet, and a feature type's burn weapon is looked up in the weapon types "
+                            "whether or not an earlier name is the same), then `features.PlaceMissionFeatures` places the "
+                            "mission's features (loading the types the map did not name, inside that call), and a feature type's burn weapon is looked up in the weapon types "
                             "of `weapons.LoadWeaponTypes`. It reads the mission's parameters (wind, gravity, tides, "
                             "surface metal) and publishes the wind limits (`WIND_METEORS_LIMITS`) and "
                             "the map's features (`FEATURES_PLACE`; it takes the branch of no saved game, as every "
@@ -1421,7 +1421,7 @@ LOAD_CONTRACT = """\
   process starts, before any match. A reload during play runs inside the owner's `Apply` (`UNITS_RELOAD_TYPE`) or
   between two ticks (`ai.LoadProfiles` after `AI_RELOAD_PROFILES`); it is applied whole, as
   `docs/module-abi.md`, section 18.6, says. The end of a match is not a step: the engine drops the state block
-  (the load region stays, as `docs/module-abi.md`, section 18.4, says), and no trace row sees the `Free` slots that 3.1c runs there.
+  (the load region stays until the next match's load begins, which returns it to the mark the process-start load left, as `docs/module-abi.md`, section 18.4, says), and no trace row sees the `Free` slots that 3.1c runs there.
 - **What a step may use:** the files service (`files.h`), the load stream (`GameRand` of the load stream), the block's
   allocator (`SimAlloc` and its family), the load region's allocator (`docs/module-abi.md`, section 18.4), the slots of
   an earlier step's subsystem that its row in the table names, and `Emit`, whose effects are delivered at once. It runs

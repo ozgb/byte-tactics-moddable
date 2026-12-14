@@ -368,6 +368,7 @@ void InitGame()
     LoadDataBegin();
     g_seams.orders->RegisterAllOrderTypes();
     LoadDataEnd();
+    LoadDataMark();
     RegisterAICommands();
     LoadGameFonts();
     LoadDefaultPalette();

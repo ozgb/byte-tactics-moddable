@@ -5462,6 +5462,9 @@ enum ReplaySlotId {
     RSL_FEATURES_FREEFEATUREFILELIST,
     RSL_FEATURES_NOPAFTERFEATUREENUM,
     RSL_FEATURES_RESOLVEFEATURELINKS,
+    RSL_FEATURES_INITFEATUREANIMPOOL,
+    RSL_FEATURES_PLACEMISSIONFEATURES,
+    RSL_FEATURES_STAMPFEATUREMETAL,
     RSL_FEATURES_GETCELLFEATURE,
     RSL_FEATURES_FINDORLOADFEATURETYPE,
     RSL_FEATURES_GETFOOTPRINTCENTRE,
@@ -5717,9 +5720,6 @@ enum ReplaySlotId {
     RSL_NETWORK_SENDSHAREMAPINFO,
     RSL_NETWORK_BROADCASTPLAYERECONOMY,
     RSL_NETWORK_SENDUNITSTATES,
-    RSL_FEATURES_INITFEATUREANIMPOOL,
-    RSL_FEATURES_PLACEMISSIONFEATURES,
-    RSL_FEATURES_STAMPFEATUREMETAL,
     RSL_AI_LOADPROFILES,
     RSL_UNITS_LOADUNIT,
     RSL_MAP_UNITSINRANGE,
@@ -5821,6 +5821,19 @@ static const unsigned char kReplayFeaturesResolveFeatureLinksReads[] = { 23 };
 static const unsigned char kReplayFeaturesResolveFeatureLinksWrites[] = { 23 };
 static const unsigned short kReplayFeaturesResolveFeatureLinksObjReads[] = { 471, 472, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 499 };
 static const unsigned short kReplayFeaturesResolveFeatureLinksObjWrites[] = { 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 1036 };
+static const unsigned short kReplayFeaturesInitFeatureAnimPoolAllOf[] = { ROK_SPOT, ROK_POOL };
+static const unsigned char kReplayFeaturesInitFeatureAnimPoolWrites[] = { 41 };
+static const unsigned short kReplayFeaturesInitFeatureAnimPoolObjReads[] = { 518, 519 };
+static const unsigned short kReplayFeaturesInitFeatureAnimPoolObjWrites[] = { 501, 502, 518, 519, 520, 521, 522 };
+static const unsigned short kReplayFeaturesPlaceMissionFeaturesAllOf[] = { ROK_CELL, ROK_FEATURE, ROK_SPOT, ROK_POOL };
+static const unsigned char kReplayFeaturesPlaceMissionFeaturesReads[] = { 5, 6, 23 };
+static const unsigned char kReplayFeaturesPlaceMissionFeaturesWrites[] = { 23 };
+static const unsigned short kReplayFeaturesPlaceMissionFeaturesObjReads[] = { 50, 51, 280, 281, 282, 283, 286, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 499, 501, 502, 505, 512, 518, 520, 521, 522 };
+static const unsigned short kReplayFeaturesPlaceMissionFeaturesObjWrites[] = { 280, 281, 282, 283, 286, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 495, 496, 497, 498, 499, 501, 502, 505, 506, 507, 508, 512, 513, 514, 515, 517, 520, 521, 522 };
+static const unsigned short kReplayFeaturesStampFeatureMetalAllOf[] = { ROK_CELL };
+static const unsigned char kReplayFeaturesStampFeatureMetalReads[] = { 5, 6 };
+static const unsigned short kReplayFeaturesStampFeatureMetalObjReads[] = { 274, 280, 473, 491, 499 };
+static const unsigned short kReplayFeaturesStampFeatureMetalObjWrites[] = { 274 };
 static const unsigned char kReplayFeaturesGetCellFeatureReads[] = { 5, 6 };
 static const unsigned short kReplayFeaturesGetCellFeatureObjReads[] = { 280, 281, 282 };
 static const unsigned short kReplayFeaturesFindOrLoadFeatureTypeAllOf[] = { ROK_FEATURE };
@@ -6112,7 +6125,7 @@ static const unsigned short kReplayUnitsAllocateUnitMemoryObjWrites[] = { 2, 3, 
 static const unsigned short kReplayUnitsLoadUnitTypesAllOf[] = { ROK_UNITDEF, ROK_MOVEMENTCLASS };
 static const unsigned char kReplayUnitsLoadUnitTypesReads[] = { 1, 43 };
 static const unsigned char kReplayUnitsLoadUnitTypesWrites[] = { 1, 2, 3, 43 };
-static const unsigned short kReplayUnitsLoadUnitTypesObjReads[] = { 130, 139, 140, 142, 146, 149, 150, 152, 156, 161, 162, 163, 165, 167, 168, 171, 176, 177, 178, 179, 180, 182, 190, 191, 193, 203, 211, 212, 312, 345, 346, 347, 348, 349, 350, 351, 352, 353 };
+static const unsigned short kReplayUnitsLoadUnitTypesObjReads[] = { 130, 139, 140, 142, 146, 149, 150, 152, 156, 161, 162, 163, 165, 167, 168, 169, 171, 174, 176, 177, 178, 179, 180, 182, 190, 191, 193, 203, 204, 211, 212, 312, 345, 346, 347, 348, 349, 350, 351, 352, 353 };
 static const unsigned short kReplayUnitsLoadUnitTypesObjWrites[] = { 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 210, 211, 212, 213, 214, 215, 312, 345, 346, 347, 348, 349, 350, 351, 352, 353 };
 static const unsigned short kReplayUnitsLoadDownloadMenusAllOf[] = { ROK_UNITDEF, ROK_BUILDMENUPAGE };
 static const unsigned char kReplayUnitsLoadDownloadMenusReads[] = { 0, 43 };
@@ -6381,6 +6394,9 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "FreeFeatureFileList", SUB_FEATURES, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 1 },
     { "NopAfterFeatureEnum", SUB_FEATURES, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 1 },
     { "ResolveFeatureLinks", SUB_FEATURES, kReplayFeaturesResolveFeatureLinksReads, 1, kReplayFeaturesResolveFeatureLinksWrites, 1, kReplayFeaturesResolveFeatureLinksObjReads, 15, kReplayFeaturesResolveFeatureLinksObjWrites, 34, kReplayFeaturesResolveFeatureLinksAllOf, 1, nullptr, 0, 1 },
+    { "InitFeatureAnimPool", SUB_FEATURES, nullptr, 0, kReplayFeaturesInitFeatureAnimPoolWrites, 1, kReplayFeaturesInitFeatureAnimPoolObjReads, 2, kReplayFeaturesInitFeatureAnimPoolObjWrites, 7, kReplayFeaturesInitFeatureAnimPoolAllOf, 2, nullptr, 0, 1 },
+    { "PlaceMissionFeatures", SUB_FEATURES, kReplayFeaturesPlaceMissionFeaturesReads, 3, kReplayFeaturesPlaceMissionFeaturesWrites, 1, kReplayFeaturesPlaceMissionFeaturesObjReads, 32, kReplayFeaturesPlaceMissionFeaturesObjWrites, 49, kReplayFeaturesPlaceMissionFeaturesAllOf, 4, nullptr, 0, 1 },
+    { "StampFeatureMetal", SUB_FEATURES, kReplayFeaturesStampFeatureMetalReads, 2, nullptr, 0, kReplayFeaturesStampFeatureMetalObjReads, 5, kReplayFeaturesStampFeatureMetalObjWrites, 1, kReplayFeaturesStampFeatureMetalAllOf, 1, nullptr, 0, 1 },
     { "GetCellFeature", SUB_FEATURES, kReplayFeaturesGetCellFeatureReads, 2, nullptr, 0, kReplayFeaturesGetCellFeatureObjReads, 3, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "FindOrLoadFeatureType", SUB_FEATURES, kReplayFeaturesFindOrLoadFeatureTypeReads, 1, kReplayFeaturesFindOrLoadFeatureTypeWrites, 1, kReplayFeaturesFindOrLoadFeatureTypeObjReads, 15, kReplayFeaturesFindOrLoadFeatureTypeObjWrites, 30, kReplayFeaturesFindOrLoadFeatureTypeAllOf, 1, nullptr, 0, 1 },
     { "GetFootprintCentre", SUB_FEATURES, nullptr, 0, nullptr, 0, kReplayFeaturesGetFootprintCentreObjReads, 3, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
@@ -6466,7 +6482,7 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "Apply", SUB_UNITS, kReplayUnitsApplyReads, 12, kReplayUnitsApplyWrites, 4, kReplayUnitsApplyObjReads, 97, kReplayUnitsApplyObjWrites, 52, kReplayUnitsApplyAllOf, 3, nullptr, 0, 0 },
     { "UpdateAllUnits", SUB_UNITS, kReplayUnitsUpdateAllUnitsReads, 17, kReplayUnitsUpdateAllUnitsWrites, 5, kReplayUnitsUpdateAllUnitsObjReads, 99, kReplayUnitsUpdateAllUnitsObjWrites, 52, kReplayUnitsUpdateAllUnitsAllOf, 3, nullptr, 0, 0 },
     { "AllocateUnitMemory", SUB_UNITS, kReplayUnitsAllocateUnitMemoryReads, 2, kReplayUnitsAllocateUnitMemoryWrites, 3, kReplayUnitsAllocateUnitMemoryObjReads, 4, kReplayUnitsAllocateUnitMemoryObjWrites, 9, kReplayUnitsAllocateUnitMemoryAllOf, 2, nullptr, 0, 1 },
-    { "LoadUnitTypes", SUB_UNITS, kReplayUnitsLoadUnitTypesReads, 2, kReplayUnitsLoadUnitTypesWrites, 4, kReplayUnitsLoadUnitTypesObjReads, 38, kReplayUnitsLoadUnitTypesObjWrites, 100, kReplayUnitsLoadUnitTypesAllOf, 2, nullptr, 0, 1 },
+    { "LoadUnitTypes", SUB_UNITS, kReplayUnitsLoadUnitTypesReads, 2, kReplayUnitsLoadUnitTypesWrites, 4, kReplayUnitsLoadUnitTypesObjReads, 41, kReplayUnitsLoadUnitTypesObjWrites, 100, kReplayUnitsLoadUnitTypesAllOf, 2, nullptr, 0, 1 },
     { "LoadDownloadMenus", SUB_UNITS, kReplayUnitsLoadDownloadMenusReads, 2, kReplayUnitsLoadDownloadMenusWrites, 1, kReplayUnitsLoadDownloadMenusObjReads, 10, kReplayUnitsLoadDownloadMenusObjWrites, 10, kReplayUnitsLoadDownloadMenusAllOf, 2, nullptr, 0, 1 },
     { "InitUnitCategories", SUB_UNITS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 1 },
     { "KillUnit", SUB_UNITS, kReplayUnitsKillUnitReads, 6, nullptr, 0, kReplayUnitsKillUnitObjReads, 57, kReplayUnitsKillUnitObjWrites, 22, kReplayUnitsKillUnitAllOf, 2, nullptr, 0, 0 },
@@ -6636,9 +6652,6 @@ static const ReplaySlotSets kReplaySlots[] = {
     { "SendShareMapInfo", SUB_NETWORK, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "BroadcastPlayerEconomy", SUB_NETWORK, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "SendUnitStates", SUB_NETWORK, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
-    { "InitFeatureAnimPool", SUB_FEATURES, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
-    { "PlaceMissionFeatures", SUB_FEATURES, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
-    { "StampFeatureMetal", SUB_FEATURES, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "LoadProfiles", SUB_AI, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "LoadUnit", SUB_UNITS, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
     { "UnitsInRange", SUB_MAP, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0, 0 },
@@ -6700,23 +6713,23 @@ static const unsigned kReplayKindSetCount = 2;
 static const ReplaySubsystem kReplaySubsystems[] = {
     { "wind_meteors", 3, 1, 1, 0, 8, RET_WIND_METEORS, 0, 0, nullptr },
     { "economy", 5, 0, 1, 8, 11, RET_ECONOMY, 0, 0, nullptr },
-    { "features", 5, 2, 1, 19, 17, RET_FEATURES, 0, 0, nullptr },
-    { "ai", 6, 1, 1, 36, 11, RET_AI, 0, 0, nullptr },
-    { "pathfinding", 4, 1, 1, 47, 8, RET_COUNT, 0, 0, nullptr },
-    { "weapons", 4, 0, 1, 55, 12, RET_WEAPONS, 1, 0, "Unit.health " },
-    { "targeting", 4, 0, 1, 67, 7, RET_TARGETING, 0, 0, nullptr },
-    { "los_radar", 5, 1, 1, 74, 24, RET_LOS_RADAR, 0, 0, nullptr },
-    { "orders", 6, 2, 1, 98, 8, RET_ORDERS, 1, 1, nullptr },
-    { "units", 7, 2, 1, 106, 28, RET_UNITS, 1, 0, nullptr },
-    { "players", 5, 5, 1, 134, 12, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
-    { "map", 9, 2, 1, 146, 14, RET_MAP, 0, 0, nullptr },
-    { "scripts", 4, 0, 1, 160, 14, RET_SCRIPTS, 0, 0, nullptr },
-    { "movement", 5, 0, 1, 174, 13, RET_MOVEMENT, 1, 1, nullptr },
-    { "mission", 2, 0, 1, 187, 12, RET_COUNT, 0, 0, nullptr },
-    { "files", 3, 0, 0, 199, 58, RET_COUNT, 0, 0, nullptr },
-    { "network", 2, 0, 0, 257, 22, RET_COUNT, 0, 0, nullptr },
-    { "econworld", 5, 0, 1, 279, 0, RET_COUNT, 0, 0, nullptr },
-    { "pathworld", 4, 1, 1, 279, 0, RET_COUNT, 0, 0, nullptr },
+    { "features", 5, 2, 1, 19, 20, RET_FEATURES, 0, 0, nullptr },
+    { "ai", 6, 1, 1, 39, 11, RET_AI, 0, 0, nullptr },
+    { "pathfinding", 4, 1, 1, 50, 8, RET_COUNT, 0, 0, nullptr },
+    { "weapons", 4, 0, 1, 58, 12, RET_WEAPONS, 1, 0, "Unit.health " },
+    { "targeting", 4, 0, 1, 70, 7, RET_TARGETING, 0, 0, nullptr },
+    { "los_radar", 5, 1, 1, 77, 24, RET_LOS_RADAR, 0, 0, nullptr },
+    { "orders", 6, 2, 1, 101, 8, RET_ORDERS, 1, 1, nullptr },
+    { "units", 7, 2, 1, 109, 28, RET_UNITS, 1, 0, nullptr },
+    { "players", 5, 5, 1, 137, 12, RET_PLAYERS, 1, 0, "Player.unitCount Player.unitsCreated " },
+    { "map", 9, 2, 1, 149, 14, RET_MAP, 0, 0, nullptr },
+    { "scripts", 4, 0, 1, 163, 14, RET_SCRIPTS, 0, 0, nullptr },
+    { "movement", 5, 0, 1, 177, 13, RET_MOVEMENT, 1, 1, nullptr },
+    { "mission", 2, 0, 1, 190, 12, RET_COUNT, 0, 0, nullptr },
+    { "files", 3, 0, 0, 202, 58, RET_COUNT, 0, 0, nullptr },
+    { "network", 2, 0, 0, 260, 22, RET_COUNT, 0, 0, nullptr },
+    { "econworld", 5, 0, 1, 282, 0, RET_COUNT, 0, 0, nullptr },
+    { "pathworld", 4, 1, 1, 282, 0, RET_COUNT, 0, 0, nullptr },
 };
 static const unsigned kReplaySubsystemCount = SUB_COUNT;
 

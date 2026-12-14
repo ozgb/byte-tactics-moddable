@@ -277,6 +277,7 @@ void LoadModules(GlueModule* const* glues, const char* const* paths, unsigned co
     if (classWordCount > sizeof classWords / sizeof classWords[0])
         Stop("the class word table is too long");
     LoadDataWriteClassWords(classWords, classWordCount);
+    LoadDataMark();
     s_classWordsBytes = classWordCount * 4;
     s_classWordsHash = ClassWordsHash();
 

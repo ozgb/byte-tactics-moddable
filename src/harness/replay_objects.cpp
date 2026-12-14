@@ -1163,6 +1163,10 @@ void ReplayAddObjectName(ReplayText& t, ReplayObjectTable& table, unsigned kind,
                 table.Unbind(kReplayPolyKinds[base.polyFirst + i], p);
         }
     }
+    if (ordinal == 0 && kind == ROK_ALLOC && LoadNativeIfRegion((unsigned)(size_t)p) != nullptr) {
+        t.Add("?load");
+        return;
+    }
     t.Add(kReplayObjectKinds[kind].name);
     if (ordinal == 0) {
         t.Add("#?");

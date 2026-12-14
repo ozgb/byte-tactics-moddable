@@ -605,17 +605,20 @@
       "table_base": 112,
       "blocked": "map/features.cpp mixes the load code (std::vector of TdfFile*, insert and std::copy) with the kept slots, and the GAF services, which the glue does not give until the frame tables are in the shared memory",
       "exports": ["UpdateFeatures", "LoadFeatureFileList", "FreeFeatureFileList", "NopAfterFeatureEnum", "ResolveFeatureLinks",
-                  "GetCellFeature", "FindOrLoadFeatureType", "GetFootprintCentre", "Apply", "Place", "FeatureTypeCount",
-                  "AnimateFeatureType", "ScanFeatureCell", "FirstFeatureSpot", "UpdateFeatureSpot", "FindFeatureAtPos",
-                  "LoadFeatureType"],
+                  "InitFeatureAnimPool", "PlaceMissionFeatures", "StampFeatureMetal", "GetCellFeature", "FindOrLoadFeatureType",
+                  "GetFootprintCentre", "Apply", "Place", "FeatureTypeCount", "AnimateFeatureType", "ScanFeatureCell",
+                  "FirstFeatureSpot", "UpdateFeatureSpot", "FindFeatureAtPos", "LoadFeatureType"],
       "data": ["g_game", "g_simGlobals", "g_extTdf", "g_blockBase"],
-      "engine": {"InitFeatureAnimPool": "engine load: los_radar.LoadTntMap (step 6) makes the call, and no step of docs/schedule.md is its own", "FreeFeaturePool": "engine free: releases the pool of feature animations at the end of a match, which the engine keeps", "PlaceMissionFeatures": "engine load: los_radar.LoadTntMap (step 6) makes the call, and no step of docs/schedule.md is its own", "StampFeatureMetal": "engine load: los_radar.LoadTntMap (step 6) makes the call, and no step of docs/schedule.md is its own", "SaveFeatures": "a query of a saved game, outside the tick", "LoadFeatures": "saved game: reads the features of a saved game, outside the tick and the match load"},
+      "engine": {"FreeFeaturePool": "engine free: releases the pool of feature animations at the end of a match, which the engine keeps", "SaveFeatures": "a query of a saved game, outside the tick", "LoadFeatures": "saved game: reads the features of a saved game, outside the tick and the match load"},
       "slots": {
         "UpdateFeatures": [[], "void"],
         "LoadFeatureFileList": [[], "void"],
         "FreeFeatureFileList": [[], "void"],
         "NopAfterFeatureEnum": [[], "void"],
         "ResolveFeatureLinks": [[], "void"],
+        "InitFeatureAnimPool": [["linear"], "void"],
+        "PlaceMissionFeatures": [[], "void"],
+        "StampFeatureMetal": [[], "void"],
         "GetCellFeature": [["block"], "int"],
         "FindOrLoadFeatureType": [["linear"], "int"],
         "GetFootprintCentre": [["linear", "block", "linear"], "void"],
@@ -639,7 +642,9 @@
           "GetGroundHeight": [["linear"], "int"]
         },
         "mission": {
-          "GetGameType": [[], "int"]
+          "GetGameType": [[], "int"],
+          "CountMissionFeatures": [[], "int"],
+          "GetMissionFeature": [["int", "linear"], "int"]
         },
         "network": {
           "SendFeatureHit": [["block", "int", "int"], "void"],
@@ -1174,7 +1179,7 @@
         "services": 4
       },
       "fuel_budget": 2147483647,
-      "size_budget": 41000,
+      "size_budget": 48000,
       "data_base": 491520,
       "table_base": 336,
       "blocked": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, and UI code in its files.",
@@ -1238,7 +1243,8 @@
         "orders": {
           "RunOrders": [["block"], "void"],
           "RunSecondaryOrders": [["block"], "void"],
-          "GetOrderFlags": [["block"], "int"]
+          "GetOrderFlags": [["block"], "int"],
+          "MissionTypeFromName": [["linear"], "int"]
         },
         "scripts": {
           "QueryScript": [["block", "linear", "linear", "linear", "linear", "linear"], "int"],
@@ -1265,7 +1271,10 @@
         },
         "files": {
           "LengthByName": [["linear"], "int"],
-          "ReadAt": [["linear", "linear", "int", "int"], "linear"]
+          "ReadAt": [["linear", "linear", "int", "int"], "linear"],
+          "FindFirst": [["linear", "linear", "int", "int"], "int"],
+          "FindNext": [["int", "linear"], "int"],
+          "FindClose": [["int"], "int"]
         },
         "economy": {
           "UpdateMetalExtraction": [["int"], "void"],

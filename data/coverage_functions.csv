@@ -180,7 +180,7 @@ features,FindOrLoadFeatureType,src/map/features.cpp,?FindOrLoadFeatureType@@YGGP
 features,FirstFeatureSpot,src/map/features.cpp,?FirstFeatureSpot@@YGHXZ,3,3,0,0,,
 features,FootprintCentreSmoke,src/map/features.cpp,?FootprintCentreSmoke@@YG?AUSmokePos@@PAUPoint16@@PAUFeature@@@Z,9,9,0,0,,
 features,FreeFeatureFileList,src/map/features.cpp,?FreeFeatureFileList@@YGXXZ,6,6,2,2,,
-features,FreeFeaturePool,src/map/features.cpp,?FreeFeaturePool@@YGXXZ,33,33,16,15,,25:17:false
+features,FreeFeaturePool,src/map/features.cpp,?FreeFeaturePool@@YGXXZ,35,35,20,17,,21:21:false 26:17:false 27:21:false
 features,FreeState,src/map/features.cpp,?FreeState@@YGXI@Z,6,6,0,0,,
 features,GetCellFeature,src/map/features.cpp,?GetCellFeature@@YGGPAUCell@@@Z,8,8,4,4,,
 features,GetFeature,src/map/features.cpp,?GetFeature@@YGPAUFeature@@PAUCell@@@Z,14,14,10,6,,1:9:true 4:13:true 8:9:true 10:9:true
@@ -636,12 +636,13 @@ game,Stream,src/state/game_rand.cpp,?Stream@@YGPAUbx_rand_state@@W4RandStream@@@
 game,GameShuffleDraw::GameShuffleDraw,src/state/game_rand.h,??0GameShuffleDraw@@QAE@W4RandStream@@@Z,1,1,0,0,,
 game,FindRegistered,src/state/load_data.cpp,?FindRegistered@?A0x@@YGIPBX@Z,16,16,8,8,,
 game,Grow,src/state/load_data.cpp,?Grow@?A0x@@YGXPAPAXPAIII@Z,10,10,6,5,,5:9:true
-game,LoadAddress,src/state/load_data.cpp,?LoadAddress@@YAIPBX@Z,12,4,6,1,4-11,1:9:false 3:9:false 3:9:true 7:9:false 7:9:true
+game,LoadAddress,src/state/load_data.cpp,?LoadAddress@@YAIPBX@Z,16,4,8,1,4-15,1:9:false 3:9:false 3:9:true 7:9:false 7:9:true 9:13:false 9:13:true
 game,LoadDataAttached,src/state/load_data.cpp,?LoadDataAttached@@YAHXZ,3,3,0,0,,
 game,LoadDataBegin,src/state/load_data.cpp,?LoadDataBegin@@YAXXZ,4,4,0,0,,
 game,LoadDataBeginMatch,src/state/load_data.cpp,?LoadDataBeginMatch@@YAXXZ,6,6,6,1,,2:9:true 2:32:false 2:32:true 2:44:false 2:44:true
 game,LoadDataCheck,src/state/load_data.cpp,?LoadDataCheck@@YAXI@Z,21,4,22,1,4-20,1:9:false 4:20:false 4:20:true 4:44:false 4:44:true 5:26:false 5:26:true 5:47:false 5:47:true 7:13:false 7:13:true 7:23:false 7:23:true 10:26:false 10:26:true 10:53:false 10:53:true 12:13:false 12:13:true 15:9:false 15:9:true
 game,LoadDataEnd,src/state/load_data.cpp,?LoadDataEnd@@YAXXZ,11,8,8,3,8-10,2:9:true 5:9:true 5:28:false 7:26:false 7:26:true
+game,LoadDataIsOwn,src/state/load_data.cpp,?LoadDataIsOwn@@YAHI@Z,3,3,0,0,,
 game,LoadDataMark,src/state/load_data.cpp,?LoadDataMark@@YAXXZ,7,5,4,1,5-6,2:9:false 2:32:false 2:32:true
 game,LoadDataRegister,src/state/load_data.cpp,?LoadDataRegister@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataRegisterCob,src/state/load_data.cpp,?LoadDataRegisterCob@@YAXPBXI@Z,3,3,0,0,,
@@ -650,9 +651,12 @@ game,LoadDataRegisterModel,src/state/load_data.cpp,?LoadDataRegisterModel@@YAXPB
 game,LoadDataRegisterTable,src/state/load_data.cpp,?LoadDataRegisterTable@@YAXPBXI@Z,3,3,0,0,,
 game,LoadDataStepFaces,src/state/load_data.cpp,?LoadDataStepFaces@@YAXXZ,25,4,20,1,4-24,1:9:false 1:32:false 1:32:true 5:26:false 5:26:true 10:13:false 10:13:true 14:13:false 14:13:true 14:76:false 14:76:true 18:21:false 18:21:true 18:45:false 18:45:true 19:13:false 19:13:true 19:24:false 19:24:true
 game,LoadDataStoreByte,src/state/load_data.cpp,?LoadDataStoreByte@@YAXPAEE@Z,13,5,6,1,5-12,2:9:false 6:9:false 6:9:true 6:31:false 6:31:true
-game,LoadDataUnregister,src/state/load_data.cpp,?LoadDataUnregister@@YAXPBX@Z,24,10,20,4,7-20,3:31:true 6:9:true 8:30:false 8:30:true 9:17:false 9:17:true 13:16:false 13:16:true 13:37:false 13:37:true 17:17:false 17:17:true 18:26:false 18:26:true 18:38:false 18:38:true
-game,LoadNative,src/state/load_data.cpp,?LoadNative@@YAPAXI@Z,9,5,6,1,4-7,1:9:false 1:32:false 1:32:true 5:9:false 5:9:true
+game,LoadDataUnregister,src/state/load_data.cpp,?LoadDataUnregister@@YAXPBX@Z,26,12,22,5,7-20,3:31:true 6:9:true 8:30:false 8:30:true 9:17:false 9:17:true 13:16:false 13:16:true 13:37:false 13:37:true 17:17:false 17:17:true 18:26:false 18:26:true 18:38:false 18:38:true 23:9:true
+game,LoadNative,src/state/load_data.cpp,?LoadNative@@YAPAXI@Z,13,4,12,1,4-12,1:9:false 1:32:false 1:32:true 5:9:false 5:9:true 5:25:false 5:25:true 5:37:false 5:37:true 9:9:false 9:9:true
 game,LoadNativeIfLoadData,src/state/load_data.cpp,?LoadNativeIfLoadData@@YAPAXI@Z,7,5,6,1,4-5,1:9:false 1:32:false 1:32:true 5:12:false 5:12:true
+game,LoadNativeIfRegion,src/state/load_data.cpp,?LoadNativeIfRegion@@YAPAXI@Z,12,4,12,1,4-11,1:9:false 1:32:false 1:32:true 1:52:false 1:52:true 5:42:false 5:42:true 7:13:false 7:13:true 8:20:false 8:20:true
+game,LoadNativeModel,src/state/load_data.cpp,?LoadNativeModel@@YAPAXI@Z,19,4,12,1,4-18,1:9:false 5:9:false 5:9:true 9:12:false 9:12:true 9:36:false 9:36:true 11:9:false 11:9:true 14:13:false 14:13:true
+game,LoadNativeOrOwn,src/state/load_data.cpp,?LoadNativeOrOwn@@YAPAXI@Z,11,4,6,1,2-8,1:9:true 3:13:false 3:13:true 6:20:false 6:20:true
 game,Locked::Locked,src/state/load_data.cpp,??0Locked@?A0x@@QAE@XZ,5,5,2,2,,
 game,Locked::~Locked,src/state/load_data.cpp,??1Locked@?A0x@@QAE@XZ,3,3,0,0,,
 game,Register,src/state/load_data.cpp,?Register@?A0x@@YGXPBXIH@Z,22,22,8,6,,1:9:true 1:30:true
@@ -2866,7 +2870,7 @@ scripts,UnitScript::SetPieceShaded,src/scripts/unit_script.cpp,?SetPieceShaded@U
 scripts,UnitScript::SetPieceTranslation,src/scripts/unit_script.cpp,?SetPieceTranslation@UnitScript@@UAEXHHH@Z,10,10,4,4,,
 scripts,UnitScript::SetPieceVisible,src/scripts/unit_script.cpp,?SetPieceVisible@UnitScript@@UAEXHH@Z,9,9,4,4,,
 scripts,UnitScript::SetUnitValue,src/scripts/unit_script.cpp,?SetUnitValue@UnitScript@@UAEXHH@Z,6,6,2,2,,
-scripts,LoadUnitScript,src/scripts/unit_script_alloc.cpp,?LoadUnitScript@@YGHPAVUnitDef@@PBD@Z,7,7,2,2,,
+scripts,LoadUnitScript,src/scripts/unit_script_alloc.cpp,?LoadUnitScript@@YGHPAVUnitDef@@PBD@Z,7,7,4,3,,1:34:false
 scripts,NewUnitScript,src/scripts/unit_script_alloc.cpp,?NewUnitScript@@YGXPAUUnit@@@Z,3,3,0,0,,
 seams,AiInbox,src/seams/ai_world.cpp,?AiInbox@@YGXPBXI@Z,4,4,0,0,,
 seams,AiOnWeaponsAttacked,src/seams/ai_world.cpp,?AiOnWeaponsAttacked@@YGXPBXI@Z,12,12,2,1,,1:9:true
@@ -3712,7 +3716,7 @@ units,FixedField,src/units/unit_types.cpp,?FixedField@@YGHPAVTdfRecord@@PADH@Z,5
 units,FreeDownloadMenus,src/units/unit_types.cpp,?FreeDownloadMenus@@YGXXZ,3,3,0,0,,
 units,FreeSoundCategoryNames,src/units/unit_types.cpp,?FreeSoundCategoryNames@@YGXPAUSoundCategoryNames@@@Z,6,6,2,1,,1:9:false
 units,FreeUnitInfo,src/units/unit_types.cpp,?FreeUnitInfo@@YGXXZ,8,3,2,1,2-6,1:9:true
-units,FreeUnitTypes,src/units/unit_types.cpp,?FreeUnitTypes@@YGXXZ,30,30,10,8,,7:13:false 15:13:false
+units,FreeUnitTypes,src/units/unit_types.cpp,?FreeUnitTypes@@YGXXZ,32,32,14,10,,7:13:false 8:17:false 16:13:false 17:17:false
 units,LoadDownloadMenus,src/units/unit_types.cpp,?LoadDownloadMenus@@YGXXZ,64,58,32,28,58-63,16:13:false 18:20:false 24:21:false 57:20:true
 units,LoadUnitFbi,src/units/unit_types.cpp,?LoadUnitFbi@@YGXPADPAVUnitDef@@PBUSoundCategoryNames@@@Z,338,325,70,61,375-377 395-396 588-589 650-651 662-663 674-675,373:9:false 374:13:true 393:17:true 578:17:false 630:17:false 631:17:false 649:25:true 661:25:true 673:25:true
 units,LoadUnitInfo,src/units/unit_types.cpp,?LoadUnitInfo@@YGHXZ,110,84,36,17,44-47 75-80 84-86 113-115 120-122 138-144,43:9:true 66:13:false 74:17:true 75:21:false 75:21:true 83:17:true 92:17:true 108:22:false 108:50:false 112:18:true 112:46:false 112:46:true 119:17:true 137:13:true 138:17:false 138:17:true 147:9:true 147:30:false 147:30:true
@@ -3786,7 +3790,7 @@ weapons,Unit::ReleaseWeapons,src/weapons/weapon_claims.cpp,?ReleaseWeapons@Unit@
 weapons,GetWeaponPiecePosition,src/weapons/weapon_pieces.cpp,?GetWeaponPiecePosition@@YGXPAUObject@@PAUVec3@@EH@Z,7,7,2,2,,
 weapons,QueryWeaponPiece,src/weapons/weapon_pieces.cpp,?QueryWeaponPiece@@YGHPAUObject@@E@Z,6,6,0,0,,
 weapons,DamageTable::LowerBound,src/weapons/weapon_types.cpp,?LowerBound@DamageTable@@QAEPAUDamageTableEntry@@PBD@Z,12,12,4,3,,5:13:false
-weapons,FreeWeaponTypes,src/weapons/weapon_types.cpp,?FreeWeaponTypes@@YGXXZ,18,18,8,7,,10:17:true
+weapons,FreeWeaponTypes,src/weapons/weapon_types.cpp,?FreeWeaponTypes@@YGXXZ,19,19,10,8,,5:17:false 11:17:true
 weapons,Less,src/weapons/weapon_types.cpp,?Less@@YG_NPBD0@Z,3,3,0,0,,
 weapons,LoadWeaponType,src/weapons/weapon_types.cpp,?LoadWeaponType@@YGXPAVTdfRecord@@PAUSoundIndexList@@@Z,182,171,50,36,319-320 326-332 334-335,245:13:true 258:9:false 269:13:false 277:13:false 300:9:false 302:13:true 302:25:false 302:25:true 315:21:false 315:40:false 315:40:true 325:25:true 327:54:false 327:54:true
 weapons,LoadWeaponTypes,src/weapons/weapon_types.cpp,?LoadWeaponTypes@@YGXXZ,29,29,14,9,,17:13:false 18:17:false 18:33:false 18:33:true 20:20:false

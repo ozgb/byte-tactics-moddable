@@ -31660,6 +31660,7 @@ address,function,file,kind,target
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HandleNetPackets
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HarnessAwaitLoadAndEndFrame
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HarnessLoadBegins
+0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HarnessSetScreen
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,LoadPictureCached
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,LockScreen
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,MainLoopTick
@@ -31706,7 +31707,9 @@ address,function,file,kind,target
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_escape,Game::players
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_escape,Game::progress_38d6f
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::gui
+0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::height_37f1f
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::slots_29a4
+0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::width_37f1b
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_read,<anon>::b2
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_read,<anon>::loaded
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_read,<anon>::started
@@ -45124,6 +45127,7 @@ address,function,file,kind,target
 ,CheckGameType,src/harness/harness.cpp,global_read,s_startPositionsLine@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,call,FailLine
 ,CheckInputs,src/harness/harness.cpp,call,abs
+,CheckInputs,src/harness/harness.cpp,call,sprintf
 ,CheckInputs,src/harness/harness.cpp,field_read,ScriptedInput::frame
 ,CheckInputs,src/harness/harness.cpp,field_read,ScriptedInput::lineNo
 ,CheckInputs,src/harness/harness.cpp,field_read,ScriptedInput::mouse
@@ -45137,6 +45141,8 @@ address,function,file,kind,target
 ,CheckInputs,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputCount@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputs@src/harness/harness.cpp
+,CheckInputs,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
+,CheckInputs,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
 ,CheckLoadData,src/harness/harness.cpp,call,BlockVector::Size
@@ -57385,8 +57391,18 @@ address,function,file,kind,target
 ,HarnessRecordPhase,src/harness/harness.cpp,call,HarnessTestMode
 ,HarnessRecordPhase,src/harness/harness.cpp,function,
 ,HarnessRecordPhase,src/harness/harness.cpp,global_write,s_recordPhase@src/harness/harness.cpp
+,HarnessScreenHeight,src/harness/harness.cpp,function,
+,HarnessScreenHeight,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
+,HarnessScreenWidth,src/harness/harness.cpp,function,
+,HarnessScreenWidth,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,HarnessScriptsEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessScriptsEvent,src/harness/harness.cpp,function,
+,HarnessSetScreen,src/harness/harness.cpp,call,HarnessTestMode
+,HarnessSetScreen,src/harness/harness.cpp,deref_write,*int
+,HarnessSetScreen,src/harness/harness.cpp,function,
+,HarnessSetScreen,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
+,HarnessSetScreen,src/harness/harness.cpp,global_read,s_screenLine@src/harness/harness.cpp
+,HarnessSetScreen,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,HarnessSharePacket,src/harness/harness.cpp,call,HarnessSharing
 ,HarnessSharePacket,src/harness/harness.cpp,call,memcpy
 ,HarnessSharePacket,src/harness/harness.cpp,deref_read,*unsigned char
@@ -59322,6 +59338,8 @@ address,function,file,kind,target
 ,ImportWrittenObjects,src/harness/replay.cpp,global_read,s_beforeKnown
 ,ImportWrittenObjects,src/harness/replay.cpp,global_read,s_importReach
 ,ImportWrittenObjects,src/harness/replay.cpp,global_write,s_beforeTaken
+,InBattleBox,src/harness/display_replay.cpp,call,HarnessScreenHeight
+,InBattleBox,src/harness/display_replay.cpp,call,HarnessScreenWidth
 ,InBattleBox,src/harness/display_replay.cpp,call,sscanf
 ,InBattleBox,src/harness/display_replay.cpp,call,strcmp
 ,InBattleBox,src/harness/display_replay.cpp,function,
@@ -62515,6 +62533,8 @@ address,function,file,kind,target
 ,Measure,src/gui/gui.cpp,global_read,g_guiContext
 ,Measure,src/harness/display_replay.cpp,call,AllocTarget
 ,Measure,src/harness/display_replay.cpp,call,Grow
+,Measure,src/harness/display_replay.cpp,call,HarnessScreenHeight
+,Measure,src/harness/display_replay.cpp,call,HarnessScreenWidth
 ,Measure,src/harness/display_replay.cpp,call,ObjectNamed
 ,Measure,src/harness/display_replay.cpp,call,PieceNamed
 ,Measure,src/harness/display_replay.cpp,call,Split
@@ -64696,7 +64716,6 @@ address,function,file,kind,target
 ,ParseRecordSwitch,src/harness/harness.cpp,global_write,s_recordSwitch@src/harness/harness.cpp
 ,ParseScreenCoordinate,src/harness/harness.cpp,call,FailLine
 ,ParseScreenCoordinate,src/harness/harness.cpp,call,ParseNumber
-,ParseScreenCoordinate,src/harness/harness.cpp,call,sprintf
 ,ParseScreenCoordinate,src/harness/harness.cpp,function,
 ,ParseSelector,src/harness/harness.cpp,call,FailLine
 ,ParseSelector,src/harness/harness.cpp,call,isdigit
@@ -66454,6 +66473,8 @@ address,function,file,kind,target
 ,PrMatchLoaded,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
 ,PrOpen,src/harness/presentation_record.cpp,call,DlScopesOn
 ,PrOpen,src/harness/presentation_record.cpp,call,Fail
+,PrOpen,src/harness/presentation_record.cpp,call,HarnessScreenHeight
+,PrOpen,src/harness/presentation_record.cpp,call,HarnessScreenWidth
 ,PrOpen,src/harness/presentation_record.cpp,call,Put16
 ,PrOpen,src/harness/presentation_record.cpp,call,Put32
 ,PrOpen,src/harness/presentation_record.cpp,call,fopen
@@ -67462,6 +67483,7 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,call,KeyIsDecidedByLoad
 ,ReadKey,src/harness/harness.cpp,call,MatchSetupBlockBytesValid
 ,ReadKey,src/harness/harness.cpp,call,MatchSetupSearchStepsValid
+,ReadKey,src/harness/harness.cpp,call,NextToken
 ,ReadKey,src/harness/harness.cpp,call,ParseNumber
 ,ReadKey,src/harness/harness.cpp,call,ParseRange
 ,ReadKey,src/harness/harness.cpp,call,QuirksNormalise
@@ -67513,8 +67535,10 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,global_read,s_roundTripCount@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_saveLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_saveTick@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_read,s_screenLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_read,sizes@ReadKey
 ,ReadKey,src/harness/harness.cpp,global_write,s_afterEnd@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_afterEndLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_aiIdle@src/harness/harness.cpp
@@ -67558,6 +67582,9 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,global_write,s_roundTrips@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_saveLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_saveTick@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_write,s_screenHeight@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_write,s_screenLine@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_write,s_screenWidth@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_startPositionsLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_stepsPerFrame@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_ticks@src/harness/harness.cpp
@@ -75250,6 +75277,8 @@ address,function,file,kind,target
 ,ScopeDigests,src/harness/display_log.cpp,global_read,s_order@src/harness/display_log.cpp
 ,ScopeDigests,src/harness/display_log.cpp,global_read,s_scopes@src/harness/display_log.cpp
 ,ScopeDigests,src/harness/display_log.cpp,global_write,s_scopes@src/harness/display_log.cpp
+,ScopeOf,src/harness/display_log.cpp,call,HarnessScreenHeight
+,ScopeOf,src/harness/display_log.cpp,call,HarnessScreenWidth
 ,ScopeOf,src/harness/display_log.cpp,call,strcmp
 ,ScopeOf,src/harness/display_log.cpp,field_read,DlSurface::clipBottom
 ,ScopeOf,src/harness/display_log.cpp,field_read,DlSurface::clipLeft
@@ -77341,6 +77370,8 @@ address,function,file,kind,target
 ,TakeVec3,src/ingame/sim_event_drain.cpp,function,
 ,TargetFor,src/harness/display_replay.cpp,call,DdTargetCreate
 ,TargetFor,src/harness/display_replay.cpp,call,FindTarget
+,TargetFor,src/harness/display_replay.cpp,call,HarnessScreenHeight
+,TargetFor,src/harness/display_replay.cpp,call,HarnessScreenWidth
 ,TargetFor,src/harness/display_replay.cpp,call,atoi
 ,TargetFor,src/harness/display_replay.cpp,call,strchr
 ,TargetFor,src/harness/display_replay.cpp,call,strcmp
@@ -81429,6 +81460,8 @@ address,function,file,kind,target
 ,WriteExplodedPieces,src/weapons/weapons_apply.cpp,global_read,kPieceRec@src/weapons/weapons_apply.cpp
 ,WriteExplodedPieces,src/weapons/weapons_apply.cpp,indirect_call,"indirect via void (*const)(int, const char *) __attribute__((stdcall)) [StateWriter::Begin]"
 ,WriteFrame,src/harness/display_replay.cpp,call,FindTarget
+,WriteFrame,src/harness/display_replay.cpp,call,HarnessScreenHeight
+,WriteFrame,src/harness/display_replay.cpp,call,HarnessScreenWidth
 ,WriteFrame,src/harness/display_replay.cpp,call,MakeDirectoryPath
 ,WriteFrame,src/harness/display_replay.cpp,call,ReplayFail
 ,WriteFrame,src/harness/display_replay.cpp,call,fclose

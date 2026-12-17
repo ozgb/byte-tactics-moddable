@@ -672,6 +672,7 @@ game,harness,call,HarnessOrdersEvent,1
 game,harness,call,HarnessPathEvent,1
 game,harness,call,HarnessPhase,1
 game,harness,call,HarnessRecordPhase,1
+game,harness,call,HarnessSetScreen,1
 game,harness,call,HarnessSharing,1
 game,harness,call,HarnessSimEventSlot,1
 game,harness,call,HarnessStartSkirmish,1
@@ -2047,7 +2048,7 @@ harness,platform,call,GameFreeThunk,1
 harness,platform,call,GetAllocLock,1
 harness,platform,call,GetMemSetValue,1
 harness,platform,call,GetTickRate,1
-harness,platform,call,HarnessTestMode,27
+harness,platform,call,HarnessTestMode,28
 harness,platform,call,IsMemSet,1
 harness,platform,call,LoadFontByName,1
 harness,platform,call,LoadObject3d,1

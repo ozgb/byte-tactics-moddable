@@ -168,6 +168,17 @@ command by `--secret-env` and never written to disk (see Credentials).
   never in the broker's environment, a git config file or a log line. A token file that is missing, empty or readable
   by group or others means nothing is pushed. A branch is pushed again only when its commit changes, a failed push or
   pull request is retried on the next pass, and `--no-push` turns pushing off.
+  The body of the pull request comes from the branch: when the pushed commit holds a regular file `NONCONFORMANT.md`, in
+  the module's directory (`<name>/` for `impl/<name>`, without a leading `engine-`, so `core/` for `impl/engine-core`) or
+  else at the repository root, the broker reads it from the bare repository and puts its text, unchanged, under the heading
+  `## Decisions that may not conform (from NONCONFORMANT.md at <sha>)` after `Opened by the clean-room broker.`. Each later
+  push of the branch replaces the body of its open pull request in the same way (the lookup and update use the pull-request
+  scope the token already has), whether the broker opened the pull request or GitHub answered that one exists. The implementer
+  prompts ask for that file: it lists each decision the implementer made that may not conform to the spec or the kit, which
+  is what ozgb/btm's `AGENTS.md` asks of a pull request description. A file that is not UTF-8 text, holds a NUL, is not a
+  regular file or is over 1 MiB is refused and logged once (the body is left as it was), a text too long for a pull request
+  body is cut at GitHub's limit of 65536 characters, and with no file the body stays `Opened by the clean-room broker.` and is
+  never updated.
   Before each push the broker checks every blob in the branch's history and refuses the push (logging the path, never content,
   once: the refused commit is recorded in `push.state` and not retried, and `SESSION/inbox/push.json` lists each refusal's
   commit, path and reason, so the agent learns why; a new commit on the branch is checked afresh) when a path ends in `.wasm`, a blob's sha256 is in the
@@ -417,7 +428,8 @@ cat $D/session/inbox/req1.json
 
 5. The pushed branch and its pull request: the agent commits on a branch `impl/<name>` in `/work`, writes a bundle
    (`git bundle create /srv/outbox/.btm.tmp impl/<name>`, renamed to `/srv/outbox/btm.bundle`), and the broker pushes it and
-   opens the pull request on `ozgb/btm`. `cat $D/session/broker.log` shows `push:` and `pull request:` lines.
+   opens the pull request on `ozgb/btm`, with the body from the branch's `NONCONFORMANT.md` when it has one.
+   `cat $D/session/broker.log` shows `push:` and `pull request:` lines.
 6. After the session, `launch.py` has already run the proxy log check; run it again and read the log:
    `uv run tools/cleanroom/proxy.py --check-log $D/session/proxy.log --allow tools/cleanroom/allowlist.txt` prints
    `all on the allowlist` and exits 0 when no request left the allowlist (and fails on a refused server name).

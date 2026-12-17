@@ -222,8 +222,9 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
   settings changes no other run.
 - **What the menus leave in `Game.netGameFlags`.** A match the menus start (a skirmish, or a campaign mission from its briefing) has
   `Game.netGameFlags` at 0x000C when its first tick runs: bit 2, which the menu's start sets, and bit 3, which marks a game that is not
-  a network game. A run that builds its match from the scenario sets bit 3 only (0x0008), and not even that under game type 3, so
-  the two starts differ in this word of the trace's `game` rows (`docs/reference-traces.md`, the version that added the frontend mode).
+  a network game. A run that builds its match from the scenario enters the front end's loading state
+  before its first tick, and that state sets bit 2 too, so the first tick has `Game.netGameFlags` at 0x000C under game types 1 and 2 and
+  at 0x0004 under game type 3, the same as a menu start: the two starts agree in this word of the trace's `game` rows.
 - The 300-frame guard of `docs/ui-log.md`, "While no tick runs", holds before tick 1 too: a run that draws 300
   frames after its last `0.<frame>` line without starting the battle exits with status 2.
 

@@ -59,6 +59,14 @@ in the commit's whole history and refuses the push (logging the ref and the path
 ends in `.wasm`, when its sha256 is in `SESSION/manifest.txt`, or when it equals a `*.wasm` of the build directories;
 with no manifest nothing is pushed.
 
+Pull request body: the broker reads `NONCONFORMANT.md` from the bare repository at the pushed commit (a regular file,
+at the module's directory, `core/` for every `impl/engine-*` branch and `<name>/` for `impl/<name>`, else at the repository root) and
+puts it, unchanged, under the heading `## Decisions that may not conform (from NONCONFORMANT.md at <sha>)` in the body of
+the pull request it opens, and in the body of the open pull request of the branch after each later push (GitHub's
+"exists" answer, or a pull request opened by an earlier push). A file that is not UTF-8 text, or is over 1 MiB, is
+refused and logged, and the body stays as it was; a longer text than GitHub's body limit is cut. With no such file the
+body is `Opened by the clean-room broker.` and is never updated.
+
 `serve` loops until SIGTERM or SIGINT and makes a last pass before it exits. `once` makes one pass.
 """
 
@@ -75,6 +83,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -142,6 +151,12 @@ DEFAULT_REPO = "ozgb/btm"
 DEFAULT_API = "https://api.github.com"
 TOKEN_ENV = "BT_BTM_TOKEN"
 BRANCH_PREFIX = "refs/heads/impl/"
+NONCONFORMANT_NAME = "NONCONFORMANT.md"
+NONCONFORMANT_HEADING = "## Decisions that may not conform (from NONCONFORMANT.md at {})"
+PR_OPENED_BODY = "Opened by the clean-room broker."
+PR_BODY_LIMIT = 65536
+PR_BODY_CUT = "\n\n(cut: NONCONFORMANT.md is longer than a pull request body can be)\n"
+MAX_NONCONFORMANT = 1024 * 1024
 SEGMENT_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 GIT_ENV = {
@@ -370,13 +385,12 @@ def bare_branches(bare):
     return refs
 
 
-def open_pull_request(api_base, repo, token, branch, base="main"):
-    """Open a pull request of `branch` into `base`; return its URL, or "exists" when GitHub says one is open."""
-    body = {"title": f"Implementer: {branch}", "head": branch, "base": base, "body": "Opened by the clean-room broker."}
+def api_request(api_base, token, method, path, payload=None):
+    """Send one request to the GitHub API with the token in one header; return the decoded JSON of the answer."""
     request = urllib.request.Request(
-        f"{api_base.rstrip('/')}/repos/{repo}/pulls",
-        data=json.dumps(body).encode(),
-        method="POST",
+        f"{api_base.rstrip('/')}{path}",
+        data=None if payload is None else json.dumps(payload).encode(),
+        method=method,
         headers={
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
@@ -384,9 +398,15 @@ def open_pull_request(api_base, repo, token, branch, base="main"):
             "User-Agent": "bt-cleanroom-broker",
         },
     )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read() or b"null")
+
+
+def open_pull_request(api_base, repo, token, branch, base="main", body=PR_OPENED_BODY):
+    """Open a pull request of `branch` into `base`; return its URL, or "exists" when GitHub says one is open."""
+    payload = {"title": f"Implementer: {branch}", "head": branch, "base": base, "body": body}
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return json.loads(response.read()).get("html_url", "")
+        return api_request(api_base, token, "POST", f"/repos/{repo}/pulls", payload).get("html_url", "")
     except urllib.error.HTTPError as err:
         try:
             detail = err.read(1 << 20)
@@ -395,6 +415,63 @@ def open_pull_request(api_base, repo, token, branch, base="main"):
         if err.code == 422 and pull_request_exists(detail):
             return "exists"
         raise
+
+
+def update_pull_request_body(api_base, repo, token, branch, body):
+    """Set the body of the open pull request of `branch`; return False when the branch has none open."""
+    owner = repo.partition("/")[0]
+    found = api_request(api_base, token, "GET", f"/repos/{repo}/pulls?state=open&head={owner}:{urllib.parse.quote(branch, safe='')}")
+    numbers = [p.get("number") for p in found if isinstance(p, dict) and isinstance(p.get("number"), int)] if isinstance(found, list) else []
+    if not numbers:
+        return False
+    api_request(api_base, token, "PATCH", f"/repos/{repo}/pulls/{numbers[0]}", {"body": body})
+    return True
+
+
+def nonconformant_paths(branch):
+    """Return the paths in the repository where `branch` may keep NONCONFORMANT.md: its module's directory, then the root."""
+    name = branch[len("impl/"):] if branch.startswith("impl/") else branch
+    module = "core" if name.startswith("engine-") else name
+    return [f"{module}/{NONCONFORMANT_NAME}", NONCONFORMANT_NAME]
+
+
+def read_nonconformant(bare, sha, branch):
+    """Return the text of the branch's committed NONCONFORMANT.md at sha, None when it has none; raise ValueError when it is refused."""
+    for path in nonconformant_paths(branch):
+        listed = git(["--git-dir", str(bare), "ls-tree", "-z", sha, "--", path])
+        if listed.returncode:
+            raise ValueError(listed.stderr.strip())
+        entry = listed.stdout.rstrip("\0")
+        if not entry:
+            continue
+        meta, _, _ = entry.partition("\t")
+        mode, kind, blob = meta.split()
+        if kind != "blob" or mode not in ("100644", "100755"):
+            raise ValueError(f"{path} is not a regular file")
+        size = git(["--git-dir", str(bare), "cat-file", "-s", blob])
+        if size.returncode or not size.stdout.strip().isdigit():
+            raise ValueError(f"{path} is unreadable")
+        if int(size.stdout) > MAX_NONCONFORMANT:
+            raise ValueError(f"{path} is over {MAX_NONCONFORMANT} bytes")
+        data = git(["--git-dir", str(bare), "cat-file", "blob", blob], text=False)
+        if data.returncode:
+            raise ValueError(f"{path} is unreadable")
+        try:
+            text = data.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError(f"{path} is not UTF-8 text") from None
+        if "\0" in text:
+            raise ValueError(f"{path} is not text")
+        return text if text.strip() else None
+    return None
+
+
+def pull_request_body(text, sha):
+    """Return the pull request body for NONCONFORMANT.md's text at sha: the heading, the text unchanged, cut to GitHub's limit."""
+    body = f"{PR_OPENED_BODY}\n\n{NONCONFORMANT_HEADING.format(sha[:12])}\n\n{text}"
+    if len(body) > PR_BODY_LIMIT:
+        body = body[:PR_BODY_LIMIT - len(PR_BODY_CUT)] + PR_BODY_CUT
+    return body
 
 
 def pull_request_exists(body):
@@ -477,8 +554,10 @@ def push_branches(session, token_file, remote, repo=DEFAULT_REPO, api_base=DEFAU
         r: sha for r, sha in bare_branches(bare).items()
         if state["pushed"].get(r) != sha and state["refused"].get(r, {}).get("commit") != sha
     }
+    bodies = state.setdefault("body", {})
     need_pr = [r for r in bare_branches(bare) if r not in state["pr"] and r in state["pushed"] and r not in pending]
-    if not pending and not need_pr:
+    stale = [r for r in bare_branches(bare) if r in state["pr"] and r in state["pushed"] and r not in pending and bodies.get(r) != state["pushed"][r]]
+    if not pending and not need_pr and not stale:
         return
     if not REPO_RE.match(repo):
         log(session, f"push skipped: bad repository name {repo!r}")
@@ -518,18 +597,39 @@ def push_branches(session, token_file, remote, repo=DEFAULT_REPO, api_base=DEFAU
         need_pr.append(ref)
         log(session, f"push: {ref} {sha[:12]}")
         state_file.write_text(json.dumps(state, sort_keys=True) + "\n")
-    for ref in sorted(set(need_pr)):
-        if ref in state["pr"]:
+    for ref in sorted(set(need_pr) | set(stale)):
+        sha = state["pushed"].get(ref)
+        if sha is None or (ref in state["pr"] and bodies.get(ref) == sha):
             continue
         branch = ref[len("refs/heads/"):]
         try:
-            url = open_pull_request(api_base, repo, token, branch)
+            text = read_nonconformant(bare, sha, branch)
+        except ValueError as err:
+            log(session, f"{NONCONFORMANT_NAME} of {branch} not used: {err}")
+            text = None
+        body = pull_request_body(text, sha) if text is not None else None
+        try:
+            if ref not in state["pr"]:
+                state["pr"][ref] = open_pull_request(api_base, repo, token, branch, **({} if body is None else {"body": body}))
+                log(session, f"pull request: {branch} {state['pr'][ref]}")
+                if state["pr"][ref] == "exists" and body is not None:
+                    update_body(session, api_base, repo, token, branch, body)
+            elif body is not None:
+                update_body(session, api_base, repo, token, branch, body)
         except (urllib.error.URLError, OSError, ValueError) as err:
             log(session, f"pull request for {branch} failed: {str(err).replace(token, '***')}")
+            state_file.write_text(json.dumps(state, sort_keys=True) + "\n")
             continue
-        state["pr"][ref] = url
-        log(session, f"pull request: {branch} {url}")
+        bodies[ref] = sha
         state_file.write_text(json.dumps(state, sort_keys=True) + "\n")
+
+
+def update_body(session, api_base, repo, token, branch, body):
+    """Put `body` in the open pull request of `branch` and log it; raise when the API refuses."""
+    if update_pull_request_body(api_base, repo, token, branch, body):
+        log(session, f"pull request body: {branch} updated from {NONCONFORMANT_NAME}")
+    else:
+        log(session, f"pull request body: {branch} has no open pull request to update")
 
 
 def open_optional(name, dir_fd):

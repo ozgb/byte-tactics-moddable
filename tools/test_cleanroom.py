@@ -1811,6 +1811,7 @@ class PushHandler(http.server.BaseHTTPRequestHandler):
     requests = []
     status = 201
     body = b""
+    open_pulls = [{"number": 7}]
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
@@ -1818,6 +1819,19 @@ class PushHandler(http.server.BaseHTTPRequestHandler):
         self.send_response(PushHandler.status)
         self.end_headers()
         self.wfile.write(PushHandler.body or json.dumps({"html_url": "https://example.invalid/pull/1"}).encode())
+
+    def do_GET(self):
+        PushHandler.requests.append((self.path, self.headers["Authorization"], None))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(PushHandler.open_pulls).encode())
+
+    def do_PATCH(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        PushHandler.requests.append((self.path, self.headers["Authorization"], json.loads(body)))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"{}")
 
     def log_message(self, *args):
         pass
@@ -1838,6 +1852,7 @@ class PushTests(unittest.TestCase):
         self.wasm_dir.mkdir()
         (self.session / bk.MANIFEST_NAME).write_text(hashlib.sha256(b"canary").hexdigest() + "  src/canary.cpp\n")
         PushHandler.requests = []
+        PushHandler.open_pulls = [{"number": 7}]
         PushHandler.status = 201
         self.server = http.server.HTTPServer(("127.0.0.1", 0), PushHandler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -1871,10 +1886,29 @@ class PushTests(unittest.TestCase):
         env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
                "GIT_COMMITTER_EMAIL": "t@t", "GIT_CONFIG_GLOBAL": "/dev/null"}
         subprocess.run(["git", "-C", str(self.work), "checkout", "-q", "-B", branch, "main"], check=True)
+        self.write_commit(name, content, env)
+        subprocess.run(["git", "-C", str(self.work), "checkout", "-q", "main"], check=True)
+
+    def write_commit(self, name, content, env):
+        (self.work / name).parent.mkdir(parents=True, exist_ok=True)
         (self.work / name).write_bytes(content)
         subprocess.run(["git", "-C", str(self.work), "add", name], check=True, env=env)
         subprocess.run(["git", "-C", str(self.work), "commit", "-qm", "two"], check=True, env=env)
+
+    def add_commit(self, branch, name, content):
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@t", "GIT_CONFIG_GLOBAL": "/dev/null"}
+        subprocess.run(["git", "-C", str(self.work), "checkout", "-q", branch], check=True)
+        self.write_commit(name, content, env)
         subprocess.run(["git", "-C", str(self.work), "checkout", "-q", "main"], check=True)
+
+    def head(self, branch):
+        return subprocess.run(["git", "-C", str(self.work), "rev-parse", branch], capture_output=True, text=True).stdout.strip()
+
+    def push_and_sync(self, *branches):
+        self.bundle(*branches)
+        bk.sync_refs(self.session)
+        self.push()
 
     def refused(self, branch, content_name="f.txt", content=b"y"):
         self.commit_file(branch, content_name, content)
@@ -1996,6 +2030,129 @@ class PushTests(unittest.TestCase):
         bk.sync_refs(self.session)
         self.push()
         self.assertIn("exists", json.loads((self.session / bk.PUSH_STATE).read_text())["pr"]["refs/heads/impl/ok"])
+
+    def test_a_branch_without_nonconformant_keeps_the_fixed_body_and_is_never_updated(self):
+        self.commit_file("impl/plain", "notes.txt", b"fine")
+        self.push_and_sync("impl/plain")
+        self.assertEqual([(r[0], r[2]["body"]) for r in PushHandler.requests], [("/repos/ozgb/btm/pulls", bk.PR_OPENED_BODY)])
+        self.add_commit("impl/plain", "more.txt", b"more")
+        self.push_and_sync("impl/plain")
+        self.assertEqual(len(PushHandler.requests), 1)
+
+    def test_nonconformant_at_the_module_root_becomes_the_body(self):
+        text = "# Flags\n\n- rounded toward zero, the spec says nothing\n\n  <b>raw</b> \u00e9 text\n"
+        self.commit_file("impl/engine-core", "core/NONCONFORMANT.md", text.encode())
+        self.push_and_sync("impl/engine-core")
+        (path, auth, body), = PushHandler.requests
+        self.assertEqual(path, "/repos/ozgb/btm/pulls")
+        sha = self.head("impl/engine-core")[:12]
+        self.assertEqual(body["body"], f"{bk.PR_OPENED_BODY}\n\n## Decisions that may not conform (from NONCONFORMANT.md at {sha})\n\n{text}")
+
+    def test_every_engine_branch_reads_core(self):
+        for branch in ("impl/engine-core", "impl/engine-play"):
+            with self.subTest(branch):
+                PushHandler.requests = []
+                self.commit_file(branch, "core/NONCONFORMANT.md", b"core text")
+                self.push_and_sync(branch)
+                self.assertEqual(PushHandler.requests[0][2]["body"].rpartition("\n\n")[2], "core text")
+        self.assertEqual(bk.nonconformant_paths("impl/engine-play"), ["core/NONCONFORMANT.md", "NONCONFORMANT.md"])
+        self.assertEqual(bk.nonconformant_paths("impl/wind-meteors"), ["wind-meteors/NONCONFORMANT.md", "NONCONFORMANT.md"])
+
+    def test_nonconformant_at_the_repository_root_is_used_and_the_module_root_wins(self):
+        self.commit_file("impl/wind-meteors", "NONCONFORMANT.md", b"root text")
+        self.push_and_sync("impl/wind-meteors")
+        self.assertTrue(PushHandler.requests[0][2]["body"].endswith("\n\nroot text"))
+        self.add_commit("impl/wind-meteors", "wind-meteors/NONCONFORMANT.md", b"module text")
+        self.push_and_sync("impl/wind-meteors")
+        self.assertEqual(PushHandler.requests[-1][2]["body"].rpartition("\n\n")[2], "module text")
+
+    def test_a_later_push_updates_the_body_of_the_open_pull_request(self):
+        self.commit_file("impl/ok", "ok/NONCONFORMANT.md", b"first")
+        self.push_and_sync("impl/ok")
+        self.assertEqual(len(PushHandler.requests), 1)
+        self.add_commit("impl/ok", "ok/NONCONFORMANT.md", b"second")
+        self.push_and_sync("impl/ok")
+        self.assertEqual([(r[0], r[2] is None) for r in PushHandler.requests[1:]], [
+            ("/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fok", True),
+            ("/repos/ozgb/btm/pulls/7", False),
+        ])
+        patched = PushHandler.requests[2]
+        self.assertEqual(patched[1], f"Bearer {FAKE_TOKEN}")
+        self.assertEqual(patched[2]["body"], bk.pull_request_body("second", self.head("impl/ok")))
+        self.push()
+        self.assertEqual(len(PushHandler.requests), 3)
+
+    def test_an_existing_pull_request_has_its_body_updated(self):
+        PushHandler.status = 422
+        PushHandler.body = json.dumps({"errors": [{"message": "A pull request already exists for ozgb:impl/ok."}]}).encode()
+        self.commit_file("impl/ok", "NONCONFORMANT.md", b"decisions")
+        self.push_and_sync("impl/ok")
+        self.assertEqual([r[0] for r in PushHandler.requests], [
+            "/repos/ozgb/btm/pulls", "/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fok", "/repos/ozgb/btm/pulls/7"])
+        self.assertEqual(PushHandler.requests[2][2]["body"], bk.pull_request_body("decisions", self.head("impl/ok")))
+        state = json.loads((self.session / bk.PUSH_STATE).read_text())
+        self.assertEqual(state["pr"]["refs/heads/impl/ok"], "exists")
+        self.assertEqual(state["body"]["refs/heads/impl/ok"], self.head("impl/ok"))
+
+    def test_a_failed_body_update_is_retried_without_a_second_pull_request(self):
+        PushHandler.status = 422
+        PushHandler.body = json.dumps({"errors": [{"message": "A pull request already exists for ozgb:impl/ok."}]}).encode()
+        PushHandler.open_pulls = []
+        self.commit_file("impl/ok", "NONCONFORMANT.md", b"decisions")
+        self.push_and_sync("impl/ok")
+        self.assertEqual(len(PushHandler.requests), 2)
+        self.assertIn("has no open pull request to update", (self.session / "broker.log").read_text())
+        self.push()
+        self.assertEqual(len(PushHandler.requests), 2)
+
+    def test_an_unreachable_api_leaves_the_update_for_the_next_pass(self):
+        self.commit_file("impl/ok", "NONCONFORMANT.md", b"first")
+        self.push_and_sync("impl/ok")
+        self.add_commit("impl/ok", "NONCONFORMANT.md", b"second")
+        self.bundle("impl/ok")
+        bk.sync_refs(self.session)
+        bk.push_branches(self.session, self.token, str(self.remote), "ozgb/btm", "http://127.0.0.1:9", wasm_dirs=[self.wasm_dir])
+        self.assertIn("pull request for impl/ok failed", (self.session / "broker.log").read_text())
+        before = len(PushHandler.requests)
+        self.push()
+        self.assertEqual(PushHandler.requests[before][0], "/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fok")
+        self.assertEqual(PushHandler.requests[-1][0], "/repos/ozgb/btm/pulls/7")
+
+    def test_a_refused_file_keeps_the_fixed_body_and_is_logged_once(self):
+        cases = {"binary": b"\xff\xfe not utf-8", "nul": b"a\0b", "big": b"x" * (bk.MAX_NONCONFORMANT + 1)}
+        for name, content in cases.items():
+            with self.subTest(name):
+                PushHandler.requests = []
+                self.commit_file(f"impl/{name}", "NONCONFORMANT.md", content)
+                self.push_and_sync(f"impl/{name}")
+                self.assertEqual(PushHandler.requests[0][2]["body"], bk.PR_OPENED_BODY)
+                self.push()
+                self.assertEqual(len(PushHandler.requests), 1)
+                self.assertEqual((self.session / "broker.log").read_text().count(f"NONCONFORMANT.md of impl/{name} not used"), 1)
+
+    def test_a_symlink_is_refused(self):
+        self.commit_file("impl/link", "notes.txt", b"fine")
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+               "GIT_COMMITTER_EMAIL": "t@t", "GIT_CONFIG_GLOBAL": "/dev/null"}
+        subprocess.run(["git", "-C", str(self.work), "checkout", "-q", "impl/link"], check=True)
+        (self.work / "NONCONFORMANT.md").symlink_to("/etc/hostname")
+        subprocess.run(["git", "-C", str(self.work), "add", "NONCONFORMANT.md"], check=True, env=env)
+        subprocess.run(["git", "-C", str(self.work), "commit", "-qm", "link"], check=True, env=env)
+        subprocess.run(["git", "-C", str(self.work), "checkout", "-q", "main"], check=True)
+        self.push_and_sync("impl/link")
+        self.assertEqual(PushHandler.requests[0][2]["body"], bk.PR_OPENED_BODY)
+        self.assertIn("is not a regular file", (self.session / "broker.log").read_text())
+
+    def test_the_body_is_cut_to_githubs_limit(self):
+        text = "y" * (bk.PR_BODY_LIMIT + 5000)
+        self.commit_file("impl/long", "NONCONFORMANT.md", text.encode())
+        self.push_and_sync("impl/long")
+        body = PushHandler.requests[0][2]["body"]
+        self.assertEqual(len(body), bk.PR_BODY_LIMIT)
+        self.assertTrue(body.endswith(bk.PR_BODY_CUT))
+        self.assertIn("y" * 1000, body)
+        short = bk.pull_request_body("z" * 100, "0" * 40)
+        self.assertTrue(short.endswith("z" * 100))
 
     def test_token_is_in_no_log_config_or_environment(self):
         self.bundle("impl/ok")

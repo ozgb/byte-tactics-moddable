@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "PictureFromTarget", "Cursor"}
-INTERFACE_EXTRA = {"Pause", "Console", "StartMatch", "RestoreSpeed"}
+INTERFACE_EXTRA = {"Pause", "Console", "StartMatch", "RestoreSpeed", "LeaveMatch"}
 NOT_IN_CSV = {"pixels", "cargo"}
-HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS"}
+HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS", "CLOSE"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}
 DRAW = {"s": "STRUCTURE", "m": "MOVING", "t": "OWN", "z": "DEPTH", "u": "SEA_SHADOW", "n": "NO_SHADOW", "h": "WATER_SHADOW", "v": "NO_OUTLINE", "r": "NEW_SHADOW", "p": "NEW_PICTURE", "l": "NO_SHADING", "a": "NO_ANTI_ALIAS"}
 KEY = {"UNIT": 0, "FEATURE": 1}

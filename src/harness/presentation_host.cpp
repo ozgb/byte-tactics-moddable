@@ -587,6 +587,11 @@ void PhInterfaceRestoreSpeed(int speed)
     s_sinks->Log(text);
 }
 
+void PhInterfaceLeaveMatch(void)
+{
+    s_sinks->Log("testpresent: LeaveMatch\n");
+}
+
 void PhInterfaceConsole(const char* line)
 {
     char shown[512];

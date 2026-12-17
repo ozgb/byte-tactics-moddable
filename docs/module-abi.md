@@ -298,6 +298,7 @@ manifest per run.
 | `view` | `[base, size]` of the view region (section 2.1), optional: its size is above 0, it starts at or above the block's ceiling, the scratch area's end and the load data's end, and fits the memory | loader |
 | `presentation_memory` | `[base, size]` of the presentation module's memory (section 2.1), optional: its size is above 0, it starts where the region below it (the view, else the load data, else the block) ends, and it ends the memory, so that no region overlaps another and none leaves a gap | loader |
 | `majors`, `signatures`, `adapters` | section 10 | loader |
+| `layout` | the version of the state block layout the core was built against: a positive integer that equals the `layout_version` of the kit's `layout.json`; a change of the layout of any record raises it (section 4.3) | checks; a module's own manifest |
 | `modules` | a non-empty list of module entries | loader, required |
 | `tools` | the pinned tool versions: `clang`, `wasm-tools` (game manifest); `clang`, `rustc`, `wasmtime` (fixture manifest) | checks |
 | `build_flags` | compile flags for every game module | build |
@@ -318,6 +319,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `data` | the loader data words (section 8.2), in order: the four every module has, then `g_region` for a module whose slots take its region | loader; checks |
 | `interface` | the interface whose slots the module implements | loader (majors) |
 | `majors` | the major of each interface it uses, section 10 | loader |
+| `layout` | the version of the state block layout the module was built against; it equals the top-level `layout` and `layout.json`'s `layout_version` (section 4.3) | checks; a module's own manifest |
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
 | `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
@@ -339,6 +341,12 @@ entry.
 
 The fixture manifest's entries also have `slot_arg`, `slot_result` and `data_word`, the values its
 check uses (section 14).
+
+### 4.3 The layout version
+
+`layout.json` carries `layout_version`. The manifest states the version a module was built against in the `layout` of the module's entry, and the version of the core in the top-level `layout`. All of them equal `layout_version`, and a change of the layout of any record the block holds (a field added, moved or resized) raises the version, the manifest's fields with it. The manifest checks of the repository and the kit's export refuse a manifest whose fields differ from the version. A module's own manifest, embedded in its `.wasm`, repeats its entry, so a set of modules built against another layout is refused when the set is loaded.
+
+A module's embedded manifest counts towards its size, so a `size_budget` is at least twice the larger of the module's built size without it and the budget before it.
 
 ## 5. What the loader does and refuses
 

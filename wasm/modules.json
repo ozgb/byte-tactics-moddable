@@ -1,5 +1,6 @@
 {
   "tools": {"clang": "22.1.8", "wasm-tools": "1.262.0"},
+  "layout": 1,
   "build_flags": ["-mno-nontrapping-fptoint"],
   "fuel": {"rule": "The counter drops by 1 at each function entry and at the top of each loop body (once per call and once per iteration). When it goes below zero the module traps (unreachable).", "version": 1},
   "block_base": 1048576,
@@ -484,8 +485,9 @@
         "weapons": 4,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 920,
-      "size_budget": 13100,
+      "size_budget": 27000,
       "data_base": 196608,
       "table_base": 48,
       "cxx": ["wasm/wind_meteors/module.cpp", "src/map/meteors.cpp", "src/game/game_state.cpp"],
@@ -536,8 +538,9 @@
         "network": 2,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 136740,
-      "size_budget": 11100,
+      "size_budget": 23000,
       "data_base": 229376,
       "table_base": 80,
       "blocked": "a static object with a destructor (ConstructedElement) needs __cxa_atexit, and SimBlockTrack has no import",
@@ -599,8 +602,9 @@
         "files": 3,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 7797520,
-      "size_budget": 15800,
+      "size_budget": 71000,
       "data_base": 262144,
       "table_base": 112,
       "blocked": "map/features.cpp mixes the load code (std::vector of TdfFile*, insert and std::copy) with the kept slots, and the GAF services, which the glue does not give until the frame tables are in the shared memory",
@@ -695,8 +699,9 @@
         "map": 9,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 45100000,
-      "size_budget": 59800,
+      "size_budget": 120000,
       "data_base": 294912,
       "table_base": 144,
       "cxx": ["wasm/ai/module.cpp", "src/ai/ai_player.cpp", "src/ai/player_ai.cpp", "src/units/squads.cpp", "src/ai/pathfind.cpp"],
@@ -764,8 +769,9 @@
         "pathfinding": 4,
         "pathworld": 4
       },
+      "layout": 1,
       "fuel_budget": 2147483647,
-      "size_budget": 18700,
+      "size_budget": 38000,
       "data_base": 327680,
       "table_base": 176,
       "blocked": "the direction and turn tables (g_dirDeltaX, g_dirDeltaZ, g_turnCosts) live in another file, and PathGoalDistance, PathGoalCells and PathGoalContains are direct calls with no import",
@@ -821,8 +827,9 @@
         "economy": 5,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 3976070,
-      "size_budget": 87800,
+      "size_budget": 182000,
       "data_base": 360448,
       "table_base": 208,
       "blocked": "about 20 engine calls with no import (AngleOfVector, SolveLaunchAngle, InitProjectile, CalcAimAngles, AddExplosionEffect and others), the GAF services, which the glue does not give until the frame tables are in the shared memory, and the aim-script vtable data.",
@@ -891,6 +898,7 @@
         "services": {
           "GameRand": [["int"], "int"],
           "RandomInt": [["int"], "int"],
+          "BuildDataPath": [["linear", "linear", "linear", "linear"], "linear"],
           "SimAlloc": [["int"], "linear"],
           "SimAllocTagged": [["linear", "int"], "linear"],
           "SimFree": [["linear"], "void"],
@@ -915,8 +923,9 @@
         "scripts": 4,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 11420,
-      "size_budget": 6200,
+      "size_budget": 13000,
       "data_base": 393216,
       "table_base": 240,
       "blocked": "unit_query_buffer.h is a std::vector<Ref<Unit>> on the heap",
@@ -965,8 +974,9 @@
         "files": 3,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 10123370,
-      "size_budget": 23800,
+      "size_budget": 60000,
       "data_base": 425984,
       "table_base": 272,
       "blocked": "operator new in line_of_sight.cpp, the std::allocator internals of los_tables.cpp and the GAF services, which the glue does not give until the frame tables are in the shared memory",
@@ -1058,8 +1068,9 @@
         "economy": 5,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 638590,
-      "size_budget": 98100,
+      "size_budget": 197000,
       "data_base": 458752,
       "table_base": 304,
       "blocked": "std::list in vtol_orders.cpp, the MSVC STL internals of order_list.cpp and new of sim objects",
@@ -1178,8 +1189,9 @@
         "economy": 5,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 2147483647,
-      "size_budget": 48000,
+      "size_budget": 100000,
       "data_base": 491520,
       "table_base": 336,
       "blocked": "std::vector, std::list and std::string in units.cpp, unit_commands.cpp, unit_types.cpp and control_panel.cpp, and UI code in its files.",
@@ -1312,8 +1324,9 @@
         "economy": 5,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 2147483647,
-      "size_budget": 19600,
+      "size_budget": 40000,
       "data_base": 524288,
       "table_base": 368,
       "blocked": "ScheduleMapCanPlaceUnitFootprint, FindHostSlot and the four g_*Key string tables have no import",
@@ -1408,8 +1421,9 @@
         "features": 5,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 2147483647,
-      "size_budget": 21700,
+      "size_budget": 44000,
       "data_base": 557056,
       "table_base": 400,
       "blocked": "operator new[] and delete[] of the spatial buckets",
@@ -1462,8 +1476,9 @@
         "files": 3,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 2611040,
-      "size_budget": 38800,
+      "size_budget": 78000,
       "data_base": 589824,
       "table_base": 432,
       "blocked": "std::string in unit_script.cpp and ReleaseUnitPictures in its files.",
@@ -1533,8 +1548,9 @@
         "pathfinding": 4,
         "services": 4
       },
+      "layout": 1,
       "fuel_budget": 258980,
-      "size_budget": 37700,
+      "size_budget": 76000,
       "data_base": 622592,
       "table_base": 464,
       "blocked": "the MSVC vector internals of order_targets.cpp, new and delete of path orders, and PathGoal::DrawOnSurface (UI)",
@@ -1591,8 +1607,9 @@
       "majors": {
         "mission": 2
       },
+      "layout": 1,
       "fuel_budget": 55620,
-      "size_budget": 3200,
+      "size_budget": 7000,
       "data_base": 655360,
       "table_base": 496,
       "blocked": "its slots read a heap singleton (TheMission) with a std::vector map cache",
@@ -1631,6 +1648,7 @@
         "files": 3,
         "view": 3
       },
+      "layout": 1,
       "data_base": 688128,
       "table_base": 528,
       "blocked": "a clean-room module only: the native presentation is behind no seam, so the repository builds no module of it",

@@ -50,6 +50,7 @@ HOSTED_REGIONS = {
 REGION_NOT_STATIC = {
     "pathfinding": "the native region lives in g_game->pathfinder, a word of the block, not in a file static set by the native Init",
 }
+QUIET_IMPORTED = {"weapons": ("BuildDataPath",)}
 WORLD_VIEWS = {"econworld": ("economy", "EconomyWorldView"), "pathworld": ("pathfinding", "PathWorldView")}
 
 BLOCKED = {
@@ -407,7 +408,7 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
             add(group, slot)
     if schema.has_load(subsystem):
         recorded = set(recorded_services(subsystem))
-        wanted -= {s for s in wanted if s in schema.quiet_services() and s not in recorded}
+        wanted -= {s for s in wanted if s in schema.quiet_services() and s not in recorded and s not in QUIET_IMPORTED.get(subsystem, ())}
     service_list = [s for s in services if s in wanted]
     for group in groups:
         names = {s.name for s in all_seams[group]}
@@ -458,7 +459,7 @@ def presentation_calls():
 def presentation_entry(index):
     """The manifest entry of the presentation module (docs/module-abi.md, section 17): no sim seam, no outbox, no data words, and no budgets or build in this repository."""
     entries = {s[0]: Slot(PRESENTATION, *s, Schema()) for s in seam_slots("presentation.h", "PresentationEntries")}
-    entry = {"name": PRESENTATION, "interface": PRESENTATION}
+    entry = {"name": PRESENTATION, "interface": PRESENTATION, "layout": wasm_modules.LAYOUT_VERSION}
     entry["data_base"] = FIRST_DATA_BASE + index * WINDOW
     entry["table_base"] = FIRST_TABLE_BASE + index * TABLE_SLOTS
     entry["blocked"] = PRESENTATION_BLOCKED
@@ -481,7 +482,7 @@ def entries(schema, all_seams, game):
         exports = [s.name for s in slots if s.name not in engine]
         imports = module_imports(subsystem, schema, all_seams, services, sim_events)
         region = any(spec.get("mode") == "region" for s in slots for spec in s.specs)
-        entry = {"name": subsystem, "interface": subsystem}
+        entry = {"name": subsystem, "interface": subsystem, "layout": wasm_modules.LAYOUT_VERSION}
         keep = old.get(subsystem, {})
         for key in ("fuel_budget", "size_budget"):
             if key in keep:
@@ -519,7 +520,9 @@ def updated_manifest(schema, all_seams):
     modules = entries(schema, all_seams, game)
     out = {}
     for key, value in game.items():
-        if key == "window":
+        if key == "layout":
+            value = wasm_modules.LAYOUT_VERSION
+        elif key == "window":
             value = WINDOW
         elif key == "table_size":
             value = FIRST_TABLE_BASE + (len(MODULES) + 1) * TABLE_SLOTS

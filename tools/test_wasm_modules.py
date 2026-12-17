@@ -437,6 +437,30 @@ MANIFEST = {
 }
 
 
+class LayoutVersionTests(unittest.TestCase):
+    def game(self, top=wm.LAYOUT_VERSION, *versions):
+        return {"layout": top, "modules": [{"name": f"m{i}", "layout": v} for i, v in enumerate(versions)]}
+
+    def test_the_repository_manifest_carries_the_layout_version_everywhere(self):
+        self.assertEqual(wm.check_layout_version(wm.game_manifest()), [])
+        self.assertEqual(wm.game_manifest()["layout"], wm.LAYOUT_VERSION)
+        self.assertTrue(all(e["layout"] == wm.LAYOUT_VERSION for e in wm.game_manifest()["modules"]))
+
+    def test_equal_versions_pass(self):
+        self.assertEqual(wm.check_layout_version(self.game(wm.LAYOUT_VERSION, 1, 1)), [])
+
+    def test_a_module_built_against_another_layout_is_named(self):
+        problems = wm.check_layout_version(self.game(wm.LAYOUT_VERSION, 1, 2))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("m1: layout is 2", problems[0])
+
+    def test_a_missing_field_is_a_problem_at_the_top_and_in_an_entry(self):
+        problems = wm.check_layout_version({"modules": [{"name": "m0"}]})
+        self.assertEqual(len(problems), 2)
+        self.assertIn("layout is None", problems[0])
+        self.assertIn("m0: layout is None", problems[1])
+
+
 class MajorsTests(unittest.TestCase):
     def test_matching_majors_pass(self):
         self.assertEqual(wm.check_majors(MANIFEST, MANIFEST["majors"]), [])

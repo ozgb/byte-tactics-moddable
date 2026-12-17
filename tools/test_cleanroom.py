@@ -2011,7 +2011,7 @@ class PushTests(unittest.TestCase):
 
     def test_other_422_is_retried(self):
         PushHandler.status = 422
-        PushHandler.body = json.dumps({"message": "Validation Failed", "errors": [{"message": "No commits between main and impl/ok"}]}).encode()
+        PushHandler.body = json.dumps({"message": "Validation Failed", "errors": [{"message": "Head sha can't be blank"}]}).encode()
         self.bundle("impl/ok")
         bk.sync_refs(self.session)
         self.push()
@@ -2129,21 +2129,30 @@ class PushTests(unittest.TestCase):
         self.assertEqual([(r[0], r[2] and r[2]["body"]) for r in PushHandler.requests], [
             ("/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fplain", None), ("/repos/ozgb/btm/pulls", bk.PR_OPENED_BODY)])
 
-    def test_a_push_with_no_commits_beyond_main_opens_none(self):
+    def test_a_push_with_no_commits_beyond_main_opens_none_until_the_branch_changes(self):
         self.commit_file("impl/ok", "ok/NONCONFORMANT.md", b"first")
         self.push_and_sync("impl/ok")
         PushHandler.open_pulls = []
         PushHandler.status = 422
         PushHandler.body = json.dumps({"errors": [{"message": "No commits between main and impl/ok"}]}).encode()
+        PushHandler.requests = []
         self.add_commit("impl/ok", "ok/NONCONFORMANT.md", b"second")
         self.push_and_sync("impl/ok")
+        self.assertEqual([r[0] for r in PushHandler.requests], [
+            "/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fok", "/repos/ozgb/btm/pulls"])
         state = json.loads((self.session / bk.PUSH_STATE).read_text())
         self.assertNotIn("refs/heads/impl/ok", state["pr"])
-        self.assertIn("pull request for impl/ok failed", (self.session / "broker.log").read_text())
+        self.assertEqual(state["nocommits"]["refs/heads/impl/ok"], self.head("impl/ok"))
+        self.push()
+        self.push()
+        self.assertEqual(len(PushHandler.requests), 2)
+        self.assertEqual((self.session / "broker.log").read_text().count("none opened"), 1)
         PushHandler.status = 201
         PushHandler.body = b""
-        self.push()
-        self.assertEqual(PushHandler.requests[-1][2]["body"], bk.pull_request_body("second", self.head("impl/ok")))
+        self.add_commit("impl/ok", "ok/NONCONFORMANT.md", b"third")
+        self.push_and_sync("impl/ok")
+        self.assertEqual([r[0] for r in PushHandler.requests[2:]], ["/repos/ozgb/btm/pulls"])
+        self.assertEqual(PushHandler.requests[-1][2]["body"], bk.pull_request_body("third", self.head("impl/ok")))
         self.assertIn("refs/heads/impl/ok", json.loads((self.session / bk.PUSH_STATE).read_text())["pr"])
 
     def test_an_open_pull_request_is_only_updated(self):

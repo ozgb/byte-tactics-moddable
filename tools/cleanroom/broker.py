@@ -69,7 +69,8 @@ body is `Opened by the clean-room broker.` and is never updated.
 
 A branch kept after its pull request merged or closed gets a new one: when a push finds no open pull request for the
 branch, the broker forgets the earlier one and opens another in the same pass. A branch with no commits that `main` lacks
-gets none (GitHub refuses it; the refusal is logged and the next pass tries again).
+gets none (GitHub refuses it; the pushed commit is recorded and logged once, and the broker asks again only after the branch
+has a new commit).
 
 `serve` loops until SIGTERM or SIGINT and makes a last pass before it exits. `once` makes one pass.
 """
@@ -407,7 +408,7 @@ def api_request(api_base, token, method, path, payload=None):
 
 
 def open_pull_request(api_base, repo, token, branch, base="main", body=PR_OPENED_BODY):
-    """Open a pull request of `branch` into `base`; return its URL or "exists" when GitHub says one is open."""
+    """Open a pull request of `branch` into `base`; return its URL, "exists" when GitHub says one is open, or "none" when it says the head has no commits the base lacks."""
     payload = {"title": f"Implementer: {branch}", "head": branch, "base": base, "body": body}
     try:
         return api_request(api_base, token, "POST", f"/repos/{repo}/pulls", payload).get("html_url", "")
@@ -418,6 +419,8 @@ def open_pull_request(api_base, repo, token, branch, base="main", body=PR_OPENED
             err.close()
         if err.code == 422 and pull_request_exists(detail):
             return "exists"
+        if err.code == 422 and pull_request_without_commits(detail):
+            return "none"
         raise
 
 
@@ -489,6 +492,15 @@ def pull_request_exists(body):
     try:
         errors = json.loads(body).get("errors", [])
         return any("A pull request already exists" in str(e.get("message", "")) for e in errors if isinstance(e, dict))
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+def pull_request_without_commits(body):
+    """Return True when a GitHub error body says the head has no commits the base lacks."""
+    try:
+        errors = json.loads(body).get("errors", [])
+        return any("No commits between" in str(e.get("message", "")) for e in errors if isinstance(e, dict))
     except (ValueError, AttributeError, TypeError):
         return False
 
@@ -565,7 +577,8 @@ def push_branches(session, token_file, remote, repo=DEFAULT_REPO, api_base=DEFAU
         if state["pushed"].get(r) != sha and state["refused"].get(r, {}).get("commit") != sha
     }
     bodies = state.setdefault("body", {})
-    need_pr = [r for r in bare_branches(bare) if r not in state["pr"] and r in state["pushed"] and r not in pending]
+    nocommits = state.setdefault("nocommits", {})
+    need_pr = [r for r in bare_branches(bare) if r not in state["pr"] and r in state["pushed"] and r not in pending and nocommits.get(r) != state["pushed"][r]]
     stale = [r for r in bare_branches(bare) if r in state["pr"] and r in state["pushed"] and r not in pending and bodies.get(r) != state["pushed"][r]]
     if not pending and not need_pr and not stale:
         return
@@ -609,7 +622,7 @@ def push_branches(session, token_file, remote, repo=DEFAULT_REPO, api_base=DEFAU
         state_file.write_text(json.dumps(state, sort_keys=True) + "\n")
     for ref in sorted(set(need_pr) | set(stale)):
         sha = state["pushed"].get(ref)
-        if sha is None or (ref in state["pr"] and bodies.get(ref) == sha):
+        if sha is None or (ref in state["pr"] and bodies.get(ref) == sha) or nocommits.get(ref) == sha:
             continue
         branch = ref[len("refs/heads/"):]
         try:
@@ -630,10 +643,15 @@ def push_branches(session, token_file, remote, repo=DEFAULT_REPO, api_base=DEFAU
                     log(session, f"pull request: {branch} has no open pull request (merged or closed), opening a new one")
                     del state["pr"][ref]
             if ref not in state["pr"]:
-                state["pr"][ref] = open_pull_request(api_base, repo, token, branch, **({} if body is None else {"body": body}))
-                log(session, f"pull request: {branch} {state['pr'][ref]}")
-                if state["pr"][ref] == "exists" and body is not None:
-                    update_body(session, api_base, repo, token, branch, body)
+                url = open_pull_request(api_base, repo, token, branch, **({} if body is None else {"body": body}))
+                if url == "none":
+                    nocommits[ref] = sha
+                    log(session, f"pull request: {branch} {sha[:12]} has no commits that main lacks, none opened until the branch changes")
+                else:
+                    state["pr"][ref] = url
+                    log(session, f"pull request: {branch} {url}")
+                    if url == "exists" and body is not None:
+                        update_body(session, api_base, repo, token, branch, body)
         except (urllib.error.URLError, OSError, ValueError) as err:
             log(session, f"pull request for {branch} failed: {str(err).replace(token, '***')}")
             state_file.write_text(json.dumps(state, sort_keys=True) + "\n")

@@ -135,8 +135,8 @@ void PrOpen(unsigned viewSeed, unsigned crtSeed)
     Put16(PR_VERSION);
     Put16(0);
     Put32(viewSeed);
-    Put16(640);
-    Put16(480);
+    Put16(HarnessScreenWidth());
+    Put16(HarnessScreenHeight());
     Put32(crtSeed);
     Put32(0);
     Put32(0);

@@ -429,6 +429,7 @@ void __stdcall SeedRandom(int x);
 unsigned HarnessGameSeed(unsigned live);
 unsigned HarnessCrtSeed(unsigned live);
 void HarnessLoadBegins();
+void __stdcall HarnessSetScreen(int* width, int* height);
 void HarnessLoadEnded();
 int HarnessAwaitLoadAndEndFrame();
 void __stdcall SleepMilliseconds(int x);
@@ -982,6 +983,7 @@ void LoadingScreenFrame(void)
         g_game->gameTick = 0;
         g_game->speedHysteresis = 0;
         g_game->endGameCountdown = (short)0xffff;
+        HarnessSetScreen(&g_game->displayWidth, &g_game->displayHeight);
         g_game->screenWidth = g_game->displayWidth;
         g_game->screenHeight = g_game->displayHeight;
         g_game->viewCullMinX = 0x80;

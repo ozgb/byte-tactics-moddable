@@ -136,6 +136,7 @@ LOADER = os.path.join(ROOT, "lib", "wasmloader")
 WASMTIME_INCLUDE = os.path.join(ROOT, "third_party", "wasmtime", "include")
 GUARD = "WASM_MODULES_UNDER_WASMTIME"
 HOST_NAMED = {"services"}
+LAYOUT_VERSION = 1
 GROUP_OWNERS = {"econworld": "economy", "pathworld": "pathfinding", "display": "presentation", "sound": "presentation",
                 "interface": "presentation", "commands": "presentation"}
 PRESENTATION_READS = ["view"]
@@ -525,6 +526,17 @@ def check_majors(game, majors):
                 problems += check_signatures(name, entry, interface, built[interface], majors[interface], signatures, adapters)
         for interface in sorted(set(built) - set(used)):
             problems.append(f"{name}: has a major for {interface}, which it neither exports slots for nor imports from")
+    return problems
+
+
+def check_layout_version(game):
+    """Reasons the manifest's `layout`, at the top and in each module entry, is not LAYOUT_VERSION (the `layout_version` of the kit's layout.json)."""
+    problems = []
+    if game.get("layout") != LAYOUT_VERSION:
+        problems.append(f"layout is {game.get('layout')!r}, the state block layout is version {LAYOUT_VERSION}")
+    for entry in game["modules"]:
+        if entry.get("layout") != LAYOUT_VERSION:
+            problems.append(f"{entry['name']}: layout is {entry.get('layout')!r}, the state block layout is version {LAYOUT_VERSION}")
     return problems
 
 
@@ -1606,7 +1618,7 @@ def run_under_wasmtime(command):
 
 
 def check():
-    problems = check_majors(game_manifest(), header_majors())
+    problems = check_majors(game_manifest(), header_majors()) + check_layout_version(game_manifest())
     for problem in problems:
         print("FAIL", problem)
     if problems:

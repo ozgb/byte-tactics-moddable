@@ -19,6 +19,7 @@ from pathlib import Path
 import oraclekit
 import speclint
 import wasm_fuel
+import wasm_modules
 
 ROOT = oraclekit.ROOT
 OUTSIDE_URL = re.compile(r"^https?://github\.com/ozgb/byte-tactics-moddable/(blob|tree)/", re.I)
@@ -32,7 +33,8 @@ REFERENCE_LINK = re.compile(r"^ {0,3}\[[^\]\n]+\]:\s*(<[^>\n]*>|\S+)", re.M)
 CONTENTS = [("file", "docs/a.md", ""), ("file", "data/x.json", ""), ("dir", "data/y", ""), ("file", "data/layout_refs.csv", "")]
 MODULES_TEXT = json.dumps({
     "tools": {"clang": "1"},
-    "modules": [{"name": "m", "exports": ["Go"], "cxx": ["wasm/m/module.cpp", "src/map/m.cpp"], "c": ["lib/bitexact/t.c"],
+    "layout": 1,
+    "modules": [{"name": "m", "layout": 1, "exports": ["Go"], "cxx": ["wasm/m/module.cpp", "src/map/m.cpp"], "c": ["lib/bitexact/t.c"],
                  "blocked": "g_table lives in src/map/t.cpp", "imports": {"services": {"Rand": [["int"], "int"]}}}],
 }) + "\n"
 UNNAMED_DUMP = """*** Dumping AST Record Layout
@@ -359,7 +361,7 @@ class ModuleManifestTest(unittest.TestCase):
             self.assertEqual(oraclekit.verify(Path(out) / "k"), [])
 
     def test_a_manifest_that_still_names_a_source_is_refused(self):
-        text = json.dumps({"modules": [{"name": "m", "note": "see src/map/m.cpp"}]}) + "\n"
+        text = json.dumps({"layout": 1, "modules": [{"name": "m", "layout": 1, "note": "see src/map/m.cpp"}]}) + "\n"
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
             root = repo(tmp, {oraclekit.MODULES: text})
             with self.assertRaises(oraclekit.Refusal) as e:
@@ -367,6 +369,31 @@ class ModuleManifestTest(unittest.TestCase):
             self.assertIn("wasm/modules.json", str(e.exception))
             self.assertIn("src/", str(e.exception))
             self.assertFalse((Path(out) / "k").exists())
+
+    def test_a_manifest_with_another_layout_version_is_refused(self):
+        for top, module in ((2, 1), (1, 2), (None, 1), (1, None)):
+            document = json.loads(MODULES_TEXT)
+            for holder, value in ((document, top), (document["modules"][0], module)):
+                if value is None:
+                    del holder["layout"]
+                else:
+                    holder["layout"] = value
+            with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+                root = repo(tmp, {oraclekit.MODULES: json.dumps(document) + "\n"})
+                with self.assertRaises(oraclekit.Refusal) as e:
+                    run_export(root, Path(out) / "k")
+                self.assertIn("layout", str(e.exception))
+                self.assertFalse((Path(out) / "k").exists())
+
+    def test_the_kit_manifest_and_layout_json_state_one_version(self):
+        kit = json.loads(oraclekit.kit_modules((ROOT / oraclekit.MODULES).read_bytes()))
+        self.assertEqual(kit["layout"], wasm_modules.LAYOUT_VERSION)
+        self.assertEqual({e["layout"] for e in kit["modules"]}, {wasm_modules.LAYOUT_VERSION})
+
+    def test_weapons_lists_the_data_path_service(self):
+        kit = json.loads(oraclekit.kit_modules((ROOT / oraclekit.MODULES).read_bytes()))
+        weapons = next(e for e in kit["modules"] if e["name"] == "weapons")
+        self.assertIn("BuildDataPath", weapons["imports"]["services"])
 
     def test_a_repository_without_the_manifest_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:

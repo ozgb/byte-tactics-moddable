@@ -118,6 +118,7 @@ from pathlib import Path
 
 import recordings
 import speclint
+import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOL_VERSION = 1
@@ -606,7 +607,7 @@ def generate_layout(root: Path, build_dir: Path, run=None) -> dict:
     for role, name in ROLES.items():
         records[name]["role"] = role
     records["BlockVector"] = block_vector_record(probe.stdout)
-    return {"layout_version": 1, "records": records, "class_words": class_words(root, records)}
+    return {"layout_version": wasm_modules.LAYOUT_VERSION, "records": records, "class_words": class_words(root, records)}
 
 
 BLOCK_VECTOR_PROBE = "BlockVector<int>"
@@ -798,6 +799,9 @@ def kit_modules(data: bytes) -> bytes:
     """The module manifest of the kit: wasm/modules.json without the fields of a module entry that name its source files, and
     `"blocked": true` in place of a blocked entry's reason."""
     manifest = json.loads(data)
+    for where, value in [("", manifest.get("layout"))] + [(e.get("name", "?") + ": ", e.get("layout")) for e in manifest.get("modules", [])]:
+        if value != wasm_modules.LAYOUT_VERSION:
+            raise Refusal("refused: %s has %slayout %r, not the layout.json version %d" % (MODULES, where, value, wasm_modules.LAYOUT_VERSION))
     for entry in manifest.get("modules", []):
         for field in MODULE_SOURCE_FIELDS:
             entry.pop(field, None)

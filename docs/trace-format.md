@@ -505,6 +505,8 @@ END
 ```
 Dump: `game.<name>`. Masked fields are dumped as masked. `endGameFlags` is masked with 0xfffc: bits 0 and 1, the debug
 display and debug mode, are view state.
+The hashed word is the field with bit 4 (0x10) set when `endGameVictory` is not 0, and then masked: the reference keeps
+its victory flag in that bit. A match won is hashed as 0x34 where the field holds 0x24; a match lost as the field holds it.
 
 ### 8.2 map cells (section 11)
 

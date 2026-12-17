@@ -67,6 +67,10 @@ the pull request it opens, and in the body of the open pull request of the branc
 refused and logged, and the body stays as it was; a longer text than GitHub's body limit is cut. With no such file the
 body is `Opened by the clean-room broker.` and is never updated.
 
+A branch kept after its pull request merged or closed gets a new one: when a push finds no open pull request for the
+branch, the broker forgets the earlier one and opens another in the same pass. A branch with no commits that `main` lacks
+gets none (GitHub refuses it; the refusal is logged and the next pass tries again).
+
 `serve` loops until SIGTERM or SIGINT and makes a last pass before it exits. `once` makes one pass.
 """
 
@@ -403,7 +407,7 @@ def api_request(api_base, token, method, path, payload=None):
 
 
 def open_pull_request(api_base, repo, token, branch, base="main", body=PR_OPENED_BODY):
-    """Open a pull request of `branch` into `base`; return its URL, or "exists" when GitHub says one is open."""
+    """Open a pull request of `branch` into `base`; return its URL or "exists" when GitHub says one is open."""
     payload = {"title": f"Implementer: {branch}", "head": branch, "base": base, "body": body}
     try:
         return api_request(api_base, token, "POST", f"/repos/{repo}/pulls", payload).get("html_url", "")
@@ -417,14 +421,20 @@ def open_pull_request(api_base, repo, token, branch, base="main", body=PR_OPENED
         raise
 
 
-def update_pull_request_body(api_base, repo, token, branch, body):
-    """Set the body of the open pull request of `branch`; return False when the branch has none open."""
+def open_pull_request_number(api_base, repo, token, branch):
+    """Return the number of the open pull request of `branch`, None when it has none (merged and closed ones are not open)."""
     owner = repo.partition("/")[0]
     found = api_request(api_base, token, "GET", f"/repos/{repo}/pulls?state=open&head={owner}:{urllib.parse.quote(branch, safe='')}")
     numbers = [p.get("number") for p in found if isinstance(p, dict) and isinstance(p.get("number"), int)] if isinstance(found, list) else []
-    if not numbers:
+    return numbers[0] if numbers else None
+
+
+def update_pull_request_body(api_base, repo, token, branch, body):
+    """Set the body of the open pull request of `branch`; return False when the branch has none open."""
+    number = open_pull_request_number(api_base, repo, token, branch)
+    if number is None:
         return False
-    api_request(api_base, token, "PATCH", f"/repos/{repo}/pulls/{numbers[0]}", {"body": body})
+    api_request(api_base, token, "PATCH", f"/repos/{repo}/pulls/{number}", {"body": body})
     return True
 
 
@@ -609,13 +619,21 @@ def push_branches(session, token_file, remote, repo=DEFAULT_REPO, api_base=DEFAU
             text = None
         body = pull_request_body(text, sha) if text is not None else None
         try:
+            if ref in state["pr"]:
+                if body is not None:
+                    found = update_pull_request_body(api_base, repo, token, branch, body)
+                else:
+                    found = open_pull_request_number(api_base, repo, token, branch) is not None
+                if found:
+                    log(session, f"pull request body: {branch} updated from {NONCONFORMANT_NAME}" if body is not None else f"pull request: {branch} is open")
+                else:
+                    log(session, f"pull request: {branch} has no open pull request (merged or closed), opening a new one")
+                    del state["pr"][ref]
             if ref not in state["pr"]:
                 state["pr"][ref] = open_pull_request(api_base, repo, token, branch, **({} if body is None else {"body": body}))
                 log(session, f"pull request: {branch} {state['pr'][ref]}")
                 if state["pr"][ref] == "exists" and body is not None:
                     update_body(session, api_base, repo, token, branch, body)
-            elif body is not None:
-                update_body(session, api_base, repo, token, branch, body)
         except (urllib.error.URLError, OSError, ValueError) as err:
             log(session, f"pull request for {branch} failed: {str(err).replace(token, '***')}")
             state_file.write_text(json.dumps(state, sort_keys=True) + "\n")

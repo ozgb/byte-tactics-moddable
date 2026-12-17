@@ -2037,7 +2037,7 @@ class PushTests(unittest.TestCase):
         self.assertEqual([(r[0], r[2]["body"]) for r in PushHandler.requests], [("/repos/ozgb/btm/pulls", bk.PR_OPENED_BODY)])
         self.add_commit("impl/plain", "more.txt", b"more")
         self.push_and_sync("impl/plain")
-        self.assertEqual(len(PushHandler.requests), 1)
+        self.assertEqual([r[0] for r in PushHandler.requests[1:]], ["/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fplain"])
 
     def test_nonconformant_at_the_module_root_becomes_the_body(self):
         text = "# Flags\n\n- rounded toward zero, the spec says nothing\n\n  <b>raw</b> \u00e9 text\n"
@@ -2104,6 +2104,56 @@ class PushTests(unittest.TestCase):
         self.assertIn("has no open pull request to update", (self.session / "broker.log").read_text())
         self.push()
         self.assertEqual(len(PushHandler.requests), 2)
+
+    def test_a_push_after_the_pull_request_merged_opens_a_new_one_with_the_body(self):
+        self.commit_file("impl/ok", "ok/NONCONFORMANT.md", b"first")
+        self.push_and_sync("impl/ok")
+        PushHandler.open_pulls = []
+        PushHandler.requests = []
+        self.add_commit("impl/ok", "ok/NONCONFORMANT.md", b"second")
+        self.push_and_sync("impl/ok")
+        self.assertEqual([r[0] for r in PushHandler.requests], [
+            "/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fok", "/repos/ozgb/btm/pulls"])
+        self.assertEqual(PushHandler.requests[1][2]["body"], bk.pull_request_body("second", self.head("impl/ok")))
+        state = json.loads((self.session / bk.PUSH_STATE).read_text())
+        self.assertEqual(state["pr"]["refs/heads/impl/ok"], "https://example.invalid/pull/1")
+        self.assertEqual(state["body"]["refs/heads/impl/ok"], self.head("impl/ok"))
+
+    def test_a_push_after_the_pull_request_merged_opens_a_new_one_without_a_file(self):
+        self.commit_file("impl/plain", "notes.txt", b"fine")
+        self.push_and_sync("impl/plain")
+        PushHandler.open_pulls = []
+        PushHandler.requests = []
+        self.add_commit("impl/plain", "more.txt", b"more")
+        self.push_and_sync("impl/plain")
+        self.assertEqual([(r[0], r[2] and r[2]["body"]) for r in PushHandler.requests], [
+            ("/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fplain", None), ("/repos/ozgb/btm/pulls", bk.PR_OPENED_BODY)])
+
+    def test_a_push_with_no_commits_beyond_main_opens_none(self):
+        self.commit_file("impl/ok", "ok/NONCONFORMANT.md", b"first")
+        self.push_and_sync("impl/ok")
+        PushHandler.open_pulls = []
+        PushHandler.status = 422
+        PushHandler.body = json.dumps({"errors": [{"message": "No commits between main and impl/ok"}]}).encode()
+        self.add_commit("impl/ok", "ok/NONCONFORMANT.md", b"second")
+        self.push_and_sync("impl/ok")
+        state = json.loads((self.session / bk.PUSH_STATE).read_text())
+        self.assertNotIn("refs/heads/impl/ok", state["pr"])
+        self.assertIn("pull request for impl/ok failed", (self.session / "broker.log").read_text())
+        PushHandler.status = 201
+        PushHandler.body = b""
+        self.push()
+        self.assertEqual(PushHandler.requests[-1][2]["body"], bk.pull_request_body("second", self.head("impl/ok")))
+        self.assertIn("refs/heads/impl/ok", json.loads((self.session / bk.PUSH_STATE).read_text())["pr"])
+
+    def test_an_open_pull_request_is_only_updated(self):
+        self.commit_file("impl/ok", "ok/NONCONFORMANT.md", b"first")
+        self.push_and_sync("impl/ok")
+        PushHandler.requests = []
+        self.add_commit("impl/ok", "ok/NONCONFORMANT.md", b"second")
+        self.push_and_sync("impl/ok")
+        self.assertEqual([r[0] for r in PushHandler.requests], [
+            "/repos/ozgb/btm/pulls?state=open&head=ozgb:impl%2Fok", "/repos/ozgb/btm/pulls/7"])
 
     def test_an_unreachable_api_leaves_the_update_for_the_next_pass(self):
         self.commit_file("impl/ok", "NONCONFORMANT.md", b"first")

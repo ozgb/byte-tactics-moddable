@@ -179,6 +179,10 @@ command by `--secret-env` and never written to disk (see Credentials).
   regular file or is over 1 MiB is refused and logged once (the body is left as it was), a text too long for a pull request
   body is cut at GitHub's limit of 65536 characters, and with no file the body stays `Opened by the clean-room broker.` and is
   never updated.
+  A branch kept after its pull request merged or closed gets a new pull request: when a push finds no open pull request for
+  the branch (the lookup that updates the body, with or without the file), the broker forgets the earlier one and opens another
+  in the same pass, with the body from the file. A branch with no commits that `main` lacks gets none (GitHub refuses it, the
+  refusal is logged and the next pass tries again).
   Before each push the broker checks every blob in the branch's history and refuses the push (logging the path, never content,
   once: the refused commit is recorded in `push.state` and not retried, and `SESSION/inbox/push.json` lists each refusal's
   commit, path and reason, so the agent learns why; a new commit on the branch is checked afresh) when a path ends in `.wasm`, a blob's sha256 is in the

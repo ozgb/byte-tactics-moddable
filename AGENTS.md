@@ -121,6 +121,26 @@ When the plan looks wrong for your issue, say so in a comment on the issue and
 let the maintainer decide, or consult the human on a major architecture
 decision (`docs/team.md`), rather than working around it.
 
+## Play-test bugs on ozgb/btm
+
+`Playtest:` issues on ozgb/btm come from `btm-playtest`. Sort each one by what
+could show it:
+
+- **A conformity bug** (the reference behaves otherwise at 640x480) is fixed in
+  two steps. First, a scenario here that shows the reference's behaviour and
+  that btm's current build fails; when a stored scenario already fails on it,
+  no new scenario is needed. Second, a new implementer session on btm (the
+  `spec-writer` skill, "6. The implementer") with that scenario as its failing
+  case, and the spec corrected where it was silent or wrong. The issue here
+  links the btm issue, and the btm issue is closed when the implementer's pull
+  request merges.
+- **A btm-only bug** (no reference behaviour can show it, as in btm's own
+  window host, scaling, input delivery or load sizes) stays on btm and is fixed
+  there. The issue here, if one was filed, says so on the btm issue and closes.
+- When the reference can't show the bug (say, it happens only at a screen size
+  test mode doesn't run), that is a question for the maintainer, not a btm-only
+  verdict.
+
 ## 4. Pass the gate
 
 Run every check the issue names. The gate for a change to game code is

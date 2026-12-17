@@ -2048,6 +2048,16 @@ class PushTests(unittest.TestCase):
         sha = self.head("impl/engine-core")[:12]
         self.assertEqual(body["body"], f"{bk.PR_OPENED_BODY}\n\n## Decisions that may not conform (from NONCONFORMANT.md at {sha})\n\n{text}")
 
+    def test_every_engine_branch_reads_core(self):
+        for branch in ("impl/engine-core", "impl/engine-play"):
+            with self.subTest(branch):
+                PushHandler.requests = []
+                self.commit_file(branch, "core/NONCONFORMANT.md", b"core text")
+                self.push_and_sync(branch)
+                self.assertEqual(PushHandler.requests[0][2]["body"].rpartition("\n\n")[2], "core text")
+        self.assertEqual(bk.nonconformant_paths("impl/engine-play"), ["core/NONCONFORMANT.md", "NONCONFORMANT.md"])
+        self.assertEqual(bk.nonconformant_paths("impl/wind-meteors"), ["wind-meteors/NONCONFORMANT.md", "NONCONFORMANT.md"])
+
     def test_nonconformant_at_the_repository_root_is_used_and_the_module_root_wins(self):
         self.commit_file("impl/wind-meteors", "NONCONFORMANT.md", b"root text")
         self.push_and_sync("impl/wind-meteors")

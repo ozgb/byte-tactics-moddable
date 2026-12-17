@@ -60,7 +60,7 @@ ends in `.wasm`, when its sha256 is in `SESSION/manifest.txt`, or when it equals
 with no manifest nothing is pushed.
 
 Pull request body: the broker reads `NONCONFORMANT.md` from the bare repository at the pushed commit (a regular file,
-at the module's directory, `<name>/` for `impl/<name>` with a leading `engine-` dropped, else at the repository root) and
+at the module's directory, `core/` for every `impl/engine-*` branch and `<name>/` for `impl/<name>`, else at the repository root) and
 puts it, unchanged, under the heading `## Decisions that may not conform (from NONCONFORMANT.md at <sha>)` in the body of
 the pull request it opens, and in the body of the open pull request of the branch after each later push (GitHub's
 "exists" answer, or a pull request opened by an earlier push). A file that is not UTF-8 text, or is over 1 MiB, is
@@ -431,7 +431,8 @@ def update_pull_request_body(api_base, repo, token, branch, body):
 def nonconformant_paths(branch):
     """Return the paths in the repository where `branch` may keep NONCONFORMANT.md: its module's directory, then the root."""
     name = branch[len("impl/"):] if branch.startswith("impl/") else branch
-    return [f"{name.removeprefix('engine-')}/{NONCONFORMANT_NAME}", NONCONFORMANT_NAME]
+    module = "core" if name.startswith("engine-") else name
+    return [f"{module}/{NONCONFORMANT_NAME}", NONCONFORMANT_NAME]
 
 
 def read_nonconformant(bare, sha, branch):

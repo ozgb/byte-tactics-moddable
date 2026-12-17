@@ -169,7 +169,7 @@ command by `--secret-env` and never written to disk (see Credentials).
   by group or others means nothing is pushed. A branch is pushed again only when its commit changes, a failed push or
   pull request is retried on the next pass, and `--no-push` turns pushing off.
   The body of the pull request comes from the branch: when the pushed commit holds a regular file `NONCONFORMANT.md`, in
-  the module's directory (`<name>/` for `impl/<name>`, without a leading `engine-`, so `core/` for `impl/engine-core`) or
+  the module's directory (`core/` for every `impl/engine-*` branch, `<name>/` for any other `impl/<name>`) or
   else at the repository root, the broker reads it from the bare repository and puts its text, unchanged, under the heading
   `## Decisions that may not conform (from NONCONFORMANT.md at <sha>)` after `Opened by the clean-room broker.`. Each later
   push of the branch replaces the body of its open pull request in the same way (the lookup and update use the pull-request

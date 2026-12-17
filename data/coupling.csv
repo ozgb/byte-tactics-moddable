@@ -367,6 +367,7 @@ game,harness,call,HarnessLoadBegins,1
 game,harness,call,HarnessLoadEnded,1
 game,harness,call,HarnessPhase,1
 game,harness,call,HarnessRecordPhase,1
+game,harness,call,HarnessSetScreen,1
 game,harness,call,HarnessSharing,1
 game,harness,call,HarnessStartSkirmish,1
 game,harness,call,HarnessStepsPerFrame,1

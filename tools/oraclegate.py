@@ -1,6 +1,6 @@
 """Judge a submitted module by behaviour alone (docs/module-abi.md, "Judging a module").
 
-    uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR]
+    uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR] [--jobs N]
 
 Refuses the module, before anything plays, when `tools/wasm_modules.py check-module` finds a problem in the file: the window,
 table, imports, exports, kinds or size budget of docs/module-abi.md, section 5.2. Then copies the runtime files of the modern build (and objs/objects.rsp, which the block pointer check reads beside the map) into a fresh directory with MODULE.wasm in place of the subsystem's module,
@@ -21,7 +21,7 @@ level. A view that differs is not a failure either: the state stays the verdict.
 A module of a subsystem whose manifest entry is `blocked` (its default does not build to WASM, so the game cannot load it in
 a scenario), or any module with `--recordings-only`, takes the recordings route instead: after the same check-module, it
 replays every recording below tests/replay/NAME/, long/ included, against the module (`replay_native_test.exe --wasm`, one run per recording,
-under Wine) and judges it on those alone. Its result has `scope: recordings` and `scenarios: not_judged`, and names the
+under Wine, `--jobs` of them at once, each with a work directory of its own, in the order of the files in the result) and judges it on those alone. Its result has `scope: recordings` and `scenarios: not_judged`, and names the
 replay rules it was judged under in `rules`: the imports answered as pure queries (`services.GetGafFrame`: by its arguments,
 whenever the module asks, in any count or order) and the arguments no callee reads (the `y` of the position the reclaim
 scan passes to `los_radar.GetMapCellAtPosition`, which the scan leaves unset). The scenario route's result has `scope: scenarios`.
@@ -50,10 +50,12 @@ the module, the host check failed or the arguments were wrong.
 """
 
 import argparse
+import concurrent.futures
 import functools
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
@@ -74,6 +76,7 @@ REPLAYER = "replay_native_test.exe"
 MANIFEST = ROOT / "wasm/modules.json"
 RECORDINGS = ROOT / "tests/replay"
 REPLAY_TIMEOUT = 3600
+DEFAULT_JOBS = 4
 RULES = {"queries": ["services.GetGafFrame"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]}
 RUNTIME_FILES = ("TotalA.exe", "TotalA.map", "CMakeCache.txt", "wasmtime_host.dll", "modules.json")
 OBJECT_LIST = "objs/objects.rsp"
@@ -621,8 +624,8 @@ def recording_files(subsystem: str) -> list[Path]:
     return replay.stored_files(RECORDINGS / subsystem)
 
 
-def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manifest: Path = MANIFEST, game_dir: str | None = None) -> dict:
-    """Judge the module on the recordings below tests/replay/SUBSYSTEM/ alone, long/ included, one replayer run per recording; a blocked entry's without its budgets."""
+def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manifest: Path = MANIFEST, game_dir: str | None = None, jobs: int = 1) -> dict:
+    """Judge the module on the recordings below tests/replay/SUBSYSTEM/ alone, long/ included, one replayer run per recording, `jobs` at a time (each in a work directory of its own); a blocked entry's without its budgets."""
     started = time.time()
     clear_run(out)
     budgets = not blocked(subsystem, manifest)
@@ -634,23 +637,38 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
     if not files:
         raise Error(f"tests/replay/{subsystem}/ has no recordings")
     wasm = prepare_replay_runtime(build, subsystem, module, out / "runtime", manifest)
-    work = contained_work(out / "contain")
-    preflight(build, work, wasm.parent if work else None)
+    jobs = max(1, min(jobs, len(files)))
+    works = [contained_work(out / ("contain" if slot == 0 else f"contain-{slot}")) for slot in range(jobs)]
+    preflight(build, works[0], wasm.parent if works[0] else None)
     (out / "logs/recordings").mkdir(parents=True)
-    recordings = {}
-    for path in files:
-        cmd = ["wine", str((wasm.parent if work else build) / REPLAYER), *(["--game-dir", game_dir] if game_dir else []), "--wasm", str(wasm), *([] if budgets else ["--no-budgets"]),
-               str(path if work else path.relative_to(ROOT))]
-        cmd, env = confined_wine(cmd, work, (wasm.parent, path, *([Path(game_dir)] if game_dir else [])))
-        log = out / "logs/recordings" / path.relative_to(RECORDINGS / subsystem)
-        log.parent.mkdir(parents=True, exist_ok=True)
+    free: queue.SimpleQueue = queue.SimpleQueue()
+    for work in works:
+        free.put(work)
+
+    def replay_one(path: Path) -> tuple[dict, float]:
+        work = free.get()
+        began = time.time()
         try:
-            with log.open("w") as f:
-                code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, env=env, cwd=work or ROOT, timeout=REPLAY_TIMEOUT).returncode
-        except subprocess.TimeoutExpired:
-            code = None
-        capped = work is not None and code is not None and contain.outcome(work) is not None
-        recordings[replay.recording_name(path, RECORDINGS)] = {"status": "failed", "reason": "host-runtime"} if capped else parse_replay(read_log(log), code)
+            cmd = ["wine", str((wasm.parent if work else build) / REPLAYER), *(["--game-dir", game_dir] if game_dir else []), "--wasm", str(wasm), *([] if budgets else ["--no-budgets"]),
+                   str(path if work else path.relative_to(ROOT))]
+            cmd, env = confined_wine(cmd, work, (wasm.parent, path, *([Path(game_dir)] if game_dir else [])))
+            log = out / "logs/recordings" / path.relative_to(RECORDINGS / subsystem)
+            log.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                with log.open("w") as f:
+                    code = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, env=env, cwd=work or ROOT, timeout=REPLAY_TIMEOUT).returncode
+            except subprocess.TimeoutExpired:
+                code = None
+            capped = work is not None and code is not None and contain.outcome(work) is not None
+            verdict = {"status": "failed", "reason": "host-runtime"} if capped else parse_replay(read_log(log), code)
+            return verdict, time.time() - began
+        finally:
+            free.put(work)
+
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        done = list(pool.map(replay_one, files))
+    recordings = {replay.recording_name(path, RECORDINGS): verdict for path, (verdict, _) in zip(files, done)}
+    (out / "logs/timings.json").write_text(json.dumps({replay.recording_name(path, RECORDINGS): round(took, 1) for path, (_, took) in zip(files, done)}, indent=1) + "\n")
     return build_recordings_result(subsystem, module, kit, recordings, None, time.time() - started, budgets)
 
 
@@ -720,7 +738,10 @@ def main() -> int:
     ap.add_argument("--manifest", type=Path, help="the game manifest to judge against (default wasm/modules.json; recordings route only)")
     ap.add_argument("--build-dir", type=Path, default=ROOT / "build/modern")
     ap.add_argument("--game-dir")
+    ap.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help=f"replayer runs at once on the recordings route (default {DEFAULT_JOBS}); the result does not depend on it")
     args = ap.parse_args()
+    if args.jobs < 1:
+        ap.error("--jobs must be at least 1")
     if not args.module.is_file():
         ap.error(f"{args.module} is not a file")
     manifest = args.manifest.resolve() if args.manifest else MANIFEST
@@ -733,7 +754,7 @@ def main() -> int:
         if args.recordings_only or blocked(args.subsystem, manifest):
             if args.full:
                 ap.error(f"{args.subsystem}'s manifest entry is blocked: no scenario can load its module, so it is judged on its recordings alone")
-            result = judge_recordings(args.module.resolve(), args.subsystem, args.build_dir.resolve(), args.out.resolve(), manifest, args.game_dir)
+            result = judge_recordings(args.module.resolve(), args.subsystem, args.build_dir.resolve(), args.out.resolve(), manifest, args.game_dir, args.jobs)
         else:
             if args.manifest:
                 ap.error("--manifest judges on the recordings route only: add --recordings-only")

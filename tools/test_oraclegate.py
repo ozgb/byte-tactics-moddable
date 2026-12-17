@@ -673,6 +673,34 @@ class BlockedEntry(unittest.TestCase):
         self.assertTrue(result["recordings"])
         self.assertEqual({(v["status"], v["reason"]) for v in result["recordings"].values()}, {("failed", "host-runtime")})
 
+    def test_the_jobs_do_not_change_the_result_or_its_order(self):
+        results = []
+        for jobs in (1, 4):
+            with mock.patch.object(oraclegate.subprocess, "run", side_effect=self.fake_run):
+                result = oraclegate.judge_recordings(self.module, "wind_meteors", self.build, self.dir / f"out{jobs}", self.manifest, None, jobs)
+            result.pop("seconds")
+            results.append(json.dumps(result))
+        self.assertEqual(results[0], results[1])
+        timings = json.loads((self.dir / "out4/logs/timings.json").read_text())
+        self.assertEqual(sorted(timings), sorted(json.loads(results[0])["recordings"]))
+
+    def test_each_parallel_run_has_a_work_directory_of_its_own(self):
+        made = []
+
+        def contained(directory):
+            directory.mkdir(parents=True)
+            made.append(directory.name)
+            return directory
+
+        with mock.patch.object(oraclegate, "contained_work", side_effect=contained), mock.patch.object(oraclegate.contain, "outcome", return_value=None), \
+                mock.patch.object(oraclegate, "confined_wine", side_effect=lambda argv, *a, **kw: (argv, {})):
+            self.assertEqual(self.judge_jobs(3)["verdict"], "equal")
+        self.assertEqual(made, ["contain", "contain-1", "contain-2"])
+
+    def judge_jobs(self, jobs):
+        with mock.patch.object(oraclegate.subprocess, "run", side_effect=self.fake_run):
+            return oraclegate.judge_recordings(self.module, "wind_meteors", self.build, self.dir / "outj", self.manifest, None, jobs)
+
     def test_an_entry_with_budgets_is_judged_with_them(self):
         result = self.judge(oraclegate.MANIFEST)
         self.assertEqual(result["budgets"], "judged")

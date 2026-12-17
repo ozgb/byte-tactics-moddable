@@ -221,7 +221,7 @@ resolve(value, target, is_ref):
                    array = the spatial grid, stride 10, count = the spatial grid count
        node:       if there is no pathfinder: return (1, 0)
                    array = the pathfinder's node pool, stride 0x14, count = the pathfinder's `used`
-       moveclass:  array = the moving class table, stride 0x20, count 32
+       moveclass:  array = the moving class table, stride 16, count 32   # the class definition entry, see section 8.8
        order, orderfx, link:  look value up in the ID maps of this tick (below);
                    found: return (12 | 13 | 14, id); not found: return (1, 0)
        heap, or any other:    return (1, 0)
@@ -663,12 +663,12 @@ is hashed. A cell with neither condition has only its `.flags` line.
 
 ```
 H8(18)
-for c in 0 .. 31:  HT(MoveClass, moveClassTable + c*0x20)       # dump: moveClasses[c].<field>
+for c in 0 .. 31:  HT(MoveClass, record of class c)              # dump: moveClasses[c].<field>
 END
 
 H8(19)
 for c in 0 .. 31:
-    e = moveClassTable + c*0x20
+    e = record of class c
     cells = ref at e+0x18;  width = u32 at e+0x10;  height = u32 at e+0x14
     full = height / 16;  tail = height AND 15
     skip c if cells is null, or width == 0, or height == 0, or width > 4096,
@@ -682,6 +682,21 @@ for c in 0 .. 31:
 END
 ```
 The first `HB` is one run; so is the second (the tail row is a separate run).
+
+**The class record.** The `MoveClass` record of class `c` is 0x20 bytes, made of two parts of two different
+tables, both indexed by `c`: bytes 0x00 to 0x0f are the class definition's own 16 bytes (its name pointer,
+then 12 bytes of footprint, water depth and slope limits), the entry `c` of the table of movement classes
+that the unit definitions refer to, and bytes 0x10 to 0x1f are the last 16 bytes of the pass map of class `c`
+(its width at 0x10, its height at 0x14, its cells ref at 0x18 and its tick stamp at 0x1c). The first 16 bytes of
+the pass map (its copy of the limits and its defined flag) are in no record. A core that keeps the class
+definitions and the pass maps in two tables builds the record from the two entries of one index, and
+needs no table of 0x20-byte entries.
+
+**The class reference.** A unit definition names its class with a `ref` (section 5, target `moveclass`) whose
+value is the offset of an entry of the table of class definitions, whose entries are 16 bytes: the index is
+that entry's offset from the start of the table divided by 16, 0 to 31. The hash is of the index and not of
+the offset, so the entry size and the layout of the core's own tables do not show in a trace. The 0x20 bytes
+of the record are not a stride of any table a reference points into.
 
 A `moveClasses[c].passMap[k]` line is `hex:` and the 4 bytes of word `k`, lowest address first (the
 words in memory order, not written as a number). The mask is already applied in the dump: the lines
@@ -2237,5 +2252,5 @@ Offsets used inside records, outside the schema (the schema holds the other fiel
 
 Simulation globals the walks read, outside the game record: the Park-Miller generator state and
 the main CRT generator state (the two random words of the row preamble), the movement class table
-(32 records of 0x20 bytes), the array of 100 exploded piece refs, the array of 10 AI record refs,
+(32 entries of 16 bytes, the class definitions; the pass maps beside them, section 8.8), the array of 100 exploded piece refs, the array of 10 AI record refs,
 and the order kind table (kind number to name), plus the named values of `globals`.

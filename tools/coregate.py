@@ -68,6 +68,7 @@ import eventdigest
 import filesgate
 import interfacelog
 import presentationgate
+import screensize
 import tracedigest
 import wineserver
 from abidiff import frozen_rows
@@ -673,6 +674,8 @@ def raster_vectors(lists: Path = LISTS, frames: Path = FRAMES, scenarios: Path =
         ticks = scenario_ticks(scenario) if scenario.is_file() else []
         if not ticks:
             continue
+        size = screensize.screen_of(scenario.read_text())
+        extra = [] if size == SCREEN else [str(size[0]), str(size[1])]
         text = read_list(listing)
         calls, results = [], []
         for tick in sorted(ticks):
@@ -681,15 +684,15 @@ def raster_vectors(lists: Path = LISTS, frames: Path = FRAMES, scenarios: Path =
                 raise ValueError("%s has no stored frame for tick %d" % (name, tick))
             data = path.read_bytes()
             problem = check_frame(data)
-            if problem is None and struct.unpack_from("<HH", data, 6) != SCREEN:
-                problem = "not 640x480"
+            if problem is None and struct.unpack_from("<HH", data, 6) != size:
+                problem = "not %dx%d" % size
             if problem is None and struct.unpack_from("<I", data, 12)[0] != tick:
                 problem = "its tick is not %d" % tick
             if problem is None and frame_items(text, tick) is None:
                 problem = "the list has no frame of tick %d" % tick
             if problem:
                 raise ValueError("%s/%d.bin: %s" % (name, tick, problem))
-            calls.append(["draw", "%s/%s.txt" % (LIST_DIR, name), str(tick)])
+            calls.append(["draw", "%s/%s.txt" % (LIST_DIR, name), str(tick), *extra])
             results.append(["draw", frame_hashes(data)])
         vectors.append({"name": name, "calls": calls, "results": results})
     return {"format": FORMAT, "group": "raster", "vectors": vectors}
@@ -886,7 +889,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
             if key.split("/")[0] in RASTER_GROUPS:
                 for i, call in enumerate(v["calls"]):
                     dump_job[(key, i)] = len(work)
-                    work.append(("%s#%d" % (key, i + 1), args, {"calls": [["frame-dump", call[1], call[2]]]}))
+                    work.append(("%s#%d" % (key, i + 1), args, {"calls": [["frame-dump", *call[1:]]]}))
 
         def first_difference_of(n: int, runs: list) -> tuple[int, dict] | None:
             key, _, v = work[n]

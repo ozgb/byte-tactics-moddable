@@ -403,7 +403,7 @@ static Object3do* PieceNamed(const char* escaped)
 
 static void Measure(char* text)
 {
-    Grow("screen", 640, 480);
+    Grow("screen", HarnessScreenWidth(), HarnessScreenHeight());
     char* words[kMaxWords];
     for (char* line = text; line != nullptr && *line != '\0';) {
         char* next = strchr(line, '\n');
@@ -1181,8 +1181,8 @@ static Target* TargetFor(const char* name, int x1, int y1)
     int width = x1 > kHostTargetSide ? x1 : kHostTargetSide;
     int height = y1 > kHostTargetSide ? y1 : kHostTargetSide;
     if (strcmp(name, "screen") == 0) {
-        width = x1 > 640 ? x1 : 640;
-        height = y1 > 480 ? y1 : 480;
+        width = x1 > HarnessScreenWidth() ? x1 : HarnessScreenWidth();
+        height = y1 > HarnessScreenHeight() ? y1 : HarnessScreenHeight();
     } else if (name[0] == '?' && strchr(name, 'x') != nullptr) {
         width = atoi(name + 1);
         height = atoi(strchr(name, 'x') + 1);
@@ -1881,12 +1881,15 @@ static void WriteFrame(unsigned tick)
     FILE* f = fopen(path, "wb");
     if (f == nullptr)
         ReplayFail("cannot write ", path);
-    unsigned char header[16] = { 'B', 'T', 'F', 'R', 1, 0, 128, 2, 224, 1, 0, 0, (unsigned char)tick, (unsigned char)(tick >> 8),
+    const int width = HarnessScreenWidth();
+    const int height = HarnessScreenHeight();
+    unsigned char header[16] = { 'B', 'T', 'F', 'R', 1, 0, (unsigned char)width, (unsigned char)(width >> 8),
+        (unsigned char)height, (unsigned char)(height >> 8), 0, 0, (unsigned char)tick, (unsigned char)(tick >> 8),
         (unsigned char)(tick >> 16), (unsigned char)(tick >> 24) };
     fwrite(header, sizeof header, 1, f);
     fwrite(s_palette, sizeof s_palette, 1, f);
-    for (int y = 0; y < 480; y++)
-        fwrite(screen->pixels + (size_t)y * screen->width, 1, 640, f);
+    for (int y = 0; y < height; y++)
+        fwrite(screen->pixels + (size_t)y * screen->width, 1, width, f);
     fclose(f);
 }
 

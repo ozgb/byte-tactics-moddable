@@ -849,7 +849,8 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`. `native` says the
     core is the in-repo engine (`--trusted`), whose sound log holds what no module can make."""
     start = time.time()
-    TIMINGS["phases"].clear()
+    for phase in ("setup", "vectors", "play"):
+        TIMINGS["phases"].pop(phase, None)
     TIMINGS["vectors"].clear()
     judged = [g for g in JUDGED if g in groups and (g != "raster" or game_dir is not None)]
     data = stored([g for g in JUDGED if g in groups])

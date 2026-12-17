@@ -295,7 +295,7 @@ The limits are per run, and the tmpfs is the host's memory. The scenarios of the
 game per run slot of the machine at a time (half its processors and at most 10 slots, unless the host sets another
 number), so with 10 slots those games can hold 30 GiB (10 x 3 GiB) of memory and swap between them. Other runs take no
 slot, and each gate running adds them to that: a module gate its first run (one, up to 3 GiB), then the games that
-record its replayed scenarios, two at once (up to 6 GiB), or on the recordings route its replayer runs, one at a time;
+record its replayed scenarios, two at once (up to 6 GiB), or on the recordings route its replayer runs, `--jobs` at once (the default is the number of run slots, at most 4, up to 3 GiB each, so up to 12 GiB);
 and a presentation gate two runs at once unless told otherwise (up to 6 GiB). What a run copies back is memory too when
 the run's directory is itself on a tmpfs, up to 3 GiB a run until it is deleted.
 

@@ -1262,7 +1262,7 @@ in one memory and one table side by side; the fixture manifest's windows and ran
 submitted module in place of the default one, and writes a result that holds verdicts and the module's own values.
 
 ```sh
-uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR]
+uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR] [--jobs N]
 ```
 
 Every run first removes `DIR/result.json`, `DIR/runtime/` and `DIR/logs/`, so a run that stops with an error leaves no

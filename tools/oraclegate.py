@@ -76,7 +76,7 @@ REPLAYER = "replay_native_test.exe"
 MANIFEST = ROOT / "wasm/modules.json"
 RECORDINGS = ROOT / "tests/replay"
 REPLAY_TIMEOUT = 3600
-DEFAULT_JOBS = 4
+MAX_JOBS = 4
 RULES = {"queries": ["services.GetGafFrame"], "unread_arguments": ["los_radar.GetMapCellAtPosition pos.y"]}
 RUNTIME_FILES = ("TotalA.exe", "TotalA.map", "CMakeCache.txt", "wasmtime_host.dll", "modules.json")
 OBJECT_LIST = "objs/objects.rsp"
@@ -738,8 +738,9 @@ def main() -> int:
     ap.add_argument("--manifest", type=Path, help="the game manifest to judge against (default wasm/modules.json; recordings route only)")
     ap.add_argument("--build-dir", type=Path, default=ROOT / "build/modern")
     ap.add_argument("--game-dir")
-    ap.add_argument("--jobs", type=int, default=DEFAULT_JOBS, help=f"replayer runs at once on the recordings route (default {DEFAULT_JOBS}); the result does not depend on it")
+    ap.add_argument("--jobs", type=int, default=None, help=f"replayer runs at once on the recordings route (default min({MAX_JOBS}, the machine's gate slots)); the result does not depend on it, apart from `seconds`")
     args = ap.parse_args()
+    args.jobs = args.jobs if args.jobs is not None else min(MAX_JOBS, reference.gate_slots())
     if args.jobs < 1:
         ap.error("--jobs must be at least 1")
     if not args.module.is_file():

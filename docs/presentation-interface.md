@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.15). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.16). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -126,7 +126,7 @@ anew. That turn is not a fact of the view, which gives the unit's turn at the en
 each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
 module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
-The raw input is the eight events of the UI log (and, besides, two host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+The raw input is the eight events of the UI log (and, besides, three host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does; and `PRESENTATION_INPUT_CLOSE` since 1.16, the window's close request while a battle is on, with `a` and `b` 0: the module opens the exit question with the desktop intent, as 3.1c's Exit Game does without the menu first, and at any other time the host ends the session itself, so the module never sees it; no test-mode run can deliver one, so no stored scenario shows it): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
 window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
 
@@ -233,7 +233,7 @@ its camera and its view stream once for each: `Scroll` and `View` take the tick.
 first tick (tick 1, or the saved tick plus 1 in a loaded game: 901 in `load-midgame`, 151 in `load-targets`) and for each
 tick of the frame where the scroll differs from its last call, and `View` for each tick of the frame where the count of
 draws differs from its last call, the first compared with 0; the other records are stamped by the host with the
-tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start, below.
+tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start and `LeaveMatch` its end, below.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
 starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
@@ -254,6 +254,8 @@ payload struct (`docs/module-abi.md`, section 17). A click on the ground with a 
 one `ORDERS_GROUP_COMMAND` for the whole group (#1048), never one event for each unit. The module runs while no tick does, so
 the event is delivered at once, as that section's rule of delivery says.
 The in-game Control dialog's Watching button (game type 3, the host's tab menu) sends `PRESENTATION_COMMAND_PLAYERS_SET_WATCHING` (version 1.14), a `PlayersSetWatching` (`interfaces/players.h`, 5.5): `player` is the view's `controller`, and `watching` is 1 when that player's `PlayerView.watching` is 0 and 0 when it is 1, so the event sets the flag to the value the button then shows. It is a command and not a request like `Speed`, because the flag is state that the players phase reads (the watch check) and that the stored traces hash: the core stores it at the point of the click, before the next tick, sends the player's record to the other machines (none in a test-mode run), and `commands.txt` holds the event as `PLAYERS_SET_WATCHING` (`docs/commands.md`, section 8), so a run from the file sets it too. The view the module was given for the frame of the click does not hold the new flag, and the next frame's view does, so the module draws the button as it sent it in the frame of the click, as 3.1c's dialog does; the button's sound and redraw are the module's.
+
+**Leaving a match** (`LeaveMatch`, in the `interface` group, since 1.16): the module's request to end the loaded match before the game's own rules do, which it makes when the exit question is answered Yes with the main-menu intent (3.1c plays `EXIT` and ends the battle at once). It takes nothing and returns nothing. The core ends the match as it ends one by the rules: every unit of the match is removed, which raises the removal's events as "The match's end" below describes, and the frame whose ticks ended it has `matchEvent` `PRESENTATION_MATCH_ENDED`; the session goes on in the menus, with no `Shutdown` and no `Load`. It does nothing while no match is loaded. The gate's host does not end the match, which the recording fixes; it writes a `testpresent: LeaveMatch` line in the run's log, and `ui-exit-to-menu` is judged on the stored recording's own end of the match. The recordings hold no such call and no close request, so every stored recording and every frame of the gate stays as it is.
 
 **The match** (`StartMatch`, in the `interface` group): the frontend starts a match with one call that takes a `PresentationMatch`,
 the match the module set up in its menus. The record has a field for each key of the setup log (`docs/scenario-format.md`,
@@ -282,7 +284,7 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 ## 5. What the interface does not say
 
-- **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that (the in-game exit), and to load a saved game from the menus, are not calls of the interface; either adds a call at a minor version.
+- **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that is `LeaveMatch` since 1.16, and the window's close request while a battle is on is the input `PRESENTATION_INPUT_CLOSE`. A request to load a saved game from the menus is not a call of the interface; it adds a call at a minor version.
 - **Music.** `SoundCalls` has `StopStream` and nothing that starts the stream, as the sound log has it: music is out of scope
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.

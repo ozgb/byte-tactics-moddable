@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 15
+#define PRESENTATION_VERSION_MINOR 16
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -34,7 +34,9 @@ enum PresentationInputKind {
     // A host event, not raw input: a scenario's +iface console line set the interface type to a (0 left click, 1 right click).
     PRESENTATION_INPUT_INTERFACE_TYPE = 9,
     // A host event, not raw input: something other than the module (a scenario's console line with the cheat code of docs/commands.md section 3) set bit 0x2 of uiOptionFlags, which allows debug keys, to a (1 set, 0 clear).
-    PRESENTATION_INPUT_DEBUG_KEYS = 10
+    PRESENTATION_INPUT_DEBUG_KEYS = 10,
+    // A host event, not raw input: the window's close request, delivered while a battle is on; a and b are 0. At any other time the host ends the session.
+    PRESENTATION_INPUT_CLOSE = 11
 };
 
 // The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.
@@ -510,6 +512,8 @@ struct InterfaceCalls {
     void (__stdcall* Speed)(int speed);
     // Sets the game speed back to speed (1 to 20) as the options menu's Cancel does: as Speed, but with no speed record, no chat line and nothing told to the other machines.
     void (__stdcall* RestoreSpeed)(int speed);
+    // Asks the core to end the loaded match before the game's own rules do, as 3.1c's exit question does on Yes with the main-menu intent: every unit of the match is removed, and the session goes on in the menus; the frame that follows the ticks that end it says PRESENTATION_MATCH_ENDED. The host ignores it while no match is loaded.
+    void (__stdcall* LeaveMatch)(void);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

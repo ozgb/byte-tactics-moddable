@@ -86,6 +86,7 @@ int __stdcall AddTimer(int delay, int param, void (__stdcall* callback)(int));
 extern int g_delayedSampleVolume;
 extern char g_delayedSampleName[];
 
+void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
 int __stdcall HAPI_SeekFile(void* file, int pos);
 int __stdcall HAPI_readfromfile(void* file, void* buf, int size);
 
@@ -572,6 +573,9 @@ void Sound::SetTrackCategory(int mode)
     int old = trackCategory;
     if (old == mode)
         return;
+    char logged[16];
+    sprintf(logged, "%d", mode);
+    HarnessSoundEvent("music_category", -1, logged, NULL, NULL);
     if (old >= 0)
         g_cdCategorySavedTrack[old] = currentTrack;
     trackCategory = mode;
@@ -739,6 +743,9 @@ int Sound::PlayCdTrack(int index, int flag)
             : 0;
     if (same && index == currentTrack)
         return 1;
+    char logged[16];
+    sprintf(logged, "%d", index);
+    HarnessSoundEvent("music_track", -1, logged, NULL, NULL);
     currentTrack = index;
     index += dataTrack;
     hwnd = GetDisplay()->hwnd;

@@ -280,8 +280,10 @@ its options: 640 480, 800 600, 1024 768, 1280 1024 and 1600 1200. Any other pair
 second `screen` line exits with status 2. With no `screen` line the size is 640 by 480, the only size the run had before
 the key, and every output of such a run is the same as it was.
 
-The run sets the size once, as the game does when a player picks a mode in its options: the match is loaded at that size,
-and the loading screen and the menus before it stay at 640 by 480. A save does not keep it: a `load` scenario takes its
+The run sets the size once, before the match is set up, as the game has it when a player picked a mode in its options: the
+match is loaded at that size, and the loading screen before it stays at 640 by 480. A scenario with `frontend 1` may not have
+a `screen` line (the menus are 640 by 480 and the match they start takes the size the menus' own settings hold), which exits
+with status 2. A save does not keep it: a `load` scenario takes its
 size from its own `screen` line. What follows the size, everywhere a scenario or a log names a screen:
 
 - **The window.** A window position of an `input` line (section 4.4) is in a window of the scenario's size: `x` from 0 to

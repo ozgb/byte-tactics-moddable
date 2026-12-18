@@ -1,0 +1,4 @@
+bt-sound 1
+0 stop_all - - - - -
+11 play SMALLBUTTON -585 - - -
+32 play_file kcarmsel.WAV -585 - - -

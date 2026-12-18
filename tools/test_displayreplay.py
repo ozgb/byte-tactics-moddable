@@ -70,6 +70,12 @@ class JudgeTest(unittest.TestCase):
     def test_a_missing_stored_frame(self):
         self.assertIn("no stored frame", judge("s", [16], {16: None}, {16: BLANK}, []))
 
+    def test_a_left_out_frame_is_skipped_and_must_fail(self):
+        with mock.patch.dict(displayreplay.FRAME_LEFT_OUT, {("s", 16): "why (#1)"}, clear=True):
+            self.assertIsNone(judge("s", [16], {16: BLANK}, {}, []))
+            self.assertIsNone(judge("s", [16], {16: BLANK}, {16: with_pixels((0, 0, 1))}, []))
+            self.assertIn("remove its FRAME_LEFT_OUT entry", judge("s", [16], {16: BLANK}, {16: BLANK}, []))
+
     def test_an_item_not_drawn_fails_equal_frames(self):
         self.assertEqual(judge("s", [16], {16: BLANK}, {16: BLANK}, ["1 frames replayed", "3 shard items not drawn"]),
                          "3 shard items not drawn")

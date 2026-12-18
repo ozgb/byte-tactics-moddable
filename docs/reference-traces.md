@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v111` is the fixed target for anyone writing a new
+The git tag `reference-traces-v112` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v111`**.
+code as a base. This page names the current tag: **`reference-traces-v112`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v111`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v110
+git checkout reference-traces-v112
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v111`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v112`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -250,7 +250,8 @@ the kits from the next `interfaces` tag after v209 to `interfaces-v211` pair wit
 the kits from the next `interfaces` tag after v211 to `interfaces-v212` pair with `reference-traces-v108`,
 the kits from the next `interfaces` tag after v212 to `interfaces-v224` pair with `reference-traces-v109`,
 the kits from the next `interfaces` tag after v224 to `interfaces-v226` pair with `reference-traces-v110`,
-and those from the next `interfaces` tag after v226 pair with `reference-traces-v111`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v226 to `interfaces-v229` pair with `reference-traces-v111`,
+and those from the next `interfaces` tag after v229 pair with `reference-traces-v112`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -619,6 +620,7 @@ and those from the next `interfaces` tag after v226 pair with `reference-traces-
 - `reference-traces-v109` (#1747): the 156 scenarios of v108 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v108 with four new ones in the host group (`docs/core-gate.md`, "host") and none changed: `load_alloc_exact`, `load_alloc_full_by_one`, `load_alloc_again` and `load_data_written_again`, with their fixture modules and recordings in `reference/core/host/`. The host resets the load region when a match's load begins (`docs/module-abi.md`, section 18.4): a recording's call at tick `-` or 0 after a call at a tick of 1 or more is the load of the next match (`docs/replay-format.md`, "Lines"), and the two `_again` vectors replay two. Its kit is the next `interfaces` tag after v212.
 - `reference-traces-v110` (#1818): the 158 scenarios, the 156 of v109 and two new ones, `mission-cheats-locked` (a Battle Tactics mission whose chat line types `+los` and `+mapping` with no cheat code first, so the match is the same as without them) and `frontend-cc-mission` (the menus to Core Contingency mission 1, a campaign whose name ends in a space), each with its digests, sounds, UI log, events, display digests, setup log and presentation recording; the 156 scenarios of v109 with their stored data unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v109 unchanged. Its kit is the next `interfaces` tag after v224.
 - `reference-traces-v111` (#1818): the 161 scenarios, the 158 of v110 and three new ones, `ui-exit-to-menu` (the exit menu's Exit to Menu asks to surrender), `ui-unit-info-picture` (F1 over units opens the unit info dialog with its picture) and `ui-console-unit-at-cursor` (a `+armcom` line typed through the chat line creates the unit under the cursor, which a click selects), each with its digests, sounds, UI log, events, display digests and presentation recording; the 158 scenarios of v110 with their stored data unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v110 with two new raster vectors (54 to 56). The commands of `ui-console-unit-at-cursor` are left out of the commands judgement (#1840, `UNITS_CREATE`), and the display frames the replay cannot draw of `ui-exit-to-menu` are left out of the display replay (#1841). Its kit is the next `interfaces` tag after v226.
+- `reference-traces-v112` (#1827): the 163 scenarios, the 161 of v111 and two new ones, `mission-core-tanks` (Core Campaign mission 1, four of the player's Core tanks ordered to move, so a tank's model turns with its heading) and `mission-cc-skeeters` (Core Contingency mission 1, whose campaign name ends in a space and is written in double quotes in the scenario, two Skeeters made for the player and moved with turns), each with its digests, sounds, UI log, events, display digests and presentation recording. The traces of all 163 scenarios name one reference commit, `record/1827-3` (433a2b76f), so their headers differ from v111's in the commit line only; the saves, the presentation recordings, the seam call recordings of `tests/replay/` and the core gate's vectors of v111 are unchanged. A scenario's `campaign` value between double quotes is read exactly (`docs/scenario-format.md`, 3.3). Its kit is the next `interfaces` tag after v229.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

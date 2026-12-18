@@ -411,11 +411,13 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
 | ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
+| ui-console-unit-at-cursor | The Pass | 2 | 40 | After the cheat code, the mouse moves away from the console point and `+armcom` typed through the chat line creates the unit under the cursor, which a click then selects |
 | ui-ctrl-window | The Pass | 2 | 70 | While the game is paused two key events of one frame window reach the game together: Ctrl is read as the frame leaves it, so 1 with Ctrl released in the same window makes no group, and 2 with Ctrl pressed in the same window makes group 2 |
 | ui-debug-keys | The Pass | 2 | 80 | Scripted debug mode (F11, `debug_keys 1`) and its hotkeys: `=` fills every player's stores, `]` makes the unit under the cursor forget its attacker, the frame rate in frames |
 | ui-dialogs | The Pass | 2 | 300 | Scripted pause and resume, the options menu (interface type, text lines) and the exit menu to Exit Game, which ends the run at tick 61; input while no tick runs (`input <tick>.<frame>`), the dialogs in frames |
 | ui-download-pages | The Pass | 2 | 60 | A selected Arm lab steps to page 2 of its build menu (`.`), whose buttons are the units named by `download/*.TDF` entries of the game's archives (ARMWAR, ARMFLEA), and queues one of each, in frames |
 | ui-drag-select | The Pass | 2 | 200 | Scripted box selection with and without Shift |
+| ui-exit-to-menu | The Pass | 2 | 300 | The exit menu's Exit to Menu asks to surrender: No keeps the battle, Yes ends it, the main menu's message box takes OK and its Exit button leaves the game |
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
 | ui-held-timers | Lava Run | 10 | 270 | Game type 3: with the score option on, six Peewees kill a Weasel and the kill and loss flashes decay; in the share dialog the player list, held below and above its edge, scrolls, and the metal slider's more end, held past 15 steps, repeats, and a click on a player and on OK gives the metal it chose, in frames |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
@@ -430,6 +432,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-right-click | The Pass | 2 | 260 | Scripted right-click move and attack, the minimap scroll |
 | ui-score-panel | The Pass | 3 | 300 | Three players: after a kill (tick 117), F4 turns the score option on and the panel slides up, `+kill 1` defeats player 1 and the panel closes its place (PLAYERS_COMPACT_RANKS, tick 151), F4 slides the panel down, then the commander's build menu steps its pages with `.` and `,` and the NEXT and PREV buttons, and the options menu's game speed slider is dragged to 1 and Cancel puts the speed back to 10 with no `speed` record, in frames 117 to 290 |
 | ui-scroll-groups | The Pass | 2 | 700 | Scripted factory in a control group (the Peewee it builds joins), Shift right-click moves, edge, arrow-key and minimap-drag scrolling, camera save and restore, follow, the Ctrl selection keys |
+| ui-unit-info-picture | The Pass | 2 | 140 | F1 over an Arm unit, an Arm constructor and a Core unit, each standing still, opens the unit information dialog with the unit's picture, and Esc closes it |
 | ui-view-place | The Pass | 2 | 150 | The console's `view` command makes the computer player the viewer, then the commander's build menu places a solar collector with line of sight on: the placement box and the refused clicks, in frames, then a site on a Core solar collector that the viewer sees and the controller has no eye on, which is accepted |
 | ui-share-chat | The Pass | 3 | 120 | Scripted share dialog of game type 3 (metal, energy, a unit and the map to the remote ally) and a chat line, the dialogs in frames |
 | ui-share-flag | The Pass | 3 | 70 | Game type 3: the local slot's Watching option is on (tab menu, Control dialog), and the share dialog still lists the players and its OK still gives metal, energy, a Peewee and the map, in frames |
@@ -516,9 +519,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
 | mission-capture | judged | - |
-| mission-cc-skeeters | judged | - |
 | mission-cheats-locked | judged | - |
-| mission-core-tanks | judged | - |
 | mission-defeat | judged | - |
 | mission-defeat-all-units | judged | - |
 | mission-defeat-of-type | judged | - |
@@ -577,11 +578,13 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
+| ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-download-pages | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
+| ui-exit-to-menu | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
@@ -599,6 +602,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
 | ui-share-flag | left out | has `input` lines: it needs the presentation |
 | ui-unit-info | left out | has `input` lines: it needs the presentation |
+| ui-unit-info-picture | left out | has `input` lines: it needs the presentation |
 | ui-view-place | left out | has `input` lines: it needs the presentation |
 | ui-watch-notice | left out | has `input` lines: it needs the presentation |
 | ui-watch-prompt | left out | has `input` lines: it needs the presentation |
@@ -901,7 +905,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 406,167 that the suite's 160 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 406,647 that the suite's 163 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

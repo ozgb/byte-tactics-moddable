@@ -12,7 +12,7 @@ scenario's frames ticks, and exits. Every frame it writes must equal reference/f
 and every item of the list must have been drawn. A difference is a hole in the log, not in the replay.
 
 `--kinds` prints, for each kind of item, the stored lists that hold it, and exits 1 when a kind is in none of them and is
-not one of LEFT_OUT. Exit status of --check: 0 every frame equal, 1 a difference, 2 an error.
+not one of LEFT_OUT. A frame of FRAME_LEFT_OUT is not compared (it must differ, or its entry fails). Exit status of --check: 0 every frame equal, 1 a difference, 2 an error.
 """
 
 import argparse
@@ -44,6 +44,13 @@ LEFT_OUT: dict[str, str] = {
     "sprite_opaque": "drawn only by the map tiles, inside the terrain item's muted scope",
     "lens": "needs a weapon with rendertype 2, and the stock data's only one (MINDGUN) is used by nothing",
     "copy": "only GUI layers with a background copy, and in battle those are the options menus, which stop the ticks",
+}
+FRAME_LEFT_OUT: dict[tuple[str, int], str] = {
+    ("ui-exit-to-menu", 11): "the frame is drawn in a palette the replay does not hold (it knows palettes\\PALETTE.PAL and the end mission fade) (#1841)",
+    ("ui-unit-info-picture", 33): "the replay draws the unit picture of the dialog black (#1841)",
+    ("ui-unit-info-picture", 63): "the replay draws the unit picture of the dialog black (#1841)",
+    ("ui-unit-info-picture", 93): "the replay draws the unit picture of the dialog black (#1841)",
+    ("ui-unit-info-picture", 123): "the replay draws the unit picture of the dialog black (#1841)",
 }
 
 
@@ -127,6 +134,10 @@ def judge(name: str, ticks: list[int], stored: dict[int, bytes | None], got: dic
         want = stored.get(tick)
         if want is None:
             return f"frame {tick}: no stored frame in {FRAMES.relative_to(ROOT)}/{name}"
+        if (name, tick) in FRAME_LEFT_OUT:
+            if tick in got and frame_difference(want, got[tick]) is None:
+                return f"frame {tick}: equal: remove its FRAME_LEFT_OUT entry"
+            continue
         if tick not in got:
             return f"frame {tick}: the replay wrote no frame" + (f" ({notes[-1]})" if notes else "")
         diff = frame_difference(want, got[tick])
@@ -203,7 +214,9 @@ def check(exe: Path, game_dir: str | None, scenarios: dict[str, Path], jobs: int
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         for name, diff in pool.map(lambda item: one(*item), scenarios.items()):
-            lines[name] = f"DIFF {name} display replay {diff}" if diff else f"ok   {name} display replay ({len(scenario_frames(scenarios[name]))} frames)"
+            left = sorted(f"frame {t}: {FRAME_LEFT_OUT[name, t]}" for t in scenario_frames(scenarios[name]) if (name, t) in FRAME_LEFT_OUT)
+            note = "".join(f"; left out {item}" for item in left)
+            lines[name] = f"DIFF {name} display replay {diff}" if diff else f"ok   {name} display replay ({len(scenario_frames(scenarios[name]))} frames{note})"
             if diff:
                 bad.append(name)
     report = [lines[name] for name in scenarios]

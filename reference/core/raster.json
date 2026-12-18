@@ -219,6 +219,13 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "e2c1f5ce44e1d5ac5df88cb45ada16eb3be7dffc848848dd49b7bd5c2c75addf"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "58d68f4dd46575f1c686e2d3bf259f6e1908d77e8d319159fbdd9c3cdf079348"]]
   ]},
+ {"name": "ui-exit-to-menu",
+  "calls": [
+   ["draw", "raster/ui-exit-to-menu.txt", "11"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "165298d0397629d7c9eafe3e511b30aaf02dd699ced4b5dff3e110543d17e007"]]
+  ]},
  {"name": "ui-held-timers",
   "calls": [
    ["draw", "raster/ui-held-timers.txt", "133"],
@@ -389,6 +396,19 @@
   "results": [
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "b0f6f3a9d598a52d22928140f43c76a217f02878ca9c4416e0befeda887c386b"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "6d8f5929bc63037ea270120798ed522318e5b8a7dbd72098c0a7c9c5330672a4"]]
+  ]},
+ {"name": "ui-unit-info-picture",
+  "calls": [
+   ["draw", "raster/ui-unit-info-picture.txt", "33"],
+   ["draw", "raster/ui-unit-info-picture.txt", "63"],
+   ["draw", "raster/ui-unit-info-picture.txt", "93"],
+   ["draw", "raster/ui-unit-info-picture.txt", "123"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "fa1cff730147be64dc384c8b67fc7733edf7b64fc67cc37b54d6cbea26ab2d0d"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3542d4a8f73ece75d46bd36e034c026264a896d31d4e521183c0d1ed1f6b9428"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "4f6c6190c3a3954b1fae4bb5adfd572b01ae69dd1f63253c5da53ad7ae10bd24"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a84f8e3a7644b28efc9b00ae7165be17fe72106bcb113f328a69d4431ef907cd"]]
   ]},
  {"name": "ui-unit-info",
   "calls": [

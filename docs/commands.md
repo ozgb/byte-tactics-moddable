@@ -176,7 +176,7 @@ traces of the run that wrote it, without the presentation and without the scenar
 `tools/reference.py --check` plays each scenario with `input` lines a second time, from the `commands.txt` of its own
 run in the same mode (the run `<scenario>+commands`). A scenario with `frontend 1` (`frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`) is not played
 again: a run from the file delivers no `input` lines, so its menus never start the match. The run must give the scenario's stored traces, and its
-`commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. No scenario is listed. `REPLAY_LEFT_OUT` in that tool lists the
+`commands.txt` must decode to `reference/commands/<scenario>.txt`. A scenario of `COMMANDS_LEFT_OUT` in that tool has the lines of one event kind left out of its decoded records, in its own run and in its run from the file, each reported as `left` with its reason and issue, and the rest judged; an entry whose run has no such line fails until it is removed. `ui-console-unit-at-cursor` is listed: the unit its chat line makes is a `UNITS_CREATE` line of the modern build's log, which the reference build does not write. `REPLAY_LEFT_OUT` in that tool lists the
 scenarios whose run from the file still differs, each with the hashed field and its issue: their run is played and
 its records judged, its traces are reported as `left` and not judged, and an entry whose run turns equal fails until
 it is removed (under `--end-of-tick`, whose state leaves out the `view` row, an equal run is `left` too and fails nothing). The selection's bits (`Unit.flags` 0x10 and `selectState`, 0xc0) and the build menu's page bits (0x03c00000) are out of the trace and the view,
@@ -648,11 +648,13 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
+| ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-download-pages | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
+| ui-exit-to-menu | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
@@ -670,6 +672,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
 | ui-share-flag | left out | has `input` lines: it needs the presentation |
 | ui-unit-info | left out | has `input` lines: it needs the presentation |
+| ui-unit-info-picture | left out | has `input` lines: it needs the presentation |
 | ui-view-place | left out | has `input` lines: it needs the presentation |
 | ui-watch-notice | left out | has `input` lines: it needs the presentation |
 | ui-watch-prompt | left out | has `input` lines: it needs the presentation |

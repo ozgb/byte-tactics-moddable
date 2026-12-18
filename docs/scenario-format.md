@@ -217,7 +217,7 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
   the game-logic generator and the load stream when the battle loads, as in every run.
 - **What the run skips.** A run with `frontend 1` skips the intro movie and the dialogs that depend on the
   machine (the DirectX version warning, the missing sound driver, the CD player); the menus otherwise run as the
-  game's. A run that sets its match up directly has no menus, so it shows none of these.
+  game's. A run that sets its match up directly has no menus until it leaves the match (`ui-exit-to-menu`), so it shows none of these before then.
 - **What the menus read.** The skirmish menu starts from the settings in the registry, and the map list and the
   sides from the game data. The kit's runs start with no saved settings, so the menu shows its defaults: four
   player slots, the first a human and the second a computer player, and the others open. A run that saves

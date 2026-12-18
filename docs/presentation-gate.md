@@ -154,7 +154,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
   after the end of theirs, 4 of them with `frontend` items.
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
   non-empty in the same frames, as many as the scenario has frames with a view, except in `ui-dialogs`, which has one frame
-  more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
+  more with `interface` items, `view-overlays`, whose frames 214 to 218, paused at tick 210, have none, and `ui-exit-to-menu`, whose frames 38 to 86, after its leave, have a view and no `battle` items (frames 15 to 86 have no steps). The scenarios
   that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `screen-options-1600`, `screen-options-1024` and `screen-panels-1024` (the options panel and the unit information dialog at larger screen sizes), `ui-build-menu`, `ui-build-place`,
   `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-groups-switchalt`, `ui-chat-right-click`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
   `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and

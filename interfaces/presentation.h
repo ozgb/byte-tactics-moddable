@@ -512,7 +512,7 @@ struct InterfaceCalls {
     void (__stdcall* Speed)(int speed);
     // Sets the game speed back to speed (1 to 20) as the options menu's Cancel does: as Speed, but with no speed record, no chat line and nothing told to the other machines.
     void (__stdcall* RestoreSpeed)(int speed);
-    // Asks the core to end the loaded match before the game's own rules do, as 3.1c's exit question does on Yes with the main-menu intent: every unit of the match is removed, and the session goes on in the menus; the frame that follows the ticks that end it says PRESENTATION_MATCH_ENDED. The host ignores it while no match is loaded.
+    // Asks the core to end the loaded match before the game's own rules do, as 3.1c's exit question does on Yes with the main-menu intent: every unit of the match is removed, and the session goes on in the menus. A leave is not an end by play: no frame says PRESENTATION_MATCH_ENDED for it. The host ignores it while no match is loaded.
     void (__stdcall* LeaveMatch)(void);
     // Asks whether the platform's graphics runtime is too old for the game: returns 1 when it is, which the main menu's first opening answers with a warning box, and 0 when it is not; the answer does not change during a run.
     int (__stdcall* GraphicsRuntimeTooOld)(void);

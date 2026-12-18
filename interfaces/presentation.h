@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 16
+#define PRESENTATION_VERSION_MINOR 17
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -514,6 +514,8 @@ struct InterfaceCalls {
     void (__stdcall* RestoreSpeed)(int speed);
     // Asks the core to end the loaded match before the game's own rules do, as 3.1c's exit question does on Yes with the main-menu intent: every unit of the match is removed, and the session goes on in the menus; the frame that follows the ticks that end it says PRESENTATION_MATCH_ENDED. The host ignores it while no match is loaded.
     void (__stdcall* LeaveMatch)(void);
+    // Asks whether the platform's graphics runtime is too old for the game: returns 1 when it is, which the main menu's first opening answers with a warning box, and 0 when it is not; the answer does not change during a run.
+    int (__stdcall* GraphicsRuntimeTooOld)(void);
 };
 
 // What the host delivers to the simulation for the module. Hooks: none.

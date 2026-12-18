@@ -391,6 +391,10 @@ seeds) and runs deterministically: two runs give identical traces.
 | quad-lava-highground | Lava Highground | 4 | 5400 | Four Arm players on Lava Highground, random start positions, three minutes |
 | quad-two-continents | Two Continents | 4 | 6000 | Four players on Two Continents in teams of players 0 and 3 against 1 and 2, random start positions, 100 metal and energy |
 | save-camera | The Pass | 2 | 120 | A minimap drag of the camera, then a save at tick 100 |
+| screen-hover-1600 | The Pass | 2 | 100 | At 1600 by 1200 (`screen 1600 1200`), the mouse rests on an Arm unit of the player, a Core unit of the other player and an Arm plant half built, each standing still, so the status bar's name, bars and team colour square are drawn at the bottom of the larger screen |
+| screen-options-1024 | The Pass | 2 | 12 | At 1024 by 768, the in-game options panel opened and paged through (first, sound, music and visual pages) and cancelled, in one tick, since the game stops while the panel is open |
+| screen-options-1600 | The Pass | 2 | 12 | At 1600 by 1200, the in-game options panel opened and paged through (first, sound, music and visual pages) and cancelled, in one tick: the light bar's flip covers the panel's rows, which stay 128 to 480 at every screen size |
+| screen-panels-1024 | The Pass | 2 | 50 | At 1024 by 768, a finished Arm lab is selected, so its build menu is drawn, and F1 over a build button opens the unit information dialog, which its OK button closes |
 | sensors-floating-teeth | Hundred Isles | 2 | 400 | Human Arm commander with dragon's teeth owned by the AI player in its camera view (`spawn` for two slots, the feature draw through `IsFootprintVisible` and `IsExplored`) |
 | sensors-floating-teeth-los-off | Hundred Isles | 2 | 400 | The same with `line_of_sight 0`, so the feature draw goes through `IsSeen` |
 | share-all | The Pass | 2 | 960 | Game type 3: a human slot shares metal, energy and its map with an allied remote slot (`player<N>.remote`), so metal and energy shares and the share map are sent on tick 900 |
@@ -560,6 +564,10 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
+| screen-hover-1600 | left out | has `input` lines: it needs the presentation |
+| screen-options-1024 | left out | has `input` lines: it needs the presentation |
+| screen-options-1600 | left out | has `input` lines: it needs the presentation |
+| screen-panels-1024 | left out | has `input` lines: it needs the presentation |
 | sensors-floating-teeth | judged | - |
 | sensors-floating-teeth-los-off | judged | - |
 | sensors-los-off | judged | - |
@@ -913,7 +921,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 406,647 that the suite's 163 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 406,821 that the suite's 167 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

@@ -90,6 +90,7 @@ from pathlib import Path
 
 import contain
 import noorig
+import screensize
 import wasm_modules
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -376,13 +377,13 @@ def x_socket_dir_read_only(socket_dir: Path = X_SOCKET_DIR) -> bool:
     return socket_dir.exists() and not os.access(socket_dir, os.W_OK)
 
 
-def x_command(window: str | None, fd: int, socket_dir: Path = X_SOCKET_DIR) -> list[str]:
-    """The X server command: a Xephyr window titled `window`, or an invisible Xvfb when it is None.
+def x_command(window: str | None, fd: int, socket_dir: Path = X_SOCKET_DIR, size: str = "640x480") -> list[str]:
+    """The X server command: a Xephyr window titled `window`, or an invisible Xvfb of `size` when it is None.
 
     A read-only socket directory (WSLg's) leaves the server on Linux's abstract socket only.
     """
     if window is None:
-        cmd = ["Xvfb", "-displayfd", str(fd), "-screen", "0", "640x480x24", "-ac", "-br", "-noreset",
+        cmd = ["Xvfb", "-displayfd", str(fd), "-screen", "0", f"{size}x24", "-ac", "-br", "-noreset",
                "-nolisten", "tcp"]
     else:
         cmd = ["Xephyr", "-displayfd", str(fd), "-screen", "800x600x24", "-ac", "-br", "-noreset",
@@ -390,6 +391,32 @@ def x_command(window: str | None, fd: int, socket_dir: Path = X_SOCKET_DIR) -> l
     if x_socket_dir_read_only(socket_dir):
         cmd += ["-nolisten", "unix"]
     return cmd
+
+
+def x_screen_size(testmode: str | Path | None) -> str:
+    """The size of the invisible X screen: the display size of the test-mode scenario (its `screen` line), else 640x480.
+
+    An unreadable scenario, or one whose `screen` line the game refuses, gets the default and the game reports it.
+    """
+    if not testmode:
+        return "640x480"
+    try:
+        width, height = screensize.screen_of(Path(testmode).read_text())
+    except (screensize.Error, OSError, UnicodeDecodeError):
+        return "640x480"
+    return f"{width}x{height}"
+
+
+def wine_game_command(exe: str, args: list[str], testmode: str | Path | None, display: str) -> list[str]:
+    """The Wine command of a game: with an X display and a scenario at another size than 640x480, in a virtual desktop of that size.
+
+    The exe built from the reference branch changes the display mode through DirectDraw, and an X screen with the
+    one mode 640x480 gives it none to change to (it faults at start-up); a virtual desktop gives it the sizes.
+    """
+    size = x_screen_size(testmode)
+    if display and size != "640x480":
+        return ["wine", "explorer", f"/desktop=ta,{size}", exe, *args]
+    return ["wine", exe, *args]
 
 
 def wine_env(prefix: Path, display: str = "") -> dict[str, str]:
@@ -598,7 +625,7 @@ class Instance:
                                "one instance's Xephyr could take :0 and the other's would open inside it")
         r, w = os.pipe()
         title = f"TA play test: {self.run.name}{self.suffix}" if self.run.window else None
-        cmd = x_command(title, w)
+        cmd = x_command(title, w, size=x_screen_size(self.run.testmode))
         self.xserver = subprocess.Popen(
             self.xwrap(cmd), pass_fds=(w,), stdout=(self.run.out / f"xserver{self.suffix}.log").open("w"),
             stderr=subprocess.STDOUT, start_new_session=True)
@@ -671,7 +698,7 @@ class Instance:
             args += ["-blockscan" if self.run.blockscan == 1 else f"-blockscan={self.run.blockscan}"]
             if self.run.blockscan_verify:
                 args += ["-blockscanverify"]
-        cmd, env = self.confine(["wine", exe, *args], env)
+        cmd, env = self.confine(wine_game_command(exe, args, self.run.testmode, self.display), env)
         stdin = subprocess.PIPE if getattr(self.run, "contained", False) else subprocess.DEVNULL
         self.wine = subprocess.Popen(cmd, cwd=self.game, env=env, start_new_session=True, stdin=stdin,
                                      stdout=(self.run.out / f"wine{self.suffix}.log").open("w"),

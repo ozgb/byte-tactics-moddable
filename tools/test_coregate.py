@@ -263,6 +263,11 @@ class Fake(unittest.TestCase):
         self.assertIn("sandbox_start", phases)
         self.assertIn("vectors", phases)
 
+    def test_play_starts_the_longest_scenarios_first(self) -> None:
+        """The scenarios of the play group are started by their ticks, longest first, whatever their order in the plan."""
+        names = ["console-economy", "long-greenhaven-8p", "mission-radius"]
+        self.assertEqual(sorted(names, key=lambda n: -coregate.play_ticks(n)), ["long-greenhaven-8p", "mission-radius", "console-economy"])
+
     def test_direct_form_refused(self) -> None:
         for argv in (["core", "--module", "m.wasm"], ["core", "--trusted"], []):
             with mock.patch.object(sys, "argv", ["coregate.py", *argv]), self.assertRaises(SystemExit) as e, \

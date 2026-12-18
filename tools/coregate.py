@@ -314,6 +314,18 @@ def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:
     return fds
 
 
+def play_ticks(name: str) -> int:
+    """The `ticks` of scenario NAME (0 when it has none): the play group starts the longest scenarios first."""
+    for line in (SCENARIOS / (name + ".txt")).read_text().splitlines():
+        words = line.split()
+        if len(words) > 1 and words[0] == "ticks":
+            try:
+                return int(words[1], 0)
+            except ValueError:
+                break
+    return 0
+
+
 def run_play(argv: list[str], inputs: Path, name: str, game: str, env=None) -> str | None:
     """Run the core on one scenario: None when it exited with status 0, else why the run failed."""
     try:
@@ -521,8 +533,10 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
     is `not_judged` and has no vectors. After PLAY_MAX_TIMEOUTS runs time out the rest are not run and are `failed`; the
     directory of a run that failed is never read, it is only looked at for those two names.
 
-    The scenarios of `judged` are played first. The ones that need the presentation are played after them, when the core
-    wrote a display digest for one of the first (it plays with the presentation module) or when `only` names them."""
+    Every scenario is started longest first, the ones that need the presentation with the others. The verdicts of the
+    scenarios of `judged` are read first. Those of the ones that need the presentation are read after them, when the core
+    wrote a display digest for one of the first (it plays with the presentation module) or when `only` names them, and are
+    left unread (and unreported) otherwise."""
     vectors: dict[str, dict] = {}
     by_kind: dict[str, list[str]] = {kind: [] for kind in PLAY_KINDS}
     played: list[str] = []
@@ -542,12 +556,11 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
                 timeouts.append(name)
         return failure
 
-    def play_all(names: list[str]) -> bool:
+    def play_all(names: list[str], failures: dict[str, str | None]) -> bool:
         nonlocal wrote_any
         shown = False
-        with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-            failures = list(pool.map(run, names))
-        for name, failure in zip(names, failures):
+        for name in names:
+            failure = failures[name]
             played.append(name)
             if failure is not None:
                 wrote_any = wrote_any or wrote_scenario_file(fds[name])
@@ -565,9 +578,12 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
                 shown = shown or kind == "display"
         return shown
 
-    shown = play_all(judged)
+    longest_first = sorted([*judged, *presentation], key=lambda n: -play_ticks(n))
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        failures = dict(zip(longest_first, pool.map(run, longest_first)))
+    shown = play_all(judged, failures)
     if presentation and (shown or only):
-        play_all(presentation)
+        play_all(presentation, failures)
     if not required and not wrote_any:
         return {}, {"status": "not_judged", "vectors": 0, "reason": "the core wrote no trace.txt or events.txt for any scenario"}
     kinds = {kind: {"status": status_of(states), "vectors": len(states)} if states else {"status": "not_judged"}

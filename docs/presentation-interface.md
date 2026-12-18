@@ -263,8 +263,8 @@ or by category, draws once from the view stream, as the draws of tick 2 of the f
 plays (3.1c asks it where the pick would otherwise start another; the gate's host answers 0, as a test-mode run does, so
 a match's load asks twice, as the stored `View` counts and sound logs have it); `PlayTrack` starts the track from its start. A
 **narration** is a briefing's spoken text, or the glamour screen's: `StartNarration` names its file, a path of the game's data (at most
-255 bytes, each from 0x20 to 0x7e, the refusals of `sound`), and the host streams it after its own short delay; `StopStream` of `sound`
-stops it. The host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`
+255 bytes, each from 0x20 to 0x7e, the refusals of `sound`), and the host streams it after its own short delay; `MusicCalls` has no call to stop it: `StopStream` of `sound`
+also stops the narration stream, since the narration is that stream, and the sound log records it once, as `stop_stream`. The host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`
 (`a music category is outside 0 to 4`, `a music track is outside 1 to the track count`). The host's side is the wall clock: it fades
 out the track that plays when `SetCategory` says `fade` (3.1c's fade is 18 steps of 2 timer units, and when the new category is 0 a gap of 120 timer units follows before the next track), sends the
 track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 after a fade that left none), and times the gap between tracks; none of this

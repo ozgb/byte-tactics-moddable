@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.17). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.18). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -126,7 +126,7 @@ anew. That turn is not a fact of the view, which gives the unit's turn at the en
 each tick and unit whose model the tick left at another turn, or whose kept picture it dropped, the turn and the drop. The
 module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
-The raw input is the eight events of the UI log (and, besides, three host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does; and `PRESENTATION_INPUT_CLOSE` since 1.16, the window's close request while a battle is on, with `a` and `b` 0: the module opens the exit question with the desktop intent, as 3.1c's Exit Game does without the menu first, and at any other time the host ends the session itself, so the module never sees it; no test-mode run can deliver one, so no stored scenario shows it): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
+The raw input is the eight events of the UI log (and, besides, four host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does; and `PRESENTATION_INPUT_CLOSE` since 1.16, the window's close request while a battle is on, with `a` and `b` 0: the module opens the exit question with the desktop intent, as 3.1c's Exit Game does without the menu first, and at any other time the host ends the session itself, so the module never sees it; no test-mode run can deliver one, so no stored scenario shows it; and `PRESENTATION_INPUT_TRACK_END` since 1.18, the music's track ended or was faded out, `a` the track's number or 0, see `music` in section 4, and no recording holds one): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
 `_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
 window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
 
@@ -248,6 +248,29 @@ chat line. The module prints the "Game Speed" line itself: when the keys' reques
 `gameSpeed` changes to a speed that neither its `Speed` nor its `RestoreSpeed` asked for (another machine's change). The options menu's game speed slider (`GAME`, on the menu's Interface screen) asks for its value, 1 at the least, when the screen opens, when its knob moves and at each step of its arrows. It sets the speed to its value before it asks, so its request prints no line, except at its right end (21): there it sets 21 and the module calls `Speed(20)`, which differs, so the `Game Speed  +10` line is printed and the record is `speed 20` (`ui-message-keys`, tick 121). The menu's Cancel puts back the speed the menu opened with by `RestoreSpeed` (version 1.10), which prints no line, writes no `speed` record and tells no other machine (`ui-score-panel`, tick 271).
 `ui-dialogs` opens the Interface screen (frame 36), so its one `speed` record asks for the speed it has, 10. The host writes the UI log's `speed` record from `Speed` with the speed after the clamp to 1 to 20 (a request of 21 is logged as 20, one of 0 as 1), stamped with the tick of the frame, and nothing for `RestoreSpeed`.
 
+**`music`** (`MusicCalls`, since 1.18): what the host plays of the music and of a campaign briefing's narration. 3.1c decides
+four things, and the module decides them the same way: the music's **category**, the **next track** and which one, and the
+**narration** to stream. The **category** is 4 in the menus and after a match, 0 when a match has loaded, and 1 or 0 as the
+battle's activity rises and falls (the view's activity flags, `docs/presentation-gate.md`, the rows `bits_2a44` and
+`flags_38d75`); 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
+the call only when the category differs from its last; `fade` is 1 when 3.1c would fade the playing track out, which it does when the playback order is by category or the
+new category is 2 or 3, and 0 otherwise (the host then changes nothing it plays). The **next track** is asked for when none plays: when a match has loaded, and
+when the host sends `PRESENTATION_INPUT_TRACK_END`, since the host's fade after a category change, the gap that follows a
+track in the menus' category and a track's end are the host's on the wall clock, never on the game clock. The pick depends on the
+playback order the options menu holds (off, in sequence, random, one locked track, or by category): an order that is random,
+or by category, draws once from the view stream, as the draws of tick 2 of the frontend scenarios are (`docs/presentation-gate.md`), so the module's
+`View` count includes them. `TrackCount` is the number of tracks the host has, numbered from 1; `Playing` is 1 while a track
+plays (3.1c asks it where the pick would otherwise start another; the gate's host answers 0, as a test-mode run does, so
+a match's load asks twice, as the stored `View` counts and sound logs have it); `PlayTrack` starts the track from its start. A
+**narration** is a briefing's spoken text, or the glamour screen's: `StartNarration` names its file, a path of the game's data (at most
+255 bytes, each from 0x20 to 0x7e, the refusals of `sound`), and the host streams it after its own short delay; `StopStream` of `sound`
+stops it. The host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`
+(`a music category is outside 0 to 4`, `a music track is outside 1 to the track count`). The host's side is the wall clock: it fades
+out the track that plays when `SetCategory` says `fade` (3.1c's fade is 18 steps of 2 timer units, and when the new category is 0 a gap of 120 timer units follows before the next track), sends the
+track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 after a fade that left none), and times the gap between tracks; none of this
+reads or moves the game clock. The sound log records each request (`music_category`, `music_track` and `narration`, `docs/sound-log.md`), and the gate's host writes
+them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold no `PRESENTATION_INPUT_TRACK_END`.
+
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's
 payload struct (`docs/module-abi.md`, section 17). A click on the ground with a selection sends
@@ -287,8 +310,7 @@ loaded definitions of units, weapons and features by the indices the view gives 
 ## 5. What the interface does not say
 
 - **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that is `LeaveMatch` since 1.16, and the window's close request while a battle is on is the input `PRESENTATION_INPUT_CLOSE`. The platform's graphics runtime check is `GraphicsRuntimeTooOld` since 1.17. A request to load a saved game from the menus is not a call of the interface; it adds a call at a minor version.
-- **Music.** `SoundCalls` has `StopStream` and nothing that starts the stream, as the sound log has it: music is out of scope
-  since #1047, and a module that plays it needs a call added at a minor version.
+- **The volume of the music.** The options menu's music volume is a request to the host's mixer, which no log records: `MusicCalls` has no call for it, and a module that sets it needs one added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
 - **The pictures of the game's data files.** The host's pixels of a target named for a picture file of the game's data (a

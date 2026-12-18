@@ -1454,15 +1454,15 @@ entry may hold.
 **The entry.** It is named `presentation` and its `interface` is `presentation`. Its `exports` are the slots of
 `PresentationEntries` in the header's order, with these kinds (all are `linear` for a pointer to a record of the module's memory,
 `int` otherwise): `Load` `[linear] -> int`; `Frame` `[linear] -> int`; `Shutdown` `[] -> void`. Its `majors` name `presentation`, the
-four groups that are structs of its header (`display`, `sound`, `interface` and `commands`, each with the header's major, as `econworld`
+five groups that are structs of its header (`display`, `sound`, `interface`, `commands` and `music`, each with the header's major, as `econworld`
 has the major of `economy.h`), `files` and `view`, the interface of the view it reads (section 2.1); `signatures` has a table for each group.
 Its row is the sixteenth, `data_base` 0xA8000 and `table_base` 528, which made `table_size` 560.
 
 **What it shares.** The memory, not the table. Its `env.memory` is the one memory of every module of the game (section 2.1), and
 its `env.__indirect_function_table` is a table of its own of the same size, with its range at the same indices (section 2.3). The
-only calls it can make into the engine are the imports of the five groups below, which the host checks on each call.
+only calls it can make into the engine are the imports of the six groups below, which the host checks on each call.
 
-**What it may import.** Five groups, and nothing else besides `env.memory` and `env.__indirect_function_table`. Unlike a
+**What it may import.** Six groups, and nothing else besides `env.memory` and `env.__indirect_function_table`. Unlike a
 subsystem's module, whose imports the build checks (section 5.2), a presentation module is checked by the host itself: it
 refuses, before it instantiates the module, an import of another group, name or kind (`docs/presentation-interface.md`,
 section 4).
@@ -1473,6 +1473,7 @@ section 4).
 | `sound` | `SoundCalls` | all 8 calls |
 | `interface` | `InterfaceCalls` | all 12 calls; `StartMatch` is `[linear] -> int` and `GraphicsRuntimeTooOld` is `[] -> int` |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
+| `music` | `MusicCalls` | all 5 calls; `TrackCount` and `Playing` are `[] -> int`, `SetCategory` is `[int, int] -> void`, `PlayTrack` is `[int] -> void` and `StartNarration` is `[linear] -> void` |
 | `files` | `FilesSeam` | 13 calls, below |
 
 **The `files` calls.** The module reads game data and never writes a file, so it imports the read half of `FilesSeam`, by name and with the
@@ -1573,7 +1574,7 @@ and its fuel (section 11) is a budget for a frame, not for a tick.
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
 sound log, the UI log and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`,
 `docs/commands.md`, section 8); the host writes each log's text from the call's plain values, and stamps a UI log record
-with the tick of the frame unless the call carries its own. `GraphicsRuntimeTooOld` is answered by the host (1 in the gate's host). `Pause`, `Console`, `StartMatch`, `LeaveMatch` and `Speed` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
+with the tick of the frame unless the call carries its own. `GraphicsRuntimeTooOld` is answered by the host (1 in the gate's host). The `music` calls write the sound log's `music_category`, `music_track` and `narration` records (`docs/sound-log.md`), with a sound's name rules for `StartNarration`; `TrackCount` is 17 and `Playing` 0 in the gate's host, and the host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`. `Pause`, `Console`, `StartMatch`, `LeaveMatch` and `Speed` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
 command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
 traps as section 7.2 says.
 

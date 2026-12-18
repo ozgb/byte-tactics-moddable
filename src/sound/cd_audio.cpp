@@ -392,6 +392,9 @@ void Sound::SetTrackCategory(int mode)
     int old = trackCategory;
     if (old == mode)
         return;
+    char logged[16];
+    sprintf(logged, "%d", mode);
+    HarnessSoundEvent("music_category", -1, logged, nullptr, nullptr);
     if (old >= 0)
         g_cdCategorySavedTrack[old] = currentTrack;
     trackCategory = mode;
@@ -518,6 +521,9 @@ int Sound::PlayCdTrack(int index, int flag)
     same = host_music_playing() == 1;
     if (same && index == currentTrack)
         return 1;
+    char logged[16];
+    sprintf(logged, "%d", index);
+    HarnessSoundEvent("music_track", -1, logged, nullptr, nullptr);
     currentTrack = index;
     index += dataTrack;
     SetAuxVolume(cdVolume, 1);

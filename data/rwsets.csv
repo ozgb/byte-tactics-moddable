@@ -41571,9 +41571,11 @@ address,function,file,kind,target
 0x4ce680,Sound::GetTrackCategory,src/sound/cd_audio.cpp,field_read,Sound::trackCategory
 0x4ce680,Sound::GetTrackCategory,src/sound/cd_audio.cpp,function,
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,call,AddTimer
+0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,call,HarnessSoundEvent
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,call,RemoveTimer
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,call,Sound::PlayNextTrack
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,call,Sound::SetAuxVolume
+0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,call,sprintf
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,field_read,Sound::cdVolume
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,field_read,Sound::currentTrack
 0x4ce690,Sound::SetTrackCategory,src/sound/cd_audio.cpp,field_read,Sound::playbackOrder
@@ -41616,10 +41618,12 @@ address,function,file,kind,target
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,field_read,Sound::trackCount
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,field_write,Sound::playState
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,function,
+0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,call,HarnessSoundEvent
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,call,Sound::PlayNextTrack
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,call,Sound::SetAuxVolume
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,call,host_music_play_tracks
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,call,host_music_playing
+0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,call,sprintf
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,field_read,Sound::cdEnabled
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,field_read,Sound::cdVolume
 0x4ceb60,Sound::PlayCdTrack,src/sound/cd_audio.cpp,field_read,Sound::currentTrack
@@ -41959,6 +41963,7 @@ address,function,file,kind,target
 0x4d0680,OnStreamTimer,src/sound/samples.cpp,global_read,g_cdPlayer
 0x4d0680,OnStreamTimer,src/sound/samples.cpp,global_read,g_delayedSampleVolume
 0x4d06c0,Sound::StreamSampleDelayed,src/sound/samples.cpp,call,AddTimer
+0x4d06c0,Sound::StreamSampleDelayed,src/sound/samples.cpp,call,HarnessSoundEvent
 0x4d06c0,Sound::StreamSampleDelayed,src/sound/samples.cpp,call,strcpy
 0x4d06c0,Sound::StreamSampleDelayed,src/sound/samples.cpp,field_write,Sound::streamTimer
 0x4d06c0,Sound::StreamSampleDelayed,src/sound/samples.cpp,fn_ref,OnStreamTimer
@@ -49264,6 +49269,9 @@ address,function,file,kind,target
 ,FeedItemScopes,src/harness/presentation_host.cpp,function,
 ,FeedItemScopes,src/harness/presentation_host.cpp,global_read,s_displayInterface@src/harness/presentation_host.cpp
 ,FeedItemScopes,src/harness/presentation_host.cpp,indirect_call,indirect via void (*)(const char *) __attribute__((stdcall)) [s_displayInterface]
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicPlayTrack
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicSetCategory
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicStartNarration
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhSetSoundTick
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhSoundLoop
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhSoundPlay
@@ -63288,6 +63296,23 @@ address,function,file,kind,target
 ,MovementWriteState,src/movement/movement_apply.cpp,indirect_call,"indirect via void (*const)(const char *, int, int, unsigned int) __attribute__((stdcall)) [StateWriter::Int]"
 ,MovementWriteState,src/movement/movement_apply.cpp,indirect_call,"indirect via void (*const)(int, const char *) __attribute__((stdcall)) [StateWriter::Begin]"
 ,MulFixed,src/movement/motion.cpp,function,
+,MusicPlayTrack,src/wasm/presentation_glue.cpp,call,GlueImportError
+,MusicPlayTrack,src/wasm/presentation_glue.cpp,call,PhMusicPlayTrack
+,MusicPlayTrack,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,MusicPlayTrack,src/wasm/presentation_glue.cpp,function,
+,MusicPlaying,src/wasm/presentation_glue.cpp,call,PhMusicPlaying
+,MusicPlaying,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
+,MusicPlaying,src/wasm/presentation_glue.cpp,function,
+,MusicSetCategory,src/wasm/presentation_glue.cpp,call,GlueImportError
+,MusicSetCategory,src/wasm/presentation_glue.cpp,call,PhMusicSetCategory
+,MusicSetCategory,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,MusicSetCategory,src/wasm/presentation_glue.cpp,function,
+,MusicStartNarration,src/wasm/presentation_glue.cpp,call,PhMusicStartNarration
+,MusicStartNarration,src/wasm/presentation_glue.cpp,call,SoundText
+,MusicStartNarration,src/wasm/presentation_glue.cpp,function,
+,MusicTrackCount,src/wasm/presentation_glue.cpp,call,PhMusicTrackCount
+,MusicTrackCount,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
+,MusicTrackCount,src/wasm/presentation_glue.cpp,function,
 ,NameLess::operator(),src/util/tdf.cpp,call,_strcmpi
 ,NameLess::operator(),src/util/tdf.cpp,function,
 ,NameSlot,src/frontend/multi.cpp,call,strlen
@@ -65416,6 +65441,16 @@ address,function,file,kind,target
 ,PhInterfaceView,src/harness/presentation_host.cpp,function,
 ,PhInterfaceView,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhInterfaceView,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, unsigned int) __attribute__((stdcall)) [PhSinks::UiView]"
+,PhMusicPlayTrack,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicPlayTrack,src/harness/presentation_host.cpp,call,sprintf
+,PhMusicPlayTrack,src/harness/presentation_host.cpp,function,
+,PhMusicPlaying,src/harness/presentation_host.cpp,function,
+,PhMusicSetCategory,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicSetCategory,src/harness/presentation_host.cpp,call,sprintf
+,PhMusicSetCategory,src/harness/presentation_host.cpp,function,
+,PhMusicStartNarration,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicStartNarration,src/harness/presentation_host.cpp,function,
+,PhMusicTrackCount,src/harness/presentation_host.cpp,function,
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,FeedClose
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,OpenIn
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,ReadLine

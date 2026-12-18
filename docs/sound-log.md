@@ -42,7 +42,10 @@ log can hold.
 | `wav_loop` | The game asks for a looping sound on the plain system sound path. Only `name`. |
 | `wav_file` | The game asks for a sound file to be played from disk on the plain system sound path. `name` is the file name. |
 | `stop_all` | The game stops every sound that is playing. |
-| `stop_stream` | The game stops the music stream. |
+| `stop_stream` | The game stops the stream, the briefing narration and whatever else streams from disk. |
+| `music_category` | The music's category changes (since presentation 1.18). `name` is the new category in decimal, 0 to 4; the game's own check that the category differs from the last comes first, so a repeat is not logged. |
+| `music_track` | The game asks the music to play a track from its start (since 1.18). `name` is the track number in decimal, counted from 1; a request for the track that already plays is not logged. The fades and the gaps between tracks, which the game's timers make, are not logged. |
+| `narration` | The game asks for a narration file to be streamed after a short delay (since 1.18): a briefing's, or the glamour screen's. `name` is the file name without its directory. The stream's own start is not logged, only this request. |
 
 The log records what the game asked for, never what the audio device did with it. A
 line is written at the point where the game requests a sound, after the checks that

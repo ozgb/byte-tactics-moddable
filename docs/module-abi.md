@@ -1274,7 +1274,11 @@ earlier result behind. It has two routes, and the result's `scope` names the one
   module of it), or any subsystem with `--recordings-only`: step 1, then every recording below `tests/replay/<subsystem>/`
   (`long/` included, below) replayed against the module, one `replay_native_test.exe --wasm` run per recording (`docs/replay-format.md`, "Against the
   WASM module"). The scenarios are not played: the result has `scenarios: not_judged`, and the module has met its contract
-  on those recordings only. `--manifest` judges against another game manifest than `wasm/modules.json`, on this route only.
+  on those recordings only. `--manifest` judges against another game manifest than `wasm/modules.json`, on this route only:
+  the replayer reads whichever `modules.json` lies beside it, but the game refuses at start a `modules.json` whose digest is
+  not the one its glue tables were built from, so the scenario route can only play the manifest of the build it runs. To
+  judge a module against another manifest on the scenarios, build the game from a tree that has it and pass that build with
+  `--build-dir`.
   Before the first recording it checks the host: the build must have `replay_native_test.exe` and `wasmtime_host.dll`, and
   `wine replay_native_test.exe` with no arguments must print the replayer's usage line, which proves that wine starts a
   program in its prefix. When a check fails the run plays nothing and its result is an error of the host (below).

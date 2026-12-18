@@ -1653,11 +1653,33 @@ class ReplayTest(unittest.TestCase):
         self.assertIn(("clicks+commands", None, None), calls)
         self.assertIn(("clicks", ("want", "clicks"), watch), calls)
 
-    def report(self, digests, left_out):
+    def report(self, digests, left_out, end_of_tick=False):
         results = {reference.tag("clicks+commands", mode): (self.HEADER, digests, 1.0, None) for mode in reference.MODES}
         expected = {"clicks+commands": (self.HEADER, reference.tracedigest.digests(self.ROWS))}
+        column = reference.STATE if end_of_tick else reference.DIGEST
         with mock.patch.object(reference, "REPLAY_LEFT_OUT", left_out):
-            return reference.replay_report({"clicks+commands": Path("clicks.txt")}, reference.MODES, results, expected)
+            return reference.replay_report({"clicks+commands": Path("clicks.txt")}, reference.MODES, results, expected,
+                                           column, end_of_tick)
+
+    def test_listed_equal_run_at_end_of_tick(self):
+        listed = {"clicks": "a view field (#1)"}
+        same = reference.tracedigest.digests(self.ROWS)
+        view_only = reference.tracedigest.digests(self.ROWS[:3] + [(2, "view", "9" * 16)])
+        for digests in (same, view_only):
+            bad, stale, lines = self.report(digests, listed, end_of_tick=True)
+            self.assertEqual((bad, stale), ([], []))
+            self.assertRegex(lines[0], r"^left clicks\+commands \[wasm\] \(2 ticks, .*\) left out \(equal at end of tick\): "
+                                       r"a view field \(#1\)$")
+            self.assertEqual(lines[-1], "0 of 2 runs from commands.txt equal, 2 left out (REPLAY_LEFT_OUT)")
+        bad, stale, lines = self.report(same, listed)
+        self.assertEqual((bad, stale), ([], ["clicks+commands [wasm]", "clicks+commands [native]"]))
+        self.assertIn("equal, but REPLAY_LEFT_OUT lists it: remove it", lines[0])
+        bad, stale, lines = self.report(view_only, listed)
+        self.assertEqual((bad, stale), ([], []))
+        self.assertRegex(lines[0], r"^left clicks\+commands \[wasm\] .* tick 2: .*: a view field \(#1\)$")
+        other = reference.tracedigest.digests(self.ROWS[:2] + [(2, "tick", "9" * 16), self.ROWS[3]])
+        bad, stale, lines = self.report(other, {}, end_of_tick=True)
+        self.assertEqual((bad, stale), (["clicks+commands [wasm]", "clicks+commands [native]"], []))
 
     def test_report(self):
         same = reference.tracedigest.digests(self.ROWS)

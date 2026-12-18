@@ -1,0 +1,25 @@
+# At 1024 by 768, a finished Arm lab is selected, so its build menu is drawn, and F1 over a build button opens the unit information dialog, which its OK button closes, with a frame in each state.
+game_seed 1826
+crt_seed 2826
+view_seed 3826
+map The Pass
+start_positions fixed
+screen 1024 768
+ticks 50
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+spawn 2 0 ARMLAB 600 300
+frames 22 32 46
+input 10 mouse move 625 335
+input 11 mouse left down 625 335
+input 12 mouse left up 625 335
+input 20 mouse move 96 187
+input 21 mouse left down 96 187
+input 22 mouse left up 96 187
+input 30 key down f1
+input 31 key up f1
+input 40 mouse move 481 443
+input 41 mouse left down 481 443
+input 42 mouse left up 481 443

@@ -143,10 +143,10 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 161 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 165 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  161. `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  165. `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `frontend-endmission` (`frontend 1`, game type 1) has 162 before its match, from the main menu through New Campaign and the briefing to Start, and 270 after it, from the glamour screen's fade in from black through the end mission screen and the next mission's briefing to the main menu. `frontend-menu-settings` (`frontend 1`) has 833: it plays the options panel's music page and the new game screen
   before its skirmish. `endgame-army`, which starts
@@ -155,7 +155,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
   non-empty in the same frames, as many as the scenario has frames with a view, except in `ui-dialogs`, which has one frame
   more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
-  that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `ui-build-menu`, `ui-build-place`,
+  that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `screen-options-1600`, `screen-options-1024` and `screen-panels-1024` (the options panel and the unit information dialog at larger screen sizes), `ui-build-menu`, `ui-build-place`,
   `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
   `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
   `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `los-radar-cloak`, `save-camera`,
@@ -223,7 +223,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 161 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 165 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds

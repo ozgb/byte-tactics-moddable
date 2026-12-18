@@ -640,6 +640,10 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | trio-anteer-strait | judged | - |
 | trio-dark-side | judged | - |
 | trio-etorrep-glacier | judged | - |
+| screen-hover-1600 | left out | has `input` lines: it needs the presentation |
+| screen-options-1024 | left out | has `input` lines: it needs the presentation |
+| screen-options-1600 | left out | has `input` lines: it needs the presentation |
+| screen-panels-1024 | left out | has `input` lines: it needs the presentation |
 | ui-antinuke-range | left out | has `input` lines: it needs the presentation |
 | ui-big-selection | left out | has `input` lines: it needs the presentation |
 | ui-big-selection-b | left out | has `input` lines: it needs the presentation |

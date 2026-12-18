@@ -519,7 +519,9 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
 | mission-capture | judged | - |
+| mission-cc-skeeters | judged | - |
 | mission-cheats-locked | judged | - |
+| mission-core-tanks | judged | - |
 | mission-defeat | judged | - |
 | mission-defeat-all-units | judged | - |
 | mission-defeat-of-type | judged | - |

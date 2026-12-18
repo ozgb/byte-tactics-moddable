@@ -84,6 +84,42 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "df5714be6733962f20b3eebce4086dca1d191115627170fe7b467c6e4b774d50"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "cfca9a3e59c4c466effa8b505ca8bab121f4dcf6f7f95d0d19f8f84bab531ea8"]]
   ]},
+ {"name": "screen-hover-1600",
+  "calls": [
+   ["draw", "raster/screen-hover-1600.txt", "30", "1600", "1200"],
+   ["draw", "raster/screen-hover-1600.txt", "50", "1600", "1200"],
+   ["draw", "raster/screen-hover-1600.txt", "80", "1600", "1200"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "af39c896ce40eb2607dcd65d7152d412eb4b7b0dcdb7280d0dad709589ebffe7"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "a60a788ee0340eeccdc9aec63e2d6f012851e9d4c6e2972d54be06106c4f6561"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "961375ee05469cf3fb49506147ca5ecc1a1d532a92261db4d65ae1dd7d5c28d4"]]
+  ]},
+ {"name": "screen-options-1024",
+  "calls": [
+   ["draw", "raster/screen-options-1024.txt", "10", "1024", "768"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "f4229f5d3e76227a6e08414fcf8cf14da8b6063719e2a7ba2a60e479bfc3b19c"]]
+  ]},
+ {"name": "screen-options-1600",
+  "calls": [
+   ["draw", "raster/screen-options-1600.txt", "10", "1600", "1200"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3f7542490f8aa39c50e23d969ca68f82ded1344503b401f0583ba9867ac4112e"]]
+  ]},
+ {"name": "screen-panels-1024",
+  "calls": [
+   ["draw", "raster/screen-panels-1024.txt", "22", "1024", "768"],
+   ["draw", "raster/screen-panels-1024.txt", "32", "1024", "768"],
+   ["draw", "raster/screen-panels-1024.txt", "46", "1024", "768"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "eb01d7d32ae8e9a2e69f5b9a203b0b4e4f3f2c05dc8189e96611a399df946ad5"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "3d11a9cf704ab359f3b696c347c412f316ccaa4642407d6323635ec1f0404374"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "fa294230ce9035f0588fe12bf453e45adaa387819d9e6d2b69b0b0f9b66b92c0"]]
+  ]},
  {"name": "ui-antinuke-range",
   "calls": [
    ["draw", "raster/ui-antinuke-range.txt", "3610"]

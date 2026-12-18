@@ -560,6 +560,10 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
+| screen-hover-1600 | left out | has `input` lines: it needs the presentation |
+| screen-options-1024 | left out | has `input` lines: it needs the presentation |
+| screen-options-1600 | left out | has `input` lines: it needs the presentation |
+| screen-panels-1024 | left out | has `input` lines: it needs the presentation |
 | sensors-floating-teeth | judged | - |
 | sensors-floating-teeth-los-off | judged | - |
 | sensors-los-off | judged | - |
@@ -578,10 +582,6 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | trio-anteer-strait | judged | - |
 | trio-dark-side | judged | - |
 | trio-etorrep-glacier | judged | - |
-| screen-hover-1600 | left out | has `input` lines: it needs the presentation |
-| screen-options-1024 | left out | has `input` lines: it needs the presentation |
-| screen-options-1600 | left out | has `input` lines: it needs the presentation |
-| screen-panels-1024 | left out | has `input` lines: it needs the presentation |
 | ui-antinuke-range | left out | has `input` lines: it needs the presentation |
 | ui-big-selection | left out | has `input` lines: it needs the presentation |
 | ui-big-selection-b | left out | has `input` lines: it needs the presentation |

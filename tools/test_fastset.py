@@ -33,7 +33,7 @@ class FastSets(unittest.TestCase):
 
     def test_the_stored_scenarios_have_a_fast_set_that_leaves_the_long_ones_out(self) -> None:
         names = sorted(p.stem for p in coregate.SCENARIOS.glob("*.txt"))
-        kept = fastset.fast_scenarios(names, lambda n: fastset.scenario_ticks(coregate.SCENARIOS / (n + ".txt")))
+        kept = fastset.fast_scenarios(names, coregate.play_ticks)
         self.assertIn("console-economy", kept)
         self.assertNotIn("long-greenhaven-8p", kept)
 
@@ -104,6 +104,24 @@ class FastResults(unittest.TestCase):
                 self.assertEqual(result.get("fast", False), fast)
         self.assertEqual(seen[0], (["console-economy", "long-greenhaven-8p"], ["ui-share-chat"]))
         self.assertEqual(seen[1], (["console-economy"], ["ui-share-chat"]))
+
+    def test_a_named_scenario_runs_in_a_fast_run_and_the_result_is_not_fast(self) -> None:
+        seen = []
+
+        def play_group(argv, inputs, fds, judged, presentation, *rest):
+            seen.append(list(judged))
+            return {}, {"status": "equal", "vectors": 0}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            module = tmp / "m.wasm"
+            module.write_bytes(b"\0asm\1\0\0\0")
+            with mock.patch.object(coregate, "play_plan", return_value=(["long-greenhaven-8p"], [])), \
+                    mock.patch.object(coregate, "stored_play", return_value=None), mock.patch.object(coregate, "stored_scopes", return_value=""), \
+                    mock.patch.object(coregate, "play_group", side_effect=play_group):
+                result = coregate.judge(lambda inputs: ["true"], module, ("play",), scratch=tmp, game_dir=tmp, scenarios=("long-greenhaven-8p",), fast=True)
+        self.assertEqual(seen, [["long-greenhaven-8p"]])
+        self.assertNotIn("fast", result)
 
 
 if __name__ == "__main__":

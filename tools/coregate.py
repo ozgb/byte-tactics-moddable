@@ -316,15 +316,8 @@ def prepare_play(inputs: Path, names: list[str]) -> dict[str, int]:
 
 
 def play_ticks(name: str) -> int:
-    """The `ticks` of scenario NAME (0 when it has none): the play group starts the longest scenarios first."""
-    for line in (SCENARIOS / (name + ".txt")).read_text().splitlines():
-        words = line.split()
-        if len(words) > 1 and words[0] == "ticks":
-            try:
-                return int(words[1], 0)
-            except ValueError:
-                break
-    return 0
+    """The `ticks` of scenario NAME (0 when it has none): the play group starts the longest scenarios first, and the fast set cuts by it."""
+    return fastset.scenario_ticks(SCENARIOS / (name + ".txt"))
 
 
 def run_play(argv: list[str], inputs: Path, name: str, game: str, env=None) -> str | None:
@@ -870,8 +863,10 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     `scenarios` narrows the play group to the scenarios it names. `required` lists the groups the caller asked for by
     name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`. `native` says the
     core is the in-repo engine (`--trusted`), whose sound log holds what no module can make. `fast` plays only the scenarios of
-    at most fastset.MAX_TICKS ticks (for an implementer's requests and interim checks: the result says `"fast": true`)."""
+    at most fastset.MAX_TICKS ticks (for an implementer's requests and interim checks: the result says `"fast": true`). `fast` does
+    nothing when `scenarios` names the scenarios to play: a named scenario runs whatever its length, and the result is not fast."""
     start = time.time()
+    fast = fast and not scenarios
     for phase in ("setup", "vectors", "play"):
         TIMINGS["phases"].pop(phase, None)
     TIMINGS["vectors"].clear()
@@ -881,7 +876,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     play_required = "play" in required
     play_names = play_plan(scenarios) if playing else ([], [])
     if fast:
-        play_names = tuple(fastset.fast_scenarios(names, lambda n: fastset.scenario_ticks(SCENARIOS / (n + ".txt"))) for names in play_names)
+        play_names = tuple(fastset.fast_scenarios(names, play_ticks) for names in play_names)
     for name in (*play_names[0], *play_names[1]):
         for kind in ("trace", "events", "display", "sound", "ui"):
             stored_play(name, kind)

@@ -1507,6 +1507,38 @@ class CoreRequestTests(unittest.TestCase):
         self.assertEqual(self.answer("c1", core_gate)["verdict"], "equal")
         self.assertEqual(seen, [(ELF_HEADER, b"\0asm\1\0\0\0", "c1")])
 
+    def test_a_fast_request_asks_the_core_gate_for_the_fast_set_and_the_default_is_full(self):
+        calls = []
+
+        def core_gate(core, wasm, request_id, fast=False):
+            calls.append((request_id, fast))
+            return {"gate": "coregate", "id": request_id, "verdict": "equal"}
+
+        self.request("f1")
+        self.request("f2")
+        (self.session / "outbox" / "f2" / "fast").write_text("fast\n")
+        bk.process_mailbox(self.session, bk.stub_gate, core_gate)
+        self.assertEqual(sorted(calls), [("f1", False), ("f2", True)])
+
+    def test_a_bad_fast_file_is_refused_and_a_presentation_request_has_no_fast_set(self):
+        def core_gate(*args, **kw):
+            self.fail("the core gate ran")
+
+        self.request("f3")
+        (self.session / "outbox" / "f3" / "fast").write_text("yes\n")
+        self.assertIn("bad fast file", self.answer("f3", core_gate)["error"])
+        d = self.session / "outbox" / "f4"
+        d.mkdir()
+        (d / "module.wasm").write_bytes(b"\0asm\1\0\0\0")
+        (d / "presentation").write_text("tier\n")
+        (d / "fast").write_text("fast\n")
+        (d / "ready").write_text("")
+        self.assertIn("no fast set", self.answer("f4", core_gate)["error"])
+
+    def test_a_refused_result_keeps_its_fast_mark(self):
+        self.assertIn("fast", bk.REFUSED_KEYS)
+        self.assertEqual(bk.oracle_refusal({"verdict": "refused", "fast": True, "stage": "check-module", "message": "m"})["fast"], True)
+
     def test_unconfigured_core_gate_is_an_error(self):
         self.request("c2")
         self.assertIn("not configured", self.answer("c2")["error"])
@@ -1584,6 +1616,13 @@ class CoreGateTests(unittest.TestCase):
         bk.process_mailbox(self.session, None, gate)
         argv = json.loads((self.session / "gate" / "c2" / "argv.json").read_text())
         self.assertEqual(argv[-2:], ["--game-dir", "/g/ta"])
+
+    def test_the_core_gate_command_gets_fast_only_when_asked(self):
+        gate = bk.make_core_gate(self.session, "/i", [sys.executable, str(self.script)])
+        gate(ELF_HEADER, b"\0asm", "g1")
+        self.assertNotIn("--fast", json.loads((self.session / "gate" / "g1" / "argv.json").read_text()))
+        gate(ELF_HEADER, b"\0asm", "g2", fast=True)
+        self.assertEqual(json.loads((self.session / "gate" / "g2" / "argv.json").read_text())[-1], "--fast")
 
     def test_missing_result_and_timeout_are_errors(self):
         silent = Path(self.tmp.name) / "silent.py"

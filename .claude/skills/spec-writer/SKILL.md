@@ -17,6 +17,11 @@ The setup is done when `uv run tools/reference.py --check --tier --exe build/mod
 
 The in-game tier check of one clean-room module alone, with the repository's other modules native, is `uv run tools/reference.py --check --tier --both-modes --modules NAME --exe build/modern/TotalA.exe --game-dir ~/.ta` (`-modules=NAME`, #1437): never a gate pass, and its result line names the modules.
 
+- **The sandbox locks** are a convention, not enforced by any tool: nothing stops a command that skips them, and the broker cannot count VMs, so every agent that starts a VM follows them. `flock -x /tmp/claude-1001/sandbox.lock` is taken around every `launch.py` session and every phase 1 review: those stay one at a time. A session starts its own machine (`cr-<pid>`), and its gate requests start a second one beside it (a core gate's machine is `core-<pid>-<id>`), at times the session's agent chooses and the broker does not count, so a session with a gate request can already be two VMs.
+  - **An outside read-only gate** (the core gate or an oracle gate, judging a built file with no implementer tree, started by a lead and not by a session's broker) takes `flock -x /tmp/claude-1001/sandbox-gate.lock`, so two of them never run at once, and starts only when no session machine runs. Check under the lock: `~/.local/bin/smolvm machine ls --json` is a list whose machines each have a `state` (`"stopped"` for one that is not running; plain `machine ls` lists stopped machines too, so do not count its rows), and the gate starts only when no machine named `cr-*` is not stopped. That keeps the total at two VMs at most: the gate's one, and a session's two when no outside gate runs. Nothing but this check keeps a session from starting while an outside gate runs, so a session start (`launch.py`, a phase 1 review) takes `sandbox.lock` and then waits while a `core-*` machine is not stopped.
+  - Every read-only gate still runs inside a VM with the same network rules.
+  - Measured on #1823 (idle box, the btm#179 base core): one core gate alone 1148.6 s, two at once 1145.3 s and 1155.4 s, VM memory 1.47 GB alone and 2.94 GB for two, `available` at least 47 GB of 62 GB. The limit is memory (the machine hit OOM on 2026-12-02), so measure both VMs and the machine's peak before a third kind of job joins.
+
 ## 1. Read
 
 Read, for the subsystem:

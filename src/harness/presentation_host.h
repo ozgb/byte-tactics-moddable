@@ -123,6 +123,7 @@ int PhInterfaceStartMatch(const PresentationMatch* match);
 void PhInterfaceSpeed(int speed);
 void PhInterfaceRestoreSpeed(int speed);
 void PhInterfaceLeaveMatch(void);
+int PhInterfaceGraphicsRuntimeTooOld(void);
 void PhSetExpectedSetup(const char* digest);
 const char* PhSetupWritten(void);
 unsigned PhSetupDigest(const char* text);

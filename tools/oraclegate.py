@@ -1,6 +1,6 @@
 """Judge a submitted module by behaviour alone (docs/module-abi.md, "Judging a module").
 
-    uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR] [--jobs N]
+    uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR] [--jobs N] [--fast]
 
 Refuses the module, before anything plays, when `tools/wasm_modules.py check-module` finds a problem in the file: the window,
 table, imports, exports, kinds or size budget of docs/module-abi.md, section 5.2. Then copies the runtime files of the modern build (and objs/objects.rsp, which the block pointer check reads beside the map) into a fresh directory with MODULE.wasm in place of the subsystem's module,
@@ -64,6 +64,7 @@ import time
 from pathlib import Path
 
 import contain
+import fastset
 import oraclekit
 import playtest
 import reference
@@ -607,10 +608,12 @@ def build_result(subsystem: str, module: Path, full: bool, kit: dict, suite: dic
 
 
 def build_recordings_result(subsystem: str, module: Path, kit: dict, recordings: dict | None, message: str | dict | None, seconds: float,
-                            budgets: bool = True) -> dict:
+                            budgets: bool = True, fast: bool = False) -> dict:
     """The contents of result.json for the recordings route. Every value comes from a parsed field, none from a report's text."""
     result = {"format": FORMAT, "subsystem": subsystem, "module": {"sha256": sha256(module), "bytes": module.stat().st_size},
               "kit": kit, "scope": "recordings", "budgets": "judged" if budgets else "not_judged", "rules": RULES, "seconds": round(seconds)}
+    if fast:
+        result["fast"] = True
     if message is not None:
         result.update(refused(message))
         return result
@@ -624,16 +627,19 @@ def recording_files(subsystem: str) -> list[Path]:
     return replay.stored_files(RECORDINGS / subsystem)
 
 
-def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manifest: Path = MANIFEST, game_dir: str | None = None, jobs: int = 1) -> dict:
-    """Judge the module on the recordings below tests/replay/SUBSYSTEM/ alone, long/ included, one replayer run per recording, `jobs` at a time (each in a work directory of its own); a blocked entry's without its budgets."""
+def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manifest: Path = MANIFEST, game_dir: str | None = None, jobs: int = 1, fast: bool = False) -> dict:
+    """Judge the module on the recordings below tests/replay/SUBSYSTEM/ alone, long/ included, one replayer run per recording, `jobs` at a time (each in a work directory of its own); a blocked entry's without its budgets. `fast` replays only the recordings whose stored seconds are at most fastset.MAX_SECONDS."""
     started = time.time()
     clear_run(out)
     budgets = not blocked(subsystem, manifest)
     problems = check_module(module, subsystem, None if manifest == MANIFEST else manifest)
     kit = kit_version()
     if problems is not None:
-        return build_recordings_result(subsystem, module, kit, None, problems, time.time() - started, budgets)
+        return build_recordings_result(subsystem, module, kit, None, problems, time.time() - started, budgets, fast)
     files = recording_files(subsystem)
+    if fast:
+        kept = set(fastset.fast_recordings([replay.recording_name(p, RECORDINGS) for p in files], fastset.stored_seconds()))
+        files = [p for p in files if replay.recording_name(p, RECORDINGS) in kept]
     if not files:
         raise Error(f"tests/replay/{subsystem}/ has no recordings")
     wasm = prepare_replay_runtime(build, subsystem, module, out / "runtime", manifest)
@@ -669,7 +675,7 @@ def judge_recordings(module: Path, subsystem: str, build: Path, out: Path, manif
         done = list(pool.map(replay_one, files))
     recordings = {replay.recording_name(path, RECORDINGS): verdict for path, (verdict, _) in zip(files, done)}
     (out / "logs/timings.json").write_text(json.dumps({replay.recording_name(path, RECORDINGS): round(took, 1) for path, (_, took) in zip(files, done)}, indent=1) + "\n")
-    return build_recordings_result(subsystem, module, kit, recordings, None, time.time() - started, budgets)
+    return build_recordings_result(subsystem, module, kit, recordings, None, time.time() - started, budgets, fast)
 
 
 def read_log(path: Path) -> str:
@@ -723,6 +729,7 @@ def summary(result: dict) -> str:
     bad = [f"{n}: {v['status']}" + (f" ({v['reason']}" + (f", {v['class']}" if "class" in v else "") + (f", {v['import']}" if "import" in v else "") + ")" if "reason" in v else "") + (f" at call {v['call']}, {v['field']}" if "call" in v else "")
            for n, v in {**scenarios, **result["recordings"]}.items() if v["status"] != "equal"]
     scope = " on recordings; scenarios not judged" if result["scope"] == "recordings" else ""
+    scope += "; FAST: the long recordings were not replayed" if result.get("fast") else ""
     scope += "; budgets not judged" if result.get("budgets") == "not_judged" else ""
     return f"{result['verdict']}{scope} ({len(bad)} not equal)" + "".join("\n  " + b for b in bad)
 
@@ -738,9 +745,12 @@ def main() -> int:
     ap.add_argument("--manifest", type=Path, help="the game manifest to judge against (default wasm/modules.json; recordings route only)")
     ap.add_argument("--build-dir", type=Path, default=ROOT / "build/modern")
     ap.add_argument("--game-dir")
+    ap.add_argument("--fast", action="store_true", help="recordings route only: replay the recordings of at most %d s (tests/replay/recording_seconds.json); for an implementer's requests and interim checks, never for a hand-over, a merge or a verdict" % fastset.MAX_SECONDS)
     ap.add_argument("--jobs", type=int, default=None, help=f"replayer runs at once on the recordings route (default min({MAX_JOBS}, the machine's gate slots)); the result does not depend on it, apart from `seconds`")
     args = ap.parse_args()
     args.jobs = args.jobs if args.jobs is not None else min(MAX_JOBS, reference.gate_slots())
+    if args.fast and not (args.recordings_only or blocked(args.subsystem, MANIFEST if not args.manifest else args.manifest.resolve())):
+        ap.error("--fast judges on the recordings route only: add --recordings-only")
     if args.jobs < 1:
         ap.error("--jobs must be at least 1")
     if not args.module.is_file():
@@ -755,7 +765,7 @@ def main() -> int:
         if args.recordings_only or blocked(args.subsystem, manifest):
             if args.full:
                 ap.error(f"{args.subsystem}'s manifest entry is blocked: no scenario can load its module, so it is judged on its recordings alone")
-            result = judge_recordings(args.module.resolve(), args.subsystem, args.build_dir.resolve(), args.out.resolve(), manifest, args.game_dir, args.jobs)
+            result = judge_recordings(args.module.resolve(), args.subsystem, args.build_dir.resolve(), args.out.resolve(), manifest, args.game_dir, args.jobs, args.fast)
         else:
             if args.manifest:
                 ap.error("--manifest judges on the recordings route only: add --recordings-only")
@@ -772,7 +782,7 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
     print(summary(result))
-    print(f"oraclegate: {result['verdict']}, result in {args.out / 'result.json'}")
+    print(f"oraclegate: {result['verdict']}{' (fast: not the full set)' if result.get('fast') else ''}, result in {args.out / 'result.json'}")
     return {"equal": 0, "refused": 2}.get(result["verdict"], 1)
 
 

@@ -263,6 +263,11 @@ class Fake(unittest.TestCase):
         self.assertIn("sandbox_start", phases)
         self.assertIn("vectors", phases)
 
+    def test_play_starts_the_longest_scenarios_first(self) -> None:
+        """The scenarios of the play group are started by their ticks, longest first, whatever their order in the plan."""
+        names = ["console-economy", "long-greenhaven-8p", "mission-radius"]
+        self.assertEqual(sorted(names, key=lambda n: -coregate.play_ticks(n)), ["long-greenhaven-8p", "mission-radius", "console-economy"])
+
     def test_direct_form_refused(self) -> None:
         for argv in (["core", "--module", "m.wasm"], ["core", "--trusted"], []):
             with mock.patch.object(sys, "argv", ["coregate.py", *argv]), self.assertRaises(SystemExit) as e, \
@@ -1015,12 +1020,12 @@ if mode == "crash":
     os.abort()
 if mode == "exit":
     sys.exit(3)
-if mode == "hang":
+if mode == "hang" or (mode.endswith("hang-beta") and name == "beta"):
     import time
     time.sleep(30)
 for kind, file in %(files)r.items():
     src = os.path.join(answers, name, file)
-    if not os.path.exists(src) or mode == "silent" or (mode == "bare" and kind not in ("trace", "events")):
+    if not os.path.exists(src) or mode == "silent" or (mode in ("bare", "bare-hang-beta") and kind not in ("trace", "events")):
         continue
     if mode == "no-" + kind:
         continue
@@ -1201,6 +1206,17 @@ class Play(unittest.TestCase):
         self.assertEqual(result["vectors"]["play/alpha"]["reason"], "timed out after 1 s")
         self.assertEqual(result["vectors"]["play/beta"], {"status": "failed", "reason": "not run: 1 runs timed out"})
         self.assertEqual(result["groups"]["play"]["status"], "failed")
+
+    def test_a_presentation_scenario_that_times_out_does_not_stop_the_judged_ones(self) -> None:
+        """beta needs the presentation. With PLAY_MAX_TIMEOUTS=1 its unread timeout must not turn a judged scenario into `not run`."""
+        with mock.patch.object(coregate, "play_ticks", side_effect=lambda n: 10 if n == "beta" else 1):
+            result = self.play("bare-hang-beta", jobs=1, PLAY_TIMEOUT=1, PLAY_MAX_TIMEOUTS=1)
+        self.assertEqual(result["vectors"]["play/alpha/trace"]["status"], "equal")
+        self.assertEqual(result["groups"]["play"]["vectors"], 1)
+        self.assertNotIn("play/beta", result["vectors"])
+        shown = self.play("hang-beta", jobs=1, PLAY_TIMEOUT=1, PLAY_MAX_TIMEOUTS=1)
+        self.assertEqual(shown["vectors"]["play/alpha/trace"]["status"], "equal")
+        self.assertEqual(shown["vectors"]["play/beta"], {"status": "failed", "reason": "timed out after 1 s"})
 
     def test_a_core_that_writes_and_then_crashes_is_judged(self) -> None:
         result = self.play("write-crash", required=())

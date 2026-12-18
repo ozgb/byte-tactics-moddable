@@ -592,6 +592,11 @@ void PhInterfaceLeaveMatch(void)
     s_sinks->Log("testpresent: LeaveMatch\n");
 }
 
+int PhInterfaceGraphicsRuntimeTooOld(void)
+{
+    return 1;
+}
+
 void PhInterfaceConsole(const char* line)
 {
     char shown[512];

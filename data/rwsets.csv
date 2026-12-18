@@ -60384,6 +60384,9 @@ address,function,file,kind,target
 ,InterfaceConsole,src/wasm/presentation_glue.cpp,call,PhInterfaceConsole
 ,InterfaceConsole,src/wasm/presentation_glue.cpp,call,Text
 ,InterfaceConsole,src/wasm/presentation_glue.cpp,function,
+,InterfaceGraphicsRuntimeTooOld,src/wasm/presentation_glue.cpp,call,PhInterfaceGraphicsRuntimeTooOld
+,InterfaceGraphicsRuntimeTooOld,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
+,InterfaceGraphicsRuntimeTooOld,src/wasm/presentation_glue.cpp,function,
 ,InterfaceGroup,src/wasm/presentation_glue.cpp,call,PhInterfaceGroup
 ,InterfaceGroup,src/wasm/presentation_glue.cpp,call,Units
 ,InterfaceGroup,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -65382,6 +65385,7 @@ address,function,file,kind,target
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,function,
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhInterfaceConsole,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [PhSinks::Log]
+,PhInterfaceGraphicsRuntimeTooOld,src/harness/presentation_host.cpp,function,
 ,PhInterfaceGroup,src/harness/presentation_host.cpp,call,UnitsRecord
 ,PhInterfaceGroup,src/harness/presentation_host.cpp,function,
 ,PhInterfaceGroupsel,src/harness/presentation_host.cpp,call,UnitsRecord

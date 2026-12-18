@@ -818,6 +818,12 @@ IMPORT(InterfaceLeaveMatch)
     return nullptr;
 }
 
+IMPORT(InterfaceGraphicsRuntimeTooOld)
+{
+    a[0].i32 = PhInterfaceGraphicsRuntimeTooOld();
+    return nullptr;
+}
+
 IMPORT(InterfaceConsole)
 {
     TEXT("Console", 0, line);
@@ -1141,6 +1147,7 @@ const GlueImport kImports[] = {
     {"interface", "Speed", "i>", InterfaceSpeed},
     {"interface", "RestoreSpeed", "i>", InterfaceRestoreSpeed},
     {"interface", "LeaveMatch", ">", InterfaceLeaveMatch},
+    {"interface", "GraphicsRuntimeTooOld", ">i", InterfaceGraphicsRuntimeTooOld},
     {"commands", "Send", "ii>", CommandsSend},
     {"files", "OpenRead", "i>i", FilesOpenRead},
     {"files", "Close", "i>i", FilesClose},

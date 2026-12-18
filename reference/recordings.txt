@@ -100,6 +100,8 @@ d479ec771d25efc53847e8f56ba781b89d3f30d76bdec2c3a805e0109a29c4bb  553852  refere
 71faebff960083685c18dcd6ab182ccfc845f5dac3fa1e552876db40ebd4cd73  8344  reference/presentation/mission-build-unit/scopes.txt.xz  recordings-71
 ad13c34e9377962b13e3c0463c99d21287c1d1372ecd813e58cc8dc507a1b2a0  262472  reference/presentation/mission-capture/presentation.bin.xz  recordings-994e15e5a4ee47e2
 69987fd4c4f4ee63132733bcc6d70cd0aaed3b83c90bf5f9f92a1c05543978f6  23788  reference/presentation/mission-capture/scopes.txt.xz  recordings-69
+55f631c6c5eae8abeecf911842cd47c0c5c2807f0f356162e9cae5eff2a65600  118360  reference/presentation/mission-cc-skeeters/presentation.bin.xz  recordings-e4cd90d86597334b
+5c5eddae89ef12da00c5c182c9c9c73d9ae9cf5e917d149ac0aaa4075bf4491c  8200  reference/presentation/mission-cc-skeeters/scopes.txt.xz  recordings-e4cd90d86597334b
 2a7e18840e354aad4995de79c6b1e5bbc7e11b8087ba9dd908191a00d8d7c7a3  4124  reference/presentation/mission-cheats-locked/presentation.bin.xz  recordings-c61268b658107f79
 bd3cf983f40cd9b06ee7a5c2c5fc1fe09b6311d73d7d3b63a8e0403286f72aae  10376  reference/presentation/mission-cheats-locked/scopes.txt.xz  recordings-c61268b658107f79
 1d8f6144d2546f4c788e07b626c1831f82ca739f99ac8468f7a724986b86a565  72288  reference/presentation/mission-core-tanks/presentation.bin.xz  recordings-b587b27426c38820

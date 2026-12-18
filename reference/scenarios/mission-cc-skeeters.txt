@@ -1,0 +1,19 @@
+# Game type 1: Core Contingency mission 1 (the campaign name ends in a space), two Skeeters made for the player and ordered through three moves with turns, so a Skeeter's model turns with its heading in that mission.
+game_seed 1827
+crt_seed 2827
+view_seed 3827
+game_type 1
+campaign "Core Campaign - Core Contingency "
+map 1: Arm Arrives on Hydross
+difficulty 0
+ticks 200
+player0.controller human
+player1.controller ai
+spawn 2 0 ARMPT 5700 3000
+spawn 2 0 ARMPT 5700 3150
+order 3 0:ARMPT:1 move 5300 3000
+order 3 0:ARMPT:2 move 5300 3150
+order 70 0:ARMPT:1 move 5300 2700
+order 70 0:ARMPT:2 move 5700 3150
+order 140 0:ARMPT:1 move 5700 2700
+order 140 0:ARMPT:2 move 5300 3300

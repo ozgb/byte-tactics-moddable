@@ -1013,7 +1013,14 @@ static void ReadKey(int lineNo, const char* key, char* value)
     } else if (strcmp(key, "campaign") == 0) {
         if (strlen(value) >= 0x100)
             FailLine(lineNo, "is too long", key, "");
-        strcpy(s_campaign, value);
+        size_t length = strlen(value);
+        if (length >= 2 && value[0] == '"' && value[length - 1] == '"') {
+            if (length == 2)
+                FailLine(lineNo, "is an empty name", key, "");
+            memcpy(s_campaign, value + 1, length - 2);
+            s_campaign[length - 2] = '\0';
+        } else
+            strcpy(s_campaign, value);
         s_campaignLine = lineNo;
     } else if (strcmp(key, "difficulty") == 0)
         s_difficulty = ParseRange(lineNo, key, value, 2);

@@ -96,7 +96,7 @@ starts at the main menu instead, and its `input` lines set up the match through 
 | `ticks` | number from 1 | required | The last tick to play. |
 | `steps_per_frame` | 1 to 8 | 1 | Ticks run between two drawn frames. |
 | `game_type` | 1, 2 or 3 | 2 | 1 plays a mission of a campaign, 2 a skirmish, 3 the multiplayer rules without a network. One line only. See section 3.2. |
-| `campaign` | the rest of the line | none | Game type 1 only, and required there: the campaign file (`camps/<name>.tdf`, without the extension; names have spaces). |
+| `campaign` | the rest of the line | none | Game type 1 only, and required there: the campaign file (`camps/<name>.tdf`, without the extension; names have spaces). A value between double quotes is read exactly, the spaces before the closing quote included; any other value loses the spaces at its end. |
 | `map` | the rest of the line | required | The map's name. Under game type 1, the mission's name in the campaign. A name the game data does not hold exits with status 2. |
 | `difficulty` | 0 to 2 | 1 | The computer players' difficulty, one value for all of them. |
 | `commander_death` | 0, 1 or 2 | 1 | 1: the match ends when a commander dies. 2: the local player's commander is replaced where it dies and the match goes on; only game type 3 has a host whose start resources the replacement takes, so a scenario of game type 2 must not set it. |
@@ -164,7 +164,7 @@ positions than there are named slots exits with status 2.
 after its last click, and the match starts from the loading screen.
 
 **Game type 1** loads one mission of a campaign, as the campaign menu does. `campaign` names the campaign file
-(`Battle Tactics - Arm Very Short`, `Arm Campaign`) and `map` the mission's name in that file (`Sub Hunting`,
+(`Battle Tactics - Arm Very Short`, `Arm Campaign`; a name that ends in a space, as the Core Contingency campaign's does, is written in double quotes, `campaign "Core Campaign - Core Contingency "`, and read exactly) and `map` the mission's name in that file (`Sub Hunting`,
 `1: A Hero Returns`), as the mission list shows it. The mission's own file gives the units, their owners
 (`Player=1` is slot 0) and the victory and defeat conditions, so a scenario names a slot for every owner the
 mission uses, or the run stops with `Player number N invalid`. `difficulty` picks the mission's schema as the

@@ -31660,7 +31660,6 @@ address,function,file,kind,target
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HandleNetPackets
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HarnessAwaitLoadAndEndFrame
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HarnessLoadBegins
-0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,HarnessSetScreen
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,LoadPictureCached
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,LockScreen
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,call,MainLoopTick
@@ -31707,9 +31706,7 @@ address,function,file,kind,target
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_escape,Game::players
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_escape,Game::progress_38d6f
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::gui
-0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::height_37f1f
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::slots_29a4
-0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_maybe_written,Game::width_37f1b
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_read,<anon>::b2
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_read,<anon>::loaded
 0x497f40,LoadingScreenFrame,src/game/game_load.cpp,field_read,<anon>::started
@@ -45299,6 +45296,7 @@ address,function,file,kind,target
 ,CheckScenario,src/harness/harness.cpp,global_read,s_roundTrips@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_saveLine@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_saveTick@src/harness/harness.cpp
+,CheckScenario,src/harness/harness.cpp,global_read,s_screenLine@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,CheckScenario,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
 ,CheckSpawn,src/wasm/wind_meteors_glue.cpp,call,GlueImportError
@@ -57397,12 +57395,6 @@ address,function,file,kind,target
 ,HarnessScreenWidth,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,HarnessScriptsEvent,src/harness/harness.cpp,call,RecordEvent
 ,HarnessScriptsEvent,src/harness/harness.cpp,function,
-,HarnessSetScreen,src/harness/harness.cpp,call,HarnessTestMode
-,HarnessSetScreen,src/harness/harness.cpp,deref_write,*int
-,HarnessSetScreen,src/harness/harness.cpp,function,
-,HarnessSetScreen,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
-,HarnessSetScreen,src/harness/harness.cpp,global_read,s_screenLine@src/harness/harness.cpp
-,HarnessSetScreen,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,HarnessSharePacket,src/harness/harness.cpp,call,HarnessSharing
 ,HarnessSharePacket,src/harness/harness.cpp,call,memcpy
 ,HarnessSharePacket,src/harness/harness.cpp,deref_read,*unsigned char
@@ -57454,7 +57446,9 @@ address,function,file,kind,target
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_read,MissionSeam::GetGameType
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_read,Seams::mission
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_write,Game::cmdlineSkipIntroMovie
+,HarnessStartSkirmish,src/harness/harness.cpp,field_write,Game::height_37f1f
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_write,Game::playMovie
+,HarnessStartSkirmish,src/harness/harness.cpp,field_write,Game::width_37f1b
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_write,Gui::hotGadgetIndex
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_write,NetGameFlagBits::b3
 ,HarnessStartSkirmish,src/harness/harness.cpp,field_write,Sound::currentTrack
@@ -57465,6 +57459,9 @@ address,function,file,kind,target
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_read,g_seams
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_read,s_loadLine@src/harness/harness.cpp
+,HarnessStartSkirmish,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
+,HarnessStartSkirmish,src/harness/harness.cpp,global_read,s_screenLine@src/harness/harness.cpp
+,HarnessStartSkirmish,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_read,s_started@src/harness/harness.cpp
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_write,g_cdPlayerDialogShown
 ,HarnessStartSkirmish,src/harness/harness.cpp,global_write,g_directXCheckDone

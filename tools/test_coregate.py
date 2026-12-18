@@ -913,6 +913,7 @@ FRAMES_FIRST_STORED = (
     ("ui-watch-speed",),
     ("ui-exit-to-menu", "ui-unit-info-picture"),
     ("screen-hover-1600", "screen-options-1024", "screen-options-1600", "screen-panels-1024"),
+    ("ui-chat-right-click",),
 )
 
 

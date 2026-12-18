@@ -215,6 +215,9 @@ command by `--secret-env` and never written to disk (see Credentials).
   The sandbox checks it apart (an existing directory, no colon, not the repository, the share or a forbidden home path, but
   `~/.ta` itself may be it). Without `--game-dir` the group is `not_judged`. Only `out/result.json` crosses, as `inbox/ID.json` with `"gate": "coregate"`.
   Without `--core-image` a core request is answered with an `error` saying the core gate is not configured.
+  A core or module request may also have a file `/srv/outbox/ID/fast` holding the text `fast`: the broker then runs the gate with `--fast`
+  (the fast set, below), and the answer says `"fast": true`, also a refusal's. Without the file the request is judged on the full set; any
+  other text is refused, and so is a presentation request with the file (the presentation gate has no fast set).
   A presentation request is `/srv/outbox/ID/module.wasm`, `/srv/outbox/ID/presentation` (the text `tier` or `all`, empty meaning
   `tier`) and `ready`, opened and checked the same way; with `core` or `subsystem` as well it is refused. The broker runs
   `tools/presentationgate.py --check --module MODULE --out DIR [--tier]` (with `--game-dir` when the broker has one) in `SESSION/gate/ID/`
@@ -290,6 +293,8 @@ cut off) fails the same way. A run that reaches the limit on bytes, files or pro
 is held to it but not reported; whatever the kernel refused it is still missing from its results. When the gate itself
 runs as root, the kernel does not apply the limit on processes and threads (user ID 0 is exempt from it), so only the
 watcher's looking holds it.
+
+`tools/coregate.py --fast` and `tools/oraclegate.py --fast` (recordings route) judge a shorter set, for an implementer's gate requests and interim checks (`tools/fastset.py`: the play scenarios of at most 3000 ticks; the recordings whose stored seconds in `tests/replay/recording_seconds.json` are at most 30, or unknown). The result says `"fast": true`, and the summary and the last line say fast. With `--scenario NAME` the core gate plays the named scenarios whatever their length and the result is not fast. A hand-over, a merge into btm and every verdict a maintainer acts on are judged on the full set, the default.
 
 The limits are per run, and the tmpfs is the host's memory. The scenarios of the scenario route are played at most one
 game per run slot of the machine at a time (half its processors and at most 10 slots, unless the host sets another

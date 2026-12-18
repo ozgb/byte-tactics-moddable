@@ -150,7 +150,7 @@ REFUSAL_CLASSES = {
     "module-trap": ("unreachable", "memory_access", "divide", "table", "stack", "trap", "out_of_fuel", "import", "glue", "fatal"),
 }
 CHECK_MODULE_LIMIT = 2000
-REFUSED_KEYS = ("format", "subsystem", "module", "kit", "scope", "budgets", "rules", "suite", "seconds", "verdict")
+REFUSED_KEYS = ("format", "subsystem", "module", "kit", "scope", "budgets", "rules", "suite", "seconds", "verdict", "fast")
 DEFAULT_TOKEN_FILE = Path.home() / ".config" / "bt-cleanroom" / "btm-token"
 DEFAULT_REPO = "ozgb/btm"
 DEFAULT_API = "https://api.github.com"
@@ -677,7 +677,9 @@ def open_optional(name, dir_fd):
 
 
 def read_request(outbox_fd, name):
-    """Return ("module", wasm, subsystem), ("core", core, wasm) or ("presentation", wasm, mode) for a ready request directory, None if not ready; raise ValueError."""
+    """Return ("module", wasm, subsystem, fast), ("core", core, wasm, fast) or ("presentation", wasm, mode, False) for a ready request directory, None if not ready; raise ValueError.
+
+    `fast` is true when the request has a file `fast` that says `fast`: the gate then judges the fast set (docs/cleanroom.md). The default is the full set, and a presentation request may not ask for it."""
     try:
         dir_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=outbox_fd)
     except OSError:
@@ -691,7 +693,7 @@ def read_request(outbox_fd, name):
         if not ID_RE.match(name):
             raise ValueError("bad id")
         try:
-            for file in ("core", "subsystem", "presentation", "module.wasm"):
+            for file in ("core", "subsystem", "presentation", "fast", "module.wasm"):
                 found = open_optional(file, dir_fd)
                 if found:
                     opened[file] = found
@@ -700,6 +702,8 @@ def read_request(outbox_fd, name):
         if len({"core", "subsystem", "presentation"} & set(opened)) > 1:
             raise ValueError("a request has one of core, subsystem and presentation")
         kind = "core" if "core" in opened else "presentation" if "presentation" in opened else "module"
+        if "fast" in opened and kind == "presentation":
+            raise ValueError("a presentation request has no fast set: leave the file fast out")
         if kind == "module" and "subsystem" not in opened:
             raise ValueError("missing or not a regular file: subsystem")
         if "module.wasm" not in opened:
@@ -717,25 +721,30 @@ def read_request(outbox_fd, name):
         for fd, _ in opened.values():
             os.close(fd)
         os.close(dir_fd)
+    fast = False
+    if "fast" in taken:
+        if taken["fast"].decode(errors="replace").strip() != "fast":
+            raise ValueError("bad fast file: write fast, or leave the file out")
+        fast = True
     wasm = taken["module.wasm"]
     if not wasm.startswith(WASM_MAGIC):
         raise ValueError("not a wasm module")
     if kind == "core":
         if not taken["core"].startswith(ELF_MAGIC):
             raise ValueError("not an ELF executable")
-        return "core", taken["core"], wasm
+        return "core", taken["core"], wasm, fast
     if kind == "presentation":
         mode = taken["presentation"].decode(errors="replace").strip() or "tier"
         if mode not in PRESENTATION_MODES:
             raise ValueError("bad presentation mode: tier or all")
-        return "presentation", wasm, mode
+        return "presentation", wasm, mode, False
     subsystem = taken["subsystem"].decode(errors="replace").strip()
     if not SUBSYSTEM_RE.match(subsystem):
         raise ValueError("bad subsystem name")
-    return "module", wasm, subsystem
+    return "module", wasm, subsystem, fast
 
 
-def stub_gate(wasm, subsystem, request_id):
+def stub_gate(wasm, subsystem, request_id, fast=False):
     """Return the stub gate's fixed result for a module."""
     return {
         "gate": "stub",
@@ -757,7 +766,7 @@ def make_gate(session, command=None, timeout=GATE_TIMEOUT, game_dir=None):
     prefix = list(command) if command else [sys.executable, str(ORACLEGATE)]
     extra = ["--game-dir", str(game_dir)] if game_dir else []
 
-    def gate(wasm, subsystem, request_id):
+    def gate(wasm, subsystem, request_id, fast=False):
         work = Path(session) / "gate" / request_id
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
@@ -767,7 +776,7 @@ def make_gate(session, command=None, timeout=GATE_TIMEOUT, game_dir=None):
         out.mkdir()
         try:
             run = subprocess.run(
-                [*prefix, str(module), "--subsystem", subsystem, "--out", str(out), *extra],
+                [*prefix, str(module), "--subsystem", subsystem, "--out", str(out), *extra, *(["--fast"] if fast else [])],
                 cwd=ROOT, capture_output=True, text=True, timeout=timeout,
             )
         except subprocess.TimeoutExpired:
@@ -788,7 +797,7 @@ def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=
     prefix = list(command) if command else [sys.executable, str(COREGATE)]
     extra = ["--game-dir", str(game_dir)] if game_dir else []
 
-    def gate(core, wasm, request_id):
+    def gate(core, wasm, request_id, fast=False):
         work = Path(session) / "gate" / request_id
         shutil.rmtree(work, ignore_errors=True)
         work.mkdir(parents=True)
@@ -801,7 +810,7 @@ def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=
         out.mkdir()
         try:
             run = subprocess.run(
-                [*prefix, str(core_path), "--module", str(module), "--sandbox", str(image), "--out", str(out), *extra],
+                [*prefix, str(core_path), "--module", str(module), "--sandbox", str(image), "--out", str(out), *extra, *(["--fast"] if fast else [])],
                 cwd=work, capture_output=True, text=True, timeout=timeout,
             )
         except subprocess.TimeoutExpired:
@@ -972,7 +981,7 @@ def write_push_refusals(inbox, refused):
     write_result(inbox, "push", {"refused": [refused[ref] for ref in sorted(refused)]})
 
 
-def no_gate(first, second, request_id):
+def no_gate(first, second, request_id, fast=False):
     """Answer a gate request in a session that may not submit."""
     return {"gate": "none", "id": request_id, "error": NO_GATE}
 
@@ -992,18 +1001,19 @@ def process_mailbox(session, gate=None, core_gate=None, presentation_gate=None):
                 request = read_request(outbox_fd, request_id)
                 if request is None:
                     continue
-                kind, first, second = request
+                kind, first, second, fast = request
+                options = {"fast": True} if fast else {}
                 if kind == "core":
-                    result = core_gate(first, second, request_id) if core_gate else {
+                    result = core_gate(first, second, request_id, **options) if core_gate else {
                         "gate": "coregate", "id": request_id, "error": CORE_NOT_CONFIGURED,
                     }
-                    detail = "core"
+                    detail = "core" + (" fast" if fast else "")
                 elif kind == "presentation":
                     result = presentation_gate(first, second, request_id)
                     detail = f"presentation {second}"
                 else:
-                    result = gate(first, second, request_id)
-                    detail = f"subsystem {second}"
+                    result = gate(first, second, request_id, **options)
+                    detail = f"subsystem {second}" + (" fast" if fast else "")
             except (ValueError, OSError) as err:
                 result = {"gate": "oraclegate", "id": request_id, "error": str(err)}
                 log(session, f"gate request {request_id!r} refused: {err}")

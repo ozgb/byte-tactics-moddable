@@ -96,6 +96,9 @@ jobs:
       - name: Test the module judge
         run: python3 tools/test_oraclegate.py
 
+      - name: Test the fast sets of the gates
+        run: python3 tools/test_fastset.py
+
       - name: Test the container of the gates
         run: python3 tools/test_contain.py
 

@@ -1290,6 +1290,8 @@ static void CheckScenario()
 {
     if (s_afterEndLine != 0 && s_stepsPerFrame != 1)
         FailLine(s_afterEndLine, "needs steps_per_frame 1", "after_end", ", the match ends at the end of a frame's one tick");
+    if (s_screenLine != 0 && s_frontend)
+        FailLine(s_screenLine, "needs frontend 0", "screen", ", the menus are 640 by 480");
     if (s_frontend) {
         CheckFrontendScenario();
         return;
@@ -1922,6 +1924,10 @@ void HarnessStartSkirmish()
     if (!s_testMode || s_started)
         return;
     s_started = 1;
+    if (s_screenLine != 0) {
+        g_game->displayWidth = s_screenWidth;
+        g_game->displayHeight = s_screenHeight;
+    }
     if (s_frontend) {
         *(int*)((char*)g_game + 0x39245) = 1;
         g_game->playMovie = 0;
@@ -5357,14 +5363,6 @@ int HarnessScreenWidth()
 int HarnessScreenHeight()
 {
     return s_screenHeight;
-}
-
-void __stdcall HarnessSetScreen(int* width, int* height)
-{
-    if (!HarnessTestMode() || s_screenLine == 0)
-        return;
-    *width = s_screenWidth;
-    *height = s_screenHeight;
 }
 
 void HarnessCursorPosition(int* x, int* y)

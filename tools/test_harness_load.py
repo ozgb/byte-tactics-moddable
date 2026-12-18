@@ -21,8 +21,7 @@ GAME_DIR = os.environ.get("BT_GAME_DIR", str(Path.home() / ".ta"))
 LOAD_ERROR = "cannot be set by a scenario with a load line"
 
 
-@unittest.skipUnless(EXE.is_file() and shutil.which("wine"), "needs build/modern/TotalA.exe and wine")
-class DecidedKeyErrorOrderTest(unittest.TestCase):
+class Plays(unittest.TestCase):
     def play(self, lines: list[str]) -> tuple[int, str]:
         """The exe's exit status and its stderr text for a scenario of `lines`."""
         (ROOT / "build/scratch").mkdir(parents=True, exist_ok=True)
@@ -42,6 +41,9 @@ class DecidedKeyErrorOrderTest(unittest.TestCase):
             finally:
                 shutil.rmtree(session, ignore_errors=True)
 
+
+@unittest.skipUnless(EXE.is_file() and shutil.which("wine"), "needs build/modern/TotalA.exe and wine")
+class DecidedKeyErrorOrderTest(Plays):
     def check(self, lines: list[str], key: str, line_no: int) -> None:
         status, log = self.play(lines)
         self.assertEqual(status, 2)
@@ -58,6 +60,43 @@ class DecidedKeyErrorOrderTest(unittest.TestCase):
 
     def test_decided_key_before_the_load_line(self):
         self.check(["ticks 100", "difficulty banana", "load save-midgame"], "difficulty", 2)
+
+
+@unittest.skipUnless(EXE.is_file() and shutil.which("wine"), "needs build/modern/TotalA.exe and wine")
+class ScreenKeyRefusalTest(Plays):
+    """The harness refuses what docs/scenario-format.md, section 3.7, and section 4.4 refuse, with status 2."""
+
+    BASE = ["ticks 10", "game_seed 1"]
+    LOAD = ["ticks 10", "load save-midgame"]
+
+    def refused(self, lines: list[str], what: str) -> None:
+        status, log = self.play(lines)
+        self.assertEqual(status, 2, log[-400:])
+        self.assertIn(what, log)
+
+    def test_a_size_3_1c_does_not_offer(self):
+        self.refused([*self.BASE, "screen 1000 700"], "is not a display mode 3.1c offers")
+
+    def test_a_second_screen_line(self):
+        self.refused([*self.BASE, "screen 800 600", "screen 1024 768"], "is a second screen line")
+
+    def test_screen_with_frontend_1(self):
+        self.refused([*self.BASE, "frontend 1", "screen 800 600"], "needs frontend 0")
+
+    def test_screen_with_a_load_line(self):
+        self.refused([*self.LOAD, "screen 800 600"], "needs no load line")
+
+    def test_a_mouse_outside_the_default_window(self):
+        self.refused([*self.BASE, "input 5 mouse move 640 10"], "has a position outside the window")
+        self.refused([*self.BASE, "input 5 mouse move 10 480"], "has a position outside the window")
+
+    def test_a_mouse_outside_a_800_by_600_window(self):
+        self.refused([*self.BASE, "screen 800 600", "input 5 mouse move 800 10"], "has a position outside the window")
+        self.refused([*self.BASE, "screen 800 600", "input 5 mouse move 10 600"], "has a position outside the window")
+
+    def test_a_mouse_outside_the_window_of_a_load_scenario(self):
+        self.refused([*self.LOAD, "input 5 mouse move 700 10"], "has a position outside the window")
+        self.refused([*self.LOAD, "input 5 mouse move 10 480"], "has a position outside the window")
 
 
 if __name__ == "__main__":

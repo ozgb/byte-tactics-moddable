@@ -33,8 +33,8 @@ The run writes the player view of the same tick to `views/<tick>.bin` beside the
 | --- | --- | --- |
 | 0 | 4 | The bytes `BTFR` |
 | 4 | 2 | Version, 1 |
-| 6 | 2 | Width in pixels |
-| 8 | 2 | Height in pixels |
+| 6 | 2 | Width in pixels: the scenario's screen width, 640 unless it has a `screen` line (`docs/scenario-format.md`, section 3.7) |
+| 8 | 2 | Height in pixels: the scenario's screen height, 480 unless it has a `screen` line |
 | 10 | 2 | Reserved, 0 |
 | 12 | 4 | The tick |
 | 16 | 1024 | The palette: 256 entries of 4 bytes, red, green, blue, then 0 |

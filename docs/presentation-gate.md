@@ -104,12 +104,12 @@ have more.
 
 A frame's items are in exactly one of `battle`, `interface` and `frontend` (`docs/presentation-recordings.md`, "The rule"):
 a frame with no view is all `frontend`; in a frame with a view an item on `screen` inside the battle view `128 32 640 448`
-is `battle` and every other item is `interface`. The sounds are the fourth scope. The comparison is this partition and no
+(`128 32 <width> <height - 32>` for a recording whose header gives another display size) is `battle` and every other item is `interface`. The sounds are the fourth scope. The comparison is this partition and no
 other, so the four together are the whole of it:
 
 | Scope | Holds | Compared with |
 | --- | --- | --- |
-| `battle` | The items of the battle view: terrain, units, features, projectiles, explosions, fog, selection boxes, drawn on `screen` inside `128 32 640 448`. | The `bc bo bs` columns of `scopes.txt`, against the stored `scopes.txt`. |
+| `battle` | The items of the battle view: terrain, units, features, projectiles, explosions, fog, selection boxes, drawn on `screen` inside `128 32 640 448` (at another display size, `128 32 <width> <height - 32>`). | The `bc bo bs` columns of `scopes.txt`, against the stored `scopes.txt`. |
 | `interface` | The panels, minimap, menus and dialogs drawn over a battle, the items on other targets, the frame line and the cursor line of a frame with a view; the UI log; the commands the interface sends. | The `ic io is` columns; `ui.txt` against `reference/ui`; `commands.txt`, decoded by `tools/interfacelog.py`, against `reference/commands`. |
 | `frontend` | The items of the frames with no view: the loading screens before every match and the frontend's menus; the frame and cursor lines of those frames. | The `fc fo fs` columns. |
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, a line's stamp allowed to be its frame's tick, the tick before it, or the tick of the first frame at or after the stored stamp, as in "Known gaps of the recording". |

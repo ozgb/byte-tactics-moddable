@@ -234,7 +234,9 @@ REPLAY_LEFT_OUT: dict[str, str] = {
     "view-follow-held-shot": "PlayerView.followShot, followHold, followX, followY and followZ in the view row: the key that has the "
                              "camera follow a unit is no command, so in the run from commands.txt no shot is followed (#1671)",
 }
-COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {}
+COMMANDS_LEFT_OUT: dict[str, tuple[str, str]] = {
+    "ui-console-unit-at-cursor": ("UNITS_CREATE", "the reference build writes no interface record for the unit that a chat line makes, and the modern build's log holds it (#1818)"),
+}
 EVENT_LOGS: dict[str, str | None] = {}
 SETUP_LOGS: dict[str, str | None] = {}
 DISPLAY_LOGS: dict[str, str | None] = {}

@@ -15,7 +15,8 @@ It also compares the harness.sav of each scenario with a `save` line with
 reference/saves/<scenario>.sav, when that file exists, by decoded contents (tools/savefile.py leaves out the bytes taken from the clock or from uninitialised memory).
 Each scenario with `input` lines is played again from its own run's commands.txt (`<scenario>+commands`, docs/commands.md,
 section 2.2, and reference/README.md, "Interface commands"): it must give the stored traces and decode to the stored interface
-records, except that the traces of a scenario of REPLAY_LEFT_OUT are reported and not judged.
+records, except that the traces of a scenario of REPLAY_LEFT_OUT are reported and not judged. A listed run that is equal fails as
+stale, except under `--end-of-tick`, whose state leaves out the view row the listed fields are in: there it is `left` too.
 A run that ends before the stored trace does is reported as `EARLY <scenario>: ended at tick T of N (<exit code, signal or timeout>)`, with
 the host's fatal line if the run left one, and fails the check without running tracediff (reference/README.md).
 On the first difference it builds the reference from the commit the trace
@@ -2142,7 +2143,7 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
             if diff:
                 bad.append(key)
     total = len(scenarios) * len(modes)
-    replay_bad, replay_stale, replay_lines = replay_report(replays, modes, results, expected, column)
+    replay_bad, replay_stale, replay_lines = replay_report(replays, modes, results, expected, column, end_of_tick)
     if replays:
         print("\n".join(replay_lines[:-1]))
     print(f"{total - len(bad)} of {total} scenarios equal, total {clock(wall)}")
@@ -2240,11 +2241,13 @@ def check_traces(exe: Path, game_dir: str | None, parallel: int, tier: bool = Fa
 
 
 def replay_report(replays: dict[str, Path], modes: tuple[str | None, ...], results: dict[str, tuple],
-                  expected: dict[str, tuple], column: int = DIGEST) -> tuple[list[str], list[str], list[str]]:
+                  expected: dict[str, tuple], column: int = DIGEST,
+                  end_of_tick: bool = False) -> tuple[list[str], list[str], list[str]]:
     """(the runs from commands.txt that differ, the runs of REPLAY_LEFT_OUT that are equal, the report lines).
 
-    A run of a scenario in REPLAY_LEFT_OUT that differs is a `left` line with its reason, and fails nothing. The last
-    line counts the runs.
+    A run of a scenario in REPLAY_LEFT_OUT that differs is a `left` line with its reason, and fails nothing. With
+    `end_of_tick` an equal one is a `left` line too, since its listed fields are in the view row and the end-of-tick
+    state leaves them out. The last line counts the runs.
     """
     bad: list[str] = []
     stale: list[str] = []
@@ -2260,6 +2263,9 @@ def replay_report(replays: dict[str, Path], modes: tuple[str | None, ...], resul
             if reason and diff:
                 listed += 1
                 lines.append(f"left {key} ({len(digests)} ticks, {clock(elapsed)}) {diff}: {reason}")
+            elif reason and end_of_tick:
+                listed += 1
+                lines.append(f"left {key} ({len(digests)} ticks, {clock(elapsed)}) left out (equal at end of tick): {reason}")
             elif reason:
                 stale.append(key)
                 lines.append(f"DIFF {key} ({len(digests)} ticks, {clock(elapsed)}) equal, but REPLAY_LEFT_OUT lists it: remove it")

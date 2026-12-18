@@ -1,0 +1,43 @@
+# A click selects an Arm unit, then the exit menu's Exit to Menu asks to surrender the battle and return to the main menu: No keeps the battle, then Yes ends it, the main menu's message box takes OK and its Exit button leaves the game.
+game_seed 1826
+crt_seed 2826
+view_seed 3826
+map The Pass
+start_positions fixed
+ticks 300
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 0
+spawn 2 0 ARMPW 560 330
+input 4 mouse move 384 330
+input 5 mouse left down 384 330
+input 6 mouse left up 384 330
+input 10 key down f2
+input 11 key up f2
+input 11.2 mouse move 61 374
+input 11.3 mouse left down 61 374
+input 11.4 mouse left up 61 374
+input 11.6 mouse move 385 192
+input 11.7 mouse left down 385 192
+input 11.8 mouse left up 385 192
+input 11.10 mouse move 457 255
+input 11.11 mouse left down 457 255
+input 11.12 mouse left up 457 255
+input 11.14 mouse move 61 374
+input 11.15 mouse left down 61 374
+input 11.16 mouse left up 61 374
+input 11.18 mouse move 385 192
+input 11.19 mouse left down 385 192
+input 11.20 mouse left up 385 192
+input 11.22 mouse move 312 255
+input 11.23 mouse left down 312 255
+input 11.24 mouse left up 312 255
+input 11.46 mouse move 378 357
+input 11.47 mouse left down 378 357
+input 11.48 mouse left up 378 357
+input 11.70 mouse move 457 440
+input 11.71 mouse left down 457 440
+input 11.72 mouse left up 457 440
+frames 11

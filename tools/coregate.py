@@ -536,13 +536,16 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
     Every scenario is started longest first, the ones that need the presentation with the others. The verdicts of the
     scenarios of `judged` are read first. Those of the ones that need the presentation are read after them, when the core
     wrote a display digest for one of the first (it plays with the presentation module) or when `only` names them, and are
-    left unread (and unreported) otherwise."""
+    left unread (and unreported) otherwise. The timeouts of the ones that need the presentation count towards
+    PLAY_MAX_TIMEOUTS only when `only` names them: a core that has no presentation does not lose the verdicts of the judged
+    scenarios to them."""
     vectors: dict[str, dict] = {}
     by_kind: dict[str, list[str]] = {kind: [] for kind in PLAY_KINDS}
     played: list[str] = []
     wrote_any = False
     timeouts: list[str] = []
     lock = threading.Lock()
+    counted = set(judged) | (set(presentation) if only else set())
 
     def run(name: str) -> str | None:
         with lock:
@@ -551,7 +554,7 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
         began = time.time()
         failure = run_play(argv, inputs, name, game, env)
         TIMINGS["vectors"]["play/" + name] = round(time.time() - began, 2)
-        if failure is not None and failure.startswith("timed out"):
+        if failure is not None and failure.startswith("timed out") and name in counted:
             with lock:
                 timeouts.append(name)
         return failure
@@ -583,6 +586,8 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
         failures = dict(zip(longest_first, pool.map(run, longest_first)))
     shown = play_all(judged, failures)
     if presentation and (shown or only):
+        if len(timeouts) >= PLAY_MAX_TIMEOUTS:
+            failures.update({n: "not run: %d runs timed out" % len(timeouts) for n in presentation if failures[n] is None})
         play_all(presentation, failures)
     if not required and not wrote_any:
         return {}, {"status": "not_judged", "vectors": 0, "reason": "the core wrote no trace.txt or events.txt for any scenario"}

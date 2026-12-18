@@ -17,6 +17,8 @@ The setup is done when `uv run tools/reference.py --check --tier --exe build/mod
 
 The in-game tier check of one clean-room module alone, with the repository's other modules native, is `uv run tools/reference.py --check --tier --both-modes --modules NAME --exe build/modern/TotalA.exe --game-dir ~/.ta` (`-modules=NAME`, #1437): never a gate pass, and its result line names the modules.
 
+- **The fast set** (`--fast` on `tools/coregate.py` and, on the recordings route, `tools/oraclegate.py`; the lists come from `tools/fastset.py`: the scenarios of at most 3000 ticks, the recordings of at most 30 stored seconds) is for an implementer's gate requests and for interim checks only. A hand-over, a btm merge and every verdict the maintainer acts on are judged on the full set, which is the default. A fast `result.json` says `"fast": true` and every line that quotes it says fast; never quote one as a gate pass.
+
 ## 1. Read
 
 Read, for the subsystem:

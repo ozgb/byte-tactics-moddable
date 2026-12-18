@@ -291,6 +291,8 @@ is held to it but not reported; whatever the kernel refused it is still missing 
 runs as root, the kernel does not apply the limit on processes and threads (user ID 0 is exempt from it), so only the
 watcher's looking holds it.
 
+`tools/coregate.py --fast` and `tools/oraclegate.py --fast` (recordings route) judge a shorter set, for an implementer's gate requests and interim checks (`tools/fastset.py`: the play scenarios of at most 3000 ticks; the recordings whose stored seconds in `tests/replay/recording_seconds.json` are at most 30, or unknown). The result says `"fast": true`, and the summary and the last line say fast. A hand-over, a merge into btm and every verdict a maintainer acts on are judged on the full set, the default.
+
 The limits are per run, and the tmpfs is the host's memory. The scenarios of the scenario route are played at most one
 game per run slot of the machine at a time (half its processors and at most 10 slots, unless the host sets another
 number), so with 10 slots those games can hold 30 GiB (10 x 3 GiB) of memory and swap between them. Other runs take no

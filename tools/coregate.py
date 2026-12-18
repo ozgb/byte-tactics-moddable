@@ -1,6 +1,6 @@
 """Judge a clean-room engine core by its behaviour on the stored vectors of reference/core/ (#1041).
 
-    uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--game-dir DIR] [--group G] [--out DIR]   # a submitted core
+    uv run tools/coregate.py CORE --sandbox IMAGE --module MODULE.wasm [--game-dir DIR] [--group G] [--fast] [--out DIR]   # a submitted core
     uv run tools/coregate.py --trusted [--game-dir DIR] [--group G] [--out DIR]                                   # the in-repo engine
     uv run tools/coregate.py record [GROUP ...]                                                                   # remake reference/core/
     uv run tools/coregate.py --check-frozen [--base REF]                                           # refuse a change to a stored vector
@@ -65,6 +65,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import commands as commandsdoc
 import displaylog
 import eventdigest
+import fastset
 import filesgate
 import interfacelog
 import presentationgate
@@ -842,12 +843,13 @@ def dump_where(items: list[str] | None, run: dict | None, want: bytes | None) ->
 
 def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=None, jobs: int = 8,
           game_dir: Path | None = None, skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",),
-          native: bool = False) -> dict:
+          native: bool = False, fast: bool = False) -> dict:
     """result.json (without `core`) on the stored vectors; `core(inputs)` is the command that runs the core there.
 
     `scenarios` narrows the play group to the scenarios it names. `required` lists the groups the caller asked for by
     name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`. `native` says the
-    core is the in-repo engine (`--trusted`), whose sound log holds what no module can make."""
+    core is the in-repo engine (`--trusted`), whose sound log holds what no module can make. `fast` plays only the scenarios of
+    at most fastset.MAX_TICKS ticks (for an implementer's requests and interim checks: the result says `"fast": true`)."""
     start = time.time()
     for phase in ("setup", "vectors", "play"):
         TIMINGS["phases"].pop(phase, None)
@@ -857,6 +859,8 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     playing = "play" in groups and game_dir is not None
     play_required = "play" in required
     play_names = play_plan(scenarios) if playing else ([], [])
+    if fast:
+        play_names = tuple(fastset.fast_scenarios(names, lambda n: fastset.scenario_ticks(SCENARIOS / (n + ".txt"))) for names in play_names)
     for name in (*play_names[0], *play_names[1]):
         for kind in ("trace", "events", "display", "sound", "ui"):
             stored_play(name, kind)
@@ -958,6 +962,7 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
         "format": FORMAT,
         "verdict": verdict_of(group_status),
         "suite": "core",
+        **({"fast": True} if fast else {}),
         "kit": {"interfaces": kit_tag("interfaces"), "reference_traces": kit_tag("reference-traces")},
         "seconds": round(time.time() - start, 1),
         "groups": group_status,
@@ -976,7 +981,8 @@ def refused(message: str) -> dict:
 
 
 def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_dir: Path | None = None,
-                    skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",)) -> dict:
+                    skip: tuple[str, ...] = (), scenarios: tuple[str, ...] = (), required: tuple[str, ...] = ("play",),
+                    fast: bool = False) -> dict:
     """result.json for a submitted core, run in a sandbox of the clean-room image, with `game_dir` mounted read-only."""
     sys.path.insert(0, str(ROOT / "tools" / "cleanroom"))
     import coresandbox
@@ -1002,7 +1008,7 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_d
                 TIMINGS["phases"]["sandbox_start"] = round(time.time() - began, 1)
                 result = judge(lambda inputs: [*box.prefix(), "/bin/sh", "-c", 'cd "$0" && exec "$@"', str(inputs),
                                                str(exe)], module, groups, scratch=share, game_dir=box.core_game_dir, skip=skip,
-                               scenarios=scenarios, required=required)
+                               scenarios=scenarios, required=required, fast=fast)
         except coresandbox.SandboxRefused as e:
             return {**refused("the sandbox could not start: %s" % e), "core": about}
     finally:
@@ -1152,7 +1158,7 @@ def report(result: dict, out: Path) -> int:
             print("  %s: %s %s" % (name, v["status"], " ".join(
                 "%s %s" % (key, v[key]) for key in ("tick", "line", "field", "reason") if key in v)
                 + (" (%s)" % v["left_out"] if "left_out" in v else "")))
-    print("coregate: %s, result in %s" % (result["verdict"], out / "result.json"))
+    print("coregate: %s%s, result in %s" % (result["verdict"], " (fast: not the full set)" if result.get("fast") else "", out / "result.json"))
     return 0 if result["verdict"] == "equal" else 1
 
 
@@ -1266,6 +1272,7 @@ def main() -> None:
     parser.add_argument("--group", action="append", choices=GROUPS)
     parser.add_argument("--game-dir", type=Path, help="the retail game directory the raster and play groups run with")
     parser.add_argument("--scenario", action="append", default=[], metavar="NAME", help="play only this scenario of the play group (repeatable)")
+    parser.add_argument("--fast", action="store_true", help="play only the scenarios of at most %d ticks: for an implementer's requests and interim checks, never for a hand-over, a merge or a verdict" % fastset.MAX_TICKS)
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "core-gate")
     parser.add_argument("--check-frozen", action="store_true")
     parser.add_argument("--base", metavar="REF")
@@ -1287,12 +1294,12 @@ def main() -> None:
                 parser.error("--trusted runs the in-repo engine and takes no CORE, --sandbox or --module")
             with wineserver.persistent(["wine"]):
                 result = judge(trusted_core, TRUSTED_MODULE, groups, game_dir=game_dir, skip=skip, scenarios=tuple(args.scenario),
-                              required=tuple(args.group or ()), native=True)
+                              required=tuple(args.group or ()), native=True, fast=args.fast)
         else:
             if not (args.core and args.sandbox and args.module):
                 parser.error("a core runs only in the sandbox: give CORE, --sandbox IMAGE and --module MODULE.wasm")
             result = judge_submitted(args.core.resolve(), args.module.resolve(), args.sandbox.resolve(), groups, game_dir, skip,
-                                      tuple(args.scenario), tuple(args.group or ()))
+                                      tuple(args.scenario), tuple(args.group or ()), args.fast)
     except CouldNotRun as e:
         print(e, file=sys.stderr)
         sys.exit(2)

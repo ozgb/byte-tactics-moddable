@@ -33,10 +33,13 @@ enum {
 
 enum {
     DL_BATTLE_X0 = 128,
-    DL_BATTLE_Y0 = 32,
-    DL_BATTLE_X1 = 640,
-    DL_BATTLE_Y1 = 448
+    DL_BATTLE_Y0 = 32
 };
+
+int HarnessScreenWidth();
+int HarnessScreenHeight();
+#define DL_BATTLE_X1 HarnessScreenWidth()
+#define DL_BATTLE_Y1 (HarnessScreenHeight() - 32)
 
 struct DlScopeDigest {
     unsigned count;

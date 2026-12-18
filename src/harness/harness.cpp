@@ -130,6 +130,9 @@ static unsigned s_frameClockMs = 0;
 static unsigned s_frameClockRead = 0;
 static unsigned s_displaySteps = 0;
 static unsigned s_stepsPerFrame = 1;
+static int s_screenWidth = 640;
+static int s_screenHeight = 480;
+static int s_screenLine = 0;
 static char s_loadName[64];
 static int s_loadLine = 0;
 static int s_frontend = 0;
@@ -614,14 +617,11 @@ static unsigned ParseKeyName(int lineNo, const char* text)
     return vk;
 }
 
-static int ParseScreenCoordinate(int lineNo, const char* text, int limit)
+static int ParseScreenCoordinate(int lineNo, const char* text)
 {
     unsigned v = ParseNumber(lineNo, "input", text);
-    if (v >= (unsigned)limit) {
-        char detail[100];
-        sprintf(detail, ", %u is outside the %d pixel window", v, limit);
-        FailLine(lineNo, "has a position outside the window", "input", detail);
-    }
+    if (v > 0x7fffffffu)
+        FailLine(lineNo, "has a position outside the window", "input", "");
     return (int)v;
 }
 
@@ -688,13 +688,26 @@ static void ReadInput(int lineNo, char* value)
         char* yText = xText != NULL ? NextToken(&cursor) : NULL;
         if (yText == NULL)
             FailLine(lineNo, "needs a window position x y", "input", "");
-        in->x = ParseScreenCoordinate(lineNo, xText, 640);
-        in->y = ParseScreenCoordinate(lineNo, yText, 480);
+        in->x = ParseScreenCoordinate(lineNo, xText);
+        in->y = ParseScreenCoordinate(lineNo, yText);
     } else {
         FailLine(lineNo, "needs key, char or mouse after the tick", "input", "");
     }
     if (NextToken(&cursor) != NULL)
         FailLine(lineNo, "has extra words after the event", "input", "");
+}
+
+static void CheckInputWindows()
+{
+    int i;
+    for (i = 0; i < s_inputCount; i++) {
+        const ScriptedInput* in = &s_inputs[i];
+        if (in->mouse && (in->x >= s_screenWidth || in->y >= s_screenHeight)) {
+            char detail[100];
+            sprintf(detail, ", %d %d is outside the %d by %d window", in->x, in->y, s_screenWidth, s_screenHeight);
+            FailLine(in->lineNo, "has a position outside the window", "input", detail);
+        }
+    }
 }
 
 static void CheckInputs()
@@ -1097,6 +1110,28 @@ static void ReadKey(int lineNo, const char* key, char* value)
         ReadFrames(lineNo, value);
     else if (strcmp(key, "debug_keys") == 0)
         s_debugKeys = ParseRange(lineNo, key, value, 1);
+    else if (strcmp(key, "screen") == 0) {
+        static const int sizes[][2] = { { 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 1024 }, { 1600, 1200 } };
+        char* cursor = value;
+        char* widthText = NextToken(&cursor);
+        char* heightText = widthText != NULL ? NextToken(&cursor) : NULL;
+        if (s_screenLine != 0)
+            FailLine(lineNo, "is a second screen line", key, "");
+        if (heightText == NULL || NextToken(&cursor) != NULL)
+            FailLine(lineNo, "needs <width> <height>", key, "");
+        unsigned width = ParseNumber(lineNo, key, widthText);
+        unsigned height = ParseNumber(lineNo, key, heightText);
+        int offered = 0;
+        for (unsigned i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
+            if (width == (unsigned)sizes[i][0] && height == (unsigned)sizes[i][1])
+                offered = 1;
+        }
+        if (!offered)
+            FailLine(lineNo, "is not a display mode 3.1c offers", key, ", the sizes are 640 480, 800 600, 1024 768, 1280 1024 and 1600 1200");
+        s_screenWidth = (int)width;
+        s_screenHeight = (int)height;
+        s_screenLine = lineNo;
+    }
     else if (strcmp(key, "steps_per_frame") == 0) {
         s_stepsPerFrame = ParseNumber(lineNo, key, value);
         if (s_stepsPerFrame < 1 || s_stepsPerFrame > 8)
@@ -1270,6 +1305,11 @@ static void CheckScenario()
 {
     if (s_afterEndLine != 0 && s_stepsPerFrame != 1)
         FailLine(s_afterEndLine, "needs steps_per_frame 1", "after_end", ", the match ends at the end of a frame's one tick");
+    if (s_screenLine != 0 && s_frontend)
+        FailLine(s_screenLine, "needs frontend 0", "screen", ", the menus are 640 by 480");
+    if (s_screenLine != 0 && s_loadLine != 0)
+        FailLine(s_screenLine, "needs no load line", "screen", ", a loaded match is 640 by 480");
+    CheckInputWindows();
     if (s_frontend) {
         CheckFrontendScenario();
         return;
@@ -1902,6 +1942,11 @@ void HarnessStartSkirmish()
     if (!s_testMode || s_started)
         return;
     s_started = 1;
+    if (s_screenLine != 0) {
+        int* mode = (int*)((char*)g_game + 0x37f1b);
+        mode[0] = s_screenWidth;
+        mode[1] = s_screenHeight;
+    }
     if (s_frontend) {
         *(int*)((char*)g_game + 0x39245) = 1;
         g_game->playMovie = 0;
@@ -5327,6 +5372,16 @@ void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int wid
 const char* HarnessMapName()
 {
     return s_map;
+}
+
+int HarnessScreenWidth()
+{
+    return s_screenWidth;
+}
+
+int HarnessScreenHeight()
+{
+    return s_screenHeight;
 }
 
 void HarnessCursorPosition(int* x, int* y)

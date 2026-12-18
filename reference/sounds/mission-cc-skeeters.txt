@@ -1,0 +1,8 @@
+bt-sound 1
+0 stop_all - - - - -
+33 play torpedo1 -1585 - - -
+33 play torpedo1 -1585 - - -
+70 play_file sharmmov.WAV -585 - - -
+140 play_file sharmmov.WAV -585 - - -
+146 play xplodep1 -1585 - - -
+167 play xplodep1 -1585 - - -

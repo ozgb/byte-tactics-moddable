@@ -28,8 +28,9 @@ accumulate.
 
 A `<key>` is a virtual-key code (decimal or `0x` hex, 1 to 255), `shift`, `ctrl`,
 `alt`, `esc`, `f1` to `f12`, a letter `a` to `z` (the key, not the character) or a
-digit `0` to `9`. A window position is in the 640 by 480 window, `x` from 0 to 639 and
-`y` from 0 to 479.
+digit `0` to `9`. A window position is in the window of the scenario's screen size
+(`docs/scenario-format.md`, section 3.7): 640 by 480 unless the scenario has a `screen` line, with `x` from 0 to 639 and
+`y` from 0 to 479 at that size.
 
 - **Delivery.** `<tick>` is a game tick from 1 to the scenario's last tick. The event
   is queued at the start of that tick, and the interface handles it after the tick's

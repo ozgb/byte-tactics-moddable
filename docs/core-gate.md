@@ -558,18 +558,18 @@ order of the items are there).
 
 | Call | Arguments | Value |
 | --- | --- | --- |
-| `draw` | `LIST TICK` | `[palette_sha256, pixels_sha256]` |
-| `frame-dump` | `LIST TICK` | the frame as one lowercase hex string |
+| `draw` | `LIST TICK [WIDTH HEIGHT]` | `[palette_sha256, pixels_sha256]` |
+| `frame-dump` | `LIST TICK [WIDTH HEIGHT]` | the frame as one lowercase hex string |
 
-`LIST` is a path relative to the current directory, `TICK` the tick of a frame of that list (decimal). A frame is the
+`LIST` is a path relative to the current directory, `TICK` the tick of a frame of that list (decimal). `WIDTH` and `HEIGHT` (decimal) are the size of the `screen` target and so of the frame: they are given for a scenario whose `screen` line names a size other than 640 by 480 (`docs/scenario-format.md`, section 3.7), and left out for the others, which are 640 by 480. A frame is the
 first frame of the list with that tick (a frame dump is taken at the first frame of its tick; later frames of the same tick are redraws). The core draws, on blank targets and with the game's data,
-the default software rasteriser at 640x480 in 256 colours: from the first call of the run, every frame of the list up to
+the default software rasteriser at 640x480 (or the size of the call) in 256 colours: from the first call of the run, every frame of the list up to
 and including that frame; on a later call of the run, the frames after the one the previous call stopped at (ticks ascend
 within a run, and a run starts from blank targets). It then answers the frame of the `screen` target as the frame dump
 writes it (`docs/frame-dump.md`, "Files"), the mouse cursor left out. `draw` answers the lowercase hex SHA-256 of the 1024
-palette bytes and the lowercase hex SHA-256 of the width x height pixel bytes (the 307200 bytes, top row first, no
+palette bytes and the lowercase hex SHA-256 of the width x height pixel bytes (the `WIDTH x HEIGHT` bytes, 307200 at 640x480, top row first, no
 padding). `frame-dump` starts from blank targets again and answers the whole file image (header `BTFR`, version 1, the
-tick, 1024 palette bytes, the pixels) as one lowercase hex string of 616480 digits, with no separator.
+tick, 1024 palette bytes, the pixels) as one lowercase hex string of 616480 digits at 640x480 (2 x (1040 + `WIDTH x HEIGHT`) at another size), with no separator.
 
 The gate compares each `draw` answer with the stored hashes (`reference/core/raster.json`, made from
 `reference/frames/` by `tools/coregate.py record`, which runs no engine; `tools/displayreplay.py` is what shows that the
@@ -931,7 +931,7 @@ Lifting the freeze removes the header rows.
   (`docs/commands.md`, section 4.2), but the `console` group holds the twelve commands of its first-word list and no
   others, so the scenario mode judges them, not the core gate.
 - **What a frame verdict does not judge:** the mouse cursor (the cursor lines of a list are judged by the display log's
-  digests, not here), sizes other than 640x480, palettes other than the 256 colours of the stored frames, and any
+  digests, not here), sizes other than the one a call names (640x480 when it names none), palettes other than the 256 colours of the stored frames, and any
   frame of a scenario that has no `frames` line. A core is judged on the frames of the `frames` ticks only, so a frame
   between them that a core draws wrongly shows only if a later frame inherits it.
 - **Runtime results at large sizes:** a `sprintf` width or precision above 4096 and a `shuffle` of more than 2^24

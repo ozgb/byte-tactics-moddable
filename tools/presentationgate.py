@@ -52,6 +52,7 @@ import noorig
 import presentationrec
 import presentationrefusal
 import recordings
+import screensize
 import tracediff
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +85,9 @@ LIST_FILE = "displaylist.txt"
 ITEM_SCOPES_FILE = "itemscopes.txt"
 FEED_FILES = (LIST_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, SCOPES_FILE, ITEM_SCOPES_FILE)
 HOST_FILES = (DISPLAY_FILE, SCOPES_FILE, SOUND_FILE, UI_FILE, COMMANDS_FILE, LIST_FILE, SETUP_FILE, presentationrefusal.FILE, presentationrefusal.FAILURE)
-BATTLE_VIEW = (128, 32, 640, 448)
+SCREEN = screensize.DEFAULT
+battle_view = screensize.battle_view
+BATTLE_VIEW = battle_view()
 UNIT_LISTS = ("select", "group", "groupsel")
 UNTIMED = (*UNIT_LISTS, "speed")
 EMPTY_DIGEST = f"{displaylog.OFFSET_BASIS:016x}"
@@ -474,10 +477,11 @@ def compare_display(stored: str, got: str, rows: list[ScopeRow] | None = None) -
     return Difference(frame[0] if frame else None, frame[1] if frame else None, f"digest line {number}", text)
 
 
-def inside_battle_view(item: displaylog.Item) -> bool:
-    """Whether an item lies in the battle view: on `screen`, its area inside 128 32 640 448 (right and bottom edges excluded)."""
+def inside_battle_view(item: displaylog.Item, screen: tuple[int, int] = SCREEN) -> bool:
+    """Whether an item lies in the battle view: on `screen`, its area inside 128 32 640 448 at 640x480 (right and bottom edges
+    excluded), and inside `battle_view(screen)` at another size."""
     x0, y0, x1, y1 = item.area
-    left, top, right, bottom = BATTLE_VIEW
+    left, top, right, bottom = battle_view(screen)
     return item.target == "screen" and x0 >= left and y0 >= top and x1 <= right and y1 <= bottom
 
 
@@ -494,23 +498,23 @@ def sound_hash(lines: Iterable[str]) -> str:
     return f"{value:016x}"
 
 
-def split_scopes(frame: displaylog.Frame, has_view: bool) -> dict[str, list[displaylog.Item]]:
+def split_scopes(frame: displaylog.Frame, has_view: bool, screen: tuple[int, int] = SCREEN) -> dict[str, list[displaylog.Item]]:
     """The items of a frame (layers set) by scope, by the rule of docs/presentation-recordings.md ("The rule") with the clip
     rectangle of an item taken to be its area: on `screen` and inside the battle view means battle. A list holds the area cut
     to the clip, so an interface item drawn with a wide clip but a small area is put in `battle` here, which the host's own
     recorders, that know the clip, do not."""
     if not has_view:
         return {"battle": [], "interface": [], "frontend": list(frame.items)}
-    battle = [item for item in frame.items if inside_battle_view(item)]
-    return {"battle": battle, "interface": [item for item in frame.items if not inside_battle_view(item)], "frontend": []}
+    battle = [item for item in frame.items if inside_battle_view(item, screen)]
+    return {"battle": battle, "interface": [item for item in frame.items if not inside_battle_view(item, screen)], "frontend": []}
 
 
-def scope_digests(frame: displaylog.Frame, has_view: bool) -> dict[str, tuple[str, str, str]]:
+def scope_digests(frame: displaylog.Frame, has_view: bool, screen: tuple[int, int] = SCREEN) -> dict[str, tuple[str, str, str]]:
     """The (count, ordered, set) of each digest scope of a frame, as scopes.txt writes them."""
     displaylog.assign_layers(frame.items)
     out: dict[str, tuple[str, str, str]] = {}
     chrome = "interface" if has_view else "frontend"
-    for scope, items in split_scopes(frame, has_view).items():
+    for scope, items in split_scopes(frame, has_view, screen).items():
         first = [frame.line] if scope == chrome else []
         last = [frame.cursor] if scope == chrome else []
         ordered = [*first, *(item.line for item in items), *last]
@@ -520,12 +524,13 @@ def scope_digests(frame: displaylog.Frame, has_view: bool) -> dict[str, tuple[st
 
 
 def scopes_from_list(text: str, views: dict[int, bool], sounds: dict[int, tuple[str, str]] | None = None,
-                     tail: tuple[str, str] = ("0", EMPTY_DIGEST)) -> str:
+                     tail: tuple[str, str] = ("0", EMPTY_DIGEST), screen: tuple[int, int] = SCREEN) -> str:
     """A scopes.txt for the frames of a display list `text`: `views` says for each frame number whether it has a view
-    (presentation.bin's view mode is not 0), `sounds` gives a frame's (count, digest) of sound (none when absent)."""
+    (presentation.bin's view mode is not 0), `sounds` gives a frame's (count, digest) of sound (none when absent), and `screen` is
+    the recording's display size (the header's width and height, `presentationrec.header`)."""
     out = [SCOPES_HEADER]
     for frame in displaylog.parse_list(text):
-        digests = scope_digests(frame, views[frame.number])
+        digests = scope_digests(frame, views[frame.number], screen)
         sound = (sounds or {}).get(frame.number, ("0", EMPTY_DIGEST))
         columns = [value for scope in DIGEST_SCOPES for value in digests[scope]]
         out.append(" ".join([str(frame.number), str(frame.tick), *columns, *sound]))

@@ -36,6 +36,8 @@ struct DlPicture;
 void __stdcall HarnessFrameDrawn(const unsigned char* pixels, int pitch, int width, int height, const tagPALETTEENTRY* entries);
 
 const char* HarnessMapName();
+int HarnessScreenWidth();
+int HarnessScreenHeight();
 void HarnessDisplayFrame(const unsigned char* palette, const DlPicture* cursor, int cursorX, int cursorY);
 unsigned int __stdcall HarnessMenuTicks(unsigned int live);
 unsigned int __stdcall HarnessEndGameTicks(unsigned int live);

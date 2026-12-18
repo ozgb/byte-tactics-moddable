@@ -213,6 +213,17 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "89c3984b2f2ecf78dd580e1a67c82ca7501fbe993f040189bba68f4b73fbd825"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "5b724f77b73e8d7f1680c6f5fed3c0d81e9a529a8718469b77b92b28ffe100d3"]]
   ]},
+ {"name": "ui-chat-right-click",
+  "calls": [
+   ["draw", "raster/ui-chat-right-click.txt", "15"],
+   ["draw", "raster/ui-chat-right-click.txt", "25"],
+   ["draw", "raster/ui-chat-right-click.txt", "35"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "ae0cb1fce34f009eb1ac9ab92492153bf99aeb7b08b510bdd7a089391cefeea6"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "9a3304992bab6c58673719b863fc6187c1f9e5c207f789202f4894a5096d0c02"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "bff0bed5955e134deaf7d532b0e8ce72918e4d9607bce037efec8f9121ced217"]]
+  ]},
  {"name": "ui-click-select",
   "calls": [
    ["draw", "raster/ui-click-select.txt", "16"],

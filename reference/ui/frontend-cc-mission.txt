@@ -1,0 +1,38 @@
+bt-ui 2
+0 input mouse move 188 402
+0 input mouse left down 188 402
+0 input mouse left up 188 402
+0 input mouse move 506 145
+0 input mouse left down 506 145
+0 input mouse left up 506 145
+0 input mouse move 490 120
+0 input mouse left down 490 120
+0 input mouse left up 490 120
+0 input mouse move 376 330
+0 input mouse left down 376 330
+0 input mouse move 376 340
+0 input mouse move 376 350
+0 input mouse move 376 360
+0 input mouse move 376 370
+0 input mouse move 376 380
+0 input mouse move 376 390
+0 input mouse move 376 400
+0 input mouse move 376 410
+0 input mouse move 376 420
+0 input mouse move 376 430
+0 input mouse move 376 440
+0 input mouse move 376 450
+0 input mouse left up 376 450
+0 input mouse move 100 350
+0 input mouse left down 100 350
+0 input mouse left up 100 350
+0 input mouse move 533 430
+0 input mouse left down 533 430
+0 input mouse left up 533 430
+0 input mouse move 547 447
+0 input mouse left down 547 447
+0 input mouse left up 547 447
+1 scroll 208 192
+1 view 978
+1 select -
+2 view 980

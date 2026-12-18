@@ -4471,6 +4471,7 @@ platform,harness,call,PhFeedDone,1
 platform,harness,call,PhInterfaceConsole,1
 platform,harness,call,PhInterfaceGroup,1
 platform,harness,call,PhInterfaceGroupsel,1
+platform,harness,call,PhInterfaceLeaveMatch,1
 platform,harness,call,PhInterfacePause,1
 platform,harness,call,PhInterfaceRestoreSpeed,1
 platform,harness,call,PhInterfaceScroll,1

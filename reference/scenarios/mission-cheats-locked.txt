@@ -1,0 +1,13 @@
+# Game type 1: Sub Hunting on Easy, the chat line types +los and +mapping with no cheat code first, which a campaign mission does not allow, so the match goes on as if nothing was typed.
+game_seed 1821
+crt_seed 2821
+view_seed 3821
+game_type 1
+campaign Battle Tactics - Arm Very Short
+map Sub Hunting
+difficulty 0
+ticks 300
+player0.controller human
+player1.controller ai
+console 5 +los
+console 6 +mapping

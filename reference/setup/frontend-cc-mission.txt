@@ -1,0 +1,4 @@
+# bt-setup 1
+game_type 1
+campaign Core Campaign - Core Contingency 
+map Canal Crossing

@@ -117,6 +117,7 @@ PLAY_LIMIT = 64 << 20
 PLAY_LINES = 4_000_000
 EVENT_DIGEST = eventdigest.DIGEST_HEADER
 PLAY_SHOWN = 256
+TIMINGS: dict[str, dict[str, float]] = {"phases": {}, "vectors": {}}
 TICK = re.compile(r"[0-9]{1,18}")
 REFERENCE = ROOT / "reference"
 COMMANDS_DOC = ROOT / "docs" / "commands.md"
@@ -228,7 +229,14 @@ def run_all(core, inputs: Path, jobs: list[tuple[str, list[str], list[list[str]]
         argv = core(inputs)
         with concurrent.futures.ThreadPoolExecutor(workers) as pool:
             def run(numbers: list[int]) -> list[dict]:
-                return list(pool.map(lambda n: run_one(argv + jobs[n][1], inputs, inputs_fd, n, env), numbers))
+                def timed(n: int) -> dict:
+                    began = time.time()
+                    try:
+                        return run_one(argv + jobs[n][1], inputs, inputs_fd, n, env)
+                    finally:
+                        TIMINGS["vectors"][jobs[n][0]] = round(time.time() - began, 2)
+
+                return list(pool.map(timed, numbers))
 
             first = [n for n in range(len(jobs)) if n not in hold]
             runs: list[dict | None] = [None] * len(jobs)
@@ -527,7 +535,9 @@ def play_group(argv: list[str], inputs: Path, fds: dict[str, int], judged: list[
         with lock:
             if len(timeouts) >= PLAY_MAX_TIMEOUTS:
                 return "not run: %d runs timed out" % len(timeouts)
+        began = time.time()
         failure = run_play(argv, inputs, name, game, env)
+        TIMINGS["vectors"]["play/" + name] = round(time.time() - began, 2)
         if failure is not None and failure.startswith("timed out"):
             with lock:
                 timeouts.append(name)
@@ -842,6 +852,9 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
     name: a play group that is not, and that the core answers with no trace or event log, is `not_judged`. `native` says the
     core is the in-repo engine (`--trusted`), whose sound log holds what no module can make."""
     start = time.time()
+    for phase in ("setup", "vectors", "play"):
+        TIMINGS["phases"].pop(phase, None)
+    TIMINGS["vectors"].clear()
     judged = [g for g in JUDGED if g in groups and (g != "raster" or game_dir is not None)]
     data = stored([g for g in JUDGED if g in groups])
     playing = "play" in groups and game_dir is not None
@@ -903,8 +916,11 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
         def choose(runs: list) -> list[int]:
             return [d[0] for n in range(main_jobs) if (d := first_difference_of(n, runs))]
 
+        TIMINGS["phases"]["setup"] = round(time.time() - start, 1)
+        began = time.time()
         runs = run_all(core, inputs, [(key, args, v["calls"]) for key, args, v in work], env, jobs,
                        frozenset(range(main_jobs, len(work))), choose)
+        TIMINGS["phases"]["vectors"] = round(time.time() - began, 1)
         for n in range(main_jobs):
             key, _, v = work[n]
             vectors[key] = verdict(v["calls"], v["results"], runs[n])
@@ -924,10 +940,12 @@ def judge(core, module: Path, groups=GROUPS, scratch: Path | None = None, env=No
             group_status["raster"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR}
         if "play" in groups and game_dir is None:
             group_status["play"] = {"status": "failed", "vectors": 0, "reason": NO_GAME_DIR_PLAY}
+        began = time.time()
         if playing:
             play_vectors, group_status["play"] = play_group(core(inputs), inputs, play_fds, *play_names, bool(scenarios),
                                                             str(game_dir), env, jobs, play_required, native)
             vectors.update(play_vectors)
+            TIMINGS["phases"]["play"] = round(time.time() - began, 1)
         if files_problem is not None:
             group_status["files"] = {"status": "failed", "vectors": 0, "reason": files_problem}
         elif "files" in groups:
@@ -982,7 +1000,9 @@ def judge_submitted(core: Path, module: Path, image: Path, groups=GROUPS, game_d
         exe.chmod(0o755)
         try:
             mounted = game_dir if "raster" in groups or "play" in groups else None
+            began = time.time()
             with coresandbox.Sandbox(image, share, game_dir=mounted) as box:
+                TIMINGS["phases"]["sandbox_start"] = round(time.time() - began, 1)
                 result = judge(lambda inputs: [*box.prefix(), "/bin/sh", "-c", 'cd "$0" && exec "$@"', str(inputs),
                                                str(exe)], module, groups, scratch=share, game_dir=box.core_game_dir, skip=skip,
                                scenarios=scenarios, required=required)
@@ -1110,9 +1130,19 @@ def dump(body: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def timings() -> dict:
+    """The seconds of each phase and of each vector of the last run, and of each group (the sum over its vectors), for the host: they are not part of result.json."""
+    groups: dict[str, float] = {}
+    for key, seconds in TIMINGS["vectors"].items():
+        group = key.split("/")[0].split("#")[0]
+        groups[group] = round(groups.get(group, 0) + seconds, 1)
+    return {"phases": TIMINGS["phases"], "group_vector_seconds_summed": groups, "vectors": TIMINGS["vectors"]}
+
+
 def report(result: dict, out: Path) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps(result, indent=1) + "\n")
+    (out / "timings.json").write_text(json.dumps(timings(), indent=1) + "\n")
     if result["verdict"] == "refused":
         print("coregate: refused: %s" % result["message"])
         return 2

@@ -60395,6 +60395,8 @@ address,function,file,kind,target
 ,InterfaceGroupsel,src/wasm/presentation_glue.cpp,call,Units
 ,InterfaceGroupsel,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfaceGroupsel,src/wasm/presentation_glue.cpp,function,
+,InterfaceLeaveMatch,src/wasm/presentation_glue.cpp,call,PhInterfaceLeaveMatch
+,InterfaceLeaveMatch,src/wasm/presentation_glue.cpp,function,
 ,InterfacePause,src/wasm/presentation_glue.cpp,call,PhInterfacePause
 ,InterfacePause,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,InterfacePause,src/wasm/presentation_glue.cpp,function,
@@ -65387,6 +65389,10 @@ address,function,file,kind,target
 ,PhInterfaceGroup,src/harness/presentation_host.cpp,function,
 ,PhInterfaceGroupsel,src/harness/presentation_host.cpp,call,UnitsRecord
 ,PhInterfaceGroupsel,src/harness/presentation_host.cpp,function,
+,PhInterfaceLeaveMatch,src/harness/presentation_host.cpp,field_read,PhSinks::Log
+,PhInterfaceLeaveMatch,src/harness/presentation_host.cpp,function,
+,PhInterfaceLeaveMatch,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,PhInterfaceLeaveMatch,src/harness/presentation_host.cpp,indirect_call,indirect via void (*const)(const char *) __attribute__((stdcall)) [PhSinks::Log]
 ,PhInterfacePause,src/harness/presentation_host.cpp,call,sprintf
 ,PhInterfacePause,src/harness/presentation_host.cpp,field_read,PhSinks::Log
 ,PhInterfacePause,src/harness/presentation_host.cpp,function,

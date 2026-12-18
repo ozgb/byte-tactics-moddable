@@ -1262,7 +1262,7 @@ in one memory and one table side by side; the fixture manifest's windows and ran
 submitted module in place of the default one, and writes a result that holds verdicts and the module's own values.
 
 ```sh
-uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR]
+uv run tools/oraclegate.py MODULE.wasm --subsystem wind_meteors [--full | --recordings-only] [--manifest M] [--out DIR] [--build-dir build/modern] [--game-dir DIR] [--jobs N]
 ```
 
 Every run first removes `DIR/result.json`, `DIR/runtime/` and `DIR/logs/`, so a run that stops with an error leaves no
@@ -1467,7 +1467,7 @@ section 4).
 | --- | --- | --- |
 | `display` | `DisplayCalls` | all 41 calls, named as the header names them |
 | `sound` | `SoundCalls` | all 8 calls |
-| `interface` | `InterfaceCalls` | all 10 calls; `StartMatch` is `[linear] -> int` |
+| `interface` | `InterfaceCalls` | all 11 calls; `StartMatch` is `[linear] -> int` |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
 | `files` | `FilesSeam` | 13 calls, below |
 
@@ -1569,7 +1569,7 @@ and its fuel (section 11) is a budget for a frame, not for a tick.
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
 sound log, the UI log and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`,
 `docs/commands.md`, section 8); the host writes each log's text from the call's plain values, and stamps a UI log record
-with the tick of the frame unless the call carries its own. `Pause`, `Console`, `StartMatch` and `Speed` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
+with the tick of the frame unless the call carries its own. `Pause`, `Console`, `StartMatch`, `LeaveMatch` and `Speed` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
 command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
 traps as section 7.2 says.
 

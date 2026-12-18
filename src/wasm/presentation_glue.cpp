@@ -812,6 +812,12 @@ IMPORT(InterfaceRestoreSpeed)
     return nullptr;
 }
 
+IMPORT(InterfaceLeaveMatch)
+{
+    PhInterfaceLeaveMatch();
+    return nullptr;
+}
+
 IMPORT(InterfaceConsole)
 {
     TEXT("Console", 0, line);
@@ -1134,6 +1140,7 @@ const GlueImport kImports[] = {
     {"interface", "StartMatch", "i>i", InterfaceStartMatch},
     {"interface", "Speed", "i>", InterfaceSpeed},
     {"interface", "RestoreSpeed", "i>", InterfaceRestoreSpeed},
+    {"interface", "LeaveMatch", ">", InterfaceLeaveMatch},
     {"commands", "Send", "ii>", CommandsSend},
     {"files", "OpenRead", "i>i", FilesOpenRead},
     {"files", "Close", "i>i", FilesClose},

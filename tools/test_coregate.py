@@ -236,6 +236,33 @@ class Fake(unittest.TestCase):
         self.assertEqual(result["verdict"], "failed")
         self.assertIn("sha256", result["core"])
 
+    def test_the_sidecar_has_the_sandbox_start(self) -> None:
+        """timings() carries the seconds the sandbox took to start after a sandboxed judge, which judge() does not clear."""
+
+        class Box:
+            def __init__(self, image, share, game_dir=None):
+                self.core_game_dir = None
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def prefix(self):
+                return []
+
+        sys.path.insert(0, str(coregate.ROOT / "tools" / "cleanroom"))
+        import coresandbox
+
+        core = self.tmp / "sh"
+        shutil.copyfile("/bin/sh", core)
+        with mock.patch.object(coresandbox, "Sandbox", Box):
+            coregate.judge_submitted(core, self.module, self.tmp / "image", ("commands",))
+        phases = coregate.timings()["phases"]
+        self.assertIn("sandbox_start", phases)
+        self.assertIn("vectors", phases)
+
     def test_direct_form_refused(self) -> None:
         for argv in (["core", "--module", "m.wasm"], ["core", "--trusted"], []):
             with mock.patch.object(sys, "argv", ["coregate.py", *argv]), self.assertRaises(SystemExit) as e, \

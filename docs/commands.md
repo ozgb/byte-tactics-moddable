@@ -568,6 +568,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | eight-pincushion-teams | judged | - |
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
+| frontend-cc-mission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
@@ -586,6 +587,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
 | mission-capture | judged | - |
+| mission-cheats-locked | judged | - |
 | mission-defeat | judged | - |
 | mission-defeat-all-units | judged | - |
 | mission-defeat-of-type | judged | - |

@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v110` is the fixed target for anyone writing a new
+The git tag `reference-traces-v111` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v110`**.
+code as a base. This page names the current tag: **`reference-traces-v111`**.
 
 ## What the tag holds
 
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v110`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v111`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -249,7 +249,8 @@ the kits from the next `interfaces` tag after v204 to `interfaces-v209` pair wit
 the kits from the next `interfaces` tag after v209 to `interfaces-v211` pair with `reference-traces-v107`,
 the kits from the next `interfaces` tag after v211 to `interfaces-v212` pair with `reference-traces-v108`,
 the kits from the next `interfaces` tag after v212 to `interfaces-v224` pair with `reference-traces-v109`,
-and those from the next `interfaces` tag after v224 pair with `reference-traces-v110`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v224 to `interfaces-v226` pair with `reference-traces-v110`,
+and those from the next `interfaces` tag after v226 pair with `reference-traces-v111`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -617,6 +618,7 @@ and those from the next `interfaces` tag after v224 pair with `reference-traces-
 - `reference-traces-v108` (#1753): the 156 scenarios of v107 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, and the core gate's vectors of v107 unchanged. The seam call recordings of `tests/replay/` are unchanged except one: units' load recording `orders-guard-reclaim` (`tests/replay/units/orders-guard-reclaim.txt`) is made again with the calls `units.LoadUnitTypes` makes to `orders.MissionTypeFromName` (278 `i orders.MissionTypeFromName` lines) and with `r` lines for the fields `UnitDef.side`, `UnitDef.aiWeight` and `UnitDef.maxThisUnit` in the record of the load (`docs/replay-format.md`, "Load slots"). Its kit is the next `interfaces` tag after v211.
 - `reference-traces-v109` (#1747): the 156 scenarios of v108 with their digests, sounds, UI logs, events, frames, views, saves and presentation recordings unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v108 with four new ones in the host group (`docs/core-gate.md`, "host") and none changed: `load_alloc_exact`, `load_alloc_full_by_one`, `load_alloc_again` and `load_data_written_again`, with their fixture modules and recordings in `reference/core/host/`. The host resets the load region when a match's load begins (`docs/module-abi.md`, section 18.4): a recording's call at tick `-` or 0 after a call at a tick of 1 or more is the load of the next match (`docs/replay-format.md`, "Lines"), and the two `_again` vectors replay two. Its kit is the next `interfaces` tag after v212.
 - `reference-traces-v110` (#1818): the 158 scenarios, the 156 of v109 and two new ones, `mission-cheats-locked` (a Battle Tactics mission whose chat line types `+los` and `+mapping` with no cheat code first, so the match is the same as without them) and `frontend-cc-mission` (the menus to Core Contingency mission 1, a campaign whose name ends in a space), each with its digests, sounds, UI log, events, display digests, setup log and presentation recording; the 156 scenarios of v109 with their stored data unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v109 unchanged. Its kit is the next `interfaces` tag after v224.
+- `reference-traces-v111` (#1818): the 161 scenarios, the 158 of v110 and three new ones, `ui-exit-to-menu` (the exit menu's Exit to Menu asks to surrender), `ui-unit-info-picture` (F1 over units opens the unit info dialog with its picture) and `ui-console-unit-at-cursor` (a `+armcom` line typed through the chat line creates the unit under the cursor, which a click selects), each with its digests, sounds, UI log, events, display digests and presentation recording; the 158 scenarios of v110 with their stored data unchanged, the seam call recordings of `tests/replay/` unchanged, and the core gate's vectors of v110 with two new raster vectors (54 to 56). The commands of `ui-console-unit-at-cursor` are left out of the commands judgement (#1840, `UNITS_CREATE`), and the display frames the replay cannot draw of `ui-exit-to-menu` are left out of the display replay (#1841). Its kit is the next `interfaces` tag after v226.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

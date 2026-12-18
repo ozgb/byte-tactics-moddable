@@ -75,6 +75,17 @@ class ScopeRule(unittest.TestCase):
         self.assertEqual([i.line for i in scopes["interface"]], ["fill screen 0 40 100 80 7"])
         self.assertEqual(scopes["frontend"], [])
 
+    def test_the_battle_view_follows_the_screen(self) -> None:
+        self.assertEqual(gate.battle_view(), (128, 32, 640, 448))
+        self.assertEqual(gate.battle_view((1024, 768)), (128, 32, 1024, 736))
+        frames = displaylog.parse_layered(SYNTHETIC.replace("fill screen 0 40 100 80 7", "fill screen 700 40 1000 700 7"))
+        small = gate.split_scopes(frames[1], True)
+        wide = gate.split_scopes(frames[1], True, (1024, 768))
+        self.assertEqual([i.line for i in small["interface"]], ["fill screen 700 40 1000 700 7"])
+        self.assertEqual(len(wide["battle"]), 3)
+        self.assertEqual(wide["interface"], [])
+        self.assertNotEqual(gate.scope_digests(frames[1], True), gate.scope_digests(frames[1], True, (1024, 768)))
+
     def test_version_1_recording_is_refused(self) -> None:
         old = b"BTPR" + bytes([1, 0, 0, 0]) + bytes(8)
         with self.assertRaisesRegex(gate.Error, "version 1, not 4"):

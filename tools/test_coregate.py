@@ -469,15 +469,17 @@ LIST_TEXT = (
     "sprite screen 100 100 120 120 f.gaf:e:0 100 100\ncursor - - -\n")
 
 
-def frame_file(tick: int, pixels: dict[tuple[int, int], int] | None = None, palette: dict[int, int] | None = None) -> bytes:
-    """A 640x480 frame file of a tick, black but for the given pixels and palette entries."""
-    body = bytearray(640 * 480)
+def frame_file(tick: int, pixels: dict[tuple[int, int], int] | None = None, palette: dict[int, int] | None = None,
+               size: tuple[int, int] = (640, 480)) -> bytes:
+    """A frame file of a tick (640x480 unless `size`), black but for the given pixels and palette entries."""
+    width, height = size
+    body = bytearray(width * height)
     for (x, y), value in (pixels or {}).items():
-        body[y * 640 + x] = value
+        body[y * width + x] = value
     table = bytearray(1024)
     for entry, value in (palette or {}).items():
         table[4 * entry] = value
-    return b"BTFR" + struct.pack("<HHHHI", 1, 640, 480, 0, tick) + bytes(table) + bytes(body)
+    return b"BTFR" + struct.pack("<HHHHI", 1, width, height, 0, tick) + bytes(table) + bytes(body)
 
 
 class Raster(unittest.TestCase):
@@ -544,6 +546,24 @@ class Raster(unittest.TestCase):
         self.assertEqual(first["results"][0], ["draw", [coregate.hashlib.sha256(data[16:1040]).hexdigest(),
                                                        coregate.hashlib.sha256(data[1040:]).hexdigest()]])
         self.assertEqual(coregate.dump(self.body).count('"draw", ["'), 4)
+
+    def test_a_scenario_at_another_size_gives_the_size_to_the_core(self) -> None:
+        (self.scenarios / "delta.txt").write_text("map x\nscreen 1024 768\nframes 2\n")
+        (self.lists / "delta.txt.xz").write_bytes(lzma.compress(LIST_TEXT.encode()))
+        self.put(self.frames, "delta", 2, frame_file(2, size=(1024, 768)))
+        body = coregate.raster_vectors(self.lists, self.frames, self.scenarios)
+        by_name = {v["name"]: v for v in body["vectors"]}
+        self.assertEqual(by_name["delta"]["calls"], [["draw", "raster/delta.txt", "2", "1024", "768"]])
+        self.assertEqual(by_name["alpha"]["calls"], [["draw", "raster/alpha.txt", "2"], ["draw", "raster/alpha.txt", "5"]])
+        self.put(self.frames, "delta", 2, frame_file(2))
+        with self.assertRaisesRegex(ValueError, "not 1024x768"):
+            coregate.raster_vectors(self.lists, self.frames, self.scenarios)
+
+    def test_a_scenario_with_a_size_3_1c_does_not_offer_stops_the_record(self) -> None:
+        (self.scenarios / "delta.txt").write_text("map x\nscreen 1000 700\nframes 2\n")
+        (self.lists / "delta.txt.xz").write_bytes(lzma.compress(LIST_TEXT.encode()))
+        with self.assertRaises(Exception):
+            coregate.raster_vectors(self.lists, self.frames, self.scenarios)
 
     def test_a_missing_or_wrong_frame_stops_the_record(self) -> None:
         (self.frames / "alpha" / "5.bin").unlink()

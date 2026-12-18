@@ -127,8 +127,8 @@ each tick and unit whose model the tick left at another turn, or whose kept pict
 module keeps each model's posed turn, sets it from `poses`, and compares it with the unit's turn when it draws.
 
 The raw input is the eight events of the UI log (and, besides, four host events, which reach the module in the frame that follows the tick: `PRESENTATION_INPUT_INTERFACE_TYPE`, a scenario's `+iface` console line sets the interface type to `a`, 0 left click or 1 right click; and `PRESENTATION_INPUT_DEBUG_KEYS` since 1.12, a scenario's console line changed bit 0x2 of `uiOptionFlags` to `a`, 1 set or 0 clear, as the `now` cheat does; and `PRESENTATION_INPUT_CLOSE` since 1.16, the window's close request while a battle is on, with `a` and `b` 0: the module opens the exit question with the desktop intent, as 3.1c's Exit Game does without the menu first, and at any other time the host ends the session itself, so the module never sees it; no test-mode run can deliver one, so no stored scenario shows it; and `PRESENTATION_INPUT_TRACK_END` since 1.18, the music's track ended or was faded out, `a` the track's number or 0, see `music` in section 4, and no recording holds one): `PRESENTATION_INPUT_KEY_DOWN`, `_KEY_UP`, `_CHAR`, `_MOUSE_MOVE`,
-`_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the 640 by 480
-window. The host's own pointer and key events never reach the module: the host turns what it gets into these.
+`_MOUSE_LEFT_DOWN`, `_MOUSE_LEFT_UP`, `_MOUSE_RIGHT_DOWN` and `_MOUSE_RIGHT_UP`. A window position is in the window of the display, `PresentationLoad.width` by `PresentationLoad.height`
+(640 by 480 unless the scenario has a `screen` line, `docs/scenario-format.md`, section 3.7). The host's own pointer and key events never reach the module: the host turns what it gets into these.
 
 The module saves nothing in a saved game and takes nothing back from one: the interface has no save or load slot. If a spec
 finds a fact of presentation that a saved game holds and the view does not, that adds slots at a minor version.

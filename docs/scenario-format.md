@@ -110,6 +110,7 @@ starts at the main menu instead, and its `input` lines set up the match through 
 | `after_end` | 1 to 1000 | none | The frames the run goes on for after the tick that ends the match (section 2, "After the end"). It needs `steps_per_frame` 1. One line only. |
 | `save` | tick | none | Saves the game after the step of this tick (section 5). One line only. |
 | `load` | a scenario's file name | none | Starts from a saved game instead of from a map and players (section 5). One line only. |
+| `screen` | `<width> <height>` | `640 480` | The display size of the match (section 3.7). One line only. |
 | `frames` | ticks | none | Ticks at which the run dumps the frame drawn at the end of that tick's loop pass (`docs/frame-dump.md`). One line only. |
 | `quirks` | a quirk spec | `3.1c` | The quirk flags of the run (section 6). |
 | `debug_keys` | 0 or 1 | 0 | 1: sets bit 1 of `uiOptionFlags` at tick 1, which 3.1c sets from the registry at start and by the `now` cheat, so that F11 turns on debug mode and its hotkeys (`docs/commands.md`, section 8). A presentation module is told it at load (`PresentationLoad.debugKeys`). |
@@ -272,6 +273,27 @@ its slots, so the log names none, and its `map` is the name the menus leave in t
 the mission's name in the campaign (`1: A Hero Returns`), which is what a `game_type 1` scenario's `map` takes. The
 readback check skips such a log.
 
+### 3.7 The screen size
+
+`screen <width> <height>` sets the size the match is drawn at. The values are one of the display modes 3.1c offers in
+its options: 640 480, 800 600, 1024 768, 1280 1024 and 1600 1200. Any other pair, a number that is missing or extra, or a
+second `screen` line exits with status 2. With no `screen` line the size is 640 by 480, the only size the run had before
+the key, and every output of such a run is the same as it was.
+
+The run sets the size once, before the match is set up, as the game has it when a player picked a mode in its options: the
+match is loaded at that size, and the loading screen before it stays at 640 by 480. A scenario with `frontend 1` has no
+`screen` line: the game draws its menus at 640 by 480 and only the match at the chosen size, so the pair exits with status 2. A scenario with a `load` line has no `screen` line either: a loaded match is 640 by 480, as every match was before the key, and the pair exits with status 2. What follows the size, everywhere a scenario or a log names a screen:
+
+- **The window.** A window position of an `input` line (section 4.4) is in a window of the scenario's size: `x` from 0 to
+  `<width> - 1` and `y` from 0 to `<height> - 1`.
+- **The battle view.** It is the screen less the sidebar and the bars, `128 32 <width> <height - 32>` (right and bottom
+  edges excluded): `128 32 640 448` at 640x480 (`docs/presentation-gate.md`, "The four scopes").
+- **The frame dump.** A frame file is `<width>` by `<height>` pixels (`docs/frame-dump.md`).
+- **The recordings and the presentation module.** `presentation.bin` holds the width and the height in its header
+  (`docs/presentation-recordings.md`), and the module's `PresentationLoad` carries them as `width` and `height`.
+- **The core gate's frames.** The `draw` and `frame-dump` calls of a scenario at another size name it after the tick
+  (`docs/core-gate.md`, "The raster group").
+
 ## 4. Scripted lines
 
 Four keys script what the game would otherwise get from a person. Each takes at most 256 lines (`input`:
@@ -377,7 +399,7 @@ open): the event is queued at the end of the `<frame>`-th frame after tick `<tic
 `docs/ui-log.md`, "While no tick runs". In a `frontend 1` scenario, `0.<frame>` is the `<frame>`-th frame the game
 draws from the start of the run, before tick 1, while the menus are up; elsewhere tick 0 is an error. The events, the keys, the characters and the rules the lines must keep (one mouse event and
 one key or `char` event per tick, a button released at most 1 tick after its press unless the mouse moved at
-least 32 units in between, a position inside the 640 by 480 window, `steps_per_frame` 1) are in
+least 32 units in between, a position inside the window of the scenario's screen size (640 by 480 unless a `screen` line says another, section 3.7), `steps_per_frame` 1) are in
 `docs/ui-log.md`, "Scripted input". A breach is an error. A right-click gives an order only with interface type
 1 and a left-click in an order mode only with type 0; a scenario that uses either types `console 1 +iface 1`
 or `console 1 +iface 0` first (the default is type 0).

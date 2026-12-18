@@ -29,8 +29,8 @@ All numbers are little-endian. A file is a header and the frame records up to th
 | 6 | 1 | `difficulty`: the match's difficulty, 0, 1 or 2 (`PresentationLoad.difficulty`): the setup's `difficulty` value, or the saved game's for a `load` scenario; 0 for a run that starts at the menus |
 | 7 | 1 | `side`: the viewed player's side, 0 to 4, its position in the game's side data (`PresentationLoad.side`): the viewed player's side for a run that starts in a match, a `load` scenario included; 0 for a run that starts at the menus |
 | 8 | 4 | The seed of the view random stream: the scenario's `view_seed` (the `PresentationLoad` field `viewSeed`) |
-| 12 | 2 | The display's width in pixels, 640 |
-| 14 | 2 | The display's height in pixels, 480 |
+| 12 | 2 | The display's width in pixels: 640, or the width of the scenario's `screen` line (`docs/scenario-format.md`, section 3.7) |
+| 14 | 2 | The display's height in pixels: 480, or the height of the scenario's `screen` line |
 | 16 | 4 | The seed of the C runtime's load stream: the scenario's `crt_seed` (`PresentationLoad.crtSeed`) |
 | 20 | 4 | `fromSave`: 1 when the match was loaded from a saved game, else 0 |
 | 24 | 4 | `cameraX`, a 32-bit signed integer: the saved game's camera scroll x in pixels, 0 unless `fromSave` is 1 |
@@ -214,8 +214,8 @@ other scopes that it overlaps. A scope with no item in a frame has the count 0. 
 
 - A frame with no view (view mode 0) is a frame of the frontend: all its items are `frontend`.
 - A frame with a view splits its items by the clip rectangle of the item's target when the item is drawn. An item on the
-  target `screen` whose clip rectangle lies inside the battle view, `128 32 640 448` (the left and top edges included, the
-  right and bottom edges not), is `battle`. Every other item is `interface`: the panels, the minimap, the menus and dialogs
+  target `screen` whose clip rectangle lies inside the battle view, `128 32 640 448` at 640x480 and `128 32 <width> <height - 32>` at a display of another size
+  (the left and top edges included, the right and bottom edges not), is `battle`. Every other item is `interface`: the panels, the minimap, the menus and dialogs
   drawn over the battle, and every item on another target.
 
 The frame line (the palette) and the cursor line belong to the scope that owns the frame's chrome: `interface` in a frame with

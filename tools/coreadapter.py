@@ -226,7 +226,7 @@ def answer_raster(calls_path: str, out_path: str, made: bool = False) -> int:
     """`draw` and `frame-dump` from the stored frame of the list's scenario (or, for the made lists, of the list) at the call's tick."""
     with open(out_path, "w", encoding="latin-1", newline="\n") as out:
         for call in read_calls(calls_path):
-            if call[0] not in ("draw", "frame-dump") or len(call) != 3:
+            if call[0] not in ("draw", "frame-dump") or len(call) not in (3, 5):
                 print("coreadapter: no call %s in group raster" % call[0], file=sys.stderr)
                 return 2
             group = coregate.MADE if made else "raster"

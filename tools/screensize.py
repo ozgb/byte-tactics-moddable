@@ -33,8 +33,11 @@ def number(text: str) -> int:
 def screen_of(text: str) -> tuple[int, int]:
     """The (width, height) a scenario's text names, `DEFAULT` for none. One `screen` line only, and a 3.1c size only."""
     found = None
+    frontend = False
     for line in text.splitlines():
         words = line.split()
+        if len(words) == 2 and words[0] == "frontend" and number(words[1]) == 1:
+            frontend = True
         if not words or words[0].startswith("#") or words[0] != "screen":
             continue
         if found is not None:
@@ -44,6 +47,8 @@ def screen_of(text: str) -> tuple[int, int]:
         found = (number(words[1]), number(words[2]))
         if found not in SIZES:
             raise Error(f"{found[0]} {found[1]} is not a display mode 3.1c offers")
+    if found is not None and frontend:
+        raise Error("screen needs frontend 0, the menus are 640 by 480")
     return found if found is not None else DEFAULT
 
 

@@ -23,6 +23,11 @@ class ScreenKey(unittest.TestCase):
             with self.assertRaises(screensize.Error, msg=text):
                 screensize.screen_of(text)
 
+    def test_a_screen_line_with_frontend_1_is_refused(self) -> None:
+        with self.assertRaises(screensize.Error):
+            screensize.screen_of("frontend 1\nscreen 800 600\n")
+        self.assertEqual(screensize.screen_of("frontend 0\nscreen 800 600\n"), (800, 600))
+
     def test_the_battle_view_is_the_screen_less_the_bars(self) -> None:
         self.assertEqual(screensize.battle_view(), (128, 32, 640, 448))
         self.assertEqual(screensize.battle_view((1600, 1200)), (128, 32, 1600, 1168))

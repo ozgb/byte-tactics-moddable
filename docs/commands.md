@@ -587,7 +587,9 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
 | mission-capture | judged | - |
+| mission-cc-skeeters | judged | - |
 | mission-cheats-locked | judged | - |
+| mission-core-tanks | judged | - |
 | mission-defeat | judged | - |
 | mission-defeat-all-units | judged | - |
 | mission-defeat-of-type | judged | - |

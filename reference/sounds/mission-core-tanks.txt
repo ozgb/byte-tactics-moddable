@@ -1,0 +1,19 @@
+bt-sound 1
+0 stop_all - - - - -
+95 play canlite3 -585 - - -
+99 play rocklit1 -585 - - -
+102 play lasrfir1 -585 - - -
+102 play lasrfir1 -585 - - -
+102 play lasrhit2 -585 - - -
+102 play_file servtny1.WAV -585 - - -
+111 play lasrfir1 -585 - - -
+111 play lasrhit2 -585 - - -
+112 play lasrfir1 -585 - - -
+112 play lasrhit2 -585 - - -
+115 play xplosml2 -585 - - -
+116 play xplomed2 -585 - - -
+121 play lasrhit2 -585 - - -
+124 play lasrfir1 -585 - - -
+130 play xplosml3 -585 - - -
+132 play lasrhit2 -585 - - -
+149 play lasrfir1 -585 - - -

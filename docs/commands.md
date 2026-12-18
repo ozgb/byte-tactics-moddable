@@ -646,11 +646,13 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
+| ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
 | ui-debug-keys | left out | has `input` lines: it needs the presentation |
 | ui-dialogs | left out | has `input` lines: it needs the presentation |
 | ui-download-pages | left out | has `input` lines: it needs the presentation |
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
+| ui-exit-to-menu | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
@@ -668,6 +670,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-share-chat | left out | has `input` lines: it needs the presentation |
 | ui-share-flag | left out | has `input` lines: it needs the presentation |
 | ui-unit-info | left out | has `input` lines: it needs the presentation |
+| ui-unit-info-picture | left out | has `input` lines: it needs the presentation |
 | ui-view-place | left out | has `input` lines: it needs the presentation |
 | ui-watch-notice | left out | has `input` lines: it needs the presentation |
 | ui-watch-prompt | left out | has `input` lines: it needs the presentation |

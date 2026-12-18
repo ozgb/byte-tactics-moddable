@@ -1,0 +1,15 @@
+# Game type 1: Core Campaign mission 1, the player's Core tanks ordered to move, so a tank's model turns with its heading.
+game_seed 1828
+crt_seed 2828
+view_seed 3828
+game_type 1
+campaign Core Campaign
+map 1: The Commander Reactivated...
+difficulty 0
+ticks 150
+player0.controller human
+player1.controller ai
+order 3 0:CORAK:1 move 640 1150
+order 3 0:CORAK:5 move 656 1150
+order 3 0:CORAK:6 move 900 1250
+order 3 0:CORAK:7 move 1000 1312

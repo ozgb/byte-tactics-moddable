@@ -156,7 +156,7 @@ that tick. A digest says that a frame differs, not which item: when the host als
   non-empty in the same frames, as many as the scenario has frames with a view, except in `ui-dialogs`, which has one frame
   more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
   that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `ui-build-menu`, `ui-build-place`,
-  `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
+  `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-groups-switchalt`, `ui-chat-right-click`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
   `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
   `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `los-radar-cloak`, `save-camera`,
   `ui-console-unit-at-cursor`, `ui-debug-keys`, `ui-pending-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.

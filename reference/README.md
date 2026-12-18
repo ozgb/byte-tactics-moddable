@@ -163,6 +163,8 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | An order with Shift held (queued) | ui-keys (a command character), ui-scroll-groups (right-click) |
 | Self-destruct toggle (Ctrl+D), set and cancelled | ui-keys |
 | Control groups: Ctrl+digit makes, Alt+digit recalls | ui-groups, ui-scroll-groups |
+| Control groups after `+switchalt`: a plain digit recalls, Alt+digit opens a build page | ui-groups-switchalt |
+| A right click with the chat line, the pause or the options menu open closes none of them | ui-chat-right-click |
 | A factory in a control group: the unit it builds joins | ui-scroll-groups |
 | Build menu of a factory: +1, +5 with Shift, -1, -5 | ui-build-menu, ui-scroll-groups |
 | Build menu of a builder: sites placed, with Shift | ui-build-place |
@@ -410,6 +412,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-big-selection-b | The Pass | 2 | 184 | Five units self-destruct, each timed to die in the frame of a box select, Ctrl+A, a group recall, Ctrl+S and a category key (Ctrl+W) over them, so the selection must leave out a unit that has just died, in frames |
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
 | ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
+| ui-chat-right-click | The Pass | 2 | 200 | A right click leaves the chat line, the options menu and the pause open: Enter opens the chat line (SmallButton), a right click and two typed characters leave it open; F2's options menu stays open after a right click until Escape |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
 | ui-console-unit-at-cursor | The Pass | 2 | 40 | After the cheat code, the mouse moves away from the console point and `+armcom` typed through the chat line creates the unit under the cursor, which a click then selects |
 | ui-ctrl-window | The Pass | 2 | 70 | While the game is paused two key events of one frame window reach the game together: Ctrl is read as the frame leaves it, so 1 with Ctrl released in the same window makes no group, and 2 with Ctrl pressed in the same window makes group 2 |
@@ -419,6 +422,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-drag-select | The Pass | 2 | 200 | Scripted box selection with and without Shift |
 | ui-exit-to-menu | The Pass | 2 | 300 | The exit menu's Exit to Menu asks to surrender: No keeps the battle, Yes ends it, the main menu's message box takes OK and its Exit button leaves the game |
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
+| ui-groups-switchalt | The Pass | 2 | 130 | Ctrl+1 makes a group and a plain 1 does not recall it; the chat line types `+switchalt`, after which a plain 1 recalls the group (the SELECTSQUAD sound) and Alt+1 does not |
 | ui-held-timers | Lava Run | 10 | 270 | Game type 3: with the score option on, six Peewees kill a Weasel and the kill and loss flashes decay; in the share dialog the player list, held below and above its edge, scrolls, and the metal slider's more end, held past 15 steps, repeats, and a click on a player and on OK gives the metal it chose, in frames |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
@@ -579,6 +583,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-big-selection-b | left out | has `input` lines: it needs the presentation |
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
+| ui-chat-right-click | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
@@ -588,6 +593,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-exit-to-menu | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-groups-switchalt | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |

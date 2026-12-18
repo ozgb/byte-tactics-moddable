@@ -365,6 +365,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | los-radar-cloak | The Pass | 2 | 700 | A cloaked Arm commander with a Core unit inside its decloak distance (the cloak pass), then the Arm player puts two units in control group 9 and takes the computer's place (the spatial timer's `GetSeenUnitsInRadius`), line of sight off and the map shown |
 | mission-build-unit | Ice Base Baryn | 2 | 400 | Game type 1 on Easy: a finished advanced kbot lab is spawned beside the human lab, so the victory condition `BuildUnitType` ends the run early |
 | mission-capture | Kaki Island Assault | 2 | 1000 | Game type 1 on Easy: the human commander captures a spawned enemy geothermal plant (`capture`), so the victory condition `CaptureUnitType` ends the run early |
+| mission-cheats-locked | Sub Hunting | 2 | 300 | Game type 1 on Easy: the chat line types `+los` and `+mapping` with no cheat code first, which a campaign mission does not allow, so the match is the same as without the lines |
 | mission-defeat | Sub Hunting | 2 | 2400 | Game type 1, the Arm Very Short campaign on Easy: the human sonar buoy self-destructs, so a defeat condition ends the run early |
 | mission-defeat-all-units | Between Two Lakes | 2 | 600 | Game type 1 on Easy: every human unit self-destructs, so the defeat condition `AllUnitsKilled` ends the run early |
 | mission-defeat-of-type | Sub Hunting | 2 | 600 | Game type 1 on Easy: both human advanced subs self-destruct, so the defeat condition `AllUnitsKilledOfType` ends the run early |
@@ -493,6 +494,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | eight-pincushion-teams | judged | - |
 | endgame-army | judged | - |
 | features-forest-fire | judged | - |
+| frontend-cc-mission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endgame | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-endmission | left out | has `input` lines: it needs the presentation, and the menus set up its match |
 | frontend-menu-settings | left out | has `input` lines: it needs the presentation, and the menus set up its match |
@@ -511,6 +513,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | meteors-hailstorm | judged | - |
 | mission-build-unit | judged | - |
 | mission-capture | judged | - |
+| mission-cheats-locked | judged | - |
 | mission-defeat | judged | - |
 | mission-defeat-all-units | judged | - |
 | mission-defeat-of-type | judged | - |
@@ -893,7 +896,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 405,417 that the suite's 156 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 405,817 that the suite's 158 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

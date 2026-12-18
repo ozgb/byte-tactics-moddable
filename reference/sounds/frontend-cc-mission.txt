@@ -1,0 +1,11 @@
+bt-sound 1
+0 loop BGM -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play SMLBUTTON -585 - - -
+0 play SIDESELECT2 -585 - - -
+0 play SMLBUTTON -585 - - -
+0 play BIGBUTTON -585 - - -
+0 play BIGBUTTON -585 - - -
+0 stop_stream - - - - -
+0 stop_all - - - - -

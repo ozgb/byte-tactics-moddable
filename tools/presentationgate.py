@@ -527,7 +527,7 @@ def scopes_from_list(text: str, views: dict[int, bool], sounds: dict[int, tuple[
                      tail: tuple[str, str] = ("0", EMPTY_DIGEST), screen: tuple[int, int] = SCREEN) -> str:
     """A scopes.txt for the frames of a display list `text`: `views` says for each frame number whether it has a view
     (presentation.bin's view mode is not 0), `sounds` gives a frame's (count, digest) of sound (none when absent), and `screen` is
-    the recording's display size (`recording_screen`)."""
+    the recording's display size (the header's width and height, `presentationrec.header`)."""
     out = [SCOPES_HEADER]
     for frame in displaylog.parse_list(text):
         digests = scope_digests(frame, views[frame.number], screen)
@@ -536,15 +536,6 @@ def scopes_from_list(text: str, views: dict[int, bool], sounds: dict[int, tuple[
         out.append(" ".join([str(frame.number), str(frame.tick), *columns, *sound]))
     out.append(f"tail {tail[0]} {tail[1]}")
     return "\n".join(out) + "\n"
-
-
-def recording_screen(recording: bytes) -> tuple[int, int]:
-    """The display size (width, height) a presentation.bin was recorded at."""
-    try:
-        head = presentationrec.header(recording)
-    except presentationrec.Error as e:
-        raise Error(f"presentation.bin: {e}") from e
-    return (head.width, head.height)
 
 
 def view_flags(recording: bytes) -> dict[int, bool]:

@@ -773,17 +773,25 @@ static void ReadInput(int lineNo, char* value)
         FailLine(lineNo, "has extra words after the event", "input", "");
 }
 
+static void CheckInputWindows()
+{
+    int i;
+    for (i = 0; i < s_inputCount; i++) {
+        const ScriptedInput* in = &s_inputs[i];
+        if (in->mouse && (in->x >= s_screenWidth || in->y >= s_screenHeight)) {
+            char detail[100];
+            sprintf(detail, ", %d %d is outside the %d by %d window", in->x, in->y, s_screenWidth, s_screenHeight);
+            FailLine(in->lineNo, "has a position outside the window", "input", detail);
+        }
+    }
+}
+
 static void CheckInputs()
 {
     for (int i = 0; i < s_inputCount; i++) {
         const ScriptedInput* in = &s_inputs[i];
         if (in->tick > s_ticks)
             FailLine(in->lineNo, "has a tick after the last tick", "input", "");
-        if (in->mouse && (in->x >= s_screenWidth || in->y >= s_screenHeight)) {
-            char detail[100];
-            sprintf(detail, ", %d %d is outside the %d by %d window", in->x, in->y, s_screenWidth, s_screenHeight);
-            FailLine(in->lineNo, "has a position outside the window", "input", detail);
-        }
         if (in->frame != 0 && in->tick == s_ticks && s_afterEndLine == 0)
             FailLine(in->lineNo, "names a frame after the last tick", "input", ", the run ends when that tick has run");
         if (in->tick == 0 && !s_frontend)
@@ -1316,6 +1324,9 @@ static void CheckScenario()
         FailLine(s_afterEndLine, "needs steps_per_frame 1", "after_end", ", the match ends at the end of a frame's one tick");
     if (s_screenLine != 0 && s_frontend)
         FailLine(s_screenLine, "needs frontend 0", "screen", ", the menus are 640 by 480");
+    if (s_screenLine != 0 && s_loadLine != 0)
+        FailLine(s_screenLine, "needs no load line", "screen", ", a loaded match is 640 by 480");
+    CheckInputWindows();
     if (s_frontend) {
         CheckFrontendScenario();
         return;

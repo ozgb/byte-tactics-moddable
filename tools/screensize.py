@@ -6,6 +6,7 @@ A scenario with no `screen` line runs at 640x480. The sizes are the display mode
 other size is an error, as it is in the harness (exit status 2). Standard library only.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -20,24 +21,26 @@ class Error(Exception):
 
 def number(text: str) -> int:
     """A scenario number: decimal, `0x` hexadecimal or `0` octal."""
-    try:
-        if text.lower().startswith("0x"):
-            return int(text, 16)
-        if len(text) > 1 and text.startswith("0"):
-            return int(text, 8)
+    if re.fullmatch(r"0[xX][0-9a-fA-F]+", text):
+        return int(text, 16)
+    if re.fullmatch(r"0[0-7]*", text):
+        return int(text, 8)
+    if re.fullmatch(r"[1-9][0-9]*", text):
         return int(text, 10)
-    except ValueError:
-        raise Error(f"{text!r} is not a number") from None
+    raise Error(f"{text!r} is not a number")
 
 
 def screen_of(text: str) -> tuple[int, int]:
     """The (width, height) a scenario's text names, `DEFAULT` for none. One `screen` line only, and a 3.1c size only."""
     found = None
     frontend = False
+    load = False
     for line in text.splitlines():
         words = line.split()
         if len(words) == 2 and words[0] == "frontend" and number(words[1]) == 1:
             frontend = True
+        if words and words[0] == "load":
+            load = True
         if not words or words[0].startswith("#") or words[0] != "screen":
             continue
         if found is not None:
@@ -49,6 +52,8 @@ def screen_of(text: str) -> tuple[int, int]:
             raise Error(f"{found[0]} {found[1]} is not a display mode 3.1c offers")
     if found is not None and frontend:
         raise Error("screen needs frontend 0, the menus are 640 by 480")
+    if found is not None and load:
+        raise Error("screen needs no load line, a loaded match is 640 by 480")
     return found if found is not None else DEFAULT
 
 

@@ -86,12 +86,6 @@ class ScopeRule(unittest.TestCase):
         self.assertEqual(wide["interface"], [])
         self.assertNotEqual(gate.scope_digests(frames[1], True), gate.scope_digests(frames[1], True, (1024, 768)))
 
-    def test_the_recording_names_its_screen(self) -> None:
-        data = presentationrec.load(gate.PRESENTATIONS / TINY / "presentation.bin.xz")
-        self.assertEqual(gate.recording_screen(data), (640, 480))
-        wide = data[:12] + (1024).to_bytes(2, "little") + (768).to_bytes(2, "little") + data[16:]
-        self.assertEqual(gate.recording_screen(wide), (1024, 768))
-
     def test_version_1_recording_is_refused(self) -> None:
         old = b"BTPR" + bytes([1, 0, 0, 0]) + bytes(8)
         with self.assertRaisesRegex(gate.Error, "version 1, not 4"):

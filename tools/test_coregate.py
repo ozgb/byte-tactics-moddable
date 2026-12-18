@@ -911,6 +911,7 @@ FRAMES_FIRST_STORED = (
      "ui-options-music-page", "ui-options-sound-pages", "ui-options-speed-undo", "ui-options-visual-restore",
      "ui-restart-dialog", "ui-share-flag", "ui-unit-info", "ui-watch-notice", "ui-watch-prompt"),
     ("ui-watch-speed",),
+    ("ui-exit-to-menu", "ui-unit-info-picture"),
 )
 
 

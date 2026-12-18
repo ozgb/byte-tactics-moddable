@@ -390,6 +390,7 @@ the stored frame dump (`reference/frames/<scenario>/<tick>.bin`) byte for byte, 
 drew every item. (The data kit holds the frames of the scenarios that the repository's `data/raster_heldout.csv` does not list, and the lists of all of them: `docs/frame-dump.md`, "In the data kit".) A frame that differs is a hole in the log, something the game drew that
 the list does not say, and is fixed in the log. The reference's check runs the replay
 after the scenarios, and fails when a frame differs.
+Five frames are not compared, because the replay cannot yet draw them: frame 11 of `ui-exit-to-menu` (it uses a palette the replay does not hold) and frames 33, 63, 93 and 123 of `ui-unit-info-picture` (the unit picture of the dialog, which it draws black); a frame of this kind that turns equal fails until it is listed no more (#1841).
 
 The replay runs in test mode (`-testreplay <list>`): once the game has loaded the
 scenario, at the first frame of tick 1 or later, it puts the loop's GAF animations back at

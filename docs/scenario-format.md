@@ -359,10 +359,7 @@ the `+` and is at most 79 characters. The run drops the `+` and gives the rest t
 - A command that the game allows only after the cheat code does nothing until the line
   `+now Film Chris Include Reload Assert` has run, so a scenario types the cheat code first. A skirmish or
   multiplayer game also enables the commands that are only for those.
-- The chat line takes the cursor from the mouse. The run puts the cursor at the world position 640 260 before
-  each console line, so `burnone` and `feature` act on the cell there and a unit name creates its unit there.
-  `move <dx> <dz>` shifts the cursor, but the next console line sets it again, so it changes nothing a scenario
-  can see. `give`, `nometal` and `noenergy` take the local player when no slot is given.
+- The chat line takes the cursor from the mouse: `burnone` and `feature` act on the cell under it, and a unit name creates its unit at the world point under it. The harness, not the game, puts the cursor at the world position 640 260 before each `console` line, so that the effect of a `console` line lands in a known place. A scenario that needs another point types the line through the chat line, as `input` lines (section 4.4: `char 13`, the characters, `char 13`), after a `mouse move` there; `ui-console-unit-at-cursor` does so. `move <dx> <dz>` shifts the cursor, but the next console line sets it again, so it changes nothing a scenario can see. `give`, `nometal` and `noenergy` take the local player when no slot is given.
 - A unit type name typed alone creates that unit for the slot in its first argument (`armpw 1`). The name must
   be a unit type of the game, any case, with no wildcard.
 

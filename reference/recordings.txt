@@ -228,6 +228,8 @@ dccb88473a3aa0f35548c30fdbdfe70cb6ba51f748d6061bbf17743d44d20e1f  3144  referenc
 b27a23299d1ff2711698d8f76ac8b6f75efd8de67fa86dc96ec440aa31b0fc7f  7964  reference/presentation/ui-build-menu/scopes.txt.xz  recordings-39c48a44a28a14a5
 d85cf08bcc000b2538e1eb7b39d6dd69a422c3a8959585d96c1d5533f86420a4  11252  reference/presentation/ui-build-place/presentation.bin.xz  recordings-994e15e5a4ee47e2
 d38231fc14c4aa116e9be524440e3c48a2f1bcd7425905e8da242cab394092cd  7528  reference/presentation/ui-build-place/scopes.txt.xz  recordings-39c48a44a28a14a5
+e46e9b5758a5475e53217884d9c18c51956ae464ebe09160fbe6bd36eb33fbac  3540  reference/presentation/ui-chat-right-click/presentation.bin.xz  recordings-154f78aff7a0d64c
+b719cc9f6a1571ad19fdece57a689eb2d40256ddd6a9fe31c7af9bfa7ecbc27a  4260  reference/presentation/ui-chat-right-click/scopes.txt.xz  recordings-154f78aff7a0d64c
 2acb4c992a23d8d3e3a5c493df9814688e363c82f1c500589013bd48a86e3bf3  3704  reference/presentation/ui-click-select/presentation.bin.xz  recordings-994e15e5a4ee47e2
 a594bad27b10d793d82a65c75112d2a88d963a85211077232b993b07668ed90d  3108  reference/presentation/ui-click-select/scopes.txt.xz  recordings-39c48a44a28a14a5
 da44e68e2221c1f552719fdd0c452ec561e296a70bbaefbdad222e2508aa7d6b  3340  reference/presentation/ui-console-unit-at-cursor/presentation.bin.xz  recordings-b310b71d654fed78
@@ -244,6 +246,8 @@ cb97f3fbf87cadab4fd179fd494cd2700c9ed7c2b901fbeb362f9610ae0467f5  2312  referenc
 c41a07585848aef7953bca777e9c9671135a772280562136ca7c982cfe25edca  4308  reference/presentation/ui-drag-select/scopes.txt.xz  recordings-39c48a44a28a14a5
 3c41262d339f7acc0fb3cd00d3d12850007e8be6830a07e3488897fb1db20400  4252  reference/presentation/ui-exit-to-menu/presentation.bin.xz  recordings-b310b71d654fed78
 b4488b4301e6d4a1e3f79295903bffacb1f52b7e99e8f6c04671b8d9c228173f  1896  reference/presentation/ui-exit-to-menu/scopes.txt.xz  recordings-b310b71d654fed78
+40d25155fe591c5ec438886248c5bae4c5a113a110c446ad76b8db9c6faef28a  3872  reference/presentation/ui-groups-switchalt/presentation.bin.xz  recordings-154f78aff7a0d64c
+146aebc6a63f109ad28e4fb57bf2cd88c959812d862c434cd7d92ee7d433db95  3364  reference/presentation/ui-groups-switchalt/scopes.txt.xz  recordings-154f78aff7a0d64c
 c42add92b54698044da4af2d5bf865a21e03841e61aeb82070ca9b873d27af3a  19688  reference/presentation/ui-groups/presentation.bin.xz  recordings-994e15e5a4ee47e2
 390a658de6d97a845d0348ea9a778a1a5bbbea4c5208630bcdd92481f6c3af64  10192  reference/presentation/ui-groups/scopes.txt.xz  recordings-39c48a44a28a14a5
 97733c81738cb7d14b4b374d6908a15d1caec786dd5f7427bff0a9ee5bf43e71  91964  reference/presentation/ui-held-timers/presentation.bin.xz  recordings-994e15e5a4ee47e2

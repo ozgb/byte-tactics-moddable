@@ -697,6 +697,19 @@ static void ReadInput(int lineNo, char* value)
         FailLine(lineNo, "has extra words after the event", "input", "");
 }
 
+static void CheckInputWindows()
+{
+    int i;
+    for (i = 0; i < s_inputCount; i++) {
+        const ScriptedInput* in = &s_inputs[i];
+        if (in->mouse && (in->x >= s_screenWidth || in->y >= s_screenHeight)) {
+            char detail[100];
+            sprintf(detail, ", %d %d is outside the %d by %d window", in->x, in->y, s_screenWidth, s_screenHeight);
+            FailLine(in->lineNo, "has a position outside the window", "input", detail);
+        }
+    }
+}
+
 static void CheckInputs()
 {
     int i;
@@ -705,11 +718,6 @@ static void CheckInputs()
         const ScriptedInput* in = &s_inputs[i];
         if (in->tick > s_ticks)
             FailLine(in->lineNo, "has a tick after the last tick", "input", "");
-        if (in->mouse && (in->x >= s_screenWidth || in->y >= s_screenHeight)) {
-            char detail[100];
-            sprintf(detail, ", %d %d is outside the %d by %d window", in->x, in->y, s_screenWidth, s_screenHeight);
-            FailLine(in->lineNo, "has a position outside the window", "input", detail);
-        }
         if (in->tick == 0 && !s_frontend)
             FailLine(in->lineNo, "names a frame before tick 1", "input", ", which needs frontend 1");
         for (k = 0; k < i; k++) {
@@ -1292,6 +1300,9 @@ static void CheckScenario()
         FailLine(s_afterEndLine, "needs steps_per_frame 1", "after_end", ", the match ends at the end of a frame's one tick");
     if (s_screenLine != 0 && s_frontend)
         FailLine(s_screenLine, "needs frontend 0", "screen", ", the menus are 640 by 480");
+    if (s_screenLine != 0 && s_loadLine != 0)
+        FailLine(s_screenLine, "needs no load line", "screen", ", a loaded match is 640 by 480");
+    CheckInputWindows();
     if (s_frontend) {
         CheckFrontendScenario();
         return;
@@ -1925,8 +1936,9 @@ void HarnessStartSkirmish()
         return;
     s_started = 1;
     if (s_screenLine != 0) {
-        g_game->displayWidth = s_screenWidth;
-        g_game->displayHeight = s_screenHeight;
+        int* mode = (int*)((char*)g_game + 0x37f1b);
+        mode[0] = s_screenWidth;
+        mode[1] = s_screenHeight;
     }
     if (s_frontend) {
         *(int*)((char*)g_game + 0x39245) = 1;

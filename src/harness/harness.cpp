@@ -1925,8 +1925,9 @@ void HarnessStartSkirmish()
         return;
     s_started = 1;
     if (s_screenLine != 0) {
-        g_game->displayWidth = s_screenWidth;
-        g_game->displayHeight = s_screenHeight;
+        int* mode = (int*)((char*)g_game + 0x37f1b);
+        mode[0] = s_screenWidth;
+        mode[1] = s_screenHeight;
     }
     if (s_frontend) {
         *(int*)((char*)g_game + 0x39245) = 1;

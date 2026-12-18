@@ -50011,12 +50011,14 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,call,ReadSpawn
 ,ReadKey,src/harness/harness.cpp,call,isalnum
 ,ReadKey,src/harness/harness.cpp,call,isdigit
+,ReadKey,src/harness/harness.cpp,call,memcpy
 ,ReadKey,src/harness/harness.cpp,call,strcmp
 ,ReadKey,src/harness/harness.cpp,call,strcpy
 ,ReadKey,src/harness/harness.cpp,call,strlen
 ,ReadKey,src/harness/harness.cpp,call,strncmp
 ,ReadKey,src/harness/harness.cpp,deref_read,*char
 ,ReadKey,src/harness/harness.cpp,function,
+,ReadKey,src/harness/harness.cpp,global_escape,s_campaign@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_maybe_written,s_campaign@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_maybe_written,s_decidedKey@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_maybe_written,s_loadName@src/harness/harness.cpp
@@ -50041,6 +50043,7 @@ address,function,file,kind,target
 ,ReadKey,src/harness/harness.cpp,global_read,sizes@ReadKey
 ,ReadKey,src/harness/harness.cpp,global_write,s_afterEnd@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_afterEndLine@src/harness/harness.cpp
+,ReadKey,src/harness/harness.cpp,global_write,s_campaign@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_campaignLine@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_commanderDeath@src/harness/harness.cpp
 ,ReadKey,src/harness/harness.cpp,global_write,s_commanderDeathLine@src/harness/harness.cpp

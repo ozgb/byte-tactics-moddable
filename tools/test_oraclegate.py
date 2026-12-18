@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -672,6 +673,49 @@ class BlockedEntry(unittest.TestCase):
         self.assertEqual(result["verdict"], "failed")
         self.assertTrue(result["recordings"])
         self.assertEqual({(v["status"], v["reason"]) for v in result["recordings"].values()}, {("failed", "host-runtime")})
+
+    def test_the_jobs_do_not_change_the_result_or_its_order(self):
+        files = [p.stem for p in oraclegate.recording_files("wind_meteors")]
+        slow, bad = files[0], files[-1]
+
+        def mixed(cmd, **kw):
+            if cmd[0] == "wine" and len(cmd) > 2:
+                name = Path(cmd[-1]).stem
+                if name == slow:
+                    time.sleep(0.3)
+                kw["stdout"].write(REPLAY_DIVERGED.replace("a.txt", f"{name}.txt") if name == bad else f"{cmd[-1]}: 10 calls, 3 imports, identical on a second run\nreplay_native_test: all passed\n")
+                return subprocess.CompletedProcess(cmd, 1 if name == bad else 0)
+            return self.fake_run(cmd, **kw)
+
+        results = []
+        for jobs in (1, 4):
+            with mock.patch.object(oraclegate.subprocess, "run", side_effect=mixed):
+                result = oraclegate.judge_recordings(self.module, "wind_meteors", self.build, self.dir / f"out{jobs}", self.manifest, None, jobs)
+            result.pop("seconds")
+            results.append(json.dumps(result))
+        self.assertEqual(results[0], results[1])
+        found = json.loads(results[0])["recordings"]
+        self.assertEqual(list(found), [f"wind_meteors/{n}" for n in files])
+        self.assertEqual([v["status"] for v in found.values()], ["equal"] * (len(files) - 1) + ["differs"])
+        timings = json.loads((self.dir / "out4/logs/timings.json").read_text())
+        self.assertEqual(sorted(timings), sorted(found))
+
+    def test_each_parallel_run_has_a_work_directory_of_its_own(self):
+        made = []
+
+        def contained(directory):
+            directory.mkdir(parents=True)
+            made.append(directory.name)
+            return directory
+
+        with mock.patch.object(oraclegate, "contained_work", side_effect=contained), mock.patch.object(oraclegate.contain, "outcome", return_value=None), \
+                mock.patch.object(oraclegate, "confined_wine", side_effect=lambda argv, *a, **kw: (argv, {})):
+            self.assertEqual(self.judge_jobs(3)["verdict"], "equal")
+        self.assertEqual(made, ["contain", "contain-1", "contain-2"])
+
+    def judge_jobs(self, jobs):
+        with mock.patch.object(oraclegate.subprocess, "run", side_effect=self.fake_run):
+            return oraclegate.judge_recordings(self.module, "wind_meteors", self.build, self.dir / "outj", self.manifest, None, jobs)
 
     def test_an_entry_with_budgets_is_judged_with_them(self):
         result = self.judge(oraclegate.MANIFEST)

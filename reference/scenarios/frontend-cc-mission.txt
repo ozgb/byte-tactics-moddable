@@ -1,0 +1,39 @@
+# The menus to the first mission of Core Contingency through New Campaign (Core side, the campaign list scrolled to its end, a click on its row and on Start in the briefing), then 100 ticks with no input.
+frontend 1
+game_seed 1850
+crt_seed 2850
+view_seed 3850
+ticks 100
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.52 mouse move 506 145
+input 0.53 mouse left down 506 145
+input 0.54 mouse left up 506 145
+input 0.94 mouse move 490 120
+input 0.95 mouse left down 490 120
+input 0.96 mouse left up 490 120
+input 0.130 mouse move 376 330
+input 0.131 mouse left down 376 330
+input 0.132 mouse move 376 340
+input 0.133 mouse move 376 350
+input 0.134 mouse move 376 360
+input 0.135 mouse move 376 370
+input 0.136 mouse move 376 380
+input 0.137 mouse move 376 390
+input 0.138 mouse move 376 400
+input 0.139 mouse move 376 410
+input 0.140 mouse move 376 420
+input 0.141 mouse move 376 430
+input 0.142 mouse move 376 440
+input 0.143 mouse move 376 450
+input 0.144 mouse left up 376 450
+input 0.164 mouse move 100 350
+input 0.165 mouse left down 100 350
+input 0.166 mouse left up 100 350
+input 0.204 mouse move 533 430
+input 0.205 mouse left down 533 430
+input 0.206 mouse left up 533 430
+input 0.254 mouse move 547 447
+input 0.255 mouse left down 547 447
+input 0.256 mouse left up 547 447

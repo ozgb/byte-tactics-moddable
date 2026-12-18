@@ -62,6 +62,8 @@ cf298b9d565bbebeb7555862f77976b82f44846d048562020bfc4043b08f08fe  5976  referenc
 f138c2179ecbf9db7528c17e93841fe93250ce3169473c0e3eb2c9805aba3042  1356  reference/presentation/endgame-army/scopes.txt.xz  recordings-39c48a44a28a14a5
 0ef34e5b20c361ea6857706ad6e1ccd66fe9e80dd17f43794255e27754c30789  683072  reference/presentation/features-forest-fire/presentation.bin.xz  recordings-994e15e5a4ee47e2
 6197c062441898bd930662968d0254a6e991249b22c11a8961f1fc6bbcd2288b  142268  reference/presentation/features-forest-fire/scopes.txt.xz  recordings-39c48a44a28a14a5
+8c738baa67a52ebbe3f040253b3783f3bd3079584911e928fdd5acc38387645d  7836  reference/presentation/frontend-cc-mission/presentation.bin.xz  recordings-dab19d2741c89288
+3248196cce1150cfa0065a03ecae75c8f510c1117de064f059e320e78cf258e8  5848  reference/presentation/frontend-cc-mission/scopes.txt.xz  recordings-dab19d2741c89288
 967a6fdda23042c351f889a7b3c2e749d11d098f4d100c2c32d22513c66d057d  2552  reference/presentation/frontend-endgame/presentation.bin.xz  recordings-994e15e5a4ee47e2
 a69566d7039ef7f230ac565c7f33e1bb1b473ab4ad68e959fb09f5c5cc4e6288  6116  reference/presentation/frontend-endgame/scopes.txt.xz  recordings-39c48a44a28a14a5
 d4245ba8adbbc8b9f7372a9c4ebfdb87624fdd73a31fc097cf4d15eaccba58b4  18000  reference/presentation/frontend-endmission/presentation.bin.xz  recordings-55915b9c672ac135
@@ -98,6 +100,8 @@ d479ec771d25efc53847e8f56ba781b89d3f30d76bdec2c3a805e0109a29c4bb  553852  refere
 71faebff960083685c18dcd6ab182ccfc845f5dac3fa1e552876db40ebd4cd73  8344  reference/presentation/mission-build-unit/scopes.txt.xz  recordings-71
 ad13c34e9377962b13e3c0463c99d21287c1d1372ecd813e58cc8dc507a1b2a0  262472  reference/presentation/mission-capture/presentation.bin.xz  recordings-994e15e5a4ee47e2
 69987fd4c4f4ee63132733bcc6d70cd0aaed3b83c90bf5f9f92a1c05543978f6  23788  reference/presentation/mission-capture/scopes.txt.xz  recordings-69
+2a7e18840e354aad4995de79c6b1e5bbc7e11b8087ba9dd908191a00d8d7c7a3  4124  reference/presentation/mission-cheats-locked/presentation.bin.xz  recordings-c61268b658107f79
+bd3cf983f40cd9b06ee7a5c2c5fc1fe09b6311d73d7d3b63a8e0403286f72aae  10376  reference/presentation/mission-cheats-locked/scopes.txt.xz  recordings-c61268b658107f79
 24fce88781c8244c1be2a1a808681454c175e181df3b841c03d5914a07ae0bcd  750468  reference/presentation/mission-defeat-all-units/presentation.bin.xz  recordings-994e15e5a4ee47e2
 8259df426265522ca53ed3ac171120f6efb491f73a1f966d5018cdc94ddef462  11012  reference/presentation/mission-defeat-all-units/scopes.txt.xz  recordings-82
 3549933e73c6841da3cc9e7e9d26932976251e01adc86796b8a433bd41f8e534  13984  reference/presentation/mission-defeat-of-type/presentation.bin.xz  recordings-994e15e5a4ee47e2

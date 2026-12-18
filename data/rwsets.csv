@@ -42483,9 +42483,19 @@ address,function,file,kind,target
 ,CheckGameType,src/harness/harness.cpp,global_read,s_playerSlotsLine@src/harness/harness.cpp
 ,CheckGameType,src/harness/harness.cpp,global_read,s_players@src/harness/harness.cpp
 ,CheckGameType,src/harness/harness.cpp,global_read,s_startPositionsLine@src/harness/harness.cpp
+,CheckInputWindows,src/harness/harness.cpp,call,FailLine
+,CheckInputWindows,src/harness/harness.cpp,call,sprintf
+,CheckInputWindows,src/harness/harness.cpp,field_read,ScriptedInput::lineNo
+,CheckInputWindows,src/harness/harness.cpp,field_read,ScriptedInput::mouse
+,CheckInputWindows,src/harness/harness.cpp,field_read,ScriptedInput::x
+,CheckInputWindows,src/harness/harness.cpp,field_read,ScriptedInput::y
+,CheckInputWindows,src/harness/harness.cpp,function,
+,CheckInputWindows,src/harness/harness.cpp,global_escape,s_inputs@src/harness/harness.cpp
+,CheckInputWindows,src/harness/harness.cpp,global_read,s_inputCount@src/harness/harness.cpp
+,CheckInputWindows,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
+,CheckInputWindows,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,call,FailLine
 ,CheckInputs,src/harness/harness.cpp,call,abs
-,CheckInputs,src/harness/harness.cpp,call,sprintf
 ,CheckInputs,src/harness/harness.cpp,field_read,ScriptedInput::frame
 ,CheckInputs,src/harness/harness.cpp,field_read,ScriptedInput::lineNo
 ,CheckInputs,src/harness/harness.cpp,field_read,ScriptedInput::mouse
@@ -42498,8 +42508,6 @@ address,function,file,kind,target
 ,CheckInputs,src/harness/harness.cpp,global_read,s_frontend@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputCount@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_inputs@src/harness/harness.cpp
-,CheckInputs,src/harness/harness.cpp,global_read,s_screenHeight@src/harness/harness.cpp
-,CheckInputs,src/harness/harness.cpp,global_read,s_screenWidth@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_stepsPerFrame@src/harness/harness.cpp
 ,CheckInputs,src/harness/harness.cpp,global_read,s_ticks@src/harness/harness.cpp
 ,CheckLoadScenario,src/harness/harness.cpp,call,Fail
@@ -42617,6 +42625,7 @@ address,function,file,kind,target
 ,CheckScenario,src/harness/harness.cpp,call,CheckFrames
 ,CheckScenario,src/harness/harness.cpp,call,CheckFrontendScenario
 ,CheckScenario,src/harness/harness.cpp,call,CheckGameType
+,CheckScenario,src/harness/harness.cpp,call,CheckInputWindows
 ,CheckScenario,src/harness/harness.cpp,call,CheckInputs
 ,CheckScenario,src/harness/harness.cpp,call,CheckLoadScenario
 ,CheckScenario,src/harness/harness.cpp,call,CheckOrders

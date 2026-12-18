@@ -738,6 +738,39 @@ IMPORT(SoundStopStream)
     return nullptr;
 }
 
+IMPORT(MusicTrackCount)
+{
+    a[0].i32 = PhMusicTrackCount();
+    return nullptr;
+}
+
+IMPORT(MusicPlaying)
+{
+    a[0].i32 = PhMusicPlaying();
+    return nullptr;
+}
+
+IMPORT(MusicSetCategory)
+{
+    if (!PhMusicSetCategory(a[0].i32))
+        return GlueImportError("SetCategory", "a music category is outside 0 to 4");
+    return nullptr;
+}
+
+IMPORT(MusicPlayTrack)
+{
+    if (!PhMusicPlayTrack(a[0].i32))
+        return GlueImportError("PlayTrack", "a music track is outside 1 to the track count");
+    return nullptr;
+}
+
+IMPORT(MusicStartNarration)
+{
+    SOUNDNAME("StartNarration", 0, name);
+    PhMusicStartNarration(name);
+    return nullptr;
+}
+
 IMPORT(InterfaceScroll)
 {
     PhInterfaceScroll(a[0].i32, a[1].i32, a[2].i32);
@@ -1149,6 +1182,11 @@ const GlueImport kImports[] = {
     {"interface", "LeaveMatch", ">", InterfaceLeaveMatch},
     {"interface", "GraphicsRuntimeTooOld", ">i", InterfaceGraphicsRuntimeTooOld},
     {"commands", "Send", "ii>", CommandsSend},
+    {"music", "TrackCount", ">i", MusicTrackCount},
+    {"music", "Playing", ">i", MusicPlaying},
+    {"music", "SetCategory", "ii>", MusicSetCategory},
+    {"music", "PlayTrack", "i>", MusicPlayTrack},
+    {"music", "StartNarration", "i>", MusicStartNarration},
     {"files", "OpenRead", "i>i", FilesOpenRead},
     {"files", "Close", "i>i", FilesClose},
     {"files", "Seek", "ii>i", FilesSeek},

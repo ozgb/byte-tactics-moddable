@@ -1,0 +1,13 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (import "display" "FrameBegin" (func $FrameBegin (param i32 i32 i32)))
+  (import "display" "FrameEnd" (func $FrameEnd))
+  (import "music" "SetCategory" (func $SetCategory (param i32 i32)))
+  (func (export "Load") (param i32) (result i32) (i32.const 0))
+  (func (export "Shutdown"))
+  (func (export "Frame") (param $in i32) (result i32)
+    (call $FrameBegin (i32.load (local.get $in)) (i32.load offset=4 (local.get $in)) (i32.load offset=8 (local.get $in)))
+    (call $SetCategory (i32.const 5) (i32.const 0))
+    (call $FrameEnd)
+    (i32.eq (i32.load (local.get $in)) (i32.const 2))))

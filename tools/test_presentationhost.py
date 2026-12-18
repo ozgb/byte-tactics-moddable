@@ -61,6 +61,8 @@ REFUSALS = {
     "refuse_deep": "import TargetCreate: the size is outside 1 to 16384",
     "refuse_sound_byte": "import Play: a sound name has a byte outside 0x20 to 0x7e",
     "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
+    "refuse_music_category": "import SetCategory: a music category is outside 0 to 4",
+    "refuse_music_track": "import PlayTrack: a music track is outside 1 to the track count",
     "refuse_picturefromtarget_unknown": "import PictureFromTarget: no surface of that name has been made",
     "refuse_picturefromtarget_rect": "import PictureFromTarget: a picture whose rectangle is outside its target: src",
     "refuse_picturefromtarget_name": "import PictureFromTarget: pointer argument 0 is outside the module memory",
@@ -123,6 +125,14 @@ def refusal(name: str) -> tuple[str, str, str]:
 
 @unittest.skipUnless(ENGINE, "needs the build, its wasm runtime, wine and a host with -testmodule")
 class Hosted(unittest.TestCase):
+    def test_music_calls_write_the_sound_log(self):
+        run = play("music_calls")
+        try:
+            lines = (run / "sound.txt").read_text().splitlines()
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 music_track 17 - - - -", "0 narration arm01.WAV - - - -"] * 2)
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
     def test_calls_write_the_logs(self):
         run = play("calls")
         try:
@@ -397,7 +407,7 @@ class Fixtures(unittest.TestCase):
         self.assertNotIn("PresentationGlue", glue)
 
     def test_every_refusal_has_a_fixture(self):
-        for name in list(REFUSALS) + ["calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
+        for name in list(REFUSALS) + ["calls", "music_calls", "picture_from_target", "clip_past_target", "clip_past_target_blit_text", "forged_refusal", "trap_unreachable",
                                       "fuel_loop", "reach_shared_table", "free_then_create", "free_then_same_name", "long_surface_name_twice",
                                       "picture_over_file_frame", "long_target_picture", "refuse_surface_name_long",
                                       "refuse_surface_name_freed", "text_under_battle_clip", "text_at_clip_edge", *RAW,

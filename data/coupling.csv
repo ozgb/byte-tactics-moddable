@@ -4479,6 +4479,11 @@ platform,harness,call,PhInterfaceSelect,1
 platform,harness,call,PhInterfaceSpeed,1
 platform,harness,call,PhInterfaceStartMatch,1
 platform,harness,call,PhInterfaceView,1
+platform,harness,call,PhMusicPlayTrack,1
+platform,harness,call,PhMusicPlaying,1
+platform,harness,call,PhMusicSetCategory,1
+platform,harness,call,PhMusicStartNarration,1
+platform,harness,call,PhMusicTrackCount,1
 platform,harness,call,PhSoundLoop,1
 platform,harness,call,PhSoundPlay,1
 platform,harness,call,PhSoundPlayFile,1
@@ -5757,7 +5762,7 @@ presentation,harness,call,HarnessNoteModel,1
 presentation,harness,call,HarnessPanelMilliseconds,2
 presentation,harness,call,HarnessSimEventOtherThread,1
 presentation,harness,call,HarnessSimEventPhase,1
-presentation,harness,call,HarnessSoundEvent,6
+presentation,harness,call,HarnessSoundEvent,9
 presentation,harness,call,HarnessUiGroup,2
 presentation,harness,call,HarnessViewEvent,1
 presentation,harness,call,HarnessViewRadar,1

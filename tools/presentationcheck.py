@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "PictureFromTarget", "Cursor"}
 INTERFACE_EXTRA = {"Pause", "Console", "StartMatch", "RestoreSpeed", "LeaveMatch", "GraphicsRuntimeTooOld"}
 NOT_IN_CSV = {"pixels", "cargo"}
-HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS", "CLOSE"}
+MUSIC_KINDS = {"music_category": "SetCategory", "music_track": "PlayTrack", "narration": "StartNarration"}
+MUSIC_ASKS = {"TrackCount", "Playing"}
+HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS", "CLOSE", "TRACK_END"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}
 DRAW = {"s": "STRUCTURE", "m": "MOVING", "t": "OWN", "z": "DEPTH", "u": "SEA_SHADOW", "n": "NO_SHADOW", "h": "WATER_SHADOW", "v": "NO_OUTLINE", "r": "NEW_SHADOW", "p": "NEW_PICTURE", "l": "NO_SHADING", "a": "NO_ANTI_ALIAS"}
 KEY = {"UNIT": 0, "FEATURE": 1}
@@ -144,7 +146,11 @@ def check(root: Path = ROOT) -> list[str]:
             problems.append("display_items.csv: %s has no call in the header" % item)
     for kind in sorted(set(kinds) - items - NOT_IN_CSV):
         problems.append("display kinds: %s is in the docs and no row of display_items.csv draws it" % kind)
-    same("sound kinds", {camel(k) for k in first_column(section(sound, "## Kinds"))}, struct_members(header, "SoundCalls"))
+    sound_kinds = first_column(section(sound, "## Kinds"))
+    same("sound kinds", {camel(k) for k in sound_kinds if k not in MUSIC_KINDS}, struct_members(header, "SoundCalls"))
+    for kind in sorted(set(MUSIC_KINDS) - set(sound_kinds)):
+        problems.append("music kinds: %s is not a kind of docs/sound-log.md" % kind)
+    same("music calls", set(MUSIC_KINDS.values()) | MUSIC_ASKS, struct_members(header, "MusicCalls"))
     events = set()
     for row in re.findall(r"^\| (.*?) \|", section(ui, "## Scripted input"), re.M):
         for event in re.findall(r"`(key down|key up|char|mouse move|mouse (?:left|right) (?:down|up))\b", row):

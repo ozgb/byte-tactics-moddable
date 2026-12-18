@@ -47,7 +47,8 @@
     "display": 1,
     "sound": 1,
     "interface": 1,
-    "commands": 1
+    "commands": 1,
+    "music": 1
   },
   "signatures": {
     "ai": {
@@ -263,6 +264,13 @@
       "UpdateMotion": [["block"], "void"],
       "ApplyPathEvent": [["linear", "int", "linear"], "void"],
       "HasNetState": [["block"], "int"]
+    },
+    "music": {
+      "TrackCount": [[], "int"],
+      "Playing": [[], "int"],
+      "SetCategory": [["int", "int"], "void"],
+      "PlayTrack": [["int"], "void"],
+      "StartNarration": [["linear"], "void"]
     },
     "network": {
       "SendShareMapInfo": [["int", "int"], "void"],
@@ -1647,6 +1655,7 @@
         "sound": 1,
         "interface": 1,
         "commands": 1,
+        "music": 1,
         "files": 3,
         "view": 3
       },
@@ -1731,6 +1740,13 @@
         },
         "commands": {
           "Send": [["linear", "int"], "void"]
+        },
+        "music": {
+          "TrackCount": [[], "int"],
+          "Playing": [[], "int"],
+          "SetCategory": [["int", "int"], "void"],
+          "PlayTrack": [["int"], "void"],
+          "StartNarration": [["linear"], "void"]
         },
         "files": {
           "OpenRead": [["linear"], "handle"],

@@ -1,6 +1,6 @@
 # The presentation interface
 
-Presentation sits behind `interfaces/presentation.h` (version 1.16). It is the module that draws the battle view, runs the
+Presentation sits behind `interfaces/presentation.h` (version 1.17). It is the module that draws the battle view, runs the
 in-game interface, the frontend and its dialogs, and plays the sound and the music. This page is the inventory the interface
 was cut from: what the core calls, what the module may call, and which doc states each field. It does not describe how
 3.1c draws; `docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`, `docs/commands.md` (section 8) and `docs/view.md`
@@ -257,6 +257,8 @@ The in-game Control dialog's Watching button (game type 3, the host's tab menu) 
 
 **Leaving a match** (`LeaveMatch`, in the `interface` group, since 1.16): the module's request to end the loaded match before the game's own rules do, which it makes when the exit question is answered Yes with the main-menu intent (3.1c plays `EXIT` and ends the battle at once). It takes nothing and returns nothing. The core ends the match as it ends one by the rules: every unit of the match is removed, which raises the removal's events as "The match's end" below describes, and the frame whose ticks ended it has `matchEvent` `PRESENTATION_MATCH_ENDED`; the session goes on in the menus, with no `Shutdown` and no `Load`. It does nothing while no match is loaded. The gate's host does not end the match, which the recording fixes; it writes a `testpresent: LeaveMatch` line in the run's log, and `ui-exit-to-menu` is judged on the stored recording's own end of the match. The recordings hold no such call and no close request, so every stored recording and every frame of the gate stays as it is.
 
+**The graphics runtime** (`GraphicsRuntimeTooOld`, in the `interface` group, since 1.17): the module asks whether the platform's graphics runtime is too old for the game. It takes nothing and returns 1 when the runtime is too old and 0 when it is not; the answer is the same for the whole run, and the module may ask again. 3.1c asks once per run, the first time the main menu opens (a flag that the match's own start and the gate's frontend scenarios leave set, so they never ask), and when the answer is 1 it opens a message box with the warning that the installed version of the runtime may not work properly with the game (200 wide, one button). The question is the module's, so the module keeps the once-per-run rule and draws the box. The gate's host answers 1 in every recording, as a test-mode run does (its platform fails the check); the stored frames show the box where the reference drew it, so the answer changes no stored recording.
+
 **The match** (`StartMatch`, in the `interface` group): the frontend starts a match with one call that takes a `PresentationMatch`,
 the match the module set up in its menus. The record has a field for each key of the setup log (`docs/scenario-format.md`,
 section 3.6): `gameType`, `campaign`, `map`, `difficulty`, `commanderDeath`, `mapping`, `lineOfSight`, `losType`,
@@ -284,7 +286,7 @@ loaded definitions of units, weapons and features by the indices the view gives 
 
 ## 5. What the interface does not say
 
-- **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that is `LeaveMatch` since 1.16, and the window's close request while a battle is on is the input `PRESENTATION_INPUT_CLOSE`. A request to load a saved game from the menus is not a call of the interface; it adds a call at a minor version.
+- **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that is `LeaveMatch` since 1.16, and the window's close request while a battle is on is the input `PRESENTATION_INPUT_CLOSE`. The platform's graphics runtime check is `GraphicsRuntimeTooOld` since 1.17. A request to load a saved game from the menus is not a call of the interface; it adds a call at a minor version.
 - **Music.** `SoundCalls` has `StopStream` and nothing that starts the stream, as the sound log has it: music is out of scope
   since #1047, and a module that plays it needs a call added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.

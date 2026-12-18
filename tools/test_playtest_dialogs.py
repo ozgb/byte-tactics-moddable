@@ -258,6 +258,30 @@ def test_writable_socket_dir_is_unchanged() -> None:
         assert playtest.x_command("t", 7, Path(d)) == XEPHYR
 
 
+def test_x_screen_follows_the_scenarios_screen_line() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        sizes = {"ticks 5\n": "640x480", "screen 640 480\nticks 5\n": "640x480", "screen 800 600\n": "800x600",
+                 "screen 1600 1200\n": "1600x1200", "screen 1000 700\n": "640x480", "screen 800\n": "640x480",
+                 "screen 800 600\nscreen 1024 768\n": "640x480", "frontend 1\nscreen 800 600\n": "640x480"}
+        for text, size in sizes.items():
+            scenario = Path(d) / "s.txt"
+            scenario.write_text(text)
+            assert playtest.x_screen_size(scenario) == size, text
+        assert playtest.x_screen_size(Path(d) / "missing.txt") == "640x480"
+        assert playtest.x_screen_size(None) == "640x480"
+        assert playtest.x_command(None, 7, Path(d), "1024x768")[5] == "1024x768x24"
+
+
+def test_a_game_at_another_size_runs_in_a_virtual_desktop() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        scenario = Path(d) / "s.txt"
+        scenario.write_text("screen 1024 768\n")
+        assert playtest.wine_game_command("T.exe", ["-a"], scenario, ":2") == ["wine", "explorer", "/desktop=ta,1024x768", "T.exe", "-a"]
+        assert playtest.wine_game_command("T.exe", ["-a"], scenario, "") == ["wine", "T.exe", "-a"]
+        scenario.write_text("ticks 5\n")
+        assert playtest.wine_game_command("T.exe", ["-a"], scenario, ":2") == ["wine", "T.exe", "-a"]
+
+
 def test_missing_socket_dir_is_unchanged() -> None:
     with tempfile.TemporaryDirectory() as d:
         assert playtest.x_command(None, 7, Path(d) / "none") == XVFB

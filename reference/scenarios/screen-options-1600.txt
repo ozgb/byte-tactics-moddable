@@ -1,0 +1,33 @@
+# At 1600 by 1200, the in-game options panel opened and paged through: the first page, then the sound, music and visual pages, and Cancel; the game is paused while it is open, so every click is in the one tick.
+game_seed 1826
+crt_seed 2826
+view_seed 3826
+map The Pass
+start_positions fixed
+screen 1600 1200
+ticks 12
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+frames 10
+input 4 key down f2
+input 5 key up f2
+input 5.2 mouse move 61 248
+input 5.3 mouse left down 61 248
+input 5.4 mouse left up 61 248
+input 5.6 mouse move 61 165
+input 5.7 mouse left down 61 165
+input 5.8 mouse left up 61 165
+input 5.10 mouse move 61 207
+input 5.11 mouse left down 61 207
+input 5.12 mouse left up 61 207
+input 5.14 mouse move 61 291
+input 5.15 mouse left down 61 291
+input 5.16 mouse left up 61 291
+input 5.18 mouse move 61 392
+input 5.19 mouse left down 61 392
+input 5.20 mouse left up 61 392
+input 5.22 mouse move 62 434
+input 5.23 mouse left down 62 434
+input 5.24 mouse left up 62 434

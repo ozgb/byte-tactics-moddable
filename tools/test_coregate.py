@@ -912,6 +912,7 @@ FRAMES_FIRST_STORED = (
      "ui-restart-dialog", "ui-share-flag", "ui-unit-info", "ui-watch-notice", "ui-watch-prompt"),
     ("ui-watch-speed",),
     ("ui-exit-to-menu", "ui-unit-info-picture"),
+    ("screen-hover-1600", "screen-options-1024", "screen-options-1600", "screen-panels-1024"),
 )
 
 

@@ -1,0 +1,4 @@
+bt-sound 1
+0 stop_all - - - - -
+22 play ADDBUILD -585 - - -
+42 play SMLBUTTON -585 - - -

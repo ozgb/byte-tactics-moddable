@@ -47,9 +47,9 @@ Contents:
   `tools.wasmtime` of the fixture manifest, and the game embeds the 50.0.0 C API on its Pulley
   interpreter. Behaviour that the document states does not depend on the engine's back end.
 - "The reference's checks" are `tools/wasm_modules.py` (`build`, `check`, `imports`, `statics`,
-  `adapters`) and `tools/wasm_fuel.py`. They are the executable form of the rules below. The data kit carries
-  `wasm/modules.json` (the game manifest, section 4) and `tools/wasm_fuel.py` (the fuel pass, section 11);
-  it does not carry `tools/wasm_modules.py`.
+  `adapters`), `tools/wasm_nan.py` and `tools/wasm_fuel.py`. They are the executable form of the rules below. The data kit carries
+  `wasm/modules.json` (the game manifest, section 4), `tools/wasm_nan.py` (the canonical-NaN pass, section 3.3) and
+  `tools/wasm_fuel.py` (the fuel pass, section 11); it does not carry `tools/wasm_modules.py`.
 
 ## 2. The shared memory and table
 
@@ -257,10 +257,12 @@ attributes:
 - **Statics are hashed.** A module's statics must not change between ticks (section 12).
 - **No clock, no random, no files, no network, no WASI.** The only way to the outside is an import in
   the module's manifest entry (section 9).
-- **NaN bit patterns.** The engine canonicalises the NaN an arithmetic instruction computes. A browser does not. A
-  module must not let a result depend on a NaN's bit pattern. `neg`, `abs` and `copysign` are not arithmetic: as
-  WebAssembly defines them, they change only the sign bit, and a NaN's payload survives them, in the engine as in a
-  browser.
+- **NaN bit patterns.** WebAssembly leaves the bits of a NaN that an arithmetic instruction computes to the hardware.
+  A module makes them canonical itself, in its own code, by the rule of section 3.3, so the bytes a host runs are the
+  bytes of the module's digest and every host computes the same bits; the loader refuses a module that breaks the rule
+  (section 5.2). A module must still not let a result depend on a NaN's bit pattern. `neg`, `abs` and `copysign` are
+  not arithmetic: as WebAssembly defines them, they change only the sign bit, and a NaN's payload survives them on
+  every host.
 - **Freestanding.** The reference compiles C and C++ with `-nostdinc`, against its own small
   headers (`wasm/include`) and a small C runtime (`wasm/crt`: `memcpy`, `memmove`, `memset`,
   `memcmp`, `strcpy`, `strlen`, `strcmp`, `strncpy`, `_strcmpi`). There is no host libc and no
@@ -268,7 +270,8 @@ attributes:
 - **WebAssembly features.** The reference modules use the WebAssembly 1.0 instructions plus
   sign extension and bulk memory (which wasm-ld uses to zero bss). The engine's configuration
   gives deterministic relaxed SIMD and NaN canonicalisation and has no threads or fuel; do not rely
-  on more than the reference modules use.
+  on more than the reference modules use. A vector float operation has no wrapped form, so a module has none
+  (section 3.3).
 - **Value types at the boundary** are i32, f32 and f64 only (section 7). No slot or import takes or
   returns an i64 or more than one result. An f32 crosses the boundary bit for bit: neither the host
   nor the module widens, rounds, canonicalises or otherwise converts it, and a NaN payload and a
@@ -276,6 +279,75 @@ attributes:
 - **Start function.** A module may have one. It runs while the module is instantiated, before the
   host writes the data words and before the fuel counter is set, so it runs unmetered
   (section 11). It must not depend on the data words.
+
+### 3.3 Canonical NaNs
+
+WebAssembly fixes every bit of a float result but one case: the sign and payload of a NaN that an arithmetic
+operation returns are the hardware's. Two hosts can then compute different bits from the same module, and a store, a
+reinterpretation or the hash of the memory makes the difference part of the match. So a module makes each such NaN
+canonical in its own code, after linking, as it carries its own fuel (section 11). The bytes a host runs are then the
+bytes of the module's digest: no host rewrites a module when it loads it, and the loader refuses a module that breaks
+the rule. The rule is `nan` of the game manifest, version 1, so a record that names the manifest names the rule.
+Every module the loader loads keeps it, the presentation module (section 17) included, whose frames are judged byte
+for byte.
+
+**What a module wraps.** These operations, and no others:
+
+- `f32.add`, `f32.sub`, `f32.mul`, `f32.div`, `f32.sqrt`, `f32.min`, `f32.max`, `f32.ceil`, `f32.floor`, `f32.trunc`,
+  `f32.nearest` and `f32.demote_f64`, whose result is an f32;
+- `f64.add`, `f64.sub`, `f64.mul`, `f64.div`, `f64.sqrt`, `f64.min`, `f64.max`, `f64.ceil`, `f64.floor`, `f64.trunc`,
+  `f64.nearest` and `f64.promote_f32`, whose result is an f64.
+
+`neg`, `abs` and `copysign` change only the sign bit (section 3.2), a conversion from an integer never makes a NaN, a
+comparison's result is an integer, and constants, loads, stores, `reinterpret`, locals, globals and `select` keep the
+bits they are given. None of them is wrapped, and a NaN a module writes as a constant, loads or stores keeps its bits.
+A module with no operation of the list keeps the rule as it is.
+
+**The wrap.** Each operation of the list is followed at once, with no instruction between, by these six instructions,
+with one local *L* of the operation's result type, the same local in all three places:
+
+| f32 result | f64 result | Encoding |
+| --- | --- | --- |
+| `local.tee` *L* | `local.tee` *L* | 0x22, *L* |
+| `f32.const` of the bits 0x7fc00000 | `f64.const` of the bits 0x7ff8000000000000 | 0x43 00 00 c0 7f; 0x44 00 00 00 00 00 00 f8 7f |
+| `local.get` *L* | `local.get` *L* | 0x20, *L* |
+| `local.get` *L* | `local.get` *L* | 0x20, *L* |
+| `f32.eq` | `f64.eq` | 0x5b; 0x61 |
+| `select` | `select` | 0x1b, the form without a type |
+
+A value equals itself unless it is a NaN, so `select` keeps every other result as the hardware computed it and puts
+the canonical NaN, positive with only the top bit of the payload set, in place of any NaN. *L* may be any local of
+that type, a parameter included. A `select` with a type (0x1c), another constant (a negative NaN, or another payload),
+a different local in any of the three places, or any instruction between leaves the operation unwrapped.
+
+**Every one.** Every operation of the list in every function the module defines is wrapped: in the start function, and
+in code that never runs (after an `unreachable`, a `return` or a `br`) as well.
+
+**Vector float operations** have no wrapped form, so a module has none: `f32x4` and `f64x2` `add`, `sub`, `mul`,
+`div`, `sqrt`, `min`, `max`, `ceil`, `floor`, `trunc` and `nearest`, `f32x4.demote_f64x2_zero`,
+`f64x2.promote_low_f32x4`, and the relaxed `relaxed_madd`, `relaxed_nmadd`, `relaxed_min` and `relaxed_max` of both
+shapes. The rule says nothing of other vector instructions.
+
+**The pass.** `tools/wasm_nan.py` is the reference pass, and the data kit carries it as a standalone script (standard
+library and `wasm-tools` only): `python3 wasm_nan.py module.wasm -o wrapped.wasm`, with `wasm-tools` found as the fuel
+pass finds it. It reads the text `wasm-tools print` writes, line by line, and was written against `wasm-tools` 1.262.0,
+`tools.wasm-tools` of the game manifest: a printer that lays the text out otherwise can make it misread a module. It adds one f32 local and one f64 local to each function that needs them, after the locals it has, so no
+index moves. It adds no function, loop or global, so a module burns the same fuel wrapped or not, and the fuel pass and
+this one give the same bytes in either order. It leaves an operation that is already wrapped as it is, so a second run
+changes nothing, and a module with nothing to wrap comes back byte for byte. It refuses a module with a vector float
+operation. `python3 wasm_nan.py module.wasm --check` prints a line for each operation that breaks the rule, in the
+loader's words (below), and exits 1 when there is one. The reference's `build` runs the pass on every game module before
+the fuel pass, and its `check` refuses a built module that breaks the rule. An implementation may run it or write its
+own pass from the rule above: the loader judges the module, never how the pass was made.
+
+**What the loader does.** Once a module compiles, and before its imports are linked and it is instantiated (so its
+start function has not run), the loader reads every function body it defines and refuses the module when an operation
+of the list is not wrapped or a vector float operation is there: class `nan_unwrapped`, naming the module (section
+5.2). The loader's words are `function <n>: <instruction> is not wrapped` or `function <n>: <instruction> is a vector
+float operation`, for the first such instruction, where *n* counts the module's functions with its imported ones first
+and *instruction* is the name above (`f32.add`). The core gate's `loader` group judges the class and the module
+(`docs/core-gate.md`, "loader and fuel"). The in-repo game's loader does not make the check: its engine canonicalises
+every NaN itself, so a module's results are the same there wrapped or not.
 
 ## 4. The manifest
 
@@ -303,6 +375,7 @@ manifest per run.
 | `tools` | the pinned tool versions: `clang`, `wasm-tools` (game manifest); `clang`, `rustc`, `wasmtime` (fixture manifest) | checks |
 | `build_flags` | compile flags for every game module | build |
 | `fuel` | `{"rule": text, "version": 1}`, the metering rule of section 11 | checks |
+| `nan` | `{"rule": text, "version": 1}`, the canonical-NaN rule of section 3.3 | checks |
 
 A number must be a non-negative integer. A number with a fraction or an exponent (`4096.5`, `4096.0`, `1e3`) is not
 valid JSON to the loader, so the whole manifest is refused as not valid JSON. A number above 2147483647 is refused too.
@@ -357,8 +430,8 @@ A module's embedded manifest counts towards its size, so a `size_budget` is at l
 3. The host defines every import of every group (sections 9 and 10). An import that is not defined
    by the time a module that needs it is loaded is an instantiation error (the loader can stub missing
    imports as traps; the game does not ask for that).
-4. For each module the game loads: check the interface majors (section 10); zero its window; compile it; link its
-   imports; instantiate it (this runs the start function); look up each name of `exports` as a
+4. For each module the game loads: check the interface majors (section 10); zero its window; compile it; check its
+   float operations (section 3.3; the in-repo game leaves this to its engine); link its imports; instantiate it (this runs the start function); look up each name of `exports` as a
    function export and fill free table entries (2.3); read each name of `data` as an i32 global
    export, whose value is the address of the data word (section 8).
    The game loads every manifest entry that is not `blocked`, in manifest order, and every `blocked` entry
@@ -393,6 +466,9 @@ them at start-up (section 13). When a manifest has more than one fault, the load
 - A window that reaches the block base, the scratch base, the load data base, the view base or the presentation memory base.
 - Two windows that overlap, or two table ranges that overlap.
 - A module not in the manifest, loaded twice, or loaded before the memory exists.
+- A module whose float operations break the rule of section 3.3: an operation of its list that is not wrapped, or a
+  vector float operation. The class is `nan_unwrapped`, and the check comes after the module compiles and before it
+  is instantiated.
 - A module that does not compile, or does not instantiate: an import the host did not define, an
   import whose type differs from the host's (the host's types are `i` for i32, `f` for f32 and `d` for f64),
   an import of the memory or table with a minimum above the real size or a maximum below it, or a trap in its
@@ -1438,6 +1514,7 @@ The values below are read from the files named; they are copied here for orienta
 | `presentation_memory` | `[354025472, 67108864]` (0x151a0000) | none |
 | `build_flags` | `-mno-nontrapping-fptoint` | none |
 | `fuel` | version 1 | none |
+| `nan` | version 1 | none |
 | `majors` | one per interface header, as `wasm/modules.json` records them; they move with the headers | none |
 | module `wind_meteors` | `data_base` 196608 (0x30000), `table_base` 48, `fuel_budget` 250, `size_budget` 13100 | |
 | the 14 subsystems | entry *i* (1 to 14, section 2.1): `data_base` 0x30000 + *i* * 0x8000, `table_base` 48 + *i* * 32 | |

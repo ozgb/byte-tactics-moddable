@@ -346,7 +346,7 @@ name that names a picture file (`file:entry:index`) refuses a file part of 260 b
 whose surface name is longer than 159 bytes is refused at the import that uses it (`import Sprite: the name is longer than
 159 bytes`).
 
-The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
+The fixtures are in `tests/presentation` (hand-written `.wat`, built with the canonical-NaN pass and the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls
 and the test asserts the sound, UI and command lines it writes and the frames it counts; `speed_out_of_range` asks `Speed` for 21, 0, -7 and 100000, and the test asserts that the UI log's `speed` records hold the speeds after the clamp to 1 to 20; each `send_*` fixture commits one fault
 of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three

@@ -27,16 +27,19 @@ repository. The tooling is in `tools/cleanroom/` and runs on the host, outside t
 tools/cleanroom/build-image.sh build/scratch/cleanroom-image
 ```
 
-`Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.99.1 (the version of this repository's CI and of btm's),
+`Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.100.1 (the version of this repository's CI and of btm's),
 wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8 and Claude Code 2.1.311 (npm).
 Rust comes from the official standalone tarballs of `static.rust-lang.org`, each checked against the sha256 that site publishes
-beside it: `rust-1.99.1-x86_64-unknown-linux-musl.tar.gz` (installed to `/usr/local` with its `rustc`, `cargo`, `rustfmt`
+beside it: `rust-1.100.1-x86_64-unknown-linux-musl.tar.gz` (installed to `/usr/local` with its `rustc`, `cargo`, `rustfmt`
 and `clippy` components and the musl `rust-std`, so a session runs `cargo fmt` and `cargo clippy` itself) and
-`rust-std-1.99.1-wasm32-unknown-unknown.tar.gz` (the only wasm target btm builds); `gcc` and `musl-dev` from Alpine are the
+`rust-std-1.100.1-wasm32-unknown-unknown.tar.gz` (the only wasm target btm builds); `gcc` and `musl-dev` from Alpine are the
 linker for host builds, and `scudo-malloc` is the `libscudo.so` that `wasm-ld` loads. There is no `rustup`. `build-image.sh` prints the versions of `rustc`, `cargo`, `cargo fmt`,
-`cargo clippy`, `wasm-ld`, `wasm-tools` and `claude`, and fails unless `rustc` is 1.99.1.
-`wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`, with `lld22-libs` and `llvm22-libs`
-installed beside it; each apk is checked against its sha256, since edge drops old revisions.
+`cargo clippy`, `wasm-ld`, `wasm-tools` and `claude`, and fails unless `rustc` is 1.100.1.
+`wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`. Its libraries come from edge too:
+`lld22-libs`, `llvm22-libs` and the `libxml2` 2.15 that `llvm22-libs` needs (`libxml2.so.16`). Their `usr/lib` is unpacked
+into `/usr/lib` by `tar` rather than installed with `apk add`, because edge's `libxml2` package conflicts with the 3.22
+`libxml2` that `libxkbcommon` and Mesa's `llvm20-libs` need; the dependencies they share with 3.22 (`libffi`, `libgcc`, `libstdc++`, `zlib`,
+`zstd-libs`) come from 3.22 by `apk add`. Each edge apk is checked against its sha256, since edge drops old revisions.
 The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),
 `xvfb` with `xvfb-run` and `xauth` (a virtual X server) and `xdotool` (to send it keys and mouse events), `mesa-vulkan-swrast` (the lavapipe Vulkan driver), `mesa-dri-gallium`
 with `mesa-egl` and `mesa-gl` (llvmpipe for the GL path of `wgpu`), `vulkan-loader`, `vulkan-tools` (`vulkaninfo`, to see

@@ -194,17 +194,17 @@ cargo rustc --release --locked --target wasm32-unknown-unknown -- \
   -C link-arg=--no-stack-first -C link-arg=--no-entry -C link-arg=-zstack-size=N
 ```
 
-A rustc build meets the rules of this section as follows (checked with rustc 1.99.1, the version
+A rustc build meets the rules of this section as follows (checked with rustc 1.100.1, the version
 `tools.rustc` of the fixture manifest pins; `cargo rustc ... -- --print link-args` prints the link line of any
 other version, which is the thing to read):
 
 | What rustc does | Who depends on the rule | What a build does |
 | --- | --- | --- |
 | passes `--stack-first` before the `-C link-arg` options | the checks (the stack inside the window); not the loader | nothing else: the last of the two options wins, and the `-C link-arg` options come after rustc's own, so `--no-stack-first` takes effect (and `-zstack-size=N` wins over rustc's `-z stack-size=1048576` the same way) |
-| passes `--allow-undefined` (a rustc that does; 1.99.1 does not) | nobody: a convention (see above) | may leave it; an undefined function shows up as an `env` import that `imports` refuses. The rule stays, for the clearer message |
-| exports `__heap_base` and `__data_end` (a rustc that does; 1.99.1 does not) | the checks: the exports must equal the entry's `exports` plus `data` plus the two fuel functions, exactly (section 9.1). The loader ignores extra exports | must not export them. lld has no option that takes back an `--export`, so a build whose rustc adds them filters those two arguments out of the link line with a linker wrapper (`-C linker=`) and calls the real linker with the rest |
+| passes `--allow-undefined` (a rustc that does; 1.100.1 does not) | nobody: a convention (see above) | may leave it; an undefined function shows up as an `env` import that `imports` refuses. The rule stays, for the clearer message |
+| exports `__heap_base` and `__data_end` (a rustc that does; 1.100.1 does not) | the checks: the exports must equal the entry's `exports` plus `data` plus the two fuel functions, exactly (section 9.1). The loader ignores extra exports | must not export them. lld has no option that takes back an `--export`, so a build whose rustc adds them filters those two arguments out of the link line with a linker wrapper (`-C linker=`) and calls the real linker with the rest |
 
-The unmodified commands above link the fixture with rustc 1.99.1 with no wrapper, and the fixture's `check` passes.
+The unmodified commands above link the fixture with rustc 1.100.1 with no wrapper, and the fixture's `check` passes.
 
 The crate is `no_std`, of crate type `cdylib`, with `panic = "abort"` in the release profile and a
 `#[panic_handler]`. The reference uses stable rustc; stable rustc cannot emit a dynamic-linking side

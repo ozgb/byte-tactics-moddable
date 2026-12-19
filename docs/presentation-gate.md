@@ -44,8 +44,9 @@ What a presentation is **judged on** is the comparison below, per scope, with th
   it: after the line `bt-item-scopes 1`, one line for each listed frame, the frame's number and then the indices from 0,
   among the frame's item lines, of its `interface` items. An item inside the battle view that is one of them is replayed
   as `interface`. A `clear` item clears and records its own area, which is the whole of the target that the native run drew it on:
-  the host's `screen` has the scenario's size from the first frame, while a run at another size than 640 by 480 draws its loading
-  screen on a `screen` of 640 by 480. An interface record of the feeder's `commands.txt` whose kind is no
+  a native run at another size than 640 by 480 draws its loading screen on a `screen` of 640 by 480 and takes the scenario's size
+  as its match starts, while the host of a module makes its `screen` with the scenario's size at the first frame, unless the module made one in `Load`
+  (`TargetCreate` of `screen`, below). An interface record of the feeder's `commands.txt` whose kind is no
   `PresentationCommandKind` (an event the core published for a chat line the presentation ran through `Console`) goes to the
   host's `commands.txt` as it is; every other one goes through `Send` and its refusals. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
   say `equal` in every scope, and it must say `differs` for the three faults below.
@@ -330,7 +331,9 @@ frame, if an item of the frame drew on the first or read it before it was freed 
 frame on it leaves its name free, and no name stays taken into the next frame: a surface made after `FrameEnd` has the plain name again.
 `Target`, `TargetFree`, `Copy`, the source of `Blit` and the `target:` pictures of a name mean the newest live surface of that name, as the
 dialogs of the game nest, so a module frees the second before the first, and a name freed this frame means no surface (`Target` of it is
-refused). `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in `#n` is taken as given, and
+refused). `screen` is the frame's own surface: `TargetCreate` of it never shrinks it. A request that is bigger on neither axis does nothing; a request bigger
+on at least one axis takes the larger of each axis and clears the surface. It is legal in `Load`, outside a frame, where no `screen` exists yet; the host makes
+one at the first frame with the scenario's size when the module made none. The `clear` item takes the size `screen` has at that moment, whatever the clip. A live host sets the size exactly instead. A name that already ends in `#n` is taken as given, and
 makes the lower ones if the host has none.
 
 `Send` refuses in this order, and the first fault is the one reported: a pointer outside the module's memory

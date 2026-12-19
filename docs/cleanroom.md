@@ -35,8 +35,11 @@ and `clippy` components and the musl `rust-std`, so a session runs `cargo fmt` a
 `rust-std-1.100.1-wasm32-unknown-unknown.tar.gz` (the only wasm target btm builds); `gcc` and `musl-dev` from Alpine are the
 linker for host builds, and `scudo-malloc` is the `libscudo.so` that `wasm-ld` loads. There is no `rustup`. `build-image.sh` prints the versions of `rustc`, `cargo`, `cargo fmt`,
 `cargo clippy`, `wasm-ld`, `wasm-tools` and `claude`, and fails unless `rustc` is 1.100.1.
-`wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`, with `lld22-libs` and `llvm22-libs`
-installed beside it; each apk is checked against its sha256, since edge drops old revisions.
+`wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`. Its libraries come from edge too:
+`lld22-libs`, `llvm22-libs` and the `libxml2` 2.15 that `llvm22-libs` needs (`libxml2.so.16`). Their `usr/lib` is unpacked
+into `/usr/lib` by `tar` rather than installed with `apk add`, because edge's `libxml2` package conflicts with the 3.22
+`libxml2` that `libxkbcommon` needs; the dependencies they share with 3.22 (`libffi`, `libgcc`, `libstdc++`, `zlib`,
+`zstd-libs`) come from 3.22 by `apk add`. Each edge apk is checked against its sha256, since edge drops old revisions.
 The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),
 `xvfb` with `xvfb-run` and `xauth` (a virtual X server) and `xdotool` (to send it keys and mouse events), `mesa-vulkan-swrast` (the lavapipe Vulkan driver), `mesa-dri-gallium`
 with `mesa-egl` and `mesa-gl` (llvmpipe for the GL path of `wgpu`), `vulkan-loader`, `vulkan-tools` (`vulkaninfo`, to see

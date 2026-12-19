@@ -804,6 +804,15 @@ const char* PhCommandSend(const void* event, unsigned size)
     return NULL;
 }
 
+static const char* FeedCommand(const void* event, unsigned size)
+{
+    if (size >= sizeof(int) && PayloadSize(*(const int*)event) < 0) {
+        s_sinks->Command(s_frameTick + 1, event, size);
+        return NULL;
+    }
+    return PhCommandSend(event, size);
+}
+
 struct FeedLines {
     FILE* display;
     FILE* sound;
@@ -999,7 +1008,7 @@ static const char* FeedCommands(FeedLines* f, unsigned tick)
             char pair[3] = { p[i * 2], p[i * 2 + 1], '\0' };
             event[i] = (unsigned char)strtoul(pair, NULL, 16);
         }
-        const char* error = PhCommandSend(event, length / 2);
+        const char* error = FeedCommand(event, length / 2);
         if (error != NULL)
             return error;
     }

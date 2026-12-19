@@ -1464,6 +1464,18 @@ void DdClear(int colour)
         FillSurface(&s, colour);
 }
 
+static void ClearArea(int x1, int y1, int colour)
+{
+    Surface s;
+    if (!CurrentSurface(&s))
+        return;
+    if (x1 < s.width)
+        s.width = x1;
+    if (y1 < s.height)
+        s.height = y1;
+    FillSurface(&s, colour);
+}
+
 static void AreaRect(Rect* area, int x0, int y0, int x1, int y1)
 {
     area->left = x0;
@@ -1782,7 +1794,7 @@ static void DrawItem(char** w, int n)
             ReplayFail("a pixels item whose picture does not fit its area: ", w[6]);
         DdPixels(x0, y0, w[6]);
     } else if (strcmp(kind, "clear") == 0 && n >= 7) {
-        DdClear(atoi(w[6]));
+        ClearArea(x1, y1, atoi(w[6]));
     } else if (strcmp(kind, "fill") == 0 && n >= 7) {
         DdFill(x0, y0, x1, y1, atoi(w[6]));
     } else if (strcmp(kind, "fade") == 0 && n >= 7) {

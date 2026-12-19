@@ -68,6 +68,17 @@ Then post one review: the verdict line for the current head SHA, the findings, a
 
 **Clean-room pull requests on ozgb/btm** (a spec and the implementation written from it) merge without the human, on the conditions of the `spec-writer` skill's "Hand over": the oracle verdict on the implementer's head is `equal`, the last sandboxed review round was clean (no `bug` or `risk`), or its remaining findings are filed as vectors, and every finding of every round is fixed or answered on that head, phase 2's `approve` is on the spec's head, every session ran in the VM, and each `check-log.txt` either ends `check-log: pass` or fails only on refused requests (every request line it prints has `"status": 403`, or 400 for a malformed request line, and it prints no `tunnels refused for a server name that is not the target` line, since an SNI mismatch on an allowed host is an evasion attempt and still blocks the merge), and the spec writer's hand-over lists each refused request; a refusal that looks like a try for this repository or its source (a host or path naming `byte-tactics`, or a kit outside `/srv`) goes to the human, the hand-over reports the exit status 0 of the crate's `build.sh` on that head when it has one, and the implementer's pull request is source only with CI green. For a presentation part (#1287 to #1290), a verdict or a gate run over every stored recording that you post yourself carries its progress line on the part's issue (`docs/presentation-gate.md`, "Reporting progress"). Merge the spec's first. Check these from the spec writer's hand-over comment, the session logs and the pull requests' files; don't review the implementer's code or comment on it, since you have read this repository's source.
 
+**Oracle kit requests on ozgb/btm.** A btm pull request asks for the kit with a label (btm's `AGENTS.md`): `oracle-kit-check-requested` (judge its result against the kit) or `oracle-kit-change-requested` (the kit itself must change). The lead acts on both (`.claude/skills/lead/SKILL.md`, step 2) and answers each head with a comment on the pull request that starts `Lead: Oracle kit` and names the head's SHA. Watch for them on every cycle:
+
+```sh
+gh pr -R ozgb/btm list --label oracle-kit-check-requested --json number,headRefOid
+gh pr -R ozgb/btm list --label oracle-kit-change-requested --json number,headRefOid
+gh pr -R ozgb/btm view <PR> --json headRefOid,comments \
+  --jq '.headRefOid as $h | [.comments[].body | select(startswith("Lead: Oracle kit") and contains($h))] | length'   # 0: no answer on this head
+```
+
+Hand each one with no answer on its current head to one lead (`lead` when only one runs), once per head: `V XADD bt:to-lead '*' from maintainer to <name> type note ref 'btm#N' body 'Maintainer: oracle kit check requested on <head SHA>'` (`change`, or `check and change`, as the labels say). The label stays after the answer and needs nothing more. A kit check is not a review: a clean-room pull request still merges only on the conditions above.
+
 ### 2. Reconcile after a merge
 
 For each issue closed by a pull request you merged:

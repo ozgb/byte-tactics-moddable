@@ -30,7 +30,7 @@ highest one reachable from it, and no file under `reference/` other than a `.md`
 | `docs/scenario-format.md` | the scenario format, the test-mode run and its outputs | itself |
 | `docs/module-abi.md` | the module ABI | itself |
 | `wasm/modules.json` | the module manifest of the game: the loader's numbers, the signatures and each module's entry | `docs/module-abi.md`, section 4 |
-| `tools/wasm_nan.py` | the canonical-NaN pass: wraps a finished module's float operations by the rule of ABI 3.3, and checks a module against it, standard library and `wasm-tools` only | `docs/module-abi.md`, section 3.3 |
+| `tools/wasm_nan.py` | the canonical-NaN pass: wraps a finished module's float operations by the rule of ABI 3.3, and checks a module against it, standard library and `wasm-tools` only (it reads the text `wasm-tools print` lays out, written against 1.262.0, the manifest's `tools.wasm-tools`) | `docs/module-abi.md`, section 3.3 |
 | `tools/wasm_fuel.py` | the fuel pass: meters a finished module by the rule of ABI 11, standard library and `wasm-tools` only | `docs/module-abi.md`, section 11 |
 | `tests/replay/` | the stored per-module replay recordings; the gate judges every one below a subsystem's directory, `long/` included | `docs/replay-format.md`, `docs/module-abi.md` section 15 |
 | `data/replay_schema.json` | the annotations and the fields, objects and slots the recordings name, without the fields that name the source or serve only the replayer's checks, and without the services and callbacks no recording of the kit calls | `docs/replay-format.md`, "The schema and its annotations" |

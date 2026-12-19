@@ -330,7 +330,8 @@ shapes. The rule says nothing of other vector instructions.
 
 **The pass.** `tools/wasm_nan.py` is the reference pass, and the data kit carries it as a standalone script (standard
 library and `wasm-tools` only): `python3 wasm_nan.py module.wasm -o wrapped.wasm`, with `wasm-tools` found as the fuel
-pass finds it. It adds one f32 local and one f64 local to each function that needs them, after the locals it has, so no
+pass finds it. It reads the text `wasm-tools print` writes, line by line, and was written against `wasm-tools` 1.262.0,
+`tools.wasm-tools` of the game manifest: a printer that lays the text out otherwise can make it misread a module. It adds one f32 local and one f64 local to each function that needs them, after the locals it has, so no
 index moves. It adds no function, loop or global, so a module burns the same fuel wrapped or not, and the fuel pass and
 this one give the same bytes in either order. It leaves an operation that is already wrapped as it is, so a second run
 changes nothing, and a module with nothing to wrap comes back byte for byte. It refuses a module with a vector float

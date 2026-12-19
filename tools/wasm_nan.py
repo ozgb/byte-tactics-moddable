@@ -3,7 +3,10 @@
     python3 wasm_nan.py module.wasm -o wrapped.wasm [--wasm-tools PATH]
     python3 wasm_nan.py wrapped.wasm --check
 
-The pass uses only the standard library and wasm-tools, found at --wasm-tools, in $WASM_TOOLS or on PATH.
+The pass uses only the standard library and wasm-tools, found at --wasm-tools, in $WASM_TOOLS or on PATH. It reads the text
+`wasm-tools print` writes, line by line: each function's header on one line indented by two spaces, its `(local ...)` lines
+indented by four, one instruction a line. It was written against wasm-tools 1.262.0, the version tools.wasm-tools of the
+module manifest pins; a printer that lays the text out otherwise can make it misread a module.
 
 The rule (version 1, the "nan" entry of the module manifest):
 

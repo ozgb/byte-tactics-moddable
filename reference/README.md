@@ -794,6 +794,12 @@ request that regenerates the stored reference data: `reference/` traces, sounds,
 saves, display logs, presentation recordings or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
 produced for every scenario anyway. The body says which tier it ran.
 
+No pull request's CI and neither `--check` plays `tools/presentationgate.py --check --native`: only the nightly run below
+does. A pull request that adds a scenario with a presentation recording, or changes a recording, the harness's screen size
+or the presentation host, therefore also runs `uv run tools/presentationgate.py --check --native --exe build/modern/TotalA.exe
+--game-dir ~/.ta <scenario>...` on those scenarios and reports it (#1861: the four `screen-*` scenarios and
+`ui-console-unit-at-cursor` merged without it and failed the next nightly run).
+
 The play-tests (`tools/playtest.py` smoke, full, mp and music) are not part of a pull request's gate.
 They run with the full `--check` on `moddable`, below.
 

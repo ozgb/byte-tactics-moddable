@@ -201,6 +201,18 @@ class Comparison(unittest.TestCase):
         assert diff is not None
         self.assertEqual((diff.frame, diff.tick, diff.item), (None, None, "frame"))
 
+    def test_commands_left_out_kind(self) -> None:
+        records = {gate.COMMANDS_FILE: "bt-commands 3\n27 interface - 1 ORDERS_CANCEL 280100000000000007000000\nend 40\n"}
+        empty = gate.Stored(self.scopes(), "bt-sound 1\n", "bt-ui 2\n", "bt-interface 1\n", None)
+        self.assertIsNotNone(gate.commands_difference(empty, records, []))
+        left = gate.Stored(self.scopes(), "bt-sound 1\n", "bt-ui 2\n", "bt-interface 1\n", None,
+                           commands_left_out=("ORDERS_CANCEL", "why (#1)"))
+        self.assertIsNone(gate.commands_difference(left, records, []))
+        decoded, note = gate.leave_out_commands(left, gate.decode_commands(records[gate.COMMANDS_FILE]))
+        self.assertEqual((decoded, note), ("bt-interface 1\n", "1 ORDERS_CANCEL command(s) left out: why (#1)"))
+        other = gate.Stored(self.scopes(), "", "", "", None, commands_left_out=("UNITS_CREATE", "why (#1)"))
+        self.assertIsNotNone(gate.commands_difference(other, records, []))
+
     def test_display_digest(self) -> None:
         a = displaylog.digest_text(SYNTHETIC)
         self.assertIsNone(gate.compare_display(a, a))

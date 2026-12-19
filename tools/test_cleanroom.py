@@ -733,6 +733,8 @@ class NanolatheMountTests(unittest.TestCase):
                 mock.patch.object(ln, "check_host_build"),
                 mock.patch.object(ln, "wait_for", return_value=True),
                 mock.patch.object(ln, "drop_network"),
+                mock.patch.object(ln.broker, "GATE_LOCK", base / "sandbox-gate.lock"),
+                mock.patch.object(ln.broker, "machines_up", lambda: [f"cr-{os.getpid()}"]),
                 mock.patch.object(ln, "prepare_guest", return_value=subprocess.CompletedProcess([], 0)),
                 mock.patch.object(ln, "run_canary", return_value=0),
                 mock.patch.object(ln, "remove_canary", return_value=0),
@@ -1776,6 +1778,95 @@ class MachineCountTests(unittest.TestCase):
         ticks = iter(range(100))
         self.assertFalse(bk.wait_until_up(Running(), lambda: ["core-99-ab"], 3, sleep=lambda s: None, clock=lambda: next(ticks)))
         self.assertTrue(bk.wait_until_up(Running(), lambda: ["core-9-ab"], float("inf"), sleep=lambda s: None))
+
+
+class SessionStartLockTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.lock = Path(self.tmp.name) / "locks" / "sandbox-gate.lock"
+        self.lock.parent.mkdir()
+        self.calls = []
+        self.started = False
+
+    def lock_is_free(self):
+        fd = os.open(self.lock, os.O_RDONLY | os.O_CREAT)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            return False
+        finally:
+            os.close(fd)
+
+    def runner(self, create_code=0, start_code=0):
+        def run(argv, **kw):
+            verb = "create" if "create" in argv else argv[2]
+            self.calls.append((verb, not self.lock_is_free()))
+            code = create_code if verb == "create" else start_code
+            if verb == "start" and not code:
+                self.started = True
+            return subprocess.CompletedProcess(argv, code, "", "")
+        return run
+
+    def own_machine(self):
+        return [{"name": "cr-42", "state": "running"}] if self.started else []
+
+    def start(self, listings, runner=None, on_created=lambda: None, **kw):
+        fake = FakeMachineList(listings, self.lock, self.own_machine)
+        out = io.StringIO()
+        ln.start_machine("cr-42", ["smolvm", "machine", "create", "--name", "cr-42"], on_created, lock=self.lock,
+                         machines=lambda: bk.machines_up(runner=fake), runner=runner or self.runner(),
+                         network_off=lambda name: self.calls.append(("no-net", not self.lock_is_free())), poll=0,
+                         sleep=lambda s: None, out=out, **kw)
+        return fake, out.getvalue()
+
+    def test_a_session_waits_while_a_core_gate_runs_and_holds_the_lock_until_its_machine_is_up(self):
+        gate = [{"name": "core-77-aa", "state": "running"}, {"name": "cr-9", "state": "stopped"}]
+        done = [{"name": "core-77-aa", "state": "stopped"}, {"name": "cr-9", "state": "stopped"}]
+        created = []
+        fake, out = self.start([gate, gate, done], on_created=lambda: created.append(not self.lock_is_free()))
+        self.assertEqual([verb for verb, _ in self.calls], ["create", "no-net", "start"])
+        self.assertTrue(all(held for _, held in self.calls))
+        self.assertEqual(created, [True])
+        self.assertEqual(fake.calls, 4)
+        self.assertTrue(all(fake.held))
+        self.assertTrue(self.lock_is_free())
+        self.assertEqual(out.count("launch: waits: 1 machines run (core-77-aa)"), 1)
+        self.assertIn("launch: starts cr-42 beside 0 machines running", out)
+
+    def test_other_machines_do_not_hold_a_session_back(self):
+        fake, out = self.start([[{"name": "cr-9", "state": "running"}, {"name": "core-1-ab", "state": "stopped"}]])
+        self.assertEqual(fake.calls, 2)
+        self.assertNotIn("waits", out)
+        self.assertIn("launch: starts cr-42 beside 1 machines running", out)
+
+    def test_an_unreadable_machine_list_refuses_before_any_machine_exists(self):
+        with self.assertRaises(ln.Refusal) as err:
+            ln.start_machine("cr-42", ["create"], lock=self.lock, machines=lambda: None, runner=self.runner(),
+                             network_off=lambda name: None, sleep=lambda s: None, out=io.StringIO())
+        self.assertEqual(str(err.exception), bk.NO_MACHINE_LIST)
+        self.assertEqual(self.calls, [])
+        self.assertTrue(self.lock_is_free())
+
+    def test_a_failed_create_or_start_releases_the_lock(self):
+        created = []
+        with self.assertRaisesRegex(RuntimeError, "create failed"):
+            self.start([[]], runner=self.runner(create_code=1), on_created=lambda: created.append(1))
+        self.assertEqual(created, [])
+        self.assertTrue(self.lock_is_free())
+        with self.assertRaisesRegex(RuntimeError, "start failed"):
+            self.start([[]], runner=self.runner(start_code=1), on_created=lambda: created.append(1))
+        self.assertEqual(created, [1])
+        self.assertTrue(self.lock_is_free())
+
+    def test_a_machine_never_listed_fails_at_the_deadline(self):
+        ticks = iter(range(100))
+        with self.assertRaisesRegex(RuntimeError, "cr-42 is not listed as running 3s after its start"):
+            ln.start_machine("cr-42", ["create"], lock=self.lock, machines=lambda: ["cr-9"], runner=self.runner(),
+                             network_off=lambda name: None, sleep=lambda s: None, clock=lambda: next(ticks), timeout=3,
+                             out=io.StringIO())
+        self.assertTrue(self.lock_is_free())
 
 
 class FakeSmolvm:

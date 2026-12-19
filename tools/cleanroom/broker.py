@@ -815,14 +815,24 @@ def machines_up(smolvm=SMOLVM, runner=subprocess.run):
 
 
 @contextlib.contextmanager
-def machine_slot(session, request_id, lock=GATE_LOCK, machines=machines_up, poll=MACHINE_POLL, sleep=time.sleep):
-    """Hold an exclusive flock on `lock` and wait while MAX_MACHINES or more machines run; yield the names of those that
-    run, or None when the list cannot be read. The lock is released when the block ends."""
+def flocked(lock=GATE_LOCK):
+    """Hold an exclusive flock on `lock` (the lock `flock -x` takes) for the block."""
     lock = Path(lock)
     lock.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(lock, os.O_RDONLY | os.O_CREAT | os.O_NOCTTY, 0o644)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+
+
+@contextlib.contextmanager
+def machine_slot(session, request_id, lock=GATE_LOCK, machines=machines_up, poll=MACHINE_POLL, sleep=time.sleep):
+    """Hold an exclusive flock on `lock` and wait while MAX_MACHINES or more machines run; yield the names of those that
+    run, or None when the list cannot be read. The lock is released when the block ends."""
+    with flocked(lock):
         waited = False
         while True:
             names = machines()
@@ -836,9 +846,6 @@ def machine_slot(session, request_id, lock=GATE_LOCK, machines=machines_up, poll
         if waited and names is not None:
             log(session, f"gate request {request_id} stops waiting: {len(names)} machines run")
         yield names
-    finally:
-        fcntl.flock(fd, fcntl.LOCK_UN)
-        os.close(fd)
 
 
 def wait_until_up(proc, machines, deadline, poll=MACHINE_POLL, sleep=time.sleep, clock=time.monotonic):

@@ -165,6 +165,7 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | Control groups: Ctrl+digit makes, Alt+digit recalls | ui-groups, ui-scroll-groups |
 | Control groups after `+switchalt`: a plain digit recalls, Alt+digit opens a build page | ui-groups-switchalt |
 | A right click with the chat line, the pause or the options menu open closes none of them | ui-chat-right-click |
+| The chat line, the tab menu and the share dialog at 1024 by 768: each drawn at the bottom of the screen, closed by Escape, Escape and Cancel | screen-chat-1024 |
 | A factory in a control group: the unit it builds joins | ui-scroll-groups |
 | Build menu of a factory: +1, +5 with Shift, -1, -5 | ui-build-menu, ui-scroll-groups |
 | Build menu of a builder: sites placed, with Shift | ui-build-place |
@@ -391,6 +392,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | quad-lava-highground | Lava Highground | 4 | 5400 | Four Arm players on Lava Highground, random start positions, three minutes |
 | quad-two-continents | Two Continents | 4 | 6000 | Four players on Two Continents in teams of players 0 and 3 against 1 and 2, random start positions, 100 metal and energy |
 | save-camera | The Pass | 2 | 120 | A minimap drag of the camera, then a save at tick 100 |
+| screen-chat-1024 | The Pass | 3 | 60 | At 1024 by 768, game type 3 with a remote ally: Enter opens the chat line, Tab the tab menu and `h` the share dialog, each drawn from the bottom of the larger screen (a layer whose file gives a negative `ypos` is placed by the screen's height when it opens), and Escape, Escape and Cancel close them, in frames |
 | screen-hover-1600 | The Pass | 2 | 100 | At 1600 by 1200 (`screen 1600 1200`), the mouse rests on an Arm unit of the player, a Core unit of the other player and an Arm plant half built, each standing still, so the status bar's name, bars and team colour square are drawn at the bottom of the larger screen |
 | screen-options-1024 | The Pass | 2 | 12 | At 1024 by 768, the in-game options panel opened and paged through (first, sound, music and visual pages) and cancelled, in one tick, since the game stops while the panel is open |
 | screen-options-1600 | The Pass | 2 | 12 | At 1600 by 1200, the in-game options panel opened and paged through (first, sound, music and visual pages) and cancelled, in one tick: the light bar's flip covers the panel's rows, which stay 128 to 480 at every screen size |
@@ -564,6 +566,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
+| screen-chat-1024 | left out | has `input` lines: it needs the presentation |
 | screen-hover-1600 | left out | has `input` lines: it needs the presentation |
 | screen-options-1024 | left out | has `input` lines: it needs the presentation |
 | screen-options-1600 | left out | has `input` lines: it needs the presentation |
@@ -927,7 +930,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 407,151 that the suite's 169 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 407,211 that the suite's 170 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

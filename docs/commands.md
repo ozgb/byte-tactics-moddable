@@ -624,6 +624,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
+| screen-chat-1024 | left out | has `input` lines: it needs the presentation |
 | screen-hover-1600 | left out | has `input` lines: it needs the presentation |
 | screen-options-1024 | left out | has `input` lines: it needs the presentation |
 | screen-options-1600 | left out | has `input` lines: it needs the presentation |

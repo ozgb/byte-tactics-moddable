@@ -84,6 +84,17 @@
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "df5714be6733962f20b3eebce4086dca1d191115627170fe7b467c6e4b774d50"]],
    ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "cfca9a3e59c4c466effa8b505ca8bab121f4dcf6f7f95d0d19f8f84bab531ea8"]]
   ]},
+ {"name": "screen-chat-1024",
+  "calls": [
+   ["draw", "raster/screen-chat-1024.txt", "15", "1024", "768"],
+   ["draw", "raster/screen-chat-1024.txt", "30", "1024", "768"],
+   ["draw", "raster/screen-chat-1024.txt", "45", "1024", "768"]
+  ],
+  "results": [
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "054bf8551ba40b4fa2fe697a84ca6739e33e837f4752497393dec1d2efccee93"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "103fff8be478cf27a026e3fd73f80f9ec7b5fe974980b600fcedaf91efb60c04"]],
+   ["draw", ["cda95c32d22297103ac0e375602a2480a9530fe7f7315c9d270aab3abd7367fa", "d5cd7108357a28300532678725ae6201e1a88988493e9bea63067db4fbd0ba9c"]]
+  ]},
  {"name": "screen-hover-1600",
   "calls": [
    ["draw", "raster/screen-hover-1600.txt", "30", "1600", "1200"],

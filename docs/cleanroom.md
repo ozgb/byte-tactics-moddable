@@ -38,7 +38,7 @@ linker for host builds, and `scudo-malloc` is the `libscudo.so` that `wasm-ld` l
 `wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`. Its libraries come from edge too:
 `lld22-libs`, `llvm22-libs` and the `libxml2` 2.15 that `llvm22-libs` needs (`libxml2.so.16`). Their `usr/lib` is unpacked
 into `/usr/lib` by `tar` rather than installed with `apk add`, because edge's `libxml2` package conflicts with the 3.22
-`libxml2` that `libxkbcommon` needs; the dependencies they share with 3.22 (`libffi`, `libgcc`, `libstdc++`, `zlib`,
+`libxml2` that `libxkbcommon` and Mesa's `llvm20-libs` need; the dependencies they share with 3.22 (`libffi`, `libgcc`, `libstdc++`, `zlib`,
 `zstd-libs`) come from 3.22 by `apk add`. Each edge apk is checked against its sha256, since edge drops old revisions.
 The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),
 `xvfb` with `xvfb-run` and `xauth` (a virtual X server) and `xdotool` (to send it keys and mouse events), `mesa-vulkan-swrast` (the lavapipe Vulkan driver), `mesa-dri-gallium`

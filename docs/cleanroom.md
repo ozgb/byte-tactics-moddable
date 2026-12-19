@@ -27,14 +27,14 @@ repository. The tooling is in `tools/cleanroom/` and runs on the host, outside t
 tools/cleanroom/build-image.sh build/scratch/cleanroom-image
 ```
 
-`Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.99.1 (the version of this repository's CI and of btm's),
+`Smolfile` pins the base (`alpine:3.22` by its index digest), Rust 1.100.1 (the version of this repository's CI and of btm's),
 wasm-tools 1.262.0 (a release tarball checked against its sha256), `wasm-ld` 22.1.8 and Claude Code 2.1.311 (npm).
 Rust comes from the official standalone tarballs of `static.rust-lang.org`, each checked against the sha256 that site publishes
-beside it: `rust-1.99.1-x86_64-unknown-linux-musl.tar.gz` (installed to `/usr/local` with its `rustc`, `cargo`, `rustfmt`
+beside it: `rust-1.100.1-x86_64-unknown-linux-musl.tar.gz` (installed to `/usr/local` with its `rustc`, `cargo`, `rustfmt`
 and `clippy` components and the musl `rust-std`, so a session runs `cargo fmt` and `cargo clippy` itself) and
-`rust-std-1.99.1-wasm32-unknown-unknown.tar.gz` (the only wasm target btm builds); `gcc` and `musl-dev` from Alpine are the
+`rust-std-1.100.1-wasm32-unknown-unknown.tar.gz` (the only wasm target btm builds); `gcc` and `musl-dev` from Alpine are the
 linker for host builds, and `scudo-malloc` is the `libscudo.so` that `wasm-ld` loads. There is no `rustup`. `build-image.sh` prints the versions of `rustc`, `cargo`, `cargo fmt`,
-`cargo clippy`, `wasm-ld`, `wasm-tools` and `claude`, and fails unless `rustc` is 1.99.1.
+`cargo clippy`, `wasm-ld`, `wasm-tools` and `claude`, and fails unless `rustc` is 1.100.1.
 `wasm-ld` is `lld` from Alpine edge's `lld22` apk, linked as `/usr/local/bin/wasm-ld`, with `lld22-libs` and `llvm22-libs`
 installed beside it; each apk is checked against its sha256, since edge drops old revisions.
 The windowed host's build and smoke check (#1678) need `alsa-lib-dev` with `pkgconf` (the library `cpal` links),

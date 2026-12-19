@@ -1,5 +1,5 @@
 {
-  "tools": {"clang": "22.1.8", "rustc": "1.99.1", "wasmtime": "50.0.1"},
+  "tools": {"clang": "22.1.8", "rustc": "1.100.1", "wasmtime": "50.0.1"},
   "memory_pages": 4,
   "table_size": 64,
   "stack_size": 4096,

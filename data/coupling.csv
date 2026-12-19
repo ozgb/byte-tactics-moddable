@@ -2360,7 +2360,7 @@ harness,presentation,call,EraseFrameDithered,1
 harness,presentation,call,FadeRectangle,1
 harness,presentation,call,FillPolygon,2
 harness,presentation,call,FillRectangle,1
-harness,presentation,call,FillSurface,1
+harness,presentation,call,FillSurface,2
 harness,presentation,call,GetDisplay,4
 harness,presentation,call,GetGafFrame,1
 harness,presentation,call,GetGafSequenceFrame,1

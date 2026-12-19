@@ -211,7 +211,7 @@ class Wrap(unittest.TestCase):
     def test_a_wrap_by_hand_is_accepted_only_in_its_one_form(self):
         tools = wasm_tools()
         self.assertEqual(wn.check(assemble(wrapped_by_hand()), tools), [])
-        for broken in (wrapped_by_hand(constant="-nan"), wrapped_by_hand(constant="nan:0x400001"),
+        for broken in (wrapped_by_hand(constant="-nan"), wrapped_by_hand(constant="nan:0x1"),
                        wrapped_by_hand(select="select (result f32)"), wrapped_by_hand(between="nop"),
                        wrapped_by_hand(second="3")):
             self.assertEqual(wn.check(assemble(broken), tools), ["function 0: f32.add is not wrapped"])

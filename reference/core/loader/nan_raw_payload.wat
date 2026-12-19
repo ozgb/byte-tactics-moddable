@@ -8,7 +8,7 @@
     f32.reinterpret_i32
     f32.add
     local.tee 2
-    f32.const nan:0x400001
+    f32.const nan:0x1
     local.get 2
     local.get 2
     f32.eq

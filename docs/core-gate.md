@@ -251,7 +251,7 @@ constants keep their bits (f32 2141192193, 0x7fa00001; f64 1 then -786432, 0xfff
 | --- | --- |
 | `nan_refused_unwrapped` | one `f32.add` with no wrap |
 | `nan_refused_partial` | a wrapped `f32.add` and an `f64.sqrt` with no wrap in another function |
-| `nan_refused_negative`, `nan_refused_payload` | the wrap's constant is the negative NaN 0xffc00000, or the NaN 0x7fc00001 |
+| `nan_refused_negative`, `nan_refused_payload` | the wrap's constant is the negative NaN 0xffc00000, or the signalling NaN 0x7f800001 |
 | `nan_refused_local` | `local.tee` of one local and the two `local.get` of another |
 | `nan_refused_typed_select` | the wrap ends in `select` with a type (0x1c) |
 | `nan_refused_split` | a `nop` between the two `local.get` |

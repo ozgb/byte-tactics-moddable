@@ -1,0 +1,29 @@
+# At 1024 by 768 under the multiplayer rules, with a remote ally: Enter opens the chat line and Escape closes it, Tab opens the tab menu and Escape closes it, and h opens the share dialog and its Cancel button closes it, each placed from the bottom of the screen, with a frame while each is open.
+game_seed 1870
+crt_seed 2870
+view_seed 3870
+game_type 3
+map The Pass
+start_positions fixed
+screen 1024 768
+ticks 60
+player0.controller human
+player0.side Arm
+player0.team 0
+player1.controller human
+player1.side Core
+player1.team 0
+player1.remote 1
+player2.controller ai
+player2.side Core
+input 10 char 13
+input 12 char h
+input 13 char i
+input 20 char 27
+input 25 char 0x09
+input 35 char 27
+input 40 char h
+input 50 mouse move 437 702
+input 51 mouse left down 437 702
+input 52 mouse left up 437 702
+frames 15 30 45

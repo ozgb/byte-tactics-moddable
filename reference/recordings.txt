@@ -174,6 +174,8 @@ a86c2942022a0fc53d870488e796f5ee598692be1dc03c346469e192462b6d6e  55116  referen
 f93e5d896edbf9bc073f33c1ca63d09046be2d63fa03451ab6048b6541782f15  62684  reference/presentation/save-midgame/scopes.txt.xz  recordings-f9
 b0c6601373978369fb10612fe48691410818326045f6d91eae59614ee87be02f  16884  reference/presentation/save-targets/presentation.bin.xz  recordings-994e15e5a4ee47e2
 9da20250ae1ec0391afb9e2faf8149eb2f940aa4320fb82f24cfa1d29557e5b2  10336  reference/presentation/save-targets/scopes.txt.xz  recordings-9d
+257072421b9de094bdd97a86a9ddfefc9cea3965285fe5c312bc96dcd908fc20  2520  reference/presentation/screen-chat-1024/presentation.bin.xz  recordings-78cc4ea5f6969e87
+7f27e9bf1e8e17df85c145ff46b344f506443275a363a715a5475756eac00b41  1760  reference/presentation/screen-chat-1024/scopes.txt.xz  recordings-78cc4ea5f6969e87
 a44fc5e297544a0c4132cce6f36529bab4c85efbeaf65b5d2ecbbc1c34acf0f2  8900  reference/presentation/screen-hover-1600/presentation.bin.xz  recordings-9070f12163973a75
 d649d1823a84c2e63b318e94a150df46c149acdd518f20456ee273065a571960  4160  reference/presentation/screen-hover-1600/scopes.txt.xz  recordings-9070f12163973a75
 890df54d33a259c61c9306677892ef20dd0889b8126964c4024857ded2ccf5de  2248  reference/presentation/screen-options-1024/presentation.bin.xz  recordings-9070f12163973a75

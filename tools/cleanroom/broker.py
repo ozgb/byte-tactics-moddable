@@ -30,6 +30,13 @@ wind_meteors module) and `outbox/ID/ready` make a core request, opened and check
 `SESSION/gate/ID/` on the host (the core only ever runs inside a microVM that script starts) and lets only
 `out/result.json` cross, with `"gate": "coregate"`. Without `--core-image` a core request is answered with an error.
 
+Machine count: before it starts a core gate the broker takes `flock -x /tmp/claude-1001/sandbox-gate.lock` (the lock an
+outside read-only gate takes, the `spec-writer` skill) and counts the machines `smolvm machine ls --json` lists in a state
+other than `stopped`, the session's own included. It starts the gate only when fewer than two run, waiting (and saying so
+once in `broker.log`) while two or more do, and releases the lock once the gate's machine (`core-<the gate's pid>-*`) is
+listed as not stopped, or the gate has exited, or ten minutes have passed. A machine list it cannot read answers the
+request with an error.
+
 Presentation requests: `outbox/ID/module.wasm`, `outbox/ID/presentation` (the text `tier` or `all`, empty meaning `tier`)
 and `outbox/ID/ready` make a presentation request, opened and checked the same way; a request with `presentation` and
 `core` or `subsystem` is refused. The broker runs `tools/presentationgate.py --check --module MODULE --out DIR [--tier]
@@ -76,7 +83,9 @@ has a new commit).
 """
 
 import argparse
+import contextlib
 import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -133,6 +142,12 @@ FAILED_FORMS = (
 )
 FAILED_TEXT = "the host could not run the scenario"
 CORE_NOT_CONFIGURED = "the core gate is not configured: the broker has no --core-image"
+SMOLVM = Path.home() / ".local" / "bin" / "smolvm"
+GATE_LOCK = Path("/tmp/claude-1001/sandbox-gate.lock")
+MAX_MACHINES = 2
+MACHINE_POLL = 5.0
+MACHINE_UP_TIMEOUT = 600
+NO_MACHINE_LIST = "the host could not count its machines"
 ASKPASS = Path(__file__).resolve().parent / "askpass.sh"
 GATE_TIMEOUT = 4 * 3600
 MAX_RESULT = 1024 * 1024
@@ -787,12 +802,65 @@ def make_gate(session, command=None, timeout=GATE_TIMEOUT, game_dir=None):
     return gate
 
 
-def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=None):
+def machines_up(smolvm=SMOLVM, runner=subprocess.run):
+    """Return the names of the machines `smolvm machine ls --json` lists in a state other than stopped, or None when the
+    list cannot be read."""
+    try:
+        machines = json.loads(runner([str(smolvm), "machine", "ls", "--json"], capture_output=True, text=True).stdout)
+    except (OSError, TypeError, ValueError):
+        return None
+    if not isinstance(machines, list) or not all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in machines):
+        return None
+    return [m["name"] for m in machines if m.get("state") != "stopped"]
+
+
+@contextlib.contextmanager
+def machine_slot(session, request_id, lock=GATE_LOCK, machines=machines_up, poll=MACHINE_POLL, sleep=time.sleep):
+    """Hold an exclusive flock on `lock` and wait while MAX_MACHINES or more machines run; yield the names of those that
+    run, or None when the list cannot be read. The lock is released when the block ends."""
+    lock = Path(lock)
+    lock.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(lock, os.O_RDONLY | os.O_CREAT | os.O_NOCTTY, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        waited = False
+        while True:
+            names = machines()
+            if names is None or len(names) < MAX_MACHINES:
+                break
+            if not waited:
+                log(session, f"gate request {request_id} waits: {len(names)} machines run ({', '.join(sorted(names))}), "
+                             f"a gate starts only while fewer than {MAX_MACHINES} do")
+                waited = True
+            sleep(poll)
+        if waited and names is not None:
+            log(session, f"gate request {request_id} stops waiting: {len(names)} machines run")
+        yield names
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+
+
+def wait_until_up(proc, machines, deadline, poll=MACHINE_POLL, sleep=time.sleep, clock=time.monotonic):
+    """Return True once a machine named `core-<proc's pid>-*` is listed as not stopped, False when proc exits or `clock`
+    passes `deadline` first."""
+    prefix = f"core-{proc.pid}-"
+    while proc.poll() is None and clock() < deadline:
+        if any(name.startswith(prefix) for name in machines() or ()):
+            return True
+        sleep(poll)
+    return False
+
+
+def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=None, lock=GATE_LOCK, machines=machines_up,
+                   poll=MACHINE_POLL):
     """Return a gate that runs coregate on a core and its module and lets only its result.json cross.
 
     `command` is the argv prefix of the judge (default: this interpreter and tools/coregate.py). It runs as
     `command CORE --module MODULE --sandbox IMAGE --out DIR` in SESSION/gate/ID/ on the host. With `game_dir` it also
     gets `--game-dir GAME_DIR` (the raster group; the core gate mounts it read-only in its own machine for the run).
+    It starts under `lock` only while fewer than MAX_MACHINES of `machines()` run, and the lock is held until the gate's
+    machine is up (see the module text).
     """
     prefix = list(command) if command else [sys.executable, str(COREGATE)]
     extra = ["--game-dir", str(game_dir)] if game_dir else []
@@ -808,15 +876,23 @@ def make_core_gate(session, image, command=None, timeout=GATE_TIMEOUT, game_dir=
         module.write_bytes(wasm)
         out = work / "out"
         out.mkdir()
-        try:
-            run = subprocess.run(
-                [*prefix, str(core_path), "--module", str(module), "--sandbox", str(image), "--out", str(out), *extra, *(["--fast"] if fast else [])],
-                cwd=work, capture_output=True, text=True, timeout=timeout,
-            )
-        except subprocess.TimeoutExpired:
-            return {"gate": "coregate", "id": request_id, "error": f"the gate timed out after {timeout}s"}
-        (work / "gate.log").write_text(run.stdout + run.stderr)
-        return filter_result(out / "result.json", request_id, run.returncode, "coregate")
+        argv = [*prefix, str(core_path), "--module", str(module), "--sandbox", str(image), "--out", str(out), *extra, *(["--fast"] if fast else [])]
+        with open(work / "gate.log", "w") as gate_log:
+            with machine_slot(session, request_id, lock, machines, poll) as running:
+                if running is None:
+                    log(session, f"gate request {request_id}: {NO_MACHINE_LIST}")
+                    return {"gate": "coregate", "id": request_id, "error": NO_MACHINE_LIST}
+                log(session, f"gate request {request_id} starts its machine beside {len(running)} running")
+                proc = subprocess.Popen(argv, cwd=work, stdout=gate_log, stderr=subprocess.STDOUT)
+                deadline = time.monotonic() + timeout
+                wait_until_up(proc, machines, min(deadline, time.monotonic() + MACHINE_UP_TIMEOUT), poll)
+            try:
+                proc.wait(timeout=max(0.0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+                return {"gate": "coregate", "id": request_id, "error": f"the gate timed out after {timeout}s"}
+        return filter_result(out / "result.json", request_id, proc.returncode, "coregate")
 
     return gate
 

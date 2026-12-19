@@ -288,6 +288,8 @@ reinterpretation or the hash of the memory makes the difference part of the matc
 canonical in its own code, after linking, as it carries its own fuel (section 11). The bytes a host runs are then the
 bytes of the module's digest: no host rewrites a module when it loads it, and the loader refuses a module that breaks
 the rule. The rule is `nan` of the game manifest, version 1, so a record that names the manifest names the rule.
+Every module the loader loads keeps it, the presentation module (section 17) included, whose frames are judged byte
+for byte.
 
 **What a module wraps.** These operations, and no others:
 

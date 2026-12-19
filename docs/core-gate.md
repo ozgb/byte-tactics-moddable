@@ -165,8 +165,9 @@ lines are the `commands.txt` the in-repo engine wrote for them.
 ### loader and fuel
 
 The two groups share their calls. A vector's manifest and modules are files of `reference/core/loader/` or
-`reference/core/fuel/`, made from the WebAssembly text beside each module (`NAME.wat`), with the fuel pass of
-`docs/module-abi.md` section 11 applied to the modules of the fuel group. The manifests have the layout of section 4.
+`reference/core/fuel/`, made from the WebAssembly text beside each module (`NAME.wat`), with the canonical-NaN pass of
+`docs/module-abi.md` section 3.3 applied to every module but the loader group's `nan_raw_*` modules, which break its rule
+on purpose, and the fuel pass of section 11 applied to the modules of the fuel group. The manifests have the layout of section 4.
 Section 5.2's refusals of the numbers are vectors for each number a manifest has: `stack_size` (`manifest_stack_negative`,
 `manifest_stack_fraction`), `fuel_budget` (`manifest_fuel_negative`, `manifest_fuel_fraction`, `manifest_fuel_text`, and
 `manifest_fuel_zero`, since section 11.3's range starts at 1) and `size_budget` (`manifest_size_budget_negative`,
@@ -212,6 +213,7 @@ Every error ends the run (section 13), so it is the last line. Only a module who
 | `loaded_twice` | 5.2 | a module loaded a second time |
 | `no_memory` | 5.2 | a module loaded before the memory exists |
 | `compile` | 5.2 | the module does not compile |
+| `nan_unwrapped` | 3.3, 5.2 | the module breaks the canonical-NaN rule: an operation of section 3.3's list that is not wrapped, or a vector float operation |
 | `instantiate` | 5.2 | the module does not instantiate: an import the host did not define, an import of another type, a memory or table import whose limits do not fit, or a trap in its start function (whatever the trap) |
 | `export` | 5.2 | at `load`, a name of `exports` that is not a function export, or of `data` that is not an i32 global export; at `call`, an export the module does not have |
 | `unreachable` | 13 | a trap at `unreachable` |
@@ -233,6 +235,34 @@ for the f64. `nan_bitwise` gives NaNs with a payload to `neg`, `abs` and `copysi
 back. Each result keeps the payload and changes only the sign bit: `neg` of 0x7fa00001 is -6291455 (0xffa00001), `abs` of
 0xffc00123 and `copysign` of it with 1.0 are 2143289635 (0x7fc00123), and the f64 results read back as 1 then -786432
 (0xfff40000) or 2146697216 (0x7ff40000).
+
+**Canonical NaNs at build time** (section 3.3). `nan.wasm`, the module of `nan_canonical`, is the canonical-NaN pass's
+output, so its NaNs are canonical on any host; `nan_bitwise`'s module has no operation to wrap and loads as it is.
+`nan_wrapped` loads `nan_all.wasm`, the pass's output for a module with one function for each of the 24 operations of
+the list, and gives each a NaN with a payload of either sign (f32 0x7fa00001 and 0xffc00123, f64 0x7ff40000_00000001 and
+0xfff80000_00000001), or a value whose result is a NaN (0/0, the square root of -1): every f32 result is 2143289344
+(0x7fc00000), and every f64 result reads back as 0 then 2146959360 (0x7ff80000). An ordinary result is the hardware's:
+1 + 2 is 3, the trunc of 2.5 is 2, the square root of 4 is 2. `nan_needs_no_wrap` loads `nan_free.wasm`, whose
+conversions from an integer, NaN constants with payloads, loads, stores and comparison are not wrapped, and its NaN
+constants keep their bits (f32 2141192193, 0x7fa00001; f64 1 then -786432, 0xfff40000). Each `nan_refused_<case>` is a
+`load` refused with `{"error": "nan_unwrapped", "modules": ["a"]}`:
+
+| Vector | Its module |
+| --- | --- |
+| `nan_refused_unwrapped` | one `f32.add` with no wrap |
+| `nan_refused_partial` | a wrapped `f32.add` and an `f64.sqrt` with no wrap in another function |
+| `nan_refused_negative`, `nan_refused_payload` | the wrap's constant is the negative NaN 0xffc00000, or the signalling NaN 0x7f800001 |
+| `nan_refused_local` | `local.tee` of one local and the two `local.get` of another |
+| `nan_refused_typed_select` | the wrap ends in `select` with a type (0x1c) |
+| `nan_refused_split` | a `nop` between the two `local.get` |
+| `nan_refused_dead` | an `f32.add` with no wrap after a `return`, in code that never runs |
+| `nan_refused_vector` | an `f32x4.add`, beside an `i32x4.add`, which the rule leaves alone |
+
+The check's place in the order of step 8 below: `nan_order_compile` (a module that does not validate and has an
+`f32.add` with no wrap) is `compile`; `nan_order_instantiate` (an import the host does not define), `nan_order_start`
+(a start function that divides and then traps) and `nan_order_export` (no export of its entry's `exports`) are
+`nan_unwrapped`; `nan_order_twice`, a wrapped module and then an unwrapped one loaded under the same name, is
+`loaded_twice`.
 
 **Export types.** A function export must have the type its entry's `slots` states (`docs/module-abi.md`, section 5.2).
 `export_type_ok` loads `ok.wasm` against a `slots` table that matches it, and `add` of 2 and 3 gives 5. Each of
@@ -311,7 +341,7 @@ counter's initial value, 9223372036854775807, which its calls lower as they burn
    `window_reaches` fault of a module comes before its overlap with a later one, and an overlap of two modules comes
    before a `window` fault of a third, later module;
 8. at `load`: a module not in the manifest (`not_in_manifest`), no memory (`no_memory`), a module loaded already
-   (`loaded_twice`), the interface majors (`manifest`), then `compile`, `instantiate` and `export`.
+   (`loaded_twice`), the interface majors (`manifest`), then `compile`, `nan_unwrapped`, `instantiate` and `export`.
 
 A vector `pair_<a>_<b>` holds a fault of class `a` and one of class `b` in one manifest, and expects `a`, for each pair
 of the classes `manifest`, `layout`, `module_entry`, `window`, `window_reaches` and `overlap` (in the pairs of `window`,
@@ -364,7 +394,7 @@ fixture reaches end the run as `FatalError` does, `{"error": "fatal", "modules":
 `load_data: LoadAlloc outside a load`, `load_data: the region is full` and `load_data: the load data changed at tick N`.
 
 **The refusal vectors.** Each replays a short recording of `reference/core/host/` against a fixture module beside it,
-`wind_meteors_<vector>.wasm`, made from its `.wat` with the fuel pass. A fixture is shaped as a wind_meteors module of
+`wind_meteors_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped as a wind_meteors module of
 the game manifest (`wasm/modules.json`): it imports the memory, the table and the services it calls, exports the four
 data words at 0x30000 to 0x3000c and the eight slots, and does in one slot what its vector judges:
 
@@ -424,7 +454,7 @@ holds the same word, or -1:
 | `class_word_goal` | movement `HasNetState`: the word at 0 of `obj` of the argument's `motion`, a `LiteGoal` | `o result 18`, that class's entry |
 
 **The presentation vectors** (section 17 of `docs/module-abi.md`, "`Send`'s size rule"). Each is one `presentation` call
-of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the fuel pass. A fixture is shaped
+of a fixture beside the vectors, `presentation_<vector>.wasm`, made from its `.wat` with the canonical-NaN pass and the fuel pass. A fixture is shaped
 as the presentation entry of the game manifest: it imports the memory, the table and `commands` `Send`, and exports
 `Load`, `Frame` and `Shutdown`. `Load` returns 0, and `Frame` stores a kind at an address (or none) and calls `Send` with
 an address and a size. The core runs it as its host runs the presentation module: the manifest is the `modules.json` of

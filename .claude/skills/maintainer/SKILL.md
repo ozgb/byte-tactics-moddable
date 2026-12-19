@@ -77,7 +77,7 @@ gh pr -R ozgb/btm view <PR> --json headRefOid,comments \
   --jq '.headRefOid as $h | [.comments[].body | select(startswith("Lead: Oracle kit") and contains($h))] | length'   # 0: no answer on this head
 ```
 
-Hand each one with no answer on its current head to one lead (`lead` when only one runs), once per head: `V XADD bt:to-lead '*' from maintainer to <name> type note ref 'btm#N' body 'Maintainer: oracle kit check requested on <head SHA>'` (`change`, or `check and change`, as the labels say). The label stays after the answer and needs nothing more. A kit check is not a review: a clean-room pull request still merges only on the conditions above.
+Hand each one with no answer on its current head to one lead (`lead` when only one runs), once per head: `V XADD bt:to-lead '*' from maintainer to <name> type note ref 'btm#N' body 'Maintainer: oracle kit check requested on <head SHA>'` (`change`, or `check and change`, as the labels say). The label stays after the answer and needs nothing more. A kit check is not a review: a clean-room pull request still merges only on the conditions above. A btm-only pull request that asks only for a kit check (a fix or tool change that is no clean-room spec or implementer pair) merges on a `pass` on its current head and green Linux CI (btm requires `build` and the ubuntu tests), without another review: the maintainer doesn't read its code. The tree checked must be the tree that lands. When `main` moved after the check, merge only if the missed commits touch none of the pull request's files; otherwise hand it back for a new check. Merge with `--match-head-commit`.
 
 ### 2. Reconcile after a merge
 

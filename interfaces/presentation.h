@@ -37,7 +37,7 @@ enum PresentationInputKind {
     PRESENTATION_INPUT_DEBUG_KEYS = 10,
     // A host event, not raw input: the window's close request, delivered while a battle is on; a and b are 0. At any other time the host ends the session.
     PRESENTATION_INPUT_CLOSE = 11,
-    // A host event, not raw input: the track the module asked MusicCalls.PlayTrack to play has ended, or the host has faded the music out after MusicCalls.SetCategory; a is the number of the track that ended (0 when none was playing), b is 0. The module answers with PlayTrack when it wants another.
+    // A host event, not raw input: the track the module asked MusicCalls.PlayTrack to play has ended, or the fade the module asked for with MusicCalls.SetCategory has ended, with the gap that follows a fade to category 0 (one input for the two); a is the number of the track that ended (0 when none was playing), b is 0. The module answers with PlayTrack when it wants another.
     PRESENTATION_INPUT_TRACK_END = 12
 };
 
@@ -528,13 +528,13 @@ struct CommandCalls {
 
 // What the host plays of the music and the briefing narration: 3.1c's music category and track picks, and its narration requests, as the sound log records them (docs/sound-log.md); the fades and the gaps between tracks are the host's, on the wall clock. Hooks: none.
 struct MusicCalls {
-    // Returns how many tracks the host can play, numbered 1 to that count; 0 when it plays no music. The answer does not change during a run; the gate's host answers 17.
+    // Returns the number of tracks the module may pick from, numbered 1 to that count from the host's first audio track; 0 when the host plays no music, and 0 for the whole of a session that starts in a match. The answer does not change during a run, a device change included (the device is the host's); the gate's host answers 16, and 0 in a session that starts in a match.
     int (__stdcall* TrackCount)(void);
     // Returns 1 when a track the module asked for is still playing, 0 when none is; the gate's host plays nothing, as a test-mode run's does, and answers 0.
     int (__stdcall* Playing)(void);
-    // The music_category request: the music's category is now category (0 a battle's calm mood, 1 its busy mood, 2 and 3 the console's MusicMode values, 4 the menus and the end of a match); when fade is 1 the host fades out the track that plays and then sends PRESENTATION_INPUT_TRACK_END, and when it is 0 it changes nothing it plays.
+    // The music_category request: the music's category is now category (0 a battle's calm mood, 1 its busy mood, 2 and 3 the console's MusicMode values, 4 the menus and the end of a match); when fade is 1 the host fades out the track that plays, waits out the gap that follows a fade to category 0, and then sends one PRESENTATION_INPUT_TRACK_END for the fade and its gap, and when it is 0 it changes nothing it plays. Where 3.1c would fade but the old category is 4 or an earlier fade has not ended (its PRESENTATION_INPUT_TRACK_END has not come), fade is 0 and the module picks the next track at once.
     void (__stdcall* SetCategory)(int category, int fade);
-    // The music_track request: plays track (1 to TrackCount) from its start and sends PRESENTATION_INPUT_TRACK_END when it ends.
+    // The music_track request: plays track (1 to TrackCount, track 1 being the host's first audio track) from its start and sends PRESENTATION_INPUT_TRACK_END when it ends; the host refuses any other track.
     void (__stdcall* PlayTrack)(int track);
     // The narration request: streams the briefing narration file name (a path of the game's data, at most 255 bytes) after the host's own short delay; the stop_stream request of SoundCalls ends it.
     void (__stdcall* StartNarration)(const char* name);

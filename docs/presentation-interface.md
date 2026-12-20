@@ -254,13 +254,23 @@ four things, and the module decides them the same way: the music's **category**,
 battle's activity rises and falls (the view's activity flags, `docs/presentation-gate.md`, the rows `bits_2a44` and
 `flags_38d75`), which it samples about once a second: on the wall clock in 3.1c, on the frame clock in a test-mode
 run (`docs/scenario-format.md`, "The music's mood"), so the mood changes on the same frame on every run; 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
-the call only when the category differs from its last; `fade` is 1 when 3.1c would fade the playing track out, which it does when the playback order is by category or the
-new category is 2 or 3, and 0 otherwise (the host then changes nothing it plays). The **next track** is asked for when none plays: when a match has loaded, and
+the call only when the category differs from its last. `fade` is 1 when 3.1c fades the playing track out: when the playback order is by category or the
+new category is 2 or 3, except in two cases, where 3.1c starts no fade, `fade` is 0 and the module picks the next track at once: when the old
+category is 4, and while an earlier fade has not ended (from its `SetCategory` to the `PRESENTATION_INPUT_TRACK_END` that ends it, below). In every
+other case `fade` is 0 and the host changes nothing it plays. The **next track** is asked for when none plays: when a match has loaded, and
 when the host sends `PRESENTATION_INPUT_TRACK_END`, since the host's fade after a category change, the gap that follows a
 track in the menus' category and a track's end are the host's on the wall clock, never on the game clock. The pick depends on the
 playback order the options menu holds (off, in sequence, random, one locked track, or by category): an order that is random,
 or by category, draws once from the view stream, as the draws of tick 2 of the frontend scenarios are (`docs/presentation-gate.md`), so the module's
-`View` count includes them. `TrackCount` is the number of tracks the host has, numbered from 1; `Playing` is 1 while a track
+`View` count includes them. The playback order by category picks from the music page's table of track categories, which every run starts the
+same way (`docs/scenario-format.md`, section 3.5): track 0, which is never played, at Battle (category 1, the busy mood) and every other track at
+Building (category 0, the calm mood). A live host offers no way to give another table, so a module starts it so in every session.
+`TrackCount` is the number of tracks the module may pick from, and `PlayTrack` numbers them from 1, starting at the host's first
+audio track: a disc whose first track holds data, as the game's does, has one track fewer to pick from than it holds. A live host knows
+its own disc or files, so the interface has no call for what they hold. The gate's host answers 16, the tracks the stored `music_track`
+lines number. A session that starts in a match has no tracks: `TrackCount` answers 0 for the whole of it, its matches started later from
+the menus included, since the reference's player has none there (`ui-options-music-page` shows `NO DISC`), and the gate's host answers 0
+there. The answer does not change during a run. `Playing` is 1 while a track
 plays (3.1c asks it where the pick would otherwise start another; the gate's host answers 0, as a test-mode run does, so
 a match's load asks twice, as the stored `View` counts and sound logs have it); `PlayTrack` starts the track from its start. A
 **narration** is a briefing's spoken text, or the glamour screen's: `StartNarration` names its file, a path of the game's data (at most
@@ -269,8 +279,17 @@ also stops the narration stream, since the narration is that stream, and the sou
 (`a music category is outside 0 to 4`, `a music track is outside 1 to the track count`). The host's side is the wall clock: it fades
 out the track that plays when `SetCategory` says `fade` (3.1c's fade is 18 steps of 2 timer units, and when the new category is 0 a gap of 120 timer units follows before the next track), sends the
 track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 after a fade that left none), and times the gap between tracks; none of this
-reads or moves the game clock. The sound log records each request (`music_category`, `music_track` and `narration`, `docs/sound-log.md`), and the gate's host writes
+reads or moves the game clock. The module treats a fade and the gap after it as one span, which the one `PRESENTATION_INPUT_TRACK_END` after
+them ends: a category change anywhere in that span counts as one made during the fade (the second case above). 3.1c ends the fade and the
+gap at two moments, and a change in its gap starts a new fade; no test-mode run sends a track end, so the difference cannot be judged, and
+the interface has one input for both. The sound log records each request (`music_category`, `music_track` and `narration`, `docs/sound-log.md`), and the gate's host writes
 them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold no `PRESENTATION_INPUT_TRACK_END`.
+
+**The window's focus and the music device are the host's.** The host pauses its music while the window lacks the focus and resumes it
+after; the module makes no request for it and never picks a track on its account. A device change (a disc that arrives or leaves) is the
+host's in the same way: the module makes no request for it, and `TrackCount` keeps its answer for the run. What the host's player does at
+either (3.1c closes its music device while it lacks the focus, and stops its music at a device change) is not judged: no test-mode run
+changes the focus or the device, so nothing could judge a module's part in them, and no input tells the module of either.
 
 **`commands`** (`CommandCalls`): `Send` publishes one event of a `PresentationCommandKind`, the interface's
 events of `docs/commands.md`, section 8, and the host refuses any other kind, and a size other than the `sizeof` of the kind's

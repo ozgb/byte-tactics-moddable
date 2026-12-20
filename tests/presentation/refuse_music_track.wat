@@ -8,6 +8,6 @@
   (func (export "Shutdown"))
   (func (export "Frame") (param $in i32) (result i32)
     (call $FrameBegin (i32.load (local.get $in)) (i32.load offset=4 (local.get $in)) (i32.load offset=8 (local.get $in)))
-    (call $PlayTrack (i32.const 18))
+    (call $PlayTrack (i32.const 17))
     (call $FrameEnd)
     (i32.eq (i32.load (local.get $in)) (i32.const 2))))

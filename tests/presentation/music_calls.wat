@@ -14,7 +14,7 @@
   (func (export "Frame") (param $in i32) (result i32)
     (call $FrameBegin (i32.load (local.get $in)) (i32.load offset=4 (local.get $in)) (i32.load offset=8 (local.get $in)))
     (call $SetCategory (i32.const 4) (i32.const 0))
-    (if (i32.eqz (call $Playing)) (then (call $PlayTrack (call $TrackCount))))
+    (if (i32.and (i32.eqz (call $Playing)) (i32.gt_s (call $TrackCount) (i32.const 0))) (then (call $PlayTrack (call $TrackCount))))
     (call $StartNarration (i32.const 688128))
     (call $FrameEnd)
     (i32.eq (i32.load (local.get $in)) (i32.const 2))))

@@ -224,7 +224,8 @@ the frames drawn before tick 1 (section 4.4). The match is what the menus set up
 - **What the menus read.** The skirmish menu starts from the settings in the registry, and the map list and the
   sides from the game data. The kit's runs start with no saved settings, so the menu shows its defaults: four
   player slots, the first a human and the second a computer player, and the others open. A run that saves
-  settings changes no other run.
+  settings changes no other run. The music page's table of track categories starts the same in every run, since a run starts with no saved
+  table: track 0 at Battle and every other track at Building (`docs/presentation-interface.md`, section 4, "`music`").
 - **What the menus leave in `Game.netGameFlags`.** A match the menus start (a skirmish, or a campaign mission from its briefing) has
   `Game.netGameFlags` at 0x000C when its first tick runs: bit 2, which the menu's start sets, and bit 3, which marks a game that is not
   a network game. A run that builds its match from the scenario enters the front end's loading state

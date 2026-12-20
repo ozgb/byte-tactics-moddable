@@ -1066,7 +1066,7 @@ void UpdateCdCategoryByActivity()
 {
     if ((g_game->netGameFlags & 4)
         && (!(g_game->loadingFlags & 1) || (g_game->loadingFlags & 2))
-        && GetTicks() > g_cdActivityLastSampleTick + 0x1e) {
+        && HarnessMenuTicks(GetTicks()) > g_cdActivityLastSampleTick + 0x1e) {
         int state = g_game->sound->GetTrackCategory();
         if (++g_cdActivityStableTicks > 10) {
             int recent = 0;
@@ -1106,7 +1106,7 @@ void UpdateCdCategoryByActivity()
             g_cdActivityRingWriteIdx = 0;
         g_cdActivitySampleRing[g_cdActivityRingWriteIdx] = 0;
         ReportIntervalTimer();
-        g_cdActivityLastSampleTick = GetTicks();
+        g_cdActivityLastSampleTick = HarnessMenuTicks(GetTicks());
     }
 }
 

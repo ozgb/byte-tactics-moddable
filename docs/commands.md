@@ -624,6 +624,11 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
+| screen-chat-1024 | left out | has `input` lines: it needs the presentation |
+| screen-hover-1600 | left out | has `input` lines: it needs the presentation |
+| screen-options-1024 | left out | has `input` lines: it needs the presentation |
+| screen-options-1600 | left out | has `input` lines: it needs the presentation |
+| screen-panels-1024 | left out | has `input` lines: it needs the presentation |
 | sensors-floating-teeth | judged | - |
 | sensors-floating-teeth-los-off | judged | - |
 | sensors-los-off | judged | - |
@@ -647,6 +652,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-big-selection-b | left out | has `input` lines: it needs the presentation |
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
+| ui-chat-right-click | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
@@ -656,6 +662,7 @@ No judged scenario has one of those, or uses a console command or an order kind 
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-exit-to-menu | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-groups-switchalt | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |

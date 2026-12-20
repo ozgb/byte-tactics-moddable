@@ -1,0 +1,28 @@
+bt-event-digest 2
+log bt-events 1
+0 load 7 0bc33e0b0dedccb8
+0 tick 7 ccffe8e3ce25e5fd 575d8ec6abe9c420
+1 players 1 c286db33074f3096
+1 tick 1 29305a35c9d95b58 29213e26155cfd33
+2 players 1 be4e09c203f503fd
+2 tick 1 4c22870008a91a16 b476f0242fcdd85e
+3 players 1 8d0f193c770f44b8
+3 tick 1 cb3fb28ccc21c66c 6d5952ac3aaa686d
+4 players 1 27bfa0d44680c4cf
+4 tick 1 67db870190a98b84 bdd349bf737e49b8
+5 players 1 f1bb2cacc2ace48a
+5 tick 1 046bf40986ce6dc6 a86e45859b5f054f
+6 players 1 3b0fcef287f7c8f1
+6 tick 1 8cc0b6da8cea41f6 7266595ccad9589a
+7 players 1 d53545cef3b31f7c
+7 tick 1 5ed6f38647e15b30 d7bbb7a67673c9e9
+8 players 1 a4dcaaedf67ecfd3
+8 tick 1 2b34d81a1c6cff04 b6c83a158a39d9b4
+9 players 1 8eb081990036b76e
+9 tick 1 f9951ad0e30ee676 6fc9a6fbc255367b
+10 players 1 bf670a534f67c1a2
+10 tick 1 dfcbe16c9d4f6fda 727121b867c3f0f0
+11 players 1 2f9ecbedbbe226a2
+11 tick 1 4e372d1611e2de1a ae602904480531f0
+12 players 1 85643d80f17cdfa2
+12 tick 1 d30ff3fb33af935a a39935184588d6f0

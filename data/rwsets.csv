@@ -45416,6 +45416,13 @@ address,function,file,kind,target
 ,CleanTag,src/harness/block_scan.cpp,function,
 ,ClearAllWeaponTargets,src/orders/order_list.cpp,call,TargetingPublishClear
 ,ClearAllWeaponTargets,src/orders/order_list.cpp,function,
+,ClearArea,src/harness/display_replay.cpp,call,CurrentSurface
+,ClearArea,src/harness/display_replay.cpp,call,FillSurface
+,ClearArea,src/harness/display_replay.cpp,field_read,Surface::height
+,ClearArea,src/harness/display_replay.cpp,field_read,Surface::width
+,ClearArea,src/harness/display_replay.cpp,field_write,Surface::height
+,ClearArea,src/harness/display_replay.cpp,field_write,Surface::width
+,ClearArea,src/harness/display_replay.cpp,function,
 ,ClearCell,src/map/features.cpp,field_read,Cell::flags
 ,ClearCell,src/map/features.cpp,field_write,Cell::feature
 ,ClearCell,src/map/features.cpp,field_write,Cell::flags
@@ -47937,12 +47944,12 @@ address,function,file,kind,target
 ,DrawIfVisible,src/graphics/particles.cpp,field_read,Vec3Words::zWhole
 ,DrawIfVisible,src/graphics/particles.cpp,function,
 ,DrawIfVisible,src/graphics/particles.cpp,global_read,g_game
+,DrawItem,src/harness/display_replay.cpp,call,ClearArea
 ,DrawItem,src/harness/display_replay.cpp,call,Corner
 ,DrawItem,src/harness/display_replay.cpp,call,Corners
 ,DrawItem,src/harness/display_replay.cpp,call,DdBlit
 ,DrawItem,src/harness/display_replay.cpp,call,DdCircle
 ,DrawItem,src/harness/display_replay.cpp,call,DdCircleDashed
-,DrawItem,src/harness/display_replay.cpp,call,DdClear
 ,DrawItem,src/harness/display_replay.cpp,call,DdClip
 ,DrawItem,src/harness/display_replay.cpp,call,DdCopy
 ,DrawItem,src/harness/display_replay.cpp,call,DdDebris
@@ -49240,7 +49247,15 @@ address,function,file,kind,target
 ,FeedClose,src/harness/presentation_host.cpp,field_read,FeedLines::ui
 ,FeedClose,src/harness/presentation_host.cpp,field_read,FeedLines::uiLine
 ,FeedClose,src/harness/presentation_host.cpp,function,
-,FeedCommands,src/harness/presentation_host.cpp,call,PhCommandSend
+,FeedCommand,src/harness/presentation_host.cpp,call,PayloadSize
+,FeedCommand,src/harness/presentation_host.cpp,call,PhCommandSend
+,FeedCommand,src/harness/presentation_host.cpp,deref_read,*int
+,FeedCommand,src/harness/presentation_host.cpp,field_read,PhSinks::Command
+,FeedCommand,src/harness/presentation_host.cpp,function,
+,FeedCommand,src/harness/presentation_host.cpp,global_read,s_frameTick@src/harness/presentation_host.cpp
+,FeedCommand,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,FeedCommand,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, const void *, unsigned int) __attribute__((stdcall)) [PhSinks::Command]"
+,FeedCommands,src/harness/presentation_host.cpp,call,FeedCommand
 ,FeedCommands,src/harness/presentation_host.cpp,call,ReadLine
 ,FeedCommands,src/harness/presentation_host.cpp,call,strchr
 ,FeedCommands,src/harness/presentation_host.cpp,call,strlen

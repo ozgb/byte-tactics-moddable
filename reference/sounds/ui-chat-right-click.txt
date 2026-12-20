@@ -1,0 +1,4 @@
+bt-sound 1
+0 stop_all - - - - -
+12 play SMALLBUTTON -585 - - -
+101 play OPTIONS -585 - - -

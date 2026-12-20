@@ -2,6 +2,8 @@ scenario
 commander-death
 display-debug-overlay
 orders-air-fights
+screen-options-1024
+screen-panels-1024
 ui-antinuke-range
 ui-big-selection
 ui-click-select

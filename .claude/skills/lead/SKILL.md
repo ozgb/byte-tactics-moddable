@@ -13,7 +13,7 @@ Then check your name and lane (`docs/team.md`, "More than one lead"): `BT_LEAD_N
 
 ## A cycle
 
-Work through these in order, and start again from step 0 after each pass. Issue agents run in the background and you are notified when one returns; wait for that rather than polling. Stop when a full pass finds nothing to do and no issue agent is running, and report your name and lane, what you did, each pull request and its state, and anything waiting on the human.
+Work through these in order, and start again from step 0 after each pass. Issue agents run in the background and you are notified when one returns; wait for that rather than polling. Stop when a full pass finds nothing to do and no issue agent or kit check is running, and report your name and lane, what you did, each pull request and its state, and anything waiting on the human.
 
 ### 0. Your messages
 
@@ -47,7 +47,27 @@ Send each such pull request back to its issue agent: continue the one that opene
 
 Nothing else needs you. A pull request waiting on the maintainer, on CI or on the human (`needs-human-review`) is left alone. The human's comments reach you as a maintainer `changes` review; don't act on them before that.
 
-### 2. Take an issue
+### 2. Oracle kit requests on btm
+
+The maintainer hands you btm pull requests labelled `oracle-kit-check-requested` or `oracle-kit-change-requested` with a `note` naming the head (`.claude/skills/maintainer/SKILL.md`, step 1). Each head gets one answer: a comment on the btm pull request whose first line starts `Lead: Oracle kit` and names the full head SHA. It follows `docs/team.md`, "Posting on btm": the result only, with no name, path, address or line of this repository's source, none of its tools and no reviewer notes, and posted only when the lint passes, chained to the post:
+
+```sh
+uv run tools/oraclekit.py export DIR                     # the kit the gate ran with
+uv run tools/verdictlint.py --kit DIR < BODY && gh pr -R ozgb/btm comment <PR> --body-file BODY   # bwai-outside --stdin ... --body-file - < BODY, in the bwai sandbox
+```
+
+Then tell the maintainer: `V XADD bt:to-maintainer '*' from <name> type done ref 'btm#N' body 'Lead: <the first line>, <comment URL>'`.
+
+**A change request** becomes an issue here, with what the pull request asks of the kit, why, and its link. Comment `Lead: Oracle kit change for <head SHA>: <issue URL>` on the pull request, gated as above, and send the maintainer a `note` naming the issue, which it grooms.
+
+**A check request** goes to a Sonnet subagent, one check at a time. It judges by the gate alone, reading and commenting on none of the pull request's code. Its brief:
+
+1. **Two trees**, in worktrees of its own under `~/work` (`btm-main*`): btm's `main` tip, the base, and the pull request's head, each built by default (the core and every module, as `docs/core-gate.md` runs them). When the head's merge base is not `main`'s tip, the head side is a scratch merge of `main` into the head, clean and never pushed; when it conflicts, the base is the merge base instead, and the comment says so.
+2. **The core gate** (`tools/coregate.py`, the full set, never `--fast`) on each side, from one checkout of this repository so the kit is the same, one side at a time, each under the outside read-only gate rule of the `spec-writer` skill ("Setup", the sandbox locks) alone: it takes `flock -x /tmp/claude-1001/sandbox-gate.lock`, never `sandbox.lock`, and starts only while fewer than two machines run, so it may run while a session holds `sandbox.lock`. An implementer session or a phase 1 review comes first: one waiting to start runs before the next side.
+3. **The comparison**, vector by vector from the two `result.json` files. The check passes when no vector equal on the base differs or fails on the head, no play scenario is lost, and no vector is on one side only.
+4. **The comment**: first line `Lead: Oracle kit check of <full head SHA>: pass` (or `fail`); then the kit tags, both sides' commits (the scratch merge named as one), each side's counts as the result gives them (vectors, play scenarios, equal, differ, failed, seconds), the failures both sides share with their reasons (time-outs, groups that fail as a whole), and each vector that changed, or none. When the change replaces a module, it says which and what of it the core gate judged: a presentation module's judge is the presentation gate (`tools/presentationgate.py`, on the host in bubblewrap, no VM), and the comment says whether that ran. The subagent posts it as above and returns the comment URL and the counts.
+
+### 3. Take an issue
 
 First release each of your claims whose next step waits on an open issue or another pull request you aren't working on (`docs/team.md`, "Issue states", Claimed): comment `Lead: Released, lead <name>.` with what is done and what it waits on, and unassign yourself. A claim waiting only on its own pull request's review or CI stands.
 

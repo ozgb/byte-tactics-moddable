@@ -20,6 +20,12 @@ git checkout of nanolathe-gg/nanolathe at NANOLATHE_PIN; only the paths NANOLATH
 its blob at that commit. The VM's /data is then not the data kit itself but SESSION/data, a derived directory that holds the
 kit and those files (a read-only mount can't hold a nested mount, and the kit is not written to).
 
+Machine count: the session's machine (`cr-<pid>`) is created and started under `flock -x /tmp/claude-1001/sandbox-gate.lock`,
+the lock a session's gate request and an outside read-only gate take (broker.py, "Machine count"). Under it the launcher
+counts the machines `smolvm machine ls --json` lists in a state other than `stopped`, waits while one of them is a core gate's
+(`core-*`), saying so once, and releases the lock once its own machine is listed as not stopped, so no gate can start
+between the count and that listing. The caller still holds `/tmp/claude-1001/sandbox.lock` around the whole session.
+
 After the session the proxy log is checked against the allowlist, and the result is written to
 SESSION/check-log.txt, ending `check-log: pass` or `check-log: fail`; a failure makes the exit status 5
 when the agent's was 0.
@@ -33,7 +39,7 @@ session directory; --nanolathe with --review, or a DIR that is not a checkout at
 allowed file, or overlaps the mounts or the places above; a kit that already has third_party; an allowlist that
 names GitHub or similar hosts or an IP literal; a credential file that is missing, empty or readable by anyone but its owner,
 or whose value equals a credential the host's Claude Code uses (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in the
-launcher's environment, or the token in ~/.claude/.credentials.json or $CLAUDE_CONFIG_DIR/.credentials.json); an API key variable not named ANTHROPIC_*. The
+launcher's environment, or the token in ~/.claude/.credentials.json or $CLAUDE_CONFIG_DIR/.credentials.json); an API key variable not named ANTHROPIC_*; a machine list that cannot be read. The
 credential reaches the agent command as CLAUDE_CODE_OAUTH_TOKEN (oauth) or ANTHROPIC_API_KEY (api-key), by --secret-env. The
 canary checks then run inside the VM, and a failing check stops the session before the agent starts.
 The canary directory is deleted from the VM before the agent starts, and the launch fails if it is
@@ -428,6 +434,54 @@ def drop_network(name):
         raise Refusal(f"machine {name} still has a network after --no-net")
 
 
+def gates_up(names):
+    """Return the core gate machines (`core-*`) among the machine names, sorted."""
+    return sorted(n for n in names if n.startswith("core-"))
+
+
+def start_machine(name, create, on_created=lambda: None, lock=None, machines=None, runner=None, network_off=None,
+                  poll=broker.MACHINE_POLL, sleep=time.sleep, clock=time.monotonic, timeout=broker.MACHINE_UP_TIMEOUT,
+                  out=None):
+    """Create (argv `create`) and start machine `name` under an exclusive flock on `lock`: count the machines, wait while
+    a core gate's machine is not stopped, and keep the lock until `name` is listed as not stopped.
+
+    Raise Refusal when the machine list cannot be read before the machine exists, and RuntimeError when the machine
+    fails to come up; `on_created` is called once the machine exists. Unset arguments are broker.GATE_LOCK,
+    broker.machines_up, run, drop_network and stdout, looked up at the call.
+    """
+    lock = lock or broker.GATE_LOCK
+    machines = machines or broker.machines_up
+    runner = runner or run
+    network_off = network_off or drop_network
+    out = out or sys.stdout
+    with broker.flocked(lock):
+        waited = False
+        while True:
+            names = machines()
+            if names is None:
+                raise Refusal(broker.NO_MACHINE_LIST)
+            gates = gates_up(names)
+            if not gates:
+                break
+            if not waited:
+                print(f"launch: waits: {len(names)} machines run ({', '.join(sorted(names))}), a session starts only "
+                      f"while no core gate machine does", file=out, flush=True)
+                waited = True
+            sleep(poll)
+        print(f"launch: starts {name} beside {len(names)} machines running", file=out, flush=True)
+        if runner(create).returncode:
+            raise RuntimeError("machine create failed")
+        on_created()
+        network_off(name)
+        if runner([str(SMOLVM), "machine", "start", "--name", name]).returncode:
+            raise RuntimeError("machine start failed")
+        deadline = clock() + timeout
+        while name not in (machines() or ()):
+            if clock() >= deadline:
+                raise RuntimeError(f"machine {name} is not listed as running {timeout}s after its start")
+            sleep(poll)
+
+
 def wait_for(path, seconds=15):
     end = time.time() + seconds
     while time.time() < end:
@@ -625,12 +679,12 @@ def start_session(args):
         if not wait_for(sock):
             raise RuntimeError("the proxy did not start")
         procs.append(subprocess.Popen(broker_argv(session, args.game_dir, image, review=args.review), env=broker_env()))
-        if run(argv).returncode:
-            raise RuntimeError("machine create failed")
-        created = True
-        drop_network(name)
-        if run([str(SMOLVM), "machine", "start", "--name", name]).returncode:
-            raise RuntimeError("machine start failed")
+
+        def mark_created():
+            nonlocal created
+            created = True
+
+        start_machine(name, argv, mark_created)
         t_boot = time.time()
         uid, gid = os.getuid(), os.getgid()
         if prepare_guest(name, uid, gid).returncode:

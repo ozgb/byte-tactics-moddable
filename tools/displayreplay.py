@@ -51,6 +51,7 @@ FRAME_LEFT_OUT: dict[tuple[str, int], str] = {
     ("ui-unit-info-picture", 63): "the replay draws the unit picture of the dialog black (#1841)",
     ("ui-unit-info-picture", 93): "the replay draws the unit picture of the dialog black (#1841)",
     ("ui-unit-info-picture", 123): "the replay draws the unit picture of the dialog black (#1841)",
+    ("screen-panels-1024", 32): "the replay draws the unit picture of the dialog black (#1841)",
 }
 
 

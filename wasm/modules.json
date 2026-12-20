@@ -3,6 +3,7 @@
   "layout": 1,
   "build_flags": ["-mno-nontrapping-fptoint"],
   "fuel": {"rule": "The counter drops by 1 at each function entry and at the top of each loop body (once per call and once per iteration). When it goes below zero the module traps (unreachable).", "version": 1},
+  "nan": {"rule": "Each f32 and f64 add, sub, mul, div, sqrt, min, max, ceil, floor, trunc and nearest, each f32.demote_f64 and each f64.promote_f32 is followed at once by local.tee L, the canonical NaN constant of its type, local.get L, local.get L, the eq of its type and select, with one local L of that type. A module has no vector float arithmetic.", "version": 1},
   "block_base": 1048576,
   "block_size": 33554432,
   "block_max": 268435456,

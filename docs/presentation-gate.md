@@ -43,7 +43,12 @@ What a presentation is **judged on** is the comparison below, per scope, with th
   recorders. A display list line does not carry the clip rectangle that decides an item's scope, so `itemscopes.txt` gives
   it: after the line `bt-item-scopes 1`, one line for each listed frame, the frame's number and then the indices from 0,
   among the frame's item lines, of its `interface` items. An item inside the battle view that is one of them is replayed
-  as `interface`. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
+  as `interface`. A `clear` item clears and records its own area, which is the whole of the target that the native run drew it on:
+  a native run at another size than 640 by 480 draws its loading screen on a `screen` of 640 by 480 and takes the scenario's size
+  as its match starts, while the host of a module makes its `screen` with the scenario's size at the first frame, unless the module made one in `Load`
+  (`TargetCreate` of `screen`, below). An interface record of the feeder's `commands.txt` whose kind is no
+  `PresentationCommandKind` (an event the core published for a chat line the presentation ran through `Console`) goes to the
+  host's `commands.txt` as it is; every other one goes through `Send` and its refusals. The host's outputs, not the feeder's, are compared with the stored data. Fed its own output the gate must
   say `equal` in every scope, and it must say `differs` for the three faults below.
   The host writes an `input` record of the UI log from the frame of the recording that carries the event, and feeds every other
   record of `ui.txt` only once the `input` records before it in the feeder's file are written, so a window of one tick that the
@@ -115,7 +120,7 @@ other, so the four together are the whole of it:
 | `sound` | The sound requests of each frame and of the tail. | The `sc` column (and `tail`); `sound.txt` against `reference/sounds`, a line's stamp allowed to be its frame's tick, the tick before it, or the tick of the first frame at or after the stored stamp, as in "Known gaps of the recording". |
 
 **The view stream of `frontend-skirmish`.** The UI log of `frontend-skirmish` has `1 view 943` and `2 view 945`
-(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`, that of `frontend-endgame` `1 view 863` and `2 view 865`, that of `frontend-cc-mission` `1 view 978` and `2 view 980`, that of `frontend-endmission` `1 view 909` and `2 view 911` and that of `frontend-menu-settings` `1 view 887` and `2 view 889`, where of the 157 of the 163 recordings that start in a match 126 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
+(`docs/ui-log.md`, "The view stream"), as has that of `frontend-still-mouse`, that of `frontend-endgame` `1 view 863` and `2 view 865`, that of `frontend-cc-mission` `1 view 978` and `2 view 980`, that of `frontend-endmission` `1 view 909` and `2 view 911` and that of `frontend-menu-settings` `1 view 887` and `2 view 889`, where of the 160 of the 166 recordings that start in a match 129 have `1 view 1` and no more until something draws. 27 have another count at tick 1 (2 to 337): the match load's records are drained before tick 1, and each geothermal vent's plume
 (`SIM_EVENT_TIMED_SUB_PARTICLES`, recorded at tick 0) draws as it is made, and in some scenarios the events of tick 1 itself draw too. `load-camera`, `load-input`,
 `load-midgame` and `load-targets` have no record at tick 1: a saved game's first records are one tick after the tick it was saved at (100, 100, 900 and 150), `101 view 1`, `101 view 1`, `901 view 1` and `151 view 1`. The 943 draws of
 tick 1 are the menus' (942, the menu's animated sparks among them, in the frames before tick 1) and the draw that picks a unit's speech line
@@ -128,7 +133,9 @@ music category), and the part of a module that starts the match is the one whose
 `music_category` and `music_track` records of the sound log say what it asked the host to play (`docs/sound-log.md`).
 
 A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
-stored UI or sound log that is missing is a difference.
+stored UI or sound log that is missing is a difference. A scenario of `COMMANDS_LEFT_OUT` in `tools/reference.py` has the
+host's commands of the kind it names left out before the comparison, as `reference.py --check` leaves them out of the run's
+(`docs/commands.md`), and its `interface` line is `equal (<n> <kind> command(s) left out: <reason>)` when it left any out.
 
 `display` is not a scope but a cross-check that is always run: the host's `display.txt` as a whole against
 `reference/display`, one digest for each frame whatever its scope. It catches an item that is in no scope's column but
@@ -143,10 +150,10 @@ that tick. A digest says that a frame differs, not which item: when the host als
 
 ### Which scenarios exercise each scope
 
-`--list` prints, for each of the 163 stored recordings, its frames and the number of them in which each scope is non-empty:
+`--list` prints, for each of the 170 stored recordings, its frames and the number of them in which each scope is non-empty:
 
 - `frontend`: every scenario has 3 frames of loading screen before its match, so the loading screens are compared in all
-  163. `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse` (`frontend 1`) play the menus: 275 frames of each have no view, from the
+  170. `frontend-skirmish`, `frontend-endgame` and `frontend-still-mouse` (`frontend 1`) play the menus: 275 frames of each have no view, from the
   main menu through Single, Skirmish and Select Map to Start, and `frontend-endgame` has 126 more after the end of its match
   (`after_end`), from the fade through the statistics screen and Main Menu to the main menu. `frontend-endmission` (`frontend 1`, game type 1) has 162 before its match, from the main menu through New Campaign and the briefing to Start, and 270 after it, from the glamour screen's fade in from black through the end mission screen and the next mission's briefing to the main menu. `frontend-menu-settings` (`frontend 1`) has 833: it plays the options panel's music page and the new game screen
   before its skirmish. `endgame-army`, which starts
@@ -154,9 +161,9 @@ that tick. A digest says that a frame differs, not which item: when the host als
   after the end of theirs, 4 of them with `frontend` items.
 - `battle` and `interface`: every other scenario draws the battle view and its panels from the first tick; the two are
   non-empty in the same frames, as many as the scenario has frames with a view, except in `ui-dialogs`, which has one frame
-  more with `interface` items, and `view-overlays`, whose frames 214 to 218, paused at tick 210, have none. The scenarios
-  that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `ui-build-menu`, `ui-build-place`,
-  `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
+  more with `interface` items, `view-overlays`, whose frames 214 to 218, paused at tick 210, have none, and `ui-exit-to-menu`, whose frames 38 to 86, after its leave, have a view and no `battle` items (frames 15 to 86 have no steps). The scenarios
+  that open the interface's own screens are `ui-dialogs` (pause, options, exit menu), `ui-exit-to-menu` (the exit menu's Exit to Menu), `ui-unit-info-picture` (the unit information dialog), `screen-options-1600`, `screen-options-1024` and `screen-panels-1024` (the options panel and the unit information dialog at larger screen sizes), `screen-chat-1024` (the chat line, the tab menu and the share dialog at 1024 by 768), `ui-build-menu`, `ui-build-place`,
+  `ui-share-chat`, `ui-held-timers`, `ui-groups`, `ui-groups-switchalt`, `ui-chat-right-click`, `ui-keys`, `ui-click-select`, `ui-drag-select`, `ui-left-click-orders`, `ui-right-click`,
   `ui-scroll-groups`, `ui-antinuke-range`, `ui-message-keys`, `ui-view-place`, `ui-score-panel`, `display-tab-menu`, `display-chat-dither`, `display-debug-overlay` and
   `view-overlays`. These, `ai-squads`, `frontend-skirmish`, `frontend-endgame`, `frontend-cc-mission`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse`, `los-radar-cloak`, `save-camera`,
   `ui-console-unit-at-cursor`, `ui-debug-keys`, `ui-pending-keys`, `view-fog-edges` and `view-follow-structure` have a stored interface command log.
@@ -223,7 +230,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 163 scenarios (reader `presentation`) | They pick the music's mood, which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 170 scenarios (reader `presentation`) | They pick the music's mood, which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that asks for another music category, track or narration file, or at another time, is caught by `sound`, as one that
@@ -267,7 +274,7 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 like one, `wind_meteors.wasm` say, cannot take that module's place), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
 on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
-`commands`, `files`: 73 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
+`commands`, `files`: 75 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
 imports of the other modules, so before it instantiates the file the host refuses one that imports anything but these calls,
 the memory and the table (`docs/presentation-interface.md`, section 4). It shares the memory with the other modules but not the
 table: the module gets a table of its own, of the same size and with its range at the same indices, so no entry of another
@@ -327,7 +334,9 @@ frame, if an item of the frame drew on the first or read it before it was freed 
 frame on it leaves its name free, and no name stays taken into the next frame: a surface made after `FrameEnd` has the plain name again.
 `Target`, `TargetFree`, `Copy`, the source of `Blit` and the `target:` pictures of a name mean the newest live surface of that name, as the
 dialogs of the game nest, so a module frees the second before the first, and a name freed this frame means no surface (`Target` of it is
-refused). `screen` is the frame's own surface: `TargetCreate` of it only grows it. A name that already ends in `#n` is taken as given, and
+refused). `screen` is the frame's own surface: `TargetCreate` of it never shrinks it. A request that is bigger on neither axis does nothing; a request bigger
+on at least one axis takes the larger of each axis and clears the surface. It is legal in `Load`, outside a frame, where no `screen` exists yet; the host makes
+one at the first frame with the scenario's size when the module made none. The `clear` item takes the size `screen` has at that moment, whatever the clip. A live host sets the size exactly instead. A name that already ends in `#n` is taken as given, and
 makes the lower ones if the host has none.
 
 `Send` refuses in this order, and the first fault is the one reported: a pointer outside the module's memory
@@ -343,7 +352,7 @@ name that names a picture file (`file:entry:index`) refuses a file part of 260 b
 whose surface name is longer than 159 bytes is refused at the import that uses it (`import Sprite: the name is longer than
 159 bytes`).
 
-The fixtures are in `tests/presentation` (hand-written `.wat`, built with the fuel pass by `uv run tools/corefixtures.py build`),
+The fixtures are in `tests/presentation` (hand-written `.wat`, built with the canonical-NaN pass and the fuel pass by `uv run tools/corefixtures.py build`),
 and `uv run tools/test_presentationhost.py` hosts each on the recording of `display-tab-menu`: `calls` makes a fixed list of calls
 and the test asserts the sound, UI and command lines it writes and the frames it counts; `speed_out_of_range` asks `Speed` for 21, 0, -7 and 100000, and the test asserts that the UI log's `speed` records hold the speeds after the clamp to 1 to 20; each `send_*` fixture commits one fault
 of `Send` (a pointer, an event past the memory, a kind, and a larger and a smaller size for a struct kind and for each of the three

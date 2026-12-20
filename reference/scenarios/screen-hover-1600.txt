@@ -1,0 +1,22 @@
+# At 1600 by 1200, the mouse rests on an Arm unit of the player, on a Core unit of the other player and on an Arm plant half built, each standing still, so the status bar's name, bars and team colour square are drawn at the bottom of the larger screen.
+game_seed 1826
+crt_seed 2826
+view_seed 3826
+map The Pass
+start_positions fixed
+screen 1600 1200
+ticks 100
+player0.controller human
+player0.side Arm
+player1.controller human
+player1.side Core
+spawn 2 0 ARMCK 560 330
+spawn 2 1 CORAK 700 330
+spawn 2 0 ARMPW 560 400
+order 3 1:CORAK:1 firestate 0
+order 3 0:ARMPW:1 firestate 0
+order 4 0:ARMCK:1 build ARMVP 480 330
+frames 30 50 80
+input 20 mouse move 688 424
+input 40 mouse move 828 356
+input 70 mouse move 610 350

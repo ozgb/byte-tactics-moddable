@@ -133,6 +133,7 @@ COUPLING = ("dependencies", "phase_dependencies", "phase_boundaries", "draws", "
 ALLOCATION_ITEM = re.compile(r": ")
 STREAM_NAMES = {"rng.parkMiller": "rng"}
 FUEL_PASS = "tools/wasm_fuel.py"
+NAN_PASS = "tools/wasm_nan.py"
 SIM_EVENTS_PAGE = "docs/sim-events.md"
 SIM_EVENTS_TABLE = "interfaces/sim_events.csv"
 SIM_EVENTS_HEADER = "interfaces/sim_events.h"
@@ -213,6 +214,7 @@ CONTENTS = [
     ("dir", "interfaces", "the subsystem interface headers"),
     ("file", "docs/module-abi.md", "the module ABI"),
     ("file", "docs/presentation-interface.md", "the presentation interface: what the core calls, what the module may call, and the docs that state each"),
+    ("file", NAN_PASS, "the canonical-NaN pass of ABI 3.3, standard library and wasm-tools only"),
     ("file", FUEL_PASS, "the fuel pass of ABI 11, standard library and wasm-tools only"),
     ("dir", "tests/replay", "the stored replay recordings"),
     ("file", "docs/replay-format.md", "the replay format"),
@@ -906,8 +908,8 @@ def names_source(data: bytes) -> list[str]:
 
 
 def check_names(files: dict[str, bytes]) -> None:
-    """Raise Refusal when the kit's manifest or fuel pass names a source."""
-    for path in (MODULES, FUEL_PASS):
+    """Raise Refusal when the kit's manifest, NaN pass or fuel pass names a source."""
+    for path in (MODULES, NAN_PASS, FUEL_PASS):
         found = names_source(files[path]) if path in files else []
         if found:
             raise Refusal("refused: %s names the source: %s" % (path, ", ".join(found)))

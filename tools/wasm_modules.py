@@ -109,6 +109,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import wasm_fuel
+import wasm_nan
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULES = os.path.join(ROOT, "tests", "wasm", "modules")
@@ -805,8 +806,9 @@ def build_game_module(entry, pins, defines=(), name=None):
     with open(target, "rb") as f:
         linked_wasm = f.read()
     try:
-        metered = wasm_fuel.instrument(linked_wasm, find_wasm_tools(pins["tools"]["wasm-tools"]))
-    except wasm_fuel.FuelError as e:
+        wasm_tools = find_wasm_tools(pins["tools"]["wasm-tools"])
+        metered = wasm_fuel.instrument(wasm_nan.wrap(linked_wasm, wasm_tools), wasm_tools)
+    except (wasm_fuel.FuelError, wasm_nan.NanError) as e:
         sys.exit(f"{entry['name']}: {e}")
     with open(target, "wb") as f:
         f.write(metered)
@@ -845,10 +847,12 @@ def check_size(entry, size):
 
 
 def check_fuel_manifest(pins):
-    """Reasons the manifest's fuel rule, or a module's fuel_budget, is not the one the metering pass implements."""
+    """Reasons the manifest's fuel or nan rule, or a module's fuel_budget, is not the one the metering pass or the NaN pass implements."""
     problems = []
     if pins.get("fuel") != {"rule": wasm_fuel.RULE, "version": wasm_fuel.VERSION}:
         problems.append(f"the manifest's fuel entry is not the pass's rule: {wasm_fuel.RULE!r}, version {wasm_fuel.VERSION}")
+    if pins.get("nan") != {"rule": wasm_nan.RULE, "version": wasm_nan.VERSION}:
+        problems.append(f"the manifest's nan entry is not the pass's rule: {wasm_nan.RULE!r}, version {wasm_nan.VERSION}")
     for entry in built_modules(pins):
         budget = entry.get("fuel_budget")
         if not isinstance(budget, int) or not 0 < budget < 1 << 31:
@@ -1190,6 +1194,7 @@ def run_check():
             with open(path, "rb") as f:
                 data = f.read()
             failures += [f"{entry['name']}: {problem}" for problem in wasm_fuel.check_unmetered_surface(data, wasm_tools)]
+            failures += [f"{entry['name']}: canonical NaNs: {problem}" for problem in wasm_nan.check(data, wasm_tools)]
             failures += check_size(entry, len(data))
             print(f"{entry['name']}: {len(data)} bytes, size budget {entry['size_budget']}, fuel budget {entry['fuel_budget']}")
 

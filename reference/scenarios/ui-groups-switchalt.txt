@@ -1,0 +1,48 @@
+# Ctrl+1 makes a control group and a plain 1 does not recall it; the chat line types +switchalt, after which a plain 1 recalls the group and Alt+1 does not.
+game_seed 1855
+crt_seed 2855
+view_seed 3855
+map The Pass
+start_positions fixed
+ticks 130
+player0.controller human
+player0.side Arm
+player1.controller ai
+player1.side Core
+console 1 +iface 1
+spawn 2 0 ARMPW 500 300
+spawn 2 0 ARMPW 540 320
+input 10 mouse move 300 270
+input 11 mouse left down 300 270
+input 12 mouse move 340 300
+input 13 mouse move 400 330
+input 14 mouse move 430 350
+input 15 mouse left up 430 350
+input 20 key down ctrl
+input 21 key down 1
+input 22 key up 1
+input 23 key up ctrl
+input 30 mouse move 384 400
+input 31 mouse left down 384 400
+input 32 mouse left up 384 400
+input 40 char 49
+input 50 char 13
+input 52 char +
+input 53 char s
+input 54 char w
+input 55 char i
+input 56 char t
+input 57 char c
+input 58 char h
+input 59 char a
+input 60 char l
+input 61 char t
+input 62 char 13
+input 70 char 49
+input 80 mouse move 384 400
+input 81 mouse left down 384 400
+input 82 mouse left up 384 400
+input 90 key down alt
+input 91 key down 1
+input 92 key up 1
+input 93 key up alt

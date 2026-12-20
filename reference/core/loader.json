@@ -1464,5 +1464,309 @@
    ["manifest", null],
    ["memory", null],
    ["load", {"error": "export", "modules": ["a"]}]
+  ]},
+ {"name": "nan_wrapped",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_all.wasm"],
+   ["call", "a", "add32", "2141192193", "1065353216"],
+   ["call", "a", "sub32", "1065353216", "-4193501"],
+   ["call", "a", "mul32", "2141192193", "1073741824"],
+   ["call", "a", "div32", "0", "0"],
+   ["call", "a", "min32", "2141192193", "1065353216"],
+   ["call", "a", "max32", "1065353216", "-4193501"],
+   ["call", "a", "sqrt32", "-1082130432"],
+   ["call", "a", "ceil32", "2141192193"],
+   ["call", "a", "floor32", "-4193501"],
+   ["call", "a", "trunc32", "2141192193"],
+   ["call", "a", "nearest32", "-4193501"],
+   ["call", "a", "demote", "1", "2146697216"],
+   ["call", "a", "add32", "1065353216", "1073741824"],
+   ["call", "a", "trunc32", "1075838976"],
+   ["call", "a", "add64", "4112", "1", "2146697216", "0", "1072693248"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "sub64", "4112", "0", "1072693248", "1", "-524288"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "mul64", "4112", "1", "2146697216", "0", "1072693248"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "div64", "4112", "0", "0", "0", "0"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "min64", "4112", "1", "2146697216", "0", "1072693248"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "max64", "4112", "0", "1072693248", "1", "-524288"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "sqrt64", "4112", "0", "-1074790400"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "ceil64", "4112", "1", "2146697216"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "floor64", "4112", "1", "-524288"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "trunc64", "4112", "1", "2146697216"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "nearest64", "4112", "1", "-524288"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "sqrt64", "4112", "0", "1074790400"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "promote", "4112", "2141192193"],
+   ["word", "4112"],
+   ["word", "4116"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 2143289344}],
+   ["call", {"result": 1077936128}],
+   ["call", {"result": 1073741824}],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 1073741824],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", 2146959360]
+  ]},
+ {"name": "nan_needs_no_wrap",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_free.wasm"],
+   ["call", "a", "convert32", "3"],
+   ["call", "a", "constant32"],
+   ["call", "a", "store64", "4112", "-2"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "constant64", "4112"],
+   ["word", "4112"],
+   ["word", "4116"],
+   ["call", "a", "load32", "4112"],
+   ["call", "a", "less32", "2141192193", "1065353216"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null],
+   ["call", {"result": 1077936128}],
+   ["call", {"result": 2141192193}],
+   ["call", {"result": null}],
+   ["word", 0],
+   ["word", -1073741824],
+   ["call", {"result": null}],
+   ["word", 1],
+   ["word", -786432],
+   ["call", {"result": 1}],
+   ["call", {"result": 0}]
+  ]},
+ {"name": "nan_refused_unwrapped",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_unwrapped.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_partial",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_partial.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_negative",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_negative.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_payload",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_payload.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_local",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_local.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_typed_select",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_typed_select.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_split",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_split.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_dead",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_dead.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_refused_vector",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_vector.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_order_compile",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_compile.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "compile", "modules": ["a"]}]
+  ]},
+ {"name": "nan_order_instantiate",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_import.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_order_start",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_start.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_order_export",
+  "calls": [
+   ["manifest", "loader/base.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_raw_unwrapped.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", {"error": "nan_unwrapped", "modules": ["a"]}]
+  ]},
+ {"name": "nan_order_twice",
+  "calls": [
+   ["manifest", "loader/nan_any.json"],
+   ["memory"],
+   ["load", "a", "loader/nan_free.wasm"],
+   ["load", "a", "loader/nan_raw_unwrapped.wasm"]
+  ],
+  "results": [
+   ["manifest", null],
+   ["memory", null],
+   ["load", null],
+   ["load", {"error": "loaded_twice", "modules": ["a"]}]
   ]}
 ]}

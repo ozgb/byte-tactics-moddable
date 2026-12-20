@@ -667,6 +667,7 @@ class Stored:
     display: str | None
     scenario: str = ""
     setup: str | None = None
+    commands_left_out: tuple[str, str] | None = None
 
 
 def stored_scopes(name: str) -> str:
@@ -678,14 +679,16 @@ def stored_scopes(name: str) -> str:
 
 
 def load_stored(name: str) -> Stored:
-    """The stored scopes, sound, UI, interface commands and display digest of a scenario."""
+    """The stored scopes, sound, UI, interface commands and display digest of a scenario, and the kind of command that
+    reference.COMMANDS_LEFT_OUT leaves out of its commands."""
+    import reference
 
     def text(path: Path) -> str | None:
         return path.read_text() if path.is_file() else None
 
     return Stored(stored_scopes(name), text(SOUNDS / f"{name}.txt"), text(UI / f"{name}.txt"),
                   text(COMMANDS / f"{name}.txt"), text(DISPLAY / f"{name}.txt"),
-                  text(SCENARIOS / f"{name}.txt") or "", text(SETUPS / f"{name}.txt"))
+                  text(SCENARIOS / f"{name}.txt") or "", text(SETUPS / f"{name}.txt"), reference.COMMANDS_LEFT_OUT.get(name))
 
 
 def decode_commands(raw: str | None) -> str | None:
@@ -729,6 +732,8 @@ def judge(stored: Stored, got: dict[str, str], scopes: Iterable[str] = SCOPES, d
                 diff = compare_text_logs(align_stamps(want, got[UI_FILE], rows, "input"), got[UI_FILE], "ui", rows)
             if diff is None:
                 diff = commands_difference(stored, got, rows)
+            if diff is None:
+                note = leave_out_commands(stored, decode_commands(got.get(COMMANDS_FILE)))[1]
         if diff is None and scope == "sound":
             if stored.sound is None:
                 diff = Difference(None, None, "file", "there is no stored sound log")
@@ -770,13 +775,26 @@ def setup_difference(want: str | None, have: str | None) -> Difference | None:
 def commands_difference(stored: Stored, got: dict[str, str], rows: list[ScopeRow]) -> Difference | None:
     """The first difference of the host's interface commands (decoded) with the stored ones; a scenario with no stored
     file must have no record from the host."""
-    decoded = decode_commands(got.get(COMMANDS_FILE))
+    decoded = leave_out_commands(stored, decode_commands(got.get(COMMANDS_FILE)))[0]
     if stored.commands is None:
         records = (decoded or "").splitlines()[1:]
         return Difference(None, None, "line 2", f"commands line 2: stored none, got `{records[0]}`") if records else None
     if decoded is None:
         return Difference(None, None, "file", f"the host wrote no {COMMANDS_FILE}")
     return compare_text_logs(stored.commands, decoded, "commands", rows)
+
+
+def leave_out_commands(stored: Stored, decoded: str | None) -> tuple[str | None, str]:
+    """`decoded` less its lines of the kind `stored.commands_left_out` names, and a note of how many were left out and why
+    (empty when none was)."""
+    if decoded is None or stored.commands_left_out is None:
+        return decoded, ""
+    kind, reason = stored.commands_left_out
+    lines = decoded.splitlines(keepends=True)
+    kept = [line for line in lines if line.split(" ")[1:2] != [kind]]
+    if len(kept) == len(lines):
+        return decoded, ""
+    return "".join(kept), f"{len(lines) - len(kept)} {kind} command(s) left out: {reason}"
 
 
 def render(result: Difference | ScopeLeftOut | None | str) -> str:

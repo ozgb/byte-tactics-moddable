@@ -163,6 +163,9 @@ scenarios whose `input` lines drive it (the events are in [docs/commands.md](../
 | An order with Shift held (queued) | ui-keys (a command character), ui-scroll-groups (right-click) |
 | Self-destruct toggle (Ctrl+D), set and cancelled | ui-keys |
 | Control groups: Ctrl+digit makes, Alt+digit recalls | ui-groups, ui-scroll-groups |
+| Control groups after `+switchalt`: a plain digit recalls, Alt+digit opens a build page | ui-groups-switchalt |
+| A right click with the chat line, the pause or the options menu open closes none of them | ui-chat-right-click |
+| The chat line, the tab menu and the share dialog at 1024 by 768: each drawn at the bottom of the screen, closed by Escape, Escape and Cancel | screen-chat-1024 |
 | A factory in a control group: the unit it builds joins | ui-scroll-groups |
 | Build menu of a factory: +1, +5 with Shift, -1, -5 | ui-build-menu, ui-scroll-groups |
 | Build menu of a builder: sites placed, with Shift | ui-build-place |
@@ -389,6 +392,11 @@ seeds) and runs deterministically: two runs give identical traces.
 | quad-lava-highground | Lava Highground | 4 | 5400 | Four Arm players on Lava Highground, random start positions, three minutes |
 | quad-two-continents | Two Continents | 4 | 6000 | Four players on Two Continents in teams of players 0 and 3 against 1 and 2, random start positions, 100 metal and energy |
 | save-camera | The Pass | 2 | 120 | A minimap drag of the camera, then a save at tick 100 |
+| screen-chat-1024 | The Pass | 3 | 60 | At 1024 by 768, game type 3 with a remote ally: Enter opens the chat line, Tab the tab menu and `h` the share dialog, each drawn from the bottom of the larger screen (a layer whose file gives a negative `ypos` is placed by the screen's height when it opens), and Escape, Escape and Cancel close them, in frames |
+| screen-hover-1600 | The Pass | 2 | 100 | At 1600 by 1200 (`screen 1600 1200`), the mouse rests on an Arm unit of the player, a Core unit of the other player and an Arm plant half built, each standing still, so the status bar's name, bars and team colour square are drawn at the bottom of the larger screen |
+| screen-options-1024 | The Pass | 2 | 12 | At 1024 by 768, the in-game options panel opened and paged through (first, sound, music and visual pages) and cancelled, in one tick, since the game stops while the panel is open |
+| screen-options-1600 | The Pass | 2 | 12 | At 1600 by 1200, the in-game options panel opened and paged through (first, sound, music and visual pages) and cancelled, in one tick: the light bar's flip covers the panel's rows, which stay 128 to 480 at every screen size |
+| screen-panels-1024 | The Pass | 2 | 50 | At 1024 by 768, a finished Arm lab is selected, so its build menu is drawn, and F1 over a build button opens the unit information dialog, which its OK button closes |
 | sensors-floating-teeth | Hundred Isles | 2 | 400 | Human Arm commander with dragon's teeth owned by the AI player in its camera view (`spawn` for two slots, the feature draw through `IsFootprintVisible` and `IsExplored`) |
 | sensors-floating-teeth-los-off | Hundred Isles | 2 | 400 | The same with `line_of_sight 0`, so the feature draw goes through `IsSeen` |
 | share-all | The Pass | 2 | 960 | Game type 3: a human slot shares metal, energy and its map with an allied remote slot (`player<N>.remote`), so metal and energy shares and the share map are sent on tick 900 |
@@ -410,6 +418,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-big-selection-b | The Pass | 2 | 184 | Five units self-destruct, each timed to die in the frame of a box select, Ctrl+A, a group recall, Ctrl+S and a category key (Ctrl+W) over them, so the selection must leave out a unit that has just died, in frames |
 | ui-build-menu | The Pass | 2 | 200 | Scripted build menu clicks, the build menu and its queue counts in frames |
 | ui-build-place | The Pass | 2 | 200 | Scripted build placement (`IssueMobileBuildOrders`), a refused site and the right-button cancel, in frames |
+| ui-chat-right-click | The Pass | 2 | 200 | A right click leaves the chat line, the options menu and the pause open: Enter opens the chat line (SmallButton), a right click and two typed characters leave it open; F2's options menu stays open after a right click until Escape |
 | ui-click-select | The Pass | 2 | 120 | Scripted click selection (`input`, interface type 1), the commander and unit panels in frames |
 | ui-console-unit-at-cursor | The Pass | 2 | 40 | After the cheat code, the mouse moves away from the console point and `+armcom` typed through the chat line creates the unit under the cursor, which a click then selects |
 | ui-ctrl-window | The Pass | 2 | 70 | While the game is paused two key events of one frame window reach the game together: Ctrl is read as the frame leaves it, so 1 with Ctrl released in the same window makes no group, and 2 with Ctrl pressed in the same window makes group 2 |
@@ -419,6 +428,7 @@ seeds) and runs deterministically: two runs give identical traces.
 | ui-drag-select | The Pass | 2 | 200 | Scripted box selection with and without Shift |
 | ui-exit-to-menu | The Pass | 2 | 300 | The exit menu's Exit to Menu asks to surrender: No keeps the battle, Yes ends it, the main menu's message box takes OK and its Exit button leaves the game |
 | ui-groups | The Pass | 2 | 300 | Scripted control groups |
+| ui-groups-switchalt | The Pass | 2 | 130 | Ctrl+1 makes a group and a plain 1 does not recall it; the chat line types `+switchalt`, after which a plain 1 recalls the group (the SELECTSQUAD sound) and Alt+1 does not |
 | ui-held-timers | Lava Run | 10 | 270 | Game type 3: with the score option on, six Peewees kill a Weasel and the kill and loss flashes decay; in the share dialog the player list, held below and above its edge, scrolls, and the metal slider's more end, held past 15 steps, repeats, and a click on a player and on OK gives the metal it chose, in frames |
 | ui-keys | The Pass | 2 | 300 | Scripted keyboard shortcuts: attack, patrol, special attack, stop, queueing, self-destruct |
 | ui-left-click-orders | The Pass | 2 | 260 | Scripted left-click orders and command characters (interface type 0) |
@@ -556,6 +566,11 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | save-camera | left out | saves or loads a game: save and load are not in the core spec |
 | save-midgame | left out | saves or loads a game: save and load are not in the core spec |
 | save-targets | left out | saves or loads a game: save and load are not in the core spec |
+| screen-chat-1024 | left out | has `input` lines: it needs the presentation |
+| screen-hover-1600 | left out | has `input` lines: it needs the presentation |
+| screen-options-1024 | left out | has `input` lines: it needs the presentation |
+| screen-options-1600 | left out | has `input` lines: it needs the presentation |
+| screen-panels-1024 | left out | has `input` lines: it needs the presentation |
 | sensors-floating-teeth | judged | - |
 | sensors-floating-teeth-los-off | judged | - |
 | sensors-los-off | judged | - |
@@ -579,6 +594,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-big-selection-b | left out | has `input` lines: it needs the presentation |
 | ui-build-menu | left out | has `input` lines: it needs the presentation |
 | ui-build-place | left out | has `input` lines: it needs the presentation |
+| ui-chat-right-click | left out | has `input` lines: it needs the presentation |
 | ui-click-select | left out | has `input` lines: it needs the presentation |
 | ui-console-unit-at-cursor | left out | has `input` lines: it needs the presentation |
 | ui-ctrl-window | left out | has `input` lines: it needs the presentation |
@@ -588,6 +604,7 @@ A core is judged on the scenarios marked `judged`; the others are `left out` for
 | ui-drag-select | left out | has `input` lines: it needs the presentation |
 | ui-exit-to-menu | left out | has `input` lines: it needs the presentation |
 | ui-groups | left out | has `input` lines: it needs the presentation |
+| ui-groups-switchalt | left out | has `input` lines: it needs the presentation |
 | ui-held-timers | left out | has `input` lines: it needs the presentation |
 | ui-keys | left out | has `input` lines: it needs the presentation |
 | ui-left-click-orders | left out | has `input` lines: it needs the presentation |
@@ -780,6 +797,12 @@ request that regenerates the stored reference data: `reference/` traces, sounds,
 saves, display logs, presentation recordings or setup logs, or the trace format (`data/trace_schema.json`, `tools/traceschema.py`), since that data is
 produced for every scenario anyway. The body says which tier it ran.
 
+No pull request's CI and neither `--check` plays `tools/presentationgate.py --check --native`: only the nightly run below
+does. A pull request that adds a scenario with a presentation recording, or changes a recording, the harness's screen size
+or the presentation host, therefore also runs `uv run tools/presentationgate.py --check --native --exe build/modern/TotalA.exe
+--game-dir ~/.ta <scenario>...` on those scenarios and reports it (#1861: the four `screen-*` scenarios and
+`ui-console-unit-at-cursor` merged without it and failed the next nightly run).
+
 The play-tests (`tools/playtest.py` smoke, full, mp and music) are not part of a pull request's gate.
 They run with the full `--check` on `moddable`, below.
 
@@ -907,7 +930,7 @@ uv run tools/reference.py --check --tier --exe build/modern/TotalA.exe --game-di
 ```
 
 `--tier` is the same `--check` restricted to the 58 scenarios of the `GATE_TIER` constant of
-`tools/reference.py`, 43,116 ticks of the 406,647 that the suite's 163 scenarios play (10.6%), none longer than 9000.
+`tools/reference.py`, 43,116 ticks of the 407,211 that the suite's 170 scenarios play (10.6%), none longer than 9000.
 A scenario's ticks here are those its stored trace holds, as `tools/coverage.py` counts them, so a mission that a
 victory condition ends early counts the ticks it played, not its `ticks` line. It is the
 gate of a pull request, except for the changes in "When the full suite is the gate". A pass says how

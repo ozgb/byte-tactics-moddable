@@ -20,6 +20,7 @@ import oraclekit
 import speclint
 import wasm_fuel
 import wasm_modules
+import wasm_nan
 
 ROOT = oraclekit.ROOT
 OUTSIDE_URL = re.compile(r"^https?://github\.com/ozgb/byte-tactics-moddable/(blob|tree)/", re.I)
@@ -490,6 +491,59 @@ class FuelPassTest(unittest.TestCase):
             self.assertEqual(metered.read_bytes(), wasm_fuel.instrument(module.read_bytes(), tools))
             self.assertNotEqual(metered.read_bytes(), module.read_bytes())
             checked = subprocess.run([sys.executable, "-I", str(alone), str(metered), "--check", "--wasm-tools", tools],
+                                     cwd=out, env=env, capture_output=True, text=True)
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+
+
+
+NAN_MODULE = """(module
+  (func (export "f") (param f32 f64) (result f32)
+    local.get 0
+    local.get 1
+    f64.sqrt
+    f32.demote_f64
+    f32.add))
+"""
+
+
+class NanPassTest(unittest.TestCase):
+    def test_the_nan_pass_is_on_the_contents_list_and_names_no_source(self):
+        self.assertTrue(oraclekit.listed(oraclekit.NAN_PASS))
+        self.assertEqual(oraclekit.names_source((ROOT / oraclekit.NAN_PASS).read_bytes()), [])
+
+    def test_a_nan_pass_that_names_a_source_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, {oraclekit.NAN_PASS: 'ROOT = "build/tools"\n'})
+            with self.assertRaises(oraclekit.Refusal) as e:
+                oraclekit.export(root, Path(out) / "k", True, {}, CONTENTS + [("file", oraclekit.NAN_PASS, "")])
+            self.assertIn(oraclekit.NAN_PASS, str(e.exception))
+            self.assertFalse((Path(out) / "k").exists())
+
+    def test_the_exported_nan_pass_runs_alone_and_wraps_like_the_repository_pass(self):
+        tools = find_wasm_tools()
+        if tools is None:
+            self.skipTest("wasm-tools is not installed")
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as out:
+            root = repo(tmp, {oraclekit.NAN_PASS: (ROOT / oraclekit.NAN_PASS).read_text()})
+            kit = Path(out) / "k"
+            oraclekit.export(root, kit, True, {}, CONTENTS + [("file", oraclekit.NAN_PASS, "")])
+            alone = kit / oraclekit.NAN_PASS
+            module = Path(out) / "m.wasm"
+            module.write_bytes(subprocess.run([tools, "parse", "-"], input=NAN_MODULE.encode(), capture_output=True,
+                                              check=True).stdout)
+            wrapped = Path(out) / "wrapped.wasm"
+            env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+            unwrapped = subprocess.run([sys.executable, "-I", str(alone), str(module), "--check", "--wasm-tools", tools],
+                                       cwd=out, env=env, capture_output=True, text=True)
+            self.assertEqual(unwrapped.returncode, 1, unwrapped.stdout + unwrapped.stderr)
+            self.assertEqual(unwrapped.stdout.splitlines(), ["FAIL function 0: f64.sqrt is not wrapped",
+                                                             "FAIL function 0: f32.demote_f64 is not wrapped",
+                                                             "FAIL function 0: f32.add is not wrapped"])
+            result = subprocess.run([sys.executable, "-I", str(alone), str(module), "-o", str(wrapped), "--wasm-tools", tools],
+                                    cwd=out, env=env, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(wrapped.read_bytes(), wasm_nan.wrap(module.read_bytes(), tools))
+            checked = subprocess.run([sys.executable, "-I", str(alone), str(wrapped), "--check", "--wasm-tools", tools],
                                      cwd=out, env=env, capture_output=True, text=True)
             self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 

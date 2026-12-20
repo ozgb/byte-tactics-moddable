@@ -6,6 +6,7 @@
 
 import asyncio
 import contextlib
+import fcntl
 import http.server
 import hashlib
 import io
@@ -732,6 +733,8 @@ class NanolatheMountTests(unittest.TestCase):
                 mock.patch.object(ln, "check_host_build"),
                 mock.patch.object(ln, "wait_for", return_value=True),
                 mock.patch.object(ln, "drop_network"),
+                mock.patch.object(ln.broker, "GATE_LOCK", base / "sandbox-gate.lock"),
+                mock.patch.object(ln.broker, "machines_up", lambda: [f"cr-{os.getpid()}"]),
                 mock.patch.object(ln, "prepare_guest", return_value=subprocess.CompletedProcess([], 0)),
                 mock.patch.object(ln, "run_canary", return_value=0),
                 mock.patch.object(ln, "remove_canary", return_value=0),
@@ -1587,13 +1590,16 @@ class CoreGateTests(unittest.TestCase):
             "print('STDOUT-ONLY')\n"
         )
 
+    def core_gate(self, *args, **kw):
+        return bk.make_core_gate(*args, lock=Path(self.tmp.name) / "gate.lock", machines=lambda: [], poll=0.01, **kw)
+
     def test_only_result_json_crosses_as_coregate(self):
         d = self.session / "outbox" / "c1"
         d.mkdir()
         (d / "core").write_bytes(ELF_HEADER)
         (d / "module.wasm").write_bytes(b"\0asm\1\0\0\0")
         (d / "ready").write_text("")
-        gate = bk.make_core_gate(self.session, "/img.smolmachine", [sys.executable, str(self.script)])
+        gate = self.core_gate(self.session, "/img.smolmachine", [sys.executable, str(self.script)])
         self.assertEqual(bk.process_mailbox(self.session, None, gate), ["c1"])
         self.assertEqual(sorted(p.name for p in (self.session / "inbox").iterdir()), ["c1.json"])
         text = (self.session / "inbox" / "c1.json").read_text()
@@ -1612,13 +1618,13 @@ class CoreGateTests(unittest.TestCase):
         (d / "core").write_bytes(ELF_HEADER)
         (d / "module.wasm").write_bytes(b"\0asm\1\0\0\0")
         (d / "ready").write_text("")
-        gate = bk.make_core_gate(self.session, "/i", [sys.executable, str(self.script)], game_dir="/g/ta")
+        gate = self.core_gate(self.session, "/i", [sys.executable, str(self.script)], game_dir="/g/ta")
         bk.process_mailbox(self.session, None, gate)
         argv = json.loads((self.session / "gate" / "c2" / "argv.json").read_text())
         self.assertEqual(argv[-2:], ["--game-dir", "/g/ta"])
 
     def test_the_core_gate_command_gets_fast_only_when_asked(self):
-        gate = bk.make_core_gate(self.session, "/i", [sys.executable, str(self.script)])
+        gate = self.core_gate(self.session, "/i", [sys.executable, str(self.script)])
         gate(ELF_HEADER, b"\0asm", "g1")
         self.assertNotIn("--fast", json.loads((self.session / "gate" / "g1" / "argv.json").read_text()))
         gate(ELF_HEADER, b"\0asm", "g2", fast=True)
@@ -1627,13 +1633,13 @@ class CoreGateTests(unittest.TestCase):
     def test_missing_result_and_timeout_are_errors(self):
         silent = Path(self.tmp.name) / "silent.py"
         silent.write_text("import sys\nsys.exit(3)\n")
-        gate = bk.make_core_gate(self.session, "/i", [sys.executable, str(silent)])
+        gate = self.core_gate(self.session, "/i", [sys.executable, str(silent)])
         result = gate(ELF_HEADER, b"\0asm", "s1")
         self.assertEqual(result["gate"], "coregate")
         self.assertIn("no usable result", result["error"])
         sleeper = Path(self.tmp.name) / "sleep.py"
         sleeper.write_text("import time\ntime.sleep(30)\n")
-        gate = bk.make_core_gate(self.session, "/i", [sys.executable, str(sleeper)], timeout=1)
+        gate = self.core_gate(self.session, "/i", [sys.executable, str(sleeper)], timeout=1)
         self.assertIn("timed out", gate(ELF_HEADER, b"\0asm", "s2")["error"])
 
     def test_core_image_option_is_parsed(self):
@@ -1643,6 +1649,224 @@ class CoreGateTests(unittest.TestCase):
                 bk.main(["once", "--session", str(self.session), "--no-push"])
         self.assertIsNotNone(one_pass.call_args_list[0].args[3])
         self.assertIsNone(one_pass.call_args_list[1].args[3])
+
+
+class FakeMachineList:
+    """A runner that answers `smolvm machine ls --json` with the next of `listings` (the last one repeats), and records
+    whether `lock` was held by someone else at each call."""
+
+    def __init__(self, listings, lock, extra=None):
+        self.listings = list(listings)
+        self.lock = lock
+        self.extra = extra
+        self.calls = 0
+        self.held = []
+
+    def __call__(self, argv, **kw):
+        assert argv[1:] == ["machine", "ls", "--json"], argv
+        fd = os.open(self.lock, os.O_RDONLY | os.O_CREAT)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            self.held.append(False)
+        except BlockingIOError:
+            self.held.append(True)
+        finally:
+            os.close(fd)
+        listing = list(self.listings[min(self.calls, len(self.listings) - 1)])
+        self.calls += 1
+        if self.extra:
+            listing += self.extra()
+        return subprocess.CompletedProcess(argv, 0, json.dumps(listing), "")
+
+
+class MachineCountTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.session = bk.prepare(Path(self.tmp.name) / "s")
+        self.lock = Path(self.tmp.name) / "locks" / "sandbox-gate.lock"
+
+    def lock_is_free(self):
+        self.lock.parent.mkdir(exist_ok=True)
+        fd = os.open(self.lock, os.O_RDONLY | os.O_CREAT)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            return False
+        finally:
+            os.close(fd)
+
+    def gate(self, script_text, machines, **kw):
+        script = Path(self.tmp.name) / "gate.py"
+        script.write_text(script_text)
+        return bk.make_core_gate(self.session, "/i", [sys.executable, str(script)], lock=self.lock, machines=machines,
+                                 poll=0.01, **kw)
+
+    def test_stopped_machines_are_not_counted_and_a_bad_list_is_none(self):
+        def runner(stdout):
+            return lambda argv, **kw: subprocess.CompletedProcess(argv, 0, stdout, "")
+
+        listing = json.dumps([{"name": "cr-1", "state": "running"}, {"name": "cr-2", "state": "stopped"},
+                              {"name": "core-3-ab", "state": "starting"}])
+        self.assertEqual(bk.machines_up(runner=runner(listing)), ["cr-1", "core-3-ab"])
+        self.assertEqual(bk.machines_up(runner=runner("[]")), [])
+        for bad in ("", "not json", "{}", '[{"state": "running"}]', "[1]"):
+            self.assertIsNone(bk.machines_up(runner=runner(bad)), bad)
+
+        def missing(argv, **kw):
+            raise FileNotFoundError(argv[0])
+
+        self.assertIsNone(bk.machines_up(runner=missing))
+
+    def test_a_request_waits_while_two_machines_run_and_starts_when_one_stops(self):
+        work = self.session / "gate" / "w1"
+        script = (
+            "import fcntl, json, os, sys, time\nfrom pathlib import Path\n"
+            "out = Path(sys.argv[sys.argv.index('--out') + 1])\n"
+            f"fd = os.open({str(self.lock)!r}, os.O_RDONLY)\n"
+            "def free():\n"
+            "    try:\n        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)\n    except BlockingIOError:\n        return False\n"
+            "    fcntl.flock(fd, fcntl.LOCK_UN)\n    return True\n"
+            "(out.parent / 'busy-at-start').write_text(str(not free()))\n"
+            "(out.parent / 'pid').write_text(str(os.getpid()))\n"
+            "for _ in range(1000):\n    if free():\n        break\n    time.sleep(0.01)\nelse:\n    sys.exit(5)\n"
+            "(out / 'result.json').write_text(json.dumps({'verdict': 'equal'}))\n"
+        )
+        two = [{"name": "cr-1", "state": "running"}, {"name": "core-77-aa", "state": "running"}]
+        one = [{"name": "cr-1", "state": "running"}, {"name": "core-77-aa", "state": "stopped"}]
+        started_at = []
+
+        def own_machine():
+            pid = work / "pid"
+            if not pid.exists():
+                return []
+            started_at.append(fake.calls)
+            return [{"name": f"core-{pid.read_text()}-ab", "state": "running"}]
+
+        fake = FakeMachineList([two, two, one], self.lock, own_machine)
+        result = self.gate(script, lambda: bk.machines_up(runner=fake))(ELF_HEADER, b"\0asm", "w1")
+        self.assertEqual(result["verdict"], "equal")
+        self.assertGreaterEqual(min(started_at), 4)
+        self.assertTrue(all(fake.held))
+        self.assertEqual((work / "busy-at-start").read_text(), "True")
+        self.assertTrue(self.lock_is_free())
+        text = (self.session / "broker.log").read_text()
+        self.assertEqual(text.count("gate request w1 waits: 2 machines run (core-77-aa, cr-1)"), 1)
+        self.assertIn("gate request w1 starts its machine beside 1 running", text)
+
+    def test_the_lock_is_released_when_the_gate_exits_without_a_machine(self):
+        result = self.gate("import sys\nsys.exit(3)\n", lambda: ["cr-1"])(ELF_HEADER, b"\0asm", "x1")
+        self.assertIn("no usable result", result["error"])
+        self.assertTrue(self.lock_is_free())
+
+    def test_an_unreadable_machine_list_is_an_error_and_starts_nothing(self):
+        marker = Path(self.tmp.name) / "ran"
+        result = self.gate(f"open({str(marker)!r}, 'w')\n", lambda: None)(ELF_HEADER, b"\0asm", "u1")
+        self.assertEqual(result, {"gate": "coregate", "id": "u1", "error": bk.NO_MACHINE_LIST})
+        self.assertFalse(marker.exists())
+        self.assertTrue(self.lock_is_free())
+
+    def test_waiting_for_the_machine_ends_at_the_deadline(self):
+        class Running:
+            pid = 9
+
+            def poll(self):
+                return None
+
+        ticks = iter(range(100))
+        self.assertFalse(bk.wait_until_up(Running(), lambda: ["core-99-ab"], 3, sleep=lambda s: None, clock=lambda: next(ticks)))
+        self.assertTrue(bk.wait_until_up(Running(), lambda: ["core-9-ab"], float("inf"), sleep=lambda s: None))
+
+
+class SessionStartLockTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.lock = Path(self.tmp.name) / "locks" / "sandbox-gate.lock"
+        self.lock.parent.mkdir()
+        self.calls = []
+        self.started = False
+
+    def lock_is_free(self):
+        fd = os.open(self.lock, os.O_RDONLY | os.O_CREAT)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            return False
+        finally:
+            os.close(fd)
+
+    def runner(self, create_code=0, start_code=0):
+        def run(argv, **kw):
+            verb = "create" if "create" in argv else argv[2]
+            self.calls.append((verb, not self.lock_is_free()))
+            code = create_code if verb == "create" else start_code
+            if verb == "start" and not code:
+                self.started = True
+            return subprocess.CompletedProcess(argv, code, "", "")
+        return run
+
+    def own_machine(self):
+        return [{"name": "cr-42", "state": "running"}] if self.started else []
+
+    def start(self, listings, runner=None, on_created=lambda: None, **kw):
+        fake = FakeMachineList(listings, self.lock, self.own_machine)
+        out = io.StringIO()
+        ln.start_machine("cr-42", ["smolvm", "machine", "create", "--name", "cr-42"], on_created, lock=self.lock,
+                         machines=lambda: bk.machines_up(runner=fake), runner=runner or self.runner(),
+                         network_off=lambda name: self.calls.append(("no-net", not self.lock_is_free())), poll=0,
+                         sleep=lambda s: None, out=out, **kw)
+        return fake, out.getvalue()
+
+    def test_a_session_waits_while_a_core_gate_runs_and_holds_the_lock_until_its_machine_is_up(self):
+        gate = [{"name": "core-77-aa", "state": "running"}, {"name": "cr-9", "state": "stopped"}]
+        done = [{"name": "core-77-aa", "state": "stopped"}, {"name": "cr-9", "state": "stopped"}]
+        created = []
+        fake, out = self.start([gate, gate, done], on_created=lambda: created.append(not self.lock_is_free()))
+        self.assertEqual([verb for verb, _ in self.calls], ["create", "no-net", "start"])
+        self.assertTrue(all(held for _, held in self.calls))
+        self.assertEqual(created, [True])
+        self.assertEqual(fake.calls, 4)
+        self.assertTrue(all(fake.held))
+        self.assertTrue(self.lock_is_free())
+        self.assertEqual(out.count("launch: waits: 1 machines run (core-77-aa)"), 1)
+        self.assertIn("launch: starts cr-42 beside 0 machines running", out)
+
+    def test_other_machines_do_not_hold_a_session_back(self):
+        fake, out = self.start([[{"name": "cr-9", "state": "running"}, {"name": "core-1-ab", "state": "stopped"}]])
+        self.assertEqual(fake.calls, 2)
+        self.assertNotIn("waits", out)
+        self.assertIn("launch: starts cr-42 beside 1 machines running", out)
+
+    def test_an_unreadable_machine_list_refuses_before_any_machine_exists(self):
+        with self.assertRaises(ln.Refusal) as err:
+            ln.start_machine("cr-42", ["create"], lock=self.lock, machines=lambda: None, runner=self.runner(),
+                             network_off=lambda name: None, sleep=lambda s: None, out=io.StringIO())
+        self.assertEqual(str(err.exception), bk.NO_MACHINE_LIST)
+        self.assertEqual(self.calls, [])
+        self.assertTrue(self.lock_is_free())
+
+    def test_a_failed_create_or_start_releases_the_lock(self):
+        created = []
+        with self.assertRaisesRegex(RuntimeError, "create failed"):
+            self.start([[]], runner=self.runner(create_code=1), on_created=lambda: created.append(1))
+        self.assertEqual(created, [])
+        self.assertTrue(self.lock_is_free())
+        with self.assertRaisesRegex(RuntimeError, "start failed"):
+            self.start([[]], runner=self.runner(start_code=1), on_created=lambda: created.append(1))
+        self.assertEqual(created, [1])
+        self.assertTrue(self.lock_is_free())
+
+    def test_a_machine_never_listed_fails_at_the_deadline(self):
+        ticks = iter(range(100))
+        with self.assertRaisesRegex(RuntimeError, "cr-42 is not listed as running 3s after its start"):
+            ln.start_machine("cr-42", ["create"], lock=self.lock, machines=lambda: ["cr-9"], runner=self.runner(),
+                             network_off=lambda name: None, sleep=lambda s: None, clock=lambda: next(ticks), timeout=3,
+                             out=io.StringIO())
+        self.assertTrue(self.lock_is_free())
 
 
 class FakeSmolvm:

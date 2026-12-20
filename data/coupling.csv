@@ -368,6 +368,7 @@ game,harness,call,HarnessLoadEnded,1
 game,harness,call,HarnessPhase,1
 game,harness,call,HarnessRecordPhase,1
 game,harness,call,HarnessSharing,1
+game,harness,call,HarnessSoundEvent,1
 game,harness,call,HarnessStartSkirmish,1
 game,harness,call,HarnessStepsPerFrame,1
 game,harness,call,HarnessTestMode,2
@@ -2630,7 +2631,7 @@ presentation,harness,call,HarnessKeyState,1
 presentation,harness,call,HarnessMenuTicks,10
 presentation,harness,call,HarnessPanelMilliseconds,2
 presentation,harness,call,HarnessSetCursorPos,1
-presentation,harness,call,HarnessSoundEvent,9
+presentation,harness,call,HarnessSoundEvent,21
 presentation,harness,call,HarnessTestMode,4
 presentation,harness,call,HarnessUiCancel,1
 presentation,harness,call,HarnessUiCommand,2

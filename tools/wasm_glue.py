@@ -2,7 +2,7 @@
 
 Every simulation subsystem has an entry in wasm/modules.json (docs/module-abi.md, 4.2): its window and table range, the
 slots it exports (the seam header's order, less the slots that stay in the engine, which the entry's "engine" object
-names with their reason), its data words, its imports and the kinds it publishes. src/wasm/glue_tables.cpp holds, for
+names with their reason), its data words, its imports, the calls it may import or not ("optional_imports") and the kinds it publishes. src/wasm/glue_tables.cpp holds, for
 every entry, the native thunks the seam points at in WASM mode, the timed native slots of a timing run and the import
 thunks of the interfaces it imports; src/wasm/module_glue.cpp is the hand-written core they call.
 
@@ -429,6 +429,26 @@ def module_imports(subsystem, schema, all_seams, services, sim_events=None):
     return out
 
 
+def import_signatures(group, names, all_seams, service_sigs):
+    """{name: signature} of a module's imports of one group: a service's from the manifest's signatures, an interface slot's from its header."""
+    if group == "services":
+        return {n: service_sigs[n] for n in names}
+    seam = {s.name: s for s in all_seams[group]}
+    return {n: seam[n].signature(imported=True) for n in names}
+
+
+def optional_imports(subsystem, schema, all_seams, service_sigs):
+    """{group: {name: signature}} of the calls a module may import or not (docs/module-abi.md, 9.1), from the schema's optional_imports annotation."""
+    groups = {}
+    for item in schema.data["annotations"]["subsystems"].get(subsystem, {}).get("optional_imports", []):
+        group, name = item.split(".")
+        known = service_sigs if group == "services" else {s.name for s in all_seams.get(group, [])}
+        if name not in known:
+            sys.exit(f"{subsystem}: optional_imports names {item}, which interfaces declare no slot or service of")
+        groups.setdefault(group, []).append(name)
+    return {group: import_signatures(group, names, all_seams, service_sigs) for group, names in groups.items()}
+
+
 def call_kind(ctype):
     """The manifest kind of an argument or result of a presentation import or entry: a file handle is a handle, any other pointer a linear address."""
     if ctype.replace("const ", "").replace(" ", "") == "FileHandle*":
@@ -500,13 +520,10 @@ def entries(schema, all_seams, game):
             entry["engine"] = engine
         by_name = {s.name: s for s in slots}
         entry["slots"] = {n: by_name[n].signature() for n in exports}
-        entry["imports"] = {}
-        for group, names in imports.items():
-            if group == "services":
-                entry["imports"][group] = {n: service_sigs[n] for n in names}
-            else:
-                seam = {s.name: s for s in all_seams[group]}
-                entry["imports"][group] = {n: seam[n].signature(imported=True) for n in names}
+        entry["imports"] = {group: import_signatures(group, names, all_seams, service_sigs) for group, names in imports.items()}
+        optional = optional_imports(subsystem, schema, all_seams, service_sigs)
+        if optional:
+            entry["optional_imports"] = optional
         publishes = {str(k): v for k, v in sorted(wasm_modules.routed_kinds(subsystem).items())}
         if publishes:
             entry["publishes"] = publishes
@@ -918,11 +935,12 @@ def tables(manifest, all_seams, digest):
         defs.append(glue)
     imports = {}
     for entry in simulated:
-        for group, names in entry["imports"].items():
-            if group == "services":
-                continue
-            for name in names:
-                imports.setdefault((group, name), names[name])
+        for table in wasm_modules.IMPORT_TABLES:
+            for group, names in entry.get(table, {}).items():
+                if group == "services":
+                    continue
+                for name in names:
+                    imports.setdefault((group, name), names[name])
     functions = []
     for (group, name), signature in sorted(imports.items()):
         slot = next(s for s in all_seams[group] if s.name == name)

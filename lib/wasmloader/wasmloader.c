@@ -1160,12 +1160,17 @@ static int plan_changed(wl_loader* loader, const wl_json* entry, const char* mod
 {
     const wl_json* own = wl_json_get(entry, "interface");
     int is_slot = own && own->kind == WL_JSON_STRING && !strcmp(own->text, interface_name);
-    const wl_json* table = is_slot ? wl_json_get(entry, "slots") : wl_json_get(wl_json_get(entry, "imports"), interface_name);
+    const wl_json* tables[2];
     const wl_json* current = wl_json_get(wl_json_get(loader->manifest, "signatures"), interface_name);
+    const wl_json* table;
     const wl_json* item;
+    int pass;
     const char* what = is_slot ? "slot" : "import";
     char reason[300];
-    for (item = table ? table->first : NULL; item; item = item->next) {
+    tables[0] = is_slot ? wl_json_get(entry, "slots") : wl_json_get(wl_json_get(entry, "imports"), interface_name);
+    tables[1] = is_slot ? NULL : wl_json_get(wl_json_get(entry, "optional_imports"), interface_name);
+    for (pass = 0; pass < 2; pass++)
+    for (table = tables[pass], item = table ? table->first : NULL; item; item = item->next) {
         const wl_json* now = wl_json_get(current, item->key);
         const wl_json* spec;
         wl_sig old_sig, new_sig;

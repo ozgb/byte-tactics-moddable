@@ -3147,6 +3147,18 @@ class ElementForms(unittest.TestCase):
         ann["subsystems"]["weapons"]["module_imports"] = ["fils.ReadAt"]
         self.has(ann, "weapons: module_imports names fils.ReadAt, which is in no group of the interfaces")
 
+    def test_optional_imports_name_calls_only_a_modded_module_makes(self):
+        for value in ([], "mission.GetMissionParams", ["GetMissionParams"], [1]):
+            ann = annotations()
+            ann["subsystems"]["weapons"]["optional_imports"] = value
+            self.has(ann, "weapons: optional_imports lists the imports")
+        ann = annotations()
+        ann["subsystems"]["weapons"]["optional_imports"] = ["los_radar.GetMapCell"]
+        self.has(ann, "weapons: optional_imports names los_radar.GetMapCell, which it imports already")
+        ann = annotations()
+        ann["subsystems"]["weapons"]["optional_imports"] = ["mision.GetMissionParams"]
+        self.has(ann, "weapons: optional_imports names mision.GetMissionParams, which is in no group of the interfaces")
+
     def test_an_embedded_polymorphic_kind_has_a_vtable_and_a_site(self):
         files, errors, _ = self.generated()
         self.assertEqual(errors, [])

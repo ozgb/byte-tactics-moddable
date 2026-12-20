@@ -1485,7 +1485,8 @@
         "map": 9,
         "los_radar": 5,
         "files": 3,
-        "services": 4
+        "services": 4,
+        "mission": 2
       },
       "layout": 1,
       "fuel_budget": 2611040,
@@ -1544,6 +1545,11 @@
           "LoadAlloc": [["int"], "linear"],
           "RecordSimEvent": [["int", "int", "linear", "int"], "void"],
           "Emit": [["linear", "int"], "void"]
+        }
+      },
+      "optional_imports": {
+        "mission": {
+          "GetMissionParams": [["linear"], "void"]
         }
       },
       "publishes": {"164": 12, "263": 16, "264": 16, "357": 20, "386": 16}

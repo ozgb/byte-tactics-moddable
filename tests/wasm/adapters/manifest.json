@@ -69,10 +69,15 @@
         "calc_host": {
           "Mix": [["linear", "int"], "int"],
           "Neg": [["int", "int"], "int"],
-          "Mul": [["int"], "int"],
           "Note": [["int"], "int"],
           "Tick": [["int"], "void"],
           "Echo": [["int"], "int"]
+        }
+      },
+      "optional_imports": {
+        "calc_host": {
+          "Mul": [["int"], "int"],
+          "FloatEcho": [["f32"], "f32"]
         }
       }
     },

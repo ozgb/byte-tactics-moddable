@@ -942,8 +942,8 @@ Lifting the freeze removes the header rows.
 - **Numbers above 2147483647** in a manifest are refused as invalid JSON (section 4.1), so no vector holds a larger
   `fuel_budget` or `size_budget`.
 - **What the build checks** (`docs/module-abi.md`, section 5.2, "What the loader does not check") is judged by no
-  group: a `.wasm` larger than its `size_budget` (section 11.3), imports other than the entry's `imports` that the host
-  defines anyway, exports beyond the entry's `exports`, `data`, `__fuel_set` and `__fuel_get` (section 9.1), and a fuel
+  group: a `.wasm` larger than its `size_budget` (section 11.3), imports other than the entry's `imports` and
+  `optional_imports` that the host defines anyway, exports beyond the entry's `exports`, `data`, `__fuel_set` and `__fuel_get` (section 9.1), and a fuel
   counter global exported (section 11.1) are refused by the build and by `wasm_modules.py check-module`, which the module
   gate runs, and not by the loader. What section 5.2 gives the loader is judged: an import the host does not define or
   defines with another type (`instantiate_bad_import`, `instantiate_bad_type`), and a name of `exports` or `data` the

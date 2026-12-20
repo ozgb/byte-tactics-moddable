@@ -45,6 +45,10 @@ log can hold.
 | `stop_stream` | The game stops the stream, the briefing narration and whatever else streams from disk. |
 | `music_category` | The music's category changes (since presentation 1.18). `name` is the new category in decimal, 0 to 4; the game's own check that the category differs from the last comes first, so a repeat is not logged. |
 | `music_track` | The game asks the music to play a track from its start (since 1.18). `name` is the track number in decimal, counted from 1; a request for the track that already plays is not logged. The fades and the gaps between tracks, which the game's timers make, are not logged. |
+| `music_stop` | The game stops the music (since 1.19): when a match ends (a match's end, a leave, a restart or a saved game's load), when the music page closes outside a match, at the music page's stop button and when the page's CD music option is turned off. No `name`. |
+| `music_pause` | The game pauses the music as the in-match options menu opens (since 1.19), when the music option is on and the music is not stopped. No `name`. |
+| `music_resume` | The game resumes the paused music as the in-match options menu closes (since 1.19), on the same conditions as `music_pause`. No `name`. |
+| `music_volume` | The game sets the music's volume from the options' music volume (since 1.19): at the session's start, and each time the options apply their volumes (a slider of the options moves, the brightness one included, and an Undo, Restore Defaults or Cancel puts settings back). `name` is the option's value in decimal, 0 to 64; a request that repeats the volume is logged too. |
 | `narration` | The game asks for a narration file to be streamed after a short delay (since 1.18): a briefing's, or the glamour screen's. `name` is the file name without its directory. The stream's own start is not logged, only this request. |
 
 The log records what the game asked for, never what the audio device did with it. A

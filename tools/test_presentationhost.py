@@ -62,6 +62,7 @@ REFUSALS = {
     "refuse_sound_byte": "import Play: a sound name has a byte outside 0x20 to 0x7e",
     "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
     "refuse_music_category": "import SetCategory: a music category is outside 0 to 4",
+    "refuse_music_volume": "import SetMusicVolume: a music volume is outside 0 to 64",
     "refuse_music_track": "import PlayTrack: a music track is outside 1 to the track count",
     "refuse_music_track_in_match": "import PlayTrack: a music track is outside 1 to the track count",
     "refuse_picturefromtarget_unknown": "import PictureFromTarget: no surface of that name has been made",
@@ -130,7 +131,7 @@ class Hosted(unittest.TestCase):
         run = play("music_calls", "frontend-skirmish")
         try:
             lines = (run / "sound.txt").read_text().splitlines()
-            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 music_track 16 - - - -", "0 narration arm01.WAV - - - -"] * 2)
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 music_track 16 - - - -", "0 narration arm01.WAV - - - -", "0 music_volume 32 - - - -", "0 music_pause - - - - -", "0 music_resume - - - - -", "0 music_stop - - - - -"] * 2)
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 
@@ -138,7 +139,7 @@ class Hosted(unittest.TestCase):
         run = play("music_calls")
         try:
             lines = (run / "sound.txt").read_text().splitlines()
-            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 narration arm01.WAV - - - -"] * 2)
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 narration arm01.WAV - - - -", "0 music_volume 32 - - - -", "0 music_pause - - - - -", "0 music_resume - - - - -", "0 music_stop - - - - -"] * 2)
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
 

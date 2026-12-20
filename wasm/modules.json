@@ -271,7 +271,11 @@
       "Playing": [[], "int"],
       "SetCategory": [["int", "int"], "void"],
       "PlayTrack": [["int"], "void"],
-      "StartNarration": [["linear"], "void"]
+      "StartNarration": [["linear"], "void"],
+      "StopMusic": [[], "void"],
+      "PauseMusic": [[], "void"],
+      "ResumeMusic": [[], "void"],
+      "SetMusicVolume": [["int"], "void"]
     },
     "network": {
       "SendShareMapInfo": [["int", "int"], "void"],
@@ -1753,7 +1757,11 @@
           "Playing": [[], "int"],
           "SetCategory": [["int", "int"], "void"],
           "PlayTrack": [["int"], "void"],
-          "StartNarration": [["linear"], "void"]
+          "StartNarration": [["linear"], "void"],
+          "StopMusic": [[], "void"],
+          "PauseMusic": [[], "void"],
+          "ResumeMusic": [[], "void"],
+          "SetMusicVolume": [["int"], "void"]
         },
         "files": {
           "OpenRead": [["linear"], "handle"],

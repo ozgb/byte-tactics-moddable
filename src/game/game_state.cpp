@@ -616,6 +616,7 @@ void Force640x480Surfaces()
 void ShutdownIngameSystems()
 {
     g_game->flags_2a44 &= 0xfffb;
+    HarnessSoundEvent("music_stop", -1, nullptr, nullptr, nullptr);
     ((Sound*)g_game->sound)->StopCdAudio();
     ((Sound*)g_game->sound)->SetTrackCategory(4);
     CollectEndGameStats();

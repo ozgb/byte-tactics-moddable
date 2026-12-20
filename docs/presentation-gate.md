@@ -233,7 +233,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 | `bits_2a44`, `flags_38d75` | the music's activity update, in all 170 scenarios (reader `presentation`) | They pick the music's mood, which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
-A module that asks for another music category, track or narration file, or at another time, is caught by `sound`, as one that
+A module that asks for another music category, track, narration file or volume, or stops, pauses or resumes the music where 3.1c does not, or at another time, is caught by `sound`, as one that
 asks for a sound, stops a stream or stops all sounds at another time is. What the host then plays is not judged: the track's
 sound, the fades and the gaps between tracks are the host's, on the wall clock, and are judged by the play-test
 (`tools/playtest.py music`), by ear. A test-mode run never plays a track and never starts a narration stream, so the stored

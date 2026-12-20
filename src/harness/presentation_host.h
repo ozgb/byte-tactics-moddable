@@ -117,6 +117,10 @@ int PhMusicPlaying(void);
 int PhMusicSetCategory(int category);
 int PhMusicPlayTrack(int track);
 void PhMusicStartNarration(const char* name);
+void PhMusicStop(void);
+void PhMusicPause(void);
+void PhMusicResume(void);
+int PhMusicSetVolume(int volume);
 
 void PhInterfaceScroll(int tick, int x, int z);
 void PhInterfaceView(int tick, int draws);

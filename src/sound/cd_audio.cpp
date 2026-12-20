@@ -493,6 +493,7 @@ int Sound::PauseCdAudio(int pause)
         return 1;
 
     if (pause == 0) {
+        HarnessSoundEvent("music_resume", -1, nullptr, nullptr, nullptr);
         track = host_music_current_track();
         if (track < trackCount)
             ok = host_music_play_range(host_music_position(), host_music_track_start(track + 1));
@@ -500,6 +501,7 @@ int Sound::PauseCdAudio(int pause)
             ok = host_music_play_range(-1, -1);
         playState = 1;
     } else {
+        HarnessSoundEvent("music_pause", -1, nullptr, nullptr, nullptr);
         ok = host_music_pause();
         playState = 2;
     }

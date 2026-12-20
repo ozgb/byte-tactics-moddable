@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 18
+#define PRESENTATION_VERSION_MINOR 19
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -526,7 +526,7 @@ struct CommandCalls {
     void (__stdcall* Send)(const void* event, unsigned int size);
 };
 
-// What the host plays of the music and the briefing narration: 3.1c's music category and track picks, and its narration requests, as the sound log records them (docs/sound-log.md); the fades and the gaps between tracks are the host's, on the wall clock. Hooks: none.
+// What the host plays of the music and the briefing narration: 3.1c's music category and track picks, its stops, pauses and volume, and its narration requests, as the sound log records them (docs/sound-log.md); the fades and the gaps between tracks are the host's, on the wall clock. Hooks: none.
 struct MusicCalls {
     // Returns the number of tracks the module may pick from, numbered 1 to that count from the host's first audio track; 0 when the host plays no music, and 0 for the whole of a session that starts in a match. The answer does not change during a run, a device change included (the device is the host's); the gate's host answers 16, and 0 in a session that starts in a match.
     int (__stdcall* TrackCount)(void);
@@ -538,6 +538,14 @@ struct MusicCalls {
     void (__stdcall* PlayTrack)(int track);
     // The narration request: streams the briefing narration file name (a path of the game's data, at most 255 bytes) after the host's own short delay; the stop_stream request of SoundCalls ends it.
     void (__stdcall* StartNarration)(const char* name);
+    // The music_stop request (since 1.19): stops the track that plays, if any, and ends a fade or gap in progress; no PRESENTATION_INPUT_TRACK_END follows, and the next track plays only when the module asks for one.
+    void (__stdcall* StopMusic)(void);
+    // The music_pause request (since 1.19): pauses the track that plays where it is; no PRESENTATION_INPUT_TRACK_END comes while it is paused.
+    void (__stdcall* PauseMusic)(void);
+    // The music_resume request (since 1.19): plays the paused track on from where PauseMusic left it, and sends PRESENTATION_INPUT_TRACK_END when it ends.
+    void (__stdcall* ResumeMusic)(void);
+    // The music_volume request (since 1.19): sets the music's volume to volume, the options' music volume (0 silent to 64 full), at once; a later fade starts from it, and the host refuses a volume outside 0 to 64.
+    void (__stdcall* SetMusicVolume)(int volume);
 };
 
 // The entries of a presentation module: the one module of the battle view, the in-game interface, the frontend and the sound, which the core loads and calls once for each frame it draws. It reads the simulation only through the view and keeps its state in its own memory, outside the state block.

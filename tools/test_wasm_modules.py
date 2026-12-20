@@ -1280,7 +1280,9 @@ class PresentationRowTests(unittest.TestCase):
         self.assertEqual(imports["interface"]["LeaveMatch"], [[], "void"])
         self.assertEqual(imports["interface"]["GraphicsRuntimeTooOld"], [[], "int"])
         self.assertEqual(imports["music"], {"TrackCount": [[], "int"], "Playing": [[], "int"], "SetCategory": [["int", "int"], "void"],
-                                            "PlayTrack": [["int"], "void"], "StartNarration": [["linear"], "void"]})
+                                            "PlayTrack": [["int"], "void"], "StartNarration": [["linear"], "void"],
+                                            "StopMusic": [[], "void"], "PauseMusic": [[], "void"], "ResumeMusic": [[], "void"],
+                                            "SetMusicVolume": [["int"], "void"]})
         files = [s[0] for s in self.glue.seam_slots("files.h", "FilesSeam")]
         self.assertEqual(list(imports["files"]), [n for n in files if n in self.glue.PRESENTATION_FILES])
         self.assertEqual(len(imports["files"]), 13)

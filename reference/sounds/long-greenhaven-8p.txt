@@ -304,6 +304,7 @@ bt-sound 1
 33499 play lasrhit2 -1585 - - -
 33500 play xplosml2 -1585 - - -
 33500 play lasrhit2 -1585 - - -
+33501 music_category 1 - - - -
 33504 play xplosml2 -1585 - - -
 33506 play xplomed3 -1585 - - -
 33511 play xplosml3 -1585 - - -
@@ -1663,6 +1664,7 @@ bt-sound 1
 41131 play_file vtolarmv.WAV -585 - - -
 41251 play_file kbarmmov.WAV -585 - - -
 41401 play_file kbarmmov.WAV -585 - - -
+41420 music_category 0 - - - -
 41551 play_file kbarmmov.WAV -585 - - -
 41619 play_file vtolarmv.WAV -585 - - -
 41701 play_file kbarmmov.WAV -585 - - -
@@ -2035,6 +2037,7 @@ bt-sound 1
 50067 play lasrhit1 -1585 - - -
 50068 play armsml2 -1585 - - -
 50070 play ADDBUILD -585 - - -
+50070 music_category 1 - - - -
 50071 play armsml2 -1585 - - -
 50073 play lasrhit1 -1585 - - -
 50074 play armsml2 -1585 - - -
@@ -2724,6 +2727,7 @@ bt-sound 1
 53251 play_file kbarmmov.WAV -585 - - -
 53286 play_file nanlath1.WAV -585 - - -
 53378 play_file cantdo4.WAV -585 - - -
+53457 music_category 0 - - - -
 53466 play_file cantdo4.WAV -585 - - -
 53551 play_file kbarmmov.WAV -585 - - -
 53591 play_file vtolarmv.WAV -585 - - -

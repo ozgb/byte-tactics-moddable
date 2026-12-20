@@ -1,11 +1,16 @@
 bt-sound 1
 0 loop BGM -585 - - -
+0 music_category 4 - - - -
 0 play BIGBUTTON -585 - - -
 0 play BIGBUTTON -585 - - -
 0 play SMLBUTTON -585 - - -
 0 play SIDESELECT2 -585 - - -
 0 play SMLBUTTON -585 - - -
 0 play BIGBUTTON -585 - - -
+0 narration Exp1ccn01.WAV - - - -
 0 play BIGBUTTON -585 - - -
 0 stop_stream - - - - -
 0 stop_all - - - - -
+1 music_category 0 - - - -
+1 music_track 8 - - - -
+1 music_track 9 - - - -

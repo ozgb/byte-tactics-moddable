@@ -2627,10 +2627,10 @@ presentation,harness,call,HarnessFrameClockElapsedMs,1
 presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessGetCursorPos,5
 presentation,harness,call,HarnessKeyState,1
-presentation,harness,call,HarnessMenuTicks,9
+presentation,harness,call,HarnessMenuTicks,10
 presentation,harness,call,HarnessPanelMilliseconds,2
 presentation,harness,call,HarnessSetCursorPos,1
-presentation,harness,call,HarnessSoundEvent,6
+presentation,harness,call,HarnessSoundEvent,9
 presentation,harness,call,HarnessTestMode,4
 presentation,harness,call,HarnessUiCancel,1
 presentation,harness,call,HarnessUiCommand,2

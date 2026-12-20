@@ -519,6 +519,43 @@ void PhSoundStopStream(void)
     SoundName("stop_stream", NULL, NULL, NULL);
 }
 
+enum { PH_MUSIC_TRACKS = 17 };
+
+int PhMusicTrackCount(void)
+{
+    return PH_MUSIC_TRACKS;
+}
+
+int PhMusicPlaying(void)
+{
+    return 0;
+}
+
+int PhMusicSetCategory(int category)
+{
+    if (category < 0 || category > 4)
+        return 0;
+    char name[16];
+    sprintf(name, "%d", category);
+    SoundName("music_category", name, NULL, NULL);
+    return 1;
+}
+
+int PhMusicPlayTrack(int track)
+{
+    if (track < 1 || track > PH_MUSIC_TRACKS)
+        return 0;
+    char name[16];
+    sprintf(name, "%d", track);
+    SoundName("music_track", name, NULL, NULL);
+    return 1;
+}
+
+void PhMusicStartNarration(const char* name)
+{
+    SoundName("narration", name, NULL, NULL);
+}
+
 void PhInterfaceScroll(int tick, int x, int z)
 {
     s_sinks->UiScroll((unsigned)tick, x, z);
@@ -911,6 +948,12 @@ static const char* FeedSounds(FeedLines* f, unsigned count, const int*)
             PhSoundStopAll();
         else if (strcmp(kind, "stop_stream") == 0)
             PhSoundStopStream();
+        else if (strcmp(kind, "music_category") == 0)
+            PhMusicSetCategory(atoi(name));
+        else if (strcmp(kind, "music_track") == 0)
+            PhMusicPlayTrack(atoi(name));
+        else if (strcmp(kind, "narration") == 0)
+            PhMusicStartNarration(name);
         else {
             sprintf(f->error, "a sound line of kind %s", kind);
             return f->error;

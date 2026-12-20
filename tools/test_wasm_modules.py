@@ -1264,9 +1264,9 @@ class PresentationRowTests(unittest.TestCase):
         self.assertNotIn("Presentation", tables)
         self.assertNotIn("SCHED_PRESENTATION", tables)
 
-    def test_the_imports_are_every_call_of_the_four_structs_and_the_read_calls_of_the_files_seam(self):
+    def test_the_imports_are_every_call_of_the_five_structs_and_the_read_calls_of_the_files_seam(self):
         imports = self.entry["imports"]
-        self.assertEqual(list(imports), ["display", "sound", "interface", "commands", "files"])
+        self.assertEqual(list(imports), ["display", "sound", "interface", "commands", "music", "files"])
         for group, struct in self.glue.PRESENTATION_GROUPS.items():
             self.assertEqual(list(imports[group]), [s[0] for s in self.glue.seam_slots("presentation.h", struct)], group)
         self.assertEqual((len(imports["display"]), len(imports["sound"]), len(imports["interface"])), (41, 8, 12))
@@ -1274,6 +1274,8 @@ class PresentationRowTests(unittest.TestCase):
         self.assertEqual(imports["interface"]["StartMatch"], [["linear"], "int"])
         self.assertEqual(imports["interface"]["LeaveMatch"], [[], "void"])
         self.assertEqual(imports["interface"]["GraphicsRuntimeTooOld"], [[], "int"])
+        self.assertEqual(imports["music"], {"TrackCount": [[], "int"], "Playing": [[], "int"], "SetCategory": [["int", "int"], "void"],
+                                            "PlayTrack": [["int"], "void"], "StartNarration": [["linear"], "void"]})
         files = [s[0] for s in self.glue.seam_slots("files.h", "FilesSeam")]
         self.assertEqual(list(imports["files"]), [n for n in files if n in self.glue.PRESENTATION_FILES])
         self.assertEqual(len(imports["files"]), 13)
@@ -1285,7 +1287,7 @@ class PresentationRowTests(unittest.TestCase):
     def test_the_majors_are_the_headers_and_name_the_view_it_reads(self):
         majors = wm.header_majors()
         self.assertEqual(self.entry["majors"], {name: majors[name] for name in
-                                                ["presentation", "display", "sound", "interface", "commands", "files", "view"]})
+                                                ["presentation", "display", "sound", "interface", "commands", "music", "files", "view"]})
         self.assertEqual(wm.check_majors(self.game, majors), [])
 
     def imports_and_exports(self, entry):

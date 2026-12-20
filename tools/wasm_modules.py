@@ -139,7 +139,7 @@ GUARD = "WASM_MODULES_UNDER_WASMTIME"
 HOST_NAMED = {"services"}
 LAYOUT_VERSION = 1
 GROUP_OWNERS = {"econworld": "economy", "pathworld": "pathfinding", "display": "presentation", "sound": "presentation",
-                "interface": "presentation", "commands": "presentation"}
+                "interface": "presentation", "commands": "presentation", "music": "presentation"}
 PRESENTATION_READS = ["view"]
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 

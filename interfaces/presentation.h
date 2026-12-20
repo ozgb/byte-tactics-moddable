@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 17
+#define PRESENTATION_VERSION_MINOR 18
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -36,7 +36,9 @@ enum PresentationInputKind {
     // A host event, not raw input: something other than the module (a scenario's console line with the cheat code of docs/commands.md section 3) set bit 0x2 of uiOptionFlags, which allows debug keys, to a (1 set, 0 clear).
     PRESENTATION_INPUT_DEBUG_KEYS = 10,
     // A host event, not raw input: the window's close request, delivered while a battle is on; a and b are 0. At any other time the host ends the session.
-    PRESENTATION_INPUT_CLOSE = 11
+    PRESENTATION_INPUT_CLOSE = 11,
+    // A host event, not raw input: the track the module asked MusicCalls.PlayTrack to play has ended, or the host has faded the music out after MusicCalls.SetCategory; a is the number of the track that ended (0 when none was playing), b is 0. The module answers with PlayTrack when it wants another.
+    PRESENTATION_INPUT_TRACK_END = 12
 };
 
 // The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.
@@ -524,11 +526,25 @@ struct CommandCalls {
     void (__stdcall* Send)(const void* event, unsigned int size);
 };
 
+// What the host plays of the music and the briefing narration: 3.1c's music category and track picks, and its narration requests, as the sound log records them (docs/sound-log.md); the fades and the gaps between tracks are the host's, on the wall clock. Hooks: none.
+struct MusicCalls {
+    // Returns how many tracks the host can play, numbered 1 to that count; 0 when it plays no music. The answer does not change during a run; the gate's host answers 17.
+    int (__stdcall* TrackCount)(void);
+    // Returns 1 when a track the module asked for is still playing, 0 when none is; the gate's host plays nothing, as a test-mode run's does, and answers 0.
+    int (__stdcall* Playing)(void);
+    // The music_category request: the music's category is now category (0 a battle's calm mood, 1 its busy mood, 2 and 3 the console's MusicMode values, 4 the menus and the end of a match); when fade is 1 the host fades out the track that plays and then sends PRESENTATION_INPUT_TRACK_END, and when it is 0 it changes nothing it plays.
+    void (__stdcall* SetCategory)(int category, int fade);
+    // The music_track request: plays track (1 to TrackCount) from its start and sends PRESENTATION_INPUT_TRACK_END when it ends.
+    void (__stdcall* PlayTrack)(int track);
+    // The narration request: streams the briefing narration file name (a path of the game's data, at most 255 bytes) after the host's own short delay; the stop_stream request of SoundCalls ends it.
+    void (__stdcall* StartNarration)(const char* name);
+};
+
 // The entries of a presentation module: the one module of the battle view, the in-game interface, the frontend and the sound, which the core loads and calls once for each frame it draws. It reads the simulation only through the view and keeps its state in its own memory, outside the state block.
 struct PresentationEntries {
     // Starts the module for a session with its load record, and returns 0 when it is ready; outside the tick. Hooks: none.
     int (__stdcall* Load)(const PresentationLoad* load);
-    // Draws one frame: reads the input record, calls DisplayCalls, SoundCalls and CommandCalls, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds, the commands and the interface calls it made are the frame's whole result. Hooks: none.
+    // Draws one frame: reads the input record, calls DisplayCalls, SoundCalls, MusicCalls and CommandCalls, and returns 0 when the session goes on or 1 when the module is done; the display list, the sounds, the commands and the interface calls it made are the frame's whole result. Hooks: none.
     int (__stdcall* Frame)(const PresentationFrameInput* input);
     // Ends the session and frees what the module holds, outside the tick. Hooks: none.
     void (__stdcall* Shutdown)(void);

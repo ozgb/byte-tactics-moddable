@@ -1,12 +1,18 @@
 bt-sound 1
 0 loop BGM -585 - - -
+0 music_category 4 - - - -
 0 play BIGBUTTON -585 - - -
 0 play BIGBUTTON -585 - - -
 0 play SMLBUTTON -585 - - -
 0 play BIGBUTTON -585 - - -
+0 narration arm01.WAV - - - -
 0 play BIGBUTTON -585 - - -
 0 stop_stream - - - - -
 0 stop_all - - - - -
+1 music_category 0 - - - -
+1 music_track 10 - - - -
+1 music_track 9 - - - -
+30 music_category 4 - - - -
 30 stop_stream - - - - -
 30 play ENDGAMESTATBAR -585 - - -
 30 play ENDGAMESTATBAR -585 - - -
@@ -15,6 +21,7 @@ bt-sound 1
 30 play ENDGAMESTATBAR -585 - - -
 30 play ENDGAMESTATBAR -585 - - -
 30 play BIGBUTTON -585 - - -
+30 narration arm02.WAV - - - -
 30 stop_stream - - - - -
 30 play PREVIOUS -585 - - -
 30 play ENDGAMESTATBAR -585 - - -

@@ -6,6 +6,7 @@ bt-sound 1
 11 play OPTIONS -585 - - -
 11 play OPTIONS -585 - - -
 11 play EXIT -585 - - -
+11 music_category 4 - - - -
 11 play xplomed2 -585 - - -
 11 play MessageArrived -585 - - -
 11 play MessageArrived -585 - - -

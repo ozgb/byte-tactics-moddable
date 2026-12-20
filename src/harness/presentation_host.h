@@ -112,6 +112,12 @@ void PhSoundWavFile(const char* name);
 void PhSoundStopAll(void);
 void PhSoundStopStream(void);
 
+int PhMusicTrackCount(void);
+int PhMusicPlaying(void);
+int PhMusicSetCategory(int category);
+int PhMusicPlayTrack(int track);
+void PhMusicStartNarration(const char* name);
+
 void PhInterfaceScroll(int tick, int x, int z);
 void PhInterfaceView(int tick, int draws);
 void PhInterfaceSelect(int count, const int* units);

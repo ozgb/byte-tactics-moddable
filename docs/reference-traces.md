@@ -1,8 +1,8 @@
 # Checking a new engine against the reference traces
 
-The git tag `reference-traces-v116` is the fixed target for anyone writing a new
+The git tag `reference-traces-v117` is the fixed target for anyone writing a new
 engine. Check your engine's game state against it, or take the deterministic
-code as a base. This page names the current tag: **`reference-traces-v116`**.
+code as a base. This page names the current tag: **`reference-traces-v117`**.
 
 ## What the tag holds
 
@@ -22,7 +22,7 @@ code as a base. This page names the current tag: **`reference-traces-v116`**.
 Check the tag out to get all four:
 
 ```sh
-git checkout reference-traces-v116
+git checkout reference-traces-v117
 ```
 
 A tag is never moved. Read this page at the tag you target.
@@ -209,7 +209,7 @@ What the code shows about the players fields (the player loader and saver):
 A tag is never moved. A later change to the trace format, the scenario list or
 the digests that should become a target gets a new tag (`reference-traces-v54`
 and so on), and this page is updated to name it. The current tag is
-`reference-traces-v116`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
+`reference-traces-v117`. The oracle kit (`tools/oraclekit.py export`) takes the `interfaces-v*` tag on the commit it is
 exported from and pairs it with the highest `reference-traces-v*` tag merged into that commit, so the two need not be on
 the same commit: the kits at `interfaces-v55` and `interfaces-v56` pair with `reference-traces-v51`, and the kit at
 `interfaces-v57`, on the commit of `reference-traces-v52`, pairs with it, the kits at `interfaces-v58` to
@@ -255,7 +255,8 @@ the kits from the next `interfaces` tag after v229 to `interfaces-v231` pair wit
 the kits from the next `interfaces` tag after v231 to `interfaces-v233` pair with `reference-traces-v113`,
 the kits from the next `interfaces` tag after v233 to `interfaces-v235` pair with `reference-traces-v114`,
 the kits from the next `interfaces` tag after v235 to `interfaces-v236` (v236 on the commit of v115) pair with `reference-traces-v115`,
-and those from the next `interfaces` tag after v236 pair with `reference-traces-v116`, until the next `reference-traces` tag.
+the kits from the next `interfaces` tag after v236 to `interfaces-v239` pair with `reference-traces-v116`,
+and those from the next `interfaces` tag after v239 pair with `reference-traces-v117`, until the next `reference-traces` tag.
 
 - `reference-traces-v1`: the map, line of sight and pathfinder, and the
   per-unit heap objects.
@@ -629,6 +630,7 @@ and those from the next `interfaces` tag after v236 pair with `reference-traces-
 - `reference-traces-v114` (#1854): the 169 scenarios, the 167 of v113 and two new ones, `ui-chat-right-click` and `ui-groups-switchalt`, each with its digests, sounds, UI log, events, display digests and presentation recording. The traces of all 169 scenarios still name the reference commit `433a2b76f`, so their headers are those of v113; the other scenarios' stored data and the seam call recordings of `tests/replay/` are unchanged, and the core gate's vectors are those of v113 with one batch of raster vectors added for `ui-chat-right-click`. Its kit is `interfaces-v234`.
 - `reference-traces-v115` (#1870): the 170 scenarios, the 169 of v114 and one new one, `screen-chat-1024` (1024 by 768, game type 3 with a remote ally: the chat line, the tab menu and the share dialog opened from the keyboard and shown open in the frames of ticks 15, 30 and 45, each layer at a negative `ypos`), with its digests, sounds, UI log, events, display digest, frames, views, display list and presentation recording. The traces of all 170 scenarios still name the reference commit `433a2b76f` (`record/1827-3`), so their headers are those of v114; the other scenarios' stored data and the seam call recordings of `tests/replay/` are unchanged, and the core gate's vectors are those of v114 with one batch of raster vectors added for `screen-chat-1024`. Its kit is `interfaces-v236`.
 - `reference-traces-v116` (#1874): the 170 scenarios of v115 and their stored data unchanged, and the core gate's vectors of v115 with new ones added and none changed (`docs/core-gate.md`, "loader and fuel"): in `loader`, the canonical-NaN rule of `docs/module-abi.md` section 3.3, a module that wraps every float operation of its list (`nan_wrapped`), one with nothing to wrap (`nan_needs_no_wrap`), nine refused as `nan_unwrapped` (`nan_refused_*`) and the check's place in the loader's order (`nan_order_*`). `loader/nan.wasm`, the module of `nan_canonical`, is rebuilt with the canonical-NaN pass, with its results unchanged (`data/frozen_interfaces.csv`). Its kit is the next `interfaces` tag after v236.
+- `reference-traces-v117` (#1770): the 170 scenarios of v116, recorded again from the reference commit `record/1770-3` (e6b818765), so every trace's header names that commit and differs from v116's in the commit line only, and the digests are unchanged. The sound logs log the game's music and narration requests (presentation 1.18, `docs/sound-log.md`, "Kinds"): 14 of them gain `music_category`, `music_track` and `narration` lines, and the `scopes.txt` of those 14 presentation recordings count and digest them. In a test-mode run the music samples the battle's activity by the frame clock (`docs/scenario-format.md`, "The music's mood"), so the mood requests of a long match repeat from run to run. The saves decode equal to v116's, and the other stored data, the seam call recordings of `tests/replay/` and the core gate's vectors are unchanged. Its kit is the next `interfaces` tag after v239.
 
 The reference's save of `save-midgame` is stored in `reference/saves/save-midgame.sav` (#623), beside the
 traces and the sound logs, and `tools/reference.py --check` compares each scenario's `harness.sav` with it

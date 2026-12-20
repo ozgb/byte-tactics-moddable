@@ -31,7 +31,7 @@ REPLAY = os.path.join(ROOT, "tests", "replay")
 MODULES = ["wind_meteors", "economy", "features", "ai", "pathfinding", "weapons", "targeting", "los_radar", "orders",
            "units", "players", "map", "scripts", "movement", "mission"]
 PRESENTATION = "presentation"
-PRESENTATION_GROUPS = {"display": "DisplayCalls", "sound": "SoundCalls", "interface": "InterfaceCalls", "commands": "CommandCalls"}
+PRESENTATION_GROUPS = {"display": "DisplayCalls", "sound": "SoundCalls", "interface": "InterfaceCalls", "commands": "CommandCalls", "music": "MusicCalls"}
 PRESENTATION_FILES = ["OpenRead", "Close", "Seek", "Tell", "Read", "Length", "LengthByName", "ReadAt", "FindFirst", "FindNext",
                       "FindClose", "CountDirectoryEntries", "MatchWildcard"]
 PRESENTATION_BLOCKED = "a clean-room module only: the native presentation is behind no seam, so the repository builds no module of it"

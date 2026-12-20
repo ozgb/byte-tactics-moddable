@@ -128,9 +128,9 @@ tick 1 are the menus' (942, the menu's animated sparks among them, in the frames
 music changes from the menus' category to the battle's, which makes the music pick its next track with one draw, and the load then
 finds no track playing and asks for the next one, which draws again. They are counted in the frame after tick 1, so the log credits them to tick 2.
 They belong to the **frontend**: only a match the menus start makes them (a scenario that starts in a match never was in the menus'
-music category), and the part of a module that starts the match is the one whose `View` call must count them. The presentation
-interface has no music call, so the picks play nothing the sound log records: the module only counts two more draws of the view stream
-between tick 1 and tick 2.
+music category), and the part of a module that starts the match is the one whose `View` call must count them. The picks are
+`MusicCalls` since 1.18: the module counts the two draws of the view stream between tick 1 and tick 2, and the
+`music_category` and `music_track` records of the sound log say what it asked the host to play (`docs/sound-log.md`).
 
 A scenario with no stored commands (every scenario without an `input` line) must have no interface record from the host. A
 stored UI or sound log that is missing is a difference. A scenario of `COMMANDS_LEFT_OUT` in `tools/reference.py` has the
@@ -230,11 +230,14 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 170 scenarios (reader `presentation`) | They pick the music's mood. The sound log records the game's requests, not what the music does: its only music line is `stop_stream`. The mood is never compared, so these rows are not needed to be equal. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 170 scenarios (reader `presentation`) | They pick the music's mood, which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
-A module that plays the wrong music is not caught by `sound`; one that asks for a sound, stops a stream or stops all sounds
-at another time is.
+A module that asks for another music category, track or narration file, or at another time, is caught by `sound`, as one that
+asks for a sound, stops a stream or stops all sounds at another time is. What the host then plays is not judged: the track's
+sound, the fades and the gaps between tracks are the host's, on the wall clock, and are judged by the play-test
+(`tools/playtest.py music`), by ear. A test-mode run never plays a track and never starts a narration stream, so the stored
+sound logs hold only the requests.
 
 ### The three others
 

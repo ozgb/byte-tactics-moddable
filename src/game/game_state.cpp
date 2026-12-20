@@ -836,10 +836,13 @@ void FreeMovementClasses();
 void FreeUnitCategories();
 void CloseNetSession();
 
+void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
+
 // FUNCTION: 0x491b60
 void ShutdownIngameSystems()
 {
     g_game->netGameFlagsWord &= 0xfffb;
+    HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
     g_game->sound->StopCdAudio();
     g_game->sound->SetTrackCategory(4);
     CollectEndGameStats();

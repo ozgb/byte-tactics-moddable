@@ -65485,6 +65485,7 @@ address,function,file,kind,target
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,call,sprintf
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,function,
+,PhMusicPlayTrack,src/harness/presentation_host.cpp,global_read,s_musicTracks@src/harness/presentation_host.cpp
 ,PhMusicPlaying,src/harness/presentation_host.cpp,function,
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,call,sprintf
@@ -65492,6 +65493,7 @@ address,function,file,kind,target
 ,PhMusicStartNarration,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicStartNarration,src/harness/presentation_host.cpp,function,
 ,PhMusicTrackCount,src/harness/presentation_host.cpp,function,
+,PhMusicTrackCount,src/harness/presentation_host.cpp,global_read,s_musicTracks@src/harness/presentation_host.cpp
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,FeedClose
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,OpenIn
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,ReadLine
@@ -65681,6 +65683,7 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,field_read,PhFrameRecord::tick
 ,PhRun,src/harness/presentation_host.cpp,field_read,PhFrameRecord::view
 ,PhRun,src/harness/presentation_host.cpp,field_read,PhFrameRecord::viewSize
+,PhRun,src/harness/presentation_host.cpp,field_read,PhHeader::map
 ,PhRun,src/harness/presentation_host.cpp,field_read,PhSinks::FrameBegin
 ,PhRun,src/harness/presentation_host.cpp,field_read,PhSinks::FrameEnd
 ,PhRun,src/harness/presentation_host.cpp,field_read,PhSinks::UiInput
@@ -65711,6 +65714,7 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_write,s_inputsWritten@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_write,s_matchLoaded@src/harness/presentation_host.cpp
+,PhRun,src/harness/presentation_host.cpp,global_write,s_musicTracks@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,indirect via const char *(*)(void *) __attribute__((stdcall)) [PhFeed::end]
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,indirect via const char *(*)(void *) __attribute__((stdcall)) [PhFeed::finish]
 ,PhRun,src/harness/presentation_host.cpp,indirect_call,"indirect via const char *(*)(void *, const PresentationFrameInput *) __attribute__((stdcall)) [PhFeed::begin]"

@@ -63,6 +63,7 @@ REFUSALS = {
     "refuse_sound_long": "import Wav: a sound name is longer than 255 bytes",
     "refuse_music_category": "import SetCategory: a music category is outside 0 to 4",
     "refuse_music_track": "import PlayTrack: a music track is outside 1 to the track count",
+    "refuse_music_track_in_match": "import PlayTrack: a music track is outside 1 to the track count",
     "refuse_picturefromtarget_unknown": "import PictureFromTarget: no surface of that name has been made",
     "refuse_picturefromtarget_rect": "import PictureFromTarget: a picture whose rectangle is outside its target: src",
     "refuse_picturefromtarget_name": "import PictureFromTarget: pointer argument 0 is outside the module memory",
@@ -104,10 +105,10 @@ def play(name: str, scenario: str = TINY, display: str | None = None, change=Non
                               collect=gate.HOST_FILES, testpresent=gate.HOSTED, testmodule=gate.HOSTED_MODULE, testdisplay=display)
 
 
-def failure(name: str, change=None) -> tuple[str, gate.FailedRun]:
+def failure(name: str, change=None, scenario: str = TINY) -> tuple[str, gate.FailedRun]:
     """Host a fixture that must end the run: the playtest's report and what the run left."""
     try:
-        run = play(name, change=change)
+        run = play(name, scenario, change=change)
     except tracediff.Error as error:
         report = str(error)
         left = gate.failed_run(error)
@@ -117,21 +118,34 @@ def failure(name: str, change=None) -> tuple[str, gate.FailedRun]:
     raise AssertionError(f"{name} did not end the run")
 
 
-def refusal(name: str) -> tuple[str, str, str]:
+def refusal(name: str, scenario: str = TINY) -> tuple[str, str, str]:
     """Host a fixture that must end the run: the playtest's report, the text of the run's log and the host's refusal file."""
-    report, left = failure(name)
+    report, left = failure(name, scenario=scenario)
     return report, left.log, left.refusal
 
 
 @unittest.skipUnless(ENGINE, "needs the build, its wasm runtime, wine and a host with -testmodule")
 class Hosted(unittest.TestCase):
     def test_music_calls_write_the_sound_log(self):
+        run = play("music_calls", "frontend-skirmish")
+        try:
+            lines = (run / "sound.txt").read_text().splitlines()
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 music_track 16 - - - -", "0 narration arm01.WAV - - - -"] * 2)
+        finally:
+            shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_a_session_that_starts_in_a_match_has_no_tracks(self):
         run = play("music_calls")
         try:
             lines = (run / "sound.txt").read_text().splitlines()
-            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 music_track 17 - - - -", "0 narration arm01.WAV - - - -"] * 2)
+            self.assertEqual(lines, ["bt-sound 1"] + ["0 music_category 4 - - - -", "0 narration arm01.WAV - - - -"] * 2)
         finally:
             shutil.rmtree(run.parent, ignore_errors=True)
+
+    def test_a_track_above_16_is_refused_at_the_menus(self):
+        report, log, refused = refusal("refuse_music_track", "frontend-skirmish")
+        self.assertIn("exited with code 2", report)
+        self.assertEqual(refused, REFUSALS["refuse_music_track"])
 
     def test_calls_write_the_logs(self):
         run = play("calls")

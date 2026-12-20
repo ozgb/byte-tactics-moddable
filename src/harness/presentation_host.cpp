@@ -519,11 +519,13 @@ void PhSoundStopStream(void)
     SoundName("stop_stream", NULL, NULL, NULL);
 }
 
-enum { PH_MUSIC_TRACKS = 17 };
+enum { PH_MUSIC_TRACKS = 16 };
+
+static int s_musicTracks;
 
 int PhMusicTrackCount(void)
 {
-    return PH_MUSIC_TRACKS;
+    return s_musicTracks;
 }
 
 int PhMusicPlaying(void)
@@ -543,7 +545,7 @@ int PhMusicSetCategory(int category)
 
 int PhMusicPlayTrack(int track)
 {
-    if (track < 1 || track > PH_MUSIC_TRACKS)
+    if (track < 1 || track > s_musicTracks)
         return 0;
     char name[16];
     sprintf(name, "%d", track);
@@ -1242,6 +1244,7 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
     s_inputsWritten = 0;
     if (!PhReaderOpen(&reader, file, size, &error))
         return error;
+    s_musicTracks = reader.header.map[0] == '\0' ? PH_MUSIC_TRACKS : 0;
     const unsigned char* shown = NULL;
     int shownValid = 0;
     for (;;) {

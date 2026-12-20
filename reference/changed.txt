@@ -118,6 +118,7 @@
 0x4933e0 GiveSelectedUnitsToPlayer
 0x4934b0 HandleShareDialogEvent
 0x4948e0 DrawScorePanel
+0x494e70 UpdateCdCategoryByActivity
 0x495230 UpdateFramePacing
 0x495490 RunGameSteps
 0x4956c0 HandleDebugHotkey
@@ -179,8 +180,11 @@
 0x4c7580 DrawFrameQuad
 0x4cb560 Load3do
 0x4cdb40 Sound::PlayNextTrack
+0x4ce690 Sound::SetTrackCategory
+0x4ceb60 Sound::PlayCdTrack
 0x4cf150 Sound::StopAllBuffers
 0x4cfb40 Sound::StopStream
 0x4d0640 Sound::PlaySample
+0x4d06c0 Sound::StreamSampleDelayed
 0x4d84c0 GameRealloc
 0x4d85b0 GameFree

@@ -684,6 +684,7 @@ int Sound::PauseCdAudio(int pause)
     HWND hwnd = GetDisplay()->hwnd;
 
     if (pause == 0) {
+        HarnessSoundEvent("music_resume", -1, NULL, NULL, NULL);
         sprintf(cmd, "status cdaudio current track");
         mciSendStringA(cmd, ret, 200, hwnd);
         track = atoi(ret);
@@ -701,6 +702,7 @@ int Sound::PauseCdAudio(int pause)
         strcat(buf, " notify");
         playState = 1;
     } else {
+        HarnessSoundEvent("music_pause", -1, NULL, NULL, NULL);
         sprintf(buf, "pause cdaudio");
         playState = 2;
     }

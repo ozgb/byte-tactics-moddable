@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../harness/display_hook.h"
+void __stdcall HarnessSoundEvent(const char* kind, int index, const char* file, const int* volume, const int* position);
 
 #include "../util/tdf.h"
 
@@ -891,6 +892,9 @@ static inline void ApplySound()
 {
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+    char logged[16];
+    sprintf(logged, "%d", g_game->musicVolume);
+    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
     g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
 }
 
@@ -1053,6 +1057,9 @@ void ApplyBrightnessAndVolume()
 {
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+    char logged[16];
+    sprintf(logged, "%d", g_game->musicVolume);
+    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
     g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
 }
 
@@ -1258,6 +1265,9 @@ void ApplyDefaultSoundOptions()
     g_game->unitChat = 10;
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+    char logged[16];
+    sprintf(logged, "%d", g_game->musicVolume);
+    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
     g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
 }
 
@@ -1309,6 +1319,9 @@ void ApplyDefaultVisualOptions()
     }
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+    char logged[16];
+    sprintf(logged, "%d", g_game->musicVolume);
+    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
     g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
 }
 
@@ -1373,6 +1386,9 @@ void RestoreVisualOptions()
 
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+    char logged[16];
+    sprintf(logged, "%d", g_game->musicVolume);
+    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
     g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
 }
 
@@ -1395,6 +1411,9 @@ void LoadSavedSettings()
     g_game->sound->SetLockedTrack(g_optionsBackupLockedTrack);
     SetBrightness(0.5 - g_game->gamma * -0.041666668f);
     g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+    char logged[16];
+    sprintf(logged, "%d", g_game->musicVolume);
+    HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
     g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
     g_game->textScroll = g_optionsBackupTextScroll;
     g_game->speedCtrl = g_optionsBackupGameSpeed.i;
@@ -1530,6 +1549,7 @@ void __stdcall HandleMusicOptionsClick(Object_0045d280* obj)
     Gadget* entries = obj->holder->entries;
     if (obj->hotGadgetIndex == -1) {
         if (!g_game->bits_2a44.prefsByte.prefs) {
+            HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
             g_game->sound->StopCdAudio();
             g_game->flags_37ebe.loadedBits.loaded = 0;
             return;
@@ -1546,6 +1566,8 @@ void __stdcall HandleMusicOptionsClick(Object_0045d280* obj)
         int v = GetButtonStageByName(obj, g_notrakGadgetName);
         unsigned short f = g_game->flags_37f14.word;
         g_game->flags_37f14.word = f ^ ((f ^ v) & 1);
+        if (!(g_game->flags_37f14.word & 1))
+            HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
         g_game->sound->EnableCdAudio(g_game->flags_37f14.word & 1);
         ClearSelectedGadget(obj);
         UpdateMusicGadgets();
@@ -1601,6 +1623,7 @@ void __stdcall HandleMusicOptionsClick(Object_0045d280* obj)
         return;
     } else if (IsCurrentGadgetNamed(obj, g_cdStopGadgetName)) {  // "CDSTOP"
         PlaySoundByName(g_optionsSoundName, 0);
+        HarnessSoundEvent("music_stop", -1, NULL, NULL, NULL);
         g_game->sound->StopCdAudio();
         g_musicUiSelectedTrack = g_game->sound->SelectTrack(1);
         UpdateTrackGadgets();
@@ -1744,6 +1767,9 @@ void __stdcall HandleSoundOptionsClick(Object_0045da90* obj)
         g_game->unitChat = 10;
         SetBrightness(0.5 - g_game->gamma * -0.041666668f);
         g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+        char logged[16];
+        sprintf(logged, "%d", g_game->musicVolume);
+        HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
         g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
         CloseTopScreen(obj);
         OpenSoundOptions();
@@ -1892,6 +1918,9 @@ void __stdcall HandleVisualOptionsClick(Gui* gui)
         }
         SetBrightness(0.5 - g_game->gamma * -0.041666668f);
         g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+        char logged[16];
+        sprintf(logged, "%d", g_game->musicVolume);
+        HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
         g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
         CloseTopScreen(gui);
         OpenVisualOptions(0);
@@ -2496,6 +2525,9 @@ void __stdcall HandleOptionsPanelClick(Gui* gui)
             g_game->sound->SetLockedTrack(g_optionsBackupLockedTrack);
             SetBrightness(0.5 - g_game->gamma * -0.041666668f);
             g_game->sound->SetWaveVolume(g_game->fxVolume << 10);
+            char logged[16];
+            sprintf(logged, "%d", g_game->musicVolume);
+            HarnessSoundEvent("music_volume", -1, logged, NULL, NULL);
             g_game->sound->SetAuxVolume(g_game->musicVolume << 10, 0);
             g_game->textScroll = g_optionsBackupTextScroll;
             g_game->speedCtrl = g_optionsBackupGameSpeed.i;

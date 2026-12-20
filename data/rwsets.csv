@@ -16715,9 +16715,11 @@ address,function,file,kind,target
 0x45bbf0,HandleVideoModeSlider,src/frontend/options.cpp,field_write,Game::displayWidth
 0x45bbf0,HandleVideoModeSlider,src/frontend/options.cpp,function,
 0x45bbf0,HandleVideoModeSlider,src/frontend/options.cpp,global_read,g_game
+0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,SetBrightness
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,sprintf
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,field_read,Game::fxVolume
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,field_read,Game::gamma
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,field_read,Game::musicVolume
@@ -16838,10 +16840,12 @@ address,function,file,kind,target
 0x45c510,ApplyTrackType,src/frontend/options.cpp,function,
 0x45c510,ApplyTrackType,src/frontend/options.cpp,global_read,g_game
 0x45c510,ApplyTrackType,src/frontend/options.cpp,global_read,g_musicUiSelectedTrack
+0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,SetBrightness
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,Sound::Disable3D
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,sprintf
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,field_read,Game::fxVolume
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,field_read,Game::gamma
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,field_read,Game::musicVolume
@@ -16874,9 +16878,11 @@ address,function,file,kind,target
 0x45c6d0,ApplyDefaultUiOptions,src/frontend/options.cpp,field_write,Game::unitChatText
 0x45c6d0,ApplyDefaultUiOptions,src/frontend/options.cpp,function,
 0x45c6d0,ApplyDefaultUiOptions,src/frontend/options.cpp,global_read,g_game
+0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,SetBrightness
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,sprintf
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_read,Game::flag_2a44
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_read,Game::fxVolume
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_read,Game::gamma
@@ -16893,11 +16899,13 @@ address,function,file,kind,target
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_write,Game::gamma
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,function,
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,global_read,g_game
+0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,HarnessSoundEvent
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,SetBrightness
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,Sound::Disable3D
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,Sound::Enable3D
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,Sound::SetAuxVolume
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,Sound::SetWaveVolume
+0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,call,sprintf
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,field_read,Game::fxVolume
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,field_read,Game::gamma
 0x45c820,RestoreSoundOptions,src/frontend/options_45c820.cpp,field_read,Game::musicVolume
@@ -16949,9 +16957,11 @@ address,function,file,kind,target
 0x45ca50,RestoreUiOptions,src/frontend/options.cpp,global_read,g_optionsBackupTextScroll
 0x45ca50,RestoreUiOptions,src/frontend/options.cpp,global_read,g_optionsBackupUnitChat
 0x45ca50,RestoreUiOptions,src/frontend/options.cpp,global_read,g_optionsBackupUnitChatText
+0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,SetBrightness
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,sprintf
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,field_read,Game::fxVolume
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,field_read,Game::gamma
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,field_read,Game::musicVolume
@@ -16968,6 +16978,7 @@ address,function,file,kind,target
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,global_read,g_optionsBackupDisplayWidth
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,global_read,g_optionsBackupGamma
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,global_read,g_optionsBackupVisualFlags
+0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,RestoreSoundOptions
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,RestoreVisualOptions
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,SetBrightness
@@ -16977,6 +16988,7 @@ address,function,file,kind,target
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,Sound::SetLockedTrack
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,Sound::SetPlaybackOrder
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,sprintf
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,field_read,Game::cdMode
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,field_read,Game::fxVolume
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,field_read,Game::gamma
@@ -17107,6 +17119,7 @@ address,function,file,kind,target
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,ClearSelectedGadget
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,CloseTopScreen
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,GetButtonStageByName
+0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,LoadSavedAudioSettings
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,MarkChanged
@@ -17209,6 +17222,7 @@ address,function,file,kind,target
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,ClearSelectedGadget
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,CloseTopScreen
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,GetButtonStageByName
+0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,MarkChanged
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,OpenSoundOptions
@@ -17225,6 +17239,7 @@ address,function,file,kind,target
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,Sound::SetWaveVolume
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,StopAllSounds
+0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,sprintf
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,field_maybe_written,Game::gui
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,field_read,<anon>::prefs
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,field_read,Gadget::stageIndex
@@ -17302,6 +17317,7 @@ address,function,file,kind,target
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,CloseTopScreen
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,GameFreeThunk
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,GetButtonStageByName
+0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,IsScreenNamed
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,MarkChanged
@@ -17311,6 +17327,7 @@ address,function,file,kind,target
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,SetBrightness
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,sprintf
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,field_read,<anon>::b0
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,field_read,<anon>::b3
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,field_read,<anon>::b4
@@ -17612,6 +17629,7 @@ address,function,file,kind,target
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,DrawSurface
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,FlipScreen
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,FreeSurface
+0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,MarkChanged
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,OpenMusicOptions
@@ -17632,6 +17650,7 @@ address,function,file,kind,target
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,Sound::SetLockedTrack
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,Sound::SetPlaybackOrder
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,sprintf
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,field_escape,Game::gui
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,field_read,<anon>::bit2
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,field_read,Flags37f14_0045cf60::word
@@ -27782,6 +27801,7 @@ address,function,file,kind,target
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,FreeWeaponArray
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,FreeWeaponTypes
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,GameFreeThunk
+0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,HarnessSoundEvent
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Mission::GetGameType
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Sound::SetTrackCategory
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Sound::StopCdAudio
@@ -38964,6 +38984,7 @@ address,function,file,kind,target
 0x4ce8c0,Sound::SelectTrack,src/sound/cd_audio.cpp,field_write,Sound::currentTrack
 0x4ce8c0,Sound::SelectTrack,src/sound/cd_audio.cpp,function,
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,GetDisplay
+0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,HarnessSoundEvent
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,atoi
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,mciSendStringA
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,sprintf
@@ -42031,9 +42052,11 @@ address,function,file,kind,target
 ,ApplyShareSettings,src/harness/harness.cpp,function,
 ,ApplyShareSettings,src/harness/harness.cpp,global_escape,s_players@src/harness/harness.cpp
 ,ApplyShareSettings,src/harness/harness.cpp,global_read,g_game
+,ApplySound,src/frontend/options.cpp,call,HarnessSoundEvent
 ,ApplySound,src/frontend/options.cpp,call,SetBrightness
 ,ApplySound,src/frontend/options.cpp,call,Sound::SetAuxVolume
 ,ApplySound,src/frontend/options.cpp,call,Sound::SetWaveVolume
+,ApplySound,src/frontend/options.cpp,call,sprintf
 ,ApplySound,src/frontend/options.cpp,field_read,Game::fxVolume
 ,ApplySound,src/frontend/options.cpp,field_read,Game::gamma
 ,ApplySound,src/frontend/options.cpp,field_read,Game::musicVolume

@@ -395,6 +395,7 @@ valid JSON to the loader, so the whole manifest is refused as not valid JSON. A 
 | `layout` | the version of the state block layout the module was built against; it equals the top-level `layout` and `layout.json`'s `layout_version` (section 4.3) | checks; a module's own manifest |
 | `slots` | `{slot: [[argument kinds], result kind]}` | loader (adapters); checks |
 | `imports` | `{group: {import: [[argument kinds], result kind]}}`; a group is `services`, an interface (section 9.2), or a world view of an interface header (`econworld`, the `EconomyWorldView` of `economy.h`; `pathworld`, the `PathWorldView` of `pathfinding.h`), whose major is its header's | loader (adapters); checks |
+| `optional_imports` | the same shape as `imports`: the calls a module may import or not (section 9.1), for calls only a modded module makes; a name is in at most one of `imports` and `optional_imports`, and an entry with none has no `optional_imports`. Scripts' `{"mission": {"GetMissionParams": [["linear"], "void"]}}` (ozgb/btm#285) is the one entry today | loader (adapters); checks |
 | `publishes` | `{kind: payload size}`, the kinds the module may publish through `Emit` (the kind as a decimal string, the size in bytes; wind_meteors': `{"80": 36}`); each is a kind the route table (`data/routes.csv`, `docs/schedule.md`, "Routes") takes from the entry's outbox, its `interface` (its own effect kinds and the routed inbox kinds of other modules), with that kind's payload size | host (the `Emit` import); checks |
 | `fuel_budget` | fuel per tick, section 11; required unless `blocked`; a blocked entry may carry one, provisional and not judged, measured from the clean-room module the game runs (11.3) | host; loader (its range, 11.3); checks |
 | `size_budget` | the most bytes the `.wasm` may be; required unless `blocked`; a blocked entry may carry one, provisional and not judged: 1.3 times that clean-room module's size | checks; loader (a non-negative integer) |
@@ -440,7 +441,7 @@ A module's embedded manifest counts towards its size, so a `size_budget` is at l
    that is not in the manifest, that is `blocked` with no `NAME.wasm` beside the exe or that is given twice ends the game at start-up.
    `cmake -DBT_CLEANROOM_MODULES=DIR` makes the `wasm_runtime` target copy the `NAME.wasm` files of DIR (`tools/btm_modules.py build`
    makes them from a checkout of ozgb/btm) beside the exe, in place of the built modules, and refuses a file that imports
-   anything its manifest entry does not list (section 9.1). Before
+   anything its manifest entry does not list under `imports` or `optional_imports` (section 9.1). Before
    step 4 the game checks, for every entry, that the manifest and the glue tables agree on `blocked`.
 5. Before each slot call the host writes the data words (section 8). At the first slot call of a
    tick the host sets the fuel counter (section 11). A slot call made while an import runs is a nested call, and
@@ -493,7 +494,8 @@ What the loader does **not** check, and the build must:
   only that the linked data and stack lie inside the window. A module linked at another base
   instantiates without a loader error, and its data goes where it was linked, not where the
   loader zeroed and the statics check looks. Link at the manifest's base;
-- that its imports are exactly the allowlist and its exports exactly the entry's (the reference's `imports` check); the
+- that its imports are exactly the allowlist (every call of `imports`, any of `optional_imports`, nothing else) and its exports
+  exactly the entry's (the reference's `imports` check); the
   types of the exports the host calls are checked by the loader, above;
 - that it has no imported global, that its metering surface is intact, that its size is within its
   budget, and that the interface majors and signatures agree with the headers (the reference's
@@ -835,6 +837,13 @@ A module's imports are the allowlist below and nothing else.
   `{group: {name: [[kinds], result]}}`. A group is an interface (`weapons`) or `services`. The module
   imports each function by group and name exactly as listed, and imports nothing the entry does not
   list, and every listed function must be imported (the lists are exact).
+- The functions its manifest entry lists under `optional_imports`, the same shape as `imports`: the one
+  exception to the exact rule. The module may import each of them, by group and name and with the listed
+  kinds, or leave it out, and either passes. They are calls only a modded module makes, behind a switch
+  that is off by default, which neither 3.1c nor a module built without the switch calls. A name is in
+  at most one of the two lists, and an optional group counts as a group the module uses (section 10).
+  The one entry today is scripts' `mission.GetMissionParams` (ozgb/btm#285): a scripts module built
+  with mods answers COB value 271 through it, and one built without them does not import it.
 - No imported globals, tables or memories other than the two above. No function from `env`, from
   a group whose name starts with `wasi`, or from any group the entry does not list. No clock, no
   random source, no file or network function.
@@ -1108,8 +1117,8 @@ An interface has a major version that changes when a slot is removed or its sign
 - `majors`: the current major of each interface and of each import group's interface, read from the
   interface headers. The game manifest's are in `wasm/modules.json` (section 16).
 - `modules[].interface`: the interface whose slots the module implements.
-- `modules[].majors`: for its own interface and for every import group, the major the module was
-  built against.
+- `modules[].majors`: for its own interface and for every import group, those of `optional_imports`
+  included, the major the module was built against.
 - `signatures`: for each interface, `{name: [[kinds], result]}`, the **current** signature of every
   slot and import the manifest's modules use. A name no module of the manifest uses is dropped, even
   one the interface still declares. A module built against the current major gives its name's
@@ -1126,7 +1135,7 @@ For each interface in the module's `majors`:
 - A module built against a **newer** major than the manifest's, or whose `majors` or the manifest's
   entry is not a number, is refused.
 - The **same** major: nothing to do.
-- An **older** major: for each slot (own interface) or import (a group) of the module, compare its
+- An **older** major: for each slot (own interface) or import (a group, of `imports` or `optional_imports`) of the module, compare its
   signature with the manifest's current one. Equal: nothing to do. Different: the manifest must
   have an adapter for the interface, the older major and the name. With none, the load is refused with an error
   naming the module, the interface, the slot or import and both majors. An adapter the loader cannot
@@ -1147,7 +1156,7 @@ into a `handle`, an `int` into an `f64`), a constant for a parameter that is not
 of range, an `args` of the wrong length, a `result` of another form, a constant result for a caller
 whose result is not `int`, a signature of more than 16 parameters. For an adapted import the host must have defined the
 import with the manifest's current signature, or the module is refused. The loader judges the adapters from the
-entry's `slots` and `imports` and the manifest's `signatures` alone, before it compiles the module, so a refusal does
+entry's `slots`, `imports` and `optional_imports` and the manifest's `signatures` alone, before it compiles the module, so a refusal does
 not depend on what the module exports or imports.
 
 Adapters apply to the module's slots as the host calls them, and to its imports as the module calls

@@ -556,8 +556,9 @@ def import_name(entry: str) -> str:
 
 
 def manifest_imports(manifest: dict | None, interface: str) -> set[str]:
-    """The union of every module's imports of an interface in the manifest."""
-    return {name for m in (manifest or {}).get("modules", []) for name in m.get("imports", {}).get(interface, {})}
+    """The union of every module's imports of an interface in the manifest, optional ones included."""
+    return {name for m in (manifest or {}).get("modules", []) for table in ("imports", "optional_imports")
+            for name in m.get(table, {}).get(interface, {})}
 
 
 HANDLE_CLASS = re.compile(r"^(?://.*only as a handle.*)\n(?:class|struct)\s+(\w+)\s*;", re.M)

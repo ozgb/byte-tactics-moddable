@@ -1213,8 +1213,8 @@ class LoaderRefusalTests(unittest.TestCase):
         self.assertIn(f"the load data range {low:#x} to {low + size:#x} is taken", r.stderr)
 
 
-def presentation_wat(entry, extra_imports="", extra_exports="", skip=None):
-    """The text of a module that imports and exports exactly what a presentation entry lists, each function with the entry's signature."""
+def entry_wat(entry, extra_imports="", extra_exports="", skip=None, optional=()):
+    """The text of a module that imports and exports exactly what an entry lists, and the optional imports named, each function with the entry's signature."""
     def signature(kinds, result):
         params = "".join(f" (param {wm.kind_wasm(k)})" for k in kinds)
         return params + ("" if result == "void" else f" (result {wm.kind_wasm(result)})")
@@ -1224,12 +1224,17 @@ def presentation_wat(entry, extra_imports="", extra_exports="", skip=None):
         for name, (kinds, result) in calls.items():
             if (group, name) != skip:
                 lines.append(f'  (import "{group}" "{name}" (func{signature(kinds, result)}))')
+    for group, name in optional:
+        kinds, result = entry["optional_imports"][group][name]
+        lines.append(f'  (import "{group}" "{name}" (func{signature(kinds, result)}))')
     lines.append(extra_imports)
     lines.append(f'  (global (mut i32) (i32.const {entry["data_base"] + 4096}))')
     lines.append(f'  (data (i32.const {entry["data_base"]}) "\\00")')
     for name, (kinds, result) in entry["slots"].items():
         body = "" if result == "void" else " (i32.const 0)"
         lines.append(f'  (func (export "{name}"){signature(kinds, result)}{body})')
+    for index, name in enumerate(entry["data"]):
+        lines.append(f'  (global (export "{name}") i32 (i32.const {entry["data_base"] + 16 + 4 * index}))')
     lines.append(extra_exports)
     return "\n".join(lines) + "\n)\n"
 
@@ -1320,7 +1325,7 @@ class PresentationRowTests(unittest.TestCase):
             self.skipTest("needs wasm-tools")
 
         def judge(**kwargs):
-            wat = presentation_wat(self.entry, **kwargs)
+            wat = entry_wat(self.entry, **kwargs)
             built = subprocess.run([wasm_tools, "parse", "-"], input=wat.encode(), capture_output=True, check=True).stdout
             with tempfile.TemporaryDirectory() as directory:
                 path = os.path.join(directory, "presentation.wasm")
@@ -1338,6 +1343,80 @@ class PresentationRowTests(unittest.TestCase):
         self.assertTrue(any("lists files.Seek, which the module does not import" in p for p in problems), problems)
         problems = judge(extra_exports='  (func (export "Update"))')
         self.assertTrue(any("exports differ from the manifest" in p for p in problems), problems)
+
+
+OPTIONAL_SPEC = dict(SPEC, optional_imports={"mission": {"GetMissionParams": [["linear"], "void"]}})
+
+
+class OptionalImportTests(unittest.TestCase):
+    """An entry's optional_imports (docs/module-abi.md, 9.1): calls a module may import or not, and scripts' GetMissionParams (ozgb/btm#285)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.game = wm.game_manifest()
+        cls.entry = next(m for m in cls.game["modules"] if m["name"] == "scripts")
+
+    def test_a_module_passes_with_or_without_an_optional_import(self):
+        self.assertEqual(wm.check_interface("m", GOOD_IMPORTS, GOOD_EXPORTS, OPTIONAL_SPEC), [])
+        self.assertEqual(wm.check_interface("m", GOOD_IMPORTS + [("mission", "GetMissionParams")], GOOD_EXPORTS, OPTIONAL_SPEC), [])
+
+    def test_an_import_neither_listed_nor_optional_still_fails(self):
+        problems = wm.check_interface("m", GOOD_IMPORTS + [("mission", "GetMissionIndex")], GOOD_EXPORTS, OPTIONAL_SPEC)
+        self.assertEqual(problems, ["m: imports mission.GetMissionIndex, which its manifest does not list"])
+        self.assertTrue(wm.check_interface("m", GOOD_IMPORTS + [("mission", "GetMissionParams")], GOOD_EXPORTS, SPEC))
+
+    def test_a_listed_import_is_still_required(self):
+        problems = wm.check_interface("m", GOOD_IMPORTS[:3], GOOD_EXPORTS, OPTIONAL_SPEC)
+        self.assertEqual(problems, ["m: the manifest lists services.RandomInt, which the module does not import"])
+
+    def test_a_name_under_both_lists_fails(self):
+        spec = dict(OPTIONAL_SPEC, optional_imports={"services": {"RandomInt": [[], "int"]}})
+        problems = wm.check_interface("m", GOOD_IMPORTS, GOOD_EXPORTS, spec)
+        self.assertIn("m: the manifest lists services.RandomInt under both imports and optional_imports", problems)
+
+    def test_an_optional_import_has_its_kinds_checked_when_imported(self):
+        spec = dict(SPEC_KINDS, optional_imports={"mission": {"GetMissionParams": [["f32"], "void"]}})
+        details = dict(DETAILS, imports={**DETAILS["imports"], ("mission", "GetMissionParams"): (["i32"], "void")})
+        imports = KIND_IMPORTS + [("mission", "GetMissionParams")]
+        problems = wm.check_interface("m", imports, GOOD_EXPORTS, spec, details)
+        self.assertEqual(problems, ["m: mission.GetMissionParams: parameter 0 is 'f32' in the manifest and i32 in wasm"])
+
+    def test_an_optional_group_needs_a_major_and_a_signature(self):
+        entry = {"name": "m", "interface": "scripts", "majors": {"scripts": 4}, "slots": {}, "imports": {},
+                 "optional_imports": {"mission": {"GetMissionParams": [["linear"], "void"]}}}
+        self.assertEqual(wm.module_interfaces(entry), ["scripts", "mission"])
+        majors = {"scripts": 4, "mission": 2}
+        game = {"majors": majors, "signatures": {"mission": {"GetMissionParams": [["linear"], "void"]}}, "modules": [entry]}
+        self.assertEqual(wm.check_majors(game, majors), ["m: no major for mission, an interface it uses"])
+        entry["majors"]["mission"] = 2
+        self.assertEqual(wm.check_majors(game, majors), [])
+        game["signatures"]["mission"]["GetMissionParams"] = [["int"], "void"]
+        self.assertTrue(any("mission.GetMissionParams is" in p for p in wm.check_majors(game, majors)))
+
+    def test_scripts_may_import_get_mission_params(self):
+        self.assertEqual(self.entry["optional_imports"], {"mission": {"GetMissionParams": [["linear"], "void"]}})
+        self.assertNotIn("mission", self.entry["imports"])
+        self.assertEqual(self.entry["majors"]["mission"], wm.header_majors()["mission"])
+        self.assertEqual([m["name"] for m in self.game["modules"] if "optional_imports" in m], ["scripts"])
+
+    def test_check_module_accepts_scripts_with_or_without_get_mission_params(self):
+        try:
+            wasm_tools = wm.find_wasm_tools(self.game["tools"]["wasm-tools"])
+        except SystemExit:
+            self.skipTest("needs wasm-tools")
+
+        def judge(**kwargs):
+            built = subprocess.run([wasm_tools, "parse", "-"], input=entry_wat(self.entry, **kwargs).encode(), capture_output=True, check=True).stdout
+            with tempfile.TemporaryDirectory() as directory:
+                path = os.path.join(directory, "scripts.wasm")
+                with open(path, "wb") as f:
+                    f.write(wm.wasm_fuel.instrument(built, wasm_tools))
+                return wm.check_module_file(self.game, self.entry, path, wasm_tools)
+
+        self.assertEqual(judge(), [])
+        self.assertEqual(judge(optional=[("mission", "GetMissionParams")]), [])
+        problems = judge(extra_imports='  (import "mission" "GetMissionIndex" (func (result i32)))')
+        self.assertEqual(problems, ["scripts: imports mission.GetMissionIndex, which its manifest does not list"])
 
 
 class CountedOutBufferTests(unittest.TestCase):

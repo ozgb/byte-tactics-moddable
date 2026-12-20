@@ -20960,6 +20960,9 @@
      "files.LengthByName",
      "files.ReadAt"
     ],
+    "optional_imports": [
+     "mission.GetMissionParams"
+    ],
     "slots": {
      "GetSweetSpot": {
       "record": false,

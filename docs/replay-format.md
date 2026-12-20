@@ -1513,7 +1513,9 @@ from the layout), and the export refuses a copy that names any other source name
   slot calls through the seam (`replayschema.py --check` fails on an import with neither, and on a recorded import
   the list leaves out), `module_imports`, the calls (`group.name`) that a module makes in its own load and the game's code does not make
   through this seam: they are in the module's manifest entry (module ABI, section 9.1) and in no recording and no import list, and
-  the file a module reads is judged by its `f` line, and per slot the `functions` behind it, the `native` symbol the replayer calls,
+  the file a module reads is judged by its `f` line, `optional_imports`, the calls (`group.name`) that only a modded module makes,
+  which `tools/wasm_glue.py` writes to the entry's `optional_imports` (module ABI, section 9.1): a module may import them or not,
+  and no recording carries them, and per slot the `functions` behind it, the `native` symbol the replayer calls,
   and how each pointer argument is recorded:
 
 | `mode` | Argument | Lines |

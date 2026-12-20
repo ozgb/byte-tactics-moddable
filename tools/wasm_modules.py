@@ -41,7 +41,9 @@ imports reads each built module's import and export sections with the pinned was
 build/tools/bin, install it with `cargo install wasm-tools --version <pin> --locked --root
 build/tools`, or on PATH). A game-logic module may import only env.memory, env.__indirect_function_table,
 the interface imports and engine services its manifest lists, and no global, WASI, clock, random, file or
-network import; it must export exactly the manifest's slots and the data the loader fills. The manifest records each import's
+network import. It must import every call of its entry's "imports", and may import a call of its entry's
+"optional_imports" (the same shape) or not: those are calls only a modded module makes (docs/module-abi.md, 9.1).
+It must export exactly the manifest's slots and the data the loader fills. The manifest records each import's
 parameter and result kinds (int, f32, f64, void, linear, block, scratch, handle) and each slot's parameter kinds; imports checks them
 against the wasm signatures: the same count, f32 only where the wasm type is f32, f64 only where it is f64, and no other kind where it is.
 
@@ -129,8 +131,10 @@ C_FLAGS = ["--target=wasm32", "-O2", "-w", "-ffreestanding", "-fno-builtin", "-f
 KINDS = {"int", "f32", "f64", "linear", "block", "scratch", "handle"}
 INTERFACES = os.path.join(ROOT, "interfaces")
 MAJOR_MACRO = re.compile(r"^\s*#\s*define\s+(\w+)_VERSION_MAJOR\s+(\d+)", re.M)
+IMPORT_TABLES = ("imports", "optional_imports")
 EXPANDED = {(), ("modules",), ("modules", "*"), ("modules", "*", "slots"), ("modules", "*", "imports"), ("modules", "*", "imports", "*"),
-            ("modules", "*", "majors"), ("majors",), ("signatures",), ("signatures", "*")}
+            ("modules", "*", "optional_imports"), ("modules", "*", "optional_imports", "*"), ("modules", "*", "majors"), ("majors",),
+            ("signatures",), ("signatures", "*")}
 WRAP = 132
 ADAPTERS = os.path.join(ROOT, "tests", "wasm", "adapters")
 LOADER = os.path.join(ROOT, "lib", "wasmloader")
@@ -325,7 +329,8 @@ def header_majors():
 def module_interfaces(entry):
     """The interfaces a game module uses: the one its slots belong to, the import groups, and for the presentation module the view it reads."""
     reads = PRESENTATION_READS if entry["interface"] == "presentation" else []
-    return [entry["interface"], *entry["imports"], *reads]
+    optional = [group for group in entry.get("optional_imports", {}) if group not in entry["imports"]]
+    return [entry["interface"], *entry["imports"], *optional, *reads]
 
 
 def with_majors(game, majors):
@@ -344,8 +349,10 @@ def with_majors(game, majors):
 
 
 def module_table(entry, interface):
-    """{name: signature} of the slots (the module's own interface) or the imports (a group) of a module for an interface."""
-    return entry["slots"] if interface == entry["interface"] else entry["imports"].get(interface, {})
+    """{name: signature} of the slots (the module's own interface) or the imports, optional ones included, (a group) of a module for an interface."""
+    if interface == entry["interface"]:
+        return entry["slots"]
+    return {**entry["imports"].get(interface, {}), **entry.get("optional_imports", {}).get(interface, {})}
 
 
 def header_declares(interface, name):
@@ -408,7 +415,7 @@ def with_module_majors(entry, majors):
 
 def dump_manifest(value, path=(), indent=0, key=None):
     """The manifest as text: the layout of wasm/modules.json, one key per line down to the slots and imports, lists inline and wrapped."""
-    generic = tuple("*" if (i == 1 and path[0] in ("modules", "signatures")) or (i == 3 and path[2:3] == ("imports",)) else part
+    generic = tuple("*" if (i == 1 and path[0] in ("modules", "signatures")) or (i == 3 and path[2] in IMPORT_TABLES) else part
                     for i, part in enumerate(path))
     pad = " " * (indent + 2)
     if isinstance(value, dict) and generic in EXPANDED:
@@ -950,10 +957,11 @@ def check_kinds(name, spec, details):
             found.append(f"{name}: {label}: the result is {result!r} in the manifest and {wasm_result} in wasm")
         return found
 
-    for module, entries in spec.get("imports", {}).items():
-        for field, entry in entries.items():
-            if (module, field) in details["imports"]:
-                problems += compare(f"{module}.{field}", entry, details["imports"][(module, field)])
+    for table in IMPORT_TABLES:
+        for module, entries in spec.get(table, {}).items():
+            for field, entry in entries.items():
+                if (module, field) in details["imports"]:
+                    problems += compare(f"{module}.{field}", entry, details["imports"][(module, field)])
     if "slots" not in spec:
         return problems
     slots = spec["slots"]
@@ -970,9 +978,9 @@ def allowed_imports(listed):
     return set(ENV_IMPORTS) | {(module, field) for module, names in listed.items() for field in names}
 
 
-def outside_imports(name, imports, listed, details=None):
-    """Reasons a module imports something outside env's two and listed, or in a form that can't be read."""
-    allowed = allowed_imports(listed)
+def outside_imports(name, imports, listed, details=None, optional=None):
+    """Reasons a module imports something outside env's two, listed and optional, or in a form that can't be read."""
+    allowed = allowed_imports(listed) | allowed_imports(optional or {})
     problems = []
     for module, field in imports:
         if module.startswith("wasi"):
@@ -996,7 +1004,7 @@ def cleanroom_problems(game, directory):
         except subprocess.CalledProcessError:
             problems.append(f"{entry['name']}: wasm-tools cannot read {path}")
             continue
-        problems += outside_imports(entry["name"], imports, entry["imports"], details)
+        problems += outside_imports(entry["name"], imports, entry["imports"], details, entry.get("optional_imports", {}))
     return problems
 
 
@@ -1005,12 +1013,14 @@ def check_interface(name, imports, exports, spec, details=None):
 
     details, from module_interface, adds the checks of imported globals and of the manifest's argument kinds."""
     problems = []
-    listed = spec.get("imports", {})
-    for module in listed:
+    listed, optional = spec.get("imports", {}), spec.get("optional_imports", {})
+    for module in [*listed, *(group for group in optional if group not in listed)]:
         if module.startswith("wasi") or module == "env":
             problems.append(f"{name}: the manifest lists imports from {module}")
+    for module, field in sorted(allowed_imports(listed) & allowed_imports(optional) - ENV_IMPORTS):
+        problems.append(f"{name}: the manifest lists {module}.{field} under both imports and optional_imports")
     allowed = allowed_imports(listed)
-    problems += outside_imports(name, imports, listed, details)
+    problems += outside_imports(name, imports, listed, details, optional)
     for module, field in sorted(allowed - set(imports)):
         problems.append(f"{name}: the manifest lists {module}.{field}, which the module does not import")
     if sorted(exports) != sorted(spec["exports"]):
@@ -1066,7 +1076,8 @@ def interface_of(text):
 
 def interface_spec(entry):
     """The imports, exports and slots a built module of this manifest entry must have."""
-    return {"imports": entry["imports"], "exports": entry["exports"] + entry["data"] + list(wasm_fuel.EXPORTS), "slots": entry["slots"]}
+    return {"imports": entry["imports"], "optional_imports": entry.get("optional_imports", {}),
+            "exports": entry["exports"] + entry["data"] + list(wasm_fuel.EXPORTS), "slots": entry["slots"]}
 
 
 def check_module_file(game, entry, path, wasm_tools):

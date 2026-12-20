@@ -261,9 +261,10 @@ def import_names(manifest: Path = MANIFEST) -> frozenset[str]:
     import the glue prints without its group. The closed set an `import` field is taken from."""
     names: set[str] = set()
     for entry in json.loads(manifest.read_text())["modules"]:
-        for group, imports in entry.get("imports", {}).items():
-            for name in imports:
-                names.update((name, f"{group}.{name}"))
+        for table in ("imports", "optional_imports"):
+            for group, imports in entry.get(table, {}).items():
+                for name in imports:
+                    names.update((name, f"{group}.{name}"))
     return frozenset(names)
 
 

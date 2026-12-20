@@ -1182,6 +1182,7 @@ void __stdcall OnStreamTimer(int unused1)
 // FUNCTION: 0x4d06c0
 int Sound::StreamSampleDelayed(char* name, int value, int delay)
 {
+    HarnessSoundEvent("narration", -1, name, NULL, NULL);
     strcpy(g_delayedSampleName, name);
     g_delayedSampleVolume = value;
     streamTimer = AddTimer(delay, 0, OnStreamTimer);

@@ -304,7 +304,6 @@ bt-sound 1
 33499 play lasrhit2 -1585 - - -
 33500 play xplosml2 -1585 - - -
 33500 play lasrhit2 -1585 - - -
-33501 music_category 1 - - - -
 33504 play xplosml2 -1585 - - -
 33506 play xplomed3 -1585 - - -
 33511 play xplosml3 -1585 - - -
@@ -315,6 +314,7 @@ bt-sound 1
 33523 play lasrhit2 -1585 - - -
 33525 play lasrhit2 -1585 - - -
 33529 play canlite3 -1585 - - -
+33534 music_category 1 - - - -
 33541 play rocklit1 -1585 - - -
 33541 play lasrfir3 -1585 - - -
 33544 play lasrfir3 -1585 - - -
@@ -1653,6 +1653,7 @@ bt-sound 1
 40201 play_file kbarmmov.WAV -585 - - -
 40255 play rocklit1 -1585 - - -
 40351 play_file kbarmmov.WAV -585 - - -
+40485 music_category 0 - - - -
 40501 play_file kbarmmov.WAV -585 - - -
 40564 play_file vtolarmv.WAV -585 - - -
 40651 play_file kbarmmov.WAV -585 - - -
@@ -1664,7 +1665,6 @@ bt-sound 1
 41131 play_file vtolarmv.WAV -585 - - -
 41251 play_file kbarmmov.WAV -585 - - -
 41401 play_file kbarmmov.WAV -585 - - -
-41420 music_category 0 - - - -
 41551 play_file kbarmmov.WAV -585 - - -
 41619 play_file vtolarmv.WAV -585 - - -
 41701 play_file kbarmmov.WAV -585 - - -
@@ -2013,6 +2013,7 @@ bt-sound 1
 50032 play armsml2 -1585 - - -
 50035 play armsml2 -1585 - - -
 50036 play xplosml2 -1585 - - -
+50036 music_category 1 - - - -
 50037 play lasrhit1 -1585 - - -
 50038 play armsml2 -1585 - - -
 50039 play xplosml2 -1585 - - -
@@ -2037,7 +2038,6 @@ bt-sound 1
 50067 play lasrhit1 -1585 - - -
 50068 play armsml2 -1585 - - -
 50070 play ADDBUILD -585 - - -
-50070 music_category 1 - - - -
 50071 play armsml2 -1585 - - -
 50073 play lasrhit1 -1585 - - -
 50074 play armsml2 -1585 - - -
@@ -2715,6 +2715,7 @@ bt-sound 1
 52793 play_file repair1.WAV -585 - - -
 52832 play_file cantdo4.WAV -585 - - -
 52870 play_file kbarmstp.WAV -585 - - -
+52917 music_category 0 - - - -
 52922 play_file cantdo4.WAV -585 - - -
 52957 play_file vtolarmv.WAV -585 - - -
 52966 play xplosml2 -1585 - - -
@@ -2727,7 +2728,6 @@ bt-sound 1
 53251 play_file kbarmmov.WAV -585 - - -
 53286 play_file nanlath1.WAV -585 - - -
 53378 play_file cantdo4.WAV -585 - - -
-53457 music_category 0 - - - -
 53466 play_file cantdo4.WAV -585 - - -
 53551 play_file kbarmmov.WAV -585 - - -
 53591 play_file vtolarmv.WAV -585 - - -

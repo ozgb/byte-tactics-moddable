@@ -85,9 +85,9 @@ ad64e92982d68f20a6eeda1ec9e1672890d5e1d0e3a8082c91f3e4d1da7b6b43  31904  referen
 98d5659c66f00ca3c4193bf8e814e660ab4f869cb68f16ee086e2fb8e2281301  11164  reference/presentation/load-targets/presentation.bin.xz  recordings-994e15e5a4ee47e2
 e85fd12e06c04dbb0be009b0a96b23a36d5ab5d8d5f6f5dbe7e747776e4c59f7  7200  reference/presentation/load-targets/scopes.txt.xz  recordings-38b225f905a539c9
 9c0b640c0f8767eaab043315255076bf0bb76fbf04226627fc35152ca1d93eb0  19521540  reference/presentation/long-great-divide-2p/presentation.bin.xz  recordings-994e15e5a4ee47e2
-8b3db605ac486a61b879ac3c45dac32c5d201f81fa905cb26c1aead24006239a  2092180  reference/presentation/long-great-divide-2p/scopes.txt.xz  recordings-ad4f83382a1eeae7
+55b7823f888a0ea78fe3bd2791039121aeb2a12c8d0653df821b1242ca2fc4cc  2092292  reference/presentation/long-great-divide-2p/scopes.txt.xz  recordings-c3e9ac75f7f9a53b
 9aa10cf29b879177528f0e2764b2cf1fcd6959a6ab9e442573380c820bda433d  69644900  reference/presentation/long-greenhaven-8p/presentation.bin.xz  recordings-994e15e5a4ee47e2
-4d4403a2f372480aa17c6d065ac2b543345bdbb29ed9f6da29c18f347c2d8021  2091024  reference/presentation/long-greenhaven-8p/scopes.txt.xz  recordings-ad4f83382a1eeae7
+583753155663f95a44ffe72836a5f8765bae1e2f989bc134941440e302d0b730  2091236  reference/presentation/long-greenhaven-8p/scopes.txt.xz  recordings-c3e9ac75f7f9a53b
 f62805975c617c733b8824cf365002c77bcfbbe72238212a3186590917821cd9  48596  reference/presentation/los-off-mapped-ai/presentation.bin.xz  recordings-994e15e5a4ee47e2
 aa800edeaec5130e2bdc665914daad45d4657872fec14ee47d264b4c25ced686  61192  reference/presentation/los-off-mapped-ai/scopes.txt.xz  recordings-aa
 e95a5d51dfbbe08bbe9b6b13fef85a994aad1d57e032bcd63c01a336654b0c2a  120084  reference/presentation/los-radar-cloak/presentation.bin.xz  recordings-994e15e5a4ee47e2
@@ -207,7 +207,7 @@ a1cc78287c99944345834a7718261c508693c5b30ac1bc64959cbe8ad1d77c8d  250488  refere
 a86c2942022a0fc53d870488e796f5ee598692be1dc03c346469e192462b6d6e  55116  reference/presentation/skirmish2/presentation.bin.xz  recordings-994e15e5a4ee47e2
 f93e5d896edbf9bc073f33c1ca63d09046be2d63fa03451ab6048b6541782f15  62684  reference/presentation/skirmish2/scopes.txt.xz  recordings-f9
 bba83d243ee5deebdca38369f6df3dded20ace00ac4253ccf4fa9828d4143eaf  15282108  reference/presentation/skirmish4-long/presentation.bin.xz  recordings-994e15e5a4ee47e2
-3927718d570b306169943d05a8020da57d22ec2250fefdca3637654a2576e6f2  1071380  reference/presentation/skirmish4-long/scopes.txt.xz  recordings-ad4f83382a1eeae7
+d65d76ef1df00bac61f3220fdd9f70acc7fa81e46cc5f5998b4d7bc78e9188f7  1071440  reference/presentation/skirmish4-long/scopes.txt.xz  recordings-c3e9ac75f7f9a53b
 a2b401ed99cead9f94bca6d6e9ddf369711e095e4cca8af687d936350d934fa4  419952  reference/presentation/skirmish4/presentation.bin.xz  recordings-994e15e5a4ee47e2
 7e3bf04eee74f8a6d2f0301cb51304e923106ce10a2cf3b74f83dd26a6cb66c9  333716  reference/presentation/skirmish4/scopes.txt.xz  recordings-7e
 7043177b0fa2d4a093fd376e76658d6f57826efb4f84bbe42439fd9f09f1c111  258520  reference/presentation/ten-lava-run/presentation.bin.xz  recordings-994e15e5a4ee47e2

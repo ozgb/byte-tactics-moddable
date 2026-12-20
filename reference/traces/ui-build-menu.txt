@@ -1,6 +1,6 @@
 bt-digest 10
 trace_format bt-trace 10
-commit 5a5a227174712e999755770999e3fbe9432732a8
+commit e6b818765a305b42412b58da37eaccda44c0419d
 scenario reference/scenarios/ui-build-menu.txt
 game_seed 317
 crt_seed 1317

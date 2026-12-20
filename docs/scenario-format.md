@@ -53,6 +53,9 @@ starts at the main menu instead, and its `input` lines set up the match through 
   writes the same traces. A scenario with `input` lines needs it to be 1.
 - **The status panel.** The slide of the panel that the space bar brings up steps by the frame clock, 33
   milliseconds a frame, so it moves once a drawn frame whatever the machine's speed.
+- **The music's mood.** The music samples the battle's activity about once a second and from it
+  picks its mood (the sound log's `music_category` 1 or 0). In a test-mode run it samples by the frame clock, 33
+  milliseconds a frame, so the mood changes on the same frame on every run. 3.1c samples by the wall clock.
 - **Arithmetic mode.** The floating-point control word the run starts with must be the one `fpu_control_word`
   names, ignoring the infinity-control bit (no processor since the 80387 uses it): both `0x9001F` and `0xD001F`
   pass. Otherwise the run exits with status 2.

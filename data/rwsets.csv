@@ -30832,6 +30832,7 @@ address,function,file,kind,target
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,global_write,g_scorePanelLossFlash
 0x4948e0,DrawScorePanel,src/ingame/game_dialogs.cpp,global_write,g_scorePanelSlidePos
 0x494e70,UpdateCdCategoryByActivity,src/ingame/game_dialogs.cpp,call,GetTicks
+0x494e70,UpdateCdCategoryByActivity,src/ingame/game_dialogs.cpp,call,HarnessMenuTicks
 0x494e70,UpdateCdCategoryByActivity,src/ingame/game_dialogs.cpp,call,ReportIntervalTimer
 0x494e70,UpdateCdCategoryByActivity,src/ingame/game_dialogs.cpp,call,Sound::GetTrackCategory
 0x494e70,UpdateCdCategoryByActivity,src/ingame/game_dialogs.cpp,call,Sound::SetTrackCategory

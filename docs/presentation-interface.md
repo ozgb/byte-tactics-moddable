@@ -252,7 +252,8 @@ chat line. The module prints the "Game Speed" line itself: when the keys' reques
 four things, and the module decides them the same way: the music's **category**, the **next track** and which one, and the
 **narration** to stream. The **category** is 4 in the menus and after a match, 0 when a match has loaded, and 1 or 0 as the
 battle's activity rises and falls (the view's activity flags, `docs/presentation-gate.md`, the rows `bits_2a44` and
-`flags_38d75`); 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
+`flags_38d75`), which it samples about once a second: on the wall clock in 3.1c, on the frame clock in a test-mode
+run (`docs/scenario-format.md`, "The music's mood"), so the mood changes on the same frame on every run; 2 and 3 come from a console line only. `SetCategory` tells the host a change of category, and the module makes
 the call only when the category differs from its last; `fade` is 1 when 3.1c would fade the playing track out, which it does when the playback order is by category or the
 new category is 2 or 3, and 0 otherwise (the host then changes nothing it plays). The **next track** is asked for when none plays: when a match has loaded, and
 when the host sends `PRESENTATION_INPUT_TRACK_END`, since the host's fade after a category change, the gap that follows a

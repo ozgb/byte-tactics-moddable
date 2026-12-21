@@ -240,7 +240,7 @@ two players, a map chosen from the list and an option changed (`frontend-skirmis
 battle played with a still mouse after the menus (`frontend-still-mouse`), and the options panel's music page and the new game
 screen's side and difficulty (`frontend-menu-settings`), and the end of a campaign mission from the menus (`frontend-endmission`: New Campaign and
 Start, `iwin`, the glamour screen's key press, a click on Start while the end-of-mission bars grow, the next briefing and Previous, Difficulty and
-Main Menu). The multiplayer lobby is not covered. The campaign briefing's panorama and planet read the frame clock in test mode, so a run
+Main Menu), and the console's music commands in the skirmish the menus start (`frontend-console-music`). The multiplayer lobby is not covered. The campaign briefing's panorama and planet read the frame clock in test mode, so a run
 through it repeats.
 
 ### 3.6 The setup log

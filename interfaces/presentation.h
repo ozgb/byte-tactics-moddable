@@ -272,7 +272,7 @@ struct PresentationFrameInput {
     int poseCount;
     // The poses the ticks since the last frame left, at most one for each unit and tick, in tick order and then unit order; read-only.
     const PresentationPose* poses;
-    // The clock units (1/30 s) since the frame before: 0 in every test-mode frame, 1 for a live frame at 30 Hz; the camera scrolls by min(scrollSpeed * frameTime, 128) pixels a pass on arrow and edge input.
+    // The clock units (1/30 s) since the frame before: 0 in every test-mode frame; a live host passes 0 at the session's first Frame call and then the change in its clock's reading, counted in whole units, since its last Frame call, so parts of a unit carry into a later frame's count and are never dropped (1 a frame at 30 Hz, 0 and 1 by turns at 60 Hz); the camera scrolls by min(scrollSpeed * frameTime, 128) pixels a pass on arrow and edge input.
     int frameTime;
 };
 
@@ -532,7 +532,7 @@ struct MusicCalls {
     int (__stdcall* TrackCount)(void);
     // Returns 1 when a track the module asked for is still playing, 0 when none is; the gate's host plays nothing, as a test-mode run's does, and answers 0.
     int (__stdcall* Playing)(void);
-    // The music_category request: the music's category is now category (0 a battle's calm mood, 1 its busy mood, 2 and 3 the console's MusicMode values, 4 the menus and the end of a match); when fade is 1 the host fades out the track that plays, waits out the gap that follows a fade to category 0, and then sends one PRESENTATION_INPUT_TRACK_END for the fade and its gap (every host does, the gate's host on its frame clock), and when it is 0 it changes nothing it plays; a fade asked for while the host's earlier fade or gap still runs replaces it, and only the new fade's end is sent. Where 3.1c would fade but the old category is 4 or the module's earlier fade is in progress, fade is 0 and the module picks the next track at once. The module's fade is in progress from the call with fade 1 until its PRESENTATION_INPUT_TRACK_END, or until 3.1c ends its own with no input: at a change that gives fade 0 and picks at once, and at a stop (StopMusic, or a pick that stops the player).
+    // The music_category request: the music's category is now category (0 a battle's calm mood, 1 its busy mood, 2 and 3 the console's MusicMode values, 4 the menus and the end of a match); when fade is 1 the host fades out the track that plays, waits out the gap that follows a fade to category 0, and then sends one PRESENTATION_INPUT_TRACK_END for the fade and its gap (every host does, the gate's host on its frame clock), and when it is 0 it changes nothing it plays; a fade asked for while the host's earlier fade or gap still runs replaces it, and only the new fade's end is sent. Where 3.1c would fade but the old category is 4 or the module's earlier fade is in progress, fade is 0 and the module picks the next track at once. The module's fade is in progress from the call with fade 1 until its PRESENTATION_INPUT_TRACK_END, or until 3.1c ends its own with no input: at a change that gives fade 0 and picks at once, and at a stop (StopMusic, or a pick in which 3.1c stops its track).
     void (__stdcall* SetCategory)(int category, int fade);
     // The music_track request: plays track (1 to TrackCount, track 1 being the host's first audio track) from its start and sends PRESENTATION_INPUT_TRACK_END when it ends; the host refuses any other track.
     void (__stdcall* PlayTrack)(int track);

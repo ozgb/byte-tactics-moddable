@@ -278,7 +278,7 @@ struct PresentationFrameInput {
     int poseCount;
     // The poses the ticks since the last frame left, at most one for each unit and tick, in tick order and then unit order; read-only.
     const PresentationPose* poses;
-    // The clock units (1/30 s) since the frame before: 0 in every test-mode frame; a live host passes 0 at the session's first Frame call and then the change in its clock's reading, counted in whole units, since its last Frame call, so parts of a unit carry into a later frame's count and are never dropped (1 a frame at 30 Hz, 0 and 1 by turns at 60 Hz); the camera scrolls by min(scrollSpeed * frameTime, 128) pixels a pass on arrow and edge input, except by 0 at a match's first battle frame and at the frame after a screenshot, whose frame time the music clock still counts (no stored run judges it, test-mode frameTime being 0).
+    // The clock units (1/30 s) since the frame before: 0 in every test-mode frame; a live host passes 0 at the session's first Frame call and then the change in its clock's reading, counted in whole units, since its last Frame call, so parts of a unit carry into a later frame's count and are never dropped (1 a frame at 30 Hz, 0 and 1 by turns at 60 Hz); the camera scrolls by min(scrollSpeed * frameTime, 128) pixels a pass on arrow and edge input, except by 0 at a match's first battle frame and at the frame after a screenshot, whose frame time the music clock still counts, since from the session's first frame with time it adds every frame's frameTime (docs/presentation-interface.md, section 4, "The battle's mood"; no stored run judges it, test-mode frameTime being 0).
     int frameTime;
 };
 

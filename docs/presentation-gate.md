@@ -230,7 +230,7 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 | Rows | Function and scenarios | Handled |
 | --- | --- | --- |
-| `bits_2a44`, `flags_38d75` | the music's activity update, in all 171 scenarios (reader `presentation`) | They pick the music's mood, which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. |
+| `bits_2a44`, `flags_38d75` | the music's activity update, in all 171 scenarios (reader `presentation`) | They decide which frames sample the music's mood (a match has started and is not loading), which the module asks the host for as a `music_category` request (`MusicCalls.SetCategory`), so the sound scope compares the moods' changes. In their place the module samples from the frame after a match's start to the last frame before its units are removed (`docs/presentation-interface.md`, section 4, "`music`", "The battle's mood"). |
 | `flags_2a44`, `loaded`, `netGameFlags` | None in the access data of the presentation (judgement: the same music mood and the network lines, as the view says) | Never reached, as above. |
 
 A module that asks for another music category, track, narration file or volume, or stops, pauses or resumes the music where 3.1c does not, or at another time, is caught by `sound`, as one that

@@ -224,8 +224,8 @@ first, the cursor line last), so `battle` has only items.
 
 The last line is `tail <sc> <sh>`: the sounds asked after the last frame was drawn, in the form of `sc` and `sh`.
 A run that ends by quitting (`ui-dialogs`, through the exit menu's `Yes` in its last frame) has no `tail` line: the game
-leaves before the recorder closes. The sound requests it makes after its last frame (`ui-dialogs`: `MessageArrived`,
-`xplomed2`, `MessageArrived`) fall under the tail's rule: the presentation gate leaves them out (`docs/presentation-gate.md`,
+leaves before the recorder closes. The sound requests it makes after its last frame (`ui-dialogs`: `music_stop`,
+`MessageArrived`, `xplomed2`, `MessageArrived`) fall under the tail's rule: the presentation gate leaves them out (`docs/presentation-gate.md`,
 "The tail's sound requests"), the whole-game `--check` compares them in the stored sound log, and a module whose `Frame`
 returns 1 there is not judged on them.
 

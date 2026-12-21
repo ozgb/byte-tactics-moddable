@@ -368,7 +368,6 @@ game,harness,call,HarnessLoadEnded,1
 game,harness,call,HarnessPhase,1
 game,harness,call,HarnessRecordPhase,1
 game,harness,call,HarnessSharing,1
-game,harness,call,HarnessSoundEvent,1
 game,harness,call,HarnessStartSkirmish,1
 game,harness,call,HarnessStepsPerFrame,1
 game,harness,call,HarnessTestMode,2
@@ -830,8 +829,9 @@ game,presentation,call,Sound::SetMaxBuffers,1
 game,presentation,call,Sound::SetPlaybackOrder,3
 game,presentation,call,Sound::SetTrackCategory,7
 game,presentation,call,Sound::SetWaveVolume,1
-game,presentation,call,Sound::StopCdAudio,3
+game,presentation,call,Sound::StopCdAudio,2
 game,presentation,call,Sound::StopStream,1
+game,presentation,call,SoundRequests::StopCdAudioLogged,1
 game,presentation,call,StartGlamourSound,1
 game,presentation,call,StartPaletteFade,1
 game,presentation,call,StatsComplete,1
@@ -2629,9 +2629,10 @@ presentation,harness,call,HarnessFrameDrawn,1
 presentation,harness,call,HarnessGetCursorPos,5
 presentation,harness,call,HarnessKeyState,1
 presentation,harness,call,HarnessMenuTicks,10
+presentation,harness,call,HarnessMusicRequest,3
 presentation,harness,call,HarnessPanelMilliseconds,2
 presentation,harness,call,HarnessSetCursorPos,1
-presentation,harness,call,HarnessSoundEvent,21
+presentation,harness,call,HarnessSoundEvent,10
 presentation,harness,call,HarnessTestMode,4
 presentation,harness,call,HarnessUiCancel,1
 presentation,harness,call,HarnessUiCommand,2

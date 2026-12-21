@@ -282,8 +282,34 @@ track's end as `PRESENTATION_INPUT_TRACK_END` (`a` the track's number; `a` 0 aft
 reads or moves the game clock. The module treats a fade and the gap after it as one span, which the one `PRESENTATION_INPUT_TRACK_END` after
 them ends: a category change anywhere in that span counts as one made during the fade (the second case above). 3.1c ends the fade and the
 gap at two moments, and a change in its gap starts a new fade; no test-mode run sends a track end, so the difference cannot be judged, and
-the interface has one input for both. The sound log records each request (`music_category`, `music_track` and `narration`, `docs/sound-log.md`), and the gate's host writes
+the interface has one input for both. The sound log records each request (`music_category`, `music_track`, `narration`, `music_stop`, `music_pause`,
+`music_resume` and `music_volume`, `docs/sound-log.md`), and the gate's host writes
 them from the calls; a test-mode run makes them at the ticks the stored logs say, and the stored recordings hold no `PRESENTATION_INPUT_TRACK_END`.
+
+**Play all's track after the last.** With the playback order in sequence, each pick asks for the track after the current one, and after
+the last track 3.1c asks for the one past `TrackCount`, which its own device does not hold, so its request plays nothing. The module
+makes no `PlayTrack` call there and otherwise changes its player as 3.1c does: the player is playing, its current track is the one past
+the last for that pick, and the pick then sets it back to 1, so the next pick asks for track 2. No `PRESENTATION_INPUT_TRACK_END`
+follows, so the music is silent until the module's next pick, as 3.1c's is (with this order only a category change that fades, to 2
+or 3, which only a console line gives, makes one; a match's load and the music page's controls are the usual sources). The host
+still refuses any track outside 1 to `TrackCount`. No stored run uses this order.
+
+**Stops, pauses and the volume** (since 1.19). The module calls `StopMusic` where 3.1c stops its music: when a match ends, whatever
+ends it (its end by the game's rules, a leave, a restart, a saved game's load, a quit), when the options' music page closes outside a
+match, at the music page's stop button, and when the page's CD music option is turned off. It calls `PauseMusic` as the in-match
+options menu opens and `ResumeMusic` as it closes, each only while the music option is on and its player is not stopped. The player
+is stopped at the session's start, after each `StopMusic` and after a pick in category 4; any other pick makes it play (a pick in
+another category while it is paused leaves it paused, and a pick in a session with no tracks changes nothing), as does any
+`PlayTrack`; `PauseMusic` makes it paused and `ResumeMusic` makes it play, whatever it was. The stop 3.1c's player makes inside a
+pick in category 4 is not a request: it follows the host's fade, and the module makes no call for it. `SetMusicVolume` sends the
+options' music volume (0 to 64, 32 in a run with no saved settings) at the session's start, before any other request, and each time
+3.1c applies the options' volumes: when the brightness, effects or music volume slider moves, at the music page's Undo Changes and
+Restore Defaults, at the sound and visual pages' Undo Changes and Restore Defaults, and at the options' Cancel, which applies them
+three times and so makes three calls; a call that repeats the volume is still made. The host stops the track that plays at
+`StopMusic` and pauses it at `PauseMusic`, and at `ResumeMusic` plays the paused track on from where it paused (a resume with
+nothing paused changes nothing it plays); none of the three sends `PRESENTATION_INPUT_TRACK_END`, and after `StopMusic` the host plays
+nothing, a fade or gap in progress included, until the module's next `PlayTrack`. The volume applies at once, and the fade of a later
+category change starts from it. The host refuses a volume outside 0 to 64 (`a music volume is outside 0 to 64`).
 
 **The window's focus and the music device are the host's.** The host pauses its music while the window lacks the focus and resumes it
 after; the module makes no request for it and never picks a track on its account. A device change (a disc that arrives or leaves) is the
@@ -330,7 +356,6 @@ loaded definitions of units, weapons and features by the indices the view gives 
 ## 5. What the interface does not say
 
 - **Leaving a match early.** The match ends by the game's own rules and the frame says so (`PRESENTATION_MATCH_ENDED`). A request to leave one before that is `LeaveMatch` since 1.16, and the window's close request while a battle is on is the input `PRESENTATION_INPUT_CLOSE`. The platform's graphics runtime check is `GraphicsRuntimeTooOld` since 1.17. A request to load a saved game from the menus is not a call of the interface; it adds a call at a minor version.
-- **The volume of the music.** The options menu's music volume is a request to the host's mixer, which no log records: `MusicCalls` has no call for it, and a module that sets it needs one added at a minor version.
 - **Mod-defined events and handlers** (ozgb/btm#22) and **video**, which no scenario plays.
 - **The rasteriser.** What a display list becomes in pixels (`docs/frame-dump.md`) is the host's, and is judged on the frames.
 - **The pictures of the game's data files.** The host's pixels of a target named for a picture file of the game's data (a

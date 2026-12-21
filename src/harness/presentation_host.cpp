@@ -519,7 +519,7 @@ void PhSoundStopStream(void)
     SoundName("stop_stream", NULL, NULL, NULL);
 }
 
-enum { PH_MUSIC_TRACKS = 16 };
+enum { PH_MUSIC_TRACKS = 16, PH_MUSIC_VOLUME_MAX = 64 };
 
 static int s_musicTracks;
 
@@ -556,6 +556,31 @@ int PhMusicPlayTrack(int track)
 void PhMusicStartNarration(const char* name)
 {
     SoundName("narration", name, NULL, NULL);
+}
+
+void PhMusicStop(void)
+{
+    SoundName("music_stop", NULL, NULL, NULL);
+}
+
+void PhMusicPause(void)
+{
+    SoundName("music_pause", NULL, NULL, NULL);
+}
+
+void PhMusicResume(void)
+{
+    SoundName("music_resume", NULL, NULL, NULL);
+}
+
+int PhMusicSetVolume(int volume)
+{
+    if (volume < 0 || volume > PH_MUSIC_VOLUME_MAX)
+        return 0;
+    char name[16];
+    sprintf(name, "%d", volume);
+    SoundName("music_volume", name, NULL, NULL);
+    return 1;
 }
 
 void PhInterfaceScroll(int tick, int x, int z)
@@ -956,6 +981,14 @@ static const char* FeedSounds(FeedLines* f, unsigned count, const int*)
             PhMusicPlayTrack(atoi(name));
         else if (strcmp(kind, "narration") == 0)
             PhMusicStartNarration(name);
+        else if (strcmp(kind, "music_stop") == 0)
+            PhMusicStop();
+        else if (strcmp(kind, "music_pause") == 0)
+            PhMusicPause();
+        else if (strcmp(kind, "music_resume") == 0)
+            PhMusicResume();
+        else if (strcmp(kind, "music_volume") == 0)
+            PhMusicSetVolume(atoi(name));
         else {
             sprintf(f->error, "a sound line of kind %s", kind);
             return f->error;

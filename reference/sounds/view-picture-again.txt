@@ -1,9 +1,11 @@
 bt-sound 1
+0 music_volume 32 - - - -
 0 stop_all - - - - -
 21 play OPTIONS -585 - - -
 21 play PANEL -585 - - -
 21 play OPTIONS -585 - - -
 21 play OPTIONS -585 - - -
 21 play OPTIONS -585 - - -
+21 music_volume 32 - - - -
 21 play OPTIONS -585 - - -
 21 play OPTIONS -585 - - -

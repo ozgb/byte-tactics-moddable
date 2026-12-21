@@ -23,7 +23,7 @@ IMPORTS = frozenset("""
 FrameBegin FrameEnd Palette TargetCreate TargetFree Target Clip Picture Cursor Sprite SpriteOpaque SpriteBlend SpriteGray
 SpriteShadow SpriteLit SpriteErase Lens Quad Blit Copy Clear Fill Fade Gray Dither Outline OutlineLit Line Pixel Circle
 CircleDashed Polygon Text Pixels Terrain Model Cargo Projectile Debris Shard PictureFromTarget Play Loop PlayFile Wav WavLoop WavFile StopAll
-StopStream TrackCount Playing SetCategory PlayTrack StartNarration Scroll View Select Group Groupsel Pause Console StartMatch LeaveMatch GraphicsRuntimeTooOld Speed RestoreSpeed Send OpenRead Close Seek Tell Read Length LengthByName
+StopStream TrackCount Playing SetCategory PlayTrack StartNarration StopMusic PauseMusic ResumeMusic SetMusicVolume Scroll View Select Group Groupsel Pause Console StartMatch LeaveMatch GraphicsRuntimeTooOld Speed RestoreSpeed Send OpenRead Close Seek Tell Read Length LengthByName
 ReadAt MatchWildcard FindFirst FindNext FindClose CountDirectoryEntries
 """.split())
 
@@ -32,6 +32,7 @@ WHOLE = frozenset([
     *(f"pointer argument {slot} is outside the module memory" for slot in range(10)),
     "a music category is outside 0 to 4",
     "a music track is outside 1 to the track count",
+    "a music volume is outside 0 to 64",
     "a name has a byte the display log spells with %: below 0x21 or above 0x7e",
     "a string is longer than 65536 bytes",
     "a string of the match is outside the module memory",

@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FRAME_CALLS = {"FrameBegin", "FrameEnd", "Palette", "TargetCreate", "TargetFree", "Target", "Clip", "Picture", "PictureFromTarget", "Cursor"}
 INTERFACE_EXTRA = {"Pause", "Console", "StartMatch", "RestoreSpeed", "LeaveMatch", "GraphicsRuntimeTooOld"}
 NOT_IN_CSV = {"pixels", "cargo"}
-MUSIC_KINDS = {"music_category": "SetCategory", "music_track": "PlayTrack", "narration": "StartNarration"}
+MUSIC_KINDS = {"music_category": "SetCategory", "music_track": "PlayTrack", "narration": "StartNarration",
+               "music_stop": "StopMusic", "music_pause": "PauseMusic", "music_resume": "ResumeMusic", "music_volume": "SetMusicVolume"}
 MUSIC_ASKS = {"TrackCount", "Playing"}
 HOST_INPUT = {"INTERFACE_TYPE", "DEBUG_KEYS", "CLOSE", "TRACK_END"}
 CACHE = {"n": "FRESH", "k": "KEPT", "-": "NONE"}

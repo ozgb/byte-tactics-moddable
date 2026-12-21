@@ -1,6 +1,6 @@
 bt-digest 10
 trace_format bt-trace 10
-commit e6b818765a305b42412b58da37eaccda44c0419d
+commit 774d090e9f48a6923a2acba8f1543b8c3c1c8daf
 scenario reference/scenarios/view-fog-edges.txt
 game_seed 5003
 crt_seed 6003

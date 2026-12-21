@@ -1,4 +1,5 @@
 bt-sound 1
+0 music_volume 32 - - - -
 0 stop_all - - - - -
 6 play SelectMultipleUnits -585 - - -
 21 play SMALLBUTTON -585 - - -
@@ -8,8 +9,10 @@ bt-sound 1
 41 play OPTIONS -585 - - -
 41 play OPTIONS -585 - - -
 41 play OPTIONS -585 - - -
+41 music_volume 32 - - - -
 41 play OPTIONS -585 - - -
 41 play OPTIONS -585 - - -
+41 music_volume 32 - - - -
 41 play OPTIONS -585 - - -
 41 play OPTIONS -585 - - -
 44 play SMALLBUTTON -585 - - -
@@ -19,8 +22,12 @@ bt-sound 1
 73 play PANEL -585 - - -
 73 play OPTIONS -585 - - -
 73 play OPTIONS -585 - - -
+73 music_volume 32 - - - -
 73 play OPTIONS -585 - - -
 73 play PREVIOUS -585 - - -
+73 music_volume 32 - - - -
+73 music_volume 32 - - - -
+73 music_volume 32 - - - -
 73 play OPTIONS -585 - - -
 76 play SMALLBUTTON -585 - - -
 86 play SMALLBUTTON -585 - - -
@@ -28,5 +35,6 @@ bt-sound 1
 96 play PANEL -585 - - -
 96 play OPTIONS -585 - - -
 96 play OPTIONS -585 - - -
+96 music_volume 32 - - - -
 96 play OPTIONS -585 - - -
 96 play OPTIONS -585 - - -

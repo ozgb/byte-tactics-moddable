@@ -1559,7 +1559,7 @@ section 4).
 | `sound` | `SoundCalls` | all 8 calls |
 | `interface` | `InterfaceCalls` | all 12 calls; `StartMatch` is `[linear] -> int` and `GraphicsRuntimeTooOld` is `[] -> int` |
 | `commands` | `CommandCalls` | `Send`, `[linear, int] -> void` |
-| `music` | `MusicCalls` | all 5 calls; `TrackCount` and `Playing` are `[] -> int`, `SetCategory` is `[int, int] -> void`, `PlayTrack` is `[int] -> void` and `StartNarration` is `[linear] -> void` |
+| `music` | `MusicCalls` | all 9 calls; `TrackCount` and `Playing` are `[] -> int`, `SetCategory` is `[int, int] -> void`, `PlayTrack` and `SetMusicVolume` are `[int] -> void`, `StartNarration` is `[linear] -> void`, and `StopMusic`, `PauseMusic` and `ResumeMusic` are `[] -> void` |
 | `files` | `FilesSeam` | 13 calls, below |
 
 **The `files` calls.** The module reads game data and never writes a file, so it imports the read half of `FilesSeam`, by name and with the
@@ -1660,7 +1660,7 @@ and its fuel (section 11) is a budget for a frame, not for a tick.
 **What the host does with a call.** A display, sound, interface or command call is judged and recorded as the display log, the
 sound log, the UI log and the commands log record it (`docs/display-log.md`, `docs/sound-log.md`, `docs/ui-log.md`,
 `docs/commands.md`, section 8); the host writes each log's text from the call's plain values, and stamps a UI log record
-with the tick of the frame unless the call carries its own. `GraphicsRuntimeTooOld` is answered by the host (1 in the gate's host). The `music` calls write the sound log's `music_category`, `music_track` and `narration` records (`docs/sound-log.md`), with a sound's name rules for `StartNarration`; `TrackCount` is 16 (0 in a session that starts in a match) and `Playing` 0 in the gate's host, and the host refuses a category outside 0 to 4 and a track outside 1 to `TrackCount`. `Pause`, `Console`, `StartMatch`, `LeaveMatch` and `Speed` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
+with the tick of the frame unless the call carries its own. `GraphicsRuntimeTooOld` is answered by the host (1 in the gate's host). The `music` calls write the sound log's `music_category`, `music_track`, `narration`, `music_stop`, `music_pause`, `music_resume` and `music_volume` records (`docs/sound-log.md`), with a sound's name rules for `StartNarration`; `TrackCount` is 16 (0 in a session that starts in a match) and `Playing` 0 in the gate's host, and the host refuses a category outside 0 to 4, a track outside 1 to `TrackCount` and a volume outside 0 to 64. `Pause`, `Console`, `StartMatch`, `LeaveMatch` and `Speed` are requests to the driver and the core; `StartMatch` reads a `PresentationMatch` of the module's memory (its names are `linear` addresses of strings) and the host writes the setup log (`docs/scenario-format.md`, section 3.6) from it. The frame input's `matchEvent` says what became of the match, and its `view` is null while no match is loaded. The host refuses a
 command of a kind that is not a `PresentationCommandKind`, as an import error. A pointer that is outside the module's memory
 traps as section 7.2 says.
 

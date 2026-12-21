@@ -771,6 +771,34 @@ IMPORT(MusicStartNarration)
     return nullptr;
 }
 
+IMPORT(MusicStopMusic)
+{
+    (void)a;
+    PhMusicStop();
+    return nullptr;
+}
+
+IMPORT(MusicPauseMusic)
+{
+    (void)a;
+    PhMusicPause();
+    return nullptr;
+}
+
+IMPORT(MusicResumeMusic)
+{
+    (void)a;
+    PhMusicResume();
+    return nullptr;
+}
+
+IMPORT(MusicSetMusicVolume)
+{
+    if (!PhMusicSetVolume(a[0].i32))
+        return GlueImportError("SetMusicVolume", "a music volume is outside 0 to 64");
+    return nullptr;
+}
+
 IMPORT(InterfaceScroll)
 {
     PhInterfaceScroll(a[0].i32, a[1].i32, a[2].i32);
@@ -1187,6 +1215,10 @@ const GlueImport kImports[] = {
     {"music", "SetCategory", "ii>", MusicSetCategory},
     {"music", "PlayTrack", "i>", MusicPlayTrack},
     {"music", "StartNarration", "i>", MusicStartNarration},
+    {"music", "StopMusic", ">", MusicStopMusic},
+    {"music", "PauseMusic", ">", MusicPauseMusic},
+    {"music", "ResumeMusic", ">", MusicResumeMusic},
+    {"music", "SetMusicVolume", "i>", MusicSetMusicVolume},
     {"files", "OpenRead", "i>i", FilesOpenRead},
     {"files", "Close", "i>i", FilesClose},
     {"files", "Seek", "ii>i", FilesSeek},

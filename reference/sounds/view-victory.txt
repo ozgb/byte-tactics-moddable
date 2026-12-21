@@ -1,5 +1,7 @@
 bt-sound 1
+0 music_volume 32 - - - -
 0 stop_all - - - - -
 30 play MessageArrived -585 - - -
+30 music_stop - - - - -
 30 music_category 4 - - - -
 30 play MessageArrived -585 - - -

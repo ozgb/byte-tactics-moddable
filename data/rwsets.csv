@@ -18527,9 +18527,11 @@ address,function,file,kind,target
 0x45bbf0,HandleVideoModeSlider,src/frontend/options.cpp,field_write,Game::width_37f1b
 0x45bbf0,HandleVideoModeSlider,src/frontend/options.cpp,function,
 0x45bbf0,HandleVideoModeSlider,src/frontend/options.cpp,global_read,g_game
+0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,SetBrightness
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,call,sprintf
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,field_read,Game::brightness
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,field_read,Game::sound
 0x45bcc0,ApplyBrightnessAndVolume,src/frontend/options.cpp,field_read,Game::volume1
@@ -18652,10 +18654,12 @@ address,function,file,kind,target
 0x45c510,ApplyTrackType,src/frontend/options.cpp,function,
 0x45c510,ApplyTrackType,src/frontend/options.cpp,global_read,g_game
 0x45c510,ApplyTrackType,src/frontend/options.cpp,global_read,g_musicUiSelectedTrack
+0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,SetBrightness
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,Sound::Disable3D
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,call,sprintf
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,deref_read,*SoundOptionFlagsView
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,field_escape,Game::soundFlags
 0x45c570,ApplyDefaultSoundOptions,src/frontend/options.cpp,field_read,Game::brightness
@@ -18693,9 +18697,11 @@ address,function,file,kind,target
 0x45c6d0,ApplyDefaultUiOptions,src/frontend/options.cpp,field_write,Game::unitChatText
 0x45c6d0,ApplyDefaultUiOptions,src/frontend/options.cpp,function,
 0x45c6d0,ApplyDefaultUiOptions,src/frontend/options.cpp,global_read,g_game
+0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,SetBrightness
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,call,sprintf
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_read,<anon>::bit2
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_read,Game::brightness
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,field_read,Game::sound
@@ -18715,11 +18721,13 @@ address,function,file,kind,target
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,mask_member,Game::bits_37f06 0x7e
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,member_read,Game::bits_2a44_1
 0x45c740,ApplyDefaultVisualOptions,src/frontend/options.cpp,member_write,Game::bits_37f06
+0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,SetBrightness
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,Sound::Disable3D
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,Sound::Enable3D
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45c820,RestoreSoundOptions,src/frontend/options.cpp,call,sprintf
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,field_read,Game::brightness
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,field_read,Game::sound
 0x45c820,RestoreSoundOptions,src/frontend/options.cpp,field_read,Game::soundFlags_37f19_2
@@ -18771,9 +18779,11 @@ address,function,file,kind,target
 0x45ca50,RestoreUiOptions,src/frontend/options.cpp,global_read,g_optionsBackupTextScroll
 0x45ca50,RestoreUiOptions,src/frontend/options.cpp,global_read,g_optionsBackupUnitChat
 0x45ca50,RestoreUiOptions,src/frontend/options.cpp,global_read,g_optionsBackupUnitChatText
+0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,SetBrightness
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,call,sprintf
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,field_read,Game::brightness
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,field_read,Game::netGameFlags
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,field_read,Game::sound
@@ -18790,6 +18800,7 @@ address,function,file,kind,target
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,global_read,g_optionsBackupDisplayWidth
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,global_read,g_optionsBackupGamma
 0x45cae0,RestoreVisualOptions,src/frontend/options.cpp,global_read,g_optionsBackupVisualFlags
+0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,RestoreSoundOptions
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,RestoreVisualOptions
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,SetBrightness
@@ -18799,6 +18810,7 @@ address,function,file,kind,target
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,Sound::SetLockedTrack
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,Sound::SetPlaybackOrder
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45cc50,LoadSavedSettings,src/frontend/options.cpp,call,sprintf
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,field_read,Game::brightness
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,field_read,Game::cdMode
 0x45cc50,LoadSavedSettings,src/frontend/options.cpp,field_read,Game::flags_37f14
@@ -18944,6 +18956,7 @@ address,function,file,kind,target
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,ClearSelectedGadget
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,CloseTopScreen
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,GetButtonStageByName
+0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,LoadSavedAudioSettings
 0x45d280,HandleMusicOptionsClick,src/frontend/options.cpp,call,MarkChanged
@@ -19058,6 +19071,7 @@ address,function,file,kind,target
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,ClearSelectedGadget
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,CloseTopScreen
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,GetButtonStageByName
+0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,MarkChanged
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,OpenSoundOptions
@@ -19074,6 +19088,7 @@ address,function,file,kind,target
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,Sound::SetWaveVolume
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,StopAllSounds
+0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,call,sprintf
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,deref_read,*NetGameFlagsUnion
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,deref_read,*OrdersPanelFlagsView
 0x45da90,HandleSoundOptionsClick,src/frontend/options.cpp,deref_read,*SoundOptionFlagsView
@@ -19170,6 +19185,7 @@ address,function,file,kind,target
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,CloseTopScreen
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,GameFreeThunk
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,GetButtonStageByName
+0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,IsScreenNamed
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,MarkChanged
@@ -19179,6 +19195,7 @@ address,function,file,kind,target
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,SetBrightness
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,Sound::SetAuxVolume
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,call,sprintf
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,deref_read,*NetGameFlagsUnion
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,deref_read,*OrdersPanelFlagsView
 0x45e100,HandleVisualOptionsClick,src/frontend/options.cpp,deref_read,*VisualOptionFlagsView
@@ -19514,6 +19531,7 @@ address,function,file,kind,target
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,DrawSurface
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,FlipScreen
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,FreeSurface
+0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,HarnessSoundEvent
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,IsCurrentGadgetNamed
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,MarkChanged
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,OpenMusicOptions
@@ -19534,6 +19552,7 @@ address,function,file,kind,target
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,Sound::SetLockedTrack
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,Sound::SetPlaybackOrder
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,Sound::SetWaveVolume
+0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,call,sprintf
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,deref_read,*NetGameFlagsUnion
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,field_escape,Game::netGameFlags_2a44
 0x45fc60,HandleOptionsPanelClick,src/frontend/options.cpp,field_maybe_written,Game::gui
@@ -30054,6 +30073,7 @@ address,function,file,kind,target
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,DrainSimEvents
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,FreeTextureGafs
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,GameFreeThunk
+0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,HarnessSoundEvent
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,SimFree
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Sound::SetTrackCategory
 0x491b60,ShutdownIngameSystems,src/game/game_state.cpp,call,Sound::StopCdAudio
@@ -41609,6 +41629,7 @@ address,function,file,kind,target
 0x4ce8c0,Sound::SelectTrack,src/sound/cd_audio.cpp,field_read,Sound::trackCount
 0x4ce8c0,Sound::SelectTrack,src/sound/cd_audio.cpp,field_write,Sound::currentTrack
 0x4ce8c0,Sound::SelectTrack,src/sound/cd_audio.cpp,function,
+0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,HarnessSoundEvent
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,host_music_current_track
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,host_music_pause
 0x4ce910,Sound::PauseCdAudio,src/sound/cd_audio.cpp,call,host_music_play_range
@@ -49298,9 +49319,13 @@ address,function,file,kind,target
 ,FeedItemScopes,src/harness/presentation_host.cpp,function,
 ,FeedItemScopes,src/harness/presentation_host.cpp,global_read,s_displayInterface@src/harness/presentation_host.cpp
 ,FeedItemScopes,src/harness/presentation_host.cpp,indirect_call,indirect via void (*)(const char *) __attribute__((stdcall)) [s_displayInterface]
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicPause
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicPlayTrack
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicResume
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicSetCategory
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicSetVolume
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicStartNarration
+,FeedSounds,src/harness/presentation_host.cpp,call,PhMusicStop
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhSetSoundTick
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhSoundLoop
 ,FeedSounds,src/harness/presentation_host.cpp,call,PhSoundPlay
@@ -63338,6 +63363,8 @@ address,function,file,kind,target
 ,MovementWriteState,src/movement/movement_apply.cpp,indirect_call,"indirect via void (*const)(const char *, int, int, unsigned int) __attribute__((stdcall)) [StateWriter::Int]"
 ,MovementWriteState,src/movement/movement_apply.cpp,indirect_call,"indirect via void (*const)(int, const char *) __attribute__((stdcall)) [StateWriter::Begin]"
 ,MulFixed,src/movement/motion.cpp,function,
+,MusicPauseMusic,src/wasm/presentation_glue.cpp,call,PhMusicPause
+,MusicPauseMusic,src/wasm/presentation_glue.cpp,function,
 ,MusicPlayTrack,src/wasm/presentation_glue.cpp,call,GlueImportError
 ,MusicPlayTrack,src/wasm/presentation_glue.cpp,call,PhMusicPlayTrack
 ,MusicPlayTrack,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
@@ -63345,13 +63372,21 @@ address,function,file,kind,target
 ,MusicPlaying,src/wasm/presentation_glue.cpp,call,PhMusicPlaying
 ,MusicPlaying,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
 ,MusicPlaying,src/wasm/presentation_glue.cpp,function,
+,MusicResumeMusic,src/wasm/presentation_glue.cpp,call,PhMusicResume
+,MusicResumeMusic,src/wasm/presentation_glue.cpp,function,
 ,MusicSetCategory,src/wasm/presentation_glue.cpp,call,GlueImportError
 ,MusicSetCategory,src/wasm/presentation_glue.cpp,call,PhMusicSetCategory
 ,MusicSetCategory,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
 ,MusicSetCategory,src/wasm/presentation_glue.cpp,function,
+,MusicSetMusicVolume,src/wasm/presentation_glue.cpp,call,GlueImportError
+,MusicSetMusicVolume,src/wasm/presentation_glue.cpp,call,PhMusicSetVolume
+,MusicSetMusicVolume,src/wasm/presentation_glue.cpp,field_read,wasmtime_val_raw::i32
+,MusicSetMusicVolume,src/wasm/presentation_glue.cpp,function,
 ,MusicStartNarration,src/wasm/presentation_glue.cpp,call,PhMusicStartNarration
 ,MusicStartNarration,src/wasm/presentation_glue.cpp,call,SoundText
 ,MusicStartNarration,src/wasm/presentation_glue.cpp,function,
+,MusicStopMusic,src/wasm/presentation_glue.cpp,call,PhMusicStop
+,MusicStopMusic,src/wasm/presentation_glue.cpp,function,
 ,MusicTrackCount,src/wasm/presentation_glue.cpp,call,PhMusicTrackCount
 ,MusicTrackCount,src/wasm/presentation_glue.cpp,field_write,wasmtime_val_raw::i32
 ,MusicTrackCount,src/wasm/presentation_glue.cpp,function,
@@ -65482,16 +65517,25 @@ address,function,file,kind,target
 ,PhInterfaceView,src/harness/presentation_host.cpp,function,
 ,PhInterfaceView,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
 ,PhInterfaceView,src/harness/presentation_host.cpp,indirect_call,"indirect via void (*const)(unsigned int, unsigned int) __attribute__((stdcall)) [PhSinks::UiView]"
+,PhMusicPause,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicPause,src/harness/presentation_host.cpp,function,
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,call,sprintf
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,function,
 ,PhMusicPlayTrack,src/harness/presentation_host.cpp,global_read,s_musicTracks@src/harness/presentation_host.cpp
 ,PhMusicPlaying,src/harness/presentation_host.cpp,function,
+,PhMusicResume,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicResume,src/harness/presentation_host.cpp,function,
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,call,sprintf
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,function,
+,PhMusicSetVolume,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicSetVolume,src/harness/presentation_host.cpp,call,sprintf
+,PhMusicSetVolume,src/harness/presentation_host.cpp,function,
 ,PhMusicStartNarration,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicStartNarration,src/harness/presentation_host.cpp,function,
+,PhMusicStop,src/harness/presentation_host.cpp,call,SoundName
+,PhMusicStop,src/harness/presentation_host.cpp,function,
 ,PhMusicTrackCount,src/harness/presentation_host.cpp,function,
 ,PhMusicTrackCount,src/harness/presentation_host.cpp,global_read,s_musicTracks@src/harness/presentation_host.cpp
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,FeedClose

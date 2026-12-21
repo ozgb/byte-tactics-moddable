@@ -11,6 +11,7 @@
 #include "../../interfaces/presentation.h"
 #include "../../interfaces/units.h"
 #include "../../interfaces/view.h"
+#include "music_fade.h"
 #include "view_block.h"
 
 static const size_t kViewBytes = sizeof(PlayerView);
@@ -522,6 +523,8 @@ void PhSoundStopStream(void)
 enum { PH_MUSIC_TRACKS = 16, PH_MUSIC_VOLUME_MAX = 64 };
 
 static int s_musicTracks;
+static MusicFade s_musicFade;
+static unsigned s_frameNumber;
 
 int PhMusicTrackCount(void)
 {
@@ -533,13 +536,15 @@ int PhMusicPlaying(void)
     return 0;
 }
 
-int PhMusicSetCategory(int category)
+int PhMusicSetCategory(int category, int fade)
 {
     if (category < 0 || category > 4)
         return 0;
     char name[16];
     sprintf(name, "%d", category);
-    SoundName("music_category", name, NULL, NULL);
+    SoundName("music_category", name, &fade, NULL);
+    if (fade == 1)
+        MusicFadeAsked(&s_musicFade, s_frameNumber, category);
     return 1;
 }
 
@@ -561,6 +566,7 @@ void PhMusicStartNarration(const char* name)
 void PhMusicStop(void)
 {
     SoundName("music_stop", NULL, NULL, NULL);
+    MusicFadeReset(&s_musicFade);
 }
 
 void PhMusicPause(void)
@@ -976,7 +982,7 @@ static const char* FeedSounds(FeedLines* f, unsigned count, const int*)
         else if (strcmp(kind, "stop_stream") == 0)
             PhSoundStopStream();
         else if (strcmp(kind, "music_category") == 0)
-            PhMusicSetCategory(atoi(name));
+            PhMusicSetCategory(atoi(name), volume);
         else if (strcmp(kind, "music_track") == 0)
             PhMusicPlayTrack(atoi(name));
         else if (strcmp(kind, "narration") == 0)
@@ -1267,6 +1273,24 @@ PhFeed* PhNativeFeedOpen(const char* directory, const char** error)
     return feed;
 }
 
+static const char* SendTrackEnd(PhFrameRecord* record)
+{
+    unsigned kept = 0;
+    for (unsigned i = 0; i < record->inputCount; i++) {
+        if (record->inputs[i].kind != PRESENTATION_INPUT_TRACK_END)
+            record->inputs[kept++] = record->inputs[i];
+    }
+    record->inputCount = kept;
+    if (!MusicFadeEnds(&s_musicFade, (unsigned)record->frame))
+        return NULL;
+    if (record->inputCount >= PH_MAX_INPUTS)
+        return ErrorText("frame %u: no room in the host's buffer for the fade's PRESENTATION_INPUT_TRACK_END", (unsigned)record->frame, 0);
+    PresentationInputEvent* end = &record->inputs[record->inputCount++];
+    memset(end, 0, sizeof *end);
+    end->kind = PRESENTATION_INPUT_TRACK_END;
+    return NULL;
+}
+
 const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
 {
     PhReader reader;
@@ -1278,6 +1302,7 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
     if (!PhReaderOpen(&reader, file, size, &error))
         return error;
     s_musicTracks = reader.header.map[0] == '\0' ? PH_MUSIC_TRACKS : 0;
+    MusicFadeReset(&s_musicFade);
     const unsigned char* shown = NULL;
     int shownValid = 0;
     for (;;) {
@@ -1289,6 +1314,10 @@ const char* PhRun(FILE* file, unsigned size, PhFeed* feed, unsigned* frames)
             break;
         }
         PhSetFrameTick((unsigned)record.tick);
+        s_frameNumber = (unsigned)record.frame;
+        error = SendTrackEnd(&record);
+        if (error != NULL)
+            break;
         if (record.matchEvent == PRESENTATION_MATCH_LOADED)
             s_matchLoaded = 1;
         else if (record.matchEvent == PRESENTATION_MATCH_ENDED)

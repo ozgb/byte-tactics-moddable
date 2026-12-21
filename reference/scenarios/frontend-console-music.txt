@@ -1,0 +1,34 @@
+# The console's music commands in a skirmish the menus start as frontend-skirmish does, a session with tracks: CDPlay 5 asks for track 5, CDStop stops the music, MusicMode 4 fades to the menus' category, MusicMode 0 from 4 picks at once, MusicMode 2 fades and a CDStop in the same tick ends the fade, and CDPlay 0 picks; 700 ticks.
+frontend 1
+game_seed 1889
+crt_seed 2889
+view_seed 3889
+ticks 700
+input 0.20 mouse move 188 402
+input 0.21 mouse left down 188 402
+input 0.22 mouse left up 188 402
+input 0.70 mouse move 506 187
+input 0.71 mouse left down 506 187
+input 0.72 mouse left up 506 187
+input 0.120 mouse move 322 388
+input 0.121 mouse left down 322 388
+input 0.122 mouse left up 322 388
+input 0.170 mouse move 190 167
+input 0.171 mouse left down 190 167
+input 0.172 mouse left up 190 167
+input 0.190 mouse move 485 346
+input 0.191 mouse left down 485 346
+input 0.192 mouse left up 485 346
+input 0.220 mouse move 500 276
+input 0.221 mouse left down 500 276
+input 0.222 mouse left up 500 276
+input 0.270 mouse move 550 445
+input 0.271 mouse left down 550 445
+input 0.272 mouse left up 550 445
+console 100 +cdplay 5
+console 200 +cdstop
+console 300 +musicmode 4
+console 450 +musicmode 0
+console 550 +musicmode 2
+console 550 +cdstop
+console 600 +cdplay 0

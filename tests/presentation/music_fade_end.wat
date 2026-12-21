@@ -1,0 +1,28 @@
+(module
+  (import "env" "memory" (memory 1))
+  (import "env" "__indirect_function_table" (table 1 funcref))
+  (import "display" "FrameBegin" (func $FrameBegin (param i32 i32 i32)))
+  (import "display" "FrameEnd" (func $FrameEnd))
+  (import "music" "SetCategory" (func $SetCategory (param i32 i32)))
+  (import "music" "SetMusicVolume" (func $SetMusicVolume (param i32)))
+  (func (export "Load") (param i32) (result i32) (i32.const 0))
+  (func (export "Shutdown"))
+  (func (export "Frame") (param $in i32) (result i32)
+    (local $i i32)
+    (local $at i32)
+    (local $ended i32)
+    (call $FrameBegin (i32.load (local.get $in)) (i32.load offset=4 (local.get $in)) (i32.load offset=8 (local.get $in)))
+    (if (i32.eq (i32.load (local.get $in)) (i32.const 1)) (then (call $SetCategory (i32.const 1) (i32.const 1))))
+    (local.set $at (i32.load offset=16 (local.get $in)))
+    (block $done
+      (loop $next
+        (br_if $done (i32.ge_s (local.get $i) (i32.load offset=12 (local.get $in))))
+        (if (i32.eq (i32.load (local.get $at)) (i32.const 12))
+          (then
+            (call $SetMusicVolume (i32.load (local.get $in)))
+            (local.set $ended (i32.const 1))))
+        (local.set $at (i32.add (local.get $at) (i32.const 12)))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $next)))
+    (call $FrameEnd)
+    (i32.or (local.get $ended) (i32.ge_s (i32.load (local.get $in)) (i32.const 60)))))

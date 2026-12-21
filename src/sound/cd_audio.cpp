@@ -394,7 +394,8 @@ void Sound::SetTrackCategory(int mode)
         return;
     char logged[16];
     sprintf(logged, "%d", mode);
-    HarnessSoundEvent("music_category", -1, logged, nullptr, nullptr);
+    int fade = (playbackOrder == 4 || mode == 2 || mode == 3) && old != 4 && g_cdFadeTimer < 0;
+    HarnessSoundEvent("music_category", -1, logged, &fade, nullptr);
     if (old >= 0)
         g_cdCategorySavedTrack[old] = currentTrack;
     trackCategory = mode;

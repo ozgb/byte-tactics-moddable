@@ -11,7 +11,7 @@
 // Major version of the presentation interface, changed when a slot or a call is removed or its signature changes.
 #define PRESENTATION_VERSION_MAJOR 1
 // Minor version of the presentation interface, changed when a slot, a call, a kind or a field of a record is added, or a field that held the wrong value is corrected.
-#define PRESENTATION_VERSION_MINOR 19
+#define PRESENTATION_VERSION_MINOR 20
 
 // The kinds of raw input a frame carries, the events of the UI log's scripted input (docs/ui-log.md).
 enum PresentationInputKind {
@@ -38,7 +38,13 @@ enum PresentationInputKind {
     // A host event, not raw input: the window's close request, delivered while a battle is on; a and b are 0. At any other time the host ends the session.
     PRESENTATION_INPUT_CLOSE = 11,
     // A host event, not raw input: the track the module asked MusicCalls.PlayTrack to play has ended, or the fade the module asked for with MusicCalls.SetCategory has ended, with the gap that follows a fade to category 0 (one input for the two); a is the number of the track that ended (0 when none was playing), b is 0. The module answers with PlayTrack when it wants another.
-    PRESENTATION_INPUT_TRACK_END = 12
+    PRESENTATION_INPUT_TRACK_END = 12,
+    // A host event, not raw input (since 1.20): the console's MusicMode command set the music's category to a, the console line's value unchecked; b is 0. The module asks MusicCalls.SetCategory for a value from 0 to 4 as 3.1c does and drops any other.
+    PRESENTATION_INPUT_MUSIC_MODE = 13,
+    // A host event, not raw input (since 1.20): the console's CDPlay command asked for track a, the console line's value unchecked (0 picks the next track); b is 0. The module asks as 3.1c does and drops a track outside 1 to MusicCalls.TrackCount.
+    PRESENTATION_INPUT_MUSIC_PLAY = 14,
+    // A host event, not raw input (since 1.20): the console's CDStop command stopped the music; a and b are 0. The module asks MusicCalls.StopMusic.
+    PRESENTATION_INPUT_MUSIC_STOP = 15
 };
 
 // The commands the presentation module may send, the interface's events of docs/commands.md section 8; each is the event kind of the owning interface.

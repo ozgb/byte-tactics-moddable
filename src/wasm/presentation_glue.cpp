@@ -752,7 +752,7 @@ IMPORT(MusicPlaying)
 
 IMPORT(MusicSetCategory)
 {
-    if (!PhMusicSetCategory(a[0].i32))
+    if (!PhMusicSetCategory(a[0].i32, a[1].i32))
         return GlueImportError("SetCategory", "a music category is outside 0 to 4");
     return nullptr;
 }

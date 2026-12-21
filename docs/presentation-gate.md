@@ -239,6 +239,15 @@ sound, the fades and the gaps between tracks are the host's, on the wall clock, 
 (`tools/playtest.py music`), by ear. A test-mode run never plays a track and never starts a narration stream, so the stored
 sound logs hold only the requests.
 
+**The music's fades.** 3.1c's fade ends by itself in a test-mode run, on its own timer, about 1.3 seconds after it starts
+(`docs/presentation-interface.md`, section 4, "When a fade ends"), so at every stored change whose old category is not 4 the earlier
+fade has ended (a change from 4 gives `fade` 0 whether it has or not). The gate's host sends the end of each fade it is asked for as `PRESENTATION_INPUT_TRACK_END` (`a` 0), on its frame clock,
+as the music's mood is sampled on the frame clock (`docs/scenario-format.md`, "The music's mood"): a fixed number of frames after the
+fade starts, and more frames when the new category is 0, for the gap. A module that ends its fade at that input asks for 3.1c's
+`fade`: 1 at each change of the battle's mood and at each change to 4 from 0, and 0 at each change from 4 to 0. The frame counts,
+settled against the reference, come with the stored recordings that hold these inputs; until then the gate's host sends none, the
+stored recordings hold no `PRESENTATION_INPUT_TRACK_END`, and no stored output holds `fade`.
+
 ### The three others
 
 `BroadcastToggleFlags::b0`, `g_emptyText` and `block` are in the `interface` table: an input toggle, a constant and the

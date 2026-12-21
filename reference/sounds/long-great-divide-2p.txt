@@ -369,7 +369,7 @@ bt-sound 1
 29868 play_file reclaim1.WAV -585 - - -
 29870 play lasrfir3 -1585 - - -
 29870 play TREEBURN -1585 - - -
-29870 music_category 1 - - - -
+29870 music_category 1 1 - - -
 29871 play cannon1 -1585 - - -
 29872 play lasrfir1 -1585 - - -
 29875 play xplomed2 -1585 - - -
@@ -992,7 +992,7 @@ bt-sound 1
 34801 play_file kbarmmov.WAV -585 - - -
 34916 play_file vtolarmv.WAV -585 - - -
 34951 play_file kbarmmov.WAV -585 - - -
-35100 music_category 0 - - - -
+35100 music_category 0 1 - - -
 35101 play_file kbarmmov.WAV -585 - - -
 35251 play_file kbarmmov.WAV -585 - - -
 35290 play_file vtolarmv.WAV -585 - - -
@@ -1093,7 +1093,7 @@ bt-sound 1
 37602 play rocklit1 -1585 - - -
 37603 play rocklit1 -1585 - - -
 37604 play lasrhit2 -1585 - - -
-37605 music_category 1 - - - -
+37605 music_category 1 1 - - -
 37608 play xplosml2 -1585 - - -
 37608 play xplosml2 -1585 - - -
 37609 play xplomed2 -1585 - - -
@@ -1604,7 +1604,7 @@ bt-sound 1
 41401 play_file kbarmmov.WAV -585 - - -
 41701 play_file kbarmmov.WAV -585 - - -
 41851 play_file kbarmmov.WAV -585 - - -
-41863 music_category 0 - - - -
+41863 music_category 0 1 - - -
 41902 play_file vtolarmv.WAV -585 - - -
 41990 play_file kbarmstp.WAV -585 - - -
 42151 play_file kbarmmov.WAV -585 - - -
@@ -1750,7 +1750,7 @@ bt-sound 1
 44555 play canlite3 -1585 - - -
 44555 play xplomed3 -1585 - - -
 44556 play lasrhit2 -1585 - - -
-44556 music_category 1 - - - -
+44556 music_category 1 1 - - -
 44574 play lasrfir3 -1585 - - -
 44576 play xplosml2 -1585 - - -
 44577 play cannon1 -1585 - - -
@@ -2911,7 +2911,7 @@ bt-sound 1
 49842 play_file vtolarmv.WAV -585 - - -
 49895 play_file vtolarmv.WAV -585 - - -
 50049 play_file vtolarmv.WAV -585 - - -
-50380 music_category 0 - - - -
+50380 music_category 0 1 - - -
 50642 play_file vtolarmv.WAV -585 - - -
 51543 play_file vtolarmv.WAV -585 - - -
 52211 play_file vtolarmv.WAV -585 - - -

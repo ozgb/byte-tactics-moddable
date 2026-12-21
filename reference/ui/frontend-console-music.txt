@@ -1,0 +1,216 @@
+bt-ui 2
+0 input mouse move 188 402
+0 input mouse left down 188 402
+0 input mouse left up 188 402
+0 input mouse move 506 187
+0 input mouse left down 506 187
+0 input mouse left up 506 187
+0 input mouse move 322 388
+0 input mouse left down 322 388
+0 input mouse left up 322 388
+0 input mouse move 190 167
+0 input mouse left down 190 167
+0 input mouse left up 190 167
+0 input mouse move 485 346
+0 input mouse left down 485 346
+0 input mouse left up 485 346
+0 input mouse move 500 276
+0 input mouse left down 500 276
+0 input mouse left up 500 276
+0 input mouse move 550 445
+0 input mouse left down 550 445
+0 input mouse left up 550 445
+1 scroll 2512 0
+1 view 967
+1 select -
+2 view 969
+296 view 999
+297 view 1059
+298 view 1119
+299 view 1179
+300 view 1239
+301 view 1299
+302 view 1359
+303 view 1419
+304 view 1479
+305 view 1539
+306 view 1599
+307 view 1659
+308 view 1719
+309 view 1779
+310 view 1839
+311 view 1899
+312 view 1959
+313 view 2019
+314 view 2079
+315 view 2139
+316 view 2199
+317 view 2259
+318 view 2319
+319 view 2379
+320 view 2439
+321 view 2499
+322 view 2559
+323 view 2619
+324 view 2679
+325 view 2739
+326 view 2799
+327 view 2859
+328 view 2919
+329 view 2979
+330 view 3039
+331 view 3099
+332 view 3159
+333 view 3219
+334 view 3279
+335 view 3339
+336 view 3399
+337 view 3459
+338 view 3519
+339 view 3579
+340 view 3639
+341 view 3699
+342 view 3759
+343 view 3819
+344 view 3879
+345 view 3939
+346 view 3999
+347 view 4059
+348 view 4119
+349 view 4179
+350 view 4239
+351 view 4299
+352 view 4359
+353 view 4419
+354 view 4479
+355 view 4539
+356 view 4599
+357 view 4659
+358 view 4719
+359 view 4779
+360 view 4839
+361 view 4899
+362 view 4959
+363 view 5019
+364 view 5079
+365 view 5139
+366 view 5199
+367 view 5259
+368 view 5319
+369 view 5379
+370 view 5439
+371 view 5499
+372 view 5559
+373 view 5619
+374 view 5679
+375 view 5739
+376 view 5799
+377 view 5859
+378 view 5919
+379 view 5979
+380 view 6039
+381 view 6099
+382 view 6159
+383 view 6219
+384 view 6279
+385 view 6339
+386 view 6399
+387 view 6459
+388 view 6519
+389 view 6579
+390 view 6639
+391 view 6699
+392 view 6759
+393 view 6819
+394 view 6879
+395 view 6939
+396 view 6999
+397 view 7059
+398 view 7119
+399 view 7179
+400 view 7239
+401 view 7299
+402 view 7359
+403 view 7419
+404 view 7479
+405 view 7539
+406 view 7599
+407 view 7659
+408 view 7719
+409 view 7779
+410 view 7839
+411 view 7899
+412 view 7959
+413 view 8019
+414 view 8079
+415 view 8139
+416 view 8199
+417 view 8259
+418 view 8319
+419 view 8379
+420 view 8439
+421 view 8499
+422 view 8559
+423 view 8619
+424 view 8679
+425 view 8739
+426 view 8799
+427 view 8859
+428 view 8919
+429 view 8979
+430 view 9039
+431 view 9099
+432 view 9159
+433 view 9219
+434 view 9279
+435 view 9339
+436 view 9399
+437 view 9459
+438 view 9519
+439 view 9579
+440 view 9639
+441 view 9699
+442 view 9759
+443 view 9819
+444 view 9879
+445 view 9939
+446 view 9999
+447 view 10059
+448 view 10119
+449 view 10179
+450 view 10240
+451 view 10300
+452 view 10360
+453 view 10420
+454 view 10480
+455 view 10540
+456 view 10600
+457 view 10660
+458 view 10720
+459 view 10780
+460 view 10840
+461 view 10900
+462 view 10960
+463 view 11020
+464 view 11080
+465 view 11140
+466 view 11200
+467 view 11260
+468 view 11320
+469 view 11380
+470 view 11440
+471 view 11500
+472 view 11560
+473 view 11620
+474 view 11680
+475 view 11740
+476 view 11800
+477 view 11860
+478 view 11920
+479 view 11980
+480 view 12040
+481 view 12100
+482 view 12160
+483 view 12220
+484 view 12250
+600 view 12251

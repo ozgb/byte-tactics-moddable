@@ -1,0 +1,21 @@
+bt-sound 1
+0 music_volume 32 - - - -
+0 loop BGM -585 - - -
+0 music_category 4 1 - - -
+0 play BIGBUTTON -585 - - -
+0 play SKIRMISH -585 - - -
+0 play SKIRMISH -585 - - -
+0 play SMALLBUTTON -585 - - -
+0 play SKIRMISH -585 - - -
+0 play BIGBUTTON -585 - - -
+0 stop_all - - - - -
+1 music_category 0 0 - - -
+1 music_track 2 - - - -
+1 music_track 13 - - - -
+100 music_track 5 - - - -
+200 music_stop - - - - -
+300 music_category 4 1 - - -
+450 music_category 0 0 - - -
+450 music_track 8 - - - -
+550 music_category 2 1 - - -
+550 music_stop - - - - -

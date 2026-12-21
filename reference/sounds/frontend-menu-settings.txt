@@ -1,7 +1,7 @@
 bt-sound 1
 0 music_volume 32 - - - -
 0 loop BGM -585 - - -
-0 music_category 4 - - - -
+0 music_category 4 1 - - -
 0 play BIGBUTTON -585 - - -
 0 play OPTIONS -585 - - -
 0 play OPTIONS -585 - - -
@@ -41,6 +41,6 @@ bt-sound 1
 0 play SKIRMISH -585 - - -
 0 play BIGBUTTON -585 - - -
 0 stop_all - - - - -
-1 music_category 0 - - - -
+1 music_category 0 0 - - -
 1 music_track 14 - - - -
 1 music_track 9 - - - -

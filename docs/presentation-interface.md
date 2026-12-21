@@ -61,7 +61,7 @@ The input of a frame:
 | `poses` | the turn each tick left a unit's model posed at, and whether it dropped the kept picture | `docs/presentation-recordings.md`, "The poses" |
 | `inputs` | the raw input queued since the last frame, in order | `docs/ui-log.md`, "Scripted input" |
 | `matchEvent` | what became of the match, whoever started it: `PRESENTATION_MATCH_NONE`, `_LOADED` or `_ENDED` | section 4, "The match" |
-| `frameTime` | since 1.15: the frame time, the clock units (1/30 s) since the frame before. It is 0 in every test-mode frame, the stored recordings' included (3.1c's frame time is 0 there), and a live host passes the clock units since its last `Frame` call: 1 at 30 Hz. The module scrolls the camera on arrow and edge input by `min(scrollSpeed * frameTime, 128)` pixels a pass, so a test-mode run shows no scroll and a live pass at 30 Hz scrolls `scrollSpeed` pixels. It is not `steps`, the game ticks run. | `docs/ui-log.md`, "The scroll snapshot" |
+| `frameTime` | since 1.15: the frame time, the clock units (1/30 s) since the frame before. It is 0 in every test-mode frame, the stored recordings' included (3.1c's frame time is 0 there), and a live host passes the clock units since its last `Frame` call: 1 at 30 Hz. At the session's first `Frame` call, which has no call before it, a live host passes 0. At each later call it passes the change in its clock's reading since its last `Frame` call, the reading counted in whole thirtieths of a second, so the part of a unit that a short frame leaves is carried into a later frame's count and never dropped: at 60 Hz the frames pass 0 and 1 by turns, 30 units a second. 3.1c's own frame time is the same change in its clock's reading, so it carries the parts too. The module scrolls the camera on arrow and edge input by `min(scrollSpeed * frameTime, 128)` pixels a pass, so a test-mode run shows no scroll and a live pass at 30 Hz scrolls `scrollSpeed` pixels. The host's rule has no exception, and the module applies two to its scroll (section 4, "`interface`"): it scrolls by 0 at the first frame of each match's battle, so the frame time that ran up before it, the load's included, moves no camera, and by 0 at the frame after each screenshot it takes, so the screenshot's time moves none either. Its music clock (section 4, "`music`") still counts the frame time of both frames. It is not `steps`, the game ticks run. | `docs/ui-log.md`, "The scroll snapshot" |
 
 **The events.** `events` holds every kind of sim event that reaches the picture or the sound: the particles, smoke and
 shake, the radar kinds, the interface kinds and the kinds of the view's messages (`docs/view.md`, "Messages"), with the
@@ -234,6 +234,7 @@ first tick (tick 1, or the saved tick plus 1 in a loaded game: 901 in `load-midg
 tick of the frame where the scroll differs from its last call, and `View` for each tick of the frame where the count of
 draws differs from its last call, the first compared with 0; the other records are stamped by the host with the
 tick of the frame. The `input` record is the host's, from the input it delivered. `StartMatch` is the match start and `LeaveMatch` its end, below.
+The camera's arrow and edge scroll steps by `frameTime` (section 2), with two exceptions where 3.1c measures its scroll's frame time afresh. 3.1c measures it from late in each match's load, after the game data of the units and weapons has loaded, and from the end of each screenshot it takes: the screenshot key (Ctrl+F9), the `MakePoster` console command (its `BIGSHOT` picture) and each frame a movie capture saves. After a saved game's load it measures from the clock reading the saved game holds, a reading taken by the session that saved it, so its first scroll there follows no rule. So the module scrolls by 0 at the first frame of each match's battle, a loaded saved game's included, and at the frame after each screenshot it takes, whatever `frameTime` holds. The host passes `frameTime` as section 2 says at those frames too, and the module's music clock counts it: 3.1c samples the music's activity on its clock's raw reading, which counts the load and the screenshots. No stored run judges either exception, since every test-mode frame has `frameTime` 0.
 `Pause` asks the driver to pause or to resume: the driver decides whether ticks run, and the tick reads the request only in the
 network's timeout check (`docs/commands.md`, section 8), so it is a request and not an event. `Console` takes a chat line that
 starts with `+`; the core parses it as a console line (`docs/commands.md`, section 3) and publishes what that command
@@ -286,8 +287,8 @@ them from the calls; a test-mode run makes them at the ticks the stored logs say
 **When a fade ends.** For the module a fade is in progress from the `SetCategory` that asks for it (`fade` 1) until the first of
 three things. The first is the `PRESENTATION_INPUT_TRACK_END` that ends it: the host's end of the fade and of the gap after a fade to category 0, which the module
 treats as one span, so a category change anywhere in that span counts as one made during the fade. The second is a change of category that gives `fade`
-0 and picks at once (either of the two cases above). The third is a stop: a `StopMusic`, or, in a session with tracks, a pick that stops the
-player (a pick in category 4, and, while the player is not paused, a pick by category or in category 2 or 3 that finds no track of its category, and a
+0 and picks at once (either of the two cases above). The third is a stop: a `StopMusic`, or, in a session with tracks, a pick in which 3.1c stops
+its track (a pick in category 4, and, while the player is not paused, a pick by category or in category 2 or 3 that finds no track of its category, and a
 pick with the playback order off while the player plays and `Playing` answers 1). The last two end
 it with no input, where 3.1c ends its own fade and its gap too. Every host sends the end of each fade it is asked for, the gate's
 host included: a live host when its fade and gap have run out on the wall clock, and the gate's host on its frame clock
@@ -313,10 +314,23 @@ still refuses any track outside 1 to `TrackCount`. No stored run uses this order
 ends it (its end by the game's rules, a leave, a restart, a saved game's load, a quit), when the options' music page closes outside a
 match, at the music page's stop button, and when the page's CD music option is turned off. It calls `PauseMusic` as the in-match
 options menu opens and `ResumeMusic` as it closes, each only while the music option is on and its player is not stopped. The player
-is stopped at the session's start, after each `StopMusic` and after a pick in category 4; any other pick makes it play (a pick in
-another category while it is paused leaves it paused, and a pick in a session with no tracks changes nothing), as does any
-`PlayTrack`; `PauseMusic` makes it paused and `ResumeMusic` makes it play, whatever it was. The stop 3.1c's player makes inside a
-pick in category 4 is not a request: it follows the host's fade, and the module makes no call for it. `SetMusicVolume` sends the
+is stopped at the session's start and after each `StopMusic`, and each pick leaves it as 3.1c's pick leaves its player, in this
+order: in a session with no tracks a pick changes nothing; a pick in category 4 stops it, whatever it was; any other pick while it
+is paused leaves it paused; with the playback order off, a pick in category 0 or 1 asks for nothing and leaves it stopped (when it
+was playing and `Playing` answers 1, 3.1c also stops its track there); and every other pick leaves it playing, a pick that asks for
+nothing included. Those are a pick in sequence, at random or of the locked track, a pick by category or in category 2 or 3, whether
+it finds a track, keeps a track of its category that `Playing` says still plays, or finds no track of its category (where 3.1c
+stops its track and still leaves its player playing), and a pick in category 0 or 1 with a playback order of 5 or more, which asks
+for nothing. Any `PlayTrack` makes it play too; `PauseMusic` makes it paused and `ResumeMusic` makes it play, whatever it was. The
+state decides what a track's end does: a `PRESENTATION_INPUT_TRACK_END` that ends no fade makes a pick only while the player plays
+and `Playing` then answers 0, as 3.1c's end of a track does, where the end of a fade makes one whatever the state. The music page's
+playback order button sets orders 1 to 4 (Play All, Random, Repeat, Custom), its Restore Defaults sets 4, and a session with no
+saved settings starts at 4, by category; 3.1c reaches the order off (0) or one of 5 or more only from its saved settings, which
+the interface does not carry, so a module meets neither unless it keeps saved settings of its own. A host has no part in either: no
+call tells it the playback order, and a pick that asks for nothing changes nothing it plays, so a pick with an order of 5 or more
+starts no track and brings no `PRESENTATION_INPUT_TRACK_END`, and the music stays silent until the module's next `PlayTrack`. The stops 3.1c's player makes
+inside a pick (in category 4, at a pick that finds no track of its category, and with the order off) are not requests, and the
+module makes no call for them, since the sound log records none: the one in category 4 follows the host's fade. `SetMusicVolume` sends the
 options' music volume (0 to 64, 32 in a run with no saved settings) at the session's start, before any other request, and each time
 3.1c applies the options' volumes: when the brightness, effects or music volume slider moves, at the music page's Undo Changes and
 Restore Defaults, at the sound and visual pages' Undo Changes and Restore Defaults, and at the options' Cancel, which applies them

@@ -235,8 +235,8 @@ The loading frames draw from the data files only, with the 3 frames' items in ev
 
 A module that asks for another music category, track, narration file or volume, or stops, pauses or resumes the music where 3.1c does not, or at another time, is caught by `sound`, as one that
 asks for a sound, stops a stream or stops all sounds at another time is. What the host then plays is not judged: the track's
-sound, the fades and the gaps between tracks are the host's, on the wall clock, and are judged by the play-test
-(`tools/playtest.py music`), by ear. A test-mode run never plays a track and never starts a narration stream, so the stored
+sound, the fades and the gaps between tracks are the host's, on the wall clock, and are judged by ear, by this repository's
+music play-test, which is not part of the kit. A test-mode run never plays a track and never starts a narration stream, so the stored
 sound logs hold only the requests.
 
 **The music's fades.** 3.1c's fade ends by itself in a test-mode run, on its own timer, about 1.3 seconds after it starts
@@ -277,13 +277,13 @@ engine hosts a recording, on the native proof with the fault made in the feeder'
 
 ## Running a module
 
-`-testpresent recording.bin -testmodule NAME` (and `--testpresent` with `--testmodule` of `tools/playtest.py`, `testmodule=` of
-`tracediff.play`) hosts a presentation module in place of the native feeder: `NAME` is a `.wasm` in the game copy, placed with `put`
+`-testpresent recording.bin -testmodule NAME` (which this repository's play-test and trace tools, not part of the kit, pass as
+`--testpresent` with `--testmodule` and as `testmodule=`) hosts a presentation module in place of the native feeder: `NAME` is a `.wasm` in the game copy, placed with `put`
 (`presentationgate.host_inputs` does it, always as `submitted.wasm`, which no runtime module is named, so that a submitted file named
 like one, `wind_meteors.wasm` say, cannot take that module's place), and exactly one of `-testfeed` and `-testmodule` goes with `-testpresent`. The run needs the
 WASM modules (not `-modules=native`): the host loads the file through the manifest's `presentation` row, as the entry `presentation`,
-on the loader and the one shared memory the other modules use, and defines the five import groups (`display`, `sound`, `interface`,
-`commands`, `files`: 75 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
+on the loader and the one shared memory the other modules use, and defines the six import groups (`display`, `sound`, `interface`,
+`commands`, `music`, `files`: 84 calls, by the names and kinds of the manifest) for it in the host's glue. The same loader holds the
 imports of the other modules, so before it instantiates the file the host refuses one that imports anything but these calls,
 the memory and the table (`docs/presentation-interface.md`, section 4). It shares the memory with the other modules but not the
 table: the module gets a table of its own, of the same size and with its range at the same indices, so no entry of another
@@ -316,7 +316,7 @@ one display `FrameBegin` and one `FrameEnd`, and starts on `screen` with its who
 run directory: `import NAME: text`, `trap: the module trapped` or `fuel: the module ran out of fuel`. A trap in `__fuel_set` is
 the module's, like one in `Load`, `Frame` or `Shutdown`, and no import runs while the host calls `__fuel_get` after a trap. A frame
 too big for the scratch area is written to `failure.txt`. The gate reads a module run's refusal and failure from those two files
-and its exit code from the playtest's result, never from the log, which cuts a long backtrace and holds the module's own strings
+and its exit code from the run's result, never from the log, which cuts a long backtrace and holds the module's own strings
 (the line of `Console`, the names in the backtrace). A control character of a `Console` line or of a trap's message is logged as
 a space.
 

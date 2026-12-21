@@ -1,4 +1,5 @@
 bt-sound 1
+0 music_volume 32 - - - -
 0 stop_all - - - - -
 21 play OPTIONS -585 - - -
 21 play PANEL -585 - - -
@@ -16,6 +17,7 @@ bt-sound 1
 61 play OPTIONS -585 - - -
 61 play EXIT -585 - - -
 61 music_category 4 - - - -
+61 music_stop - - - - -
 61 play MessageArrived -585 - - -
 61 play xplomed2 -585 - - -
 61 play MessageArrived -585 - - -

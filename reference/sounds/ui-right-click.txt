@@ -1,4 +1,5 @@
 bt-sound 1
+0 music_volume 32 - - - -
 0 stop_all - - - - -
 62 play_file kcarmmov.WAV -585 - - -
 73 play lasrfir1 -585 - - -

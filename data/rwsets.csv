@@ -45708,6 +45708,18 @@ address,function,file,kind,target
 ,ConfigureListBoxFontHeight,src/gui/gui.cpp,field_read,Gui::language
 ,ConfigureListBoxFontHeight,src/gui/gui.cpp,function,
 ,ConfigureListBoxFontHeight,src/gui/gui.cpp,global_read,g_guiContext
+,ConsoleMusicEvent,src/harness/harness.cpp,call,HarnessSoundEvent
+,ConsoleMusicEvent,src/harness/harness.cpp,call,PrMusicEvent
+,ConsoleMusicEvent,src/harness/harness.cpp,call,_stricmp
+,ConsoleMusicEvent,src/harness/harness.cpp,call,atoi
+,ConsoleMusicEvent,src/harness/harness.cpp,call,strlen
+,ConsoleMusicEvent,src/harness/harness.cpp,deref_read,*char
+,ConsoleMusicEvent,src/harness/harness.cpp,field_escape,ScriptedConsole::text
+,ConsoleMusicEvent,src/harness/harness.cpp,field_read,<anon>::kind
+,ConsoleMusicEvent,src/harness/harness.cpp,field_read,<anon>::word
+,ConsoleMusicEvent,src/harness/harness.cpp,field_read,ScriptedConsole::word
+,ConsoleMusicEvent,src/harness/harness.cpp,function,
+,ConsoleMusicEvent,src/harness/harness.cpp,global_read,events@ConsoleMusicEvent
 ,ConsoleShareMapping,src/game/console_commands.cpp,call,LosRadarPublishShareMapping
 ,ConsoleShareMapping,src/game/console_commands.cpp,field_read,Game::localPlayer
 ,ConsoleShareMapping,src/game/console_commands.cpp,function,
@@ -57074,6 +57086,7 @@ address,function,file,kind,target
 ,HarnessBeforeStep,src/harness/harness.cpp,call,CheckFrameInputsBeforeTick
 ,HarnessBeforeStep,src/harness/harness.cpp,call,CommandBegin
 ,HarnessBeforeStep,src/harness/harness.cpp,call,CommandEnd
+,HarnessBeforeStep,src/harness/harness.cpp,call,ConsoleMusicEvent
 ,HarnessBeforeStep,src/harness/harness.cpp,call,DeliverScriptedInput
 ,HarnessBeforeStep,src/harness/harness.cpp,call,Fail
 ,HarnessBeforeStep,src/harness/harness.cpp,call,FinishRun
@@ -63363,6 +63376,13 @@ address,function,file,kind,target
 ,MovementWriteState,src/movement/movement_apply.cpp,indirect_call,"indirect via void (*const)(const char *, int, int, unsigned int) __attribute__((stdcall)) [StateWriter::Int]"
 ,MovementWriteState,src/movement/movement_apply.cpp,indirect_call,"indirect via void (*const)(int, const char *) __attribute__((stdcall)) [StateWriter::Begin]"
 ,MulFixed,src/movement/motion.cpp,function,
+,MusicFadeAsked,src/harness/music_fade.h,field_write,MusicFade::endFrame
+,MusicFadeAsked,src/harness/music_fade.h,function,
+,MusicFadeEnds,src/harness/music_fade.h,field_read,MusicFade::endFrame
+,MusicFadeEnds,src/harness/music_fade.h,field_write,MusicFade::endFrame
+,MusicFadeEnds,src/harness/music_fade.h,function,
+,MusicFadeReset,src/harness/music_fade.h,field_write,MusicFade::endFrame
+,MusicFadeReset,src/harness/music_fade.h,function,
 ,MusicPauseMusic,src/wasm/presentation_glue.cpp,call,PhMusicPause
 ,MusicPauseMusic,src/wasm/presentation_glue.cpp,function,
 ,MusicPlayTrack,src/wasm/presentation_glue.cpp,call,GlueImportError
@@ -65526,16 +65546,21 @@ address,function,file,kind,target
 ,PhMusicPlaying,src/harness/presentation_host.cpp,function,
 ,PhMusicResume,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicResume,src/harness/presentation_host.cpp,function,
+,PhMusicSetCategory,src/harness/presentation_host.cpp,call,MusicFadeAsked
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,call,sprintf
 ,PhMusicSetCategory,src/harness/presentation_host.cpp,function,
+,PhMusicSetCategory,src/harness/presentation_host.cpp,global_maybe_written,s_musicFade@src/harness/presentation_host.cpp
+,PhMusicSetCategory,src/harness/presentation_host.cpp,global_read,s_frameNumber@src/harness/presentation_host.cpp
 ,PhMusicSetVolume,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicSetVolume,src/harness/presentation_host.cpp,call,sprintf
 ,PhMusicSetVolume,src/harness/presentation_host.cpp,function,
 ,PhMusicStartNarration,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicStartNarration,src/harness/presentation_host.cpp,function,
+,PhMusicStop,src/harness/presentation_host.cpp,call,MusicFadeReset
 ,PhMusicStop,src/harness/presentation_host.cpp,call,SoundName
 ,PhMusicStop,src/harness/presentation_host.cpp,function,
+,PhMusicStop,src/harness/presentation_host.cpp,global_maybe_written,s_musicFade@src/harness/presentation_host.cpp
 ,PhMusicTrackCount,src/harness/presentation_host.cpp,function,
 ,PhMusicTrackCount,src/harness/presentation_host.cpp,global_read,s_musicTracks@src/harness/presentation_host.cpp
 ,PhNativeFeedOpen,src/harness/presentation_host.cpp,call,FeedClose
@@ -65700,12 +65725,14 @@ address,function,file,kind,target
 ,PhReaderOpen,src/harness/presentation_host.cpp,field_write,PhReader::view
 ,PhReaderOpen,src/harness/presentation_host.cpp,function,
 ,PhReaderOpen,src/harness/presentation_host.cpp,global_read,kViewBytes@src/harness/presentation_host.cpp
+,PhRun,src/harness/presentation_host.cpp,call,MusicFadeReset
 ,PhRun,src/harness/presentation_host.cpp,call,PhFeedDone
 ,PhRun,src/harness/presentation_host.cpp,call,PhReaderClose
 ,PhRun,src/harness/presentation_host.cpp,call,PhReaderNext
 ,PhRun,src/harness/presentation_host.cpp,call,PhReaderOpen
 ,PhRun,src/harness/presentation_host.cpp,call,PhSetFrameTick
 ,PhRun,src/harness/presentation_host.cpp,call,PhViewDeserialize
+,PhRun,src/harness/presentation_host.cpp,call,SendTrackEnd
 ,PhRun,src/harness/presentation_host.cpp,deref_read,*unsigned int
 ,PhRun,src/harness/presentation_host.cpp,deref_write,*unsigned int
 ,PhRun,src/harness/presentation_host.cpp,field_escape,PhFrameRecord::inputs
@@ -65752,10 +65779,12 @@ address,function,file,kind,target
 ,PhRun,src/harness/presentation_host.cpp,global_escape,record@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_escape,view@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_maybe_written,record@PhRun
+,PhRun,src/harness/presentation_host.cpp,global_maybe_written,s_musicFade@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_maybe_written,view@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_read,record@PhRun
 ,PhRun,src/harness/presentation_host.cpp,global_read,s_inputsWritten@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_read,s_sinks@src/harness/presentation_host.cpp
+,PhRun,src/harness/presentation_host.cpp,global_write,s_frameNumber@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_write,s_inputsWritten@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_write,s_matchLoaded@src/harness/presentation_host.cpp
 ,PhRun,src/harness/presentation_host.cpp,global_write,s_musicTracks@src/harness/presentation_host.cpp
@@ -66495,6 +66524,8 @@ address,function,file,kind,target
 ,PrFailed,src/harness/harness.cpp,call,Fail
 ,PrFailed,src/harness/harness.cpp,function,
 ,PrFrame,src/harness/presentation_record.cpp,call,CountRuns
+,PrFrame,src/harness/presentation_record.cpp,call,MusicFadeEnds
+,PrFrame,src/harness/presentation_record.cpp,call,PrHostEvent
 ,PrFrame,src/harness/presentation_record.cpp,call,Put16
 ,PrFrame,src/harness/presentation_record.cpp,call,Put32
 ,PrFrame,src/harness/presentation_record.cpp,call,PutRuns
@@ -66515,6 +66546,7 @@ address,function,file,kind,target
 ,PrFrame,src/harness/presentation_record.cpp,field_read,PrRadarRecord::tick
 ,PrFrame,src/harness/presentation_record.cpp,function,
 ,PrFrame,src/harness/presentation_record.cpp,global_escape,s_prev@src/harness/presentation_record.cpp
+,PrFrame,src/harness/presentation_record.cpp,global_maybe_written,s_musicFade@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_read,s_cur@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_read,s_curSize@src/harness/presentation_record.cpp
@@ -66537,6 +66569,7 @@ address,function,file,kind,target
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_eventCount@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_hasView@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_inputCount@src/harness/presentation_record.cpp
+,PrFrame,src/harness/presentation_record.cpp,global_write,s_lastFrame@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_poseCount@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_prevHadView@src/harness/presentation_record.cpp
 ,PrFrame,src/harness/presentation_record.cpp,global_write,s_prevSize@src/harness/presentation_record.cpp
@@ -66586,6 +66619,8 @@ address,function,file,kind,target
 ,PrMatchLoaded,src/harness/presentation_record.cpp,call,strncpy
 ,PrMatchLoaded,src/harness/presentation_record.cpp,function,
 ,PrMatchLoaded,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
+,PrMusicEvent,src/harness/presentation_record.cpp,call,PrHostEvent
+,PrMusicEvent,src/harness/presentation_record.cpp,function,
 ,PrOpen,src/harness/presentation_record.cpp,call,DlScopesOn
 ,PrOpen,src/harness/presentation_record.cpp,call,Fail
 ,PrOpen,src/harness/presentation_record.cpp,call,HarnessScreenHeight
@@ -66678,10 +66713,17 @@ address,function,file,kind,target
 ,PrSetPageBits,src/harness/presentation_record.cpp,field_read,ViewPageBit::unit
 ,PrSetPageBits,src/harness/presentation_record.cpp,function,
 ,PrSetPageBits,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
+,PrSound,src/harness/presentation_record.cpp,call,MusicFadeAsked
+,PrSound,src/harness/presentation_record.cpp,call,MusicFadeReset
+,PrSound,src/harness/presentation_record.cpp,call,atoi
+,PrSound,src/harness/presentation_record.cpp,call,sscanf
+,PrSound,src/harness/presentation_record.cpp,call,strcmp
 ,PrSound,src/harness/presentation_record.cpp,deref_read,*unsigned char
 ,PrSound,src/harness/presentation_record.cpp,function,
+,PrSound,src/harness/presentation_record.cpp,global_maybe_written,s_musicFade@src/harness/presentation_record.cpp
 ,PrSound,src/harness/presentation_record.cpp,global_read,kHashPrime@src/harness/presentation_record.cpp
 ,PrSound,src/harness/presentation_record.cpp,global_read,s_bin@src/harness/presentation_record.cpp
+,PrSound,src/harness/presentation_record.cpp,global_read,s_lastFrame@src/harness/presentation_record.cpp
 ,PrSound,src/harness/presentation_record.cpp,global_read,s_soundCount@src/harness/presentation_record.cpp
 ,PrSound,src/harness/presentation_record.cpp,global_read,s_soundHash@src/harness/presentation_record.cpp
 ,PrSound,src/harness/presentation_record.cpp,global_write,s_soundCount@src/harness/presentation_record.cpp
@@ -66774,6 +66816,7 @@ address,function,file,kind,target
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrEvent
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrInput
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrInterfaceEvent
+,PresentFrameBegin,src/harness/harness.cpp,call,PrMusicEvent
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrPose
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrRadar
 ,PresentFrameBegin,src/harness/harness.cpp,call,PrView
@@ -75822,6 +75865,20 @@ address,function,file,kind,target
 ,SendPacket,src/network/unit_sync.cpp,call,SendPacketToPlayer
 ,SendPacket,src/network/unit_sync.cpp,field_write,UnitSyncPacket::id
 ,SendPacket,src/network/unit_sync.cpp,function,
+,SendTrackEnd,src/harness/presentation_host.cpp,call,ErrorText
+,SendTrackEnd,src/harness/presentation_host.cpp,call,MusicFadeEnds
+,SendTrackEnd,src/harness/presentation_host.cpp,call,memset
+,SendTrackEnd,src/harness/presentation_host.cpp,call,operator=
+,SendTrackEnd,src/harness/presentation_host.cpp,field_escape,PhFrameRecord::inputs
+,SendTrackEnd,src/harness/presentation_host.cpp,field_read,PhFrameRecord::frame
+,SendTrackEnd,src/harness/presentation_host.cpp,field_read,PhFrameRecord::inputCount
+,SendTrackEnd,src/harness/presentation_host.cpp,field_read,PhFrameRecord::inputs
+,SendTrackEnd,src/harness/presentation_host.cpp,field_read,PresentationInputEvent::kind
+,SendTrackEnd,src/harness/presentation_host.cpp,field_write,PhFrameRecord::inputCount
+,SendTrackEnd,src/harness/presentation_host.cpp,field_write,PhFrameRecord::inputs
+,SendTrackEnd,src/harness/presentation_host.cpp,field_write,PresentationInputEvent::kind
+,SendTrackEnd,src/harness/presentation_host.cpp,function,
+,SendTrackEnd,src/harness/presentation_host.cpp,global_maybe_written,s_musicFade@src/harness/presentation_host.cpp
 ,SetAll,src/quirks/quirks.cpp,field_read,QuirkInfo::member
 ,SetAll,src/quirks/quirks.cpp,function,
 ,SetAll,src/quirks/quirks.cpp,global_read,s_quirkCount

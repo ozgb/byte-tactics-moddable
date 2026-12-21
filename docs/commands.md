@@ -147,7 +147,7 @@ with no scenario fails.
 The file is an input as well as a record: a core that publishes each line's events at the line's tick gives the
 traces of the run that wrote it, without the presentation and without the scenario's commands.
 
-- **The switch.** A test-mode run started with `-testcommands <file>` (`tools/playtest.py --testcommands`) plays
+- **The switch.** A test-mode run started with `-testcommands <file>` (`--testcommands` of this repository's play-test, which is not part of the kit) plays
   `<file>`, the `commands.txt` that a run of the same scenario on the same build wrote. It still reads and checks the
   scenario's `spawn`, `order`, `console` and `input` lines but delivers none of them; every other line of the scenario
   acts as usual.

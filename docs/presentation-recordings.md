@@ -9,7 +9,7 @@ Next to each recording the run writes the **scope digests**: for each frame, one
 (battle, interface and frontend) and one of the sounds, so that a spec for one scope is judged on its own part of the frame.
 
 A test-mode run writes `presentation.bin` and `scopes.txt` beside `trace.txt` when it is given the switch `-testrecord`
-(`tools/playtest.py --testrecord`). With `-testdisplay all` the modern build also writes `itemscopes.txt`, which only the
+(`--testrecord` of this repository's play-test, which is not part of the kit). With `-testdisplay all` the modern build also writes `itemscopes.txt`, which only the
 native proof reads and nothing stores (`docs/presentation-gate.md`, "How it works"). `-testrecord` changes nothing a trace holds: a run with it and a run without it have the
 same traces, display digests and logs. A run that plays commands back (`-testcommands`) or draws a stored display list
 (`-testreplay`) writes neither file.

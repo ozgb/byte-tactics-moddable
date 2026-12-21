@@ -141,8 +141,8 @@ uv run tools/tracediff.py --traces ref/trace.txt mine/trace.txt   # first tick a
 uv run tools/tracediff.py --dumps ref/dump.txt mine/dump.txt --at <tick> <phase>
 ```
 
-`ref/trace.txt` and `ref/dump.txt` come from running the reference exe with
-`tools/playtest.py --testmode <scenario> --testdump <tick>` (see
+`ref/trace.txt` and `ref/dump.txt` come from a test-mode run of the reference exe on the scenario with
+`-testdump <tick>` (this repository's play-test, which is not part of the kit, makes it; see
 `docs/scenario-format.md`, section 2, and `docs/trace-format.md`, section 10). The report names the
 tick, the phase and the first differing field.
 

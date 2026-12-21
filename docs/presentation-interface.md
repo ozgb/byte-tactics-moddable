@@ -175,6 +175,20 @@ when it loads but those of its own range, `[528, 560)`, which its element segmen
 in a shared table (`docs/module-abi.md`, section 2.3). A `call_indirect` on any other entry traps, so the calls above are the
 only calls the module can make into the engine.
 
+**What a refused call does.** The host checks each call as the module makes it, and every refusal of a call, in every group below
+(`files` included), ends the run: the call does not return to the module, and the host's refusal is one line, `import <name>: <text>`,
+where `<text>` names the fault (the texts of the groups below, of `docs/presentation-gate.md` and of `docs/module-abi.md`, section 17).
+The gate answers `refused` with that line (`docs/presentation-gate.md`, "Submitting a module"). This holds whatever the fault: an
+address, a string, an array or a record that is not inside the module's memory, or a value outside the range a group's paragraph
+gives. `<name>` is the call the host was running when it found the fault, which is the call that made it, but for two cases: the
+host draws a `Model`, with the `Cargo` items after it, at the next display call other than `Cargo` (`FrameEnd` included), so a fault
+found in drawing it bears that call's name, and it checks the frame's cursor at `FrameEnd`. The one exception is `StartMatch`'s
+refusal of a setup (below, "The match"): the call returns 1, changes nothing, and the run goes on. A `StartMatch` whose record, or a
+name in it, is not inside the module's memory is refused as any other call is. Some calls are never refused, and are no exception:
+`Clip` is cut to its surface, `Speed` is clamped to 1 to 20, `Scroll`, `View`, `Pause`, `RestoreSpeed`, `LeaveMatch`,
+`GraphicsRuntimeTooOld`, `StopAll`, `StopStream`, `TrackCount`, `Playing`, `StopMusic`, `PauseMusic` and `ResumeMusic` take nothing
+the host checks, and a `files` call that finds no file or entry answers as the engine's call does, which is not a refusal.
+
 **`display`** (`DisplayCalls`): one call for each kind of item of the display list, named from the kind (`sprite_blend` is
 `SpriteBlend`), in the order the module makes them, and the calls that frame them.
 
@@ -200,8 +214,8 @@ its bytes, and the `picture` line with the copied bytes comes before the first i
 the options panel's `FLIPSURFACE` (`ui-dialogs`, frame 33), is made with it, so the module never draws its own items to find
 their pixels. `source` names a surface as `Copy`'s does (the newest live surface of the name).
 
-**What the host refuses.** A display call that cannot be drawn ends the run with an import refusal (`import <name>: ...`), not with
-a crash, and the gate reports it as the module's error: `TargetCreate` with a width or height outside 1 to 16384
+**What the host refuses.** The host refuses a display call that cannot be drawn (above, "What a refused call does"), never with
+a crash: `TargetCreate` with a width or height outside 1 to 16384
 (`the size is outside 1 to 16384`) or a name longer than 127 bytes (`the name is longer than 127 bytes`); `Model` or `Cargo` with a
 type and model name too long for the host's line (`the type and model names are longer than the host's line allows`);
 `Pixels` whose picture is not defined or does not fit its target; `PictureFromTarget` whose source no `TargetCreate` made
@@ -380,7 +394,7 @@ controller) and the start positions are enums, and the map, the campaign and the
 and the host writes the setup log from it: it leaves out a value that is its default and the keys a mission decides (game
 type 1 reads `campaign` and `map` and the slots' `controller`, `side`, `team` and `color`), as section 3.6 says. The seeds are
 the scenario's and not in the record. The call returns 0 when the host accepts the setup and 1 when it refuses it; a refused call changes nothing and the session
-stays as it was. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
+stays as it was, the one refusal of a call that does not end the run. The gate's host answers 0 to the one `StartMatch` of a recording whose match the menus start (`frontend 1`: `frontend-skirmish`, `frontend-endgame`, `frontend-endmission`, `frontend-menu-settings`, `frontend-still-mouse` and `frontend-console-music`) when the setup log it writes from the record equals the scenario's (`docs/presentation-gate.md`, "The match the menus start"), and 1 to every other call: the first call of any other recording, a call after one it accepted, a setup that differs, and a side the data does not hold. The host refuses it while a match is loaded: 3.1c starts a match only from its menus, so a start between a
 `PRESENTATION_MATCH_LOADED` and the `PRESENTATION_MATCH_ENDED` that follows it is always refused. It also refuses a map or side
 the data does not hold, and fewer start positions than slots. The module is told what became of a match by `matchEvent`, whoever started it. `PRESENTATION_MATCH_LOADED` is on the first
 frame of every match (tick 0, with its view): of a match the module started with `StartMatch`, and equally of the match a
